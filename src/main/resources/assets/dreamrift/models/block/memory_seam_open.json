@@ -1,0 +1,461 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "thread": "dreamrift:block/memory_thread",
+    "particle": "dreamrift:block/memory_thread"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        3,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        10
+      ],
+      "to": [
+        6,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            3,
+            0,
+            4,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            3,
+            0,
+            4,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            3,
+            0,
+            4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            3,
+            0,
+            4,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        5
+      ],
+      "to": [
+        9,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            13,
+            0,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            13,
+            0,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            13,
+            0,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            13,
+            0,
+            14,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        9
+      ],
+      "to": [
+        12,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        13
+      ],
+      "to": [
+        5,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            1,
+            0,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        14
+      ],
+      "to": [
+        11,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        12
+      ],
+      "to": [
+        15,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        1
+      ],
+      "to": [
+        8,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            4,
+            0,
+            5,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false
+}

@@ -1,0 +1,22 @@
+{
+  "group": "villager",
+  "radius": 9,
+  "ground": "minecraft:cobblestone",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:lantern",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:composter",
+      "chance": 0.015
+    },
+    {
+      "block": "minecraft:barrel",
+      "chance": 0.02
+    }
+  ],
+  "motes": 6,
+  "stall": true
+}

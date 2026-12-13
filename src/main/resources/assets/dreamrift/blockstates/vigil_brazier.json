@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/vigil_brazier"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/vigil_brazier_lit"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "finish=false": {
+      "model": "dreamrift:block/rapids_gate"
+    },
+    "finish=true": {
+      "model": "dreamrift:block/rapids_gate_finish"
+    }
+  }
+}

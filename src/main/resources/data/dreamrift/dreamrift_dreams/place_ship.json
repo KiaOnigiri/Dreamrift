@@ -1,0 +1,25 @@
+{
+  "group": "place",
+  "radius": 10,
+  "ground": "minecraft:spruce_planks",
+  "soil": "minecraft:oak_planks",
+  "pool": "minecraft:water",
+  "pillar": "minecraft:spruce_log",
+  "pillars": 3,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:barrel",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:chest",
+      "chance": 0.0
+    },
+    {
+      "block": "minecraft:white_wool",
+      "chance": 0.02
+    }
+  ],
+  "motes": 8
+}

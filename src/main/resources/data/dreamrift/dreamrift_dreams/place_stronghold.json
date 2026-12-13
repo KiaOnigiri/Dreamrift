@@ -1,0 +1,24 @@
+{
+  "group": "place",
+  "radius": 10,
+  "ground": "minecraft:stone_bricks",
+  "soil": "minecraft:cobblestone",
+  "pillar": "minecraft:bookshelf",
+  "pillars": 10,
+  "pillar_height": 3,
+  "scatter": [
+    {
+      "block": "minecraft:lantern",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:mossy_stone_bricks",
+      "chance": 0.0
+    },
+    {
+      "block": "minecraft:lectern",
+      "chance": 0.01
+    }
+  ],
+  "motes": 8
+}

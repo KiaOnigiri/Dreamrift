@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:night_terror_spawn_egg"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.terror.title"
+    },
+    "description": {
+      "translate": "book.dreamrift.terror.hint"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/crypt"
+}

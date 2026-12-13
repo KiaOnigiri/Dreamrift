@@ -1,0 +1,21 @@
+{
+  "entities": [
+    "dreamrift:uninvited"
+  ],
+  "radius": 8,
+  "ground": "minecraft:coarse_dirt",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:dead_bush",
+      "chance": 0.035
+    },
+    {
+      "block": "minecraft:gray_carpet",
+      "chance": 0.02
+    }
+  ],
+  "motes": 8,
+  "shades": 0,
+  "dark": true
+}

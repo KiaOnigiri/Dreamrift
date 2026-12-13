@@ -1,0 +1,233 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "dreamrift:block/black_altar",
+    "top": "dreamrift:block/black_altar_top",
+    "wax": "dreamrift:block/night_candle",
+    "particle": "dreamrift:block/black_altar"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "uv": [
+            3,
+            7,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            3,
+            7,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            3,
+            7,
+            13,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            3,
+            7,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        4
+      ],
+      "to": [
+        6,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wax",
+          "uv": [
+            0,
+            0,
+            2,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#wax",
+          "uv": [
+            2,
+            0,
+            4,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#wax",
+          "uv": [
+            4,
+            0,
+            6,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#wax",
+          "uv": [
+            6,
+            0,
+            8,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#wax",
+          "uv": [
+            8,
+            0,
+            10,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

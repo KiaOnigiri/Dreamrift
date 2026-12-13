@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:dream",
+    "dreamrift:dreamer_workbench",
+    "dreamrift:dreamstone_pickaxe",
+    "dreamrift:dreamer_chalk",
+    "dreamrift:interpreter_monocle",
+    "dreamrift:moon_lantern",
+    "dreamrift:moon_spool",
+    "dreamrift:cloud_boots",
+    "dreamrift:waypost",
+    "dreamrift:raft",
+    "dreamrift:dreamer_rod",
+    "dreamrift:garden_bed",
+    "dreamrift:lighthouse_fire",
+    "dreamrift:first_dream",
+    "dreamrift:letter_bottle",
+    "dreamrift:woven_island",
+    "dreamrift:dream_snare",
+    "dreamrift:false_floor",
+    "dreamrift:dream_loop",
+    "dreamrift:guardian_post",
+    "dreamrift:trial_chest"
+  ]
+}

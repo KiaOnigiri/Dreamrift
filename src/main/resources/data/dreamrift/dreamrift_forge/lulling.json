@@ -1,0 +1,10 @@
+{
+  "property": "lulling",
+  "size": "small",
+  "target": "melee",
+  "catalysts": [
+    {
+      "item": "dreamrift:sleepy_sand"
+    }
+  ]
+}

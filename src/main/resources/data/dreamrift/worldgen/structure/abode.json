@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "abode",
+  "biomes": "#dreamrift:has_structure/abode",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

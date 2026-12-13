@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:eater_heart"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.rank.4"
+    },
+    "description": {
+      "translate": "book.dreamrift.weaver.hint"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/eater"
+}

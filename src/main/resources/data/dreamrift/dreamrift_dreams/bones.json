@@ -1,0 +1,24 @@
+{
+  "entities": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:wither_skeleton",
+    "minecraft:phantom"
+  ],
+  "radius": 10,
+  "ground": "minecraft:gravel",
+  "soil": "minecraft:stone",
+  "pillar": "minecraft:bone_block",
+  "pillars": 8,
+  "pillar_height": 3,
+  "scatter": [
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.03
+    }
+  ],
+  "motes": 12,
+  "shades": 2,
+  "shade": "minecraft:wolf",
+  "dark": true
+}

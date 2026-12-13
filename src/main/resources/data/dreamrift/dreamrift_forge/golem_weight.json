@@ -1,0 +1,9 @@
+{
+  "property": "golem_weight",
+  "size": "small",
+  "target": "chestplate",
+  "catalysts": [],
+  "essence": [
+    "minecraft:iron_golem"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:glass_pane"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_thread"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:watch_mirror",
+    "count": 1
+  },
+  "time": 160
+}

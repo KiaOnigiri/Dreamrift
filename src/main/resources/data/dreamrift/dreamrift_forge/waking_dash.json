@@ -1,0 +1,13 @@
+{
+  "property": "waking_dash",
+  "size": "big",
+  "target": "leggings",
+  "catalysts": [
+    {
+      "item": "dreamrift:dream_thread"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    }
+  ]
+}

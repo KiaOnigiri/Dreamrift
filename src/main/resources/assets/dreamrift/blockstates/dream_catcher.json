@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,disturbed=true": {
+      "model": "dreamrift:block/dream_catcher_disturbed",
+      "y": 0
+    },
+    "facing=north,disturbed=false": {
+      "model": "dreamrift:block/dream_catcher",
+      "y": 0
+    },
+    "facing=east,disturbed=true": {
+      "model": "dreamrift:block/dream_catcher_disturbed",
+      "y": 90
+    },
+    "facing=east,disturbed=false": {
+      "model": "dreamrift:block/dream_catcher",
+      "y": 90
+    },
+    "facing=south,disturbed=true": {
+      "model": "dreamrift:block/dream_catcher_disturbed",
+      "y": 180
+    },
+    "facing=south,disturbed=false": {
+      "model": "dreamrift:block/dream_catcher",
+      "y": 180
+    },
+    "facing=west,disturbed=true": {
+      "model": "dreamrift:block/dream_catcher_disturbed",
+      "y": 270
+    },
+    "facing=west,disturbed=false": {
+      "model": "dreamrift:block/dream_catcher",
+      "y": 270
+    }
+  }
+}

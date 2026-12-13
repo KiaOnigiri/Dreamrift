@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:dreamstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 6
+    }
+  ],
+  "result": {
+    "item": "dreamrift:false_floor",
+    "count": 4
+  },
+  "time": 80
+}

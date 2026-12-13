@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "dreamrift:block/memory_seam"
+    },
+    "open=true": {
+      "model": "dreamrift:block/memory_seam_open"
+    }
+  }
+}

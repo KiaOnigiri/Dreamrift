@@ -1,0 +1,10 @@
+{
+  "property": "sleepy_string",
+  "size": "small",
+  "target": "ranged",
+  "catalysts": [
+    {
+      "item": "dreamrift:sleepy_dart"
+    }
+  ]
+}

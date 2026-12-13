@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:moon_glass"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:raw_onirite"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 8
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_loop",
+    "count": 1
+  },
+  "time": 120
+}

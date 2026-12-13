@@ -1,0 +1,60 @@
+{
+  "variants": {
+    "phase=0,axis=x,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower"
+    },
+    "phase=0,axis=x,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_0"
+    },
+    "phase=0,axis=z,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower",
+      "y": 90
+    },
+    "phase=0,axis=z,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_0",
+      "y": 90
+    },
+    "phase=1,axis=x,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower"
+    },
+    "phase=1,axis=x,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_1"
+    },
+    "phase=1,axis=z,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower",
+      "y": 90
+    },
+    "phase=1,axis=z,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_1",
+      "y": 90
+    },
+    "phase=2,axis=x,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower"
+    },
+    "phase=2,axis=x,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_2"
+    },
+    "phase=2,axis=z,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower",
+      "y": 90
+    },
+    "phase=2,axis=z,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_2",
+      "y": 90
+    },
+    "phase=3,axis=x,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower"
+    },
+    "phase=3,axis=x,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_3"
+    },
+    "phase=3,axis=z,half=lower": {
+      "model": "dreamrift:block/riddle_door_lower",
+      "y": 90
+    },
+    "phase=3,axis=z,half=upper": {
+      "model": "dreamrift:block/riddle_door_upper_3",
+      "y": 90
+    }
+  }
+}

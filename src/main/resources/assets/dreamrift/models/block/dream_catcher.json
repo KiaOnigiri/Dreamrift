@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "dreamrift:block/dream_catcher",
+    "back": "minecraft:block/gold_block",
+    "particle": "dreamrift:block/dream_catcher"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        15.0
+      ],
+      "to": [
+        14,
+        16,
+        15.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            2,
+            0,
+            14,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            14,
+            0,
+            2,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

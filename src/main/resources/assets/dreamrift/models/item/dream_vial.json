@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/dream_vial"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:fill": 0.01
+      },
+      "model": "dreamrift:item/dream_vial_1"
+    },
+    {
+      "predicate": {
+        "dreamrift:fill": 0.34
+      },
+      "model": "dreamrift:item/dream_vial_2"
+    },
+    {
+      "predicate": {
+        "dreamrift:fill": 0.67
+      },
+      "model": "dreamrift:item/dream_vial_3"
+    }
+  ]
+}

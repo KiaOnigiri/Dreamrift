@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:taiga",
+    "minecraft:savanna",
+    "minecraft:desert",
+    "minecraft:swamp",
+    "minecraft:snowy_plains",
+    "minecraft:badlands",
+    "minecraft:jungle",
+    "minecraft:meadow",
+    "minecraft:dark_forest",
+    "minecraft:birch_forest"
+  ]
+}

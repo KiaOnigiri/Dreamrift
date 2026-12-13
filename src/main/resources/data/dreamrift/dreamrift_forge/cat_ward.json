@@ -1,0 +1,10 @@
+{
+  "property": "cat_ward",
+  "size": "small",
+  "target": "helmet",
+  "catalysts": [],
+  "essence": [
+    "minecraft:cat",
+    "minecraft:ocelot"
+  ]
+}

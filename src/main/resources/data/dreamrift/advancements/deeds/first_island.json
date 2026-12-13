@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:first_dream"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.first_island.title"
+    },
+    "description": {
+      "translate": "book.dreamrift.first_island.hint"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/last_pier"
+}

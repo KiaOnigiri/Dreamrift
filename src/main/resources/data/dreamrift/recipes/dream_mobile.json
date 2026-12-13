@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:stick"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_thread"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_essence"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_mobile",
+    "count": 1
+  },
+  "time": 200
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "ASA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:arrow"
+    },
+    "S": {
+      "item": "dreamrift:sleepy_sand"
+    }
+  },
+  "result": {
+    "item": "dreamrift:sleepy_dart",
+    "count": 4
+  }
+}

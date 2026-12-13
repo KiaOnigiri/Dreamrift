@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,reflects=0": {
+      "model": "dreamrift:block/watch_mirror",
+      "y": 0
+    },
+    "facing=north,reflects=1": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 0
+    },
+    "facing=north,reflects=2": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 0
+    },
+    "facing=north,reflects=3": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 0
+    },
+    "facing=east,reflects=0": {
+      "model": "dreamrift:block/watch_mirror",
+      "y": 90
+    },
+    "facing=east,reflects=1": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 90
+    },
+    "facing=east,reflects=2": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 90
+    },
+    "facing=east,reflects=3": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 90
+    },
+    "facing=south,reflects=0": {
+      "model": "dreamrift:block/watch_mirror",
+      "y": 180
+    },
+    "facing=south,reflects=1": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 180
+    },
+    "facing=south,reflects=2": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 180
+    },
+    "facing=south,reflects=3": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 180
+    },
+    "facing=west,reflects=0": {
+      "model": "dreamrift:block/watch_mirror",
+      "y": 270
+    },
+    "facing=west,reflects=1": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 270
+    },
+    "facing=west,reflects=2": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 270
+    },
+    "facing=west,reflects=3": {
+      "model": "dreamrift:block/watch_mirror_dream",
+      "y": 270
+    }
+  }
+}

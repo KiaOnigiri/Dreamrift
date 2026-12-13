@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,primed=true": {
+      "model": "dreamrift:block/oniric_forge_primed",
+      "y": 0
+    },
+    "facing=north,primed=false": {
+      "model": "dreamrift:block/oniric_forge",
+      "y": 0
+    },
+    "facing=east,primed=true": {
+      "model": "dreamrift:block/oniric_forge_primed",
+      "y": 90
+    },
+    "facing=east,primed=false": {
+      "model": "dreamrift:block/oniric_forge",
+      "y": 90
+    },
+    "facing=south,primed=true": {
+      "model": "dreamrift:block/oniric_forge_primed",
+      "y": 180
+    },
+    "facing=south,primed=false": {
+      "model": "dreamrift:block/oniric_forge",
+      "y": 180
+    },
+    "facing=west,primed=true": {
+      "model": "dreamrift:block/oniric_forge_primed",
+      "y": 270
+    },
+    "facing=west,primed=false": {
+      "model": "dreamrift:block/oniric_forge",
+      "y": 270
+    }
+  }
+}

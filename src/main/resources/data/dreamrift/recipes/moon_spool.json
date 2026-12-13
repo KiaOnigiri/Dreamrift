@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:cloud_wool"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "dreamrift:dreams"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "item": "dreamrift:moon_spool",
+    "count": 1
+  },
+  "time": 100
+}

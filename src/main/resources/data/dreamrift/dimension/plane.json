@@ -1,0 +1,10 @@
+{
+  "type": "dreamrift:plane",
+  "generator": {
+    "type": "dreamrift:plane",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "dreamrift:plane"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "property": "dream_harvest",
+  "size": "small",
+  "target": "melee",
+  "catalysts": [
+    {
+      "item": "dreamrift:dream_pollen"
+    }
+  ]
+}

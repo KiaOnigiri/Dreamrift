@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:tangled_thread"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:sleep_thread",
+    "count": 1
+  }
+}

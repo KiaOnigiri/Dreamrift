@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "dreamrift:thin_place",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 30,
+    "salt": 771030442
+  }
+}

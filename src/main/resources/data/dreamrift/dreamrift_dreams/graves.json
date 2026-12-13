@@ -1,0 +1,28 @@
+{
+  "entities": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager"
+  ],
+  "radius": 10,
+  "ground": "minecraft:rooted_dirt",
+  "soil": "minecraft:stone",
+  "pillar": "minecraft:mossy_cobblestone",
+  "pillars": 9,
+  "pillar_height": 2,
+  "scatter": [
+    {
+      "block": "minecraft:dead_bush",
+      "chance": 0.06
+    },
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.02
+    }
+  ],
+  "motes": 12,
+  "shades": 2,
+  "shade": "minecraft:iron_golem",
+  "dark": true
+}

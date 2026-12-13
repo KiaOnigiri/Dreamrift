@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:sonnik"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.root.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "dreamrift:textures/block/dreamstone.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "group": "creature",
+  "radius": 9,
+  "ground": "minecraft:grass_block",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:grass",
+      "chance": 0.28
+    },
+    {
+      "block": "minecraft:poppy",
+      "chance": 0.04
+    },
+    {
+      "block": "minecraft:dandelion",
+      "chance": 0.04
+    }
+  ],
+  "log": "minecraft:oak_log",
+  "leaves": "minecraft:oak_leaves",
+  "trees": 2,
+  "motes": 6
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "GNG",
+    " G "
+  ],
+  "key": {
+    "D": {
+      "tag": "dreamrift:dreams"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "N": {
+      "item": "minecraft:note_block"
+    }
+  },
+  "result": {
+    "item": "dreamrift:music_box",
+    "count": 1
+  }
+}

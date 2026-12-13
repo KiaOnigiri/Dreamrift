@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "dreamrift:tangled_thread"
+    },
+    {
+      "item": "dreamrift:nightmare_sting"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:unfinished_needle",
+    "count": 1
+  }
+}

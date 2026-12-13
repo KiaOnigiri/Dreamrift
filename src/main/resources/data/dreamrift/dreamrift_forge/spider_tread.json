@@ -1,0 +1,10 @@
+{
+  "property": "spider_tread",
+  "size": "small",
+  "target": "boots",
+  "catalysts": [],
+  "essence": [
+    "minecraft:spider",
+    "minecraft:cave_spider"
+  ]
+}

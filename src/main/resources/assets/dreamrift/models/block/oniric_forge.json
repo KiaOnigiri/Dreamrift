@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "dreamrift:block/oniric_forge_top",
+    "bottom": "dreamrift:block/oniric_forge_bottom",
+    "side": "dreamrift:block/oniric_forge_side",
+    "front": "dreamrift:block/oniric_forge_front"
+  }
+}

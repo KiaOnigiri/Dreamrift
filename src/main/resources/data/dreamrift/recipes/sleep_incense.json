@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:candles"
+    },
+    {
+      "item": "dreamrift:sleep_grass"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:sleep_incense",
+    "count": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "item": "minecraft:fermented_spider_eye"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:nightmare_seed",
+    "count": 1
+  }
+}

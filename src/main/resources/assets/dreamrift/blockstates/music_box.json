@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "playing=false": {
+      "model": "dreamrift:block/music_box"
+    },
+    "playing=true": {
+      "model": "dreamrift:block/music_box_playing"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ODO",
+    "OCO",
+    " D "
+  ],
+  "key": {
+    "O": {
+      "item": "dreamrift:mature_onirite"
+    },
+    "D": {
+      "tag": "dreamrift:dreams"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "item": "dreamrift:twin_chest",
+    "count": 1
+  }
+}

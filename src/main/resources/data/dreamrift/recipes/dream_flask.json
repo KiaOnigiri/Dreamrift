@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:dream_vial"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "item": "dreamrift:mature_onirite"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_flask",
+    "count": 1
+  }
+}

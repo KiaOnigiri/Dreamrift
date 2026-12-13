@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "sleepy_well",
+  "biomes": "#dreamrift:has_structure/sleepy_well",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

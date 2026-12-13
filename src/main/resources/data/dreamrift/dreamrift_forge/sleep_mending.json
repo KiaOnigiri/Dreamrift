@@ -1,0 +1,10 @@
+{
+  "property": "sleep_mending",
+  "size": "small",
+  "target": "weapon_or_tool",
+  "catalysts": [
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ]
+}

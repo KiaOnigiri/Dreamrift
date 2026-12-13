@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "post": "dreamrift:block/sleep_log",
+    "front": "dreamrift:block/trial_board_front",
+    "back": "dreamrift:block/order_board_back",
+    "particle": "dreamrift:block/sleep_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post",
+          "uv": [
+            7,
+            0,
+            9,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            7,
+            0,
+            9,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            7,
+            0,
+            9,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            7,
+            0,
+            9,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6,
+        6.5
+      ],
+      "to": [
+        15,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1,
+            0,
+            15,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            1,
+            0,
+            15,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#back",
+          "uv": [
+            7,
+            0,
+            10,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#back",
+          "uv": [
+            7,
+            0,
+            10,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#back",
+          "uv": [
+            1,
+            7,
+            15,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            1,
+            7,
+            15,
+            10
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        200,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "water=0": {
+      "model": "dreamrift:block/moon_basin_0"
+    },
+    "water=1": {
+      "model": "dreamrift:block/moon_basin_1"
+    },
+    "water=2": {
+      "model": "dreamrift:block/moon_basin_2"
+    },
+    "water=3": {
+      "model": "dreamrift:block/moon_basin_3"
+    },
+    "water=4": {
+      "model": "dreamrift:block/moon_basin_3"
+    },
+    "water=5": {
+      "model": "dreamrift:block/moon_basin_3"
+    },
+    "water=6": {
+      "model": "dreamrift:block/moon_basin_3"
+    }
+  }
+}

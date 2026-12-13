@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:barrel"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:feather"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_thread"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_mail",
+    "count": 1
+  },
+  "time": 160
+}

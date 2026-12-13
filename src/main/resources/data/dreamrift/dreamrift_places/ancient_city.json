@@ -1,0 +1,6 @@
+{
+  "template": "place_city",
+  "reward": "ancient_city",
+  "structures": "minecraft:ancient_city",
+  "rule": "silence"
+}

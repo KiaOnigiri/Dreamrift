@@ -1,0 +1,25 @@
+{
+  "group": "water",
+  "radius": 8,
+  "ground": "minecraft:sand",
+  "soil": "minecraft:sandstone",
+  "pool": "minecraft:water",
+  "pillar": "minecraft:prismarine",
+  "pillars": 5,
+  "pillar_height": 2,
+  "scatter": [
+    {
+      "block": "minecraft:sea_lantern",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:tube_coral_block",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:brain_coral_block",
+      "chance": 0.03
+    }
+  ],
+  "motes": 7
+}

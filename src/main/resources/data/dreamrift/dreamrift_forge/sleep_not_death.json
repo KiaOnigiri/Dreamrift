@@ -1,0 +1,10 @@
+{
+  "property": "sleep_not_death",
+  "size": "big",
+  "target": "chestplate",
+  "catalysts": [
+    {
+      "item": "dreamrift:nightmare_sting"
+    }
+  ]
+}

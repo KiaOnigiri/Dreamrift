@@ -1,0 +1,10 @@
+{
+  "property": "moon_catch",
+  "size": "small",
+  "target": "rod",
+  "catalysts": [
+    {
+      "item": "dreamrift:moon_water"
+    }
+  ]
+}

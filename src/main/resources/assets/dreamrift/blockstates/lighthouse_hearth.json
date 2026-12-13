@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/lighthouse_hearth"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/lighthouse_hearth_lit"
+    }
+  }
+}

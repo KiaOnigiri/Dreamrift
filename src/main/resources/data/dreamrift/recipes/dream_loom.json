@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "OLO",
+    " D "
+  ],
+  "key": {
+    "H": {
+      "item": "dreamrift:eater_heart"
+    },
+    "O": {
+      "item": "dreamrift:mature_onirite"
+    },
+    "L": {
+      "item": "minecraft:loom"
+    },
+    "D": {
+      "tag": "dreamrift:dreams"
+    }
+  },
+  "result": {
+    "item": "dreamrift:dream_loom",
+    "count": 1
+  }
+}

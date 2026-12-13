@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "moon_glade",
+  "biomes": "#dreamrift:has_structure/moon_glade",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

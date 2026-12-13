@@ -1,0 +1,33 @@
+{
+  "entities": [
+    "dreamrift:crypt_guard"
+  ],
+  "radius": 11,
+  "ground": "minecraft:polished_blackstone_bricks",
+  "soil": "minecraft:blackstone",
+  "pillar": "minecraft:polished_blackstone_wall",
+  "pillars": 8,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:soul_lantern",
+      "chance": 0.025
+    },
+    {
+      "block": "minecraft:candle",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:skeleton_skull",
+      "chance": 0.012
+    }
+  ],
+  "motes": 10,
+  "shades": 3,
+  "shade": "minecraft:wither_skeleton",
+  "dark": true
+}

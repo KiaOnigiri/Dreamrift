@@ -1,0 +1,25 @@
+{
+  "group": "place",
+  "radius": 10,
+  "ground": "minecraft:netherrack",
+  "soil": "minecraft:netherrack",
+  "pillar": "minecraft:basalt",
+  "pillars": 8,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:soul_sand",
+      "chance": 0.06
+    },
+    {
+      "block": "minecraft:crimson_roots",
+      "chance": 0.05
+    },
+    {
+      "block": "minecraft:magma_block",
+      "chance": 0.02
+    }
+  ],
+  "motes": 14,
+  "dark": true
+}

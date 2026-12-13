@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/hidden_glaze"
+  },
+  "render_type": "minecraft:translucent"
+}

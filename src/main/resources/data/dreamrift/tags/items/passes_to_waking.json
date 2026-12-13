@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:dream_fragment",
+    "dreamrift:villager_token",
+    "dreamrift:nightmare_scrap",
+    "dreamrift:dream_essence",
+    "dreamrift:story_page",
+    "dreamrift:night_candle",
+    "dreamrift:crypt_key",
+    "dreamrift:memory_shard",
+    "dreamrift:sleep_fish"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/first_lectern"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/first_lectern",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/first_lectern",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/first_lectern",
+      "y": 270
+    }
+  }
+}

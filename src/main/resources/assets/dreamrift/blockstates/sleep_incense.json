@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/sleep_incense"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/sleep_incense_lit"
+    }
+  }
+}

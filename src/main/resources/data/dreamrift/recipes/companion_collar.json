@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "TOT",
+    " T "
+  ],
+  "key": {
+    "T": {
+      "item": "dreamrift:dream_thread"
+    },
+    "O": {
+      "item": "dreamrift:mature_onirite"
+    }
+  },
+  "result": {
+    "item": "dreamrift:companion_collar",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "dreamrift:block/sleep_log"
+    },
+    "axis=z": {
+      "model": "dreamrift:block/sleep_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "dreamrift:block/sleep_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

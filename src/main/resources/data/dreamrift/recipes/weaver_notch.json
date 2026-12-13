@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    {
+      "item": "dreamrift:nightmare_trophy"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:weaver_notch",
+    "count": 1
+  }
+}

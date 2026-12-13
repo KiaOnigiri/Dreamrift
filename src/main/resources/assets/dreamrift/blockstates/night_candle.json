@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/night_candle"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/night_candle_lit"
+    }
+  }
+}

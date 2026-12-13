@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:sleepwalker_spawn_egg"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.abode.title"
+    },
+    "description": {
+      "translate": "book.dreamrift.abode.hint"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/places"
+}

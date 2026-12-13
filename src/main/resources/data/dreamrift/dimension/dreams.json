@@ -1,0 +1,7 @@
+{
+  "type": "dreamrift:dreams",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": { "biome": "dreamrift:dream", "layers": [], "lakes": false, "features": false, "structure_overrides": [] }
+  }
+}

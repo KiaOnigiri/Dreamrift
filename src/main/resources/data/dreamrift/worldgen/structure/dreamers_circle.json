@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "dreamers_circle",
+  "biomes": "#dreamrift:has_structure/dreamers_circle",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

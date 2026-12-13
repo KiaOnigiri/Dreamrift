@@ -1,0 +1,10 @@
+{
+  "property": "calm",
+  "size": "small",
+  "target": "chestplate",
+  "catalysts": [
+    {
+      "item": "dreamrift:sleep_grass"
+    }
+  ]
+}

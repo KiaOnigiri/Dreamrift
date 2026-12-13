@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "dreamrift:block/moon_glass"
+    },
+    "lit=false": {
+      "model": "dreamrift:block/moon_glass_dark"
+    }
+  }
+}

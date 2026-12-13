@@ -1,0 +1,99 @@
+"""Dumps and draws every creature of the mod: python3 tools/preview/all.py <out dir> [names...]"""
+import os, subprocess, sys, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from render import turnaround, strip
+from PIL import Image, ImageDraw
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+TEX = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity')
+P = 'com.windykindy49.dreamrift.'
+M, R, E = P + 'client.model.', P + 'client.render.', P + 'entity.'
+DUMP = os.environ.get('DUMP', '/tmp/claude-0/-home-claude/78362689-b215-5680-b404-1e8a9143f2ee/scratchpad/dream/dump.sh')
+
+# name: (model class, entity class, [textures: main then glowing layers], [pose samples])
+WALK = ['0,0,0,0,0,0', '0,0,20,0,0,0', '0.8,0.7,40,15,5,0', '2.4,0.7,60,-15,0,0', '4.0,0.7,80,0,0,0', '0,0,100,0,0,0.5']
+STEP = ['%.2f,0.8,%d,0,0,0' % (i * 1.18, 200 + i * 5) for i in range(4)]
+SPEC = {
+    'sandman': (M + 'SandmanModel', E + 'SandmanEntity', ['sandman'], ['0,0,60,0,0,0', '0,0,10,0,0,0', '0,0,18,0,0,0', '0,0,26,0,0,0'] + STEP + ['0,0,60,0,0,0.25', '0,0,60,0,0,0.6']),
+    'lost_trader': (M + 'SandmanModel', E + 'SandmanEntity', ['lost_trader'], WALK[:1]),
+    'dream_moth': (M + 'DreamMothModel', E + 'DreamMothEntity', ['dream_moth'], ['0,0,%s,0,0,0' % t for t in (0, 0.7, 1.4, 2.1, 2.8, 3.5, 22.4, 23)]),
+    'drowser': (M + 'DrowserModel', E + 'DrowserEntity', ['drowser', 'drowser_glow'], ['0,0,0,0,0,0', '0,0,25,0,0,0', '0,0,50,0,0,0', '0.5,0.6,75,20,0,0', '0.5,0.6,95,0,0,0;setAttacking=true', '0,0,98,0,0,0']),
+    'sleepless': (M + 'SleeplessModel', E + 'SleeplessEntity', ['sleepless', 'sleepless_eyes'], ['0,0,5,0,0,0', '0,0,30,0,0,0', '0,0,47,0,0,0', '0,0,52,0,0,0'] + STEP + ['0.5,0.5,60,0,0,0;setAttacking=true', '0.5,0.5,64,0,0,0.5']),
+    'nightmare': (M + 'NightmareModel', E + 'NightmareEntity', ['nightmare', 'nightmare_eyes'], ['0,0,0,0,0,0', '0,0,85,0,0,0'] + ['%s;MODE~1' % x for x in STEP] + ['0,0,20,0,0,0;MODE~2', '0,0,20,0,0,0;MODE~0;HELD~true', '0,0,20,0,0,0.2;HELD~false', '0,0,20,0,0,0.6']),
+    'night_terror': (M + 'TerrorModel', E + 'NightTerrorEntity', ['night_terror', 'night_terror_eyes'], ['0,0,0,0,0,0', '0,0,40,0,0,0', '0.5,0.6,60,10,0,0', '0,0,20,0,0,0;STATE~1', '0,0,20,0,0,0;STATE~2', '0,0,20,0,0,0;STATE~3', '0,0,20,0,0,0;STATE~4', '0,0,20,0,0,0;STATE~5', '0,0,20,0,0,0.5;STATE~0']),
+    'wandering_nightmare': (M + 'WandererModel', E + 'WanderingNightmareEntity', ['wandering_nightmare', 'wandering_nightmare_eyes'], ['0,0,0,0,0,0', '0,0,35,0,0,0'] + STEP + ['0,0,20,0,0,0.5', '0.5,0.3,20,0,0,0;WEAK~true']),
+    'great_nightmare': (M + 'WandererModel', E + 'WanderingNightmareEntity', ['great_nightmare', 'great_nightmare_eyes'], WALK[:1]),
+    'dream_eater': (M + 'EaterModel', E + 'DreamEaterEntity', ['dream_eater', 'dream_eater_glow'], ['0,0,0,0,0,0;STATE~1', '0,0,30,25,0,0'] + STEP + ['0,0,20,0,0,0;jawNow:=1;jawBefore:=1', '0,0,20,0,0,0;jawNow:=0;jawBefore:=0;STATE~2', '0,0,20,0,0,0;STATE~0']),
+    'sky_whale': (M + 'SkyWhaleModel', E + 'SkyWhaleEntity', ['sky_whale'], ['0,0,%d,0,0,0' % t for t in (0, 30, 60, 90)] + ['0,0.8,120,0,0,0']),
+    'sky_whale_withered': (M + 'SkyWhaleModel', '-', ['sky_whale_withered'], []),
+    'cloud_sheep': (M + 'CloudSheepModel', '-', ['cloud_sheep'], []),
+    'rag_guardian': (R + 'DreamersRenderers$Doll', E + 'RagGuardianEntity', ['rag_guardian'], ['0,0,0,0,0,0'] + STEP + ['0,0,10,0,0,0;ALARMED~true', '0,0,13,0,0,0']),
+    'woven_guardian': (M + 'Figures$Woven', E + 'WovenGuardianEntity', ['woven_guardian', 'woven_guardian_eyes'], ['0,0,0,0,0,0', '0,0,120,0,0,0'] + STEP + ['0,0,10,0,0,0;ROUSED~true', '0,0,14,0,0,0', '0,0,10,0,0,0.3', '0,0,10,0,0,0.7']),
+    'raft': (R + 'ToolRenderers$Raft', '-', ['raft'], []),
+    'sleepwalker': (M + 'Figures$Sleepwalker', E + 'SleepwalkerEntity', ['sleepwalker'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0;AWAKE~true', '2.0,0.8,14,0,0,0']),
+    'first_dreamer': (M + 'Figures$Elder', '-', ['first_dreamer'], []),
+    'uninvited': (M + 'Figures$Intruder', E + 'UninvitedEntity', ['uninvited'], ['0,0,0,0,0,0;MODE~0;STATE~0', '0,0,30,0,0,0'] + STEP + ['0,0,20,0,0,0;STATE~1', '2.0,0.9,20,0,0,0;STATE~2', '0,0,20,0,0,0;STATE~0;MODE~1', '0,0,20,0,0,0;MODE~2']),
+    'crypt_guard': (M + 'Figures$Guard', E + 'CryptGuardEntity', ['crypt_guard'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0.4', '0,0,10,0,0,0;KNEELING~true']),
+    'passerby': ('player', '-', ['passerby'], []),
+}
+
+def dump(name, out):
+    model, entity, _, samples = SPEC[name]
+    path = os.path.join(out, name + '.json')
+    args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' else [])
+    r = subprocess.run(args, capture_output=True, text=True)
+    err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and l.strip()]
+    if err:
+        print(name, 'stderr:', '\n'.join(err[:12]))
+    lines = [l for l in r.stdout.splitlines() if l.startswith('{"model"')]
+    if lines:
+        open(path, 'w').write(lines[-1])
+    else:
+        print(name, 'NOT DUMPED', r.stdout[-300:])
+    return path
+
+def textures(name, tex=TEX):
+    return [(Image.open(os.path.join(tex, t + '.png')), i > 0) for i, t in enumerate(SPEC[name][2])]
+
+def picture(name, out, tex=TEX, px=5, fresh=False):
+    path = os.path.join(out, name + '.json')
+    if fresh or not os.path.exists(path):
+        dump(name, out)
+    return turnaround(path, textures(name, tex), px=px)
+
+def faces(name, out, tex=TEX, px=8):
+    """Straight on from the front, the side and the back: for looking at a face and at what wraps round."""
+    return turnaround(os.path.join(out, name + '.json'), textures(name, tex), px=px, views=((0, 0), (-90, 0), (180, 0), (-35, 20)))
+
+def poses(name, out, tex=TEX, px=4, fresh=False, **kw):
+    path = os.path.join(out, name + '.json')
+    if fresh or not os.path.exists(path):
+        dump(name, out)
+    return strip(path, textures(name, tex), px=px, **kw)
+
+def sheet(names, out, tex=TEX, px=4, cols=4, fresh=False):
+    ims = []
+    for n in names:
+        i = picture(n, out, tex, px, fresh)
+        k = px
+        while (i.width > 460 or i.height > 300) and k > 1:
+            k -= 1
+            i = picture(n, out, tex, k)
+        ims.append((n, i))
+    cw = max(i.width for _, i in ims) + 8; ch = max(i.height for _, i in ims) + 20
+    rows = (len(ims) + cols - 1) // cols
+    sh = Image.new('RGBA', (cw * cols, ch * rows), (46, 42, 66, 255))
+    d = ImageDraw.Draw(sh)
+    for k, (n, i) in enumerate(ims):
+        x, y = (k % cols) * cw, (k // cols) * ch
+        sh.paste(i, (x + (cw - i.width) // 2, y + 16 + (ch - 20 - i.height) // 2))
+        d.text((x + 6, y + 3), n, fill=(235, 230, 250, 255))
+    return sh
+
+if __name__ == '__main__':
+    out = sys.argv[1]
+    os.makedirs(out, exist_ok=True)
+    names = sys.argv[2:] or list(SPEC)
+    for n in names:
+        dump(n, out)
+    sheet(names, out).save(os.path.join(out, 'sheet.png'))

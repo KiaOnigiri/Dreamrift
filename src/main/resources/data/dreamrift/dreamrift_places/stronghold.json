@@ -1,0 +1,5 @@
+{
+  "template": "place_stronghold",
+  "reward": "stronghold",
+  "structures": "minecraft:stronghold"
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:mature_onirite"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:memory_fastener",
+    "count": 1
+  }
+}

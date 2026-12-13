@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.windykindy49.dreamrift.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BreedMixin",
+    "BrewingGateMixin",
+    "CobwebMixin",
+    "DayRiftMixin",
+    "DreamFleetingMixin",
+    "FishedMixin",
+    "ForgeDamageMixin",
+    "InspirationMixin",
+    "InversionGroundMixin",
+    "InversionMixin",
+    "InversionSneakMixin",
+    "MobSleepMixin",
+    "PlaceMixin",
+    "PotionOnBodyMixin",
+    "QuietHandMixin",
+    "SettingMixin",
+    "TameMixin",
+    "TradeMixin",
+    "UnseenMixin",
+    "VigorMixin"
+  ],
+  "client": [
+    "client.OutlineMixin",
+    "client.OutlineColorMixin",
+    "client.MuffleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

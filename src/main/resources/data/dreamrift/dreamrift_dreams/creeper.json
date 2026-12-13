@@ -1,0 +1,25 @@
+{
+  "entities": [
+    "minecraft:creeper"
+  ],
+  "radius": 9,
+  "ground": "minecraft:grass_block",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:grass",
+      "chance": 0.2
+    },
+    {
+      "block": "minecraft:green_wool",
+      "chance": 0.03
+    }
+  ],
+  "log": "minecraft:birch_log",
+  "leaves": "minecraft:birch_leaves",
+  "trees": 2,
+  "motes": 12,
+  "shades": 2,
+  "shade": "minecraft:cat",
+  "dark": true
+}

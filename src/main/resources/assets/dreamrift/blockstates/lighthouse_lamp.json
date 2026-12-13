@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/lighthouse_lamp"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/lighthouse_lamp_lit"
+    }
+  }
+}

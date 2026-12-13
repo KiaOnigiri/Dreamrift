@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "dreamrift:block/music_box_side",
+    "lid": "dreamrift:block/music_box_lid",
+    "inside": "dreamrift:block/music_box_inside",
+    "gold": "minecraft:block/gold_block",
+    "dancer": "minecraft:block/white_wool",
+    "particle": "dreamrift:block/music_box_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#inside"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        11
+      ],
+      "to": [
+        13,
+        11,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lid"
+        },
+        "south": {
+          "texture": "#lid"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        6
+      ],
+      "to": [
+        11,
+        6.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        5,
+        8.5
+      ],
+      "to": [
+        8.5,
+        9,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dancer"
+        },
+        "south": {
+          "texture": "#dancer"
+        },
+        "east": {
+          "texture": "#dancer"
+        },
+        "west": {
+          "texture": "#dancer"
+        },
+        "up": {
+          "texture": "#dancer"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

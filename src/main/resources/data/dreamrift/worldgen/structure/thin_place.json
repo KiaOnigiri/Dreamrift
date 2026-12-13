@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "thin_place",
+  "biomes": "#dreamrift:has_structure/thin_place",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

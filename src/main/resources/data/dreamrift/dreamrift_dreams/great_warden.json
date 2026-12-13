@@ -1,0 +1,21 @@
+{
+  "group": "great",
+  "radius": 12,
+  "ground": "minecraft:sculk",
+  "soil": "minecraft:deepslate",
+  "pillar": "minecraft:deepslate_tiles",
+  "pillars": 9,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:sculk_catalyst",
+      "chance": 0.01
+    },
+    {
+      "block": "minecraft:gray_wool",
+      "chance": 0.04
+    }
+  ],
+  "motes": 16,
+  "dark": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "DSD",
+    " S "
+  ],
+  "key": {
+    "T": {
+      "item": "dreamrift:tangled_thread"
+    },
+    "D": {
+      "tag": "dreamrift:dreams"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "dreamrift:dream_spindle",
+    "count": 1
+  }
+}

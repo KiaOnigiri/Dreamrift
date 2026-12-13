@@ -1,0 +1,6 @@
+{
+  "template": "place_ship",
+  "reward": "ship",
+  "structures": "#minecraft:shipwreck",
+  "rule": "mire"
+}

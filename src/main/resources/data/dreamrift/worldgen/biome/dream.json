@@ -1,0 +1,9 @@
+{
+  "has_precipitation": false, "temperature": 0.5, "downfall": 0.0,
+  "effects": {
+    "sky_color": 1250359, "fog_color": 1710890, "water_color": 9399779, "water_fog_color": 3944831,
+    "grass_color": 9423551, "foliage_color": 10276562,
+    "particle": { "options": { "type": "dreamrift:dream_dust" }, "probability": 0.0018 }
+  },
+  "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": []
+}

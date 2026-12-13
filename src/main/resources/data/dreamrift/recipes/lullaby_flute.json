@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " BS",
+    " B ",
+    "D  "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bamboo"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "D": {
+      "tag": "dreamrift:dreams"
+    }
+  },
+  "result": {
+    "item": "dreamrift:lullaby_flute",
+    "count": 1
+  }
+}

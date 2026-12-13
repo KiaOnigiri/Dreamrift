@@ -1,0 +1,20 @@
+{
+  "group": "place",
+  "radius": 12,
+  "ground": "minecraft:end_stone_bricks",
+  "soil": "minecraft:end_stone",
+  "pillar": "minecraft:purpur_pillar",
+  "pillars": 8,
+  "pillar_height": 6,
+  "scatter": [
+    {
+      "block": "minecraft:end_rod",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:purpur_block",
+      "chance": 0.04
+    }
+  ],
+  "motes": 14
+}

@@ -1,0 +1,16 @@
+{
+  "entities": [
+    "minecraft:polar_bear",
+    "minecraft:snow_golem"
+  ],
+  "radius": 9,
+  "ground": "minecraft:snow_block",
+  "soil": "minecraft:packed_ice",
+  "pillar": "minecraft:blue_ice",
+  "pillars": 5,
+  "pillar_height": 3,
+  "log": "minecraft:spruce_log",
+  "leaves": "minecraft:spruce_leaves",
+  "trees": 2,
+  "motes": 6
+}

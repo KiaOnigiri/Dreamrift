@@ -1,0 +1,123 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "string": "minecraft:block/white_wool",
+    "ring": "dreamrift:block/mobile_ring",
+    "charms": "dreamrift:block/mobile_charms_lit",
+    "particle": "dreamrift:block/mobile_ring"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        12,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#string"
+        },
+        "south": {
+          "texture": "#string"
+        },
+        "east": {
+          "texture": "#string"
+        },
+        "west": {
+          "texture": "#string"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        11.9,
+        3
+      ],
+      "to": [
+        13,
+        12,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ring"
+        },
+        "down": {
+          "texture": "#ring"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        7.95
+      ],
+      "to": [
+        13,
+        12,
+        8.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#charms",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#charms",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.95,
+        3,
+        3
+      ],
+      "to": [
+        8.05,
+        12,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#charms",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#charms",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false
+}

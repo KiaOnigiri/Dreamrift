@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:sleep_log"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:nightmare_trophy"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 16
+    }
+  ],
+  "result": {
+    "item": "dreamrift:guardian_post",
+    "count": 1
+  },
+  "time": 200
+}

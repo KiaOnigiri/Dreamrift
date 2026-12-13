@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "dreamrift:block/dream_flame"
+    },
+    "lit=false": {
+      "model": "dreamrift:block/dream_flame_out"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:dream_catcher"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dreamer_amulet",
+    "count": 1
+  }
+}

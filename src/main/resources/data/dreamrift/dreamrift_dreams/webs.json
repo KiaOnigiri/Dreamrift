@@ -1,0 +1,23 @@
+{
+  "entities": [
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:silverfish"
+  ],
+  "radius": 9,
+  "ground": "minecraft:stone",
+  "soil": "minecraft:deepslate",
+  "pillar": "minecraft:oak_log",
+  "pillars": 4,
+  "pillar_height": 4,
+  "scatter": [
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.12
+    }
+  ],
+  "motes": 12,
+  "shades": 1,
+  "shade": "minecraft:wolf",
+  "dark": true
+}

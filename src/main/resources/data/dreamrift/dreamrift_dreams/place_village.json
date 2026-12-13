@@ -1,0 +1,28 @@
+{
+  "group": "place",
+  "radius": 11,
+  "ground": "minecraft:grass_block",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:hay_block",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:lantern",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:poppy",
+      "chance": 0.05
+    },
+    {
+      "block": "minecraft:cornflower",
+      "chance": 0.04
+    }
+  ],
+  "log": "minecraft:oak_log",
+  "leaves": "minecraft:oak_leaves",
+  "trees": 2,
+  "motes": 8
+}

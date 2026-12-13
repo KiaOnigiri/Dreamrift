@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/dreamstone"
+      },
+      {
+        "model": "dreamrift:block/dreamstone_1"
+      },
+      {
+        "model": "dreamrift:block/dreamstone_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:dreamstone"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "dreamrift:dreams"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dreamer_chalk",
+    "count": 1
+  },
+  "time": 60
+}

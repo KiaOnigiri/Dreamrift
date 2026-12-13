@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "kind=0,full=true": {
+      "model": "dreamrift:block/lost_heap_0"
+    },
+    "kind=0,full=false": {
+      "model": "dreamrift:block/lost_heap_0_empty"
+    },
+    "kind=1,full=true": {
+      "model": "dreamrift:block/lost_heap_1"
+    },
+    "kind=1,full=false": {
+      "model": "dreamrift:block/lost_heap_1_empty"
+    },
+    "kind=2,full=true": {
+      "model": "dreamrift:block/lost_heap_2"
+    },
+    "kind=2,full=false": {
+      "model": "dreamrift:block/lost_heap_2_empty"
+    },
+    "kind=3,full=true": {
+      "model": "dreamrift:block/lost_heap_3"
+    },
+    "kind=3,full=false": {
+      "model": "dreamrift:block/lost_heap_3_empty"
+    }
+  }
+}

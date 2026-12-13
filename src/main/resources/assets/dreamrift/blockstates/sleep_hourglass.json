@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "setting=0": {
+      "model": "dreamrift:block/sleep_hourglass_0"
+    },
+    "setting=1": {
+      "model": "dreamrift:block/sleep_hourglass_1"
+    },
+    "setting=2": {
+      "model": "dreamrift:block/sleep_hourglass_2"
+    },
+    "setting=3": {
+      "model": "dreamrift:block/sleep_hourglass_3"
+    }
+  }
+}

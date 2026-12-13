@@ -1,0 +1,30 @@
+{
+  "entities": [
+    "minecraft:cat",
+    "minecraft:ocelot",
+    "minecraft:parrot",
+    "minecraft:panda",
+    "minecraft:frog"
+  ],
+  "radius": 9,
+  "ground": "minecraft:moss_block",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:fern",
+      "chance": 0.18
+    },
+    {
+      "block": "minecraft:melon",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:azalea",
+      "chance": 0.04
+    }
+  ],
+  "log": "minecraft:jungle_log",
+  "leaves": "minecraft:jungle_leaves",
+  "trees": 4,
+  "motes": 7
+}

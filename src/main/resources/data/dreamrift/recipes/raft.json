@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:sleep_log"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:cloud_wool"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:raft",
+    "count": 1
+  },
+  "time": 120
+}

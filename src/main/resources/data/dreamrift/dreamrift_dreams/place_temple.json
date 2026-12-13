@@ -1,0 +1,24 @@
+{
+  "group": "place",
+  "radius": 10,
+  "ground": "minecraft:sandstone",
+  "soil": "minecraft:sand",
+  "pillar": "minecraft:chiseled_sandstone",
+  "pillars": 8,
+  "pillar_height": 4,
+  "scatter": [
+    {
+      "block": "minecraft:orange_terracotta",
+      "chance": 0.04
+    },
+    {
+      "block": "minecraft:dead_bush",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:torch",
+      "chance": 0.02
+    }
+  ],
+  "motes": 8
+}

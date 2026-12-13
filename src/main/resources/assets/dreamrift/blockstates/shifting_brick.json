@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "solid=true": {
+      "model": "dreamrift:block/shifting_brick"
+    },
+    "solid=false": {
+      "model": "dreamrift:block/shifting_brick_open"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "open=false": [
+      {
+        "model": "dreamrift:block/dreamstone"
+      },
+      {
+        "model": "dreamrift:block/dreamstone_1"
+      },
+      {
+        "model": "dreamrift:block/dreamstone_2"
+      }
+    ],
+    "open=true": {
+      "model": "dreamrift:block/false_floor_open"
+    }
+  }
+}

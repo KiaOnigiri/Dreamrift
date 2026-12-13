@@ -1,0 +1,11 @@
+{
+  "property": "loyalty",
+  "size": "big",
+  "target": "any",
+  "catalysts": [
+    {
+      "item": "dreamrift:mature_onirite"
+    }
+  ],
+  "vial": 16
+}

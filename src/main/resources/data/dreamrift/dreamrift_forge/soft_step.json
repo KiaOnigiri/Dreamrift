@@ -1,0 +1,13 @@
+{
+  "property": "soft_step",
+  "size": "small",
+  "target": "boots",
+  "catalysts": [
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "dreamrift:dream_pollen"
+    }
+  ]
+}

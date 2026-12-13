@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "revealed=false": {
+      "model": "dreamrift:block/dreamstone"
+    },
+    "revealed=true": {
+      "model": "dreamrift:block/plane_cache"
+    }
+  }
+}

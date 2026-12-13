@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PP",
+    "DD"
+  ],
+  "key": {
+    "P": {
+      "item": "dreamrift:sleep_planks"
+    },
+    "D": {
+      "tag": "dreamrift:dreams"
+    }
+  },
+  "result": {
+    "item": "dreamrift:dreamer_workbench",
+    "count": 1
+  }
+}

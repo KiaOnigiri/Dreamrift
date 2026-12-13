@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PNP",
+    " L "
+  ],
+  "key": {
+    "P": {
+      "item": "dreamrift:sleep_planks"
+    },
+    "N": {
+      "item": "minecraft:paper"
+    },
+    "L": {
+      "item": "dreamrift:sleep_log"
+    }
+  },
+  "result": {
+    "item": "dreamrift:order_board",
+    "count": 1
+  }
+}

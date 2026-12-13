@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:dream_vial",
+    "dreamrift:nightmare_seed",
+    "dreamrift:dream_spindle",
+    "dreamrift:dreamer_needle",
+    "dreamrift:raw_onirite",
+    "dreamrift:mature_onirite",
+    "dreamrift:reinforced_onirite",
+    "dreamrift:dream_key",
+    "dreamrift:dreamer_amulet",
+    "dreamrift:sleep_thread",
+    "dreamrift:viewing_mirror",
+    "dreamrift:moon_compass",
+    "dreamrift:memory_fastener",
+    "dreamrift:dream_globe",
+    "dreamrift:companion_collar",
+    "dreamrift:eater_fang",
+    "dreamrift:dream_anchor",
+    "dreamrift:dream_loom",
+    "dreamrift:dream_flask"
+  ]
+}

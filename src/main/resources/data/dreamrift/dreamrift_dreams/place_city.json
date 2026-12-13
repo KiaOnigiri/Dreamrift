@@ -1,0 +1,21 @@
+{
+  "group": "place",
+  "radius": 12,
+  "ground": "minecraft:deepslate_tiles",
+  "soil": "minecraft:deepslate",
+  "pillar": "minecraft:polished_deepslate",
+  "pillars": 10,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:gray_wool",
+      "chance": 0.05
+    },
+    {
+      "block": "minecraft:candle",
+      "chance": 0.03
+    }
+  ],
+  "motes": 10,
+  "dark": true
+}

@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:tangled_thread"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "dreamrift:dreams"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_thread",
+    "count": 2
+  },
+  "time": 120
+}

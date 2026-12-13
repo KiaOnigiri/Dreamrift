@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OCO",
+    " T "
+  ],
+  "key": {
+    "O": {
+      "item": "dreamrift:mature_onirite"
+    },
+    "C": {
+      "item": "dreamrift:sleep_core"
+    },
+    "T": {
+      "item": "minecraft:smithing_table"
+    }
+  },
+  "result": {
+    "item": "dreamrift:oniric_forge",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:stone_bed",
+    "dreamrift:dreamstone",
+    "dreamrift:alarm_clock",
+    "dreamrift:moth_lantern",
+    "dreamrift:dream_lode",
+    "dreamrift:moon_basin",
+    "dreamrift:dream_still",
+    "dreamrift:bed_leash",
+    "dreamrift:night_light",
+    "dreamrift:sleep_trap",
+    "dreamrift:terror_trophy",
+    "dreamrift:shifting_brick",
+    "dreamrift:onirite_ore",
+    "dreamrift:rain_well",
+    "dreamrift:plane_cache",
+    "dreamrift:oniric_forge",
+    "dreamrift:gnawed_dreamstone",
+    "dreamrift:eater_trophy",
+    "dreamrift:belly_seam",
+    "dreamrift:dream_anchor",
+    "dreamrift:false_floor"
+  ]
+}

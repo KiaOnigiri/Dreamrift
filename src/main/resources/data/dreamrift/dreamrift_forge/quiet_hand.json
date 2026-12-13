@@ -1,0 +1,10 @@
+{
+  "property": "quiet_hand",
+  "size": "small",
+  "target": "digger",
+  "catalysts": [
+    {
+      "item": "dreamrift:sleep_grass"
+    }
+  ]
+}

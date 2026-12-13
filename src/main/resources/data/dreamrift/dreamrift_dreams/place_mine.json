@@ -1,0 +1,28 @@
+{
+  "group": "place",
+  "radius": 10,
+  "ground": "minecraft:stone",
+  "soil": "minecraft:deepslate",
+  "pillar": "minecraft:oak_fence",
+  "pillars": 10,
+  "pillar_height": 3,
+  "scatter": [
+    {
+      "block": "minecraft:rail",
+      "chance": 0.06
+    },
+    {
+      "block": "minecraft:torch",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:raw_iron_block",
+      "chance": 0.01
+    }
+  ],
+  "motes": 8
+}

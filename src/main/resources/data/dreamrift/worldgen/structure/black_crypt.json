@@ -1,0 +1,8 @@
+{
+  "type": "dreamrift:built",
+  "kind": "black_crypt",
+  "biomes": "#dreamrift:has_structure/black_crypt",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

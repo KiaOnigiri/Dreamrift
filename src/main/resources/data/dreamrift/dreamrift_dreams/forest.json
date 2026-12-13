@@ -1,0 +1,25 @@
+{
+  "entities": [
+    "minecraft:wolf",
+    "minecraft:fox",
+    "minecraft:rabbit",
+    "minecraft:bee"
+  ],
+  "radius": 10,
+  "ground": "minecraft:podzol",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:fern",
+      "chance": 0.2
+    },
+    {
+      "block": "minecraft:brown_mushroom",
+      "chance": 0.04
+    }
+  ],
+  "log": "minecraft:spruce_log",
+  "leaves": "minecraft:spruce_leaves",
+  "trees": 5,
+  "motes": 7
+}

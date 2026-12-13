@@ -1,0 +1,13 @@
+{
+  "property": "air_step",
+  "size": "big",
+  "target": "boots",
+  "catalysts": [
+    {
+      "item": "dreamrift:cloud_wool"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    }
+  ]
+}

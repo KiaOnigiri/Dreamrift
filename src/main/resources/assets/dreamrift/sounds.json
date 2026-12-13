@@ -1,0 +1,1167 @@
+{
+  "entity.dream_moth.flutter": {
+    "subtitle": "subtitles.dreamrift.entity.dream_moth.flutter",
+    "sounds": [
+      "dreamrift:moth_flutter1",
+      "dreamrift:moth_flutter2"
+    ]
+  },
+  "entity.dream_moth.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.dream_moth.hurt",
+    "sounds": [
+      "dreamrift:moth_hurt"
+    ]
+  },
+  "entity.drowser.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.drowser.ambient",
+    "sounds": [
+      "dreamrift:drowser_ambient1",
+      "dreamrift:drowser_ambient2"
+    ]
+  },
+  "entity.drowser.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.drowser.hurt",
+    "sounds": [
+      "dreamrift:drowser_hurt"
+    ]
+  },
+  "entity.drowser.sand": {
+    "subtitle": "subtitles.dreamrift.entity.drowser.sand",
+    "sounds": [
+      "dreamrift:sand_throw"
+    ]
+  },
+  "entity.sleepless.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.ambient",
+    "sounds": [
+      "dreamrift:sleepless_ambient1",
+      "dreamrift:sleepless_ambient2"
+    ]
+  },
+  "entity.sleepless.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.hurt",
+    "sounds": [
+      "dreamrift:sleepless_hurt"
+    ]
+  },
+  "entity.sleepless.death": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.death",
+    "sounds": [
+      "dreamrift:sleepless_death"
+    ]
+  },
+  "entity.sleepless.wake": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.wake",
+    "sounds": [
+      "dreamrift:sleepless_wake"
+    ]
+  },
+  "dream.fall_asleep": {
+    "subtitle": "subtitles.dreamrift.dream.fall_asleep",
+    "sounds": [
+      "dreamrift:fall_asleep"
+    ]
+  },
+  "dream.wake_up": {
+    "subtitle": "subtitles.dreamrift.dream.wake_up",
+    "sounds": [
+      "dreamrift:wake_up"
+    ]
+  },
+  "dream.wake_shock": {
+    "subtitle": "subtitles.dreamrift.dream.wake_shock",
+    "sounds": [
+      "dreamrift:wake_shock"
+    ]
+  },
+  "dream.collect": {
+    "subtitle": "subtitles.dreamrift.dream.collect",
+    "sounds": [
+      "dreamrift:collect1",
+      "dreamrift:collect2",
+      "dreamrift:collect3"
+    ]
+  },
+  "item.dream_vial.fill": {
+    "subtitle": "subtitles.dreamrift.item.dream_vial.fill",
+    "sounds": [
+      "dreamrift:vial_fill"
+    ]
+  },
+  "item.dream_vial.pour": {
+    "subtitle": "subtitles.dreamrift.item.dream_vial.pour",
+    "sounds": [
+      "dreamrift:vial_pour"
+    ]
+  },
+  "item.sleepy_sand.throw": {
+    "subtitle": "subtitles.dreamrift.item.sleepy_sand.throw",
+    "sounds": [
+      "dreamrift:sand_throw"
+    ]
+  },
+  "item.sleepy_sand.burst": {
+    "subtitle": "subtitles.dreamrift.item.sleepy_sand.burst",
+    "sounds": [
+      "dreamrift:sand_burst"
+    ]
+  },
+  "item.hand_bell.ring": {
+    "subtitle": "subtitles.dreamrift.item.hand_bell.ring",
+    "sounds": [
+      "dreamrift:bell_ring"
+    ]
+  },
+  "item.moth_net.swing": {
+    "subtitle": "subtitles.dreamrift.item.moth_net.swing",
+    "sounds": [
+      "dreamrift:net_swing"
+    ]
+  },
+  "item.moth_net.catch": {
+    "subtitle": "subtitles.dreamrift.item.moth_net.catch",
+    "sounds": [
+      "dreamrift:net_catch"
+    ]
+  },
+  "item.sonnik.page": {
+    "subtitle": "subtitles.dreamrift.item.sonnik.page",
+    "sounds": [
+      "dreamrift:page1",
+      "dreamrift:page2"
+    ]
+  },
+  "block.headboard.hum": {
+    "subtitle": "subtitles.dreamrift.block.headboard.hum",
+    "sounds": [
+      "dreamrift:headboard_hum"
+    ]
+  },
+  "block.alarm_clock.ring": {
+    "subtitle": "subtitles.dreamrift.block.alarm_clock.ring",
+    "sounds": [
+      "dreamrift:alarm_ring"
+    ]
+  },
+  "block.sleep_hourglass.turn": {
+    "subtitle": "subtitles.dreamrift.block.sleep_hourglass.turn",
+    "sounds": [
+      "dreamrift:hourglass_turn"
+    ]
+  },
+  "music.lullaby": {
+    "subtitle": "subtitles.dreamrift.music.lullaby",
+    "sounds": [
+      {
+        "name": "dreamrift:lullaby",
+        "stream": true
+      }
+    ]
+  },
+  "music.lullaby_broken": {
+    "subtitle": "subtitles.dreamrift.music.lullaby_broken",
+    "sounds": [
+      {
+        "name": "dreamrift:lullaby_broken",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.dream": {
+    "subtitle": "subtitles.dreamrift.ambient.dream",
+    "sounds": [
+      {
+        "name": "dreamrift:dream_ambient",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.edge": {
+    "subtitle": "subtitles.dreamrift.ambient.edge",
+    "sounds": [
+      "dreamrift:edge_hum"
+    ]
+  },
+  "entity.shade.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.shade.ambient",
+    "sounds": [
+      "dreamrift:shade_ambient1",
+      "dreamrift:shade_ambient2"
+    ]
+  },
+  "entity.shade.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.shade.hurt",
+    "sounds": [
+      "dreamrift:shade_hurt"
+    ]
+  },
+  "entity.shade.death": {
+    "subtitle": "subtitles.dreamrift.entity.shade.death",
+    "sounds": [
+      "dreamrift:shade_death"
+    ]
+  },
+  "block.spinning_wheel.spin": {
+    "subtitle": "subtitles.dreamrift.block.spinning_wheel.spin",
+    "sounds": [
+      "dreamrift:wheel_spin"
+    ]
+  },
+  "block.dream_still.bubble": {
+    "subtitle": "subtitles.dreamrift.block.dream_still.bubble",
+    "sounds": [
+      "dreamrift:still_bubble1",
+      "dreamrift:still_bubble2"
+    ]
+  },
+  "block.station.done": {
+    "subtitle": "subtitles.dreamrift.block.station.done",
+    "sounds": [
+      "dreamrift:station_done"
+    ]
+  },
+  "block.moon_basin.fill": {
+    "subtitle": "subtitles.dreamrift.block.moon_basin.fill",
+    "sounds": [
+      "dreamrift:basin_fill"
+    ]
+  },
+  "block.music_box.play": {
+    "subtitle": "subtitles.dreamrift.block.music_box.play",
+    "sounds": [
+      {
+        "name": "dreamrift:music_box",
+        "stream": true
+      }
+    ]
+  },
+  "block.wind_chimes.ring": {
+    "subtitle": "subtitles.dreamrift.block.wind_chimes.ring",
+    "sounds": [
+      "dreamrift:wind_chimes1",
+      "dreamrift:wind_chimes2"
+    ]
+  },
+  "item.lullaby_flute.play": {
+    "subtitle": "subtitles.dreamrift.item.lullaby_flute.play",
+    "sounds": [
+      "dreamrift:flute"
+    ]
+  },
+  "item.nightmare_seed.plant": {
+    "subtitle": "subtitles.dreamrift.item.nightmare_seed.plant",
+    "sounds": [
+      "dreamrift:seed_plant"
+    ]
+  },
+  "entity.nightmare.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.ambient",
+    "sounds": [
+      "dreamrift:nightmare_ambient1",
+      "dreamrift:nightmare_ambient2"
+    ]
+  },
+  "entity.nightmare.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.hurt",
+    "sounds": [
+      "dreamrift:nightmare_hurt"
+    ]
+  },
+  "entity.nightmare.death": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.death",
+    "sounds": [
+      "dreamrift:nightmare_death"
+    ]
+  },
+  "entity.nightmare.strike": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.strike",
+    "sounds": [
+      "dreamrift:nightmare_strike"
+    ]
+  },
+  "entity.nightmare.lunge": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.lunge",
+    "sounds": [
+      "dreamrift:nightmare_lunge"
+    ]
+  },
+  "entity.nightmare.fade": {
+    "subtitle": "subtitles.dreamrift.entity.nightmare.fade",
+    "sounds": [
+      "dreamrift:nightmare_fade"
+    ]
+  },
+  "dream.nightmare_solved": {
+    "subtitle": "subtitles.dreamrift.dream.nightmare_solved",
+    "sounds": [
+      "dreamrift:nightmare_solved"
+    ]
+  },
+  "dream.clock_strike": {
+    "subtitle": "subtitles.dreamrift.dream.clock_strike",
+    "sounds": [
+      "dreamrift:clock_strike"
+    ]
+  },
+  "ambient.nightmare": {
+    "subtitle": "subtitles.dreamrift.ambient.nightmare",
+    "sounds": [
+      {
+        "name": "dreamrift:nightmare_loop",
+        "stream": true
+      }
+    ]
+  },
+  "block.crypt_seal.open": {
+    "subtitle": "subtitles.dreamrift.block.crypt_seal.open",
+    "sounds": [
+      "dreamrift:seal_open"
+    ]
+  },
+  "block.light.dies": {
+    "subtitle": "subtitles.dreamrift.block.light.dies",
+    "sounds": [
+      "dreamrift:light_dies1",
+      "dreamrift:light_dies2"
+    ]
+  },
+  "entity.night_terror.summon": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.summon",
+    "sounds": [
+      "dreamrift:terror_summon"
+    ]
+  },
+  "entity.night_terror.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.ambient",
+    "sounds": [
+      "dreamrift:terror_ambient1",
+      "dreamrift:terror_ambient2"
+    ]
+  },
+  "entity.night_terror.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.hurt",
+    "sounds": [
+      "dreamrift:terror_hurt"
+    ]
+  },
+  "entity.night_terror.death": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.death",
+    "sounds": [
+      "dreamrift:terror_death"
+    ]
+  },
+  "entity.night_terror.lull": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.lull",
+    "sounds": [
+      "dreamrift:terror_lull"
+    ]
+  },
+  "entity.night_terror.veil": {
+    "subtitle": "subtitles.dreamrift.entity.night_terror.veil",
+    "sounds": [
+      "dreamrift:terror_veil"
+    ]
+  },
+  "entity.crypt_guard.alert": {
+    "subtitle": "subtitles.dreamrift.entity.crypt_guard.alert",
+    "sounds": [
+      "dreamrift:guard_alert"
+    ]
+  },
+  "entity.sandman.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.sandman.ambient",
+    "sounds": [
+      "dreamrift:sandman_ambient1",
+      "dreamrift:sandman_ambient2"
+    ]
+  },
+  "entity.sandman.leave": {
+    "subtitle": "subtitles.dreamrift.entity.sandman.leave",
+    "sounds": [
+      "dreamrift:sandman_leave"
+    ]
+  },
+  "dream.edge_tear": {
+    "subtitle": "subtitles.dreamrift.dream.edge_tear",
+    "sounds": [
+      "dreamrift:edge_tear1",
+      "dreamrift:edge_tear2"
+    ]
+  },
+  "dream.rift_pass": {
+    "subtitle": "subtitles.dreamrift.dream.rift_pass",
+    "sounds": [
+      "dreamrift:rift_pass"
+    ]
+  },
+  "ambient.rift": {
+    "subtitle": "subtitles.dreamrift.ambient.rift",
+    "sounds": [
+      "dreamrift:rift_hum"
+    ]
+  },
+  "ambient.rift_ragged": {
+    "subtitle": "subtitles.dreamrift.ambient.rift_ragged",
+    "sounds": [
+      "dreamrift:rift_ragged"
+    ]
+  },
+  "ambient.plane": {
+    "subtitle": "subtitles.dreamrift.ambient.plane",
+    "sounds": [
+      {
+        "name": "dreamrift:plane_ambient",
+        "stream": true
+      }
+    ]
+  },
+  "music.plane_bells": {
+    "subtitle": "subtitles.dreamrift.music.plane_bells",
+    "sounds": [
+      "dreamrift:plane_bells1",
+      "dreamrift:plane_bells2",
+      "dreamrift:plane_bells3"
+    ]
+  },
+  "entity.dream_firefly.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.dream_firefly.ambient",
+    "sounds": [
+      "dreamrift:firefly_chime1",
+      "dreamrift:firefly_chime2"
+    ]
+  },
+  "entity.passerby.melt": {
+    "subtitle": "subtitles.dreamrift.entity.passerby.melt",
+    "sounds": [
+      "dreamrift:passerby_melt"
+    ]
+  },
+  "entity.wandering_nightmare.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.wandering_nightmare.ambient",
+    "sounds": [
+      "dreamrift:wanderer_ambient1",
+      "dreamrift:wanderer_ambient2"
+    ]
+  },
+  "entity.wandering_nightmare.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.wandering_nightmare.hurt",
+    "sounds": [
+      "dreamrift:wanderer_hurt"
+    ]
+  },
+  "entity.wandering_nightmare.death": {
+    "subtitle": "subtitles.dreamrift.entity.wandering_nightmare.death",
+    "sounds": [
+      "dreamrift:wanderer_death"
+    ]
+  },
+  "entity.wandering_nightmare.bite": {
+    "subtitle": "subtitles.dreamrift.entity.wandering_nightmare.bite",
+    "sounds": [
+      "dreamrift:wanderer_bite"
+    ]
+  },
+  "entity.sky_whale.song": {
+    "subtitle": "subtitles.dreamrift.entity.sky_whale.song",
+    "sounds": [
+      "dreamrift:whale_song"
+    ]
+  },
+  "entity.lost_dream.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.lost_dream.ambient",
+    "sounds": [
+      "dreamrift:lost_dream_ambient"
+    ]
+  },
+  "entity.lost_dream.follow": {
+    "subtitle": "subtitles.dreamrift.entity.lost_dream.follow",
+    "sounds": [
+      "dreamrift:lost_dream_follow"
+    ]
+  },
+  "entity.lost_dream.home": {
+    "subtitle": "subtitles.dreamrift.entity.lost_dream.home",
+    "sounds": [
+      "dreamrift:lost_dream_home"
+    ]
+  },
+  "dream.order_done": {
+    "subtitle": "subtitles.dreamrift.dream.order_done",
+    "sounds": [
+      "dreamrift:order_done"
+    ]
+  },
+  "dream.stranger": {
+    "subtitle": "subtitles.dreamrift.dream.stranger",
+    "sounds": [
+      "dreamrift:stranger"
+    ]
+  },
+  "ambient.memory_shard": {
+    "subtitle": "subtitles.dreamrift.ambient.memory_shard",
+    "sounds": [
+      "dreamrift:shard_ring1",
+      "dreamrift:shard_ring2"
+    ]
+  },
+  "dream.shard_take": {
+    "subtitle": "subtitles.dreamrift.dream.shard_take",
+    "sounds": [
+      "dreamrift:shard_take"
+    ]
+  },
+  "dream.thread_tie": {
+    "subtitle": "subtitles.dreamrift.dream.thread_tie",
+    "sounds": [
+      "dreamrift:thread_tie"
+    ]
+  },
+  "dream.watched": {
+    "subtitle": "subtitles.dreamrift.dream.watched",
+    "sounds": [
+      "dreamrift:watched1",
+      "dreamrift:watched2"
+    ]
+  },
+  "block.dream_catcher.tremble": {
+    "subtitle": "subtitles.dreamrift.block.dream_catcher.tremble",
+    "sounds": [
+      "dreamrift:catcher_tremble"
+    ]
+  },
+  "entity.rag_guardian.jingle": {
+    "subtitle": "subtitles.dreamrift.entity.rag_guardian.jingle",
+    "sounds": [
+      "dreamrift:rag_jingle1",
+      "dreamrift:rag_jingle2"
+    ]
+  },
+  "block.dream_mail.drop": {
+    "subtitle": "subtitles.dreamrift.block.dream_mail.drop",
+    "sounds": [
+      "dreamrift:mail_drop"
+    ]
+  },
+  "block.dreamer_workbench.work": {
+    "subtitle": "subtitles.dreamrift.block.dreamer_workbench.work",
+    "sounds": [
+      "dreamrift:workbench_tap1",
+      "dreamrift:workbench_tap2"
+    ]
+  },
+  "item.dreamer_chalk.draw": {
+    "subtitle": "subtitles.dreamrift.item.dreamer_chalk.draw",
+    "sounds": [
+      "dreamrift:chalk_draw1",
+      "dreamrift:chalk_draw2"
+    ]
+  },
+  "item.interpreter_monocle.look": {
+    "subtitle": "subtitles.dreamrift.item.interpreter_monocle.look",
+    "sounds": [
+      "dreamrift:monocle_look"
+    ]
+  },
+  "item.moon_lantern.reveal": {
+    "subtitle": "subtitles.dreamrift.item.moon_lantern.reveal",
+    "sounds": [
+      "dreamrift:lantern_reveal"
+    ]
+  },
+  "item.moon_spool.weave": {
+    "subtitle": "subtitles.dreamrift.item.moon_spool.weave",
+    "sounds": [
+      "dreamrift:spool_weave"
+    ]
+  },
+  "item.dreamer_rod.cast": {
+    "subtitle": "subtitles.dreamrift.item.dreamer_rod.cast",
+    "sounds": [
+      "dreamrift:rod_cast"
+    ]
+  },
+  "item.dreamer_rod.bite": {
+    "subtitle": "subtitles.dreamrift.item.dreamer_rod.bite",
+    "sounds": [
+      "dreamrift:rod_bite"
+    ]
+  },
+  "item.dreamer_rod.catch": {
+    "subtitle": "subtitles.dreamrift.item.dreamer_rod.catch",
+    "sounds": [
+      "dreamrift:rod_catch"
+    ]
+  },
+  "block.plane_cache.open": {
+    "subtitle": "subtitles.dreamrift.block.plane_cache.open",
+    "sounds": [
+      "dreamrift:cache_open"
+    ]
+  },
+  "block.waypost.set": {
+    "subtitle": "subtitles.dreamrift.block.waypost.set",
+    "sounds": [
+      "dreamrift:waypost_set"
+    ]
+  },
+  "dream.rapids_start": {
+    "subtitle": "subtitles.dreamrift.dream.rapids_start",
+    "sounds": [
+      "dreamrift:rapids_start"
+    ]
+  },
+  "dream.rapids_finish": {
+    "subtitle": "subtitles.dreamrift.dream.rapids_finish",
+    "sounds": [
+      "dreamrift:rapids_finish"
+    ]
+  },
+  "block.twin_chest.open": {
+    "subtitle": "subtitles.dreamrift.block.twin_chest.open",
+    "sounds": [
+      "dreamrift:twin_open"
+    ]
+  },
+  "item.memory_fastener.set": {
+    "subtitle": "subtitles.dreamrift.item.memory_fastener.set",
+    "sounds": [
+      "dreamrift:fastener_set"
+    ]
+  },
+  "item.dream_globe.capture": {
+    "subtitle": "subtitles.dreamrift.item.dream_globe.capture",
+    "sounds": [
+      "dreamrift:globe_capture"
+    ]
+  },
+  "block.oniric_forge.notch": {
+    "subtitle": "subtitles.dreamrift.block.oniric_forge.notch",
+    "sounds": [
+      "dreamrift:forge_notch"
+    ]
+  },
+  "block.oniric_forge.done": {
+    "subtitle": "subtitles.dreamrift.block.oniric_forge.done",
+    "sounds": [
+      "dreamrift:forge_done"
+    ]
+  },
+  "block.oniric_forge.remove": {
+    "subtitle": "subtitles.dreamrift.block.oniric_forge.remove",
+    "sounds": [
+      "dreamrift:forge_remove"
+    ]
+  },
+  "forge.fear": {
+    "subtitle": "subtitles.dreamrift.forge.fear",
+    "sounds": [
+      "dreamrift:forge_fear"
+    ]
+  },
+  "forge.moon_lode": {
+    "subtitle": "subtitles.dreamrift.forge.moon_lode",
+    "sounds": [
+      "dreamrift:forge_lode"
+    ]
+  },
+  "forge.sleep_not_death": {
+    "subtitle": "subtitles.dreamrift.forge.sleep_not_death",
+    "sounds": [
+      "dreamrift:forge_saved"
+    ]
+  },
+  "forge.waking_dash": {
+    "subtitle": "subtitles.dreamrift.forge.waking_dash",
+    "sounds": [
+      "dreamrift:forge_dash"
+    ]
+  },
+  "forge.air_step": {
+    "subtitle": "subtitles.dreamrift.forge.air_step",
+    "sounds": [
+      "dreamrift:forge_air_step"
+    ]
+  },
+  "block.lighthouse.light": {
+    "subtitle": "subtitles.dreamrift.block.lighthouse.light",
+    "sounds": [
+      "dreamrift:lighthouse_light"
+    ]
+  },
+  "block.whispering_shelf.whisper": {
+    "subtitle": "subtitles.dreamrift.block.whispering_shelf.whisper",
+    "sounds": [
+      "dreamrift:shelf_whisper"
+    ]
+  },
+  "block.lost_heap.rummage": {
+    "subtitle": "subtitles.dreamrift.block.lost_heap.rummage",
+    "sounds": [
+      "dreamrift:heap_rummage"
+    ]
+  },
+  "block.mirror_water.look": {
+    "subtitle": "subtitles.dreamrift.block.mirror_water.look",
+    "sounds": [
+      "dreamrift:mirror_look"
+    ]
+  },
+  "plane.star_fall": {
+    "subtitle": "subtitles.dreamrift.plane.star_fall",
+    "sounds": [
+      "dreamrift:star_fall"
+    ]
+  },
+  "plane.fair_rise": {
+    "subtitle": "subtitles.dreamrift.plane.fair_rise",
+    "sounds": [
+      "dreamrift:fair_rise"
+    ]
+  },
+  "entity.sky_whale.garden": {
+    "subtitle": "subtitles.dreamrift.entity.sky_whale.garden",
+    "sounds": [
+      "dreamrift:garden_pick"
+    ]
+  },
+  "plane.night_turn": {
+    "subtitle": "subtitles.dreamrift.plane.night_turn",
+    "sounds": [
+      "dreamrift:night_turn"
+    ]
+  },
+  "plane.ruin_enter": {
+    "subtitle": "subtitles.dreamrift.plane.ruin_enter",
+    "sounds": [
+      "dreamrift:ruin_enter"
+    ]
+  },
+  "plane.riddle_step": {
+    "subtitle": "subtitles.dreamrift.plane.riddle_step",
+    "sounds": [
+      "dreamrift:riddle_step"
+    ]
+  },
+  "plane.riddle_wrong": {
+    "subtitle": "subtitles.dreamrift.plane.riddle_wrong",
+    "sounds": [
+      "dreamrift:riddle_wrong"
+    ]
+  },
+  "plane.riddle_solved": {
+    "subtitle": "subtitles.dreamrift.plane.riddle_solved",
+    "sounds": [
+      "dreamrift:riddle_solved"
+    ]
+  },
+  "dream.garden_grow": {
+    "subtitle": "subtitles.dreamrift.dream.garden_grow",
+    "sounds": [
+      "dreamrift:garden_grow"
+    ]
+  },
+  "plane.maze_enter": {
+    "subtitle": "subtitles.dreamrift.plane.maze_enter",
+    "sounds": [
+      "dreamrift:maze_enter"
+    ]
+  },
+  "plane.maze_whisper": {
+    "subtitle": "subtitles.dreamrift.plane.maze_whisper",
+    "sounds": [
+      "dreamrift:maze_whisper1",
+      "dreamrift:maze_whisper2",
+      "dreamrift:maze_whisper3"
+    ]
+  },
+  "plane.maze_stir": {
+    "subtitle": "subtitles.dreamrift.plane.maze_stir",
+    "sounds": [
+      "dreamrift:maze_stir"
+    ]
+  },
+  "plane.maze_shift": {
+    "subtitle": "subtitles.dreamrift.plane.maze_shift",
+    "sounds": [
+      "dreamrift:maze_shift"
+    ]
+  },
+  "plane.maze_heart": {
+    "subtitle": "subtitles.dreamrift.plane.maze_heart",
+    "sounds": [
+      "dreamrift:maze_heart"
+    ]
+  },
+  "dream.page_found": {
+    "subtitle": "subtitles.dreamrift.dream.page_found",
+    "sounds": [
+      "dreamrift:page_found"
+    ]
+  },
+  "dream.story_whole": {
+    "subtitle": "subtitles.dreamrift.dream.story_whole",
+    "sounds": [
+      "dreamrift:story_whole"
+    ]
+  },
+  "plane.veil_turn": {
+    "subtitle": "subtitles.dreamrift.plane.veil_turn",
+    "sounds": [
+      "dreamrift:veil_turn"
+    ]
+  },
+  "plane.first_bridge": {
+    "subtitle": "subtitles.dreamrift.plane.first_bridge",
+    "sounds": [
+      "dreamrift:first_bridge"
+    ]
+  },
+  "entity.first_dreamer.speak": {
+    "subtitle": "subtitles.dreamrift.entity.first_dreamer.speak",
+    "sounds": [
+      "dreamrift:dreamer_speak1",
+      "dreamrift:dreamer_speak2"
+    ]
+  },
+  "entity.first_dreamer.gift": {
+    "subtitle": "subtitles.dreamrift.entity.first_dreamer.gift",
+    "sounds": [
+      "dreamrift:first_gift"
+    ]
+  },
+  "dream.star_earned": {
+    "subtitle": "subtitles.dreamrift.dream.star_earned",
+    "sounds": [
+      "dreamrift:star_earned"
+    ]
+  },
+  "dream.star_lit": {
+    "subtitle": "subtitles.dreamrift.dream.star_lit",
+    "sounds": [
+      "dreamrift:star_lit"
+    ]
+  },
+  "entity.companion.fed": {
+    "subtitle": "subtitles.dreamrift.entity.companion.fed",
+    "sounds": [
+      "dreamrift:companion_fed"
+    ]
+  },
+  "entity.companion.bound": {
+    "subtitle": "subtitles.dreamrift.entity.companion.bound",
+    "sounds": [
+      "dreamrift:companion_bound"
+    ]
+  },
+  "entity.companion.scatter": {
+    "subtitle": "subtitles.dreamrift.entity.companion.scatter",
+    "sounds": [
+      "dreamrift:companion_scatter"
+    ]
+  },
+  "entity.companion.collar": {
+    "subtitle": "subtitles.dreamrift.entity.companion.collar",
+    "sounds": [
+      "dreamrift:collar_on"
+    ]
+  },
+  "entity.companion.nightmareling": {
+    "subtitle": "subtitles.dreamrift.entity.companion.nightmareling",
+    "sounds": [
+      "dreamrift:nightmareling_chitter"
+    ]
+  },
+  "entity.companion.calf_catch": {
+    "subtitle": "subtitles.dreamrift.entity.companion.calf_catch",
+    "sounds": [
+      "dreamrift:calf_catch"
+    ]
+  },
+  "entity.uninvited.reach": {
+    "subtitle": "subtitles.dreamrift.entity.uninvited.reach",
+    "sounds": [
+      "dreamrift:uninvited_reach"
+    ]
+  },
+  "entity.uninvited.flee": {
+    "subtitle": "subtitles.dreamrift.entity.uninvited.flee",
+    "sounds": [
+      "dreamrift:uninvited_flee"
+    ]
+  },
+  "entity.uninvited.speak": {
+    "subtitle": "subtitles.dreamrift.entity.uninvited.speak",
+    "sounds": [
+      "dreamrift:uninvited_speak_1",
+      "dreamrift:uninvited_speak_2"
+    ]
+  },
+  "entity.figure.touch": {
+    "subtitle": "subtitles.dreamrift.entity.figure.touch",
+    "sounds": [
+      "dreamrift:figure_touch"
+    ]
+  },
+  "entity.great_nightmare.roar": {
+    "subtitle": "subtitles.dreamrift.entity.great_nightmare.roar",
+    "sounds": [
+      "dreamrift:great_roar_1",
+      "dreamrift:great_roar_2"
+    ]
+  },
+  "plane.invasion_begins": {
+    "subtitle": "subtitles.dreamrift.plane.invasion_begins",
+    "sounds": [
+      "dreamrift:invasion_begins"
+    ]
+  },
+  "plane.invasion_ends": {
+    "subtitle": "subtitles.dreamrift.plane.invasion_ends",
+    "sounds": [
+      "dreamrift:invasion_ends"
+    ]
+  },
+  "item.letter_bottle.write": {
+    "subtitle": "subtitles.dreamrift.item.letter_bottle.write",
+    "sounds": [
+      "dreamrift:bottle_write"
+    ]
+  },
+  "item.letter_bottle.cast": {
+    "subtitle": "subtitles.dreamrift.item.letter_bottle.cast",
+    "sounds": [
+      "dreamrift:bottle_cast"
+    ]
+  },
+  "item.letter_bottle.open": {
+    "subtitle": "subtitles.dreamrift.item.letter_bottle.open",
+    "sounds": [
+      "dreamrift:bottle_open"
+    ]
+  },
+  "entity.double.runs": {
+    "subtitle": "subtitles.dreamrift.entity.double.runs",
+    "sounds": [
+      "dreamrift:double_runs"
+    ]
+  },
+  "entity.double.won": {
+    "subtitle": "subtitles.dreamrift.entity.double.won",
+    "sounds": [
+      "dreamrift:double_won"
+    ]
+  },
+  "entity.double.lost": {
+    "subtitle": "subtitles.dreamrift.entity.double.lost",
+    "sounds": [
+      "dreamrift:double_lost"
+    ]
+  },
+  "dream.inner_enter": {
+    "subtitle": "subtitles.dreamrift.dream.inner_enter",
+    "sounds": [
+      "dreamrift:inner_enter"
+    ]
+  },
+  "dream.inner_leave": {
+    "subtitle": "subtitles.dreamrift.dream.inner_leave",
+    "sounds": [
+      "dreamrift:inner_leave"
+    ]
+  },
+  "block.offering_bowl.taken": {
+    "subtitle": "subtitles.dreamrift.block.offering_bowl.taken",
+    "sounds": [
+      "dreamrift:offering_taken"
+    ]
+  },
+  "block.offering_bowl.maw_opens": {
+    "subtitle": "subtitles.dreamrift.block.offering_bowl.maw_opens",
+    "sounds": [
+      "dreamrift:maw_opens"
+    ]
+  },
+  "block.nest.crumbles": {
+    "subtitle": "subtitles.dreamrift.block.nest.crumbles",
+    "sounds": [
+      "dreamrift:nest_crumbles_1",
+      "dreamrift:nest_crumbles_2"
+    ]
+  },
+  "block.belly_seam.tears": {
+    "subtitle": "subtitles.dreamrift.block.belly_seam.tears",
+    "sounds": [
+      "dreamrift:seam_tears"
+    ]
+  },
+  "entity.dream_eater.sleeps": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.sleeps",
+    "sounds": [
+      "dreamrift:eater_sleeps"
+    ]
+  },
+  "entity.dream_eater.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.ambient",
+    "sounds": [
+      "dreamrift:eater_ambient_1",
+      "dreamrift:eater_ambient_2"
+    ]
+  },
+  "entity.dream_eater.roars": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.roars",
+    "sounds": [
+      "dreamrift:eater_roars"
+    ]
+  },
+  "entity.dream_eater.bites": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.bites",
+    "sounds": [
+      "dreamrift:eater_bites"
+    ]
+  },
+  "entity.dream_eater.sips": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.sips",
+    "sounds": [
+      "dreamrift:eater_sips"
+    ]
+  },
+  "entity.dream_eater.inhales": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.inhales",
+    "sounds": [
+      "dreamrift:eater_inhales"
+    ]
+  },
+  "entity.dream_eater.swallows": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.swallows",
+    "sounds": [
+      "dreamrift:eater_swallows"
+    ]
+  },
+  "entity.dream_eater.bursts": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.bursts",
+    "sounds": [
+      "dreamrift:eater_bursts"
+    ]
+  },
+  "entity.dream_eater.stunned": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.stunned",
+    "sounds": [
+      "dreamrift:eater_stunned"
+    ]
+  },
+  "entity.dream_eater.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.hurt",
+    "sounds": [
+      "dreamrift:eater_hurt"
+    ]
+  },
+  "entity.dream_eater.dies": {
+    "subtitle": "subtitles.dreamrift.entity.dream_eater.dies",
+    "sounds": [
+      "dreamrift:eater_dies"
+    ]
+  },
+  "item.weaver_mantle.catches": {
+    "subtitle": "subtitles.dreamrift.item.weaver_mantle.catches",
+    "sounds": [
+      "dreamrift:mantle_catches"
+    ]
+  },
+  "block.dream_anchor.set": {
+    "subtitle": "subtitles.dreamrift.block.dream_anchor.set",
+    "sounds": [
+      "dreamrift:anchor_set"
+    ]
+  },
+  "block.dream_anchor.pull": {
+    "subtitle": "subtitles.dreamrift.block.dream_anchor.pull",
+    "sounds": [
+      "dreamrift:anchor_pull"
+    ]
+  },
+  "dream.weaver": {
+    "subtitle": "subtitles.dreamrift.dream.weaver",
+    "sounds": [
+      "dreamrift:weaver_rank"
+    ]
+  },
+  "dream.source.veil": {
+    "subtitle": "subtitles.dreamrift.dream.source.veil",
+    "sounds": [
+      "dreamrift:source_veil"
+    ]
+  },
+  "dream.source.deeper": {
+    "subtitle": "subtitles.dreamrift.dream.source.deeper",
+    "sounds": [
+      "dreamrift:source_deeper"
+    ]
+  },
+  "item.nightmare_seed.rule": {
+    "subtitle": "subtitles.dreamrift.item.nightmare_seed.rule",
+    "sounds": [
+      "dreamrift:seed_rule"
+    ]
+  },
+  "block.dream_loom.work": {
+    "subtitle": "subtitles.dreamrift.block.dream_loom.work",
+    "sounds": [
+      "dreamrift:loom_work_1",
+      "dreamrift:loom_work_2"
+    ]
+  },
+  "block.dream_loom.set": {
+    "subtitle": "subtitles.dreamrift.block.dream_loom.set",
+    "sounds": [
+      "dreamrift:loom_set"
+    ]
+  },
+  "item.woven_island.woven": {
+    "subtitle": "subtitles.dreamrift.item.woven_island.woven",
+    "sounds": [
+      "dreamrift:isle_woven"
+    ]
+  },
+  "block.dream_snare.snaps": {
+    "subtitle": "subtitles.dreamrift.block.dream_snare.snaps",
+    "sounds": [
+      "dreamrift:snare_snaps"
+    ]
+  },
+  "block.dream_loop.turns": {
+    "subtitle": "subtitles.dreamrift.block.dream_loop.turns",
+    "sounds": [
+      "dreamrift:loop_turns"
+    ]
+  },
+  "block.false_floor.gives": {
+    "subtitle": "subtitles.dreamrift.block.false_floor.gives",
+    "sounds": [
+      "dreamrift:floor_gives"
+    ]
+  },
+  "entity.woven_guardian.wakes": {
+    "subtitle": "subtitles.dreamrift.entity.woven_guardian.wakes",
+    "sounds": [
+      "dreamrift:guardian_wakes"
+    ]
+  },
+  "entity.woven_guardian.strikes": {
+    "subtitle": "subtitles.dreamrift.entity.woven_guardian.strikes",
+    "sounds": [
+      "dreamrift:guardian_strikes"
+    ]
+  },
+  "entity.woven_guardian.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.woven_guardian.hurt",
+    "sounds": [
+      "dreamrift:guardian_hurt"
+    ]
+  },
+  "entity.woven_guardian.falls": {
+    "subtitle": "subtitles.dreamrift.entity.woven_guardian.falls",
+    "sounds": [
+      "dreamrift:guardian_falls"
+    ]
+  }
+}

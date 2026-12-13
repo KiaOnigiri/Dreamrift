@@ -1,0 +1,10 @@
+{
+  "property": "ward",
+  "size": "small",
+  "target": "shield",
+  "catalysts": [
+    {
+      "item": "dreamrift:dream_catcher"
+    }
+  ]
+}

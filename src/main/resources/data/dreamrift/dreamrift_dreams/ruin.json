@@ -1,0 +1,23 @@
+{
+  "group": "monster",
+  "radius": 10,
+  "ground": "minecraft:coarse_dirt",
+  "soil": "minecraft:stone",
+  "pillar": "minecraft:cobblestone",
+  "pillars": 8,
+  "pillar_height": 3,
+  "scatter": [
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:dead_bush",
+      "chance": 0.05
+    }
+  ],
+  "motes": 12,
+  "shades": 2,
+  "shade": "minecraft:iron_golem",
+  "dark": true
+}

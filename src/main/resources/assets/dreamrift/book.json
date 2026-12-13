@@ -1,0 +1,4984 @@
+{
+  "categories": [
+    {
+      "id": "basics",
+      "icon": "dreamrift:sonnik"
+    },
+    {
+      "id": "sleep",
+      "icon": "dreamrift:dream_vial"
+    },
+    {
+      "id": "tools",
+      "icon": "dreamrift:alarm_clock"
+    },
+    {
+      "id": "others",
+      "icon": "dreamrift:dream_spindle"
+    },
+    {
+      "id": "craft",
+      "icon": "dreamrift:spinning_wheel"
+    },
+    {
+      "id": "nightmares",
+      "icon": "dreamrift:nightmare_scrap"
+    },
+    {
+      "id": "crypt",
+      "icon": "dreamrift:night_candle"
+    },
+    {
+      "id": "plane",
+      "icon": "dreamrift:dream_glaze"
+    },
+    {
+      "id": "folk",
+      "icon": "dreamrift:dream_firefly_spawn_egg"
+    },
+    {
+      "id": "spots",
+      "icon": "dreamrift:waypost"
+    },
+    {
+      "id": "nights",
+      "icon": "dreamrift:moon_glass"
+    },
+    {
+      "id": "onirite",
+      "icon": "dreamrift:mature_onirite"
+    },
+    {
+      "id": "players",
+      "icon": "dreamrift:dream_key"
+    },
+    {
+      "id": "nest",
+      "icon": "dreamrift:eater_fang"
+    },
+    {
+      "id": "weaver",
+      "icon": "dreamrift:dream_anchor"
+    },
+    {
+      "id": "story",
+      "icon": "dreamrift:story_page"
+    },
+    {
+      "id": "stars",
+      "icon": "dreamrift:moon_compass"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "start",
+      "cat": "basics",
+      "icon": "dreamrift:sonnik",
+      "title": "book.dreamrift.start.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.start.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.start.2"
+        }
+      ],
+      "items": [],
+      "always": true
+    },
+    {
+      "id": "ranks",
+      "cat": "basics",
+      "icon": "dreamrift:dreamer_headboard",
+      "title": "book.dreamrift.ranks.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.ranks.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.ranks.2"
+        }
+      ],
+      "items": [],
+      "always": true
+    },
+    {
+      "id": "layers",
+      "cat": "basics",
+      "icon": "dreamrift:dream_glaze",
+      "title": "book.dreamrift.layers.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.layers.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.layers.2"
+        }
+      ],
+      "items": [],
+      "always": true
+    },
+    {
+      "id": "sonnik",
+      "cat": "basics",
+      "icon": "dreamrift:sonnik",
+      "title": "sonnik.dreamrift.sonnik.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sonnik.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.sonnik.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:book"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sonnik",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:sonnik",
+        "dreamrift:sonnik_page"
+      ]
+    },
+    {
+      "id": "moth",
+      "cat": "basics",
+      "icon": "dreamrift:caught_moth",
+      "title": "sonnik.dreamrift.moth.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.moth.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:dream_moth",
+          "s": 70,
+          "k": "book.dreamrift.moth.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.moth.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:cobweb"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moth_net",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:moth_net",
+        "dreamrift:caught_moth",
+        "dreamrift:dream_pollen"
+      ]
+    },
+    {
+      "id": "lantern",
+      "cat": "basics",
+      "icon": "dreamrift:moth_lantern",
+      "title": "sonnik.dreamrift.lantern.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.lantern.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.lantern.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "dreamrift:caught_moth"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moth_lantern",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:moth_lantern"
+      ]
+    },
+    {
+      "id": "drowser",
+      "cat": "basics",
+      "icon": "dreamrift:drowser_spawn_egg",
+      "title": "sonnik.dreamrift.drowser.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.drowser.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:drowser",
+          "s": 45,
+          "k": "book.dreamrift.drowser.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "sand",
+      "cat": "basics",
+      "icon": "dreamrift:sleepy_sand",
+      "title": "sonnik.dreamrift.sand.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sand.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.sand.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:sand"
+            },
+            {
+              "item": "minecraft:phantom_membrane"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleepy_sand",
+            "count": 4
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:sleepy_sand"
+      ]
+    },
+    {
+      "id": "core",
+      "cat": "basics",
+      "icon": "dreamrift:sleep_core",
+      "title": "sonnik.dreamrift.core.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.core.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.core.1"
+        }
+      ],
+      "items": [
+        "dreamrift:sleep_core"
+      ]
+    },
+    {
+      "id": "headboard",
+      "cat": "basics",
+      "icon": "dreamrift:dreamer_headboard",
+      "title": "sonnik.dreamrift.headboard.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.headboard.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.headboard.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:sleep_core"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dreamer_headboard",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dreamer_headboard"
+      ]
+    },
+    {
+      "id": "shrine",
+      "cat": "basics",
+      "icon": "dreamrift:stone_bed",
+      "title": "sonnik.dreamrift.shrine.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.shrine.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.shrine.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stone_slab"
+            },
+            {
+              "item": "minecraft:stone_slab"
+            },
+            {
+              "item": "minecraft:stone_slab"
+            },
+            {
+              "item": "minecraft:stone_bricks"
+            },
+            {
+              "item": "minecraft:stone_bricks"
+            },
+            {
+              "item": "minecraft:stone_bricks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:stone_bed",
+            "count": 2
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:stone_bed"
+      ]
+    },
+    {
+      "id": "first_dream",
+      "cat": "sleep",
+      "icon": "minecraft:red_bed",
+      "title": "sonnik.dreamrift.first_dream.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.first_dream.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.first_dream.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.first_dream.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "dreams",
+      "cat": "sleep",
+      "icon": "dreamrift:dream",
+      "title": "sonnik.dreamrift.dreams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.dreams.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.dreams.1"
+        }
+      ],
+      "items": [
+        "dreamrift:dream"
+      ]
+    },
+    {
+      "id": "vial",
+      "cat": "sleep",
+      "icon": "dreamrift:dream_vial",
+      "title": "sonnik.dreamrift.vial.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.vial.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.vial.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:glass_bottle"
+            },
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:dream_vial",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:dream_vial"
+      ]
+    },
+    {
+      "id": "body",
+      "cat": "sleep",
+      "icon": "minecraft:armor_stand",
+      "title": "sonnik.dreamrift.body.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.body.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.body.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "time",
+      "cat": "sleep",
+      "icon": "minecraft:clock",
+      "title": "sonnik.dreamrift.time.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.time.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.time.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "long_night",
+      "cat": "sleep",
+      "icon": "dreamrift:tangled_thread",
+      "title": "sonnik.dreamrift.long_night.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.long_night.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "edge",
+      "cat": "sleep",
+      "icon": "dreamrift:dreamstone",
+      "title": "sonnik.dreamrift.edge.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.edge.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "diary",
+      "cat": "sleep",
+      "icon": "minecraft:writable_book",
+      "title": "sonnik.dreamrift.diary.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.diary.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "diary_more",
+      "cat": "sleep",
+      "icon": "minecraft:book",
+      "title": "sonnik.dreamrift.diary_more.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.diary_more.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "gifts",
+      "cat": "sleep",
+      "icon": "minecraft:sunflower",
+      "title": "sonnik.dreamrift.gifts.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.gifts.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.gifts.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "seepage",
+      "cat": "sleep",
+      "icon": "dreamrift:sleep_grass",
+      "title": "sonnik.dreamrift.seepage.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.seepage.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.seepage.1"
+        }
+      ],
+      "items": [
+        "dreamrift:sleep_grass"
+      ]
+    },
+    {
+      "id": "stains",
+      "cat": "sleep",
+      "icon": "minecraft:black_dye",
+      "title": "sonnik.dreamrift.stains.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.stains.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "places",
+      "cat": "sleep",
+      "icon": "minecraft:lily_of_the_valley",
+      "title": "sonnik.dreamrift.places.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.places.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.places.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "omen",
+      "cat": "sleep",
+      "icon": "minecraft:amethyst_shard",
+      "title": "sonnik.dreamrift.omen.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.omen.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "window",
+      "cat": "sleep",
+      "icon": "minecraft:glass_pane",
+      "title": "sonnik.dreamrift.window.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.window.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "pets",
+      "cat": "sleep",
+      "icon": "minecraft:bone",
+      "title": "sonnik.dreamrift.pets.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.pets.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "together",
+      "cat": "sleep",
+      "icon": "minecraft:white_bed",
+      "title": "sonnik.dreamrift.together.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.together.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "dream_storm",
+      "cat": "sleep",
+      "icon": "minecraft:lightning_rod",
+      "title": "sonnik.dreamrift.dream_storm.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.dream_storm.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "garden",
+      "cat": "sleep",
+      "icon": "dreamrift:garden_bed",
+      "title": "sonnik.dreamrift.garden.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.garden.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:dreamstone"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_grass"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:garden_bed",
+            "count": 1
+          },
+          "ticks": 80
+        }
+      ],
+      "items": [
+        "dreamrift:garden_bed"
+      ]
+    },
+    {
+      "id": "pillow",
+      "cat": "tools",
+      "icon": "dreamrift:travel_pillow",
+      "title": "sonnik.dreamrift.pillow.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.pillow.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:feather"
+            },
+            null,
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "dreamrift:sleep_core"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            null,
+            {
+              "item": "minecraft:feather"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:travel_pillow",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:travel_pillow"
+      ]
+    },
+    {
+      "id": "hourglass",
+      "cat": "tools",
+      "icon": "dreamrift:sleep_hourglass",
+      "title": "sonnik.dreamrift.hourglass.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hourglass.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            {
+              "item": "dreamrift:sleepy_sand"
+            },
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:sleep_hourglass",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:sleep_hourglass"
+      ]
+    },
+    {
+      "id": "alarm",
+      "cat": "tools",
+      "icon": "dreamrift:alarm_clock",
+      "title": "sonnik.dreamrift.alarm.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.alarm.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:clock"
+            },
+            {
+              "item": "minecraft:bell"
+            },
+            {
+              "item": "minecraft:redstone"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:alarm_clock",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:alarm_clock"
+      ]
+    },
+    {
+      "id": "bell",
+      "cat": "tools",
+      "icon": "dreamrift:hand_bell",
+      "title": "sonnik.dreamrift.bell.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.bell.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hand_bell",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hand_bell"
+      ]
+    },
+    {
+      "id": "brew",
+      "cat": "tools",
+      "icon": "dreamrift:invigorating_brew",
+      "title": "sonnik.dreamrift.brew.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.brew.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:glass_bottle"
+            },
+            {
+              "item": "minecraft:sugar"
+            },
+            {
+              "item": "minecraft:cocoa_beans"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:invigorating_brew",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:invigorating_brew"
+      ]
+    },
+    {
+      "id": "bedside",
+      "cat": "tools",
+      "icon": "dreamrift:night_light",
+      "title": "sonnik.dreamrift.bedside.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.bedside.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:lead"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_leash",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "minecraft:lantern"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:night_light",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:wind_chimes",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:bed_leash",
+        "dreamrift:night_light",
+        "dreamrift:wind_chimes"
+      ]
+    },
+    {
+      "id": "lulling",
+      "cat": "tools",
+      "icon": "dreamrift:lullaby_flute",
+      "title": "sonnik.dreamrift.lulling.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.lulling.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:bamboo"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            null,
+            {
+              "item": "minecraft:bamboo"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:lullaby_flute",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:note_block"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:music_box",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "tag": "minecraft:candles"
+            },
+            {
+              "item": "dreamrift:sleep_grass"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleep_incense",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:stone_pressure_plate"
+            },
+            {
+              "item": "dreamrift:sleepy_sand"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleep_trap",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:arrow"
+            },
+            null,
+            {
+              "item": "minecraft:arrow"
+            },
+            {
+              "item": "dreamrift:sleepy_sand"
+            },
+            {
+              "item": "minecraft:arrow"
+            },
+            null,
+            {
+              "item": "minecraft:arrow"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleepy_dart",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:potion"
+            },
+            {
+              "item": "dreamrift:sleep_grass"
+            },
+            {
+              "item": "minecraft:sugar"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleepy_tea",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:lullaby_flute",
+        "dreamrift:music_box",
+        "dreamrift:sleepy_dart",
+        "dreamrift:sleepy_tea",
+        "dreamrift:sleep_incense",
+        "dreamrift:sleep_trap"
+      ]
+    },
+    {
+      "id": "creature_sleep",
+      "cat": "tools",
+      "icon": "minecraft:white_wool",
+      "title": "sonnik.dreamrift.creature_sleep.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.creature_sleep.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "sleepless",
+      "cat": "tools",
+      "icon": "dreamrift:sleepless_spawn_egg",
+      "title": "sonnik.dreamrift.sleepless.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sleepless.text"
+        }
+      ],
+      "items": [
+        "dreamrift:tangled_thread"
+      ]
+    },
+    {
+      "id": "spindle",
+      "cat": "others",
+      "icon": "dreamrift:dream_spindle",
+      "title": "sonnik.dreamrift.spindle.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.spindle.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.spindle.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.spindle.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:tangled_thread"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:dream_spindle",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dream_spindle"
+      ]
+    },
+    {
+      "id": "mob_dreams",
+      "cat": "others",
+      "icon": "minecraft:pink_wool",
+      "title": "sonnik.dreamrift.mob_dreams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.mob_dreams.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.mob_dreams.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fragments",
+      "cat": "others",
+      "icon": "dreamrift:dream_fragment",
+      "title": "sonnik.dreamrift.fragments.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fragments.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.fragments.1"
+        }
+      ],
+      "items": [
+        "dreamrift:dream_fragment"
+      ]
+    },
+    {
+      "id": "inner_dream",
+      "cat": "others",
+      "icon": "minecraft:spore_blossom",
+      "title": "sonnik.dreamrift.inner_dream.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.inner_dream.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.inner_dream.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.inner_dream.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream",
+            "dreamrift:dream_fragment",
+            "dreamrift:sonnik_page"
+          ],
+          "k": "book.dreamrift.inner_dream.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "token",
+      "cat": "others",
+      "icon": "dreamrift:villager_token",
+      "title": "sonnik.dreamrift.token.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.token.text"
+        }
+      ],
+      "items": [
+        "dreamrift:villager_token"
+      ]
+    },
+    {
+      "id": "villagers",
+      "cat": "others",
+      "icon": "dreamrift:villager_keepsake",
+      "title": "sonnik.dreamrift.villagers.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.villagers.text"
+        }
+      ],
+      "items": [
+        "dreamrift:villager_keepsake"
+      ]
+    },
+    {
+      "id": "place_dreams",
+      "cat": "others",
+      "icon": "minecraft:filled_map",
+      "title": "sonnik.dreamrift.place_dreams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.place_dreams.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "great",
+      "cat": "others",
+      "icon": "minecraft:dragon_egg",
+      "title": "sonnik.dreamrift.great.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.great.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "healing",
+      "cat": "others",
+      "icon": "minecraft:golden_apple",
+      "title": "sonnik.dreamrift.healing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.healing.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "dream_of_you",
+      "cat": "others",
+      "icon": "minecraft:armor_stand",
+      "title": "sonnik.dreamrift.dream_of_you.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.dream_of_you.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "thread",
+      "cat": "craft",
+      "icon": "dreamrift:dream_thread",
+      "title": "sonnik.dreamrift.thread.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.thread.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:tangled_thread"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 4
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_thread",
+            "count": 2
+          },
+          "ticks": 120
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "dreamrift:sleep_core"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:spinning_wheel",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:spinning_wheel",
+        "dreamrift:dream_thread"
+      ]
+    },
+    {
+      "id": "moon_water",
+      "cat": "craft",
+      "icon": "dreamrift:moon_water",
+      "title": "sonnik.dreamrift.moon_water.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.moon_water.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            null,
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            {
+              "item": "dreamrift:sleep_core"
+            },
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            null,
+            {
+              "item": "minecraft:cauldron"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moon_basin",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:moon_basin",
+        "dreamrift:moon_water"
+      ]
+    },
+    {
+      "id": "interpreter",
+      "cat": "craft",
+      "icon": "dreamrift:interpreter_table",
+      "title": "sonnik.dreamrift.interpreter.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.interpreter.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:feather"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:dream_fragment"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:lectern"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:interpreter_table",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:interpreter_table"
+      ]
+    },
+    {
+      "id": "essence",
+      "cat": "craft",
+      "icon": "dreamrift:dream_essence",
+      "title": "sonnik.dreamrift.essence.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.essence.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:brewing_stand"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_still",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dream_still",
+        "dreamrift:dream_essence"
+      ]
+    },
+    {
+      "id": "mobile",
+      "cat": "craft",
+      "icon": "dreamrift:dream_mobile",
+      "title": "sonnik.dreamrift.mobile.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.mobile.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "minecraft:stick"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_thread"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_essence"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_mobile",
+            "count": 1
+          },
+          "ticks": 200
+        }
+      ],
+      "items": [
+        "dreamrift:dream_mobile"
+      ]
+    },
+    {
+      "id": "potions",
+      "cat": "craft",
+      "icon": "dreamrift:potion_page",
+      "title": "sonnik.dreamrift.potions.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.potions.text"
+        }
+      ],
+      "items": [
+        "dreamrift:potion_page"
+      ]
+    },
+    {
+      "id": "needle",
+      "cat": "craft",
+      "icon": "dreamrift:dreamer_needle",
+      "title": "sonnik.dreamrift.needle.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.needle.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.needle.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.needle.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "dreamrift:tangled_thread"
+            },
+            {
+              "item": "dreamrift:nightmare_sting"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:unfinished_needle",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:unfinished_needle",
+        "dreamrift:dreamer_needle"
+      ]
+    },
+    {
+      "id": "nightmare",
+      "cat": "nightmares",
+      "icon": "dreamrift:nightmare_scrap",
+      "title": "sonnik.dreamrift.nightmare.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.nightmare.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.nightmare.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.nightmare.2"
+        }
+      ],
+      "items": [
+        "dreamrift:nightmare_scrap"
+      ]
+    },
+    {
+      "id": "seed",
+      "cat": "nightmares",
+      "icon": "dreamrift:nightmare_seed",
+      "title": "sonnik.dreamrift.seed.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.seed.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "minecraft:fermented_spider_eye"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:nightmare_seed",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:nightmare_seed"
+      ]
+    },
+    {
+      "id": "fears",
+      "cat": "nightmares",
+      "icon": "dreamrift:nightmare_trophy",
+      "title": "sonnik.dreamrift.fears.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fears.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_chase",
+      "cat": "nightmares",
+      "icon": "minecraft:leather_boots",
+      "title": "sonnik.dreamrift.fear_chase.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_chase.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_darkness",
+      "cat": "nightmares",
+      "icon": "minecraft:torch",
+      "title": "sonnik.dreamrift.fear_darkness.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_darkness.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_doors",
+      "cat": "nightmares",
+      "icon": "minecraft:oak_door",
+      "title": "sonnik.dreamrift.fear_doors.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_doors.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_falling",
+      "cat": "nightmares",
+      "icon": "minecraft:feather",
+      "title": "sonnik.dreamrift.fear_falling.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_falling.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_silence",
+      "cat": "nightmares",
+      "icon": "minecraft:bell",
+      "title": "sonnik.dreamrift.fear_silence.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_silence.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_lateness",
+      "cat": "nightmares",
+      "icon": "minecraft:clock",
+      "title": "sonnik.dreamrift.fear_lateness.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_lateness.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_double",
+      "cat": "nightmares",
+      "icon": "minecraft:iron_sword",
+      "title": "sonnik.dreamrift.fear_double.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_double.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_mire",
+      "cat": "nightmares",
+      "icon": "minecraft:slime_ball",
+      "title": "sonnik.dreamrift.fear_mire.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_mire.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fear_familiar",
+      "cat": "nightmares",
+      "icon": "minecraft:lead",
+      "title": "sonnik.dreamrift.fear_familiar.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fear_familiar.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "lucid",
+      "cat": "nightmares",
+      "icon": "dreamrift:dreamer_amulet",
+      "title": "sonnik.dreamrift.lucid.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.lucid.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "shade",
+      "cat": "nightmares",
+      "icon": "dreamrift:nightmare_sting",
+      "title": "sonnik.dreamrift.shade.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.shade.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "abode",
+      "cat": "crypt",
+      "icon": "dreamrift:sleepwalker_spawn_egg",
+      "title": "sonnik.dreamrift.abode.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.abode.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "sandman",
+      "cat": "crypt",
+      "icon": "dreamrift:sandman_spawn_egg",
+      "title": "sonnik.dreamrift.sandman.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sandman.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "candles",
+      "cat": "crypt",
+      "icon": "dreamrift:night_candle",
+      "title": "sonnik.dreamrift.candles.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.candles.text"
+        }
+      ],
+      "items": [
+        "dreamrift:night_candle"
+      ]
+    },
+    {
+      "id": "crypt_omen",
+      "cat": "crypt",
+      "icon": "minecraft:compass",
+      "title": "sonnik.dreamrift.crypt_omen.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.crypt_omen.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "crypt",
+      "cat": "crypt",
+      "icon": "dreamrift:crypt_key",
+      "title": "sonnik.dreamrift.crypt.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.crypt.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.crypt.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.crypt.2"
+        }
+      ],
+      "items": [
+        "dreamrift:crypt_key",
+        "dreamrift:crypt_seal"
+      ]
+    },
+    {
+      "id": "altar",
+      "cat": "crypt",
+      "icon": "dreamrift:black_altar",
+      "title": "sonnik.dreamrift.altar.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.altar.text"
+        }
+      ],
+      "items": [
+        "dreamrift:black_altar"
+      ]
+    },
+    {
+      "id": "terror",
+      "cat": "crypt",
+      "icon": "dreamrift:night_terror_spawn_egg",
+      "title": "sonnik.dreamrift.terror.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.terror.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "midnight",
+      "cat": "crypt",
+      "icon": "dreamrift:midnight_cloak",
+      "title": "sonnik.dreamrift.midnight.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.midnight.text"
+        }
+      ],
+      "items": [
+        "dreamrift:midnight_cloak",
+        "dreamrift:nightmare_blade",
+        "dreamrift:nightmare_dagger",
+        "dreamrift:vigil_lantern",
+        "dreamrift:vigil_brazier",
+        "dreamrift:terror_trophy"
+      ]
+    },
+    {
+      "id": "plane",
+      "cat": "plane",
+      "icon": "dreamrift:dream_glaze",
+      "title": "sonnik.dreamrift.plane.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.plane.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.plane.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.plane.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.plane.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.plane.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "walker",
+      "cat": "plane",
+      "icon": "dreamrift:cloud_wool",
+      "title": "sonnik.dreamrift.walker.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.walker.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "streams",
+      "cat": "plane",
+      "icon": "minecraft:prismarine_crystals",
+      "title": "sonnik.dreamrift.streams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.streams.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.3"
+        }
+      ],
+      "items": [
+        "dreamrift:dream_glaze"
+      ]
+    },
+    {
+      "id": "islands",
+      "cat": "plane",
+      "icon": "dreamrift:sleep_sapling",
+      "title": "sonnik.dreamrift.islands.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.islands.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.islands.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.islands.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.islands.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.islands.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:sleep_log"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleep_planks",
+            "count": 4
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:sleep_log",
+        "dreamrift:sleep_planks",
+        "dreamrift:sleep_leaves",
+        "dreamrift:sleep_sapling",
+        "dreamrift:dreamstone",
+        "dreamrift:cloud_wool",
+        "dreamrift:moon_glass",
+        "dreamrift:shifting_brick",
+        "dreamrift:dream_lode",
+        "dreamrift:rain_well"
+      ]
+    },
+    {
+      "id": "rifts",
+      "cat": "plane",
+      "icon": "minecraft:ender_eye",
+      "title": "sonnik.dreamrift.rifts.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.rifts.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.rifts.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "onirite",
+      "cat": "plane",
+      "icon": "dreamrift:raw_onirite",
+      "title": "sonnik.dreamrift.onirite.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.onirite.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.onirite.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.onirite.2"
+        }
+      ],
+      "items": [
+        "dreamrift:onirite_ore",
+        "dreamrift:raw_onirite",
+        "dreamrift:mature_onirite",
+        "dreamrift:reinforced_onirite"
+      ]
+    },
+    {
+      "id": "building",
+      "cat": "plane",
+      "icon": "dreamrift:dreamstone",
+      "title": "sonnik.dreamrift.building.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.building.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.building.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "workbench",
+      "cat": "plane",
+      "icon": "dreamrift:dreamer_workbench",
+      "title": "sonnik.dreamrift.workbench.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.workbench.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.workbench.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.workbench.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dreamer_workbench",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:dreamstone"
+              },
+              "count": 3
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_planks"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dreamstone_pickaxe",
+            "count": 1
+          },
+          "ticks": 80
+        }
+      ],
+      "items": [
+        "dreamrift:dreamer_workbench",
+        "dreamrift:dreamstone_pickaxe"
+      ]
+    },
+    {
+      "id": "chalk",
+      "cat": "plane",
+      "icon": "dreamrift:dreamer_chalk",
+      "title": "sonnik.dreamrift.chalk.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.chalk.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:dreamstone"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 2
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dreamer_chalk",
+            "count": 1
+          },
+          "ticks": 60
+        }
+      ],
+      "items": [
+        "dreamrift:dreamer_chalk"
+      ]
+    },
+    {
+      "id": "monocle",
+      "cat": "plane",
+      "icon": "dreamrift:interpreter_monocle",
+      "title": "sonnik.dreamrift.monocle.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.monocle.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 4
+            }
+          ],
+          "out": {
+            "item": "dreamrift:interpreter_monocle",
+            "count": 1
+          },
+          "ticks": 100
+        }
+      ],
+      "items": [
+        "dreamrift:interpreter_monocle"
+      ]
+    },
+    {
+      "id": "moon_lantern",
+      "cat": "plane",
+      "icon": "dreamrift:moon_lantern",
+      "title": "sonnik.dreamrift.moon_lantern.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.moon_lantern.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_planks"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:moon_lantern",
+            "count": 1
+          },
+          "ticks": 100
+        }
+      ],
+      "items": [
+        "dreamrift:moon_lantern"
+      ]
+    },
+    {
+      "id": "spool",
+      "cat": "plane",
+      "icon": "dreamrift:moon_spool",
+      "title": "sonnik.dreamrift.spool.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.spool.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 4
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 4
+            }
+          ],
+          "out": {
+            "item": "dreamrift:moon_spool",
+            "count": 1
+          },
+          "ticks": 100
+        }
+      ],
+      "items": [
+        "dreamrift:moon_spool"
+      ]
+    },
+    {
+      "id": "boots",
+      "cat": "plane",
+      "icon": "dreamrift:cloud_boots",
+      "title": "sonnik.dreamrift.boots.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.boots.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 4
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_planks"
+              },
+              "count": 2
+            }
+          ],
+          "out": {
+            "item": "dreamrift:cloud_boots",
+            "count": 1
+          },
+          "ticks": 120
+        }
+      ],
+      "items": [
+        "dreamrift:cloud_boots"
+      ]
+    },
+    {
+      "id": "waypost",
+      "cat": "plane",
+      "icon": "dreamrift:waypost",
+      "title": "sonnik.dreamrift.waypost.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.waypost.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_log"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:waypost",
+            "count": 1
+          },
+          "ticks": 80
+        }
+      ],
+      "items": [
+        "dreamrift:waypost"
+      ]
+    },
+    {
+      "id": "raft",
+      "cat": "plane",
+      "icon": "dreamrift:raft",
+      "title": "sonnik.dreamrift.raft.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.raft.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_log"
+              },
+              "count": 4
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:raft",
+            "count": 1
+          },
+          "ticks": 120
+        }
+      ],
+      "items": [
+        "dreamrift:raft"
+      ]
+    },
+    {
+      "id": "rapids",
+      "cat": "plane",
+      "icon": "minecraft:oak_boat",
+      "title": "sonnik.dreamrift.rapids.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.rapids.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.rapids.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.rapids.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fishing",
+      "cat": "plane",
+      "icon": "dreamrift:dreamer_rod",
+      "title": "sonnik.dreamrift.fishing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fishing.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.fishing.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_fish",
+            "dreamrift:dream",
+            "dreamrift:sonnik_page",
+            "dreamrift:dream_fragment"
+          ],
+          "k": "book.dreamrift.fishing.2"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_planks"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 2
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dreamer_rod",
+            "count": 1
+          },
+          "ticks": 100
+        }
+      ],
+      "items": [
+        "dreamrift:dreamer_rod",
+        "dreamrift:sleep_fish"
+      ]
+    },
+    {
+      "id": "bottles",
+      "cat": "plane",
+      "icon": "dreamrift:letter_bottle",
+      "title": "sonnik.dreamrift.bottles.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.bottles.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bottles.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bottles.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bottles.3"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dreamer_workbench",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "tag": "dreamrift:dreams"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:letter_bottle",
+            "count": 2
+          },
+          "ticks": 60
+        }
+      ],
+      "items": [
+        "dreamrift:letter_bottle"
+      ]
+    },
+    {
+      "id": "double",
+      "cat": "plane",
+      "icon": "minecraft:black_dye",
+      "title": "sonnik.dreamrift.double.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.double.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.double.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.double.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream"
+          ],
+          "k": "book.dreamrift.double.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fireflies",
+      "cat": "folk",
+      "icon": "dreamrift:dream_firefly_spawn_egg",
+      "title": "sonnik.dreamrift.fireflies.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fireflies.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "passersby",
+      "cat": "folk",
+      "icon": "dreamrift:passerby_spawn_egg",
+      "title": "sonnik.dreamrift.passersby.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.passersby.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "whale",
+      "cat": "folk",
+      "icon": "minecraft:nautilus_shell",
+      "title": "sonnik.dreamrift.whale.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.whale.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wanderers",
+      "cat": "folk",
+      "icon": "dreamrift:wandering_nightmare_spawn_egg",
+      "title": "sonnik.dreamrift.wanderers.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.wanderers.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:wandering_nightmare",
+          "s": 26,
+          "k": "book.dreamrift.wanderers.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wanderers.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wanderers.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream",
+            "dreamrift:nightmare_trophy",
+            "dreamrift:nightmare_scrap"
+          ],
+          "k": "book.dreamrift.wanderers.4"
+        }
+      ],
+      "items": [
+        "dreamrift:nightmare_trophy"
+      ]
+    },
+    {
+      "id": "hunt",
+      "cat": "folk",
+      "icon": "dreamrift:nightmare_sting",
+      "title": "sonnik.dreamrift.hunt.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hunt.text"
+        }
+      ],
+      "items": [
+        "dreamrift:nightmare_sting"
+      ]
+    },
+    {
+      "id": "invasion",
+      "cat": "folk",
+      "icon": "dreamrift:nightmare_trophy",
+      "title": "sonnik.dreamrift.invasion.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.invasion.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.invasion.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:wandering_nightmare",
+          "s": 13,
+          "k": "book.dreamrift.invasion.2",
+          "v": 1
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.invasion.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.invasion.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream",
+            "dreamrift:nightmare_trophy",
+            "dreamrift:dream_essence"
+          ],
+          "k": "book.dreamrift.invasion.5"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.invasion.6"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.invasion.7"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "guide",
+      "cat": "folk",
+      "icon": "minecraft:soul_lantern",
+      "title": "sonnik.dreamrift.guide.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guide.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "shop",
+      "cat": "folk",
+      "icon": "dreamrift:order_board",
+      "title": "sonnik.dreamrift.shop.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.shop.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            null,
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            null,
+            {
+              "item": "dreamrift:sleep_log"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:order_board",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:order_board"
+      ]
+    },
+    {
+      "id": "orders",
+      "cat": "folk",
+      "icon": "minecraft:paper",
+      "title": "sonnik.dreamrift.orders.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.orders.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "pair_orders",
+      "cat": "folk",
+      "icon": "dreamrift:lighthouse_fire",
+      "title": "sonnik.dreamrift.pair_orders.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.pair_orders.text"
+        }
+      ],
+      "items": [
+        "dreamrift:lighthouse_fire"
+      ]
+    },
+    {
+      "id": "companions",
+      "cat": "folk",
+      "icon": "dreamrift:companion_collar",
+      "title": "sonnik.dreamrift.companions.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.companions.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            null,
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            null,
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:companion_collar",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:companion_collar"
+      ]
+    },
+    {
+      "id": "backwater",
+      "cat": "spots",
+      "icon": "dreamrift:moon_glass",
+      "title": "sonnik.dreamrift.backwater.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.backwater.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "lighthouse",
+      "cat": "spots",
+      "icon": "minecraft:lantern",
+      "title": "sonnik.dreamrift.lighthouse.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.lighthouse.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "shoal",
+      "cat": "spots",
+      "icon": "minecraft:sand",
+      "title": "sonnik.dreamrift.shoal.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.shoal.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "lost_trader",
+      "cat": "spots",
+      "icon": "minecraft:chest",
+      "title": "sonnik.dreamrift.lost_trader.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.lost_trader.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "reading_room",
+      "cat": "spots",
+      "icon": "minecraft:bookshelf",
+      "title": "sonnik.dreamrift.reading_room.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.reading_room.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "mirror_lake",
+      "cat": "spots",
+      "icon": "minecraft:spyglass",
+      "title": "sonnik.dreamrift.mirror_lake.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.mirror_lake.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "forgotten_dreams",
+      "cat": "spots",
+      "icon": "dreamrift:shifting_brick",
+      "title": "sonnik.dreamrift.forgotten_dreams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.forgotten_dreams.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.forgotten_dreams.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "riddles",
+      "cat": "spots",
+      "icon": "minecraft:comparator",
+      "title": "sonnik.dreamrift.riddles.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.riddles.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.riddles.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "alien_memory",
+      "cat": "spots",
+      "icon": "minecraft:cobweb",
+      "title": "sonnik.dreamrift.alien_memory.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.alien_memory.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "last_pier",
+      "cat": "spots",
+      "icon": "minecraft:lectern",
+      "title": "sonnik.dreamrift.last_pier.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.last_pier.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "first_island",
+      "cat": "spots",
+      "icon": "dreamrift:first_dream",
+      "title": "sonnik.dreamrift.first_island.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.first_island.text"
+        }
+      ],
+      "items": [
+        "dreamrift:first_dream"
+      ]
+    },
+    {
+      "id": "starfall",
+      "cat": "nights",
+      "icon": "minecraft:nether_star",
+      "title": "sonnik.dreamrift.starfall.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.starfall.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "full_moon",
+      "cat": "nights",
+      "icon": "dreamrift:moon_water",
+      "title": "sonnik.dreamrift.full_moon.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.full_moon.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "new_moon",
+      "cat": "nights",
+      "icon": "minecraft:coal",
+      "title": "sonnik.dreamrift.new_moon.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.new_moon.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "migration",
+      "cat": "nights",
+      "icon": "minecraft:wheat_seeds",
+      "title": "sonnik.dreamrift.migration.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.migration.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "gathering",
+      "cat": "nights",
+      "icon": "minecraft:campfire",
+      "title": "sonnik.dreamrift.gathering.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.gathering.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "twin_chest",
+      "cat": "onirite",
+      "icon": "dreamrift:twin_chest",
+      "title": "sonnik.dreamrift.twin_chest.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.twin_chest.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.twin_chest.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:cloud_wool"
+            },
+            {
+              "item": "dreamrift:cloud_wool"
+            },
+            {
+              "item": "dreamrift:cloud_wool"
+            },
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleep_bed",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "minecraft:chest"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:twin_chest",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:twin_chest",
+        "dreamrift:sleep_bed"
+      ]
+    },
+    {
+      "id": "setting",
+      "cat": "onirite",
+      "icon": "dreamrift:reinforced_onirite",
+      "title": "sonnik.dreamrift.setting.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.setting.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "fastener",
+      "cat": "onirite",
+      "icon": "dreamrift:memory_fastener",
+      "title": "sonnik.dreamrift.fastener.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.fastener.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:memory_fastener",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:memory_fastener"
+      ]
+    },
+    {
+      "id": "globe",
+      "cat": "onirite",
+      "icon": "dreamrift:dream_globe",
+      "title": "sonnik.dreamrift.globe.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.globe.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_globe",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dream_globe"
+      ]
+    },
+    {
+      "id": "forge",
+      "cat": "onirite",
+      "icon": "dreamrift:oniric_forge",
+      "title": "sonnik.dreamrift.forge.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.forge.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "dreamrift:sleep_core"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            null,
+            {
+              "item": "minecraft:smithing_table"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:oniric_forge",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:oniric_forge"
+      ]
+    },
+    {
+      "id": "sockets",
+      "cat": "onirite",
+      "icon": "dreamrift:small_notch",
+      "title": "sonnik.dreamrift.sockets.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sockets.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            {
+              "item": "dreamrift:moon_water"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:small_notch",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "dreamrift:nightmare_trophy"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:weaver_notch",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:small_notch",
+        "dreamrift:moon_notch",
+        "dreamrift:weaver_notch"
+      ]
+    },
+    {
+      "id": "small_properties",
+      "cat": "onirite",
+      "icon": "dreamrift:moon_water",
+      "title": "sonnik.dreamrift.small_properties.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.small_properties.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "essence_properties",
+      "cat": "onirite",
+      "icon": "dreamrift:dream_essence",
+      "title": "sonnik.dreamrift.essence_properties.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.essence_properties.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "big_properties",
+      "cat": "onirite",
+      "icon": "dreamrift:weaver_notch",
+      "title": "sonnik.dreamrift.big_properties.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.big_properties.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "eater_trail",
+      "cat": "nest",
+      "icon": "minecraft:bone",
+      "title": "sonnik.dreamrift.eater_trail.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.eater_trail.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.eater_trail.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "nest",
+      "cat": "nest",
+      "icon": "dreamrift:gnawed_dreamstone",
+      "title": "sonnik.dreamrift.nest.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.nest.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.nest.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.nest.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.nest.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "offerings",
+      "cat": "nest",
+      "icon": "dreamrift:offering_bowl",
+      "title": "sonnik.dreamrift.offerings.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.offerings.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:mature_onirite",
+            "dreamrift:dream_vial"
+          ],
+          "k": "book.dreamrift.offerings.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "eater",
+      "cat": "nest",
+      "icon": "dreamrift:eater_trophy",
+      "title": "sonnik.dreamrift.eater.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.eater.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:dream_eater",
+          "s": 11,
+          "k": "book.dreamrift.eater.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.eater.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.eater.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "eater_things",
+      "cat": "nest",
+      "icon": "dreamrift:eater_heart",
+      "title": "sonnik.dreamrift.eater_things.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.eater_things.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:eater_heart",
+            "dreamrift:story_page",
+            "dreamrift:mature_onirite"
+          ],
+          "k": "book.dreamrift.eater_things.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleepwalker_mask"
+          ],
+          "k": "book.dreamrift.eater_things.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:weaver_mantle",
+            "dreamrift:eater_fang"
+          ],
+          "k": "book.dreamrift.eater_things.3"
+        }
+      ],
+      "items": [
+        "dreamrift:eater_heart",
+        "dreamrift:sleepwalker_mask",
+        "dreamrift:weaver_mantle",
+        "dreamrift:eater_fang",
+        "dreamrift:eater_trophy"
+      ]
+    },
+    {
+      "id": "weaver",
+      "cat": "weaver",
+      "icon": "dreamrift:eater_heart",
+      "title": "sonnik.dreamrift.weaver.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.weaver.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.weaver.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_seed"
+          ],
+          "k": "book.dreamrift.weaver.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "anchor",
+      "cat": "weaver",
+      "icon": "dreamrift:dream_anchor",
+      "title": "sonnik.dreamrift.anchor.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.anchor.text"
+        },
+        {
+          "k": "book.dreamrift.anchor.1",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "minecraft:lodestone"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:dream_anchor",
+            "count": 1
+          }
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.anchor.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.anchor.3"
+        }
+      ],
+      "items": [
+        "dreamrift:dream_anchor"
+      ]
+    },
+    {
+      "id": "source",
+      "cat": "weaver",
+      "icon": "minecraft:prismarine_crystals",
+      "title": "sonnik.dreamrift.source.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.source.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.source.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:wandering_nightmare",
+          "s": 26,
+          "k": "book.dreamrift.source.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.source.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "loom",
+      "cat": "weaver",
+      "icon": "dreamrift:dream_loom",
+      "title": "sonnik.dreamrift.loom.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.loom.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.loom.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.loom.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:eater_heart"
+            },
+            null,
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            {
+              "item": "minecraft:loom"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:dream_loom",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dream_loom"
+      ]
+    },
+    {
+      "id": "woven_island",
+      "cat": "weaver",
+      "icon": "dreamrift:woven_island",
+      "title": "sonnik.dreamrift.woven_island.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.woven_island.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.woven_island.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.woven_island.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.woven_island.3"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:dreamstone"
+              },
+              "count": 16
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 8
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 16
+            }
+          ],
+          "out": {
+            "item": "dreamrift:woven_island",
+            "count": 1
+          },
+          "ticks": 200
+        }
+      ],
+      "items": [
+        "dreamrift:woven_island"
+      ]
+    },
+    {
+      "id": "traps",
+      "cat": "weaver",
+      "icon": "dreamrift:dream_snare",
+      "title": "sonnik.dreamrift.traps.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.traps.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.traps.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_snare"
+          ],
+          "k": "book.dreamrift.traps.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_loop"
+          ],
+          "k": "book.dreamrift.traps.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:false_floor"
+          ],
+          "k": "book.dreamrift.traps.4"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:raw_onirite"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 8
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_loop",
+            "count": 1
+          },
+          "ticks": 120
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:cloud_wool"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 6
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_snare",
+            "count": 2
+          },
+          "ticks": 80
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:dreamstone"
+              },
+              "count": 4
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 6
+            }
+          ],
+          "out": {
+            "item": "dreamrift:false_floor",
+            "count": 4
+          },
+          "ticks": 80
+        }
+      ],
+      "items": [
+        "dreamrift:dream_snare",
+        "dreamrift:dream_loop",
+        "dreamrift:false_floor"
+      ]
+    },
+    {
+      "id": "guardians",
+      "cat": "weaver",
+      "icon": "dreamrift:guardian_post",
+      "title": "sonnik.dreamrift.guardians.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guardians.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guardians.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:woven_guardian",
+          "s": 30,
+          "k": "book.dreamrift.guardians.2"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_log"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:nightmare_trophy"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 16
+            }
+          ],
+          "out": {
+            "item": "dreamrift:guardian_post",
+            "count": 1
+          },
+          "ticks": 200
+        }
+      ],
+      "items": [
+        "dreamrift:guardian_post"
+      ]
+    },
+    {
+      "id": "trials",
+      "cat": "weaver",
+      "icon": "dreamrift:dream_flask",
+      "title": "sonnik.dreamrift.trials.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.trials.text"
+        },
+        {
+          "k": "book.dreamrift.trials.1",
+          "t": "station",
+          "station": "dreamrift:dream_loom",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "dreamrift:sleep_planks"
+              },
+              "count": 4
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:moon_glass"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream"
+              },
+              "count": 12
+            }
+          ],
+          "out": {
+            "item": "dreamrift:trial_chest",
+            "count": 1
+          },
+          "ticks": 160
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.trials.2"
+        },
+        {
+          "k": "book.dreamrift.trials.3",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:dream_vial"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_flask",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.trials.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.trials.5"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.trials.6"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.trials.7"
+        }
+      ],
+      "items": [
+        "dreamrift:dream_flask",
+        "dreamrift:trial_chest"
+      ]
+    },
+    {
+      "id": "player_dreams",
+      "cat": "players",
+      "icon": "minecraft:player_head",
+      "title": "sonnik.dreamrift.player_dreams.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.player_dreams.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "guests",
+      "cat": "players",
+      "icon": "minecraft:iron_door",
+      "title": "sonnik.dreamrift.guests.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guests.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "shards",
+      "cat": "players",
+      "icon": "dreamrift:memory_shard",
+      "title": "sonnik.dreamrift.shards.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.shards.text"
+        }
+      ],
+      "items": [
+        "dreamrift:memory_shard"
+      ]
+    },
+    {
+      "id": "catcher",
+      "cat": "players",
+      "icon": "dreamrift:dream_catcher",
+      "title": "sonnik.dreamrift.catcher.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.catcher.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:feather"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:feather"
+            },
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_catcher",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:dream_catcher"
+      ]
+    },
+    {
+      "id": "key",
+      "cat": "players",
+      "icon": "dreamrift:dream_key",
+      "title": "sonnik.dreamrift.key.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.key.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "minecraft:gold_ingot"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_thread"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_key",
+            "count": 1
+          },
+          "ticks": 100
+        }
+      ],
+      "items": [
+        "dreamrift:dream_key"
+      ]
+    },
+    {
+      "id": "sleep_thread",
+      "cat": "players",
+      "icon": "dreamrift:sleep_thread",
+      "title": "sonnik.dreamrift.sleep_thread.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.sleep_thread.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:tangled_thread"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:sleep_thread",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:sleep_thread"
+      ]
+    },
+    {
+      "id": "gaze",
+      "cat": "players",
+      "icon": "dreamrift:viewing_mirror",
+      "title": "sonnik.dreamrift.gaze.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.gaze.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:viewing_mirror",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:viewing_mirror"
+      ]
+    },
+    {
+      "id": "watched",
+      "cat": "players",
+      "icon": "dreamrift:dreamer_amulet",
+      "title": "sonnik.dreamrift.watched.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.watched.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:dream_catcher"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:dreamer_amulet",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:dreamer_amulet"
+      ]
+    },
+    {
+      "id": "echoes",
+      "cat": "players",
+      "icon": "minecraft:glass",
+      "title": "sonnik.dreamrift.echoes.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.echoes.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "compass",
+      "cat": "players",
+      "icon": "dreamrift:moon_compass",
+      "title": "sonnik.dreamrift.compass.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.compass.text"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            {
+              "item": "minecraft:compass"
+            },
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null,
+            {
+              "tag": "dreamrift:dreams"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moon_compass",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:moon_compass"
+      ]
+    },
+    {
+      "id": "watch_mirror",
+      "cat": "players",
+      "icon": "dreamrift:watch_mirror",
+      "title": "sonnik.dreamrift.watch_mirror.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.watch_mirror.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "minecraft:glass_pane"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "minecraft:gold_ingot"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_thread"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:watch_mirror",
+            "count": 1
+          },
+          "ticks": 160
+        }
+      ],
+      "items": [
+        "dreamrift:watch_mirror"
+      ]
+    },
+    {
+      "id": "guardian",
+      "cat": "players",
+      "icon": "dreamrift:rag_guardian",
+      "title": "sonnik.dreamrift.guardian.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guardian.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "tag": "minecraft:wool"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_thread"
+              },
+              "count": 2
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_essence"
+              },
+              "count": 1
+            }
+          ],
+          "out": {
+            "item": "dreamrift:rag_guardian",
+            "count": 1
+          },
+          "ticks": 200
+        }
+      ],
+      "items": [
+        "dreamrift:rag_guardian"
+      ]
+    },
+    {
+      "id": "mail",
+      "cat": "players",
+      "icon": "dreamrift:dream_mail",
+      "title": "sonnik.dreamrift.mail.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.mail.text"
+        },
+        {
+          "k": "",
+          "t": "station",
+          "station": "dreamrift:spinning_wheel",
+          "grid": [
+            {
+              "ingredient": {
+                "item": "minecraft:barrel"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "minecraft:feather"
+              },
+              "count": 1
+            },
+            {
+              "ingredient": {
+                "item": "dreamrift:dream_thread"
+              },
+              "count": 2
+            }
+          ],
+          "out": {
+            "item": "dreamrift:dream_mail",
+            "count": 1
+          },
+          "ticks": 160
+        }
+      ],
+      "items": [
+        "dreamrift:dream_mail"
+      ]
+    },
+    {
+      "id": "modes",
+      "cat": "players",
+      "icon": "minecraft:shield",
+      "title": "sonnik.dreamrift.modes.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.modes.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "uninvited",
+      "cat": "players",
+      "icon": "minecraft:bundle",
+      "title": "sonnik.dreamrift.uninvited.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.uninvited.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.uninvited.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "story",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.story.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.story.text"
+        }
+      ],
+      "items": [
+        "dreamrift:story_page"
+      ]
+    },
+    {
+      "id": "page_1",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_1.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_1.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_2",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_2.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_2.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_3",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_3.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_3.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_4",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_4.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_4.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_5",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_5.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_5.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_6",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_6.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_6.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_7",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_7.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_7.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_8",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_8.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_8.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_9",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_9.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_9.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_10",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_10.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_10.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_11",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_11.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_11.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "page_12",
+      "cat": "story",
+      "icon": "dreamrift:story_page",
+      "title": "sonnik.dreamrift.page_12.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.page_12.text"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "constellations",
+      "cat": "stars",
+      "icon": "minecraft:nether_star",
+      "title": "sonnik.dreamrift.constellations.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.constellations.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.constellations.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.constellations.2"
+        }
+      ],
+      "items": []
+    }
+  ]
+}

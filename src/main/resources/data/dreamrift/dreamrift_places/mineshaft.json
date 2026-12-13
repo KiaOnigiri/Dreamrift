@@ -1,0 +1,5 @@
+{
+  "template": "place_mine",
+  "reward": "mine",
+  "structures": "#minecraft:mineshaft"
+}

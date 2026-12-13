@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/dream_mail",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "dreamrift:block/dream_mail",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/dream_mail",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/dream_mail",
+      "y": 270
+    }
+  }
+}

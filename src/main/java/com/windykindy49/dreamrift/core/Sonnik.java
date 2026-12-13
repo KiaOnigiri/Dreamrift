@@ -1,0 +1,337 @@
+package com.windykindy49.dreamrift.core;
+
+import com.windykindy49.dreamrift.net.Net;
+import com.windykindy49.dreamrift.registry.ModItems;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+/**
+ * The dream book that fills itself in. Each entry is learnt by meeting the thing it is about: holding it, doing it, or reading a loose page.
+ * A player learns silently; the book only speaks up when they carry it.
+ */
+public final class Sonnik {
+    /** Every entry in the order the book shows them. */
+    public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
+        "body", "time", "long_night", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
+        "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
+        "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
+        "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
+        "places", "omen", "window", "pets", "together", "diary_more", "villagers", "place_dreams", "great", "abode", "story",
+        "sandman", "candles", "crypt_omen", "crypt", "altar", "terror", "midnight",
+        "needle", "plane", "walker", "streams", "islands", "rifts", "onirite",
+        "fireflies", "passersby", "whale", "wanderers", "hunt", "guide", "shop", "orders",
+        "player_dreams", "guests", "shards", "catcher", "key", "sleep_thread", "gaze", "watched", "echoes", "compass", "watch_mirror", "guardian", "mail", "modes",
+        "workbench", "building", "chalk", "monocle", "moon_lantern", "spool", "boots", "waypost", "raft", "rapids", "fishing", "twin_chest", "setting", "fastener", "globe",
+        "forge", "sockets", "small_properties", "essence_properties", "big_properties",
+        "backwater", "lighthouse", "shoal", "lost_trader", "reading_room", "mirror_lake",
+        "starfall", "full_moon", "new_moon", "migration", "dream_storm", "gathering",
+        "forgotten_dreams", "riddles", "garden", "pair_orders",
+        "constellations", "companions", "uninvited", "dream_of_you", "invasion", "bottles", "double", "inner_dream", "eater_trail", "offerings", "nest", "eater", "eater_things", "weaver", "anchor", "source", "loom", "woven_island", "traps", "guardians", "trials", "alien_memory", "page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9", "page_10", "page_11", "page_12",
+        "last_pier", "first_island");
+    /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
+    public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
+        "page_10", "page_11", "page_12", "last_pier", "first_island");
+    private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
+
+    private Sonnik() {
+    }
+
+    public static void init() {
+        BY_ITEM.put(ModItems.DREAM_POLLEN, "moth");
+        BY_ITEM.put(ModItems.LETTER_BOTTLE, "bottles");
+        BY_ITEM.put(ModItems.EATER_HEART, "eater_things");
+        BY_ITEM.put(ModItems.DREAM_ANCHOR, "anchor");
+        BY_ITEM.put(ModItems.DREAM_LOOM, "loom");
+        BY_ITEM.put(ModItems.WOVEN_ISLAND, "woven_island");
+        BY_ITEM.put(ModItems.DREAM_SNARE, "traps");
+        BY_ITEM.put(ModItems.FALSE_FLOOR, "traps");
+        BY_ITEM.put(ModItems.DREAM_LOOP, "traps");
+        BY_ITEM.put(ModItems.GUARDIAN_POST, "guardians");
+        BY_ITEM.put(ModItems.TRIAL_CHEST, "trials");
+        BY_ITEM.put(ModItems.DREAM_FLASK, "trials");
+        BY_ITEM.put(ModItems.SLEEPWALKER_MASK, "eater_things");
+        BY_ITEM.put(ModItems.WEAVER_MANTLE, "eater_things");
+        BY_ITEM.put(ModItems.EATER_FANG, "eater_things");
+        BY_ITEM.put(ModItems.CAUGHT_MOTH, "moth");
+        BY_ITEM.put(ModItems.MOTH_LANTERN, "lantern");
+        BY_ITEM.put(ModItems.SLEEPY_SAND, "sand");
+        BY_ITEM.put(ModItems.SLEEP_CORE, "core");
+        BY_ITEM.put(ModItems.DREAMER_HEADBOARD, "headboard");
+        BY_ITEM.put(ModItems.DREAM_VIAL, "vial");
+        BY_ITEM.put(ModItems.TANGLED_THREAD, "sleepless");
+        BY_ITEM.put(ModItems.TRAVEL_PILLOW, "pillow");
+        BY_ITEM.put(ModItems.SLEEP_HOURGLASS, "hourglass");
+        BY_ITEM.put(ModItems.ALARM_CLOCK, "alarm");
+        BY_ITEM.put(ModItems.HAND_BELL, "bell");
+        BY_ITEM.put(ModItems.INVIGORATING_BREW, "brew");
+        BY_ITEM.put(ModItems.DREAM, "dreams");
+        BY_ITEM.put(ModItems.STONE_BED, "shrine");
+        BY_ITEM.put(ModItems.DREAM_SPINDLE, "spindle");
+        BY_ITEM.put(ModItems.DREAM_FRAGMENT, "fragments");
+        BY_ITEM.put(ModItems.VILLAGER_TOKEN, "token");
+        BY_ITEM.put(ModItems.DREAM_THREAD, "thread");
+        BY_ITEM.put(ModItems.SPINNING_WHEEL, "thread");
+        BY_ITEM.put(ModItems.MOON_BASIN, "moon_water");
+        BY_ITEM.put(ModItems.MOON_WATER, "moon_water");
+        BY_ITEM.put(ModItems.INTERPRETER_TABLE, "interpreter");
+        BY_ITEM.put(ModItems.DREAM_STILL, "essence");
+        BY_ITEM.put(ModItems.DREAM_ESSENCE, "essence");
+        BY_ITEM.put(ModItems.DREAM_MOBILE, "mobile");
+        BY_ITEM.put(ModItems.POTION_PAGE, "potions");
+        BY_ITEM.put(ModItems.LULLABY_FLUTE, "lulling");
+        BY_ITEM.put(ModItems.SLEEPY_TEA, "lulling");
+        BY_ITEM.put(ModItems.SLEEPY_DART, "lulling");
+        BY_ITEM.put(ModItems.MUSIC_BOX, "lulling");
+        BY_ITEM.put(ModItems.SLEEP_INCENSE, "lulling");
+        BY_ITEM.put(ModItems.SLEEP_TRAP, "lulling");
+        BY_ITEM.put(ModItems.NIGHTMARE_SEED, "seed");
+        BY_ITEM.put(ModItems.NIGHT_LIGHT, "bedside");
+        BY_ITEM.put(ModItems.NIGHT_CANDLE, "abode");
+        BY_ITEM.put(ModItems.VILLAGER_KEEPSAKE, "villagers");
+        BY_ITEM.put(ModItems.WIND_CHIMES, "bedside");
+        BY_ITEM.put(ModItems.BED_LEASH, "bedside");
+        BY_ITEM.put(ModItems.NIGHTMARE_SCRAP, "nightmare");
+        BY_ITEM.put(ModItems.DREAMER_WORKBENCH, "workbench");
+        BY_ITEM.put(ModItems.DREAMSTONE_PICKAXE, "workbench");
+        BY_ITEM.put(ModItems.DREAMER_CHALK, "chalk");
+        BY_ITEM.put(ModItems.INTERPRETER_MONOCLE, "monocle");
+        BY_ITEM.put(ModItems.MOON_LANTERN, "moon_lantern");
+        BY_ITEM.put(ModItems.MOON_SPOOL, "spool");
+        BY_ITEM.put(ModItems.CLOUD_BOOTS, "boots");
+        BY_ITEM.put(ModItems.WAYPOST, "waypost");
+        BY_ITEM.put(ModItems.RAFT, "raft");
+        BY_ITEM.put(ModItems.DREAMER_ROD, "fishing");
+        BY_ITEM.put(ModItems.SLEEP_FISH, "fishing");
+        BY_ITEM.put(ModItems.TWIN_CHEST, "twin_chest");
+        BY_ITEM.put(ModItems.MEMORY_FASTENER, "fastener");
+        BY_ITEM.put(ModItems.DREAM_GLOBE, "globe");
+        BY_ITEM.put(ModItems.ONIRIC_FORGE, "forge");
+        BY_ITEM.put(ModItems.SMALL_NOTCH, "sockets");
+        BY_ITEM.put(ModItems.MOON_NOTCH, "sockets");
+        BY_ITEM.put(ModItems.WEAVER_NOTCH, "sockets");
+        BY_ITEM.put(ModItems.COMPANION_COLLAR, "companions");
+        BY_ITEM.put(ModItems.UNFINISHED_NEEDLE, "needle");
+        BY_ITEM.put(ModItems.RAW_ONIRITE, "onirite");
+        BY_ITEM.put(ModItems.MATURE_ONIRITE, "onirite");
+        BY_ITEM.put(ModItems.REINFORCED_ONIRITE, "onirite");
+        BY_ITEM.put(ModItems.DREAMER_NEEDLE, "needle");
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof com.windykindy49.dreamrift.entity.ShadeEntity && source.getAttacker() instanceof ServerPlayerEntity killer) {
+                learn(killer, "shade");
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % 40 != 0) {
+                return;
+            }
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (player.getWorld().getBlockState(player.getBlockPos().down()).isOf(com.windykindy49.dreamrift.registry.ModBlocks.STONE_BED)
+                    || player.getWorld().getBlockState(player.getBlockPos()).isOf(com.windykindy49.dreamrift.registry.ModBlocks.STONE_BED)) {
+                    learn(player, "shrine");
+                }
+                if (!player.getWorld().getEntitiesByClass(com.windykindy49.dreamrift.entity.DrowserEntity.class, player.getBoundingBox().expand(8.0), e -> e.isAlive()).isEmpty()) {
+                    learn(player, "drowser");
+                }
+                for (int i = 0; i < player.getInventory().size(); i++) {
+                    ItemStack stack = player.getInventory().getStack(i);
+                    String entry = stack.isEmpty() ? null : BY_ITEM.get(stack.getItem());
+                    if (entry != null) {
+                        learn(player, entry);
+                    }
+                }
+            }
+        });
+    }
+
+    public static boolean knows(Dreamer d, String entry) {
+        // a page of the story of the First Dreamer is in the book once it has been read
+        if (entry.startsWith("page_")) {
+            return d.known.contains("story." + entry.substring(5));
+        }
+        return d.known.contains("entry." + entry);
+    }
+
+    public static boolean learn(ServerPlayerEntity player, String entry) {
+        Dreamer peek = DreamerState.peek(player.getServer(), player.getUuid());
+        if (peek != null && knows(peek, entry)) {
+            return false;
+        }
+        Dreamer d = DreamerState.of(player);
+        d.known.add("entry." + entry);
+        Deeds.learned(player, entry);
+        if (carries(player)) {
+            player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")).formatted(Formatting.GOLD), false);
+        }
+        return true;
+    }
+
+    /** Learns one entry not yet known, as a loose page does; null when the book is already full. */
+    public static String learnRandom(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.of(player);
+        List<String> unknown = new ArrayList<>();
+        for (String e : ENTRIES) {
+            if (!knows(d, e) && !STORY.contains(e)) {
+                unknown.add(e);
+            }
+        }
+        if (unknown.isEmpty()) {
+            return null;
+        }
+        String entry = unknown.get(player.getRandom().nextInt(unknown.size()));
+        d.known.add("entry." + entry);
+        player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")).formatted(Formatting.GOLD), false);
+        return entry;
+    }
+
+    /** How many chapters a reader may keep a ribbon in. */
+    public static final int MARKS = 8;
+
+    /** A chapter has been opened: it is new no longer. */
+    public static void read(ServerPlayerEntity player, String chapter) {
+        if (chapter.matches("[a-z0-9_]{1,48}")) {
+            DreamerState.of(player).known.add("read." + chapter);
+        }
+    }
+
+    /** A ribbon is laid in a chapter, or taken out of it. */
+    public static void mark(ServerPlayerEntity player, String chapter) {
+        if (!chapter.matches("[a-z0-9_]{1,48}")) {
+            return;
+        }
+        Dreamer d = DreamerState.of(player);
+        net.minecraft.nbt.NbtList marks = d.memory.getList("bookmarks", net.minecraft.nbt.NbtElement.STRING_TYPE);
+        for (int i = 0; i < marks.size(); i++) {
+            if (marks.getString(i).equals(chapter)) {
+                marks.remove(i);
+                d.memory.put("bookmarks", marks);
+                return;
+            }
+        }
+        if (marks.size() < MARKS) {
+            marks.add(net.minecraft.nbt.NbtString.of(chapter));
+            d.memory.put("bookmarks", marks);
+        }
+    }
+
+    private static boolean carries(ServerPlayerEntity player) {
+        return player.getInventory().containsAny(s -> s.isOf(ModItems.SONNIK));
+    }
+
+    public static void open(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.of(player);
+        Stars.sync(player);
+        List<String> known = new ArrayList<>();
+        for (String e : ENTRIES) {
+            if (knows(d, e)) {
+                known.add(e);
+            }
+        }
+        java.util.Map<String, Text> notes = new java.util.HashMap<>();
+        if (d.count("rapids_best") > 0) {
+            notes.put("rapids", Text.translatable("sonnik.dreamrift.rapids.note", com.windykindy49.dreamrift.plane.Rapids.clock(d.count("rapids_best")), d.count("rapids_runs")));
+        }
+        if (d.count("fish_caught") > 0) {
+            notes.put("fishing", Text.translatable("sonnik.dreamrift.fishing.note", d.count("fish_caught")));
+        }
+        if (d.count("lighthouses_lit") > 0) {
+            notes.put("lighthouse", Text.translatable("sonnik.dreamrift.lighthouse.note", d.count("lighthouses_lit")));
+        }
+        if (d.count("rooms_read") > 0) {
+            notes.put("reading_room", Text.translatable("sonnik.dreamrift.reading_room.note", d.count("rooms_read")));
+        }
+        int lostThings = com.windykindy49.dreamrift.plane.PlanePlaces.lostOf(d).size();
+        if (lostThings > 0) {
+            notes.put("lost_trader", Text.translatable("sonnik.dreamrift.lost_trader.note", lostThings));
+        }
+        if (d.count("ruins_found") > 0) {
+            notes.put("forgotten_dreams", Text.translatable("sonnik.dreamrift.forgotten_dreams.note", d.count("ruins_found")));
+        }
+        if (d.count("riddles_solved") > 0) {
+            notes.put("riddles", Text.translatable("sonnik.dreamrift.riddles.note", d.count("riddles_solved")));
+        }
+        if (d.count("gardens_picked") > 0) {
+            notes.put("migration", Text.translatable("sonnik.dreamrift.migration.note", d.count("gardens_picked")));
+        }
+        if (d.count("stars_earned") > 0) {
+            notes.put("constellations", Text.translatable("sonnik.dreamrift.constellations.note", d.count("stars_earned"), Integer.bitCount(Stars.mask(d))));
+        }
+        if (Companions.kind(d) >= 0) {
+            notes.put("companions", Text.translatable("sonnik.dreamrift.companions.note", Companions.name(Companions.kind(d))));
+        }
+        if (d.count("uninvited_visits") > 0) {
+            notes.put("uninvited", Text.translatable("sonnik.dreamrift.uninvited.note", d.count("uninvited_visits"),
+                d.count("uninvited_caught") + d.count("uninvited_rung") + d.count("uninvited_woken"), Uninvited.stolen(d).size()));
+        }
+        if (knows(d, "invasion")) {
+            notes.put("invasion", Text.translatable(Invasion.abroad(player.getServer()) ? "sonnik.dreamrift.invasion.note_abroad" : "sonnik.dreamrift.invasion.note",
+                d.count("great_nightmares"), Invasion.unsolved(player.getServer()), Invasion.AT));
+        }
+        if (d.count("bottles_read") + d.count("bottles_sent") > 0) {
+            notes.put("bottles", Text.translatable("sonnik.dreamrift.bottles.note", d.count("bottles_sent"), d.count("bottles_read"), d.count("letters_read")));
+        }
+        if (d.count(com.windykindy49.dreamrift.plane.Nest.WINS) > 0) {
+            notes.put("eater", Text.translatable("sonnik.dreamrift.eater.note", d.count(com.windykindy49.dreamrift.plane.Nest.WINS)));
+        }
+        if (knows(d, "source")) {
+            notes.put("source", com.windykindy49.dreamrift.plane.Source.note(player.getServer(), d));
+        }
+        if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
+            net.minecraft.util.math.BlockPos anchor = com.windykindy49.dreamrift.plane.Anchor.at(d);
+            notes.put("anchor", Text.translatable("sonnik.dreamrift.anchor.note", anchor.getX(), anchor.getZ(), d.count("anchor_sleeps")));
+        }
+        if (knows(d, "loom") || knows(d, "woven_island")) {
+            notes.put("loom", Text.translatable("sonnik.dreamrift.loom.note", Loom.isles(d).size(), Loom.ISLES));
+        }
+        if (d.count("snares_sprung") + d.count("loops_turned") + d.count("floors_given") > 0) {
+            notes.put("traps", Text.translatable("sonnik.dreamrift.traps.note", d.count("snares_sprung"), d.count("loops_turned"), d.count("floors_given")));
+        }
+        if (d.count("uninvited_seized") + d.count("guardian_blows") > 0) {
+            notes.put("guardians", Text.translatable("sonnik.dreamrift.guardians.note", d.count("uninvited_seized"), d.count("guardian_blows")));
+        }
+        if (knows(d, "trials")) {
+            notes.put("trials", Trials.note(player.getServer(), d, player.getUuid()));
+        }
+        if (knows(d, "offerings")) {
+            java.util.List<String> owed = com.windykindy49.dreamrift.plane.Nest.owed(d);
+            notes.put("offerings", com.windykindy49.dreamrift.plane.Nest.open(d) ? Text.translatable("sonnik.dreamrift.offerings.note_open")
+                : Text.translatable("sonnik.dreamrift.offerings.note", 3 - owed.size()));
+        }
+        if (d.count("doubles_beaten") > 0) {
+            notes.put("double", Text.translatable("sonnik.dreamrift.double.note", d.count("doubles_beaten")));
+        }
+        if (d.count("inner_dreams") > 0) {
+            notes.put("inner_dream", Text.translatable("sonnik.dreamrift.inner_dream.note", d.count("inner_dreams")));
+        }
+        if (d.count("figures_met") > 0) {
+            notes.put("dream_of_you", Text.translatable("sonnik.dreamrift.dream_of_you.note", d.count("figures_met")));
+        }
+        if (d.count("mazes_solved") > 0) {
+            notes.put("alien_memory", Text.translatable("sonnik.dreamrift.alien_memory.note", d.count("mazes_solved")));
+        }
+        if (com.windykindy49.dreamrift.item.StoryPageItem.read(d) > 0) {
+            notes.put("story", Text.translatable("sonnik.dreamrift.story.note", com.windykindy49.dreamrift.item.StoryPageItem.read(d), FirstDreamer.PAGES));
+        }
+        if (d.count("first_visits") > 0) {
+            notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
+        }
+        List<String> read = new ArrayList<>();
+        for (String k : d.known) {
+            if (k.startsWith("read.")) {
+                read.add(k.substring(5));
+            }
+        }
+        List<String> marks = new ArrayList<>();
+        for (net.minecraft.nbt.NbtElement e : d.memory.getList("bookmarks", net.minecraft.nbt.NbtElement.STRING_TYPE)) {
+            marks.add(e.asString());
+        }
+        Net.sonnik(player, d.rank, d.fullSleeps, d.count("dreams_gathered"), known, notes, read, marks);
+    }
+}

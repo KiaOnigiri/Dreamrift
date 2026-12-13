@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:moon_glass"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "dreamrift:dreams"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "item": "dreamrift:interpreter_monocle",
+    "count": 1
+  },
+  "time": 100
+}

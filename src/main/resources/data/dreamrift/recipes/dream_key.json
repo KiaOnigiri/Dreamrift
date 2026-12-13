@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_thread"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_key",
+    "count": 1
+  },
+  "time": 100
+}

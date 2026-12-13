@@ -1,0 +1,5 @@
+{
+  "template": "place_temple",
+  "reward": "temple",
+  "structures": "minecraft:desert_pyramid,minecraft:jungle_pyramid"
+}

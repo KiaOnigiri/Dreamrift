@@ -1,0 +1,10 @@
+{
+  "property": "moon_gaze",
+  "size": "small",
+  "target": "helmet",
+  "catalysts": [
+    {
+      "item": "dreamrift:moon_water"
+    }
+  ]
+}

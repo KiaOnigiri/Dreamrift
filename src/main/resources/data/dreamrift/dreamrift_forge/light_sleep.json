@@ -1,0 +1,10 @@
+{
+  "property": "light_sleep",
+  "size": "small",
+  "target": "helmet",
+  "catalysts": [
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ]
+}

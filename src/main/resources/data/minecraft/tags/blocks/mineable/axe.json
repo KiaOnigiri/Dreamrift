@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:dreamer_headboard",
+    "dreamrift:spinning_wheel",
+    "dreamrift:interpreter_table",
+    "dreamrift:music_box",
+    "dreamrift:sleep_log",
+    "dreamrift:sleep_planks",
+    "dreamrift:sleep_bed",
+    "dreamrift:order_board",
+    "dreamrift:dream_mail",
+    "dreamrift:dreamer_workbench",
+    "dreamrift:waypost",
+    "dreamrift:twin_chest",
+    "dreamrift:dream_loom",
+    "dreamrift:guardian_post",
+    "dreamrift:trial_chest"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wax": "dreamrift:block/night_candle_lit",
+    "particle": "dreamrift:block/night_candle_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        7,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wax",
+          "uv": [
+            0,
+            0,
+            2,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#wax",
+          "uv": [
+            2,
+            0,
+            4,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#wax",
+          "uv": [
+            4,
+            0,
+            6,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#wax",
+          "uv": [
+            6,
+            0,
+            8,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#wax",
+          "uv": [
+            8,
+            0,
+            10,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#wax",
+          "uv": [
+            8,
+            2,
+            10,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        7,
+        7.75
+      ],
+      "to": [
+        8.25,
+        8.5,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wax",
+          "uv": [
+            10,
+            0,
+            11,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#wax",
+          "uv": [
+            10,
+            0,
+            11,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#wax",
+          "uv": [
+            10,
+            0,
+            11,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#wax",
+          "uv": [
+            10,
+            0,
+            11,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#wax",
+          "uv": [
+            10,
+            0,
+            11,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,25 @@
+{
+  "group": "great",
+  "radius": 12,
+  "ground": "minecraft:prismarine_bricks",
+  "soil": "minecraft:dark_prismarine",
+  "pool": "minecraft:water",
+  "pillar": "minecraft:prismarine",
+  "pillars": 10,
+  "pillar_height": 5,
+  "scatter": [
+    {
+      "block": "minecraft:sea_lantern",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:wet_sponge",
+      "chance": 0.01
+    },
+    {
+      "block": "minecraft:water",
+      "chance": 0.06
+    }
+  ],
+  "motes": 16
+}

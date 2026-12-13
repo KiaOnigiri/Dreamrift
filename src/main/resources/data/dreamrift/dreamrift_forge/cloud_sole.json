@@ -1,0 +1,10 @@
+{
+  "property": "cloud_sole",
+  "size": "small",
+  "target": "boots",
+  "catalysts": [
+    {
+      "item": "dreamrift:cloud_wool"
+    }
+  ]
+}

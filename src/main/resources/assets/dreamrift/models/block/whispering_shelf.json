@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dreamrift:block/sleep_planks",
+    "side": "dreamrift:block/whispering_shelf"
+  }
+}

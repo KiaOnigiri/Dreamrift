@@ -1,0 +1,10 @@
+{
+  "property": "fear",
+  "size": "big",
+  "target": "weapon",
+  "catalysts": [
+    {
+      "item": "dreamrift:nightmare_seed"
+    }
+  ]
+}

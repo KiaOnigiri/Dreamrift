@@ -1,0 +1,6 @@
+{
+  "template": "place_nether",
+  "reward": "nether",
+  "dimension": "minecraft:the_nether",
+  "rule": "darkness"
+}

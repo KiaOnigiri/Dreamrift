@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/letter_bottle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:written": 1.0
+      },
+      "model": "dreamrift:item/letter_bottle_written"
+    }
+  ]
+}

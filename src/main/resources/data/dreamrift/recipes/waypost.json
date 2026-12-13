@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:sleep_log"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:moon_glass"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:waypost",
+    "count": 1
+  },
+  "time": 80
+}

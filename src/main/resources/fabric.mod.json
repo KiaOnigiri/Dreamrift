@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dreamrift",
+  "version": "${version}",
+  "name": "Dreamrift",
+  "description": "Night and dreams. Fall asleep by a dreamer's headboard and wake inside your own dream, put together from the places you live in and from what the day brought. Nothing changes for a player who has not found the devices.",
+  "authors": ["WindyKindy49"],
+  "license": "MIT",
+  "icon": "assets/dreamrift/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.windykindy49.dreamrift.Dreamrift"],
+    "client": ["com.windykindy49.dreamrift.DreamriftClient"]
+  },
+  "mixins": ["dreamrift.mixins.json"],
+  "accessWidener": "dreamrift.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

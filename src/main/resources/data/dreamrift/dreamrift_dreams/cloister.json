@@ -1,0 +1,29 @@
+{
+  "entities": [
+    "dreamrift:sleepwalker"
+  ],
+  "radius": 10,
+  "ground": "minecraft:stone_bricks",
+  "soil": "minecraft:cobblestone",
+  "pillar": "minecraft:stone_brick_wall",
+  "pillars": 8,
+  "pillar_height": 4,
+  "scatter": [
+    {
+      "block": "minecraft:soul_lantern",
+      "chance": 0.02
+    },
+    {
+      "block": "minecraft:candle",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:cobweb",
+      "chance": 0.02
+    }
+  ],
+  "motes": 12,
+  "shades": 1,
+  "shade": "dreamrift:sleepless",
+  "dark": true
+}

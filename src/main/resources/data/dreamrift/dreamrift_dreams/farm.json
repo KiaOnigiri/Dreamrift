@@ -1,0 +1,37 @@
+{
+  "entities": [
+    "minecraft:cow",
+    "minecraft:sheep",
+    "minecraft:pig",
+    "minecraft:chicken",
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:mule",
+    "minecraft:mooshroom",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:goat",
+    "minecraft:camel"
+  ],
+  "radius": 10,
+  "ground": "minecraft:grass_block",
+  "soil": "minecraft:dirt",
+  "scatter": [
+    {
+      "block": "minecraft:grass",
+      "chance": 0.3
+    },
+    {
+      "block": "minecraft:hay_block",
+      "chance": 0.03
+    },
+    {
+      "block": "minecraft:oxeye_daisy",
+      "chance": 0.05
+    }
+  ],
+  "log": "minecraft:oak_log",
+  "leaves": "minecraft:oak_leaves",
+  "trees": 1,
+  "motes": 6
+}

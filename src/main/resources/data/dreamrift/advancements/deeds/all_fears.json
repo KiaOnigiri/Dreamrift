@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:nightmare_trophy"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.all_fears.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.all_fears.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/nightmare"
+}

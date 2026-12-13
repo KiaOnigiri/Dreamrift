@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "spinning_wheel",
+  "parts": [
+    {
+      "ingredient": {
+        "tag": "minecraft:wool"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_thread"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream_essence"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:rag_guardian",
+    "count": 1
+  },
+  "time": 200
+}

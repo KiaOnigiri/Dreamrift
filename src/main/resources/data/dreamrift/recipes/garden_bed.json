@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "workbench",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:dreamstone"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:cloud_wool"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:sleep_grass"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "dreamrift:garden_bed",
+    "count": 1
+  },
+  "time": 80
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "dreamrift:block/moth_lantern"
+    },
+    "hanging=true": {
+      "model": "dreamrift:block/moth_lantern_hanging"
+    }
+  }
+}

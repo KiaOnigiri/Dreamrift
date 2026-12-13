@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:dreamstone"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:cloud_wool"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 16
+    }
+  ],
+  "result": {
+    "item": "dreamrift:woven_island",
+    "count": 1
+  },
+  "time": 200
+}

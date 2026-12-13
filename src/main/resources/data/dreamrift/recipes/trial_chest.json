@@ -1,0 +1,29 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:sleep_planks"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:moon_glass"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 12
+    }
+  ],
+  "result": {
+    "item": "dreamrift:trial_chest",
+    "count": 1
+  },
+  "time": 160
+}

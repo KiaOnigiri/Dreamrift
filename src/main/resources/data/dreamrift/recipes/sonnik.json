@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    },
+    {
+      "tag": "dreamrift:dreams"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:sonnik",
+    "count": 1
+  }
+}

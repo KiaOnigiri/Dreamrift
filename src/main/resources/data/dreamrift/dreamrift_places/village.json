@@ -1,0 +1,5 @@
+{
+  "template": "place_village",
+  "reward": "village",
+  "structures": "#minecraft:village"
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:dreamer_amulet"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.rank.2"
+    },
+    "description": {
+      "translate": "book.dreamrift.lucid.hint"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/nightmare"
+}

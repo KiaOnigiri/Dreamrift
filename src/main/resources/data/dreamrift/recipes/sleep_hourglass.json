@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    " S ",
+    "NPN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "P": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "dreamrift:sleepy_sand"
+    }
+  },
+  "result": {
+    "item": "dreamrift:sleep_hourglass",
+    "count": 1
+  }
+}

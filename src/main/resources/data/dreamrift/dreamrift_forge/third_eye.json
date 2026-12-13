@@ -1,0 +1,11 @@
+{
+  "property": "third_eye",
+  "size": "big",
+  "target": "helmet",
+  "catalysts": [
+    {
+      "item": "dreamrift:moon_glass"
+    }
+  ],
+  "essence": "*"
+}

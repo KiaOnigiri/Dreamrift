@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:stone_pressure_plate"
+    },
+    {
+      "item": "dreamrift:sleepy_sand"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:sleep_trap",
+    "count": 1
+  }
+}

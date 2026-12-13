@@ -1,0 +1,10 @@
+{
+  "property": "body_anchor",
+  "size": "small",
+  "target": "leggings",
+  "catalysts": [
+    {
+      "item": "dreamrift:tangled_thread"
+    }
+  ]
+}

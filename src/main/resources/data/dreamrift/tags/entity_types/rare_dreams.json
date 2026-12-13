@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:axolotl",
+    "minecraft:panda",
+    "minecraft:fox",
+    "minecraft:ocelot",
+    "minecraft:parrot",
+    "minecraft:turtle",
+    "minecraft:dolphin",
+    "minecraft:allay",
+    "minecraft:mooshroom",
+    "minecraft:polar_bear",
+    "minecraft:goat",
+    "minecraft:frog",
+    "minecraft:camel",
+    "minecraft:sniffer",
+    "minecraft:strider"
+  ]
+}

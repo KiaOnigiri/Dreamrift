@@ -1,0 +1,9 @@
+{
+  "property": "bat_sense",
+  "size": "small",
+  "target": "helmet",
+  "catalysts": [],
+  "essence": [
+    "minecraft:bat"
+  ]
+}

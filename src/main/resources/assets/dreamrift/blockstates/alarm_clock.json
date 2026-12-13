@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "dreamrift:block/alarm_clock"
+    },
+    "powered=true": {
+      "model": "dreamrift:block/alarm_clock_on"
+    }
+  }
+}

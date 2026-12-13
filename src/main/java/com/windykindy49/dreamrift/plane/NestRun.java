@@ -1,0 +1,1032 @@
+package com.windykindy49.dreamrift.plane;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.MobDreams;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.core.Stars;
+import com.windykindy49.dreamrift.entity.DreamEaterEntity;
+import com.windykindy49.dreamrift.entity.RiftEntity;
+import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
+import com.windykindy49.dreamrift.item.DreamEssenceItem;
+import com.windykindy49.dreamrift.item.DreamVialItem;
+import com.windykindy49.dreamrift.item.EaterItems;
+import com.windykindy49.dreamrift.item.StoryPageItem;
+import com.windykindy49.dreamrift.registry.ModBlocks;
+import com.windykindy49.dreamrift.registry.ModEntities;
+import com.windykindy49.dreamrift.registry.ModItems;
+import com.windykindy49.dreamrift.registry.ModParticles;
+import com.windykindy49.dreamrift.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.PointedDripstoneBlock;
+import net.minecraft.block.enums.Thickness;
+import net.minecraft.entity.EntityType;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+
+/**
+ * The way through a nest, and the fight at the end of it. Behind the maw the nest hangs high over its threshold: a start, four rooms
+ * put together out of dreams the Eater did not finish, the narrow ways between them, a hall where nothing crumbles, and the round floor
+ * the Eater lies on. Whatever is behind the foremost walker falls away into the void. On the round floor the Eater wakes.
+ *
+ * <p>It eats the floor from under those who fight it; it feeds on the dreams they carry; it swallows one of them, who has to break out
+ * of the small dream inside it; and a seed of nightmare put into its mouth stuns it. Its hide turns most of a blow: the time to hurt it
+ * is while it is stunned.
+ */
+public final class NestRun {
+    /** How high over the threshold the nest hangs. */
+    public static final int UP = 44;
+    /** Along its way, in blocks from the start: the rooms, the hall, the round floor. */
+    public static final int ROOMS = 4, ROOM_R = 7, FIRST_ROOM = 14, ROOM_STEP = 22, HALL = 104, HALL_R = 5, FLOOR = 129, FLOOR_R = 14;
+    /** The ground falls away this far behind the foremost walker, so many columns a tick. */
+    public static final int BEHIND = 10, FALLS_A_TICK = 5;
+    /** The fight begins when someone steps past this; the way back is gone this long after. */
+    public static final int WAKES_AT = 113, SHUTS_AFTER = 100;
+    /** The Eater: its life, how much more for each fighter beyond the first, and what part of a blow gets through its hide. */
+    public static final float LIFE = 400.0F, LIFE_MORE = 150.0F, HIDE = 0.25F;
+    /** It bites the floor so often (by its level), with this much warning, a piece this wide; the middle of the floor it leaves. */
+    public static final int[] BITES_EVERY = {160, 130, 100};
+    public static final int BITE_WARNS = 40, CORE = 4;
+    public static final double BITE_R = 2.6;
+    /** It sips the dreams of a fighter so often, so many at once, and each heals it this much. */
+    public static final int SIPS_EVERY = 100, SIP = 8;
+    public static final float SIP_HEALS = 5.0F;
+    /** It swallows so often (by its level); the small dream inside has this many seams; out of it, the Eater is hurt and stunned. */
+    public static final int[] SWALLOWS_EVERY = {520, 440, 360};
+    public static final int SEAMS = 3, DIGESTS_AFTER = 200, STUN_BURST = 100, STUN_SEED = 160, SEED_AGAIN = 100;
+    public static final float BURST_HURTS = 60.0F;
+    public static final Identifier LOOT = Dreamrift.id("bosses/dream_eater");
+    /** For the tests: the Eater does nothing of itself. */
+    public static boolean still;
+    private static final Map<Integer, NestRun> RUNS = new HashMap<>();
+
+    public static final int WAY = 0, FIGHT = 1, OVER = 2;
+
+    private final Nest.Spot spot;
+    private final ServerWorld world;
+    private final BlockPos origin;
+    private final Direction out, side;
+    private final Set<UUID> party = new HashSet<>(), fighters = new HashSet<>(), told = new HashSet<>();
+    private final List<BlockPos> placed = new ArrayList<>();
+    /** The columns of the way, nearest the start first: where each is and how far along. */
+    private final List<int[]> columns = new ArrayList<>();
+    private final Set<BlockPos> floor = new HashSet<>();
+    private final Map<UUID, Belly> bellies = new HashMap<>();
+    private final List<BlockPos> bitten = new ArrayList<>();
+    private int phase = WAY, fallen, front, began, biteAt = -1, nextBite, nextSip, nextSwallow, empty, level = 1;
+    private UUID swallowing;
+    private int swallowAt = -1;
+    private DreamEaterEntity eater;
+    private RiftEntity wayOut;
+
+    private record Belly(BlockPos corner, List<BlockPos> blocks, int[] seams, int since) {
+    }
+
+    private NestRun(Nest.Spot spot, ServerWorld world) {
+        this.spot = spot;
+        this.world = world;
+        this.origin = spot.middle().up(UP);
+        this.out = spot.out();
+        this.side = spot.out().rotateYClockwise();
+    }
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (NestRun run : new ArrayList<>(RUNS.values())) {
+                run.tick(server);
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            for (NestRun run : new ArrayList<>(RUNS.values())) {
+                run.close();
+            }
+        });
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
+            if (state.isOf(ModBlocks.BELLY_SEAM) && player instanceof ServerPlayerEntity sp) {
+                for (NestRun run : new ArrayList<>(RUNS.values())) {
+                    run.seam(sp, pos);
+                }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------------------------------------ where things are
+
+    private BlockPos at(int along, int across, int up) {
+        return this.origin.offset(this.out, along).offset(this.side, across).up(up);
+    }
+
+    /** A spot of the nest by how far along its way it is, how far to the side and how high: for those who look at it from outside the game. */
+    public Vec3d spotAt(int along, int across, int up) {
+        return Vec3d.ofBottomCenter(this.at(along, across, up));
+    }
+
+    /** How far along the way a spot is. */
+    public int along(double x, double z) {
+        return (int)Math.floor((x - (this.origin.getX() + 0.5)) * this.out.getOffsetX() + (z - (this.origin.getZ() + 0.5)) * this.out.getOffsetZ() + 0.5);
+    }
+
+    public Vec3d start() {
+        return Vec3d.ofBottomCenter(this.at(0, 0, 1));
+    }
+
+    public Vec3d hall() {
+        return Vec3d.ofBottomCenter(this.at(HALL, 0, 1));
+    }
+
+    public Vec3d middle() {
+        return Vec3d.ofBottomCenter(this.at(FLOOR, 0, 1));
+    }
+
+    public int phase() {
+        return this.phase;
+    }
+
+    public DreamEaterEntity eater() {
+        return this.eater;
+    }
+
+    public Set<UUID> party() {
+        return this.party;
+    }
+
+    public Set<UUID> fighters() {
+        return this.fighters;
+    }
+
+    public int front() {
+        return this.front;
+    }
+
+    public int fallen() {
+        return this.fallen;
+    }
+
+    public List<int[]> columns() {
+        return this.columns;
+    }
+
+    public Set<BlockPos> floor() {
+        return this.floor;
+    }
+
+    public boolean swallowed(UUID who) {
+        return this.bellies.containsKey(who);
+    }
+
+    public List<BlockPos> seamsOf(UUID who) {
+        Belly b = this.bellies.get(who);
+        List<BlockPos> out = new ArrayList<>();
+        if (b != null) {
+            for (BlockPos p : b.blocks) {
+                if (this.world.getBlockState(p).isOf(ModBlocks.BELLY_SEAM)) {
+                    out.add(p);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The run a player is in, if any. */
+    public static NestRun of(UUID player) {
+        for (NestRun run : RUNS.values()) {
+            if (run.party.contains(player)) {
+                return run;
+            }
+        }
+        return null;
+    }
+
+    public static NestRun at(Nest.Spot spot) {
+        return RUNS.get(spot.index());
+    }
+
+    /** Whether a block lies in what this nest is built of, the small dreams inside the Eater among it. */
+    public boolean holds(BlockPos pos) {
+        return new Box(this.at(-6, -FLOOR_R - 4, -8), this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46)).expand(1.0).contains(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+    }
+
+    public static boolean inside(ServerPlayerEntity player) {
+        return of(player.getUuid()) != null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ building
+
+    private void put(BlockPos pos, BlockState state) {
+        this.world.setBlockState(pos, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        this.placed.add(pos.toImmutable());
+    }
+
+    private void column(int along, int across, BlockState top, BlockState under, int deep) {
+        this.put(this.at(along, across, 0), top);
+        for (int d = 1; d < deep; d++) {
+            this.put(this.at(along, across, -d), under);
+        }
+        this.columns.add(new int[]{along, across, deep});
+    }
+
+    private void tooth(BlockPos foot, int height) {
+        for (int y = 0; y < height; y++) {
+            this.put(foot.up(y), Blocks.BONE_BLOCK.getDefaultState());
+        }
+        this.put(foot.up(height), Blocks.POINTED_DRIPSTONE.getDefaultState().with(PointedDripstoneBlock.VERTICAL_DIRECTION, Direction.UP).with(PointedDripstoneBlock.THICKNESS, Thickness.TIP));
+    }
+
+    /**
+     * The whole of the nest is kept awake while anyone is in it, however short the server's sight: the Eater and the pale rift are not
+     * written down with their chunks, and a chunk let go before the walker reached it would come back without them.
+     */
+    private void hold() {
+        for (int a = 0; a <= FLOOR + FLOOR_R; a += 16) {
+            net.minecraft.util.math.ChunkPos chunk = new net.minecraft.util.math.ChunkPos(this.at(a, 0, 0));
+            this.world.getChunkManager().addTicket(com.windykindy49.dreamrift.entity.SleepingBodyEntity.TICKET, chunk, 3, chunk);
+        }
+        net.minecraft.util.math.ChunkPos end = new net.minecraft.util.math.ChunkPos(this.at(FLOOR + FLOOR_R, 0, 0));
+        this.world.getChunkManager().addTicket(com.windykindy49.dreamrift.entity.SleepingBodyEntity.TICKET, end, 3, end);
+    }
+
+    private void build() {
+        java.util.Random random = new java.util.Random(PlaneField.salt ^ this.spot.index() * 7919L ^ this.world.getTime());
+        this.hold();
+        // a server that fell over in the middle of a fight left its nest standing: nothing of that is left in the way of this one
+        BlockPos low = this.at(-6, -FLOOR_R - 4, -8), high = this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46);
+        for (BlockPos p : BlockPos.iterate(low, high)) {
+            if (!this.world.getBlockState(p).isAir()) {
+                this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+        for (net.minecraft.entity.Entity e : this.world.getOtherEntities(null, new Box(low, high), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
+            e.discard();
+        }
+        BlockState gnawed = ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), stone = ModBlocks.DREAMSTONE.getDefaultState();
+        // where one comes in
+        for (int a = -2; a <= 2; a++) {
+            for (int c = -2; c <= 2; c++) {
+                this.column(a, c, gnawed, stone, 2);
+            }
+        }
+        // the rooms: each a piece of some creature's dream, with bites out of it; the way through the middle of each is whole
+        int from = 3;
+        for (int k = 0; k < ROOMS; k++) {
+            int mid = FIRST_ROOM + k * ROOM_STEP;
+            for (int a = from; a < mid - ROOM_R; a++) {
+                // one step is missing from every way but the first: it is jumped
+                if (k > 0 && a == mid - ROOM_R - 4) {
+                    continue;
+                }
+                this.column(a, 0, gnawed, stone, 1);
+                this.column(a, -1, gnawed, stone, 1);
+            }
+            MobDreams.Template t = MobDreams.any(random);
+            List<int[]> bites = new ArrayList<>();
+            for (int n = 0; n < 3; n++) {
+                int ba = random.nextInt(ROOM_R * 2 - 3) - ROOM_R + 2, bc = (3 + random.nextInt(ROOM_R - 3)) * (random.nextBoolean() ? 1 : -1);
+                bites.add(new int[]{ba, bc, 2 + random.nextInt(2)});
+            }
+            for (int a = -ROOM_R; a <= ROOM_R; a++) {
+                for (int c = -ROOM_R; c <= ROOM_R; c++) {
+                    double far = Math.sqrt(a * a + c * c);
+                    if (far > ROOM_R + 0.3) {
+                        continue;
+                    }
+                    boolean way = c >= -1 && c <= 0;
+                    boolean bit = false;
+                    for (int[] b : bites) {
+                        bit |= (a - b[0]) * (a - b[0]) + (c - b[1]) * (c - b[1]) <= b[2] * b[2];
+                    }
+                    if (bit && !way) {
+                        continue;
+                    }
+                    this.column(mid + a, c, t.ground(), far > ROOM_R - 1.4 ? ModBlocks.CLOUD_WOOL.getDefaultState() : t.soil(), 2 + (int)Math.round((ROOM_R - far) * 0.4));
+                    if (!way && Math.abs(c) >= 2 && far < ROOM_R - 0.6) {
+                        for (MobDreams.Scatter sc : t.scatter()) {
+                            if (random.nextFloat() < sc.chance() * 1.5F) {
+                                this.put(this.at(mid + a, c, 1), sc.block());
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            // something of that dream still stands in it
+            for (int n = 0; n < 2; n++) {
+                int a = random.nextInt(ROOM_R * 2 - 5) - ROOM_R + 3, c = (3 + random.nextInt(ROOM_R - 4)) * (n == 0 ? 1 : -1);
+                BlockPos foot = this.at(mid + a, c, 1);
+                if (this.world.getBlockState(foot.down()).isAir() || !this.world.getBlockState(foot).isAir()) {
+                    continue;
+                }
+                BlockState trunk = t.log() != null ? t.log() : t.pillar() != null ? t.pillar() : stone;
+                int h = 2 + random.nextInt(3);
+                for (int y = 0; y < h; y++) {
+                    this.put(foot.up(y), trunk);
+                }
+                if (t.log() != null && t.leaves() != null) {
+                    BlockState leaf = t.leaves().contains(net.minecraft.block.LeavesBlock.PERSISTENT) ? t.leaves().with(net.minecraft.block.LeavesBlock.PERSISTENT, true) : t.leaves();
+                    for (BlockPos l : BlockPos.iterate(foot.add(-1, h - 1, -1), foot.add(1, h, 1))) {
+                        // half-eaten: some of the crown is not there
+                        if (this.world.getBlockState(l).isAir() && random.nextInt(3) != 0 && this.along(l.getX() + 0.5, l.getZ() + 0.5) >= mid - ROOM_R) {
+                            this.put(l.toImmutable(), leaf);
+                        }
+                    }
+                }
+            }
+            if (k > 0) {
+                // and something that came to finish what the Eater left
+                WanderingNightmareEntity pest = ModEntities.WANDERING_NIGHTMARE.create(this.world);
+                BlockPos home = this.at(mid, 0, 1);
+                pest.refreshPositionAndAngles(home.getX() + 0.5 + this.side.getOffsetX() * 3.0, home.getY(), home.getZ() + 0.5 + this.side.getOffsetZ() * 3.0, 0.0F, 0.0F);
+                pest.weaken(home);
+                this.world.spawnEntity(pest);
+            }
+            from = mid + ROOM_R + 1;
+        }
+        for (int a = from; a < HALL - HALL_R; a++) {
+            this.column(a, 0, gnawed, stone, 1);
+            this.column(a, -1, gnawed, stone, 1);
+        }
+        java.util.Collections.sort(this.columns, Comparator.comparingInt(c -> c[0]));
+        // the hall: nothing falls here, and here one leaves what the Eater would feed on
+        for (int a = -HALL_R; a <= HALL_R; a++) {
+            for (int c = -HALL_R; c <= HALL_R; c++) {
+                if (a * a + c * c <= HALL_R * HALL_R + 2) {
+                    this.put(this.at(HALL + a, c, 0), gnawed);
+                    this.put(this.at(HALL + a, c, -1), stone);
+                }
+            }
+        }
+        this.put(this.at(HALL, 3, 1), Blocks.BARREL.getDefaultState().with(net.minecraft.block.BarrelBlock.FACING, Direction.UP));
+        this.tooth(this.at(HALL + HALL_R - 1, 3, 1), 4);
+        this.tooth(this.at(HALL + HALL_R - 1, -3, 1), 4);
+        for (int a = HALL + HALL_R + 1; a < FLOOR - FLOOR_R; a++) {
+            for (int c = -1; c <= 1; c++) {
+                this.put(this.at(a, c, 0), gnawed);
+            }
+        }
+        // the round floor
+        for (int a = -FLOOR_R; a <= FLOOR_R; a++) {
+            for (int c = -FLOOR_R; c <= FLOOR_R; c++) {
+                if (a * a + c * c <= FLOOR_R * FLOOR_R + 3) {
+                    BlockPos top = this.at(FLOOR + a, c, 0);
+                    this.put(top, gnawed);
+                    this.put(top.down(), stone);
+                    this.floor.add(top);
+                }
+            }
+        }
+        for (int n = 0; n < 18; n++) {
+            double ang = n * Math.PI * 2.0 / 18.0;
+            int a = (int)Math.round(Math.cos(ang) * (FLOOR_R - 0.6)), c = (int)Math.round(Math.sin(ang) * (FLOOR_R - 0.6));
+            if (a < -FLOOR_R + 3 && Math.abs(c) <= 2) {
+                continue;
+            }
+            BlockPos foot = this.at(FLOOR + a, c, 1);
+            if (this.floor.contains(foot.down())) {
+                this.tooth(foot, 2 + random.nextInt(3));
+            }
+        }
+        // the way back out, for one who thinks better of it
+        this.wayOut = this.rift(this.at(HALL, -3, 1));
+        // and the Eater, asleep on what it has not eaten yet
+        this.eater = ModEntities.DREAM_EATER.create(this.world);
+        Vec3d mid = this.middle();
+        this.eater.refreshPositionAndAngles(mid.x, mid.y, mid.z, this.out.getOpposite().asRotation(), 0.0F);
+        this.eater.setBodyYaw(this.out.getOpposite().asRotation());
+        this.eater.setHeadYaw(this.out.getOpposite().asRotation());
+        this.eater.bind(this);
+        this.world.spawnEntity(this.eater);
+    }
+
+    private RiftEntity rift(BlockPos at) {
+        RiftEntity rift = ModEntities.RIFT.create(this.world);
+        rift.setup(null, Integer.toString(this.spot.index()), RiftEntity.WAY_OUT);
+        rift.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        this.world.spawnEntity(rift);
+        return rift;
+    }
+
+    // ------------------------------------------------------------------------------------------------ coming and going
+
+    /** Through the maw. False if the nest will not have them now. */
+    public static boolean enter(ServerPlayerEntity player, Nest.Spot spot) {
+        ServerWorld world = player.getServerWorld();
+        NestRun run = RUNS.get(spot.index());
+        if (run != null && run.phase != WAY) {
+            player.sendMessage(Text.translatable("message.dreamrift.nest.feeding").formatted(Formatting.DARK_RED), true);
+            return false;
+        }
+        if (run == null) {
+            run = new NestRun(spot, world);
+            RUNS.put(spot.index(), run);
+            run.build();
+        }
+        Vec3d to = run.start();
+        // one who comes after others comes out beside the foremost of them: the way behind is gone
+        for (UUID id : run.party) {
+            ServerPlayerEntity ahead = world.getServer().getPlayerManager().getPlayer(id);
+            if (ahead != null && run.along(ahead.getX(), ahead.getZ()) >= run.front - 1 && ahead.isOnGround()) {
+                to = ahead.getPos();
+            }
+        }
+        run.party.add(player.getUuid());
+        world.spawnParticles(ModParticles.NIGHTMARE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.04);
+        player.teleport(world, to.x, to.y, to.z, spot.out().asRotation(), 0.0F);
+        player.fallDistance = 0.0F;
+        world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 0.6F);
+        player.sendMessage(Text.translatable("message.dreamrift.nest.inside").formatted(Formatting.DARK_RED), false);
+        Sonnik.learn(player, "nest");
+        return true;
+    }
+
+    /** Out by the pale rift: back to the threshold. */
+    public static void leave(ServerPlayerEntity player, RiftEntity rift) {
+        NestRun run = of(player.getUuid());
+        if (run == null || run.swallowed(player.getUuid())) {
+            return;
+        }
+        run.out(player);
+    }
+
+    private void out(ServerPlayerEntity player) {
+        this.party.remove(player.getUuid());
+        Vec3d to = this.spot.back();
+        player.teleport(this.world, to.x, to.y, to.z, this.out.getOpposite().asRotation(), 0.0F);
+        player.fallDistance = 0.0F;
+        player.setVelocity(Vec3d.ZERO);
+        player.velocityModified = true;
+        this.world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 1.0F);
+        if (this.eater != null) {
+            this.eater.unsee(player);
+        }
+    }
+
+    /** The sleeper wakes, however it came about: they are in no nest any more. */
+    public static void onWake(ServerPlayerEntity player) {
+        NestRun run = of(player.getUuid());
+        if (run != null) {
+            run.party.remove(player.getUuid());
+            Belly belly = run.bellies.remove(player.getUuid());
+            if (belly != null) {
+                run.clear(belly);
+            }
+            if (run.eater != null) {
+                run.eater.unsee(player);
+            }
+        }
+    }
+
+    private List<ServerPlayerEntity> here() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        for (UUID id : this.party) {
+            ServerPlayerEntity p = this.world.getServer().getPlayerManager().getPlayer(id);
+            if (p != null && p.getWorld() == this.world && SleepManager.isAsleep(p)) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    /** Those on the round floor whom the Eater can get at: of the party, awake to it, not inside it. */
+    public List<ServerPlayerEntity> prey() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        for (ServerPlayerEntity p : this.here()) {
+            if (!this.bellies.containsKey(p.getUuid()) && this.along(p.getX(), p.getZ()) >= FLOOR - FLOOR_R - 2 && !p.isCreative() && !p.isSpectator()) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------------------------------------ every tick
+
+    private void crumble(BlockPos top, int deep) {
+        BlockState was = this.world.getBlockState(top);
+        if (!was.isAir()) {
+            if ((top.getX() + top.getZ() & 1) == 0) {
+                this.world.syncWorldEvent(2001, top, Block.getRawIdFromState(was));
+            }
+            this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
+        }
+        for (int y = 6; y > -deep; y--) {
+            BlockPos p = top.up(y);
+            if (!this.world.getBlockState(p).isAir()) {
+                this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+    }
+
+    private void tick(MinecraftServer server) {
+        if (server.getTicks() % 20 == 0) {
+            this.hold();
+        }
+        List<ServerPlayerEntity> here = this.here();
+        // one who has dropped out of the nest is out of sleep, as off any edge; the mantle brings its wearer back to the threshold instead
+        for (ServerPlayerEntity p : here) {
+            if (p.getY() < this.origin.getY() - 14 && !this.bellies.containsKey(p.getUuid())) {
+                if (EaterItems.caught(p, this.spot.back())) {
+                    this.party.remove(p.getUuid());
+                    if (this.eater != null) {
+                        this.eater.unsee(p);
+                    }
+                } else {
+                    SleepManager.wake(p, SleepManager.Wake.FALL, 0.0F, null);
+                }
+            }
+        }
+        here = this.here();
+        if (here.isEmpty()) {
+            // no one is left in it: a little later it is as if no one had come
+            if (++this.empty > (this.phase == OVER ? 100 : 200)) {
+                this.close();
+            }
+            return;
+        }
+        this.empty = 0;
+        if (this.phase == WAY) {
+            for (ServerPlayerEntity p : here) {
+                if (p.isOnGround()) {
+                    this.front = Math.max(this.front, Math.min(this.along(p.getX(), p.getZ()), HALL - HALL_R));
+                }
+                if (this.along(p.getX(), p.getZ()) >= WAKES_AT) {
+                    this.wake(server);
+                    break;
+                }
+            }
+            // behind the foremost of them the way falls into the void
+            int edge = this.front - BEHIND;
+            for (int n = 0; n < FALLS_A_TICK && this.fallen < this.columns.size() && this.columns.get(this.fallen)[0] < edge; n++) {
+                int[] c = this.columns.get(this.fallen++);
+                this.crumble(this.at(c[0], c[1], 0), c[2]);
+                if (this.fallen % 12 == 0) {
+                    this.world.playSound(null, this.at(c[0], c[1], 0), ModSounds.NEST_CRUMBLES, SoundCategory.BLOCKS, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+                }
+            }
+            return;
+        }
+        if (this.phase != FIGHT || this.eater == null || !this.eater.isAlive()) {
+            return;
+        }
+        int now = server.getTicks() - this.began;
+        if (now == SHUTS_AFTER) {
+            // the way back is gone, and with it the pale rift in the hall
+            for (int a = HALL + HALL_R + 1; a < FLOOR - FLOOR_R; a++) {
+                for (int c = -1; c <= 1; c++) {
+                    this.crumble(this.at(a, c, 0), 1);
+                }
+            }
+            this.world.playSound(null, this.at(FLOOR - FLOOR_R, 0, 0), ModSounds.NEST_CRUMBLES, SoundCategory.BLOCKS, 1.2F, 0.7F);
+        }
+        List<ServerPlayerEntity> prey = this.prey();
+        // those inside it
+        for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<UUID, Belly> e = it.next();
+            ServerPlayerEntity in = server.getPlayerManager().getPlayer(e.getKey());
+            if (in == null || !SleepManager.isAsleep(in)) {
+                this.clear(e.getValue());
+                it.remove();
+            } else if (server.getTicks() - e.getValue().since > DIGESTS_AFTER && server.getTicks() % 20 == 0) {
+                in.damage(this.world.getDamageSources().magic(), 2.0F);
+            }
+        }
+        // what it has begun it finishes; but stunned, or told to keep still, it begins nothing
+        boolean idle = still || this.eater.stunned();
+        // it bites the floor out from under them
+        if (this.biteAt >= 0 && now >= this.biteAt) {
+            this.biteAt = -1;
+            for (BlockPos top : this.bitten) {
+                this.crumble(top, 2);
+                this.floor.remove(top);
+            }
+            if (!this.bitten.isEmpty()) {
+                this.world.playSound(null, this.bitten.get(0), ModSounds.EATER_BITES, SoundCategory.HOSTILE, 1.6F, 1.0F);
+            }
+            this.bitten.clear();
+            this.eater.jaw(0.0F);
+        } else if (this.biteAt >= 0 && server.getTicks() % 4 == 0) {
+            for (BlockPos top : this.bitten) {
+                this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 1.05, top.getZ() + 0.5, 1, 0.3, 0.02, 0.3, 0.0);
+            }
+        } else if (!idle && this.biteAt < 0 && now >= this.nextBite && !prey.isEmpty() && this.swallowAt < 0) {
+            ServerPlayerEntity at = prey.get(this.world.random.nextInt(prey.size()));
+            this.bite(at.getX(), at.getZ());
+        }
+        // it feeds on the dreams they carry
+        if (!idle && now >= this.nextSip) {
+            this.nextSip = now + SIPS_EVERY;
+            for (ServerPlayerEntity p : prey) {
+                if (this.feed(p) > 0) {
+                    break;
+                }
+            }
+        }
+        // it swallows one of them
+        if (this.swallowAt >= 0 && now >= this.swallowAt) {
+            ServerPlayerEntity who = this.swallowing == null ? null : server.getPlayerManager().getPlayer(this.swallowing);
+            this.swallowAt = -1;
+            this.swallowing = null;
+            this.eater.jaw(0.0F);
+            if (who != null && prey.contains(who) && who.squaredDistanceTo(this.eater) < 9.0 * 9.0) {
+                this.swallow(who, server.getTicks());
+            }
+        } else if (this.swallowAt >= 0) {
+            ServerPlayerEntity who = this.swallowing == null ? null : server.getPlayerManager().getPlayer(this.swallowing);
+            if (who != null && server.getTicks() % 2 == 0) {
+                // it draws its breath, and them with it
+                Vec3d pull = this.eater.getPos().subtract(who.getPos()).multiply(1.0, 0.0, 1.0);
+                if (pull.lengthSquared() > 4.0) {
+                    pull = pull.normalize().multiply(0.16);
+                    who.addVelocity(pull.x, 0.0, pull.z);
+                    who.velocityModified = true;
+                }
+            }
+        } else if (!idle && now >= this.nextSwallow && this.biteAt < 0 && !prey.isEmpty()) {
+            this.nextSwallow = now + SWALLOWS_EVERY[this.level - 1];
+            ServerPlayerEntity nearest = null;
+            for (ServerPlayerEntity p : prey) {
+                if (p.squaredDistanceTo(this.eater) < 12.0 * 12.0 && (nearest == null || p.squaredDistanceTo(this.eater) < nearest.squaredDistanceTo(this.eater))) {
+                    nearest = p;
+                }
+            }
+            if (nearest != null) {
+                this.swallowing = nearest.getUuid();
+                this.swallowAt = now + 30;
+                this.eater.jaw(1.0F);
+                this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_INHALES, SoundCategory.HOSTILE, 1.6F, 1.0F);
+            }
+        }
+    }
+
+    /** The Eater marks a piece of the floor about a spot; in a moment it is gone. */
+    public void bite(double x, double z) {
+        int now = this.world.getServer().getTicks() - this.began;
+        this.nextBite = now + BITES_EVERY[this.level - 1];
+        this.bitten.clear();
+        BlockPos mid = this.at(FLOOR, 0, 0);
+        for (BlockPos top : this.floor) {
+            double dx = top.getX() + 0.5 - x, dz = top.getZ() + 0.5 - z;
+            if (dx * dx + dz * dz <= BITE_R * BITE_R && top.getSquaredDistance(mid) > CORE * CORE) {
+                this.bitten.add(top);
+            }
+        }
+        if (this.bitten.isEmpty()) {
+            return;
+        }
+        this.biteAt = now + BITE_WARNS;
+        this.eater.jaw(0.7F);
+        this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_ROARS, SoundCategory.HOSTILE, 1.4F, 1.1F);
+    }
+
+    /** It feeds on what one fighter carries, and is the better for it. Returns how many dreams it had. */
+    public int feed(ServerPlayerEntity p) {
+        int had = this.sip(p);
+        if (had > 0) {
+            this.eater.heal(had * SIP_HEALS);
+            this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_SIPS, SoundCategory.HOSTILE, 1.2F, 1.0F);
+            Vec3d from = p.getPos().add(0.0, 1.0, 0.0), to = this.eater.getPos().add(0.0, 1.6, 0.0);
+            for (int n = 0; n <= 10; n++) {
+                Vec3d at = from.lerp(to, n / 10.0);
+                this.world.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0.0);
+            }
+            if (this.told.add(p.getUuid())) {
+                p.sendMessage(Text.translatable("message.dreamrift.eater.sips").formatted(Formatting.DARK_RED), false);
+            }
+        }
+        return had;
+    }
+
+    /** Takes up to a mouthful of the dreams a fighter carries, loose ones first and then out of a vial. Returns how many. */
+    public int sip(ServerPlayerEntity p) {
+        return drain(p, SIP);
+    }
+
+    /** Takes up to so many of the dreams someone carries, loose ones first and then out of a vial. Returns how many. */
+    public static int drain(ServerPlayerEntity p, int most) {
+        int want = most;
+        for (int i = 0; i < p.getInventory().size() && want > 0; i++) {
+            ItemStack s = p.getInventory().getStack(i);
+            if (s.isOf(ModItems.DREAM)) {
+                int take = Math.min(want, s.getCount());
+                s.decrement(take);
+                want -= take;
+            }
+        }
+        for (int i = 0; i < p.getInventory().size() && want > 0; i++) {
+            ItemStack s = p.getInventory().getStack(i);
+            if (s.isOf(ModItems.DREAM_VIAL) && DreamVialItem.dreams(s) > 0) {
+                int take = Math.min(want, DreamVialItem.dreams(s));
+                DreamVialItem.setDreams(s, DreamVialItem.dreams(s) - take);
+                want -= take;
+            }
+        }
+        return most - want;
+    }
+
+    /** Someone has stepped onto the round floor: the Eater wakes. */
+    public void wake(MinecraftServer server) {
+        if (this.phase != WAY) {
+            return;
+        }
+        this.phase = FIGHT;
+        this.began = server.getTicks();
+        List<ServerPlayerEntity> here = this.here();
+        int wins = 0;
+        for (ServerPlayerEntity p : here) {
+            wins = Math.max(wins, DreamerState.of(p).count(Nest.WINS));
+            Sonnik.learn(p, "eater");
+        }
+        this.level = MathHelper.clamp(wins + 1, 1, 3);
+        float life = (LIFE + LIFE_MORE * Math.max(0, here.size() - 1)) * (1.0F + 0.35F * (this.level - 1));
+        this.eater.rouse(life, this.level);
+        this.nextBite = 80;
+        this.nextSip = 60;
+        this.nextSwallow = SWALLOWS_EVERY[this.level - 1] / 2;
+        // whatever still stands of the way is let go
+        while (this.fallen < this.columns.size()) {
+            int[] c = this.columns.get(this.fallen++);
+            this.crumble(this.at(c[0], c[1], 0), c[2]);
+        }
+        this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_ROARS, SoundCategory.HOSTILE, 3.0F, 0.8F);
+        for (ServerPlayerEntity p : here) {
+            p.sendMessage(Text.translatable("message.dreamrift.eater.wakes").formatted(Formatting.DARK_RED), false);
+        }
+    }
+
+    /** A blow has landed on the Eater. */
+    public void fought(ServerPlayerEntity by) {
+        if (this.party.contains(by.getUuid())) {
+            this.fighters.add(by.getUuid());
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ inside it
+
+    /** It swallows this one, now. */
+    public void swallow(ServerPlayerEntity who) {
+        this.swallow(who, this.world.getServer().getTicks());
+    }
+
+    private void swallow(ServerPlayerEntity who, int ticks) {
+        int n = this.bellies.size();
+        BlockPos corner = this.at(FLOOR - 3 + n * 10, -3, 34);
+        List<BlockPos> blocks = new ArrayList<>();
+        List<BlockPos> walls = new ArrayList<>();
+        for (int x = 0; x < 7; x++) {
+            for (int y = 0; y < 6; y++) {
+                for (int z = 0; z < 7; z++) {
+                    boolean shell = x == 0 || x == 6 || y == 0 || y == 5 || z == 0 || z == 6;
+                    if (!shell) {
+                        continue;
+                    }
+                    BlockPos p = corner.add(x, y, z);
+                    this.world.setBlockState(p, ModBlocks.BELLY_WALL.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    blocks.add(p);
+                    boolean edge = (x == 0 || x == 6 ? 1 : 0) + (y == 0 || y == 5 ? 1 : 0) + (z == 0 || z == 6 ? 1 : 0) > 1;
+                    if (!edge && y >= 1 && y <= 2) {
+                        walls.add(p);
+                    }
+                }
+            }
+        }
+        int[] seams = {SEAMS};
+        for (int k = 0; k < SEAMS && !walls.isEmpty(); k++) {
+            BlockPos seam = walls.remove(this.world.random.nextInt(walls.size()));
+            this.world.setBlockState(seam, ModBlocks.BELLY_SEAM.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.bellies.put(who.getUuid(), new Belly(corner, blocks, seams, ticks));
+        this.fighters.add(who.getUuid());
+        this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_SWALLOWS, SoundCategory.HOSTILE, 1.6F, 1.0F);
+        who.teleport(this.world, corner.getX() + 3.5, corner.getY() + 1.0, corner.getZ() + 3.5, who.getYaw(), 0.0F);
+        who.fallDistance = 0.0F;
+        who.setVelocity(Vec3d.ZERO);
+        who.velocityModified = true;
+        who.sendMessage(Text.translatable("message.dreamrift.eater.swallowed").formatted(Formatting.DARK_RED), false);
+        Sonnik.learn(who, "eater");
+    }
+
+    private void clear(Belly belly) {
+        for (BlockPos p : belly.blocks) {
+            this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+    }
+
+    /** A seam of the small dream inside the Eater has been broken. */
+    private void seam(ServerPlayerEntity by, BlockPos pos) {
+        Belly belly = this.bellies.get(by.getUuid());
+        if (belly == null || !belly.blocks.contains(pos)) {
+            return;
+        }
+        this.world.playSound(null, pos, ModSounds.SEAM_TEARS, SoundCategory.BLOCKS, 1.0F, 0.9F + 0.15F * (SEAMS - belly.seams[0]));
+        if (--belly.seams[0] > 0) {
+            return;
+        }
+        this.burst(by);
+    }
+
+    /** The small dream is broken from inside: its prisoner is out on the floor again, and the Eater is hurt and stunned. */
+    public void burst(ServerPlayerEntity who) {
+        Belly belly = this.bellies.remove(who.getUuid());
+        if (belly == null) {
+            return;
+        }
+        this.clear(belly);
+        Vec3d to = this.middle();
+        // out beside it, on floor that is still there
+        BlockPos best = null;
+        for (BlockPos top : this.floor) {
+            if (best == null || top.getSquaredDistance(this.eater.getBlockPos().down()) < best.getSquaredDistance(this.eater.getBlockPos().down())) {
+                if (top.getSquaredDistance(this.eater.getBlockPos().down()) >= 9.0) {
+                    best = top;
+                }
+            }
+        }
+        if (best != null) {
+            to = Vec3d.ofBottomCenter(best.up());
+        }
+        who.teleport(this.world, to.x, to.y, to.z, who.getYaw(), 0.0F);
+        who.fallDistance = 0.0F;
+        if (this.eater != null && this.eater.isAlive()) {
+            this.eater.torn(BURST_HURTS, who);
+            this.eater.stun(STUN_BURST);
+        }
+        this.world.playSound(null, this.eater == null ? who.getBlockPos() : this.eater.getBlockPos(), ModSounds.EATER_BURSTS, SoundCategory.HOSTILE, 1.8F, 1.0F);
+        this.world.spawnParticles(ModParticles.DREAM_DUST, to.x, to.y + 1.0, to.z, 60, 0.8, 0.8, 0.8, 0.06);
+    }
+
+    // ------------------------------------------------------------------------------------------------ how it ends
+
+    private static boolean owns(ServerPlayerEntity player, Dreamer d, net.minecraft.item.Item item) {
+        if (player.getEnderChestInventory().containsAny(Set.of(item)) || player.getInventory().containsAny(Set.of(item))) {
+            return true;
+        }
+        String id = Registries.ITEM.getId(item).toString();
+        for (NbtElement e : d.pending) {
+            if (e instanceof NbtCompound c && id.equals(c.getString("id"))) {
+                return true;
+            }
+        }
+        if (d.asleep && d.realInventory != null) {
+            for (NbtElement e : d.realInventory) {
+                if (e instanceof NbtCompound c && id.equals(c.getString("id"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** What one who fought takes from it. A thing of the Eater the player has already comes as a trophy of nightmare instead. */
+    public static List<ItemStack> loot(ServerPlayerEntity player, ServerWorld world, Vec3d at) {
+        Dreamer d = DreamerState.of(player);
+        List<ItemStack> out = new ArrayList<>();
+        if (d.count(Nest.WINS) == 0) {
+            out.add(new ItemStack(ModItems.EATER_HEART));
+            ItemStack page = StoryPageItem.next(d);
+            if (page != null && !page.isEmpty()) {
+                out.add(page);
+            }
+        } else {
+            out.add(new ItemStack(ModItems.NIGHTMARE_TROPHY, 3));
+        }
+        LootTable table = world.getServer().getLootManager().getLootTable(LOOT);
+        LootContextParameterSet params = new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, at).add(LootContextParameters.THIS_ENTITY, player).build(LootContextTypes.GIFT);
+        for (ItemStack stack : table.generateLoot(params)) {
+            boolean thing = stack.isOf(ModItems.SLEEPWALKER_MASK) || stack.isOf(ModItems.WEAVER_MANTLE) || stack.isOf(ModItems.EATER_FANG);
+            out.add(thing && owns(player, d, stack.getItem()) ? new ItemStack(ModItems.NIGHTMARE_TROPHY) : stack);
+        }
+        if (player.getRandom().nextInt(10) < 3) {
+            List<EntityType<?>> rare = new ArrayList<>();
+            Registries.ENTITY_TYPE.getEntryList(TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("rare_dreams"))).ifPresent(list -> list.forEach(entry -> rare.add(entry.value())));
+            out.add(DreamEssenceItem.of(rare.isEmpty() ? EntityType.ENDERMAN : rare.get(player.getRandom().nextInt(rare.size()))));
+        }
+        return out;
+    }
+
+    /** The Eater is beaten. Everyone who struck it, or was inside it, takes their own spoils when they wake. */
+    public void won() {
+        if (this.phase != FIGHT) {
+            return;
+        }
+        this.phase = OVER;
+        MinecraftServer server = this.world.getServer();
+        for (UUID id : new ArrayList<>(this.bellies.keySet())) {
+            ServerPlayerEntity in = server.getPlayerManager().getPlayer(id);
+            Belly belly = this.bellies.remove(id);
+            this.clear(belly);
+            if (in != null) {
+                Vec3d to = this.middle();
+                in.teleport(this.world, to.x, to.y, to.z, in.getYaw(), 0.0F);
+            }
+        }
+        // the floor is whole again under those who are left standing on what is left of it
+        BlockPos mid = this.at(FLOOR, 0, 0);
+        for (int a = -CORE - 2; a <= CORE + 2; a++) {
+            for (int c = -CORE - 2; c <= CORE + 2; c++) {
+                if (a * a + c * c <= (CORE + 2) * (CORE + 2)) {
+                    this.world.setBlockState(mid.offset(this.out, a).offset(this.side, c), ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                }
+            }
+        }
+        // and the way back to the hall, where what was left in the barrel is waiting
+        for (int a = HALL + HALL_R + 1; a <= FLOOR; a++) {
+            for (int c = -1; c <= 1; c++) {
+                this.world.setBlockState(this.at(a, c, 0), ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                this.placed.add(this.at(a, c, 0));
+            }
+        }
+        for (UUID id : this.fighters) {
+            ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
+            if (p == null) {
+                continue;
+            }
+            Dreamer d = DreamerState.of(p);
+            List<ItemStack> loot = loot(p, this.world, this.middle());
+            d.bump(Nest.WINS, 1);
+            com.windykindy49.dreamrift.forge.ForgeEffects.bossBeaten(p);
+            com.windykindy49.dreamrift.core.Weaver.become(p);
+            for (ItemStack stack : loot) {
+                // things of the waking world wait for the waking; what is of dreams is in the hand at once
+                if (d.asleep && !stack.isIn(TagKey.of(RegistryKeys.ITEM, Dreamrift.id("crosses_layers"))) && !stack.isOf(ModItems.NIGHTMARE_TROPHY)) {
+                    d.pending.add(stack.writeNbt(new NbtCompound()));
+                } else if (!p.getInventory().insertStack(stack)) {
+                    p.dropItem(stack, false);
+                }
+            }
+            com.windykindy49.dreamrift.core.DayDiary.note(p, com.windykindy49.dreamrift.core.DayDiary.VICTORY, "dreamrift:dream_eater", 95);
+            Sonnik.learn(p, "eater");
+            Sonnik.learn(p, "eater_things");
+            if (d.known.add("starred.boss.eater")) {
+                Stars.earn(p, "eater");
+            }
+            p.sendMessage(Text.translatable("message.dreamrift.eater.beaten", Math.min(3, d.count(Nest.WINS))).formatted(Formatting.GOLD), false);
+        }
+        this.wayOut = this.rift(mid.up());
+        this.world.playSound(null, mid, ModSounds.EATER_DIES, SoundCategory.HOSTILE, 3.0F, 1.0F);
+    }
+
+    /** The nest is as it was before anyone came: what was built for this run is gone. */
+    public void close() {
+        RUNS.remove(this.spot.index());
+        if (this.eater != null && !this.eater.isRemoved()) {
+            this.eater.discard();
+        }
+        if (this.wayOut != null) {
+            this.wayOut.discard();
+        }
+        for (Belly belly : this.bellies.values()) {
+            this.clear(belly);
+        }
+        this.bellies.clear();
+        for (BlockPos p : this.placed) {
+            if (!this.world.getBlockState(p).isAir()) {
+                this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+        BlockPos a = this.at(-6, -FLOOR_R - 4, -8), b = this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46);
+        for (net.minecraft.entity.Entity e : this.world.getOtherEntities(null, new Box(a, b), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
+            e.discard();
+        }
+        this.placed.clear();
+        this.party.clear();
+    }
+
+    public static void reset() {
+        for (NestRun run : new ArrayList<>(RUNS.values())) {
+            run.close();
+        }
+    }
+}

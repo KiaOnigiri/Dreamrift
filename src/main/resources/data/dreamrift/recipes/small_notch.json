@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "dreamrift:dream_thread"
+    },
+    {
+      "item": "dreamrift:moon_water"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:small_notch",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:sleep_log"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:sleep_planks",
+    "count": 4
+  }
+}

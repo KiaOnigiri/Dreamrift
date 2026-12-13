@@ -1,0 +1,23 @@
+{
+  "type": "dreamrift:station",
+  "station": "loom",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "dreamrift:cloud_wool"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "dreamrift:dream"
+      },
+      "count": 6
+    }
+  ],
+  "result": {
+    "item": "dreamrift:dream_snare",
+    "count": 2
+  },
+  "time": 80
+}

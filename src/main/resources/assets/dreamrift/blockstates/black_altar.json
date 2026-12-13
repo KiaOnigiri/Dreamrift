@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "candles=0,lit=false": {
+      "model": "dreamrift:block/black_altar_0"
+    },
+    "candles=0,lit=true": {
+      "model": "dreamrift:block/black_altar_0"
+    },
+    "candles=1,lit=false": {
+      "model": "dreamrift:block/black_altar_1"
+    },
+    "candles=1,lit=true": {
+      "model": "dreamrift:block/black_altar_1"
+    },
+    "candles=2,lit=false": {
+      "model": "dreamrift:block/black_altar_2"
+    },
+    "candles=2,lit=true": {
+      "model": "dreamrift:block/black_altar_2"
+    },
+    "candles=3,lit=false": {
+      "model": "dreamrift:block/black_altar_3"
+    },
+    "candles=3,lit=true": {
+      "model": "dreamrift:block/black_altar_3_lit"
+    }
+  }
+}

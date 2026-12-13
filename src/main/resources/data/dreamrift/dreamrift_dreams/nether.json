@@ -1,0 +1,32 @@
+{
+  "entities": [
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:hoglin",
+    "minecraft:blaze",
+    "minecraft:magma_cube",
+    "minecraft:ghast",
+    "minecraft:strider"
+  ],
+  "radius": 10,
+  "ground": "minecraft:crimson_nylium",
+  "soil": "minecraft:netherrack",
+  "log": "minecraft:crimson_stem",
+  "leaves": "minecraft:nether_wart_block",
+  "trees": 3,
+  "scatter": [
+    {
+      "block": "minecraft:crimson_fungus",
+      "chance": 0.08
+    },
+    {
+      "block": "minecraft:shroomlight",
+      "chance": 0.02
+    }
+  ],
+  "motes": 14,
+  "shades": 2,
+  "shade": "minecraft:zoglin",
+  "dark": true
+}

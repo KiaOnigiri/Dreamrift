@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/memory_heart"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/memory_heart",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/memory_heart",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/memory_heart",
+      "y": 270
+    }
+  }
+}

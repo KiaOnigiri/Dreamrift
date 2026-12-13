@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "dreamrift:block/dream_mobile"
+    },
+    "filled=true": {
+      "model": "dreamrift:block/dream_mobile_filled"
+    }
+  }
+}

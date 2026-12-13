@@ -1,0 +1,10 @@
+{
+  "property": "sand_hide",
+  "size": "small",
+  "target": "chestplate",
+  "catalysts": [
+    {
+      "item": "dreamrift:sleepy_sand"
+    }
+  ]
+}

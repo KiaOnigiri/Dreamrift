@@ -1,0 +1,24 @@
+{
+  "group": "ambient",
+  "entities": [
+    "minecraft:bat"
+  ],
+  "radius": 8,
+  "ground": "minecraft:stone",
+  "soil": "minecraft:deepslate",
+  "pillar": "minecraft:dripstone_block",
+  "pillars": 9,
+  "pillar_height": 4,
+  "scatter": [
+    {
+      "block": "minecraft:pointed_dripstone",
+      "chance": 0.07
+    },
+    {
+      "block": "minecraft:moss_carpet",
+      "chance": 0.05
+    }
+  ],
+  "motes": 8,
+  "dark": true
+}

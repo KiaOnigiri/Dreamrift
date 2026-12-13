@@ -1,0 +1,12 @@
+{
+  "property": "fish_breath",
+  "size": "small",
+  "target": "chestplate",
+  "catalysts": [],
+  "essence": [
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:tropical_fish",
+    "minecraft:pufferfish"
+  ]
+}

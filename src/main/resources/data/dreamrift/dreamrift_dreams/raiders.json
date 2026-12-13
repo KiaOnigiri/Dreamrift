@@ -1,0 +1,26 @@
+{
+  "entities": [
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:evoker",
+    "minecraft:witch",
+    "minecraft:ravager",
+    "minecraft:vex"
+  ],
+  "radius": 10,
+  "ground": "minecraft:dark_oak_planks",
+  "soil": "minecraft:cobblestone",
+  "pillar": "minecraft:dark_oak_log",
+  "pillars": 6,
+  "pillar_height": 4,
+  "scatter": [
+    {
+      "block": "minecraft:white_carpet",
+      "chance": 0.05
+    }
+  ],
+  "motes": 16,
+  "shades": 3,
+  "shade": "minecraft:iron_golem",
+  "dark": true
+}
