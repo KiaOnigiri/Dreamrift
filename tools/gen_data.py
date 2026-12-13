@@ -286,6 +286,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang7.py'), 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang7b.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang10.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang11.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang12.py'), encoding='utf-8').read())
 for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('book_d') and f.endswith('.py')):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _book), encoding='utf-8').read())
 book_finish()

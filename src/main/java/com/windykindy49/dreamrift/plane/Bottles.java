@@ -40,13 +40,13 @@ import net.minecraft.util.math.random.Random;
  */
 public final class Bottles {
     /** How long a letter may be, how many are kept at once, and how many others may read each. */
-    public static final int LENGTH = 96, KEPT = 64, READERS = 3;
+    public static int LENGTH = 96, KEPT = 64, READERS = 3;
     /** How many notes of the dreamers before there are. */
     public static final int OLD = 12;
     /** A walker is sent no more than this many in one sleep; and the odds of one, each time the plane looks about them. */
-    public static final int PER_SLEEP = 2, ODDS = 45;
+    public static int PER_SLEEP = 2, ODDS = 45;
     /** What a letter read for the first time gives: so many dreams at the least, and up to so many more. */
-    public static final int DREAMS_MIN = 2, DREAMS_SPAN = 3;
+    public static int DREAMS_MIN = 2, DREAMS_SPAN = 3;
     public static final String TEXT = "Letter";
     /** For the tests: no bottle comes drifting of itself. */
     public static boolean quiet;

@@ -59,7 +59,7 @@ public final class Loom {
     /** How far about the bed the loom may stand and woven things are kept; how far down and up; how many of them; how many guardians wake. */
     public static final int HOME_R = 9, HOME_DOWN = 3, HOME_UP = 6, HOME_THINGS = 24, GUARDIANS = 2;
     /** For how long a snare holds, and how long a loop leaves one be after it has turned them back. */
-    public static final int SNARE_HOLDS = 160, LOOP_WAITS = 100;
+    public static int SNARE_HOLDS = 160, LOOP_WAITS = 100;
     public static final String ISLES_KEY = "woven", HOME_KEY = "woven_home", LOOM_KEY = "loom", LOOM_ITEMS = "loom_items";
     public static final TagKey<Block> THINGS = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("woven_things"));
     private static final Map<UUID, Integer> LOOPED = new HashMap<>();

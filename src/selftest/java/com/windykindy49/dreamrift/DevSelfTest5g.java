@@ -525,7 +525,8 @@ final class DevSelfTest5g {
             Dreamer dg = DreamerState.of(gone);
             int left = 0;
             for (BlockPos pos : BlockPos.iterate(second.x() - Ruins.HALF - 1, com.windykindy49.dreamrift.plane.PlaneField.level(second) + 1, second.z() - Ruins.HALF - 1, second.x() + Ruins.HALF + 1, com.windykindy49.dreamrift.plane.PlaneField.level(second) + 1 + Ruins.UP, second.z() + Ruins.HALF + 1)) {
-                left += plane.getBlockState(pos).isAir() ? 0 : 1;
+                // (what stands off the island is not the ruin's: the leaves of a tree by the wayside may hang into the air beside it)
+                left += plane.getBlockState(pos).isAir() || !second.covers(pos.getX(), pos.getZ()) ? 0 : 1;
             }
             NbtCompound back = dg.memory.getCompound("ruin_back");
             NbtCompound notes = dg.memory.getCompound("ruin_notes");

@@ -17,7 +17,7 @@ import net.minecraft.world.World;
  */
 public class RaftEntity extends BoatEntity {
     /** How much of a stream's push a raft takes: it hardly drags, so a little goes a long way. */
-    public static final double CARRIED = 0.3;
+    public static double CARRIED = 0.3;
 
     public RaftEntity(EntityType<? extends RaftEntity> type, World world) {
         super(type, world);

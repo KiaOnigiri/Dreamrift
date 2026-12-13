@@ -21,7 +21,7 @@ import net.minecraft.util.math.BlockPos;
  * walked on until the light of a moon lantern falls on them. They stay shown for ten seconds after the lantern has gone.
  */
 public final class Hidden {
-    public static final int REACH = 10, SHOWN = 200;
+    public static int REACH = 10, SHOWN = 200;
 
     /** One hidden way: the thread, cell by cell from the island outwards, the islet it ends in, and the cache in the islet's middle. */
     public record Trail(PlaneField.Island island, List<BlockPos> thread, List<BlockPos> islet, BlockPos cache, BlockPos foot) {

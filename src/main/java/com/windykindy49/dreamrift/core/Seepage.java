@@ -34,8 +34,8 @@ import net.minecraft.world.World;
  * the place around it changes; and every nightmare driven off but not solved leaves a dark stain there. It belongs to the block, not to the player.
  */
 public final class Seepage extends PersistentState {
-    public static final int LIGHT = 3, MARKED = 6, STRONG = 10, MAX_STAINS = 3;
-    public static final int REACH = 4;
+    public static int LIGHT = 3, MARKED = 6, STRONG = 10, MAX_STAINS = 3;
+    public static int REACH = 4;
 
     public static final class Spot {
         public int dreams;
@@ -294,7 +294,8 @@ public final class Seepage extends PersistentState {
             long day = world.getTimeOfDay() / 24000L;
             boolean sleeper = !world.getEntitiesByClass(SleepingBodyEntity.class, new Box(board).expand(4.0), e -> true).isEmpty()
                 || !world.getEntitiesByClass(ServerPlayerEntity.class, new Box(board).expand(4.0), ServerPlayerEntity::isSleeping).isEmpty();
-            if (sleeper && spot.shadeDay != day) {
+            // (on Peaceful nothing comes of itself to do harm)
+            if (sleeper && spot.shadeDay != day && world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL) {
                 spot.shadeDay = day;
                 of(world.getServer()).markDirty();
                 bedsideShade(world, board);

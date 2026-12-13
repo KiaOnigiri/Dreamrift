@@ -69,7 +69,7 @@ public final class Ruins {
     public static long afterMs = 30L * DAY_MS;
     /** While set, no ruin is raised or haunted: for checks of other things, which a ruin rising beside them would stir. */
     public static boolean paused;
-    public static final int HALF = Visits.RADIUS, UP = 8, NOTE_LENGTH = 48, NOTES_MOST = 12, FORGOTTEN_MOST = 6;
+    public static int HALF = Visits.RADIUS, UP = 8, NOTE_LENGTH = 48, NOTES_MOST = 12, FORGOTTEN_MOST = 6;
     public static final String DEPARTED = "departed", FORGOTTEN = "forgotten", WEAK = "dreamrift.ruin_nightmare", FROZEN = "dreamrift.frozen";
     /** Islands looked at since the server started and left as the plane made them; looked at again when there is something new to raise. */
     private static final Set<String> PLAIN = new HashSet<>();

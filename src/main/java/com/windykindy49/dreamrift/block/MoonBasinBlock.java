@@ -33,7 +33,7 @@ public class MoonBasinBlock extends Block {
     public static final IntProperty WATER = IntProperty.of("water", 0, 6);
     /** Moonlight gathered towards the next bottle. */
     public static final IntProperty LIGHT = IntProperty.of("light", 0, 4);
-    public static final int PERIOD = 600;
+    public static int PERIOD = 600;
     private static final VoxelShape SHAPE = VoxelShapes.combineAndSimplify(Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 11.0, 15.0),
         Block.createCuboidShape(3.0, 4.0, 3.0, 13.0, 11.0, 13.0), BooleanBiFunction.ONLY_FIRST);
 

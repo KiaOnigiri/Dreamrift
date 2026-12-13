@@ -32,7 +32,7 @@ public class StationBlockEntity extends BlockEntity implements Inventory, Extend
     public static final int INPUTS = 3, OUTPUT = 3, SIZE = 4;
     public static final int IDLE = 0, WORKING = 1, BLOCKED = 2, FULL = 3, SPENT = 4;
     /** Dreams one essence takes out of the vial. */
-    public static final int ESSENCE_DREAMS = 8;
+    public static int ESSENCE_DREAMS = 8;
 
     private final DefaultedList<ItemStack> items = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
     private int progress, total = 100, status;

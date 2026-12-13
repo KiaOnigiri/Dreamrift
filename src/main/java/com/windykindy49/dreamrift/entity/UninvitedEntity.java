@@ -41,8 +41,8 @@ public class UninvitedEntity extends PathAwareEntity {
     public static final int WALKER = 0, BODY = 1, KEEPER = 2;
     /** What a walker is doing. */
     public static final int COMING = 0, REACHING = 1, LEAVING = 2, FLEEING = 3;
-    public static final int REACH_TICKS = 80, LINGER_TICKS = 40, FLEE_TICKS = 16, NERVE = 100;
-    public static final double WALK = 0.75, RUN = 1.5;
+    public static int REACH_TICKS = 80, LINGER_TICKS = 40, FLEE_TICKS = 16, NERVE = 100;
+    public static double WALK = 0.75, RUN = 1.5;
 
     private static final TrackedData<Integer> MODE = DataTracker.registerData(UninvitedEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> STATE = DataTracker.registerData(UninvitedEntity.class, TrackedDataHandlerRegistry.INTEGER);

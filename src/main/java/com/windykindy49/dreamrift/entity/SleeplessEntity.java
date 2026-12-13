@@ -37,7 +37,7 @@ import net.minecraft.world.World;
  * it wakes every sleeper around it and walks to them. It keeps to dark forests and swamps at night, and comes for whoever holds back the dawn.
  */
 public class SleeplessEntity extends HostileEntity {
-    public static final double WAKE_RADIUS = 10.0;
+    public static double WAKE_RADIUS = 10.0;
     private BlockPos quarry;
 
     public SleeplessEntity(EntityType<? extends SleeplessEntity> type, World world) {

@@ -28,7 +28,8 @@
   "client": [
     "client.OutlineMixin",
     "client.OutlineColorMixin",
-    "client.MuffleMixin"
+    "client.MuffleMixin",
+    "client.WorldWarningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

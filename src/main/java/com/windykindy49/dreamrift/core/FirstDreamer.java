@@ -25,7 +25,7 @@ public final class FirstDreamer {
     /** Where pages lie: each kind of place has four of them, in this order. */
     public static final int RUINS = 0, ROOMS = 1, MAZES = 2;
     /** Among the ruins a page lies in the first one walks into, and in every third after it. */
-    public static final int EVERY_RUIN = 3;
+    public static int EVERY_RUIN = 3;
 
     private FirstDreamer() {
     }
@@ -56,11 +56,11 @@ public final class FirstDreamer {
         }
         int n = d.bump("ruins_walked", 1);
         scrap(player, island);
-        return n % EVERY_RUIN == 1 ? find(player, RUINS) : 0;
+        return n % EVERY_RUIN == 1 % EVERY_RUIN ? find(player, RUINS) : 0;
     }
 
     /** How often a ruin has a scrap of a dream lying in it for one who walks into it for the first time: so many times in ten. */
-    public static final int SCRAP_IN_TEN = 3;
+    public static int SCRAP_IN_TEN = 3;
     /** For the tests: whether the next ruin has a scrap in it, if not as chance has it. */
     public static Boolean scrapLies;
     /** The creatures whose dreams the ruins are littered with: the common ones, such as anyone has dreamt beside. */

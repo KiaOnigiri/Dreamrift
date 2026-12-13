@@ -57,9 +57,9 @@ import net.minecraft.util.math.Vec3d;
 public final class PlayerDreams {
     public static final String BED = "bed", DEATH = "death", CHEST = "chest", KILLS = "kills";
     /** A thread tied in someone's dream holds for three days of the waking world. */
-    public static final long THREAD_HOLDS = 72000L;
+    public static long THREAD_HOLDS = 72000L;
     /** A dream whose host has woken stands for this long yet, while its rift flickers; then whoever is in it is thrown out. */
-    public static final int LINGER = 100;
+    public static int LINGER = 100;
 
     private record Fading(int plot, int[] built, int until) {
     }

@@ -35,11 +35,11 @@ import net.minecraft.util.math.BlockPos;
 public final class Figures {
     public static final String FOUGHT = "fought", TRADED = "traded", SHARED = "shared", WROTE = "wrote";
     /** How long a player keeps the memory of another, and how long a creature does, in ticks of the world. */
-    public static final long PLAYER_REMEMBERS = 7L * 24000L, MOB_REMEMBERS = 3L * 24000L;
+    public static long PLAYER_REMEMBERS = 7L * 24000L, MOB_REMEMBERS = 3L * 24000L;
     /** How many a dreamer remembers at once, how many figures stand in one dream, how many creatures the world keeps memories for. */
     public static final int KEPT = 6, MOST = 3, MOBS = 96;
     /** The dreams one has of meeting one's own figure, the first time in each dreamer's dream. */
-    public static final int REWARD = 4;
+    public static int REWARD = 4;
     private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 
     private Figures() {

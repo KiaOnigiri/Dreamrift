@@ -19,7 +19,7 @@ public final class Visits {
     public static final int ISLANDS = 5;
     public static final int RADIUS = 7;
     private static final int KEEP = 32;
-    private static final long REFRESH_DAYS = 3L;
+    private static long REFRESH_DAYS = 3L;
 
     private Visits() {
     }

@@ -37,14 +37,14 @@ import net.minecraft.world.World;
 public class SkyWhaleEntity extends Entity {
     public static final float WIDTH = 7.0F, HEIGHT = 3.0F;
     /** Blocks in a tick, and how long it waits at a bank. */
-    public static final double SPEED = 0.11;
-    public static final int DOCK = 200;
+    public static double SPEED = 0.11;
+    public static int DOCK = 200;
     private static final TrackedData<BlockPos> FROM = DataTracker.registerData(SkyWhaleEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     private static final TrackedData<BlockPos> TO = DataTracker.registerData(SkyWhaleEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     private static final TrackedData<Long> START = DataTracker.registerData(SkyWhaleEntity.class, TrackedDataHandlerRegistry.LONG);
     /** In a migration a whale carries a garden on its back: how many pickings of it are left. */
     private static final TrackedData<Integer> GARDEN = DataTracker.registerData(SkyWhaleEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    public static final int GARDEN_FULL = 6;
+    public static int GARDEN_FULL = 6;
     /** The night its garden was last sown for, and whether it is here only for the migration. */
     public long sown = -1L;
     public boolean migrant;

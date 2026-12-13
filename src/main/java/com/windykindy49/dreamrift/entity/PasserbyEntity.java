@@ -27,9 +27,9 @@ import net.minecraft.world.World;
  */
 public class PasserbyEntity extends PathAwareEntity {
     private static final TrackedData<Integer> MELT = DataTracker.registerData(PasserbyEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    public static final int MELTS_IN = 24;
+    public static int MELTS_IN = 24;
     /** How fast it walks over a tear, in blocks a tick: at a walk. */
-    public static final double OVER_A_TEAR = 0.11;
+    public static double OVER_A_TEAR = 0.11;
     private int think, lonely;
     /** Its way over a tear in the stream, while it is on it: it walks on as if the stream were still there. */
     private com.windykindy49.dreamrift.plane.Tears.Crossing crossing;

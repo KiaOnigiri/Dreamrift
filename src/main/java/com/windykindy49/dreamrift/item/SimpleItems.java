@@ -104,7 +104,7 @@ public final class SimpleItems {
 
     /** The travel pillow: sleep anywhere, at any hour. It sets no place to come back to after death. */
     public static class TravelPillow extends Described {
-        public static final int LIE_DOWN = 60;
+        public static int LIE_DOWN = 60;
 
         public TravelPillow(Settings settings) {
             super(settings);
@@ -210,7 +210,7 @@ public final class SimpleItems {
 
     /** A little bell: its ring wakes one sleeper within four blocks and troubles nobody else. */
     public static class HandBell extends Described {
-        public static final double REACH = 4.0;
+        public static double REACH = 4.0;
 
         public HandBell(Settings settings) {
             super(settings);
@@ -238,7 +238,7 @@ public final class SimpleItems {
 
     /** The invigorating brew: three minutes during which nothing can put the drinker to sleep. */
     public static class Brew extends Described {
-        public static final int LASTS = 3600;
+        public static int LASTS = 3600;
 
         public Brew(Settings settings) {
             super(settings);

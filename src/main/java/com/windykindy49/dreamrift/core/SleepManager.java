@@ -80,11 +80,11 @@ public final class SleepManager {
         }
     }
 
-    public static final int FALLING_ASLEEP = 60;
+    public static int FALLING_ASLEEP = 60;
     /** For the first five seconds one cannot wake by will. */
-    public static final int LOCK = 100;
-    public static final int FULL_SLEEP = 6000;
-    public static final int MAX_SLEEP = 24000;
+    public static int LOCK = 100;
+    public static int FULL_SLEEP = 6000;
+    public static int MAX_SLEEP = 24000;
     private static final Map<UUID, Integer> LYING = new HashMap<>();
     private static final Map<UUID, SleepingBodyEntity> BODIES = new HashMap<>();
     private static boolean moving;
@@ -407,7 +407,7 @@ public final class SleepManager {
     private static final Map<UUID, UUID> ASKED_WHOM = new HashMap<>();
     private static final Map<UUID, UUID> AGREED = new HashMap<>();
     private static final Map<UUID, Long> AGREED_UNTIL = new HashMap<>();
-    public static final int AGREEMENT = 2400;
+    public static int AGREEMENT = 2400;
 
     /** One player offers another to share a dream; when both have offered, it is agreed for two minutes. */
     public static void offer(ServerPlayerEntity from, ServerPlayerEntity to) {
@@ -497,7 +497,7 @@ public final class SleepManager {
 
     private static final Map<UUID, int[]> FLIGHT = new HashMap<>();
     /** How long a Lucid dreamer stays in the air at a stretch, in ticks. */
-    public static final int FLIGHT_TICKS = 200;
+    public static int FLIGHT_TICKS = 200;
 
     /** Flight in one's own dream: it lasts a while and comes back on the ground. */
     private static void flight(ServerPlayerEntity player, Dreamer d) {

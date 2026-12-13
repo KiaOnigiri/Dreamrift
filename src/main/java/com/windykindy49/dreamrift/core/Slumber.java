@@ -20,7 +20,7 @@ import net.minecraft.util.Formatting;
 
 /** Putting creatures and players to sleep from outside, and waking them. */
 public final class Slumber {
-    public static final int MOB_SLEEP = 400;
+    public static int MOB_SLEEP = 400;
     public static final int DROWSY = 300;
 
     private Slumber() {

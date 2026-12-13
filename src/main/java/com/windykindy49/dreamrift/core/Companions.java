@@ -56,8 +56,8 @@ import net.minecraft.world.World;
 public final class Companions {
     public static final String[] KINDS = {"firefly", "calf", "sheep", "nightmareling"};
     /** How many sleeps running a creature is fed before it binds itself; how long a calf rests after carrying its owner over; how near weak foes are kept off. */
-    public static final int FEEDS = 3, FERRY_REST = 2400;
-    public static final double MOB_FEAR = 6.0;
+    public static int FEEDS = 3, FERRY_REST = 2400;
+    public static double MOB_FEAR = 6.0;
     /** The companion that is with each dreamer now. */
     private static final Map<UUID, CompanionEntity> WITH = new HashMap<>();
     /** The wild ones that have been put where they live, by the place. */

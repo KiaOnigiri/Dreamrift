@@ -136,7 +136,7 @@ public final class PlaneThings {
 
     /** A bridge woven of moon thread. It melts five minutes after it is woven. */
     public static class MoonBridge extends Block {
-        public static final int LASTS = 6000;
+        public static int LASTS = 6000;
         private static final VoxelShape SHAPE = Block.createCuboidShape(0.0, 13.0, 0.0, 16.0, 16.0, 16.0);
 
         public MoonBridge(Settings settings) {

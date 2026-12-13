@@ -41,7 +41,7 @@ import net.minecraft.util.math.random.Random;
  */
 public final class PlaneLife {
     /** How many of each there may be around one walker. */
-    public static final int FIREFLIES = 6, PASSERS = 3;
+    public static int FIREFLIES = 6, PASSERS = 3;
     /** A whale's way across the void is no shorter and no longer than this. */
     public static final int GAP_MIN = 30, GAP_MAX = 150;
     private static final int REGION = 192;
@@ -425,7 +425,7 @@ public final class PlaneLife {
     }
 
     /** The narrowest gap a called whale will carry one over. */
-    public static final int FERRY_MIN = 12;
+    public static int FERRY_MIN = 12;
 
     /**
      * A whale is called to carry one over the void the way one faces: it lies at this bank a little while, crosses, waits at the far

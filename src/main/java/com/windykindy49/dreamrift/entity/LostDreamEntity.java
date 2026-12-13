@@ -115,6 +115,8 @@ public class LostDreamEntity extends PathAwareEntity {
         if (!(this.getWorld() instanceof ServerWorld world)) {
             return;
         }
+        // on its way to its rift it is held by nothing: where the stream rises or falls in steps between them, it passes through the step
+        this.noClip = this.home != null;
         if (this.home != null) {
             net.minecraft.util.math.Vec3d to = this.home.subtract(this.getPos());
             double far = to.length();

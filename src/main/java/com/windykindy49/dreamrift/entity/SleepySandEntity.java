@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 
 /** A thrown handful of sleepy sand. Where it lands it bursts into a cloud: creatures fall asleep, players grow drowsy, and a drowsy player sleeps. */
 public class SleepySandEntity extends ThrownItemEntity {
-    public static final double RADIUS = 3.0;
+    public static double RADIUS = 3.0;
 
     public SleepySandEntity(EntityType<? extends SleepySandEntity> type, World world) {
         super(type, world);

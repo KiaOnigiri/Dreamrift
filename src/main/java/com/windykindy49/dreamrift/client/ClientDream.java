@@ -109,6 +109,47 @@ public final class ClientDream {
                 slept = sl;
             });
         });
+        ClientPlayNetworking.registerGlobalReceiver(Net.PAIRINGS, (client, handler, buf, sender) -> {
+            java.util.List<com.windykindy49.dreamrift.forge.Forge.Combo> all = new java.util.ArrayList<>();
+            for (int n = buf.readVarInt(); n > 0; n--) {
+                net.minecraft.util.Identifier id = buf.readIdentifier();
+                String property = buf.readString();
+                boolean big = buf.readBoolean();
+                com.windykindy49.dreamrift.forge.Forge.Target target = com.windykindy49.dreamrift.forge.Forge.target(buf.readVarInt());
+                java.util.List<net.minecraft.recipe.Ingredient> catalysts = new java.util.ArrayList<>();
+                for (int k = buf.readVarInt(); k > 0; k--) {
+                    catalysts.add(net.minecraft.recipe.Ingredient.fromPacket(buf));
+                }
+                java.util.List<String> essence = new java.util.ArrayList<>();
+                for (int k = buf.readVarInt(); k > 0; k--) {
+                    essence.add(buf.readString());
+                }
+                all.add(new com.windykindy49.dreamrift.forge.Forge.Combo(id, property, big, target, catalysts, essence, buf.readVarInt()));
+            }
+            // (on one's own world the server is this same game and has them already; and they are taken at once, not on the game's
+            // next turn, so that they are there before the recipes that come next are)
+            if (!client.isIntegratedServerRunning()) {
+                com.windykindy49.dreamrift.forge.Forge.fromServer(all);
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(Net.NUMBERS, (client, handler, buf, sender) -> {
+            java.util.Map<String, Double> changed = new java.util.LinkedHashMap<>();
+            for (int n = buf.readVarInt(); n > 0; n--) {
+                changed.put(buf.readString(), buf.readDouble());
+            }
+            // (on one's own world the server is this same game: its numbers stand already)
+            client.execute(() -> {
+                if (!client.isIntegratedServerRunning()) {
+                    com.windykindy49.dreamrift.core.Numbers.fromServer(changed);
+                }
+            });
+        });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            // back to one's own numbers
+            if (!client.isIntegratedServerRunning()) {
+                com.windykindy49.dreamrift.core.Numbers.load();
+            }
+        }));
         ClientPlayNetworking.registerGlobalReceiver(Net.PLANE_SALT, (client, handler, buf, sender) -> {
             long salt = buf.readLong();
             boolean relief = buf.readBoolean();

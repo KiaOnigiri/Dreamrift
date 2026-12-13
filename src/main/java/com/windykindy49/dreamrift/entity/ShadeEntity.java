@@ -106,6 +106,15 @@ public class ShadeEntity extends HostileEntity {
         return !this.bedside;
     }
 
+    /**
+     * On Peaceful the game takes its monsters away. A Shade of a dream stands where the dream put it, and stays; the one that three
+     * stains raise by a bed in the waking world comes of itself to do harm, and goes as the game's monsters go.
+     */
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return this.bedside;
+    }
+
     public void setFromDiary(boolean fromDiary) {
         this.dataTracker.set(FROM_DIARY, fromDiary);
     }

@@ -43,18 +43,18 @@ import net.minecraft.util.math.BlockPos;
  */
 public final class Invasion {
     /** What the count has to come to for one to be abroad; a dreamer's own nightmare left unsolved weighs as much as so many bad dreams of villagers and pets. */
-    public static final int AT = 12, OWN = 3;
+    public static int AT = 12, OWN = 3;
     /** After one has fallen nothing is counted for so long: three days of the waking world. */
-    public static final long RESPITE = 72000L;
-    public static final float HEALTH = 300.0F;
+    public static long RESPITE = 72000L;
+    public static float HEALTH = 300.0F;
     /** What every fighter has of it: dreams, trophies, and one time in four an essence of a rare dream. */
-    public static final int DREAMS = 32, TROPHIES = 2, ESSENCE_ONE_IN = 4;
+    public static int DREAMS = 32, TROPHIES = 2, ESSENCE_ONE_IN = 4;
     /** Of every five motes of dreams, how many are missing while it is abroad. */
     public static final int FEWER_OF_FIVE = 2;
     /** Its pack: how often another nightmare comes out of its shadow while it hunts (in ticks), and how many at most. */
-    public static final int CALLS_EVERY = 300, PACK = 2;
+    public static int CALLS_EVERY = 300, PACK = 2;
     /** How long it stands with no walker near before it is not there to be seen. */
-    public static final int FADES_AFTER = 200;
+    public static int FADES_AFTER = 200;
     /** How near a walker has to be for it to stand on the plane, and how far from a walker it sets out. */
     public static final double SEEN_FROM = 96.0, SETS_OUT_NEAR = 52.0, SETS_OUT_FAR = 70.0;
     /** Whether invasions happen at all: the server says (config, /dreamrift invasion). */

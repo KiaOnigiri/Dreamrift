@@ -114,7 +114,7 @@ public class ForgeScreen extends HandledScreen<ForgeBlock.Handler> {
                 next = Text.translatable("forge.dreamrift.deed.sleeps", Forge.count(stack, "sleeps"), Forge.SLEEPS);
             } else if (sockets == 1) {
                 Forge.Deed deed = Forge.deedOf(stack);
-                next = Text.translatable("forge.dreamrift.deed." + deed.key, Forge.count(stack, deed.key), deed.need);
+                next = Text.translatable("forge.dreamrift.deed." + deed.key, Forge.count(stack, deed.key), deed.need());
             } else if (sockets == 2) {
                 next = Text.translatable("forge.dreamrift.deed.boss");
             }

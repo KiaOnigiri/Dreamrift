@@ -49,9 +49,9 @@ public final class Source {
     /** How far from their own rift one who is no Weaver may go in the Source. */
     public static final int SHORE = 96;
     /** For how many reaches a star is given. */
-    public static final int STARS = 12;
+    public static int STARS = 12;
     /** How far from the veil one it will not let through is told what it is. */
-    public static final int VEIL_SEEN = 40;
+    public static int VEIL_SEEN = 40;
     public static final String FAR = "source_far";
     /** Where below the Source each walker last stood on something. */
     private static final Map<UUID, Vec3d> BELOW = new HashMap<>();

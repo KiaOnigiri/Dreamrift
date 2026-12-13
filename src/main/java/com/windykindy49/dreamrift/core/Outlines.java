@@ -22,9 +22,9 @@ import net.minecraft.util.math.Box;
  */
 public final class Outlines {
     /** How long a stranger is in a dream before its dreamer sees them through walls, without the star that shows them at once. */
-    public static final int SEEN_AFTER = 400;
+    public static int SEEN_AFTER = 400;
     public static final int CALM = 0xFFD966, TROUBLED = 0xD6453F, GUEST = 0x9DB7E8, SHADE = 0x8F1F2A;
-    public static final double SIGHT = 24.0;
+    public static double SIGHT = 24.0;
 
     private Outlines() {
     }

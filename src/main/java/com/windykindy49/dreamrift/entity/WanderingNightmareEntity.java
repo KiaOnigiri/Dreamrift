@@ -35,7 +35,7 @@ import net.minecraft.world.World;
 public class WanderingNightmareEntity extends HostileEntity {
     public static final Identifier LOOT = Dreamrift.id("entities/wandering_nightmare"), LOOT_NEW_MOON = Dreamrift.id("entities/wandering_nightmare_new_moon");
     /** A dark firefly is left every so many blocks of its way. */
-    public static final double TRAIL_STEP = 7.0;
+    public static double TRAIL_STEP = 7.0;
     public static final Identifier LOOT_WEAK = Dreamrift.id("entities/weak_nightmare");
     /** The weak kind that nests in the ruins of forgotten dreams: smaller, soon killed, and it keeps to its ruin. */
     private static final net.minecraft.entity.data.TrackedData<Boolean> WEAK = net.minecraft.entity.data.DataTracker.registerData(WanderingNightmareEntity.class,
@@ -56,7 +56,7 @@ public class WanderingNightmareEntity extends HostileEntity {
     private com.windykindy49.dreamrift.plane.Tears.Crossing crossing;
     private boolean turned;
     /** How fast it goes over a tear it leaps, in blocks a tick, and how high the leap takes it. */
-    public static final double LEAP_PACE = 0.32, LEAP_ARC = 0.9;
+    public static double LEAP_PACE = 0.32, LEAP_ARC = 0.9;
 
     public WanderingNightmareEntity(EntityType<? extends WanderingNightmareEntity> type, World world) {
         super(type, world);
@@ -451,6 +451,12 @@ public class WanderingNightmareEntity extends HostileEntity {
 
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
+        return false;
+    }
+
+    /** On Peaceful the game takes its monsters away. This one stands in a place of the mod that is built upon it, and stays: its blow does no harm there, as the game has it. */
+    @Override
+    protected boolean isDisallowedInPeaceful() {
         return false;
     }
 

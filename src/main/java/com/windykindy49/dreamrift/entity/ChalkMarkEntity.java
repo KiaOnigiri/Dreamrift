@@ -26,7 +26,7 @@ public class ChalkMarkEntity extends Entity {
     private static final TrackedData<String> NOTE = DataTracker.registerData(ChalkMarkEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<String> AUTHOR = DataTracker.registerData(ChalkMarkEntity.class, TrackedDataHandlerRegistry.STRING);
     /** A mark lasts a day and a night of the waking world. */
-    public static final int LASTS = 24000;
+    public static int LASTS = 24000;
 
     public ChalkMarkEntity(EntityType<? extends ChalkMarkEntity> type, World world) {
         super(type, world);

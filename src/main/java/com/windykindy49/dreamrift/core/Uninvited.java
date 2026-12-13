@@ -57,17 +57,17 @@ import net.minecraft.world.Heightmap;
  */
 public final class Uninvited {
     /** He does not come to one who has barely begun to dream. */
-    public static final int FIRST_AFTER = 3;
+    public static int FIRST_AFTER = 3;
     /** Between his visits: this many sleeps, and up to so many more. */
-    public static final int EVERY_MIN = 3, EVERY_SPAN = 3;
+    public static int EVERY_MIN = 3, EVERY_SPAN = 3;
     /** How far into a sleep he comes, in ticks: no sooner than the first, no later than the first and the second together. */
-    public static final int COMES_AFTER = 900, COMES_SPAN = 600;
+    public static int COMES_AFTER = 900, COMES_SPAN = 600;
     /** How far from the bed his camp is: near enough for his rift to be seen from one's own when one steps out onto the plane. */
-    public static final int CAMP_MIN = 56, CAMP_MAX = 88;
+    public static int CAMP_MIN = 56, CAMP_MAX = 88;
     /** How many sleeps more he stays away when he has been caught, woken, or given a nightmare of his own. */
-    public static final int CAUGHT_AWAY = 1, WOKEN_AWAY = 4, SEED_AWAY = 8;
+    public static int CAUGHT_AWAY = 1, WOKEN_AWAY = 4, SEED_AWAY = 8;
     /** What he drops when he is caught: so many dreams and up to so many more; and one time in so many, a shard of his own memory. */
-    public static final int BUNDLE_DREAMS = 8, CAUGHT_DREAMS = 5, CAUGHT_SPAN = 6, SHARD_ONE_IN = 2;
+    public static int BUNDLE_DREAMS = 8, CAUGHT_DREAMS = 5, CAUGHT_SPAN = 6, SHARD_ONE_IN = 2;
     public static final String CAMP = "camp";
     /** For the tests: whether he drops a shard of his memory when he is caught, if not as chance has it. */
     public static Boolean dropsShard;
@@ -246,7 +246,7 @@ public final class Uninvited {
         if (u.contains("camp") && u.getString("campWorld").equals(d.bodyWorld)) {
             BlockPos camp = BlockPos.fromLong(u.getLong("camp"));
             double far = Math.sqrt(camp.getSquaredDistance(bed.getX(), camp.getY(), bed.getZ()));
-            if (far >= CAMP_MIN && far <= CAMP_MAX) {
+            if (far >= CAMP_MIN && far <= Math.max(CAMP_MAX, CAMP_MIN + 10)) {
                 world.getChunk(camp.getX() >> 4, camp.getZ() >> 4);
                 if (clear(world, camp) && clear(world, camp.up()) && (ground(world, camp.down()) || !world.getFluidState(camp.down()).isEmpty())) {
                     return camp;
@@ -260,7 +260,8 @@ public final class Uninvited {
         for (int pass = 0; pass < 3 && found == null; pass++) {
             for (int i = 0; i < 12 && found == null; i++) {
                 double a = turn + i * (Math.PI * 2.0 / 12.0) * (i % 2 == 0 ? 1 : -1);
-                int far = CAMP_MIN + 10 + (int)((h >> (10 + i % 5 * 4) & 15) * (CAMP_MAX - CAMP_MIN - 20) / 15);
+                // (the two are numbers a server may set: set the wrong way round, the camp is at the nearer of them)
+                int far = CAMP_MIN + 10 + (int)((h >> (10 + i % 5 * 4) & 15) * Math.max(0, CAMP_MAX - CAMP_MIN - 20) / 15);
                 int x = bed.getX() + (int)Math.round(Math.cos(a) * far), z = bed.getZ() + (int)Math.round(Math.sin(a) * far);
                 world.getChunk(x >> 4, z >> 4);
                 if (pass == 0) {

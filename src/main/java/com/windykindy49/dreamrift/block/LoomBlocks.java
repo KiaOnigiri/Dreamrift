@@ -125,7 +125,7 @@ public final class LoomBlocks {
      */
     public static class FalseFloor extends Block {
         public static final BooleanProperty OPEN = BooleanProperty.of("open");
-        public static final int GIVES_AFTER = 6, SHUTS_AFTER = 100;
+        public static int GIVES_AFTER = 6, SHUTS_AFTER = 100;
 
         public FalseFloor(Settings settings) {
             super(settings);

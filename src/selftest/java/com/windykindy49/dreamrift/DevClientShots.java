@@ -14,6 +14,10 @@ public final class DevClientShots {
     }
 
     public static void init() {
+        if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
+            DevViewers.init();
+            return;
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null || client.player == null) {
                 // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does

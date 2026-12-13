@@ -26,8 +26,8 @@ public final class TimeRules {
     public static final long NIGHTFALL = 12542L;
     /** The last hour before dawn; here a held night stops. */
     public static final long PREDAWN = 22500L;
-    public static final int SLEEPLESS_EVERY = 2400;
-    public static final int SLEEPLESS_MOST = 6;
+    public static int SLEEPLESS_EVERY = 2400;
+    public static int SLEEPLESS_MOST = 6;
     private static final Map<UUID, Integer> HELD = new HashMap<>();
 
     /** Whether the night was held back for this sleeper during the sleep they are in: a long night. */
@@ -86,7 +86,8 @@ public final class TimeRules {
                 if (held == 1) {
                     Sonnik.learn(player, "long_night");
                 }
-                if (held % SLEEPLESS_EVERY == 0 && body != null && near < SLEEPLESS_MOST) {
+                // (on Peaceful the Sleepless do not come, as no monster of the waking world does)
+                if (held % SLEEPLESS_EVERY == 0 && body != null && near < SLEEPLESS_MOST && body.getWorld().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL) {
                     summon(body);
                 }
             }

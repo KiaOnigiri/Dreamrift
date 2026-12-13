@@ -58,9 +58,9 @@ public final class Nest {
     public static final int TRAIL_CELL = 96;
     public static final double DENSE = 500.0;
     /** How many dreams the bowl takes out of a vial. */
-    public static final int DREAMS = 64;
+    public static int DREAMS = 64;
     /** How long one has to say yes to giving an island, in ticks. */
-    public static final int ASK = 300;
+    public static int ASK = 300;
     public static final String KEY = "nest", WINS = "wins.dream_eater";
 
     /** A nest: the middle of its threshold, the block of the stream's bank it lies against, and the way from the bank to the maw. */

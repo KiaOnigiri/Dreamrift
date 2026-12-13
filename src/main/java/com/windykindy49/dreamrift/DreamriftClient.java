@@ -115,6 +115,20 @@ public final class DreamriftClient implements ClientModInitializer {
             }
         });
 
+        // where a thing that no recipe makes comes from: a line under what it says of itself (the words are in the language file, one a thing)
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
+            net.minecraft.util.Identifier id = net.minecraft.registry.Registries.ITEM.getId(stack.getItem());
+            String key = "where." + id.getNamespace() + "." + id.getPath();
+            if (id.getNamespace().equals(Dreamrift.ID) && net.minecraft.client.resource.language.I18n.hasTranslation(key)) {
+                int at = lines.size();
+                // (above the line that names the thing to those who have asked the game for such lines)
+                while (at > 1 && context.isAdvanced() && lines.get(at - 1).getString().contains(id.toString())) {
+                    at--;
+                }
+                lines.add(at, net.minecraft.text.Text.translatable("tooltip.dreamrift.where", net.minecraft.text.Text.translatable(key)).formatted(net.minecraft.util.Formatting.DARK_AQUA));
+            }
+        });
+
         // the oniric forge: its screen, what a forged thing says of itself, and the second jump asked for from the air
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(com.windykindy49.dreamrift.registry.ModBlockEntities.FORGE_SCREEN, com.windykindy49.dreamrift.client.ForgeScreen::new);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> com.windykindy49.dreamrift.client.ForgeScreen.tooltip(stack, lines));

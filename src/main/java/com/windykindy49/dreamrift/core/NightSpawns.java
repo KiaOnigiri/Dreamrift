@@ -20,9 +20,9 @@ import net.minecraft.world.World;
 
 /** The creatures of the night that are not born from the biome tables: moths come to flowers and lights, Drowsers hang over sleepers. */
 public final class NightSpawns {
-    public static final int EVERY = 200;
-    public static final int MOTHS_NEAR = 5;
-    public static final int DROWSERS_NEAR = 2;
+    public static int EVERY = 200;
+    public static int MOTHS_NEAR = 5;
+    public static int DROWSERS_NEAR = 2;
 
     private NightSpawns() {
     }

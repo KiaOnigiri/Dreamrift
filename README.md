@@ -1,0 +1,122 @@
+# Dreamrift / Разлом снов
+
+A Fabric mod for Minecraft 1.20.1 about night and dreams. Fall asleep by a dreamer's headboard and wake inside your own dream, put
+together from the places you live in and from what the day brought. Beyond the edge of the dream lies the plane of dreams, where
+every sleeper of the world has a rift. Nothing changes for a player who has not found the devices.
+
+Everything the mod does is written in its in-game book, the Sonnik: 176 chapters in 17 sections, in English and Russian. The book
+is the documentation; this file only says how to install, set up and build the mod.
+
+## Installing
+
+- Minecraft 1.20.1, Fabric Loader 0.15 or newer, Fabric API.
+- Put the jar into `mods`. It is needed on the server and on every client.
+- Optional: EMI, REI or JEI show what the mod's stations and its forge make. With Trinkets the dreamer's amulet and the
+  sleepwalker's mask can be worn in its slots. With Origins and Windy Origins a Dreamwalker is a Walker from the start.
+
+## Settings
+
+Two files in `config`, both written by the mod on first start:
+
+- `dreamrift.json`: how open the dreams of players are to one another (`mode`: peaceful, neighbourly or war, and each line of the
+  table by itself), invasions, seepage, whether the night may be slept through while somebody dreams, which worlds have rifts on the
+  plane, behaviour beside land-claim mods, and whether the game's "experimental settings" question is passed over (`world_warning`).
+- `dreamrift-numbers.json`: 186 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+  each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
+
+Commands, for operators: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
+`/dreamrift numbers`, `/dreamrift numbers reload`.
+
+## Data packs
+
+Four kinds of things are described by data, a file each, and a data pack can add its own. The files that come with the mod are the
+examples: `src/main/resources/data/dreamrift/`
+
+- `dreamrift_dreams/`: what the dream of a kind of creature is built of.
+- `dreamrift_places/`: the dream of a building: what one who falls asleep inside it with a travel pillow comes into.
+- `dreamrift_diary/`: an event of the day (a creature killed, a block broken, a dimension entered, an advancement earned) and the
+  islet it puts into the night's dream.
+- `dreamrift_forge/`: a pairing of the oniric forge: the property, the kind of thing, the catalysts.
+
+A file that is described badly is left out, and the log says what is wrong with it.
+
+## Building
+
+JDK 17 or newer and Gradle 8 (the build uses Fabric Loom 1.11).
+
+    gradle build                 # build/libs/Dreamrift-<version>+mc1.20.1.jar
+    gradle build -Pselftest      # the same with the self-test in it (never to be shipped)
+
+What lies under `src/main/resources` is generated: recipes, loot, tags, models, the language files and the book come from
+`tools/gen_data.py` (run it after changing anything in `tools/`), textures from `tools/gen_textures.py`, sounds from
+`tools/gen_sounds.py`. `tools/numbers.py` names the constants that `dreamrift-numbers.json` sets and writes
+`core/NumbersTable.java`.
+
+The self-test runs on a dedicated server: `-Ddreamrift.selftest=1`, on a superflat world, difficulty easy. Its sittings are the
+classes `DevSelfTest*` under `src/selftest`.
+
+## License
+
+MIT. See `LICENSE`.
+
+---
+
+# Разлом снов
+
+Мод для Minecraft 1.20.1 (Fabric) о ночи и снах. Усни у изголовья сновидца и проснись внутри собственного сна, собранного из мест,
+где ты живёшь, и из того, что принёс день. За краем сна лежит план снов, где у каждого спящего в мире есть свой разлом. Для игрока,
+который не нашёл приборов, ничего не меняется.
+
+Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 176 глав в 17 разделах, на русском и английском. Книга и есть
+документация; здесь сказано только, как мод поставить, настроить и собрать.
+
+## Установка
+
+- Minecraft 1.20.1, Fabric Loader 0.15 или новее, Fabric API.
+- Положи jar в `mods`. Он нужен и на сервере, и на каждом клиенте.
+- По желанию: EMI, REI или JEI показывают, что делают станки мода и его кузня. С Trinkets амулет сновидца и маску лунатика
+  можно носить в его слотах. С Origins и Windy Origins тот, чьё происхождение Dreamwalker, с самого начала Ходок.
+
+## Настройки
+
+Два файла в `config`, оба мод пишет сам при первом запуске:
+
+- `dreamrift.json`: насколько сны игроков открыты друг другу (`mode`: peaceful, neighbourly или war, и каждая строка таблицы
+  отдельно), нашествия, просачивание, можно ли проспать ночь, пока кто-то видит сон, у каких миров есть разломы на плане, поведение
+  рядом с модами привата и пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`).
+- `dreamrift-numbers.json`: 186 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+  каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
+
+Команды для операторов: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
+`/dreamrift numbers`, `/dreamrift numbers reload`.
+
+## Датапаки
+
+Четыре вида вещей описаны данными, по файлу на каждую, и датапак может добавить свои. Файлы самого мода служат примерами:
+`src/main/resources/data/dreamrift/`
+
+- `dreamrift_dreams/`: из чего строится сон существа того или иного вида.
+- `dreamrift_places/`: сон постройки: то, куда попадает уснувший в ней с дорожной подушкой.
+- `dreamrift_diary/`: событие дня (убитое существо, сломанный блок, вход в измерение, полученное достижение) и островок, который оно
+  ставит в сон этой ночи.
+- `dreamrift_forge/`: сочетание онирической кузни: свойство, вид вещи, катализаторы.
+
+Плохо описанный файл пропускается, и в журнале сказано, что в нём не так.
+
+## Сборка
+
+JDK 17 или новее и Gradle 8 (сборка идёт на Fabric Loom 1.11).
+
+    gradle build                 # build/libs/Dreamrift-<версия>+mc1.20.1.jar
+    gradle build -Pselftest      # то же с самопроверкой внутри (не для выпуска)
+
+То, что лежит в `src/main/resources`, сгенерировано: рецепты, лут, теги, модели, языковые файлы и книга делает `tools/gen_data.py`
+(запускай после любых правок в `tools/`), текстуры `tools/gen_textures.py`, звуки `tools/gen_sounds.py`. `tools/numbers.py`
+называет константы, которые задаёт `dreamrift-numbers.json`, и пишет `core/NumbersTable.java`.
+
+Самопроверка идёт на выделенном сервере: `-Ddreamrift.selftest=1`, суперплоский мир, сложность easy. Её части — классы
+`DevSelfTest*` в `src/selftest`.
+
+## Лицензия
+
+MIT. См. `LICENSE`.

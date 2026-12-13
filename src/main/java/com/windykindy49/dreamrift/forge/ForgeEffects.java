@@ -70,7 +70,7 @@ import net.minecraft.world.World;
 /** What the properties of the forge do. Each is small, has its condition, and does not grow with the thing it is set in. */
 public final class ForgeEffects {
     private static final UUID GOLEM = UUID.fromString("5b0c6c4e-7a11-4d59-9d0a-3f2a8d1e6a01"), FOX = UUID.fromString("5b0c6c4e-7a11-4d59-9d0a-3f2a8d1e6a02");
-    public static final int DASH = 60, AIR_STEP_REST = 400, FEAR_REST = 600, FEAR_LASTS = 80, LULL_REST = 600, SAND_REST = 400;
+    public static int DASH = 60, AIR_STEP_REST = 400, FEAR_REST = 600, FEAR_LASTS = 80, LULL_REST = 600, SAND_REST = 400;
     /** Until what tick of its world a player just woken by a blow takes no hurt. */
     private static final Map<UUID, Long> DASHING = new HashMap<>();
     private static final Map<UUID, Long> RESTS = new HashMap<>();
@@ -335,7 +335,7 @@ public final class ForgeEffects {
 
     private static void deed(ServerPlayerEntity player, ItemStack stack, Forge.Deed deed) {
         int n = Forge.bump(stack, deed.key);
-        if (n >= deed.need) {
+        if (n >= deed.need()) {
             opened(player, stack, 2);
         }
     }

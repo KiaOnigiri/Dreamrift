@@ -77,20 +77,20 @@ public final class NestRun {
     /** The ground falls away this far behind the foremost walker, so many columns a tick. */
     public static final int BEHIND = 10, FALLS_A_TICK = 5;
     /** The fight begins when someone steps past this; the way back is gone this long after. */
-    public static final int WAKES_AT = 113, SHUTS_AFTER = 100;
+    public static int WAKES_AT = 113, SHUTS_AFTER = 100;
     /** The Eater: its life, how much more for each fighter beyond the first, and what part of a blow gets through its hide. */
-    public static final float LIFE = 400.0F, LIFE_MORE = 150.0F, HIDE = 0.25F;
+    public static float LIFE = 400.0F, LIFE_MORE = 150.0F, HIDE = 0.25F;
     /** It bites the floor so often (by its level), with this much warning, a piece this wide; the middle of the floor it leaves. */
     public static final int[] BITES_EVERY = {160, 130, 100};
-    public static final int BITE_WARNS = 40, CORE = 4;
-    public static final double BITE_R = 2.6;
+    public static int BITE_WARNS = 40, CORE = 4;
+    public static double BITE_R = 2.6;
     /** It sips the dreams of a fighter so often, so many at once, and each heals it this much. */
-    public static final int SIPS_EVERY = 100, SIP = 8;
-    public static final float SIP_HEALS = 5.0F;
+    public static int SIPS_EVERY = 100, SIP = 8;
+    public static float SIP_HEALS = 5.0F;
     /** It swallows so often (by its level); the small dream inside has this many seams; out of it, the Eater is hurt and stunned. */
     public static final int[] SWALLOWS_EVERY = {520, 440, 360};
-    public static final int SEAMS = 3, DIGESTS_AFTER = 200, STUN_BURST = 100, STUN_SEED = 160, SEED_AGAIN = 100;
-    public static final float BURST_HURTS = 60.0F;
+    public static int SEAMS = 3, DIGESTS_AFTER = 200, STUN_BURST = 100, STUN_SEED = 160, SEED_AGAIN = 100;
+    public static float BURST_HURTS = 60.0F;
     public static final Identifier LOOT = Dreamrift.id("bosses/dream_eater");
     /** For the tests: the Eater does nothing of itself. */
     public static boolean still;

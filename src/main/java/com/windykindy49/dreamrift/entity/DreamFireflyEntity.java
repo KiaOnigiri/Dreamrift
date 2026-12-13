@@ -30,7 +30,7 @@ import net.minecraft.world.World;
 public class DreamFireflyEntity extends AmbientEntity {
     private static final TrackedData<Boolean> DARK = DataTracker.registerData(DreamFireflyEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** How long a dark one lies before it is gone: a trail five minutes old is cold. */
-    public static final int TRAIL_LASTS = 6000;
+    public static int TRAIL_LASTS = 6000;
     private BlockPos goal;
     private Vec3d anchor;
     private int think, lonely, darkFor;

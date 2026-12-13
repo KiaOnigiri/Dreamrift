@@ -25,7 +25,7 @@ public final class Gifts {
     public static final String RESTED = "rested", FEARLESS = "fearless", INSPIRATION = "inspiration", GRATITUDE = "gratitude", CALM = "calm";
     public static final List<String> ALL = List.of(RESTED, FEARLESS, INSPIRATION, GRATITUDE, CALM);
     /** Dreams to gather in one sleep to wake rested. */
-    public static final int RESTED_DREAMS = 30;
+    public static int RESTED_DREAMS = 30;
 
     private Gifts() {
     }

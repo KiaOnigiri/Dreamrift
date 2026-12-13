@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 public final class SleepWalk {
     /** Heading in degrees and ticks until the next change of mind, per walker. */
     private static final Map<Entity, float[]> STATE = new WeakHashMap<>();
-    public static final double BODY_SPEED = 0.055, MOB_SPEED = 0.04;
+    public static double BODY_SPEED = 0.055, MOB_SPEED = 0.04;
 
     private SleepWalk() {
     }

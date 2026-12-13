@@ -56,7 +56,7 @@ public final class TerrorFight {
     private static final int FIRST_PLOT = 20000, PLOTS = 4096;
     public static final int ARENA = 13;
     /** How long a wound of the shadow keeps the body open, and how long the body lies struck down when the shadow falls. */
-    public static final int WOUND = 100, STUN = 260;
+    public static int WOUND = 100, STUN = 260;
     private static final Map<UUID, TerrorFight> FIGHTS = new HashMap<>();
     private static int nextPlot;
 

@@ -49,9 +49,9 @@ import net.minecraft.world.World;
  */
 public final class PlanePlaces {
     /** What a lighthouse takes to be lit, how long it burns, and how far around itself it charts. */
-    public static final int LIGHT_COST = 8, BURNS = 72000, CHARTS = 420;
+    public static int LIGHT_COST = 8, BURNS = 72000, CHARTS = 420;
     /** How many dreams can lie washed up, and how many things one dreamer can have with the trader of the lost. */
-    public static final int POOL_MOST = 256, LOST_MOST = 9;
+    public static int POOL_MOST = 256, LOST_MOST = 9;
 
     private PlanePlaces() {
     }
@@ -76,7 +76,7 @@ public final class PlanePlaces {
     }
 
     /** How near the keeper must stand to the lighthouse to take fire from it, and how near they must stay while it is carried. */
-    public static final double KEEP_NEAR = 8.0, KEEP_REACH = 12.0;
+    public static double KEEP_NEAR = 8.0, KEEP_REACH = 12.0;
 
     /**
      * One reaches into the hearth of a lighthouse that burns. Its fire can be carried to another lighthouse, but only while someone

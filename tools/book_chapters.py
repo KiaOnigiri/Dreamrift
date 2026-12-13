@@ -9,6 +9,7 @@ _T = [
     ('start', 'basics', 'sonnik', ('', ''), ('Where to begin', 'С чего начать'), [], True),
     ('ranks', 'basics', 'dreamer_headboard', ('', ''), ('The four steps of a dreamer', 'Четыре ступени сновидца'), [], True),
     ('layers', 'basics', 'dream_glaze', ('', ''), ('Waking, dreams and the plane', 'Явь, сны и план'), [], True),
+    ('keeper', 'basics', mc('writable_book'), ('', ''), ('For the keeper of a server', 'Хозяину сервера'), [], True),
     ('sonnik', 'basics', 'sonnik', ('Open the dream book', 'Открой Сонник'), None, ['sonnik', 'sonnik_page'], False),
     ('moth', 'basics', 'caught_moth', ('Take dream pollen or a caught moth in your hands, or reach for a dream moth with the net', 'Возьми в руки пыльцу грёз или пойманного мотыля, или дотянись до мотыля сачком'), None,
      ['moth_net', 'caught_moth', 'dream_pollen'], False),

@@ -21,7 +21,7 @@ import net.minecraft.world.World;
  * one holds. Awake, using it pours them out again as something that lasts.
  */
 public class DreamVialItem extends Item {
-    public static final int CAPACITY = 64, DEEP = 96;
+    public static int CAPACITY = 64, DEEP = 96;
 
     public static boolean deep(ItemStack stack) {
         return stack.hasNbt() && stack.getNbt().getBoolean("Deep");
@@ -31,7 +31,7 @@ public class DreamVialItem extends Item {
     public static int capacity(ItemStack stack) {
         return deep(stack) ? DEEP : CAPACITY;
     }
-    public static final int POUR = 16;
+    public static int POUR = 16;
 
     public DreamVialItem(Settings settings) {
         super(settings);

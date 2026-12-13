@@ -38,7 +38,7 @@ import net.minecraft.util.math.Vec3d;
  */
 public final class Inner {
     /** One creature's dream in so many has a second rift. */
-    public static final int ONE_IN = 8;
+    public static int ONE_IN = 8;
     /** How far above the ground of the outer dream the ground of the inner one hangs, and how wide the inner dream is. */
     public static final int UP = 84, RADIUS = 10;
     /** How far above its ground one has to fall to be out of it, and how far below it one is no longer in it. */

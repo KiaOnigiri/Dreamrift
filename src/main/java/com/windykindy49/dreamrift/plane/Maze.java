@@ -63,7 +63,7 @@ public final class Maze {
     /** Cells along one side; how far apart they are laid; how far the lattice reaches from the middle of the island; how high the walls are. */
     public static final int N = 9, PITCH = 3, HALF = 14, HEIGHT = 4;
     /** How many turns the maze has, how long each lasts, and for how long before the next the seams stir. */
-    public static final int PHASES = 4, PERIOD = 900, WARN = 60;
+    public static int PHASES = 4, PERIOD = 900, WARN = 60;
     /** The cells of the room in the middle, from and to. */
     public static final int HEART_FROM = 3, HEART_TO = 5;
     public static final Identifier LOOT = Dreamrift.id("gameplay/maze_heart");

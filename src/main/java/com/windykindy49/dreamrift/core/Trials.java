@@ -58,7 +58,7 @@ public final class Trials {
     public static final UUID HOST = new UUID(0x747269616C000000L, 0x00000000686F7374L);
     public static final String PREFIX = "trial:", PENDING = "trial_pending";
     /** Slots of the chest; rules a trial can carry; times that are kept; dreams the Sandman has in his sack; what he pays for a run. */
-    public static final int POOL = 9, RULES = 2, MARKS = 10, SANDMAN_SET = 12, SANDMAN_DREAMS = 24;
+    public static int POOL = 9, RULES = 2, MARKS = 10, SANDMAN_SET = 12, SANDMAN_DREAMS = 24;
     /**
      * The islands of a trial stand in an arc about where one comes to, inside the edge of the dream: the first due east, each next one
      * a step further round to the south. How far out the arc lies, and the step round it (so that two islands lie some seventeen blocks apart).

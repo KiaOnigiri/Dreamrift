@@ -125,6 +125,36 @@
       "always": true
     },
     {
+      "id": "keeper",
+      "cat": "basics",
+      "icon": "minecraft:writable_book",
+      "title": "book.dreamrift.keeper.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.keeper.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.keeper.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.keeper.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.keeper.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.keeper.5"
+        }
+      ],
+      "items": [],
+      "always": true
+    },
+    {
       "id": "sonnik",
       "cat": "basics",
       "icon": "dreamrift:sonnik",
@@ -137,6 +167,14 @@
         {
           "t": "text",
           "k": "book.dreamrift.sonnik.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.sonnik.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.sonnik.3"
         },
         {
           "k": "",

@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 /** What belongs to the end of the story of the First Dreamer: the reading stand on the last pier, and the first dream he gives away. */
 public final class FirstBlocks {
     /** How many dreams the first dream dreams for its keeper, once a sleep. */
-    public static final int DREAMS = 5;
+    public static int DREAMS = 5;
 
     private FirstBlocks() {
     }

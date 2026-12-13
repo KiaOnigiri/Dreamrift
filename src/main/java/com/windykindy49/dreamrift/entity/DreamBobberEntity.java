@@ -38,7 +38,7 @@ import net.minecraft.world.World;
 public class DreamBobberEntity extends Entity {
     public static final Identifier LOOT = Dreamrift.id("gameplay/dream_fishing");
     /** How long a bite lasts: the moment in which reeling in lands the catch. */
-    public static final int BITE = 30;
+    public static int BITE = 30;
     private static final TrackedData<Optional<UUID>> OWNER = DataTracker.registerData(DreamBobberEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
     private static final TrackedData<Boolean> BITING = DataTracker.registerData(DreamBobberEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private int wait = -1, biting;

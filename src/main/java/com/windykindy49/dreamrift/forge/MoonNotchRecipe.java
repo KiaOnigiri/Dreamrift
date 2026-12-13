@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 /** The moon notch: moon glass, the essence of a dream, and sixteen dreams out of a vial. The vial stays, the dreams go into the notch. */
 public class MoonNotchRecipe extends SpecialCraftingRecipe {
     public static final RecipeSerializer<MoonNotchRecipe> SERIALIZER = new SpecialRecipeSerializer<>(MoonNotchRecipe::new);
-    public static final int DREAMS = 16;
+    public static int DREAMS = 16;
 
     public MoonNotchRecipe(Identifier id, CraftingRecipeCategory category) {
         super(id, category);

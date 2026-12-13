@@ -65,6 +65,12 @@ public final class Rules {
     /** Where a mod that guards land is there: whether a memory of a chest on guarded land is kept from one who may not open it, and whether a look into the waking world is. */
     public static boolean claimsHideChests = true, claimsStopGaze = true;
 
+    /**
+     * Whether the game's own question "worlds using experimental settings are not supported" is passed over when a world is made or opened
+     * alone. The game asks it of every world that has a dimension of a mod's, each time the world is opened; a world with this mod always has.
+     */
+    public static boolean hideWorldWarning = true;
+
     /** Whether the plane shows the sleepers of this world. */
     public static boolean mirrors(String world) {
         return MIRRORED.contains(world);
@@ -125,8 +131,26 @@ public final class Rules {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.seepage.off"), true);
                 return 1;
             }));
-            dispatcher.register(root.then(set).then(invasion).then(seepage));
+            var numbers = CommandManager.literal("numbers").executes(c -> {
+                java.util.Map<String, Double> changed = Numbers.changed();
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.numbers.count", Numbers.all().size(), changed.size()), false);
+                changed.forEach((key, value) -> c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.numbers.line", key, trim(value), trim(Numbers.get(key).made)), false));
+                return 1;
+            }).then(CommandManager.literal("reload").executes(c -> {
+                Numbers.load();
+                Numbers.fitAll(c.getSource().getServer());
+                for (net.minecraft.server.network.ServerPlayerEntity player : c.getSource().getServer().getPlayerManager().getPlayerList()) {
+                    com.windykindy49.dreamrift.net.Net.numbers(player);
+                }
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.numbers.reloaded", Numbers.all().size(), Numbers.changed().size()), true);
+                return 1;
+            }));
+            dispatcher.register(root.then(set).then(invasion).then(seepage).then(numbers));
         });
+    }
+
+    private static String trim(double v) {
+        return v == Math.rint(v) ? Long.toString(Math.round(v)) : Double.toString(v);
     }
 
     public static Mode mode() {
@@ -182,7 +206,7 @@ public final class Rules {
             }
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning");
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -190,6 +214,7 @@ public final class Rules {
             }
             claimsHideChests = json == null || !json.has("claims_hide_chests") || json.get("claims_hide_chests").getAsBoolean();
             claimsStopGaze = json == null || !json.has("claims_stop_gaze") || json.get("claims_stop_gaze").getAsBoolean();
+            hideWorldWarning = json == null || !json.has("world_warning") || !json.get("world_warning").getAsString().equalsIgnoreCase("show");
             OWN.clear();
             if (json != null && json.has("rows")) {
                 JsonObject rows = json.getAsJsonObject("rows");
@@ -238,6 +263,8 @@ public final class Rules {
         json.addProperty("_about_claims", "with a mod that guards land (through the common protection API): a memory of a chest on guarded land is not given to one who may not open it; a look into the waking world does not pass onto such land.");
         json.addProperty("claims_hide_chests", claimsHideChests);
         json.addProperty("claims_stop_gaze", claimsStopGaze);
+        json.addProperty("_about_world_warning", "world_warning: hide (a world is made and opened without the game's question about experimental settings, which it asks because of the mod's dimensions) or show (the game asks as it would). Read by the game one plays on, not by a server.");
+        json.addProperty("world_warning", hideWorldWarning ? "hide" : "show");
         try {
             Files.createDirectories(file().getParent());
             try (Writer out = Files.newBufferedWriter(file())) {

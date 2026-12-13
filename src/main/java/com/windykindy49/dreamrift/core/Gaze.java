@@ -28,7 +28,7 @@ import net.minecraft.world.World;
  */
 public final class Gaze {
     /** How long one look lasts, and how long the eyes must rest after looking through another's. */
-    public static final int LOOK = 400, REST = 1200, REST_MIRROR = 200;
+    public static int LOOK = 400, REST = 1200, REST_MIRROR = 200;
 
     private static final class Look {
         RegistryKey<World> fromWorld;

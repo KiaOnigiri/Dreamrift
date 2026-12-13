@@ -30,8 +30,8 @@ import net.minecraft.util.math.Box;
  * the echoes of the world their own body lies in, players from further off than creatures, and of creatures only the nearest.
  */
 public final class Echoes {
-    public static final double PLAYERS = 64.0, CREATURES = 28.0;
-    public static final int MOST = 14;
+    public static double PLAYERS = 64.0, CREATURES = 28.0;
+    public static int MOST = 14;
     private static final Map<UUID, EchoEntity> CAST = new HashMap<>();
 
     private Echoes() {

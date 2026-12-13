@@ -30,7 +30,7 @@ import net.minecraft.util.math.Box;
  */
 public final class Fair {
     /** How many sleepers it takes, and how long after there are too few it stays. */
-    public static final int NEEDS = 3, LINGERS = 6;
+    public static int NEEDS = 3, LINGERS = 6;
     private static boolean up;
     private static BlockPos centre;
     private static int size, idle;

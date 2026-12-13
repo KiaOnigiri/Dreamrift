@@ -280,6 +280,10 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
+        if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
+            // (the mods that show recipes are looked at on the client: DevViewers)
+            return;
+        }
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             try {
                 tick(server);
@@ -854,6 +858,8 @@ public final class DevSelfTest {
             p.setHealth(p.getMaxHealth());
         });
         // the whole run has grown long: -Ddreamrift.selftest.skip=3,3b,4 leaves parts of it out, so that it can be gone through in two sittings
+        // (the world is laid anew for every sitting, by chance unless a seed is given: with this line a sitting that failed can be laid again)
+        Dreamrift.LOG.info("SELFTEST note: the seed of this world is " + server.getOverworld().getSeed());
         java.util.Set<String> skip = java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(","));
         if (!skip.contains("3")) {
             DevSelfTest3.script(server);
@@ -912,6 +918,9 @@ public final class DevSelfTest {
         }
         if (!skip.contains("5u")) {
             DevSelfTest5u.script(server);
+        }
+        if (!skip.contains("5v")) {
+            DevSelfTest5v.script(server);
         }
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);

@@ -23,8 +23,8 @@ import net.minecraft.world.World;
 /** An alarm clock. It wakes every sleeper within sixteen blocks when it gets a redstone signal, or when a stranger comes up to a sleeping body. */
 public class AlarmClockBlock extends Block {
     public static final BooleanProperty POWERED = Properties.POWERED;
-    public static final double RANGE = 16.0;
-    public static final double STRANGER = 4.0;
+    public static double RANGE = 16.0;
+    public static double STRANGER = 4.0;
     private static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 10, 12);
 
     public AlarmClockBlock(Settings settings) {

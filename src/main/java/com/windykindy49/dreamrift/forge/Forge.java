@@ -57,9 +57,9 @@ import net.minecraft.util.JsonHelper;
 public final class Forge {
     public static final String TAG = "DreamForge";
     /** No thing has more sockets than this. */
-    public static final int MOST = 3;
+    public static int MOST = 3;
     /** What it takes to open a socket by doing rather than by a notch. */
-    public static final int SLEEPS = 3, KILLS = 10, MINED = 64, BLOCKED = 20, CAUGHT = 16;
+    public static int SLEEPS = 3, KILLS = 10, MINED = 64, BLOCKED = 20, CAUGHT = 16;
     public static final TagKey<Item> FORBIDDEN = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("forge_forbidden"));
 
     /** What kind of thing a pairing is for. */
@@ -78,14 +78,23 @@ public final class Forge {
 
     /** What a thing has to do to open its second socket without a notch. */
     public enum Deed {
-        LONG_NIGHT("long", 1), KILLS("kills", Forge.KILLS), MINED("mined", Forge.MINED), BLOCKED("blocked", Forge.BLOCKED), CAUGHT("caught", Forge.CAUGHT);
+        LONG_NIGHT("long"), KILLS("kills"), MINED("mined"), BLOCKED("blocked"), CAUGHT("caught");
 
         public final String key;
-        public final int need;
 
-        Deed(String key, int need) {
+        Deed(String key) {
             this.key = key;
-            this.need = need;
+        }
+
+        /** How many times it has to be done (a number a server may set, so asked each time). */
+        public int need() {
+            return switch (this) {
+                case LONG_NIGHT -> 1;
+                case KILLS -> Forge.KILLS;
+                case MINED -> Forge.MINED;
+                case BLOCKED -> Forge.BLOCKED;
+                case CAUGHT -> Forge.CAUGHT;
+            };
         }
     }
 
@@ -104,7 +113,8 @@ public final class Forge {
     public record Prop(String id, boolean big, String mob) {
     }
 
-    private static final List<Combo> COMBOS = new ArrayList<>();
+    /** (taken whole each time it changes: on the game of one who has joined a server it is read while it comes) */
+    private static volatile List<Combo> COMBOS = List.of();
 
     private Forge() {
     }
@@ -118,7 +128,7 @@ public final class Forge {
 
             @Override
             public void reload(ResourceManager manager) {
-                COMBOS.clear();
+                List<Combo> read = new ArrayList<>();
                 for (Map.Entry<Identifier, Resource> e : manager.findResources("dreamrift_forge", p -> p.getPath().endsWith(".json")).entrySet()) {
                     try (Reader reader = e.getValue().getReader()) {
                         JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
@@ -142,14 +152,15 @@ public final class Forge {
                         if (combo.size() < 1 || combo.size() > 2) {
                             throw new IllegalArgumentException("a pairing has one catalyst or two");
                         }
-                        COMBOS.add(combo);
+                        read.add(combo);
                     } catch (Exception ex) {
                         Dreamrift.LOG.error("Bad forge pairing {}: {}", e.getKey(), ex.toString());
                     }
                 }
                 // the more particular pairings are tried first, so that a general one does not take what a particular one was written for
-                COMBOS.sort(Comparator.comparing((Combo c) -> c.essence.contains("*") || c.essence.contains("#hostile")).thenComparing(c -> c.target == Target.ANY || c.target == Target.WEAPON_OR_TOOL)
+                read.sort(Comparator.comparing((Combo c) -> c.essence.contains("*") || c.essence.contains("#hostile")).thenComparing(c -> c.target == Target.ANY || c.target == Target.WEAPON_OR_TOOL)
                     .thenComparing(c -> c.id.toString()));
+                COMBOS = List.copyOf(read);
                 Dreamrift.LOG.info("Dreamrift: {} pairings of the forge described", COMBOS.size());
             }
         });
@@ -157,6 +168,16 @@ public final class Forge {
 
     public static List<Combo> combos() {
         return COMBOS;
+    }
+
+    /** On the game of one who has joined a server: the pairings as that server has them, for whatever shows recipes there. */
+    public static void fromServer(List<Combo> pairings) {
+        COMBOS = List.copyOf(pairings);
+    }
+
+    /** A kind of thing by its place in the list, as it is sent to those who join. */
+    public static Target target(int ordinal) {
+        return Target.values()[Math.floorMod(ordinal, Target.values().length)];
     }
 
     // ------------------------------------------------------------------------------------------------ kinds of things
@@ -271,7 +292,7 @@ public final class Forge {
         stack.getOrCreateSubNbt(TAG).putInt("Sockets", Math.min(MOST, Math.max(sockets(stack), sockets)));
     }
 
-    static void add(ItemStack stack, Prop prop) {
+    public static void add(ItemStack stack, Prop prop) {
         NbtCompound tag = stack.getOrCreateSubNbt(TAG);
         NbtList list = tag.getList("Props", NbtElement.COMPOUND_TYPE);
         NbtCompound p = new NbtCompound();

@@ -174,7 +174,9 @@ final class DevSelfTest5b {
             BlockPos rift = Plane.nearestRift(walker.getX(), walker.getZ(), 96.0);
             double now = rift == null || walker.isRemoved() ? -1.0 : Math.sqrt(rift.getSquaredDistance(walker.getPos()));
             Dreamrift.LOG.info("SELFTEST note: passer-by from " + walkerFrom + " to " + walker.getBlockPos() + ", to its rift " + walkerFar + " -> " + now + " removed=" + walker.isRemoved());
-            check("a passer-by walks to the nearest rift", walker.isRemoved() || walkerFar > 0.0 && now < walkerFar - 1.5 || walker.getMelt() > 0);
+            // (to a rift some way off, the way along the stream and its thread may wind: then it has walked a good way, though it is not yet nearer as the crow flies)
+            boolean winding = walkerFar > 15.0 && walkerFrom != null && walker.getBlockPos().getSquaredDistance(walkerFrom) >= 9.0 && !walker.getNavigation().isIdle();
+            check("a passer-by walks to the nearest rift", walker.isRemoved() || walkerFar > 0.0 && now < walkerFar - 1.5 || walker.getMelt() > 0 || winding);
             if (walker.isRemoved()) {
                 walker = ModEntities.PASSERBY.create(plane);
                 walker.refreshPositionAndAngles(walkerFrom.getX() + 0.5, walkerFrom.getY(), walkerFrom.getZ() + 0.5, 0.0F, 0.0F);

@@ -29,8 +29,8 @@ import net.minecraft.world.World;
  */
 public class BottleEntity extends Entity {
     /** How many times the pace of the stream it goes at, and how long it drifts at the most. */
-    public static final double PACE = 2.5;
-    public static final int LIVES = 6000;
+    public static double PACE = 2.5;
+    public static int LIVES = 6000;
     private long letter = -1L;
     private int old = -1;
     private String text = "", name = "";

@@ -25,7 +25,7 @@ public final class DayDiary {
     public static final String KILLED_BY = "killed_by", NEAR_DEATH = "near_death", FALL = "fall", ORE = "ore", OTHER_WORLD = "other_world", STORM = "storm",
         KILLED_BY_PLAYER = "killed_by_player", LOST_IN_DARK = "lost_in_dark", TRADED = "traded", BUILT = "built", TAMED = "tamed", VICTORY = "victory";
     private static final java.util.Map<java.util.UUID, int[]> COUNTS = new java.util.HashMap<>();
-    public static final int PER_DREAM = 3;
+    public static int PER_DREAM = 3;
 
     private DayDiary() {
     }

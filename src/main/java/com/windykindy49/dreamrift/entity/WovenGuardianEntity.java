@@ -29,9 +29,9 @@ import java.util.UUID;
  */
 public class WovenGuardianEntity extends PathAwareEntity {
     /** How far from its post it goes for someone, how near it has to be to strike, and how long between blows. */
-    public static final double REACH = 24.0, STRIKES_AT = 2.3;
-    public static final int STRIKES_EVERY = 20;
-    public static final float BLOW = 5.0F;
+    public static double REACH = 24.0, STRIKES_AT = 2.3;
+    public static int STRIKES_EVERY = 20;
+    public static float BLOW = 5.0F;
     public static final net.minecraft.registry.RegistryKey<net.minecraft.entity.damage.DamageType> BLOW_TYPE = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.DAMAGE_TYPE,
         com.windykindy49.dreamrift.Dreamrift.id("woven_guardian"));
     private static final TrackedData<Boolean> ROUSED = DataTracker.registerData(WovenGuardianEntity.class, TrackedDataHandlerRegistry.BOOLEAN);

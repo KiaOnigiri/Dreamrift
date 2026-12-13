@@ -155,6 +155,12 @@ public class NightmareEntity extends HostileEntity {
         return true;
     }
 
+    /** On Peaceful the game takes its monsters away. This one stands in a place of the mod that is built upon it, and stays: its blow does no harm there, as the game has it. */
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
+    }
+
     @Override
     public boolean cannotDespawn() {
         return true;

@@ -30,7 +30,7 @@ public final class Stars {
     public static final String[] CONSTELLATIONS = {"wanderer", "interpreter", "guardian"};
     public static final int EACH = 5;
     /** How near onirite shows through stone to one who has the last star of the Interpreter. */
-    public static final int ORE_REACH = 9;
+    public static int ORE_REACH = 9;
     /** What each player was last told of the onirite about them, so that it is told again only when it changes. */
     private static final Map<UUID, Integer> ORES_TOLD = new HashMap<>();
     /** On a client: the stars of the one playing, as the server last told them. Bit (constellation * 5 + n - 1) for a lit star. */

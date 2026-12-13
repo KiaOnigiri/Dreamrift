@@ -10,7 +10,10 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.windykindy49.dreamrift.Dreamrift"],
-    "client": ["com.windykindy49.dreamrift.DreamriftClient"]
+    "client": ["com.windykindy49.dreamrift.DreamriftClient"],
+    "emi": ["com.windykindy49.dreamrift.compat.emi.DreamriftEmi"],
+    "rei_client": ["com.windykindy49.dreamrift.compat.rei.DreamriftRei"],
+    "jei_mod_plugin": ["com.windykindy49.dreamrift.compat.jei.DreamriftJei"]
   },
   "mixins": ["dreamrift.mixins.json"],
   "accessWidener": "dreamrift.accesswidener",
@@ -19,5 +22,10 @@
     "minecraft": "1.20.1",
     "java": ">=17",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "emi": "*",
+    "roughlyenoughitems": "*",
+    "jei": "*"
   }
 }

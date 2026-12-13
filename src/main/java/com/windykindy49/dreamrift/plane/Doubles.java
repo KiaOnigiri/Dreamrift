@@ -43,13 +43,13 @@ public final class Doubles {
     /** A way worth running: so long at the least, and ending so far from where it began. */
     public static final double LEAST_WAY = 60.0, LEAST_ACROSS = 40.0;
     /** How fast the double runs, in blocks a tick: a little faster than a walk, slower than a run. */
-    public static final double PACE = 0.235;
+    public static double PACE = 0.235;
     /** It shows itself when the dreamer is this near the beginning of the way, and the end is reached this near its last spot. */
-    public static final double SHOWS = 32.0, REACHED = 4.0;
+    public static double SHOWS = 32.0, REACHED = 4.0;
     /** What it carries: half of what the dreamer gathered in the sleep of that walk, but no fewer and no more than this. */
-    public static final int DREAMS_MIN = 4, DREAMS_MAX = 16;
+    public static int DREAMS_MIN = 4, DREAMS_MAX = 16;
     /** Having come to the end first, it stands there this long before it goes. */
-    public static final int LINGERS = 60;
+    public static int LINGERS = 60;
     private static final Map<UUID, DoubleEntity> OUT = new HashMap<>();
 
     private Doubles() {

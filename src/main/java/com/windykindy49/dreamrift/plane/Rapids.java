@@ -49,7 +49,7 @@ public final class Rapids {
     private static final int HEAD = 4, FOOT = 5;
     public static final int BRONZE = 1, SILVER = 2, GOLD = 3;
     /** Blocks a tick, on average, that earn silver and gold. */
-    public static final double SILVER_PACE = 0.3, GOLD_PACE = 0.42;
+    public static double SILVER_PACE = 0.3, GOLD_PACE = 0.42;
     public static final byte ROCK = 0, GATE_START = 1, GATE_FINISH = 2, BASE = 3, CHEST = 4, TUFT = 5, LAMP = 6, POST = 7;
 
     /** One thing the generator puts down for a course. */

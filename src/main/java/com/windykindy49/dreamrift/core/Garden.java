@@ -35,7 +35,7 @@ public final class Garden {
     public static final int MOST = 8, NEAR = 12;
     public static final String GRASS = "grass", SAPLING = "sapling", TREE = "tree";
     /** How many tufts a bed of grass sheds in one sleep. */
-    public static final int TUFTS = 2;
+    public static int TUFTS = 2;
     /** The dreamers whose garden stands in the dream they are having: only theirs is looked at when they wake. */
     private static final Set<UUID> SHOWN = new HashSet<>();
     private static final java.util.Map<Long, Integer> SHED = new java.util.HashMap<>();

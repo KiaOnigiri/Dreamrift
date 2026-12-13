@@ -210,7 +210,7 @@ public final class PlaneTools {
 
     /** The interpreter's monocle: looked through on the plane, it tells of a rift far off whose it is, whether it is sealed, and whether the dream behind it is quiet. */
     public static class Monocle extends SimpleItems.Described {
-        public static final double REACH = 192.0;
+        public static double REACH = 192.0;
 
         public Monocle(Settings settings) {
             super(settings);
@@ -287,7 +287,7 @@ public final class PlaneTools {
 
     /** A spool of moon thread: weaves a bridge a block wide straight out over the void, sixteen blocks at most, that melts in five minutes. */
     public static class Spool extends SimpleItems.Described {
-        public static final int LONGEST = 16;
+        public static int LONGEST = 16;
 
         public Spool(Settings settings) {
             super(settings);

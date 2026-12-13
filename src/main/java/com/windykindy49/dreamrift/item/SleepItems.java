@@ -147,8 +147,8 @@ public final class SleepItems {
 
     /** A lullaby flute. Played for three seconds standing still, it makes every creature within eight blocks drowsy; played again to the drowsy, it lays them down. */
     public static class LullabyFlute extends SimpleItems.Described {
-        public static final int PLAY = 60;
-        public static final double RANGE = 8.0;
+        public static int PLAY = 60;
+        public static double RANGE = 8.0;
 
         public LullabyFlute(Settings settings) {
             super(settings);

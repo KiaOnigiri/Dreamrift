@@ -50,14 +50,14 @@ import net.minecraft.world.World;
 public final class Plane {
     public static final RegistryKey<World> WORLD = RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id("plane"));
     /** What breaking the edge of a dream costs: so many dreams, and this long with the needle, in ticks. */
-    public static final int BREACH_DREAMS = 8, BREACH_TICKS = 600;
+    public static int BREACH_DREAMS = 8, BREACH_TICKS = 600;
     /** How near the edge of the dream one has to stand to work on it. */
-    public static final double BREACH_REACH = 9.0;
+    public static double BREACH_REACH = 9.0;
     private static final Map<UUID, Integer> STEPPED = new HashMap<>();
     /** A dream one has gone into from the plane is laid this many plots away from one's own. */
     public static final int AWAY = 8192;
     /** How far around a walker the rifts of sleeping creatures are opened, and how many at most. */
-    public static final int RIFT_REACH = 96, RIFTS_NEAR = 10;
+    public static int RIFT_REACH = 96, RIFTS_NEAR = 10;
     /** Where the rift of each sleeping creature hangs. */
     private static final Map<UUID, BlockPos> SLEEPERS = new HashMap<>();
     /** Where each dreamer's own rift hangs on the plane, for as long as they sleep. */
@@ -97,7 +97,11 @@ public final class Plane {
                 Dreamrift.LOG.info("The plane of dreams " + (PlaneField.relief ? "rises and falls" : "lies flat") + " in this world; its upper reaches are " + (PlaneField.torn ? "narrow and torn" : "whole"));
             }
         });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Net.planeSalt(handler.player, PlaneField.salt));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> Net.pairings(player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Net.planeSalt(handler.player, PlaneField.salt);
+            Net.numbers(handler.player);
+        });
         ServerTickEvents.END_SERVER_TICK.register(Plane::tick);
         // the surface of a stream is not a thing one can take
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !(is(world) && state.isOf(ModBlocks.DREAM_GLAZE) && !player.isCreative()));
@@ -380,17 +384,29 @@ public final class Plane {
 
     /** A spot to stand on right by a rift. */
     private static BlockPos beside(ServerWorld world, BlockPos rift) {
-        BlockPos best = null;
+        // one is not set down within reach of a rift, one's own or another's: standing still there, one would be taken into it again
+        List<RiftEntity> rifts = world.getEntitiesByClass(RiftEntity.class, new Box(rift).expand(5.0), r -> !r.isRemoved());
+        BlockPos best = null, clear = null;
         for (BlockPos p : BlockPos.iterate(rift.add(-2, -1, -2), rift.add(2, 1, 2))) {
             if (p.getX() == rift.getX() && p.getZ() == rift.getZ()) {
                 continue;
             }
             if (world.getBlockState(p).getCollisionShape(world, p).isEmpty() && world.getBlockState(p.up()).getCollisionShape(world, p.up()).isEmpty()
-                && !world.getBlockState(p.down()).getCollisionShape(world, p.down()).isEmpty() && (best == null || p.getSquaredDistance(rift) < best.getSquaredDistance(rift))) {
-                best = p.toImmutable();
+                && !world.getBlockState(p.down()).getCollisionShape(world, p.down()).isEmpty()) {
+                if (best == null || p.getSquaredDistance(rift) < best.getSquaredDistance(rift)) {
+                    best = p.toImmutable();
+                }
+                Box body = new Box(p.getX() + 0.2, p.getY(), p.getZ() + 0.2, p.getX() + 0.8, p.getY() + 1.8, p.getZ() + 0.8);
+                boolean reached = false;
+                for (RiftEntity r : rifts) {
+                    reached |= r.getBoundingBox().intersects(body);
+                }
+                if (!reached && (clear == null || p.getSquaredDistance(rift) < clear.getSquaredDistance(rift))) {
+                    clear = p.toImmutable();
+                }
             }
         }
-        return best == null ? rift : best;
+        return clear != null ? clear : best == null ? rift : best;
     }
 
     /**

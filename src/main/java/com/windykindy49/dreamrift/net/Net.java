@@ -88,6 +88,47 @@ public final class Net {
         send(player, MOON, buf);
     }
 
+    public static final Identifier NUMBERS = Dreamrift.id("numbers");
+    public static final Identifier PAIRINGS = Dreamrift.id("pairings");
+
+    /**
+     * The pairings of the forge as this server's data has them. They are not recipes of the game and so are not sent with those;
+     * this sends them just before, so that a mod that shows recipes on the game of one who joins has them when it gathers what to show.
+     */
+    public static void pairings(ServerPlayerEntity player) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        java.util.List<com.windykindy49.dreamrift.forge.Forge.Combo> all = com.windykindy49.dreamrift.forge.Forge.combos();
+        buf.writeVarInt(all.size());
+        for (com.windykindy49.dreamrift.forge.Forge.Combo c : all) {
+            buf.writeIdentifier(c.id());
+            buf.writeString(c.property());
+            buf.writeBoolean(c.big());
+            buf.writeVarInt(c.target().ordinal());
+            buf.writeVarInt(c.catalysts().size());
+            for (net.minecraft.recipe.Ingredient catalyst : c.catalysts()) {
+                catalyst.write(buf);
+            }
+            buf.writeVarInt(c.essence().size());
+            for (String e : c.essence()) {
+                buf.writeString(e);
+            }
+            buf.writeVarInt(c.vial());
+        }
+        send(player, PAIRINGS, buf);
+    }
+
+    /** The numbers this server has set otherwise than the mod was made with: the game of one who joins shows things by them. */
+    public static void numbers(ServerPlayerEntity player) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        java.util.Map<String, Double> changed = com.windykindy49.dreamrift.core.Numbers.changed();
+        buf.writeVarInt(changed.size());
+        changed.forEach((key, value) -> {
+            buf.writeString(key);
+            buf.writeDouble(value);
+        });
+        send(player, NUMBERS, buf);
+    }
+
     public static final Identifier PLANE_SALT = Dreamrift.id("plane_salt");
 
     /** The number the lie of the common plane is worked out from: the client reads the current of a stream from it. */

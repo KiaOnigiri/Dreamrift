@@ -28,7 +28,7 @@ import net.minecraft.world.World;
  */
 public class LetterBottleItem extends Item {
     /** How far off a stream may be for the bottle to be thrown onto it. */
-    public static final double REACH = 8.0;
+    public static double REACH = 8.0;
 
     public LetterBottleItem(Settings settings) {
         super(settings);
