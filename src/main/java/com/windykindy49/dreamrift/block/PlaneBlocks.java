@@ -56,7 +56,9 @@ public final class PlaneBlocks {
                     flow = Vec3d.ZERO;
                 }
                 if (flow.lengthSquared() > 0.0) {
-                    double share = entity instanceof com.windykindy49.dreamrift.entity.RaftEntity ? com.windykindy49.dreamrift.entity.RaftEntity.CARRIED : 1.0;
+                    // (a horse out of its owner's waking life is not carried at all: it goes where it is ridden, up the stream as easily as down)
+                    double share = entity instanceof com.windykindy49.dreamrift.entity.RaftEntity ? com.windykindy49.dreamrift.entity.RaftEntity.CARRIED
+                        : com.windykindy49.dreamrift.core.DreamLife.steed(entity) ? 0.0 : 1.0;
                     entity.addVelocity(flow.x * share, 0.0, flow.z * share);
                     // where the plane rises and falls a stream may run up a step. A walker and a raft take a step in their stride; a thing that
                     // lies on the stream, a dream, a fallen star, anything let fall, cannot, and would be pressed against the step until it

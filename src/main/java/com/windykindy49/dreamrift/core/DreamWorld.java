@@ -560,11 +560,23 @@ public final class DreamWorld {
         }
         BlockPos o = origin(d.plot);
         clear(world, d, o);
+        // a villager's dream is a lasting one: the same islet every night, laid by who the villager is, and it grows with the villager's
+        // trade: a block wider and two dreams richer for every level above the first, with the bench of the profession at the stall
+        int grown = 0;
+        BlockState bench = null;
+        if (host == EntityType.VILLAGER && hostData != null && d.template == null) {
+            if (hostData.containsUuid("UUID")) {
+                seed = hostData.getUuid("UUID").getLeastSignificantBits() ^ 0x5EEDL;
+            }
+            net.minecraft.nbt.NbtCompound trade = hostData.getCompound("VillagerData");
+            grown = net.minecraft.util.math.MathHelper.clamp(trade.getInt("level"), 1, 5) - 1;
+            bench = VillageStory.bench(trade.getString("profession"));
+        }
         Plan plan = new Plan(world, seed);
         LANDINGS.clear();
         MobDreams.Template named = d.template == null ? null : MobDreams.byName(d.template);
         MobDreams.Template t = named != null ? named : MobDreams.of(host == null ? EntityType.PIG : host);
-        int r = t.radius();
+        int r = t.radius() + grown;
         boolean[][] taken = new boolean[r * 2 + 1][r * 2 + 1];
         for (int dz = -r; dz <= r; dz++) {
             for (int dx = -r; dx <= r; dx++) {
@@ -642,6 +654,10 @@ public final class DreamWorld {
             }
             plan.set(o.add(-1, 0, 4), Blocks.SPRUCE_FENCE.getDefaultState());
             plan.set(o.add(1, 0, 4), Blocks.SPRUCE_FENCE.getDefaultState());
+            if (bench != null) {
+                // the bench the villager works at stands at the end of the counter
+                plan.set(o.add(-1, 0, 3), bench);
+            }
             net.minecraft.entity.Entity keeper = host.create(world);
             if (keeper instanceof net.minecraft.entity.mob.MobEntity mob) {
                 if (hostData != null) {
@@ -683,7 +699,7 @@ public final class DreamWorld {
                 far = s;
             }
         }
-        for (int i = 0; i < t.motes() && !plan.spots.isEmpty(); i++) {
+        for (int i = 0; i < t.motes() + grown * 2 && !plan.spots.isEmpty(); i++) {
             mote(plan, Vec3d.ofBottomCenter(plan.spots.get(plan.random.nextInt(plan.spots.size()))).add(0.0, 1.1 + plan.random.nextDouble() * 0.8, 0.0));
         }
         EntityType<?> shadeOf = Registries.ENTITY_TYPE.containsId(t.shade()) ? Registries.ENTITY_TYPE.get(t.shade()) : host == null ? EntityType.ZOMBIE : host;
@@ -703,6 +719,7 @@ public final class DreamWorld {
             GreatDreams.furnish(plan, player, d, far);
             Uninvited.furnish(plan, player, d, o, far);
             Figures.furnishMob(plan, player, d, o, stand);
+            Remembered.furnish(plan, player, d, far);
         }
         // and once in a while a creature's dream has a second rift in it
         if (withFragment && host != null) {

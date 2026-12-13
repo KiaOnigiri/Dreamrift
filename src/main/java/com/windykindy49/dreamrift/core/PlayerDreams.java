@@ -735,6 +735,93 @@ public final class PlayerDreams {
         return best;
     }
 
+    /** Whether a thread of sleep can be tied to this creature: a villager, or a creature that has an owner. */
+    public static boolean ties(net.minecraft.entity.Entity e) {
+        return e instanceof net.minecraft.entity.passive.VillagerEntity || e instanceof net.minecraft.entity.passive.TameableEntity t && t.isTamed()
+            || e instanceof net.minecraft.entity.passive.AbstractHorseEntity h && h.isTame();
+    }
+
+    /**
+     * A thread of sleep is tied to the creature whose dream one is in, a villager or a pet. It holds three days, as one tied to a
+     * player does; through it one looks out of the creature's eyes when it is awake. Where it was is kept, to find it again.
+     */
+    public static boolean tieCreature(ServerPlayerEntity guest, Dreamer gd) {
+        MinecraftServer server = guest.getServer();
+        net.minecraft.entity.LivingEntity host = gd.hostUuid == null ? null : com.windykindy49.dreamrift.plane.Plane.sleeper(server, gd.hostUuid);
+        if (host == null || !ties(host)) {
+            guest.sendMessage(Text.translatable(host == null ? "message.dreamrift.thread.nowhere" : "message.dreamrift.thread.wild").formatted(Formatting.GRAY), true);
+            return false;
+        }
+        NbtCompound threads = gd.memory.getCompound("threads");
+        NbtCompound t = new NbtCompound();
+        t.putString("name", host.getName().getString());
+        t.putLong("until", server.getOverworld().getTimeOfDay() + THREAD_HOLDS);
+        t.putLong("tied", server.getOverworld().getTime());
+        t.putBoolean("creature", true);
+        t.putString("world", host.getWorld().getRegistryKey().getValue().toString());
+        t.putLong("at", host.getBlockPos().asLong());
+        threads.put(host.getUuid().toString(), t);
+        gd.memory.put("threads", threads);
+        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getName()).formatted(Formatting.LIGHT_PURPLE), true);
+        guest.getWorld().playSound(null, guest.getBlockPos(), ModSounds.THREAD_TIE, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        Sonnik.learn(guest, "sleep_thread");
+        return true;
+    }
+
+    /** What became of asking for the one a thread is tied to: the one (a player or a creature), or why there is none to look through just now. */
+    public record Tied(net.minecraft.entity.LivingEntity who, String why) {
+    }
+
+    /**
+     * The one this dreamer's newest unbroken thread is tied to, a player or a creature. A creature that is not in the world just now
+     * (the place where it was lies unloaded) is called for: the place is held for a few seconds, and the next asking finds it.
+     */
+    public static Tied tiedAny(ServerPlayerEntity player, Dreamer d) {
+        MinecraftServer server = player.getServer();
+        NbtCompound threads = d.memory.getCompound("threads");
+        long now = server.getOverworld().getTimeOfDay();
+        String newestKey = null;
+        long newest = Long.MIN_VALUE;
+        for (String key : new ArrayList<>(threads.getKeys())) {
+            NbtCompound t = threads.getCompound(key);
+            if (t.getLong("until") <= now) {
+                threads.remove(key);
+                continue;
+            }
+            boolean here = t.getBoolean("creature") || server.getPlayerManager().getPlayer(UUID.fromString(key)) != null;
+            if (here && t.getLong("tied") > newest) {
+                newest = t.getLong("tied");
+                newestKey = key;
+            }
+        }
+        d.memory.put("threads", threads);
+        if (newestKey == null) {
+            return new Tied(null, "no_thread");
+        }
+        NbtCompound t = threads.getCompound(newestKey);
+        UUID id = UUID.fromString(newestKey);
+        if (!t.getBoolean("creature")) {
+            return new Tied(server.getPlayerManager().getPlayer(id), null);
+        }
+        for (net.minecraft.server.world.ServerWorld world : server.getWorlds()) {
+            if (world.getEntity(id) instanceof net.minecraft.entity.LivingEntity living) {
+                if (!living.isAlive()) {
+                    break;
+                }
+                t.putString("world", world.getRegistryKey().getValue().toString());
+                t.putLong("at", living.getBlockPos().asLong());
+                return new Tied(living, null);
+            }
+        }
+        net.minecraft.server.world.ServerWorld where = server.getWorld(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.WORLD, new net.minecraft.util.Identifier(t.getString("world"))));
+        if (where == null) {
+            return new Tied(null, "no_thread");
+        }
+        net.minecraft.util.math.BlockPos at = net.minecraft.util.math.BlockPos.fromLong(t.getLong("at"));
+        where.getChunkManager().addTicket(net.minecraft.server.world.ChunkTicketType.POST_TELEPORT, new net.minecraft.util.math.ChunkPos(at), 1, player.getId());
+        return new Tied(null, "taut");
+    }
+
     /** A letter dropped into the post for this player: they find it in their next dream of their own. */
     public static boolean post(MinecraftServer server, UUID to, ItemStack letter) {
         Dreamer d = DreamerState.peek(server, to);

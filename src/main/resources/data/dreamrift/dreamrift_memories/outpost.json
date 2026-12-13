@@ -1,0 +1,9 @@
+{
+  "creatures": [
+    "minecraft:pillager"
+  ],
+  "remembers": [
+    "minecraft:pillager_outpost"
+  ],
+  "place": "outpost"
+}

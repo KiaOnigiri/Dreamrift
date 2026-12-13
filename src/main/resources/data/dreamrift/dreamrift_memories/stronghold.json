@@ -1,0 +1,9 @@
+{
+  "creatures": [
+    "minecraft:enderman"
+  ],
+  "remembers": [
+    "#minecraft:eye_of_ender_located"
+  ],
+  "place": "stronghold"
+}

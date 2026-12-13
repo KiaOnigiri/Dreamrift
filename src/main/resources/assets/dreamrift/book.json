@@ -765,6 +765,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.pets.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.pets.1"
         }
       ],
       "items": []
@@ -1497,6 +1501,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.villagers.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.villagers.1"
         }
       ],
       "items": [
@@ -1910,6 +1918,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.seed.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.seed.1"
         },
         {
           "k": "",
@@ -4420,6 +4432,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.shards.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.shards.1"
         }
       ],
       "items": [
@@ -4527,6 +4543,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.sleep_thread.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.sleep_thread.1"
         },
         {
           "k": "",

@@ -17,7 +17,7 @@ The commands below are for operators.''',
 
 Команды ниже — для операторов.''')
 tx('''## The numbers
-**Every number in this book is the number the mod was made with.** A server may set most of them otherwise: how long things last, how many of a thing there may be, what things cost and give, how far they reach, how fast and how strong the creatures of the mod are. There are 186 such numbers, and two more for each creature of the mod that has a life of its own: its life and, if it strikes, its blow.
+**Every number in this book is the number the mod was made with.** A server may set most of them otherwise: how long things last, how many of a thing there may be, what things cost and give, how far they reach, how fast and how strong the creatures of the mod are. There are 188 such numbers, and two more for each creature of the mod that has a life of its own: its life and, if it strikes, its blow.
 
 They stand in **config/dreamrift-numbers.json**, one line a number. Beside it lies **dreamrift-numbers.txt**: of each number it says what it is, what the mod was made with, and the least and the most it may be. A number asked for beyond those is held to them, and the log says so. A line taken out of the file comes back as the mod was made.
 
@@ -27,7 +27,7 @@ They stand in **config/dreamrift-numbers.json**, one line a number. Beside it li
 
 Whoever joins the server is sent its numbers, so what their game shows agrees with what the server does.''',
    '''## Числа
-**Всякое число в этой книге — то, с которым мод сделан.** Большую их часть сервер может задать по-своему: сколько что длится, сколько чего бывает сразу, что сколько стоит и даёт, как далеко достаёт, как быстры и сильны существа мода. Таких чисел 186, и ещё по два на каждое существо мода, у которого есть своя жизнь: его жизнь и, если оно бьёт, его удар.
+**Всякое число в этой книге — то, с которым мод сделан.** Большую их часть сервер может задать по-своему: сколько что длится, сколько чего бывает сразу, что сколько стоит и даёт, как далеко достаёт, как быстры и сильны существа мода. Таких чисел 188, и ещё по два на каждое существо мода, у которого есть своя жизнь: его жизнь и, если оно бьёт, его удар.
 
 Они лежат в **config/dreamrift-numbers.json**, по строке на число. Рядом лежит **dreamrift-numbers.txt**: о каждом числе там сказано, что это, каким оно сделано в моде и какими наименьшим и наибольшим может быть. Число за этими пределами приводится к ним, и об этом пишется в журнал. Строка, убранная из файла, возвращается такой, какой сделана в моде.
 

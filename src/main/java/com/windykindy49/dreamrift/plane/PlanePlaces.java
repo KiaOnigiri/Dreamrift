@@ -136,6 +136,10 @@ public final class PlanePlaces {
     /** Dreams are laid in the hearth of a lighthouse. Returns whether it is lit by this. */
     public static boolean light(ServerPlayerEntity player, BlockPos hearth) {
         ServerWorld world = player.getServerWorld();
+        // (asked of a place where no hearth stands, it does nothing and takes nothing)
+        if (!world.getBlockState(hearth).isOf(ModBlocks.LIGHTHOUSE_HEARTH)) {
+            return false;
+        }
         if (lit(world, hearth)) {
             takeFire(player, hearth);
             return false;

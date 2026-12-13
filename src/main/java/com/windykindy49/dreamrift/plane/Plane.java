@@ -371,7 +371,9 @@ public final class Plane {
         }
         STEPPED.put(player.getUuid(), server.getTicks() + 60);
         Net.fold(player);
+        net.minecraft.entity.passive.AbstractHorseEntity steed = com.windykindy49.dreamrift.core.DreamLife.steed(player);
         SleepManager.move(player, plane, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, player.getYaw(), 0.0F);
+        com.windykindy49.dreamrift.core.DreamLife.bring(player, steed);
         plane.playSound(null, stand, ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "plane");
         if (first) {
@@ -648,7 +650,9 @@ public final class Plane {
         d.viaPlane = true;
         Net.fold(player);
         Net.storm(player, d.stormy);
+        net.minecraft.entity.passive.AbstractHorseEntity steed = com.windykindy49.dreamrift.core.DreamLife.steed(player);
         SleepManager.move(player, dreams, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, player.getYaw(), 0.0F);
+        com.windykindy49.dreamrift.core.DreamLife.bring(player, steed);
         if (there == null) {
             RiftEntity way = ModEntities.RIFT.create(dreams);
             way.setup(player.getUuid(), player.getGameProfile().getName(), RiftEntity.RETURN);

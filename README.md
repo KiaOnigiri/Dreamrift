@@ -21,7 +21,7 @@ Two files in `config`, both written by the mod on first start:
 - `dreamrift.json`: how open the dreams of players are to one another (`mode`: peaceful, neighbourly or war, and each line of the
   table by itself), invasions, seepage, whether the night may be slept through while somebody dreams, which worlds have rifts on the
   plane, behaviour beside land-claim mods, and whether the game's "experimental settings" question is passed over (`world_warning`).
-- `dreamrift-numbers.json`: 186 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+- `dreamrift-numbers.json`: 188 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
   each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
 
 Commands, for operators: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
@@ -84,7 +84,7 @@ MIT. See `LICENSE`.
 - `dreamrift.json`: насколько сны игроков открыты друг другу (`mode`: peaceful, neighbourly или war, и каждая строка таблицы
   отдельно), нашествия, просачивание, можно ли проспать ночь, пока кто-то видит сон, у каких миров есть разломы на плане, поведение
   рядом с модами привата и пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`).
-- `dreamrift-numbers.json`: 186 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+- `dreamrift-numbers.json`: 188 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
   каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
 
 Команды для операторов: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,

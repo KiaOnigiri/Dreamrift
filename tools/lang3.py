@@ -47,7 +47,7 @@ t('message.dreamrift.table.need', 'It takes %s scraps of one kind', 'Нужно 
 t('message.dreamrift.hint', 'The scrap whispers. %s: %s', 'Обрывок шепчет. %s: %s')
 t('message.dreamrift.hint.none', 'The scrap has nothing more to tell you', 'Обрывку больше нечего тебе сказать')
 t('message.dreamrift.seed.awake', 'A seed is left in a dream, not in the waking world', 'Семя оставляют во сне, а не наяву')
-t('message.dreamrift.seed.creature', 'A creature dreams as it dreams: the seed does not take here', 'Мобу снится своё: здесь семя не приживётся')
+t('message.dreamrift.seed.creature', 'A creature dreams as it dreams: the seed does not take here. It takes in the dream of the captain of a patrol', 'Мобу снится своё: здесь семя не приживётся. Приживётся оно во сне вожака разбойников')
 t('message.dreamrift.seed.night_light', 'A night light burns by your bed: the seed does not take', 'У кровати горит ночник: семя не приживается')
 t('message.dreamrift.seed.already', 'A bad dream is waiting for you already', 'Дурной сон и так тебя ждёт')
 t('message.dreamrift.seed.planted', 'The seed has taken. The next dream will be a nightmare.', 'Семя прижилось. Следующий сон будет кошмаром.')

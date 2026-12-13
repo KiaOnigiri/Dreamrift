@@ -142,6 +142,26 @@ public final class VillageStory {
     }
 
     /** The one trade a told story opens: something of dreams, by the villager's trade. */
+    /** The bench a villager of this profession works at, as a block to stand in its dream; null for one that has no trade. */
+    public static net.minecraft.block.BlockState bench(String profession) {
+        net.minecraft.util.Identifier id = net.minecraft.util.Identifier.tryParse(profession);
+        if (id == null || !Registries.VILLAGER_PROFESSION.containsId(id)) {
+            return null;
+        }
+        net.minecraft.village.VillagerProfession trade = Registries.VILLAGER_PROFESSION.get(id);
+        if (trade == net.minecraft.village.VillagerProfession.NONE || trade == net.minecraft.village.VillagerProfession.NITWIT) {
+            return null;
+        }
+        for (net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.poi.PointOfInterestType> poi : Registries.POINT_OF_INTEREST_TYPE.getIndexedEntries()) {
+            if (trade.acquirableWorkstation().test(poi)) {
+                for (net.minecraft.block.BlockState state : poi.value().blockStates()) {
+                    return state.getBlock().getDefaultState();
+                }
+            }
+        }
+        return null;
+    }
+
     public static TradeOffer special(VillagerEntity v) {
         String trade = Registries.VILLAGER_PROFESSION.getId(v.getVillagerData().getProfession()).getPath();
         ItemStack sell;

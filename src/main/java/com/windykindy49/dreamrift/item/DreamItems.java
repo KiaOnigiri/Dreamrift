@@ -102,11 +102,13 @@ public final class DreamItems {
                 return TypedActionResult.success(stack);
             }
             Dreamer d = DreamerState.of(player);
-            if (!SleepManager.isDreaming(player) || !DreamWorld.isDreamWorld(world) || d.guestOf == null) {
+            boolean ofCreature = d.guestOf == null && !d.hostType.isEmpty() && d.hostUuid != null;
+            if (!SleepManager.isDreaming(player) || !DreamWorld.isDreamWorld(world) || d.guestOf == null && !ofCreature) {
                 player.sendMessage(Text.translatable("message.dreamrift.thread.nowhere").formatted(Formatting.GRAY), true);
                 return TypedActionResult.fail(stack);
             }
-            if (!PlayerDreams.tie(player, d)) {
+            // (in the dream of a villager or a pet it is tied to them: in a game played alone that is whose eyes there are to look through)
+            if (ofCreature ? !PlayerDreams.tieCreature(player, d) : !PlayerDreams.tie(player, d)) {
                 return TypedActionResult.fail(stack);
             }
             if (!player.getAbilities().creativeMode) {
@@ -141,8 +143,17 @@ public final class DreamItems {
                 return TypedActionResult.fail(stack);
             }
             if (player.isSneaking()) {
-                ServerPlayerEntity target = PlayerDreams.tiedTo(player, d);
-                String refuse = target == null ? "no_thread" : SleepManager.isAsleep(target) ? "asleep" : Rules.is(Rules.Row.LOOK, "key") && !PlayerDreams.hasKey(player, target.getUuid()) ? "key" : null;
+                PlayerDreams.Tied tied = PlayerDreams.tiedAny(player, d);
+                if (tied.who() != null && !(tied.who() instanceof ServerPlayerEntity)) {
+                    // a villager or a pet: no server's rule stands between a dreamer and a creature
+                    if (!Gaze.throughCreature(player, tied.who())) {
+                        player.sendMessage(Text.translatable("message.dreamrift.gaze.asleep").formatted(Formatting.GRAY), true);
+                        return TypedActionResult.fail(stack);
+                    }
+                    return TypedActionResult.success(stack, false);
+                }
+                ServerPlayerEntity target = (ServerPlayerEntity)tied.who();
+                String refuse = target == null ? tied.why() == null ? "no_thread" : tied.why() : SleepManager.isAsleep(target) ? "asleep" : Rules.is(Rules.Row.LOOK, "key") && !PlayerDreams.hasKey(player, target.getUuid()) ? "key" : null;
                 if (refuse != null || !Gaze.through(player, target)) {
                     player.sendMessage(Text.translatable("message.dreamrift.gaze." + (refuse == null ? "asleep" : refuse)).formatted(Formatting.GRAY), true);
                     return TypedActionResult.fail(stack);
@@ -189,8 +200,8 @@ public final class DreamItems {
                     what = 0;
                 }
             } else if (Plane.is(world) && SleepManager.isAsleep(player)) {
-                ServerPlayerEntity tied = PlayerDreams.tiedTo(player, DreamerState.of(player));
-                if (tied != null && !SleepManager.isAsleep(tied)) {
+                net.minecraft.entity.LivingEntity tied = PlayerDreams.tiedAny(player, DreamerState.of(player)).who();
+                if (tied != null && !(tied instanceof ServerPlayerEntity sleeper && SleepManager.isAsleep(sleeper)) && tied.getWorld().getRegistryKey().getValue().toString().equals(DreamerState.of(player).bodyWorld)) {
                     to = tied.getBlockPos();
                     what = 2;
                 } else {
@@ -309,6 +320,10 @@ public final class DreamItems {
                     if (data.getList("Items", NbtElement.STRING_TYPE).isEmpty()) {
                         lines.add(Text.translatable("item.dreamrift.memory_shard.empty").formatted(Formatting.GRAY));
                     }
+                }
+                case com.windykindy49.dreamrift.core.Remembered.PLACE -> {
+                    lines.add(Text.translatable("memory.dreamrift.place." + data.getString("Place")).formatted(Formatting.WHITE));
+                    lines.add(Text.translatable("item.dreamrift.memory_shard.place.fold", com.windykindy49.dreamrift.core.Remembered.FOLD).formatted(Formatting.GRAY));
                 }
                 case PlayerDreams.KILLS -> {
                     MutableText who = Text.empty();

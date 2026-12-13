@@ -922,6 +922,9 @@ public final class DevSelfTest {
         if (!skip.contains("5v")) {
             DevSelfTest5v.script(server);
         }
+        if (!skip.contains("5w")) {
+            DevSelfTest5w.script(server);
+        }
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }

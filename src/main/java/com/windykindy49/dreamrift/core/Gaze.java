@@ -37,6 +37,8 @@ public final class Gaze {
         GameMode mode;
         int until;
         UUID through;
+        /** Whether the eyes are a creature's, not a player's. */
+        boolean creature;
         Vec3d pin;
     }
 
@@ -98,6 +100,29 @@ public final class Gaze {
         return true;
     }
 
+    /**
+     * Through the eyes of a villager or a pet a thread is tied to. It has to be awake. It feels nothing of it and no one is told:
+     * that is what a look through a creature is for.
+     */
+    public static boolean throughCreature(ServerPlayerEntity watcher, net.minecraft.entity.LivingEntity target) {
+        if (looking(watcher) || !SleepManager.isDreaming(watcher) || !target.isAlive() || Slumber.sleeps(target) || !(target.getWorld() instanceof ServerWorld where)) {
+            return false;
+        }
+        if (Rules.claimsStopGaze && Compat.guarded(where, target.getBlockPos(), watcher)) {
+            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded").formatted(net.minecraft.util.Formatting.GRAY), true);
+            return false;
+        }
+        Look look = begin(watcher);
+        look.through = target.getUuid();
+        look.creature = true;
+        SleepManager.move(watcher, where, target.getX(), target.getY(), target.getZ(), target.getYaw(), target.getPitch());
+        watcher.changeGameMode(GameMode.SPECTATOR);
+        watcher.setCameraEntity(target);
+        Net.gaze(watcher, true);
+        Sonnik.learn(watcher, "gaze");
+        return true;
+    }
+
     /** At one spot of the waking world, from where one cannot move. */
     public static boolean at(ServerPlayerEntity watcher, ServerWorld world, Vec3d spot, float yaw, float pitch) {
         if (looking(watcher) || !SleepManager.isDreaming(watcher)) {
@@ -149,7 +174,7 @@ public final class Gaze {
 
     private static void restore(ServerPlayerEntity watcher, Look look) {
         MinecraftServer server = watcher.getServer();
-        if (look.through != null) {
+        if (look.through != null && !look.creature) {
             ServerPlayerEntity target = server.getPlayerManager().getPlayer(look.through);
             if (target != null) {
                 feel(watcher, target, false);
@@ -172,7 +197,11 @@ public final class Gaze {
                 continue;
             }
             boolean over = server.getTicks() >= look.until || !SleepManager.isAsleep(watcher);
-            if (look.through != null) {
+            if (look.through != null && look.creature) {
+                // the eyes of a creature: for as long as it is there and awake, and the game has not put the sight back
+                net.minecraft.entity.Entity target = watcher.getCameraEntity();
+                over |= target == watcher || !target.getUuid().equals(look.through) || !target.isAlive() || Slumber.sleeps(target);
+            } else if (look.through != null) {
                 ServerPlayerEntity target = server.getPlayerManager().getPlayer(look.through);
                 // sneaking lets go of the eyes one is behind: the game itself puts the sight back, and that ends the look
                 over |= target == null || !target.isAlive() || SleepManager.isAsleep(target) || target.isSpectator() || watcher.getCameraEntity() != target;

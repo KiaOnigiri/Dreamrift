@@ -34,6 +34,8 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.registry.ModBlockEntities.init();
         com.windykindy49.dreamrift.registry.ModPotions.init();
         ModWorldgen.init();
+        com.windykindy49.dreamrift.core.Remembered.init();
+        com.windykindy49.dreamrift.core.WeakRaid.init();
         com.windykindy49.dreamrift.core.Numbers.init();
         Net.initServer();
         com.windykindy49.dreamrift.core.MobDreams.init();

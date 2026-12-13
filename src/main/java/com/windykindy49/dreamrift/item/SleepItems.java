@@ -266,8 +266,10 @@ public final class SleepItems {
                     return TypedActionResult.fail(stack);
                 }
             } else if (!d.hostType.isEmpty()) {
-                player.sendMessage(Text.translatable("message.dreamrift.seed.creature").formatted(Formatting.GRAY), true);
-                return TypedActionResult.fail(stack);
+                // in the dream of a creature a seed does nothing, but for one: the captain of a patrol, whose raid then comes weakened
+                if (!com.windykindy49.dreamrift.core.WeakRaid.seed(player, d)) {
+                    return TypedActionResult.fail(stack);
+                }
             } else if (!Nightmares.plant(player, d, rule)) {
                 return TypedActionResult.fail(stack);
             }

@@ -42,6 +42,8 @@ public final class DreamerState extends PersistentState {
     public long[] fair = new long[0];
     /** The ruins out of dreams that stand on islands of the plane, by island: whose, out of which place, who has walked in each. */
     public NbtCompound ruins = new NbtCompound();
+    /** The raids that were raised by a weak omen (see WeakRaid), by world and number. */
+    public NbtCompound raids = new NbtCompound();
     /** Whom the creatures of the world remember: by creature, the players it has had to do with and how they looked. */
     public NbtCompound meetings = new NbtCompound();
     /** The invasion of nightmares: how many stand unsolved, and, while a Great Nightmare is abroad, where it is, how much life it has and who has struck it. */
@@ -89,6 +91,7 @@ public final class DreamerState extends PersistentState {
         s.lostDreams = nbt.getInt("lostDreams");
         s.fair = nbt.getLongArray("fair");
         s.ruins = nbt.getCompound("ruins");
+        s.raids = nbt.getCompound("raids");
         s.meetings = nbt.getCompound("meetings");
         s.invasion = nbt.getCompound("invasion");
         s.bottles = nbt.getCompound("bottles");
@@ -107,6 +110,7 @@ public final class DreamerState extends PersistentState {
         nbt.putInt("lostDreams", this.lostDreams);
         nbt.putLongArray("fair", this.fair);
         nbt.put("ruins", this.ruins);
+        nbt.put("raids", this.raids);
         nbt.put("meetings", this.meetings);
         nbt.put("invasion", this.invasion);
         nbt.put("bottles", this.bottles);

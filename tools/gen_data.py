@@ -259,6 +259,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data7b.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data8.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data10.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data11.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data12.py'), encoding='utf-8').read())
 w(f'{A}/sounds.json', {k: {'subtitle': f'subtitles.{M}.{k}', 'sounds': [{'name': f'{M}:{f}', 'stream': True} if stream else f'{M}:{f}' for f in files]} for k, (files, stream) in SOUNDS.items()})
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound_files.txt'), 'w') as f:
     f.write('\n'.join(sorted({x for files, _ in SOUNDS.values() for x in files})) + '\n')
@@ -287,6 +288,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang7b.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang10.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang11.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang12.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang13.py'), encoding='utf-8').read())
 for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('book_d') and f.endswith('.py')):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _book), encoding='utf-8').read())
 book_finish()

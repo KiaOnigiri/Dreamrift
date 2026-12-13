@@ -67,6 +67,7 @@ TABLE = [
     ('maze', 'plane/Maze.java', 'PERIOD WARN'),
     ('rapids', 'plane/Rapids.java', 'SILVER_PACE GOLD_PACE'),
     ('doubles', 'plane/Doubles.java', 'PACE SHOWS REACHED DREAMS_MIN DREAMS_MAX LINGERS'),
+    ('raid', 'core/WeakRaid.java', 'LESS DAZED'),
     ('eater', 'plane/Nest.java', 'DREAMS ASK'),
     ('eater', 'plane/NestRun.java', 'LIFE LIFE_MORE HIDE BITE_WARNS BITE_R SIPS_EVERY SIP SIP_HEALS SEAMS DIGESTS_AFTER STUN_BURST STUN_SEED SEED_AGAIN BURST_HURTS SHUTS_AFTER'),
 ]
@@ -221,6 +222,8 @@ OWN = {
     'Doubles.DREAMS_MIN': (None, 'What it carries is no fewer than so many dreams.'),
     'Doubles.DREAMS_MAX': (None, 'And no more than so many.'),
     'Doubles.LINGERS': (None, 'Having come to the end first, it stands there so long before it goes, in ticks.'),
+    'WeakRaid.LESS': ('raid.weak_less', 'What part of its life a raider comes without, in a raid weakened by a seed in its captain\'s dream.'),
+    'WeakRaid.DAZED': ('raid.weak_dazed', 'For how long a raider of such a raid comes weak and slow, in ticks.'),
     'Nest.DREAMS': ('eater.bowl_dreams', "How many dreams the bowl at a nest's threshold takes out of a vial."),
     'Nest.ASK': ('eater.island_ask', 'How long one has to say yes to giving the Eater an island, in ticks.'),
     'NestRun.LIFE': (None, 'The life of the Dream Eater.'),
@@ -270,7 +273,7 @@ BOUNDS = {
     'BottleEntity.PACE': (0.5, 8), 'RaftEntity.CARRIED': (0, 1),
     # how strong: a creature's life cannot be more than 1024 in this game
     'Invasion.HEALTH': (20, 1024), 'NestRun.LIFE': (40, 1024), 'NestRun.LIFE_MORE': (0, 500), 'NestRun.HIDE': (0.02, 1), 'NestRun.BURST_HURTS': (1, 1024),
-    'NestRun.SIP_HEALS': (0, 100), 'WovenGuardianEntity.BLOW': (0, 100),
+    'NestRun.SIP_HEALS': (0, 100), 'WovenGuardianEntity.BLOW': (0, 100), 'WeakRaid.LESS': (0, 0.9),
     # times that the rest hangs upon
     'SleepManager.LOCK': (0, 10000), 'SleepManager.MAX_SLEEP': (1200, 2400000), 'SleepManager.FULL_SLEEP': (200, 600000), 'SkyWhaleEntity.DOCK': (100, 6000),
     'Maze.PERIOD': (200, 90000), 'Maze.WARN': (0, 200), 'MoonBasinBlock.PERIOD': (20, 60000), 'NestRun.BITE_WARNS': (5, 400), 'NestRun.SIPS_EVERY': (20, 10000),

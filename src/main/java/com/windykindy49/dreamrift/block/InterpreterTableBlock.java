@@ -80,6 +80,24 @@ public class InterpreterTableBlock extends HorizontalFacingBlock {
             }
             return ActionResult.success(world.isClient());
         }
+        // three shards of what one kind of creature remembers fold into a map to the place
+        if (com.windykindy49.dreamrift.core.Remembered.is(held)) {
+            if (world.isClient()) {
+                return ActionResult.SUCCESS;
+            }
+            ServerPlayerEntity folder = (ServerPlayerEntity)player;
+            if (!book) {
+                folder.sendMessage(Text.translatable("message.dreamrift.table.no_book").formatted(Formatting.GRAY), true);
+                return ActionResult.FAIL;
+            }
+            ItemStack map = com.windykindy49.dreamrift.core.Remembered.fold(folder, held);
+            if (map == null) {
+                return ActionResult.FAIL;
+            }
+            Block.dropStack(world, pos.up(), map);
+            world.playSound(null, pos, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1.0F, 0.8F);
+            return ActionResult.SUCCESS;
+        }
         boolean scrap = held.isOf(ModItems.DREAM_FRAGMENT), fear = held.isOf(ModItems.NIGHTMARE_SCRAP);
         if (!scrap && !fear) {
             return ActionResult.PASS;

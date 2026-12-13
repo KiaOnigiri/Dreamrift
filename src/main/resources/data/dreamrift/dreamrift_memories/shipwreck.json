@@ -1,0 +1,9 @@
+{
+  "creatures": [
+    "minecraft:drowned"
+  ],
+  "remembers": [
+    "#minecraft:shipwreck"
+  ],
+  "place": "shipwreck"
+}

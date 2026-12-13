@@ -1,0 +1,12 @@
+{
+  "creatures": [
+    "minecraft:villager"
+  ],
+  "remembers": [
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid",
+    "#minecraft:village"
+  ],
+  "place": "chart",
+  "profession": "minecraft:cartographer"
+}

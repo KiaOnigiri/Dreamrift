@@ -136,7 +136,8 @@ public final class Numbers {
         Field field = find(owner, name);
         try {
             boolean whole = field.getType() == int.class || field.getType() == long.class;
-            double made = ((Number)field.get(null)).doubleValue();
+            // (a number kept as a float is told as it is written, 0.2 and not 0.20000000298)
+            double made = field.getType() == float.class ? Double.parseDouble(Float.toString(field.getFloat(null))) : ((Number)field.get(null)).doubleValue();
             double wide = about.contains("ticks") ? 100.0 : 10.0;
             if (Double.isNaN(least)) {
                 least = made <= 0.0 ? 0.0 : whole ? Math.max(1.0, Math.floor(made / wide)) : made / wide;

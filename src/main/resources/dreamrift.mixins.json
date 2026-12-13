@@ -23,7 +23,9 @@
     "TameMixin",
     "TradeMixin",
     "UnseenMixin",
-    "VigorMixin"
+    "VigorMixin",
+    "WeakRaidBeginsMixin",
+    "WeakRaidJoinsMixin"
   ],
   "client": [
     "client.OutlineMixin",

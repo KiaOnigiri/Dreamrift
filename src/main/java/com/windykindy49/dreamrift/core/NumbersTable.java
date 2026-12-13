@@ -175,6 +175,8 @@ final class NumbersTable {
         Numbers.expose("doubles.dreams_min", com.windykindy49.dreamrift.plane.Doubles.class, "DREAMS_MIN", "What it carries is no fewer than so many dreams.", 1.0, 64.0);
         Numbers.expose("doubles.dreams_max", com.windykindy49.dreamrift.plane.Doubles.class, "DREAMS_MAX", "And no more than so many.", 1.0, 64.0);
         Numbers.expose("doubles.lingers", com.windykindy49.dreamrift.plane.Doubles.class, "LINGERS", "Having come to the end first, it stands there so long before it goes, in ticks.");
+        Numbers.expose("raid.weak_less", com.windykindy49.dreamrift.core.WeakRaid.class, "LESS", "What part of its life a raider comes without, in a raid weakened by a seed in its captain's dream.", 0.0, 0.9);
+        Numbers.expose("raid.weak_dazed", com.windykindy49.dreamrift.core.WeakRaid.class, "DAZED", "For how long a raider of such a raid comes weak and slow, in ticks.");
         Numbers.expose("eater.bowl_dreams", com.windykindy49.dreamrift.plane.Nest.class, "DREAMS", "How many dreams the bowl at a nest's threshold takes out of a vial.");
         Numbers.expose("eater.island_ask", com.windykindy49.dreamrift.plane.Nest.class, "ASK", "How long one has to say yes to giving the Eater an island, in ticks.");
         Numbers.expose("eater.life", com.windykindy49.dreamrift.plane.NestRun.class, "LIFE", "The life of the Dream Eater.", 40.0, 1024.0);

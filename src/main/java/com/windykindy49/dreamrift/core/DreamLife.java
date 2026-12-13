@@ -360,6 +360,73 @@ public final class DreamLife {
                     Sonnik.learn(player, "pets");
                 }
             }
+            // and a horse of theirs that stood by the bed: in the dream it is ridden, and ridden out onto the plane it carries along the streams
+            for (net.minecraft.entity.passive.AbstractHorseEntity horse : from.getEntitiesByClass(net.minecraft.entity.passive.AbstractHorseEntity.class, new Box(bed).expand(6.0, 3.0, 6.0),
+                h -> h.isTame() && player.getUuid().equals(h.getOwnerUuid()) && !h.hasPassengers())) {
+                BlockPos at = spotNear(plan, o, 2.0, 6.0);
+                if (at == null) {
+                    break;
+                }
+                NbtCompound data = horse.writeNbt(new NbtCompound());
+                for (String k : new String[]{"UUID", "Pos", "ActiveEffects", "Tags", "Leash", "Passengers"}) {
+                    data.remove(k);
+                }
+                if (horse.getType().create(world) instanceof net.minecraft.entity.passive.AbstractHorseEntity twin) {
+                    twin.readNbt(data);
+                    twin.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+                    twin.setOwnerUuid(player.getUuid());
+                    twin.setTame(true);
+                    twin.setHealth(twin.getMaxHealth());
+                    twin.addCommandTag(PET);
+                    twin.setPersistent();
+                    world.spawnEntity(twin);
+                    Sonnik.learn(player, "pets");
+                }
+                // (one horse: it is to carry its owner)
+                break;
+            }
+        }
+    }
+
+    /** The horse out of the dreamer's waking life that they are riding in their sleep, if they are. */
+    public static net.minecraft.entity.passive.AbstractHorseEntity steed(ServerPlayerEntity player) {
+        return player.getVehicle() instanceof net.minecraft.entity.passive.AbstractHorseEntity horse && horse.getCommandTags().contains(PET) ? horse : null;
+    }
+
+    /** Whether this is such a horse: the streams of the plane do not carry it, it goes where it is ridden. */
+    public static boolean steed(Entity entity) {
+        return entity instanceof net.minecraft.entity.passive.AbstractHorseEntity && entity.getCommandTags().contains(PET);
+    }
+
+    /** The dreamer has gone from their dream onto the plane, or back, on horseback: the horse goes with them, and they are on it still. */
+    public static void bring(ServerPlayerEntity player, net.minecraft.entity.passive.AbstractHorseEntity horse) {
+        if (horse == null || horse.isRemoved()) {
+            return;
+        }
+        ServerWorld to = player.getServerWorld();
+        java.util.UUID id = horse.getUuid();
+        horse.teleport(to, player.getX(), player.getY(), player.getZ(), java.util.Set.of(), player.getYaw(), 0.0F);
+        if (to.getEntity(id) instanceof net.minecraft.entity.passive.AbstractHorseEntity there) {
+            player.startRiding(there, true);
+        }
+    }
+
+    /** On the plane a horse out of a dream stays for as long as its owner sleeps; it does not outlast a fall into the void. */
+    private static void steeds(MinecraftServer server) {
+        ServerWorld plane = com.windykindy49.dreamrift.plane.Plane.world(server);
+        if (plane == null) {
+            return;
+        }
+        for (Entity e : plane.iterateEntities()) {
+            if (!steed(e)) {
+                continue;
+            }
+            net.minecraft.entity.passive.AbstractHorseEntity horse = (net.minecraft.entity.passive.AbstractHorseEntity)e;
+            ServerPlayerEntity owner = horse.getOwnerUuid() == null ? null : server.getPlayerManager().getPlayer(horse.getOwnerUuid());
+            if (owner == null || !SleepManager.isAsleep(owner) || horse.getY() < com.windykindy49.dreamrift.plane.PlaneField.level(horse.getBlockX(), horse.getBlockZ()) - 24) {
+                plane.spawnParticles(ModParticles.DREAM_DUST, horse.getX(), horse.getBodyY(0.5), horse.getZ(), 20, 0.4, 0.5, 0.4, 0.02);
+                horse.discard();
+            }
         }
     }
 
@@ -379,6 +446,9 @@ public final class DreamLife {
     // ------------------------------------------------------------------------------------------------ while the dream goes on
 
     private static void tick(MinecraftServer server) {
+        if (server.getTicks() % 20 == 7) {
+            steeds(server);
+        }
         int ticks = server.getTicks();
         if (ticks % 40 == 0) {
             // a raid beaten off is a victory too
