@@ -14,6 +14,18 @@ public final class DreamerState extends PersistentState {
     private int nextPlot;
     /** Whether the plane of this world has a lie to it, and whether that has been settled yet: it is settled once, when the world is first opened with the mod. */
     private boolean relief, reliefKnown;
+    /** Whether the upper reaches of the plane of this world are narrow and torn; settled once, like the relief. */
+    private boolean torn, tornKnown;
+
+    /** Whether the far streams of this world are narrow and torn. A world that knew the mod before there was such a thing keeps its streams whole. */
+    public boolean torn() {
+        if (!this.tornKnown) {
+            this.torn = true;
+            this.tornKnown = true;
+            this.markDirty();
+        }
+        return this.torn;
+    }
 
     /** Whether the plane of this world rises and falls. A world that knew the mod before there was such a thing keeps its plane flat. */
     public boolean relief() {
@@ -72,6 +84,8 @@ public final class DreamerState extends PersistentState {
         // what was saved before the plane had a lie has no word of it, and stays flat
         s.relief = nbt.getBoolean("relief");
         s.reliefKnown = true;
+        s.torn = nbt.getBoolean("torn");
+        s.tornKnown = true;
         s.lostDreams = nbt.getInt("lostDreams");
         s.fair = nbt.getLongArray("fair");
         s.ruins = nbt.getCompound("ruins");
@@ -89,6 +103,7 @@ public final class DreamerState extends PersistentState {
     public NbtCompound writeNbt(NbtCompound nbt) {
         nbt.putInt("nextPlot", this.nextPlot);
         nbt.putBoolean("relief", this.relief);
+        nbt.putBoolean("torn", this.torn);
         nbt.putInt("lostDreams", this.lostDreams);
         nbt.putLongArray("fair", this.fair);
         nbt.put("ruins", this.ruins);

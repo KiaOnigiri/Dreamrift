@@ -41,7 +41,7 @@ How far a place is from the middle of the plane decides what is there.
 
 **Lower reaches**, up to 1000 blocks from the middle: groves, ruins, bare islands and oddities; one island in five is a stall of the Sandman ([[shop]]) and another one in five a shoal ([[shoal]]). Wandering nightmares are almost never met ([[wanderers]]).
 **The middle**, 1000 to 3000: the stalls are still here; lighthouses and reading rooms begin ([[lighthouse]], [[reading_room]]). Nightmares walk singly.
-**Upper reaches**, 3000 to 6000: no stalls. Here **onirite** grows ([[onirite]]), here one ruin in four is a maze of another's memory ([[alien_memory]]), and nightmares go in packs.
+**Upper reaches**, 3000 to 6000: no stalls. In a world begun with 0.28 or later the streams here are narrow and here and there torn ([[streams]]). Here **onirite** grows ([[onirite]]), here one ruin in four is a maze of another's memory ([[alien_memory]]), and nightmares go in packs.
 **The Source**, beyond 6000: as the upper reaches, and further.
 
 Since the plane lies over the waking world, the quick way upstream is on foot by day: travel in the waking world, set a bed and a headboard there, and go out onto the plane already far from the middle.''',
@@ -50,7 +50,7 @@ Since the plane lies over the waking world, the quick way upstream is on foot by
 
 **Низовья**, до 1000 блоков от середины: рощи, руины, голые острова и странности; каждый пятый остров — лавка Песочника ([[shop]]), ещё каждый пятый — отмель ([[shoal]]). Бродячих кошмаров почти не встретить ([[wanderers]]).
 **Середина**, от 1000 до 3000: лавки ещё есть; начинаются маяки и читальни ([[lighthouse]], [[reading_room]]). Кошмары ходят по одному.
-**Верховья**, от 3000 до 6000: лавок нет. Здесь растёт **онирит** ([[onirite]]), здесь каждая четвёртая руина — лабиринт чужой памяти ([[alien_memory]]), а кошмары ходят стаями.
+**Верховья**, от 3000 до 6000: лавок нет. В мире, начатом с 0.28 или новее, потоки здесь узкие и местами оборваны ([[streams]]). Здесь растёт **онирит** ([[onirite]]), здесь каждая четвёртая руина — лабиринт чужой памяти ([[alien_memory]]), а кошмары ходят стаями.
 **Исток**, дальше 6000: как верховья, и дальше.
 
 Раз план лежит над явью, быстрый путь вверх по течению — пешком днём: дойди в яви, поставь там кровать с изголовьем и выходи на план уже далеко от середины.''')

@@ -83,14 +83,20 @@ public class BottleEntity extends Entity {
         Vec3d flow = PlaneField.flow(this.getX(), this.getZ());
         if (flow.lengthSquared() > 0.0) {
             double x = this.getX() + flow.x * PACE, z = this.getZ() + flow.z * PACE;
-            if (!PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z))) {
+            // (over a tear it drifts on: the stream is torn there, but what it carried it carries still)
+            if (!PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z)) && PlaneField.tearAt(x, z) == null) {
                 BlockPos on = PlaneField.nearestStream(MathHelper.floor(x), MathHelper.floor(z), 4);
                 if (on != null) {
                     x += (on.getX() + 0.5 - x) * 0.25;
                     z += (on.getZ() + 0.5 - z) * 0.25;
                 }
             }
-            this.setPosition(x, this.getY(), z);
+            // where the plane rises and falls the stream has steps in it: the bottle rides up and down them with the stream (over a tear it keeps the height it had)
+            double y = this.getY();
+            if (PlaneField.relief && PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z))) {
+                y += MathHelper.clamp(PlaneField.level(MathHelper.floor(x), MathHelper.floor(z)) + 1.0 - y, -0.25, 0.25);
+            }
+            this.setPosition(x, y, z);
         }
         World world = this.getWorld();
         if (world.isClient()) {

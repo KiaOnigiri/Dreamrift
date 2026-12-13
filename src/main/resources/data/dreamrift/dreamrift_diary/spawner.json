@@ -1,0 +1,59 @@
+{
+  "when": {
+    "broke": "minecraft:spawner"
+  },
+  "weight": 48,
+  "puts": {
+    "floor": "minecraft:mossy_cobblestone",
+    "radius": 5,
+    "build": {
+      "key": {
+        "-": "minecraft:iron_bars[east=true,west=true]",
+        "|": "minecraft:iron_bars[north=true,south=true]",
+        "r": "minecraft:iron_bars[east=true,south=true]",
+        "7": "minecraft:iron_bars[west=true,south=true]",
+        "i": "minecraft:iron_bars[north=true]",
+        "e": "minecraft:iron_bars[west=true]",
+        "m": "minecraft:mossy_cobblestone",
+        "c": "minecraft:cobblestone",
+        "w": "minecraft:cobweb",
+        "s": "minecraft:mossy_cobblestone_slab"
+      },
+      "layers": [
+        [
+          "m     c",
+          "       ",
+          "  r-7  ",
+          "  | |  ",
+          "  i    ",
+          "       ",
+          "c     m"
+        ],
+        [
+          "m     s",
+          "       ",
+          "  r-e  ",
+          "  i    ",
+          "       ",
+          "       ",
+          "s     m"
+        ],
+        [
+          "s      ",
+          " w     ",
+          "       ",
+          "       ",
+          "       ",
+          "     w ",
+          "      s"
+        ]
+      ]
+    },
+    "mob": {
+      "type": "minecraft:zombie",
+      "count": 1
+    },
+    "dreams": 3
+  },
+  "line": "diary.dreamrift.spawner"
+}

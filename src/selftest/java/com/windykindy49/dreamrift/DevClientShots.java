@@ -16,6 +16,17 @@ public final class DevClientShots {
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null || client.player == null) {
+                // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does
+                if (client.currentScreen instanceof net.minecraft.client.gui.screen.BackupPromptScreen ask) {
+                    for (net.minecraft.client.gui.Element e : ask.children()) {
+                        if (e instanceof net.minecraft.client.gui.widget.ButtonWidget button && button.getMessage().getContent() instanceof net.minecraft.text.TranslatableTextContent words
+                            && words.getKey().equals("selectWorld.backupJoinSkipButton")) {
+                            Dreamrift.LOG.info("GALLERY answers the game: " + words.getKey());
+                            button.onPress();
+                            break;
+                        }
+                    }
+                }
                 return;
             }
             // the one who stages the pictures says with a number that the sky of the plane is to be shown

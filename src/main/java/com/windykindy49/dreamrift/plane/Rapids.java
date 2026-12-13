@@ -380,8 +380,15 @@ public final class Rapids {
             if (PlaneField.backwaterNear(p[0], p[1], 8.0) != null) {
                 break;
             }
-            boolean own = bank(p[0], p[1], -dir[1], dir[0]) + bank(p[0], p[1], dir[1], -dir[0]) + 1 <= PlaneField.width(p[0], p[1]) + 3.5;
-            line.add(new double[]{p[0], p[1], dir[0], dir[1], own ? 1.0 : 0.0, own && gateable(p[0], p[1], -dir[1], dir[0]) ? 1.0 : 0.0});
+            // nor does a course run up to where the stream is torn: it ends a way short of the brink, and one that would begin at a brink begins further down
+            boolean torn = PlaneField.tearNear(p[0], p[1], 22.0) != null;
+            if (torn && !line.isEmpty()) {
+                break;
+            }
+            if (!torn) {
+                boolean own = bank(p[0], p[1], -dir[1], dir[0]) + bank(p[0], p[1], dir[1], -dir[0]) + 1 <= PlaneField.width(p[0], p[1]) + 3.5;
+                line.add(new double[]{p[0], p[1], dir[0], dir[1], own ? 1.0 : 0.0, own && gateable(p[0], p[1], -dir[1], dir[0]) ? 1.0 : 0.0});
+            }
             px = dir[0];
             pz = dir[1];
             double[] q = PlaneField.centreOf(which, p[0] + dir[0], p[1] + dir[1]);

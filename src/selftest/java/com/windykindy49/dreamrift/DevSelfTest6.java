@@ -69,7 +69,7 @@ final class DevSelfTest6 {
     private static boolean ok;
     private static int starsBefore, fellBefore;
     private static float life;
-    private static double bodyFromX, bodyFromZ;
+    private static double bodyFromX, bodyFromZ, bodyFar;
     private static int rankBefore;
     private static Map<Long, Visits.Place> places;
 
@@ -706,7 +706,9 @@ final class DevSelfTest6 {
             }
             Dreamer d = d();
             SleepingBodyEntity body = SleepManager.body(p.getUuid());
+            Dreamrift.LOG.info("SELFTEST note: the masked one came out onto the plane at " + p.getPos() + " in " + p.getWorld().getRegistryKey().getValue() + ", the body lies at " + body.getPos());
             stand(p.getX() + 12.0, level + 1.0, p.getZ());
+            bodyFar = Math.hypot(body.getX() - p.getX(), body.getZ() - p.getZ());
             bodyFromX = body.getX();
             bodyFromZ = body.getZ();
             boolean led = EaterItems.lead(p, d);
@@ -722,7 +724,8 @@ final class DevSelfTest6 {
             SleepingBodyEntity body = SleepManager.body(p.getUuid());
             double gone = Math.hypot(body.getX() - bodyFromX, body.getZ() - bodyFromZ), left = Math.hypot(body.getX() - p.getX(), body.getZ() - p.getZ());
             Dreamrift.LOG.info("SELFTEST note: the masked body has gone " + gone + " in forty ticks and has " + left + " to go");
-            check("it gets nearer", gone > 1.5 && left < 11.5);
+            // (one comes out onto the plane over one's body where a stream is near, and at the nearest stream where none is: so how far the body has to go is as it falls out)
+            check("it gets nearer", gone > 1.5 && left < bodyFar - 1.5);
             // ---- the fang
             p.getInventory().clear();
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.EATER_FANG));

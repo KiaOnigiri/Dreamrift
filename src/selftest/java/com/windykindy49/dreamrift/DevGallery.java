@@ -309,7 +309,8 @@ public final class DevGallery {
         waking(server, w);
         lively(server, w);
         trials(server, w);
-        if (t == 38300 || t == 18700 && Integer.getInteger("dreamrift.gallery.from", 0) == 17790) {
+        upper(server, w);
+        if (t == 40640 || t == 18700 && Integer.getInteger("dreamrift.gallery.from", 0) == 17790) {
             Dreamrift.LOG.info("GALLERY DONE");
             server.stop(false);
         }
@@ -3626,6 +3627,152 @@ public final class DevGallery {
                 fly();
                 Dreamrift.LOG.info("GALLERY board of the backwater at " + best.x() + ", " + best.z() + ": " + plane.getBlockState(com.windykindy49.dreamrift.core.Trials.boardOf(best)));
             }
+        }
+    }
+
+    private static com.windykindy49.dreamrift.plane.PlaneField.Tear wideTear, narrowTear;
+
+    private static net.minecraft.util.math.Vec3d over(com.windykindy49.dreamrift.plane.PlaneField.Tear t, double along, double across, double up) {
+        double[] s = t.spot(along, across);
+        return new net.minecraft.util.math.Vec3d(s[0], com.windykindy49.dreamrift.plane.PlaneField.level((int)Math.floor(t.x()), (int)Math.floor(t.z())) + 1.0 + up, s[1]);
+    }
+
+    /** The middle of the islet of an event of the day in the viewer's dream, found by what its floor is made of. */
+    private static net.minecraft.util.math.Vec3d isletOf(MinecraftServer server, net.minecraft.block.Block floor) {
+        ServerWorld dreams = DreamWorld.world(server);
+        BlockPos o = DreamWorld.origin(DreamerState.of(viewer).plot);
+        double x = 0.0, z = 0.0;
+        int n = 0;
+        for (BlockPos q : BlockPos.iterate(o.add(-34, -1, -34), o.add(34, -1, 34))) {
+            if (dreams.getBlockState(q).isOf(floor)) {
+                x += q.getX() + 0.5;
+                z += q.getZ() + 0.5;
+                n++;
+            }
+        }
+        return n < 20 ? null : new net.minecraft.util.math.Vec3d(x / n, o.getY(), z / n);
+    }
+
+    private static void nightOf(MinecraftServer server, ServerWorld w, String... events) {
+        if (SleepManager.isAsleep(viewer)) {
+            SleepManager.wake(viewer, SleepManager.Wake.WOKEN, 0.0F, null);
+        }
+        viewer.clearStatusEffects();
+        viewer.changeGameMode(GameMode.SURVIVAL);
+        viewer.teleport(w, 40.5, Y, 40.5, 0.0F, 0.0F);
+        w.setTimeOfDay(18000L);
+        com.windykindy49.dreamrift.core.Nightmares.quiet = true;
+        DreamerState.of(viewer).diary.clear();
+        for (String id : events) {
+            com.windykindy49.dreamrift.core.DayDiary.note(viewer, com.windykindy49.dreamrift.core.DiaryEvents.TYPE, id, 50);
+        }
+    }
+
+    /** The upper reaches as a new world has them: a wide tear and a narrow one, who crosses them how; and the islets of the events of the day that are described by data (0.28). */
+    private static void upper(MinecraftServer server, ServerWorld w) {
+        final int T0 = 38300, EACH = 160;
+        if (t < T0) {
+            return;
+        }
+        ServerWorld plane = com.windykindy49.dreamrift.plane.Plane.world(server);
+        if (t == T0) {
+            if (SleepManager.isAsleep(viewer)) {
+                SleepManager.wake(viewer, SleepManager.Wake.WOKEN, 0.0F, null);
+            }
+            viewer.clearStatusEffects();
+            viewer.changeGameMode(GameMode.CREATIVE);
+            for (com.windykindy49.dreamrift.plane.PlaneField.Tear tear : com.windykindy49.dreamrift.plane.PlaneField.tears(3300, -1200, 5400, 1200)) {
+                // (one where the stream is broad, that the thinning shows)
+                double broad = com.windykindy49.dreamrift.plane.PlaneField.width(tear.x() + tear.ax() * 16.0, tear.z() + tear.az() * 16.0);
+                if (tear.wide() && (wideTear == null || broad > com.windykindy49.dreamrift.plane.PlaneField.width(wideTear.x() + wideTear.ax() * 16.0, wideTear.z() + wideTear.az() * 16.0))) {
+                    wideTear = tear;
+                }
+                if (!tear.wide() && (narrowTear == null || broad > com.windykindy49.dreamrift.plane.PlaneField.width(narrowTear.x() + narrowTear.ax() * 16.0, narrowTear.z() + narrowTear.az() * 16.0))) {
+                    narrowTear = tear;
+                }
+            }
+            Dreamrift.LOG.info("GALLERY upper reaches: torn " + com.windykindy49.dreamrift.plane.PlaneField.torn + ", the wide tear " + wideTear + ", the narrow one " + narrowTear);
+            if (wideTear != null) {
+                fly();
+                lookAt(plane, over(wideTear, 0.0, 16.0, 14.0), over(wideTear, 0.0, 0.0, 0.0));
+                fly();
+            }
+        }
+        if (wideTear != null && narrowTear != null && t >= T0 + 140 && t < T0 + 140 + 6 * EACH && (t - T0 - 140) % EACH == 0) {
+            int shot = (t - T0 - 140) / EACH;
+            fly();
+            switch (shot) {
+                // the wide tear from the side and above: the stream thins to a tongue on either hand
+                case 0 -> lookAt(plane, over(wideTear, 0.0, 15.0, 13.0), over(wideTear, 0.0, 0.0, 0.0));
+                // and from over the stream, looking along it across the gap
+                case 1 -> lookAt(plane, over(wideTear, -(wideTear.half() + 12.0), 0.0, 6.0), over(wideTear, wideTear.half() + 3.0, 0.0, 0.0));
+                // a passer-by walks on over it
+                case 2 -> {
+                    double[] from = wideTear.spot(-(wideTear.half() + 2.0), 0.0);
+                    BlockPos on = com.windykindy49.dreamrift.plane.PlaneField.nearestStream((int)Math.floor(from[0]), (int)Math.floor(from[1]), 6);
+                    if (on != null) {
+                        com.windykindy49.dreamrift.entity.PasserbyEntity walker = ModEntities.PASSERBY.create(plane);
+                        walker.refreshPositionAndAngles(on.getX() + 0.5, on.getY() + 1.0, on.getZ() + 0.5, 0.0F, 0.0F);
+                        plane.spawnEntity(walker);
+                    }
+                    lookAt(plane, over(wideTear, -1.0, 9.0, 3.0), over(wideTear, -1.0, 0.0, 0.5));
+                }
+                // the narrow tear from the side
+                case 3 -> lookAt(plane, over(narrowTear, 0.0, 9.0, 7.0), over(narrowTear, 0.0, 0.0, 0.0));
+                // and standing on the stream before it
+                case 4 -> lookAt(plane, over(narrowTear, -(narrowTear.half() + 7.0), 0.0, 1.2), over(narrowTear, narrowTear.half() + 4.0, 0.0, 0.0));
+                // the threads of light that hang from the edges, from below the wide one
+                default -> lookAt(plane, over(wideTear, -(wideTear.half() + 3.0), 8.0, -5.0), over(wideTear, -(wideTear.half() + 3.0), 0.0, 0.0));
+            }
+            fly();
+            Dreamrift.LOG.info("GALLERY upper reaches shot " + shot);
+        }
+        // the islets of the events of the day that are described by data: three in one night, two in the next
+        final int T1 = T0 + 140 + 6 * EACH;
+        if (t == T1) {
+            nightOf(server, w, "dreamrift:spawner", "dreamrift:shrieker", "dreamrift:bastion");
+        }
+        if (t == T1 + 20) {
+            viewer.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+            Dreamrift.LOG.info("GALLERY diary data: asleep " + SleepManager.fallAsleep(viewer, false));
+        }
+        if (t >= T1 + 120 && t < T1 + 120 + 4 * EACH && (t - T1 - 120) % EACH == 0 && SleepManager.isDreaming(viewer)) {
+            int shot = (t - T1 - 120) / EACH;
+            ServerWorld dreams = DreamWorld.world(server);
+            net.minecraft.util.math.Vec3d pad = net.minecraft.util.math.Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot));
+            net.minecraft.util.math.Vec3d isle = isletOf(server, shot == 1 ? Blocks.MOSSY_COBBLESTONE : shot == 2 ? Blocks.SCULK : Blocks.POLISHED_BLACKSTONE_BRICKS);
+            viewer.changeGameMode(GameMode.CREATIVE);
+            fly();
+            if (shot == 0 || isle == null) {
+                lookAt(dreams, pad.add(0.0, 34.0, -30.0), pad.add(0.0, 0.0, 4.0));
+            } else {
+                net.minecraft.util.math.Vec3d out = isle.subtract(pad).normalize();
+                lookAt(dreams, isle.subtract(out.multiply(10.0)).add(-out.z * 3.0, 4.5, out.x * 3.0), isle.add(0.0, 1.0, 0.0));
+            }
+            fly();
+            Dreamrift.LOG.info("GALLERY diary data shot " + shot + " islet " + isle);
+        }
+        final int T2 = T1 + 120 + 4 * EACH;
+        if (t == T2) {
+            nightOf(server, w, "dreamrift:stronghold", "dreamrift:witch");
+        }
+        if (t == T2 + 40) {
+            viewer.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+            Dreamrift.LOG.info("GALLERY diary data: asleep again " + SleepManager.fallAsleep(viewer, false));
+        }
+        if (t >= T2 + 140 && t < T2 + 140 + 2 * EACH && (t - T2 - 140) % EACH == 0 && SleepManager.isDreaming(viewer)) {
+            int shot = (t - T2 - 140) / EACH;
+            ServerWorld dreams = DreamWorld.world(server);
+            net.minecraft.util.math.Vec3d pad = net.minecraft.util.math.Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot));
+            net.minecraft.util.math.Vec3d isle = isletOf(server, shot == 0 ? Blocks.STONE_BRICKS : Blocks.MUD);
+            viewer.changeGameMode(GameMode.CREATIVE);
+            fly();
+            if (isle != null) {
+                net.minecraft.util.math.Vec3d out = isle.subtract(pad).normalize();
+                lookAt(dreams, isle.subtract(out.multiply(shot == 0 ? 10.0 : 7.5)).add(-out.z * 3.0, 4.0, out.x * 3.0), isle.add(0.0, 1.0, 0.0));
+            }
+            fly();
+            Dreamrift.LOG.info("GALLERY diary data second night shot " + shot + " islet " + isle);
         }
     }
 

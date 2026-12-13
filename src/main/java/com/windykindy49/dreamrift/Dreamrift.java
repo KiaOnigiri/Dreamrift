@@ -42,6 +42,7 @@ public final class Dreamrift implements ModInitializer {
         TimeRules.init();
         Visits.init();
         DayDiary.init();
+        com.windykindy49.dreamrift.core.DiaryEvents.init();
         com.windykindy49.dreamrift.core.Sonnik.init();
         com.windykindy49.dreamrift.core.Deeds.init();
         com.windykindy49.dreamrift.core.Compat.init();

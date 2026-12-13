@@ -614,6 +614,14 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.diary_more.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.diary_more.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.diary_more.2"
         }
       ],
       "items": []
@@ -2246,6 +2254,18 @@
         {
           "t": "text",
           "k": "book.dreamrift.streams.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.5"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.streams.6"
         }
       ],
       "items": [
@@ -2818,6 +2838,10 @@
           "k": "book.dreamrift.bottles.3"
         },
         {
+          "t": "text",
+          "k": "book.dreamrift.bottles.4"
+        },
+        {
           "k": "",
           "t": "station",
           "station": "dreamrift:dreamer_workbench",
@@ -2896,6 +2920,10 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.passersby.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.passersby.1"
         }
       ],
       "items": []
@@ -2945,6 +2973,10 @@
             "dreamrift:nightmare_scrap"
           ],
           "k": "book.dreamrift.wanderers.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wanderers.5"
         }
       ],
       "items": [

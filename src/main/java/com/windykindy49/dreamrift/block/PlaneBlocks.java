@@ -83,6 +83,16 @@ public final class PlaneBlocks {
                 Vec3d flow = PlaneField.flow(pos.getX() + 0.5, pos.getZ() + 0.5);
                 world.addParticle(ModParticles.DREAM_DUST, pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), flow.x * 2.0, 0.0, flow.z * 2.0);
             }
+            // at the brink of a tear, and along the edge a stream thins by before one, its light spills over and falls
+            if (PlaneField.torn && Plane.is(world) && random.nextInt(3) == 0 && world.getBlockState(pos.up()).isAir() && PlaneField.tearNear(pos.getX() + 0.5, pos.getZ() + 0.5, PlaneField.TAPER_WIDE + 3.0) != null) {
+                for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+                    if (PlaneField.tornAway(pos.getX() + side.getOffsetX(), pos.getZ() + side.getOffsetZ()) && PlaneField.stream(pos.getX(), pos.getZ())) {
+                        double along = random.nextDouble() - 0.5;
+                        world.addParticle(ModParticles.DREAM_DUST, pos.getX() + 0.5 + side.getOffsetX() * 0.55 + side.getOffsetZ() * along, pos.getY() + 0.9 - random.nextDouble() * 0.8,
+                            pos.getZ() + 0.5 + side.getOffsetZ() * 0.55 + side.getOffsetX() * along, side.getOffsetX() * 0.01, -0.05, side.getOffsetZ() * 0.01);
+                    }
+                }
+            }
         }
     }
 

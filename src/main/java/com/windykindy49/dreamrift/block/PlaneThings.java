@@ -148,6 +148,15 @@ public final class PlaneThings {
             return SHAPE;
         }
 
+        /**
+         * It is ground to whatever finds its way on foot: a walker's path lies over it as over stone. (Left as the thin thing it is, it was
+         * no ground to them at all: one that hunted a dreamer over a bridge stood at its end, or stepped out beside it and was gone into the void.)
+         */
+        @Override
+        public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, net.minecraft.entity.ai.pathing.NavigationType type) {
+            return false;
+        }
+
         @Override
         public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState old, boolean notify) {
             if (!world.isClient()) {

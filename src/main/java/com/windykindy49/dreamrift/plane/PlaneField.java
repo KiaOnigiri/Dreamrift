@@ -147,7 +147,7 @@ public final class PlaneField {
             for (int side = 0; side < 4; side++) {
                 int nx = ax + (side == 0 ? 1 : side == 1 ? -1 : 0), nz = az + (side == 2 ? 1 : side == 3 ? -1 : 0);
                 long next = BlockPos.asLong(nx, 0, nz);
-                if (!seen.contains(next) && firm(nx, nz)) {
+                if (!seen.contains(next) && (firm(nx, nz) || leap(nx, nz))) {
                     seen.add(next);
                     queue.add(next);
                 }
@@ -301,6 +301,15 @@ public final class PlaneField {
      * such places the height is that of {@link #lie}.
      */
     public static int level(int x, int z) {
+        return level(x, z, true);
+    }
+
+    /**
+     * The same, with or without what is laid level on the plane besides its islands and backwaters (a nest's threshold, the last pier).
+     * Those are sited by what the streams are, tears and all; so a tear, which must know how high its stream lies, asks without
+     * them, and they keep far enough from every tear that it makes no difference there.
+     */
+    private static int level(int x, int z, boolean flats) {
         if (!relief) {
             return LEVEL;
         }
@@ -324,7 +333,7 @@ public final class PlaneField {
             weights += w;
             free *= blend;
         }
-        if (!FLATS.isEmpty()) {
+        if (flats && !FLATS.isEmpty()) {
             List<Flat> more = new ArrayList<>();
             for (Flats f : FLATS) {
                 f.near(x - 30, z - 30, x + 30, z + 30, more);
@@ -406,9 +415,268 @@ public final class PlaneField {
             : noise(salt + 29, x / 235.0 + 31.7, z / 235.0 - 12.3) + 0.26 * noise(salt + 37, x / (WIGGLE * 1.2), z / (WIGGLE * 1.2));
     }
 
-    /** How wide a stream is here: three blocks to nine. */
+    /**
+     * Whether the upper reaches of this world are what a long way up the streams should be: the streams narrow, and here and there
+     * torn. Settled once for a world, like its relief: a world that knew the mod before there were tears keeps its streams whole.
+     */
+    public static boolean torn;
+
+    /** How wide a stream is here: three blocks to nine; where the upper reaches are narrow, to five and a half there, and to four and a half in the Source. */
     public static double width(double x, double z) {
-        return 3.0 + 6.0 * MathHelper.clamp(0.5 + 0.9 * noise(salt + 13, x / 340.0, z / 340.0), 0.0, 1.0);
+        return 3.0 + 6.0 * MathHelper.clamp(0.5 + 0.9 * noise(salt + 13, x / 340.0, z / 340.0), 0.0, 1.0) * (torn ? narrow(x, z) : 1.0);
+    }
+
+    /** How much of its breadth a stream keeps as far out as this: all of it up to the upper reaches, less than half there, a quarter in the Source. */
+    public static double narrow(double x, double z) {
+        double far = Math.sqrt(x * x + z * z);
+        if (far <= MIDDLE - 200.0) {
+            return 1.0;
+        }
+        if (far < MIDDLE + 400.0) {
+            return MathHelper.lerp((far - (MIDDLE - 200.0)) / 600.0, 1.0, 0.42);
+        }
+        if (far <= UPPER - 200.0) {
+            return 0.42;
+        }
+        return far < UPPER + 400.0 ? MathHelper.lerp((far - (UPPER - 200.0)) / 600.0, 0.42, 0.25) : 0.25;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the tears of the upper reaches
+
+    /**
+     * A tear: a stretch of a stream that is not there. It lies square across the stream at a spot of its middle line, so many blocks
+     * to either hand along it. A stream does not end at a tear as if cut: it thins as it comes to one, from its full breadth to a
+     * tongue a block or two wide over the last few blocks, and from that tongue to the one across from it is the gap. A narrow tear
+     * is three blocks of nothing, to be leapt; a wide one is eleven to thirteen, more than anyone leaps, and wants a bridge of the spool.
+     */
+    public record Tear(double x, double z, double ax, double az, double half, boolean wide) {
+        /** Whether this spot lies in the gap itself. */
+        public boolean covers(double px, double pz) {
+            double dx = px - this.x, dz = pz - this.z;
+            return Math.abs(dz * this.ax - dx * this.az) <= ACROSS && Math.abs(dx * this.ax + dz * this.az) <= this.half;
+        }
+
+        /** Over how many blocks before either brink the stream thins to its tongue. */
+        public double taper() {
+            return this.wide ? TAPER_WIDE : TAPER_NARROW;
+        }
+
+        /** {how far along the stream from the middle of the tear, how far across it} a spot lies. */
+        public double[] place(double px, double pz) {
+            double dx = px - this.x, dz = pz - this.z;
+            return new double[]{dx * this.ax + dz * this.az, dz * this.ax - dx * this.az};
+        }
+
+        /** The spot that lies so far along and so far across. */
+        public double[] spot(double along, double across) {
+            return new double[]{this.x + this.ax * along - this.az * across, this.z + this.az * along + this.ax * across};
+        }
+
+        /** How many blocks of nothing it is, along the stream. */
+        public int gap() {
+            return (int)Math.round(this.half * 2.0);
+        }
+    }
+
+    /** The plane is thought of in cells this wide for its tears: a cell has one or none. A tear takes out what of the stream lies within so many blocks of its middle line. */
+    public static final int TEAR_CELL = 48;
+    public static final double ACROSS = 5.5;
+    /** Over how many blocks a stream thins before a narrow tear and before a wide one, and half the breadth of the tongue it thins to. */
+    public static final double TAPER_NARROW = 7.0, TAPER_WIDE = 9.0, TONGUE = 0.8;
+    private static final java.util.Map<Long, java.util.Optional<Tear>> TEARS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile long TEARS_FOR;
+
+    /** The tear of a cell of the plane, or null. */
+    public static Tear tearOf(int cx, int cz) {
+        if (!torn) {
+            return null;
+        }
+        if (TEARS_FOR != salt) {
+            TEARS.clear();
+            RAW_TEARS.clear();
+            TEARS_FOR = salt;
+        }
+        long key = ((long)cx << 32) ^ (cz & 0xFFFFFFFFL);
+        java.util.Optional<Tear> known = TEARS.get(key);
+        if (known == null) {
+            Tear mine = rawTear(cx, cz);
+            // two cells may tear the same reach of a stream: of two tears that lie close, the one of the earlier cell stands
+            for (int dz = -3; dz <= 3 && mine != null; dz++) {
+                for (int dx = -3; dx <= 3 && mine != null; dx++) {
+                    if ((dz < 0 || dz == 0 && dx < 0)) {
+                        Tear other = rawTear(cx + dx, cz + dz);
+                        if (other != null && (other.x() - mine.x()) * (other.x() - mine.x()) + (other.z() - mine.z()) * (other.z() - mine.z()) < TEARS_APART * TEARS_APART) {
+                            mine = null;
+                        }
+                    }
+                }
+            }
+            known = java.util.Optional.ofNullable(mine);
+            TEARS.put(key, known);
+        }
+        return known.orElse(null);
+    }
+
+    /** What is laid level on the plane besides islands and backwaters keeps this far from a tear (from its middle, less its half length): its levelling does not reach the tear. */
+    public static final double FLAT_FROM_TEAR = 56.0;
+    /** No two tears lie nearer each other than this. */
+    public static final double TEARS_APART = 48.0;
+    private static final java.util.Map<Long, java.util.Optional<Tear>> RAW_TEARS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static Tear rawTear(int cx, int cz) {
+        long key = ((long)cx << 32) ^ (cz & 0xFFFFFFFFL);
+        java.util.Optional<Tear> known = RAW_TEARS.get(key);
+        if (known == null) {
+            known = java.util.Optional.ofNullable(tear(cx, cz));
+            RAW_TEARS.put(key, known);
+        }
+        return known.orElse(null);
+    }
+
+    private static Tear tear(int cx, int cz) {
+        long h = hash(salt + 409, cx, cz);
+        // seven cells of eight have one, if a stream runs there that can be torn
+        if ((h >>> 20 & 7) >= 7) {
+            return null;
+        }
+        int px = cx * TEAR_CELL + (int)((h >>> 8 & 63) * TEAR_CELL / 64), pz = cz * TEAR_CELL + (int)((h >>> 14 & 63) * TEAR_CELL / 64);
+        if (Math.sqrt((double)px * px + (double)pz * pz) < MIDDLE + 150.0) {
+            return null;
+        }
+        int[] near = streamNear(px, pz, 36);
+        double[] c = near == null ? null : centre(near[0] + 0.5, near[1] + 0.5);
+        if (c == null || Math.sqrt(c[0] * c[0] + c[1] * c[1]) < MIDDLE + 150.0 || backwaterNear(c[0], c[1], 18.0) != null) {
+            return null;
+        }
+        // not where two streams run together or cross: a tear there would be a hole in a meeting of ways, not a break in one
+        int which = fieldOf(c[0], c[1]);
+        if (Math.abs(sampleOf(1 - which, c[0], c[1])[0]) < 16.0) {
+            return null;
+        }
+        // and not by an island: every island keeps the shore it lies against
+        int x = MathHelper.floor(c[0]), z = MathHelper.floor(c[1]);
+        for (Island i : islands(x - 44, z - 44, x + 44, z + 44)) {
+            double dx = c[0] - i.x(), dz = c[1] - i.z();
+            if (Math.sqrt(dx * dx + dz * dz) < i.radius() + 16.0) {
+                return null;
+            }
+        }
+        double[] dir = downstream(which, c[0], c[1]);
+        // half of them would be wide; but a wide one wants a longer straight reach than a narrow one, and where it has none the tear is narrow
+        if ((h >>> 27 & 7) < 4) {
+            double half = 5.5 + (h >>> 30 & 3) * 0.3;
+            if (tearFits(which, c, dir, half, TAPER_WIDE)) {
+                return new Tear(c[0], c[1], dir[0], dir[1], half, true);
+            }
+        }
+        return tearFits(which, c, dir, 1.5, TAPER_NARROW) ? new Tear(c[0], c[1], dir[0], dir[1], 1.5, false) : null;
+    }
+
+    /** Whether a tear of this half length can lie at this spot of a stream's middle line. */
+    private static boolean tearFits(int which, double[] c, double[] dir, double half, double taper) {
+        // a tear is a break in a stretch that runs straight: followed along its middle line to a few blocks past either brink, the
+        // stream does not turn. (At the head of a bend a tear would take the bend out and leave two ends that do not face each other.)
+        int past = (int)Math.ceil(half + taper) + 3;
+        double[][] ends = new double[2][];
+        for (int way = 0; way < 2; way++) {
+            double[] p = c;
+            double sign = way == 0 ? 1.0 : -1.0;
+            for (int step = 0; step < past; step++) {
+                double[] d = downstream(which, p[0], p[1]);
+                // (as far as a few blocks past the brink it runs straight; further back, where it only thins, it may bend a little)
+                if (d[0] * dir[0] + d[1] * dir[1] < (step < Math.ceil(half) + 6 ? 0.95 : 0.8)) {
+                    return false;
+                }
+                p = centreOf(which, p[0] + d[0] * sign, p[1] + d[1] * sign);
+                if (p == null) {
+                    return false;
+                }
+            }
+            ends[way] = p;
+            if (Math.abs((p[0] - c[0]) * dir[0] + (p[1] - c[1]) * dir[1]) < past * 0.85) {
+                return false;
+            }
+        }
+        // nothing else lies beside that stretch: no other reach of a stream, that the tear would take a bite out of
+        for (double along = -half - taper - 4.0; along <= half + taper + 4.0; along += 1.5) {
+            for (double across = 5.0; across <= 13.0; across += 1.0) {
+                for (int side = -1; side <= 1; side += 2) {
+                    if (streamBase(MathHelper.floor(c[0] + dir[0] * along - dir[1] * across * side), MathHelper.floor(c[1] + dir[1] * along + dir[0] * across * side))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        // the stream is as high on the one side of it as on the other: what is leapt or bridged is a gap, not a step as well
+        if (relief) {
+            // (where it thins, further back, it may step up or down as a stream does anywhere)
+            int at = level(MathHelper.floor(c[0] + dir[0] * (half + 2.0)), MathHelper.floor(c[1] + dir[1] * (half + 2.0)), false);
+            for (double along = -half - 4.0; along <= half + 4.0; along += 1.0) {
+                for (double across = -3.0; across <= 3.0; across += 1.5) {
+                    if (level(MathHelper.floor(c[0] + dir[0] * along - dir[1] * across), MathHelper.floor(c[1] + dir[1] * along + dir[0] * across), false) != at) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** The tear that takes this spot of the plane out of its stream, or null. */
+    public static Tear tearAt(double x, double z) {
+        if (!torn || x * x + z * z < (MIDDLE + 100.0) * (MIDDLE + 100.0)) {
+            return null;
+        }
+        int cx = MathHelper.floor(x / TEAR_CELL), cz = MathHelper.floor(z / TEAR_CELL);
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                Tear t = tearOf(cx + dx, cz + dz);
+                if (t != null && t.covers(x, z)) {
+                    return t;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The nearest tear to a spot that lies within this many blocks of it (of its middle, less its own half length), or null. */
+    public static Tear tearNear(double x, double z, double reach) {
+        if (!torn) {
+            return null;
+        }
+        Tear best = null;
+        double bestFar = Double.MAX_VALUE;
+        int span = (int)Math.ceil((reach + 8.0) / TEAR_CELL);
+        int cx = MathHelper.floor(x / TEAR_CELL), cz = MathHelper.floor(z / TEAR_CELL);
+        for (int dz = -span; dz <= span; dz++) {
+            for (int dx = -span; dx <= span; dx++) {
+                Tear t = tearOf(cx + dx, cz + dz);
+                if (t != null) {
+                    double far = Math.sqrt((t.x() - x) * (t.x() - x) + (t.z() - z) * (t.z() - z)) - t.half();
+                    if (far <= reach && far < bestFar) {
+                        bestFar = far;
+                        best = t;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Every tear of a stretch of the plane. */
+    public static List<Tear> tears(int x0, int z0, int x1, int z1) {
+        List<Tear> out = new ArrayList<>();
+        if (torn) {
+            for (int cz = Math.floorDiv(z0, TEAR_CELL); cz <= Math.floorDiv(z1, TEAR_CELL); cz++) {
+                for (int cx = Math.floorDiv(x0, TEAR_CELL); cx <= Math.floorDiv(x1, TEAR_CELL); cx++) {
+                    Tear t = tearOf(cx, cz);
+                    if (t != null && t.x() >= x0 && t.x() <= x1 + 1 && t.z() >= z0 && t.z() <= z1 + 1) {
+                        out.add(t);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** {how far from the middle line of the nearer stream, in blocks; the way across it, as a unit vector (x, z)} at a spot. */
@@ -469,9 +737,51 @@ public final class PlaneField {
         return sample(x, z)[0];
     }
 
-    /** Whether a stream runs over this column. */
-    public static boolean stream(int x, int z) {
+    /** Whether a stream runs over this column, as the streams are laid before anything is torn out of them: what the plane is built round. */
+    public static boolean streamBase(int x, int z) {
         return Math.abs(offCentre(x + 0.5, z + 0.5)) <= width(x + 0.5, z + 0.5) * 0.5 || backwaterAt(x + 0.5, z + 0.5) != null;
+    }
+
+    /** Whether a stream runs over this column: light to walk on. Where a stream is torn there is none, and before a tear there is less of it. */
+    public static boolean stream(int x, int z) {
+        return streamBase(x, z) && (!torn || whole(x + 0.5, z + 0.5));
+    }
+
+    /**
+     * Whether a spot of a stream is there still where the upper reaches are torn: it is not in a tear, and not in what a stream
+     * loses of its breadth as it comes to one. Before a tear the stream thins evenly, from all of its breadth to a tongue.
+     */
+    private static boolean whole(double x, double z) {
+        if (x * x + z * z < (MIDDLE + 100.0) * (MIDDLE + 100.0)) {
+            return true;
+        }
+        Tear t = tearNear(x, z, TAPER_WIDE + 2.0);
+        if (t == null) {
+            return true;
+        }
+        double[] at = t.place(x, z);
+        if (Math.abs(at[1]) > ACROSS) {
+            return true;
+        }
+        double k = (Math.abs(at[0]) - t.half()) / t.taper();
+        if (k <= 0.0) {
+            return false;
+        }
+        return k >= 1.0 || Math.abs(offCentre(x, z)) <= TONGUE + Math.max(0.0, width(x, z) * 0.5 - TONGUE) * k;
+    }
+
+    /** Whether this column is of a stream as the streams are laid, and is not there: it lies in a tear, or in what the stream has lost of its breadth before one. */
+    public static boolean tornAway(int x, int z) {
+        return torn && streamBase(x, z) && !whole(x + 0.5, z + 0.5);
+    }
+
+    /** Whether this column is a gap in a stream narrow enough to be leapt: for reckoning what joins what, it is no break. */
+    public static boolean leap(int x, int z) {
+        if (!torn) {
+            return false;
+        }
+        Tear t = tearAt(x + 0.5, z + 0.5);
+        return t != null && !t.wide() && streamBase(x, z);
     }
 
     /**
@@ -563,7 +873,7 @@ public final class PlaneField {
                 boolean joined = false;
                 for (double out = rim - 1.5; out <= rim + 1.0 && !joined; out += 0.5) {
                     int rx = MathHelper.floor(island.x + 0.5 + dx * out), rz = MathHelper.floor(island.z + 0.5 + dz * out);
-                    joined = stream(rx, rz) && (island.covers(rx, rz) || island.covers(rx - (int)Math.signum(dx), rz) || island.covers(rx, rz - (int)Math.signum(dz)));
+                    joined = streamBase(rx, rz) && (island.covers(rx, rz) || island.covers(rx - (int)Math.signum(dx), rz) || island.covers(rx, rz - (int)Math.signum(dz)));
                 }
                 return joined ? island : null;
             }
@@ -593,12 +903,26 @@ public final class PlaneField {
     /** The nearest spot of a stream to (x, z), looked for out to {@code reach} blocks; null if there is none so near. */
     public static BlockPos nearestStream(int x, int z, int reach) {
         int[] at = streamNear(x, z, reach);
+        if (at != null && torn && !stream(at[0], at[1])) {
+            // the stream is torn just there: the nearest of it that is whole, a little way along
+            int[] whole = null;
+            for (int r = 1; r <= 10 && whole == null; r++) {
+                for (int dz = -r; dz <= r && whole == null; dz++) {
+                    for (int dx = -r; dx <= r && whole == null; dx++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) == r && stream(at[0] + dx, at[1] + dz)) {
+                            whole = new int[]{at[0] + dx, at[1] + dz};
+                        }
+                    }
+                }
+            }
+            at = whole;
+        }
         return at == null ? null : new BlockPos(at[0], level(at[0], at[1]), at[1]);
     }
 
     /** The same search, for where and not how high: the height of an island is worked out from this, and must not ask for heights itself. */
     private static int[] streamNear(int x, int z, int reach) {
-        if (stream(x, z)) {
+        if (streamBase(x, z)) {
             return new int[]{x, z};
         }
         // walk across towards the middle line: a few steps find the stream if there is one
@@ -607,7 +931,7 @@ public final class PlaneField {
             double[] s = sample(px, pz);
             if (Math.abs(s[0]) <= width(px, pz) * 0.5 - 0.4) {
                 int bx = MathHelper.floor(px), bz = MathHelper.floor(pz);
-                if (stream(bx, bz)) {
+                if (streamBase(bx, bz)) {
                     return (bx - x) * (bx - x) + (bz - z) * (bz - z) <= reach * reach ? new int[]{bx, bz} : null;
                 }
                 // the point is on the stream but the middle of its block is not quite: on a narrow stream that happens. A little further in, then
@@ -626,7 +950,7 @@ public final class PlaneField {
             for (int k = -r; k < r; k += 2) {
                 int[][] ring = {{k, -r}, {r, k}, {-k, r}, {-r, -k}};
                 for (int[] c : ring) {
-                    if (stream(x + c[0], z + c[1]) && c[0] * c[0] + c[1] * c[1] <= reach * reach) {
+                    if (streamBase(x + c[0], z + c[1]) && c[0] * c[0] + c[1] * c[1] <= reach * reach) {
                         return new int[]{x + c[0], z + c[1]};
                     }
                 }

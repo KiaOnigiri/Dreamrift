@@ -316,7 +316,8 @@ public final class DevSelfTest {
         // nor has any creature's dream a second rift
         com.windykindy49.dreamrift.core.Inner.forced = 0;
         // the script's player sends no steps, so the world does not wake around it when it is moved: the places it will work in are kept awake
-        for (int[] r : new int[][]{{11, 11, 26, 22}, {67, 67, 70, 70}, {74, 74, 80, 80}}) {
+        // (the first of them is about its bed, at the middle of the world: the world's own spawn, which would keep that awake, lies now and then too far off)
+        for (int[] r : new int[][]{{-3, -3, 3, 3}, {11, 11, 26, 22}, {67, 67, 70, 70}, {74, 74, 80, 80}}) {
             for (int cz = r[1]; cz <= r[3]; cz++) {
                 for (int cx = r[0]; cx <= r[2]; cx++) {
                     ow.setChunkForced(cx, cz, true);
@@ -339,7 +340,37 @@ public final class DevSelfTest {
             }
         }
         ow.getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+        // (the height of a column that is not loaded is read as the bottom of the world: the middle of the world is loaded first)
+        for (int cz = -1; cz <= 1; cz++) {
+            for (int cx = -1; cx <= 1; cx++) {
+                ow.getChunk(cx, cz);
+            }
+        }
         Y = ow.getTopY(Heightmap.Type.WORLD_SURFACE, 0, 0);
+        // where the middle of the world is under water a body would lie down on the bottom, a long way under where the script reckons the ground:
+        // there the script lays itself a floor of stone on the water about its bed, and works on that
+        boolean wet = false;
+        for (int z = -8; z <= 48 && !wet; z += 2) {
+            for (int x = -8; x <= 48 && !wet; x += 2) {
+                wet = !ow.getFluidState(new BlockPos(x, Y - 1, z)).isEmpty();
+            }
+        }
+        if (wet) {
+            for (int cz = -1; cz <= 3; cz++) {
+                for (int cx = -1; cx <= 3; cx++) {
+                    ow.getChunk(cx, cz);
+                }
+            }
+            for (BlockPos q : BlockPos.iterate(-8, Y - 1, -8, 48, Y - 1, 48)) {
+                ow.setBlockState(q, Blocks.STONE.getDefaultState(), 2);
+            }
+            for (BlockPos q : BlockPos.iterate(-8, Y, -8, 48, Y + 6, 48)) {
+                if (!ow.getBlockState(q).isAir()) {
+                    ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+                }
+            }
+            Dreamrift.LOG.info("SELFTEST note: the middle of this world is under water: a floor of stone is laid on it at " + (Y - 1));
+        }
         home = new BlockPos(0, Y, 0);
         bedFoot = new BlockPos(2, Y, 0);
         bedHead = bedFoot.north();
@@ -875,6 +906,12 @@ public final class DevSelfTest {
         }
         if (!skip.contains("5r")) {
             DevSelfTest5r.script(server);
+        }
+        if (!skip.contains("5t")) {
+            DevSelfTest5t.script(server);
+        }
+        if (!skip.contains("5u")) {
+            DevSelfTest5u.script(server);
         }
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);

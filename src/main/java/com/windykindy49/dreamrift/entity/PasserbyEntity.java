@@ -28,7 +28,11 @@ import net.minecraft.world.World;
 public class PasserbyEntity extends PathAwareEntity {
     private static final TrackedData<Integer> MELT = DataTracker.registerData(PasserbyEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public static final int MELTS_IN = 24;
+    /** How fast it walks over a tear, in blocks a tick: at a walk. */
+    public static final double OVER_A_TEAR = 0.11;
     private int think, lonely;
+    /** Its way over a tear in the stream, while it is on it: it walks on as if the stream were still there. */
+    private com.windykindy49.dreamrift.plane.Tears.Crossing crossing;
 
     public PasserbyEntity(EntityType<? extends PasserbyEntity> type, World world) {
         super(type, world);
@@ -80,6 +84,19 @@ public class PasserbyEntity extends PathAwareEntity {
             }
             return;
         }
+        if (this.crossing != null) {
+            if (com.windykindy49.dreamrift.plane.Tears.carry(this, this.crossing)) {
+                if (this.age % 3 == 0 && this.getWorld() instanceof ServerWorld world) {
+                    world.spawnParticles(ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.05, this.getZ(), 2, 0.15, 0.0, 0.15, 0.0);
+                }
+            } else {
+                this.crossing = null;
+                this.think = 0;
+            }
+        } else if (this.hasNoGravity()) {
+            // (it was put away in the middle of a tear: it comes back as one who walks)
+            this.setNoGravity(false);
+        }
         this.lonely = 0;
         if (this.squaredDistanceTo(near) < 2.5 * 2.5 && !near.isSpectator()) {
             if (near instanceof net.minecraft.server.network.ServerPlayerEntity seen) {
@@ -88,7 +105,7 @@ public class PasserbyEntity extends PathAwareEntity {
             this.melt();
             return;
         }
-        if (this.think-- > 0 && !this.getNavigation().isIdle()) {
+        if (this.crossing != null || this.think-- > 0 && !this.getNavigation().isIdle()) {
             return;
         }
         this.think = 60;
@@ -102,7 +119,9 @@ public class PasserbyEntity extends PathAwareEntity {
                 this.melt();
                 return;
             }
-            if (this.getNavigation().startMovingTo(rift.getX() + 0.5, rift.getY(), rift.getZ() + 0.5, 1.0)) {
+            // (a tear in the stream between it and its rift does not stop it)
+            this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, rift.getX() + 0.5, rift.getZ() + 0.5, true, OVER_A_TEAR, 0.0);
+            if (this.crossing != null || this.getNavigation().startMovingTo(rift.getX() + 0.5, rift.getY(), rift.getZ() + 0.5, 1.0)) {
                 return;
             }
         }
@@ -114,8 +133,16 @@ public class PasserbyEntity extends PathAwareEntity {
         flow = flow.normalize().multiply(12.0);
         BlockPos on = PlaneField.nearestStream((int)Math.floor(this.getX() + flow.x), (int)Math.floor(this.getZ() + flow.z), 8);
         if (on != null) {
-            this.getNavigation().startMovingTo(on.getX() + 0.5, on.getY() + 1.0, on.getZ() + 0.5, 1.0);
+            this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, this.getX() + flow.x, this.getZ() + flow.z, true, OVER_A_TEAR, 0.0);
+            if (this.crossing == null) {
+                this.getNavigation().startMovingTo(on.getX() + 0.5, on.getY() + 1.0, on.getZ() + 0.5, 1.0);
+            }
         }
+    }
+
+    /** Whether it is walking over a tear in a stream just now. */
+    public boolean crossing() {
+        return this.crossing != null;
     }
 
     @Override

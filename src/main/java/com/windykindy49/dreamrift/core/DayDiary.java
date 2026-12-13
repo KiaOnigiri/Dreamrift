@@ -113,6 +113,8 @@ public final class DayDiary {
     /** Takes the brightest events out of the diary; what is left is forgotten, the day is over. */
     public static List<NbtCompound> take(Dreamer d) {
         List<NbtCompound> all = new ArrayList<>(d.diary);
+        // (an event described by data that the data no longer describes brings nothing, and does not take the place of one that would)
+        all.removeIf(e -> e.getString("type").equals(DiaryEvents.TYPE) && DiaryEvents.get(e.getString("data")) == null);
         all.sort(Comparator.comparingInt((NbtCompound e) -> e.getInt("weight")).reversed());
         d.diary.clear();
         return all.size() > PER_DREAM ? new ArrayList<>(all.subList(0, PER_DREAM)) : all;

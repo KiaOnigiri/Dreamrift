@@ -32,6 +32,7 @@ public class PlaneDump {
         }
         com.windykindy49.dreamrift.plane.PlaneField.salt = Long.parseLong(a[1]);
         com.windykindy49.dreamrift.plane.PlaneField.relief = System.getenv("RELIEF") != null;
+        com.windykindy49.dreamrift.plane.PlaneField.torn = System.getenv("TORN") != null;
         int cx, cz, reach;
         String name;
         Map<Long, BlockState> pre = null;
@@ -210,10 +211,167 @@ public class PlaneDump {
                 System.err.println("maze at " + i.x() + "," + i.z() + " level " + com.windykindy49.dreamrift.plane.PlaneField.level(i) + ": " + m.puts.size() + " puts, " + amiss + " amiss, heart " + m.heart().toShortString() + " " + order.get(m.heart().asLong()));
             }
             return;
+        } else if (a[2].equals("tears")) {
+            // the tears of a square of the upper reaches: how many, how wide, how often along a stream, and whether each is what a tear should be
+            final int ox = Integer.parseInt(a[3]), oz = Integer.parseInt(a[4]), r = Integer.parseInt(a[5]);
+            int narrow = 0, wide = 0, bad = 0, shown = 0;
+            long cells = 0, torn = 0;
+            double widthSum = 0.0, widthMax = 0.0;
+            for (int z = oz - r; z <= oz + r; z++) {
+                for (int x = ox - r; x <= ox + r; x++) {
+                    if (com.windykindy49.dreamrift.plane.PlaneField.streamBase(x, z)) {
+                        cells++;
+                        double w = com.windykindy49.dreamrift.plane.PlaneField.width(x + 0.5, z + 0.5);
+                        widthSum += w;
+                        widthMax = Math.max(widthMax, w);
+                        torn += com.windykindy49.dreamrift.plane.PlaneField.stream(x, z) ? 0 : 1;
+                    }
+                }
+            }
+            for (com.windykindy49.dreamrift.plane.PlaneField.Tear t : com.windykindy49.dreamrift.plane.PlaneField.tears(ox - r, oz - r, ox + r, oz + r)) {
+                if (t.wide()) wide++; else narrow++;
+                // the least leap over it: from the stream on the one side to the stream on the other, edge to edge; and the heights of the two brinks
+                StringBuilder what = new StringBuilder();
+                boolean ok = true;
+                java.util.List<int[]> sideA = new java.util.ArrayList<>(), sideB = new java.util.ArrayList<>();
+                int tx = (int)Math.floor(t.x()), tz = (int)Math.floor(t.z());
+                java.util.Set<Integer> levels = new java.util.TreeSet<>();
+                for (int dz = -14; dz <= 14; dz++) for (int dx = -14; dx <= 14; dx++) {
+                    double[] pl = t.place(tx + dx + 0.5, tz + dz + 0.5);
+                    if (Math.abs(pl[1]) > 6.0 || Math.abs(pl[0]) > t.half() + 4.0 || !com.windykindy49.dreamrift.plane.PlaneField.stream(tx + dx, tz + dz)) continue;
+                    (pl[0] < 0 ? sideA : sideB).add(new int[]{tx + dx, tz + dz});
+                    levels.add(com.windykindy49.dreamrift.plane.PlaneField.level(tx + dx, tz + dz));
+                }
+                double least = 99.0;
+                for (int[] p : sideA) for (int[] q : sideB) least = Math.min(least, Math.hypot(p[0] - q[0], p[1] - q[1]) - 1.0);
+                // and that the tear takes the stream out from bank to bank: no way round it by what is left
+                boolean round = false;
+                {
+                    java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>(sideA.isEmpty() ? java.util.List.of() : java.util.List.of(sideA.get(0)));
+                    java.util.Set<Long> seen = new java.util.HashSet<>();
+                    java.util.Set<Long> goal = new java.util.HashSet<>();
+                    for (int[] p : sideB) goal.add(net.minecraft.util.math.ChunkPos.toLong(p[0], p[1]));
+                    while (!q.isEmpty() && !round) {
+                        int[] cur = q.poll();
+                        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
+                            int nx = cur[0] + d[0], nz = cur[1] + d[1];
+                            if (Math.abs(nx - tx) > 40 || Math.abs(nz - tz) > 40 || !seen.add(net.minecraft.util.math.ChunkPos.toLong(nx, nz)) || !com.windykindy49.dreamrift.plane.PlaneField.firm(nx, nz)) continue;
+                            if (goal.contains(net.minecraft.util.math.ChunkPos.toLong(nx, nz))) round = true;
+                            q.add(new int[]{nx, nz});
+                        }
+                    }
+                }
+                what.append(String.format(" sides %d/%d, least leap %.1f, levels %s%s", sideA.size(), sideB.size(), least, levels, round ? ", A WAY ROUND within 40" : ""));
+                ok &= !sideA.isEmpty() && !sideB.isEmpty() && levels.size() == 1 && (t.wide() ? least >= 10.0 && least <= 13.6 : least >= 2.0 && least <= 3.8);
+                // nothing of an island in it, and no island's shore within a few blocks
+                for (com.windykindy49.dreamrift.plane.PlaneField.Island i : com.windykindy49.dreamrift.plane.PlaneField.islands((int)t.x() - 12, (int)t.z() - 12, (int)t.x() + 12, (int)t.z() + 12)) {
+                    for (int dz = -11; dz <= 11; dz++) for (int dx = -11; dx <= 11; dx++) {
+                        if (i.covers((int)Math.floor(t.x()) + dx, (int)Math.floor(t.z()) + dz) && t.covers(Math.floor(t.x()) + dx + 0.5, Math.floor(t.z()) + dz + 0.5)) { ok = false; what.append(" ISLAND IN IT"); dx = 99; dz = 99; }
+                    }
+                }
+                double far = Math.hypot(t.x(), t.z());
+                ok &= far >= com.windykindy49.dreamrift.plane.PlaneField.MIDDLE + 150.0;
+                ok &= com.windykindy49.dreamrift.plane.PlaneField.backwaterNear(t.x(), t.z(), 12.0) == null;
+                if (!ok) bad++;
+                if (!ok || shown++ < 8) System.err.println((ok ? "tear " : "BAD tear ") + (t.wide() ? "wide " : "narrow ") + String.format("at %.0f, %.0f (far %.0f) half %.1f", t.x(), t.z(), far, t.half()) + what);
+            }
+            System.err.println("square about " + ox + "," + oz + " r " + r + ": stream columns " + cells + " (mean width " + String.format("%.2f", cells == 0 ? 0.0 : widthSum / cells) + ", widest " + String.format("%.2f", widthMax)
+                + "), torn out " + torn + "; tears narrow " + narrow + ", wide " + wide + ", wrong " + bad
+                + "; about one tear every " + (narrow + wide == 0 ? "-" : String.format("%.0f", cells / Math.max(1.0, widthSum / cells) / (narrow + wide))) + " blocks of stream");
+            return;
+        } else if (a[2].equals("cut")) {
+            // what of a square of the plane the wide tears cut off from the rest of it, for one who has no spool: the ground is walked (a narrow tear is
+            // leapt), once with the wide tears as they are and once as if they could be walked over, and what is one piece only in the second walk is counted
+            final int ox = Integer.parseInt(a[3]), oz = Integer.parseInt(a[4]), r = Integer.parseInt(a[5]), n = 2 * r + 1;
+            byte[] kind = new byte[n * n];
+            for (int z = 0; z < n; z++) {
+                for (int x = 0; x < n; x++) {
+                    int wx = ox - r + x, wz = oz - r + z;
+                    boolean firm = com.windykindy49.dreamrift.plane.PlaneField.firm(wx, wz);
+                    kind[z * n + x] = (byte)(firm || com.windykindy49.dreamrift.plane.PlaneField.leap(wx, wz) ? 1 : com.windykindy49.dreamrift.plane.PlaneField.tornAway(wx, wz) ? 2 : 0);
+                }
+            }
+            int[][] comp = new int[2][n * n];
+            java.util.List<int[]> info0 = new java.util.ArrayList<>(), info1 = new java.util.ArrayList<>();
+            for (int pass = 0; pass < 2; pass++) {
+                int next = 0;
+                int[] stack = new int[n * n];
+                for (int start = 0; start < n * n; start++) {
+                    if (comp[pass][start] != 0 || kind[start] == 0 || pass == 0 && kind[start] == 2) continue;
+                    next++;
+                    int size = 0, border = 0, top = 0;
+                    stack[top++] = start;
+                    comp[pass][start] = next;
+                    while (top > 0) {
+                        int cur = stack[--top], qx = cur % n, qz = cur / n;
+                        if (kind[cur] == 1) size++;
+                        if (qx == 0 || qz == 0 || qx == n - 1 || qz == n - 1) border = 1;
+                        for (int d = 0; d < 4; d++) {
+                            int nx = qx + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = qz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                            if (nx < 0 || nz < 0 || nx >= n || nz >= n) continue;
+                            int at = nz * n + nx;
+                            if (comp[pass][at] == 0 && kind[at] != 0 && (pass == 1 || kind[at] == 1)) {
+                                comp[pass][at] = next;
+                                stack[top++] = at;
+                            }
+                        }
+                    }
+                    (pass == 0 ? info0 : info1).add(new int[]{size, border});
+                }
+            }
+            // a piece of the first walk that does not reach the border of the square, and lies in a piece of the second walk that is bigger: cut off by wide tears alone
+            long firmAll = 0, cutCells = 0;
+            int cutPieces = 0, biggest = 0;
+            java.util.Set<Integer> cutIds = new java.util.HashSet<>();
+            int[] whole1 = new int[info0.size() + 1];
+            for (int i = 0; i < n * n; i++) {
+                if (kind[i] == 1) {
+                    firmAll++;
+                    whole1[comp[0][i]] = comp[1][i];
+                }
+            }
+            for (int id = 1; id <= info0.size(); id++) {
+                int[] mine = info0.get(id - 1), outer = info1.get(whole1[id] - 1);
+                if (mine[1] == 0 && outer[0] > mine[0]) {
+                    cutPieces++;
+                    cutCells += mine[0];
+                    biggest = Math.max(biggest, mine[0]);
+                    cutIds.add(id);
+                }
+            }
+            int islands = 0, cutIslands = 0;
+            for (com.windykindy49.dreamrift.plane.PlaneField.Island i : com.windykindy49.dreamrift.plane.PlaneField.islands(ox - r + 20, oz - r + 20, ox + r - 20, oz + r - 20)) {
+                int x = i.x() - (ox - r), z = i.z() - (oz - r);
+                if (x < 0 || z < 0 || x >= n || z >= n || kind[z * n + x] != 1) continue;
+                islands++;
+                cutIslands += cutIds.contains(comp[0][z * n + x]) ? 1 : 0;
+            }
+            int wideTears = 0, narrowTears = 0;
+            for (com.windykindy49.dreamrift.plane.PlaneField.Tear t : com.windykindy49.dreamrift.plane.PlaneField.tears(ox - r, oz - r, ox + r, oz + r)) {
+                if (t.wide()) wideTears++; else narrowTears++;
+            }
+            System.err.println("square about " + ox + "," + oz + " r " + r + ": ground to walk " + firmAll + " columns, tears narrow " + narrowTears + " wide " + wideTears
+                + "; cut off from the rest by wide tears alone: " + cutPieces + " pieces, " + cutCells + " columns (" + String.format("%.2f", 100.0 * cutCells / Math.max(1, firmAll)) + "%), the biggest "
+                + biggest + " columns; islands " + islands + ", of them on such a piece " + cutIslands);
+            return;
+        } else if (a[2].equals("widths")) {
+            // how wide the streams are at each distance from the middle: the least, the mean and the most, on a ring
+            for (int far : new int[]{500, 1500, 2500, 2800, 3000, 3200, 3400, 4500, 5800, 6000, 6400, 7500}) {
+                double least = 99.0, most = 0.0, sum = 0.0;
+                int n = 0;
+                for (int k = 0; k < 4000; k++) {
+                    double ang = k * Math.PI * 2.0 / 4000;
+                    double w = com.windykindy49.dreamrift.plane.PlaneField.width(Math.cos(ang) * far, Math.sin(ang) * far);
+                    least = Math.min(least, w); most = Math.max(most, w); sum += w; n++;
+                }
+                System.err.println(String.format("at %d: width %.2f .. %.2f, mean %.2f", far, least, most, sum / n));
+            }
+            return;
         } else if (a[2].equals("touch")) {
             // how many islands touch a stream at all, and how many touch the one the plane reckons them to lie against
             int r = Integer.parseInt(a[3]), all = 0, none = 0, notOwn = 0;
-            for (com.windykindy49.dreamrift.plane.PlaneField.Island i : com.windykindy49.dreamrift.plane.PlaneField.islands(-r, -r, r, r)) {
+            final int tox = a.length > 4 ? Integer.parseInt(a[4]) : 0, toz = a.length > 5 ? Integer.parseInt(a[5]) : 0;
+            for (com.windykindy49.dreamrift.plane.PlaneField.Island i : com.windykindy49.dreamrift.plane.PlaneField.islands(tox - r, toz - r, tox + r, toz + r)) {
                 all++;
                 net.minecraft.util.math.BlockPos own = com.windykindy49.dreamrift.plane.PlaneField.nearestStream(i.x(), i.z(), 60);
                 boolean any = false, mine = false;
@@ -271,10 +429,11 @@ public class PlaneDump {
         } else if (a[2].equals("adrift")) {
             // how much of the stream within a[3] of the middle lies adrift, and how long it takes to tell
             int r = Integer.parseInt(a[3]), adrift = 0, joined = 0;
+            final int aox = a.length > 4 ? Integer.parseInt(a[4]) : 0, aoz = a.length > 5 ? Integer.parseInt(a[5]) : 0;
             long t0 = System.currentTimeMillis();
             StringBuilder where = new StringBuilder();
-            for (int z = -r; z <= r; z += 3) {
-                for (int x = -r; x <= r; x += 3) {
+            for (int z = aoz - r; z <= aoz + r; z += 3) {
+                for (int x = aox - r; x <= aox + r; x += 3) {
                     if (!com.windykindy49.dreamrift.plane.PlaneField.stream(x, z)) continue;
                     if (com.windykindy49.dreamrift.plane.PlaneField.adrift(x, z)) {
                         adrift++;

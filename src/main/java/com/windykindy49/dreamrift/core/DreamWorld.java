@@ -243,9 +243,18 @@ public final class DreamWorld {
         boolean stormy = false;
         int events = 0;
         double free = turn + Math.PI * 2.0 * (places.size() + woven) / slots;
+        if (player != null) {
+            // (what the day's advancements have to say is written down now, at the last moment of the day)
+            DiaryEvents.poll(player, d);
+        }
         for (NbtCompound event : DayDiary.take(d)) {
             String type = event.getString("type");
             events++;
+            if (type.equals(DiaryEvents.TYPE)) {
+                // an event described by data: an islet of its own at the rim, with what the data puts on it
+                free += DiaryEvents.lay(plan, player, o, event, free, centre);
+                continue;
+            }
             if (type.equals(DayDiary.KILLED_BY)) {
                 BlockPos at = pick(plan, islandOrigins.isEmpty() ? centre : spotsNear(plan, islandOrigins.get(plan.random.nextInt(islandOrigins.size()))));
                 shade(plan, at, DayDiary.mob(event), true);
@@ -255,11 +264,16 @@ public final class DreamWorld {
                 bridgeTo(plan, centre, o, at, 5);
                 free += 0.9;
             } else if (type.equals(DayDiary.ORE)) {
-                for (int i = 0; i < 5 && !plan.spots.isEmpty(); i++) {
-                    BlockPos at = plan.spots.get(plan.random.nextInt(plan.spots.size())).down();
+                // up to five lodes in the ground of the dream, away from the bed: wherever there is such ground, at least one
+                List<BlockPos> ground = new ArrayList<>();
+                for (BlockPos spot : plan.spots) {
+                    BlockPos at = spot.down();
                     if (!(world.getBlockState(at).getBlock() instanceof BedBlock) && at.getSquaredDistance(o) > 6.0) {
-                        plan.set(at, ModBlocks.DREAM_LODE.getDefaultState());
+                        ground.add(at);
                     }
+                }
+                for (int i = 0; i < 5 && !ground.isEmpty(); i++) {
+                    plan.set(ground.get(plan.random.nextInt(ground.size())), ModBlocks.DREAM_LODE.getDefaultState());
                 }
             } else if (type.equals(DayDiary.OTHER_WORLD)) {
                 BlockPos under = islandOrigins.isEmpty() ? o : islandOrigins.get(plan.random.nextInt(islandOrigins.size()));

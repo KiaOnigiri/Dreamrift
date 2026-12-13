@@ -1,0 +1,1 @@
+{"when": {"killed": "#dreamrift_test:pigs"}, "weight": 33, "once": true, "puts": {"floor": "minecraft:hay_block", "radius": 3, "build": {"key": {"h": "minecraft:hay_block"}, "layers": [["h"], ["h"]]}, "mob": {"type": "minecraft:pig", "count": 2}, "dreams": 2}}

@@ -95,6 +95,7 @@ public final class Net {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeLong(salt);
         buf.writeBoolean(com.windykindy49.dreamrift.plane.PlaneField.relief);
+        buf.writeBoolean(com.windykindy49.dreamrift.plane.PlaneField.torn);
         send(player, PLANE_SALT, buf);
     }
 

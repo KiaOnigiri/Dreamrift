@@ -1,0 +1,62 @@
+{
+  "when": {
+    "broke": "minecraft:sculk_shrieker"
+  },
+  "weight": 52,
+  "puts": {
+    "floor": "minecraft:sculk",
+    "radius": 5,
+    "build": {
+      "key": {
+        "S": "minecraft:sculk_shrieker[can_summon=false]",
+        "n": "minecraft:sculk_sensor",
+        "C": "minecraft:sculk_catalyst",
+        "d": "minecraft:deepslate_bricks",
+        "k": "minecraft:cracked_deepslate_bricks",
+        "p": "minecraft:polished_deepslate",
+        "l": "minecraft:soul_lantern",
+        "b": "minecraft:deepslate_brick_slab"
+      },
+      "layers": [
+        [
+          "d     k",
+          "    n  ",
+          "       ",
+          "   S   ",
+          " C     ",
+          "  n    ",
+          "k     d"
+        ],
+        [
+          "k     d",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "b     k"
+        ],
+        [
+          "p     b",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      p"
+        ],
+        [
+          "l      ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      l"
+        ]
+      ]
+    },
+    "dreams": 5
+  },
+  "line": "diary.dreamrift.shrieker"
+}

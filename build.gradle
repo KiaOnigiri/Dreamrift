@@ -15,6 +15,7 @@ tasks.withType(JavaCompile).configureEach { it.options.release = 17; it.options.
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 if (project.hasProperty('selftest')) {
     sourceSets.main.java.srcDir 'src/selftest/java'
+    sourceSets.main.resources.srcDir 'src/selftest/resources'
     base { archivesName = 'Dreamrift-test' }
     loom { runs { client { vmArg '-Ddreamrift.gallery=1' } } }
 }

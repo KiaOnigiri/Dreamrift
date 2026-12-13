@@ -112,9 +112,11 @@ public final class ClientDream {
         ClientPlayNetworking.registerGlobalReceiver(Net.PLANE_SALT, (client, handler, buf, sender) -> {
             long salt = buf.readLong();
             boolean relief = buf.readBoolean();
+            boolean torn = buf.readBoolean();
             client.execute(() -> {
                 com.windykindy49.dreamrift.plane.PlaneField.salt = salt;
                 com.windykindy49.dreamrift.plane.PlaneField.relief = relief;
+                com.windykindy49.dreamrift.plane.PlaneField.torn = torn;
             });
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.STORM, (client, handler, buf, sender) -> {

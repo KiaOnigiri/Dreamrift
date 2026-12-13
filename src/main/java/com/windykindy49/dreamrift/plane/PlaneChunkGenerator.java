@@ -155,6 +155,11 @@ public class PlaneChunkGenerator extends ChunkGenerator {
                             lay(chunk, x, y, z, glaze);
                         }
                     }
+                    // where the stream is torn, its end is frayed: threads of its light hang from the brink
+                    int threads = PlaneField.torn ? threads(x, z) : 0;
+                    for (int d = 1; d <= threads; d++) {
+                        lay(chunk, x, level - d, z, glaze);
+                    }
                 } else if (!land) {
                     // a fringe of cloud under the rim of an island, to fall into
                     for (PlaneField.Island i : islands) {
@@ -642,6 +647,19 @@ public class PlaneChunkGenerator extends ChunkGenerator {
             shut += free[k] && !seen[k] ? 1 : 0;
         }
         return shut;
+    }
+
+    /**
+     * How far the light of a stream hangs down under this column of it: nothing, unless the stream is torn away beside it, at the
+     * brink of a tear or along the edge it thins by before one; then a thread of one to three blocks, or none.
+     */
+    public static int threads(int x, int z) {
+        if (PlaneField.tearNear(x + 0.5, z + 0.5, PlaneField.TAPER_WIDE + 3.0) == null
+            || !PlaneField.tornAway(x + 1, z) && !PlaneField.tornAway(x - 1, z) && !PlaneField.tornAway(x, z + 1) && !PlaneField.tornAway(x, z - 1)) {
+            return 0;
+        }
+        long h = PlaneField.hash(PlaneField.salt + 421, x, z) >>> 9 & 7;
+        return h < 3 ? 0 : h < 6 ? 1 : h < 7 ? 2 : 3;
     }
 
     /** How high the stream lies over a column beside one that is this high; a column with no stream over it does not count, and is given back as the same height. */

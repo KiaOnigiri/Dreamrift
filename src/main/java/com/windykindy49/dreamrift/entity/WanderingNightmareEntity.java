@@ -52,6 +52,11 @@ public class WanderingNightmareEntity extends HostileEntity {
     private Vec3d trail;
     private BlockPos visited;
     private int think, lonely;
+    /** Its leap over a narrow tear in the stream, while it is in the air; and whether a wide one has turned it to go the other way along its stream. */
+    private com.windykindy49.dreamrift.plane.Tears.Crossing crossing;
+    private boolean turned;
+    /** How fast it goes over a tear it leaps, in blocks a tick, and how high the leap takes it. */
+    public static final double LEAP_PACE = 0.32, LEAP_ARC = 0.9;
 
     public WanderingNightmareEntity(EntityType<? extends WanderingNightmareEntity> type, World world) {
         super(type, world);
@@ -239,6 +244,24 @@ public class WanderingNightmareEntity extends HostileEntity {
         if (!(this.getWorld() instanceof ServerWorld world)) {
             return;
         }
+        if (this.crossing != null) {
+            if (com.windykindy49.dreamrift.plane.Tears.carry(this, this.crossing)) {
+                return;
+            }
+            this.crossing = null;
+            this.think = 0;
+        } else if (this.hasNoGravity()) {
+            // (it was put away in the middle of a leap)
+            this.setNoGravity(false);
+        }
+        // a narrow tear in the stream does not keep it from whom it hunts: it leaps it. A wide one does
+        if (this.age % 5 == 0 && this.getTarget() != null && !this.isWeak()) {
+            this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, this.getTarget().getX(), this.getTarget().getZ(), false, LEAP_PACE, LEAP_ARC);
+            if (this.crossing != null) {
+                this.playSound(ModSounds.WANDERER_BITE, 0.6F, 0.6F);
+                return;
+            }
+        }
         if (this.isWeak()) {
             // it keeps to its ruin: it lets go of whoever leaves it, and walks about in it
             if (this.age % 10 != 0 || this.home == null) {
@@ -339,8 +362,15 @@ public class WanderingNightmareEntity extends HostileEntity {
                 this.visited = rift;
                 return;
             }
-            if (this.getNavigation().startMovingTo(rift.getX() + 0.5, rift.getY(), rift.getZ() + 0.5, 0.8)) {
-                return;
+            com.windykindy49.dreamrift.plane.PlaneField.Tear before = com.windykindy49.dreamrift.plane.Tears.before(this, rift.getX() + 0.5, rift.getZ() + 0.5);
+            if (before != null && before.wide()) {
+                // a wide tear lies between it and that rift: it gives that one up
+                this.visited = rift;
+            } else {
+                this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, rift.getX() + 0.5, rift.getZ() + 0.5, false, LEAP_PACE, LEAP_ARC);
+                if (this.crossing != null || this.getNavigation().startMovingTo(rift.getX() + 0.5, rift.getY(), rift.getZ() + 0.5, 0.8)) {
+                    return;
+                }
             }
         }
         // or along the stream, up it as soon as down it
@@ -348,11 +378,28 @@ public class WanderingNightmareEntity extends HostileEntity {
         if (flow.lengthSquared() < 1.0e-6) {
             flow = new Vec3d(this.random.nextDouble() - 0.5, 0.0, this.random.nextDouble() - 0.5);
         }
-        flow = flow.normalize().multiply(this.getId() % 2 == 0 ? 14.0 : -14.0);
+        flow = flow.normalize().multiply(this.getId() % 2 == 0 != this.turned ? 14.0 : -14.0);
+        // where the stream is torn wide ahead of it, it turns and goes the other way along it
+        PlaneField.Tear ahead = PlaneField.tearNear(this.getX() + flow.x * 0.5, this.getZ() + flow.z * 0.5, 7.0);
+        if (ahead != null && ahead.wide()) {
+            double[] here = ahead.place(this.getX(), this.getZ()), there = ahead.place(this.getX() + flow.x, this.getZ() + flow.z);
+            if (Math.abs(here[1]) <= 6.0 && Math.abs(there[0]) < Math.abs(here[0])) {
+                this.turned = !this.turned;
+                flow = flow.multiply(-1.0);
+            }
+        }
         BlockPos on = PlaneField.nearestStream((int)Math.floor(this.getX() + flow.x), (int)Math.floor(this.getZ() + flow.z), 8);
         if (on != null) {
-            this.getNavigation().startMovingTo(on.getX() + 0.5, on.getY() + 1.0, on.getZ() + 0.5, 0.8);
+            this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, on.getX() + 0.5, on.getZ() + 0.5, false, LEAP_PACE, LEAP_ARC);
+            if (this.crossing == null) {
+                this.getNavigation().startMovingTo(on.getX() + 0.5, on.getY() + 1.0, on.getZ() + 0.5, 0.8);
+            }
         }
+    }
+
+    /** Whether it is in the air over a tear in a stream just now. */
+    public boolean crossing() {
+        return this.crossing != null;
     }
 
     @Override

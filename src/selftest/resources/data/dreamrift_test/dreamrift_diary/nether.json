@@ -1,0 +1,1 @@
+{"when": {"entered": "minecraft:the_nether"}, "weight": 30, "puts": {"floor": "minecraft:netherrack", "radius": 3, "blocks": [{"at": [0, 0, 0], "block": "minecraft:crying_obsidian"}], "dreams": 1}, "line": "Only the selftest says this"}

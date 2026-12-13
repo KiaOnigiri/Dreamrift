@@ -433,6 +433,8 @@ final class DevSelfTest5 {
             check("the dream left behind comes apart", DreamWorld.world(server).getBlockState(away.down()).isAir() && Plane.inside(server, cow.getUuid()).isEmpty());
         });
         after(100, () -> {
+            Dreamrift.LOG.info("SELFTEST note: before the ragged rift: the dreamer at " + p.getPos() + " in " + p.getWorld().getRegistryKey().getValue() + ", asleep " + SleepManager.isAsleep(p)
+                + ", the rift " + (sickRift == null ? null : sickRift.getPos() + " removed " + sickRift.isRemoved()));
             if (sickRift == null || !Plane.is(p.getWorld())) {
                 return;
             }

@@ -1,0 +1,59 @@
+{
+  "when": {
+    "killed": "minecraft:witch"
+  },
+  "weight": 38,
+  "puts": {
+    "floor": "minecraft:mud",
+    "radius": 3,
+    "build": {
+      "key": {
+        "C": "minecraft:water_cauldron[level=3]",
+        "f": "minecraft:spruce_fence",
+        "p": "minecraft:spruce_slab",
+        "m": "minecraft:potted_red_mushroom",
+        "b": "minecraft:potted_brown_mushroom",
+        "l": "minecraft:lantern[hanging=true]"
+      },
+      "layers": [
+        [
+          "     ",
+          " f f ",
+          "  C  ",
+          " m   ",
+          "   b "
+        ],
+        [
+          "     ",
+          " f f ",
+          "     ",
+          "     ",
+          "     "
+        ],
+        [
+          "     ",
+          " ppp ",
+          "     ",
+          "     ",
+          "     "
+        ]
+      ]
+    },
+    "blocks": [
+      {
+        "at": [
+          0,
+          1,
+          -1
+        ],
+        "block": "minecraft:lantern[hanging=true]"
+      }
+    ],
+    "mob": {
+      "type": "minecraft:witch",
+      "count": 1
+    },
+    "dreams": 3
+  },
+  "line": "diary.dreamrift.witch"
+}

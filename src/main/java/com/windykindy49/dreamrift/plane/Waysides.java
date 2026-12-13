@@ -77,6 +77,10 @@ public final class Waysides {
         if (middle == null || !PlaneField.stream(MathHelper.floor(middle[0]), MathHelper.floor(middle[1]))) {
             return null;
         }
+        // not at a tear, nor where the stream thins before one: the tongue of the stream is left clear for whoever leaps to it or weaves from it
+        if (PlaneField.tearNear(middle[0], middle[1], PlaneField.TAPER_WIDE + 8.0) != null) {
+            return null;
+        }
         // out from the middle line of the stream, to one bank or the other by lot, to the first column the stream does not run over
         double[] across = PlaneField.sampleOf(PlaneField.fieldOf(middle[0], middle[1]), middle[0], middle[1]);
         double side = (h >>> 24 & 1) == 0 ? 1.0 : -1.0, ax = across[1] * side, az = across[2] * side;

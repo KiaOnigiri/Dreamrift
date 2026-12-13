@@ -78,6 +78,7 @@ public final class Plane {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             PlaneField.salt = server.getSaveProperties().getGeneratorOptions().getSeed();
             PlaneField.relief = false;
+            PlaneField.torn = false;
             STEPPED.clear();
             OWN.clear();
             SLEEPERS.clear();
@@ -89,7 +90,11 @@ public final class Plane {
                 String forced = System.getProperty("dreamrift.relief");
                 PlaneField.relief = forced != null ? forced.equals("1") || forced.equalsIgnoreCase("true")
                     : com.windykindy49.dreamrift.core.DreamerState.of(world).relief();
-                Dreamrift.LOG.info("The plane of dreams " + (PlaneField.relief ? "rises and falls" : "lies flat") + " in this world");
+                // and so is whether its far streams are narrow and torn (-Ddreamrift.torn=0 or =1 overrides)
+                String tornForced = System.getProperty("dreamrift.torn");
+                PlaneField.torn = tornForced != null ? tornForced.equals("1") || tornForced.equalsIgnoreCase("true")
+                    : com.windykindy49.dreamrift.core.DreamerState.of(world).torn();
+                Dreamrift.LOG.info("The plane of dreams " + (PlaneField.relief ? "rises and falls" : "lies flat") + " in this world; its upper reaches are " + (PlaneField.torn ? "narrow and torn" : "whole"));
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Net.planeSalt(handler.player, PlaneField.salt));

@@ -1,0 +1,68 @@
+{
+  "when": {
+    "advancement": "minecraft:story/follow_ender_eye"
+  },
+  "weight": 46,
+  "puts": {
+    "floor": "minecraft:stone_bricks",
+    "radius": 5,
+    "build": {
+      "key": {
+        "s": "minecraft:end_portal_frame[facing=south]",
+        "e": "minecraft:end_portal_frame[facing=east]",
+        "w": "minecraft:end_portal_frame[facing=west]",
+        "m": "minecraft:mossy_stone_bricks",
+        "k": "minecraft:cracked_stone_bricks",
+        "b": "minecraft:stone_bricks",
+        "c": "minecraft:chiseled_stone_bricks",
+        "l": "minecraft:lantern",
+        "h": "minecraft:stone_brick_slab",
+        "|": "minecraft:iron_bars[north=true,south=true]"
+      },
+      "layers": [
+        [
+          "m     k",
+          "  sss  ",
+          " e   w ",
+          " e   w ",
+          "       ",
+          "       ",
+          "k     m"
+        ],
+        [
+          "k     b",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "h     k"
+        ],
+        [
+          "c     h",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      c"
+        ],
+        [
+          "l      ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      l"
+        ]
+      ]
+    },
+    "mob": {
+      "type": "minecraft:silverfish",
+      "count": 2
+    },
+    "dreams": 4
+  },
+  "line": "diary.dreamrift.stronghold"
+}

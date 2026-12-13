@@ -201,7 +201,7 @@ public final class Nest {
             }
             int cx = MathHelper.floor(c[0]), cz = MathHelper.floor(c[1]);
             // a nest lies against a stream that can be walked to: not against one that lies adrift
-            if (PlaneField.adrift(cx, cz)) {
+            if (PlaneField.adrift(cx, cz) || PlaneField.tearNear(cx, cz, PlaneField.FLAT_FROM_TEAR) != null) {
                 continue;
             }
             for (Direction out : Direction.Type.HORIZONTAL) {

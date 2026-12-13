@@ -1,0 +1,66 @@
+{
+  "when": {
+    "advancement": "minecraft:nether/find_bastion"
+  },
+  "weight": 46,
+  "puts": {
+    "floor": "minecraft:polished_blackstone_bricks",
+    "radius": 5,
+    "build": {
+      "key": {
+        "G": "minecraft:gold_block",
+        "g": "minecraft:gilded_blackstone",
+        "b": "minecraft:polished_blackstone_bricks",
+        "k": "minecraft:cracked_polished_blackstone_bricks",
+        "B": "minecraft:basalt",
+        "c": "minecraft:chiseled_polished_blackstone",
+        "l": "minecraft:lantern",
+        "w": "minecraft:polished_blackstone_brick_wall"
+      },
+      "layers": [
+        [
+          "b     B",
+          "       ",
+          "   g   ",
+          "  gGg  ",
+          "   g   ",
+          "       ",
+          "B     k"
+        ],
+        [
+          "k     B",
+          "       ",
+          "       ",
+          "   G   ",
+          "       ",
+          "       ",
+          "B     b"
+        ],
+        [
+          "c     B",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      c"
+        ],
+        [
+          "l      ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "       ",
+          "      l"
+        ]
+      ]
+    },
+    "mob": {
+      "type": "minecraft:piglin",
+      "count": 2
+    },
+    "dreams": 4
+  },
+  "line": "diary.dreamrift.bastion"
+}

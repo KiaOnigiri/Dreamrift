@@ -377,7 +377,8 @@ final class DevSelfTest5l {
             }
             beast.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.0);
             // ---- under the plane it is not lost, and not dead
-            beast.refreshPositionAndAngles(beast.getX(), level - 30.0, beast.getZ(), 0.0F, 0.0F);
+            // (thirty blocks under the plane as it lies where the beast stands: where the plane rises and falls that is not thirty under its mean height)
+            beast.refreshPositionAndAngles(beast.getX(), PlaneField.level(beast.getBlockX(), beast.getBlockZ()) - 30.0, beast.getZ(), 0.0F, 0.0F);
         });
         after(130, () -> {
             if (!ok) {
@@ -385,7 +386,7 @@ final class DevSelfTest5l {
             }
             WanderingNightmareEntity anew = Invasion.great();
             check("one that has gone under the plane is not killed by it: it sets out anew, as strong as it was", beast.isRemoved() && Invasion.abroad(server) && anew != null && anew != beast
-                && anew.getHealth() == 260.0F && anew.getY() > level - 2.0);
+                && anew.getHealth() == 260.0F && anew.getY() > PlaneField.level(anew.getBlockX(), anew.getBlockZ()) - 2.0);
             beast = anew;
             ok = beast != null;
             if (!ok) {
@@ -457,7 +458,32 @@ final class DevSelfTest5l {
             boolean wiped = written(p) == 0 && count(p, ModItems.LETTER_BOTTLE) == 1;
             Bottles.write(p, Hand.MAIN_HAND, "A letter from the script");
             check("a letter wiped clean leaves an empty bottle, which can be written again", wiped && written(p) == 1);
-            // ---- let go
+            // ---- let go: where the stream runs briskly, and goes on running so for a dozen blocks. (Where a stream comes nearest the middle of the plane and
+            // turns, it slackens to a quarter and what it carries comes to rest: a bottle let go there would show nothing of how a stream carries)
+            BlockPos brisk = null;
+            for (int r = 0; r <= 60 && brisk == null; r += 2) {
+                for (int n = 0; n < Math.max(1, r * 3) && brisk == null; n++) {
+                    double a = n * Math.PI * 2.0 / Math.max(1, r * 3);
+                    int x = bank.getX() + (int)Math.round(Math.cos(a) * r), z = bank.getZ() + (int)Math.round(Math.sin(a) * r);
+                    Vec3d here = PlaneField.flow(x + 0.5, z + 0.5);
+                    if (!PlaneField.stream(x, z) || here.length() < 0.03) {
+                        continue;
+                    }
+                    boolean runs = true;
+                    Vec3d at = new Vec3d(x + 0.5, 0.0, z + 0.5);
+                    for (int step = 0; step < 14 && runs; step++) {
+                        Vec3d f = PlaneField.flow(at.x, at.z);
+                        runs = f.length() >= 0.03 && f.dotProduct(here) > 0.0 && PlaneField.level(MathHelper.floor(at.x), MathHelper.floor(at.z)) == PlaneField.level(x, z);
+                        at = at.add(f.normalize());
+                    }
+                    if (runs) {
+                        brisk = new BlockPos(x, 0, z);
+                    }
+                }
+            }
+            if (brisk != null) {
+                stand(p, brisk.getX() + 0.5, brisk.getZ() + 0.5);
+            }
             ModItems.LETTER_BOTTLE.use(plane, p, Hand.MAIN_HAND);
             List<BottleEntity> out = bottles();
             bottle = out.isEmpty() ? null : out.get(0);
@@ -472,9 +498,12 @@ final class DevSelfTest5l {
             Vec3d flow = PlaneField.flow(was.x, was.z);
             Vec3d moved = bottle.getPos().subtract(was);
             BlockPos under = BlockPos.ofFloored(bottle.getX(), level, bottle.getZ());
-            Dreamrift.LOG.info("SELFTEST note: the bottle has gone " + moved.length() + " in sixty ticks; the stream runs " + flow.length() + " a tick there");
+            Dreamrift.LOG.info("SELFTEST note: the bottle has gone " + moved.length() + " in sixty ticks; the stream runs " + flow.length() + " a tick there; it set out at " + was.y + " and lies at " + bottle.getY()
+                + " over a stream at " + PlaneField.level(net.minecraft.util.math.MathHelper.floor(bottle.getX()), net.minecraft.util.math.MathHelper.floor(bottle.getZ())));
             check("the stream carries the bottle the way it runs, faster than it carries a walker, and the bottle keeps to the stream", (flow.lengthSquared() == 0.0 ? moved.length() < 0.01
-                : moved.dotProduct(flow) > 0.0 && moved.length() > flow.length() * 60.0 * 1.5) && PlaneField.nearestStream(under.getX(), under.getZ(), 2) != null && Math.abs(bottle.getY() - (level + 1.0)) < 0.01);
+                : moved.dotProduct(flow) > 0.0 && moved.length() > flow.length() * 60.0 * 1.5) && PlaneField.nearestStream(under.getX(), under.getZ(), 2) != null
+                // (it lies on the stream where it now is: where the plane rises and falls it has ridden a step up or down with it)
+                && Math.abs(bottle.getY() - (PlaneField.level(MathHelper.floor(bottle.getX()), MathHelper.floor(bottle.getZ())) + 1.0)) < (PlaneField.stream(MathHelper.floor(bottle.getX()), MathHelper.floor(bottle.getZ())) ? 0.13 : 1.01));
             // ---- taken back by the one who wrote it
             Bottles.open(p, bottle);
             check("one's own bottle taken off the water is one's own letter again, and the streams keep it no longer", bottle.isRemoved() && written(p) == 1 && Bottles.held(server) == 0
