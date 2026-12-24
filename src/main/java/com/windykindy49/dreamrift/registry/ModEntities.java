@@ -31,6 +31,9 @@ public final class ModEntities {
         FabricEntityTypeBuilder.<SleepingBodyEntity>create(SpawnGroup.MISC, SleepingBodyEntity::new).dimensions(EntityDimensions.fixed(0.9F, 0.45F)).trackRangeBlocks(64).trackedUpdateRate(10));
     public static final EntityType<DreamMoteEntity> DREAM_MOTE = add("dream_mote",
         FabricEntityTypeBuilder.<DreamMoteEntity>create(SpawnGroup.MISC, DreamMoteEntity::new).dimensions(EntityDimensions.fixed(0.6F, 0.6F)).trackRangeBlocks(48).trackedUpdateRate(20));
+    public static final EntityType<com.windykindy49.dreamrift.entity.SwingEntity> WONDER_SWING = add("wonder_swing",
+        FabricEntityTypeBuilder.<com.windykindy49.dreamrift.entity.SwingEntity>create(SpawnGroup.MISC, com.windykindy49.dreamrift.entity.SwingEntity::new).dimensions(EntityDimensions.fixed(1.1F, 0.6F))
+            .trackRangeBlocks(80).trackedUpdateRate(20));
     public static final EntityType<ShadeEntity> SHADE = add("shade",
         FabricEntityTypeBuilder.<ShadeEntity>create(SpawnGroup.MONSTER, ShadeEntity::new).dimensions(EntityDimensions.fixed(0.7F, 2.1F)).trackRangeBlocks(64));
     public static final EntityType<DreamMothEntity> DREAM_MOTH = add("dream_moth",

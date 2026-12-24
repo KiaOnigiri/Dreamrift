@@ -56,6 +56,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.core.Seepage.init();
         com.windykindy49.dreamrift.core.Places.init();
         com.windykindy49.dreamrift.core.DreamLife.init();
+        com.windykindy49.dreamrift.core.Wonders.init();
         com.windykindy49.dreamrift.core.Highlights.init();
         com.windykindy49.dreamrift.core.PlaceDreams.init();
         com.windykindy49.dreamrift.core.GreatDreams.init();

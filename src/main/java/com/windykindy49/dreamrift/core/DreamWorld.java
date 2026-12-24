@@ -392,6 +392,11 @@ public final class DreamWorld {
             elsewhere = Nightmares.build(plan, player, d, o, free + 0.5, fears, centre);
         }
 
+        // what no waking place has: something great and calm far off, and a few small things that are not as they should be
+        if (player != null) {
+            free = Wonders.lay(plan, player, d, o, centre, free);
+        }
+
         // dreams to gather
         int want = 8 + islandOrigins.size() * 2;
         if (d.deep) {

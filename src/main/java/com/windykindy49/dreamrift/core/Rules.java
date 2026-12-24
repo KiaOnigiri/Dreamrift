@@ -206,7 +206,8 @@ public final class Rules {
             }
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning");
+            Wonders.on = json == null || !json.has("wonders") || json.get("wonders").getAsBoolean();
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning");
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -244,6 +245,8 @@ public final class Rules {
         json.addProperty("invasion", Invasion.enabled);
         json.addProperty("_about_seepage", "seepage: whether dreams leave a trace about the headboard they are slept by (moths, sleep grass, the window, the dark stains).");
         json.addProperty("seepage", Seepage.enabled);
+        json.addProperty("_about_wonders", "wonders: whether a quiet dream has something in it that no waking place has (a giant far off, a door without a wall, rain that falls upwards).");
+        json.addProperty("wonders", Wonders.on);
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
             rows.addProperty(row.name().toLowerCase(Locale.ROOT), OWN.getOrDefault(row, ""));

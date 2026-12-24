@@ -20,7 +20,7 @@ public final class Sonnik {
     /** Every entry in the order the book shows them. */
     public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
         "body", "time", "long_night", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
-        "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
+        "wonders", "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
         "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
         "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
         "places", "omen", "window", "pets", "together", "diary_more", "villagers", "place_dreams", "great", "abode", "story",
@@ -239,6 +239,9 @@ public final class Sonnik {
             }
         }
         java.util.Map<String, Text> notes = new java.util.HashMap<>();
+        if (Wonders.count(d) > 0) {
+            notes.put("wonders", Wonders.note(d));
+        }
         if (d.count("rapids_best") > 0) {
             notes.put("rapids", Text.translatable("sonnik.dreamrift.rapids.note", com.windykindy49.dreamrift.plane.Rapids.clock(d.count("rapids_best")), d.count("rapids_runs")));
         }
