@@ -400,6 +400,7 @@ final class DevHindrance {
                 }
             }
             p.setYaw(0.0F);
+            p.getMainHandStack().setCustomName(net.minecraft.text.Text.literal("Nobody"));
             p.getMainHandStack().use(ow, p, Hand.MAIN_HAND);
             check("thrown, it is out of the hand, and the hand rests", () -> p.getInventory().count(WakingThings.FACE) == 0 && p.getItemCooldownManager().isCoolingDown(WakingThings.FACE));
         });
@@ -413,23 +414,34 @@ final class DevHindrance {
             check("it is struck and does not mind", () -> !he[0].damage(ow.getDamageSources().mobAttack(foe[0]), 6.0F) && !he[0].isRemoved() && he[0].isAlive());
         });
         after(SecondFace.LASTS, () -> {
-            check("ten seconds, and it comes undone; the mask is in one's hand again", () -> he[0].isRemoved() && p.getInventory().count(WakingThings.FACE) == 1 && !WakingData.peek(d()).getBoolean("faceOut"));
+            check("ten seconds, and it comes undone; the mask is in one's hand again", () -> he[0].isRemoved() && p.getInventory().count(WakingThings.FACE) == 1 && !WakingData.peek(d()).contains("faceOut"));
             check("and nobody hunts what is not there", () -> foe[0].getTarget() != he[0]);
             p.getItemCooldownManager().remove(WakingThings.FACE);
             p.getMainHandStack().use(ow, p, Hand.MAIN_HAND);
         });
         after(40, () -> {
             note("thrown again: out is " + SecondFace.out(p) + ", I am at " + p.getPos() + " with " + p.getInventory().count(WakingThings.FACE));
-            ow.getEntitiesByClass(WakingDoubleEntity.class, p.getBoundingBox().expand(40.0), e -> true).forEach(e -> {
-                e.mind = null;
-                e.discard();
-            });
+            ow.getEntitiesByClass(WakingDoubleEntity.class, p.getBoundingBox().expand(40.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
         });
         after(45, () -> {
             note("and then: out is " + SecondFace.out(p) + ", I have " + p.getInventory().count(WakingThings.FACE));
             check("one that goes with a piece of the world is back in the hand", () -> p.getInventory().count(WakingThings.FACE) == 1);
+            check("and neither it nor he is ever written down with that piece", () -> !WakingThings.DOUBLE.isSaveable() && !WakingThings.FACE_ENTITY.isSaveable());
             foe[0].discard();
+            ow.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, p.getBoundingBox().expand(40.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
+            DevWakingDoorNight.night();
+            p.getItemCooldownManager().remove(WakingThings.FACE);
+            p.getMainHandStack().use(ow, p, Hand.MAIN_HAND);
+            DevWaking.lieDown();
         });
+        after(SecondFace.LASTS + 60, () -> {
+            note("asleep with it out: " + SecondFace.out(p) + ", asleep " + SleepManager.isAsleep(p));
+            check("whoever has gone to sleep meanwhile does not find it among what is dreamt", () -> SleepManager.isDreaming(p) && p.getInventory().count(WakingThings.FACE) == 0 && WakingData.peek(d()).contains("faceOut")
+                && ow.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(WakingDoubleEntity.class), e -> true).isEmpty());
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        });
+        after(25, () -> check("but in one's hand when one wakes, the very same with its own name", () -> !SleepManager.isAsleep(p) && p.getInventory().count(WakingThings.FACE) == 1 && !WakingData.peek(d()).contains("faceOut")
+            && java.util.stream.IntStream.range(0, p.getInventory().size()).mapToObj(p.getInventory()::getStack).anyMatch(s -> s.isOf(WakingThings.FACE) && s.getName().getString().equals("Nobody"))));
         after(5, DevWaking::end);
     }
 

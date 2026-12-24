@@ -78,35 +78,54 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
     /** What flies or stands for whom at this moment. */
     private static final java.util.Map<java.util.UUID, net.minecraft.entity.Entity> OUT = new java.util.HashMap<>();
 
-    static void thrown(ServerPlayerEntity p, net.minecraft.entity.Entity as) {
+    /** This mask is out of the hand of whoever threw it, and is this now. What is only dreamt is not written down: in a false morning it comes back or it does not. */
+    static void thrown(ServerPlayerEntity p, net.minecraft.entity.Entity as, ItemStack mask) {
         OUT.put(p.getUuid(), as);
         WakingBook.mark(com.windykindy49.dreamrift.core.DreamerState.of(p), "thrown");
-        WakingData.of(p).putBoolean("faceOut", !WakingWorld.is(p.getWorld()));
+        if (WakingWorld.is(p.getWorld())) {
+            WakingData.of(p).remove("faceOut");
+        } else {
+            WakingData.of(p).put("faceOut", mask.writeNbt(new NbtCompound()));
+        }
     }
 
     /** For checks. */
     static String out(ServerPlayerEntity p) {
         net.minecraft.entity.Entity e = OUT.get(p.getUuid());
-        return (e == null ? "nothing" : e.getType().getUntranslatedName() + " at " + e.getPos() + " age " + e.age + (e.isRemoved() ? " removed " + e.getRemovalReason() : "")) + ", is said to be out " + WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.of(p)).getBoolean("faceOut");
+        return (e == null ? "nothing" : e.getType().getUntranslatedName() + " at " + e.getPos() + " age " + e.age + (e.isRemoved() ? " removed " + e.getRemovalReason() : "")) + ", is said to be out " + WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.of(p)).contains("faceOut");
     }
 
     static void init() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> OUT.clear());
     }
 
-    /** One that went with a piece of the world, or with a server that was shut down, is back in the hand. */
+    /**
+     * One that is out and stands for nobody any more is back in the hand: it went with a piece of the world, or with a server that was shut down, or whoever threw it
+     * was asleep, dead or in another world when it came undone. Whoever cannot take it now takes it as soon as they can.
+     */
     static void tick(net.minecraft.server.MinecraftServer server) {
         if (server.getTicks() % 20 != 13) {
             return;
         }
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            NbtCompound n = WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.peek(server, p.getUuid()));
             net.minecraft.entity.Entity e = OUT.get(p.getUuid());
-            if (n.getBoolean("faceOut") && (e == null || e.isRemoved()) && !WakingWorld.is(p.getWorld())) {
-                n.remove("faceOut");
-                p.getInventory().offerOrDrop(new ItemStack(WakingThings.FACE));
+            if ((e == null || e.isRemoved()) && WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.peek(server, p.getUuid())).contains("faceOut")) {
+                returned(p);
             }
         }
+    }
+
+    /** Puts the mask that is out into the hand it was thrown by. False if that hand cannot take it now: it sleeps, and what it holds is dreamt; or it is dead. */
+    private static boolean returned(ServerPlayerEntity p) {
+        NbtCompound n = WakingData.of(p);
+        if (!p.isAlive() || com.windykindy49.dreamrift.core.SleepManager.isAsleep(p) || !n.contains("faceOut")) {
+            return false;
+        }
+        ItemStack mask = ItemStack.fromNbt(n.getCompound("faceOut"));
+        n.remove("faceOut");
+        p.getInventory().offerOrDrop(mask.isEmpty() ? new ItemStack(WakingThings.FACE) : mask);
+        p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.3F, 1.2F);
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ what it does
@@ -117,7 +136,7 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
         he.setInvulnerable(false);
         he.at(at, p.getYaw(), 0.0F);
         world.spawnEntity(he);
-        thrown(p, he);
+        thrown(p, he, mask);
         world.spawnParticles(WakingThings.STITCH_PARTICLE, at.x, at.y + 1.0, at.z, 18, 0.28, 0.55, 0.28, 0.0);
         world.playSound(null, at.x, at.y + 1.0, at.z, WakingThings.FACE_STANDS, SoundCategory.PLAYERS, 0.9F, 1.0F);
         return he;
@@ -182,31 +201,21 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
                 }
             }
         }
-        this.back(self, world);
+        this.back(world);
         self.apart();
     }
 
-    /** The mask goes back to whoever threw it; if they are not to be found, it stays lying there. */
-    private void back(WakingDoubleEntity self, ServerWorld world) {
-        if (this.mask.isEmpty()) {
+    /** The mask goes back to whoever threw it, however far they have gone. If they cannot take it now it waits for them: {@link #tick}. */
+    private void back(ServerWorld world) {
+        ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(this.owner);
+        if (p == null) {
             return;
         }
-        ItemStack stack = this.mask.copy();
-        this.mask.setCount(0);
-        ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(this.owner);
-        WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.peek(world.getServer(), this.owner)).remove("faceOut");
-        if (p != null && p.isAlive() && p.getWorld() == world && p.squaredDistanceTo(self) < 64.0 * 64.0 && p.getInventory().insertStack(stack)) {
-            world.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.3F, 1.2F);
-        } else if (!stack.isEmpty()) {
-            self.dropStack(stack);
-        }
-    }
-
-    /** He is gone before his time: with the world, or with a chunk of it. What he stood for is not lost with him. */
-    @Override
-    public void gone(WakingDoubleEntity self) {
-        if (!this.mask.isEmpty() && self.getWorld() instanceof ServerWorld world && !WakingWorld.is(world)) {
-            this.back(self, world);
+        if (!WakingWorld.is(world)) {
+            returned(p);
+        } else if (p.getWorld() == world) {
+            // (dreamt, and so is the hand)
+            p.getInventory().offerOrDrop(this.mask.copy());
         }
     }
 }

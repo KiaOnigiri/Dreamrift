@@ -33,13 +33,9 @@ public class WakingFaceEntity extends ThrownItemEntity {
         if (this.getWorld() instanceof ServerWorld world && !this.isRemoved()) {
             ItemStack mask = this.getStack().copy();
             Vec3d at = foot(world, hit.getPos().subtract(this.getVelocity().normalize().multiply(0.35)));
+            // (whoever has left this world meanwhile has it back in the hand: SecondFace.tick)
             if (this.getOwner() instanceof ServerPlayerEntity p && p.getWorld() == world) {
                 SecondFace.stand(p, world, at, mask);
-            } else {
-                if (this.getOwner() instanceof ServerPlayerEntity p) {
-                    WakingData.of(p).remove("faceOut");
-                }
-                this.dropStack(mask);
             }
             this.discard();
         }
@@ -58,13 +54,14 @@ public class WakingFaceEntity extends ThrownItemEntity {
         return new Vec3d(p.getX() + 0.5, p.getY() - 1 + top, p.getZ() + 0.5);
     }
 
-    /** It is not lost where nothing is under it. */
+    /** It is not lost where nothing is under it: gone from there, it is in the hand again. */
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient() && !this.isRemoved() && (this.age > 200 || this.getY() < this.getWorld().getBottomY() - 20) && this.getOwner() instanceof ServerPlayerEntity p) {
-            WakingData.of(p).remove("faceOut");
-            p.getInventory().offerOrDrop(this.getStack().copy());
+        if (!this.getWorld().isClient() && !this.isRemoved() && (this.age > 200 || this.getY() < this.getWorld().getBottomY() - 20)) {
+            if (WakingWorld.is(this.getWorld()) && this.getOwner() instanceof ServerPlayerEntity p && p.getWorld() == this.getWorld()) {
+                p.getInventory().offerOrDrop(this.getStack().copy());
+            }
             this.discard();
         }
     }

@@ -23,7 +23,7 @@ public class WakingFaceItem extends Item {
             thrown.setItem(mask.copyWithCount(1));
             thrown.setVelocity(p, p.getPitch(), p.getYaw(), 0.0F, 1.1F, 0.4F);
             world.spawnEntity(thrown);
-            SecondFace.thrown(p, thrown);
+            SecondFace.thrown(p, thrown, thrown.getStack());
             world.playSound(null, p.getX(), p.getY(), p.getZ(), WakingThings.FACE_THROWN, SoundCategory.PLAYERS, 0.7F, 1.0F);
             p.getItemCooldownManager().set(this, SecondFace.REST);
             // it comes back of itself: there is only the one

@@ -32,11 +32,11 @@ public final class WakingThings {
         FabricEntityTypeBuilder.<WakingCoinEntity>create(SpawnGroup.MISC, WakingCoinEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(32).trackedUpdateRate(2));
     /** Somebody with one's own face: in a false morning, on one's trail in the upper reaches, beside the Dream Eater; and the copy a thrown mask leaves. */
     public static final EntityType<WakingDoubleEntity> DOUBLE = entity("waking_double",
-        FabricEntityTypeBuilder.<WakingDoubleEntity>create(SpawnGroup.MISC, WakingDoubleEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.8F)).trackRangeBlocks(96).trackedUpdateRate(1));
+        FabricEntityTypeBuilder.<WakingDoubleEntity>create(SpawnGroup.MISC, WakingDoubleEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.8F)).trackRangeBlocks(96).trackedUpdateRate(1).disableSaving());
 
-    /** The mask, thrown. */
+    /** The mask, thrown. Neither he nor it is ever written down with a piece of the world: what was gone from there and is back in the hand would come out of it once more. */
     public static final EntityType<WakingFaceEntity> FACE_ENTITY = entity("waking_face",
-        FabricEntityTypeBuilder.<WakingFaceEntity>create(SpawnGroup.MISC, WakingFaceEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(64).trackedUpdateRate(4));
+        FabricEntityTypeBuilder.<WakingFaceEntity>create(SpawnGroup.MISC, WakingFaceEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(64).trackedUpdateRate(4).disableSaving());
 
     public static final SoundEvent STITCH = sound("waking.stitch");
     public static final SoundEvent SEAMS = sound("waking.seams");
