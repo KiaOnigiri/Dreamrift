@@ -33,7 +33,9 @@ final class BedForms {
         p_head.addChild("eye_r", ModelPartBuilder.create().uv(112, 5).cuboid(-2F, -4F, -1F, 4.0F, 4.0F, 1.0F), ModelTransform.of(-4.5F, -11.5F, -8F, -0.418879F, 0.314159F, -0.139626F));
         root.addChild("length", ModelPartBuilder.create().uv(0, 23).cuboid(-5.5F, -10.5F, -6F, 11.0F, 10.0F, 12.0F).uv(46, 26).cuboid(-6F, -11F, 3F, 12.0F, 11.0F, 4.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
         root.addChild("tail", ModelPartBuilder.create().uv(78, 26).cuboid(-4F, -8F, -5F, 8.0F, 7.0F, 10.0F).uv(46, 41).cuboid(-3F, -6F, 4F, 6.0F, 5.0F, 6.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
-        root.addChild("pair", ModelPartBuilder.create().uv(70, 43).cuboid(-6F, -8F, -5F, 12.0F, 8.0F, 10.0F).uv(0, 45).cuboid(-6.5F, -8.5F, -2F, 13.0F, 9.0F, 5.0F).uv(98, 18).cuboid(-3F, -4F, -8F, 6.0F, 4.0F, 4.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
+        ModelPartData p_pair = root.addChild("pair", ModelPartBuilder.create(), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
+        p_pair.addChild("under", ModelPartBuilder.create().uv(70, 43).cuboid(-3F, -3F, -8F, 6.0F, 3.0F, 9.0F).uv(0, 45).cuboid(-3F, -3F, 1F, 10.0F, 3.0F, 6.0F).uv(98, 18).cuboid(-3.5F, -3.6F, -11F, 7.0F, 4.0F, 3.0F).uv(100, 43).cuboid(-4F, -3.4F, 4F, 4.0F, 3.0F, 4.0F).uv(100, 50).cuboid(6.4F, -3.3F, 1.5F, 4.0F, 3.0F, 5.0F), ModelTransform.of(-2F, 0F, 1F, 0F, 0.418879F, 0F));
+        p_pair.addChild("over", ModelPartBuilder.create().uv(70, 43).cuboid(-3F, -3F, -8F, 6.0F, 3.0F, 9.0F).uv(0, 45).cuboid(-3F, -3F, 1F, 10.0F, 3.0F, 6.0F).uv(98, 18).cuboid(-3.5F, -3.6F, -11F, 7.0F, 4.0F, 3.0F).uv(100, 43).cuboid(-4F, -3.4F, 4F, 4.0F, 3.0F, 4.0F).uv(100, 50).cuboid(6.4F, -3.3F, 1.5F, 4.0F, 3.0F, 5.0F), ModelTransform.of(-1F, -3F, -1F, 0.0349066F, -0.802851F, 0.0523599F));
         return TexturedModelData.of(data, 128, 64);
     }
 

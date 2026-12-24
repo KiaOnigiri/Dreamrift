@@ -151,9 +151,18 @@ def quilt():
 
 @block('quilt_under')
 def quilt_under():
-    """Its lining, seen from within: plain flannel, the light of a lamp coming through."""
-    r = ramp(DYES['light_blue'], 11)
-    return lay(field(lambda x, y: 0.50 + (0.10 if x % 8 in (3, 4) else 0.0) + (0.05 if (x + y) % 2 else 0.0) + (nz(x, y, 224, 5, 5) - 0.5) * 0.12 - (0.10 if y % 8 == 7 else 0.0)), r)
+    """Its lining, seen from within: soft flannel, and the patches of the other side show through it, pale, as they do when one looks at a lamp through a blanket."""
+    img = Image.new('RGBA', (N, N), CLEAR)
+    for q, c in enumerate(('light_blue', 'red', 'yellow', 'blue')):
+        ox, oy = (q % 2) * 8, (q // 2) * 8
+        own = at(ramp(DYES[c], 11), 0.62)
+        for y in range(8):
+            for x in range(8):
+                thin = 0.24                                                     # how much of the patch shows
+                v = (0.89 if x == 7 or y == 7 else 0.96 if x == 0 or y == 0 else 1.0) + (nz(ox + x, oy + y, 224, 5, 5) - 0.5) * 0.07
+                base = (236, 224, 200)
+                img.putpixel((ox + x, oy + y), tuple(min(255, int((base[i] * (1 - thin) + own[i] * thin) * v)) for i in range(3)) + (255,))
+    return img
 
 
 @block('pencil_case')

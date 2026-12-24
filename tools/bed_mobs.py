@@ -245,12 +245,20 @@ def _(s, v):
     for x, y in ((6, 1), (7, 2), (7, 3), (6, 4)):
         s.put('core', 'back', x, y, rgb('4a4450'))
     s.put('crown', 'top', 4, 4, D('blue')[3]); s.put('crown', 'top', 5, 4, D('blue')[2])
-    # the hollows its eyes shine from (what shines is on the layer that shines), and a small mouth
+    # where the face will be there is nothing by day but fluff that lies a little hollow
+    for x, y in ((1, 3), (2, 3), (6, 3), (7, 3), (4, 5)):
+        s.put('core', 'front', x, y, DUST[2])
+
+
+def dust_face(sk):
+    """The hollows its eyes shine from (what shines is on the layer that shines), and a small mouth: not there by day."""
+    g = Skin(sk.w, sk.h); g.boxes = dict(sk.boxes)
     for x in (1, 6):
-        s.rect('core', 'front', x, 2, 2, 3, cols('1c1822', '28222e'))
+        g.rect('core', 'front', x, 2, 2, 3, cols('1c1822', '28222e'))
     for x, y in ((3, 6), (4, 5), (5, 6)):
-        s.put('core', 'front', x, y, rgb('2e2834'))
-    s.put('core', 'front', 4, 6, rgb('f0ece6'))
+        g.put('core', 'front', x, y, rgb('2e2834'))
+    g.put('core', 'front', 4, 6, rgb('f0ece6'))
+    return g
 
 
 def dust_glow(sk):
@@ -263,6 +271,7 @@ def dust_glow(sk):
 
 
 m.glow = dust_glow
+m.more = {'face': dust_face}
 
 # ================================================================== the snake of socks: its head, one length of it, its tail; and what it is by day, a rolled-up pair
 SOCKS = [('red', 'white'), ('blue', 'yellow'), ('purple', 'yellow'), ('green', 'white'), ('light_blue', 'white'), ('pink', 'red')]
@@ -287,13 +296,22 @@ m.box('length', 'cuff', (-6, -11, 3), (12, 11, 4), other, cloth(1.6, 0.13), ligh
 m.part('tail', None, (0, 24, 0))
 m.box('tail', 'end', (-4, -8, -5), (8, 7, 10), main, thread(2, 0.07))
 m.box('tail', 'tip', (-3, -6, 4), (6, 5, 6), other, thread(2, 0.07))
+# two socks thrown down one over the other: a cuff, a leg, a heel, a foot, a toe
 m.part('pair', None, (0, 24, 0))
-m.box('pair', 'roll', (-6, -8, -5), (12, 8, 10), main, thread(2, 0.07), round=0.06)
-m.box('pair', 'turned', (-6.5, -8.5, -2), (13, 9, 5), other, cloth(1.6, 0.13))
-m.box('pair', 'peep', (-3, -4, -8), (6, 4, 4), other, thread(2, 0.07))
+for k, (n, at, rot) in enumerate((('under', (-2, 0, 1), (0, 24, 0)), ('over', (-1, -3, -1), (2, -46, 3)))):
+    q = '_' * k
+    m.part(n, 'pair', at, rot)
+    for b, pos, size, ramp, grain, light in (('shank', (-3, -3, -8), (6, 3, 9), main, thread(2, 0.07), 0.0), ('tread', (-3, -3, 1), (10, 3, 6), main, thread(2, 0.07), -0.02),
+                                             ('welt', (-3.5, -3.6, -11), (7, 4, 3), other, cloth(1.6, 0.13), 0.02), ('heel_', (-4, -3.4, 4), (4, 3, 4), other, thread(2, 0.07), 0.0),
+                                             ('nose', (6.4, -3.3, 1.5), (4, 3, 5), other, thread(2, 0.07), 0.03)):
+        if k:
+            m.box(n, b + q, pos, size, like=b)
+        else:
+            m.box(n, b, pos, size, ramp, grain, light=light)
 
 
-def sock_pattern(s, name, v, faces=('right', 'front', 'left', 'back', 'top')):
+def sock_pattern(s, name, v, faces=('right', 'front', 'left', 'back', 'top'), along=None):
+    """along: 'z' or 'x', which way the sock lies; its stripes go round it"""
     a, b = D(SOCKS[v][0]), D(SOCKS[v][1])
     for f in faces:
         fx, fy, fw, fh = s.faces(name)[f]
@@ -301,8 +319,15 @@ def sock_pattern(s, name, v, faces=('right', 'front', 'left', 'back', 'top')):
             for x in range(fw):
                 sx = s.strip_x(name, f, x) if f != 'top' else x
                 hit = False
+                ring = y
+                if along == 'z':
+                    ring = {'top': y, 'right': x, 'left': fw - 1 - x}.get(f, 0)
+                    sx = {'top': x}.get(f, y)
+                elif along == 'x':
+                    ring = {'top': x, 'front': x, 'back': fw - 1 - x}.get(f, fh)
+                    sx = {'top': y}.get(f, y)
                 if v == 0:
-                    hit = y % 4 in (2, 3)
+                    hit = ring % 4 in (2, 3)
                 elif v == 1:
                     q = ((sx + (3 if (y // 4) % 2 else 0)) % 6, y % 4)
                     hit = q in ((1, 1), (2, 1), (1, 2), (2, 2))
@@ -312,7 +337,7 @@ def sock_pattern(s, name, v, faces=('right', 'front', 'left', 'back', 'top')):
                 elif v == 3:
                     hit = (sx // 3 + y // 3) % 2 == 0
                 elif v == 4:
-                    hit = (y + (0, 1, 2, 2, 1, 0)[sx % 6]) % 5 in (0, 1)
+                    hit = (ring + (0, 1, 2, 2, 1, 0)[sx % 6]) % 5 in (0, 1)
                 else:
                     q = (sx % 6, y % 6)
                     hit = q in ((1, 1), (3, 1), (1, 2), (2, 2), (3, 2), (2, 3))
@@ -322,8 +347,14 @@ def sock_pattern(s, name, v, faces=('right', 'front', 'left', 'back', 'top')):
 
 @m.paint
 def _(s, v):
-    for n in ('foot', 'leg', 'end', 'roll'):
-        sock_pattern(s, n, v)
+    for n in ('foot', 'leg', 'end', 'shank', 'tread'):
+        sock_pattern(s, n, v, along={'shank': 'z', 'tread': 'x'}.get(n))
+    # the welt is ribbed all round
+    for f in ('right', 'front', 'left', 'back', 'top'):
+        fx, fy, fw, fh = s.faces('welt')[f]
+        for y in range(fh):
+            for x in range(0, fw, 2):
+                s.set(fx + x, fy + y, s._lit('welt', f, x, y, [D(SOCKS[v][1])[max(0, i - 1)] for i in range(len(D(SOCKS[v][1])))]))
     # the mouth: dark within, a seam along the toe
     for x in range(10):
         s.put('sole', 'top', x, 0, rgb('3a1820'))
@@ -1014,6 +1045,9 @@ def skins():
             n += 1
         if hasattr(m, 'glow'):
             m.glow(m.skin(getattr(m, 'variants', 1) - 1)).save(f'entity/bed/{name}_glow.png')
+            n += 1
+        for more, f in getattr(m, 'more', {}).items():
+            f(m.skin(0)).save(f'entity/bed/{name}_{more}.png')
             n += 1
     print(n, 'skins of the chapter')
 

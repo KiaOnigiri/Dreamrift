@@ -263,7 +263,7 @@ public final class RoomLook {
                 // (its shadows are those of a lamp that hangs lower)
                 light.getUniformOrDefault("Frame").set(0.0F, (float)-(Room.NIGHT_LIGHT[1] - Shade.hangs(Room.NIGHT_LIGHT[1], fear)), 0.0F, 0.0F);
                 float strong = dark * soft * (1.0F - 0.4F * fear);
-                light.getUniformOrDefault("Tint").set(strong, 0.58F * strong, 0.06F * strong, 0.24F * strong);
+                light.getUniformOrDefault("Tint").set(1.30F * strong, 0.74F * strong, 0.02F * strong, 0.42F * strong);
                 RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.DST_COLOR, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
                 over();
                 over();

@@ -67,7 +67,7 @@ final class Creatures {
 
     // ------------------------------------------------------------------ dust
     static final class Dust extends Body<DustEntity> {
-        private static final Identifier SKIN = Look.skin("dust"), GLOW = Look.skin("dust_glow");
+        private static final Identifier SKIN = Look.skin("dust"), FACE = Look.skin("dust_face"), GLOW = Look.skin("dust_glow");
 
         Dust(EntityRendererFactory.Context ctx) {
             super(ctx, "dust", 0.35F);
@@ -92,6 +92,10 @@ final class Creatures {
             r.roll -= (1.0F - up) * 0.9F + squash * 0.8F + twitch + (e.funny() ? 1.1F : 0.0F);
             body.yaw = (1.0F - up) * (e.getId() % 7);
             f.draw(m, to, SKIN, light, overlay);
+            // by day it has no face: that comes to it with the dark
+            if (up > 0.02F) {
+                f.draw(m, to.getBuffer(RenderLayer.getEntityTranslucent(FACE)), light, overlay, 1.0F, 1.0F, 1.0F, up);
+            }
             boolean shuts = age % 90 < 3 || e.funny() && age % 14 < 7;
             if (up > 0.5F && !shuts) {
                 f.draw(m, to.getBuffer(RenderLayer.getEyes(GLOW)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, up, up, up, 1.0F);

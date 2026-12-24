@@ -176,7 +176,8 @@ void main() {
         }
     } else if (Kind == 4) {
         float near = clamp(1.0 - far / Place.w, 0.0, 1.0);
-        lit = near * near * (0.35 + 0.65 * clamp(facing * 2.2 + 0.1, 0.0, 1.0));
+        // (right by the lamp everything is bright and warm as it is: this is for what lies farther off and would be blue)
+        lit = near * near * mix(0.10, 1.0, smoothstep(2.0, 20.0, far)) * (0.35 + 0.65 * clamp(facing * 2.2 + 0.1, 0.0, 1.0));
         if (lit < 0.003) {
             discard;
         }
