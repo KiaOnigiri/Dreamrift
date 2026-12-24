@@ -86,4 +86,12 @@ public class AlarmClockBlock extends Block {
         }
         return woke;
     }
+
+    /** Close by it is heard to tick, a few strokes at a time. */
+    @Override
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        if (random.nextInt(3) == 0) {
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, ModSounds.CLOCK_TICK, SoundCategory.BLOCKS, 0.35F, 0.97F + random.nextFloat() * 0.06F, false);
+        }
+    }
 }

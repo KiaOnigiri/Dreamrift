@@ -13,8 +13,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.sound.MovingSoundInstance;
-import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -69,8 +67,6 @@ public final class ClientDream {
     public static int windowFresh;
     private static final java.util.Map<Integer, int[]> OUTLINED = new java.util.HashMap<>();
     private static int whisperIn = 400;
-    private static Loop loop;
-    private static int lullabyIn = 600;
 
     private ClientDream() {
     }
@@ -304,6 +300,14 @@ public final class ClientDream {
                 windowFresh = 30;
             });
         });
+        ClientPlayNetworking.registerGlobalReceiver(Net.FAIR, (client, handler, buf, sender) -> {
+            net.minecraft.util.math.BlockPos at = buf.readBoolean() ? buf.readBlockPos() : null;
+            int wide = buf.readVarInt();
+            client.execute(() -> {
+                com.windykindy49.dreamrift.client.sound.DreamAir.fair = at;
+                com.windykindy49.dreamrift.client.sound.DreamAir.fairWide = wide;
+            });
+        });
         ClientTickEvents.END_CLIENT_TICK.register(ClientDream::tick);
     }
 
@@ -325,12 +329,11 @@ public final class ClientDream {
             gloom = 0;
             gloomShown = 0.0F;
             fold = 0;
-            planeLoop = null;
+            com.windykindy49.dreamrift.client.sound.DreamAir.leave();
             gazing = false;
             watched = 0;
             watchedShown = 0.0F;
             OUTLINED.clear();
-            loop = null;
             return;
         }
         if (client.isPaused()) {
@@ -365,23 +368,7 @@ public final class ClientDream {
             client.player.setStepHeight(strideBefore);
             stride = false;
         }
-        if (onPlane) {
-            // the plane has its own air: slow bells and notes turned inside out
-            if (planeLoop == null || planeLoop.isDone()) {
-                planeLoop = new Loop(ModSounds.PLANE_AMBIENT, false);
-                client.getSoundManager().play(planeLoop);
-            }
-            if (--bellIn <= 0) {
-                bellIn = 500 + client.world.random.nextInt(700);
-                client.player.playSound(ModSounds.PLANE_BELLS, SoundCategory.MUSIC, 0.55F, 0.9F + client.world.random.nextFloat() * 0.2F);
-            }
-        } else {
-            if (planeLoop != null) {
-                planeLoop.fadeOut();
-                planeLoop = null;
-            }
-            bellIn = 200;
-        }
+        com.windykindy49.dreamrift.client.sound.DreamAir.tick(client);
         if (!inDream) {
             dreaming = false;
             nightmare = false;
@@ -405,18 +392,6 @@ public final class ClientDream {
             }
         }
         if (inDream) {
-            if (loop != null && loop.dark != nightmare) {
-                loop.fadeOut();
-                loop = null;
-            }
-            if (loop == null || loop.isDone()) {
-                loop = new Loop(nightmare ? ModSounds.NIGHTMARE_LOOP : ModSounds.DREAM_AMBIENT, nightmare);
-                client.getSoundManager().play(loop);
-            }
-            if (--lullabyIn <= 0) {
-                lullabyIn = 2400 + client.world.random.nextInt(1800);
-                client.player.playSound(sleepless > 0 || stranger || nightmare ? ModSounds.LULLABY_BROKEN : ModSounds.LULLABY, SoundCategory.MUSIC, 0.6F, nightmare ? 0.8F : 1.0F);
-            }
             if (stormy) {
                 Random r = client.world.random;
                 for (int i = 0; i < 6; i++) {
@@ -424,51 +399,12 @@ public final class ClientDream {
                         client.player.getZ() + (r.nextDouble() - 0.5) * 24.0, 0.0, 0.0, 0.0);
                 }
             }
-        } else {
-            lullabyIn = 600;
         }
     }
-
-    private static Loop planeLoop;
-    private static int bellIn = 200;
 
     /** Whether the sounds of the world reach the listener dulled: on the common plane everything does. */
     public static boolean muffled() {
         MinecraftClient client = MinecraftClient.getInstance();
         return client.world != null && (com.windykindy49.dreamrift.plane.Plane.is(client.world) || gazing);
-    }
-
-    /** The low hum of a dream, for as long as one is in it. */
-    private static final class Loop extends MovingSoundInstance {
-        final boolean dark;
-        private boolean fading;
-
-        void fadeOut() {
-            this.fading = true;
-        }
-
-        Loop(SoundEvent sound, boolean dark) {
-            super(sound, SoundCategory.AMBIENT, SoundInstance.createRandom());
-            this.dark = dark;
-            this.repeat = true;
-            this.repeatDelay = 0;
-            this.volume = 0.01F;
-            this.relative = true;
-        }
-
-        @Override
-        public void tick() {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.world == null || !DreamWorld.isDreamWorld(client.world)) {
-                this.setDone();
-            } else if (this.fading) {
-                this.volume -= 0.02F;
-                if (this.volume <= 0.0F) {
-                    this.setDone();
-                }
-            } else if (this.volume < 0.55F) {
-                this.volume += 0.01F;
-            }
-        }
     }
 }

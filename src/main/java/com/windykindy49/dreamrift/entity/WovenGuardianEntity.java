@@ -191,4 +191,14 @@ public class WovenGuardianEntity extends PathAwareEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
     }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.isRoused() ? ModSounds.GUARDIAN_AMBIENT : null;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.GUARDIAN_STEP, 0.25F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
 }

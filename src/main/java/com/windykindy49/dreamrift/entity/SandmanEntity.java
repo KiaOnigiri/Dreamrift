@@ -26,7 +26,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.village.TradeOffer;
@@ -224,7 +223,7 @@ public class SandmanEntity extends MerchantEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.DROWSER_HURT;
+        return ModSounds.SANDMAN_HURT;
     }
 
     @Override
@@ -234,11 +233,16 @@ public class SandmanEntity extends MerchantEntity {
 
     @Override
     protected SoundEvent getTradingSound(boolean sold) {
-        return sold ? SoundEvents.ENTITY_WANDERING_TRADER_YES : SoundEvents.ENTITY_WANDERING_TRADER_NO;
+        return sold ? ModSounds.SANDMAN_YES : ModSounds.SANDMAN_NO;
     }
 
     @Override
     public SoundEvent getYesSound() {
-        return SoundEvents.ENTITY_WANDERING_TRADER_YES;
+        return ModSounds.SANDMAN_YES;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.SANDMAN_STEP, 0.2F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 }

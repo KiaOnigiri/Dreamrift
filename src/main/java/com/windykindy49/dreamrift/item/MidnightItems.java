@@ -189,7 +189,7 @@ public final class MidnightItems {
             ItemStack stack = user.getStackInHand(hand);
             boolean now = !lit(stack);
             stack.getOrCreateNbt().putBoolean("Lit", now);
-            world.playSound(null, user.getBlockPos(), now ? SoundEvents.ITEM_FLINTANDSTEEL_USE : SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.PLAYERS, 0.8F, now ? 1.3F : 1.0F);
+            world.playSound(null, user.getBlockPos(), now ? com.windykindy49.dreamrift.registry.ModSounds.CANDLE_LIGHT : com.windykindy49.dreamrift.registry.ModSounds.CANDLE_SNUFF, SoundCategory.PLAYERS, 0.9F, 1.0F);
             if (!world.isClient() && now) {
                 Sonnik.learn((ServerPlayerEntity)user, "midnight");
             }

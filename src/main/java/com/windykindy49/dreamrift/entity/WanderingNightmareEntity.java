@@ -473,12 +473,13 @@ public class WanderingNightmareEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSounds.WANDERER_AMBIENT;
+        // a great one growls whatever it does; a common one sniffs about until it has found someone
+        return this.isGreat() ? ModSounds.GREAT_AMBIENT : this.getTarget() == null && this.random.nextBoolean() ? ModSounds.WANDERER_SNIFF : ModSounds.WANDERER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.WANDERER_HURT;
+        return this.isGreat() ? ModSounds.GREAT_HURT : ModSounds.WANDERER_HURT;
     }
 
     @Override
@@ -508,5 +509,10 @@ public class WanderingNightmareEntity extends HostileEntity {
             this.weaken(BlockPos.fromLong(nbt.getLong("Nest")));
         }
         this.sourceLevel = nbt.getInt("SourceLevel");
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(this.isGreat() ? ModSounds.GREAT_STEP : ModSounds.WANDERER_STEP, this.isGreat() ? 1.0F : 0.22F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 }

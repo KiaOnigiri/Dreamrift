@@ -227,7 +227,7 @@ public final class CryptBlocks {
                         player.sendMessage(Text.translatable("message.dreamrift.altar.few", candles).formatted(Formatting.GRAY), true);
                     } else if (!midnight(world)) {
                         player.sendMessage(Text.translatable("message.dreamrift.altar.not_midnight").formatted(Formatting.GRAY), true);
-                        world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 0.6F);
+                        world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 0.8F);
                     } else if (TerrorFight.summon(sw, pos, (ServerPlayerEntity)player)) {
                         spend(player, hand, held);
                     }

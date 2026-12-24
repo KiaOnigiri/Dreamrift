@@ -25,7 +25,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
@@ -126,7 +125,7 @@ public class CryptGuardEntity extends HostileEntity {
             if (--this.kneel == 0) {
                 this.dataTracker.set(KNEELING, false);
                 this.setHealth(this.getMaxHealth());
-                this.playSound(SoundEvents.ITEM_ARMOR_EQUIP_IRON, 1.0F, 0.6F);
+                this.playSound(ModSounds.GUARD_ALERT, 1.0F, 0.85F);
             }
             return;
         }
@@ -183,7 +182,7 @@ public class CryptGuardEntity extends HostileEntity {
             this.kneel = 240;
             this.dataTracker.set(KNEELING, true);
             this.setTarget(null);
-            this.playSound(SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 1.2F, 0.5F);
+            this.playSound(ModSounds.GUARD_DEATH, 1.2F, 1.0F);
             ((ServerWorld)this.getWorld()).spawnParticles(ModParticles.NIGHTMARE_DUST, this.getX(), this.getBodyY(0.5), this.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
         } else if (hurt && source.getAttacker() instanceof LivingEntity by && !(by instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()))) {
             this.setTarget(by);
@@ -230,16 +229,32 @@ public class CryptGuardEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return null;
+        return this.isKneeling() ? null : ModSounds.GUARD_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_IRON_GOLEM_HURT;
+        return ModSounds.GUARD_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_IRON_GOLEM_DEATH;
+        return ModSounds.GUARD_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.GUARD_STEP, 0.35F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 260;
+    }
+
+    @Override
+    public boolean tryAttack(net.minecraft.entity.Entity target) {
+        this.playSound(ModSounds.GUARD_SWING, 0.9F, 0.95F + this.random.nextFloat() * 0.1F);
+        return super.tryAttack(target);
     }
 }

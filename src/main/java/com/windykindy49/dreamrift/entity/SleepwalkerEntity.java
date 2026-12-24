@@ -167,16 +167,26 @@ public class SleepwalkerEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isAwake() ? ModSounds.SLEEPLESS_AMBIENT : null;
+        return this.isAwake() ? ModSounds.SLEEPLESS_AMBIENT : ModSounds.SLEEPWALKER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.SLEEPLESS_HURT;
+        return ModSounds.SLEEPWALKER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.SLEEPLESS_DEATH;
+        return ModSounds.SLEEPWALKER_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.SLEEPWALKER_STEP, 0.18F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return this.isAwake() ? 80 : 200;
     }
 }
