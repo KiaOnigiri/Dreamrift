@@ -12,6 +12,7 @@ import com.windykindy49.dreamrift.hotel.RoomDoor;
 import com.windykindy49.dreamrift.hotel.RoomKind;
 import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
+import com.windykindy49.dreamrift.hotel.entity.HotelCatEntity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -235,6 +236,8 @@ public final class Untrue {
 
     /** Both say the same, and one lies. Light comes from under the true one. Behind the other hangs a curtain, and behind the curtain are rooms one has been through. */
     public static final class TwoDoors extends RoomKind {
+        /** In how many such rooms of a hundred the cat sits before the doors. */
+        public static int CAT = 60;
         private RoomDoor liar;
 
         @Override
@@ -242,6 +245,9 @@ public final class Untrue {
             Room.Place d = this.room.spot("door2");
             this.liar = this.room.door(d.pos(), d.facing(), RoomDoor.Role.LIAR, this.room.exit.number);
             this.room.exit.glow = true;
+            if (this.room.random.nextInt(100) < CAT) {
+                HotelCatEntity.put(this.room, HotelCatEntity.SITS);
+            }
         }
 
         @Override

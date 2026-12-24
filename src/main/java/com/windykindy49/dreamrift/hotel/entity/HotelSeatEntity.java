@@ -29,6 +29,8 @@ public class HotelSeatEntity extends Entity {
     private static final TrackedData<Integer> FRONT = DataTracker.registerData(HotelSeatEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private BlockPos block = BlockPos.ORIGIN;
     private boolean sat;
+    /** Whoever got in here with the key for crouching held down still holds it: to get out it has to be pressed anew. */
+    private boolean held;
 
     public HotelSeatEntity(EntityType<? extends HotelSeatEntity> type, World world) {
         super(type, world);
@@ -72,6 +74,7 @@ public class HotelSeatEntity extends Entity {
         if (kind == WARDROBE) {
             Furniture.Wardrobe.open(world, pos, false);
         }
+        seat.held = who.isSneaking();
         boolean on = who.startRiding(seat, true);
         if (on && who instanceof PlayerEntity) {
             who.setYaw(front.asRotation());
@@ -95,6 +98,12 @@ public class HotelSeatEntity extends Entity {
 
     public BlockPos block() {
         return this.block;
+    }
+
+    /** Whether the one who sits here does not mean to get up, though they crouch: they have not let go of the key since they came. */
+    public boolean keeps(Entity who) {
+        this.held &= who.isSneaking();
+        return this.held;
     }
 
     @Override

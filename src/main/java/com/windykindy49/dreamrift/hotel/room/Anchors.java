@@ -74,11 +74,7 @@ public final class Anchors {
                 LiftmanEntity e = this.room.spawn(HotelEntities.LIFTMAN, l.floor(), l.facing().asRotation());
                 e.setBodyYaw(l.facing().asRotation());
             }
-            Room.Place c = this.room.spot("cat");
-            if (c != null) {
-                HotelCatEntity cat = this.room.spawn(HotelEntities.CAT, new Vec3d(c.pos().getX() + 0.5, c.pos().getY() + (c.arg().isEmpty() ? 0.0 : Double.parseDouble(c.arg())), c.pos().getZ() + 0.5), c.facing().asRotation());
-                cat.state(HotelCatEntity.SLEEPS);
-            }
+            HotelCatEntity.put(this.room, HotelCatEntity.SLEEPS);
         }
 
         @Override

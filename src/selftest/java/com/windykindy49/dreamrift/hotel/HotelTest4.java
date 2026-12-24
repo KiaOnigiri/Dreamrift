@@ -22,6 +22,7 @@ import com.windykindy49.dreamrift.hotel.entity.PorterEntity;
 import com.windykindy49.dreamrift.hotel.room.Anchors;
 import com.windykindy49.dreamrift.hotel.room.Scares;
 import com.windykindy49.dreamrift.hotel.room.Staff;
+import com.windykindy49.dreamrift.hotel.room.Untrue;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -36,7 +37,7 @@ import net.minecraft.util.math.Vec3d;
 final class HotelTest4 {
     private static HotelBot greta;
     private static Room room;
-    private static int chance, at;
+    private static int chance, cats, at;
     private static BlockPos torn;
     private static PapererEntity paper;
     private static float shook;
@@ -219,7 +220,12 @@ final class HotelTest4 {
         });
         until("it takes one along", 300, () -> greta.lodger().heldBy instanceof CartEntity);
         until("five numbers back", 300, () -> greta.lodger().heldBy == null && greta.room() != null && greta.room() != room && greta.lodger().crossing == null);
-        after(2, () -> check("to number four", greta.lodger().number == 4 && greta.room().number == 4));
+        after(2, () -> {
+            check("one stands behind a curtain, before number four", greta.room().order == 0 && greta.room().lane.from == 4 && greta.lodger().number == 3);
+            greta.door(greta.room(), null);
+        });
+        HotelTests.done(() -> greta, "and goes on from there", 300);
+        after(1, () -> check("to number four", greta.lodger().number == 4 && greta.room().number == 4 && "4".equals(greta.tag())));
 
         // ---- the Paperer
         after(2, () -> enter("bedroom_small"));
@@ -296,12 +302,28 @@ final class HotelTest4 {
         inside("a room with a cat in it", () -> {
             HotelCatEntity cat = find(HotelEntities.CAT);
             check("it sleeps, and the book has a chapter about such rooms", cat != null && cat.state() == HotelCatEntity.SLEEPS && Sonnik.knows(d(greta), "hotel_cozy"));
+            greta.lodger().tremble = 40.0F;
+            greta.touch(cat);
+            check("stroked, it takes fifteen of the tremble, and is in the book", Math.abs(greta.lodger().tremble - 25.0F) < 1.0F && Sonnik.knows(d(greta), "hotel_cat"));
+        });
+        after(30, () -> check("where nothing lies to one it sleeps on", find(HotelEntities.CAT) != null && find(HotelEntities.CAT).state() == HotelCatEntity.SLEEPS));
+        after(2, () -> {
+            cats = Untrue.TwoDoors.CAT;
+            Untrue.TwoDoors.CAT = 100;
+            enter("two_doors");
+        });
+        inside("a room with two doors and a cat before them", () -> {
+            HotelCatEntity cat = find(HotelEntities.CAT);
+            check("it sits and looks at whoever comes in", cat != null && cat.state() == HotelCatEntity.SITS);
             greta.touch(cat);
         });
-        until("stroked, it gets up and goes", 40, () -> find(HotelEntities.CAT).state() != HotelCatEntity.SLEEPS);
-        until("and sits down by the way on", 400, () -> find(HotelEntities.CAT).state() == HotelCatEntity.SITS);
+        until("stroked, it gets up and goes", 40, () -> find(HotelEntities.CAT).state() == HotelCatEntity.WALKS);
+        until("and sits down again", 400, () -> find(HotelEntities.CAT).state() == HotelCatEntity.SITS);
         after(1, () -> {
-            check("right beside the door", room.exit == null || find(HotelEntities.CAT).getPos().distanceTo(Vec3d.ofBottomCenter(room.exit.pos)) < 3.0);
+            RoomDoor liar = ((Untrue.TwoDoors)room.kind).liar();
+            Vec3d cat = find(HotelEntities.CAT).getPos();
+            check("by the door that does not lie", cat.distanceTo(Vec3d.ofBottomCenter(room.exit.pos)) < 2.3 && cat.distanceTo(Vec3d.ofBottomCenter(room.exit.pos)) + 1.0 < cat.distanceTo(Vec3d.ofBottomCenter(liar.pos)));
+            Untrue.TwoDoors.CAT = cats;
             Staff.send(room, "cart", false);
             check("when somebody is on the way it hisses", find(HotelEntities.CAT).state() == HotelCatEntity.HISSES);
         });
@@ -346,7 +368,12 @@ final class HotelTest4 {
             check("the third is not", porter.mood() == PorterEntity.AFFRONTED);
         });
         until("the lift takes the impatient five numbers down", 300, () -> greta.room() != null && greta.room().lane != null && greta.lodger().crossing == null);
-        after(2, () -> check("from the twentieth to the fifteenth", greta.lodger().number == 15));
+        after(2, () -> {
+            check("behind a curtain, before number fifteen", greta.room().order == 0 && greta.room().lane.from == 15 && "*".equals(greta.tag()));
+            greta.door(greta.room(), null);
+        });
+        HotelTests.done(() -> greta, "and that is where one goes on", 300);
+        after(1, () -> check("from the twentieth to the fifteenth", greta.lodger().number == 15 && greta.room().number == 15));
         HotelTests.checkOut(() -> greta);
         after(1, () -> {
             Scares.CHANCE = chance;
@@ -354,10 +381,8 @@ final class HotelTest4 {
             room = null;
         });
         until("the house is taken down after them", 2000, () -> HotelState.of(HotelTests.server).dirty.isEmpty());
-        after(1, () -> {
-            check("and nothing is left of it", HotelTest1.nothingAt(0));
-            Dreamrift.LOG.info("SELFTEST note: the staff has been met");
-        });
+        HotelTest1.gone("and nothing is left of it", 0);
+        after(1, () -> Dreamrift.LOG.info("SELFTEST note: the staff has been met"));
     }
 
     private static boolean lit(BlockPos b) {

@@ -582,6 +582,9 @@ public final class Hotel {
             case HOURGLASS, TIMEOUT, LEFT, ENDED -> Found.Outcome.DAWN;
             default -> Found.Outcome.EVICTED;
         };
+        if (l != null && o != Found.Outcome.EVICTED) {
+            com.windykindy49.dreamrift.hotel.entity.BellhopEntity.handIn(l);
+        }
         int[] tips = {0};
         for (ItemStack stack : Found.settle(p.getInventory(), s != null ? s.id : g.stay(), o, tips)) {
             d.pending.add(stack.writeNbt(new NbtCompound()));
@@ -743,12 +746,12 @@ public final class Hotel {
         return p.isCreative() ? ActionResult.PASS : ActionResult.FAIL;
     }
 
-    /** In the waking world: the card is put under the pillow, and felt for there with an empty hand. */
+    /** In the waking world: the card is put under the pillow, and felt for there with an empty hand; a sign is hung on a door, and a hairpin put into a lock. */
     private static ActionResult pillow(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
-        ItemStack card = player.getStackInHand(hand);
-        if (card.isOf(HotelItems.CARD) && !player.isSpectator() && world.getBlockState(hit.getBlockPos()).getBlock() instanceof BedBlock) {
-            // with the card in hand nobody means to lie down: it goes under the pillow
-            return world.isClient() ? ActionResult.SUCCESS : card.useOnBlock(new net.minecraft.item.ItemUsageContext(player, hand, hit)).isAccepted() ? ActionResult.SUCCESS : ActionResult.FAIL;
+        ItemStack held = player.getStackInHand(hand);
+        if (!player.isSpectator() && meant(held, world, hit.getBlockPos()) && !player.getItemCooldownManager().isCoolingDown(held.getItem())) {
+            // with the card in hand nobody means to lie down, nor to open the door with a sign in it: the thing goes first
+            return world.isClient() ? ActionResult.SUCCESS : held.useOnBlock(new net.minecraft.item.ItemUsageContext(player, hand, hit)).isAccepted() ? ActionResult.SUCCESS : ActionResult.FAIL;
         }
         if (world.isClient() || hand != Hand.MAIN_HAND || !player.isSneaking() || !player.getMainHandStack().isEmpty() || !(player instanceof ServerPlayerEntity p)) {
             return ActionResult.PASS;
@@ -759,6 +762,21 @@ public final class Hotel {
         }
         BlockPos head = st.get(BedBlock.PART) == BedPart.HEAD ? hit.getBlockPos() : hit.getBlockPos().offset(st.get(BedBlock.FACING));
         return fromPillow(p, head) ? ActionResult.SUCCESS : ActionResult.PASS;
+    }
+
+    /** Whether a thing of the hotel is held to something it is meant for, that would otherwise answer to the hand itself: a bed, a door, a lock. */
+    private static boolean meant(ItemStack held, World world, BlockPos pos) {
+        Block b = world.getBlockState(pos).getBlock();
+        if (held.isOf(HotelItems.CARD)) {
+            return b instanceof BedBlock;
+        }
+        if (held.isOf(HotelItems.SIGN)) {
+            // (a door with a sign on it opens as any other)
+            return b instanceof DoorBlock && com.windykindy49.dreamrift.hotel.entity.HotelSignEntity.on(world, HotelDoorBlock.lower(world.getBlockState(pos), pos)) == null;
+        }
+        // (whether there is a lock on a chest is known to the server alone: there an open one is simply opened)
+        return held.isOf(HotelItems.HAIRPIN) && world.getBlockEntity(pos) instanceof net.minecraft.block.entity.LockableContainerBlockEntity c
+            && (world.isClient() || com.windykindy49.dreamrift.hotel.waking.Locks.locked(c));
     }
 
     private static final Map<BlockPos, int[]> STRUCK = new HashMap<>();

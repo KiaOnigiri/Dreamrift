@@ -478,6 +478,7 @@ public final class Stay {
         if (c.then != null) {
             c.then.run();
         }
+        com.windykindy49.dreamrift.hotel.entity.BellhopEntity.along(l);
         HotelNet.wipe(p, HotelNet.CURTAIN, false);
         this.locate(l, p);
     }
@@ -511,7 +512,9 @@ public final class Stay {
                 this.lane(FloorPlan.after(r.number), false);
             }
         }
-        HotelNet.tag(p, r.lane == null && r.number == 0 ? "" : r.lane == null ? "*" : Integer.toString(r.number));
+        // (the lobby has no number, and a landing has a star; so has the passage one leaves it by)
+        boolean from = r.lane == null || r.order == 0;
+        HotelNet.tag(p, from && r.number == 0 ? "" : from ? "*" : Integer.toString(r.number));
         r.kind.entered(l, first);
     }
 

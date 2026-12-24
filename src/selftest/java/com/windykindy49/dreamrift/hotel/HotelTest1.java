@@ -179,7 +179,7 @@ final class HotelTest1 {
             anna.p.removeStatusEffect(ModEffects.WEARINESS);
         });
         until("the lobby is taken down again", 900, () -> HotelState.of(server).dirty.isEmpty());
-        after(1, () -> check("of the lobby nothing is left", nothingAt(0)));
+        gone("of the lobby nothing is left", 0);
         after(1, () -> {
             anna.leaveGame();
             Anchors.Desk.AFFRONTED = 1200;
@@ -218,8 +218,34 @@ final class HotelTest1 {
         return hw().getEntitiesByClass(type, anna.p.getBoundingBox().expand(60.0), e -> !e.isRemoved());
     }
 
+    /** Waits till all of these strips are there, those who may have been left in them too, and looks whether they are empty. */
+    static void gone(String what, int... slots) {
+        until(what + ": all of the ground is there", 400, () -> {
+            boolean all = true;
+            for (int slot : slots) {
+                int x = slot * Stay.STRIP + Stay.LANE / 2;
+                for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) {
+                    for (int cz = -260 >> 4; cz <= 300 >> 4; cz++) {
+                        if (!hw().isChunkLoaded(net.minecraft.util.math.ChunkPos.toLong(cx, cz))) {
+                            Works.hold(hw(), new int[]{cx << 4, 0, cz << 4, cx << 4, 0, cz << 4});
+                            all = false;
+                        }
+                    }
+                }
+            }
+            return all;
+        });
+        after(1, () -> {
+            boolean none = true;
+            for (int slot : slots) {
+                none &= nothingAt(slot);
+            }
+            check(what, none);
+        });
+    }
+
     /** Whether the strip of this company is empty: no block and nobody. */
-    static boolean nothingAt(int slot) {
+    private static boolean nothingAt(int slot) {
         int left = 0;
         int x = slot * Stay.STRIP + Stay.LANE / 2;
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) {

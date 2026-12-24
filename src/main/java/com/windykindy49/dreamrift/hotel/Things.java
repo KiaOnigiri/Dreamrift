@@ -43,6 +43,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 /** What the things of the hotel do. */
@@ -407,10 +408,15 @@ public final class Things {
             return ActionResult.success(world.isClient());
         }
 
+        /** How far off it wakes sleepers, in blocks. */
+        public static double HEARD = 16.0;
+
         /** The price of it: everybody asleep within sixteen blocks wakes, and whatever listens hears. */
         public static void loud(net.minecraft.server.world.ServerWorld world, BlockPos pos) {
             world.playSound(null, pos, HotelSounds.HAIRPIN, SoundCategory.PLAYERS, 1.6F, 1.0F);
-            com.windykindy49.dreamrift.core.Slumber.noise(world, pos, 16.0);
+            for (Entity e : world.getOtherEntities(null, new Box(pos).expand(HEARD), e -> e.squaredDistanceTo(pos.toCenterPos()) <= HEARD * HEARD && com.windykindy49.dreamrift.core.Slumber.sleeps(e))) {
+                com.windykindy49.dreamrift.core.Slumber.rouse(e);
+            }
             world.emitGameEvent(null, net.minecraft.world.event.GameEvent.BLOCK_OPEN, pos);
         }
     }

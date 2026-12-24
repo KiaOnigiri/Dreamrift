@@ -174,7 +174,19 @@ public class HotelCatEntity extends HotelStaff {
         }
     }
 
-    /** Whether there is a cat asleep in this room. */
+    /** Puts the cat where the plan of a room has a place for it, asleep or awake. */
+    public static HotelCatEntity put(Room r, int state) {
+        Room.Place c = r.spot("cat");
+        if (c == null) {
+            return null;
+        }
+        double up = c.arg().isEmpty() ? 0.0 : Double.parseDouble(c.arg());
+        HotelCatEntity cat = r.spawn(com.windykindy49.dreamrift.hotel.HotelEntities.CAT, c.floor().add(0.0, up, 0.0), c.facing().asRotation());
+        cat.state(state);
+        return cat;
+    }
+
+    /** Whether there is a cat in this room. */
     public static HotelCatEntity in(Room r) {
         for (HotelCatEntity c : r.world().getEntitiesByClass(HotelCatEntity.class, r.space(), c -> c.isAlive())) {
             return c;

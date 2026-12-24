@@ -2,7 +2,6 @@ package com.windykindy49.dreamrift.hotel.room;
 
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
-import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Lodger;
@@ -22,7 +21,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 
 /** Rooms where nothing is untrue, though in some of them something is going on. */
 public final class Quiet {
@@ -55,11 +53,7 @@ public final class Quiet {
 
         @Override
         protected void built() {
-            Room.Place c = this.room.spot("cat");
-            if (c != null) {
-                HotelCatEntity cat = this.room.spawn(HotelEntities.CAT, new Vec3d(c.pos().getX() + 0.5, c.pos().getY() + (c.arg().isEmpty() ? 0.0 : Double.parseDouble(c.arg())), c.pos().getZ() + 0.5), c.facing().asRotation());
-                cat.state(HotelCatEntity.SLEEPS);
-            }
+            HotelCatEntity.put(this.room, HotelCatEntity.SLEEPS);
         }
 
         @Override

@@ -88,6 +88,6 @@ final class HotelTest3 {
             vera.leaveGame();
         });
         until("the house is taken down", 2000, () -> HotelState.of(HotelTests.server).dirty.isEmpty());
-        after(1, () -> check("and nothing is left of it", HotelTest1.nothingAt(0)));
+        HotelTest1.gone("and nothing is left of it", 0);
     }
 }

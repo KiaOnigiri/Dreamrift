@@ -365,7 +365,7 @@ final class HotelTest5 {
             karl.leaveGame();
         });
         until("all houses are taken down", 2400, () -> HotelState.of(server).dirty.isEmpty());
-        after(1, () -> check("and nothing is left of any", HotelTest1.nothingAt(0) && HotelTest1.nothingAt(1)));
+        HotelTest1.gone("and nothing is left of any", 0, 1);
     }
 
     private static HotelBot lena;

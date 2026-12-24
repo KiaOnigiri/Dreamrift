@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.hotel.Cloakroom;
 import com.windykindy49.dreamrift.hotel.Found;
 import com.windykindy49.dreamrift.hotel.Hotel;
+import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
 import com.windykindy49.dreamrift.hotel.HotelItems;
 import com.windykindy49.dreamrift.hotel.HotelScreens;
@@ -192,7 +193,9 @@ public class BellhopEntity extends HotelStaff {
             }
             case CARRIES -> this.carry(p);
             case POINTS -> {
-                if (this.shows == null || this.since > 160) {
+                Lodger l = Stay.lodger(p);
+                // (whoever goes on without looking is not waited for)
+                if (this.shows == null || this.since > 160 || l != null && l.room != null && l.room != this.shownIn) {
                     this.state(CARRIES);
                 } else {
                     Vec3d at = this.shows.toCenterPos();
@@ -279,11 +282,43 @@ public class BellhopEntity extends HotelStaff {
 
     // ---- carrying
 
+    private static List<? extends BellhopEntity> of(Lodger l) {
+        return l.stay.world.getEntitiesByType(HotelEntities.BELLHOP, e -> e.isAlive() && l.id.equals(e.guest) && (e.state() == CARRIES || e.state() == POINTS));
+    }
+
+    /** A guest has been taken from one place to quite another: whoever carries for them comes out of the same curtain. */
+    public static void along(Lodger l) {
+        ServerPlayerEntity p = l.player();
+        for (BellhopEntity b : of(l)) {
+            b.state(CARRIES);
+            b.beside(p);
+        }
+    }
+
+    /** The guest leaves the hotel in good order: what is being carried for them goes to the cloakroom first. */
+    public static void handIn(Lodger l) {
+        ServerPlayerEntity p = l.player();
+        for (BellhopEntity b : of(l)) {
+            b.setDown(p);
+            b.vanish();
+        }
+    }
+
     private void carry(ServerPlayerEntity p) {
         Lodger l = Stay.lodger(p);
         Room r = l == null ? null : l.room;
         if (r != null && r.lane == null) {
-            // a landing: he sets everything down in the cloakroom
+            // the lobby or a landing: he runs up to the desk and sets everything down in the cloakroom behind it
+            Room.Place desk = r.spot("porter");
+            Vec3d at = desk == null ? p.getPos() : Vec3d.ofBottomCenter(desk.pos().offset(desk.facing(), 3));
+            if (this.squaredDistanceTo(at) > 3.0 && this.since < 200) {
+                this.go(at, 1.35);
+                return;
+            }
+            this.getNavigation().stop();
+            if (desk != null) {
+                this.face(desk.floor(), 180.0F);
+            }
             this.setDown(p);
             this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
             this.state(BOWS);

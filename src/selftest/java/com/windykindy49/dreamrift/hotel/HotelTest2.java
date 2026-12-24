@@ -72,9 +72,7 @@ final class HotelTest2 {
             boris.p.removeStatusEffect(ModEffects.WEARINESS);
         });
         until("the whole hotel is taken down", 2000, () -> HotelState.of(server).dirty.isEmpty());
-        after(1, () -> {
-            check("nothing is left of it", HotelTest1.nothingAt(0));
-            boris.leaveGame();
-        });
+        HotelTest1.gone("nothing is left of it", 0);
+        after(1, () -> boris.leaveGame());
     }
 }
