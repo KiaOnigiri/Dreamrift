@@ -126,6 +126,16 @@ public final class Tent {
         return new double[]{n[0] + (x - n[0]) * far, n[1] + (z - n[1]) * far};
     }
 
+    /** Which spot of the blanket is here, {@code y} high, as if it lay spread out flat: x and z. Down its sides that is as far from the edge as the cloth is long. */
+    public double[] spot(double x, double z, double y) {
+        double[] n = this.near(x, z);
+        if (n[2] <= 0.0) {
+            return new double[]{x, z};
+        }
+        double far = Math.hypot(n[2], this.taut(n[0], n[1]) - y) / n[2];
+        return new double[]{n[0] + (x - n[0]) * far, n[1] + (z - n[1]) * far};
+    }
+
     /** Whether one who stands here is under it. */
     public boolean covers(double x, double z) {
         return this.near(x, z)[2] < 1.15 && this.high(x, z) > 0.8;

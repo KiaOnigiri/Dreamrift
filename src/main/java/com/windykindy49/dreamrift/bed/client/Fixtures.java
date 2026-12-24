@@ -268,12 +268,13 @@ final class Fixtures {
                     k[2] = (float)foot[1];
                 }
             }
-            // how far along the cloth each knot is, from the middle outwards, so that the patches keep their size where it falls steeply
-            for (int j = 0; j < n.deep; j++) {
-                run(n, j * n.wide, 1, n.wide, 3);
-            }
-            for (int i = 0; i < n.wide; i++) {
-                run(n, i, n.wide, n.deep, 4);
+            // which spot of the cloth each knot is, so that the patches keep their size and their squares where it falls steeply
+            for (float[] k : n.knots) {
+                if (k[1] >= 0.0F) {
+                    double[] spot = t.spot(k[0], k[2], k[1]);
+                    k[3] = (float)spot[0];
+                    k[4] = (float)spot[1];
+                }
             }
             for (int j = 0; j < n.deep; j++) {
                 for (int i = 0; i < n.wide; i++) {
@@ -292,22 +293,6 @@ final class Fixtures {
         private static float high(Net n, int i, int j, float else_) {
             float h = i < 0 || j < 0 || i >= n.wide || j >= n.deep ? -1.0F : n.knots[j * n.wide + i][1];
             return h < 0.0F ? else_ : h;
-        }
-
-        private static void run(Net n, int from, int by, int many, int into) {
-            int mid = many / 2, along = into == 3 ? 0 : 2;
-            for (int way = -1; way <= 1; way += 2) {
-                double s = 0.0;
-                float was = Math.max(0.0F, n.knots[from + mid * by][1]), at = n.knots[from + mid * by][along];
-                for (int k = mid; k >= 0 && k < many; k += way) {
-                    float[] p = n.knots[from + k * by];
-                    float h = Math.max(0.0F, p[1]);
-                    s += Math.hypot(p[along] - at, h - was);
-                    p[into] = (float)(s * way);
-                    was = h;
-                    at = p[along];
-                }
-            }
         }
 
         @Override
