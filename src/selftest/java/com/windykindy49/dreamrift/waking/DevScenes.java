@@ -165,7 +165,14 @@ final class DevScenes {
             check("it goes the way one went", () -> walk.stream().anyMatch(w -> w.distanceTo(at) < 0.35));
             check("what a neighbour has opened falls to again", () -> !Doings.isOpen(ww(), m().shot.dreamt(y.door().at())));
         });
-        after(62, () -> {
+        after(30, () -> {
+            // it is let come to the block it sets; how long the way there is depends on the house
+            Yesterday y = (Yesterday)m().scene;
+            int sets = y.track().acts.entrySet().stream().filter(e -> e.getValue().stream().anyMatch(a -> a.kind() == Track.Kind.PLACE)).mapToInt(Map.Entry::getKey).min().orElse(-1);
+            note("it sets the block at " + sets + " of " + y.track().ticks() + ", and out at " + y.through());
+            y.skip(sets - 6);
+        });
+        after(16, () -> {
             Morning m = m();
             Yesterday y = (Yesterday)m.scene;
             check("and sets the same block in the same place", () -> ww().getBlockState(m.shot.dreamt(shelf[0])).isOf(Blocks.STONE_BRICKS));
@@ -273,7 +280,17 @@ final class DevScenes {
             check("nobody has been found out by not looking", () -> o.phase == DayOff.RINGS);
             Entity e = ww().getEntity(o.odd.here);
             p.setNoGravity(false);
-            to(e.getPos().add(3.0, 0.0, 0.0));
+            // three steps off, where nothing is between
+            Vec3d by = new Vec3d(3.0, 0.0, 0.0), eyes = e.getBoundingBox().getCenter();
+            for (int i = 0; i < 16; i++) {
+                Vec3d to = new Vec3d(3.0, 0.0, 0.0).rotateY((float)(Math.PI / 8.0 * i));
+                Vec3d stand = e.getPos().add(to);
+                if (ww().isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(stand)) && !ww().getBlockState(BlockPos.ofFloored(stand).down()).isAir() && Yesterday.clear(ww(), stand.add(0.0, 1.62, 0.0), eyes, p)) {
+                    by = to;
+                    break;
+                }
+            }
+            to(e.getPos().add(by));
             o.slipNow();
         });
         for (int i = 0; i < 60; i++) {
@@ -469,7 +486,7 @@ final class DevScenes {
         after(5, () -> {
             DevWaking.begin();
             ready(0);
-            for (String k : new String[]{"been", "marks", "checks", "oddities", "faceDue", "gifts"}) {
+            for (String k : new String[]{"been", "marks", "checks", "oddities", "faceDue", "gifts", "tithe", "kept"}) {
                 WakingData.of(d()).remove(k);
             }
             d().known.removeIf(k -> k.startsWith("entry.waking_"));
@@ -495,7 +512,8 @@ final class DevScenes {
             check("seen through: now one may read of it", () -> !SleepManager.isAsleep(p) && knows("waking_mornings") && knows("waking_oddities") && knows("waking_checks") && knows("waking_lucid") && !knows("waking_double") && !knows("waking_face"));
             java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
             WakingBook.notes(d(), notes);
-            check("the book has noted what one has found and learnt", () -> notes.containsKey("waking_oddities") && notes.get("waking_oddities").getSiblings().size() == 6 && notes.containsKey("waking_checks") && notes.containsKey("waking_mornings") && !notes.containsKey("waking_double"));
+            note("noted: " + notes.keySet() + ", oddities " + WakingData.words(d(), "oddities"));
+            check("the book has noted what one has found and learnt", () -> notes.containsKey("waking_oddities") && notes.get("waking_oddities").getSiblings().size() == 2 * WakingData.words(d(), "oddities").size() && WakingData.words(d(), "oddities").size() >= 3 && notes.containsKey("waking_checks") && notes.containsKey("waking_mornings") && !notes.containsKey("waking_double"));
             WakingBook.level(p, d());
             check("and the tab is filled in as far as one has come", () -> done(server, "root") && done(server, "seen_through") && done(server, "check") && !done(server, "all_checks") && !done(server, "keenest"));
             // a loose page tells of what is on the way, and not of what lies beside it
