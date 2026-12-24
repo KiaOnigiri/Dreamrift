@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:waking_coin"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.waking.root.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.waking.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "dreamrift:textures/misc/waking_tab.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -207,9 +207,13 @@ final class DevSelfTest5i {
             }
             // ---- a stretch of the plane reached for the first time
             starsBefore = Stars.stars(d());
-            bank = PlaneField.nearestStream(1250, 40, 300);
-            if (bank == null) {
-                bank = PlaneField.nearestStream(-1250, 40, 300);
+            // (where there is a current: in a quiet backwater a stream carries nobody, and no nightmare hunts whoever stands in one)
+            bank = null;
+            for (int[] by : new int[][]{{1250, 40}, {-1250, 40}, {40, 1250}, {40, -1250}, {1250, 400}, {-1250, 400}}) {
+                BlockPos b = bank == null ? PlaneField.nearestStream(by[0], by[1], 300) : null;
+                if (b != null && PlaneField.zone(b.getX(), b.getZ()) == 1 && PlaneField.backwaterNear(b.getX(), b.getZ(), 26.0) == null && PlaneField.flow(b.getX() + 0.5, b.getZ() + 0.5).lengthSquared() > 1.0E-6) {
+                    bank = b;
+                }
             }
             check("there is a stream in the middle reaches to stand on", bank != null && PlaneField.zone(bank.getX(), bank.getZ()) == 1);
             if (bank == null) {

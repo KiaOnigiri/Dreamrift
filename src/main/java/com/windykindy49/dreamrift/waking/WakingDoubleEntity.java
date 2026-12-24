@@ -1,0 +1,365 @@
+package com.windykindy49.dreamrift.waking;
+
+import com.windykindy49.dreamrift.registry.ModParticles;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+/**
+ * Somebody with one's own face. He wears what one wears and is called what one is called, but for two letters. He does what one has done, and nothing
+ * one has never done. What he is about at any time is in his {@link Mind}; by himself he only stands there. He holds everything in the other hand, as
+ * one's reflection does. The same shape, without a mind of its own, is left where a mask of him is thrown ({@link SecondFace}).
+ */
+public class WakingDoubleEntity extends PathAwareEntity {
+    /** What goes on in him. On the server only. */
+    interface Mind {
+        void tick(WakingDoubleEntity self, ServerWorld world);
+
+        /** Whether a blow does anything to him at all. */
+        default boolean strikes(WakingDoubleEntity self, DamageSource source, float amount) {
+            return false;
+        }
+
+        /** He has been struck down. */
+        default void fell(WakingDoubleEntity self) {
+        }
+    }
+
+    private static final TrackedData<Optional<UUID>> WHO = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    private static final TrackedData<String> NAME = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.STRING);
+    /** Which parts of the skin are worn over the others: as its owner wears them. */
+    private static final TrackedData<Byte> PARTS = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.BYTE);
+    Mind mind;
+    /** Whether it can be walked into, as a person can. */
+    private boolean body;
+    private double walked;
+
+    public WakingDoubleEntity(EntityType<? extends WakingDoubleEntity> type, World world) {
+        super(type, world);
+        this.setPersistent();
+    }
+
+    public static DefaultAttributeContainer.Builder attributes() {
+        return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0)
+            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 64.0);
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.startTracking(WHO, Optional.empty());
+        this.dataTracker.startTracking(NAME, "");
+        this.dataTracker.startTracking(PARTS, (byte)127);
+    }
+
+    // ------------------------------------------------------------------------------------------------ whose face it is
+
+    /** Makes him in the image of this player as they are now: the skin, the other hand, what they wear and hold; the name with two letters changed about. */
+    static WakingDoubleEntity of(ServerPlayerEntity player, ServerWorld world, Mind mind) {
+        WakingDoubleEntity self = WakingThings.DOUBLE.create(world);
+        self.dataTracker.set(WHO, Optional.of(player.getUuid()));
+        self.dataTracker.set(NAME, player.getGameProfile().getName());
+        self.dataTracker.set(PARTS, player.getDataTracker().get(PARTS_OF_PLAYER));
+        self.mind = mind;
+        self.setLeftHanded(player.getMainArm() == Arm.RIGHT);
+        self.setCustomName(Text.literal(called(player)));
+        self.setCustomNameVisible(true);
+        self.wear(player);
+        self.setAiDisabled(true);
+        self.setInvulnerable(true);
+        self.setNoGravity(true);
+        return self;
+    }
+
+    private static final TrackedData<Byte> PARTS_OF_PLAYER = PlayerParts.key();
+
+    /** What he is called: always the same for the same player, so that one can come to know it. */
+    static String called(ServerPlayerEntity player) {
+        return Oddities.swapped(player.getGameProfile().getName(), new java.util.Random(player.getUuid().getLeastSignificantBits()));
+    }
+
+    /** Puts on copies of what the player wears and holds now: the look of it, not the thing. */
+    void wear(ServerPlayerEntity player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            this.equipStack(slot, copy(player.getEquippedStack(slot)));
+            this.setEquipmentDropChance(slot, 0.0F);
+        }
+    }
+
+    /** A thing as it looks: what it is, how it shines, how it is dyed and trimmed, and what it is enchanted with; not what is kept in it. */
+    static ItemStack copy(ItemStack of) {
+        if (of.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = new ItemStack(of.getItem());
+        NbtCompound from = of.getNbt();
+        if (from != null) {
+            for (String key : new String[]{"Enchantments", "Trim", "CustomModelData", "SkullOwner", "Potion", "BlockEntityTag"}) {
+                NbtElement e = from.get(key);
+                if (e == null) {
+                    continue;
+                }
+                if (key.equals("BlockEntityTag")) {
+                    // of a shield its pattern; of a box what is in it is nobody's to see
+                    NbtCompound was = from.getCompound(key), pattern = new NbtCompound();
+                    for (String k : new String[]{"Patterns", "Base", "id"}) {
+                        if (was.contains(k)) {
+                            pattern.put(k, was.get(k).copy());
+                        }
+                    }
+                    if (!pattern.isEmpty() && was.contains("Patterns")) {
+                        copy.getOrCreateNbt().put(key, pattern);
+                    }
+                } else {
+                    copy.getOrCreateNbt().put(key, e.copy());
+                }
+            }
+            if (from.getCompound("display").contains("color")) {
+                copy.getOrCreateSubNbt("display").putInt("color", from.getCompound("display").getInt("color"));
+            }
+        }
+        if (copy.isDamageable()) {
+            copy.getOrCreateNbt().putBoolean("Unbreakable", true);
+        }
+        return copy;
+    }
+
+    public UUID who() {
+        return this.dataTracker.get(WHO).orElse(null);
+    }
+
+    public String whoName() {
+        return this.dataTracker.get(NAME);
+    }
+
+    public boolean part(int bit) {
+        return (this.dataTracker.get(PARTS) & bit) != 0;
+    }
+
+    /** From here on he goes about on his own feet, is as heavy as anybody and can be struck. */
+    void alive() {
+        this.setAiDisabled(false);
+        this.setInvulnerable(false);
+        this.setNoGravity(false);
+        this.body = true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ what he does
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld() instanceof ServerWorld world) {
+            if (this.mind != null) {
+                this.mind.tick(this, world);
+            } else if (this.age > 40) {
+                // a face nobody has in mind any more
+                this.discard();
+            }
+        }
+    }
+
+    @Override
+    public void tickMovement() {
+        this.tickHandSwing();
+        super.tickMovement();
+    }
+
+    /** He is here now, looking there. For minds that carry him along instead of letting him walk. */
+    void at(Vec3d pos, float yaw, float pitch) {
+        double dx = pos.x - this.getX(), dz = pos.z - this.getZ();
+        this.setPosition(pos.x, pos.y, pos.z);
+        this.look(yaw, pitch);
+        this.setBodyYaw(yaw);
+        this.setOnGround(true);
+        this.walked += Math.sqrt(dx * dx + dz * dz);
+    }
+
+    void look(float yaw, float pitch) {
+        this.setYaw(yaw);
+        this.setHeadYaw(yaw);
+        this.setPitch(pitch);
+    }
+
+    /** Turns to look at this spot, no faster than so many degrees at a time. */
+    void face(Vec3d at, float most) {
+        double dx = at.x - this.getX(), dy = at.y - this.getEyeY(), dz = at.z - this.getZ();
+        float yaw = (float)(MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F, pitch = (float)(-MathHelper.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI);
+        float y = this.getYaw() + MathHelper.clamp(MathHelper.wrapDegrees(yaw - this.getYaw()), -most, most);
+        this.look(y, this.getPitch() + MathHelper.clamp(pitch - this.getPitch(), -most, most));
+    }
+
+    void crouch(boolean yes) {
+        if (yes != this.isSneaking()) {
+            this.setSneaking(yes);
+            this.setPose(yes ? EntityPose.CROUCHING : EntityPose.STANDING);
+        }
+    }
+
+    /** The sound of a step on what lies under this spot; heard where it is made, which need not be where he is. */
+    void step(Vec3d at, float volume) {
+        BlockPos under = BlockPos.ofFloored(at.x, at.y - 0.2, at.z);
+        BlockState st = this.getWorld().getBlockState(under);
+        if (!st.isAir()) {
+            BlockSoundGroup g = st.getSoundGroup();
+            this.getWorld().playSound(null, at.x, at.y, at.z, g.getStepSound(), SoundCategory.PLAYERS, g.getVolume() * volume, g.getPitch());
+        }
+    }
+
+    /** How far he has been carried since the last time this was asked. */
+    double walked() {
+        double w = this.walked;
+        this.walked = 0.0;
+        return w;
+    }
+
+    /** He is not there any more: what he was sewn of comes undone. */
+    void apart() {
+        if (this.getWorld() instanceof ServerWorld world && !this.isRemoved()) {
+            world.spawnParticles(WakingThings.STITCH_PARTICLE, this.getX(), this.getY() + 0.95, this.getZ(), 26, 0.28, 0.55, 0.28, 0.0);
+            world.spawnParticles(ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.25, 0.5, 0.25, 0.015);
+            world.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), WakingThings.STITCH, SoundCategory.NEUTRAL, 0.7F, 0.6F);
+        }
+        this.discard();
+    }
+
+    // ------------------------------------------------------------------------------------------------ blows
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        if (source.isOf(DamageTypes.OUT_OF_WORLD) || source.isOf(DamageTypes.GENERIC_KILL)) {
+            this.discard();
+            return true;
+        }
+        return !this.getWorld().isClient() && this.mind != null && this.mind.strikes(this, source, amount) && super.damage(source, amount);
+    }
+
+    @Override
+    public void onDeath(DamageSource source) {
+        // he does not lie down and die: he comes apart
+        if (this.mind != null) {
+            this.mind.fell(this);
+        }
+        this.apart();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.ENTITY_PLAYER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return null;
+    }
+
+    /** Half a tone lower than one's own voice. */
+    @Override
+    public float getSoundPitch() {
+        return super.getSoundPitch() * 0.944F;
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.PLAYERS;
+    }
+
+    // ------------------------------------------------------------------------------------------------ what he is not
+
+    @Override
+    public boolean shouldSave() {
+        return false;
+    }
+
+    @Override
+    public boolean cannotDespawn() {
+        return true;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return this.body;
+    }
+
+    @Override
+    protected void pushAway(Entity entity) {
+        if (this.body) {
+            super.pushAway(entity);
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return false;
+    }
+
+    @Override
+    protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean allowDrops) {
+    }
+
+    @Override
+    public boolean canPickUpLoot() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashedBy(PlayerEntity player) {
+        return false;
+    }
+
+    @Override
+    public boolean canUsePortals() {
+        return false;
+    }
+
+    @Override
+    protected float getActiveEyeHeight(EntityPose pose, net.minecraft.entity.EntityDimensions dimensions) {
+        return pose == EntityPose.CROUCHING ? 1.27F : 1.62F;
+    }
+
+    @Override
+    public double getHeightOffset() {
+        return -0.35;
+    }
+
+    /** One with a face is known at once, however far; nobody mistakes him for a beast. */
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return super.canTarget(target) && !(target instanceof WakingDoubleEntity);
+    }
+
+    void swing() {
+        this.swingHand(Hand.MAIN_HAND);
+    }
+}

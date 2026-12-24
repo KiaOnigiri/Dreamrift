@@ -696,7 +696,20 @@ public class BookScreen extends Screen {
         return hint;
     }
 
+    /** How far the other hand leans, and which way: against the way one writes oneself. Its ink is that of the thread. */
+    private static final org.joml.Matrix4f LEANS = new org.joml.Matrix4f().m10(0.2F);
+    private static final int OTHER = 0x74293B;
+
     private void renderLine(DrawContext context, int mouseX, int mouseY, int px, int py, BookText.Line line, int color) {
+        if (line.other()) {
+            context.getMatrices().push();
+            context.getMatrices().translate(px, py + 7.0F, 0.0F);
+            context.getMatrices().multiplyPositionMatrix(LEANS);
+            context.getMatrices().translate(-px, -py - 7.0F, 0.0F);
+            this.renderLine(context, mouseX, mouseY, px, py, new BookText.Line(line.segs(), line.height(), line.heading()), OTHER);
+            context.getMatrices().pop();
+            return;
+        }
         for (BookText.Seg seg : line.segs()) {
             int sx = px + seg.x();
             if (seg.link() != null) {

@@ -179,7 +179,6 @@ for _k, _en, _ru in [
     t(f'subtitles.{M}.{_k}', _en, _ru)
 
 # ---- what the dream book itself says of the log
-t(f'screen.{M}.book.apart', 'Optional', 'Дополнительно')
 t(f'screen.{M}.book.deep_holes', 'Some words are missing: this entry was made when memory was low. Repeat the discovery with at least 80%% of memory to restore the page.', 'Часть слов отсутствует: запись сделана при низкой памяти. Чтобы восстановить страницу, повторите открытие, когда памяти не меньше 80%%.')
 
 # ---- in the mods that show recipes

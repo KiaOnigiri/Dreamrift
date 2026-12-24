@@ -28,13 +28,14 @@ public final class Deeds {
         });
     }
 
-    /** A chapter has opened for this dreamer. */
-    public static void learned(ServerPlayerEntity player, String entry) {
-        if (real(player)) {
-            grant(player, entry);
-            Dreamer d = DreamerState.of(player);
-            counted(player, d);
+    /** A chapter has opened for this dreamer. Whether the game has told of it itself, by an advancement of the same name. */
+    public static boolean learned(ServerPlayerEntity player, String entry) {
+        if (!real(player)) {
+            return false;
         }
+        boolean told = grant(player, entry);
+        counted(player, DreamerState.of(player));
+        return told;
     }
 
     /** One who is not there to be told has no tab to fill. */
@@ -80,18 +81,19 @@ public final class Deeds {
         }
     }
 
-    /** Marks a deed done, if there is such a deed and it is not done yet. */
-    private static void grant(ServerPlayerEntity player, String id) {
+    /** Marks a deed done, if there is such a deed and it is not done yet; whether it did. */
+    private static boolean grant(ServerPlayerEntity player, String id) {
         Advancement deed = player.getServer().getAdvancementLoader().get(Dreamrift.id("deeds/" + id));
         if (deed == null) {
-            return;
+            return false;
         }
         AdvancementProgress progress = player.getAdvancementTracker().getProgress(deed);
         if (progress.isDone()) {
-            return;
+            return false;
         }
         for (String criterion : progress.getUnobtainedCriteria()) {
             player.getAdvancementTracker().grantCriterion(deed, criterion);
         }
+        return true;
     }
 }

@@ -272,6 +272,10 @@ public final class DevSelfTest {
     }
 
     public static void init() {
+        if (System.getProperty("dreamrift.waking.shots") != null) {
+            // pictures of false awakenings are staged by their own script (waking/DevWakingShots)
+            return;
+        }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
             net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(DevPlaneMap::run);
             return;
@@ -319,8 +323,46 @@ public final class DevSelfTest {
 
     /** What belongs to the chapters beside the way: each counts its own. */
     static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
-    /** The same of what is named by the chapter itself: its numbers ("deep.domes") and its part of the book ("deep"). */
-    static final String CHAPTER = "(hotel|waking|deep|bed)([._].*)?";
+
+    /** Only the sittings of a large chapter, without those of the mod itself: a player, a piece of ground kept awake, and to work. */
+    private static void quick(MinecraftServer server) {
+        ow = server.getOverworld();
+        ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
+        ow.getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+        com.windykindy49.dreamrift.plane.Nights.forced = 0;
+        com.windykindy49.dreamrift.plane.Fair.forced = 0;
+        com.windykindy49.dreamrift.plane.Ruins.paused = true;
+        com.windykindy49.dreamrift.core.Invasion.paused = true;
+        com.windykindy49.dreamrift.plane.Bottles.quiet = true;
+        com.windykindy49.dreamrift.core.Inner.forced = 0;
+        for (int cz = -4; cz <= 3; cz++) {
+            for (int cx = -4; cx <= 3; cx++) {
+                ow.setChunkForced(cx, cz, true);
+                com.windykindy49.dreamrift.plane.Plane.world(server).setChunkForced(cx, cz, true);
+            }
+        }
+        for (int cz = -1; cz <= 1; cz++) {
+            for (int cx = -1; cx <= 1; cx++) {
+                ow.getChunk(cx, cz);
+            }
+        }
+        Y = ow.getTopY(Heightmap.Type.WORLD_SURFACE, 0, 0);
+        home = new BlockPos(0, Y, 0);
+        Dreamrift.LOG.info("SELFTEST note: the seed of this world is " + ow.getSeed());
+        after(1, () -> {
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                check("mixin audit", true);
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("audit", e);
+                check("mixin audit", false);
+            }
+            p = fake(server, "Dreamer");
+            p.teleport(ow, 0.5, Y, 0.5, 0.0F, 0.0F);
+        });
+        DevWakingDoor.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        after(5, () -> done = true);
+    }
 
     private static void script(MinecraftServer server) {
         // the number of the world, so that a run that went wrong can be laid again: SEED=<number> test.sh
@@ -336,6 +378,8 @@ public final class DevSelfTest {
         com.windykindy49.dreamrift.plane.Bottles.quiet = true;
         // nor has any creature's dream a second rift
         com.windykindy49.dreamrift.core.Inner.forced = 0;
+        // nor is a night a nightmare by chance: one in sixteen is, once a dreamer has slept their fill twice, and whatever was to be done in that dream could not be
+        com.windykindy49.dreamrift.core.Nightmares.quiet = true;
         // the script's player sends no steps, so the world does not wake around it when it is moved: the places it will work in are kept awake
         // (the first of them is about its bed, at the middle of the world: the world's own spawn, which would keep that awake, lies now and then too far off)
         for (int[] r : new int[][]{{-3, -3, 3, 3}, {11, 11, 26, 22}, {67, 67, 70, 70}, {74, 74, 80, 80}}) {
@@ -867,7 +911,9 @@ public final class DevSelfTest {
             undead = EntityType.ZOMBIE.create(ow);
             undead.refreshPositionAndAngles(home.getX() + 4.5, Y, home.getZ() + 0.5, 0.0F, 0.0F);
             undead.setPersistent();
-            // under a roof: by day the sun would set it alight, and nothing sleeps through that
+            // under a roof: by day the sun would set it alight, and nothing sleeps through that (the light under a roof changes a tick or two after the roof is put there, and
+            // in that tick one in twenty-five was alight already: so the fire does nothing to it either)
+            undead.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE, 6000, 0, false, false));
             ow.setBlockState(BlockPos.ofFloored(home.getX() + 4.5, Y + 3, home.getZ() + 0.5), Blocks.STONE.getDefaultState());
             ow.spawnEntity(undead);
             Slumber.sleep(undead, 6000);
@@ -889,6 +935,8 @@ public final class DevSelfTest {
         // the whole run has grown long: -Ddreamrift.selftest.skip=3,3b,4 leaves parts of it out, so that it can be gone through in two sittings
         // (the world is laid anew for every sitting, by chance unless a seed is given: with this line a sitting that failed can be laid again)
         Dreamrift.LOG.info("SELFTEST note: the seed of this world is " + server.getOverworld().getSeed());
+        // (and out of which jar all this comes: with two of them in the folder of mods it is anybody's guess)
+        Dreamrift.LOG.info("SELFTEST note: the mod is " + net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Dreamrift.ID).map(m -> m.getOrigin().getPaths().toString()).orElse("?"));
         java.util.Set<String> skip = java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(","));
         if (!skip.contains("3")) {
             DevSelfTest3.script(server);
@@ -954,6 +1002,7 @@ public final class DevSelfTest {
         if (!skip.contains("5w")) {
             DevSelfTest5w.script(server);
         }
+        DevWakingDoor.script(server, skip);
         DevDeepDoor.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
@@ -1035,6 +1084,8 @@ public final class DevSelfTest {
         if (t == 30) {
             if (DevDeepDoor.only()) {
                 DevDeepDoor.quick(server);
+            } else if ("waking".equals(System.getProperty("dreamrift.selftest"))) {
+                quick(server);
             } else {
                 script(server);
             }

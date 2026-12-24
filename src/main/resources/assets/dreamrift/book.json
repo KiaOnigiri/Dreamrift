@@ -69,6 +69,11 @@
       "icon": "dreamrift:moon_compass"
     },
     {
+      "id": "waking",
+      "icon": "dreamrift:waking_coin",
+      "apart": true
+    },
+    {
       "id": "deep",
       "icon": "dreamrift:deep_buoy",
       "apart": true
@@ -5761,6 +5766,234 @@
         }
       ],
       "items": []
+    },
+    {
+      "id": "waking_coin",
+      "cat": "waking",
+      "icon": "dreamrift:waking_coin",
+      "title": "sonnik.dreamrift.waking_coin.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_coin.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_coin.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_coin.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_coin.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_coin.5"
+        }
+      ],
+      "items": [
+        "dreamrift:waking_coin"
+      ]
+    },
+    {
+      "id": "waking_mornings",
+      "cat": "waking",
+      "icon": "minecraft:clock",
+      "title": "sonnik.dreamrift.waking_mornings.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_mornings.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_mornings.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_mornings.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_mornings.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_plain",
+      "cat": "waking",
+      "icon": "minecraft:oak_door",
+      "title": "sonnik.dreamrift.waking_plain.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_plain.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_plain.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_plain.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_day_off",
+      "cat": "waking",
+      "icon": "minecraft:egg",
+      "title": "sonnik.dreamrift.waking_day_off.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_day_off.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_day_off.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_day_off.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_yesterday",
+      "cat": "waking",
+      "icon": "minecraft:leather_boots",
+      "title": "sonnik.dreamrift.waking_yesterday.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_yesterday.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_yesterday.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_yesterday.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_inside_out",
+      "cat": "waking",
+      "icon": "minecraft:painting",
+      "title": "sonnik.dreamrift.waking_inside_out.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_inside_out.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_inside_out.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_oddities",
+      "cat": "waking",
+      "icon": "minecraft:spyglass",
+      "title": "sonnik.dreamrift.waking_oddities.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_oddities.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_checks",
+      "cat": "waking",
+      "icon": "minecraft:lever",
+      "title": "sonnik.dreamrift.waking_checks.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_checks.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_checks.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_lucid",
+      "cat": "waking",
+      "icon": "minecraft:ender_eye",
+      "title": "sonnik.dreamrift.waking_lucid.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_lucid.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_lucid.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_double",
+      "cat": "waking",
+      "icon": "minecraft:player_head",
+      "title": "sonnik.dreamrift.waking_double.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:waking_double",
+          "s": 36,
+          "k": "book.dreamrift.waking_double.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_double.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_double.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.waking_double.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "waking_face",
+      "cat": "waking",
+      "icon": "dreamrift:waking_face",
+      "title": "sonnik.dreamrift.waking_face.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:waking_face"
+          ],
+          "k": "book.dreamrift.waking_face.1"
+        }
+      ],
+      "items": [
+        "dreamrift:waking_face"
+      ]
     },
     {
       "id": "deep_stream",
