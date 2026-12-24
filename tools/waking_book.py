@@ -503,3 +503,9 @@ for _o, _en, _ru in [
         ('steps_other', 'Steps on another floor', 'Шаги по чужому полу'),
         ('hand_left', 'Your hand on the wrong side', 'Рука не с той стороны')]:
     t(f'oddity.{M}.{_o}', _en, _ru)
+# every wrong thing there is has a name, and there is a name for nothing else
+_there = set(_re.findall(r'(?:made\(|shown\(|new Oddity\()"([a-z_]+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift',
+                                                                                  'waking', 'Oddities.java'), encoding='utf-8').read()))
+_named = {k.split('.')[2] for k in EN if k.startswith(f'oddity.{M}.')}
+if _there != _named:
+    sys.exit('waking: oddities without a name, or names without an oddity: ' + ', '.join(sorted(_there ^ _named)))

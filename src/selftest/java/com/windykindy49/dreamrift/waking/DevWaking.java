@@ -75,6 +75,9 @@ public final class DevWaking {
         if (!skip.contains("w10")) {
             DevHindrance.switched(server);
         }
+        if (!skip.contains("w11")) {
+            DevScenes.written(server);
+        }
     }
 
     static Dreamer d() {
@@ -90,11 +93,14 @@ public final class DevWaking {
         }
         p.getInventory().clear();
         p.getInventory().readNbt(before);
+        Morning.SECOND_ONE_IN = second;
         p.setExperienceLevel(0);
         p.clearStatusEffects();
         ow.getGameRules().get(net.minecraft.world.GameRules.RANDOM_TICK_SPEED).set(3, p.getServer());
         ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_GRIEFING).set(true, p.getServer());
     }
+
+    private static int second = 2;
 
     static void begin() {
         p = DevWakingDoor.player();
@@ -106,6 +112,9 @@ public final class DevWaking {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
         before = p.getInventory().writeNbt(new NbtList());
+        // whether a second morning follows is left to chance in the game, and to nobody here
+        second = Morning.SECOND_ONE_IN;
+        Morning.SECOND_ONE_IN = 0;
         p.clearStatusEffects();
         p.setHealth(20.0F);
         if (home == null) {

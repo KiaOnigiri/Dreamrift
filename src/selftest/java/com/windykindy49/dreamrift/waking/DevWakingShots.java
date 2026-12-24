@@ -127,9 +127,10 @@ public final class DevWakingShots {
         if (since < s.pause || frames - framesAt < (s.shot == null ? 0 : 2)) {
             return;
         }
-        if (s.shot != null) {
+        if (s.shot != null && !skip) {
             shoot(client, s.shot);
         }
+        skip = false;
         STEPS.poll();
         acted = false;
     }
@@ -265,6 +266,11 @@ public final class DevWakingShots {
                 case "yesterday" -> yesterday();
                 case "dayoff" -> dayOff();
                 case "inside" -> inside();
+                case "mask" -> mask();
+                case "trail" -> trail();
+                case "eater" -> eater();
+                case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
+                case "deeds" -> deeds();
                 default -> say("no such pictures: " + g);
             }
         }
@@ -510,6 +516,262 @@ public final class DevWakingShots {
         }), () -> done[0], 200, 6, null);
         settled(30);
         shot(shot, 2);
+    }
+
+    // ------------------------------------------------------------------------------------------------ what comes of it by day and by night
+
+    private static net.minecraft.entity.mob.ZombieEntity zombie(ServerPlayerEntity p, double x, double z) {
+        net.minecraft.entity.mob.ZombieEntity foe = net.minecraft.entity.EntityType.ZOMBIE.create(p.getServerWorld());
+        foe.refreshPositionAndAngles(home.o.getX() + x, home.o.getY(), home.o.getZ() + z, 0.0F, 0.0F);
+        foe.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        foe.setPersistent();
+        p.getServerWorld().spawnEntity(foe);
+        return foe;
+    }
+
+    /** The mask in one's hand, in the air, and whoever stands up where it fell, with those about him who were out for one. */
+    private static void mask() {
+        server("a mask", 4, p -> {
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            p.getServer().getOverworld().setTimeOfDay(1500L);
+            if (d(p).count(MidnightItems.WINS) < 1) {
+                d(p).bump(MidnightItems.WINS, 1);
+            }
+            p.getInventory().clear();
+            p.getInventory().setStack(0, new ItemStack(WakingThings.FACE));
+            p.getInventory().selectedSlot = 0;
+            p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+        });
+        see(9.5, 1.7, 13.0, 9.5, 1.2, 20.0, 12, "mask_in_hand");
+        server("foes", 2, p -> {
+            zombie(p, 6.0, 22.0);
+            zombie(p, 14.0, 21.0);
+            zombie(p, 9.0, 24.0);
+        });
+        server("throws it", 3, p -> p.getMainHandStack().use(p.getWorld(), p, Hand.MAIN_HAND));
+        shot("mask_flies", 0);
+        step("he stands", c -> { }, () -> {
+            boolean[] there = new boolean[1];
+            ServerPlayerEntity p = player(MinecraftClient.getInstance());
+            there[0] = !p.getServerWorld().getEntitiesByClass(WakingDoubleEntity.class, p.getBoundingBox().expand(40.0), e -> true).isEmpty();
+            return there[0];
+        }, 100, 2, "mask_stands_up");
+        by("mask_he_and_they", p -> p.getServerWorld().getEntitiesByClass(WakingDoubleEntity.class, p.getBoundingBox().expand(40.0), e -> true).stream().findFirst().orElse(null), 5.0, 2.6, 40.0F, 60);
+        shot("mask_he_and_they_later", 50);
+        server("no more of them", 5, p -> p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, p.getBoundingBox().expand(60.0), e -> true).forEach(Entity::discard));
+        shot("mask_back_in_hand", 150);
+    }
+
+    /** One of those who dream on the plane, by the short way. */
+    private static void plane() {
+        server("night", 4, p -> p.getServer().getOverworld().setTimeOfDay(p.getServer().getOverworld().getTimeOfDay() / 24000L * 24000L + 14000L));
+        server("to the plane", 4, p -> {
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            Dreamer d = d(p);
+            d.rank = Math.max(d.rank, Dreamer.RANK_WALKER);
+            if (d.count(MidnightItems.WINS) < 1) {
+                d.bump(MidnightItems.WINS, 1);
+            }
+            com.windykindy49.dreamrift.core.Nightmares.quiet = true;
+            p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+            WakingData.coin(d, WakingData.TAKEN, null, null);
+            SleepManager.fallAsleep(p, false);
+        });
+        server("onto it", 10, p -> com.windykindy49.dreamrift.plane.Plane.enter(p, d(p)));
+    }
+
+    /** In the upper reaches somebody goes the way one went. */
+    private static void trail() {
+        plane();
+        List<Vec3d> way = new ArrayList<>();
+        int[] was = {Hindrance.BEHIND};
+        server("far out", 20, p -> {
+            ServerWorld plane = p.getServerWorld();
+            BlockPos on = com.windykindy49.dreamrift.plane.PlaneField.nearestWay(3500, 400, 300);
+            say("a stream at " + on);
+            double x = on.getX() + 0.5, z = on.getZ() + 0.5;
+            for (int k = 0; k < 160; k++) {
+                double[] mid = com.windykindy49.dreamrift.plane.PlaneField.centre(x, z);
+                if (mid == null) {
+                    break;
+                }
+                double[] down = com.windykindy49.dreamrift.plane.PlaneField.downstream(com.windykindy49.dreamrift.plane.PlaneField.fieldOf(mid[0], mid[1]), mid[0], mid[1]);
+                way.add(new Vec3d(mid[0], com.windykindy49.dreamrift.plane.PlaneField.level((int)Math.floor(mid[0]), (int)Math.floor(mid[1])), mid[1]));
+                x = mid[0] + down[0];
+                z = mid[1] + down[1];
+            }
+            say("so many steps along it " + way.size());
+            Hindrance.BEHIND = 130;
+            Vec3d first = way.get(0);
+            plane.getChunk((int)first.x >> 4, (int)first.z >> 4);
+            int y = plane.getTopY(Heightmap.Type.MOTION_BLOCKING, (int)Math.floor(first.x), (int)Math.floor(first.z));
+            p.teleport(plane, first.x, y + 0.1, first.z, 0.0F, 0.0F);
+        });
+        settled(20);
+        int[] walked = new int[1];
+        step("walks", c -> { }, () -> {
+            MinecraftClient c = MinecraftClient.getInstance();
+            walked[0]++;
+            // to where the stream goes a few steps on
+            int near = 0;
+            for (int i = 0; i < way.size(); i++) {
+                near = way.get(i).subtract(c.player.getPos()).horizontalLengthSquared() < way.get(near).subtract(c.player.getPos()).horizontalLengthSquared() ? i : near;
+            }
+            Vec3d to = way.get(Math.min(way.size() - 1, near + 5));
+            c.player.setYaw(Way.yaw(c.player.getPos(), to));
+            c.player.setPitch(4.0F);
+            boolean on = walked[0] < 360 && near < way.size() - 6;
+            c.options.forwardKey.setPressed(on);
+            return !on;
+        }, 500, 1, "trail_ahead");
+        for (int k = 0; k < 4; k++) {
+            step("looks back", c -> {
+                WakingDoubleEntity he = Hindrance.behind(player(c));
+                say("behind one: " + (he == null ? Hindrance.trail(player(c)) : he.getPos() + ", " + he.getPos().distanceTo(c.player.getPos())));
+                if (he != null) {
+                    c.player.setYaw(Way.yaw(c.player.getEyePos(), he.getEyePos()));
+                    c.player.setPitch(Way.pitch(c.player.getEyePos(), he.getEyePos()));
+                }
+            }, null, 0, 5, "trail_behind_" + k);
+        }
+        shot("trail_nobody", 60);
+        server("awake", 5, p -> {
+            Hindrance.BEHIND = was[0];
+            SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+        });
+        settled(10);
+    }
+
+    /** On the round floor: the Eater at half its life, and whoever steps out. */
+    private static void eater() {
+        plane();
+        com.windykindy49.dreamrift.plane.NestRun[] run = new com.windykindy49.dreamrift.plane.NestRun[1];
+        server("into the nest", 20, p -> {
+            com.windykindy49.dreamrift.plane.NestRun.reset();
+            com.windykindy49.dreamrift.plane.NestRun.enter(p, com.windykindy49.dreamrift.plane.Nest.spot(0));
+            run[0] = com.windykindy49.dreamrift.plane.NestRun.of(p.getUuid());
+            p.getInventory().clear();
+            p.getInventory().selectedSlot = 0;
+            p.getInventory().setStack(0, new ItemStack(Items.DIAMOND_SWORD));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 100000, 4, false, false));
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 100000, 0, false, false));
+        });
+        settled(20);
+        server("onto the floor", 20, p -> {
+            Vec3d at = run[0].middle().add(Vec3d.of(com.windykindy49.dreamrift.plane.Nest.spot(0).out().rotateYClockwise().getVector()).multiply(8.0));
+            p.teleport(p.getServerWorld(), at.x, at.y + 0.2, at.z, Way.yaw(at, run[0].middle()), 0.0F);
+        });
+        settled(20);
+        server("it wakes", 60, p -> run[0].wake(p.getServer()));
+        shot("eater_whole", 2);
+        server("half its life", 14, p -> run[0].eater().setHealth(run[0].eater().getMaxHealth() * 0.49F));
+        for (int k = 0; k < 5; k++) {
+            step("looks at him", c -> {
+                List<WakingDoubleEntity> out = Hindrance.out(run[0]);
+                say("out: " + out.size());
+                if (!out.isEmpty()) {
+                    c.player.setYaw(Way.yaw(c.player.getEyePos(), out.get(0).getEyePos()));
+                    c.player.setPitch(Way.pitch(c.player.getEyePos(), out.get(0).getEyePos()));
+                }
+            }, null, 0, 3 + k * 4, "eater_he_steps_out_" + k);
+        }
+        server("over", 5, p -> {
+            com.windykindy49.dreamrift.plane.NestRun.reset();
+            p.clearStatusEffects();
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        });
+        settled(10);
+    }
+
+    // ------------------------------------------------------------------------------------------------ what is written of it
+
+    /** The pages, turn by turn. */
+    private static void book(List<String> chapters) {
+        server("all is known", 2, p -> {
+            Dreamer d = d(p);
+            for (String e : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                if (!e.startsWith("page_")) {
+                    d.known.add("entry." + e);
+                }
+            }
+            for (String id : List.of("read", "lever", "hands")) {
+                WakingData.add(d, "checks", id);
+            }
+            int n = 0;
+            for (String id : Oddities.ALL.keySet()) {
+                if (n++ % 3 != 1) {
+                    WakingData.add(d, "oddities", id);
+                }
+            }
+            WakingData.of(d).putInt("tithe", 17);
+            WakingData.stage(d, 3);
+            d.bump("false_mornings", 5);
+            p.getInventory().clear();
+        });
+        turn("book_home", null, 0);
+        turn("book_section", "#waking", 0);
+        for (String c : chapters) {
+            for (int spread = 0; spread < 8; spread++) {
+                turn("book_" + c.replace("waking_", "") + "_" + spread, c, spread);
+            }
+        }
+        step("shut", c -> c.setScreen(null), null, 0, 4, null);
+    }
+
+    private static void turn(String name, String chapter, int spread) {
+        STEPS.add(new Step(name, c -> {
+            if (!(c.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen)) {
+                c.getServer().execute(() -> com.windykindy49.dreamrift.core.Sonnik.open(player(c)));
+            }
+        }, () -> {
+            MinecraftClient c = MinecraftClient.getInstance();
+            if (!(c.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b)) {
+                return false;
+            }
+            if (chapter == null) {
+                b.showSection(null);
+            } else if (chapter.startsWith("#")) {
+                b.showSection(chapter.substring(1));
+            } else {
+                b.show(chapter, spread);
+                if (!b.state().contains(":" + spread + " ")) {
+                    // there are no more pages in it
+                    skip = true;
+                }
+            }
+            return true;
+        }, 100, 3, name));
+    }
+
+    private static boolean skip;
+
+    /** The tab of deeds, with everything in it done. */
+    private static void deeds() {
+        server("all of it done", 10, p -> {
+            Dreamer d = d(p);
+            d.bump(MidnightItems.WINS, 1);
+            for (String m : List.of("laid", "met", "twice", "lucid", "thrown")) {
+                WakingBook.mark(d, m);
+            }
+            Checks.FIVE.forEach(k -> WakingData.add(d, "checks", k));
+            Oddities.ALL.keySet().forEach(k -> WakingData.add(d, "oddities", k));
+            WakingData.stage(d, 4);
+            WakingBook.level(p, d);
+        });
+        shot("deeds_toasts", 20);
+        step("the tab", c -> {
+            var screen = new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(c.player.networkHandler.getAdvancementHandler());
+            c.setScreen(screen);
+            var root = c.player.networkHandler.getAdvancementHandler().getManager().get(Dreamrift.id("waking/root"));
+            c.player.networkHandler.getAdvancementHandler().selectTab(root, true);
+        }, null, 0, 10, "deeds_tab");
+        step("shut", c -> c.setScreen(null), null, 0, 4, null);
     }
 
     private static void hands() {

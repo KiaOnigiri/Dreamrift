@@ -447,4 +447,61 @@ final class DevScenes {
         });
         after(5, DevWaking::end);
     }
+
+    // ------------------------------------------------------------------------------------------------ what is written of it
+
+    private static boolean knows(String entry) {
+        return com.windykindy49.dreamrift.core.Sonnik.knows(d(), entry);
+    }
+
+    private static boolean done(MinecraftServer server, String deed) {
+        var a = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("waking/" + deed));
+        return a != null && p.getAdvancementTracker().getProgress(a).isDone();
+    }
+
+    static void written(MinecraftServer server) {
+        java.util.Set<String> was = new java.util.HashSet<>();
+        after(5, () -> {
+            DevWaking.begin();
+            ready(0);
+            for (String k : new String[]{"been", "marks", "checks", "oddities"}) {
+                WakingData.of(d()).remove(k);
+            }
+            d().known.removeIf(k -> k.startsWith("entry.waking_"));
+        });
+        sleep();
+        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        after(40, () -> {
+            check("in a false morning the book says nothing", () -> WakingWorld.is(p.getWorld()) && d().known.stream().noneMatch(k -> k.startsWith("entry.waking_")));
+            m().leave(p);
+            check("one that was not seen through has its page all the same, and of the rest nothing is said yet", () -> knows("waking_plain") && !knows("waking_mornings") && !knows("waking_oddities") && !knows("waking_checks") && !knows("waking_day_off"));
+        });
+        sleep();
+        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        after(60, () -> {
+            Checks.made(p, "lever");
+            Checks.made(p, "jump");
+            check("one check is learnt in a morning, no more", () -> Checks.learnt(d()) == 1 && Checks.knows(d(), "lever"));
+            Morning m = m();
+            m.odd.forEach(o -> m.notice(o, p));
+        });
+        after(60, () -> {
+            check("seen through: now one may read of it", () -> !SleepManager.isAsleep(p) && knows("waking_mornings") && knows("waking_oddities") && knows("waking_checks") && knows("waking_lucid") && !knows("waking_double") && !knows("waking_face"));
+            java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
+            WakingBook.notes(d(), notes);
+            check("the book has noted what one has found and learnt", () -> notes.containsKey("waking_oddities") && notes.get("waking_oddities").getSiblings().size() == 6 && notes.containsKey("waking_checks") && notes.containsKey("waking_mornings") && !notes.containsKey("waking_double"));
+            WakingBook.level(p, d());
+            check("and the tab is filled in as far as one has come", () -> done(server, "root") && done(server, "seen_through") && done(server, "check") && !done(server, "day_off") && !done(server, "all_checks") && !done(server, "keen"));
+            // a loose page tells of what is on the way, and not of what lies beside it
+            was.addAll(d().known);
+            for (String e : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                if (!e.startsWith("waking_")) {
+                    d().known.add("entry." + e);
+                }
+            }
+            check("no loose page tells of it", () -> com.windykindy49.dreamrift.core.Sonnik.learnRandom(p) == null && !knows("waking_double"));
+            d().known.retainAll(was);
+        });
+        after(5, DevWaking::end);
+    }
 }
