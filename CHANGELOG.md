@@ -26,7 +26,8 @@ What changed from version to version, the newest first. The in-game book says ho
 
 **What one wears has a form of its own** and is no longer a picture laid over the chest. The Cloak of Midnight is a cape with the crescent of the Terror's
 shroud; it flies out as its wearer runs and falls. The Weaver's Mantle is woven aslant and closed with a fang, and three threads with needles swing from it.
-The Sleepwalker's Mask is a face with shut eyes tied on with a cord; the Cloud Boots have a rolled edge and a soft sole.
+The Sleepwalker's Mask is a face with shut eyes tied on with a cord; the Cloud Boots have a rolled edge and a soft sole. With Trinkets
+installed, the mask and the Dreamer's Amulet in its slots are seen on the player as well.
 
 **Blocks.**
 
@@ -37,7 +38,8 @@ The Sleepwalker's Mask is a face with shut eyes tied on with a cord; the Cloud B
   hourglass has bulbs, the music box opens on a dancer; the bed leash, the incense, the well, the anchor, the trophies, the brazier, the lectern, the alarm
   clock and the riddle door are laid out again so that no side of them is stretched.
 - **The trophies are heads.** The Night Terror's is its crowned skull on a cushion, and the five candles of the crown burn and give light; the Dream Eater's
-  is its own head with the eyes still shining. A trophy turns to whoever sets it down.
+  is its own head with the eyes still shining, and is called what it is, the Head of the Eater of Dreams. A trophy turns to whoever sets it down.
+- **The knot at the heart of another's memory is a ball of thread**, wound three ways with a golden thread in the last, and no longer a stepped tower.
 - The outlines of blocks follow their new forms.
 - There is no hole in the floor under a Dream Mail post any more, and the traces of a nightmare are shadows and not black patches.
 - The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
