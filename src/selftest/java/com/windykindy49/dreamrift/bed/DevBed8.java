@@ -22,6 +22,7 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Numbers;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.waking.DevCoinDoor;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -300,6 +301,70 @@ final class DevBed8 {
                 wolf.discard();
             }
             check("bed: and with nobody asleep nothing of the chapter is about", rooms().getPlayers().isEmpty() && near(dreams(), com.windykindy49.dreamrift.bed.entity.UnderlightEntity.class, Vec3d.ofCenter(DreamWorld.origin(d().home())), 8.0).isEmpty());
+        });
+        coin();
+    }
+
+    /** What is in the pockets of the room while one is not there. */
+    private static int laid(net.minecraft.item.Item item) {
+        int n = 0;
+        for (net.minecraft.nbt.NbtElement e : d().memory.getCompound("bed_pockets").getList("items", net.minecraft.nbt.NbtElement.COMPOUND_TYPE)) {
+            ItemStack s = ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e);
+            n += s.isOf(item) ? s.getCount() : 0;
+        }
+        return n;
+    }
+
+    /**
+     * Two chapters in one night. With the coin of false awakenings under one's pillow the morning after the room is not a true one: what is in the
+     * pockets of the room stays in the room, what lies in the shoe box waits for the true morning, and nothing is there twice.
+     */
+    private static void coin() {
+        after(5, () -> {
+            up();
+            p.getInventory().clear();
+            p.getInventory().setStack(5, new ItemStack(Items.DIAMOND, 7));
+            d().memory.remove("bed_pockets");
+            d().memory.remove("bed_parcel");
+            d().bump("nightmares_solved", 1);
+            p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+            DevCoinDoor.lay(p, DevBedDoor.bedHead());
+            DevBedDoor.night();
+            DevBedDoor.lieDown();
+        });
+        after(125, () -> {
+            check("bed: asleep, with a coin under the pillow", SleepManager.isDreaming(p));
+            awake(DreamWorld.origin(d().home()));
+            Rooms.keep(server, d().home(), 1200);
+            DevBedDoor.hold(() -> DevCoinDoor.ready(p));
+        });
+        after(40, () -> Rooms.crawl(p, d().home()));
+        after(100, DevBedTest::whole);
+        after(20, () -> {
+            NightRun run = ours();
+            check("bed: a false morning is made ready while one is in the room", inRoom(p) && run != null && DevCoinDoor.ready(p));
+            quiet();
+            p.getInventory().clear();
+            p.getInventory().setStack(3, new ItemStack(BedItems.COG, 2));
+            BlockPos nest = Gifts.nest(run, 1);
+            Vec3d by = Rooms.local(Vec3d.ofBottomCenter(nest));
+            put(by.x, by.y + 1.0, by.z);
+            hold(new ItemStack(BedItems.BUTTON, 1));
+            click(nest, Direction.UP);
+            check("bed: something lies in the shoe box", rooms().getBlockEntity(nest) instanceof BedThings.HolderEntity h && p.getUuid().equals(h.by) && count(BedItems.BUTTON) == 0);
+            run.set(NightRun.Phase.DARK, NightRun.DARKNESS - 2, 5.0F);
+        });
+        after(NightRun.DAWN + 20, () -> {
+            check("bed: the morning after the room is a false one, and the room is behind one", DevCoinDoor.in(p) && SleepManager.isAsleep(p) && !Pockets.aside(d()) && Rooms.runs().stream().noneMatch(r -> !r.players().isEmpty()));
+            check("bed: in it one has what lay by the bed, and nothing out of the room", count(Items.DIAMOND) == 7 && count(BedItems.COG) == 0 && laid(BedItems.COG) == 2 && laid(Items.DIAMOND) == 0);
+            DevCoinDoor.leave(p);
+            check("bed: the true one gives one's own things back, and once", !SleepManager.isAsleep(p) && p.getWorld() == DevBedDoor.overworld() && count(Items.DIAMOND) == 7 && count(BedItems.COG) == 0 && laid(BedItems.COG) == 2
+                && laid(Items.DIAMOND) == 0);
+            List<BundleEntity> parcels = near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 8.0);
+            check("bed: and only then the parcel lies under the bed: what was in the shoe box, and the badge for the night", parcels.size() == 1 && parcels.get(0).in().stream().anyMatch(s -> s.isOf(BedItems.BUTTON))
+                && parcels.get(0).in().stream().filter(s -> java.util.Arrays.asList(BedItems.BADGES).contains(s.getItem())).count() == 1);
+            parcels.forEach(Entity::discard);
+            DevCoinDoor.forget(p);
         });
     }
 }
