@@ -95,7 +95,6 @@ final class DevHindrance {
                     p.getMainHandStack().use(plane, p, Hand.MAIN_HAND);
                 }
             }
-            note("vial " + vial() + ", loose " + p.getInventory().count(ModItems.DREAM) + ", gathered " + WakingData.peek(d()).getInt("gathered"));
             check("what was gathered is in the vial", () -> vial() == 44);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             check("in the morning a tenth of what was gathered on the plane is not there, and what one had before is", () -> vial() == 41 && WakingData.peek(d()).getInt("tithe") == 3 && WakingData.peek(d()).getInt("titheRest") == 40);
@@ -122,6 +121,7 @@ final class DevHindrance {
         after(30, () -> {
             Plane.enter(p, d());
             p.teleport(plane, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0F, 0.0F);
+            plane.getChunkManager().updatePosition(p);
         });
         after(40, () -> {
             for (BlockPos q : BlockPos.iterate(from.add(-4, -1, -4), from.add(4, -1, 90))) {
@@ -140,6 +140,8 @@ final class DevHindrance {
                 p.setYaw(0.0F);
                 p.setHeadYaw(0.0F);
                 p.setOnGround(true);
+                // (what a client's word of having moved would do: the world goes on where one is)
+                plane.getChunkManager().updatePosition(p);
                 if (k == 60) {
                     ItemStack stone = new ItemStack(ModBlocks.DREAMSTONE, 5);
                     ItemEntity e = p.dropItem(stone, false, true);
@@ -151,8 +153,8 @@ final class DevHindrance {
                     other.setVelocity(Vec3d.ZERO);
                     other.setPickupDelayInfinite();
                 }
-                if (k % 80 == 0) {
-                    note("trail at " + k + ": " + Hindrance.trail(p) + "; I am at " + p.getPos() + ", there it goes on " + plane.shouldTickEntity(from) + ", chunk " + plane.isChunkLoaded(from) + ", " + p.getChunkPos());
+                if (k % 110 == 0) {
+                    note("trail at " + k + ": " + Hindrance.trail(p));
                 }
                 if (Hindrance.behind(p) != null && seen[0] == null) {
                     seen[0] = Hindrance.behind(p);

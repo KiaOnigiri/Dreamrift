@@ -311,6 +311,8 @@ final class DevHome {
                 net.minecraft.block.entity.BlockEntity be = st.hasBlockEntity() ? this.w.getBlockEntity(p) : null;
                 // (a villager may lie down in the bed at night, and get up, and go through a door: that is nobody's doing but theirs)
                 String was = st.toString().replace("occupied=true", "occupied=false");
+                // (and leaves count how far it is to their trunk whenever anything is said to them)
+                was = st.getBlock() instanceof net.minecraft.block.LeavesBlock ? was.replaceAll("distance=\\d", "distance=1") : was;
                 // (nor whether the headboard glows, which it does while somebody is about to sleep by it)
                 was = st.isOf(ModBlocks.DREAMER_HEADBOARD) ? was.replace("lit=true", "lit=false") : was;
                 out.put(p.toImmutable(), (st.getBlock() instanceof DoorBlock ? was.replace("open=true", "open=false") : was) + (be == null ? "" : " " + be.createNbt()));
