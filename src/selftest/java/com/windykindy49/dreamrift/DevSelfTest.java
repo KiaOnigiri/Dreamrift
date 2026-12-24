@@ -904,7 +904,9 @@ public final class DevSelfTest {
             undead = EntityType.ZOMBIE.create(ow);
             undead.refreshPositionAndAngles(home.getX() + 4.5, Y, home.getZ() + 0.5, 0.0F, 0.0F);
             undead.setPersistent();
-            // under a roof: by day the sun would set it alight, and nothing sleeps through that
+            // under a roof: by day the sun would set it alight, and nothing sleeps through that (the light under a roof changes a tick or two after the roof is put there, and
+            // in that tick one in twenty-five was alight already: so the fire does nothing to it either)
+            undead.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE, 6000, 0, false, false));
             ow.setBlockState(BlockPos.ofFloored(home.getX() + 4.5, Y + 3, home.getZ() + 0.5), Blocks.STONE.getDefaultState());
             ow.spawnEntity(undead);
             Slumber.sleep(undead, 6000);
