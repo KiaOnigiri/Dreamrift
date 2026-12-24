@@ -17,3 +17,7 @@ SOUNDS.update({
     'item.waking_coin.toss': (['waking/coin_toss'], False), 'item.waking_coin.fall': (['waking/coin_fall1', 'waking/coin_fall2'], False),
     'item.waking_coin.edge': (['waking/coin_edge'], False), 'item.waking_coin.pillow': (['waking/coin_pillow'], False),
 })
+
+# ---------------------------------------------------------------- what is seen in the air
+for name, n in (('waking_stitch', 2), ('waking_leaf', 3)):
+    w(f'{A}/particles/{name}.json', {'textures': [f'{M}:{name}_{k}' for k in range(n)]})

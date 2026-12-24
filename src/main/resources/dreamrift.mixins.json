@@ -39,7 +39,18 @@
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",
-    "client.WorldWarningMixin"
+    "client.WorldWarningMixin",
+    "waking.client.SkyMixin",
+    "waking.client.WarmLightMixin",
+    "waking.client.HeldPictureMixin",
+    "waking.client.PoseMixin",
+    "waking.client.MotesMixin",
+    "waking.client.StillFolkMixin",
+    "waking.client.OwnHandsMixin",
+    "waking.client.OwnStepsMixin",
+    "waking.client.LateDoorMixin",
+    "waking.client.SecondReadingMixin",
+    "waking.client.SecondOpeningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

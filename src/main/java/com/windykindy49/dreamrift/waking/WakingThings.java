@@ -39,6 +39,9 @@ public final class WakingThings {
     public static final SoundEvent LUCID_END = sound("waking.lucid_end");
     public static final SoundEvent CHECK = sound("waking.check");
 
+    /** A golden stitch that shows where a dream has been noticed; a leaf that falls upwards. */
+    public static final net.minecraft.particle.DefaultParticleType STITCH_PARTICLE = particle("waking_stitch"), LEAF_PARTICLE = particle("waking_leaf");
+
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("waking"), FabricItemGroup.builder()
         .displayName(Text.translatable("itemGroup.dreamrift.waking")).icon(() -> new ItemStack(COIN)).entries((context, entries) -> ALL.forEach(entries::add)).build());
 
@@ -52,6 +55,10 @@ public final class WakingThings {
 
     private static <T extends Entity> EntityType<T> entity(String name, FabricEntityTypeBuilder<T> type) {
         return Registry.register(Registries.ENTITY_TYPE, Dreamrift.id(name), type.build());
+    }
+
+    private static net.minecraft.particle.DefaultParticleType particle(String name) {
+        return Registry.register(Registries.PARTICLE_TYPE, Dreamrift.id(name), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
     }
 
     private static SoundEvent sound(String name) {
