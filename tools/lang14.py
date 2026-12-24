@@ -25,11 +25,11 @@ bottle.was_read | %s has read your letter | Ваше письмо прочита
 built.done | Build completed. You will wake up inspired | Постройка завершена. Вы проснётесь с вдохновением
 candle.dream | There is a night candle in this dream | В этом сне есть ночная свеча
 collar.already | %s already has a collar | %s: ошейник уже надет
-collar.on | %s: collar put on. This companion now follows you in the waking world as well | %s: ошейник надет. Теперь спутник следует за вами и в яви
+collar.on | %s: collar put on. This companion now follows you in the waking world as well | %s: ошейник надет. Теперь спутник следует за вами и наяву
 collar.replaced | New companion: %s. Released: %s | Новый спутник: %s. Отпущен: %s
 collar.wild | %s has to be tamed first | %s: сначала нужно приручить
 companion.back | Companion returned: %s | Спутник вернулся: %s
-companion.bound | New companion: %s. It follows you in dreams; in the waking world it needs a collar | Новый спутник: %s. Во сне он следует за вами, для яви нужен ошейник
+companion.bound | New companion: %s. It follows you in dreams; in the waking world it needs a collar | Новый спутник: %s. Во сне он следует за вами, наяву для этого нужен ошейник
 companion.bound_second | %s is tamed. Your active companion is still %s: put a collar on the new one to switch | %s: приручение завершено. Активный спутник прежний: %s. Чтобы сменить его, наденьте ошейник на нового
 companion.calf_caught | The whale calf has caught you | Китёнок поймал вас
 companion.calf_grows | The whale calf has grown for a while. Step onto its back | Китёнок временно вырос. Встаньте ему на спину
@@ -62,7 +62,7 @@ enter.no_headboard | Dreams are locked. Sleep in a bed with a dreamer's headboar
 enter.not_lucid | Entering a dream uninvited requires the Lucid rank | Для входа в чужой сон без приглашения нужна ступень «Осознанный»
 enter.sealed | The rift is sealed by a dream catcher. The owner's key is required | Разлом закрыт ловцом снов. Нужен ключ владельца
 enter.stranger | A stranger has entered your dream | В ваш сон вошёл посторонний
-enter.weary | You can't sleep now: Weariness | Вы не можете уснуть: разбитость
+enter.weary | You can't sleep now: Weariness | Вы не можете уснуть: эффект «Разбитость»
 fastener.already | This place is already fastened | Это место уже закреплено
 fastener.done | Place fastened | Место закреплено
 fastener.no_place | Stand on the island of one of your places | Встаньте на остров одного из ваших мест
@@ -260,7 +260,7 @@ parrot | %s: "%s" | %s: «%s»
 pillow.already | You are already asleep | Вы уже спите
 pillow.no_headboard | Dreams are locked. Sleep in a bed with a dreamer's headboard first | Сны недоступны. Сначала поспите в кровати с изголовьем сновидца
 pillow.not_standing | You have to stand on solid ground | Нужно стоять на твёрдой поверхности
-pillow.weary | You can't sleep now: Weariness | Вы не можете уснуть: разбитость
+pillow.weary | You can't sleep now: Weariness | Вы не можете уснуть: эффект «Разбитость»
 place.memory | The dream is complete. Touch the memory to receive the reward | Сон пройден. Коснитесь памяти, чтобы получить награду
 place.portal | Portal: %s, height %s | Портал: %s, высота %s
 place.traps | The traps and the hidden room of the temple are highlighted until noon | Ловушки и тайник храма подсвечены до полудня
@@ -353,7 +353,7 @@ spindle.awake | The target is not asleep | Цель не спит
 spindle.loud | The target can hear you. Approach sneaking | Цель вас слышит. Подойдите крадучись
 spindle.no_headboard | Dreams are locked. Sleep in a bed with a dreamer's headboard first | Сны недоступны. Сначала поспите в кровати с изголовьем сновидца
 spindle.player | Entering another player's dream requires the Walker rank | Для входа в сон игрока нужна ступень «Ходок»
-spindle.weary | You can't sleep now: Weariness | Вы не можете уснуть: разбитость
+spindle.weary | You can't sleep now: Weariness | Вы не можете уснуть: эффект «Разбитость»
 spool.no_edge | There is no edge in front of you | Перед вами нет края
 star | Star received | Получена звезда
 star.atlas | Star received: five more kinds of place dreams completed | Получена звезда: пройдено ещё пять видов снов мест
@@ -381,7 +381,7 @@ table.no_book | Put a Dream Book on the table | Положите на стол �
 terror.beaten | The Night Terror has been defeated. Level of your midnight items: %s | Ночной кошмар побеждён. Уровень ваших вещей полуночи: %s
 terror.comes | The Night Terror is waking up (level %s) | Ночной кошмар просыпается (уровень %s)
 terror.lulled | You are falling asleep | Вы засыпаете
-terror.nightmare | The Night Terror's nightmare. While its shadow is wounded, its body in the waking world can be hurt | Кошмар Ночного кошмара. Пока его тень ранена, тело в яви уязвимо
+terror.nightmare | The Night Terror's nightmare. While its shadow is wounded, its body in the waking world can be hurt | Кошмар Ночного кошмара. Пока его тень ранена, тело наяву уязвимо
 terror.shadow_down | The shadow is defeated. The Night Terror is stunned: wake up and attack | Тень побеждена. Ночной кошмар оглушён: проснитесь и атакуйте
 terror.veiled | The Night Terror can't be hurt in the dark. Light is needed | В темноте Ночной кошмар неуязвим. Нужен свет
 thread.nowhere | Can only be tied in the dream of a player, a villager or a pet | Привязать можно только во сне игрока, жителя или питомца
@@ -415,7 +415,7 @@ trial.not_yours | This trial belongs to another player | Это испытани
 trial.on_isle | Can only be placed on a woven island of your dream | Можно поставить только на тканый остров вашего сна
 trial.one | There is already a trial chest in your dream | В вашем сне уже есть ларец испытания
 trial.passed | Trial completed: %s | Испытание пройдено: %s
-trial.passed_by | %s completed your trial. Time: %s | %s проходит ваше испытание. Время: %s
+trial.passed_by | %s completed your trial. Time: %s | Ваше испытание прошёл игрок %s. Время: %s
 trial.proof | Test flask. Rules: %s. Complete the trial yourself before giving it to others | Пробный флакон. Правила: %s. Пройдите испытание сами, прежде чем раздавать его
 trial.proven | You completed your own trial. Time: %s. It can now be given to others | Вы прошли своё испытание. Время: %s. Теперь его можно раздавать
 trial.rule_answered | Rule solved: %s. The chest is open | Правило разгадано: %s. Ларец открыт
@@ -433,7 +433,7 @@ trial.unproven | The author has not completed this trial yet | Автор ещё
 trial.weaver | Requires the Weaver rank | Нужна ступень «Ткач»
 trophy.already | This trophy is already in your dream | Такой трофей уже есть в вашем сне
 trophy.kept | The trophy will stay in your dream | Трофей останется в вашем сне
-twin.in_dream | The twin chest can only be placed in the waking world | Двойной ларец можно поставить только в яви
+twin.in_dream | The twin chest can only be placed in the waking world | Двойной ларец можно поставить только наяву
 twin.refused | This item can't be put into the twin chest | Этот предмет нельзя положить в двойной ларец
 twin.rule | This chest belongs to another player | Этот ларец принадлежит другому игроку
 twin.sealed | The chest is sealed by a dream catcher | Ларец закрыт ловцом снов
