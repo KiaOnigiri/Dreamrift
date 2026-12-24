@@ -146,21 +146,26 @@ public final class DevSelfTest5v {
                 Numbers.fitAll(server);
                 check("with the file as it was, everything is as it was: the Shade has its own life again, and being whole is whole", PlaneTools.Spool.LONGEST == 16 && shade.getMaxHealth() == 24.0F
                     && shade.getHealth() == 24.0F);
-                // ---- where a thing comes from
+                // ---- where a thing comes from is said in the book and not under its name: only what is a thing's own (whose it is, how many dreams are in it) stands there
                 JsonObject lang = JsonParser.parseReader(new InputStreamReader(Dreamrift.class.getResourceAsStream("/assets/dreamrift/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
-                int lines = 0;
-                boolean everyThingIs = true;
+                int lines = 0, hinted = 0;
                 for (String key : lang.keySet()) {
-                    if (key.startsWith("where.dreamrift.")) {
+                    if (key.startsWith("where.dreamrift.") || key.equals("tooltip.dreamrift.where")) {
                         lines++;
-                        boolean thing = Registries.ITEM.containsId(new Identifier("dreamrift", key.substring("where.dreamrift.".length())));
-                        if (!thing) {
-                            Dreamrift.LOG.error("SELFTEST note: a line says where a thing comes from that is not: " + key);
-                        }
-                        everyThingIs &= thing;
                     }
                 }
-                check("thirty things that no recipe makes say where they come from, and each of the lines is of a thing there is", lines == 30 && everyThingIs && lang.has("tooltip.dreamrift.where"));
+                for (net.minecraft.item.Item item : Registries.ITEM) {
+                    if (!Registries.ITEM.getId(item).getNamespace().equals("dreamrift")) {
+                        continue;
+                    }
+                    java.util.List<net.minecraft.text.Text> under = new java.util.ArrayList<>();
+                    item.appendTooltip(new ItemStack(item), server.getOverworld(), under, net.minecraft.client.item.TooltipContext.BASIC);
+                    if (!under.isEmpty()) {
+                        hinted++;
+                        Dreamrift.LOG.info("SELFTEST note: under the name of " + Registries.ITEM.getId(item).getPath() + ": " + under.stream().map(net.minecraft.text.Text::getString).toList());
+                    }
+                }
+                check("nothing says under its name where it comes from; of all the things of the mod only a few have a word of their own there", lines == 0 && hinted <= 24);
                 // ---- what the mods that show recipes are given
                 java.util.List<com.windykindy49.dreamrift.compat.Views.View> views = com.windykindy49.dreamrift.compat.Views.all(server.getRecipeManager());
                 java.util.Map<com.windykindy49.dreamrift.compat.Views.Kind, Integer> byKind = new java.util.EnumMap<>(com.windykindy49.dreamrift.compat.Views.Kind.class);
