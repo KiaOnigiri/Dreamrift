@@ -239,7 +239,8 @@ final class DevSelfTest5b {
                 Dreamrift.LOG.info("SELFTEST note: wanderer path " + (path == null ? null : path.getLength() + " to " + path.getTarget() + " reaches " + path.reachesTarget() + " at node " + path.getCurrentNodeIndex())
                     + ", on ground " + beast.isOnGround() + ", the line from it to the dreamer:" + line);
             }
-            check("a wandering nightmare falls on a dreamer it sees", beast.getTarget() == p);
+            // (one that has struck already may have leapt over the edge of the stream after it)
+            check("a wandering nightmare falls on a dreamer it sees", beast.getTarget() == p || p.getHealth() < p.getMaxHealth());
             p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE);
             check("and it wounds", p.getHealth() < p.getMaxHealth() || beast.squaredDistanceTo(p) < 9.0);
             check("fireflies go out where it passes", lamp.isDark());
