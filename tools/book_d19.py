@@ -163,7 +163,7 @@ From a creature of a dream or of the plane it takes one dream a blow. A creature
 A nightmare of any kind it bites deeper as well, two points for each level.
 
 ## For your own dream
-One time in ten, a fang on a foot: used, it stands in your own dream for good.''',
+One time in ten, its head on a foot, the eyes still shining. Used in the air, it goes into your own dream and stands there for good; set down on a floor, it faces whoever sets it.''',
      '''## Мантия ткача
 Падает в одном случае из четырёх. Носится на груди; тоже считается, если она на тебе, когда ты ложишься.
 
@@ -177,4 +177,4 @@ One time in ten, a fang on a foot: used, it stands in your own dream for good.''
 Кроме того, кошмар любого рода он кусает глубже, на две единицы за уровень.
 
 ## Для своего сна
-В одном случае из десяти падает зуб на подставке: если его использовать, он останется в твоём собственном сне насовсем.''')
+В одном случае из десяти падает его голова на подставке, и глаза у неё ещё светятся. Если использовать её в воздухе, она уйдёт в твой собственный сон и останется там насовсем; поставленная на пол, она смотрит на того, кто её поставил.''')
