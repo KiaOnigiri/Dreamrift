@@ -892,7 +892,7 @@ d......d
     s.save('entity/nightmare.png'); eyes.save('entity/nightmare_eyes.png')
 
 # ------------------------------------------------------------------ the Night Terror of the crypt, and the shadow it casts off
-TERROR = dict(stole=(0, 0, 4, 17, 1), tail_5=(10, 0, 5, 16, 1), tail_4=(22, 0, 4, 16, 1), cage=(32, 0, 10, 10, 6), thumb=(32, 0, 1, 4, 1), small_hand=(58, 0, 2, 3, 1),
+TERROR = dict(stole=(0, 0, 4, 17, 1), tail_5=(10, 0, 5, 16, 1), tail_4=(22, 0, 4, 16, 1), cage=(32, 0, 10, 10, 6), thumb=(32, 0, 1, 4, 1), small_hand=(58, 0, 1, 3, 1),
     shroud=(64, 0, 18, 14, 1), candle_4=(102, 0, 2, 5, 2), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 3, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 7, 7, 8),
     sleeve=(59, 15, 5, 10, 5), elbow=(79, 15, 3, 3, 3), candle_6=(46, 16, 2, 7, 2), mantle=(2, 17, 18, 5, 8), tier=(79, 22, 15, 4, 7), palm=(116, 22, 4, 3, 2),
     spine_end=(52, 28, 2, 8, 2), circlet=(0, 30, 8, 2, 9), small=(0, 30, 2, 7, 2), upper=(27, 30, 2, 7, 2), spine=(36, 30, 3, 8, 3), cheeks=(60, 30, 5, 2, 6),
@@ -1092,11 +1092,12 @@ gGg....g
         s.put(name, 'bottom', 0, 0, rgb('1a1324'))
     # the small ones, folded
     for name in ('small', 'small_fore', 'small_hand'):
-        s.box(name, *W[name], old, plain, seed=53, light=-0.06, contrast=0.8, edges=0)
+        s.box(name, *W[name], old, plain, seed=53, light=0.06, contrast=0.8, edges=0)
     for face, x, y, sx in s.each('small_fore'):
         s.tone('small_fore', face, x, y, 0.08 if sx % 2 == 0 else -0.14)
-    for face in ('front', 'back'):
-        s.tone('small_hand', face, 1, 1, -0.3); s.tone('small_hand', face, 1, 2, -0.3)
+    for face in ('right', 'front', 'left', 'back'):
+        for y, c in enumerate((s.shade(old, 0.84, 0, 0), s.shade(old, 0.66, 0, 1), rgb('2a2038'))): s.put('small_hand', face, 0, y, c)
+    s.put('small_hand', 'bottom', 0, 0, rgb('1a1324'))
     s.save('entity/night_terror.png'); eyes.save('entity/night_terror_eyes.png')
     # the shadow: the same shape with the light taken out of it
     sh = Skin(128, 128)
