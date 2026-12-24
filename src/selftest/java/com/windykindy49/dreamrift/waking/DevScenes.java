@@ -81,6 +81,10 @@ final class DevScenes {
             check("there are ways on foot in the house: to the chest, and through the inner door into the other room", () -> a.size() > 1 && b.size() > 5);
             check("and one out of it by the front door", () -> !Way.find(h, from, home.o.add(9, 0, 11), true, 9000).isEmpty());
             check("and none through a wall when the doors are shut", () -> Way.find(h, from, home.o.add(9, 0, 11), false, 9000).isEmpty());
+            // the day begins where every day does, and where one will stand again in the false morning: where one gets up
+            BlockPos up = BlockPos.ofFloored(net.minecraft.block.BedBlock.findWakeUpPosition(net.minecraft.entity.EntityType.PLAYER, ow, home.head, ow.getBlockState(home.head).get(net.minecraft.block.BedBlock.FACING), d().bodyYaw).orElse(Vec3d.ofBottomCenter(from)));
+            walk.addAll(java.util.Collections.nCopies(12, Way.stand(h, up)));
+            walk.addAll(Way.walk(h, Way.find(h, up, from, true, 4000), 0.2));
             walk.addAll(Way.walk(h, a, 0.2));
             int at = walk.size();
             walk.addAll(java.util.Collections.nCopies(30, walk.get(at - 1)));
@@ -88,10 +92,11 @@ final class DevScenes {
             shelf[0] = home.o.add(8, 0, 2);
             p.getInventory().clear();
             DevWaking.hand(new ItemStack(Items.IRON_PICKAXE));
+            p.setPosition(walk.get(0));
             check("nothing is remembered of a day before the coin lay there", () -> DayLog.of(p).n == 0);
         });
         boolean[] through = new boolean[1];
-        for (int i = 0; i < 160; i++) {
+        for (int i = 0; i < 190; i++) {
             int k = i;
             after(1, () -> {
                 if (k < walk.size()) {
@@ -149,7 +154,9 @@ final class DevScenes {
         after(3, () -> {
             Morning m = m();
             Yesterday y = (Yesterday)m.scene;
-            note("yesterday: " + y.track().ticks() + " ticks, through the door at " + y.through() + ", door " + y.door());
+            note("yesterday: " + y.track().ticks() + " ticks, first seen at " + y.from() + ", through the door at " + y.through() + ", door " + y.door());
+            check("where one gets up it does not stand in one's way, though its day begins there: it is seen a few steps further on, and has not seen anybody", () -> y.track().pos.get(0).distanceTo(p.getPos().add(-m.shot.shift, 0.0, 0.0)) < 0.95
+                && y.from() > 0 && y.he().getPos().distanceTo(p.getPos()) > 1.9 && y.rounds() == 1 && y.glance() == 0.0F);
             check("one's own figure is in the house, with one's name but for two letters", () -> y.he() != null && !y.he().isRemoved() && p.getUuid().equals(y.he().who()) && !y.he().getCustomName().getString().equals(p.getGameProfile().getName())
                 && y.he().getCustomName().getString().length() == p.getGameProfile().getName().length());
             check("it holds what one held then", () -> y.he().getMainHandStack().isOf(Items.IRON_PICKAXE));

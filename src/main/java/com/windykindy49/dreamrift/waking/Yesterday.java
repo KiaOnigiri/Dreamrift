@@ -41,11 +41,15 @@ public final class Yesterday extends Scene {
     static final int LONGEST = 460, SHORTEST = 60;
     /** How fast it walks where it goes by itself. */
     static final double PACE = 0.2;
+    /** Nearer than this to where one has got up it does not begin. */
+    static final double CLEAR = 2.0;
 
     private Track track;
     private Passage door;
     /** The tick of the track at which it stands in the door. */
     private int through;
+    /** The tick at which it is first seen: see {@link #start}. */
+    private int from;
     private WakingDoubleEntity he;
     private int at, waits, marvels, marvelled, caughtFor, passedAt, innerAt, begunAt, rounds;
     private float glance;
@@ -277,15 +281,58 @@ public final class Yesterday extends Scene {
                 return false;
             }
         });
-        // it is dressed as one was dressed then, as far as is known
-        this.place(m, 0);
-        for (Track.Act a : this.track.acts.getOrDefault(0, List.of())) {
-            if (a.kind() == Track.Kind.HOLD || a.kind() == Track.Kind.HOLD_OTHER) {
-                Doings.act(world, m.shot.shift, a, this.he);
+        this.from = this.start(p.getPos().add(-m.shot.shift, 0.0, 0.0));
+        this.place(m, this.from);
+        for (int i = 0; i <= this.from; i++) {
+            for (Track.Act a : this.track.acts.getOrDefault(i, List.of())) {
+                this.done(m, world, a);
             }
         }
         world.spawnEntity(this.he);
         WakingNet.scene(p, this.told(m));
+    }
+
+    /**
+     * The first moment of its day at which it does not stand in one's way. Most days begin where one gets up, and there one stands now: it would be upon one
+     * before one has looked about, and the morning would begin anew for ever. If it never goes far from there, it begins where it is furthest.
+     */
+    private int start(Vec3d one) {
+        int best = 0;
+        double most = -1.0;
+        for (int i = 0; i <= this.through - 80 && most < CLEAR * CLEAR; i++) {
+            double far = this.track.pos.get(i).squaredDistanceTo(one);
+            if (far > most) {
+                most = far;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** What it did before it is first seen is done: it holds what it held by then, and what it opened, built and broke is so. Nobody has heard it. */
+    private void done(Morning m, ServerWorld world, Track.Act a) {
+        BlockPos at = a.at().add(m.shot.shift, 0, 0);
+        BlockState st = world.getBlockState(at);
+        switch (a.kind()) {
+            case HOLD, HOLD_OTHER -> Doings.act(world, m.shot.shift, a, this.he);
+            case LEAF -> {
+                if (st.contains(net.minecraft.state.property.Properties.OPEN) && a.state().contains(net.minecraft.state.property.Properties.OPEN)) {
+                    world.setBlockState(at, st.with(net.minecraft.state.property.Properties.OPEN, a.state().get(net.minecraft.state.property.Properties.OPEN)), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.REDRAW_ON_MAIN_THREAD);
+                }
+            }
+            case PLACE -> {
+                if (st.isReplaceable() && !a.state().isAir()) {
+                    world.setBlockState(at, a.state());
+                }
+            }
+            case BREAK -> {
+                if (!st.isAir() && !st.hasBlockEntity()) {
+                    world.setBlockState(at, Blocks.AIR.getDefaultState());
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     static boolean tamed(ServerPlayerEntity p) {
@@ -359,7 +406,9 @@ public final class Yesterday extends Scene {
             return;
         }
         if (this.at < 0) {
-            this.at++;
+            if (++this.at == 0) {
+                this.at = this.from;
+            }
             return;
         }
         if (this.at >= this.track.ticks()) {
@@ -380,7 +429,7 @@ public final class Yesterday extends Scene {
                 this.he.setCurrentHand(net.minecraft.util.Hand.MAIN_HAND);
             }
         }
-        if (now > 0) {
+        if (now > this.from) {
             for (Track.Act a : this.track.acts.getOrDefault(now, List.of())) {
                 Doings.act(world, m.shot.shift, a, this.he);
             }
@@ -443,7 +492,7 @@ public final class Yesterday extends Scene {
         Vec3d eye = this.he.getEyePos(), to = p.getEyePos().subtract(eye);
         double far = to.length();
         boolean free = m.ticks - this.begunAt < GRACE || p.isSpectator() || this.passed;
-        if (far < 0.95 && !this.passed) {
+        if (far < 0.95 && !free) {
             // nobody else was in its way yesterday
             this.glance = SEEN;
             return;
@@ -509,6 +558,11 @@ public final class Yesterday extends Scene {
 
     boolean passed() {
         return this.passed;
+    }
+
+    /** For checks: at which moment of its day it is first seen. */
+    int from() {
+        return this.from;
     }
 
     int rounds() {
