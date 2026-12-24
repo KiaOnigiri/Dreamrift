@@ -1,0 +1,15 @@
+"""Those who live in the deep, for the viewer that looks at creatures without the game (tools/preview/all.py): name: (model, entity, pictures, poses)."""
+M = 'com.windykindy49.dreamrift.deep.client.model.'
+SPEC = {
+    'lamp_jelly': (M + 'LampJellyModel', '-', ['deep/lamp_jelly_0', 'deep/lamp_jelly_0_glow'], ['pulse:%s,%s' % (s, a) for s, a in ((0, 0), (0.08, 10), (0.16, 20), (0.4, 40), (0.7, 60), (0.95, 80))]),
+    'tailor_fish': (M + 'TailorFishModel', '-', ['deep/tailor_fish'], ['swim:%s,%s,%s,0' % p for p in ((0, 0, 0), (8, 0.4, 0), (16, 0.8, 0), (24, 1, 0), (30, 1, 0.6), (36, 1, 1))]),
+    'diver': (M + 'DiverModel', '-', ['deep/diver', 'deep/diver_glow'], ['walk:%s,%s,%s,%s,%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 0, 0, 0, 'false', 0, 'false', 'false', 'false'), (2, 0.4, 20, 20, 0, 'false', 0, 'false', 'false', 'false'),
+              (5.7, 0.4, 40, -20, 0, 'false', 0, 'false', 'false', 'false'), (9.4, 0.4, 60, 0, 0, 'false', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 10, 'true', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 0, 'false', 0.4, 'false', 'false', 'false'),
+              (0, 0, 30, 30, 0, 'false', 0, 'false', 'true', 'false'), (0, 0, 30, 0, -10, 'false', 0, 'false', 'true', 'true'))]),
+    'diver_named': (M + 'DiverModel', '-', ['deep/diver_named', 'deep/diver_named_glow'], ['walk:0,0,30,30,0,false,0,false,true,false']),
+    'ferrywoman': (M + 'FerrywomanModel', '-', ['deep/ferrywoman', 'deep/ferrywoman_glow'], ['knit:%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 24, 'false', 'false', 'false'), (4, 0, 24, 'false', 'false', 'false'), (8, 30, 10, 'true', 'false', 'false'), (13, -50, 0, 'true', 'false', 'false'),
+              (20, 20, 5, 'true', 'true', 'false'), (30, 0, 20, 'false', 'false', 'true'), (34, 0, 20, 'false', 'false', 'true'))]),
+    'fallen_whale': (M + 'FallenWhaleModel', '-', ['deep/fallen_whale', 'deep/fallen_whale_glow'], ['pose:0,0,0', 'pose:20,7,0', 'pose:40,31,1']),
+    'bundle': (M + 'BundleModel', '-', ['deep/bundle'], []),
+    'suit': (M + 'SuitModel', '-', ['../models/armor/deep_suit'], []),
+}
