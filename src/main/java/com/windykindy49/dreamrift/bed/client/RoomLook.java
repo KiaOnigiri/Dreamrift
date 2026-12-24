@@ -105,6 +105,8 @@ public final class RoomLook {
         // the leaf: forty wide, a hundred high, with two sunk panels; its hinge is at nought and it goes to the north from there
         VertexConsumer c = to.getBuffer(RenderLayer.getEntitySolid(DOOR));
         MatrixStack.Entry e = m.peek();
+        // (what is not made of blocks is shaded otherwise than they are, and a leaf of the same paint stood grey in its frame: tipped by this much it has their shade)
+        e.getNormalMatrix().rotateZ(-0.21F);
         float w = -39.95F, h = 99.95F, t = 1.1F;
         int body = 0xFFF2F2F2, sunk = 0xFFD6D3CE, lit = 0xFFFFFFFF, shade = 0xFFBDB8B0, side = 0xFFE2DED8;
         Look.box(c, e, -t, 0.12F, w, 0.0F, h, 0.0F, 0.0F, body, full);
