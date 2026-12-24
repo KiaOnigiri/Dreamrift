@@ -690,7 +690,7 @@ Draw it on a wall or a floor and go through, up to **five blocks** of anything b
 tx('''## Awake
 The same, only weaker. What is drawn lasts **three minutes**, the red line ten seconds. A black hole goes through **three blocks** for ten seconds, but not through what is harder than obsidian, nor through chests, nor through land that is guarded from you.''',
    '''## В яви
-То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд. Чёрная дыра проходит **три блока** и держится десять секунд; сквозь сундуки, чужие защищённые земли и то, что твёрже обсидиана, не идёт.''')
+То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд, чёрная дыра тоже десять и проходит **три блока**, но не сундуки и не чужие защищённые земли.''')
 
 _ch('bed_album', 'bed_album', 'The album', 'Альбом', 'Take an album in your hands', 'Возьми в руки альбом', ['bed_album', 'bed_drawing'])
 spot(['bed_album', 'bed_drawing'], '''## Drawing
