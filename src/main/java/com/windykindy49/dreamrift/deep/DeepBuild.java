@@ -102,8 +102,11 @@ public final class DeepBuild {
                 for (int i = 0; i < lines.length; i++) {
                     t = t.withMessage(i + 1, lines[i]);
                 }
-                sign.setText(t.withColor(net.minecraft.util.DyeColor.YELLOW).withGlowing(true), true);
-                sign.setWaxed(true);
+                // (it stands in no world yet, so it is written as if read from a file)
+                NbtCompound n = new NbtCompound();
+                net.minecraft.block.entity.SignText.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, t.withColor(net.minecraft.util.DyeColor.YELLOW).withGlowing(true)).result().ifPresent(e -> n.put("front_text", e));
+                n.putBoolean("is_waxed", true);
+                sign.readNbt(n);
             }
         }
     }

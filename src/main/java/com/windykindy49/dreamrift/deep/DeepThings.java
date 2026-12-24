@@ -121,6 +121,16 @@ public final class DeepThings {
     public static final Block FRAME = block("frame", new DeepBlocks.Frame(clear(of(MapColor.GOLD, 0.4F, BlockSoundGroup.WOOD)).noCollision().pistonBehavior(PistonBehavior.DESTROY)));
     public static final BlockEntityType<DeepBlocks.Holder> HOLDER = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("deep_holder"), FabricBlockEntityTypeBuilder.create(DeepBlocks.Holder::new, PHOTO_TABLE, FRAME).build());
 
+    // ---- what only the arm lifts
+    private static Block find(String name, int kind, MapColor color, BlockSoundGroup sounds, VoxelShape shape) {
+        return block(name, new DeepBlocks.Find(clear(of(color, 1.5F, sounds)).pistonBehavior(PistonBehavior.BLOCK), kind, shape));
+    }
+
+    public static final Block FIGUREHEAD = find("figurehead", DeepBlocks.Find.FIGURE, MapColor.OAK_TAN, BlockSoundGroup.WOOD, Block.createCuboidShape(2.0, 0.0, 1.0, 14.0, 24.0, 15.0));
+    public static final Block SHIP_BELL = find("ship_bell", DeepBlocks.Find.BELL, MapColor.GOLD, BlockSoundGroup.COPPER, Block.createCuboidShape(1.0, 0.0, 4.0, 15.0, 16.0, 12.0));
+    public static final Block TALL_CLOCK = find("tall_clock", DeepBlocks.Find.CLOCK, MapColor.SPRUCE_BROWN, BlockSoundGroup.WOOD, Block.createCuboidShape(2.0, 0.0, 3.0, 14.0, 24.0, 13.0));
+    public static final Block SHIP_WHEEL = find("ship_wheel", DeepBlocks.Find.WHEEL, MapColor.OAK_TAN, BlockSoundGroup.WOOD, Block.createCuboidShape(1.0, 0.0, 4.0, 15.0, 20.0, 12.0));
+
     // ---- creatures and what floats
     private static <T extends Entity> EntityType<T> entity(String name, SpawnGroup group, EntityType.EntityFactory<T> how, float wide, float high, int far, int every) {
         return Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("deep_" + name), FabricEntityTypeBuilder.create(group, how).dimensions(EntityDimensions.fixed(wide, high)).trackRangeBlocks(far).trackedUpdateRate(every)
@@ -178,7 +188,8 @@ public final class DeepThings {
         SHELLSTONE_BRICKS_ITEM = of("shellstone_bricks", SHELLSTONE_BRICKS), SHELLSTONE_STAIRS_ITEM = of("shellstone_brick_stairs", SHELLSTONE_STAIRS), SHELLSTONE_SLAB_ITEM = of("shellstone_brick_slab", SHELLSTONE_SLAB),
         SHELLSTONE_WALL_ITEM = of("shellstone_brick_wall", SHELLSTONE_WALL), PEARL_TILE_ITEM = of("pearl_tile", PEARL_TILE), BRASS_PLATING_ITEM = of("brass_plating", BRASS_PLATING),
         COPPER_PLATING_ITEM = of("copper_plating", COPPER_PLATING), PORTHOLE_ITEM = of("porthole", PORTHOLE), WINDOW_ITEM = of("window", WINDOW), GLASS_ITEM = of("glass", GLASS), PIPE_ITEM = of("pipe", PIPE),
-        CHAIN_ITEM = of("chain", CHAIN), LAMP_ITEM = of("lamp", LAMP), SETTING_ITEM = of("table_setting", SETTING), CLAM_ITEM = of("clam", CLAM);
+        CHAIN_ITEM = of("chain", CHAIN), LAMP_ITEM = of("lamp", LAMP), SETTING_ITEM = of("table_setting", SETTING), CLAM_ITEM = of("clam", CLAM), FIGUREHEAD_ITEM = of("figurehead", FIGUREHEAD), SHIP_BELL_ITEM = of("ship_bell", SHIP_BELL),
+        TALL_CLOCK_ITEM = of("tall_clock", TALL_CLOCK), SHIP_WHEEL_ITEM = of("ship_wheel", SHIP_WHEEL);
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
 
     private static Item egg(String name, EntityType<? extends MobEntity> type, int a, int b) {

@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Domes;
 import com.windykindy49.dreamrift.deep.Photos;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -114,6 +115,76 @@ public final class DeepBlocks {
                 if (player instanceof ServerPlayerEntity sp && Deep.is(world)) {
                     Diver.log(sp, state.get(KIND) == 3 ? "deep_blocks" : "deep_twilight");
                 }
+            }
+            return ActionResult.success(world.isClient());
+        }
+    }
+
+    /**
+     * A thing too big for hands: what a ship had at her bow, her bell, her wheel, a clock out of somebody's hall. Where it went down it lies until the arm of a
+     * bell takes hold of it, and then there is more under it than itself; set up again, by a house or on a wall, it is only what it is.
+     */
+    public static class Find extends HorizontalFacingBlock {
+        public static final BooleanProperty SUNK = BooleanProperty.of("sunk"), TURNED = BooleanProperty.of("turned");
+        /** What there is under one of them. */
+        public static final net.minecraft.util.Identifier UNDER = com.windykindy49.dreamrift.Dreamrift.id("gameplay/deep_find");
+        public static final int FIGURE = 0, BELL = 1, CLOCK = 2, WHEEL = 3;
+        public final int kind;
+        private final VoxelShape shape;
+
+        public Find(Settings settings, int kind, VoxelShape shape) {
+            super(settings);
+            this.kind = kind;
+            this.shape = shape;
+            this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(SUNK, false).with(TURNED, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING, SUNK, TURNED);
+        }
+
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return this.shape;
+        }
+
+        /** What the arm brings up with it. */
+        public static List<ItemStack> lifted(ServerWorld world, BlockPos pos, BlockState state, ServerPlayerEntity player) {
+            List<ItemStack> got = new java.util.ArrayList<>();
+            got.add(new ItemStack(state.getBlock()));
+            if (state.get(SUNK)) {
+                net.minecraft.loot.context.LootContextParameterSet with = new net.minecraft.loot.context.LootContextParameterSet.Builder(world).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, pos.toCenterPos())
+                    .add(net.minecraft.loot.context.LootContextParameters.THIS_ENTITY, player).build(net.minecraft.loot.context.LootContextTypes.GIFT);
+                got.addAll(world.getServer().getLootManager().getLootTable(UNDER).generateLoot(with));
+            }
+            return got;
+        }
+
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (hand != Hand.MAIN_HAND) {
+                return ActionResult.PASS;
+            }
+            if (state.get(SUNK) && Deep.is(world)) {
+                if (!world.isClient()) {
+                    player.sendMessage(Text.translatable("message.dreamrift.deep.find").formatted(Formatting.GRAY), true);
+                }
+                return ActionResult.success(world.isClient());
+            }
+            if (this.kind == FIGURE) {
+                return ActionResult.PASS;
+            }
+            if (!world.isClient()) {
+                if (this.kind == WHEEL) {
+                    world.setBlockState(pos, state.cycle(TURNED));
+                }
+                world.playSound(null, pos, this.kind == BELL ? DeepSounds.FIND_BELL : this.kind == CLOCK ? DeepSounds.FIND_CLOCK : DeepSounds.BELL_CREAK, SoundCategory.BLOCKS, 1.0F, this.kind == WHEEL ? 1.3F : 1.0F);
             }
             return ActionResult.success(world.isClient());
         }

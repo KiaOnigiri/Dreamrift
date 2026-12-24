@@ -1,0 +1,99 @@
+package com.windykindy49.dreamrift;
+
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
+
+/** Lets the checks of the chapter of deep sleep, which live beside its code, into the frame of the self-test. */
+public final class DevDeepDoor {
+    private DevDeepDoor() {
+    }
+
+    public static void after(int ticks, Runnable run) {
+        DevSelfTest.after(ticks, run);
+    }
+
+    public static void check(String name, BooleanSupplier ok) {
+        DevSelfTest.check(name, ok);
+    }
+
+    public static ServerPlayerEntity player() {
+        return DevSelfTest.p;
+    }
+
+    public static ServerPlayerEntity fake(MinecraftServer server, String name) {
+        return DevSelfTest.fake(server, name);
+    }
+
+    public static ServerWorld overworld() {
+        return DevSelfTest.ow;
+    }
+
+    public static int ground() {
+        return DevSelfTest.Y;
+    }
+
+    public static void night() {
+        DevSelfTest.night();
+    }
+
+    public static void note(String words) {
+        Dreamrift.LOG.info("SELFTEST note: " + words);
+    }
+
+    /** Whether only the sittings of this chapter are asked for, without those of the mod itself. */
+    static boolean only() {
+        return "deep".equals(System.getProperty("dreamrift.selftest"));
+    }
+
+    static void script(MinecraftServer server, Set<String> skip) {
+        if (!skip.contains("d1")) {
+            com.windykindy49.dreamrift.deep.DevDeep1.script(server);
+        }
+    }
+
+    /** A player, a piece of ground kept awake, and to work. */
+    static void quick(MinecraftServer server) {
+        ServerWorld ow = DevSelfTest.ow = server.getOverworld();
+        ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
+        ow.getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+        com.windykindy49.dreamrift.plane.Nights.forced = 0;
+        com.windykindy49.dreamrift.plane.Fair.forced = 0;
+        com.windykindy49.dreamrift.plane.Ruins.paused = true;
+        com.windykindy49.dreamrift.core.Invasion.paused = true;
+        com.windykindy49.dreamrift.plane.Bottles.quiet = true;
+        com.windykindy49.dreamrift.core.Inner.forced = 0;
+        for (int cz = -4; cz <= 3; cz++) {
+            for (int cx = -4; cx <= 3; cx++) {
+                ow.setChunkForced(cx, cz, true);
+                com.windykindy49.dreamrift.plane.Plane.world(server).setChunkForced(cx, cz, true);
+            }
+        }
+        for (int cz = -1; cz <= 1; cz++) {
+            for (int cx = -1; cx <= 1; cx++) {
+                ow.getChunk(cx, cz);
+            }
+        }
+        DevSelfTest.Y = ow.getTopY(Heightmap.Type.WORLD_SURFACE, 0, 0);
+        DevSelfTest.home = new BlockPos(0, DevSelfTest.Y, 0);
+        note("the seed of this world is " + ow.getSeed());
+        after(1, () -> {
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                DevSelfTest.check("mixin audit", true);
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("audit", e);
+                DevSelfTest.check("mixin audit", false);
+            }
+            DevSelfTest.p = fake(server, "Dreamer");
+            DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
+        });
+        script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        after(5, DevSelfTest::finish);
+    }
+}

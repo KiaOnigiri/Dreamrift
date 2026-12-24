@@ -151,6 +151,10 @@ public final class DevSelfTest {
         STEPS.add(new Step(cursor, run));
     }
 
+    static void finish() {
+        done = true;
+    }
+
     static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
@@ -941,6 +945,7 @@ public final class DevSelfTest {
         if (!skip.contains("5w")) {
             DevSelfTest5w.script(server);
         }
+        DevDeepDoor.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }
@@ -1019,7 +1024,11 @@ public final class DevSelfTest {
             ow.getEntitiesByClass(SleeplessEntity.class, new Box(home).expand(64), e -> true).forEach(Entity::discard);
         }
         if (t == 30) {
-            script(server);
+            if (DevDeepDoor.only()) {
+                DevDeepDoor.quick(server);
+            } else {
+                script(server);
+            }
         }
         for (int i = 0; i < STEPS.size(); i++) {
             Step s = STEPS.get(i);

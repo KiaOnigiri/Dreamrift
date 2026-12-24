@@ -55,6 +55,26 @@ public final class Ocean {
         return 8;
     }
 
+    /** Whether every rib of the fallen whale has its tuft: then it sings. */
+    public boolean sings() {
+        int all = (1 << com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity.RIBS) - 1;
+        return (this.tufts & all) == all;
+    }
+
+    /** One tuft less on the whale, whichever comes first to the scissors. False if it was bare. */
+    public boolean nibble(net.minecraft.util.math.random.Random random) {
+        int ribs = com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity.RIBS, at = random.nextInt(ribs);
+        for (int i = 0; i < ribs; i++) {
+            int bit = 1 << (at + i) % ribs;
+            if ((this.tufts & bit) != 0) {
+                this.tufts &= ~bit;
+                dirty();
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** What is built in this ocean, piece by piece. */
     public List<DeepBuild.Piece> pieces() {
         List<DeepBuild.Piece> p = this.pieces;

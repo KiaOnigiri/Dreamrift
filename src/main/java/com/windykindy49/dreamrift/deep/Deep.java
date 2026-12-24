@@ -103,6 +103,17 @@ public final class Deep {
         return true;
     }
 
+    /** What is left where a block has been: air where it stood in air, water where it stood in water. */
+    public static BlockState left(BlockView world, BlockPos pos) {
+        int dry = 0, wet = 0;
+        for (Direction d : Direction.values()) {
+            BlockState by = world.getBlockState(pos.offset(d));
+            dry += by.isOf(Blocks.CAVE_AIR) ? 1 : 0;
+            wet += by.isOf(Blocks.AIR) ? 1 : 0;
+        }
+        return (dry > wet || pos.getY() >= SURFACE ? Blocks.CAVE_AIR : Blocks.AIR).getDefaultState();
+    }
+
     /** One may be there: whether the chapter is open to a dreamer. It is once they have beaten the Eater, if the server has the chapter at all. */
     public static boolean open(ServerPlayerEntity player) {
         Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
@@ -118,6 +129,8 @@ public final class Deep {
         DeepNet.initServer();
         Ocean.init();
         Memory.init();
+        Gifts.init();
+        BellPanel.init();
         Downflow.init();
         Domes.init();
         DeepLife.init();

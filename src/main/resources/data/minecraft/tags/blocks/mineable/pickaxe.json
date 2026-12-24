@@ -21,6 +21,22 @@
     "dreamrift:eater_trophy",
     "dreamrift:belly_seam",
     "dreamrift:dream_anchor",
-    "dreamrift:false_floor"
+    "dreamrift:false_floor",
+    "dreamrift:deep_shellstone",
+    "dreamrift:deep_shellstone_bricks",
+    "dreamrift:deep_shellstone_brick_stairs",
+    "dreamrift:deep_shellstone_brick_slab",
+    "dreamrift:deep_shellstone_brick_wall",
+    "dreamrift:deep_pearl_tile",
+    "dreamrift:deep_brass_plating",
+    "dreamrift:deep_copper_plating",
+    "dreamrift:deep_porthole",
+    "dreamrift:deep_pipe",
+    "dreamrift:deep_chain",
+    "dreamrift:deep_hatch",
+    "dreamrift:deep_lamp",
+    "dreamrift:deep_buoy",
+    "dreamrift:deep_clam",
+    "dreamrift:deep_ship_bell"
   ]
 }

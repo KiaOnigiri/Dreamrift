@@ -257,7 +257,7 @@ public class BellEntity extends Entity implements RideableInventory {
     private Vec3d steered(ServerPlayerEntity pilot, double homeX, double homeZ) {
         double down = DOWN / 100.0, up = UP / 100.0, aside = ASIDE / 100.0;
         double hx = homeX - this.getX(), hz = homeZ - this.getZ(), off = Math.sqrt(hx * hx + hz * hz);
-        if (pilot.jumping) {
+        if (((com.windykindy49.dreamrift.mixin.deep.JumpingAccessor)pilot).dreamrift$jumping()) {
             // home: to the chain first, and up along it
             double k = off < 0.01 ? 0.0 : Math.min(0.32, off * 0.2) / off;
             return new Vec3d(hx * k, off < 2.0 ? up : 0.0, hz * k);
@@ -439,7 +439,7 @@ public class BellEntity extends Entity implements RideableInventory {
     /** What the arm takes: whatever may be gathered, things too big for hands, and chests that nobody has made. */
     public static boolean takes(ServerWorld world, BlockPos pos) {
         BlockState s = world.getBlockState(pos);
-        return s.isIn(DeepThings.GATHER) || s.isOf(DeepThings.FIND) || s.isOf(DeepThings.LOST) || s.isOf(DeepThings.CLAM) || world.getBlockEntity(pos) instanceof LootableContainerBlockEntity && com.windykindy49.dreamrift.deep.Domes.at(world, pos) == null;
+        return s.isIn(DeepThings.GATHER) || s.getBlock() instanceof DeepBlocks.Find || s.isOf(DeepThings.LOST) || s.isOf(DeepThings.CLAM) || world.getBlockEntity(pos) instanceof LootableContainerBlockEntity && com.windykindy49.dreamrift.deep.Domes.at(world, pos) == null;
     }
 
     /** Takes it up: the block is gone from there, and what there was is in the claw. */
@@ -472,8 +472,8 @@ public class BellEntity extends Entity implements RideableInventory {
                 com.windykindy49.dreamrift.deep.item.DeepItems.Letter.write(what, world.getRandom());
             }
             got.add(what);
-        } else if (s.isOf(DeepThings.FIND)) {
-            got.addAll(DeepBlocks.Find.lifted(world, s, player));
+        } else if (s.getBlock() instanceof DeepBlocks.Find) {
+            got.addAll(DeepBlocks.Find.lifted(world, pos, s, player));
         } else {
             got.addAll(Block.getDroppedStacks(s, world, pos, null, player, ItemStack.EMPTY));
         }

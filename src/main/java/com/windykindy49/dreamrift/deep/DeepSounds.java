@@ -68,6 +68,9 @@ public final class DeepSounds {
     public static final SoundEvent NET_SWING = add("deep.net_swing");
     public static final SoundEvent NET_CATCH = add("deep.net_catch");
 
+    public static final SoundEvent FIND_BELL = add("block.deep_ship_bell.ring");
+    public static final SoundEvent FIND_CLOCK = add("block.deep_tall_clock.chime");
+
     private DeepSounds() {
     }
 
