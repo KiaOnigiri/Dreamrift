@@ -171,6 +171,21 @@ public final class HomeShot implements BlockView {
         }
     }
 
+    /**
+     * The same blocks in a box of their own. (The game's own way of copying one leaves the copy tied to what it was copied from: when the copy has to
+     * grow it is the other that grows. Nothing here may ever reach back into the waking world.)
+     */
+    private static PalettedContainer<BlockState> own(PalettedContainer<BlockState> of) {
+        var data = of.data;
+        List<BlockState> states = new ArrayList<>();
+        if (data.palette().getClass() != net.minecraft.world.chunk.IdListPalette.class) {
+            for (int i = 0; i < data.palette().getSize(); i++) {
+                states.add(data.palette().get(i));
+            }
+        }
+        return new PalettedContainer<>(Block.STATE_IDS, PalettedContainer.PaletteProvider.BLOCK_STATE, data.configuration(), data.storage().copy(), states);
+    }
+
     private Piece taken(WorldChunk chunk) {
         Piece piece = new Piece(this.sections);
         for (int i = 0; i < chunk.countVerticalSections(); i++) {
@@ -179,7 +194,7 @@ public final class HomeShot implements BlockView {
                 continue;
             }
             ChunkSection section = chunk.getSection(i);
-            piece.blocks[to] = section.isEmpty() ? null : section.getBlockStateContainer().copy();
+            piece.blocks[to] = section.isEmpty() ? null : own(section.getBlockStateContainer());
             piece.airs[to] = section.getBiomeContainer();
         }
         for (Map.Entry<BlockPos, BlockEntity> e : chunk.getBlockEntities().entrySet()) {
@@ -564,7 +579,7 @@ public final class HomeShot implements BlockView {
                     continue;
                 }
                 PalettedContainer<BlockState> was = piece.blocks[s];
-                into[s] = new ChunkSection(was != null ? was.copy() : new PalettedContainer<>(Block.STATE_IDS, Blocks.AIR.getDefaultState(), PalettedContainer.PaletteProvider.BLOCK_STATE), piece.airs[s]);
+                into[s] = new ChunkSection(was != null ? own(was) : new PalettedContainer<>(Block.STATE_IDS, Blocks.AIR.getDefaultState(), PalettedContainer.PaletteProvider.BLOCK_STATE), piece.airs[s]);
                 if (was != null && was.hasAny(HomeShot::ore)) {
                     this.bury(into[s], home, s);
                 }

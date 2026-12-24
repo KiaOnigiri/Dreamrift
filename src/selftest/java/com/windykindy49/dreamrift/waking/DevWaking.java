@@ -69,6 +69,7 @@ public final class DevWaking {
         p.setExperienceLevel(0);
         p.clearStatusEffects();
         ow.getGameRules().get(net.minecraft.world.GameRules.RANDOM_TICK_SPEED).set(3, p.getServer());
+        ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_GRIEFING).set(true, p.getServer());
     }
 
     static void begin() {
@@ -76,6 +77,7 @@ public final class DevWaking {
         ow = DevWakingDoor.overworld();
         // nothing grows and nothing spreads while the house is watched for changes
         ow.getGameRules().get(net.minecraft.world.GameRules.RANDOM_TICK_SPEED).set(0, p.getServer());
+        ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_GRIEFING).set(false, p.getServer());
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
@@ -190,7 +192,7 @@ public final class DevWaking {
             check("the body sleeps on in the waking world", () -> SleepManager.body(p.getUuid()) != null && SleepManager.body(p.getUuid()).getWorld() == ow);
             check("in one's pockets is what was there, and the vial with its dreams", () -> p.getInventory().count(Items.DIAMOND) == 7 && p.getInventory().count(ModItems.DREAM_VIAL) == 1);
         });
-        after(20, () -> {
+        after(50, () -> {
             ServerWorld ww = WakingWorld.world(server);
             Morning m = Morning.of(p.getUuid());
             int same = 0, other = 0, wrong = 0;
@@ -210,7 +212,7 @@ public final class DevWaking {
             int w = wrong, s = same, o = other;
             note("copy: same " + s + ", changed by the dream " + o + ", otherwise different " + w);
             check("the house is one's own to the last block, but for what the dream has changed", () -> s > 20000 && w <= 12);
-            check("those who live there are there", () -> ww.getEntitiesByClass(net.minecraft.entity.passive.PassiveEntity.class, p.getBoundingBox().expand(48.0), e -> true).size() >= 7);
+            check("those who live there are there", () -> m.folk.size() == 12 && m.folk.values().stream().allMatch(id -> ww.getEntity(id) != null));
             check("it is morning there, though it is night", () -> ww.getTimeOfDay() % 24000L < 400L && ow.getTimeOfDay() % 24000L > 12000L);
             check("what lies in one's own chest is there", () -> ww.getBlockEntity(home.chest.add(m.shot.shift, 0, 0)) instanceof ChestBlockEntity c && c.count(Items.BREAD) == 12);
             // one lays about oneself in the dream
@@ -348,9 +350,14 @@ public final class DevWaking {
 
     /** The home looked over at once, as it stands. */
     static HomeShot shot(MinecraftServer server) {
-        HomeShot shot = new HomeShot(p.getUuid(), ow, WakingWorld.world(server), home.head, 3, 0, q -> true);
-        for (int i = 0; i < 3 && !shot.look(ow, 100); i++) {
-            ow.getChunk(home.head);
+        HomeShot shot = new HomeShot(p.getUuid(), ow, WakingWorld.world(server), home.head, 6, 0, q -> true);
+        for (int z = -6; z <= 6; z++) {
+            for (int x = -6; x <= 6; x++) {
+                ow.getChunk((home.head.getX() >> 4) + x, (home.head.getZ() >> 4) + z);
+            }
+        }
+        for (int i = 0; i < 3 && !shot.look(ow, 500); i++) {
+            note("a chunk of the home is not there yet");
         }
         return shot;
     }
