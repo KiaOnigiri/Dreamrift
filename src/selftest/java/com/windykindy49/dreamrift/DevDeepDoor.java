@@ -30,6 +30,13 @@ public final class DevDeepDoor {
         return DevSelfTest.fake(server, name);
     }
 
+    /** What is in a player's pockets and on them lives for so many ticks: nobody at a keyboard does it for the player of the checks. */
+    public static void pockets(ServerPlayerEntity player, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            player.getInventory().updateItems();
+        }
+    }
+
     public static ServerWorld overworld() {
         return DevSelfTest.ow;
     }
@@ -54,6 +61,9 @@ public final class DevDeepDoor {
     static void script(MinecraftServer server, Set<String> skip) {
         if (!skip.contains("d1")) {
             com.windykindy49.dreamrift.deep.DevDeep1.script(server);
+        }
+        if (!skip.contains("d2")) {
+            com.windykindy49.dreamrift.deep.DevDeep2.script(server);
         }
     }
 

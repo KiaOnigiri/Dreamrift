@@ -397,7 +397,7 @@ A round square by the chain, and the Street from it both ways: houses, a tram, a
 
 **There is air in the houses.** Memory does not run out there. You can lie down in somebody's bed and wake up. In the bedrooms stand chests. The left luggage of the station has two more.
 
-**Places of your own.** Between the houses stand places you know: where you have woken most often in the waking world, as they were. They are dry, in a film, with black ribbons on the posts. The Street thinks nobody will come back to them.''',
+**Places of your own.** Between the houses stand places you know: those where you live your waking life, as they were on the day you first came down. They are dry, in a film, with black ribbons on the posts. The Street thinks nobody will come back to them.''',
    '''## 284 м
 Окна горят. Столы накрыты, чай ещё тёплый. Дома никого. Дверь была не заперта.
 
@@ -405,7 +405,7 @@ A round square by the chain, and the Street from it both ways: houses, a tram, a
 
 **В домах есть воздух.** Память там не уходит. Можно лечь в чью-нибудь кровать и проснуться. В спальнях стоят сундуки. Ещё два в камере хранения на вокзале.
 
-**Твои места.** Между домами стоят места, которые ты знаешь: где ты чаще всего просыпался наяву, такими, какими они были. Они сухие, в плёнке, с чёрными лентами на столбах. Улица думает, что за ними никто не вернётся.''')
+**Твои места.** Между домами стоят места, которые ты знаешь: те, где проходит твоя явь, такими, какими они были в день первого спуска. Они сухие, в плёнке, с чёрными лентами на столбах. Улица думает, что за ними никто не вернётся.''')
 mob('deep_diver', '''**A diver without a name.** An empty suit, water in it, and a small flame behind the glass. He does what you do, as a mirror would: you step and he steps, you crouch and he crouches. There are four of them on the Street. Touch one, and he shows you his tag. There is nothing on it.''',
     '''**Водолаз без имени.** Пустой костюм, в нём вода, а за стеклом маленький огонёк. Делает то же, что и ты, как в зеркале: шагнёшь, и он шагнёт, присядешь, и он присядет. На Улице их четверо. Тронь одного, и он покажет свою бирку. На ней пусто.''', 30)
 spot(['deep_tag'], '''## What there is to do

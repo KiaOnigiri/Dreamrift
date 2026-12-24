@@ -28,7 +28,7 @@ public final class Ocean {
     public final UUID owner;
     public final String name;
     public final long seed;
-    /** Places of the owner's as they were when the ocean was laid, block by block (see core/Snapshot): some of them stand in the Street, and one lies in the meadows. */
+    /** Places of the owner's as they were when the ocean was laid, block by block (see core/Snapshot): up to three of them stand in the Street, between its houses. */
     public final List<NbtCompound> places;
     /** Domes set down here, by anybody. */
     public final List<Domes.Dome> domes = new ArrayList<>();

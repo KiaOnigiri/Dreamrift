@@ -207,7 +207,7 @@ public final class Photos {
         NbtList on = new NbtList();
         shot.words.forEach(w -> on.add(NbtString.of(w)));
         n.put("On", on);
-        player.getInventory().offerOrDrop(photo);
+        player.getInventory().offerOrDrop(photo.copy());
         Diver.log(player, "deep_photos");
         DeepDeeds.give(player, "photo");
         if (shot.stranger) {
