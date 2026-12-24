@@ -302,7 +302,22 @@ final class DevBed1 {
         after(45, () -> {
             check("bed: in a dream that a nightmare holds there is none either", !Rooms.crawl(p, d().home()));
             d().nightmare = "";
-            up();
+            Rooms.crawl(p, d().home());
+        });
+        after(230, () -> {
+            // ---- the server goes down with somebody in the room
+            NightRun run = run();
+            check("bed: in the room once more", inRoom(p) && run != null);
+            if (run != null) {
+                hold(new ItemStack(BedItems.RUBBER, 6));
+                click(Gifts.nest(run, 0), Direction.UP);
+            }
+            Rooms.stop();
+            boolean still = about(com.windykindy49.dreamrift.bed.entity.Foe.class).isEmpty() && Rooms.runs().isEmpty();
+            SleepManager.wake(p, SleepManager.Wake.LEFT, 0.0F, null);
+            check("bed: when the server goes down nothing gets lost: nobody of the night is left in the room, and what lay in the shoe box is under the bed", still
+                && near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 6.0).stream().anyMatch(b -> b.in().stream().anyMatch(s -> s.isOf(BedItems.RUBBER) && s.getCount() == 6)));
+            near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 6.0).forEach(net.minecraft.entity.Entity::discard);
         });
     }
 }

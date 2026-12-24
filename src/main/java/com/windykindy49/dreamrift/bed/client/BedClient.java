@@ -49,6 +49,7 @@ public final class BedClient {
         hear();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Night.tick(client);
+            Shadows.tick(client);
             Crawl.tick(client);
             RoomLook.pushOff(client);
             Airs.tick(client);

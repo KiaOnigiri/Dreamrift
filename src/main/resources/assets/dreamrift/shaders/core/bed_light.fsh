@@ -1,15 +1,25 @@
 #version 150
 
-// Light laid on what has already been drawn: the picture of how far everything is tells where every spot of it is, and so how much of a light falls there.
+// Light, and shadow, laid on what has already been drawn: the picture of how far everything is tells where every spot of it is, and so how much
+// of a light falls there.
 uniform sampler2D Sampler0; // how far everything is
 uniform sampler2D Sampler1; // the window: red where light comes through it, green the branches that stand before it
 uniform mat4 Back;          // from the screen to the world, as seen from the eye
-uniform int Kind;           // 0 a torch, 1 a light that comes in by the window, 2 the strip from the door, as it stands in the air
+uniform int Kind;           // 0 a torch, 1 a light that comes in by the window, 2 the strip from the door, as it stands in the air, 3 shadows
 uniform vec4 Place;         // where the light is, seen from the eye; w how far it reaches. For the strip: where the eye is in the room; w how open the door is
-uniform vec4 Way;           // where a torch points; w the cosine of half its width
-uniform vec4 Frame;         // the window: x from, x to, y from, y to, seen from the eye
+uniform vec4 Way;           // where a torch points; w the cosine of half its width. For shadows: x how soon they fade
+uniform vec4 Frame;         // the window: x from, x to, y from, y to, seen from the eye. For a torch: how much lower it is held than it seems to be, for shadows
 uniform vec4 Tint;          // its colour; a how strong it is
 uniform vec4 Sway;          // x how far the wall with the window is; y, z how the branches have moved; w how dark they are
+
+// who stands there, two in each: where their feet are, w how tall; where the lamp hangs in whose light they stand, w what sort of a figure
+// (0 round, 1 somebody, 2 something with ears) * 64 + half the width * 16 + how plain the shadow is
+uniform mat4 CastA;
+uniform mat4 CastB;
+uniform mat4 CastC;
+uniform mat4 CastD;
+uniform int Casts;          // how many
+uniform int Skip;           // whoever holds the torch
 
 in vec2 texCoord0;
 out vec4 fragColor;
@@ -29,6 +39,73 @@ float smoke(vec3 p) {
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
                mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+vec4 who(int i, int part) {
+    int c = (i - i / 2 * 2) * 2 + part;
+    return i < 2 ? CastA[c] : i < 4 ? CastB[c] : i < 6 ? CastC[c] : CastD[c];
+}
+
+float box(vec2 p, vec2 c, vec2 b) {
+    vec2 q = abs(p - c) - b;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+}
+
+float limb(vec2 p, vec2 a, vec2 b, float r0, float r1) {
+    vec2 d = b - a;
+    float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0);
+    return length(p - a - d * t) - mix(r0, r1, t);
+}
+
+// two shapes become one, with no seam between them
+float melt(float a, float b, float soft) {
+    float t = clamp(0.5 + 0.5 * (b - a) / soft, 0.0, 1.0);
+    return mix(b, a, t) - soft * t * (1.0 - t);
+}
+
+// how far a spot is outside of a figure that stands at nought; less than nothing within
+float figure(vec2 p, float kind, float w, float h, float soft) {
+    p.x = abs(p.x);
+    if (kind == 1.0) {
+        p *= 1.8 / h;
+        float legs = box(p, vec2(0.125, 0.36), vec2(0.095, 0.40)), body = box(p, vec2(0.0, 1.09), vec2(0.23, 0.36));
+        float arms = limb(p, vec2(0.29, 1.36), vec2(0.37, 0.76), 0.11, 0.08), head = length(p - vec2(0.0, 1.62)) - 0.26;
+        return melt(melt(legs, body, soft), melt(arms, head, soft), soft) * h / 1.8;
+    }
+    vec2 r = vec2(w, h * 0.52), q = p - vec2(0.0, h * 0.45);
+    float d = (length(q / r) - 1.0) * min(r.x, r.y);
+    if (kind == 2.0) {
+        // whatever it is, its shadow has ears
+        d = melt(d, limb(p, vec2(w * 0.42, h * 0.72), vec2(w * 0.74, h * 1.36), w * 0.24, w * 0.04), soft);
+    }
+    return d;
+}
+
+// how much of a light is kept from a place by one who stands in its way
+float kept(vec3 from, vec3 at, vec4 feet, float kind, float w) {
+    vec3 ray = at - from;
+    float q = dot(ray.xz, ray.xz), t = dot(feet.xz - from.xz, ray.xz) / max(q, 0.00001);
+    if (t <= 0.0 || t >= 1.0) {
+        return 0.0;
+    }
+    q = sqrt(q);
+    vec3 p = from + ray * t;
+    vec2 on = vec2(dot(p.xz - feet.xz, vec2(-ray.z, ray.x) / q), p.y - feet.y);
+    // its edge is the softer the farther off it falls; and nobody darkens themselves
+    float soft = 0.03 + 0.34 * (1.0 - t);
+    return (1.0 - smoothstep(-soft, soft, figure(on, kind, w, feet.w, 0.03 + soft * 0.5))) * smoothstep(-0.30, 0.02, on.y) * smoothstep(w * 0.7, w * 1.15, (1.0 - t) * q);
+}
+
+float hidden(vec3 from, vec3 at) {
+    float most = 0.0;
+    for (int i = 0; i < Casts; i++) {
+        if (i != Skip) {
+            vec4 what = who(i, 1);
+            float kind = floor(what.w / 64.0);
+            most = max(most, kept(from, at, who(i, 0), kind, floor(what.w - kind * 64.0) / 16.0));
+        }
+    }
+    return most;
 }
 
 void main() {
@@ -65,6 +142,25 @@ void main() {
     if (dot(n, at) > 0.0) {
         n = -n;
     }
+    if (Kind == 3) {
+        float dark = 0.0;
+        for (int i = 0; i < Casts; i++) {
+            vec4 feet = who(i, 0), lamp = who(i, 1);
+            float plain = fract(lamp.w), kind = floor(lamp.w / 64.0);
+            if (plain > 0.005) {
+                float s = kept(lamp.xyz, at, feet, kind, floor(lamp.w - kind * 64.0) / 16.0) * plain;
+                if (s > 0.0) {
+                    dark = max(dark, s / (1.0 + length(at.xz - feet.xz) * Way.x) * smoothstep(-0.04, 0.10, dot(n, normalize(lamp.xyz - at))));
+                }
+            }
+        }
+        if (dark < 0.004) {
+            discard;
+        }
+        fragColor = vec4(vec3(1.0, 0.97, 0.86) * dark, 1.0);
+        return;
+    }
+
     vec3 to = Place.xyz - at;
     float far = length(to);
     vec3 l = to / max(far, 0.0001);
@@ -75,6 +171,9 @@ void main() {
         // a bright middle, a paler round, a ring at its rim as cheap torches have, and a little that is spilt beside it
         float spot = (1.0 - smoothstep(0.80, 1.02, q)) * (0.50 + 0.50 * (1.0 - smoothstep(0.0, 0.55, q))) + 0.16 * exp(-pow((q - 0.84) / 0.07, 2.0)) + 0.07 * exp(-q * 0.9);
         lit = spot * clamp(1.0 - near * near, 0.0, 1.0) / (0.62 + 1.5 * near) * (0.38 + 0.62 * clamp(facing * 1.7, 0.0, 1.0));
+        if (lit > 0.003) {
+            lit *= 1.0 - 0.94 * hidden(Place.xyz + Frame.xyz, at);
+        }
     } else {
         // the ray from the light to this place goes through the wall where the window is, or it does not
         vec3 ray = at - Place.xyz;
@@ -90,6 +189,9 @@ void main() {
         float pane = texture(Sampler1, uv).r;
         float twig = texture(Sampler1, clamp(uv + Sway.yz, 0.01, 0.99)).g;
         lit = pane * (1.0 - twig * Sway.w) * clamp(facing * 2.4, 0.0, 1.0);
+        if (lit > 0.003) {
+            lit *= 1.0 - 0.9 * hidden(Place.xyz, at);
+        }
     }
     fragColor = vec4(Tint.rgb * Tint.a * lit, 1.0);
 }

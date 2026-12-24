@@ -175,11 +175,11 @@ final class DevBed5 {
             // ---- a string of lamps
             hold(new ItemStack(BedItems.GARLAND));
             put(4.0, 0.0, 139.5);
-            click(at(-1, 3, 139), Direction.EAST);
-            check("bed: a string of lamps hangs on the wall", state(0, 3, 139).isOf(BedThings.GARLAND));
+            click(at(0, 3, 139), Direction.EAST);
+            check("bed: a string of lamps hangs on the wall", state(1, 3, 139).isOf(BedThings.GARLAND));
         });
         after(10, () -> {
-            check("bed: and what stands in its light is a thing", run().lit(vec(1.5, 1.5, 139.5)) && run().child.lamped());
+            check("bed: and what stands in its light is a thing", run().lit(vec(2.5, 1.5, 139.5)) && run().child.lamped());
             // ---- scattered bricks and dominoes, out on the floor by the door
             hold(new ItemStack(BedItems.CALTROPS, 4));
             put(180.0, 0.0, 226.0);

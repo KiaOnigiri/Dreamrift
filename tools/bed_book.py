@@ -152,13 +152,13 @@ With company there are more of them: with each further person, by two fifths.'''
 _ch('bed_child', 'bed_garland', "The child's fear", 'Страх ребёнка', *_IN)
 draw('child', 76, 'When I am asleep, nothing is allowed to be loud.', 'Когда я сплю, шуметь нельзя.')
 tx('''## How to see it
-Fear goes from nothing to a hundred, and nobody tells you the number. The room tells it: the dark grows bluer and deeper, the breath over your head comes shorter, the music box plays out of tune, and whatever has got up grows larger, up to half as large again and more.
+Fear goes from nothing to a hundred, and nobody tells you the number. The room tells it: the dark grows bluer and deeper, shadows stretch out, yours too, the breath over your head comes shorter, the music box is fainter and at last out of tune, and whatever has got up grows larger, up to half as large again and more.
 
 At **a hundred** the child wakes and cries, the lamp under the ceiling goes on, and everybody is carried out of the dream. The night does not count, and what was found in it stays lying where you stood ([[bed_shoebox]]).
 
 Only in the dark does fear grow.''',
    '''## Как его увидеть
-Страх идёт от нуля до ста, и числа тебе никто не скажет. Его видно по комнате: темнота гуще и синее, дыхание над головой чаще, шкатулка фальшивит, а всё, что встало, становится крупнее, раза в полтора.
+Страх идёт от нуля до ста, и числа тебе никто не скажет. Его видно по комнате: темнота гуще и синее, тени вытягиваются, и твоя тоже, дыхание над головой чаще, шкатулка играет тише, а потом и фальшивит, а всё, что встало, становится крупнее, раза в полтора.
 
 На **ста** ребёнок просыпается и плачет, зажигается люстра, и всех выносит из сна. Ночь не засчитана, а найденное за ночь остаётся лежать там, где ты стоял ([[bed_shoebox]]).
 
@@ -817,7 +817,7 @@ _ch('bed_branch', mc('dead_bush'), 'The shadow of the branches', 'Тень ве�
 draw('branch', 72, 'It is only a tree. It is only a tree. It is only a tree.', 'Это просто дерево. Это просто дерево. Это просто дерево.')
 tx('''**By light:** the pattern a tree throws on the wall. **In the dark** it has fingers. It creeps along the walls to the pillow and bends down over it, and nothing frightens the child more.
 
-It cannot be struck. It takes hold of **your shadow**: if you stand within nine blocks of a wall and a light burns behind you, brighter than the one before you, your shadow falls on that wall. Whom it holds cannot walk or jump, and loses a heart a second.
+It cannot be struck. It takes hold of **your shadow**. You can see where it lies: on the side away from the lamp. If a wall is no more than nine blocks off on that side, your shadow stands on it, and there you can be caught. Whom it holds cannot walk or jump, and loses a heart a second.
 
 **What to do:** do not let a light burn behind your back by a wall; if you are caught, put it out. The flashlight of a friend who lights you from behind throws a shadow as well.
 
@@ -826,7 +826,7 @@ It cannot be struck. It takes hold of **your shadow**: if you stand within nine 
 It is there from the third night on.''',
    '''**На свету:** узор, который дерево бросает на стену. **В темноте** у него пальцы. Он ползёт по стенам к подушке и склоняется над ней, и сильнее этого ребёнка ничто не пугает.
 
-Ударить её нельзя. А она хватает **твою тень**: если ты стоишь ближе девяти блоков от стены и свет за спиной ярче, чем перед тобой, твоя тень падает на эту стену. Кого она держит, тот не может ни идти, ни прыгать и теряет по сердцу в секунду.
+Ударить её нельзя. А она хватает **твою тень**. Видно, куда та ложится: в сторону от лампы. Если с той стороны не дальше девяти блоков стена, тень встаёт на неё, и там её можно схватить. Кого держат, тот не может ни идти, ни прыгать и теряет по сердцу в секунду.
 
 **Что делать:** не держать свет за спиной, когда стоишь у стены; если схватила, погасить его. Фонарик друга, который светит тебе в спину, тоже даёт тень.
 

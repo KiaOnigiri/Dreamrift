@@ -48,7 +48,7 @@ import org.joml.Vector3f;
  * What of the room is not made of blocks: the door that turns on its hinges, the toy railway, and light. Light is laid on last, over all
  * that has been drawn: that of a torch where it points; that of the moon and of the lamp in the street, which come in by the window with
  * the shadows of its frame and of the branches before it; that of a car, which goes over the ceiling; and the strip from the door, which
- * stands in the air as well as on the floor.
+ * stands in the air as well as on the floor. Before all of it come the shadows of those who are here (see {@link Shadows}).
  */
 public final class RoomLook {
     private static final Identifier WINDOW = Dreamrift.id("textures/misc/bed_window.png"), MOTE = Dreamrift.id("textures/misc/bed_halo.png");
@@ -241,7 +241,16 @@ public final class RoomLook {
         float delta = ctx.tickDelta();
         Vec3d eye = ctx.camera().getPos();
         begin(client, ctx);
+        light.getUniformOrDefault("Casts").set(0);
         if (room) {
+            if (Shadows.tell(light, eye, delta)) {
+                // what is there comes out darker by so much of itself
+                RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
+                light.getUniformOrDefault("Kind").set(3);
+                light.getUniformOrDefault("Way").set(0.11F - 0.085F * Night.fear(delta), 0.0F, 0.0F, 0.0F);
+                over();
+                multiply();
+            }
             Vec3d in = Rooms.local(eye);
             float age = client.world.getTime() % 240000L + delta;
             float dark = Night.dark(delta) * (1.0F - Night.dawn(delta)) * (1.0F - Night.lamp(delta)), late = MathHelper.clamp((Night.evening(delta) - 0.55F) / 0.45F, 0.0F, 1.0F);
@@ -362,9 +371,13 @@ public final class RoomLook {
         light.getUniformOrDefault("Place").set((float)at.x, (float)at.y, (float)at.z, (float)(Toys.Torch.REACH * 1.55));
         light.getUniformOrDefault("Way").set((float)way.x, (float)way.y, (float)way.z, (float)Toys.Torch.WIDE);
         light.getUniformOrDefault("Tint").set(1.0F, 0.86F - 0.10F * weak, 0.58F - 0.22F * weak, flick * (1.0F - weak * 0.45F));
+        // it is held low: behind whatever it falls on, a shadow stands up the wall, the higher the more afraid the child is
+        light.getUniformOrDefault("Frame").set(0.0F, -0.55F - 0.5F * Night.fear(delta), 0.0F, 0.0F);
+        light.getUniformOrDefault("Skip").set(Shadows.place(p));
         over();
         over();
         over();
+        light.getUniformOrDefault("Skip").set(-1);
     }
 
     /** Dust in the light of the door: it hangs there, and drifts, and each speck has its own time to shine. */

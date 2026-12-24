@@ -104,18 +104,24 @@ public final class Rooms {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Rooms::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            for (NightRun run : RUNS.values()) {
-                run.save();
-            }
-            RUNS.clear();
-            KEPT.clear();
-            CRAWLING.clear();
-            LIGHTS.clear();
-            THROUGH.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop());
         // the room is somebody's: nothing of it is broken. What is one's own there is told by its own blocks
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.getHardness(world, pos) >= 0.0F);
+    }
+
+    /** The server goes down. Whoever is in a room is about to be woken, and what they laid in the shoe box goes with them as it would on any other morning. */
+    static void stop() {
+        for (NightRun run : RUNS.values()) {
+            for (ServerPlayerEntity p : run.players()) {
+                run.part(p);
+            }
+            run.close();
+        }
+        RUNS.clear();
+        KEPT.clear();
+        CRAWLING.clear();
+        LIGHTS.clear();
+        THROUGH.clear();
     }
 
     /** The one whose room lies on this plot, or null when nobody has slept there. */

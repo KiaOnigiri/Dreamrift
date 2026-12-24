@@ -17,6 +17,7 @@ import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.bed.item.Toys;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.night.Shade;
 import com.windykindy49.dreamrift.bed.room.Room;
 import java.util.List;
 import net.minecraft.entity.Entity;
@@ -207,7 +208,15 @@ final class DevBed3 {
             run().set(NightRun.Phase.DARK, 2000, 0.0F);
             health = p.getHealth();
         });
-        after(100, () -> {
+        after(5, () -> {
+            // the lamp is found from where one stands, and one's shadow lies on the side away from it: farther up the wall the more afraid the child is
+            Vec3d lamp = Shade.lamp(rooms(), p.getEyePos());
+            double[] calm = Shade.onWall(p, 0.0, 9.0), afraid = Shade.onWall(p, 1.0, 9.0);
+            note("the shadow of one by the wall: the lamp " + (lamp == null ? "none" : Rooms.local(lamp)) + ", on the wall " + java.util.Arrays.toString(calm) + ", in fear " + java.util.Arrays.toString(afraid));
+            check("bed: a shadow falls on the wall away from the lamp", lamp != null && Rooms.local(lamp).squaredDistanceTo(5.5, 1.5, 60.5) < 0.1 && calm != null && calm[3] == 3.0 && calm[0] == 0.0 && Math.abs(calm[2] - 60.0) < 1.5 && afraid != null && afraid[1] >= calm[1]);
+            check("bed: lamps seem to hang lower in fear", Shade.hangs(13.0, 0.0) == 13.0 && Shade.hangs(13.0, 1.0) < 4.0 && Shade.hangs(0.5, 1.0) == 0.5);
+        });
+        after(95, () -> {
             check("bed: whoever throws a shadow on a wall is taken hold of by it", branch != null && branch.held() == p.getId() && p.hasStatusEffect(StatusEffects.SLOWNESS) && p.getHealth() < health && knows("bed_branch"));
             check("bed: it cannot be struck", branch != null && !branch.damage(p.getDamageSources().playerAttack(p), 10.0F));
             rooms().removeBlock(at(5, 1, 60), false);

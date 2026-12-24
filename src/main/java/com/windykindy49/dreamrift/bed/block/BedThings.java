@@ -387,8 +387,9 @@ public final class BedThings {
             }
             if (this.next-- <= 0) {
                 NightRun run = Rooms.is(this.world) ? Rooms.run(Rooms.plotAt(this.pos.getX())) : null;
-                boolean sour = run != null && run.fear() > 55.0F;
-                this.world.playSound(null, this.pos, sour ? BedSounds.LULLABY_SOUR : BedSounds.LULLABY, SoundCategory.RECORDS, 1.6F, 1.0F);
+                // the more afraid the child, the fainter it is heard, and at last it is out of tune
+                float fear = run == null ? 0.0F : run.fear() / 100.0F;
+                this.world.playSound(null, this.pos, fear > 0.55F ? BedSounds.LULLABY_SOUR : BedSounds.LULLABY, SoundCategory.RECORDS, 1.6F - 1.15F * fear, 1.0F);
                 this.next = 480;
             }
             if (--this.wound % 40 == 0) {

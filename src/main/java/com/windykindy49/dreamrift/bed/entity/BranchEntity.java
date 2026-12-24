@@ -3,9 +3,9 @@ package com.windykindy49.dreamrift.bed.entity;
 import com.windykindy49.dreamrift.bed.BedSounds;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.draw.Scribbles;
-import com.windykindy49.dreamrift.bed.item.Toys;
 import com.windykindy49.dreamrift.bed.night.BedLearn;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.night.Shade;
 import com.windykindy49.dreamrift.bed.room.Room;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -22,11 +22,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 /**
@@ -122,39 +119,6 @@ public class BranchEntity extends Foe {
         this.setYaw(Direction.fromHorizontal((int)p[2]).asRotation());
     }
 
-    /** Where this one's shadow falls on a wall near by, and on which: x, y, z and the side the wall looks to; or null. */
-    private double[] shadow(PlayerEntity who) {
-        Vec3d p = Rooms.local(who.getEyePos());
-        double[] far = {p.z, Room.W - p.x, Room.L - p.z, p.x};
-        Direction[] looks = {Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST};
-        World world = this.getWorld();
-        for (int i = 0; i < 4; i++) {
-            if (far[i] > THROWS) {
-                continue;
-            }
-            Direction in = looks[i];
-            BlockPos at = BlockPos.ofFloored(who.getEyePos());
-            int behind = 0, before = 0;
-            for (int k = 1; k <= 3; k++) {
-                behind = Math.max(behind, world.getLightLevel(LightType.BLOCK, at.offset(in, k)));
-                before = Math.max(before, world.getLightLevel(LightType.BLOCK, at.offset(in.getOpposite(), k)));
-            }
-            boolean thrown = behind >= 6 && behind > before + 1;
-            if (!thrown) {
-                // or the torch of a friend who lights one from the back
-                for (PlayerEntity other : world.getPlayers()) {
-                    if (other != who && Toys.Torch.shines(other) && Toys.Torch.falls(other, who.getEyePos()) && (who.getX() - other.getX()) * -in.getOffsetX() + (who.getZ() - other.getZ()) * -in.getOffsetZ() > 1.0) {
-                        thrown = true;
-                    }
-                }
-            }
-            if (thrown) {
-                return new double[]{in.getAxis() == Direction.Axis.X ? 0.0 : p.x, MathHelper.clamp(p.y + far[i] * 0.12, 1.5, 90.0), in.getAxis() == Direction.Axis.Z ? 0.0 : p.z, i};
-            }
-        }
-        return null;
-    }
-
     @Override
     protected void mobTick() {
         NightRun run = this.run();
@@ -180,9 +144,9 @@ public class BranchEntity extends Foe {
             if (!p.isAlive() || p.isCreative() || p.isSpectator() || Rooms.plotAt(p.getX()) != run.plot || this.hidden(p)) {
                 continue;
             }
-            double[] s = this.shadow(p);
+            double[] s = Shade.onWall(p, run.fear() / 100.0, THROWS);
             if (s != null) {
-                Direction looks = new Direction[]{Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST}[(int)s[3]];
+                Direction looks = Shade.LOOKS[(int)s[3]];
                 double u = line(looks, s[0], s[2]), q = Math.abs(Math.IEEEremainder(u - this.along, ROUND)) + Math.abs(s[1] - this.high) + (p.getId() == this.held() ? -20.0 : 0.0);
                 if (q < near) {
                     near = q;

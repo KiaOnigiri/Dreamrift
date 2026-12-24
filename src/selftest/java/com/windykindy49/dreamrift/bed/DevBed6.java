@@ -104,7 +104,7 @@ final class DevBed6 {
             // ---- yellow, on the wall by the bed
             boolean yellow = wax(Wax.YELLOW, 3.5, 0.0, 142.5, 90.0F, -10.0F);
             drawn = null;
-            for (BlockPos q : BlockPos.iterate(at(0, 0, 141), at(0, 5, 144))) {
+            for (BlockPos q : BlockPos.iterate(at(0, 0, 141), at(2, 5, 144))) {
                 if (rooms().getBlockState(q).isOf(Scribbles.SCRIBBLE)) {
                     drawn = q.toImmutable();
                 }
@@ -113,7 +113,7 @@ final class DevBed6 {
             // ---- brown: rungs on a wall
             boolean rung = wax(Wax.BROWN, 3.0, 0.0, 144.5, 90.0F, 10.0F);
             BlockPos on = null;
-            for (BlockPos q : BlockPos.iterate(at(0, 0, 143), at(0, 5, 146))) {
+            for (BlockPos q : BlockPos.iterate(at(0, 0, 143), at(2, 5, 146))) {
                 if (rooms().getBlockState(q).isOf(Scribbles.RUNG)) {
                     on = q.toImmutable();
                 }
@@ -266,11 +266,11 @@ final class DevBed6 {
             p.getInventory().clear();
             hold(DrawingItem.of(leaf(4, 20), "Dreamer"));
             put(p, 4.0, 0.0, 142.5, 90.0F, -10.0F);
-            click(at(-1, 3, 141), Direction.EAST);
+            click(at(0, 2, 141), Direction.EAST);
             List<PictureEntity> hang = about(PictureEntity.class);
             check("bed: it hangs on a wall, two blocks by two", hang.size() == 1 && held().isEmpty() && hang.get(0).getBoundingBox().getYLength() > 1.9);
             hold(DrawingItem.of(leaf(4, 20), "Dreamer"));
-            click(at(-1, 3, 141), Direction.EAST);
+            click(at(0, 2, 141), Direction.EAST);
             boolean one = true;
             for (PictureEntity a : about(PictureEntity.class)) {
                 for (PictureEntity b : about(PictureEntity.class)) {
@@ -460,7 +460,7 @@ final class DevBed6 {
 
     private static int scribbles() {
         int n = 0;
-        for (BlockPos q : BlockPos.iterate(at(0, 0, 136), at(0, 8, 147))) {
+        for (BlockPos q : BlockPos.iterate(at(0, 0, 136), at(2, 8, 147))) {
             BlockState s = rooms().getBlockState(q);
             n += Scribbles.isDrawn(s) ? 1 : 0;
         }
