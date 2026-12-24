@@ -94,6 +94,12 @@ public final class Tent {
         return this.post - 1.05 * (1.0 - Math.exp(-m * 0.55));
     }
 
+    /** Whether this point lies before the way in, where the blanket does not come down to the floor. */
+    public boolean before(double x, double z) {
+        double[] n = this.near(x, z);
+        return n[2] > 0.0 && ((x - n[0]) * this.doorX + (z - n[1]) * this.doorZ) / n[2] > 0.12;
+    }
+
     /** How high the blanket hangs over this point; less than nothing where there is none. */
     public double high(double x, double z) {
         double[] n = this.near(x, z);

@@ -246,7 +246,7 @@ final class Fixtures {
             for (int j = 0; j < n.deep; j++) {
                 for (int i = 0; i < n.wide; i++) {
                     float[] k = n.knots[j * n.wide + i];
-                    if (k[1] >= 0.0F) {
+                    if (k[1] >= 0.0F || t.before(k[0], k[2])) {
                         continue;
                     }
                     float beside = -1.0F;
