@@ -239,8 +239,8 @@ final class DevSelfTest5b {
                 Dreamrift.LOG.info("SELFTEST note: wanderer path " + (path == null ? null : path.getLength() + " to " + path.getTarget() + " reaches " + path.reachesTarget() + " at node " + path.getCurrentNodeIndex())
                     + ", on ground " + beast.isOnGround() + ", the line from it to the dreamer:" + line);
             }
-            // (one that has struck already may have leapt over the edge of the stream after it)
-            check("a wandering nightmare falls on a dreamer it sees", beast.getTarget() == p || p.getHealth() < p.getMaxHealth());
+            // (it may have struck already, or leapt at them and on over the edge of the stream: then it hunts nobody any more, but fallen on them it has)
+            check("a wandering nightmare falls on a dreamer it sees", beast.getTarget() == p || beast.getAttacking() == p || p.getHealth() < p.getMaxHealth());
             p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE);
             check("and it wounds", p.getHealth() < p.getMaxHealth() || beast.squaredDistanceTo(p) < 9.0);
             check("fireflies go out where it passes", lamp.isDark());
@@ -255,7 +255,12 @@ final class DevSelfTest5b {
             check("the kill is counted", d().count("wanderers_slain") == 1 && com.windykindy49.dreamrift.core.Sonnik.knows(d(), "hunt"));
             p.setHealth(p.getMaxHealth());
             // its trail: one that walks leaves dark fireflies behind it
-            BlockPos far = streamSpot(p.getX(), p.getZ(), 14.0, 18.0);
+            // (it is let go some way off, and may do nothing to the dreamer but come: one who dies here wakes, and everything after this is done without them)
+            BlockPos far = null;
+            for (double out = 18.0; far == null && out <= 42.0; out += 2.0) {
+                far = streamSpot(p.getX(), p.getZ(), 13.0, out);
+            }
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 400, 4, false, false, false));
             beast = PlaneLife.wanderer(plane, far == null ? p.getBlockPos() : far, false);
         });
         after(120, () -> {
@@ -266,6 +271,7 @@ final class DevSelfTest5b {
             Dreamrift.LOG.info("SELFTEST note: dark fireflies near " + dark + ", second wanderer at " + beast.getBlockPos() + " alive " + beast.isAlive());
             check("its trail is fireflies lying dark on the stream", dark >= 2);
             beast.discard();
+            p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.RESISTANCE);
             p.setHealth(p.getMaxHealth());
             // the dream of the sheep, strayed
             if (sheepRift == null) {

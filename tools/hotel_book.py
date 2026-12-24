@@ -393,12 +393,16 @@ tx('''Two doors, and the right number is on both. One of them lies, and behind i
 
 **Look at the floor.** Light falls from under the true door; under the other there is nothing to give light. The cat knows it too ([[hotel_cat]]).
 
-There may be more doors than two in a corridor. The rule is the same, but there the count helps as well: only one of them is the next in order.''',
+**A lucid moment** ([[waking_lucid]]) takes the number off the door that lies.
+
+Where there are more doors than two, the count helps too.''',
    '''Дверей две, и на обеих нужное число. Одна из них врёт, и за ней ты окажешься на три номера назад.
 
 **Смотри на пол.** Из-под настоящей двери идёт свет; под другой светить нечему. Кот тоже это знает ([[hotel_cat]]).
 
-В некоторых коридорах дверей больше двух. Правило то же, но там помогает и счёт: следующая по порядку только одна.''')
+**Осознанный миг** ([[waking_lucid]]) стирает число с двери, которая врёт.
+
+Там, где дверей больше двух, помогает и счёт: следующая по порядку только одна.''')
 bch('hotel_room_behind', 'hotel', 'hotel_mirror', 'Get out of the room that has no doors', 'Выйдите из комнаты без дверей', title=('The Room behind Your Back', 'Комната за спиной'))
 tx('''There is no door on any wall. But every time you turn round the furniture stands otherwise.
 

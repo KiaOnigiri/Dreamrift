@@ -282,6 +282,7 @@ BOUNDS = {
 }
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_numbers.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_numbers.py'), encoding='utf-8').read())      # the numbers of false awakenings
 
 def clean(comment):
     text = re.sub(r'^\s*/\*\*?', '', comment.strip())

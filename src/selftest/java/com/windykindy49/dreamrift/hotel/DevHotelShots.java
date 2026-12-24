@@ -656,7 +656,7 @@ public final class DevHotelShots {
         add("h_sleeper_side", 20, () -> sleeper(0, 1.5, 1.1));
         add("h_sleeper_wakes", 20, () -> {
             for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
-                Hotel.onLucidMoment(viewer);
+                Hotel.onLucidMoment(viewer, 100);
                 e.setStirs(2);
                 Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
                 look(room.world(), e.getPos().add(f.multiply(-1.5)).add(f.rotateY(1.3F).multiply(1.0)).add(0.0, 1.1, 0.0), e.getPos().add(f.multiply(0.55)).add(0.0, 0.3, 0.0));
@@ -842,7 +842,7 @@ public final class DevHotelShots {
 
     private static void sleeper(int stirs, double away, double up) {
         // (held still, for the room not to lull it again)
-        Hotel.onLucidMoment(viewer);
+        Hotel.onLucidMoment(viewer, 100);
         for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
             e.setStirs(stirs);
             Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());

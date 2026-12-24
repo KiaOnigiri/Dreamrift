@@ -39,12 +39,13 @@ public final class Sonnik {
         "hotel_bellhop", "hotel_cart", "hotel_paperer", "hotel_liftman", "hotel_cat",
         "hotel_room_long", "hotel_room_stairs", "hotel_room_two_doors", "hotel_room_behind", "hotel_room_dollhouse", "hotel_room_falling", "hotel_room_asleep", "hotel_room_party",
         "hotel_room_wrong_lift", "hotel_room_void", "hotel_room_thirteen", "hotel_curios",
-        "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service");
+        "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
+        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("waking_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -333,6 +334,7 @@ public final class Sonnik {
         if (d.count("first_visits") > 0) {
             notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
         }
+        com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

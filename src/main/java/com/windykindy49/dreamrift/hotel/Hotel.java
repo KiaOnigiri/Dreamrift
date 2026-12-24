@@ -150,6 +150,7 @@ public final class Hotel {
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Unseen.forget(handler.player.getUuid()));
+        com.windykindy49.dreamrift.waking.LucidCallback.EVENT.register((player, ticks, signs) -> onLucidMoment(player, ticks));
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative());
         AttackBlockCallback.EVENT.register((player, world, hand, pos, dir) -> {
@@ -744,16 +745,13 @@ public final class Hotel {
         Deeds.grant(p, "hotel/" + deed);
     }
 
-    /**
-     * Somebody has come to themselves in the middle of the dream. For five seconds nothing of the hotel moves about their company, and a door that lies
-     * loses its number. Other chapters of the mod call this and need to know nothing else of the hotel; outside of it nothing happens.
-     */
-    public static void onLucidMoment(ServerPlayerEntity p) {
+    /** Somebody has come to themselves in the middle of the dream: for so long nothing of the hotel moves about their company, and a door that lies loses its number for good. */
+    public static void onLucidMoment(ServerPlayerEntity p, int ticks) {
         Lodger l = Stay.lodger(p);
         if (l == null) {
             return;
         }
-        l.stay.lucidUntil = p.getServer().getOverworld().getTime() + 100;
+        l.stay.lucidUntil = p.getServer().getOverworld().getTime() + ticks;
         for (Room r : l.stay.standing()) {
             for (RoomDoor d : r.doors) {
                 if (d.role == RoomDoor.Role.LIAR && d.hangs()) {

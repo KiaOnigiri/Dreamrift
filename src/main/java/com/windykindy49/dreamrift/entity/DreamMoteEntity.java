@@ -47,6 +47,7 @@ public class DreamMoteEntity extends Entity {
             Dreamer d = DreamerState.of(sp);
             d.dreamsThisSleep++;
             d.bump("dreams_gathered", 1);
+            com.windykindy49.dreamrift.waking.Hindrance.gathered(sp, d);
             this.getWorld().playSound(null, this.getBlockPos(), ModSounds.DREAM_COLLECT, SoundCategory.PLAYERS, 0.7F, 0.9F + this.random.nextFloat() * 0.3F);
             this.discard();
         }

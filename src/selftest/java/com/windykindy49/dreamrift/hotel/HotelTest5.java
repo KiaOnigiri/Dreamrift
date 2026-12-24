@@ -279,7 +279,8 @@ final class HotelTest5 {
         });
         until("the cart comes", 300, () -> cart() != null);
         after(1, () -> {
-            Hotel.onLucidMoment(ida.p);
+            // (as the chapter of false awakenings tells everybody of it)
+            com.windykindy49.dreamrift.waking.LucidCallback.EVENT.invoker().begins(ida.p, 100, new com.windykindy49.dreamrift.waking.Lucid.Signs());
             there = cart().getPos();
         });
         after(60, () -> check("in a lucid moment it stands where it is", cart() != null && cart().getPos().squaredDistanceTo(there) < 0.01 && ida.lodger().heldBy == null));
@@ -291,7 +292,7 @@ final class HotelTest5 {
         after(3, () -> {
             RoomDoor liar = ida.room().doors.stream().filter(x -> x.role == RoomDoor.Role.LIAR).findFirst().orElse(null);
             check("one of them lies", liar != null && liar.number.equals(ida.room().exit.number));
-            Hotel.onLucidMoment(ida.p);
+            Hotel.onLucidMoment(ida.p, 100);
             check("in a lucid moment it has no number to lie with", liar != null && liar.number.isEmpty() && !ida.room().exit.number.isEmpty());
             ida.lodger().tremble = 0.0F;
             Tremble.fright(ida.lodger(), 20.0F);
