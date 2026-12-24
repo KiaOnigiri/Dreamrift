@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.plane;
 
+import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.world.Build;
 import com.windykindy49.dreamrift.world.Build.Sketch;
@@ -230,8 +231,8 @@ public final class Islets {
             }
             case LIGHTFALL -> {
                 // light wells up in its middle and goes over its edge, a long way down
-                BlockState light = ModBlocks.DREAM_GLAZE.getDefaultState();
                 Direction way = Direction.fromHorizontal(random.nextInt(4));
+                BlockState light = Glaze.towards(0, 0, way.getOffsetX(), way.getOffsetZ()), falls = Glaze.falling(0, 0);
                 int edge = 0;
                 while (edge < r + 2 && s.has(way.getOffsetX() * (edge + 1), 0, way.getOffsetZ() * (edge + 1))) {
                     edge++;
@@ -241,7 +242,7 @@ public final class Islets {
                 }
                 int fall = 7 + random.nextInt(10);
                 for (int d = 0; d <= fall; d++) {
-                    s.set(way.getOffsetX() * (edge + 1), -d, way.getOffsetZ() * (edge + 1), light);
+                    s.set(way.getOffsetX() * (edge + 1), -d, way.getOffsetZ() * (edge + 1), d == 0 ? light : falls);
                 }
                 s.set(-way.getOffsetX(), 1, -way.getOffsetZ(), Blocks.END_ROD);
             }

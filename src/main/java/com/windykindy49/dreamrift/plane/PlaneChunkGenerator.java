@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.plane;
 
+import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -80,10 +81,11 @@ public class PlaneChunkGenerator extends ChunkGenerator {
         ChunkPos at = chunk.getPos();
         return new Canvas() {
             @Override
-            public void lay(int x, int y, int z, BlockState state) {
+            public void lay(int x, int y, int z, BlockState given) {
                 if (x >> 4 != at.x || z >> 4 != at.z || y < chunk.getBottomY() || y >= chunk.getTopY()) {
                     return;
                 }
+                BlockState state = Glaze.aligned(given, x, z);
                 BlockPos pos = new BlockPos(x, y, z);
                 chunk.setBlockState(pos, state, false);
                 if (state.hasBlockEntity() && state.getBlock() instanceof net.minecraft.block.BlockEntityProvider provider) {
@@ -114,7 +116,7 @@ public class PlaneChunkGenerator extends ChunkGenerator {
         ChunkPos at = new ChunkPos(chunkX, chunkZ);
         int x0 = at.getStartX(), z0 = at.getStartZ();
         List<PlaneField.Island> islands = PlaneField.islands(x0, z0, x0 + 15, z0 + 15);
-        BlockState glaze = ModBlocks.DREAM_GLAZE.getDefaultState(), stone = ModBlocks.DREAMSTONE.getDefaultState(), wool = ModBlocks.CLOUD_WOOL.getDefaultState();
+        BlockState stone = ModBlocks.DREAMSTONE.getDefaultState(), wool = ModBlocks.CLOUD_WOOL.getDefaultState();
         for (int z = z0; z < z0 + 16; z++) {
             for (int x = x0; x < x0 + 16; x++) {
                 boolean stream = PlaneField.stream(x, z);
@@ -147,18 +149,18 @@ public class PlaneChunkGenerator extends ChunkGenerator {
                 }
                 if (stream) {
                     int level = PlaneField.level(x, z);
-                    lay(chunk, x, level, z, glaze);
+                    lay(chunk, x, level, z, Glaze.running(x, z));
                     if (PlaneField.relief) {
                         // where the stream steps down to a neighbour by more than a block, it falls: the light goes down the step as a curtain, and no gap shows under it
                         int low = Math.min(Math.min(streamLevel(x + 1, z, level), streamLevel(x - 1, z, level)), Math.min(streamLevel(x, z + 1, level), streamLevel(x, z - 1, level)));
                         for (int y = level - 1; y > low; y--) {
-                            lay(chunk, x, y, z, glaze);
+                            lay(chunk, x, y, z, Glaze.falling(x, z));
                         }
                     }
                     // where the stream is torn, its end is frayed: threads of its light hang from the brink
                     int threads = PlaneField.torn ? threads(x, z) : 0;
                     for (int d = 1; d <= threads; d++) {
-                        lay(chunk, x, level - d, z, glaze);
+                        lay(chunk, x, level - d, z, Glaze.falling(x, z));
                     }
                 } else if (!land) {
                     // a fringe of cloud under the rim of an island, to fall into
@@ -727,7 +729,7 @@ public class PlaneChunkGenerator extends ChunkGenerator {
         int at = PlaneField.level(x, z) - world.getBottomY();
         if (at >= 0 && at < states.length) {
             if (PlaneField.stream(x, z)) {
-                states[at] = ModBlocks.DREAM_GLAZE.getDefaultState();
+                states[at] = Glaze.running(x, z);
             } else {
                 for (PlaneField.Island i : PlaneField.islands(x, z, x, z)) {
                     int depth = i.covers(x, z) ? i.depth(x, z) : 0;

@@ -10,6 +10,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
           'tex14 '                                         # what one wears, in forms of its own
+          'tex15 '                                         # the streams, which run
           'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs').split()      # the chapter of the hotel
 
 if __name__ == '__main__':
