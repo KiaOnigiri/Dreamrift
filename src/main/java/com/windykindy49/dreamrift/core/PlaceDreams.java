@@ -265,7 +265,7 @@ public final class PlaceDreams {
                     for (Entity e : world.getOtherEntities(null, new net.minecraft.util.math.Box(o).expand(16.0), x -> x.getCommandTags().contains(FIGURE))) {
                         e.discard();
                     }
-                    world.playSound(null, o, SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 3.0F, 0.7F);
+                    world.playSound(null, o, com.windykindy49.dreamrift.registry.ModSounds.HEART, SoundCategory.AMBIENT, 3.0F, 0.8F);
                 }
             }
             case "end_city" -> ring(world, o, n == 3 ? EntityType.SHULKER : EntityType.ENDERMAN, 1 + n, 4.0 + n, n * 0.8, false);

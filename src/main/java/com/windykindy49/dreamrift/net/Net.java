@@ -243,6 +243,19 @@ public final class Net {
         send(player, STORM, buf);
     }
 
+    public static final Identifier FAIR = Dreamrift.id("fair");
+
+    /** Where the fair of this night stands, or that there is none: it is heard from afar. */
+    public static void fair(ServerPlayerEntity player, net.minecraft.util.math.BlockPos centre, int wide) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(centre != null);
+        if (centre != null) {
+            buf.writeBlockPos(centre);
+        }
+        buf.writeVarInt(wide);
+        send(player, FAIR, buf);
+    }
+
     public static final Identifier FOLD = Dreamrift.id("fold");
 
     /** The player has passed through a rift: the sight folds to a crack and opens again. */

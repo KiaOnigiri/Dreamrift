@@ -94,7 +94,7 @@ public final class SleepBlocks {
             if (state.get(LIT) && held.isEmpty()) {
                 if (!world.isClient()) {
                     world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
-                    world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 }
                 return ActionResult.success(world.isClient());
             }
@@ -115,7 +115,7 @@ public final class SleepBlocks {
                 int burnt = state.get(BURNT);
                 if (burnt >= 3) {
                     world.removeBlock(pos, false);
-                    world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 0.8F);
+                    world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 0.9F);
                     world.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 12, 0.1, 0.2, 0.1, 0.01);
                     return;
                 }
@@ -184,7 +184,9 @@ public final class SleepBlocks {
         private static final VoxelShape SHAPE = Block.createCuboidShape(3.0, 0.0, 4.0, 13.0, 7.0, 12.0);
         public static final double RANGE = 6.0;
         /** Length of the tune in ticks: it is started again when it has run out. */
-        public static final int TUNE = 320;
+        public static final int TUNE = 440;
+        /** When each box that plays was wound. It is not kept: a box that plays when the world is opened begins its tune anew. */
+        private static final java.util.Map<net.minecraft.util.math.GlobalPos, Long> WOUND = new java.util.HashMap<>();
 
         public MusicBox(Settings settings) {
             super(settings);
@@ -204,10 +206,31 @@ public final class SleepBlocks {
         private void set(World world, BlockPos pos, BlockState state, boolean playing) {
             world.setBlockState(pos, state.with(PLAYING, playing), Block.NOTIFY_ALL);
             if (playing) {
-                world.scheduleBlockTick(pos, this, 1);
+                world.playSound(null, pos, ModSounds.MUSIC_BOX_WIND, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                WOUND.remove(net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), pos.toImmutable()));
+                world.scheduleBlockTick(pos, this, 16);
             } else {
                 world.playSound(null, pos, SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.6F, 1.4F);
+                hush(world, pos);
             }
+        }
+
+        /** The lid is down, or the box is gone: the tune breaks off where it is. */
+        private static void hush(World world, BlockPos pos) {
+            WOUND.remove(net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), pos));
+            if (world instanceof ServerWorld sw) {
+                for (net.minecraft.server.network.ServerPlayerEntity player : sw.getPlayers(p -> p.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos)) < 48.0 * 48.0)) {
+                    player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.StopSoundS2CPacket(ModSounds.MUSIC_BOX.getId(), SoundCategory.RECORDS));
+                }
+            }
+        }
+
+        @Override
+        public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState next, boolean moved) {
+            if (state.get(PLAYING) && !next.isOf(this)) {
+                hush(world, pos);
+            }
+            super.onStateReplaced(state, world, pos, next, moved);
         }
 
         @Override
@@ -238,7 +261,9 @@ public final class SleepBlocks {
             if (!state.get(PLAYING)) {
                 return;
             }
-            if (world.getTime() % TUNE < 20L) {
+            net.minecraft.util.math.GlobalPos here = net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
+            long since = world.getTime() - WOUND.computeIfAbsent(here, k -> world.getTime());
+            if (since < 0L || since % TUNE < 20L) {
                 world.playSound(null, pos, ModSounds.MUSIC_BOX, SoundCategory.RECORDS, 1.2F, 1.0F);
             }
             for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(RANGE), LivingEntity::isAlive)) {

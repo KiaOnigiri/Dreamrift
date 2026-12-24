@@ -191,4 +191,9 @@ public class SleeplessEntity extends HostileEntity {
     protected SoundEvent getDeathSound() {
         return ModSounds.SLEEPLESS_DEATH;
     }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.SLEEPLESS_STEP, 0.2F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
 }

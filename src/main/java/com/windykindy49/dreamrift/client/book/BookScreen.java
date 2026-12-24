@@ -86,6 +86,7 @@ public class BookScreen extends Screen {
     protected void init() {
         if (this.data == null) {
             this.data = BookData.load();
+            this.client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.SONNIK_OPEN, 1.0F, 0.5F));
         }
         this.search = new Line(this.left() + LX + 3, this.top() + H - 34, PW - 6, 10, Text.translatable("screen.dreamrift.book.search"));
         this.search.setMaxLength(32);
@@ -346,9 +347,17 @@ public class BookScreen extends Screen {
         }
     }
 
+    @Override
+    public void removed() {
+        super.removed();
+        if (this.client != null) {
+            this.client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.SONNIK_CLOSE, 1.0F, 0.5F));
+        }
+    }
+
     private void turn() {
         if (this.client != null) {
-            this.client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PAGE_TURN, 1.0F));
+            this.client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PAGE_TURN, 1.0F, 0.5F));
         }
     }
 

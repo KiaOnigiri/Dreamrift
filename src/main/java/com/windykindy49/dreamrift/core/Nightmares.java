@@ -761,7 +761,7 @@ public final class Nightmares {
                 }
                 if (s.holding % 50 == 0) {
                     p.damage(p.getDamageSources().magic(), 1.5F);
-                    world.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 2.0F, 1.0F);
+                    world.playSound(null, p.getBlockPos(), ModSounds.HEART, SoundCategory.AMBIENT, 2.0F, 1.0F);
                 }
             }
             for (Iterator<Map.Entry<BlockPos, Integer>> it = s.crumbling.entrySet().iterator(); it.hasNext();) {

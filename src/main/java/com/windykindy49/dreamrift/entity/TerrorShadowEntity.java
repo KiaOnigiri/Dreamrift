@@ -132,7 +132,7 @@ public class TerrorShadowEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSounds.NIGHTMARE_AMBIENT;
+        return ModSounds.TERROR_SHADOW_AMBIENT;
     }
 
     @Override

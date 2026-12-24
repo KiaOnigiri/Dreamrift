@@ -48,6 +48,7 @@ public final class Fair {
             centre = null;
             checked = false;
             forced = -1;
+            TOLD.clear();
         });
     }
 
@@ -91,7 +92,23 @@ public final class Fair {
         return n + (village ? 3 : 0);
     }
 
+    /** What each of those on the plane has been told of the fair: 0 that there is none, or where it is. */
+    private static final java.util.Map<java.util.UUID, Long> TOLD = new java.util.HashMap<>();
+
     private static void tick(MinecraftServer server) {
+        if (server.getTicks() % 20 == 7) {
+            long now = up && centre != null ? centre.asLong() : 0L;
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (!Plane.is(player.getWorld())) {
+                    TOLD.remove(player.getUuid());
+                } else {
+                    Long told = TOLD.put(player.getUuid(), now);
+                    if (told == null || told != now) {
+                        com.windykindy49.dreamrift.net.Net.fair(player, now == 0L ? null : centre, radius());
+                    }
+                }
+            }
+        }
         if (server.getTicks() % 100 != 13) {
             return;
         }

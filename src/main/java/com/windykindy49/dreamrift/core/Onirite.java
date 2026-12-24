@@ -223,8 +223,13 @@ public final class Onirite {
             return false;
         }
         Twin twin = twin(player.getServer(), owner);
-        player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, inv, p) -> new GenericContainerScreenHandler(ScreenHandlerType.GENERIC_9X1, syncId, inv, twin, 1),
-            Text.translatable("block.dreamrift.twin_chest")));
+        player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, inv, p) -> new GenericContainerScreenHandler(ScreenHandlerType.GENERIC_9X1, syncId, inv, twin, 1) {
+            @Override
+            public void onClosed(net.minecraft.entity.player.PlayerEntity by) {
+                super.onClosed(by);
+                by.getWorld().playSound(null, pos, ModSounds.TWIN_CLOSE, SoundCategory.BLOCKS, 0.7F, 1.0F);
+            }
+        }, Text.translatable("block.dreamrift.twin_chest")));
         player.getWorld().playSound(null, pos, ModSounds.TWIN_OPEN, SoundCategory.BLOCKS, 0.7F, 1.0F);
         Sonnik.learn(player, "twin_chest");
         return true;

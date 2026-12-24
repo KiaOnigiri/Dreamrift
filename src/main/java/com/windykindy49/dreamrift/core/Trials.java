@@ -480,7 +480,7 @@ public final class Trials {
             return false;
         }
         d.memory.putString(PENDING, id.toString());
-        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_GENERIC_DRINK, SoundCategory.PLAYERS, 0.8F, 0.9F);
+        player.getWorld().playSound(null, player.getBlockPos(), com.windykindy49.dreamrift.registry.ModSounds.VIAL_DRINK, SoundCategory.PLAYERS, 0.9F, 0.95F);
         player.sendMessage(Text.translatable("message.dreamrift.trial.drunk").formatted(Formatting.LIGHT_PURPLE), false);
         Sonnik.learn(player, "trials");
         return true;

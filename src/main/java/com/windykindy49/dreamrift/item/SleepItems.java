@@ -29,7 +29,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -138,7 +137,7 @@ public final class SleepItems {
             }
             if (!user.getWorld().isClient()) {
                 Slumber.drowse(entity);
-                user.getWorld().playSound(null, entity.getBlockPos(), SoundEvents.ENTITY_GENERIC_DRINK, SoundCategory.NEUTRAL, 0.8F, 1.0F);
+                user.getWorld().playSound(null, entity.getBlockPos(), ModSounds.VIAL_DRINK, SoundCategory.NEUTRAL, 0.9F, 1.0F);
                 user.setStackInHand(hand, emptied(stack, user));
             }
             return ActionResult.success(user.getWorld().isClient());
