@@ -331,9 +331,12 @@ final class DevBed8 {
             d().memory.remove("bed_pockets");
             d().memory.remove("bed_parcel");
             d().bump("nightmares_solved", 1);
-            p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
             DevCoinDoor.lay(p, DevBedDoor.bedHead());
             DevBedDoor.night();
+        });
+        // (it is night a tick after it has been made so)
+        after(5, () -> {
+            p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
             DevBedDoor.lieDown();
         });
         after(125, () -> {

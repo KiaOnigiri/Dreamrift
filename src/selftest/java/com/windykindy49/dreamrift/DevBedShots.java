@@ -215,9 +215,9 @@ public final class DevBedShots {
                 return 2;
             }
             case "book" -> {
-                // the dream book, with the whole of the chapter known; with "some": only what one knows after the first night
+                // the dream book, with the whole of the chapter known; with "some": only what one knows after the first night; with "all": every chapter beside the way
                 for (String e : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
-                    if (e.startsWith("bed_") && (w.length < 2 || List.of("bed_light", "bed_room", "bed_night", "bed_shoebox", "bed_carpet", "bed_finds", "bed_dust").contains(e))) {
+                    if (w.length > 1 && w[1].equals("all") && com.windykindy49.dreamrift.core.Sonnik.APART.test(e) || e.startsWith("bed_") && (w.length < 2 || List.of("bed_light", "bed_room", "bed_night", "bed_shoebox", "bed_carpet", "bed_finds", "bed_dust").contains(e))) {
                         DreamerState.of(viewer).known.add("entry." + e);
                     }
                 }
