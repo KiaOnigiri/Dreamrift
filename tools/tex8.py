@@ -1410,7 +1410,7 @@ def dream_eater():
         for i in range(fw):
             lit('bed', face, col(i), 1, wood[0] if i % 4 else wood[1])                       # the frame under the blanket
         lit('bed', face, col(fw - 1), 0, linen[1]); lit('bed', face, col(fw - 2), 0, linen[1])
-    for name, v in (('moon_end', 0.80), ('moon_mid', 0.92), ('star_bar', 0.90), ('star_post', 0.98)):
+    for name, v in (('moon_end', 0.80), ('moon_mid', 0.92), ('star_bar', 0.94), ('star_post', 0.94)):
         s.box(name, *W[name], crystal, plain, seed=17, edges=0)
         for face, (fx, fy, fw, fh) in s.faces(name).items():
             for y in range(fh):
