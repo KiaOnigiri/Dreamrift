@@ -1,6 +1,6 @@
 {
- "parent": "minecraft:block/cube_all",
- "textures": {
-  "all": "dreamrift:block/hotel_wallpaper_fan_blue_torn"
- }
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/hotel_wallpaper_fan_blue_torn"
+  }
 }

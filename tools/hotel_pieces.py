@@ -1276,3 +1276,51 @@ if __name__ == '__main__':
     for n in ALL:
         make(n, 'red' if ALL[n][2] else None)
     print(len(ALL), 'pieces')
+
+# ================================================================================================ what turns
+@piece('hand', hour={'k': 'hour'}, minute={'k': 'minute'}, second={'k': 'second'}, lift={'k': 'lift'})
+def hand(name, k):
+    """The hands of the clock and the hand of the dial over the lift: each points straight up, and is turned about the middle of its face (client)."""
+    p = Piece(name, 16, 191)
+    ink = m_flat(IRON, 2.0, 'ink'); red = m_flat(DYE['red'], 6.0, 'redhand')
+    if k == 'hour':
+        p.box((7.4, 7, 14.1), (8.6, 11, 14.35), ink, skip=('south',)); p.box((7, 10, 14.05), (9, 11, 14.3), ink, skip=('south',)); p.box((7.5, 11, 14.1), (8.5, 12, 14.35), ink, skip=('south',))
+    elif k == 'minute':
+        p.box((7.6, 6.8, 13.9), (8.4, 13.4, 14.1), ink, skip=('south',))
+    elif k == 'second':
+        p.box((7.8, 5.6, 13.75), (8.2, 13, 13.9), red, skip=('south',)); p.box((7.4, 7.4, 13.55), (8.6, 8.6, 13.75), brass, skip=('south',))
+    else:
+        p.box((7.6, 4, 14.25), (8.4, 10.2, 14.45), red, skip=('south',)); p.box((7, 3.6, 14.1), (9, 5, 14.4), brass, skip=('south',))
+    return p
+
+@piece('umbrella_open')
+def umbrella_open(name):
+    """The umbrella as it is held: a canopy of eight sides in steps, its stick, its crook of cane. The hand is about (8, 4, 8)."""
+    p = Piece(name, 128, 211)
+    r = DYE['blue']
+    def silk(base):
+        def f(img, x, y, w, h, side, seed):
+            for j in range(h):
+                for i in range(w):
+                    if side in ('up', 'down'):
+                        u, v = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.5
+                        t = base + 1.0 - (u + v) * 1.4 if side == 'up' else base - 2.2 + (abs(u) + abs(v)) * 1.0
+                    else:
+                        t = base - 0.6 - (j / max(1, h)) * 0.8 + (0.4 if i % 5 == 0 else 0.0)
+                    put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+        return Mat(f, ('silk', base))
+    steps = [(11, 25.0, 1.0, 4.6), (9.5, 26.0, 1.0, 5.0), (7.5, 27.0, 1.0, 5.4), (5, 28.0, 1.0, 5.8), (2.5, 29.0, 1.0, 6.2)]
+    for a, y, h, base in steps:
+        b = round(a * 0.6 * 2) / 2
+        m = silk(base)
+        p.box((8 - b, y, 8 - a), (8 + b, y + h, 8 + a), m); p.box((8 - a, y, 8 - b), (8 - b, y + h, 8 + b), m, skip=('east',)); p.box((8 + b, y, 8 - b), (8 + a, y + h, 8 + b), m, skip=('west',))
+    # a band of ribbon round the edge, the ferrule, the stick with its slide, the crook
+    wine = m_smooth(DYE['red'], 6.0, 0.6, 0.0, 'band')
+    a, b = 11, 6.5
+    for q in (((8 - b, 24.4, 8 - a - 0.1), (8 + b, 25.0, 8 - a + 0.5)), ((8 - b, 24.4, 8 + a - 0.5), (8 + b, 25.0, 8 + a + 0.1)), ((8 - a - 0.1, 24.4, 8 - b), (8 - a + 0.5, 25.0, 8 + b)), ((8 + a - 0.5, 24.4, 8 - b), (8 + a + 0.1, 25.0, 8 + b))):
+        p.box(*q, wine)
+    p.box((7.5, 30, 7.5), (8.5, 32, 8.5), brass, skip=('down',))
+    st = m_wood(tones('2c1608', '4f2c10', '784620', 'a06632', 'c28a4c', 'dcae74', 'f4d6a4', n=11), 5.0, name='cane')
+    p.box((7.6, 1, 7.6), (8.4, 25, 8.4), st, skip=('up', 'down')); p.box((7.2, 20, 7.2), (8.8, 21.4, 8.8), brass)
+    p.box((7.3, 0, 7.3), (8.7, 6, 8.7), st); p.box((7.3, -1.4, 7.3), (8.7, 0, 11.3), st); p.box((7.3, 0, 10), (8.7, 2, 11.3), st); p.box((7.2, 5.8, 7.2), (8.8, 6.6, 8.8), brass)
+    return p

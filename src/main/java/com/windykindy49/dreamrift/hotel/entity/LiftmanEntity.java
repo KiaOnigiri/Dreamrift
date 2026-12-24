@@ -19,6 +19,9 @@ public class LiftmanEntity extends HotelStaff {
     /** One glove is held out for a tip. */
     private static final TrackedData<Boolean> ASKS = DataTracker.registerData(LiftmanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+    /** For the eyes: how far the glove has come out, 0 to 1, now and a tick ago. */
+    public float asked, askedBefore;
+
     public LiftmanEntity(EntityType<? extends LiftmanEntity> type, World world) {
         super(type, world);
     }
@@ -36,6 +39,10 @@ public class LiftmanEntity extends HotelStaff {
     @Override
     public void tick() {
         super.tick();
+        if (this.getWorld().isClient()) {
+            this.askedBefore = this.asked;
+            this.asked += ((this.asks() ? 1.0F : 0.0F) - this.asked) * 0.16F;
+        }
         if (!this.getWorld().isClient() && this.onDuty()) {
             Lodger l = this.guest(7.0);
             if (l != null) {

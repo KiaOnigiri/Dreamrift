@@ -1,10 +1,10 @@
 {
- "variants": {
-  "torn=false": {
-   "model": "dreamrift:block/hotel_wallpaper_moth_magenta"
-  },
-  "torn=true": {
-   "model": "dreamrift:block/hotel_wallpaper_moth_magenta_torn"
+  "variants": {
+    "torn=false": {
+      "model": "dreamrift:block/hotel_wallpaper_moth_magenta"
+    },
+    "torn=true": {
+      "model": "dreamrift:block/hotel_wallpaper_moth_magenta_torn"
+    }
   }
- }
 }

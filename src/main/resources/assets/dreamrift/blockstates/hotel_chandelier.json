@@ -1,10 +1,10 @@
 {
- "variants": {
-  "lit=true": {
-   "model": "dreamrift:block/hotel_chandelier_lit"
-  },
-  "lit=false": {
-   "model": "dreamrift:block/hotel_chandelier_unlit"
+  "variants": {
+    "lit=true": {
+      "model": "dreamrift:block/hotel_chandelier_lit"
+    },
+    "lit=false": {
+      "model": "dreamrift:block/hotel_chandelier_unlit"
+    }
   }
- }
 }

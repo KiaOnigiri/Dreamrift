@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_curtain_shut",
- "textures": {
-  "t": "dreamrift:block/hotel_curtain_shut_cyan",
-  "particle": "dreamrift:block/hotel_curtain_shut_cyan"
- }
+  "parent": "dreamrift:block/hotel_curtain_shut",
+  "textures": {
+    "t": "dreamrift:block/hotel_curtain_shut_cyan",
+    "particle": "dreamrift:block/hotel_curtain_shut_cyan"
+  }
 }

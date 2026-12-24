@@ -1,7 +1,7 @@
 {
- "variants": {
-  "": {
-   "model": "dreamrift:block/hotel_tiles_green"
+  "variants": {
+    "": {
+      "model": "dreamrift:block/hotel_tiles_green"
+    }
   }
- }
 }

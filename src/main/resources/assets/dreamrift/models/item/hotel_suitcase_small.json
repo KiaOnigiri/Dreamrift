@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_suitcase_small_closed",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        5.491,
+        0
+      ],
+      "scale": [
+        1.1529,
+        1.1529,
+        1.1529
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        4.137,
+        0
+      ],
+      "scale": [
+        0.3922,
+        0.3922,
+        0.3922
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        1.564,
+        0
+      ],
+      "scale": [
+        0.5931,
+        0.5931,
+        0.5931
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.4651,
+        0.4651,
+        0.4651
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.4651,
+        0.4651,
+        0.4651
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        1.376,
+        0
+      ],
+      "scale": [
+        0.4745,
+        0.4745,
+        0.4745
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        1.376,
+        0
+      ],
+      "scale": [
+        0.4745,
+        0.4745,
+        0.4745
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.6471,
+        0.6471,
+        0.6471
+      ]
+    }
+  }
+}

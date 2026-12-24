@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_mirror",
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        205,
+        0
+      ],
+      "translation": [
+        2.6,
+        -1.395,
+        0
+      ],
+      "scale": [
+        0.8543,
+        0.8543,
+        0.8543
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.447,
+        0
+      ],
+      "scale": [
+        0.3059,
+        0.3059,
+        0.3059
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        2.265
+      ],
+      "scale": [
+        0.3559,
+        0.3559,
+        0.3559
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.279,
+        0.279,
+        0.279
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.279,
+        0.279,
+        0.279
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.2847,
+        0.2847,
+        0.2847
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.2847,
+        0.2847,
+        0.2847
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.3882,
+        0.3882,
+        0.3882
+      ]
+    }
+  }
+}

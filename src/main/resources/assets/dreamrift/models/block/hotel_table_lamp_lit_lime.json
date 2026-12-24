@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_table_lamp_lit",
- "textures": {
-  "t": "dreamrift:block/hotel_table_lamp_lit_lime",
-  "particle": "dreamrift:block/hotel_table_lamp_lit_lime"
- }
+  "parent": "dreamrift:block/hotel_table_lamp_lit",
+  "textures": {
+    "t": "dreamrift:block/hotel_table_lamp_lit_lime",
+    "particle": "dreamrift:block/hotel_table_lamp_lit_lime"
+  }
 }

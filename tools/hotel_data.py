@@ -194,3 +194,7 @@ for e, f in (('block.hotel_door.open', ('door_open1', 'door_open2')), ('block.ho
              ('entity.hotel_sleeper.snore', ('sleeper_snore1', 'sleeper_snore2')), ('entity.hotel_sleeper.stir', ('sleeper_stir',))):
     _s(e, *f)
 _s('music.hotel.lobby', 'lobby_music', stream=True)
+
+# ---------------------------------------------------------------- how it all looks: blocks, and things in the hand
+exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_models.py'), encoding='utf-8').read())
+exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_shown.py'), encoding='utf-8').read())

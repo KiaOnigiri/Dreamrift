@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_suitcase_medium_closed",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        3.388,
+        0
+      ],
+      "scale": [
+        0.8694,
+        0.8694,
+        0.8694
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.254,
+        0
+      ],
+      "scale": [
+        0.2817,
+        0.2817,
+        0.2817
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0.349,
+        0
+      ],
+      "scale": [
+        0.4261,
+        0.4261,
+        0.4261
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3341,
+        0.3341,
+        0.3341
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3341,
+        0.3341,
+        0.3341
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.307,
+        0
+      ],
+      "scale": [
+        0.3408,
+        0.3408,
+        0.3408
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.307,
+        0
+      ],
+      "scale": [
+        0.3408,
+        0.3408,
+        0.3408
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.4648,
+        0.4648,
+        0.4648
+      ]
+    }
+  }
+}

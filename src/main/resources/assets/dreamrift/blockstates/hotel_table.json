@@ -1,19 +1,19 @@
 {
- "variants": {
-  "facing=north": {
-   "model": "dreamrift:block/hotel_table"
-  },
-  "facing=east": {
-   "model": "dreamrift:block/hotel_table",
-   "y": 90
-  },
-  "facing=south": {
-   "model": "dreamrift:block/hotel_table",
-   "y": 180
-  },
-  "facing=west": {
-   "model": "dreamrift:block/hotel_table",
-   "y": 270
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/hotel_table"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/hotel_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/hotel_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/hotel_table",
+      "y": 270
+    }
   }
- }
 }

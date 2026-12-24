@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_bed_foot",
- "textures": {
-  "t": "dreamrift:block/hotel_bed_foot_orange",
-  "particle": "dreamrift:block/hotel_bed_foot_orange"
- }
+  "parent": "dreamrift:block/hotel_bed_foot",
+  "textures": {
+    "t": "dreamrift:block/hotel_bed_foot_orange",
+    "particle": "dreamrift:block/hotel_bed_foot_orange"
+  }
 }

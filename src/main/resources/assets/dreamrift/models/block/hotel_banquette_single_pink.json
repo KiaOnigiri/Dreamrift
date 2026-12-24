@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_banquette_single",
- "textures": {
-  "t": "dreamrift:block/hotel_banquette_single_pink",
-  "particle": "dreamrift:block/hotel_banquette_single_pink"
- }
+  "parent": "dreamrift:block/hotel_banquette_single",
+  "textures": {
+    "t": "dreamrift:block/hotel_banquette_single_pink",
+    "particle": "dreamrift:block/hotel_banquette_single_pink"
+  }
 }

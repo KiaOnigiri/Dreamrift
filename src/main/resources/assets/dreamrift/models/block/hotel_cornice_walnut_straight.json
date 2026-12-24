@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_cornice_straight",
- "textures": {
-  "t": "dreamrift:block/hotel_trim_walnut",
-  "particle": "dreamrift:block/hotel_trim_walnut"
- }
+  "parent": "dreamrift:block/hotel_cornice_straight",
+  "textures": {
+    "t": "dreamrift:block/hotel_trim_walnut",
+    "particle": "dreamrift:block/hotel_trim_walnut"
+  }
 }

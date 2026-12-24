@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_bed_head_slept",
- "textures": {
-  "t": "dreamrift:block/hotel_bed_head_slept_white",
-  "particle": "dreamrift:block/hotel_bed_head_slept_white"
- }
+  "parent": "dreamrift:block/hotel_bed_head_slept",
+  "textures": {
+    "t": "dreamrift:block/hotel_bed_head_slept_white",
+    "particle": "dreamrift:block/hotel_bed_head_slept_white"
+  }
 }

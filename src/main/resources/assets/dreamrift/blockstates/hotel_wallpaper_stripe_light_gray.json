@@ -1,10 +1,10 @@
 {
- "variants": {
-  "torn=false": {
-   "model": "dreamrift:block/hotel_wallpaper_stripe_light_gray"
-  },
-  "torn=true": {
-   "model": "dreamrift:block/hotel_wallpaper_stripe_light_gray_torn"
+  "variants": {
+    "torn=false": {
+      "model": "dreamrift:block/hotel_wallpaper_stripe_light_gray"
+    },
+    "torn=true": {
+      "model": "dreamrift:block/hotel_wallpaper_stripe_light_gray_torn"
+    }
   }
- }
 }

@@ -1,7 +1,7 @@
 {
- "parent": "dreamrift:block/hotel_armchair_plain",
- "textures": {
-  "t": "dreamrift:block/hotel_armchair_plain_white",
-  "particle": "dreamrift:block/hotel_armchair_plain_white"
- }
+  "parent": "dreamrift:block/hotel_armchair_plain",
+  "textures": {
+    "t": "dreamrift:block/hotel_armchair_plain_white",
+    "particle": "dreamrift:block/hotel_armchair_plain_white"
+  }
 }

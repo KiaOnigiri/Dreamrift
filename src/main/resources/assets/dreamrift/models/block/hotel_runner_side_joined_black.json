@@ -1,9 +1,9 @@
 {
- "parent": "dreamrift:block/hotel_runner_side_joined",
- "textures": {
-  "particle": "dreamrift:block/hotel_runner_black",
-  "f": "dreamrift:block/hotel_runner_black",
-  "e": "dreamrift:block/hotel_runner_black_edge",
-  "i": "dreamrift:block/hotel_runner_black_in"
- }
+  "parent": "dreamrift:block/hotel_runner_side_joined",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_black",
+    "f": "dreamrift:block/hotel_runner_black",
+    "e": "dreamrift:block/hotel_runner_black_edge",
+    "i": "dreamrift:block/hotel_runner_black_in"
+  }
 }

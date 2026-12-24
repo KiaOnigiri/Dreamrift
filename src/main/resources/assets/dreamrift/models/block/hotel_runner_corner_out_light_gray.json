@@ -1,9 +1,9 @@
 {
- "parent": "dreamrift:block/hotel_runner_corner_out",
- "textures": {
-  "particle": "dreamrift:block/hotel_runner_light_gray",
-  "f": "dreamrift:block/hotel_runner_light_gray",
-  "e": "dreamrift:block/hotel_runner_light_gray_edge",
-  "i": "dreamrift:block/hotel_runner_light_gray_in"
- }
+  "parent": "dreamrift:block/hotel_runner_corner_out",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_light_gray",
+    "f": "dreamrift:block/hotel_runner_light_gray",
+    "e": "dreamrift:block/hotel_runner_light_gray_edge",
+    "i": "dreamrift:block/hotel_runner_light_gray_in"
+  }
 }

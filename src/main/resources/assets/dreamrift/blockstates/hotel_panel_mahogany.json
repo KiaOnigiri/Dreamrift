@@ -1,7 +1,7 @@
 {
- "variants": {
-  "": {
-   "model": "dreamrift:block/hotel_panel_mahogany"
+  "variants": {
+    "": {
+      "model": "dreamrift:block/hotel_panel_mahogany"
+    }
   }
- }
 }

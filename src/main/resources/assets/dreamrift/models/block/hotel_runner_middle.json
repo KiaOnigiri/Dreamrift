@@ -1,38 +1,38 @@
 {
- "parent": "minecraft:block/thin_block",
- "elements": [
-  {
-   "from": [
-    4,
-    0,
-    4
-   ],
-   "to": [
-    12,
-    1,
-    12
-   ],
-   "faces": {
-    "up": {
-     "texture": "#f",
-     "uv": [
-      4,
-      4,
-      12,
-      12
-     ]
-    },
-    "down": {
-     "texture": "#f",
-     "uv": [
-      4,
-      4,
-      12,
-      12
-     ],
-     "cullface": "down"
+  "parent": "minecraft:block/thin_block",
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#f",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#f",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "cullface": "down"
+        }
+      }
     }
-   }
-  }
- ]
+  ]
 }
