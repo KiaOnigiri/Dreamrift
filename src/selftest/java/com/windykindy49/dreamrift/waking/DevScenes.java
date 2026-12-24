@@ -132,6 +132,8 @@ final class DevScenes {
             DayLog.keep(p);
             check("it is written down with the rest, and can be read again", () -> WakingData.peek(d()).getCompound("day").getByteArray("frames").length == log.n * DayLog.BYTES && WakingData.peek(d()).getCompound("day").getList("deeds", 10).size() == log.deeds.size());
             p.setPosition(Vec3d.ofBottomCenter(home.foot).add(1.0, 0.0, 0.0));
+            // one goes to bed and leaves the house open: yesterday it was shut
+            Doings.leaf(ow, home.door, true);
             DevWaking.print = home.print();
         });
         sleep();
@@ -150,6 +152,8 @@ final class DevScenes {
             check("what one built yesterday is not there yet", () -> ww().getBlockState(m.shot.dreamt(shelf[0])).isAir());
             BlockPos door = m.shot.dreamt(y.door().at());
             check("the door does not open to anybody else", () -> DevWaking.use(ww(), door) == ActionResult.SUCCESS && !Doings.isOpen(ww(), door));
+            // a neighbour has opened it, as neighbours will
+            Doings.leaf(ww(), door, true);
             // out of its sight
             to(Vec3d.ofBottomCenter(m.shot.dreamt(home.o)).add(6.0, 11.0, 5.0));
             p.setNoGravity(true);
@@ -159,6 +163,7 @@ final class DevScenes {
             Yesterday y = (Yesterday)m().scene;
             Vec3d at = y.he().getPos().add(-m().shot.shift, 0.0, 0.0);
             check("it goes the way one went", () -> walk.stream().anyMatch(w -> w.distanceTo(at) < 0.35));
+            check("what a neighbour has opened falls to again", () -> !Doings.isOpen(ww(), m().shot.dreamt(y.door().at())));
         });
         after(62, () -> {
             Morning m = m();
@@ -464,7 +469,7 @@ final class DevScenes {
         after(5, () -> {
             DevWaking.begin();
             ready(0);
-            for (String k : new String[]{"been", "marks", "checks", "oddities"}) {
+            for (String k : new String[]{"been", "marks", "checks", "oddities", "faceDue", "gifts"}) {
                 WakingData.of(d()).remove(k);
             }
             d().known.removeIf(k -> k.startsWith("entry.waking_"));
@@ -491,7 +496,7 @@ final class DevScenes {
             WakingBook.notes(d(), notes);
             check("the book has noted what one has found and learnt", () -> notes.containsKey("waking_oddities") && notes.get("waking_oddities").getSiblings().size() == 6 && notes.containsKey("waking_checks") && notes.containsKey("waking_mornings") && !notes.containsKey("waking_double"));
             WakingBook.level(p, d());
-            check("and the tab is filled in as far as one has come", () -> done(server, "root") && done(server, "seen_through") && done(server, "check") && !done(server, "day_off") && !done(server, "all_checks") && !done(server, "keen"));
+            check("and the tab is filled in as far as one has come", () -> done(server, "root") && done(server, "seen_through") && done(server, "check") && !done(server, "all_checks") && !done(server, "keenest"));
             // a loose page tells of what is on the way, and not of what lies beside it
             was.addAll(d().known);
             for (String e : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {

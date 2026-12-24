@@ -37,21 +37,27 @@ public final class DoubleRenderer extends LivingEntityRenderer<WakingDoubleEntit
         this.addFeature(new ElytraFeatureRenderer<>(this, context.getModelLoader()));
     }
 
+    /** Whose face it is. One that is nobody's in particular, as on a page of the book, has the face of whoever looks at it. */
+    private static java.util.UUID whose(WakingDoubleEntity e) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return e.who() != null || client.player == null ? e.who() : client.player.getUuid();
+    }
+
     private static PlayerListEntry entry(WakingDoubleEntity e) {
         MinecraftClient client = MinecraftClient.getInstance();
-        return e.who() == null || client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(e.who());
+        return whose(e) == null || client.getNetworkHandler() == null ? null : client.getNetworkHandler().getPlayerListEntry(whose(e));
     }
 
     @Override
     public Identifier getTexture(WakingDoubleEntity e) {
         PlayerListEntry entry = entry(e);
-        return entry != null ? entry.getSkinTexture() : e.who() != null ? DefaultSkinHelper.getTexture(e.who()) : DefaultSkinHelper.getTexture();
+        return entry != null ? entry.getSkinTexture() : whose(e) != null ? DefaultSkinHelper.getTexture(whose(e)) : DefaultSkinHelper.getTexture();
     }
 
     @Override
     public void render(WakingDoubleEntity e, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
         PlayerListEntry entry = entry(e);
-        String kind = entry != null ? entry.getModel() : e.who() != null ? DefaultSkinHelper.getModel(e.who()) : "default";
+        String kind = entry != null ? entry.getModel() : whose(e) != null ? DefaultSkinHelper.getModel(whose(e)) : "default";
         this.model = kind.equals("slim") ? this.slim : this.wide;
         PlayerEntityModel<WakingDoubleEntity> m = this.model;
         m.setVisible(true);

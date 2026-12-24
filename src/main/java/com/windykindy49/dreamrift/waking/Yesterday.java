@@ -68,6 +68,40 @@ public final class Yesterday extends Scene {
         if (!this.remembered) {
             this.ends(m, made(m.home, log, r), r);
         }
+        // if somebody has left a way out open for the night, yesterday it was shut
+        for (BlockPos at : this.doors(m)) {
+            BlockState st = m.home.at(at);
+            if (st.contains(net.minecraft.state.property.Properties.OPEN) && st.get(net.minecraft.state.property.Properties.OPEN)) {
+                m.shot.put(at, st.with(net.minecraft.state.property.Properties.OPEN, false));
+            }
+        }
+    }
+
+    /** Every block of every door that leads outside, as they stand at home. */
+    private List<BlockPos> doors(Morning m) {
+        List<BlockPos> out = new ArrayList<>();
+        for (Home.Door d : m.home.doors) {
+            if (d.outer()) {
+                out.add(d.at());
+                out.add(d.at().up());
+            }
+        }
+        if (this.door != null && !out.contains(this.door.at())) {
+            out.add(this.door.at());
+            out.add(this.door.at().up());
+        }
+        return out;
+    }
+
+    /** Nor does anybody else open them: what a neighbour has opened falls to again, till it is his turn. */
+    private void shut(Morning m, ServerWorld world) {
+        for (BlockPos at : this.doors(m)) {
+            boolean his = this.at >= this.through - 12 && (at.equals(this.door.at()) || at.equals(this.door.at().up()));
+            BlockPos there = m.shot.dreamt(at);
+            if (!his && Way.leaf(world.getBlockState(there)) && Doings.isOpen(world, there)) {
+                Doings.leaf(world, there, false);
+            }
+        }
     }
 
     /** From where these doings end it goes to the way out, and out. False if there is no way from there. */
@@ -200,16 +234,7 @@ public final class Yesterday extends Scene {
     NbtCompound told(Morning m) {
         NbtCompound n = new NbtCompound();
         if (this.door != null && !this.passed) {
-            List<Long> held = new ArrayList<>();
-            for (Home.Door d : m.home.doors) {
-                if (d.outer()) {
-                    held.add(m.shot.dreamt(d.at()).asLong());
-                    held.add(m.shot.dreamt(d.at().up()).asLong());
-                }
-            }
-            held.add(m.shot.dreamt(this.door.at()).asLong());
-            held.add(m.shot.dreamt(this.door.at().up()).asLong());
-            n.put("held", new NbtLongArray(held));
+            n.put("held", new NbtLongArray(this.doors(m).stream().map(at -> m.shot.dreamt(at).asLong()).toList()));
         }
         return n;
     }
@@ -289,6 +314,9 @@ public final class Yesterday extends Scene {
             return;
         }
         ServerWorld world = p.getServerWorld();
+        if (!this.passed && m.ticks % 3 == 0) {
+            this.shut(m, world);
+        }
         if (this.caughtFor > 0) {
             // it looks one in the face; and then it is morning
             this.he.face(p.getEyePos(), 24.0F);

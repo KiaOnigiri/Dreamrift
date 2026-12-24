@@ -101,16 +101,16 @@ When all four are behind you, the coin brings plain mornings, with three other t
 Когда пройдены все четыре, монета приносит обычные утра, каждый раз с другими тремя странностями, сколько она там лежит.
 
 ~ Дальше четвёртого я тебя пока не зову. Там не прибрано.''')
-tx('''## What there is yours
-Nothing. The house, the yard and all round it, up to a hundred and sixty blocks each way, are made over after yours, with the neighbours, the beasts and what is in the chests. So are the things you carry.
+tx('''~ ## What there is yours
+~ Nothing. The house, the yard and all round it, up to a hundred and forty blocks each way, I have made over from yours, with the neighbours, the beasts and what is in the chests. The things you carry, too.
 
-What is real has been put aside meanwhile: your things, the ender chest, experience, health, hunger. However the false morning ends, it is given back just as it was. Nothing comes out of there with you.
+~ What is real I put aside meanwhile, and do not touch: your things, the ender chest, experience, health, hunger. However the morning ends, all of it comes back to you just as it was. Out of my house you can carry nothing.
 
 ~ I made over everything I could make out. If I have got something wrong, do not say so. Look at it. I shall understand.''',
-   '''## Что там твоё
-Ничего. Дом, двор и всё вокруг, до ста шестидесяти блоков в каждую сторону, сделано заново по твоему: с соседями, зверями и тем, что лежит в сундуках. Вещи на тебе тоже повторены.
+   '''~ ## Что там твоё
+~ Ничего. Дом, двор и всё вокруг, до ста сорока блоков в каждую сторону, я сделал заново, глядя на твоё: с соседями, зверями и тем, что лежит в сундуках. Вещи на тебе я тоже повторил.
 
-Настоящее на это время отложено в сторону: вещи, эндер-сундук, опыт, здоровье, голод. Чем бы ложное утро ни кончилось, всё это возвращается каким было. Вынести оттуда нельзя ничего.
+~ Настоящее я на это время откладываю в сторону и не трогаю: вещи, эндер-сундук, опыт, здоровье, голод. Чем бы утро ни кончилось, всё это вернётся к тебе каким было. Вынести от меня нельзя ничего.
 
 ~ Я повторил всё, что сумел разглядеть. Если где-то ошибся, не говори. Просто посмотри туда. Я пойму.''')
 tx('''## Ways out
@@ -148,24 +148,24 @@ When you see that something is wrong, **stand still** and keep your eyes on it f
 В обычном утре неладны **три** вещи, каждый раз другие ([[waking_oddities]]); сначала приходят те, которых ты ещё не находил.
 
 Увидел неладное: **остановись** и не своди с него глаз полторы секунды. Зазвенит нить, и по вещи пробежит светлый стежок. Вторая нить звучит выше, третья ещё выше. После третьей утро расходится.''')
-tx('''## Where to look
-**Door, window, bed, chest**: are they the same, in the same place, the same way round.
-**Paintings, frames, signs**: is that what was on them.
-**Fire**: what colour it is, and which way the smoke goes.
-**The yard**: the pond, the beds of wheat, the gate, the trees, the shadows, the roof.
-**Beasts and neighbours**: is it they, are they the size they were, is that their voice.
-**The sky**: stand in the open and look straight at what is wrong with it.
+tx('''~ ## Where I go wrong
+~ **Door, window, bed, chest.** I mix up which they are, where they stand and which way round.
+~ **Paintings, frames, signs.** I do not remember what was on them.
+~ **Fire.** I forget what colour it is, and which way the smoke goes.
+~ **The yard.** The pond, the wheat, the gate, the trees, the shadows, the roof: I have only ever seen them out of the window.
+~ **Beasts and neighbours.** Who is who, how large they are, whose voice that is.
+~ **The sky.** Go out into the open and look straight at where it is not right.
 
-What your house has not got cannot be wrong with it.''',
-   '''## Где искать
-**Дверь, окно, кровать, сундук**: те ли они, там ли, той ли стороной.
-**Картины, рамки, таблички**: это ли на них было.
-**Огонь**: какого он цвета и куда идёт дым.
-**Двор**: пруд, грядки, калитка, деревья, тени, крыша.
-**Звери и соседи**: они ли это, того ли роста, своим ли голосом говорят.
-**Небо**: встань на открытом месте и смотри прямо на то, что в нём не так.
+~ What your house has not got I cannot get wrong either.''',
+   '''~ ## Где я ошибаюсь
+~ **Дверь, окно, кровать, сундук.** Путаю, те ли они, там ли стоят и какой стороной.
+~ **Картины, рамки, таблички.** Не помню, что на них было.
+~ **Огонь.** Забываю, какого он цвета и куда идёт дым.
+~ **Двор.** Пруд, грядки, калитка, деревья, тени, крыша: всё это я видел только из окна.
+~ **Звери и соседи.** Кто из них кто, какого он роста, чей это голос.
+~ **Небо.** Выйди на открытое место и смотри прямо туда, где оно не такое.
 
-Чего в твоём доме нет, то и неладным быть не может.''')
+~ Чего в твоём доме нет, в том и я ошибиться не могу.''')
 tx('''## What cannot be seen
 Sometimes what is wrong is **heard**, or is **about you**.
 
@@ -201,16 +201,12 @@ If hardly anybody lives by you, there are more neighbours that day than there we
 Все, кто живёт у дома, ходят по кругу. Проходит **минута**, кричит петух, и всё начинается сначала: те же шаги, те же голоса, та же дверь открывается в тот же миг.
 
 Если рядом с тобой почти никто не живёт, в этот день соседей окажется больше, чем было.''')
-tx('''## Who slips
-One of them is half a second late. All at once he stops and **looks at you**. He turns back where a minute ago he went on. Sometimes he says his word half a tone lower.
-
-For the first half a minute he holds out. After that he slips every ten or twenty seconds.
+tx('''~ ## How I slip
+~ One of them is I. For the first half a minute I hold out. Then I am half a second late. I stop and **look at you**, though a minute ago I did not. I turn back where I went on. I say my word half a tone lower. And so every ten or twenty seconds.
 
 Catch him at it: stand still, no further than **fourteen blocks** off, and look at him while he does it or straight after, until the thread sounds.''',
-   '''## Кто сбивается
-Один из них опаздывает на полсекунды. Он вдруг останавливается и **смотрит на тебя**. Он поворачивает назад там, где минуту назад шёл вперёд. Иногда говорит своё слово на полтона ниже.
-
-Первые полминуты он держится. Потом сбивается каждые десять или двадцать секунд.
+   '''~ ## Как я сбиваюсь
+~ Один из них я. Первые полминуты держусь. Потом опаздываю на полсекунды. Останавливаюсь и **смотрю на тебя**, хотя минуту назад не смотрел. Поворачиваю назад там, где шёл вперёд. Говорю своё слово на полтона ниже. И так каждые десять или двадцать секунд.
 
 Поймай его на этом: встань не дальше **четырнадцати блоков** и смотри на него, пока он сбивается или сразу после, до звона нити.''')
 tx('''## Behind the house
@@ -247,21 +243,21 @@ The doors to the outside **do not give**: yesterday it was he who opened them.''
 tx('''## What to do
 Wait till he goes out. The door stands open after him for **nine seconds**. Go out after him, and yesterday is over. If you are too late, the morning begins anew.
 
-## Keep out of his sight
-He sees for **fourteen blocks**, only before him, and not through walls; through glass he does.
+~ ## Keep out of my sight
+~ I see for **fourteen blocks**, only before me, and not through walls. Through glass I do.
 
-A thread draws tight: he has almost noticed you and is turning his head. Get behind a corner. If he sees you, your eyes close, you stand by the bed again, and it is early.
+~ When a thread draws tight, I have almost noticed you and am turning my head. Get behind a corner. If I see you, our eyes close, you stand by the bed again, and it is early.
 
-Crouching you are half as easy to see, standing still is better than walking, and running is worst: running he also hears from six blocks off. You may go close behind him, but not touch him.''',
+~ Crouching you are half as easy to see. Standing is better than walking. Running is worst: running I also hear, from six blocks off. Go in my footsteps if you like, only do not touch me.''',
    '''## Что делать
 Дождись, когда он выйдет. Дверь за ним открыта **девять секунд**. Выйди следом, и вчера кончится. Не успел, и утро начнётся заново.
 
-## Не попадись ему на глаза
-Он видит на **четырнадцать блоков**, только перед собой и не сквозь стены; сквозь стекло видит.
+~ ## Не попадайся мне на глаза
+~ Я вижу на **четырнадцать блоков**, только перед собой и не сквозь стены. Сквозь стекло вижу.
 
-Натянулась нить: он тебя почти заметил и поворачивает голову. Уйди за угол. Если увидит, глаза закроются, ты снова стоишь у кровати, и снова рано.
+~ Натянулась нить: я тебя почти заметил и поворачиваю голову. Уйди за угол. Если увижу, глаза у нас закроются, ты снова стоишь у кровати, и снова рано.
 
-Крадучись ты вдвое незаметнее, стоять лучше, чем идти, а бежать хуже всего: бег он ещё и слышит за шесть блоков. Идти за ним след в след можно, трогать нельзя.''')
+~ Крадучись ты вдвое незаметнее. Стоять лучше, чем идти. Бежать хуже всего: бег я ещё и слышу, за шесть блоков. Иди за мной след в след, если хочешь, только не трогай.''')
 tx('''~ By the cat I stand longer than I should. If you have never stroked her, I do not know what she is for either.''',
    '''~ Возле кошки я стою дольше, чем нужно. Если ты её ни разу не гладил, я тоже не знаю, для чего она.''')
 
@@ -275,20 +271,20 @@ In your rooms there is sky, and it **rains**. Beyond the door, as far as one can
 
 ## Что происходит
 В твоих комнатах небо, и идёт **дождь**. За дверью, докуда видно, **залы**: твои стены, твои полки, твои кровати рядами, твои картины. Отвернёшься от двери, из которой вышел, и её больше нет.''')
-tx('''## Which way
-In the halls hang pictures of one and the same thing: **your house, standing in a hall**. Where it is nearer in the picture it is nearer in truth. Go to where it is larger.
+tx('''~ ## Which way
+~ I have hung pictures about the halls, all of one and the same thing: **your house, standing in a hall**. Where it is nearer in the picture it is nearer in truth. Go to where it is larger.
 
-In the largest hall the house stands whole, with its roof on. Go in, from outside to inside.
+~ The neighbours and the beasts I have set about the halls so that you should not find them empty. They do not know the way.
 
-The neighbours and the beasts stand about the halls as well. They cannot tell you the way.
+In the largest hall the house stands whole, with its roof on. **Go in**, from outside to inside.
 
 ~ The house in the pictures I painted after your face. That is how you look when you come home.''',
-   '''## Куда идти
-В залах висят картины с одним и тем же: **твой дом стоит в зале**. Где на картине он ближе, там и на деле ближе. Иди туда, где он крупнее.
+   '''~ ## Куда идти
+~ Я развесил по залам картины, и на всех одно и то же: **твой дом стоит в зале**. Где он на картине ближе, там и на деле ближе. Иди туда, где он крупнее.
 
-В самом большом зале дом стоит целый, с крышей. Войди в него, снаружи внутрь.
+~ Соседей и зверей я расставил по залам, чтобы тебе не было там пусто. Дороги они не знают.
 
-Соседи и звери тоже стоят по залам. Дороги они не подскажут.
+В самом большом зале дом стоит целый, с крышей. **Войди в него**, снаружи внутрь.
 
 ~ Дом на картинах я писал с твоего лица. Такое оно, когда ты возвращаешься.''')
 
@@ -382,30 +378,26 @@ He can do what you have done. With what you have never done he is at a loss.''',
 Пока ты спишь, кто-то ходит по твоему дому. У него твоё лицо, твои доспехи и почти твоё имя: две буквы в нём поменялись местами. Он опаздывает на полсекунды и не моргает. Зла он тебе не желает. Он просто уверен, что днём хозяин здесь он.
 
 Он умеет то, что делал ты. Перед тем, чего ты не делал ни разу, он стоит в растерянности.''')
-tx('''## While nothing is settled between you
-**Dreams.** Of what you gathered on the plane of dreams in a night a tenth is not there in the morning. What was in the vial before is all there.
+tx('''~ ## While nothing is settled between us
+~ **Dreams.** Of what you gather on the plane of dreams in a night I keep **a tenth**. What was in the vial before I do not touch.
 
-**The trail.** In the upper reaches ([[plane]]) somebody with your face goes your way half a minute after you and picks up what you have let fall. If you turn round and look closely, he is not there. He keeps what he has picked up.
+~ **Your way.** In the upper reaches ([[plane]]) I go after you, half a minute behind, and pick up what you have let fall. If you turn round and look closely, I am not there. I keep all of it.
 
-**The Dream Eater.** When it is at half its life ([[eater]]) he steps out onto the round floor in a copy of your armour, with a copy of your weapon, and strikes half as hard as you, at where you were half a second ago. Do not stand still, and he misses. However many of you there are, no more than two of them come.
+~ **The Dream Eater.** When it is at half its life ([[eater]]) I step out onto the round floor in a copy of your armour, with a copy of your weapon. I strike half as hard as you, and at where you were half a second ago: do not stand still, and I miss. However many of you there are, no more than two of my kind come.
 
 All this begins once the Night Terror is beaten, even if the coin still stands on the pillow.''',
-   '''## Пока между вами ничего не решено
-**Грёзы.** Из того, что ты собрал за ночь на плане снов, утром не хватает десятой части. Всё, что было в фиале раньше, цело.
+   '''~ ## Пока между нами ничего не решено
+~ **Грёзы.** Из того, что ты собрал за ночь на плане снов, я оставляю себе **десятую часть**. То, что было в фиале раньше, не трогаю.
 
-**След.** В верховьях ([[plane]]) твоей дорогой, на полминуты позже тебя, идёт кто-то с твоим лицом и подбирает то, что ты обронил. Обернёшься, присмотришься, а его нет. Подобранное он хранит.
+~ **Твоя дорога.** В верховьях ([[plane]]) я иду за тобой, на полминуты позже, и подбираю то, что ты обронил. Обернёшься, присмотришься, а меня нет. Всё подобранное я храню.
 
-**Пожиратель снов.** Когда у того остаётся половина жизни ([[eater]]), на круглый пол выходит он, в копии твоих доспехов и с копией твоего оружия, и бьёт вдвое слабее тебя, туда, где ты был полсекунды назад. Не стой на месте, и он промахнётся. Сколько бы вас ни было, выйдут не больше двух.
+~ **Пожиратель снов.** Когда у него остаётся половина жизни ([[eater]]), я выхожу на круглый пол в копии твоих доспехов и с копией твоего оружия. Бью вдвое слабее тебя и туда, где ты был полсекунды назад: не стой на месте, и я промахнусь. Сколько бы вас ни было, таких, как я, выйдет не больше двух.
 
 Всё это начинается с победы над Ночным кошмаром, даже если монета так и стоит на подушке.''')
-tx('''## When it is settled
-Then no dream is missing, what you let fall in a dream lies by your bed in the morning, and before the Eater he stands at your side. Four mornings are too few for that.
-
-~ We shall settle it. I only need a little more time to find out what I like, when it is not what you like.''',
-   '''## Когда вы договоритесь
-Тогда все грёзы на месте, обронённое во сне утром лежит у кровати, а перед Пожирателем он встаёт рядом с тобой. Четырёх утр для этого мало.
-
-~ Договоримся. Мне нужно ещё немного времени, чтобы узнать, что нравится мне, когда это не нравится тебе.''')
+tx('''~ ## When it is settled
+~ Then no dream will be missing, what you let fall in a dream will lie by your bed in the morning, and before the Eater I shall stand at your side. Four mornings are too few for that. I need a little more time to find out what I like, when it is not what you like.''',
+   '''~ ## Когда договоримся
+~ Тогда все грёзы будут на месте, обронённое во сне утром ляжет у твоей кровати, а перед Пожирателем я встану рядом с тобой. Четырёх утр для этого мало. Мне нужно ещё немного времени, чтобы узнать, что нравится мне, когда это не нравится тебе.''')
 
 # ================================================================ the mask
 _wch('face', 'waking_face', 'Second Face', 'Второе лицо', 'Follow the one who slips behind the house', 'Пойди за дом за тем, кто сбился', ['waking_face'])
