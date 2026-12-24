@@ -118,9 +118,14 @@ public final class SleepManager {
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            // a dream cut short by a crash: the dreamer comes back to the body with everything that was on it
+            // a dream cut short by a crash: the dreamer comes back to the body with everything that was on it. (At the end of this tick: the game is
+            // still putting them into the world they were in, and one who is sent to another in the middle of that is in both)
             if (isAsleep(handler.player)) {
-                wake(handler.player, Wake.LEFT, 0.0F, null);
+                Slumber.later(() -> {
+                    if (isAsleep(handler.player) && !handler.player.isDisconnected()) {
+                        wake(handler.player, Wake.LEFT, 0.0F, null);
+                    }
+                });
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
