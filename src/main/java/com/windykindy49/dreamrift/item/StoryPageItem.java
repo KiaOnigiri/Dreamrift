@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
@@ -67,16 +66,16 @@ public class StoryPageItem extends Item {
         if (user instanceof ServerPlayerEntity player && page >= 1 && page <= PAGES) {
             Dreamer d = DreamerState.of(player);
             boolean fresh = d.known.add("story." + page);
-            player.sendMessage(Text.translatable("story.dreamrift.title", page).formatted(Formatting.GOLD), false);
-            player.sendMessage(Text.translatable("story.dreamrift." + page).formatted(Formatting.ITALIC), false);
             world.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 0.9F);
             if (fresh) {
                 Sonnik.learn(player, "story");
                 if (read(d) == PAGES) {
-                    player.sendMessage(Text.translatable("message.dreamrift.story.whole").formatted(Formatting.LIGHT_PURPLE), false);
+                    player.sendMessage(Text.translatable("message.dreamrift.story.whole"), false);
                     com.windykindy49.dreamrift.core.FirstDreamer.whole(player);
                 }
             }
+            // what is written on it is read as a page of the dream book
+            Sonnik.open(player, "page_" + page);
         }
         return TypedActionResult.success(stack, world.isClient());
     }

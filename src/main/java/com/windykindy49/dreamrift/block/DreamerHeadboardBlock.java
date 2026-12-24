@@ -92,7 +92,7 @@ public class DreamerHeadboardBlock extends HorizontalFacingBlock {
             }
             sw.playSound(null, pos, net.minecraft.sound.SoundEvents.ITEM_BOTTLE_EMPTY, net.minecraft.sound.SoundCategory.BLOCKS, 1.0F, 1.2F);
             sw.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.02);
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.headboard.washed").formatted(net.minecraft.util.Formatting.AQUA), true);
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.headboard.washed"), true);
         }
         return net.minecraft.util.ActionResult.success(world.isClient());
     }

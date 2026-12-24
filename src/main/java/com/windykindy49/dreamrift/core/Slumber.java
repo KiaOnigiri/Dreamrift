@@ -16,7 +16,6 @@ import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 /** Putting creatures and players to sleep from outside, and waking them. */
 public final class Slumber {
@@ -226,7 +225,7 @@ public final class Slumber {
         player.addStatusEffect(new StatusEffectInstance(ModEffects.SLEEP, 160, 0, false, false, true));
         ASLEEP.add(player);
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 160, 0, false, false, false));
-        player.sendMessage(Text.translatable("message.dreamrift.put_to_sleep").formatted(Formatting.GRAY), true);
+        player.sendMessage(Text.translatable("message.dreamrift.put_to_sleep"), true);
     }
 
     /** Wakes one sleeper of any kind. Returns whether there was anyone to wake. */

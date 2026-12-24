@@ -456,7 +456,7 @@ public final class NestRun {
         ServerWorld world = player.getServerWorld();
         NestRun run = RUNS.get(spot.index());
         if (run != null && run.phase != WAY) {
-            player.sendMessage(Text.translatable("message.dreamrift.nest.feeding").formatted(Formatting.DARK_RED), true);
+            player.sendMessage(Text.translatable("message.dreamrift.nest.feeding").formatted(Formatting.RED), true);
             return false;
         }
         if (run == null) {
@@ -477,7 +477,7 @@ public final class NestRun {
         player.teleport(world, to.x, to.y, to.z, spot.out().asRotation(), 0.0F);
         player.fallDistance = 0.0F;
         world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 0.6F);
-        player.sendMessage(Text.translatable("message.dreamrift.nest.inside").formatted(Formatting.DARK_RED), false);
+        player.sendMessage(Text.translatable("message.dreamrift.nest.inside").formatted(Formatting.RED), false);
         Sonnik.learn(player, "nest");
         return true;
     }
@@ -737,7 +737,7 @@ public final class NestRun {
                 this.world.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0.0);
             }
             if (this.told.add(p.getUuid())) {
-                p.sendMessage(Text.translatable("message.dreamrift.eater.sips").formatted(Formatting.DARK_RED), false);
+                p.sendMessage(Text.translatable("message.dreamrift.eater.sips").formatted(Formatting.RED), false);
             }
         }
         return had;
@@ -796,7 +796,7 @@ public final class NestRun {
         }
         this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_ROARS, SoundCategory.HOSTILE, 3.0F, 0.8F);
         for (ServerPlayerEntity p : here) {
-            p.sendMessage(Text.translatable("message.dreamrift.eater.wakes").formatted(Formatting.DARK_RED), false);
+            p.sendMessage(Text.translatable("message.dreamrift.eater.wakes").formatted(Formatting.RED), false);
         }
     }
 
@@ -848,7 +848,7 @@ public final class NestRun {
         who.fallDistance = 0.0F;
         who.setVelocity(Vec3d.ZERO);
         who.velocityModified = true;
-        who.sendMessage(Text.translatable("message.dreamrift.eater.swallowed").formatted(Formatting.DARK_RED), false);
+        who.sendMessage(Text.translatable("message.dreamrift.eater.swallowed").formatted(Formatting.RED), false);
         Sonnik.learn(who, "eater");
     }
 
@@ -1006,7 +1006,7 @@ public final class NestRun {
             if (d.known.add("starred.boss.eater")) {
                 Stars.earn(p, "eater");
             }
-            p.sendMessage(Text.translatable("message.dreamrift.eater.beaten", Math.min(3, d.count(Nest.WINS))).formatted(Formatting.GOLD), false);
+            p.sendMessage(Text.translatable("message.dreamrift.eater.beaten", Math.min(3, d.count(Nest.WINS))), false);
         }
         this.wayOut = this.rift(mid.up());
         this.world.playSound(null, mid, ModSounds.EATER_DIES, SoundCategory.HOSTILE, 3.0F, 1.0F);

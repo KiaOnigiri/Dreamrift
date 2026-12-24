@@ -76,7 +76,7 @@ public final class NeedleItems {
             }
             String why = Plane.cannotBreach((ServerPlayerEntity)user);
             if (why != null) {
-                user.sendMessage(Text.translatable("message.dreamrift.needle." + why, Plane.BREACH_DREAMS).formatted(Formatting.GRAY), true);
+                user.sendMessage(Text.translatable("message.dreamrift.needle." + why, Plane.BREACH_DREAMS), true);
                 return TypedActionResult.fail(stack);
             }
             user.setCurrentHand(hand);
@@ -105,14 +105,14 @@ public final class NeedleItems {
                     return;
                 }
                 Plane.noise(player);
-                player.sendMessage(Text.translatable("message.dreamrift.needle.working", done * 100 / Plane.BREACH_TICKS).formatted(Formatting.LIGHT_PURPLE), true);
+                player.sendMessage(Text.translatable("message.dreamrift.needle.working", done * 100 / Plane.BREACH_TICKS), true);
             }
         }
 
         @Override
         public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
             if (!world.isClient() && user instanceof ServerPlayerEntity player && !Plane.breach(player)) {
-                player.sendMessage(Text.translatable("message.dreamrift.needle.failed").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.needle.failed"), true);
             }
             return stack;
         }

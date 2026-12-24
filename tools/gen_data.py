@@ -325,6 +325,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_deeds.py'), encoding='utf-8').read())
 RU.update(_RU)
 EN.update(_EN)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

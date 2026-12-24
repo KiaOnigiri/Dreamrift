@@ -97,6 +97,14 @@ installed, the mask and the Dreamer's Amulet in its slots are seen on the player
   and the heart can each be turned off in `config/dreamrift-sound.json`. With Sound Physics installed the mod leaves the echo to it.
 - A new chapter of the book, open from the first: **What the ear tells**.
 
+**The mod speaks as the game does.** Every line in the chat, over the hotbar, in the toasts, the advancements, the commands, the hints of chapters not yet open and
+the subtitles is written anew: what has happened, what is needed, how much of it. They are white; red is kept for danger. A long line goes to the chat, a short one
+over the hotbar. The Russian text calls the game's own things by the game's own names. The First Dreamer and the Uninvited speak in the chat under their names, and a
+page of the old story opens the dream book at its chapter. The chapters of the book themselves are as they were.
+
+**The streams of the plane run.** Their light flows the way it carries you, stands in a backwater and falls where a stream falls; the streams of worlds begun
+earlier wake as one comes near.
+
 **What a thing is for and where it comes from is said in the book**, and no longer under its name: 95 short notes stand at the end of the chapters
 the things belong to. Under a name there is left only what is that thing's own: whose letter it is, how many dreams are in a vial, what a needle still wants.
 

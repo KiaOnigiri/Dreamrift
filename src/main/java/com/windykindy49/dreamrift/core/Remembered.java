@@ -188,7 +188,7 @@ public final class Remembered {
         lying.setPickupDelay(10);
         lying.setGlowing(true);
         plan.world.spawnEntity(lying);
-        player.sendMessage(Text.translatable("message.dreamrift.memory.lies", host.getName()).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
+        player.sendMessage(Text.translatable("message.dreamrift.memory.lies", host.getName()), false);
         Sonnik.learn(player, "shards");
     }
 
@@ -253,13 +253,13 @@ public final class Remembered {
         NbtCompound data = DreamItems.Shard.data(held);
         Memory memory = byId(data.getString("Of"));
         if (carried(player, held) < FOLD) {
-            player.sendMessage(Text.translatable("message.dreamrift.memory.need", FOLD).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.memory.need", FOLD), true);
             return null;
         }
         ServerWorld where = player.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(data.getString("World"))));
         BlockPos place = memory == null || where == null ? null : place(where, memory, BlockPos.fromLong(data.getLong("Pos")));
         if (place == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.memory.faint").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.memory.faint"), true);
             return null;
         }
         String of = data.getString("Of");

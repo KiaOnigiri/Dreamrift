@@ -130,7 +130,7 @@ public final class TerrorFight {
         world.playSound(null, altar, ModSounds.TERROR_SUMMON, SoundCategory.HOSTILE, 3.0F, 1.0F);
         world.spawnParticles(ParticleTypes.LARGE_SMOKE, altar.getX() + 0.5, altar.getY() + 1.5, altar.getZ() + 0.5, 80, 0.6, 1.0, 0.6, 0.02);
         for (ServerPlayerEntity p : here) {
-            p.sendMessage(Text.translatable("message.dreamrift.terror.comes", level).formatted(Formatting.DARK_RED), false);
+            p.sendMessage(Text.translatable("message.dreamrift.terror.comes", level).formatted(Formatting.RED), false);
             Sonnik.learn(p, "terror");
         }
         return true;
@@ -284,7 +284,7 @@ public final class TerrorFight {
         for (UUID id : new ArrayList<>(this.sleepers)) {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
             if (p != null && SleepManager.isAsleep(p)) {
-                p.sendMessage(Text.translatable("message.dreamrift.terror.shadow_down").formatted(Formatting.GOLD), false);
+                p.sendMessage(Text.translatable("message.dreamrift.terror.shadow_down"), false);
                 SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
                 p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
             }
@@ -378,7 +378,7 @@ public final class TerrorFight {
             if (d.known.add("starred.boss.terror")) {
                 Stars.earn(p, "boss");
             }
-            p.sendMessage(Text.translatable("message.dreamrift.terror.beaten", Math.min(3, d.count(MidnightItems.WINS))).formatted(Formatting.GOLD), false);
+            p.sendMessage(Text.translatable("message.dreamrift.terror.beaten", Math.min(3, d.count(MidnightItems.WINS))), false);
         }
         this.close(boss, true);
     }
