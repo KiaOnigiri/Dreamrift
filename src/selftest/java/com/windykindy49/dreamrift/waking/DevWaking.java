@@ -325,7 +325,7 @@ public final class DevWaking {
             HomeShot shot = shot(server);
             Home h = Home.read(shot);
             note("home of the oddities: rooms " + h.rooms.size() + " floor " + h.floor.size() + " doors " + h.doors.size() + " folk " + h.folk.size());
-            check("there are more than forty ways for a morning to be wrong", () -> Oddities.ALL.size() >= 40);
+            check("there are more than sixty ways for a morning to be wrong", () -> Oddities.ALL.size() > 60);
             int fit = 0;
             for (Oddity o : Oddities.ALL.values()) {
                 Odd made = null;

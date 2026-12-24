@@ -1,4 +1,5 @@
 # The words of the chapter of false awakenings, English and Russian. Run from gen_data.py after the words of the mod itself.
+t(f'screen.{M}.book.apart', 'Beside the way', 'В стороне от пути')
 t('itemGroup.dreamrift.waking', 'Dreamrift: False Awakening', 'Разлом снов: Ложное пробуждение')
 t('item.dreamrift.waking_coin', 'Coin on Its Edge', 'Монета на ребре')
 t('entity.dreamrift.waking_coin', 'Coin on Its Edge', 'Монета на ребре')

@@ -194,5 +194,27 @@ final class NumbersTable {
         Numbers.expose("eater.seed_again", com.windykindy49.dreamrift.plane.NestRun.class, "SEED_AGAIN", "How long before a seed takes on it again, in ticks.");
         Numbers.expose("eater.burst_hurts", com.windykindy49.dreamrift.plane.NestRun.class, "BURST_HURTS", "How much bursting out of it hurts it.", 1.0, 1024.0);
         Numbers.expose("eater.shuts_after", com.windykindy49.dreamrift.plane.NestRun.class, "SHUTS_AFTER", "The way back out of the fight is gone so many ticks after it begins.");
+        Numbers.expose("waking.laid_out", com.windykindy49.dreamrift.waking.Morning.class, "RADIUS", "How far about the bed a home is laid out anew for a false morning, in chunks, if the server shows as far.", 3.0, 16.0);
+        Numbers.expose("waking.morning_lasts", com.windykindy49.dreamrift.waking.Morning.class, "LASTS", "How long a false morning lasts if nobody sees through it, in ticks.", 1200.0, 72000.0);
+        Numbers.expose("waking.mornings_a_night", com.windykindy49.dreamrift.waking.Morning.class, "PER_NIGHT", "How many false mornings one night can have.", 1.0, 4.0);
+        Numbers.expose("waking.second_one_in", com.windykindy49.dreamrift.waking.Morning.class, "SECOND_ONE_IN", "One time in so many a second false morning follows straight on the first; 0 for never.", 0.0, 100.0);
+        Numbers.expose("waking.wrong_things", com.windykindy49.dreamrift.waking.PlainMorning.class, "THREE", "How many small things are wrong with a plain false morning.", 1.0, 6.0);
+        Numbers.expose("waking.yesterday_sees", com.windykindy49.dreamrift.waking.Yesterday.class, "SIGHT", "How far he sees who does over what one did yesterday, in blocks.");
+        Numbers.expose("waking.yesterday_notices", com.windykindy49.dreamrift.waking.Yesterday.class, "SEEN", "For how long one must be before his eyes until he has seen one, at arm's length in plain sight, in ticks.");
+        Numbers.expose("waking.yesterday_door", com.windykindy49.dreamrift.waking.Yesterday.class, "OPEN", "How long the door stands open after him, in ticks.");
+        Numbers.expose("waking.coin_luck", com.windykindy49.dreamrift.waking.Coin.class, "LUCK", "For how long a coin tossed awake gives luck, or takes it, in ticks.");
+        Numbers.expose("waking.lucid_lasts", com.windykindy49.dreamrift.waking.Lucid.class, "LASTS", "How long a lucid moment lasts, in ticks.");
+        Numbers.expose("waking.lucid_reach", com.windykindy49.dreamrift.waking.Lucid.class, "REACH", "How far about the dreamer everything stands still in it, in blocks.");
+        Numbers.expose("waking.tithe", com.windykindy49.dreamrift.waking.Hindrance.class, "TITHE", "How many of a hundred dreams gathered on the plane are not there in the morning.", 0.0, 100.0);
+        Numbers.expose("waking.doubles_in_a_fight", com.windykindy49.dreamrift.waking.Hindrance.class, "FIGHT_MOST", "How many doubles step out in one fight with the Dream Eater, at the most.", 0.0, 8.0);
+        Numbers.expose("waking.steps_out_at", com.windykindy49.dreamrift.waking.Hindrance.class, "STEPS_OUT", "What part of its life the Eater has left when they do.", 0.0, 1.0);
+        Numbers.expose("waking.behind", com.windykindy49.dreamrift.waking.Hindrance.class, "BEHIND", "So long after one he goes where one went, in the upper reaches, in ticks.");
+        Numbers.expose("waking.lost_after", com.windykindy49.dreamrift.waking.Hindrance.class, "LOST", "How long a thing one has let fall there must have lain before he takes it, in ticks.");
+        Numbers.expose("waking.shy", com.windykindy49.dreamrift.waking.Hindrance.class, "SHY", "How long he is not to be seen after one has looked at him closely, in ticks.");
+        Numbers.expose("waking.double_life", com.windykindy49.dreamrift.waking.DoubleFighter.class, "LIFE", "His life on the Eater's floor.");
+        Numbers.expose("waking.double_blow", com.windykindy49.dreamrift.waking.DoubleFighter.class, "SHARE", "How hard he strikes, of what one strikes oneself.");
+        Numbers.expose("waking.face_lasts", com.windykindy49.dreamrift.waking.SecondFace.class, "LASTS", "How long the second face stands where it was thrown, in ticks.");
+        Numbers.expose("waking.face_rests", com.windykindy49.dreamrift.waking.SecondFace.class, "REST", "How long it rests after a throw, in ticks.");
+        Numbers.expose("waking.face_reach", com.windykindy49.dreamrift.waking.SecondFace.class, "REACH", "How far about it those who hunt one hunt it instead, in blocks.");
     }
 }

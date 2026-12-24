@@ -137,6 +137,34 @@ def cloth():
     return img
 
 
+@pic('misc/waking_tab')
+def tab():
+    """What the deeds are pinned to: a quilt of dusky linen, a patch to a tile, sewn to its neighbours with a red thread along two of its sides."""
+    linen = tones('1b1a30', '24243f', '2e2f4e', '393b5e', '46496f')
+    thread = tones('3a1626', '5c2032', '7c3040', '99484f')
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            over = (x + y) % 2
+            t = 3.0 + (0.7 if over else 0.0) + (_hash(x // 2, y, 41) % 3 - 1) * 0.35
+            # the patch swells a little in the middle and sinks to its seams
+            t += 1.5 * (1 - max(abs(x - 7) / 8.0, abs(y - 7) / 8.0) ** 2)
+            if x == 15 or y == 15:
+                t = 1.0
+            elif x == 14 or y == 14:
+                t -= 1.1
+            elif x == 0 or y == 0:
+                t += 0.6
+            img.putpixel((x, y), linen[max(0, min(8, int(round(t))))])
+    for k in range(16):
+        # three dots of thread, two of cloth, and none where four patches meet
+        if k % 5 in (1, 2, 3) and k < 15:
+            c = thread[(5, 7, 4)[k % 5 - 1]]
+            img.putpixel((15, k), c)
+            img.putpixel((k, 15), c)
+    return img
+
+
 # ------------------------------------------------------------------ the sky, and the night in a window
 @pic('environment/waking_moon')
 def moon():

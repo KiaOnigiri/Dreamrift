@@ -38,7 +38,7 @@ import net.minecraft.world.World;
  * Tossed, it tells whether one is awake. Awake it falls on a side, and the side is a little luck or a little bad luck for a minute. In a dream it
  * stands on its edge.
  */
-final class Coin {
+public final class Coin {
     /** For how long a toss gives luck, or takes it, in ticks. */
     static int LUCK = 1200;
     /** The coins that can be seen lying by a bed, by whose they are. */
@@ -121,6 +121,7 @@ final class Coin {
         show(player.getServer(), player.getUuid(), d);
         world.playSound(null, pillow, WakingThings.COIN_PILLOW, SoundCategory.BLOCKS, 0.7F, 1.0F);
         Sonnik.learn(player, "waking_coin");
+        WakingBook.mark(d, "laid");
         return true;
     }
 

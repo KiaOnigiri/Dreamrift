@@ -24,7 +24,7 @@ import net.minecraft.util.math.Vec3d;
  * and has no fear of anything, and for ten seconds whoever hunts one hunts him. Then he comes undone, and the mask is in one's hand again. It is found
  * on the bed on the morning after one has followed one's double behind the house; and again, if it is lost, after any false morning seen through.
  */
-final class SecondFace implements WakingDoubleEntity.Mind {
+public final class SecondFace implements WakingDoubleEntity.Mind {
     /** How long he stands there, in ticks; how far about him his foes are his; how long the mask rests after a throw. */
     public static int LASTS = 200, REST = 600;
     public static double REACH = 18.0;
@@ -80,6 +80,7 @@ final class SecondFace implements WakingDoubleEntity.Mind {
 
     static void thrown(ServerPlayerEntity p, net.minecraft.entity.Entity as) {
         OUT.put(p.getUuid(), as);
+        WakingBook.mark(com.windykindy49.dreamrift.core.DreamerState.of(p), "thrown");
         WakingData.of(p).putBoolean("faceOut", !WakingWorld.is(p.getWorld()));
     }
 

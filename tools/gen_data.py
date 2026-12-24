@@ -317,6 +317,7 @@ for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_book.py'), encoding='utf-8').read())
 book_finish()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_deeds.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

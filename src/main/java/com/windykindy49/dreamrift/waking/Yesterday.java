@@ -28,7 +28,7 @@ import net.minecraft.util.math.Vec3d;
  * do not open to anybody else, for yesterday it was not I who opened them. When the figure goes out by the door the way is open for a while: one goes
  * after it and is awake. But whoever is seen by it has never been there yesterday, and the morning begins anew.
  */
-final class Yesterday extends Scene {
+public final class Yesterday extends Scene {
     /** How far it sees, and how wide: the cosine of half its sight. */
     static double SIGHT = 14.0;
     static final double WIDE = Math.cos(Math.toRadians(52.0));
@@ -36,7 +36,7 @@ final class Yesterday extends Scene {
     static float SEEN = 26.0F;
     private static final float WARY = 10.0F;
     /** How long it stands before it begins; how long nobody can be seen after the morning has begun; how long the door stands open after it. */
-    static final int STANDS = 46, GRACE = 90, OPEN = 180;
+    static int STANDS = 46, GRACE = 90, OPEN = 180;
     /** The longest piece of a day it goes through, in pictures of the log, and the shortest worth it. */
     static final int LONGEST = 460, SHORTEST = 60;
     /** How fast it walks where it goes by itself. */

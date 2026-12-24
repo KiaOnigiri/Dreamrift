@@ -3,9 +3,9 @@ package com.windykindy49.dreamrift.waking;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /** The first of them: a plain morning. The house is one's own, and three small things about it are not as they should be. Seen all three, one wakes. */
-final class PlainMorning extends Scene {
+public final class PlainMorning extends Scene {
     /** How many small things are wrong. */
-    static final int THREE = 3;
+    static int THREE = 3;
     private int done;
 
     @Override

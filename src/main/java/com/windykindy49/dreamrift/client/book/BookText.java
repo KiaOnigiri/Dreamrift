@@ -10,7 +10,8 @@ import net.minecraft.util.Identifier;
 
 /**
  * The words of the dream book, set on the page. They are written with a little marking: {@code **bold**}, {@code [[chapter]]} or
- * {@code [[chapter|words]]} for a way to another chapter, a line beginning {@code ## } for a heading, an empty line between paragraphs.
+ * {@code [[chapter|words]]} for a way to another chapter, a line beginning {@code ## } for a heading, an empty line between paragraphs. A line that
+ * begins {@code ~ } is in another hand: somebody has written in this book who writes as you do, only leaning the other way.
  */
 public final class BookText {
     /** The small hand the book is written in. */
@@ -20,8 +21,11 @@ public final class BookText {
     public record Seg(String text, int x, boolean bold, String link) {
     }
 
-    /** A line as it is set: its pieces, how tall it is, and whether it is a heading. */
-    public record Line(List<Seg> segs, int height, boolean heading) {
+    /** A line as it is set: its pieces, how tall it is, whether it is a heading, and whether it is in the other hand. */
+    public record Line(List<Seg> segs, int height, boolean heading, boolean other) {
+        public Line(List<Seg> segs, int height, boolean heading) {
+            this(segs, height, heading, false);
+        }
     }
 
     private record Word(String text, boolean bold, String link, boolean glue) {
@@ -48,6 +52,10 @@ public final class BookText {
                 }
                 continue;
             }
+            boolean other = para.startsWith("~ ");
+            if (other) {
+                para = para.substring(2);
+            }
             boolean heading = para.startsWith("## ");
             if (heading) {
                 para = para.substring(3);
@@ -68,7 +76,7 @@ public final class BookText {
                 }
                 int lead = segs.isEmpty() ? 0 : space;
                 if (!segs.isEmpty() && x + lead + wide > width) {
-                    lines.add(new Line(segs, heading ? HEAD : LINE, heading));
+                    lines.add(new Line(segs, heading ? HEAD : LINE, heading, other));
                     segs = new ArrayList<>();
                     x = 0;
                     lead = 0;
@@ -82,7 +90,7 @@ public final class BookText {
                 i = end;
             }
             if (!segs.isEmpty()) {
-                lines.add(new Line(segs, heading ? HEAD : LINE, heading));
+                lines.add(new Line(segs, heading ? HEAD : LINE, heading, other));
             }
         }
         while (!lines.isEmpty() && lines.get(lines.size() - 1).height == GAP) {

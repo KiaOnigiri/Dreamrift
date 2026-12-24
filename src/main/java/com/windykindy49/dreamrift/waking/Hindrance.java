@@ -357,7 +357,7 @@ public final class Hindrance {
             }
             WakingDoubleEntity he = DoubleFighter.stepOut(run, p, Vec3d.ofBottomCenter(at.up()), friend);
             out.add(he);
-            com.windykindy49.dreamrift.core.Sonnik.learn(p, "waking_double");
+            WakingBook.mark(d, "met");
         }
     }
 

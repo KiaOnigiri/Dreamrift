@@ -3,7 +3,6 @@ package com.windykindy49.dreamrift.waking;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
-import com.windykindy49.dreamrift.core.Sonnik;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -79,7 +78,6 @@ public final class Checks {
         m.learnt = check;
         WakingData.add(d, "checks", check);
         player.getWorld().playSound(null, player.getBlockPos(), WakingThings.CHECK, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        Sonnik.learn(player, "waking_checks");
         tell(player);
     }
 

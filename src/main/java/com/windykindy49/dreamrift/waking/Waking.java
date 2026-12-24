@@ -4,7 +4,6 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
-import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -173,6 +172,7 @@ public final class Waking {
         Lucid.tick(server);
         Hindrance.tick(server);
         SecondFace.tick(server);
+        WakingBook.tick(server);
     }
 
     /** Whether the dream of this one may know what is kept there: what stands by their bed, what they have opened with their own hands, and, where they play alone, everything. */
@@ -190,14 +190,13 @@ public final class Waking {
 
     /** A false morning has been seen through. */
     static void seenThrough(ServerPlayerEntity player, Dreamer d, Morning m) {
-        boolean first = WakingData.stage(d) == 0;
         if (m.kind == WakingData.stage(d) + 1) {
             WakingData.stage(d, m.kind);
         }
         d.bump("false_mornings", 1);
         SecondFace.won(d, m.kind);
-        if (first) {
-            Sonnik.learn(player, "waking_mornings");
+        if (m.tonight > 1) {
+            WakingBook.mark(d, "twice");
         }
     }
 

@@ -32,7 +32,7 @@ import net.minecraft.util.math.Vec3d;
  * where one was half a second ago: whoever does not stand still is missed. He keeps to the floor there is. What one has never done he cannot do: he
  * carries one's shield and raises it only if one has raised it oneself, and leaves a bow alone if one has never drawn it.
  */
-final class DoubleFighter implements WakingDoubleEntity.Mind {
+public final class DoubleFighter implements WakingDoubleEntity.Mind {
     /** His life; how hard he strikes, of what one strikes oneself; how much longer he takes from one blow to the next. */
     public static float LIFE = 40.0F, SHARE = 0.5F;
     static final float SLOWER = 1.3F;

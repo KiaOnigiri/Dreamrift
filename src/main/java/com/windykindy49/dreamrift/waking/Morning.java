@@ -324,6 +324,7 @@ public final class Morning {
             at = BedBlock.findWakeUpPosition(EntityType.PLAYER, into, bed, lies.get(BedBlock.FACING), d.bodyYaw).orElse(at);
         }
         this.state = RISEN;
+        WakingBook.been(d, this.kind);
         this.ticks = 0;
         this.since = 0;
         this.began = 24000L * (server.getOverworld().getTimeOfDay() / 24000L + 1L);
@@ -601,6 +602,7 @@ public final class Morning {
     public static void onWake(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
         Coin.onWake(player, d);
         Hindrance.onWake(player, d);
+        WakingBook.woke(player, d);
         Checks.tell(player);
         // the true rooster, for whoever has something to tell it from
         long time = player.getServerWorld().getTimeOfDay() % 24000L;

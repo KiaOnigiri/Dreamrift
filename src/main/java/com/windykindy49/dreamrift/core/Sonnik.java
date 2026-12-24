@@ -35,10 +35,13 @@ public final class Sonnik {
         "starfall", "full_moon", "new_moon", "migration", "dream_storm", "gathering",
         "forgotten_dreams", "riddles", "garden", "pair_orders",
         "constellations", "companions", "uninvited", "dream_of_you", "invasion", "bottles", "double", "inner_dream", "eater_trail", "offerings", "nest", "eater", "eater_things", "weaver", "anchor", "source", "loom", "woven_island", "traps", "guardians", "trials", "alien_memory", "page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9", "page_10", "page_11", "page_12",
-        "last_pier", "first_island");
+        "last_pier", "first_island",
+        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
+    /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of. */
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("waking_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -178,7 +181,7 @@ public final class Sonnik {
         Dreamer d = DreamerState.of(player);
         List<String> unknown = new ArrayList<>();
         for (String e : ENTRIES) {
-            if (!knows(d, e) && !STORY.contains(e)) {
+            if (!knows(d, e) && !STORY.contains(e) && !APART.test(e)) {
                 unknown.add(e);
             }
         }
@@ -322,6 +325,7 @@ public final class Sonnik {
         if (d.count("first_visits") > 0) {
             notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
         }
+        com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

@@ -123,6 +123,7 @@ public final class Lucid {
         int used = n.getLong("lucidNight") == d.sleepStart ? n.getInt("lucidUsed") : 0;
         n.putLong("lucidNight", d.sleepStart);
         n.putInt("lucidUsed", used + 1);
+        WakingBook.mark(d, "lucid");
         begin(player);
     }
 
