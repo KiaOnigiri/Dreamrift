@@ -82,6 +82,11 @@ public final class HotelBot {
 
     // ------------------------------------------------------------------------------------------------ who they are
 
+    /** The hands of a bot for a player who has come by themselves. */
+    static HotelBot of(ServerPlayerEntity player) {
+        return new HotelBot(player);
+    }
+
     public static HotelBot join(MinecraftServer server, String name) {
         ServerPlayerEntity player = new ServerPlayerEntity(server, server.getOverworld(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
         HotelBot bot = new HotelBot(player);

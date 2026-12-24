@@ -60,6 +60,13 @@ final class HotelTest3 {
                     boolean behind = r.plan.kind.equals("twelve") && s.pos.getX() > r.spot("thirteen").pos().getX();
                     if (!behind && HotelBot.beside(r.world(), vera.p.getPos(), s.pos) == null && !r.plan.kind.equals("falling")) {
                         bad.add("nobody can come to " + r.world().getBlockState(s.pos).getBlock().getTranslationKey() + " at " + s.pos.subtract(r.at));
+                        StringBuilder why = new StringBuilder("from " + vera.p.getPos().subtract(r.at.toCenterPos()) + ":");
+                        for (net.minecraft.util.math.BlockPos c : net.minecraft.util.math.BlockPos.iterate(s.pos.add(-1, 0, -1), s.pos.add(1, 0, 1))) {
+                            double y = HotelBot.stand(r.world(), c);
+                            why.append(" ").append(c.subtract(r.at).toShortString()).append("=").append(r.world().getBlockState(c).getBlock().getTranslationKey().replace("block.dreamrift.hotel_", "")).append("/").append(y)
+                                .append(Double.isNaN(y) ? "" : HotelBot.path(r.world(), vera.p.getPos(), new net.minecraft.util.math.Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5)) == null ? " no way" : " ok");
+                        }
+                        bad.add(why.toString());
                     }
                 }
                 bad.forEach(t -> Dreamrift.LOG.error("SELFTEST note: " + name + ": " + t));
