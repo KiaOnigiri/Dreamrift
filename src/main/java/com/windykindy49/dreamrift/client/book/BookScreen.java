@@ -39,7 +39,7 @@ import net.minecraft.util.Identifier;
 public class BookScreen extends Screen {
     private static final Identifier BOOK = Dreamrift.id("textures/gui/book.png");
     private static final Identifier STARS = Dreamrift.id("textures/gui/stars.png");
-    private static final int W = 310, H = 200, LX = 18, RX = 164, PW = 128, TOP = 16, BODY = 162, HEAD = 22, BETWEEN = 9, ROW = 11, ROWS = 14;
+    private static final int W = 310, H = 200, LX = 18, RX = 164, PW = 128, TOP = 16, BODY = 165, HEAD = 22, BETWEEN = 9, ROW = 11, ROWS = 14;
     private static final int INK = 0x3B2A4A, FAINT = 0x9A8AA8, GOLD = 0x8A5A12, LINK = 0x2D5C8F, LINK_HOT = 0xB0701A;
     private static final int HOME = 0, CATEGORY = 1, CHAPTER = 2, SEARCH = 3, SKY = 4;
 
@@ -293,6 +293,30 @@ public class BookScreen extends Screen {
         this.view = category == null ? new View(HOME, "", 0) : new View(CATEGORY, category, 0);
     }
 
+    /** For the one who stages pictures: how the chapters lie on their sides, and which sides but the last of a chapter stand nearly empty. */
+    public String survey() {
+        int chapters = 0, sides = 0;
+        StringBuilder bare = new StringBuilder();
+        for (BookData.Chapter c : this.data.chapters.values()) {
+            List<Sheet> all = this.sheets(c);
+            chapters++;
+            sides += all.size();
+            for (int i = 0; i < all.size() - 1; i++) {
+                int used = 0;
+                for (Piece p : all.get(i).pieces) {
+                    used = p.y + (p.widget == null ? 0 : tall(p.widget));
+                    for (BookText.Line line : p.lines) {
+                        used += line.height();
+                    }
+                }
+                if (used < 48 && i > 0) {
+                    bare.append(' ').append(c.id()).append('#').append(i + 1).append('(').append(used).append(')');
+                }
+            }
+        }
+        return chapters + " chapters on " + sides + " sides; nearly empty:" + bare;
+    }
+
     /** The newest chapter the reader has, by the order of the book. */
     public String newest(List<String> order) {
         return order.isEmpty() ? null : order.get(order.size() - 1);
@@ -335,7 +359,7 @@ public class BookScreen extends Screen {
         return switch (b.type()) {
             case "craft" -> b.wide() == 2 ? 48 : 66;
             case "station" -> 50;
-            case "item" -> 42;
+            case "item" -> 37;
             case "mob" -> 84;
             default -> 0;
         };
@@ -365,8 +389,10 @@ public class BookScreen extends Screen {
                 }
             }
             int lead = side.isEmpty() ? 0 : part.widget == null ? BookText.GAP : BETWEEN;
-            // a recipe, a thing or a creature is kept together with its words; one that has no room here goes to the next side
-            if (part.widget != null && !side.isEmpty() && y + lead + whole > BODY || part.widget == null && !side.isEmpty() && y + lead + BookText.LINE > BODY) {
+            // a recipe, a thing or a creature is kept together with its words; one that has no room here goes to the next side,
+            // unless this one would be left nearly empty by it: then its words run on over the turn
+            boolean runs = part.widget != null && y < 60 && y + lead + tall(part.widget) + BookText.LINE * 4 <= BODY;
+            if (part.widget != null && !side.isEmpty() && y + lead + whole > BODY && !runs || part.widget == null && !side.isEmpty() && y + lead + BookText.LINE > BODY) {
                 out.add(new Sheet(side, out.isEmpty()));
                 side = new ArrayList<>();
                 y = 0;
@@ -377,9 +403,17 @@ public class BookScreen extends Screen {
             BookData.Block widget = part.widget;
             y += widget == null ? 0 : tall(widget);
             List<BookText.Line> lines = new ArrayList<>();
-            for (BookText.Line line : part.lines) {
-                // a heading is not left alone at the foot of a side
-                if (y + line.height() > BODY || line.heading() && y + line.height() + BookText.LINE * 2 > BODY) {
+            for (int i = 0; i < part.lines.size(); i++) {
+                BookText.Line line = part.lines.get(i);
+                // a heading is not left alone at the foot of a side, and one of two lines is not torn in half
+                int need = line.height();
+                if (line.heading() && (lines.isEmpty() || !lines.get(lines.size() - 1).heading())) {
+                    need = BookText.LINE * 2;
+                    for (int k = i; k < part.lines.size() && part.lines.get(k).heading(); k++) {
+                        need += part.lines.get(k).height();
+                    }
+                }
+                if (y + need > BODY) {
                     if (widget != null || !lines.isEmpty()) {
                         side.add(new Piece(widget, lines, from, part.own));
                     }
