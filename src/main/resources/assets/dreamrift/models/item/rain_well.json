@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/rain_well"
+  "parent": "dreamrift:block/rain_well",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        3.88,
+        0
+      ],
+      "scale": [
+        0.896,
+        0.896,
+        0.896
+      ]
+    }
+  }
 }

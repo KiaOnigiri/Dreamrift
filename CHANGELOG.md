@@ -19,7 +19,9 @@ What changed from version to version, the newest first. The in-game book says ho
   its hand; the First Dreamer with the longest beard there is; the Uninvited with a bundle of what is not his; the guard of the crypt with a crest and
   a visor; the woven guardian made of a spool, with a needle for a spear.
 - **Beasts of cloud and sky.** The Drowser is a cloud with a sleeping face; the cloud sheep, the dream moth, the sky whale with its island sunk into its
-  back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs.
+  back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs. Fireflies have wings and
+  a soft light about them.
+- Whoever is half gone (the Passerby, the shadows of the Terror, the Figure) is drawn as one figure of smoke, and no longer shows its insides.
 
 **Blocks.**
 
@@ -29,9 +31,13 @@ What changed from version to version, the newest first. The in-game book says ho
 - The dream still has a hearth that glows, a bulb of real glass and a flask; the dream mobile has a hoop and four charms, wind chimes hang on threads, the
   hourglass has bulbs, the music box opens on a dancer; the bed leash, the incense, the well, the anchor, the trophies, the brazier, the lectern, the alarm
   clock and the riddle door are laid out again so that no side of them is stretched.
+- **The trophies are heads.** The Night Terror's is its crowned skull on a cushion, and the five candles of the crown burn and give light; the Dream Eater's
+  is its own head with the eyes still shining. A trophy turns to whoever sets it down.
 - The outlines of blocks follow their new forms.
+- There is no hole in the floor under a Dream Mail post any more, and the traces of a nightmare are shadows and not black patches.
 - The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
-- The screens of the stations have pictures of their own, a night sky pressed into the panel, and gold about the place of what is made.
+- The screens of the stations have pictures of their own, a night sky pressed into the panel, and gold about the place of what is made. A line that was
+  longer than its panel goes on to a second one, and so does a long title in the book.
 
 **Every picture of the mod is painted anew.** The things are the same and easy to know again; the way they are lit is the game's own.
 

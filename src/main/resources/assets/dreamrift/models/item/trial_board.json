@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/trial_board"
+  "parent": "dreamrift:block/trial_board",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.99,
+        0
+      ],
+      "scale": [
+        0.865,
+        0.865,
+        0.865
+      ]
+    }
+  }
 }

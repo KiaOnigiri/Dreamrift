@@ -299,8 +299,8 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if ("creatures".equals(System.getProperty("dreamrift.selftest")) || "blocks".equals(System.getProperty("dreamrift.selftest"))) {
-            DevCreatures.init("blocks".equals(System.getProperty("dreamrift.selftest")));
+        if (java.util.Set.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
+            DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
         if ("hotel".equals(System.getProperty("dreamrift.selftest"))) {
