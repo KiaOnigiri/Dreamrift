@@ -588,10 +588,33 @@ public final class DevDeep3 {
         });
     }
 
+    /** Whether there is nothing but water for so far eastwards of here. */
+    private static boolean open(double dx, int y, double dz, int far) {
+        for (BlockPos b : BlockPos.iterate(BlockPos.ofFloored(ocean.x() + dx - 3, y - 5, ocean.z() + dz - 5), BlockPos.ofFloored(ocean.x() + dx + far, y + 8, ocean.z() + dz + 5))) {
+            deep.getChunk(b);
+            if (!deep.getBlockState(b).isOf(Blocks.AIR)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** A wall six blocks before the diver, seven wide and seven high. */
+    private static void wall(net.minecraft.block.BlockState of) {
+        for (BlockPos b : BlockPos.iterate(p.getBlockPos().add(6, -3, -3), p.getBlockPos().add(6, 3, 3))) {
+            deep.setBlockState(b.toImmutable(), of);
+        }
+    }
+
     /** Each by the rule it has. */
     private static void creatures(MinecraftServer server) {
         after(5, () -> {
-            put(p, 40.5, 400, 60.5);
+            // where there is open water, and no islet between
+            double z = 60.5;
+            for (int i = 0; i < 40 && !open(40.5, 400, z, 15); i++) {
+                z += 3.0;
+            }
+            put(p, 40.5, 400, z);
             p.getInventory().clear();
             d().memory = 100.0F;
             still(p);
@@ -613,6 +636,20 @@ public final class DevDeep3 {
                 }
                 return false;
             });
+            // ---- a wall between them
+            wall(DeepThings.GLASS.getDefaultState());
+            one.setPosition(p.getX() + 11.0, p.getY() + 1.0, p.getZ());
+            one.setVelocity(Vec3d.ZERO);
+        });
+        for (int i = 0; i < 80; i++) {
+            after(8, () -> still(p));
+        }
+        after(1, () -> {
+            double far = Math.sqrt(one.squaredDistanceTo(p));
+            note("with a wall between them it is now at " + far);
+            check("what stands in its way it goes round", () -> far < 5.5);
+            wall(Blocks.AIR.getDefaultState());
+            one.setPosition(p.getX() + 3.0, p.getY() + 1.0, p.getZ());
             p.setSprinting(true);
         });
         after(110, () -> {

@@ -103,10 +103,11 @@ public class LampJellyEntity extends Drifter {
             }
         }
         // it goes by strokes: a push as the shade closes, and a long glide
-        if (this.to != null && this.age % 24 == this.getId() % 24 && this.water(this.getPos().add(this.to.subtract(this.getPos()).normalize()))) {
+        if (this.to != null && this.age % 24 == this.getId() % 24) {
             double far = Math.sqrt(this.squaredDistanceTo(this.to));
             if (far > 0.8) {
-                this.push(this.to, Math.min(0.17, 0.05 + far * 0.02));
+                boolean open = this.water(this.getPos().add(this.to.subtract(this.getPos()).normalize().multiply(Math.min(1.6, far))));
+                this.push(open ? this.to : this.past(this.to), Math.min(0.17, 0.05 + far * 0.02));
             }
         }
         if (this.stung == 0) {

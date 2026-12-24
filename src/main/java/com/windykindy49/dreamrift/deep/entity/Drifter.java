@@ -27,6 +27,9 @@ public abstract class Drifter extends MobEntity {
         if (this.isLogicalSideForUpdatingMovement()) {
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(this.glides));
+            if (this.horizontalCollision && !this.getWorld().isClient()) {
+                this.addVelocity(0.0, 0.02, 0.0);                             // something stands in the way: over it
+            }
         }
         this.updateLimbs(false);
     }
@@ -38,6 +41,17 @@ public abstract class Drifter extends MobEntity {
         if (l > 1.0E-3) {
             this.addVelocity(v.x / l * hard, v.y / l * hard, v.z / l * hard);
         }
+    }
+
+    /** A way past what stands between here and there: over it if there is water above, else by its side, else under it. */
+    protected Vec3d past(Vec3d to) {
+        Vec3d way = to.subtract(this.getPos()).normalize(), side = new Vec3d(-way.z, 0.0, way.x);
+        for (Vec3d v : new Vec3d[]{new Vec3d(0.0, 1.0, 0.0), side, side.negate(), new Vec3d(0.0, -1.0, 0.0)}) {
+            if (this.water(this.getPos().add(v.multiply(1.6)))) {
+                return this.getPos().add(v.multiply(4.0)).add(way.multiply(0.6));
+            }
+        }
+        return this.getPos();
     }
 
     /** Turns to the way it goes, so much at a time. */
