@@ -220,7 +220,7 @@ _at = lambda r, t, k: {'rotation': r, 'translation': t, 'scale': [k] * 3}
 # a photograph is drawn by the game itself, with its own picture on it
 _it('photo', {'parent': 'builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'{M}:item/deep_photo'}, 'display': {
     'gui': _at([0, 0, 0], [0, 0, 0], 1.08), 'ground': _at([0, 0, 0], [0, 2, 0], 0.5), 'fixed': _at([0, 180, 0], [0, 0, 0], 1.0), 'head': _at([0, 180, 0], [0, 13, 7], 1.0),
-    'thirdperson_righthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'thirdperson_lefthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'firstperson_righthand': _at([0, 8, 0], [-1.0, 4.0, 0.0], 0.62), 'firstperson_lefthand': _at([0, 8, 0], [-1.0, 4.0, 0.0], 0.62)}})
+    'thirdperson_righthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'thirdperson_lefthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'firstperson_righthand': _at([0, 8, 0], [0.0, 3.4, 0.0], 0.50), 'firstperson_lefthand': _at([0, 8, 0], [0.0, 3.4, 0.0], 0.50)}})
 _flat_item('camera', f'{M}:item/deep_camera_icon'); _flat_item('net', parent='minecraft:item/handheld'); _flat_item('whale_shell')
 for _e in ('lamp_jelly', 'letters', 'diver', 'tailor_fish'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})

@@ -195,9 +195,9 @@ def bell():
         well(s, 33 + i * 22, 27, 18, 18, MAHOGANY)
     # below: what they keep, on a strip of slate
     slate = tones('0c1216', '162027', '22303a', '314552', n=8)
-    well(s, 32, 51, 136, 22, slate, deep=0.30)
+    well(s, 32, 51, 136, 30, slate, deep=0.30)
     slots(s, 8, 108, MAHOGANY)
-    s.rect(6, 95, w - 12, 1, MAHOGANY[1]); s.rect(6, 96, w - 12, 1, MAHOGANY[9])
+    s.rect(24, 97, w - 30, 1, MAHOGANY[1]); s.rect(24, 98, w - 30, 1, MAHOGANY[9])
     # a place on the shelf there is no board for: nailed over
     planks(s, 176, 0, 18, 18, MAHOGANY, 33, high=6, lie=0.30)
     for x, y in ((178, 2), (191, 2), (178, 14), (191, 14)):

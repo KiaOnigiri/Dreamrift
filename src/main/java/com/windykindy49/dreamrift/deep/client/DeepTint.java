@@ -52,9 +52,9 @@ final class DeepTint {
                 continue;
             }
             program.getUniformByName("Saturation").set(MathHelper.lerp(gone, 1.0F, 0.10F));
-            program.getUniformByNameOrDummy("RedMatrix").set(1.0F - 0.13F * gone, 0.0F, 0.0F);
+            program.getUniformByNameOrDummy("RedMatrix").set(1.0F - 0.16F * gone, 0.0F, 0.0F);
             program.getUniformByNameOrDummy("GreenMatrix").set(0.0F, 1.0F - 0.03F * gone, 0.0F);
-            program.getUniformByNameOrDummy("BlueMatrix").set(0.0F, 0.0F, 1.0F + 0.13F * gone);
+            program.getUniformByNameOrDummy("BlueMatrix").set(0.0F, 0.0F, 1.0F + 0.20F * gone);
         }
     }
 }

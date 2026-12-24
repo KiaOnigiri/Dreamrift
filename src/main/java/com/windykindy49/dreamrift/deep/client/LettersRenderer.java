@@ -93,6 +93,7 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
             float heading = (float)Math.atan2(-MathHelper.sin(t * w + p) * (0.8F + i % 3 * 0.26F), MathHelper.cos(t * w + p) * (0.8F + i % 4 * 0.22F));
             char c = own.charAt((int)((school.getUuid().getLeastSignificantBits() >>> i * 3 & 0xFFFF) % own.length()));
             float x = sx, y = sy, z = sz, turn = heading, big = 1.0F;
+            int lit = light;
             if (formed > 0.0F && i < written) {
                 while (at < said.length() && !SHAPES.containsKey(said.charAt(at))) {
                     at++;
@@ -107,11 +108,15 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
                     big = 1.0F + 0.12F * formed;
                     if (formed > 0.45F) {
                         c = said.charAt(at);
+                        lit = 0xF000F0;                                      // a word shines, so that it can be read
                     }
                     at++;
                 }
             } else if (formed > 0.0F) {
-                y -= formed * 0.7F;
+                // those there is no place for in the word make room for it, below and all round
+                x *= 1.0F + formed * 1.2F;
+                z *= 1.0F + formed * 1.2F;
+                y -= formed * 1.5F;
             }
             matrices.push();
             matrices.translate(x, y, z);
@@ -121,7 +126,7 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F * swim + MathHelper.sin(t * 0.22F + p) * 9.0F * (0.35F + 0.65F * swim)));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 0.11F + p) * 6.0F));
             matrices.scale(big / 24.0F, big / 24.0F, big / 24.0F);
-            fish(matrices, v, SHAPES.getOrDefault(c, SHAPES.get('?')), (int)(p * 10.0F) & 3, t, p, light, threat && i < written ? formed : 0.0F);
+            fish(matrices, v, SHAPES.getOrDefault(c, SHAPES.get('?')), (int)(p * 10.0F) & 3, t, p, lit, threat && i < written ? formed : 0.0F);
             matrices.pop();
         }
         super.render(school, yaw, delta, matrices, to, light);

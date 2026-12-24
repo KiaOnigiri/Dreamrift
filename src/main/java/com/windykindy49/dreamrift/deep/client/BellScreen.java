@@ -30,7 +30,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
         super(panel, pockets, title);
         this.backgroundWidth = 176;
         this.backgroundHeight = 190;
-        this.playerInventoryTitleY = 97;
+        this.playerInventoryTitleY = 99;
         this.titleX = 34;
         this.titleY = 9;
     }
@@ -51,7 +51,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
                 buf.writeVarInt(DeepNet.FROM + layer);
                 ClientPlayNetworking.send(DeepNet.BELL, buf);
                 this.close();
-            }).dimensions(this.x + 34 + i * 45, this.y + 76, 42, 16).build();
+            }).dimensions(this.x + 34 + i * 45, this.y + 83, 42, 13).build();
             this.buoys.add(this.addDrawableChild(b));
         }
         this.told();
@@ -113,7 +113,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
         Text line = keeps == null ? Text.translatable("screen.dreamrift.deep_bell.nothing") : Text.translatable("screen.dreamrift.deep_bell.keeps", keeps);
         int y = 53;
         for (net.minecraft.text.OrderedText part : this.textRenderer.wrapLines(line, 134)) {
-            if (y < 72) {
+            if (y < 80) {
                 context.drawText(this.textRenderer, part, 34, y, keeps == null ? 0x8C7C64 : 0xA8E0D4, false);
                 y += 9;
             }

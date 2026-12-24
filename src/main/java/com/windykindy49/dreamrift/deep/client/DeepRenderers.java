@@ -166,7 +166,9 @@ final class DeepRenderers {
             matrices.push();
             matrices.translate(0.0F, her.getHeight() + 0.55F, 0.0F);
             matrices.multiply(this.dispatcher.getRotation());
-            matrices.scale(-0.019F, -0.019F, 0.019F);
+            // from near by it is written smaller, or it would not fit into one's sight
+            float size = 0.019F * MathHelper.clamp((float)Math.sqrt(this.dispatcher.getSquaredDistanceToCamera(her)) / 4.0F, 0.45F, 1.2F);
+            matrices.scale(-size, -size, size);
             int left = said, y = -lines.size() * 10;
             for (OrderedText line : lines) {
                 int[] n = {left};
