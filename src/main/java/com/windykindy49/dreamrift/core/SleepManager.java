@@ -793,6 +793,7 @@ public final class SleepManager {
         Net.dreamState(player, true, built.stormy(), Wake.SELF);
         if (hotel) {
             com.windykindy49.dreamrift.hotel.Hotel.arrived(player);
+            com.windykindy49.dreamrift.waking.Morning.onSleep(player, d);
             player.playSound(ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.8F, 1.0F);
             return true;
         }

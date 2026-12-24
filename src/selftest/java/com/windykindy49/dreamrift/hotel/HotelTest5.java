@@ -360,6 +360,36 @@ final class HotelTest5 {
         after(1, () -> SleepManager.wake(ida.p, SleepManager.Wake.SELF, 0.0F, null));
         after(3, () -> check("what was brought comes home", ida.count(Items.GOLDEN_CARROT) == 12));
 
+        // ------------------------------------------------------------------------------------------------ out of the hotel into a morning that is none
+        after(2, () -> {
+            ida.p.getInventory().clear();
+            ida.p.getInventory().insertStack(vial(20));
+            hold(ida, new ItemStack(HotelItems.CARD));
+            coin(ida, "UNDER");
+        });
+        checkIn(() -> ida, "Ida, with a coin beside the card,");
+        until("another house is made ready for her", 2400, () -> ready(ida));
+        after(1, () -> {
+            stay = ida.lodger().stay;
+            ida.p.getInventory().insertStack(Found.mark(new ItemStack(Items.DIAMOND, 4), stay));
+            Found.landed(ida.p.getInventory());
+            ida.told.clear();
+            Hotel.checkOut(ida.p);
+            check("she comes to in a morning that is none", SleepManager.isAsleep(ida.p) && ida.p.getWorld().getRegistryKey().getValue().getPath().equals("waking"));
+            List<String> told = ida.told("result");
+            check("and has left the hotel: the bill is made out", ida.told("checked_out") != null && told != null && told.get(1).equals("4") && told.get(2).equals("0") && record(ida).deposit() == 0 && Stay.lodger(ida.p) == null);
+        });
+        after(20, () -> {
+            check("the hotel has nothing more to do with her", Stay.byId(stay.id) == null && !ida.p.hasStatusEffect(HotelEffects.TREMBLE));
+            ida.told.clear();
+            SleepManager.wake(ida.p, SleepManager.Wake.SELF, 0.0F, null);
+        });
+        after(3, () -> {
+            check("awake in earnest she has what she carried out of it, the deposit and the card", !SleepManager.isAsleep(ida.p) && ida.count(Items.DIAMOND) == 4 && ida.count(HotelItems.CARD) == 1 && dreams(ida) == 20);
+            check("and is not sent away once more", ida.told("evicted") == null && ida.told("evicted_deposit") == null && ida.told("result") == null);
+            coin(ida, "NONE");
+        });
+
         // ------------------------------------------------------------------------------------------------ a lost card
         after(1, () -> {
             ida.p.getInventory().clear();
@@ -376,6 +406,36 @@ final class HotelTest5 {
         });
         until("all houses are taken down", 2400, () -> HotelState.of(server).dirty.isEmpty());
         HotelTest1.gone("and nothing is left of any", 0, 1);
+    }
+
+    /** Puts the coin of the chapter of false awakenings somewhere: under the pillow, or nowhere. */
+    private static void coin(HotelBot b, String where) {
+        try {
+            Class<?> data = Class.forName("com.windykindy49.dreamrift.waking.WakingData");
+            java.lang.reflect.Method lay = data.getDeclaredMethod("coin", Dreamer.class, int.class, BlockPos.class, String.class);
+            java.lang.reflect.Field place = data.getDeclaredField(where);
+            lay.setAccessible(true);
+            place.setAccessible(true);
+            if (d(b).count(com.windykindy49.dreamrift.item.MidnightItems.WINS) < 1) {
+                d(b).bump(com.windykindy49.dreamrift.item.MidnightItems.WINS, 1);
+            }
+            boolean under = where.equals("UNDER");
+            lay.invoke(null, d(b), place.getInt(null), under ? head(b) : null, under ? "minecraft:overworld" : null);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** Whether a false morning only waits for somebody to wake. */
+    private static boolean ready(HotelBot b) {
+        try {
+            com.windykindy49.dreamrift.waking.Morning m = com.windykindy49.dreamrift.waking.Morning.of(b.p.getUuid());
+            java.lang.reflect.Field state = com.windykindy49.dreamrift.waking.Morning.class.getDeclaredField("state");
+            state.setAccessible(true);
+            return m != null && state.getInt(m) == 1;
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private static HotelBot lena;

@@ -626,6 +626,14 @@ public final class Hotel {
         }
     }
 
+    /** A guest wakes, but not into the waking world: into a false morning. The stay is over all the same, and the bill is made out now and not when they wake in earnest. */
+    public static void left(ServerPlayerEntity p, Dreamer d, SleepManager.Wake reason) {
+        if (is(p.getWorld())) {
+            onWake(p, d, reason);
+            HotelGuest.of(d).raw().putBoolean("left", true);
+        }
+    }
+
     /** Called from the waking itself, while the dream inventory is still in the pockets: settles the bill. */
     public static void onWake(ServerPlayerEntity p, Dreamer d, SleepManager.Wake reason) {
         ENTRIES.remove(p.getUuid());
@@ -637,6 +645,10 @@ public final class Hotel {
             return;
         }
         HotelGuest g = HotelGuest.of(d);
+        if (g.raw().getBoolean("left")) {
+            g.raw().remove("left");
+            return;
+        }
         Stay s = Stay.of(p.getUuid());
         Lodger l = s == null ? null : s.lodgers.get(p.getUuid());
         Found.Outcome o = l != null && l.leaving ? Found.Outcome.CHECKED_OUT : switch (reason) {
