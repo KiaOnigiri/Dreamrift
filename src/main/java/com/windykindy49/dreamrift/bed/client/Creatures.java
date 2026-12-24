@@ -413,6 +413,16 @@ final class Creatures {
                 b.roll = b.roll * (1.6F - spread * 1.4F) + 0.10F * late + side * 0.05F;
             }
             f.draw(m, to.getBuffer(RenderLayer.getEntityTranslucent(SKIN)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, alpha);
+            // the bough it grows from goes on up the wall, thinner and thinner, and is lost there
+            for (int i = 0; i < 5; i++) {
+                f.part("arm/f" + i).visible = false;
+            }
+            for (int k = 1; k <= 4; k++) {
+                m.translate(0.0F, 3.3F, 0.001F);
+                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((n % 2 == 0 ? 9.0F : -8.0F) * (k % 2 == 0 ? -0.6F : 1.0F) + MathHelper.sin(age * 0.023F + k * 1.3F + n) * 2.5F));
+                m.scale(0.80F, 0.92F, 1.0F);
+                f.draw(m, to.getBuffer(RenderLayer.getEntityTranslucent(SKIN)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, alpha * (1.0F - k * 0.21F));
+            }
             m.pop();
         }
 

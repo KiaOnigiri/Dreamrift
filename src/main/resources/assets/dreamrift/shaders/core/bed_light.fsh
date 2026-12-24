@@ -5,7 +5,7 @@
 uniform sampler2D Sampler0; // how far everything is
 uniform sampler2D Sampler1; // the window: red where light comes through it, green the branches that stand before it
 uniform mat4 Back;          // from the screen to the world, as seen from the eye
-uniform int Kind;           // 0 a torch, 1 a light that comes in by the window, 2 the strip from the door, as it stands in the air, 3 shadows
+uniform int Kind;           // 0 a torch, 1 a light that comes in by the window, 2 the strip from the door, as it stands in the air, 3 shadows, 4 a lamp that shines to all sides
 uniform vec4 Place;         // where the light is, seen from the eye; w how far it reaches. For the strip: where the eye is in the room; w how open the door is
 uniform vec4 Way;           // where a torch points; w the cosine of half its width. For shadows: x how soon they fade
 uniform vec4 Frame;         // the window: x from, x to, y from, y to, seen from the eye. For a torch: how much lower it is held than it seems to be, for shadows
@@ -169,11 +169,21 @@ void main() {
         float c = clamp(dot(-l, Way.xyz), -1.0, 1.0);
         float q = acos(c) / acos(Way.w), near = far / Place.w;
         // a bright middle, a paler round, a ring at its rim as cheap torches have, and a little that is spilt beside it
-        float spot = (1.0 - smoothstep(0.80, 1.02, q)) * (0.50 + 0.50 * (1.0 - smoothstep(0.0, 0.55, q))) + 0.16 * exp(-pow((q - 0.84) / 0.07, 2.0)) + 0.07 * exp(-q * 0.9);
+        float spot = (1.0 - smoothstep(0.80, 1.02, q)) * (0.46 + 0.62 * (1.0 - smoothstep(0.0, 0.70, q))) + 0.11 * exp(-pow((q - 0.84) / 0.07, 2.0)) + 0.07 * exp(-q * 0.9);
         lit = spot * clamp(1.0 - near * near, 0.0, 1.0) / (0.62 + 1.5 * near) * (0.38 + 0.62 * clamp(facing * 1.7, 0.0, 1.0));
         if (lit > 0.003) {
             lit *= 1.0 - 0.94 * hidden(Place.xyz + Frame.xyz, at);
         }
+    } else if (Kind == 4) {
+        float near = clamp(1.0 - far / Place.w, 0.0, 1.0);
+        lit = near * near * (0.35 + 0.65 * clamp(facing * 2.2 + 0.1, 0.0, 1.0));
+        if (lit < 0.003) {
+            discard;
+        }
+        lit *= 1.0 - 0.8 * hidden(Place.xyz + Frame.xyz, at);
+        // (what it falls on turns to its colour: a part of what was there is taken away before the light is laid on)
+        fragColor = vec4(Tint.rgb * lit, Tint.a * lit);
+        return;
     } else {
         // the ray from the light to this place goes through the wall where the window is, or it does not
         vec3 ray = at - Place.xyz;

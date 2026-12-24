@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.entity.CarEntity;
 import com.windykindy49.dreamrift.bed.item.Toys;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.night.Shade;
 import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.bed.room.Strip;
 import com.windykindy49.dreamrift.bed.room.Track;
@@ -254,6 +255,21 @@ public final class RoomLook {
             Vec3d in = Rooms.local(eye);
             float age = client.world.getTime() % 240000L + delta;
             float dark = Night.dark(delta) * (1.0F - Night.dawn(delta)) * (1.0F - Night.lamp(delta)), late = MathHelper.clamp((Night.evening(delta) - 0.55F) / 0.45F, 0.0F, 1.0F);
+            if (dark > 0.01F) {
+                // the night light: one warm spot in all that blue. The more afraid the child is, the less far it reaches; and it breathes a little, as a lamp does that is seen half asleep
+                float fear = Night.fear(delta), soft = 0.94F + 0.06F * MathHelper.sin(age * 0.045F);
+                light.getUniformOrDefault("Kind").set(4);
+                light.getUniformOrDefault("Place").set((float)(Room.NIGHT_LIGHT[0] + 3.0 - in.x), (float)(Room.NIGHT_LIGHT[1] - in.y), (float)(Room.NIGHT_LIGHT[2] - in.z), 58.0F - 24.0F * fear);
+                // (its shadows are those of a lamp that hangs lower)
+                light.getUniformOrDefault("Frame").set(0.0F, (float)-(Room.NIGHT_LIGHT[1] - Shade.hangs(Room.NIGHT_LIGHT[1], fear)), 0.0F, 0.0F);
+                float strong = dark * soft * (1.0F - 0.4F * fear);
+                light.getUniformOrDefault("Tint").set(strong, 0.58F * strong, 0.06F * strong, 0.24F * strong);
+                RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.DST_COLOR, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
+                over();
+                over();
+                over();
+                multiply();
+            }
             float moon = FULL[Night.moon() & 7] * Math.max(dark, late * 0.35F) * (1.0F - Night.dawn(delta));
             // the branches before the window: they sway, and in the third night they reach
             boolean third = Night.number() >= 3 && Night.phase() == NightRun.Phase.DARK;

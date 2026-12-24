@@ -51,8 +51,10 @@ def bed_things():
     def held(name, model=None):
         w(f'{A}/models/item/{name}.json', {'parent': B + (model or name)})
 
-    def flat(name, tex=None, parent='minecraft:item/generated', overrides=None, layers=None):
+    def flat(name, tex=None, parent='minecraft:item/generated', overrides=None, layers=None, display=None):
         o = {'parent': parent, 'textures': {f'layer{i}': I + l for i, l in enumerate(layers or [tex or name])}}
+        if display:
+            o['display'] = display
         if overrides:
             o['overrides'] = overrides
         w(f'{A}/models/item/{name}.json', o)
@@ -237,16 +239,26 @@ def bed_things():
               'broken_yoyo broken_slingshot broken_water_pistol broken_top broken_car broken_bear broken_soldier paper_plane car bear soldier top').split():
         flat('bed_' + n)
     HAND = 'minecraft:item/handheld'
-    flat('bed_flashlight', 'bed_flashlight', HAND, [{'predicate': {f'{M}:on': 1.0}, 'model': f'{I}bed_flashlight_on'}]); flat('bed_flashlight_on', 'bed_flashlight_on', HAND)
+
+    def points(back, third, first, size):
+        # how a thing that points somewhere lies in the hand: forward. On its picture it points to the left; back: its picture is seen from behind when it is held at one's side
+        y = 90 if back else -90
+        r3, r1 = [0, y, third], [0, 90, first]
+        t3, t1 = [0, 3.2, 0.6], [1.13, 3.6, 1.13]
+        return {'thirdperson_righthand': {'rotation': r3, 'translation': t3, 'scale': [size] * 3}, 'thirdperson_lefthand': {'rotation': [0, -y, -third], 'translation': t3, 'scale': [size] * 3},
+                'firstperson_righthand': {'rotation': r1, 'translation': t1, 'scale': [0.62] * 3}, 'firstperson_lefthand': {'rotation': [0, -90, -first], 'translation': t1, 'scale': [0.62] * 3}}
+    LAMP = points(True, -45, 28, 0.62)
+    flat('bed_flashlight', 'bed_flashlight', HAND, [{'predicate': {f'{M}:on': 1.0}, 'model': f'{I}bed_flashlight_on'}], display=LAMP); flat('bed_flashlight_on', 'bed_flashlight_on', HAND, display=LAMP)
     flat('bed_yoyo', overrides=[{'predicate': {f'{M}:out': 1.0}, 'model': f'{I}bed_yoyo_out'}]); flat('bed_yoyo_out')
     BOW = 'minecraft:item/bow'
     pulls = [{'predicate': {'pulling': 1}, 'model': f'{I}bed_slingshot_0'}, {'predicate': {'pulling': 1, 'pull': 0.55}, 'model': f'{I}bed_slingshot_1'}, {'predicate': {'pulling': 1, 'pull': 0.95}, 'model': f'{I}bed_slingshot_2'}]
     flat('bed_slingshot', parent=BOW, overrides=pulls)
     for i in range(3):
         flat(f'bed_slingshot_{i}', parent=BOW)
-    flat('bed_water_pistol', 'bed_water_pistol', HAND, [{'predicate': {f'{M}:water': q}, 'model': f'{I}bed_water_pistol_{i + 1}'} for i, q in enumerate((0.05, 0.4, 0.75))])
+    GUN = points(False, -90, 0, 0.62)
+    flat('bed_water_pistol', 'bed_water_pistol', HAND, [{'predicate': {f'{M}:water': q}, 'model': f'{I}bed_water_pistol_{i + 1}'} for i, q in enumerate((0.05, 0.4, 0.75))], display=GUN)
     for i in range(1, 4):
-        flat(f'bed_water_pistol_{i}', parent=HAND)
+        flat(f'bed_water_pistol_{i}', parent=HAND, display=GUN)
     flat('bed_sock', 'bed_sock_0', overrides=[{'predicate': {f'{M}:pattern': i}, 'model': f'{I}bed_sock_{i}'} for i in range(1, 6)])
     for i in range(1, 6):
         flat(f'bed_sock_{i}')
