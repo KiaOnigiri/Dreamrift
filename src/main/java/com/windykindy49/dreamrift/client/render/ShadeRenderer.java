@@ -103,7 +103,7 @@ public class ShadeRenderer extends EntityRenderer<ShadeEntity> {
 
         @Override
         public VertexConsumer color(int red, int green, int blue, int alpha) {
-            this.to.color(red * 26 / 255, green * 14 / 255, blue * 44 / 255, alpha);
+            this.to.color(red * 66 / 255, green * 40 / 255, blue * 104 / 255, alpha);
             return this;
         }
 
@@ -138,7 +138,7 @@ public class ShadeRenderer extends EntityRenderer<ShadeEntity> {
 
         @Override
         public void fixedColor(int red, int green, int blue, int alpha) {
-            this.to.fixedColor(red * 26 / 255, green * 14 / 255, blue * 44 / 255, alpha);
+            this.to.fixedColor(red * 66 / 255, green * 40 / 255, blue * 104 / 255, alpha);
         }
 
         @Override

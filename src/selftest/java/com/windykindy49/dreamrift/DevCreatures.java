@@ -173,6 +173,16 @@ public final class DevCreatures {
         }, 14));
     }
 
+    /** The face from near by, a little from the side, at the height of the eyes. */
+    private static void face(ServerWorld w, String name, EntityType<?> type, String states) {
+        one(w, name, type, states, -24.0, 4.0, 1.0, false);
+        View plain = VIEWS.remove(VIEWS.size() - 1);
+        VIEWS.add(new View(name, () -> {
+            plain.set.run();
+            camera(w, 0.5, shown.getEyeY(), 0.5, Math.max(1.1, shown.getWidth() * 1.25 + 0.6), -24.0, 4.0);
+        }, plain.settle));
+    }
+
     private static void creatures(ServerWorld w) {
         Object[][] who = {
             {"sandman", ModEntities.SANDMAN, "", 1.0}, {"sleepwalker", ModEntities.SLEEPWALKER, "", 1.0}, {"sleepwalker_awake", ModEntities.SLEEPWALKER, "AWAKE=true", 1.0},
@@ -182,7 +192,7 @@ public final class DevCreatures {
             {"companion_calf", ModEntities.COMPANION, "KIND=1", 0.9}, {"companion_sheep", ModEntities.COMPANION, "KIND=2", 1.2}, {"companion_nightmare", ModEntities.COMPANION, "KIND=3", 1.2},
             {"companion_firefly", ModEntities.COMPANION, "KIND=0", 1.2}, {"dream_firefly", ModEntities.DREAM_FIREFLY, "", 1.2},
             {"raft", ModEntities.RAFT, "", 1.0}, {"sky_whale", ModEntities.SKY_WHALE, "", 1.1}, {"sleepless", ModEntities.SLEEPLESS, "", 1.0}, {"nightmare", ModEntities.NIGHTMARE, "", 1.0},
-            {"night_terror", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "STATE=4", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
+            {"night_terror", ModEntities.NIGHT_TERROR, "VEILED=false", 1.35}, {"night_terror_veiled", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "VEILED=false;STATE=4", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
             {"great_nightmare", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 2.2}, {"dream_eater", ModEntities.DREAM_EATER, "STATE=1", 2.3}, {"shade", ModEntities.SHADE, "", 1.0},
             {"rift", ModEntities.RIFT, "", 1.0}};
         for (Object[] c : who) {
@@ -194,6 +204,7 @@ public final class DevCreatures {
         one(w, "a_sky_whale_top", ModEntities.SKY_WHALE, "", 50.0, 40.0, 1.2, false);
         for (Object[] c : who) {
             String n = (String)c[0];
+            face(w, "h_" + n, (EntityType<?>)c[1], (String)c[2]);
             if (List.of("sleepwalker", "sleepwalker_awake", "crypt_guard", "woven_guardian_roused", "drowser", "sleepless", "nightmare", "night_terror", "terror_shadow", "wandering_nightmare", "great_nightmare",
                 "dream_eater", "companion_nightmare", "companion_firefly", "dream_firefly", "sky_whale").contains(n)) {
                 one(w, "n_" + n, (EntityType<?>)c[1], (String)c[2], -32.0, 8.0, (Double)c[3], true);
@@ -294,6 +305,7 @@ public final class DevCreatures {
             if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
                 if (chapter == null) {
                     b.showSection(null);
+                    Dreamrift.LOG.info("GALLERY book: " + b.survey());
                 } else if (chapter.startsWith("#")) {
                     b.showSection(chapter.substring(1));
                 } else if (chapter.equals("*")) {
@@ -327,6 +339,7 @@ public final class DevCreatures {
                 (id, pockets, player) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pockets, chest), net.minecraft.text.Text.literal("Dreamrift " + (page + 1)))), null);
         }
         for (net.minecraft.item.Item item : all) {
+            // (what an earlier showing left on the stage goes with the first of these)
             net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(item);
             boolean worn = item instanceof net.minecraft.item.ArmorItem;
             boolean held = !worn && !(item instanceof net.minecraft.item.BlockItem) && item.getMaxCount() == 1;
@@ -338,8 +351,8 @@ public final class DevCreatures {
                     viewer.closeHandledScreen();
                     viewer.changeGameMode(GameMode.SPECTATOR);
                     w.setBlockState(new BlockPos(0, Y, 0), Blocks.AIR.getDefaultState());
-                    if (shown != null) {
-                        shown.discard();
+                    for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
+                        e.discard();
                     }
                     net.minecraft.entity.decoration.ArmorStandEntity figure = new net.minecraft.entity.decoration.ArmorStandEntity(w, 0.5, Y, 0.5);
                     net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
