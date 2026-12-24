@@ -1054,8 +1054,8 @@ def screen(name, art, ramp='gold'):
         for x in range(4, 172):
             if 78 <= x < 98 and 12 <= y < 32 and art:
                 img.putpixel((x, y), PANEL)
-    for x, y, what in ((8, 20, SPARK), (24, 22, STAR), (52, 19, SPARK), (62, 56, SPARK), (12, 54, MOON), (34, 58, SPARK), (108, 18, STAR), (160, 20, MOON), (154, 50, SPARK), (163, 58, STAR), (104, 58, SPARK),
-                       (126, 16, SPARK), (146, 21, SPARK)):
+    for x, y, what in ((8, 20, SPARK), (24, 22, STAR), (52, 19, SPARK), (62, 56, SPARK), (12, 54, MOON), (34, 58, SPARK), (80, 20, STAR) if art else (108, 18, STAR), (160, 20, MOON), (154, 50, SPARK), (163, 58, STAR), (104, 58, SPARK),
+                       (130, 18, SPARK), (146, 21, SPARK)):
         emboss(img, x, y, what)
     for x, y in ((5, 5), (W - 7, 5), (5, H - 7), (W - 7, H - 7)):              # studs
         put(img, g, [(x, y, 7), (x + 1, y, 5), (x, y + 1, 5), (x + 1, y + 1, 3)])
@@ -1069,9 +1069,9 @@ def screen(name, art, ramp='gold'):
     if art:
         pal, rows = SIGNS.get(name, (None, None))
         if rows:
-            stamp(img, 80, 13, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
+            stamp(img, 95, 17, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
         else:
-            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (80, 13))
+            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
     return arrow_on(img, 176, 0, ramp)
 
 
@@ -1201,7 +1201,7 @@ def worn_cloud():
     s.band('boot', 7, 1, c, push=0.02)
     s.band('boot', 11, 1, [rgb('6f7fb2'), rgb('8c9bc8'), rgb('a9b6da')], push=0.0)
     s.put('boot', 'front', 1, 8, M['gold'][6]); s.put('boot', 'front', 2, 8, M['gold'][4])
-    return cut_as(s, 'cloud_layer_1')
+    return cut_as(s, 'dreamrift_cloud_layer_1')
 
 
 if __name__ == '__main__':
@@ -1212,7 +1212,7 @@ if __name__ == '__main__':
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:
-        for name, f in (('dreamrift_midnight_layer_1', worn_midnight), ('dreamrift_weave_layer_1', worn_weave), ('cloud_layer_1', worn_cloud)):
+        for name, f in (('dreamrift_midnight_layer_1', worn_midnight), ('dreamrift_weave_layer_1', worn_weave), ('dreamrift_cloud_layer_1', worn_cloud)):
             f().save(os.path.join(WORN, name + '.png'))
         save(icon(), '../icon.png')
     print('small and far things', len(MADE))

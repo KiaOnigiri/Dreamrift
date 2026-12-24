@@ -325,4 +325,7 @@ for k in SOUNDS:
         sys.exit('no subtitle for ' + k)
 w(f'{A}/lang/en_us.json', EN)
 w(f'{A}/lang/ru_ru.json', RU)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pockets
+pockets.fit(A)
 print('data written:', len(EN), 'lang keys')

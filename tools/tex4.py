@@ -462,7 +462,7 @@ def cloak_worn():
                 return None                                                       # open down the front
         return c
     box_uv(img, 16, 16, 8, 12, 4, body)
-    box_uv(img, 40, 16, 4, 12, 4, lambda f, x, y, w, h: cloth(40, 16)(f, x, y, w, h) if y < 7 else None)
+    box_uv(img, 40, 16, 4, 12, 4, lambda f, x, y, w, h: cloth(40, 16)(f, x, y, w, h) if y < 7 and f != 'bottom' else None)
     return img
 
 for name, img in ITEMS.items():

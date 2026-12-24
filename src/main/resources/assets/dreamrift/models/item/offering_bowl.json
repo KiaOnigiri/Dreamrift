@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/offering_bowl"
+  "parent": "dreamrift:block/offering_bowl",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        1.78,
+        0
+      ],
+      "scale": [
+        0.768,
+        0.768,
+        0.768
+      ]
+    }
+  }
 }

@@ -2,7 +2,6 @@ package com.windykindy49.dreamrift;
 
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEntities;
-import com.windykindy49.dreamrift.registry.ModItems;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +15,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,6 +34,12 @@ public final class DevCreatures {
     /** What the camera is asked to take; it sets this back to null when it has. */
     static volatile String want;
     static volatile int patience;
+    static volatile boolean over;
+    /** A state the client alone is to see in the middle of the stage. */
+    static volatile BlockState clientState;
+    /** What the client is to do by itself just before the picture is taken. */
+    static volatile Runnable clientDo;
+    static volatile BlockPos stageAt;
     private static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
     private static ServerPlayerEntity viewer;
@@ -49,17 +52,17 @@ public final class DevCreatures {
     private record View(String name, Runnable set, int settle) {
     }
 
-    public static void init(boolean blocks) {
+    public static void init(String mode) {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (viewer == null) {
                 viewer = handler.player;
                 t = 0;
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server, blocks));
+        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server, mode));
     }
 
-    private static void tick(MinecraftServer server, boolean blocks) {
+    private static void tick(MinecraftServer server, String mode) {
         if (viewer == null || t < 0) {
             return;
         }
@@ -67,10 +70,10 @@ public final class DevCreatures {
         ServerWorld w = server.getOverworld();
         if (t == 20) {
             stage(server, w);
-            if (blocks) {
-                blocks(w);
-            } else {
-                creatures(w);
+            switch (mode) {
+                case "blocks" -> blocks(w);
+                case "screens" -> screens(w);
+                default -> creatures(w);
             }
             String only = System.getProperty("dreamrift.gallery.only", "");
             if (!only.isEmpty()) {
@@ -85,7 +88,7 @@ public final class DevCreatures {
         if (++at >= VIEWS.size()) {
             Dreamrift.LOG.info("GALLERY DONE");
             t = -1;
-            server.stop(false);
+            over = true;
             return;
         }
         View v = VIEWS.get(at);
@@ -94,6 +97,7 @@ public final class DevCreatures {
         settle = 2;
         patience = v.settle;
         want = v.name;
+        stageAt = new BlockPos(0, Y, 0);
     }
 
     private static void stage(MinecraftServer server, ServerWorld w) {
@@ -218,15 +222,6 @@ public final class DevCreatures {
         }, settle));
     }
 
-    private static void fill(ServerWorld w, ItemStack... stacks) {
-        if (w.getBlockEntity(new BlockPos(0, Y, 0)) instanceof Inventory inv) {
-            for (int i = 0; i < stacks.length; i++) {
-                inv.setStack(i, stacks[i]);
-            }
-            inv.markDirty();
-        }
-    }
-
     private static void blocks(ServerWorld w) {
         for (Block b : Registries.BLOCK) {
             String id = Registries.BLOCK.getId(b).getPath();
@@ -250,7 +245,142 @@ public final class DevCreatures {
                 block(w, "b_" + id + "_" + i, states.get(i), null, BlockPos.ORIGIN, null, 9);
             }
         }
-        block(w, "c_wheel_works_1", ModBlocks.SPINNING_WHEEL.getDefaultState(), null, BlockPos.ORIGIN, () -> fill(w, new ItemStack(ModItems.TANGLED_THREAD, 4), new ItemStack(ModItems.DREAM, 16)), 24);
-        block(w, "c_wheel_works_2", ModBlocks.SPINNING_WHEEL.getDefaultState(), null, BlockPos.ORIGIN, () -> fill(w, new ItemStack(ModItems.TANGLED_THREAD, 4), new ItemStack(ModItems.DREAM, 16)), 31);
+        // the stations at work: the server would say they stand idle, so the client alone is told
+        Block[] at = {ModBlocks.SPINNING_WHEEL, ModBlocks.DREAM_LOOM, ModBlocks.DREAM_STILL, ModBlocks.DREAMER_WORKBENCH};
+        for (Block b : at) {
+            for (int k = 0; k < 4; k++) {
+                BlockState idle = b.getDefaultState();
+                block(w, "c_" + Registries.BLOCK.getId(b).getPath() + "_works_" + k, idle, null, BlockPos.ORIGIN,
+                    () -> clientState = idle.with(com.windykindy49.dreamrift.station.StationBlock.WORKING, true), 14 + k * 5);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ what is seen on screens: the stations, the forge, the book
+    private static void screen(String name, Runnable open, Runnable client) {
+        VIEWS.add(new View(name, () -> {
+            viewer.closeHandledScreen();
+            open.run();
+            clientDo = client;
+        }, 16));
+    }
+
+    private static void station(ServerWorld w, String name, Block block, net.minecraft.item.ItemStack... in) {
+        screen("s_" + name, () -> {
+            BlockPos at = new BlockPos(0, Y, 0);
+            w.setBlockState(at, Blocks.AIR.getDefaultState());
+            w.setBlockState(at, block.getDefaultState());
+            viewer.changeGameMode(GameMode.CREATIVE);
+            viewer.teleport(w, 0.5, Y, -2.0, 0.0F, 20.0F);
+            if (w.getBlockEntity(at) instanceof net.minecraft.inventory.Inventory inv) {
+                for (int i = 0; i < in.length; i++) {
+                    inv.setStack(i, in[i]);
+                }
+            }
+            if (w.getBlockEntity(at) instanceof net.minecraft.screen.NamedScreenHandlerFactory f) {
+                viewer.openHandledScreen(f);
+            }
+        }, null);
+    }
+
+    private static void book(String name, String chapter, int spread) {
+        screen("k_" + name, () -> {
+            com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
+            for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                d.known.add(entry.startsWith("page_") ? "story." + entry.substring(5) : "entry." + entry);
+            }
+            com.windykindy49.dreamrift.core.Sonnik.open(viewer);
+        }, () -> {
+            if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                if (chapter == null) {
+                    b.showSection(null);
+                } else if (chapter.startsWith("#")) {
+                    b.showSection(chapter.substring(1));
+                } else if (chapter.equals("*")) {
+                    b.showSky(spread);
+                } else {
+                    b.show(chapter, spread);
+                }
+            }
+        });
+    }
+
+    private static void client(String name, java.util.function.Supplier<net.minecraft.client.gui.screen.Screen> made) {
+        screen(name, () -> { }, () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(made.get()));
+    }
+
+    /** Every thing of the mod as it lies in a chest, and those that are worn or held on a figure of wood. */
+    private static void things(ServerWorld w) {
+        List<net.minecraft.item.Item> all = new ArrayList<>();
+        for (net.minecraft.item.Item item : Registries.ITEM) {
+            if (Registries.ITEM.getId(item).getNamespace().equals("dreamrift")) {
+                all.add(item);
+            }
+        }
+        for (int from = 0, n = 0; from < all.size(); from += 54, n++) {
+            net.minecraft.inventory.SimpleInventory chest = new net.minecraft.inventory.SimpleInventory(54);
+            for (int i = 0; i < 54 && from + i < all.size(); i++) {
+                chest.setStack(i, new net.minecraft.item.ItemStack(all.get(from + i)));
+            }
+            int page = n;
+            screen("i_" + n, () -> viewer.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+                (id, pockets, player) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pockets, chest), net.minecraft.text.Text.literal("Dreamrift " + (page + 1)))), null);
+        }
+        for (net.minecraft.item.Item item : all) {
+            net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(item);
+            boolean worn = item instanceof net.minecraft.item.ArmorItem;
+            boolean held = !worn && !(item instanceof net.minecraft.item.BlockItem) && item.getMaxCount() == 1;
+            if (!worn && !held) {
+                continue;
+            }
+            for (int round : worn ? new int[]{25, 205} : new int[]{-50}) {
+                VIEWS.add(new View("w_" + Registries.ITEM.getId(item).getPath() + (worn ? round < 90 ? "_1" : "_2" : ""), () -> {
+                    viewer.closeHandledScreen();
+                    viewer.changeGameMode(GameMode.SPECTATOR);
+                    w.setBlockState(new BlockPos(0, Y, 0), Blocks.AIR.getDefaultState());
+                    if (shown != null) {
+                        shown.discard();
+                    }
+                    net.minecraft.entity.decoration.ArmorStandEntity figure = new net.minecraft.entity.decoration.ArmorStandEntity(w, 0.5, Y, 0.5);
+                    net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+                    nbt.putBoolean("ShowArms", true);
+                    nbt.putBoolean("NoBasePlate", true);
+                    figure.readCustomDataFromNbt(nbt);
+                    figure.setYaw(180.0F);
+                    figure.setBodyYaw(180.0F);
+                    figure.setHeadYaw(180.0F);
+                    if (held) {
+                        figure.setRightArmRotation(new net.minecraft.util.math.EulerAngle(-35.0F, 0.0F, 0.0F));
+                    }
+                    figure.equipStack(worn ? ((net.minecraft.item.ArmorItem)item).getSlotType() : net.minecraft.entity.EquipmentSlot.MAINHAND, stack.copy());
+                    w.spawnEntity(figure);
+                    shown = figure;
+                    camera(w, 0.5, Y + (held ? 0.9 : 1.05), 0.5, held ? 2.0 : 2.7, round, 8);
+                }, 10));
+            }
+        }
+    }
+
+    private static void screens(ServerWorld w) {
+        net.minecraft.item.Item dream = com.windykindy49.dreamrift.registry.ModItems.DREAM;
+        station(w, "wheel", ModBlocks.SPINNING_WHEEL, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.TANGLED_THREAD, 3), new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "still", ModBlocks.DREAM_STILL, new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "loom", ModBlocks.DREAM_LOOM, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM_THREAD, 8));
+        station(w, "workbench", ModBlocks.DREAMER_WORKBENCH, new net.minecraft.item.ItemStack(dream, 5));
+        station(w, "forge", ModBlocks.ONIRIC_FORGE);
+        book("index", null, 0);
+        for (String c : DevGallery.SECTIONS) {
+            book("cat_" + c, "#" + c, 0);
+        }
+        book("sky", "*", 7);
+        client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
+        client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
+        things(w);
+        // where the short notes on things stand: the last leaves of the chapters that have them, and the longest chapters
+        for (String c : System.getProperty("dreamrift.gallery.chapters", "moth,vials,thread,essence,mobile,bedside,nightmare,terror,loom,forge,plane,eater,companions").split(",")) {
+            for (int k = 0; k < 3; k++) {
+                book(c + "_" + k, c, k);
+            }
+        }
     }
 }
