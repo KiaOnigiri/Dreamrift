@@ -53,19 +53,19 @@ It **falls on a side**: you are awake. Heads is a minute of luck, tails a minute
 
 It **stays on its edge**: you are asleep, whatever is around you.''',
    '''## Орёл, решка, ребро
-Подбрось монету: используй её в руке.
+Подбрось её: используй в руке.
 
 Она **упала на сторону**: ты не спишь. Орёл даёт минуту везения, решка минуту невезения.
 
 Она **осталась на ребре**: ты спишь, что бы ни было вокруг.''')
 tx('''## If this is not for you
-Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: the command **/dreamrift waking off**.
+Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: **/dreamrift waking off**.
 
-If you dislike a picture that comes apart, eyelids that close, a dream that pales: everybody puts these out for themselves, in config/dreamrift-waking.json or with the game's slider Distortion Effects at nought.''',
+If you dislike a picture that comes apart and eyelids that close: the slider Distortion Effects at nought puts all of it out, config/dreamrift-waking.json one by one.''',
    '''## Если это не для тебя
-Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Убрать всё целиком может хозяин мира: команда **/dreamrift waking off**.
+Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Хозяин мира убирает всё целиком: **/dreamrift waking off**.
 
-Неприятно, когда картинка расползается, смыкаются веки, бледнеет сон? Каждый гасит это для себя: в config/dreamrift-waking.json или ползунком игры «Эффекты укачивания» на нуле.''')
+Неприятно, когда картинка расползается и смыкаются веки? Ползунок «Эффекты укачивания» на нуле гасит это всё, config/dreamrift-waking.json по отдельности.''')
 
 # ================================================================ false mornings
 _wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознай ложное утро')

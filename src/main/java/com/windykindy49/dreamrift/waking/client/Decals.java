@@ -205,7 +205,7 @@ public final class Decals {
                 break;
             }
             int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at.x + dx * mid, g + 0.01, at.z + dz * mid));
-            float v0 = 1.0F - (float)k / SLICES, v1 = 1.0F - (float)(k + 1) / SLICES, up = (float)g + 0.014F, a = 0.62F;
+            float v0 = 1.0F - (float)k / SLICES, v1 = 1.0F - (float)(k + 1) / SLICES, up = (float)g + 0.014F, a = 0.84F;
             double sx = -dz * half, sz = dx * half;
             vertex(v, m, n, (float)(at.x + dx * r1 + sx), up, (float)(at.z + dz * r1 + sz), 1.0F, v1, 1.0F, 1.0F, 1.0F, a, light);
             vertex(v, m, n, (float)(at.x + dx * r0 + sx), up, (float)(at.z + dz * r0 + sz), 1.0F, v0, 1.0F, 1.0F, 1.0F, a, light);
@@ -357,7 +357,7 @@ public final class Decals {
         if (s != null && !s.at.isEmpty()) {
             for (int k = 0; k < Math.min(3, s.at.size()); k++) {
                 BlockPos top = s.at.get(r.nextInt(s.at.size()));
-                if (r.nextInt(5) != 0 || top.getSquaredDistance(client.player.getPos()) > 40.0 * 40.0) {
+                if (r.nextInt(3) != 0 || top.getSquaredDistance(client.player.getPos()) > 40.0 * 40.0) {
                     continue;
                 }
                 double x = top.getX() + 0.5 + (r.nextDouble() - 0.5) * 6.0, z = top.getZ() + 0.5 + (r.nextDouble() - 0.5) * 6.0;

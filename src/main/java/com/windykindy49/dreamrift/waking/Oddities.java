@@ -1413,12 +1413,12 @@ public final class Oddities {
         });
         shown("footprints", Oddity.How.LOOK, 14, (odd, m, h, r) -> {
             BlockPos from = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 2);
-            Home.Wall w = bare(h, r, false);
-            if (from == null || w == null) {
-                return null;
+            // from the bed to a wall, and there they end; not to one that is next to the bed, or shut off from it
+            List<BlockPos> way = List.of();
+            for (int k = 0; from != null && k < 6 && way.size() < 4; k++) {
+                Home.Wall w = bare(h, r, false);
+                way = w == null ? List.of() : Way.find(h, from, w.at().offset(w.in()), true, 3000);
             }
-            // from the bed to a wall, and there they end
-            List<BlockPos> way = Way.find(h, from, w.at().offset(w.in()), true, 3000);
             if (way.size() < 4) {
                 return null;
             }

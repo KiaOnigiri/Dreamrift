@@ -29,6 +29,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
@@ -952,6 +953,12 @@ public final class DevWakingShots {
             Box seen = Noticing.seen(o.what.id, p.getServerWorld().getEntity(o.whom.get(0)));
             at = seen.getCenter();
             size = Math.max(seen.getXLength(), seen.getYLength());
+        }
+        if (o.what.id.equals("sign_name")) {
+            BlockPos hung = BlockPos.ofFloored(at);
+            Direction out = p.getServerWorld().getBlockState(hung).getOrEmpty(net.minecraft.state.property.Properties.HORIZONTAL_FACING).orElse(Direction.SOUTH);
+            place(p, at.add(out.getOffsetX() * 1.9 + out.getOffsetZ() * 0.5, 0.0, out.getOffsetZ() * 1.9 + out.getOffsetX() * 0.5), at);
+            return;
         }
         double want = MathHelper.clamp(1.5 + size * 1.25, o.what.id.equals("item_hangs") || o.what.id.equals("sign_name") ? 1.9 : 2.6, 9.0);
         List<BlockPos> spots = new ArrayList<>(m.home.floor);
