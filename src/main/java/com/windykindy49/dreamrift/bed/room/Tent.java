@@ -116,6 +116,16 @@ public final class Tent {
         return fall > 0.02 ? fall : -1.0;
     }
 
+    /** Where the blanket comes down to the floor on the way out through this point: x and z. */
+    public double[] foot(double x, double z) {
+        double[] n = this.near(x, z);
+        if (n[2] <= 0.0) {
+            return new double[]{x, z};
+        }
+        double far = Math.pow(Math.max(0.0, this.taut(n[0], n[1]) - 0.12) / 1.38, 1.0 / 1.12) / n[2];
+        return new double[]{n[0] + (x - n[0]) * far, n[1] + (z - n[1]) * far};
+    }
+
     /** Whether one who stands here is under it. */
     public boolean covers(double x, double z) {
         return this.near(x, z)[2] < 1.15 && this.high(x, z) > 0.8;

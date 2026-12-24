@@ -242,7 +242,8 @@ final class Fixtures {
                     n.knots[j * n.wide + i] = new float[]{(float)x, (float)t.high(x, z), (float)z, 0, 0, 0, 1, 0};
                 }
             }
-            // the hem: a knot off the cloth but beside a low one of it lies on the floor
+            // the hem: a knot off the cloth but beside a low one of it goes to where the cloth comes down to the floor, so that it ends in one line
+            boolean[] hem = new boolean[n.knots.length];
             for (int j = 0; j < n.deep; j++) {
                 for (int i = 0; i < n.wide; i++) {
                     float[] k = n.knots[j * n.wide + i];
@@ -250,24 +251,29 @@ final class Fixtures {
                         continue;
                     }
                     float beside = -1.0F;
-                    for (int d = 0; d < 4; d++) {
-                        int a = i + (d == 0 ? 1 : d == 1 ? -1 : 0), b = j + (d == 2 ? 1 : d == 3 ? -1 : 0);
-                        if (a >= 0 && b >= 0 && a < n.wide && b < n.deep) {
+                    for (int a = Math.max(0, i - 1); a <= Math.min(n.wide - 1, i + 1); a++) {
+                        for (int b = Math.max(0, j - 1); b <= Math.min(n.deep - 1, j + 1); b++) {
                             beside = Math.max(beside, n.knots[b * n.wide + a][1]);
                         }
                     }
-                    k[1] = beside > 0.0F && beside < 0.75F * (float)(step / 0.25) ? -0.5F : -1.0F;
+                    hem[j * n.wide + i] = beside > 0.0F && beside < 0.95F * (float)(step / 0.25);
                 }
             }
-            for (float[] k : n.knots) {
-                k[1] = k[1] == -0.5F ? 0.01F : k[1];
+            for (int i = 0; i < hem.length; i++) {
+                if (hem[i]) {
+                    float[] k = n.knots[i];
+                    double[] foot = t.foot(k[0], k[2]);
+                    k[0] = (float)foot[0];
+                    k[1] = 0.01F;
+                    k[2] = (float)foot[1];
+                }
             }
             // how far along the cloth each knot is, from the middle outwards, so that the patches keep their size where it falls steeply
             for (int j = 0; j < n.deep; j++) {
-                run(n, j * n.wide, 1, n.wide, step, 3);
+                run(n, j * n.wide, 1, n.wide, 3);
             }
             for (int i = 0; i < n.wide; i++) {
-                run(n, i, n.wide, n.deep, step, 4);
+                run(n, i, n.wide, n.deep, 4);
             }
             for (int j = 0; j < n.deep; j++) {
                 for (int i = 0; i < n.wide; i++) {
@@ -288,19 +294,18 @@ final class Fixtures {
             return h < 0.0F ? else_ : h;
         }
 
-        private static void run(Net n, int from, int by, int many, double step, int into) {
-            int mid = many / 2;
+        private static void run(Net n, int from, int by, int many, int into) {
+            int mid = many / 2, along = into == 3 ? 0 : 2;
             for (int way = -1; way <= 1; way += 2) {
                 double s = 0.0;
-                float was = Math.max(0.0F, n.knots[from + mid * by][1]);
+                float was = Math.max(0.0F, n.knots[from + mid * by][1]), at = n.knots[from + mid * by][along];
                 for (int k = mid; k >= 0 && k < many; k += way) {
                     float[] p = n.knots[from + k * by];
                     float h = Math.max(0.0F, p[1]);
-                    if (k != mid) {
-                        s += Math.sqrt(step * step + (h - was) * (h - was));
-                    }
+                    s += Math.hypot(p[along] - at, h - was);
                     p[into] = (float)(s * way);
                     was = h;
+                    at = p[along];
                 }
             }
         }
