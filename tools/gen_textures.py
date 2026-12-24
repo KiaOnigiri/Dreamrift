@@ -937,6 +937,7 @@ os.makedirs(out, exist_ok=True)
 sheet(list(ITEMS.values()) + list(EFFECTS.values()), cols=7, scale=8).save(os.path.join(out, 'sheet_items.png'))
 blocks = [Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/dreamrift/textures/block', f)).convert('RGBA')
           for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/dreamrift/textures/block'))) if f.endswith('.png')]
-sheet(blocks, cols=7, scale=8).save(os.path.join(out, 'sheet_blocks.png'))
+# (of what moves, its first picture: the streams have sixty-four of them, one under another, and a sheet of those would not fit in the memory)
+sheet([b.crop((0, 0, b.width, min(b.width, b.height))) for b in blocks], cols=7, scale=4 if max(b.width for b in blocks) > 32 else 8).save(os.path.join(out, 'sheet_blocks.png'))
 sheet([moth_texture(), dt, st, mote(), moon()], cols=5, scale=5).save(os.path.join(out, 'sheet_entities.png'))
 print('textures written')
