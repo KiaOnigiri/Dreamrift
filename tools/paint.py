@@ -10,7 +10,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
           'tex14 '                                         # what one wears, in forms of its own
-          'deep_tex deep_props deep_mobs deep_gui').split()   # deep sleep: its grounds and small things, solid things, creatures, screens
+          'deep_tex deep_mobs deep_gui').split()              # deep sleep: its grounds, things small and solid, creatures, screens
 
 if __name__ == '__main__':
     t = time.time()
