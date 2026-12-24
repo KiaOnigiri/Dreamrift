@@ -6,7 +6,7 @@ from PIL import Image
 from px import rgb, save
 from tone import M, Part as P, draw, blend, at, step, tones, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import Skin, _hash, _smooth, cloth, soft
-from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones
+from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones, stamp
 from tex12 import digits, put, blank, over, ring, TEX
 
 MADE = {}
@@ -785,10 +785,40 @@ def rift_maw():
 
 @made('entity/dream_firefly')
 def dream_firefly():
-    img = old('entity/dream_firefly')
-    d = M['dusk']
-    # the beetle itself, the third picture: a shell in two halves with a line of light down it
-    rows = """
+    """Four squares of 32: the halo, that thins out to nothing before its edge; the firefly itself, 8 by 8 pixels; its husk, 16 by 16; and a bare light, for a companion
+    that has gone into a spark."""
+    img = Image.new('RGBA', (128, 32), CLEAR)
+    g = M['gold']
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 15.5) / 15.5
+            if d < 1.0:
+                k = (1.0 - d) ** 1.6
+                q = blend(g[6], g[8], k)
+                img.putpixel((x, y), (q[0], q[1], q[2], int(k * 225)))
+            if d < 0.86:
+                k = 1.0 - d / 0.86
+                q = g[min(8, int(6.2 + k * 3))]
+                img.putpixel((96 + x, y), (q[0], q[1], q[2], 255 if d < 0.70 else 170))
+    pale, dusk = M['pale'], M['dusk']
+    pal = {'w': (*pale[6][:3], 110), 'W': (*pale[8][:3], 190), 'h': dusk[5], 'H': dusk[3], 'a': dusk[2], 'o': g[4], 'O': g[6], 'L': g[8]}
+    for j, row in enumerate("""
+a......a
+.a.hh.a.
+wWhhHHWw
+WWwhHwWW
+wW.oO.Ww
+..oLLO..
+..OLLo..
+...Oo...
+""".strip('\n').split('\n')):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                for dy in range(4):
+                    for dx in range(4):
+                        img.putpixel((32 + i * 4 + dx, j * 4 + dy), pal[ch])
+    d = M['dusk']                                                              # the husk: a shell in two halves with a line of light down it
+    for y, row in enumerate("""
 ................
 ................
 ................
@@ -805,11 +835,13 @@ def dream_firefly():
 ......21........
 ................
 ................
-"""
-    for y, row in enumerate(rows.strip('\n').split('\n')):
+""".strip('\n').split('\n')):
         for x, ch in enumerate(row):
-            img.putpixel((32 + x, y), d[int(ch)] if ch != '.' else CLEAR)
-    return put(img, M['gold'], [(32 + 7, 10, 5), (32 + 7, 11, 6), (32 + 6, 12, 5)])
+            c = g[{10: 5, 11: 6, 12: 5}[y]] if (x, y) in ((7, 10), (7, 11), (6, 12)) else d[int(ch)] if ch != '.' else None
+            if c:
+                for k in range(4):
+                    img.putpixel((64 + x * 2 + k % 2, y * 2 + k // 2), c)
+    return img
 
 
 # ------------------------------------------------------------------ the sky of the plane
@@ -935,22 +967,118 @@ def arrow_on(img, ox, oy, ramp):
     return img
 
 
+# small pictures over the arrow: what the station is, as a thing one could hold
+SIGNS = {
+    'station_spinning_wheel': ({'a': ('walnut', 0), 'b': ('walnut', 1), 'c': ('walnut', 2), 'd': ('walnut', 3), 'e': ('walnut', 5), 'f': ('walnut', 6), 'g': ('gold', 5), 'G': ('gold', 3),
+                                'v': ('violet', 5), 'V': ('violet', 7), 'w': ('violet', 3), 'W': ('cloud', 7), 'q': ('cloud', 5)}, """
+.....effed......
+...ee.d.cee.WW..
+..e..dd.c..cWWq.
+.e.d..d.c.b.cqq.
+.f..d.d.c.b..cb.
+e....ddcb....cb.
+eddddVvvbbbb.b..
+f....vwwb....cVv
+dcccc.wbbbbb.cvw
+d....c.b.b...cb.
+.d..c..b..b.c.b.
+.d.c...b...bc.b.
+..dc...b...cb.b.
+...ccb.bbccb..b.
+.ddccccccccccbba
+..ab........ab..
+"""),
+    'station_dream_still': ({'a': ('copper', 1), 'b': ('copper', 2), 'c': ('copper', 4), 'd': ('copper', 5), 'e': ('copper', 7), 'g': ('glass', 4), 'G': ('glass', 7), 'h': ('glass', 5),
+                             'v': ('violet', 5), 'V': ('violet', 7), 'w': ('violet', 3), 's': ('dusk', 1), 'S': ('dusk', 3), 'o': ('ember', 5), 'O': ('ember', 7), 'y': ('gold', 6)}, """
+....y...........
+...eddccccccb...
+..GGhhg.....cb..
+.GG...hg....cb..
+.G.VV..g....cb..
+.hvVvvwg....cb..
+..hvvwg.....cb..
+...hgg.....GGg..
+...cb.......g...
+.eddcccb...Ghg..
+edcccccbb.G..hg.
+dcccccccbahVvvwg
+dccccccbbahvvwwg
+.bcccbbba.ghwwg.
+.sSOoOoSs..ggg..
+.ssssssss.......
+"""),
+    'station_loom': ({'a': ('dusk', 1), 'b': ('lilac', 2), 'c': ('lilac', 4), 'd': ('lilac', 6), 'e': ('lilac', 7), 'n': ('blue', 1), 'N': ('violet', 2), 'm': ('violet', 3), 'g': ('gold', 6),
+                      'G': ('gold', 4), 't': ('cloud', 7), 'u': ('pale', 4), 'r': ('red', 5), 'R': ('red', 3), 'k': ('walnut', 3)}, """
+.ec..........dc.
+.dcedddrRdddcdb.
+.dcbbbbRRbbbbcb.
+.dc.t.t.t.t.tcb.
+.dc.t.t.t.t.tcb.
+.dcGgGgGgGgGgcb.
+.dc.t.t.t.t.tcb.
+.dc.tktttt.t.cb.
+.dcNNmNNNNmNNcb.
+.dcNgNNNmNNgNcb.
+.dcNNNNgNNNNNcb.
+.dcmNNNNNNmNNcb.
+.dcNNgNNNNNNmcb.
+.dcGgGgGgGgGgcb.
+.dc..........cb.
+ddcb........ccba
+"""),
+}
+
+
+def emboss(img, x, y, rows):
+    """An ornament pressed into the panel: '#' a shade darker than it, and a light edge below and to the right."""
+    dark, light = rgb('bdb1d2'), rgb('ddd5e9')
+    pts = {(x + i, y + j) for j, row in enumerate(rows.strip('\n').split('\n')) for i, ch in enumerate(row) if ch == '#'}
+    for (i, j) in pts:
+        if (i + 1, j + 1) not in pts and img.getpixel((i + 1, j + 1))[:3] == PANEL[:3]:
+            img.putpixel((i + 1, j + 1), light)
+    for (i, j) in pts:
+        if img.getpixel((i, j))[:3] in (PANEL[:3], light[:3]):
+            img.putpixel((i, j), dark)
+
+
+PANEL = rgb('cdc4dc')
+STAR, SPARK, MOON = "..#..\n..#..\n##.##\n..#..\n..#..", ".#.\n#.#\n.#.", "..###.\n.##...\n##....\n##....\n##....\n.##...\n..###."
+
+
 def screen(name, art, ramp='gold'):
+    """The panel of a station: a night pressed into its upper half, gold studs in its corners, the place of what is made set in a gold border."""
     img = old('gui/' + name)
+    g, d = M['gold'], M['violet']
+    W, H = 176, 166
+    for y in range(4, 72):                                                    # what stood over the arrow goes
+        for x in range(4, 172):
+            if 78 <= x < 98 and 12 <= y < 32 and art:
+                img.putpixel((x, y), PANEL)
+    for x, y, what in ((8, 20, SPARK), (24, 22, STAR), (52, 19, SPARK), (62, 56, SPARK), (12, 54, MOON), (34, 58, SPARK), (80, 20, STAR) if art else (108, 18, STAR), (160, 20, MOON), (154, 50, SPARK), (163, 58, STAR), (104, 58, SPARK),
+                       (130, 18, SPARK), (146, 21, SPARK)):
+        emboss(img, x, y, what)
+    for x, y in ((5, 5), (W - 7, 5), (5, H - 7), (W - 7, H - 7)):              # studs
+        put(img, g, [(x, y, 7), (x + 1, y, 5), (x, y + 1, 5), (x + 1, y + 1, 3)])
+    sx, sy, s_ = (133, 25, 18) if name == 'oniric_forge' else (121, 30, 26)
+    for i in range(s_ + 2):                                                   # the border: light above and to the left, as a raised thing has it
+        for x, y, t in ((sx - 1 + i, sy - 1, 6), (sx - 1, sy - 1 + i, 6), (sx - 1 + i, sy + s_, 3), (sx + s_, sy - 1 + i, 3)):
+            img.putpixel((x, y), g[t])
+    for x, y in ((sx - 2, sy - 2), (sx + s_ - 1, sy - 2), (sx - 2, sy + s_ - 1), (sx + s_ - 1, sy + s_ - 1)):
+        put(img, g, [(x, y, 7), (x + 1, y, 6), (x, y + 1, 5), (x + 1, y + 1, 3)])
+        put(img, d, [])
     if art:
-        pic = old('block/' + art)
-        pic = pic.crop((0, 0, 16, 16))
-        for y in range(16):
-            for x in range(16):
-                img.putpixel((80 + x, 14 + y), rgb('cdc4dc'))
-        img.alpha_composite(pic, (80, 14))
+        pal, rows = SIGNS.get(name, (None, None))
+        if rows:
+            stamp(img, 95, 17, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
+        else:
+            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
     return arrow_on(img, 176, 0, ramp)
 
 
 MADE['gui/station_loom'] = lambda: screen('station_loom', 'dream_loom_top')
-MADE['gui/station_spinning_wheel'] = lambda: screen('station_spinning_wheel', 'spinning_wheel_wheel')
+MADE['gui/station_spinning_wheel'] = lambda: screen('station_spinning_wheel', 'spinning_wheel')
 MADE['gui/station_workbench'] = lambda: screen('station_workbench', 'workbench_top_on')
-MADE['gui/station_dream_still'] = lambda: screen('station_dream_still', 'still_glass_on')
+MADE['gui/station_dream_still'] = lambda: screen('station_dream_still', 'dream_still')
 MADE['gui/oniric_forge'] = lambda: screen('oniric_forge', None, 'teal')
 
 
@@ -1073,18 +1201,18 @@ def worn_cloud():
     s.band('boot', 7, 1, c, push=0.02)
     s.band('boot', 11, 1, [rgb('6f7fb2'), rgb('8c9bc8'), rgb('a9b6da')], push=0.0)
     s.put('boot', 'front', 1, 8, M['gold'][6]); s.put('boot', 'front', 2, 8, M['gold'][4])
-    return cut_as(s, 'cloud_layer_1')
+    return cut_as(s, 'dreamrift_cloud_layer_1')
 
 
 if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
         was = old(n)
-        if img.size != was.size:
+        if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:
-        for name, f in (('dreamrift_midnight_layer_1', worn_midnight), ('dreamrift_weave_layer_1', worn_weave), ('cloud_layer_1', worn_cloud)):
+        for name, f in (('dreamrift_midnight_layer_1', worn_midnight), ('dreamrift_weave_layer_1', worn_weave), ('dreamrift_cloud_layer_1', worn_cloud)):
             f().save(os.path.join(WORN, name + '.png'))
         save(icon(), '../icon.png')
     print('small and far things', len(MADE))

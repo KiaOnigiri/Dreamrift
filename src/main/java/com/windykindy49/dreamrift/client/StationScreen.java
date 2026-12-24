@@ -3,9 +3,11 @@ package com.windykindy49.dreamrift.client;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.station.StationBlockEntity;
 import com.windykindy49.dreamrift.station.StationScreenHandler;
+import java.util.List;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -32,12 +34,19 @@ public class StationScreen extends HandledScreen<StationScreenHandler> {
 
     @Override
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
-        super.drawForeground(context, mouseX, mouseY);
         int status = this.handler.status();
+        List<OrderedText> lines = List.of();
         if (status == StationBlockEntity.BLOCKED || status == StationBlockEntity.SPENT || status == StationBlockEntity.FULL) {
             String key = status == StationBlockEntity.FULL ? "station.dreamrift.full" : "station.dreamrift." + this.handler.kind.id + (status == StationBlockEntity.SPENT ? ".spent" : ".blocked");
-            Text line = Text.translatable(key);
-            context.drawText(this.textRenderer, line, (this.backgroundWidth - this.textRenderer.getWidth(line)) / 2, 60, 0x8A4A5A, false);
+            lines = this.textRenderer.wrapLines(Text.translatable(key), this.backgroundWidth - 16);
+        }
+        // a line too long for the panel goes on two, and takes the place of the word over the pockets
+        this.playerInventoryTitleY = lines.size() > 1 ? 10000 : this.backgroundHeight - 94;
+        super.drawForeground(context, mouseX, mouseY);
+        int y = lines.size() > 1 ? 62 : 60;
+        for (OrderedText line : lines) {
+            context.drawText(this.textRenderer, line, (this.backgroundWidth - this.textRenderer.getWidth(line)) / 2, y, 0x8A4A5A, false);
+            y += 9;
         }
     }
 

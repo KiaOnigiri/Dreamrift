@@ -48,9 +48,9 @@ public final class ModBlocks {
 
     // ---- the third stage: stations and the small things that are set down
     public static final Block SPINNING_WHEEL = add("spinning_wheel", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(2.0F).sounds(BlockSoundGroup.WOOD).nonOpaque(),
-        StationKind.SPINNING_WHEEL, Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 15.0, 15.0)));
+        StationKind.SPINNING_WHEEL, Block.createCuboidShape(1.0, 0.0, 2.0, 15.0, 15.0, 14.0)));
     public static final Block DREAM_STILL = add("dream_still", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.ORANGE).strength(2.0F).requiresTool().sounds(BlockSoundGroup.COPPER).nonOpaque()
-        .luminance(s -> s.get(StationBlock.WORKING) ? 8 : 0), StationKind.DREAM_STILL, Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 16.0, 14.0)));
+        .luminance(s -> s.get(StationBlock.WORKING) ? 8 : 0), StationKind.DREAM_STILL, Block.createCuboidShape(1.0, 0.0, 2.0, 15.0, 16.0, 14.0)));
     public static final Block MOON_BASIN = add("moon_basin", new MoonBasinBlock(FabricBlockSettings.create().mapColor(MapColor.STONE_GRAY).strength(2.0F).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque()
         .luminance(s -> s.get(MoonBasinBlock.WATER) > 0 ? 5 + s.get(MoonBasinBlock.WATER) : 0)));
     public static final Block INTERPRETER_TABLE = add("interpreter_table", new InterpreterTableBlock(FabricBlockSettings.create().mapColor(MapColor.SPRUCE_BROWN).strength(2.5F).sounds(BlockSoundGroup.WOOD).nonOpaque()));
@@ -90,7 +90,7 @@ public final class ModBlocks {
     public static final Block WATCH_MIRROR = add("watch_mirror", new com.windykindy49.dreamrift.block.BedsideBlocks.WatchMirror(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(0.5F)
         .sounds(BlockSoundGroup.GLASS).nonOpaque().luminance(s -> s.get(com.windykindy49.dreamrift.block.BedsideBlocks.WatchMirror.REFLECTS) > 0 ? 8 : 0).pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block DREAM_MAIL = add("dream_mail", new com.windykindy49.dreamrift.block.BedsideBlocks.DreamMail(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(2.0F)
-        .sounds(BlockSoundGroup.WOOD).burnable()));
+        .sounds(BlockSoundGroup.WOOD).nonOpaque().burnable()));
     public static final Block ORDER_BOARD = add("order_board", new com.windykindy49.dreamrift.block.OrderBoardBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F)
         .sounds(BlockSoundGroup.CHERRY_WOOD).nonOpaque().burnable()));
     public static final Block SLEEP_BED = add("sleep_bed", new com.windykindy49.dreamrift.block.SleepBedBlock(FabricBlockSettings.create().mapColor(s -> s.get(net.minecraft.block.BedBlock.PART)
@@ -115,14 +115,9 @@ public final class ModBlocks {
         .sounds(BlockSoundGroup.LANTERN).nonOpaque().dropsNothing().luminance(s -> s.get(com.windykindy49.dreamrift.block.CryptBlocks.Brazier.LIT) ? 15 : 2).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block BLACK_ALTAR = add("black_altar", new com.windykindy49.dreamrift.block.CryptBlocks.Altar(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F)
         .sounds(BlockSoundGroup.DEEPSLATE_TILES).nonOpaque().dropsNothing().luminance(s -> s.get(com.windykindy49.dreamrift.block.CryptBlocks.Altar.LIT) ? 3 : 0).pistonBehavior(PistonBehavior.BLOCK)));
-    public static final Block TERROR_TROPHY = add("terror_trophy", new Block(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(1.5F).sounds(BlockSoundGroup.DEEPSLATE).nonOpaque()) {
-        private static final net.minecraft.util.shape.VoxelShape SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 14.0, 13.0);
-
-        @Override
-        public net.minecraft.util.shape.VoxelShape getOutlineShape(net.minecraft.block.BlockState state, net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.ShapeContext context) {
-            return SHAPE;
-        }
-    });
+    public static final Block TERROR_TROPHY = add("terror_trophy", new com.windykindy49.dreamrift.block.CryptBlocks.Trophy(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(1.5F)
+        .sounds(BlockSoundGroup.DEEPSLATE).nonOpaque().luminance(s -> 9), Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 14.0, 13.0),
+        new float[][]{{0.33F, 0.95F, 0.49F}, {0.37F, 1.0F, 0.36F}, {0.5F, 1.04F, 0.33F}, {0.63F, 1.0F, 0.36F}, {0.67F, 0.95F, 0.49F}}));
 
     // ---- the nest of the Eater
     public static final Block DREAM_LOOM = add("dream_loom", new com.windykindy49.dreamrift.block.LoomBlocks.DreamLoom(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F, 1200.0F)
@@ -148,14 +143,8 @@ public final class ModBlocks {
         .luminance(s -> 4).allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block BELLY_SEAM = add("belly_seam", new Block(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.2F, 1.0F).sounds(BlockSoundGroup.WOOL).dropsNothing().luminance(s -> 11)
         .allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
-    public static final Block EATER_TROPHY = add("eater_trophy", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F).sounds(BlockSoundGroup.BONE).nonOpaque().luminance(s -> 5)) {
-        private static final net.minecraft.util.shape.VoxelShape SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 15.0, 13.0);
-
-        @Override
-        public net.minecraft.util.shape.VoxelShape getOutlineShape(net.minecraft.block.BlockState state, net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.ShapeContext context) {
-            return SHAPE;
-        }
-    });
+    public static final Block EATER_TROPHY = add("eater_trophy", new com.windykindy49.dreamrift.block.CryptBlocks.Trophy(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F)
+        .sounds(BlockSoundGroup.BONE).nonOpaque().luminance(s -> 5), Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0), new float[0][]));
 
     // ---- the things made for the plane, and what the plane hides
     public static final Block DREAMER_WORKBENCH = add("dreamer_workbench", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F).sounds(BlockSoundGroup.CHERRY_WOOD).nonOpaque()

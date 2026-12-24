@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift;
 
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.util.ScreenshotRecorder;
 
@@ -40,7 +41,7 @@ public final class DevClientShots {
             // the one who stages the pictures says with a number that the sky of the plane is to be shown
             com.windykindy49.dreamrift.client.DreamSky.preview = client.player.experienceLevel == 77 ? com.windykindy49.dreamrift.client.DreamSky.PLANE : -1;
             // and with other numbers, that the dream book is to lie open at the constellations
-            if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
+            if (!"screens".equals(System.getProperty("dreamrift.selftest")) && client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
                 int level = client.player.experienceLevel;
                 if (level >= 80 && level <= 96) {
                     book.showSky(level - 81);
@@ -117,8 +118,30 @@ public final class DevClientShots {
                     letter.charTyped(c, 0);
                 }
             }
+            // the showroom of single things says when it wants a picture and under what name, and waits until it is taken
+            if (DevCreatures.over) {
+                client.scheduleStop();
+                return;
+            }
+            String want = DevCreatures.want;
+            if (want != null) {
+                client.options.hudHidden = true;
+                if (DevCreatures.clientDo != null && DevCreatures.patience <= 7) {
+                    DevCreatures.clientDo.run();
+                    DevCreatures.clientDo = null;
+                }
+                if (DevCreatures.clientState != null && DevCreatures.patience == 12) {
+                    client.world.setBlockState(DevCreatures.stageAt, DevCreatures.clientState, 3);
+                    DevCreatures.clientState = null;
+                }
+                if (DevCreatures.patience-- <= 0) {
+                    ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
+                    DevCreatures.want = null;
+                }
+                return;
+            }
             ticks++;
-            if (ticks % 60 == 0) {
+            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d.png", shot++), client.getFramebuffer(), text -> { });

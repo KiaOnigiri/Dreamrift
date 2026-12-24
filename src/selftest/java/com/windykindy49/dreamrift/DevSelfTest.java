@@ -284,6 +284,10 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
+        if (java.util.Set.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
+            DevCreatures.init(System.getProperty("dreamrift.selftest"));
+            return;
+        }
         if ("textures".equals(System.getProperty("dreamrift.selftest"))) {
             DevTextures.init();
             return;

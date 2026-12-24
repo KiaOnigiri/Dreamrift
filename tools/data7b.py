@@ -34,7 +34,15 @@ def _solid(a, b, sides='north south west east up down', **own):
 def _slope(el):
     el['rotation'] = {'origin': [8, 10.5, 3], 'axis': 'x', 'angle': -22.5}
     return el
+def _batten():
+    return _slope(box([2, 10.5, 7], [14, 12.5, 8], {'north': face('#parts', [0, 8, 12, 10]), 'south': face('#parts', [0, 8, 12, 10]), 'up': face('#parts', [0, 8, 12, 9])}))
+def _shuttle():
+    return _slope(box([8, 10.5, 4.5], [12, 11.5, 6.5], {'up': face('#parts', [0, 10, 4, 12]), **{d: face('#parts', [0, 12, 4, 13]) for d in ('north', 'south')}, **{d: face('#parts', [4, 12, 6, 13]) for d in ('west', 'east')}}))
+def _treadle(x, y):
+    return box([x, y, 2], [x + 3, y + 1, 9], {'north': face('#parts', [12, 8, 15, 9]), 'up': face('#parts', [12, 8, 15, 15]), 'down': face('#parts', [12, 8, 15, 15]),
+                                              'west': face('#parts', [5, 14, 12, 15]), 'east': face('#parts', [5, 14, 12, 15])})
 def _loom(name, on):
+    """on: while it works, what moves (the batten, the shuttle, the treadles) is left out of it: client/render/StationRenderers draws that"""
     els = [_solid([0, 0, 0], [16, 2, 16], 'north south west east down')]
     els[0]['faces']['up'] = face('#wood', [0, 0, 16, 16])
     for x in (0, 14):
@@ -44,17 +52,16 @@ def _loom(name, on):
             box([3, 4, 1.5], [13, 8, 1.5], {'north': face('#front', seen('north', [3, 4, 1.5], [13, 8, 1.5])), 'south': face('#front', seen('north', [3, 4, 1.5], [13, 8, 1.5], True))}),
             _slope(box([2, 10.5, 3], [14, 10.5, 14], {'up': face('#top', [2, 3, 14, 14]), 'down': face('#top', [2, 3, 14, 14])})),
             box([2, 2, 12.5], [14, 13, 12.5], {'south': face('#back', seen('south', [2, 2, 12.5], [14, 13, 12.5])), 'north': face('#back', seen('south', [2, 2, 12.5], [14, 13, 12.5], True))}),
-            _slope(box([2, 10.5, 7], [14, 12.5, 8], {'north': face('#parts', [0, 8, 12, 10]), 'south': face('#parts', [0, 8, 12, 10]), 'up': face('#parts', [0, 8, 12, 9])})),
-            _slope(box([4 if on else 8, 10.5, 4.5], [8 if on else 12, 11.5, 6.5], {'up': face('#parts', [0, 10, 4, 12]), **{d: face('#parts', [0, 12, 4, 13]) for d in ('north', 'south')}, **{d: face('#parts', [4, 12, 6, 13]) for d in ('west', 'east')}})),
             box([5.5, 11, 10.5], [10.5, 16, 14.5], {'north': face('#parts', [0, 0, 5, 5]), 'south': face('#parts', [5, 0, 0, 5]), 'west': face('#parts', [5, 0, 9, 5]), 'east': face('#parts', [9, 0, 5, 5]),
                                                     'up': face('#parts', [9, 0, 14, 4]), 'down': face('#parts', [9, 4, 14, 0])})]
-    for x, y in ((4, 2 if not on else 3), (9, 2)):
-        els.append(box([x, y, 2], [x + 3, y + 1, 9], {'north': face('#parts', [12, 8, 15, 9]), 'up': face('#parts', [12, 8, 15, 15]), 'down': face('#parts', [12, 8, 15, 15]),
-                                                      'west': face('#parts', [5, 14, 12, 15]), 'east': face('#parts', [5, 14, 12, 15])}))
     els[5]['faces'].update({d: face('#top', [2, 12, 14, 14]) for d in ('up', 'down')})
+    if not on:
+        els += [_batten(), _shuttle(), _treadle(4, 2), _treadle(9, 2)]
     p = B8 + 'dream_loom'
     model(name, {'side': p + '_side', 'top': p + ('_top_on' if on else '_top'), 'front': p + '_front', 'back': p + '_back', 'parts': p + ('_parts_on' if on else '_parts'), 'wood': B8 + 'sleep_planks', 'particle': B8 + 'sleep_planks'}, els)
 _loom('dream_loom', False); _loom('dream_loom_on', True)
+for _n, _e in (('batten', _batten()), ('shuttle', _shuttle()), ('treadle', _treadle(4, 2))):
+    model('dream_loom_' + _n, {'parts': B8 + 'dream_loom_parts_on', 'particle': B8 + 'sleep_planks'}, [_e])
 w(f'{A}/textures/block/dream_loom_top_on.png.mcmeta', {'animation': {'frametime': 4}})
 facing_states('dream_loom', {'working=false': 'dream_loom', 'working=true': 'dream_loom_on'})
 w(f'{A}/models/item/dream_loom.json', {'parent': f'{M}:block/dream_loom'})

@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/deep_pipe"
+  "parent": "dreamrift:block/deep_pipe",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        0
+      ],
+      "scale": [
+        0.726,
+        0.726,
+        0.726
+      ]
+    }
+  }
 }

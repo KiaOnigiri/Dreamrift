@@ -62,7 +62,11 @@ public final class CryptRenderers {
         public void render(NightTerrorEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
             // veiled by the dark it is half gone; where it can be wounded it is all there
             this.model.fade = entity.isVeiled() ? 0.55F + MathHelper.sin((entity.age + tickDelta) * 0.2F) * 0.08F : 1.0F;
-            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            if (entity.isVeiled()) {
+                Veil.draw(TEXTURE, vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, light));
+            } else {
+                super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            }
         }
 
         @Override
@@ -81,7 +85,7 @@ public final class CryptRenderers {
         @Override
         public void render(TerrorShadowEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
             this.model.fade = 0.8F;
-            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            Veil.draw(TEXTURE, vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, light));
         }
 
         @Override

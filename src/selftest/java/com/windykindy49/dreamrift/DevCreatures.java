@@ -1,0 +1,399 @@
+package com.windykindy49.dreamrift;
+
+import com.windykindy49.dreamrift.registry.ModBlocks;
+import com.windykindy49.dreamrift.registry.ModEntities;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+
+/**
+ * One thing at a time before the camera: every creature of the mod from before and from behind, by day and those that shine by night too (-Ddreamrift.selftest=creatures), or
+ * every block (blocks). The camera and the stage wait for one another, so that a slow machine takes the same pictures as a quick one. -Ddreamrift.gallery.from=<n>
+ * goes on from the n-th view, -Ddreamrift.gallery.only=<part of a name>,... takes only those. Never shipped.
+ */
+public final class DevCreatures {
+    /** What the camera is asked to take; it sets this back to null when it has. */
+    static volatile String want;
+    static volatile int patience;
+    static volatile boolean over;
+    /** A state the client alone is to see in the middle of the stage. */
+    static volatile BlockState clientState;
+    /** What the client is to do by itself just before the picture is taken. */
+    static volatile Runnable clientDo;
+    static volatile BlockPos stageAt;
+    private static final int Y = 150;
+    private static final List<View> VIEWS = new ArrayList<>();
+    private static ServerPlayerEntity viewer;
+    private static int t = -1, at, settle;
+    private static Entity shown;
+
+    private DevCreatures() {
+    }
+
+    private record View(String name, Runnable set, int settle) {
+    }
+
+    public static void init(String mode) {
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (viewer == null) {
+                viewer = handler.player;
+                t = 0;
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server, mode));
+    }
+
+    private static void tick(MinecraftServer server, String mode) {
+        if (viewer == null || t < 0) {
+            return;
+        }
+        t++;
+        ServerWorld w = server.getOverworld();
+        if (t == 20) {
+            stage(server, w);
+            switch (mode) {
+                case "blocks" -> blocks(w);
+                case "screens" -> screens(w);
+                default -> creatures(w);
+            }
+            String only = System.getProperty("dreamrift.gallery.only", "");
+            if (!only.isEmpty()) {
+                VIEWS.removeIf(v -> java.util.Arrays.stream(only.split(",")).noneMatch(v.name::contains));
+            }
+            at = Integer.getInteger("dreamrift.gallery.from", 0) - 1;
+            Dreamrift.LOG.info("GALLERY of " + VIEWS.size() + " views");
+        }
+        if (t < 60 || want != null || --settle > 0) {
+            return;
+        }
+        if (++at >= VIEWS.size()) {
+            Dreamrift.LOG.info("GALLERY DONE");
+            t = -1;
+            over = true;
+            return;
+        }
+        View v = VIEWS.get(at);
+        Dreamrift.LOG.info("GALLERY view " + at + " " + v.name);
+        v.set.run();
+        settle = 2;
+        patience = v.settle;
+        want = v.name;
+        stageAt = new BlockPos(0, Y, 0);
+    }
+
+    private static void stage(MinecraftServer server, ServerWorld w) {
+        w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
+        w.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false, server);
+        w.getGameRules().get(GameRules.RANDOM_TICK_SPEED).set(0, server);
+        w.setWeather(100000, 0, false, false);
+        w.setTimeOfDay(4500L);
+        viewer.changeGameMode(GameMode.SPECTATOR);
+        viewer.teleport(w, 0.5, Y + 2, -6.0, 0.0F, 0.0F);
+        for (int x = -14; x <= 14; x++) {
+            for (int z = -14; z <= 14; z++) {
+                w.setBlockState(new BlockPos(x, Y - 1, z), Blocks.SMOOTH_STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
+    /** The camera: round is the angle from the front of what stands in the middle, up how high over its middle, both in degrees. */
+    private static void camera(ServerWorld w, double midX, double midY, double midZ, double away, double round, double up) {
+        double r = Math.toRadians(round), u = Math.toRadians(up);
+        double cx = midX - Math.sin(r) * Math.cos(u) * away, cz = midZ - Math.cos(r) * Math.cos(u) * away, cy = midY + Math.sin(u) * away;
+        float yaw = (float)Math.toDegrees(Math.atan2(-(midX - cx), midZ - cz)), pitch = (float)up;
+        viewer.teleport(w, cx, cy - viewer.getStandingEyeHeight(), cz, yaw, pitch);
+    }
+
+    private static void set(Entity e, String states) {
+        for (String s : states.isEmpty() ? new String[0] : states.split(";")) {
+            String[] kv = s.split("=");
+            for (Class<?> c = e.getClass(); c != null; c = c.getSuperclass()) {
+                try {
+                    Field f = c.getDeclaredField(kv[0]);
+                    f.setAccessible(true);
+                    @SuppressWarnings("unchecked") TrackedData<Object> data = (TrackedData<Object>)f.get(null);
+                    Object now = e.getDataTracker().get(data);
+                    e.getDataTracker().set(data, now instanceof Boolean ? (Object)Boolean.valueOf(kv[1]) : now instanceof Byte ? (Object)Byte.valueOf(kv[1]) : now instanceof Float ? (Object)Float.valueOf(kv[1])
+                        : (Object)Integer.valueOf(kv[1]));
+                    break;
+                } catch (NoSuchFieldException none) {
+                    // it may be a field of the class it is made from
+                } catch (Exception wrong) {
+                    Dreamrift.LOG.error("GALLERY could not set " + s + " of " + e, wrong);
+                }
+            }
+        }
+    }
+
+    private static void one(ServerWorld w, String name, EntityType<?> type, String states, double round, double up, double near, boolean night) {
+        VIEWS.add(new View(name, () -> {
+            w.setTimeOfDay(night ? 18000L : 4500L);
+            for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
+                e.discard();
+            }
+            Entity e = type.create(w);
+            shown = e;
+            double h = e.getHeight();
+            e.refreshPositionAndAngles(0.5, Y + (e instanceof com.windykindy49.dreamrift.entity.SkyWhaleEntity ? 6 : e instanceof com.windykindy49.dreamrift.entity.DreamMothEntity ? 1 : 0), 0.5, 180.0F, 0.0F);
+            e.setNoGravity(true);
+            if (e instanceof MobEntity m) {
+                m.setAiDisabled(true);
+                m.setPersistent();
+                m.bodyYaw = m.prevBodyYaw = 180.0F;
+                m.headYaw = m.prevHeadYaw = 180.0F;
+            }
+            set(e, states);
+            if (e instanceof com.windykindy49.dreamrift.entity.SkyWhaleEntity whale) {
+                // lying by its bank: it leaves when the time comes round, and that is not now
+                BlockPos bank = new BlockPos(0, Y + 7, 0);
+                whale.setRoute(bank, bank.add(0, 0, -200), w.getTime() - com.windykindy49.dreamrift.entity.SkyWhaleEntity.DOCK + 45L);
+            }
+            w.spawnEntity(e);
+            double size = Math.max(h, e.getWidth() * 1.1);
+            camera(w, 0.5, e.getY() + h * 0.5, 0.5, (size * 1.05 + 0.7) * near, round, up);
+        }, 14));
+    }
+
+    /** The face from near by, a little from the side, at the height of the eyes. */
+    private static void face(ServerWorld w, String name, EntityType<?> type, String states) {
+        one(w, name, type, states, -24.0, 4.0, 1.0, false);
+        View plain = VIEWS.remove(VIEWS.size() - 1);
+        VIEWS.add(new View(name, () -> {
+            plain.set.run();
+            camera(w, 0.5, shown.getEyeY(), 0.5, Math.max(1.1, shown.getWidth() * 1.25 + 0.6), -24.0, 4.0);
+        }, plain.settle));
+    }
+
+    private static void creatures(ServerWorld w) {
+        Object[][] who = {
+            {"sandman", ModEntities.SANDMAN, "", 1.0}, {"sleepwalker", ModEntities.SLEEPWALKER, "", 1.0}, {"sleepwalker_awake", ModEntities.SLEEPWALKER, "AWAKE=true", 1.0},
+            {"first_dreamer", ModEntities.FIRST_DREAMER, "", 1.0}, {"uninvited", ModEntities.UNINVITED, "", 1.0}, {"crypt_guard", ModEntities.CRYPT_GUARD, "", 1.0},
+            {"crypt_guard_kneeling", ModEntities.CRYPT_GUARD, "KNEELING=true", 1.0}, {"woven_guardian", ModEntities.WOVEN_GUARDIAN, "", 1.0}, {"woven_guardian_roused", ModEntities.WOVEN_GUARDIAN, "ROUSED=true", 1.0},
+            {"passerby", ModEntities.PASSERBY, "", 1.0}, {"rag_guardian", ModEntities.RAG_GUARDIAN, "", 1.0}, {"dream_moth", ModEntities.DREAM_MOTH, "", 1.2}, {"drowser", ModEntities.DROWSER, "", 1.0},
+            {"companion_calf", ModEntities.COMPANION, "KIND=1", 0.9}, {"companion_sheep", ModEntities.COMPANION, "KIND=2", 1.2}, {"companion_nightmare", ModEntities.COMPANION, "KIND=3", 1.2},
+            {"companion_firefly", ModEntities.COMPANION, "KIND=0", 1.2}, {"dream_firefly", ModEntities.DREAM_FIREFLY, "", 1.2},
+            {"raft", ModEntities.RAFT, "", 1.0}, {"sky_whale", ModEntities.SKY_WHALE, "", 1.1}, {"sleepless", ModEntities.SLEEPLESS, "", 1.0}, {"nightmare", ModEntities.NIGHTMARE, "", 1.0},
+            {"night_terror", ModEntities.NIGHT_TERROR, "VEILED=false", 1.35}, {"night_terror_veiled", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "VEILED=false;STATE=4", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
+            {"great_nightmare", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 2.2}, {"dream_eater", ModEntities.DREAM_EATER, "STATE=1", 2.3}, {"shade", ModEntities.SHADE, "", 1.0},
+            {"rift", ModEntities.RIFT, "", 1.0}};
+        for (Object[] c : who) {
+            one(w, "a_" + c[0] + "_1", (EntityType<?>)c[1], (String)c[2], 32.0, 10.0, (Double)c[3], false);
+            one(w, "a_" + c[0] + "_2", (EntityType<?>)c[1], (String)c[2], 212.0, 14.0, (Double)c[3], false);
+        }
+        one(w, "a_dream_eater_side", ModEntities.DREAM_EATER, "STATE=1", 80.0, 4.0, 2.0, false);
+        one(w, "a_dream_eater_side2", ModEntities.DREAM_EATER, "STATE=1", -80.0, 4.0, 2.0, false);
+        one(w, "a_sky_whale_top", ModEntities.SKY_WHALE, "", 50.0, 40.0, 1.2, false);
+        for (Object[] c : who) {
+            String n = (String)c[0];
+            face(w, "h_" + n, (EntityType<?>)c[1], (String)c[2]);
+            if (List.of("sleepwalker", "sleepwalker_awake", "crypt_guard", "woven_guardian_roused", "drowser", "sleepless", "nightmare", "night_terror", "terror_shadow", "wandering_nightmare", "great_nightmare",
+                "dream_eater", "companion_nightmare", "companion_firefly", "dream_firefly", "sky_whale").contains(n)) {
+                one(w, "n_" + n, (EntityType<?>)c[1], (String)c[2], -32.0, 8.0, (Double)c[3], true);
+            }
+        }
+    }
+
+    private static void block(ServerWorld w, String name, BlockState s, BlockState beside, BlockPos off, Runnable after, int settle) {
+        VIEWS.add(new View(name, () -> {
+            w.setTimeOfDay(4500L);
+            for (BlockPos p : BlockPos.iterate(-3, Y, -3, 3, Y + 4, 3)) {
+                w.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            }
+            for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
+                e.discard();
+            }
+            BlockPos at = new BlockPos(0, Y, 0);
+            if (beside != null) {
+                w.setBlockState(at.add(off), beside, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+            w.setBlockState(at, s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            if (after != null) {
+                after.run();
+            }
+            camera(w, 0.5, Y + 0.5, 0.5, 1.95, -28.0, 24.0);
+        }, settle));
+    }
+
+    private static void blocks(ServerWorld w) {
+        for (Block b : Registries.BLOCK) {
+            String id = Registries.BLOCK.getId(b).getPath();
+            if (!Registries.BLOCK.getId(b).getNamespace().equals("dreamrift")) {
+                continue;
+            }
+            // every state that has a form of its own, but of the ways a block may face only one
+            List<BlockState> states = new ArrayList<>();
+            for (BlockState s : b.getStateManager().getStates()) {
+                boolean plain = true;
+                for (Property<?> p : s.getProperties()) {
+                    String n = p.getName();
+                    plain &= n.equals("facing") ? s.get(p).toString().equals("north") : !n.equals("waterlogged") && !n.equals("powered") && !n.equals("persistent") && !n.equals("distance") && !n.equals("axis")
+                        || s.get(p).equals(b.getDefaultState().get(p));
+                }
+                if (plain && states.size() < 6) {
+                    states.add(s);
+                }
+            }
+            for (int i = 0; i < states.size(); i++) {
+                block(w, "b_" + id + "_" + i, states.get(i), null, BlockPos.ORIGIN, null, 9);
+            }
+        }
+        // the stations at work: the server would say they stand idle, so the client alone is told
+        Block[] at = {ModBlocks.SPINNING_WHEEL, ModBlocks.DREAM_LOOM, ModBlocks.DREAM_STILL, ModBlocks.DREAMER_WORKBENCH};
+        for (Block b : at) {
+            for (int k = 0; k < 4; k++) {
+                BlockState idle = b.getDefaultState();
+                block(w, "c_" + Registries.BLOCK.getId(b).getPath() + "_works_" + k, idle, null, BlockPos.ORIGIN,
+                    () -> clientState = idle.with(com.windykindy49.dreamrift.station.StationBlock.WORKING, true), 14 + k * 5);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ what is seen on screens: the stations, the forge, the book
+    private static void screen(String name, Runnable open, Runnable client) {
+        VIEWS.add(new View(name, () -> {
+            viewer.closeHandledScreen();
+            open.run();
+            clientDo = client;
+        }, 16));
+    }
+
+    private static void station(ServerWorld w, String name, Block block, net.minecraft.item.ItemStack... in) {
+        screen("s_" + name, () -> {
+            BlockPos at = new BlockPos(0, Y, 0);
+            w.setBlockState(at, Blocks.AIR.getDefaultState());
+            w.setBlockState(at, block.getDefaultState());
+            viewer.changeGameMode(GameMode.CREATIVE);
+            viewer.teleport(w, 0.5, Y, -2.0, 0.0F, 20.0F);
+            if (w.getBlockEntity(at) instanceof net.minecraft.inventory.Inventory inv) {
+                for (int i = 0; i < in.length; i++) {
+                    inv.setStack(i, in[i]);
+                }
+            }
+            if (w.getBlockEntity(at) instanceof net.minecraft.screen.NamedScreenHandlerFactory f) {
+                viewer.openHandledScreen(f);
+            }
+        }, null);
+    }
+
+    private static void book(String name, String chapter, int spread) {
+        screen("k_" + name, () -> {
+            com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
+            for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                d.known.add(entry.startsWith("page_") ? "story." + entry.substring(5) : "entry." + entry);
+            }
+            com.windykindy49.dreamrift.core.Sonnik.open(viewer);
+        }, () -> {
+            if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                if (chapter == null) {
+                    b.showSection(null);
+                    Dreamrift.LOG.info("GALLERY book: " + b.survey());
+                } else if (chapter.startsWith("#")) {
+                    b.showSection(chapter.substring(1));
+                } else if (chapter.equals("*")) {
+                    b.showSky(spread);
+                } else {
+                    b.show(chapter, spread);
+                }
+            }
+        });
+    }
+
+    private static void client(String name, java.util.function.Supplier<net.minecraft.client.gui.screen.Screen> made) {
+        screen(name, () -> { }, () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(made.get()));
+    }
+
+    /** Every thing of the mod as it lies in a chest, and those that are worn or held on a figure of wood. */
+    private static void things(ServerWorld w) {
+        List<net.minecraft.item.Item> all = new ArrayList<>();
+        for (net.minecraft.item.Item item : Registries.ITEM) {
+            if (Registries.ITEM.getId(item).getNamespace().equals("dreamrift")) {
+                all.add(item);
+            }
+        }
+        for (int from = 0, n = 0; from < all.size(); from += 54, n++) {
+            net.minecraft.inventory.SimpleInventory chest = new net.minecraft.inventory.SimpleInventory(54);
+            for (int i = 0; i < 54 && from + i < all.size(); i++) {
+                chest.setStack(i, new net.minecraft.item.ItemStack(all.get(from + i)));
+            }
+            int page = n;
+            screen("i_" + n, () -> viewer.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+                (id, pockets, player) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pockets, chest), net.minecraft.text.Text.literal("Dreamrift " + (page + 1)))), null);
+        }
+        for (net.minecraft.item.Item item : all) {
+            // (what an earlier showing left on the stage goes with the first of these)
+            net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(item);
+            boolean worn = item instanceof net.minecraft.item.ArmorItem;
+            boolean held = !worn && !(item instanceof net.minecraft.item.BlockItem) && item.getMaxCount() == 1;
+            if (!worn && !held) {
+                continue;
+            }
+            for (int round : worn ? new int[]{25, 205} : new int[]{-50}) {
+                VIEWS.add(new View("w_" + Registries.ITEM.getId(item).getPath() + (worn ? round < 90 ? "_1" : "_2" : ""), () -> {
+                    viewer.closeHandledScreen();
+                    viewer.changeGameMode(GameMode.SPECTATOR);
+                    w.setBlockState(new BlockPos(0, Y, 0), Blocks.AIR.getDefaultState());
+                    for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
+                        e.discard();
+                    }
+                    net.minecraft.entity.decoration.ArmorStandEntity figure = new net.minecraft.entity.decoration.ArmorStandEntity(w, 0.5, Y, 0.5);
+                    net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+                    nbt.putBoolean("ShowArms", true);
+                    nbt.putBoolean("NoBasePlate", true);
+                    figure.readCustomDataFromNbt(nbt);
+                    figure.setYaw(180.0F);
+                    figure.setBodyYaw(180.0F);
+                    figure.setHeadYaw(180.0F);
+                    if (held) {
+                        figure.setRightArmRotation(new net.minecraft.util.math.EulerAngle(-35.0F, 0.0F, 0.0F));
+                    }
+                    figure.equipStack(worn ? ((net.minecraft.item.ArmorItem)item).getSlotType() : net.minecraft.entity.EquipmentSlot.MAINHAND, stack.copy());
+                    w.spawnEntity(figure);
+                    shown = figure;
+                    camera(w, 0.5, Y + (held ? 0.9 : 1.05), 0.5, held ? 2.0 : 2.7, round, 8);
+                }, 10));
+            }
+        }
+    }
+
+    private static void screens(ServerWorld w) {
+        net.minecraft.item.Item dream = com.windykindy49.dreamrift.registry.ModItems.DREAM;
+        station(w, "wheel", ModBlocks.SPINNING_WHEEL, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.TANGLED_THREAD, 3), new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "still", ModBlocks.DREAM_STILL, new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "loom", ModBlocks.DREAM_LOOM, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM_THREAD, 8));
+        station(w, "workbench", ModBlocks.DREAMER_WORKBENCH, new net.minecraft.item.ItemStack(dream, 5));
+        station(w, "forge", ModBlocks.ONIRIC_FORGE);
+        book("index", null, 0);
+        for (String c : DevGallery.SECTIONS) {
+            book("cat_" + c, "#" + c, 0);
+        }
+        book("sky", "*", 7);
+        client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
+        client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
+        things(w);
+        // where the short notes on things stand: the last leaves of the chapters that have them, and the longest chapters
+        for (String c : System.getProperty("dreamrift.gallery.chapters", "moth,vials,thread,essence,mobile,bedside,nightmare,terror,loom,forge,plane,eater,companions").split(",")) {
+            for (int k = 0; k < 3; k++) {
+                book(c + "_" + k, c, k);
+            }
+        }
+    }
+}
