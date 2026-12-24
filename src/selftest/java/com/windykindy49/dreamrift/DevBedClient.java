@@ -100,6 +100,7 @@ final class DevBedClient {
             }
             case "inventory" -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
             case "close" -> client.setScreen(null);
+            case "quiet" -> client.inGameHud.getChatHud().clear(false);
             // the book, which the server has opened: a chapter and which two pages of it; or the list of a section
             case "page" -> {
                 if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {

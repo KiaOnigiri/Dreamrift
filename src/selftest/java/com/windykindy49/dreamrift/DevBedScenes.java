@@ -94,7 +94,7 @@ final class DevBedScenes {
     static int run(String name, String[] w, ServerPlayerEntity viewer, List<Entity> made) {
         ServerWorld world = viewer.getServerWorld();
         int plot = Rooms.plotAt(viewer.getX());
-        BlockPos o = w.length <= 4 ? viewer.getBlockPos() : Rooms.is(world) ? Rooms.pos(plot, Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]))
+        BlockPos o = w.length <= 4 || name.equals("said") ? viewer.getBlockPos() : Rooms.is(world) ? Rooms.pos(plot, Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]))
             : new BlockPos(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]));
         switch (name) {
             case "fort" -> {
