@@ -653,6 +653,7 @@ public final class Morning {
 
     /** The first thing in every true waking: what was put by is given back, and the false morning, if there was one, is taken down. */
     public static void onFinish(ServerPlayerEntity player, Dreamer d) {
+        Lucid.over(player);
         NbtCompound data = WakingData.peek(d);
         if (data.contains("stash", NbtElement.COMPOUND_TYPE)) {
             player.closeHandledScreen();

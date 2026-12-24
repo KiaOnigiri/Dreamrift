@@ -875,7 +875,11 @@ public final class DevWakingShots {
                 SleepManager.fallAsleep(p, false);
             });
             settled(40);
-            server("the moment", 12, p -> Lucid.ask(p));
+            server("the moment", 9, p -> Lucid.ask(p));
+            step("looks aside", c -> {
+                c.player.setYaw(c.player.getYaw() + 125.0F);
+                c.player.setPitch(6.0F);
+            }, null, 0, 4, "sign_" + fear + "_aside");
             for (int k = 0; k < 2; k++) {
                 int n = k;
                 step("looks at the sign", c -> {

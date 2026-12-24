@@ -159,6 +159,11 @@ public final class Lucid {
         player.getServerWorld().playSound(null, player.getBlockPos(), WakingThings.LUCID, SoundCategory.PLAYERS, 0.9F, 1.0F);
     }
 
+    /** One wakes: a moment of a dream does not outlast it. */
+    static void over(ServerPlayerEntity player) {
+        STILL.removeIf(s -> s.who.equals(player.getUuid()));
+    }
+
     static void tick(MinecraftServer server) {
         if (!STILL.isEmpty()) {
             STILL.removeIf(s -> {
