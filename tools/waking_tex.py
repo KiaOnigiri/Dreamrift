@@ -88,9 +88,9 @@ def coin_faces():
 
 @pic('item/waking_coin')
 def coin_item():
-    """Half turned to one who looks at it and standing on its edge: the sun on its face, and behind it the ribbed rim."""
+    """Half turned to one who looks at it and standing on its edge: the sun on its face, and behind it a little of the ribbed rim."""
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    cx, cy, rx, ry, thick = 6.6, 8.0, 4.9, 6.4, 2.4
+    cx, cy, rx, ry, thick = 6.9, 8.0, 5.1, 6.1, 1.5
     def on(x, y, shift, grow=0.0):
         return ((x + 0.5 - cx - shift) / (rx + grow)) ** 2 + ((y + 0.5 - cy) / (ry + grow)) ** 2 <= 1.0
     body = set()
@@ -98,14 +98,20 @@ def coin_item():
         for x in range(16):
             if any(on(x, y, k * thick / 6) for k in range(7)):
                 body.add((x, y))
-    motif = {(6, 4): 7, (6, 11): 6, (3, 7): 7, (3, 8): 7, (9, 7): 6, (9, 8): 6, (4, 5): 7, (8, 5): 6, (4, 10): 6, (8, 10): 6,
-             (6, 6): 7, (5, 7): 8, (6, 7): 8, (7, 7): 7, (5, 8): 8, (6, 8): 7, (7, 8): 7, (6, 9): 7}
+    sun = ('...7...',
+           '.7.7.6.',
+           '..888..',
+           '7788876',
+           '..887..',
+           '.6.7.6.',
+           '...6...')
+    motif = {(3 + i, 4 + j): int(c) for j, row in enumerate(sun) for i, c in enumerate(row) if c != '.'}
     for (x, y) in body:
         if on(x, y, 0):
             dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
             light = -(dx * 0.5 + dy * 0.8)
             edge = not on(x, y, 0, -1.05)
-            t = motif.get((x, y), 5.7 + light * 2.0 if edge else 3.05 + light * 0.9)
+            t = motif.get((x, y), 5.7 + light * 2.0 if edge else 2.7 + light * 0.9)
         else:
             t = (4 if y % 2 else 2) - (1 if y > 10 else 0) + (1 if y < 5 else 0)
         img.putpixel((x, y), SILVER[max(0, min(8, int(round(t))))])
