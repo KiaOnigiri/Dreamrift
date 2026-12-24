@@ -1163,5 +1163,68 @@
     "sounds": [
       "dreamrift:guardian_falls"
     ]
+  },
+  "waking.stitch": {
+    "subtitle": "subtitles.dreamrift.waking.stitch",
+    "sounds": [
+      "dreamrift:waking/stitch1",
+      "dreamrift:waking/stitch2"
+    ]
+  },
+  "waking.seams": {
+    "subtitle": "subtitles.dreamrift.waking.seams",
+    "sounds": [
+      "dreamrift:waking/seams"
+    ]
+  },
+  "waking.rooster": {
+    "subtitle": "subtitles.dreamrift.waking.rooster",
+    "sounds": [
+      "dreamrift:waking/rooster1",
+      "dreamrift:waking/rooster2"
+    ]
+  },
+  "waking.check": {
+    "subtitle": "subtitles.dreamrift.waking.check",
+    "sounds": [
+      "dreamrift:waking/check"
+    ]
+  },
+  "waking.lucid": {
+    "subtitle": "subtitles.dreamrift.waking.lucid",
+    "sounds": [
+      "dreamrift:waking/lucid"
+    ]
+  },
+  "waking.lucid_end": {
+    "subtitle": "subtitles.dreamrift.waking.lucid_end",
+    "sounds": [
+      "dreamrift:waking/lucid_end"
+    ]
+  },
+  "item.waking_coin.toss": {
+    "subtitle": "subtitles.dreamrift.item.waking_coin.toss",
+    "sounds": [
+      "dreamrift:waking/coin_toss"
+    ]
+  },
+  "item.waking_coin.fall": {
+    "subtitle": "subtitles.dreamrift.item.waking_coin.fall",
+    "sounds": [
+      "dreamrift:waking/coin_fall1",
+      "dreamrift:waking/coin_fall2"
+    ]
+  },
+  "item.waking_coin.edge": {
+    "subtitle": "subtitles.dreamrift.item.waking_coin.edge",
+    "sounds": [
+      "dreamrift:waking/coin_edge"
+    ]
+  },
+  "item.waking_coin.pillow": {
+    "subtitle": "subtitles.dreamrift.item.waking_coin.pillow",
+    "sounds": [
+      "dreamrift:waking/coin_pillow"
+    ]
   }
 }

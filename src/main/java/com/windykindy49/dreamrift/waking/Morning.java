@@ -1,0 +1,501 @@
+package com.windykindy49.dreamrift.waking;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.block.SleepBlocks;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Nightmares;
+import com.windykindy49.dreamrift.core.Onirite;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Trials;
+import com.windykindy49.dreamrift.forge.ForgeEffects;
+import com.windykindy49.dreamrift.item.DreamVialItem;
+import com.windykindy49.dreamrift.net.Net;
+import com.windykindy49.dreamrift.registry.ModItems;
+import com.windykindy49.dreamrift.registry.ModSounds;
+import com.windykindy49.dreamrift.registry.ModTags;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
+
+/**
+ * One false morning. It begins when a dreamer falls asleep in the bed that has the coin under its pillow: the home is looked over and laid out
+ * anew in a world of its own while they dream. When they would wake by their own will they come to there and not here, and nobody says so. Their
+ * body goes on sleeping in the waking world, with all that is theirs put by. A blow to the body, a bell, leaving the game: any of these wakes one in
+ * earnest at once, as it always does.
+ *
+ * How it ends: one sees through it, and it comes apart at the seams; or one lies down again and gives it up; or the day goes out by itself; or one
+ * dies in it. In each case the true waking follows, and it is the same waking it would have been.
+ */
+public final class Morning {
+    static final int LOOKING = 0, READY = 1, RISEN = 2, OVER = 3;
+    /** How far about the bed the home is laid out anew, in chunks, if the server shows as far. */
+    public static int RADIUS = 10;
+    /** How long a false morning lasts if nobody sees through it, in ticks. */
+    public static int LASTS = 9600;
+    /** How many false mornings one night can have. */
+    public static int PER_NIGHT = 2;
+    /** One time in so many the second follows straight on the first that was seen through. */
+    public static int SECOND_ONE_IN = 2;
+    /** How long the light takes to go out of a morning that was not seen through, in ticks. */
+    static final int DUSK = 240;
+    /** So many chunks about the bed are laid out before the dreamer comes, and so many chunks are looked at in one tick. */
+    static final int LAID_READY = 4, LOOKS = 24;
+
+    private static final Map<UUID, Morning> ALL = new LinkedHashMap<>();
+    /** For checks: which kind of morning comes next, whatever has been seen through; and the number all choices are made by. */
+    static int forcedKind;
+    static long forcedSeed;
+
+    public final UUID owner;
+    final HomeShot shot;
+    /** The name of the dreamer, for a dream to get wrong. */
+    final String name;
+    final int kind, tonight;
+    final java.util.Random random;
+    /** What the dreamer has noticed on other mornings, and how many of those they have seen through. */
+    final List<String> seenBefore;
+    final int stage;
+    Scene scene;
+    Home home;
+    int state = LOOKING, ticks;
+    /** The time of day this morning begins at. */
+    long began;
+    private SleepManager.Wake reason = SleepManager.Wake.SELF;
+    /** The second morning of the night, made ready while the first goes on. */
+    private Morning next;
+    final List<Odd> odd = new ArrayList<>();
+    /** What is changed in those who live by the house before they come into the dream, by who they are in the waking world. */
+    private final Map<UUID, List<java.util.function.Consumer<NbtCompound>>> changed = new java.util.HashMap<>();
+    /** Who each of them is in the dream. */
+    final Map<UUID, UUID> folk = new java.util.HashMap<>();
+    Vec3d stood = Vec3d.ZERO;
+    /** For how long the dreamer has not taken a step. */
+    int still;
+    /** The check one has learnt in this morning: one a morning. */
+    String learnt;
+
+    private Morning(UUID owner, String name, HomeShot shot, int kind, int tonight, long seed, Dreamer d) {
+        this.owner = owner;
+        this.name = name;
+        this.shot = shot;
+        this.kind = kind;
+        this.tonight = tonight;
+        this.random = new java.util.Random(seed);
+        this.seenBefore = WakingData.words(d, "oddities");
+        this.stage = WakingData.stage(d);
+    }
+
+    /** The morning this player is in, or will be in; null if none is meant for them. */
+    public static Morning of(UUID player) {
+        return ALL.get(player);
+    }
+
+    /** The morning this player stands in at this moment, their own or a friend's. */
+    static Morning in(ServerPlayerEntity player) {
+        if (!WakingWorld.is(player.getWorld())) {
+            return null;
+        }
+        Morning own = ALL.get(player.getUuid());
+        return own != null && own.state == RISEN ? own : null;
+    }
+
+    static List<Morning> all() {
+        return new ArrayList<>(ALL.values());
+    }
+
+    // ------------------------------------------------------------------------------------------------ before it
+
+    /** A home a false morning can be made of: under the common sky, where beds are for sleeping. */
+    static boolean fits(ServerWorld world) {
+        return world != null && world.getDimension().bedWorks() && world.getDimension().hasSkyLight() && !world.getDimension().hasCeiling()
+            && world.getDimension().effects().equals(net.minecraft.world.dimension.DimensionTypes.OVERWORLD_ID);
+    }
+
+    /** Somebody has fallen asleep. If the coin is under this pillow, their home begins to be laid out for the morning. */
+    public static void onSleep(ServerPlayerEntity player, Dreamer d) {
+        MinecraftServer server = player.getServer();
+        drop(server, player.getUuid());
+        BlockPos bed = BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ);
+        if (!Waking.open(d) || !d.viaBed || WakingData.coin(d) != WakingData.UNDER || !bed.equals(WakingData.coinBed(d)) || !d.bodyWorld.equals(WakingData.coinWorld(d))) {
+            return;
+        }
+        ServerWorld from = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(d.bodyWorld))), into = WakingWorld.world(server);
+        int kind = forcedKind > 0 ? forcedKind : WakingData.stage(d) + 1;
+        if (into == null || !fits(from) || kind > Waking.MORNINGS) {
+            return;
+        }
+        int radius = Math.min(RADIUS, Math.max(2, server.getPlayerManager().getViewDistance()));
+        HomeShot shot = new HomeShot(player.getUuid(), from, into, bed, radius, place(into, bed, radius), at -> Waking.mayLookInto(server, d, bed, at));
+        ALL.put(player.getUuid(), new Morning(player.getUuid(), player.getGameProfile().getName(), shot, kind, 1, forcedSeed != 0L ? forcedSeed : player.getUuid().getMostSignificantBits() ^ d.sleepStart * 31L, d));
+    }
+
+    /** Where in the world of false mornings there is room for this home: on its own spot, or, if something is left there of another, aside from it. */
+    private static int place(ServerWorld into, BlockPos bed, int radius) {
+        for (int k = 0; k < 64; k++) {
+            int shift = (k % 2 == 0 ? k / 2 : -(k + 1) / 2) * WakingWorld.APART;
+            ChunkPos middle = new ChunkPos(bed.add(shift, 0, 0));
+            boolean free = WakingWorld.clear(into, middle, radius);
+            for (Morning m : ALL.values()) {
+                for (Morning one = m; one != null; one = one.next) {
+                    ChunkPos other = new ChunkPos(one.shot.dreamt(one.shot.bed));
+                    free &= Math.abs(other.x - middle.x) > radius + one.shot.radius + 12 || Math.abs(other.z - middle.z) > radius + one.shot.radius + 12;
+                }
+            }
+            if (free) {
+                return shift;
+            }
+        }
+        return 64 * WakingWorld.APART;
+    }
+
+    private ServerWorld from(MinecraftServer server) {
+        return server.getWorld(this.shot.from);
+    }
+
+    /** The home has been looked over: what is wrong with this morning is settled, and the ground of it is laid. */
+    private void prepare(MinecraftServer server) {
+        long t = System.nanoTime();
+        this.home = Home.read(this.shot);
+        this.scene = switch (this.kind) {
+            default -> new PlainMorning();
+        };
+        this.scene.bake(this);
+        this.shot.lay(WakingWorld.world(server), LAID_READY);
+        this.state = READY;
+        Dreamrift.LOG.debug("A false morning of kind {} is laid out in {} ms", this.kind, (System.nanoTime() - t) / 1000000L);
+    }
+
+    static void tick(MinecraftServer server) {
+        for (Morning m : all()) {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(m.owner);
+            if (player == null || !SleepManager.isAsleep(player)) {
+                drop(server, m.owner);
+                continue;
+            }
+            try {
+                if (m.state == LOOKING && m.shot.look(m.from(server), LOOKS)) {
+                    m.prepare(server);
+                } else if (m.state == RISEN) {
+                    m.live(server, player);
+                }
+            } catch (RuntimeException e) {
+                // whatever goes wrong in a dream, the dreamer wakes from it with all that is theirs
+                Dreamrift.LOG.error("A false morning came apart by itself", e);
+                if (m.state == RISEN) {
+                    m.leave(player);
+                } else {
+                    drop(server, m.owner);
+                }
+            }
+        }
+    }
+
+    /** A chunk of the waking world is being put away. */
+    static void leaves(ServerWorld world, net.minecraft.world.chunk.WorldChunk chunk) {
+        for (Morning m : ALL.values()) {
+            if (m.state == READY && m.shot.from == world.getRegistryKey()) {
+                m.shot.leaves(chunk);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ into it
+
+    /** Called where a dreamer is about to wake. True if they have come to somewhere else instead. */
+    public static boolean instead(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
+        Morning m = ALL.get(player.getUuid());
+        if (m == null || m.state != READY || !reason.own || !Waking.open(d) || WakingWorld.is(player.getWorld())
+            || d.terror != null || Trials.running(d) || d.guestOf != null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        m.reason = reason;
+        m.rise(player, d, true);
+        return true;
+    }
+
+    /** What a dreamer has on them when they wake: copies of what lies by the bed, and of what comes with them out of the dream. */
+    private static void pockets(ServerPlayerEntity player, Dreamer d, NbtCompound stash) {
+        List<ItemStack> crossing = new ArrayList<>();
+        net.minecraft.entity.player.PlayerInventory dreamt = new net.minecraft.entity.player.PlayerInventory(player);
+        dreamt.readNbt(stash.getList("inventory", NbtElement.COMPOUND_TYPE).copy());
+        for (int i = 0; i < dreamt.size(); i++) {
+            ItemStack stack = dreamt.getStack(i).copy();
+            if (!stack.isEmpty() && !stack.isOf(ModItems.DREAM) && (stack.isIn(ModTags.CROSSES_LAYERS) || stack.isIn(ModTags.PASSES_TO_WAKING) || ForgeEffects.found(stack) || Onirite.carries(player, stack))) {
+                if (stack.getItem() instanceof DreamVialItem) {
+                    DreamVialItem.endSleep(stack, false, false);
+                }
+                crossing.add(stack);
+            }
+        }
+        player.getInventory().clear();
+        player.getInventory().readNbt(d.realInventory.copy());
+        for (ItemStack stack : crossing) {
+            if (!player.getInventory().insertStack(stack)) {
+                player.dropItem(stack, false);
+            }
+        }
+    }
+
+    private void rise(ServerPlayerEntity player, Dreamer d, boolean first) {
+        MinecraftServer server = player.getServer();
+        ServerWorld into = WakingWorld.world(server);
+        this.shot.freshen(this.from(server), into);
+        NbtCompound data = WakingData.of(d);
+        // whatever is half done with the hands is put back into the pockets first, or it would go along
+        player.closeHandledScreen();
+        if (first) {
+            data.put("stash", Stash.take(player));
+            // a bad dream one wakes from is a bad dream left, whatever one wakes into
+            String nightmare = d.nightmare;
+            Nightmares.end(player, d);
+            d.nightmare = nightmare;
+        }
+        BlockPos bed = this.shot.dreamt(this.shot.bed);
+        into.getChunk(bed.getX() >> 4, bed.getZ() >> 4);
+        BlockState lies = into.getBlockState(bed);
+        Vec3d at = Vec3d.ofBottomCenter(bed).add(0.0, 0.5625, 0.0);
+        if (lies.getBlock() instanceof BedBlock) {
+            at = BedBlock.findWakeUpPosition(EntityType.PLAYER, into, bed, lies.get(BedBlock.FACING), d.bodyYaw).orElse(at);
+        }
+        this.state = RISEN;
+        this.ticks = 0;
+        this.began = 24000L * (server.getOverworld().getTimeOfDay() / 24000L + 1L);
+        WakingWorld.time = this.began;
+        into.setRainGradient(0.0F);
+        into.setThunderGradient(0.0F);
+        into.getWorldBorder().setCenter(0.0, 0.0);
+        into.getWorldBorder().setSize(5.9999968E7);
+        WakingNet.hold(player);
+        SleepManager.move(player, into, at.x, at.y, at.z, d.bodyYaw, 0.0F);
+        player.fallDistance = 0.0F;
+        player.setVelocity(Vec3d.ZERO);
+        player.velocityModified = true;
+        pockets(player, d, data.getCompound("stash"));
+        player.setHealth(Math.max(1.0F, Math.min(d.realHealth, player.getMaxHealth())));
+        player.getHungerManager().setFoodLevel(d.realFood);
+        player.getHungerManager().setSaturationLevel(d.realSaturation);
+        player.extinguish();
+        this.time(player);
+        player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(into.getWorldBorder()));
+        this.folk.clear();
+        this.shot.folk().forEach((id, n) -> this.come(into, id, n));
+        for (Odd o : this.odd) {
+            for (UUID id : o.home) {
+                if (this.folk.containsKey(id)) {
+                    o.whom.add(this.folk.get(id));
+                }
+            }
+        }
+        Net.nightmare(player, false);
+        Net.dreamState(player, false, false, this.reason);
+        this.scene.begin(this, player);
+        for (Odd o : this.odd) {
+            o.what.begin(this, o, player);
+        }
+        WakingNet.morning(player, this);
+        Checks.tell(player);
+        // under this pillow too there is a coin
+        Coin.put(into, bed, player.getUuid(), true);
+        SleepBlocks.WindChimes.heard(into, player.getBlockPos());
+        into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
+        if (System.getProperty("dreamrift.selftest") != null) {
+            Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos());
+        }
+    }
+
+    /** One of those who live by the house comes into the dream as they were. */
+    private void come(ServerWorld into, UUID id, NbtCompound n) {
+        NbtCompound here = this.shot.here(n);
+        this.changed.getOrDefault(id, List.of()).forEach(change -> change.accept(here));
+        Entity e = EntityType.getEntityFromNbt(here, into).orElse(null);
+        if (e != null) {
+            e.addCommandTag(FOLK);
+            if (into.spawnEntity(e)) {
+                this.folk.put(id, e.getUuid());
+            }
+        }
+    }
+
+    /** Something is different about those this oddity is about, from the moment they come. */
+    void change(Odd odd, java.util.function.Consumer<NbtCompound> change) {
+        for (UUID id : odd.home) {
+            this.changed.computeIfAbsent(id, k -> new ArrayList<>()).add(change);
+        }
+    }
+
+    /** The first of those it is about, if they are there. */
+    Entity who(Odd odd, ServerPlayerEntity p) {
+        return odd.whom.isEmpty() ? null : p.getServerWorld().getEntity(odd.whom.get(0));
+    }
+
+    /** The dreamer has seen what is wrong here. Nothing is said: a stitch shows on it, and a thread sounds, higher for each. */
+    void notice(Odd odd, ServerPlayerEntity player) {
+        if (odd.seen || this.state != RISEN) {
+            return;
+        }
+        odd.seen = true;
+        int n = 0;
+        for (Odd o : this.odd) {
+            n += o.seen ? 1 : 0;
+        }
+        WakingData.add(DreamerState.of(player), "oddities", odd.what.id);
+        WakingNet.stitch(player, this, odd, n);
+        this.scene.noticed(this, odd, player);
+    }
+
+    static final String FOLK = "dreamrift.waking_folk";
+
+    // ------------------------------------------------------------------------------------------------ while it lasts
+
+    /** What time it is in this morning: the day goes at its own pace, and when it goes out it goes fast. */
+    long timeNow() {
+        int dusk = this.ticks - (LASTS - DUSK);
+        long t = this.began + this.ticks;
+        return dusk <= 0 ? t : t + (long)((13800.0 - (LASTS - DUSK)) * MathHelper.clamp(dusk / (double)DUSK, 0.0, 1.0));
+    }
+
+    void time(ServerPlayerEntity player) {
+        player.networkHandler.sendPacket(new WorldTimeUpdateS2CPacket(player.getWorld().getTime(), this.timeNow(), player.getServer().getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)));
+    }
+
+    private void live(MinecraftServer server, ServerPlayerEntity player) {
+        if (!WakingWorld.is(player.getWorld())) {
+            return;
+        }
+        this.ticks++;
+        WakingWorld.time = this.timeNow();
+        if (this.ticks % 20 == 0 || this.ticks > LASTS - DUSK && this.ticks % 2 == 0) {
+            this.time(player);
+        }
+        if (player.getY() < player.getWorld().getBottomY() - 8) {
+            this.leave(player);
+            return;
+        }
+        // the dream has a rim: beyond what was laid out there is nothing to stand on, and one is turned back before that
+        BlockPos home = this.shot.home(player.getBlockPos());
+        double far = (this.shot.radius - 1) * 16.0, dx = player.getX() - this.shot.shift - this.shot.bed.getX(), dz = player.getZ() - this.shot.bed.getZ();
+        if (Math.max(Math.abs(dx), Math.abs(dz)) > far) {
+            player.teleport(player.getServerWorld(), player.getX() - Math.signum(dx) * (Math.abs(dx) > far ? 1.5 : 0.0), player.getY(), player.getZ() - Math.signum(dz) * (Math.abs(dz) > far ? 1.5 : 0.0), player.getYaw(), player.getPitch());
+        }
+        this.still = player.getPos().subtract(this.stood).multiply(1.0, 0.0, 1.0).lengthSquared() < 4.0E-4 ? this.still + 1 : 0;
+        this.stood = player.getPos();
+        for (Odd o : this.odd) {
+            o.what.tick(this, o, player);
+        }
+        Noticing.tick(this, player);
+        this.scene.tick(this, player);
+        if (this.state == RISEN && this.ticks >= LASTS) {
+            this.leave(player);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ out of it
+
+    /** The dreamer has seen through it. */
+    void seenThrough(ServerPlayerEntity player) {
+        if (this.state != RISEN) {
+            return;
+        }
+        Dreamer d = DreamerState.of(player);
+        Waking.seenThrough(player, d, this);
+        WakingNet.seams(player);
+        this.leave(player);
+    }
+
+    /** One comes to for true, wherever one's body is. */
+    void leave(ServerPlayerEntity player) {
+        if (this.state == OVER) {
+            return;
+        }
+        SleepManager.Wake why = this.reason;
+        this.state = OVER;
+        SleepManager.wake(player, why, 0.0F, null);
+    }
+
+    /** The first thing in every true waking: what was put by is given back, and the false morning, if there was one, is taken down. */
+    public static void onFinish(ServerPlayerEntity player, Dreamer d) {
+        NbtCompound data = WakingData.peek(d);
+        if (data.contains("stash", NbtElement.COMPOUND_TYPE)) {
+            player.closeHandledScreen();
+            Stash.give(player, data.getCompound("stash"));
+            data.remove("stash");
+            WakingNet.over(player);
+        }
+        drop(player.getServer(), player.getUuid());
+    }
+
+    /** The last thing in every true waking. */
+    public static void onWake(ServerPlayerEntity player, Dreamer d) {
+        Coin.onWake(player, d);
+        Checks.tell(player);
+    }
+
+    /** Takes down whatever is made ready or stands for this player. */
+    static void drop(MinecraftServer server, UUID owner) {
+        Morning m = ALL.remove(owner);
+        while (m != null) {
+            m.down(server);
+            m = m.next;
+        }
+    }
+
+    private void down(MinecraftServer server) {
+        ServerWorld from = this.from(server), into = WakingWorld.world(server);
+        if (from != null) {
+            this.shot.stop(from);
+        }
+        if (into == null || this.state == LOOKING) {
+            return;
+        }
+        if (this.scene != null) {
+            this.scene.end(this);
+        }
+        this.state = OVER;
+        double wide = (this.shot.radius + 2) * 16.0;
+        BlockPos bed = this.shot.dreamt(this.shot.bed);
+        List<Entity> left = new ArrayList<>();
+        for (Entity e : into.iterateEntities()) {
+            if (!(e instanceof ServerPlayerEntity) && Math.abs(e.getX() - bed.getX()) < wide && Math.abs(e.getZ() - bed.getZ()) < wide) {
+                left.add(e);
+            }
+        }
+        left.forEach(Entity::discard);
+        this.shot.lift(into, LAID_READY);
+    }
+
+    static void stop() {
+        ALL.clear();
+        HomeShot.forget();
+    }
+
+    /** Everything within so far of the dreamer. */
+    static Box about(ServerPlayerEntity player, double reach) {
+        return player.getBoundingBox().expand(reach);
+    }
+}

@@ -309,6 +309,46 @@ public final class DevSelfTest {
         return player;
     }
 
+    /** Only the sittings of a large chapter, without those of the mod itself: a player, a piece of ground kept awake, and to work. */
+    private static void quick(MinecraftServer server) {
+        ow = server.getOverworld();
+        ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
+        ow.getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+        com.windykindy49.dreamrift.plane.Nights.forced = 0;
+        com.windykindy49.dreamrift.plane.Fair.forced = 0;
+        com.windykindy49.dreamrift.plane.Ruins.paused = true;
+        com.windykindy49.dreamrift.core.Invasion.paused = true;
+        com.windykindy49.dreamrift.plane.Bottles.quiet = true;
+        com.windykindy49.dreamrift.core.Inner.forced = 0;
+        for (int cz = -4; cz <= 3; cz++) {
+            for (int cx = -4; cx <= 3; cx++) {
+                ow.setChunkForced(cx, cz, true);
+                com.windykindy49.dreamrift.plane.Plane.world(server).setChunkForced(cx, cz, true);
+            }
+        }
+        for (int cz = -1; cz <= 1; cz++) {
+            for (int cx = -1; cx <= 1; cx++) {
+                ow.getChunk(cx, cz);
+            }
+        }
+        Y = ow.getTopY(Heightmap.Type.WORLD_SURFACE, 0, 0);
+        home = new BlockPos(0, Y, 0);
+        Dreamrift.LOG.info("SELFTEST note: the seed of this world is " + ow.getSeed());
+        after(1, () -> {
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                check("mixin audit", true);
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("audit", e);
+                check("mixin audit", false);
+            }
+            p = fake(server, "Dreamer");
+            p.teleport(ow, 0.5, Y, 0.5, 0.0F, 0.0F);
+        });
+        DevWakingDoor.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        after(5, () -> done = true);
+    }
+
     private static void script(MinecraftServer server) {
         // the number of the world, so that a run that went wrong can be laid again: SEED=<number> test.sh
         Dreamrift.LOG.info("SELFTEST note: world seed " + server.getOverworld().getSeed());
@@ -393,9 +433,9 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 135);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 79);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 35);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 135);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 79);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 35);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
@@ -941,6 +981,7 @@ public final class DevSelfTest {
         if (!skip.contains("5w")) {
             DevSelfTest5w.script(server);
         }
+        DevWakingDoor.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }
@@ -1019,7 +1060,11 @@ public final class DevSelfTest {
             ow.getEntitiesByClass(SleeplessEntity.class, new Box(home).expand(64), e -> true).forEach(Entity::discard);
         }
         if (t == 30) {
-            script(server);
+            if ("waking".equals(System.getProperty("dreamrift.selftest"))) {
+                quick(server);
+            } else {
+                script(server);
+            }
         }
         for (int i = 0; i < STEPS.size(); i++) {
             Step s = STEPS.get(i);

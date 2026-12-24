@@ -1,0 +1,237 @@
+package com.windykindy49.dreamrift.waking;
+
+import static com.windykindy49.dreamrift.DevWakingDoor.after;
+import static com.windykindy49.dreamrift.DevWakingDoor.check;
+import static com.windykindy49.dreamrift.DevWakingDoor.night;
+import static com.windykindy49.dreamrift.DevWakingDoor.note;
+
+import com.windykindy49.dreamrift.DevWakingDoor;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.item.MidnightItems;
+import com.windykindy49.dreamrift.registry.ModItems;
+import java.util.Set;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+
+/** The checks of the chapter of false awakenings. w1: the coin, the way in and out, and that nothing real is ever touched. */
+public final class DevWaking {
+    static ServerPlayerEntity p;
+    static ServerWorld ow;
+    static DevHome home;
+    static java.util.Map<BlockPos, String> print;
+    static String pockets, ender;
+    static int level, broken;
+
+    private DevWaking() {
+    }
+
+    public static void script(MinecraftServer server, Set<String> skip) {
+        if (!skip.contains("w1")) {
+            first(server);
+        }
+    }
+
+    static Dreamer d() {
+        return DreamerState.of(p);
+    }
+
+    private static NbtList before;
+
+    /** Gives the player of the script back what the other sittings count on. */
+    static void end() {
+        if (SleepManager.isAsleep(p)) {
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        }
+        p.getInventory().clear();
+        p.getInventory().readNbt(before);
+        p.setExperienceLevel(0);
+        p.clearStatusEffects();
+        ow.getGameRules().get(net.minecraft.world.GameRules.RANDOM_TICK_SPEED).set(3, p.getServer());
+    }
+
+    static void begin() {
+        p = DevWakingDoor.player();
+        ow = DevWakingDoor.overworld();
+        // nothing grows and nothing spreads while the house is watched for changes
+        ow.getGameRules().get(net.minecraft.world.GameRules.RANDOM_TICK_SPEED).set(0, p.getServer());
+        if (SleepManager.isAsleep(p)) {
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        }
+        before = p.getInventory().writeNbt(new NbtList());
+        p.clearStatusEffects();
+        p.setHealth(20.0F);
+        if (home == null) {
+            home = DevHome.build(ow, new BlockPos(-32, DevWakingDoor.ground(), -34));
+        }
+    }
+
+    /** Night first, and only then to bed: the game lets nobody sleep in the moment the sun is put out. */
+    static void sleep() {
+        after(3, DevWakingDoor::night);
+        after(3, DevWaking::lieDown);
+    }
+
+    static void lieDown() {
+        p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+        p.teleport(ow, home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
+        p.trySleep(home.head);
+    }
+
+    static ActionResult use(net.minecraft.world.World world, BlockPos at) {
+        return UseBlockCallback.EVENT.invoker().interact(p, world, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(at), Direction.UP, at, false));
+    }
+
+    /** Whether the home in the waking world is to the last block and the last thing in a chest what it was. */
+    static boolean untouched() {
+        String changed = home.changed(print);
+        if (!changed.isEmpty()) {
+            note("changed in the waking world: " + changed);
+        }
+        return changed.isEmpty();
+    }
+
+    static String pockets() {
+        return p.getInventory().writeNbt(new NbtList()).toString();
+    }
+
+    static void hand(ItemStack stack) {
+        p.getInventory().selectedSlot = 8;
+        p.getInventory().setStack(8, stack);
+    }
+
+    private static int stone() {
+        return p.getStatHandler().getStat(Stats.MINED.getOrCreateStat(Blocks.OAK_PLANKS));
+    }
+
+    private static void first(MinecraftServer server) {
+        after(5, () -> {
+            begin();
+            d().bump(MidnightItems.WINS, 1);
+            p.getInventory().clear();
+            p.getInventory().insertStack(new ItemStack(Items.DIAMOND, 7));
+            p.getInventory().insertStack(new ItemStack(ModItems.SONNIK));
+            ItemStack vial = new ItemStack(ModItems.DREAM_VIAL);
+            com.windykindy49.dreamrift.item.DreamVialItem.setDreams(vial, 20);
+            p.getInventory().insertStack(vial);
+            p.getEnderChestInventory().clear();
+            p.getEnderChestInventory().setStack(3, new ItemStack(Items.NETHERITE_INGOT, 2));
+            p.setExperienceLevel(11);
+            check("the world of false mornings is there and empty", () -> WakingWorld.world(server) != null && WakingWorld.world(server).getPlayers().isEmpty() && Waking.open(d()) && WakingData.coin(d()) == WakingData.NONE);
+        });
+        sleep();
+        after(125, () -> {
+            check("asleep by the headboard", () -> SleepManager.isDreaming(p));
+            check("with no coin nothing is made ready", () -> Morning.of(p.getUuid()) == null);
+            SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+            check("the first waking after the Terror is a true one", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow);
+            check("and a coin stands on the pillow", () -> WakingData.coin(d()) == WakingData.ON_PILLOW && home.head.equals(WakingData.coinBed(d())) && !ow.getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.PILLOW).isEmpty());
+        });
+        sleep();
+        after(125, () -> {
+            check("while it stands there and is not touched every waking is a true one", () -> SleepManager.isDreaming(p) && Morning.of(p.getUuid()) == null);
+            SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+            check("the second too", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow);
+            p.getInventory().selectedSlot = 8;
+            WakingCoinEntity coin = ow.getEntitiesByType(WakingThings.COIN_ENTITY, e -> true).get(0);
+            coin.interact(p, Hand.MAIN_HAND);
+            check("one takes it", () -> p.getMainHandStack().isOf(WakingThings.COIN) && WakingData.coin(d()) == WakingData.TAKEN && coin.isRemoved());
+            p.teleport(ow, home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
+            check("and lays it under the pillow", () -> use(ow, home.foot) == ActionResult.SUCCESS && WakingData.coin(d()) == WakingData.UNDER && home.head.equals(WakingData.coinBed(d())) && p.getMainHandStack().isEmpty());
+            p.setSneaking(true);
+            check("with an empty hand, crouching, one takes it out again", () -> use(ow, home.head) == ActionResult.SUCCESS && p.getMainHandStack().isOf(WakingThings.COIN) && WakingData.coin(d()) == WakingData.TAKEN);
+            p.getInventory().setStack(8, ItemStack.EMPTY);
+            int serial = WakingData.serial(d());
+            check("one that is lost is found under one's pillow again, and the lost one is a coin no longer", () -> use(ow, home.head) == ActionResult.SUCCESS && p.getMainHandStack().isOf(WakingThings.COIN) && WakingData.serial(d()) == serial + 1);
+            p.setSneaking(false);
+            use(ow, home.head);
+            check("it lies under the pillow", () -> WakingData.coin(d()) == WakingData.UNDER);
+        });
+        after(5, () -> print = home.print());
+        sleep();
+        after(125, () -> {
+            Morning m = Morning.of(p.getUuid());
+            check("with the coin under the pillow the home is looked over while one dreams", () -> m != null && m.state == Morning.READY && m.home.housed() && m.home.doors.size() == 2 && m.home.windows.size() >= 6);
+            if (m != null && m.home != null) {
+                java.util.Map<Integer, Integer> byY = new java.util.TreeMap<>();
+                m.home.rooms.forEach(q -> byY.merge(q.getY() - home.o.getY(), 1, Integer::sum));
+                note("home: from " + m.home.low.subtract(home.o) + " to " + m.home.high.subtract(home.o) + " by height " + byY);
+                note("home: rooms " + m.home.rooms.size() + " floor " + m.home.floor.size() + " walls " + m.home.walls.size() + " doors " + m.home.doors + " windows " + m.home.windows.size() + " furniture " + m.home.furniture.size()
+                    + " fences " + m.home.fences.size() + " gates " + m.home.gates.size() + " crops " + m.home.crops.size() + " trunks " + m.home.trunks.size() + " water " + m.home.water.size() + " signs " + m.home.signs.size() + " folk " + m.home.folk.size() + " odd " + m.odd.stream().map(o -> o.what.id).toList());
+            }
+            pockets = new net.minecraft.nbt.NbtList().toString();
+        });
+        after(60, () -> {
+            pockets = d().realInventory.toString();
+            SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+            Morning m = Morning.of(p.getUuid());
+            check("the next waking is a false one: in the world of false mornings, by the bed, and still asleep", () -> WakingWorld.is(p.getWorld()) && SleepManager.isAsleep(p) && m.state == Morning.RISEN && p.getPos().distanceTo(Vec3d.ofCenter(home.head)) < 3.0);
+            check("the body sleeps on in the waking world", () -> SleepManager.body(p.getUuid()) != null && SleepManager.body(p.getUuid()).getWorld() == ow);
+            check("in one's pockets is what was there, and the vial with its dreams", () -> p.getInventory().count(Items.DIAMOND) == 7 && p.getInventory().count(ModItems.DREAM_VIAL) == 1);
+        });
+        after(20, () -> {
+            ServerWorld ww = WakingWorld.world(server);
+            Morning m = Morning.of(p.getUuid());
+            int same = 0, other = 0, wrong = 0;
+            for (BlockPos q : BlockPos.iterate(home.o.add(-12, -3, -12), home.o.add(26, 12, 22))) {
+                BlockState a = ow.getBlockState(q), b = ww.getBlockState(q.add(m.shot.shift, 0, 0));
+                if (a == b) {
+                    same++;
+                } else if (m.shot.altered(q)) {
+                    other++;
+                } else {
+                    wrong++;
+                    if (wrong < 6) {
+                        note("differs at " + q.subtract(home.o) + ": " + a + " / " + b);
+                    }
+                }
+            }
+            int w = wrong, s = same, o = other;
+            note("copy: same " + s + ", changed by the dream " + o + ", otherwise different " + w);
+            check("the house is one's own to the last block, but for what the dream has changed", () -> s > 20000 && w <= 12);
+            check("those who live there are there", () -> ww.getEntitiesByClass(net.minecraft.entity.passive.PassiveEntity.class, p.getBoundingBox().expand(48.0), e -> true).size() >= 7);
+            check("it is morning there, though it is night", () -> ww.getTimeOfDay() % 24000L < 400L && ow.getTimeOfDay() % 24000L > 12000L);
+            check("what lies in one's own chest is there", () -> ww.getBlockEntity(home.chest.add(m.shot.shift, 0, 0)) instanceof ChestBlockEntity c && c.count(Items.BREAD) == 12);
+            // one lays about oneself in the dream
+            level = p.experienceLevel;
+            broken = stone();
+            for (BlockPos q : BlockPos.iterate(home.o.add(0, 1, 1), home.o.add(0, 2, 4))) {
+                p.interactionManager.tryBreakBlock(q.add(m.shot.shift, 0, 0).toImmutable());
+            }
+            if (ww.getBlockEntity(home.chest.add(m.shot.shift, 0, 0)) instanceof ChestBlockEntity c) {
+                p.getInventory().insertStack(c.removeStack(26));
+            }
+            p.getEnderChestInventory().setStack(3, ItemStack.EMPTY);
+            p.getInventory().removeStack(0);
+            p.addExperienceLevels(9);
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 3));
+            p.getHungerManager().setFoodLevel(3);
+            check("nothing done there is counted", () -> stone() == broken && ww.getBlockState(home.o.add(m.shot.shift, 1, 2)).isAir());
+            use(ww, home.head.add(m.shot.shift, 0, 0));
+            check("to lie down again is to wake for true", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && Morning.of(p.getUuid()) == null);
+            check("with everything that was there and nothing from the dream", () -> p.getInventory().count(Items.DIAMOND) == 7 && p.getInventory().count(Items.EMERALD) == 0 && p.getInventory().count(ModItems.DREAM_VIAL) == 1);
+            check("and in the chest of the End, and in experience, and in the blood", () -> p.getEnderChestInventory().count(Items.NETHERITE_INGOT) == 2 && p.experienceLevel == level && !p.hasStatusEffect(StatusEffects.RESISTANCE) && p.getHungerManager().getFoodLevel() > 10);
+            check("the house in the waking world is as it was", DevWaking::untouched);
+            check("nothing seen through is nothing gained", () -> WakingData.stage(d()) == 0 && WakingData.coin(d()) == WakingData.UNDER);
+        });
+        after(5, DevWaking::end);
+    }
+}

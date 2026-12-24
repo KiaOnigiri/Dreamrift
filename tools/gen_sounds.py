@@ -1426,6 +1426,7 @@ for k in range(6):
     place(buf, band(noise(0.03), 2000, 8000) * decay(int(SR * 0.03), 0.008), 0.1 + k * 0.17, 0.35)
 save('guardian_falls', buf, 0.45)
 
+exec(open(os.path.join(HERE, 'waking_sounds.py'), encoding='utf-8').read())
 want = set(open(os.path.join(HERE, 'sound_files.txt')).read().split())
 if want - MADE:
     sys.exit('sounds not made: ' + ', '.join(sorted(want - MADE)))

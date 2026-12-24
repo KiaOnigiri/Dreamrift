@@ -25,7 +25,15 @@
     "UnseenMixin",
     "VigorMixin",
     "WeakRaidBeginsMixin",
-    "WeakRaidJoinsMixin"
+    "WeakRaidJoinsMixin",
+    "waking.ChunksUnwrittenMixin",
+    "waking.FolkUnwrittenMixin",
+    "waking.MorningTimeMixin",
+    "waking.StillWorldMixin",
+    "waking.OwnTimeMixin",
+    "waking.NoWayOutMixin",
+    "waking.DreamtDeedsMixin",
+    "waking.DreamtHonoursMixin"
   ],
   "client": [
     "client.OutlineMixin",
