@@ -435,6 +435,13 @@ public final class HomeShot implements BlockView {
         return n == null || n.getString("id").equals("DUMMY") ? null : n;
     }
 
+    /** What the block there kept in the waking world, whatever the dream has put there; or null. */
+    NbtCompound wasThing(BlockPos at) {
+        Piece piece = this.pieces.get(ChunkPos.toLong(at));
+        NbtCompound n = piece == null ? null : piece.things.get(at);
+        return n == null || n.getString("id").equals("DUMMY") ? null : n;
+    }
+
     /** All that keeps something within so far of the bed. */
     Map<BlockPos, NbtCompound> things(int reach) {
         Map<BlockPos, NbtCompound> out = new LinkedHashMap<>();

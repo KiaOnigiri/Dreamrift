@@ -23,6 +23,10 @@ public final class WakingNet {
     public static final Identifier STITCH = Dreamrift.id("waking_stitch");
     /** What this chapter knows of the player: which checks they have learnt, how many moments they have left tonight. */
     public static final Identifier STATE = Dreamrift.id("waking_state");
+    /** What is known of the scene has changed. */
+    public static final Identifier SCENE = Dreamrift.id("waking_scene");
+    /** One's eyes close for a moment. */
+    public static final Identifier BLINK = Dreamrift.id("waking_blink");
     /** The dream stands still. */
     public static final Identifier LUCID = Dreamrift.id("waking_lucid");
     /** From the player: they have noticed something their own game showed them; they have made a check; they want their moment. */
@@ -65,6 +69,19 @@ public final class WakingNet {
 
     static void seams(ServerPlayerEntity player) {
         send(player, SEAMS, PacketByteBufs.empty());
+    }
+
+    static void scene(ServerPlayerEntity player, NbtCompound told) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeNbt(told);
+        send(player, SCENE, buf);
+    }
+
+    /** One's eyes close, stay shut for so many ticks and open again; closing takes four. */
+    static void blink(ServerPlayerEntity player, int shut) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(shut);
+        send(player, BLINK, buf);
     }
 
     static void over(ServerPlayerEntity player) {

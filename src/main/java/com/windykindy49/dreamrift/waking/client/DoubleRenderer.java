@@ -114,6 +114,6 @@ public final class DoubleRenderer extends LivingEntityRenderer<WakingDoubleEntit
     @Override
     protected boolean hasLabel(WakingDoubleEntity e) {
         double far = this.dispatcher.getSquaredDistanceToCamera(e), most = e.isSneaky() ? 32.0 : 64.0;
-        return far < most * most && e.hasCustomName() && MinecraftClient.isHudEnabled() && !e.isInvisible();
+        return far < most * most && e.hasCustomName() && e.isCustomNameVisible() && MinecraftClient.isHudEnabled() && !e.isInvisible();
     }
 }

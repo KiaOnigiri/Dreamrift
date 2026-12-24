@@ -138,7 +138,8 @@ public final class HeldFrame {
             boolean loading = screen instanceof DownloadingTerrainScreen || screen instanceof ProgressScreen;
             // the word that one is going somewhere comes a moment before one goes: a little is waited for it, and no more than ten seconds in all
             waited++;
-            if (!loading && waited > 6 && client.world != null && client.player != null || waited > 200) {
+            boolean there = client.world != null && client.player != null && client.worldRenderer.isRenderingReady(client.player.getBlockPos());
+            if (!loading && waited > 6 && there || waited > 200) {
                 holding = false;
                 going = true;
                 gone = goneBefore = 0.0F;

@@ -38,7 +38,10 @@ public final class Waking {
     /** Whether there is such a chapter on this server at all: 1 or 0. Without it there is no coin, nobody with one's face, and nothing to gain. */
     public static int ON = 1;
     /** How many of the seven false mornings there are to go through so far. */
-    static final int MORNINGS = 1;
+    static final int MORNINGS = 4;
+
+    /** On the side of the one who plays: the doors that do not open this morning. */
+    public static volatile java.util.Set<BlockPos> held = java.util.Set.of();
 
     private Waking() {
     }
@@ -60,6 +63,7 @@ public final class Waking {
         Coin.init();
         Checks.init();
         Lucid.init();
+        DayLog.init();
         ServerTickEvents.END_SERVER_TICK.register(Waking::tick);
         ServerChunkEvents.CHUNK_UNLOAD.register(Morning::leaves);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Morning.stop());
@@ -92,6 +96,13 @@ public final class Waking {
                 // to lie down again is to give this morning up
                 if (!world.isClient() && player instanceof ServerPlayerEntity sp && Morning.in(sp) != null) {
                     Morning.in(sp).leave(sp);
+                }
+                return ActionResult.SUCCESS;
+            }
+            // yesterday nobody else opened this door
+            if (state.getBlock() instanceof DoorBlock && (world.isClient() ? held.contains(hit.getBlockPos()) : player instanceof ServerPlayerEntity p && Morning.in(p) != null && Morning.in(p).scene.holds(Morning.in(p), hit.getBlockPos()))) {
+                if (!world.isClient()) {
+                    world.playSound(null, hit.getBlockPos(), WakingThings.HELD, net.minecraft.sound.SoundCategory.BLOCKS, 0.8F, 0.95F + world.random.nextFloat() * 0.1F);
                 }
                 return ActionResult.SUCCESS;
             }

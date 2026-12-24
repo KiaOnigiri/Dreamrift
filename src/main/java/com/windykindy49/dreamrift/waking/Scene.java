@@ -21,6 +21,11 @@ abstract class Scene {
         return new net.minecraft.nbt.NbtCompound();
     }
 
+    /** Whether the dreamer may not open this door now. */
+    boolean holds(Morning m, net.minecraft.util.math.BlockPos at) {
+        return false;
+    }
+
     /** The dreamer has seen something that is wrong. */
     void noticed(Morning m, Odd odd, ServerPlayerEntity p) {
     }

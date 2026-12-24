@@ -105,7 +105,7 @@ final class Home {
         return p.getY() < this.top(p.getX(), p.getZ());
     }
 
-    private boolean free(BlockPos p) {
+    boolean free(BlockPos p) {
         BlockState st = this.at(p);
         return st.getFluidState().isEmpty() && st.getCollisionShape(this.shot, p).isEmpty();
     }
@@ -115,7 +115,7 @@ final class Home {
     }
 
     /** Whether this spot is out of doors: under the sky, or under no more than an eave or a doorway with the sky a step or two away. */
-    private boolean outdoors(BlockPos p) {
+    boolean outdoors(BlockPos p) {
         if (!this.covered(p)) {
             return true;
         }

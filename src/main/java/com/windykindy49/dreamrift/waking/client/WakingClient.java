@@ -91,6 +91,14 @@ public final class WakingClient {
         WakingOptions.load();
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.HOLD, (client, handler, buf, sender) -> client.execute(() -> HeldFrame.take(false)));
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.SEAMS, (client, handler, buf, sender) -> client.execute(() -> HeldFrame.take(true)));
+        ClientPlayNetworking.registerGlobalReceiver(WakingNet.SCENE, (client, handler, buf, sender) -> {
+            NbtCompound more = buf.readNbt();
+            client.execute(() -> scene(more == null ? new NbtCompound() : more));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(WakingNet.BLINK, (client, handler, buf, sender) -> {
+            int shut = buf.readVarInt();
+            client.execute(() -> Blink.begin(shut));
+        });
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.OVER, (client, handler, buf, sender) -> client.execute(WakingClient::over));
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.MORNING, (client, handler, buf, sender) -> {
             int k = buf.readVarInt(), by = buf.readInt();
@@ -130,6 +138,7 @@ public final class WakingClient {
             open = false;
             asleep = false;
             HeldFrame.drop();
+            Blink.drop();
             LucidView.drop();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(WakingClient::tick);
@@ -138,6 +147,7 @@ public final class WakingClient {
         EntityRendererRegistry.register(WakingThings.COIN_ENTITY, CoinRenderer::new);
         EntityRendererRegistry.register(WakingThings.DOUBLE, DoubleRenderer::new);
         HeldFrame.init();
+        Blink.init();
         Decals.init();
         LucidView.init();
         DreamClock.init();
@@ -147,17 +157,27 @@ public final class WakingClient {
         kind = k;
         shift = by;
         odd = all;
-        scene = more;
+        scene(more);
         cloudsAt = client.world == null ? 0 : (int)(client.world.getTime() % 100000L);
         asleep = true;
         Senses.begin();
         Reading.forget();
     }
 
+    private static void scene(NbtCompound more) {
+        scene = more;
+        Set<BlockPos> held = new HashSet<>();
+        for (long p : more.getLongArray("held")) {
+            held.add(BlockPos.fromLong(p));
+        }
+        com.windykindy49.dreamrift.waking.Waking.held = held;
+        Canvases.scene(more);
+    }
+
     private static void over() {
         kind = 0;
         odd = Map.of();
-        scene = new NbtCompound();
+        scene(new NbtCompound());
         asleep = false;
         Senses.begin();
         Reading.forget();
@@ -196,6 +216,7 @@ public final class WakingClient {
 
     private static void tick(MinecraftClient client) {
         HeldFrame.tick(client);
+        Blink.tick(client);
         if (client.world == null || client.player == null) {
             return;
         }

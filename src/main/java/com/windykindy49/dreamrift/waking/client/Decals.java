@@ -47,6 +47,7 @@ public final class Decals {
         Vec3d cam = context.camera().getPos();
         matrices.push();
         matrices.translate(-cam.x, -cam.y, -cam.z);
+        Canvases.draw(context, matrices, cam);
         WakingClient.Shown s = WakingClient.odd("shadow_sun");
         if (s != null) {
             shadows(client.world, matrices, context.consumers(), s, context.tickDelta());

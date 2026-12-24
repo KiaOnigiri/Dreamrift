@@ -42,6 +42,10 @@ public final class WakingThings {
     public static final SoundEvent LUCID = sound("waking.lucid");
     public static final SoundEvent LUCID_END = sound("waking.lucid_end");
     public static final SoundEvent CHECK = sound("waking.check");
+    /** One's own figure has felt somebody behind it; it has seen them; a door that yesterday was not opened by anybody else. */
+    public static final SoundEvent WARY = sound("waking.wary");
+    public static final SoundEvent SEEN = sound("waking.seen");
+    public static final SoundEvent HELD = sound("waking.held");
 
     /** A golden stitch that shows where a dream has been noticed; a leaf that falls upwards. */
     public static final net.minecraft.particle.DefaultParticleType STITCH_PARTICLE = particle("waking_stitch"), LEAF_PARTICLE = particle("waking_leaf");

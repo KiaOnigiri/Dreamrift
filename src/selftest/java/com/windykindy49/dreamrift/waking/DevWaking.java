@@ -51,6 +51,18 @@ public final class DevWaking {
         if (!skip.contains("w2")) {
             oddities(server);
         }
+        if (!skip.contains("w3")) {
+            DevScenes.yesterday(server);
+        }
+        if (!skip.contains("w4")) {
+            DevScenes.dayOff(server);
+        }
+        if (!skip.contains("w5")) {
+            DevScenes.insideOut(server);
+        }
+        if (!skip.contains("w6")) {
+            DevScenes.twice(server);
+        }
     }
 
     static Dreamer d() {

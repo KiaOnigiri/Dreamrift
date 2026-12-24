@@ -262,6 +262,9 @@ public final class DevWakingShots {
                 case "path" -> path();
                 case "odd" -> odd(List.of(g.substring(4).split("\\+")));
                 case "hands" -> hands();
+                case "yesterday" -> yesterday();
+                case "dayoff" -> dayOff();
+                case "inside" -> inside();
                 default -> say("no such pictures: " + g);
             }
         }
@@ -363,6 +366,150 @@ public final class DevWakingShots {
         settled(20);
         shot("awake", 5);
         step("odd again", c -> Morning.forcedOdd = List.of(), null, 0, 1, null);
+    }
+
+    private static void stage(int seen) {
+        under(true);
+        server("so far", 1, p -> WakingData.stage(d(p), seen));
+        sleep();
+        ready();
+        wake();
+        settled(24);
+    }
+
+    private static Morning m(ServerPlayerEntity p) {
+        return Morning.of(p.getUuid());
+    }
+
+    /** The camera stands so far from somebody, to that side of them, and looks at them. */
+    private static void by(String shot, java.util.function.Function<ServerPlayerEntity, Entity> whom, double far, double up, float side, int wait) {
+        boolean[] done = new boolean[1];
+        step("by " + shot, c -> c.getServer().execute(() -> {
+            ServerPlayerEntity p = player(c);
+            Entity e = whom.apply(p);
+            if (e == null) {
+                say("NOBODY THERE " + shot);
+            } else {
+                Vec3d way = Vec3d.fromPolar(0.0F, e.getYaw() + side);
+                place(p, e.getPos().add(way.x * far, up, way.z * far), e.getPos().add(0.0, e.getHeight() * 0.72, 0.0));
+            }
+            done[0] = true;
+        }), () -> done[0], 200, wait, shot);
+    }
+
+    /** The third morning: one's own figure of yesterday goes about the house. */
+    private static void yesterday() {
+        server("dressed", 2, p -> {
+            p.getInventory().clear();
+            p.getInventory().setStack(0, new ItemStack(Items.IRON_SWORD));
+            p.getInventory().selectedSlot = 0;
+            p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+        });
+        stage(2);
+        shot("yesterday_first_sight", 2);
+        server("nobody is seen", 1, p -> p.changeGameMode(net.minecraft.world.GameMode.SPECTATOR));
+        java.util.function.Function<ServerPlayerEntity, Entity> he = p -> ((Yesterday)m(p).scene).he();
+        by("yesterday_he_from_behind", he, 2.6, 2.0, 165.0F, 14);
+        by("yesterday_he_before", he, 2.4, 1.7, 25.0F, 40);
+        see(11.0, 2.7, 1.6, 8.5, 0.8, 6.0, 30, "yesterday_the_other_room");
+        by("yesterday_he_goes", he, 3.0, 2.2, 140.0F, 20);
+        server("to the door", 1, p -> ((Yesterday)m(p).scene).skip(((Yesterday)m(p).scene).through() - 16));
+        see(9.5, 1.62, 4.0, 9.5, 1.2, 10.0, 12, "yesterday_out_of_the_door");
+        see(9.5, 1.62, 6.0, 9.5, 1.2, 14.0, 24, "yesterday_the_way_is_open");
+        for (float t : new float[]{1.2F, 2.4F, 3.2F, 9.5F, 12.0F}) {
+            step("blink", c -> com.windykindy49.dreamrift.waking.client.Blink.stage(t), null, 0, 0, "blink_" + t);
+        }
+        step("eyes open", c -> com.windykindy49.dreamrift.waking.client.Blink.stage(-1.0F), null, 0, 3, null);
+        leave();
+    }
+
+    private static void leave() {
+        server("wakes", 5, p -> {
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            if (m(p) != null) {
+                m(p).leave(p);
+            }
+        });
+        settled(10);
+    }
+
+    /** The second: they all go round, and one of them is oneself. */
+    private static void dayOff() {
+        stage(1);
+        server("nobody is in the way", 1, p -> p.changeGameMode(net.minecraft.world.GameMode.SPECTATOR));
+        see(23.0, 7.0, 20.0, 9.0, 0.0, 8.0, 60, "dayoff_the_yard");
+        see(23.0, 7.0, 20.0, 9.0, 0.0, 8.0, 100, "dayoff_the_yard_later");
+        java.util.function.Function<ServerPlayerEntity, Entity> odd = p -> p.getServerWorld().getEntity(((DayOff)m(p).scene).odd.here);
+        server("he slips", 1, p -> ((DayOff)m(p).scene).slipNow());
+        by("dayoff_he_looks", odd, 3.0, 1.7, 40.0F, 34);
+        server("found", 1, p -> ((DayOff)m(p).scene).findNow(m(p), p));
+        by("dayoff_he_leaves", odd, 4.0, 2.4, 150.0F, 50);
+        step("behind the house", c -> { }, () -> {
+            boolean[] there = new boolean[1];
+            MinecraftClient c = MinecraftClient.getInstance();
+            ServerPlayerEntity p = player(c);
+            if (m(p) != null && m(p).scene instanceof DayOff o) {
+                there[0] = o.he() != null && o.arrivedFor() > 20;
+                Entity e = o.he() != null ? o.he() : p.getServerWorld().getEntity(o.odd.here);
+                if (e != null && c.world.getTime() % 10 == 0) {
+                    c.getServer().execute(() -> place(p, e.getPos().add(-3.0, 9.0, -3.0), e.getPos().add(-9.0, 9.0, -9.0)));
+                }
+            }
+            return there[0];
+        }, 900, 4, null);
+        by("dayoff_with_his_face_to_the_wall", p -> ((DayOff)m(p).scene).he(), 3.0, 1.7, 170.0F, 6);
+        by("dayoff_he_turns", p -> ((DayOff)m(p).scene).he(), 2.8, 1.65, 150.0F, 40);
+        shot("dayoff_it_is_oneself", 34);
+        settled(30);
+        shot("dayoff_awake", 4);
+        server("back", 2, p -> p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL));
+    }
+
+    /** The fourth: rooms under the sky, and the halls out of doors. */
+    private static void inside() {
+        stage(3);
+        shot("inside_first_sight", 10);
+        see(4.6, 2.2, 7.6, 2.4, 1.2, 1.0, 20, "inside_bedroom");
+        see(4.4, 1.0, 7.6, 2.2, 5.0, 1.0, 10, "inside_sky_over_the_bed");
+        see(8.0, 2.2, 1.5, 9.6, 1.4, 9.0, 14, "inside_the_other_room");
+        see(9.5, 1.62, 8.4, 9.5, 1.5, 14.0, 6, null);
+        server("the door", 4, p -> Doings.leaf(p.getServerWorld(), m(p).shot.dreamt(home.door), true));
+        shot("inside_out_of_the_door", 14);
+        see(9.5, 1.62, 12.5, 9.5, 1.5, 26.0, 60, "inside_the_first_hall");
+        see(9.5, 1.62, 12.5, 22.0, 1.5, 12.0, 30, "inside_to_the_side");
+        see(6.0, 5.0, 26.0, 20.0, 1.0, 40.0, 40, "inside_from_above");
+        for (int far = 7; far >= 1; far--) {
+            int f = far;
+            hall("inside_painting_" + f, o -> o.canvasAt(f), 3.1);
+        }
+        for (int kind = 0; kind < 7; kind++) {
+            int k = kind;
+            hall("inside_hall_" + new String[]{"shelves", "gallery", "beds", "tables", "stores", "rain", "doors"}[k], o -> o.hallOf(k), 0.0);
+        }
+        hall("inside_the_house", o -> new Vec3d[]{Vec3d.ofBottomCenter(o.before()).add(Vec3d.of(o.faces().getVector()).multiply(15.0)).add(4.0, 2.4, 0.0), Vec3d.ofBottomCenter(o.before()).add(0.0, 2.5, 0.0)}, 0.0);
+        hall("inside_before_its_door", o -> new Vec3d[]{Vec3d.ofBottomCenter(o.before()).add(Vec3d.of(o.faces().getVector()).multiply(3.5)).add(0.0, 1.62, 0.0), Vec3d.ofBottomCenter(o.before()).add(0.0, 1.4, 0.0)}, 0.0);
+        leave();
+    }
+
+    /** The camera stands where the scene says, and looks where it says; or before something that hangs, so far from it. */
+    private static void hall(String shot, java.util.function.Function<InsideOut, Vec3d[]> where, double off) {
+        boolean[] done = new boolean[1];
+        step("hall " + shot, c -> c.getServer().execute(() -> {
+            ServerPlayerEntity p = player(c);
+            Morning m = m(p);
+            Vec3d[] v = m.scene instanceof InsideOut o ? where.apply(o) : null;
+            if (v == null) {
+                say("NO SUCH HALL " + shot);
+            } else {
+                Vec3d by = new Vec3d(m.shot.shift, 0.0, 0.0);
+                Vec3d eye = off > 0.0 ? v[0].add(v[1].multiply(off)) : v[0], at = off > 0.0 ? v[0] : v[1];
+                place(p, eye.add(by), at.add(by));
+            }
+            done[0] = true;
+        }), () -> done[0], 200, 6, null);
+        settled(30);
+        shot(shot, 2);
     }
 
     private static void hands() {

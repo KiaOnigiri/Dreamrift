@@ -953,7 +953,7 @@ public final class SleepManager {
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(to, player.getBlockPos());
         to.playSound(null, player.getBlockPos(), reason.own ? ModSounds.WAKE_UP : ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.9F, 1.0F);
         TimeRules.onWake(server, player, reason, everybody);
-        com.windykindy49.dreamrift.waking.Morning.onWake(player, d);
+        com.windykindy49.dreamrift.waking.Morning.onWake(player, d, reason);
     }
 
     private static final List<ItemStack> PENDING_DROPS = new ArrayList<>();

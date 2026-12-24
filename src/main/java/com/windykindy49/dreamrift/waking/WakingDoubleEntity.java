@@ -94,6 +94,7 @@ public class WakingDoubleEntity extends PathAwareEntity {
         self.mind = mind;
         self.setLeftHanded(player.getMainArm() == Arm.RIGHT);
         self.setCustomName(Text.literal(called(player)));
+        self.setCustomNameVisible(true);
         self.wear(player);
         self.setAiDisabled(true);
         self.setInvulnerable(true);
