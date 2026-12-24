@@ -112,6 +112,7 @@ public final class Rooms {
             KEPT.clear();
             CRAWLING.clear();
             LIGHTS.clear();
+            THROUGH.clear();
         });
         // the room is somebody's: nothing of it is broken. What is one's own there is told by its own blocks
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.getHardness(world, pos) >= 0.0F);
@@ -131,6 +132,11 @@ public final class Rooms {
         ServerWorld rooms = world(server);
         if (rooms == null) {
             return;
+        }
+        if (!THROUGH.isEmpty()) {
+            List<Runnable> all = new ArrayList<>(THROUGH.values());
+            THROUGH.clear();
+            all.forEach(Runnable::run);
         }
         for (Iterator<Map.Entry<UUID, int[]>> it = CRAWLING.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, int[]> e = it.next();
@@ -294,6 +300,22 @@ public final class Rooms {
         player.fallDistance = 0.0F;
         run.join(player);
         BedNet.crawl(player, false);
+    }
+
+    /** Where one has just gone through something that leads elsewhere: it is done when the tick is over, since the world is still moving them. */
+    private static final Map<UUID, Runnable> THROUGH = new HashMap<>();
+
+    static void through(ServerPlayerEntity player, Runnable what) {
+        THROUGH.putIfAbsent(player.getUuid(), what);
+    }
+
+    /** One has gone into the crack in the skirting board. */
+    public static void leaves(ServerPlayerEntity player) {
+        through(player, () -> {
+            if (is(player.getWorld()) && player.isAlive() && SleepManager.isDreaming(player)) {
+                leave(player);
+            }
+        });
     }
 
     /** Out by the crack in the skirting board, back to the bed of the dream. */

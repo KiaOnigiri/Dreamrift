@@ -168,6 +168,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
                 if (has >= order.many) {
                     r.putInt("order_state", 2);
                     this.reward(sp, r);
+                } else if (order == Order.CALM) {
+                    this.say(player, Text.translatable(order.key(), order.many));
                 } else {
                     this.say(player, Text.translatable("message.dreamrift.bed.captain.not_yet", Text.translatable(order.key(), order.many), has, order.many));
                 }

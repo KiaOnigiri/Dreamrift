@@ -311,10 +311,13 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang10.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang11.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang12.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang13.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_lang.py'), encoding='utf-8').read())
 for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('book_d') and f.endswith('.py')):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _book), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book.py'), encoding='utf-8').read())
 book_finish()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

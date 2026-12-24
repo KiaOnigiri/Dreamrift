@@ -61,8 +61,15 @@ public final class BedBlocks {
     public static final Block TAPE_ROLL = add("bed_tape_roll", Mats.mat(room(MapColor.YELLOW, BlockSoundGroup.WOOL)));
     public static final Block STREET_LAMP = add("bed_street_lamp", Mats.make(() -> new Shaped(room(MapColor.GOLD, BlockSoundGroup.LANTERN).nonOpaque().luminance(s -> Lumen.STREET), true, s -> Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0))));
     public static final Block PIN = add("bed_pin", Mats.make(() -> new Shaped(room(MapColor.GOLD, BlockSoundGroup.LANTERN).nonOpaque(), true, s -> Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0))));
-    /** The dark behind the crack in the skirting board. */
-    public static final Block CRACK = add("bed_crack", Mats.make(() -> new Shaped(room(MapColor.BLACK, BlockSoundGroup.STONE).noCollision(), false, s -> VoxelShapes.fullCube())));
+    /** The dark behind the crack in the skirting board: whoever goes into it comes out by the bed of their dream. */
+    public static final Block CRACK = add("bed_crack", Mats.make(() -> new Shaped(room(MapColor.BLACK, BlockSoundGroup.STONE).noCollision(), false, s -> VoxelShapes.fullCube()) {
+        @Override
+        public void onEntityCollision(net.minecraft.block.BlockState state, net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.entity.Entity entity) {
+            if (entity instanceof net.minecraft.server.network.ServerPlayerEntity player && !player.isSpectator()) {
+                com.windykindy49.dreamrift.bed.Rooms.leaves(player);
+            }
+        }
+    }));
 
     private BedBlocks() {
     }

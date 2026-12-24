@@ -10,7 +10,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -72,7 +71,7 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
             return;
         }
         LivingEntity near = null;
-        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(REACH, 1.0, REACH), e -> e.isAlive() && (e instanceof Foe f && !f.thing() || e instanceof HostileEntity))) {
+        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(REACH, 1.0, REACH), Friendly::foe)) {
             if (near == null || e.squaredDistanceTo(this) < near.squaredDistanceTo(this)) {
                 near = e;
             }

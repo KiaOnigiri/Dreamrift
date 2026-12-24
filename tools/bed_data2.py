@@ -295,6 +295,10 @@ def bed_recipes():
     shapeless('bed_pencil_case', [P('matchbox'), P('clip'), P('clip'), P('button')], 'bed_pencil_case')
     shaped('bed_book_pile', ['PP', 'PP'], {'P': P('paper')}, 'bed_book_pile', 2)
     shapeless('bed_caltrops', ['#' + f'{M}:bed_bricks', '#' + f'{M}:bed_bricks'], 'bed_caltrops', 4)
+    # what one has used up or lost can be had again, in the room and out of it
+    shaped('bed_peg', ['P', 'N', 'P'], {'P': '#minecraft:planks', 'N': 'minecraft:iron_nugget'}, 'bed_peg', 4)
+    shapeless('bed_blanket', [P('cotton')] * 4 + [P('thread')] * 4, 'bed_blanket')
+    shaped('bed_blanket_awake', ['WWW', 'SSS'], {'W': '#minecraft:wool', 'S': 'minecraft:string'}, 'bed_blanket')
     shapeless('bed_travel_fort', [P('blanket'), P('peg'), P('peg'), P('peg'), P('peg')], 'bed_travel_fort')
     for c in EN_DYES:
         shaped(f'bed_brick_cube_{c}', ['CCC', 'CDC', 'CCC'], {'C': 'minecraft:clay_ball', 'D': f'minecraft:{c}_dye'}, f'bed_brick_cube_{c}', 16)

@@ -18,7 +18,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -47,6 +46,8 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
     public static double RANGE = 14.0;
     public static int RELOADS = 34;
     private int load;
+    /** He is not a toy out of somebody's pocket: he stands by one in a nightmare, and is gone with it. */
+    private boolean lent;
     /** For the client: the kick of the rifle. */
     public float kick, kickWas;
 
@@ -73,6 +74,19 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
         this.setPersistent();
     }
 
+    public void lend() {
+        this.lent = true;
+    }
+
+    public boolean lent() {
+        return this.lent;
+    }
+
+    @Override
+    public boolean shouldSave() {
+        return !this.lent && super.shouldSave();
+    }
+
     public UUID ownerId() {
         return this.dataTracker.get(OWNER).orElse(null);
     }
@@ -96,7 +110,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
 
     /** Whether one more may stand under this one's command here. */
     public static boolean room(PlayerEntity owner) {
-        int n = owner.getWorld().getEntitiesByClass(SoldierEntity.class, owner.getBoundingBox().expand(64.0), e -> e.isAlive() && owner.getUuid().equals(e.ownerId())).size();
+        int n = owner.getWorld().getEntitiesByClass(SoldierEntity.class, owner.getBoundingBox().expand(64.0), e -> e.isAlive() && !e.lent && owner.getUuid().equals(e.ownerId())).size();
         return n < (Rooms.is(owner.getWorld()) ? SQUAD : SQUAD_AWAKE);
     }
 
@@ -199,10 +213,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
         double near = Double.MAX_VALUE;
         double range = this.small() ? RANGE * 0.7 : RANGE;
         boolean torch = owner != null && Toys.Torch.shines(owner);
-        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(range), e -> e.isAlive() && (e instanceof Foe f && !(f instanceof BranchEntity) || e instanceof HostileEntity))) {
-            if (e instanceof Foe f && f.thing() && !f.shone()) {
-                continue;
-            }
+        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(range), e -> e instanceof Foe f ? f.isAlive() && !(f instanceof BranchEntity) && (!f.thing() || f.shone()) : Friendly.foe(e))) {
             double q = e.squaredDistanceTo(this);
             if (torch && Toys.Torch.falls(owner, e.getBoundingBox().getCenter())) {
                 q *= 0.05;
@@ -226,6 +237,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
         shot.setVelocity(to.x, to.y, to.z, 1.9F, 1.6F);
         this.getWorld().spawnEntity(shot);
         this.getWorld().sendEntityStatus(this, (byte)61);
+        com.windykindy49.dreamrift.bed.night.Child.loud(this, 0.35F);
         this.playSound(BedSounds.SOLDIER_SHOT, this.small() ? 0.25F : 0.6F, (this.small() ? 1.5F : 1.0F) + this.random.nextFloat() * 0.1F);
         if (this.small() && at instanceof MobEntity m && m.getTarget() instanceof PlayerEntity && this.random.nextInt(3) == 0) {
             // a creature turns to look what bit it
@@ -239,7 +251,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
             return ActionResult.PASS;
         }
         if (!this.getWorld().isClient()) {
-            if (player.isSneaking()) {
+            if (player.isSneaking() && !this.lent) {
                 BedThings.give(player, new ItemStack(BedItems.SOLDIER));
                 this.discard();
             } else {
@@ -261,7 +273,11 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
         super.onDeath(source);
         if (!this.getWorld().isClient()) {
             // a tin soldier does not die: his spring slips, and he is put right again
-            this.dropStack(new ItemStack(BedItems.BROKEN_SOLDIER));
+            if (this.lent) {
+                com.windykindy49.dreamrift.bed.Badges.fell(this);
+            } else {
+                this.dropStack(new ItemStack(BedItems.BROKEN_SOLDIER));
+            }
             this.discard();
         }
     }

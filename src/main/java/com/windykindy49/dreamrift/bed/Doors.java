@@ -109,6 +109,7 @@ public final class Doors {
 
     private static void through(ServerPlayerEntity player) {
         Dreamer d = DreamerState.of(player);
+        com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, "bed_went_out");
         if (Plane.is(player.getWorld())) {
             Plane.home(player, d);
             return;
@@ -147,8 +148,8 @@ public final class Doors {
             Direction in = state.get(Mats.FACING).getOpposite();
             double to = (entity.getX() - pos.getX() - 0.5) * in.getOffsetX() + (entity.getZ() - pos.getZ() - 0.5) * in.getOffsetZ();
             if (to > 0.12) {
-                world.getServer().execute(() -> {
-                    if (SleepManager.isDreaming(player)) {
+                Rooms.through(player, () -> {
+                    if (SleepManager.isDreaming(player) && !Rooms.is(player.getWorld())) {
                         through(player);
                     }
                 });

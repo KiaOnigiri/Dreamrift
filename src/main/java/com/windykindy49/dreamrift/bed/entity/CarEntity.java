@@ -130,6 +130,7 @@ public class CarEntity extends Ride {
             if (goes) {
                 this.wind(-1);
                 if (this.age % 12 == 0) {
+                    com.windykindy49.dreamrift.bed.night.Child.loud(this, 0.3F);
                     this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.CAR_GO, SoundCategory.PLAYERS, 0.35F, 0.85F + (float)Math.abs(gone) * 0.5F);
                 }
                 // what it drives into is thrown aside

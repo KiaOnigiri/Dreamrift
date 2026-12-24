@@ -285,6 +285,9 @@ public final class NightRun {
             default -> {
             }
         }
+        if (this.ticks % 5 == 0) {
+            this.under(in);
+        }
         this.strip.tick(world);
         this.field.tick();
         this.foes.tick();
@@ -295,6 +298,31 @@ public final class NightRun {
         }
         if (this.ticks % 200 == 0) {
             this.save();
+        }
+    }
+
+    /** How far in under the bed one comes before one is going out again, in blocks from where its shadow begins. */
+    private static final double UNDER = 13.0;
+
+    /**
+     * Under the great bed it is dark, and there is no other side: whoever goes on far enough finds that they are walking towards the place
+     * they went in by.
+     */
+    private void under(List<ServerPlayerEntity> in) {
+        for (ServerPlayerEntity p : in) {
+            Vec3d at = Rooms.local(p.getPos());
+            if (at.y > Room.BED_UNDER || at.x < Room.BED_X0 || at.x > Room.BED_X1 || at.z < Room.BED_Z0 || at.z > Room.BED_Z1 || p.isSpectator()) {
+                continue;
+            }
+            double east = Room.BED_X1 - at.x, north = at.z - Room.BED_Z0;
+            if (Math.min(east, north) > UNDER) {
+                double x = east < north ? Room.BED_X1 - UNDER + 1.0 : at.x, z = east < north ? at.z : Room.BED_Z0 + UNDER - 1.0;
+                float out = east < north ? -90.0F : 180.0F;
+                Vec3d to = this.at(x, at.y, z);
+                p.networkHandler.requestTeleport(to.x, to.y, to.z, out, p.getPitch());
+                p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.DARKNESS, 45, 0, false, false, false));
+                this.play(p, BedSounds.STIR, 0.35F, 0.7F);
+            }
         }
     }
 

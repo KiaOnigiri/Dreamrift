@@ -37,6 +37,8 @@ public final class Child {
     public static float FOE = 1.0F, FOES_MOST = 4.0F;
     /** How much each second the music box, a bear by the bed, each smile and a light by the bed take away. */
     public static float LULLS = 0.9F, BEAR = 0.45F, SMILE = 0.2F, LAMP = 0.12F;
+    /** How much of a noise by the bed counts, and how much all the noise of one second at the most. */
+    public static float NOISE = 1.0F, NOISE_MOST = 1.5F;
     /** How many smiles count. */
     public static int SMILES = 3;
     /** How near the bed is near, in blocks. */
@@ -46,6 +48,7 @@ public final class Child {
     private int breath;
     private float worst;
     private int nextCar = 900;
+    private float noise;
 
     Child(NightRun run) {
         this.run = run;
@@ -89,6 +92,22 @@ public final class Child {
         return lit > 0;
     }
 
+    /** Something is loud here: a rifle, a whistle, clockwork, feet that run. By the bed it frightens the one who sleeps, the farther off the less. */
+    public void noise(Vec3d where, float loud) {
+        double far = fromBed(Rooms.local(where));
+        if (far < 24.0 && this.run.phase() == NightRun.Phase.DARK) {
+            this.noise += loud * (float)(1.0 - far / 24.0);
+        }
+    }
+
+    /** The same from wherever it happens: nothing outside the room is heard in it. */
+    public static void loud(net.minecraft.entity.Entity who, float loud) {
+        NightRun run = who.getWorld().isClient() ? null : Rooms.run(who);
+        if (run != null) {
+            run.child.noise(who.getPos(), loud);
+        }
+    }
+
     /** How near this place is to the bed: to its open sides and to what lies on it. */
     public static double fromBed(Vec3d local) {
         double dx = Math.max(0.0, Math.max(Room.BED_X0 - local.x, local.x - Room.BED_X1)), dz = Math.max(0.0, Math.max(Room.BED_Z0 - local.z, local.z - Room.BED_Z1));
@@ -120,6 +139,15 @@ public final class Child {
         }
         if (foes > 0.0F) {
             this.why.put("foes", Math.min(FOES_MOST, foes));
+        }
+        for (ServerPlayerEntity p : this.run.players()) {
+            if (p.isSprinting() && p.isOnGround()) {
+                this.noise(p.getPos(), 0.4F);
+            }
+        }
+        if (this.noise > 0.0F) {
+            this.why.put("noise", Math.min(NOISE_MOST, this.noise * NOISE));
+            this.noise = 0.0F;
         }
         if (this.lullaby() > 0) {
             this.why.put("music", -LULLS);
@@ -163,6 +191,10 @@ public final class Child {
             this.run.sound(world.random.nextInt(14) == 0 && fear < 0.3F ? BedSounds.SIGH : BedSounds.BREATH_OUT, head, 5.0F, 0.92F + fear * 0.35F);
         } else if (this.breath >= whole) {
             this.breath = 0;
+        }
+        if (this.run.ticks() % 20 == 0) {
+            // the clock in the square of the toy town
+            this.run.sound(BedSounds.CLOCK, this.run.at(Room.CLOCK[0], Room.CLOCK[1], Room.CLOCK[2]), 1.6F, this.run.ticks() % 40 == 0 ? 1.0F : 0.92F);
         }
         if (phase == NightRun.Phase.DARK) {
             if (this.run.ticks() % 700 == 350 && world.random.nextInt(2) == 0) {

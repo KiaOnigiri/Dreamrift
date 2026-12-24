@@ -108,6 +108,7 @@ public final class CrayonItem extends Item {
         stack.damage(1, player, p -> p.sendToolBreakStatus(hand));
         if (player instanceof ServerPlayerEntity sp) {
             BedLearn.learn(sp, "bed_crayons");
+            BedLearn.grant(sp, "bed_drew");
             com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(sp);
             if (d.known.add("bed.wax." + this.wax.id) && d.bump("bed_waxes", 1) >= Wax.values().length) {
                 BedLearn.grant(sp, "bed_all_waxes");

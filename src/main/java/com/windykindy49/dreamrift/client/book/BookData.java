@@ -27,7 +27,8 @@ import net.minecraft.util.JsonHelper;
  * own assets (book.json) each time the book is opened; the words themselves are in the language files.
  */
 public final class BookData {
-    public record Category(String id, ItemStack icon) {
+    /** A section. One that is apart belongs to a chapter beside the way: nothing is said of it till its reader has met with something of it. */
+    public record Category(String id, ItemStack icon, boolean apart) {
     }
 
     /** One thing in a recipe: whichever of these will do, and how many. */
@@ -37,10 +38,10 @@ public final class BookData {
     /**
      * A block of a chapter. "text" is words only; the others stand at the top of a page of their own with words under them: "craft"
      * (a crafting grid: {@code grid} of nine or four parts, {@code out}), "station" (a recipe of one of the mod's stations: parts in a
-     * row, the station, the time), "item" (things shown large), "mob" (a creature).
+     * row, the station, the time), "item" (things shown large), "mob" (a creature), "draw" (a picture as wide as the page and so {@code high}).
      */
     public record Block(String type, String key, List<Part> grid, int wide, ItemStack out, String station, int ticks, List<ItemStack> items, Identifier entity, float scale, int variant,
-                        boolean shapeless) {
+                        boolean shapeless, Identifier picture, int high) {
     }
 
     public record Chapter(String id, String category, ItemStack icon, String titleKey, String hintKey, boolean always, List<Block> blocks) {
@@ -95,7 +96,8 @@ public final class BookData {
             items.add(stack(e.getAsString()));
         }
         return new Block(type, key, grid, JsonHelper.getInt(o, "wide", 3), out, JsonHelper.getString(o, "station", ""), JsonHelper.getInt(o, "ticks", 0), items,
-            o.has("e") ? new Identifier(o.get("e").getAsString()) : null, JsonHelper.getFloat(o, "s", 30.0F), JsonHelper.getInt(o, "v", -1), JsonHelper.getBoolean(o, "shapeless", false));
+            o.has("e") ? new Identifier(o.get("e").getAsString()) : null, JsonHelper.getFloat(o, "s", 30.0F), JsonHelper.getInt(o, "v", -1), JsonHelper.getBoolean(o, "shapeless", false),
+            o.has("img") ? new Identifier(o.get("img").getAsString()) : null, JsonHelper.getInt(o, "h", 64));
     }
 
     public static BookData load() {
@@ -109,7 +111,7 @@ public final class BookData {
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
                 for (JsonElement e : root.getAsJsonArray("categories")) {
                     JsonObject o = e.getAsJsonObject();
-                    data.categories.add(new Category(o.get("id").getAsString(), stack(o.get("icon").getAsString())));
+                    data.categories.add(new Category(o.get("id").getAsString(), stack(o.get("icon").getAsString()), JsonHelper.getBoolean(o, "apart", false)));
                 }
                 for (JsonElement e : root.getAsJsonArray("chapters")) {
                     JsonObject o = e.getAsJsonObject();
@@ -132,6 +134,13 @@ public final class BookData {
             Dreamrift.LOG.error("Dreamrift: the dream book could not be read", e);
         }
         return data;
+    }
+
+    /** Takes out of the book the sections that are apart and that this reader has met with nothing of: they are not even counted. */
+    public void quiet(java.util.Set<String> known) {
+        this.categories.removeIf(c -> c.apart() && this.chapters.values().stream().noneMatch(k -> k.category().equals(c.id()) && known.contains(k.id())));
+        this.chapters.values().removeIf(k -> this.categories.stream().noneMatch(c -> c.id().equals(k.category())));
+        this.byItem.values().removeIf(k -> !this.chapters.containsKey(k));
     }
 
     public List<Chapter> in(String category) {

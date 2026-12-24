@@ -14,7 +14,7 @@ public record Mending(Item broken, List<ItemStack> parts, ItemStack result) {
         for (int i = 0; i < parts.length; i += 2) {
             all.add(new ItemStack((Item)parts[i], (Integer)parts[i + 1]));
         }
-        ALL.add(new Mending(broken, all, new ItemStack(result)));
+        ALL.add(new Mending(broken, all, Toys.fresh(result)));
     }
 
     public static Mending of(ItemStack stack) {

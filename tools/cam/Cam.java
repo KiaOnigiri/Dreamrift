@@ -267,6 +267,9 @@ public final class Cam {
                 return 0xFF000000 | rgb;
             }
         }
+        if (name.contains("minecraft:water")) {
+            return 0xFF4E86C6;
+        }
         if (name.contains("bed_boards")) {
             int t = name.contains("tone=0") ? 0xB98A54 : name.contains("tone=1") ? 0xAD7D49 : 0xC4965F;
             return 0xFF000000 | (name.contains("seam=none") ? t : t - 0x181410);

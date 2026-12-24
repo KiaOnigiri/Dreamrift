@@ -110,6 +110,7 @@ public class TrainEntity extends Entity {
                 this.wind(player);
             } else if (this.wound > 0) {
                 this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.TRAIN_WHISTLE, SoundCategory.PLAYERS, 1.2F, 1.0F);
+                com.windykindy49.dreamrift.bed.night.Child.loud(this, 1.5F);
                 this.stands = Math.min(this.stands, 5);
             } else {
                 // there is a hole in its side for a key
@@ -203,6 +204,7 @@ public class TrainEntity extends Entity {
                 if (this.stands > 0) {
                     if (--this.stands == 0) {
                         this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.TRAIN_WHISTLE, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                        com.windykindy49.dreamrift.bed.night.Child.loud(this, 1.5F);
                         this.pace = 0.02;
                     }
                 } else {

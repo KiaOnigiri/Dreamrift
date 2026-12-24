@@ -24,7 +24,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -204,7 +203,7 @@ public class FriendEntity extends PathAwareEntity implements Friendly, Foe.Guard
 
     private LivingEntity nearest(double far) {
         LivingEntity best = null;
-        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(far), e -> e.isAlive() && (e instanceof Foe f && !f.thing() && f.canHit() || e instanceof HostileEntity))) {
+        for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(far), e -> Friendly.foe(e) && e.canHit())) {
             if ((best == null || e.squaredDistanceTo(this) < best.squaredDistanceTo(this)) && this.canSee(e)) {
                 best = e;
             }

@@ -10,7 +10,6 @@ import net.minecraft.entity.MovementType;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
@@ -69,11 +68,12 @@ public class TopEntity extends Entity {
         if (left > 0) {
             this.dataTracker.set(LEFT, left - 1);
             if (left % 14 == 0) {
+                com.windykindy49.dreamrift.bed.night.Child.loud(this, 0.15F);
                 this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.TOP_SPIN, SoundCategory.PLAYERS, 0.35F, 0.7F + left / (float)SPINS * 0.5F);
             }
             Entity by = this.owner == null ? null : ((net.minecraft.server.world.ServerWorld)this.getWorld()).getEntity(this.owner);
             LivingEntity goal = null;
-            for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(7.0, 2.0, 7.0), e -> e.isAlive() && e != by && (e instanceof Foe || e instanceof HostileEntity) && this.canSee(e))) {
+            for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(7.0, 2.0, 7.0), e -> e != by && Friendly.foe(e) && this.canSee(e))) {
                 if (goal == null || e.squaredDistanceTo(this) < goal.squaredDistanceTo(this)) {
                     goal = e;
                 }
@@ -88,8 +88,10 @@ public class TopEntity extends Entity {
             for (LivingEntity e : this.getWorld().getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(0.35), e -> e.isAlive() && e != by && !(e instanceof Friendly f && by != null && f.friendOf(by)))) {
                 Vec3d push = e.getPos().subtract(this.getPos()).multiply(1.0, 0.0, 1.0);
                 push = push.lengthSquared() < 1.0E-4 ? new Vec3d(1.0, 0.0, 0.0) : push.normalize();
-                if (!(e instanceof net.minecraft.entity.player.PlayerEntity) && e.damage(this.getDamageSources().mobProjectile(this, by instanceof LivingEntity l ? l : null), BLOW)) {
-                    e.addVelocity(push.x * 0.7, 0.28, push.z * 0.7);
+                boolean foe = e instanceof Foe || Friendly.foe(e);
+                // (whoever is nobody's foe is only pushed aside, and a dreamer not even that: they can step out of its way)
+                if (foe ? e.damage(this.getDamageSources().mobProjectile(this, by instanceof LivingEntity l ? l : null), BLOW) : !(e instanceof net.minecraft.entity.player.PlayerEntity) && this.age % 10 == 0) {
+                    e.addVelocity(push.x * (foe ? 0.7 : 0.35), foe ? 0.28 : 0.12, push.z * (foe ? 0.7 : 0.35));
                     this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.MARBLE, SoundCategory.PLAYERS, 0.6F, 0.7F);
                     this.way += Math.PI * 0.8;
                     v = push.multiply(-0.3);

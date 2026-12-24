@@ -18,6 +18,8 @@ public final class Room {
     public static final int CRACK_Z = 134, CRACK_WIDE = 3, CRACK_HIGH = 3;
     /** The middle of the shoe box, the music box, the pincushion, the night light, the drawing that tells of the night. */
     public static final int[] SHOEBOX = {8, 1, 116}, MUSIC_BOX = {20, 0, 126}, PINCUSHION = {13, 0, 129}, NIGHT_LIGHT = {0, 13, 128}, HINT = {0, 5, 124};
+    /** The middle of the saucer of water. */
+    public static final int[] SAUCER = {25, 0, 116};
     /** The bed: its frame, the top of its mattress, the space beneath, and where the sleeper's head lies. */
     public static final int BED_X0 = 1, BED_X1 = 49, BED_Z0 = 146, BED_Z1 = 247, BED_TOP = 24, BED_UNDER = 12;
     public static final double[] HEAD = {24.0, 33.0, 229.0};
@@ -632,7 +634,9 @@ public final class Room {
                 double r = 7.6 - (y - 37) * 0.3, a = x + 0.5 - 60.5, b = z + 0.5 - 241.5, q = Math.sqrt(a * a + b * b);
                 return q <= r && q > r - 1.2 ? shade : -1;
             });
-            this.s.drum(69.5, 27, 235.5, 32, 2.0, 2.2, this.m("bed_pane"));
+            this.s.drum(69.5, 27, 235.5, 32, 2.4, 2.6, this.m("bed_pane"));
+            this.s.drum(69.5, 28, 235.5, 30, 1.5, 1.5, this.m("minecraft:water[level=0]"));
+            this.s.drum(69.5, 31, 235.5, 32, 1.5, 1.5, 0);
             this.book(56, 27, 230, 7, 2, 9, "green", 'y');
         }
 
@@ -665,7 +669,9 @@ public final class Room {
             this.s.set(x0 + 1, 2, z0 + 1, tissue);
             this.s.set(x1 - 1, 2, z0 + 1, tissue);
             this.s.set(x1 - 1, 1, z0 + 3, tissue);
-            this.s.set(SHOEBOX[0], 1, SHOEBOX[2], this.m("bed_shoebox"));
+            for (int x = -3; x <= 3; x += 3) {
+                this.s.set(SHOEBOX[0] + x, 1, SHOEBOX[2], this.m("bed_shoebox"));
+            }
             for (int k = 0; k < 12; k++) {
                 // the lid
                 this.s.box(1 + k * 5 / 12, k, 90, 1 + k * 5 / 12, k, 106, lid);
@@ -677,6 +683,12 @@ public final class Room {
             this.s.form(1, 9, 123, 2, 17, 132, (x, y, z) -> {
                 double a = y - 13, b = z - 128, c = z - 130.6;
                 return a * a + b * b < 17.0 && a * a + c * c > (x == 1 ? 8.0 : 10.0) ? moon : -1;
+            });
+            // a saucer of water for a cat there is not: a rim with a blue line on it, and water that one can reach
+            int dish = this.tin("white"), line = this.tin("light_blue");
+            this.s.form(SAUCER[0] - 5, 0, SAUCER[2] - 5, SAUCER[0] + 5, 0, SAUCER[2] + 5, (x, y, z) -> {
+                double r = Math.hypot(x - SAUCER[0], z - SAUCER[2]);
+                return r < 3.3 ? this.m("minecraft:water[level=0]") : r < 4.5 ? (x + z) % 3 == 0 ? line : dish : -1;
             });
             this.s.set(MUSIC_BOX[0], 0, MUSIC_BOX[2], this.m("bed_music_box[facing=north]"));
             this.s.set(PINCUSHION[0], 0, PINCUSHION[2], this.m("bed_pincushion"));
