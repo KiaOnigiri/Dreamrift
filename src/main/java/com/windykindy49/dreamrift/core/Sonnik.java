@@ -170,8 +170,8 @@ public final class Sonnik {
         }
         Dreamer d = DreamerState.of(player);
         d.known.add("entry." + entry);
-        Deeds.learned(player, entry);
-        if (carries(player)) {
+        // (what the game has told of by an advancement of the same name is not told twice)
+        if (!Deeds.learned(player, entry) && carries(player)) {
             player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
         }
         return true;

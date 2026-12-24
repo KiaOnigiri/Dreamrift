@@ -2016,9 +2016,11 @@ public final class DevGallery {
     /** The fifth stage, fifth part, third piece: another's memory, the last pier, the island beyond the Source. */
     private static void fifthH(MinecraftServer server, ServerWorld w) {
         ServerWorld plane = com.windykindy49.dreamrift.plane.Plane.world(server);
-        int level = com.windykindy49.dreamrift.plane.PlaneField.LEVEL;
         Dreamer d = DreamerState.of(viewer);
         com.windykindy49.dreamrift.plane.FirstDream.Spot spot = t >= 15005 && t <= 16800 ? com.windykindy49.dreamrift.plane.FirstDream.spot() : null;
+        // (each of the three lies at a height of its own)
+        int level = t < 15900 ? gMaze == null ? com.windykindy49.dreamrift.plane.PlaneField.LEVEL : com.windykindy49.dreamrift.plane.PlaneField.level(gMaze.island)
+            : spot == null ? com.windykindy49.dreamrift.plane.PlaneField.LEVEL : t < 16300 ? spot.pier().getY() : spot.island().getY();
         if (t == 15005) {
             if (SleepManager.isAsleep(viewer)) {
                 SleepManager.wake(viewer, SleepManager.Wake.WOKEN, 0.0F, null);
