@@ -75,7 +75,9 @@ def warm(img, k=1.0):
                 L, a, b = lab(p)
                 # what is dark stays the darker, but nothing in the light is black
                 up = 0.19 * (1.0 - L) ** 0.8 + 0.05
-                q = unlab(min(0.95, L + up), a * 0.86 + 0.010, b * 0.80 + 0.048, p[3])
+                # (blue stays blue, only lighter: a full measure of gold would make it grey, and that is another wool)
+                gold = 1.0 - 0.85 * min(1.0, max(0.0, -b) * 14.0)
+                q = unlab(min(0.95, L + up), a * 0.86 + 0.010 * gold, b * (1.0 - 0.20 * gold) + 0.048 * gold, p[3])
                 out.putpixel((x, y), blend(p, q, k))
     return out
 

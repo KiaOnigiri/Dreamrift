@@ -232,11 +232,13 @@ final class Sleeper {
 
     /** A figurine: the likeness of a pet, stock still, on a round foot of brass. */
     static final class Figure extends EntityRenderer<FigureEntity> {
+        /** A toy is as large as a child's hand wants it: more than twice what the pet itself is to one as small as this. */
+        private static final float LARGE = 2.3F;
         private final Map<FigureEntity, Entity> made = new WeakHashMap<>();
 
         Figure(EntityRendererFactory.Context ctx) {
             super(ctx);
-            this.shadowRadius = 0.4F;
+            this.shadowRadius = 1.0F;
         }
 
         @Override
@@ -245,6 +247,11 @@ final class Sleeper {
                 return;
             }
             Entity pet = this.made.computeIfAbsent(e, k -> EntityType.getEntityFromNbt(k.of(), k.getWorld()).orElse(null));
+            // (it is glazed, and catches what light there is in the depth of the shelf)
+            light = net.minecraft.client.render.LightmapTextureManager.pack(net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(light),
+                Math.max(11, net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light)));
+            m.push();
+            m.scale(LARGE, LARGE, LARGE);
             VertexConsumer c = to.getBuffer(RenderLayer.getEntitySolid(new Identifier("dreamrift", "textures/block/bed_metal_brass.png")));
             for (float[] b : new float[][]{{0.62F, 0.44F}, {0.44F, 0.62F}, {0.56F, 0.56F}}) {
                 Look.box(c, m.peek(), -b[0], 0.0F, -b[1], b[0], 0.16F, b[1], 0.5F, 0xFFFFFFFF, light);
@@ -272,6 +279,7 @@ final class Sleeper {
                 this.dispatcher.setRenderShadows(MinecraftClient.getInstance().options.getEntityShadows().getValue());
                 m.pop();
             }
+            m.pop();
             super.render(e, yaw, delta, m, to, light);
         }
 

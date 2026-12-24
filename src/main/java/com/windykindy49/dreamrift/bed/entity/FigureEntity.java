@@ -50,7 +50,7 @@ public class FigureEntity extends Entity {
 
     @Override
     public net.minecraft.util.math.Box getVisibilityBoundingBox() {
-        return this.getBoundingBox().expand(2.0);
+        return this.getBoundingBox().expand(4.0);
     }
 
     @Override

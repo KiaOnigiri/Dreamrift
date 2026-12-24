@@ -36,11 +36,17 @@ final class Creatures {
     /** What all of them have in common: they stand on their feet, are red where they were struck, and fall over when they die. */
     abstract static class Body<T extends LivingEntity> extends EntityRenderer<T> {
         final Look.Form form;
+        private final float shadow;
 
         Body(EntityRendererFactory.Context ctx, String form, float shadow) {
             super(ctx);
             this.form = new Look.Form(ctx.getPart(Look.layer(form)));
-            this.shadowRadius = shadow;
+            this.shadow = shadow;
+        }
+
+        /** How large it is just now, for the round shadow under it. */
+        float large(T e) {
+            return e instanceof Foe f ? f.size() : 1.0F;
         }
 
         /** Draws it, standing at nought and looking to where its body is turned. */
@@ -56,6 +62,7 @@ final class Creatures {
             }
             this.draw(e, delta, m, to, light, OverlayTexture.packUv(OverlayTexture.getU(0.0F), OverlayTexture.getV(e.hurtTime > 0 || e.deathTime > 0)));
             m.pop();
+            this.shadowRadius = this.shadow * this.large(e);
             super.render(e, yaw, delta, m, to, light);
         }
 
@@ -235,6 +242,11 @@ final class Creatures {
 
         Tin(EntityRendererFactory.Context ctx) {
             super(ctx, "tin", 0.4F);
+        }
+
+        @Override
+        float large(SoldierEntity e) {
+            return e.small() ? 0.3F : 1.0F;
         }
 
         @Override

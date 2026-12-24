@@ -102,12 +102,11 @@ public final class Tent {
             return h;
         }
         double ox = (x - n[0]) / n[2], oz = (z - n[1]) / n[2];
-        double out = ox * this.doorX + oz * this.doorZ;
-        if (out > 0.55) {
-            // over the way in there is only a flap
-            return n[2] < 0.55 ? h - n[2] * 0.35 : -1.0;
+        double out = ox * this.doorX + oz * this.doorZ, fall = h - 0.12 - 1.38 * Math.pow(n[2], 1.12);
+        if (out > 0.12) {
+            // over the way in there is only a flap; by the posts it goes over, little by little, into what falls to the floor beside them
+            return n[2] < 0.55 ? fall + (h - n[2] * 0.35 - fall) * Math.min(1.0, (out - 0.12) / 0.6) : -1.0;
         }
-        double fall = h - 0.12 - 1.38 * Math.pow(n[2], 1.12);
         return fall > 0.02 ? fall : -1.0;
     }
 
