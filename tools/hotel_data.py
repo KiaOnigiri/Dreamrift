@@ -77,7 +77,8 @@ def _when(name, **props):
 for b in HELD:
     fn, cond = None, [{'condition': 'minecraft:survives_explosion'}]
     if b in COLOURED:
-        fn = [_state_copy(b, 'color')]
+        # a thing in the colour it is made in keeps no mark of it, and so lies in one heap with new ones
+        fn = [_state_copy(b, 'color') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, color='white' if b == 'hotel_table_lamp' else 'red')}]}]
     if b in DOORS:
         fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}]}]
     if b in DOORS + TALL + ['hotel_portiere']:

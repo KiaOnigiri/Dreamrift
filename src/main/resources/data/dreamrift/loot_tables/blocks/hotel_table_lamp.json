@@ -14,6 +14,18 @@
               "block": "dreamrift:hotel_table_lamp",
               "properties": [
                 "color"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "dreamrift:hotel_table_lamp",
+                    "properties": {
+                      "color": "white"
+                    }
+                  }
+                }
               ]
             }
           ]

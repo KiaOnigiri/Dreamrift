@@ -50,6 +50,7 @@ SPEC.update({
     'hotel_cat': (H + 'Cat', HE + 'HotelCatEntity', ['hotel_cat', 'hotel_cat_eyes'], ['0,0,10,0,0,0;STATE~2'] + ['%.2f,0.6,%d,0,0,0' % (i * 1.6, 200 + i * 5) for i in range(4)] + ['0,0,10,0,0,0;STATE~0', '0,0,40,30,0,0', '0,0,10,0,0,0;STATE~1', '0,0,60,0,0,0', '0,0,10,0,0,0;STATE~3;stateAge:=10']),
     'hotel_dancer': (H + 'Dancers', HE + 'DancerEntity', ['hotel_dancer_0', 'hotel_dancer_eyes'], ['0,0,0,0,0,0', '0,0,10,0,0,0;spin:=40;spinBefore:=40', '0,0,20,0,0,0;spin:=90;spinBefore:=90', '0,0,20,0,0,0;STATE~1', '0,0,20,0,0,0;STATE~2']),
     'hotel_robe': (P + 'hotel.client.HotelWorn$Robe', '-', ['hotel_robe'], []),
+    'hotel_cover': (H + 'Cover', '-', ['hotel_cover'], []),
     'hotel_slippers': (P + 'hotel.client.HotelWorn$Slippers', '-', ['hotel_slippers'], []),
 })
 

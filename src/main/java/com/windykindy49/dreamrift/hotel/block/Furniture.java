@@ -244,7 +244,7 @@ public class Furniture extends Block {
         }
 
         public static ItemStack dyed(ItemStack stack, DyeColor color) {
-            if (color != DyeColor.RED) {
+            if (color != own(stack)) {
                 NbtCompound n = new NbtCompound();
                 n.putString("color", color.asString());
                 stack.setSubNbt("BlockStateTag", n);
@@ -255,7 +255,13 @@ public class Furniture extends Block {
         /** The colour of the thing this stack sets down. */
         public static DyeColor color(ItemStack stack) {
             NbtCompound n = stack.getSubNbt("BlockStateTag");
-            return n == null || !n.contains("color") ? DyeColor.RED : DyeColor.byName(n.getString("color"), DyeColor.RED);
+            return n == null || !n.contains("color") ? own(stack) : DyeColor.byName(n.getString("color"), own(stack));
+        }
+
+        /** The colour such a thing is made in. */
+        private static DyeColor own(ItemStack stack) {
+            BlockState st = Block.getBlockFromItem(stack.getItem()).getDefaultState();
+            return st.contains(COLOR) ? st.get(COLOR) : DyeColor.RED;
         }
     }
 

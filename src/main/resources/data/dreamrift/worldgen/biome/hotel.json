@@ -6,7 +6,14 @@
     "sky_color": 658200,
     "fog_color": 723476,
     "water_color": 4942735,
-    "water_fog_color": 1317934
+    "water_fog_color": 1317934,
+    "ambient_sound": "dreamrift:ambient.hotel.hum",
+    "music": {
+      "sound": "dreamrift:music.hotel.corridor",
+      "min_delay": 3000,
+      "max_delay": 9000,
+      "replace_current_music": true
+    }
   },
   "spawners": {},
   "spawn_costs": {},

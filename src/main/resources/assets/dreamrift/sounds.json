@@ -1662,5 +1662,14 @@
         "stream": true
       }
     ]
+  },
+  "music.hotel.corridor": {
+    "subtitle": "subtitles.dreamrift.music.hotel.corridor",
+    "sounds": [
+      {
+        "name": "dreamrift:hotel/corridor_music",
+        "stream": true
+      }
+    ]
   }
 }

@@ -406,6 +406,62 @@ def slippers():
     f.over(over)
     f.save('entity/hotel_slippers.png')
 
+# ------------------------------------------------------------------------------------------------ over somebody asleep, and on the handle of a door
+QUILT = Stuff(('5e5a66', '7f7a86', 'a29da6', 'c2bec4', 'd6d2d4', 'e6e3e2', 'f4f2ef'), n=11, round=0.45, contrast=1.0, grain=None, rise=0.05, shade=0.18, lift=0.05)
+@mob
+def cover():
+    """A quilt with stitches crosswise; it takes the colour of the bed in the game, so here it is only light and shade."""
+    f = Form.read(J, 'Cover')
+    f.lay(['cover'], QUILT); f.lay(['sheet'], TERRY)
+    f.paint()
+    def stitch(t):
+        if not t.part.startswith('cover') or t.face == 'bottom':
+            return None
+        if t.face != 'top':
+            return -0.12 if t.fy == t.fh - 1 and t.part == 'cover' else None            # the hem
+        # the stitches run on over all the heaps, for they are of one cloth
+        a, b = round(t.x + t.z) % 8, round(t.x - t.z) % 8
+        if a == 0 or b == 0:
+            return -0.11 if a != b else -0.17
+        return 0.06 if a in (3, 4, 5) and b in (3, 4, 5) else None                     # the down swells in the middle of a diamond
+    f.over(stitch)
+    f.over(lambda t: -0.10 if t.part.startswith('sheet') and t.face in ('top', 'front') and t.fy == t.fh - 1 else None)
+    f.save('entity/hotel_cover.png')
+
+@mob
+def sign():
+    """Both sides of the card: the moon on wine red begs for quiet, the broom on green for a tidy room. The side that hangs outward is the front."""
+    def side(px, x0, quiet):
+        r = DYE['red'] if quiet else DYE['green']
+        for y in range(8):
+            for x in range(5):
+                t = 5.2 - y * 0.18 - x * 0.12
+                edge = x in (0, 4) or y in (0, 7)
+                px[x0 + x, 1 + y] = tone(r, 7.4 - (x + y) * 0.30) if edge else tone(r, round(t * 2) / 2)
+        for x, y in ((0, 0), (4, 0), (0, 7), (4, 7)):
+            px[x0 + x, 1 + y] = tone(BRASS, 8 - y * 0.4)
+        px[x0 + 2, 1] = (18, 10, 14, 255)                                             # the eyelet
+        if quiet:
+            for x, y, c in ((2, 2, 8), (1, 3, 9), (1, 4, 8), (2, 5, 7), (3, 5, 6)):
+                px[x0 + x, 1 + y] = tone(BRASS, c)
+            px[x0 + 3, 1 + 2] = (250, 244, 226, 255)
+        else:
+            for x, y, c in ((2, 1, (226, 182, 124, 255)), (2, 2, (204, 156, 100, 255)), (2, 3, (182, 132, 80, 255)), (1, 4, tone(BRASS, 5)), (2, 4, tone(BRASS, 6)), (3, 4, tone(BRASS, 4)),
+                            (1, 5, tone(BRASS, 8.5)), (2, 5, tone(BRASS, 9)), (3, 5, tone(BRASS, 7.5)), (1, 6, tone(BRASS, 7)), (2, 6, tone(BRASS, 6)), (3, 6, tone(BRASS, 5))):
+                px[x0 + x, 1 + y] = c
+    for name, first in (('hotel_sign', True), ('hotel_sign_tidy', False)):
+        img = Image.new('RGBA', (32, 16), (0, 0, 0, 0)); px = img.load()
+        side(px, 1, first); side(px, 7, not first)
+        for x in range(5):
+            px[1 + x, 0] = tone(BRASS, 8.0 - x * 0.3); px[6 + x, 0] = tone(BRASS, 3.0)
+        for y in range(8):
+            px[0, 1 + y] = tone(BRASS, 7.0 - y * 0.4); px[6, 1 + y] = tone(BRASS, 5.0 - y * 0.35)
+        # the cord: over the handle and down to the eyelet
+        for face in (13, 17):
+            for x, y in ((1, 0), (0, 1), (2, 1), (0, 2), (2, 2)):
+                px[face + x, 1 + y] = tone(DYE['red'], 7.5 - y)
+        save(img, f'entity/{name}.png')
+
 if __name__ == '__main__':
     for n, f in MADE.items():
         if not sys.argv[1:] or n in sys.argv[1:]:

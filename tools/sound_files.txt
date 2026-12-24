@@ -100,6 +100,7 @@ hotel/cat_mew2
 hotel/cat_purr
 hotel/clock_strike
 hotel/clock_tick
+hotel/corridor_music
 hotel/creak1
 hotel/creak2
 hotel/creak3

@@ -61,9 +61,10 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
         return world.getBlockEntity(lower(state, pos)) instanceof Entity e ? e : null;
     }
 
+    /** The leaf swings and shakes, so it is drawn by hand and not with the walls. */
     @Override
     public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
@@ -205,7 +206,9 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
         @Override
         protected void writeNbt(NbtCompound n) {
             super.writeNbt(n);
-            n.putString("Number", this.number);
+            if (!this.number.isEmpty()) {
+                n.putString("Number", this.number);
+            }
             n.putByte("Kind", (byte)this.kind);
             n.putBoolean("Glow", this.glow);
             n.putBoolean("Feet", this.feet);

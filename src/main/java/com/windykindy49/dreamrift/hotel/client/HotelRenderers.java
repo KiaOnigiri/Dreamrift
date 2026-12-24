@@ -438,7 +438,7 @@ public final class HotelRenderers {
             // it swings on its cord when it has just been hung, and when the door moves
             float t = e.age + delta, sway = MathHelper.sin(t * 0.45F) * 14.0F * Math.max(0.0F, 1.0F - t / 34.0F) + MathHelper.sin(t * 0.6F) * 9.0F * MathHelper.sin(swung * 3.1415927F);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(sway));
-            m.scale(1.0F, -1.0F, 1.0F);
+            m.scale(-1.0F, -1.0F, 1.0F);
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(this.getTexture(e)));
             this.cord.render(m, buf, light, OverlayTexture.DEFAULT_UV);
             this.card.render(m, buf, light, OverlayTexture.DEFAULT_UV);
