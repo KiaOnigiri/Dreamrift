@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.Registries;
@@ -94,9 +95,11 @@ final class DevSelfTestBook {
             ServerPlayerEntity p = DevSelfTest.p;
             JsonObject book = json("/assets/dreamrift/book.json"), en = json("/assets/dreamrift/lang/en_us.json"), ru = json("/assets/dreamrift/lang/ru_ru.json");
             sounds(en, ru);
-            Set<String> sections = new HashSet<>(), chapters = new HashSet<>(), always = new HashSet<>();
+            // the sections of the way itself, and those of chapters beside it
+            Set<String> sections = new HashSet<>(), apart = new HashSet<>(), chapters = new HashSet<>(), beside = new HashSet<>(), always = new HashSet<>();
             for (JsonElement e : book.getAsJsonArray("categories")) {
-                sections.add(e.getAsJsonObject().get("id").getAsString());
+                JsonObject c = e.getAsJsonObject();
+                (c.has("apart") ? apart : sections).add(c.get("id").getAsString());
             }
             boolean whole = true, worded = true, real = true;
             int pages = 0, recipes = 0, mobs = 0;
@@ -109,7 +112,11 @@ final class DevSelfTestBook {
                     always.add(id);
                 }
                 JsonArray blocks = c.getAsJsonArray("pages");
-                whole &= blocks.size() > 0 && sections.contains(c.get("cat").getAsString());
+                String cat = c.get("cat").getAsString();
+                whole &= blocks.size() > 0 && (sections.contains(cat) || apart.contains(cat));
+                if (apart.contains(cat)) {
+                    beside.add(id);
+                }
                 real &= Registries.ITEM.containsId(new Identifier(c.get("icon").getAsString()));
                 for (String key : new String[]{c.get("title").getAsString(), "book.dreamrift." + id + ".hint"}) {
                     if (!en.has(key) || !ru.has(key)) {
@@ -173,10 +180,13 @@ final class DevSelfTestBook {
                     }
                 }
             }
-            Dreamrift.LOG.info("SELFTEST note: the book has " + sections.size() + " sections, " + chapters.size() + " chapters, " + pages + " page blocks, " + recipes + " recipes, " + mobs
+            Dreamrift.LOG.info("SELFTEST note: the book has " + sections.size() + " sections and " + apart.size() + " beside the way, " + chapters.size() + " chapters, " + beside.size() + " of them beside it, " + pages + " page blocks, " + recipes + " recipes, " + mobs
                 + " creatures, " + links + " ways between chapters;" + (wrong.length() == 0 ? " nothing wrong" : wrong));
             check("the book has a chapter for everything that can be learnt, and five that are open from the first", whole && chapters.containsAll(Sonnik.ENTRIES)
                 && always.equals(Set.of("start", "ranks", "layers", "keeper", "hearing")) && chapters.size() == Sonnik.ENTRIES.size() + 5 && sections.size() == 17);
+            check("what is learnt in a chapter beside the way stands in a section of its own and nowhere else, and is not open from the first",
+                beside.equals(Sonnik.ENTRIES.stream().filter(Sonnik.APART).collect(Collectors.toSet())) && beside.stream().noneMatch(always::contains)
+                    && apart.stream().allMatch(cat -> beside.stream().anyMatch(id -> id.startsWith(cat + "_"))));
             check("every chapter has its title, its hint and its pages in both languages", worded && pages >= chapters.size());
             check("every thing and creature the book shows is in the game, and every way between chapters leads to one", real && ways && recipes >= 50 && links >= 100);
             // reading and ribbons

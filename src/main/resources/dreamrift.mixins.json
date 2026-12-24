@@ -25,7 +25,15 @@
     "UnseenMixin",
     "VigorMixin",
     "WeakRaidBeginsMixin",
-    "WeakRaidJoinsMixin"
+    "WeakRaidJoinsMixin",
+    "waking.ChunksUnwrittenMixin",
+    "waking.FolkUnwrittenMixin",
+    "waking.MorningTimeMixin",
+    "waking.StillWorldMixin",
+    "waking.OwnTimeMixin",
+    "waking.NoWayOutMixin",
+    "waking.DreamtDeedsMixin",
+    "waking.DreamtHonoursMixin"
   ],
   "client": [
     "client.AnyAngleMixin",
@@ -35,7 +43,19 @@
     "client.MusicTrackerMixin",
     "client.SoundEngineMixin",
     "client.SourceMixin",
-    "client.WorldWarningMixin"
+    "client.WorldWarningMixin",
+    "waking.client.SkyMixin",
+    "waking.client.DuskMixin",
+    "waking.client.WarmLightMixin",
+    "waking.client.HeldPictureMixin",
+    "waking.client.PoseMixin",
+    "waking.client.MotesMixin",
+    "waking.client.StillFolkMixin",
+    "waking.client.OwnHandsMixin",
+    "waking.client.OwnStepsMixin",
+    "waking.client.LateDoorMixin",
+    "waking.client.SecondReadingMixin",
+    "waking.client.SecondOpeningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

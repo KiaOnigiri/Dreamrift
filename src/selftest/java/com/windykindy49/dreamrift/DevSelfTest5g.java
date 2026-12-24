@@ -371,11 +371,15 @@ final class DevSelfTest5g {
                 onPlane = false;
                 return;
             }
-            int walls = count(first, s -> s.isOf(Blocks.COBBLESTONE) || s.isOf(Blocks.MOSSY_COBBLESTONE)), roof = count(first, s -> s.isOf(Blocks.STONE_BRICKS) || s.isOf(Blocks.CRACKED_STONE_BRICKS)
-                || s.isOf(Blocks.MOSSY_STONE_BRICKS));
+            int walls = 0, roof = count(first, s -> s.isOf(Blocks.STONE_BRICKS) || s.isOf(Blocks.CRACKED_STONE_BRICKS) || s.isOf(Blocks.MOSSY_STONE_BRICKS));
             int whole = 0;
             for (BlockPos pos : BlockPos.iterate(-3, 0, -3, 3, 3, 3)) {
-                whole += (Math.abs(pos.getX()) == 3 || Math.abs(pos.getZ()) == 3) && first.covers(first.x() + pos.getX(), first.z() + pos.getZ()) ? 1 : 0;
+                // (the walls where they stood, and no other cobblestone: a well or a shrine of the waking world may have been near enough to be remembered with the house)
+                if ((Math.abs(pos.getX()) == 3 || Math.abs(pos.getZ()) == 3) && first.covers(first.x() + pos.getX(), first.z() + pos.getZ())) {
+                    BlockState wall = plane.getBlockState(new BlockPos(first.x() + pos.getX(), com.windykindy49.dreamrift.plane.PlaneField.level(first) + 1 + pos.getY(), first.z() + pos.getZ()));
+                    whole++;
+                    walls += wall.isOf(Blocks.COBBLESTONE) || wall.isOf(Blocks.MOSSY_COBBLESTONE) ? 1 : 0;
+                }
             }
             Dreamrift.LOG.info("SELFTEST note: of the house on the ruin: wall " + walls + " of " + whole + ", roof " + roof);
             check("the place stands there as the dream had it, gone to ruin: most of it, but not all", walls >= whole / 3 && walls < whole && count(first, s -> s.isOf(ModBlocks.SHIFTING_BRICK)) == 0);

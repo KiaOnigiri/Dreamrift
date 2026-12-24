@@ -79,6 +79,9 @@ public final class Deeds {
     private static void counted(ServerPlayerEntity player, Dreamer d) {
         boolean fears = true, book = true;
         for (String e : Sonnik.ENTRIES) {
+            if (Sonnik.APART.test(e)) {
+                continue;
+            }
             boolean knows = Sonnik.knows(d, e);
             book &= knows;
             fears &= knows || !e.startsWith("fear_");

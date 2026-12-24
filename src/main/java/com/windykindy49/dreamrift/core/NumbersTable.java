@@ -194,5 +194,27 @@ final class NumbersTable {
         Numbers.expose("eater.seed_again", com.windykindy49.dreamrift.plane.NestRun.class, "SEED_AGAIN", "How long before a seed takes on it again, in ticks.");
         Numbers.expose("eater.burst_hurts", com.windykindy49.dreamrift.plane.NestRun.class, "BURST_HURTS", "How much bursting out of it hurts it.", 1.0, 1024.0);
         Numbers.expose("eater.shuts_after", com.windykindy49.dreamrift.plane.NestRun.class, "SHUTS_AFTER", "The way back out of the fight is gone so many ticks after it begins.");
+        Numbers.expose("waking.laid_out", com.windykindy49.dreamrift.waking.Morning.class, "RADIUS", "Radius around the bed that is copied for a false morning, in chunks. Not more than the view distance of the server.", 3.0, 16.0);
+        Numbers.expose("waking.morning_lasts", com.windykindy49.dreamrift.waking.Morning.class, "LASTS", "How long a false morning lasts if the player does not see through it, in ticks.", 1200.0, 72000.0);
+        Numbers.expose("waking.mornings_a_night", com.windykindy49.dreamrift.waking.Morning.class, "PER_NIGHT", "The most false mornings in one night.", 1.0, 4.0);
+        Numbers.expose("waking.second_one_in", com.windykindy49.dreamrift.waking.Morning.class, "SECOND_ONE_IN", "A second false morning follows the first one time in so many. 0: never.", 0.0, 100.0);
+        Numbers.expose("waking.wrong_things", com.windykindy49.dreamrift.waking.PlainMorning.class, "THREE", "How many oddities there are in a plain false morning.", 1.0, 6.0);
+        Numbers.expose("waking.yesterday_sees", com.windykindy49.dreamrift.waking.Yesterday.class, "SIGHT", "How far the Double sees in the third false morning, in blocks.");
+        Numbers.expose("waking.yesterday_notices", com.windykindy49.dreamrift.waking.Yesterday.class, "SEEN", "How long the player has to be in his sight before he notices, in ticks. Measured up close and in the open.");
+        Numbers.expose("waking.yesterday_door", com.windykindy49.dreamrift.waking.Yesterday.class, "OPEN", "How long the door stays open after he has gone out, in ticks.");
+        Numbers.expose("waking.coin_luck", com.windykindy49.dreamrift.waking.Coin.class, "LUCK", "How long the Luck or Bad Luck of a coin tossed while awake lasts, in ticks.");
+        Numbers.expose("waking.lucid_lasts", com.windykindy49.dreamrift.waking.Lucid.class, "LASTS", "How long a lucid moment lasts, in ticks.");
+        Numbers.expose("waking.lucid_reach", com.windykindy49.dreamrift.waking.Lucid.class, "REACH", "How far around the player a lucid moment stops everything, in blocks.");
+        Numbers.expose("waking.tithe", com.windykindy49.dreamrift.waking.Hindrance.class, "TITHE", "How many percent of the dreams gathered on the plane are missing in the morning until the chapter is completed.", 0.0, 100.0);
+        Numbers.expose("waking.doubles_in_a_fight", com.windykindy49.dreamrift.waking.Hindrance.class, "FIGHT_MOST", "The most Doubles in one fight with the Eater of Dreams.", 0.0, 8.0);
+        Numbers.expose("waking.steps_out_at", com.windykindy49.dreamrift.waking.Hindrance.class, "STEPS_OUT", "Part of its health the Eater of Dreams has left when the Doubles appear, 0 to 1.", 0.0, 1.0);
+        Numbers.expose("waking.behind", com.windykindy49.dreamrift.waking.Hindrance.class, "BEHIND", "How far behind the player the Double follows in the upper reaches of the plane, in ticks.");
+        Numbers.expose("waking.lost_after", com.windykindy49.dreamrift.waking.Hindrance.class, "LOST", "How long a dropped item has to lie there before the Double picks it up, in ticks.");
+        Numbers.expose("waking.shy", com.windykindy49.dreamrift.waking.Hindrance.class, "SHY", "How long the Double stays away after the player has looked at him closely or come near him, in ticks.");
+        Numbers.expose("waking.double_life", com.windykindy49.dreamrift.waking.DoubleFighter.class, "LIFE", "Health of the Double in the fight with the Eater of Dreams.");
+        Numbers.expose("waking.double_blow", com.windykindy49.dreamrift.waking.DoubleFighter.class, "SHARE", "Part of the player's own damage the Double deals in that fight.");
+        Numbers.expose("waking.face_lasts", com.windykindy49.dreamrift.waking.SecondFace.class, "LASTS", "How long the copy left by the Second Face stands, in ticks.");
+        Numbers.expose("waking.face_rests", com.windykindy49.dreamrift.waking.SecondFace.class, "REST", "Cooldown of the Second Face, in ticks.");
+        Numbers.expose("waking.face_reach", com.windykindy49.dreamrift.waking.SecondFace.class, "REACH", "How far around the copy mobs that hunt the player attack it instead, in blocks.");
     }
 }

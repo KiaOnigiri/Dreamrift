@@ -313,7 +313,9 @@ public final class DevSelfTest5t {
                     boolean grows = true;
                     int near = 0, further = 0, mid = breadth.length / 2;
                     for (int back = 0; back < breadth.length; back++) {
-                        grows &= breadth[back] >= Math.min(breadth[0], breadth[1]) - 1;
+                        // (one row by itself may be cut short by the corners of blocks where a stream of three goes aslant: it counts for as much as the lesser of those on either hand, but it is never empty)
+                        int beside = Math.min(breadth[Math.max(back - 1, 0)], breadth[Math.min(back + 1, breadth.length - 1)]);
+                        grows &= breadth[back] >= 1 && Math.max(breadth[back], beside) >= Math.min(breadth[0], breadth[1]) - 1;
                         if (back < mid) {
                             near += breadth[back];
                         } else if (back >= breadth.length - mid) {
