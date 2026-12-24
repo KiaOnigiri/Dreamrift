@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/deep_whale_shell"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -55,
+        -5
+      ],
+      "translation": [
+        2.2,
+        -4.2,
+        -10
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        125,
+        5
+      ],
+      "translation": [
+        2.2,
+        -4.2,
+        -10
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -125,
+        0
+      ],
+      "translation": [
+        -1,
+        2,
+        2
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        55,
+        0
+      ],
+      "translation": [
+        -1,
+        2,
+        2
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

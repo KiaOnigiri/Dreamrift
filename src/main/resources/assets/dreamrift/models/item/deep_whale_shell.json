@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "dreamrift:item/deep_whale_shell"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tooting": 1
+      },
+      "model": "dreamrift:item/deep_whale_shell_blown"
+    }
+  ]
 }

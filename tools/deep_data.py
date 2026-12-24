@@ -222,7 +222,15 @@ _at = lambda r, t, k: {'rotation': r, 'translation': t, 'scale': [k] * 3}
 _it('photo', {'parent': 'builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'{M}:item/deep_photo'}, 'display': {
     'gui': _at([0, 0, 0], [0, 0, 0], 1.08), 'ground': _at([0, 0, 0], [0, 2, 0], 0.5), 'fixed': _at([0, 180, 0], [0, 0, 0], 1.0), 'head': _at([0, 180, 0], [0, 13, 7], 1.0),
     'thirdperson_righthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'thirdperson_lefthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'firstperson_righthand': _at([0, 8, 0], [0.0, 3.4, 0.0], 0.50), 'firstperson_lefthand': _at([0, 8, 0], [0.0, 3.4, 0.0], 0.50)}})
-_flat_item('camera', f'{M}:item/deep_camera_icon'); _flat_item('net', parent='minecraft:item/handheld'); _flat_item('whale_shell')
+_flat_item('camera', f'{M}:item/deep_camera_icon')
+def _hands(rot, tr, sc):
+    """How a flat picture is held before one's own eyes: turned to them, and in the left hand as in a mirror."""
+    return {'firstperson_righthand': _at(rot, tr, sc), 'firstperson_lefthand': _at([rot[0], 180 + rot[1], -rot[2]], tr, sc)}
+_it('net', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/deep_net'}, 'display': _hands([0, -50, 20], [-0.6, 3.2, -1.5], 0.62)})
+_it('whale_shell', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/deep_whale_shell'}, 'overrides': [{'predicate': {'tooting': 1}, 'model': f'{M}:item/deep_whale_shell_blown'}]})
+# at the lips: the game leaves a horn that is blown at the eye itself, and its model has to know where it belongs
+_it('whale_shell_blown', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/deep_whale_shell'}, 'display': dict(_hands([0, -55, -5], [2.2, -4.2, -10], 0.55),
+    thirdperson_righthand=_at([0, -125, 0], [-1, 2, 2], 0.5), thirdperson_lefthand=_at([0, 55, 0], [-1, 2, 2], 0.5))})
 for _e in ('lamp_jelly', 'letters', 'diver', 'tailor_fish'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
 

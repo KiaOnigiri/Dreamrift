@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.entity.LivingEntity;
@@ -23,6 +24,7 @@ public final class HeldModels {
 
     static void init() {
         ModelLoadingPlugin.register(context -> context.addModels(CAMERA, SHUT, OPEN, HER_SHUT, HER_OPEN));
+        ModelPredicateProviderRegistry.register(DeepThings.SHELL, new Identifier("tooting"), (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0F : 0.0F);
     }
 
     /** The model to draw this thing with, seen this way. */

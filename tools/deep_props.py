@@ -639,7 +639,7 @@ def held(name, thirdr, first, **kw):
 @prop
 def camera_held():
     # a box of dark wood bound in brass, its lens in a heavy ring, a finder on top, a shutter one presses with a finger
-    p = held('camera_held', ([75, 0, 0], [0, 2, 1.5], 0.5), ([0, 8, 0], [-1.2, 4.2, 0], 0.55))
+    p = held('camera_held', ([75, 0, 0], [0, 2, 1.5], 0.5), ([0, 10, 0], [0.6, 2.6, -1.0], 0.42))
     p.box('body', (2, 3, 6), (14, 11, 12), WOOD)
     p.box('lid', (2, 11, 6), (14, 12, 12), BRASS)
     p.box('floor', (2, 2, 6), (14, 3, 12), BRASS)
