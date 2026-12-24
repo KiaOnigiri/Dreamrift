@@ -122,9 +122,22 @@ public final class Deep {
         return DeepConfig.chapter && d != null && d.count(Nest.WINS) > 0;
     }
 
+    /** The one who keeps the server turns the chapter on or off; whoever is in the deep then wakes with all they have on them. */
+    public static void turn(MinecraftServer server, boolean on) {
+        DeepConfig.chapter = on;
+        com.windykindy49.dreamrift.core.Rules.save();
+        if (!on) {
+            for (ServerPlayerEntity player : List.copyOf(server.getPlayerManager().getPlayerList())) {
+                if (is(player.getWorld()) && SleepManager.isAsleep(player)) {
+                    player.stopRiding();
+                    SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+                }
+            }
+        }
+    }
+
     // ---- the start
     public static void init() {
-        DeepConfig.load();
         DeepSounds.init();
         DeepThings.init();
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("deep"), DeepChunkGenerator.CODEC);

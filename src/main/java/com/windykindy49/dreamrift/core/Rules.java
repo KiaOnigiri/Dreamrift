@@ -206,7 +206,7 @@ public final class Rules {
             }
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning") && json.has("false_awakening");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning") && json.has("false_awakening") && json.has("deep_sleep");
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -215,6 +215,7 @@ public final class Rules {
             claimsHideChests = json == null || !json.has("claims_hide_chests") || json.get("claims_hide_chests").getAsBoolean();
             claimsStopGaze = json == null || !json.has("claims_stop_gaze") || json.get("claims_stop_gaze").getAsBoolean();
             com.windykindy49.dreamrift.waking.Waking.ON = json == null || !json.has("false_awakening") || json.get("false_awakening").getAsBoolean() ? 1 : 0;
+            com.windykindy49.dreamrift.deep.DeepConfig.chapter = json == null || !json.has("deep_sleep") || json.get("deep_sleep").getAsBoolean();
             hideWorldWarning = json == null || !json.has("world_warning") || !json.get("world_warning").getAsString().equalsIgnoreCase("show");
             OWN.clear();
             if (json != null && json.has("rows")) {
@@ -247,6 +248,8 @@ public final class Rules {
         json.addProperty("seepage", Seepage.enabled);
         json.addProperty("_about_false_awakening", "false_awakening: whether the side chapter of false awakenings is enabled. false: no coin after the Night Terror, no Double on the plane or in the fight with the Eater of Dreams, no missing dreams, no rewards.");
         json.addProperty("false_awakening", com.windykindy49.dreamrift.waking.Waking.ON != 0);
+        json.addProperty("_about_deep_sleep", "deep_sleep: whether the side chapter of deep sleep is enabled. false: no stream of the plane runs down to the pier.");
+        json.addProperty("deep_sleep", com.windykindy49.dreamrift.deep.DeepConfig.chapter);
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
             rows.addProperty(row.name().toLowerCase(Locale.ROOT), OWN.getOrDefault(row, ""));

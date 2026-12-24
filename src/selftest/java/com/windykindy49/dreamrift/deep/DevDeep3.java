@@ -877,6 +877,14 @@ public final class DevDeep3 {
         });
     }
 
+    private static String settings() {
+        try {
+            return java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("dreamrift.json"));
+        } catch (java.io.IOException e) {
+            return e.toString();
+        }
+    }
+
     /** Killed, struck awake, gone from the game: each in the middle of the water. */
     private static void ends(MinecraftServer server) {
         after(5, () -> {
@@ -892,6 +900,17 @@ public final class DevDeep3 {
         after(45, () -> {
             sleep(p);
             check("there it is", () -> count(p, DeepThings.PEARL) == 5);
+            DeepCommands.set(p, 0);
+            put(p, 50.5, 390, 40.5);
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "dreamrift deep off");
+            check("shut by the one who keeps the server while one is down there: one wakes, there is no way down for anybody, and it is written with the settings", () -> !SleepManager.isAsleep(p)
+                && p.getWorld() == ow && !Deep.open(p) && settings().contains("\"deep_sleep\": false"));
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "dreamrift deep on");
+            check("and may be opened again", () -> Deep.open(p) && settings().contains("\"deep_sleep\": true"));
+        });
+        after(45, () -> {
+            sleep(p);
+            check("nothing of what one had is lost by that", () -> count(p, DeepThings.PEARL) == 5);
             DeepCommands.set(p, 0);
             put(p, 50.5, 390, 40.5);
         });

@@ -12,13 +12,19 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 
-/** /dreamrift deep ...: for the one who keeps the server. Where the stream runs down; to be set down at the pier or in a layer, asleep already; how much memory is left. */
+/** /dreamrift deep ...: for the one who keeps the server. Whether there is the chapter; where the stream runs down; to be set down at the pier or in a layer, asleep already; how much memory is left. */
 public final class DeepCommands {
     private DeepCommands() {
     }
 
     static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(CommandManager.literal("dreamrift").then(CommandManager.literal("deep").requires(s -> s.hasPermissionLevel(2))
+            .executes(c -> {
+                c.getSource().sendFeedback(() -> Text.translatable(DeepConfig.chapter ? "command.dreamrift.deep.on" : "command.dreamrift.deep.off"), false);
+                return DeepConfig.chapter ? 1 : 0;
+            })
+            .then(CommandManager.literal("on").executes(c -> turn(c.getSource(), true)))
+            .then(CommandManager.literal("off").executes(c -> turn(c.getSource(), false)))
             .then(CommandManager.literal("where").executes(c -> {
                 net.minecraft.util.math.BlockPos at = Downflow.common();
                 if (at == null) {
@@ -46,6 +52,12 @@ public final class DeepCommands {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.deep.memory", p.getDisplayName(), Math.round(Diver.of(p).memory), Math.round(Diver.of(p).most())), true);
                 return 1;
             }))))));
+    }
+
+    private static int turn(ServerCommandSource source, boolean on) {
+        Deep.turn(source.getServer(), on);
+        source.sendFeedback(() -> Text.translatable(on ? "command.dreamrift.deep.on" : "command.dreamrift.deep.off"), true);
+        return 1;
     }
 
     private static int go(ServerCommandSource source, int layer) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

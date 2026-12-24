@@ -13,10 +13,11 @@ import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * config/dreamrift-deep.json. On a server only "chapter" matters: with false there is no way down into the deep. The rest is for the one who plays: what the
- * water takes is shown on their own screen, and whoever that hinders can have it left as it is, one thing at a time.
+ * config/dreamrift-deep.json, each player's own: what the water takes is shown on their own screen, and whoever that hinders can have it left as it is, one
+ * thing at a time. Whether a server has the chapter at all stands with the rest of its settings (core/Rules, "deep_sleep").
  */
 public final class DeepConfig {
+    /** Set by core/Rules: with false there is no way down into the deep. */
     public static boolean chapter = true;
     /** What may be taken from the screen: names, numbers, colours, faces, oneself; and whether the view turns over as the last of memory goes. */
     public static boolean names = true, numbers = true, colours = true, faces = true, self = true, turning = true;
@@ -32,7 +33,6 @@ public final class DeepConfig {
 
     private static Map<String, Boolean> all() {
         Map<String, Boolean> m = new LinkedHashMap<>();
-        m.put("chapter", chapter);
         m.put("forget_names", names);
         m.put("forget_numbers", numbers);
         m.put("forget_colours", colours);
@@ -49,7 +49,6 @@ public final class DeepConfig {
             if (Files.exists(file())) {
                 try (Reader in = Files.newBufferedReader(file())) {
                     JsonObject o = gson.fromJson(in, JsonObject.class);
-                    chapter = get(o, "chapter", chapter);
                     names = get(o, "forget_names", names);
                     numbers = get(o, "forget_numbers", numbers);
                     colours = get(o, "forget_colours", colours);

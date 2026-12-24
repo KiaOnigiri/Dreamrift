@@ -255,9 +255,13 @@ Clams can be taken home. Awake they open and shut too.''',
 
 Моллюска можно унести домой. Наяву он тоже открывается и закрывается.''')
 tx('''## If it hinders you
-Whatever forgetting does to the screen can be left out, one thing at a time: names, numbers, colours, faces, yourself, the view turning over, the haze and the bubbles. The file is **config/dreamrift-deep.json**, each player has their own. Memory runs out all the same.''',
+Whatever forgetting does to the screen can be left out, one thing at a time: names, numbers, colours, faces, yourself, the view turning over, the haze and the bubbles. The file is **config/dreamrift-deep.json**, each player has their own. Memory runs out all the same.
+
+An operator can turn the whole chapter off: **/dreamrift deep off**.''',
    '''## Если это мешает
-Всё, что забывание делает с экраном, можно отключить по отдельности: имена, числа, цвета, лица, тебя самого, переворот вида, дымку и пузыри. Файл **config/dreamrift-deep.json**, у каждого игрока свой. Память кончается всё равно.''')
+Всё, что забывание делает с экраном, можно отключить по отдельности: имена, числа, цвета, лица, тебя самого, переворот вида, дымку и пузыри. Файл **config/dreamrift-deep.json**, у каждого игрока свой. Память кончается всё равно.
+
+Оператор отключает главу целиком: **/dreamrift deep off**.''')
 
 # ================================================================ photographs
 _log('deep_photos', 'deep_camera', 'Photographs', 'Снимки', 'Let the Ferrywoman finish, or take a photograph', 'Дослушайте Паромщицу или сделайте снимок', 'camera photo album frame photo_table')
@@ -390,10 +394,10 @@ spot(['deep_grass', 'deep_umbrella', 'deep_letter'], '''**Deep grass** glows whe
 **Письма** можно прочесть. Их шестнадцать. Некоторые, если хочешь, тебе.''')
 
 # ================================================================ the second layer
-_log('deep_street', 'deep_window', '150-300: the Street that is on no map', '150-300: Улица, которой нет на карте', 'Leave the bell at a depth of 150 to 300 blocks', 'Выйдите из колокола на глубине от 150 до 300 блоков',
+_log('deep_street', 'deep_window', '150-300: the Street', '150-300: Улица', 'Leave the bell at a depth of 150 to 300 blocks', 'Выйдите из колокола на глубине от 150 до 300 блоков',
      'tag suit_helmet suit_jacket suit_trousers suit_boots piano')
 tx('''## 284 m
-Windows alight. Tables laid, the tea still warm. Nobody at home. The door was open.
+Windows alight. Tables laid, the tea still warm. Nobody at home. The door was open. No map has this street.
 
 A round square by the chain, and the Street from it both ways: houses, a tram, a railway station at the far end in the east, from which all have been seen off.
 
@@ -403,7 +407,7 @@ Do not trouble to remember the numbers of the houses: turn away, and they are di
 
 **Places of your own.** Between the houses stand places you know: those where you live your waking life, as they were on the day you first came down. They are dry, in a film, with black ribbons on the posts. The Street thinks nobody will come back to them.''',
    '''## 284 м
-Окна горят. Столы накрыты, чай ещё тёплый. Дома никого. Дверь была не заперта.
+Окна горят. Столы накрыты, чай ещё тёплый. Дома никого. Дверь была не заперта. На картах этой улицы нет.
 
 Круглая площадь у цепи, и от неё в обе стороны Улица: дома, трамвай, а на дальнем конце, на востоке, вокзал, с которого уже всех проводили.
 

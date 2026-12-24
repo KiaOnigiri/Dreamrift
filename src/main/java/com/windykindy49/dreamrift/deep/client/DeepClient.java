@@ -127,6 +127,7 @@ public final class DeepClient {
 
     // ---- the start
     public static void init() {
+        DeepConfig.load();
         EntityModelLayerRegistry.registerModelLayer(BellModel.LAYER, BellModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(FerrywomanModel.LAYER, FerrywomanModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(LampJellyModel.LAYER, LampJellyModel::texturedModelData);

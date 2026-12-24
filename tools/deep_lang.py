@@ -62,6 +62,7 @@ for _k, _en, _ru in [
         ('shell.silent', 'The shell can only be used once a day', 'Раковину можно использовать раз в день')]:
     t(f'message.{M}.deep.{_k}', _en, _ru)
 for _k, _en, _ru in [
+        ('on', 'Deep Sleep is now enabled', 'Глубокий сон включён'), ('off', 'Deep Sleep is now disabled', 'Глубокий сон отключён'),
         ('where', 'The branch leaves the stream at %s, %s, %s', 'Рукав отходит от потока на координатах %s, %s, %s'), ('where.none', 'No branch found', 'Рукав не найден'), ('open', 'Deep Sleep is now open to %s', 'Глубокий сон открыт игроку %s'),
         ('pier', 'Moved %s to the pier', 'Игрок %s перемещён на причал'), ('layer', 'Moved %s to layer %s', 'Игрок %s перемещён в слой %s'), ('memory', 'Memory of %s: %s/%s', 'Память игрока %s: %s/%s')]:
     t(f'command.{M}.deep.{_k}', _en, _ru)
