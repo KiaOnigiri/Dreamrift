@@ -384,6 +384,8 @@ final class DevHindrance {
             d().bodyWorld = "minecraft:overworld";
             p.teleport(ow, home.outside.getX() + 0.5, home.outside.getY(), home.outside.getZ() + 6.5, 0.0F, 10.0F);
             SecondFace.onWake(p, d());
+            // (there is a zombie in this, and it is night: whoever dies of it drops what is in their hands, and there is nothing left to look for in them)
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 100000, 4, false, false));
         });
         after(45, () -> {
             ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(6.0), e -> e.getStack().isOf(WakingThings.FACE)).forEach(e -> e.onPlayerCollision(p));
