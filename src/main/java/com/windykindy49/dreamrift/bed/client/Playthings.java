@@ -114,10 +114,13 @@ final class Playthings {
                 f.draw(m, to, Look.skin("car"), light, OverlayTexture.DEFAULT_UV);
                 wheels(f, m, to, Look.skin("car"), light, new float[][]{{12.5F, 19.0F, -16.0F}, {-12.5F, 19.0F, -16.0F}, {12.5F, 19.0F, 15.0F}}, "wheel", 0.0F, 0.0F);
             } else if (what == BedItems.BROKEN_BEAR) {
+                // on its back, over a little on the side where it has no arm any more, with its feet in the air
                 m.scale(1.32F, 1.32F, 1.32F);
-                m.translate(0.0F, 0.55F, 0.0F);
-                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-80.0F));
+                m.translate(0.0F, 0.53F, 0.9F);
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(12.0F));
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(14.0F));
                 Look.stand(m);
                 f.part("body/arm_l").visible = false;
                 f.draw(m, to, Look.skin("bear"), light, OverlayTexture.DEFAULT_UV);
