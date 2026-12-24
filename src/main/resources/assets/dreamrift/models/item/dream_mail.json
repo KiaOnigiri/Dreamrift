@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/dream_mail"
+  "parent": "dreamrift:block/dream_mail",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -1.26,
+        0
+      ],
+      "scale": [
+        0.793,
+        0.793,
+        0.793
+      ]
+    }
+  }
 }

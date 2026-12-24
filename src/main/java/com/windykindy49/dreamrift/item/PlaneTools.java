@@ -126,7 +126,7 @@ public final class PlaneTools {
 
         @Override
         public String getName() {
-            return "cloud";
+            return "dreamrift_cloud";
         }
 
         @Override

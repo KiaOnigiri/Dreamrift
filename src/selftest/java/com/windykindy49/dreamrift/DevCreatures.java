@@ -294,11 +294,71 @@ public final class DevCreatures {
             if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
                 if (chapter == null) {
                     b.showSection(null);
+                } else if (chapter.startsWith("#")) {
+                    b.showSection(chapter.substring(1));
+                } else if (chapter.equals("*")) {
+                    b.showSky(spread);
                 } else {
                     b.show(chapter, spread);
                 }
             }
         });
+    }
+
+    private static void client(String name, java.util.function.Supplier<net.minecraft.client.gui.screen.Screen> made) {
+        screen(name, () -> { }, () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(made.get()));
+    }
+
+    /** Every thing of the mod as it lies in a chest, and those that are worn or held on a figure of wood. */
+    private static void things(ServerWorld w) {
+        List<net.minecraft.item.Item> all = new ArrayList<>();
+        for (net.minecraft.item.Item item : Registries.ITEM) {
+            if (Registries.ITEM.getId(item).getNamespace().equals("dreamrift")) {
+                all.add(item);
+            }
+        }
+        for (int from = 0, n = 0; from < all.size(); from += 54, n++) {
+            net.minecraft.inventory.SimpleInventory chest = new net.minecraft.inventory.SimpleInventory(54);
+            for (int i = 0; i < 54 && from + i < all.size(); i++) {
+                chest.setStack(i, new net.minecraft.item.ItemStack(all.get(from + i)));
+            }
+            int page = n;
+            screen("i_" + n, () -> viewer.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+                (id, pockets, player) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pockets, chest), net.minecraft.text.Text.literal("Dreamrift " + (page + 1)))), null);
+        }
+        for (net.minecraft.item.Item item : all) {
+            net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(item);
+            boolean worn = item instanceof net.minecraft.item.ArmorItem;
+            boolean held = !worn && !(item instanceof net.minecraft.item.BlockItem) && item.getMaxCount() == 1;
+            if (!worn && !held) {
+                continue;
+            }
+            for (int round : worn ? new int[]{25, 205} : new int[]{-50}) {
+                VIEWS.add(new View("w_" + Registries.ITEM.getId(item).getPath() + (worn ? round < 90 ? "_1" : "_2" : ""), () -> {
+                    viewer.closeHandledScreen();
+                    viewer.changeGameMode(GameMode.SPECTATOR);
+                    w.setBlockState(new BlockPos(0, Y, 0), Blocks.AIR.getDefaultState());
+                    if (shown != null) {
+                        shown.discard();
+                    }
+                    net.minecraft.entity.decoration.ArmorStandEntity figure = new net.minecraft.entity.decoration.ArmorStandEntity(w, 0.5, Y, 0.5);
+                    net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+                    nbt.putBoolean("ShowArms", true);
+                    nbt.putBoolean("NoBasePlate", true);
+                    figure.readCustomDataFromNbt(nbt);
+                    figure.setYaw(180.0F);
+                    figure.setBodyYaw(180.0F);
+                    figure.setHeadYaw(180.0F);
+                    if (held) {
+                        figure.setRightArmRotation(new net.minecraft.util.math.EulerAngle(-35.0F, 0.0F, 0.0F));
+                    }
+                    figure.equipStack(worn ? ((net.minecraft.item.ArmorItem)item).getSlotType() : net.minecraft.entity.EquipmentSlot.MAINHAND, stack.copy());
+                    w.spawnEntity(figure);
+                    shown = figure;
+                    camera(w, 0.5, Y + (held ? 0.9 : 1.05), 0.5, held ? 2.0 : 2.7, round, 8);
+                }, 10));
+            }
+        }
     }
 
     private static void screens(ServerWorld w) {
@@ -309,6 +369,13 @@ public final class DevCreatures {
         station(w, "workbench", ModBlocks.DREAMER_WORKBENCH, new net.minecraft.item.ItemStack(dream, 5));
         station(w, "forge", ModBlocks.ONIRIC_FORGE);
         book("index", null, 0);
+        for (String c : DevGallery.SECTIONS) {
+            book("cat_" + c, "#" + c, 0);
+        }
+        book("sky", "*", 7);
+        client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
+        client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
+        things(w);
         // where the short notes on things stand: the last leaves of the chapters that have them, and the longest chapters
         for (String c : System.getProperty("dreamrift.gallery.chapters", "moth,vials,thread,essence,mobile,bedside,nightmare,terror,loom,forge,plane,eater,companions").split(",")) {
             for (int k = 0; k < 3; k++) {

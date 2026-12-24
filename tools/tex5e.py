@@ -552,7 +552,7 @@ for name, img in MISC.items():
     save(img, f'{name}.png')
 armor = os.path.join(OUT, '..', '..', 'minecraft', 'textures', 'models', 'armor')
 os.makedirs(armor, exist_ok=True)
-ARMOR.save(os.path.join(armor, 'cloud_layer_1.png'))
+ARMOR.save(os.path.join(armor, 'dreamrift_cloud_layer_1.png'))
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
 sheet(list(ITEMS.values()) + list(BLOCKS.values()) + [MISC['entity/chalk_mark'], MISC['entity/dream_bobber']], cols=11, scale=8).save(os.path.join(out, 'sheet5e.png'))

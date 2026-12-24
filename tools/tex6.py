@@ -364,7 +364,7 @@ def worn():
             return rgb('ffb93a') if y == 0 else None if y >= 2 else c               # clasped at the throat, open below
         return c
     box_uv(img, 16, 16, 8, 12, 4, body)
-    box_uv(img, 40, 16, 4, 12, 4, lambda f, x, y, w, h: cloth(40, 16)(f, x, y, w, h) if y < 8 else None)
+    box_uv(img, 40, 16, 4, 12, 4, lambda f, x, y, w, h: cloth(40, 16)(f, x, y, w, h) if y < 8 and f != 'bottom' else None)
     return img
 armor = os.path.join(OUT, '..', '..', 'minecraft', 'textures', 'models', 'armor')
 os.makedirs(armor, exist_ok=True)

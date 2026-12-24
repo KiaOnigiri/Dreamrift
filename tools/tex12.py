@@ -1897,26 +1897,23 @@ SKULL = tones('362e3a', '5a505c', '857a80', 'aea49e', 'd0c7b8', 'e8e0d0', 'faf5e
 
 @block()
 def terror_trophy():
-    """The skull: its face, its side, its back and its top; under them the upper jaw with its teeth, and the lower."""
+    """The skull: its face, its side (what is to the right is before), its back and its top; under them the jaw from before, from the side and from behind."""
     img = blank()
-    e, k, d = M['ember'], rgb('0b0810'), rgb('1c1420')
-    pal = {str(i): (SKULL, i) for i in range(9)}
+    pal = {**{str(i): (SKULL, i) for i in range(9)}, 'k': (tones('0b0810', '1c1420', n=4), 0)}
     stamp(img, 0, 0, """
-7877765
-6765654
-6..5..4
-5..5..3
-4..4..2
+7887665
+7kk6kk5
+k..6..k
+kkk5kkk
+565k543
 """, pal)
-    for x, y in ((1, 2), (2, 2), (4, 2), (5, 2), (1, 4), (2, 4), (4, 4), (5, 4)):       # the sockets, and what still burns in them
-        img.putpixel((x, y), k)
-    put(img, e, [(1, 3, 7), (2, 3, 4), (4, 3, 4), (5, 3, 7)])
+    put(img, M['ember'], [(1, 2, 7), (2, 2, 4), (4, 2, 4), (5, 2, 7)])                     # what still burns in the sockets
     stamp(img, 7, 0, """
-7766554
-6765543
-5654432
-4565432
-3443221
+4556777
+4566778
+345546k
+334435k
+2334456
 """, pal)
     stamp(img, 0, 5, """
 6665544
@@ -1929,25 +1926,25 @@ def terror_trophy():
         for x in range(7):
             t = 7.2 - (x + y) * 0.22 + (_hash(x // 2, y, 281) - 0.5) * 1.4 - (1.4 if x == 3 + (y % 3 == 1) else 0)
             img.putpixel((7 + x, 5 + y), SKULL[max(2, min(8, int(t + 0.5)))])
+    # three teeth over three, and what is between them no darker than bone in shadow
     stamp(img, 0, 10, """
-65..54
-8d8d7c
-""", {**pal, 'd': (SKULL, 1), 'c': (SKULL, 5)})
-    put(img, B['black'], [(2, 10, 0), (3, 10, 0)])
-    stamp(img, 0, 12, """
-654443
-7d6d54
-""", {**pal, 'd': (SKULL, 1)})
-    stamp(img, 0, 14, """
-d7d7d
-54432
-""", {**pal, 'd': (SKULL, 1)})
-    stamp(img, 5, 14, """
-7d6d4
-43321
-""", {**pal, 'd': (SKULL, 1)})
-    for y in range(2, 4):                                                               # the dark inside the mouth
-        img.putpixel((14, y), k); img.putpixel((15, y), d)
+84847
+73736
+65544
+""", pal)
+    stamp(img, 5, 10, """
+45748
+34637
+33456
+""", pal)
+    stamp(img, 0, 13, """
+33322
+22211
+22111
+""", pal)
+    for y in range(2, 4):                                                               # the dark under the skull
+        for x in (14, 15):
+            img.putpixel((x, y), rgb('1c1420'))
     return img
 
 

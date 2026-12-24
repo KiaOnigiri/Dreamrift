@@ -893,9 +893,9 @@ d......d
 
 # ------------------------------------------------------------------ the Night Terror of the crypt, and the shadow it casts off
 TERROR = dict(stole=(0, 0, 4, 17, 1), tail_5=(10, 0, 5, 16, 1), tail_4=(22, 0, 4, 16, 1), cage=(32, 0, 10, 10, 6), thumb=(32, 0, 1, 4, 1), small_hand=(58, 0, 2, 3, 1),
-    shroud=(64, 0, 18, 14, 1), candle_4=(102, 0, 2, 5, 2), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 3, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 8, 7, 8),
+    shroud=(64, 0, 18, 14, 1), candle_4=(102, 0, 2, 5, 2), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 3, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 7, 7, 8),
     sleeve=(59, 15, 5, 10, 5), elbow=(79, 15, 3, 3, 3), candle_6=(46, 16, 2, 7, 2), mantle=(2, 17, 18, 5, 8), tier=(79, 22, 15, 4, 7), palm=(116, 22, 4, 3, 2),
-    spine_end=(52, 28, 2, 8, 2), circlet=(0, 30, 9, 2, 9), small=(0, 30, 2, 7, 2), upper=(27, 30, 2, 7, 2), spine=(36, 30, 3, 8, 3), cheeks=(60, 30, 6, 3, 6),
+    spine_end=(52, 28, 2, 8, 2), circlet=(0, 30, 8, 2, 9), small=(0, 30, 2, 7, 2), upper=(27, 30, 2, 7, 2), spine=(36, 30, 3, 8, 3), cheeks=(60, 30, 5, 2, 6),
     neck=(84, 33, 4, 5, 4), heart=(100, 33, 4, 5, 3), candle_5=(114, 33, 2, 6, 2), small_fore=(48, 38, 2, 6, 2), jaw=(56, 39, 5, 2, 5))
 
 @creature
@@ -911,38 +911,41 @@ def night_terror():
     # the skull: a high brow under the circlet, deep sockets with a coal in each, a hole for a nose, long teeth
     s.box('skull', *W['skull'], old, soft(4, 0.05), seed=3, light=0.10, contrast=0.8)
     s.stamp('skull', 'front', 0, 0, """
-........
-........
-........
-.kk..kk.
-kkk..kkk
-kkk..kkk
-........
-""", {'k': dark, 'n': dark, 'd': -0.25})
-    for x, y, v in ((1, 4, 0.80), (2, 4, 0.50), (6, 4, 0.80), (5, 4, 0.50)):
+.......
+.......
+.......
+.kk.kk.
+kkk.kkk
+kkk.kkk
+...k...
+""", {'k': dark})
+    for x, y, v in ((1, 4, 0.80), (2, 4, 0.50), (5, 4, 0.80), (4, 4, 0.50)):
         shine(s, eyes, 'skull', 'front', x, y, s.shade(COALS, v, x, y), night=0.85)
     for face, col, fw in flanks(s, 'skull'):
         s.put('skull', face, col(0), 4, dark)
         for i, y, by in ((3, 4, -0.22), (4, 4, -0.22), (3, 5, -0.16), (4, 5, -0.22), (1, 5, 0.12), (2, 6, 0.12), (1, 6, 0.1), (5, 6, -0.18), (6, 6, -0.18)):
             s.tone('skull', face, col(i), y, by)                                         # the temple, and the cheekbone under it
-    s.stamp('skull', 'back', 2, 3, 'c...\n.cc.\n...c', {'c': -0.18})
+    s.stamp('skull', 'back', 2, 3, 'c..\n.cc\n...', {'c': -0.18})
+    # three teeth over three, one straight under another, and what is between them no darker than bone in shadow
+    bone = tones('3a2f42', '655a64', '978a88', 'c2b5aa', 'e2d9c9', 'f7f2e4', n=9)
     s.box('cheeks', *W['cheeks'], old, soft(3, 0.04), seed=5, light=0.04, contrast=0.8)
-    s.stamp('cheeks', 'front', 0, 0, """
-..nn..
-d.nn.d
-tktktk
-""", {'n': dark, 'd': -0.25, 't': old[5], 'k': old[1]})
+    s.put('cheeks', 'front', 2, 0, dark)                                                 # the nose goes on down
+    for x, v in enumerate((8, 3, 8, 3, 7)):
+        s.put('cheeks', 'front', x, 1, bone[v])
     for face, col, fw in flanks(s, 'cheeks'):
-        for i in range(fw):
-            s.put('cheeks', face, col(i), 2, (old[4] if i % 2 else old[1]) if i < 5 else s.shade(old, 0.2, i, 2))
-            s.tone('cheeks', face, col(i), 1, -0.12)
-    s.rect('cheeks', 'bottom', 0, 0, 6, 6, GUM, push=-0.05)
+        for i, v in enumerate((7, 3, 7, 3, 5, 3)):
+            s.put('cheeks', face, col(i), 1, bone[v])
+            s.tone('cheeks', face, col(i), 0, -0.10)
+    s.rect('cheeks', 'bottom', 0, 0, 5, 6, GUM, push=-0.05)
     s.box('jaw', *W['jaw'], old, plain, seed=7, light=0.0, contrast=0.8)
     for z in range(5):
         for x in range(5):
             s.put('jaw', 'top', x, z, old[4] if (x in (0, 4) or z == 4) and (x + z) % 2 == 0 else s.shade(GUM, 0.15 + z * 0.06, x, z))
-    for x in range(5):
-        s.put('jaw', 'front', x, 0, old[4] if x % 2 == 0 else old[1])
+    for x, (v, w_) in enumerate(((7, 6), (2, 5), (7, 5), (2, 5), (6, 4))):
+        s.put('jaw', 'front', x, 0, bone[v]); s.put('jaw', 'front', x, 1, bone[w_])
+    for face, col, fw in flanks(s, 'jaw'):
+        for i, (v, w_) in enumerate(((6, 5), (2, 5), (6, 4), (2, 4), (4, 3))):
+            s.put('jaw', face, col(i), 0, bone[v]); s.put('jaw', face, col(i), 1, bone[w_])
     s.box('neck', *W['neck'], old, plain, seed=9, light=-0.14, contrast=0.8, edges=0)
     for y in range(5):
         s.band('neck', y, 1, old, push=0.08 if y % 2 else -0.24)
@@ -954,8 +957,8 @@ tktktk
             s.tone('circlet', face, x, y, -0.22)
         elif sx % 4 == 1:
             s.tone('circlet', face, x, y, 0.35)
-    for face, x in (('front', 4), ('right', 4), ('left', 4)):
-        s.put('circlet', face, x, 0, EMBER[3]); s.put('circlet', face, x, 1, EMBER[1])
+    for face, x in (('front', 3), ('front', 4), ('right', 4), ('left', 4)):
+        s.put('circlet', face, x, 0, EMBER[3 if x == 3 or face != 'front' else 2]); s.put('circlet', face, x, 1, EMBER[1])
     for n in (4, 5, 6):
         name = 'candle_%d' % n
         s.box(name, *W[name], wax, plain, seed=13 + n, light=0.02, edges=0)
