@@ -285,7 +285,9 @@ public final class HotelTests {
             b.p.trySleep(head(b));
         });
         until(name + " falls asleep on the card", 200, () -> SleepManager.isDreaming(who.get().p) && Hotel.is(who.get().p.getWorld()));
-        until(name + " is in the lobby", 60, () -> who.get().room() != null);
+        // (at the pace of the tests the people of a lobby that was only just put up are there some ticks after its walls)
+        until(name + " is in the lobby", 200, () -> who.get().room() != null
+            && !hotel().getEntitiesByClass(com.windykindy49.dreamrift.hotel.entity.PorterEntity.class, who.get().room().space(), e -> true).isEmpty());
     }
 
     static void checkOut(Supplier<HotelBot> who) {
