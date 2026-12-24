@@ -115,9 +115,17 @@ public final class DevClientShots {
                 }
             }
             // the showroom of single things says when it wants a picture and under what name, and waits until it is taken
+            if (DevCreatures.over) {
+                client.scheduleStop();
+                return;
+            }
             String want = DevCreatures.want;
             if (want != null) {
                 client.options.hudHidden = true;
+                if (DevCreatures.clientState != null && DevCreatures.patience == 12) {
+                    client.world.setBlockState(DevCreatures.stageAt, DevCreatures.clientState, 3);
+                    DevCreatures.clientState = null;
+                }
                 if (DevCreatures.patience-- <= 0) {
                     ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
                     DevCreatures.want = null;

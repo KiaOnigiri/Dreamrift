@@ -259,4 +259,47 @@ public final class CryptBlocks {
             }
         }
     }
+
+    /** A trophy of one of the great ones: it faces whoever set it down. The Terror's has its five candles burning still. */
+    public static class Trophy extends net.minecraft.block.HorizontalFacingBlock {
+        private final VoxelShape shape;
+        private final float[][] flames;
+
+        public Trophy(Settings settings, VoxelShape shape, float[][] flames) {
+            super(settings);
+            this.shape = shape;
+            this.flames = flames;
+            this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext context) {
+            return this.getDefaultState().with(FACING, context.getHorizontalPlayerFacing().getOpposite());
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return this.shape;
+        }
+
+        @Override
+        public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+            if (this.flames.length == 0 || random.nextInt(3) != 0) {
+                return;
+            }
+            // where the flame stands is told for a trophy that faces north
+            float[] f = this.flames[random.nextInt(this.flames.length)];
+            double x = f[0] - 0.5, z = f[2] - 0.5;
+            Direction facing = state.get(FACING);
+            double dx = facing == Direction.NORTH ? x : facing == Direction.SOUTH ? -x : facing == Direction.EAST ? -z : z;
+            double dz = facing == Direction.NORTH ? z : facing == Direction.SOUTH ? -z : facing == Direction.EAST ? x : -x;
+            world.addParticle(random.nextInt(4) == 0 ? net.minecraft.particle.ParticleTypes.SMALL_FLAME : net.minecraft.particle.ParticleTypes.SMOKE, pos.getX() + 0.5 + dx, pos.getY() + f[1],
+                pos.getZ() + 0.5 + dz, 0.0, 0.004, 0.0);
+        }
+    }
 }

@@ -2,7 +2,6 @@ package com.windykindy49.dreamrift;
 
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEntities;
-import com.windykindy49.dreamrift.registry.ModItems;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +15,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,6 +34,10 @@ public final class DevCreatures {
     /** What the camera is asked to take; it sets this back to null when it has. */
     static volatile String want;
     static volatile int patience;
+    static volatile boolean over;
+    /** A state the client alone is to see in the middle of the stage. */
+    static volatile BlockState clientState;
+    static volatile BlockPos stageAt;
     private static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
     private static ServerPlayerEntity viewer;
@@ -85,7 +86,7 @@ public final class DevCreatures {
         if (++at >= VIEWS.size()) {
             Dreamrift.LOG.info("GALLERY DONE");
             t = -1;
-            server.stop(false);
+            over = true;
             return;
         }
         View v = VIEWS.get(at);
@@ -94,6 +95,7 @@ public final class DevCreatures {
         settle = 2;
         patience = v.settle;
         want = v.name;
+        stageAt = new BlockPos(0, Y, 0);
     }
 
     private static void stage(MinecraftServer server, ServerWorld w) {
@@ -218,15 +220,6 @@ public final class DevCreatures {
         }, settle));
     }
 
-    private static void fill(ServerWorld w, ItemStack... stacks) {
-        if (w.getBlockEntity(new BlockPos(0, Y, 0)) instanceof Inventory inv) {
-            for (int i = 0; i < stacks.length; i++) {
-                inv.setStack(i, stacks[i]);
-            }
-            inv.markDirty();
-        }
-    }
-
     private static void blocks(ServerWorld w) {
         for (Block b : Registries.BLOCK) {
             String id = Registries.BLOCK.getId(b).getPath();
@@ -250,7 +243,14 @@ public final class DevCreatures {
                 block(w, "b_" + id + "_" + i, states.get(i), null, BlockPos.ORIGIN, null, 9);
             }
         }
-        block(w, "c_wheel_works_1", ModBlocks.SPINNING_WHEEL.getDefaultState(), null, BlockPos.ORIGIN, () -> fill(w, new ItemStack(ModItems.TANGLED_THREAD, 4), new ItemStack(ModItems.DREAM, 16)), 24);
-        block(w, "c_wheel_works_2", ModBlocks.SPINNING_WHEEL.getDefaultState(), null, BlockPos.ORIGIN, () -> fill(w, new ItemStack(ModItems.TANGLED_THREAD, 4), new ItemStack(ModItems.DREAM, 16)), 31);
+        // the stations at work: the server would say they stand idle, so the client alone is told
+        Block[] at = {ModBlocks.SPINNING_WHEEL, ModBlocks.DREAM_LOOM, ModBlocks.DREAM_STILL, ModBlocks.DREAMER_WORKBENCH};
+        for (Block b : at) {
+            for (int k = 0; k < 4; k++) {
+                BlockState idle = b.getDefaultState();
+                block(w, "c_" + Registries.BLOCK.getId(b).getPath() + "_works_" + k, idle, null, BlockPos.ORIGIN,
+                    () -> clientState = idle.with(com.windykindy49.dreamrift.station.StationBlock.WORKING, true), 14 + k * 5);
+            }
+        }
     }
 }

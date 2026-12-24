@@ -42,7 +42,7 @@ def fang(a, b, u, v):
 model('eater_trophy', ET, [box([3, 0, 3], [13, 3, 13], efoot), fang([6, 3, 6.5], [10, 8, 10.5], 10, 7), fang([6.5, 8, 6], [9.5, 12, 9], 10, 3), fang([7, 12, 5], [9, 15, 7], 10, 0),
                            fang([10.5, 3, 4.5], [12.5, 7, 6.5], 14, 0), fang([4, 3, 9], [6, 6, 11], 14, 1),
                            solid([5, 3, 5.5], [11, 4, 11.5], '#cu', 'north south west east up')])
-w(f'{A}/blockstates/eater_trophy.json', {'variants': {'': {'model': f'{M}:block/eater_trophy'}}})
+facing_states('eater_trophy', {'': 'eater_trophy'})
 w(f'{A}/models/item/eater_trophy.json', {'parent': f'{M}:block/eater_trophy'})
 
 for n in ['eater_heart', 'sleepwalker_mask', 'weaver_mantle']:

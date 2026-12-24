@@ -1838,35 +1838,112 @@ def eater_trophy():
     return img
 
 
+SKULL = tones('362e3a', '5a505c', '857a80', 'aea49e', 'd0c7b8', 'e8e0d0', 'faf5e6', n=9)
+
+
 @block()
 def terror_trophy():
+    """The skull: its face, its side, its back and its top; under them the upper jaw with its teeth, and the lower."""
     img = blank()
-    b = tones('4c4664', '625c7c', '7c7696', '9790b0', 'b2acc8', 'cfcadf', n=7)
-    d = B['black']
-    skull = """
-4556655443455544
-5666554434544433
-4..55..344443432
-51r55r1344334332
-4445544233433321
-3433332132332221
-.3.4.3.231222211
-"""
-    pal = {'r': (M['ember'], 4)}
-    for y, row in enumerate(skull.strip('\n').split('\n')):
-        for x, ch in enumerate(row):
-            img.putpixel((x, y), M['ember'][5] if ch == 'r' else d[0] if ch == '.' else b[int(ch)])
-    img.putpixel((3, 4), d[1]); img.putpixel((4, 4), d[1])                       # the nose
-    for y in range(10, 14):
-        for x in range(4):
-            img.putpixel((x, y), b[(5, 4, 3, 2)[x] - (1 if y % 2 else 0)])
-        img.putpixel((4, y), b[(6, 5, 4, 3)[y - 10]])
-    top = stone('black', 217, chips=3)
-    for y in range(8, N):
-        for x in range(8, N):
-            img.putpixel((x, y), top.getpixel((x, y)))
+    e, k, d = M['ember'], rgb('0b0810'), rgb('1c1420')
+    pal = {str(i): (SKULL, i) for i in range(9)}
+    stamp(img, 0, 0, """
+7877765
+6765654
+6..5..4
+5..5..3
+4..4..2
+""", pal)
+    for x, y in ((1, 2), (2, 2), (4, 2), (5, 2), (1, 4), (2, 4), (4, 4), (5, 4)):       # the sockets, and what still burns in them
+        img.putpixel((x, y), k)
+    put(img, e, [(1, 3, 7), (2, 3, 4), (4, 3, 4), (5, 3, 7)])
+    stamp(img, 7, 0, """
+7766554
+6765543
+5654432
+4565432
+3443221
+""", pal)
+    stamp(img, 0, 5, """
+6665544
+5665443
+5554433
+4543332
+3332221
+""", pal)
+    for y in range(7):                                                                  # the crown of the head: a seam runs over it
+        for x in range(7):
+            t = 7.2 - (x + y) * 0.22 + (_hash(x // 2, y, 281) - 0.5) * 1.4 - (1.4 if x == 3 + (y % 3 == 1) else 0)
+            img.putpixel((7 + x, 5 + y), SKULL[max(2, min(8, int(t + 0.5)))])
+    stamp(img, 0, 10, """
+65..54
+8d8d7c
+""", {**pal, 'd': (SKULL, 1), 'c': (SKULL, 5)})
+    put(img, B['black'], [(2, 10, 0), (3, 10, 0)])
+    stamp(img, 0, 12, """
+654443
+7d6d54
+""", {**pal, 'd': (SKULL, 1)})
+    stamp(img, 0, 14, """
+d7d7d
+54432
+""", {**pal, 'd': (SKULL, 1)})
+    stamp(img, 5, 14, """
+7d6d4
+43321
+""", {**pal, 'd': (SKULL, 1)})
+    for y in range(2, 4):                                                               # the dark inside the mouth
+        img.putpixel((14, y), k); img.putpixel((15, y), d)
+    return img
+
+
+@block()
+def terror_trophy_base():
+    """The plinth of black stone with a line of gold let into it, the cushion's side, a tassel."""
+    img = blank()
+    b, g, v = B['black'], B['gold'], B['velvet']
+    img.alpha_composite(slab(10, 10, b, 2, 5, seed=11, rough=1.0), (0, 0))
+    for i in range(10):
+        n_ = _hash(i, 1, 283) < 0.3
+        put(img, g, [(i, 0, 5 - n_), (0, i, 5 - n_), (i, 9, 2 + n_), (9, i, 2 + n_)])
+        put(img, b, [(i, 10, 5 if i % 4 else 6)])
     for x in range(8):
-        put(img, d, [(x, 14, 5 if _hash(x // 2, 1, 3) > 0.3 else 4), (x, 15, 2)])
+        put(img, M['violet'], [(x, 12, (5, 6, 6, 5, 5, 5, 4, 4)[x]), (x, 13, (3, 3, 4, 3, 3, 2, 2, 1)[x])])
+    for x in (0, 7):
+        put(img, g, [(x, 12, 5 if x == 0 else 4)])
+    put(img, g, [(10, 0, 6)])
+    return img
+
+
+@block()
+def terror_trophy_crown():
+    """The cushion from above; the circlet with its red stone; wax and flame."""
+    img = blank()
+    v, g, r, e = M['violet'], M['gold'], M['red'], M['ember']
+    for y in range(8):
+        for x in range(8):
+            c = min(x, y, 7 - x, 7 - y)
+            t = 5.4 - (x + y - 7) * 0.22 - (1.0 if c == 0 else 0.0) - (1.6 if 2 <= x <= 5 and 2 <= y <= 6 else 0) + (nz(x, y, 285, 3, 3) - 0.5) * 1.6
+            img.putpixel((x, y), v[max(1, min(7, int(t + 0.5)))])
+    stamp(img, 0, 8, """
+78766544
+43423321
+""", {str(i): (g, i) for i in range(9)})
+    put(img, r, [(3, 8, 7), (4, 8, 5), (3, 9, 4), (4, 9, 3)])
+    for i in range(8):                                                                  # the ring from above, open in the middle
+        put(img, g, [(8 + i, 8, 7 if i < 5 else 6), (8, 8 + i, 7 if i < 5 else 6), (8 + i, 15, 4 if i < 5 else 3), (15, 8 + i, 4 if i < 5 else 3)])
+    w_ = tones('7a6a58', '9e8e78', 'c4b69c', 'e0d6c0', 'f2ecdc', 'fffaf0', n=8)
+    stamp(img, 8, 0, """
+76
+75
+64
+53
+""", {str(i): (w_, i) for i in range(8)})
+    stamp(img, 10, 0, """
+75
+64
+""", {str(i): (w_, i) for i in range(8)})
+    put(img, e, [(12, 0, 6), (12, 1, 8)])
     return img
 
 
