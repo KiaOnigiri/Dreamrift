@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "small=false": {
+      "model": "dreamrift:block/deep_lamp"
+    },
+    "small=true": {
+      "model": "dreamrift:block/deep_lamp_small"
+    }
+  }
+}

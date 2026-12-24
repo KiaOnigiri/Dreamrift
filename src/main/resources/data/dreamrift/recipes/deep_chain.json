@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "B",
+    "C"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "B": {
+      "item": "dreamrift:deep_brass"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_chain",
+    "count": 2
+  }
+}

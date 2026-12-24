@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "dreamrift:block/deep_table_setting"
+    },
+    "kind=1": {
+      "model": "dreamrift:block/deep_table_setting_letter"
+    },
+    "kind=2": {
+      "model": "dreamrift:block/deep_table_setting_middle"
+    }
+  }
+}

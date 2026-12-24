@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "p": "dreamrift:block/deep_pipe",
+    "particle": "dreamrift:block/deep_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        16.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            4.0,
+            2.0,
+            2.0,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            8.0,
+            2.0,
+            6.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            2.0,
+            2.0,
+            0.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            6.0,
+            2.0,
+            4.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2.0,
+            2.0,
+            4.0,
+            0.0
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            4.0,
+            0.0,
+            6.0,
+            2.0
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        0.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        2.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            5.0,
+            8.5,
+            2.5,
+            9.0
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            10.0,
+            8.5,
+            7.5,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            2.5,
+            8.5,
+            0.0,
+            9.0
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            8.5,
+            5.0,
+            9.0
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2.5,
+            8.5,
+            5.0,
+            6.0
+          ]
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            5.0,
+            6.0,
+            7.5,
+            8.5
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        14.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            5.0,
+            11.5,
+            2.5,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            10.0,
+            11.5,
+            7.5,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            2.5,
+            11.5,
+            0.0,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            11.5,
+            5.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2.5,
+            11.5,
+            5.0,
+            9.0
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            5.0,
+            9.0,
+            7.5,
+            11.5
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

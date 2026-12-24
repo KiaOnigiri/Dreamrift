@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "L",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "dreamrift:deep_brass"
+    },
+    "L": {
+      "item": "minecraft:lantern"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_lamp",
+    "count": 2
+  }
+}

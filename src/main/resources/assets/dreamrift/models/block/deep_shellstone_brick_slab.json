@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "dreamrift:block/deep_shellstone_bricks",
+    "top": "dreamrift:block/deep_shellstone_bricks",
+    "side": "dreamrift:block/deep_shellstone_bricks"
+  }
+}

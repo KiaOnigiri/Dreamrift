@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "dreamrift:deep_shellstone"
+  },
+  "result": "dreamrift:deep_shellstone_brick_wall",
+  "count": 1
+}
