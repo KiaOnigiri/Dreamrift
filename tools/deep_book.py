@@ -164,7 +164,7 @@ These are yours and not the bell's: sit down in the bell of a friend, and it has
 
 Всё это твоё, а не колокола: сядешь в колокол товарища, и оно будет и там.''')
 tx('''## Buoys
-A buoy set down in the water marks its layer. While the bell hangs at the pier, the one at the levers can begin from there: the depths stand on the board. One buoy to a layer; a new one takes the place of the old. Taken up, it is forgotten.
+A buoy set down in the water marks its layer. While the bell hangs at the pier, the one at the levers can begin from there: the depths stand on the board. One buoy to a layer; a new one takes the place of the old. Taken up, it is forgotten. The water rocks it, and it rings: by that you find it.
 
 ## Left below
 There is one bell to an ocean. If you came up without it, never mind: once there is nobody in the water any more, the ferrywoman winds it up.
@@ -172,7 +172,7 @@ There is one bell to an ocean. If you came up without it, never mind: once there
 ## The last of the chain
 At 450 the hull bears no more, whatever has been riveted to it. The chain goes on down. Ask her about it.''',
    '''## Буи
-Буй, поставленный в воде, отмечает слой. Пока колокол висит у причала, тот, кто у рычагов, может начать спуск прямо оттуда: глубины стоят на доске. На слой один буй, новый занимает место старого. Снятый забывается.
+Буй, поставленный в воде, отмечает слой. Пока колокол висит у причала, тот, кто у рычагов, может начать спуск прямо оттуда: глубины стоят на доске. На слой один буй, новый занимает место старого. Снятый забывается. Вода его качает, и он позванивает: по звону его и находят.
 
 ## Остался внизу
 Колокол на весь океан один. Если ты поднялся без него, не беда: когда в воде никого не останется, Паромщица сама вытянет его наверх.
@@ -230,7 +230,7 @@ In a house of the Street the water takes nothing, but nothing comes back there e
 **A photograph** keeps what is on it ([[deep_photos]]).
 
 ## What stays on the bottom
-If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, glowing a little. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
+If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, glowing a little and calling now and then, two notes, softly. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
    '''## Как она возвращается
 - в колоколе, под куполом, над водой: **60%** в минуту
 - жемчужина памяти, раздавленная в руке: **25%**
@@ -245,7 +245,7 @@ If the water takes the last of it, or you are killed there, all that was gathere
 **Снимок** хранит то, что на нём ([[deep_photos]]).
 
 ## Что остаётся на дне
-Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя и слабо светится. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
+Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя, слабо светится и время от времени зовёт, негромко, на две ноты. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
 spot(['deep_pearl', 'deep_clam'], '''**Pearls** lie in memory clams, mostly in the meadows of the Twilight. A clam opens now and then by itself and stands open for ten seconds or longer. Knock on it: one time in four it opens for a moment. Take the pearl and take your hand away, it shuts hard. In time another grows.
 
 Clams can be taken home. Awake they open and shut too.''',
@@ -395,6 +395,8 @@ Windows alight. Tables laid, the tea still warm. Nobody at home. The door was op
 
 A round square by the chain, and the Street from it both ways: houses, a tram, a railway station at the far end in the east, from which all have been seen off.
 
+Do not trouble to remember the numbers of the houses: turn away, and they are different. So is the board in the station, and one hears it change behind one's back.
+
 **There is air in the houses.** Memory does not run out there. You can lie down in somebody's bed and wake up. In the bedrooms stand chests. The left luggage of the station has two more.
 
 **Places of your own.** Between the houses stand places you know: those where you live your waking life, as they were on the day you first came down. They are dry, in a film, with black ribbons on the posts. The Street thinks nobody will come back to them.''',
@@ -402,6 +404,8 @@ A round square by the chain, and the Street from it both ways: houses, a tram, a
 Окна горят. Столы накрыты, чай ещё тёплый. Дома никого. Дверь была не заперта.
 
 Круглая площадь у цепи, и от неё в обе стороны Улица: дома, трамвай, а на дальнем конце, на востоке, вокзал, с которого уже всех проводили.
+
+Номера домов можно не запоминать: отвернёшься, и они уже другие. Табло на вокзале тоже, и слышно, как оно перебирает строчки за спиной.
 
 **В домах есть воздух.** Память там не уходит. Можно лечь в чью-нибудь кровать и проснуться. В спальнях стоят сундуки. Ещё два в камере хранения на вокзале.
 
@@ -411,11 +415,11 @@ mob('deep_diver', '''**A diver without a name.** An empty suit, water in it, and
 spot(['deep_tag'], '''## What there is to do
 Give him a tag with a name on it. **Take a brass tag in your hand, use it and scratch a name in**, any name, up to 24 letters. An ordinary name tag with a name will do as well. The ferrywoman trades tags for letters, letter fish leave them in the net.
 
-He nods, gives you a piece of his suit, and from then on he is your helper: carries a light, brings what lies about, takes pearls out of open clams, and drives scissorfish off. The first name you give back brings the gift of the Street ([[deep_gifts]]).''',
+He nods, gives you a piece of his suit, and from then on he is your helper: carries a light, brings what lies about, takes pearls out of open clams, and drives scissorfish off. He does not get lost: wherever you left him, he is by you again when you swim out. The first name you give back brings the gift of the Street ([[deep_gifts]]).''',
      '''## Дело этого слоя
 Дай ему бирку с именем. **Возьми латунную бирку в руку, используй её и нацарапай имя**, любое, до 24 букв. Подойдёт и обычная именная бирка. Паромщица меняет бирки на письма, рыбы-буквы оставляют их в сачке.
 
-Он кивнёт, отдаст часть своего костюма и с тех пор будет твоим помощником: носит свет, приносит, что лежит вокруг, достаёт жемчужины из открытых моллюсков и гонит рыб-закройщиков. За первое возвращённое имя ты получишь дар Улицы ([[deep_gifts]]).''')
+Он кивнёт, отдаст часть своего костюма и с тех пор будет твоим помощником: носит свет, приносит, что лежит вокруг, достаёт жемчужины из открытых моллюсков и гонит рыб-закройщиков. Потеряться он не может: где бы ты его ни оставил, выплывешь, и он снова рядом. За первое возвращённое имя ты получишь дар Улицы ([[deep_gifts]]).''')
 spot(['deep_suit_helmet', 'deep_suit_jacket', 'deep_suit_trousers', 'deep_suit_boots'], '''## The suit
 Four divers, four pieces. In the deep each of them saves an eighth of the memory the water takes. In any other water, awake as well:
 
@@ -522,5 +526,5 @@ Blocks, plants, brass, letters, tin fish, umbrellas and the big finds go out int
 Блоки, растения, латунь, письма, жестяные рыбки, зонты и большие находки уходят с тобой в явь. Жемчужины, лом, бирки, буи и сложенные купола остаются в карманах сна.''')
 spot(['deep_window', 'deep_lamp', 'deep_table_setting'], '''**A lit window** shines by itself, as if somebody were at home behind it. **The deep lamp** stands large, or, set down crouching, hangs small over a door. **A place setting** changes under an empty hand: tea, a letter on the plate, a candle for the middle of the table.''',
      '''**Горящее окно** светит само, будто за ним кто-то дома. **Глубинная лампа** стоит большой, а если ставить её пригнувшись, висит маленькой над дверью. **Накрытое место** меняется под пустой рукой: чай, письмо на тарелке, свеча на середину стола.''')
-spot(['deep_figurehead', 'deep_ship_bell', 'deep_ship_wheel', 'deep_tall_clock'], '''**The big finds** stand in a house as well as on the bottom. The bell can be rung, the clock strikes when touched, the wheel turns. The figurehead does nothing. She looks ahead.''',
-     '''**Большие находки** стоят дома не хуже, чем на дне. В колокол можно звонить, часы бьют, если их тронуть, штурвал поворачивается. Носовая фигура ничего не делает. Она смотрит вперёд.''')
+spot(['deep_figurehead', 'deep_ship_bell', 'deep_ship_wheel', 'deep_tall_clock'], '''**The big finds** stand in a house as well as on the bottom. The bell can be rung, the clock goes, though not evenly, and strikes when touched, the wheel turns. The figurehead does nothing. She looks ahead.''',
+     '''**Большие находки** стоят дома не хуже, чем на дне. В колокол можно звонить, часы идут, хоть и неровно, и бьют, если их тронуть, штурвал поворачивается. Носовая фигура ничего не делает. Она смотрит вперёд.''')
