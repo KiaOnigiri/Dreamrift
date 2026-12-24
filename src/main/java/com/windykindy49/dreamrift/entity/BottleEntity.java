@@ -83,8 +83,8 @@ public class BottleEntity extends Entity {
         Vec3d flow = PlaneField.flow(this.getX(), this.getZ());
         if (flow.lengthSquared() > 0.0) {
             double x = this.getX() + flow.x * PACE, z = this.getZ() + flow.z * PACE;
-            // (over a tear it drifts on: the stream is torn there, but what it carried it carries still)
-            if (!PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z)) && PlaneField.tearAt(x, z) == null) {
+            // (over a tear it drifts on, and over what the stream has lost of its breadth before one: it is torn there, but what it carried it carries still)
+            if (!PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z)) && !PlaneField.tornAway(MathHelper.floor(x), MathHelper.floor(z))) {
                 BlockPos on = PlaneField.nearestStream(MathHelper.floor(x), MathHelper.floor(z), 4);
                 if (on != null) {
                     x += (on.getX() + 0.5 - x) * 0.25;
