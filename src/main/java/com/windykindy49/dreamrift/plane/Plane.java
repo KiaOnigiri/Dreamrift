@@ -102,6 +102,12 @@ public final class Plane {
             Net.planeSalt(handler.player, PlaneField.salt);
             Net.numbers(handler.player);
         });
+        // (in a world begun before 1.1.0 the light of the streams stood still)
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
+            if (is(world)) {
+                com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.wake(chunk);
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(Plane::tick);
         // the surface of a stream is not a thing one can take
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !(is(world) && state.isOf(ModBlocks.DREAM_GLAZE) && !player.isCreative()));
@@ -457,7 +463,7 @@ public final class Plane {
             BlockPos p = thread.get(i);
             all[i] = p.asLong();
             if (plane.getBlockState(p).isAir()) {
-                plane.setBlockState(p, ModBlocks.DREAM_GLAZE.getDefaultState(), 3);
+                plane.setBlockState(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.still(p), 3);
                 laid[n++] = p.asLong();
             }
         }

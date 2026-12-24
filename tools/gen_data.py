@@ -320,6 +320,7 @@ for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.p
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _book), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book.py'), encoding='utf-8').read())
 book_finish()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data15.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py'), encoding='utf-8').read())
 RU.update(_RU)

@@ -1,5 +1,7 @@
 package com.windykindy49.dreamrift.block;
 
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.state.property.IntProperty;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.plane.PlaneField;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -38,8 +40,80 @@ public final class PlaneBlocks {
 
     /** Dense light one can walk on. On the plane it is the surface of the streams, and carries along whatever stands on it; one who crouches keeps their place. */
     public static class Glaze extends TransparentBlock {
+        /** Which way the light in it runs: 0 it stands still, 1 to 8 a way of the compass from the east by the south, 9 it falls. Seen, not felt: what a stream does with one who stands on it is asked of the plane. */
+        public static final IntProperty RUNS = IntProperty.of("runs", 0, 9);
+        /** Which piece of the picture of it lies here: the picture is four blocks wide and four long, so that no two blocks side by side are the same. */
+        public static final IntProperty PART = IntProperty.of("part", 0, 15);
+        public static final int FALLS = 9;
+
         public Glaze(Settings settings) {
             super(settings);
+            this.setDefaultState(this.stateManager.getDefaultState().with(RUNS, 0).with(PART, 0));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(RUNS, PART);
+        }
+
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            return aligned(this.getDefaultState(), ctx.getBlockPos().getX(), ctx.getBlockPos().getZ());
+        }
+
+        /** The same state with the piece of the picture that belongs to this spot; any other block as it is. */
+        public static BlockState aligned(BlockState state, int x, int z) {
+            return state.contains(PART) ? state.with(PART, x & 3 | (z & 3) << 2) : state;
+        }
+
+        /** Glaze that lies still. */
+        public static BlockState still(BlockPos pos) {
+            return aligned(ModBlocks.DREAM_GLAZE.getDefaultState(), pos.getX(), pos.getZ());
+        }
+
+        /** Glaze whose light falls. */
+        public static BlockState falling(int x, int z) {
+            return aligned(ModBlocks.DREAM_GLAZE.getDefaultState().with(RUNS, FALLS), x, z);
+        }
+
+        /** Glaze whose light runs that way; which way is told to an eighth of a circle. */
+        public static BlockState towards(int x, int z, double dx, double dz) {
+            int runs = dx * dx + dz * dz < 1.0E-8 ? 0 : Math.floorMod(Math.round((float)(Math.atan2(dz, dx) / (Math.PI / 4.0))), 8) + 1;
+            return aligned(ModBlocks.DREAM_GLAZE.getDefaultState().with(RUNS, runs), x, z);
+        }
+
+        /** The streams of a chunk that was laid before their light ran are told which way it runs. It asks nothing but the chunk itself, for it is called while the chunk is being loaded. */
+        public static void wake(net.minecraft.world.chunk.WorldChunk chunk) {
+            net.minecraft.world.Heightmap top = chunk.getHeightmap(net.minecraft.world.Heightmap.Type.WORLD_SURFACE);
+            BlockPos.Mutable at = new BlockPos.Mutable();
+            for (int dz = 0; dz < 16; dz++) {
+                for (int dx = 0; dx < 16; dx++) {
+                    int x = chunk.getPos().getStartX() + dx, z = chunk.getPos().getStartZ() + dz;
+                    BlockState state = chunk.getBlockState(at.set(x, top.get(dx, dz) - 1, z));
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    if (!(state.getBlock() instanceof Glaze)) {
+                        // something stands on the stream, or hangs over it
+                        if (!PlaneField.stream(x, z)) {
+                            continue;
+                        }
+                        state = chunk.getBlockState(at.set(x, PlaneField.level(x, z), z));
+                    }
+                    if (state.getBlock() instanceof Glaze && state.get(RUNS) == 0 && state.get(PART) == 0 && PlaneField.stream(x, z)) {
+                        BlockState now = running(x, z);
+                        if (now != state) {
+                            chunk.setBlockState(at, now, false);
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Glaze of a stream of the plane: its light runs the way the stream bears one. */
+        public static BlockState running(int x, int z) {
+            Vec3d flow = PlaneField.flow(x + 0.5, z + 0.5);
+            return towards(x, z, flow.x, flow.z);
         }
 
         @Override
