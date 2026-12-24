@@ -319,6 +319,8 @@ public final class DevSelfTest {
 
     /** What belongs to the chapters beside the way: each counts its own. */
     static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
+    /** The same of what is named by the chapter itself: its numbers ("deep.domes") and its part of the book ("deep"). */
+    static final String CHAPTER = "(hotel|waking|deep|bed)([._].*)?";
 
     private static void script(MinecraftServer server) {
         // the number of the world, so that a run that went wrong can be laid again: SEED=<number> test.sh

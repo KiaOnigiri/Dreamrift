@@ -77,8 +77,9 @@ public final class DevSelfTest5v {
                 // ---- named and bounded
                 Numbers.Entry spool = Numbers.get("tools.spool_bridge_longest"), asleep = Numbers.get("sleep.falling_asleep"), shadeLife = Numbers.get("creature.shade.life");
                 int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.")).count();
-                Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of creatures " + creatures + ", changed before the sitting " + Numbers.changed());
-                check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures == 188 && creatures >= 20
+                int apart = (int)Numbers.all().stream().filter(e -> e.key.matches(DevSelfTest.CHAPTER)).count();
+                Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of creatures " + creatures + ", of the chapters beside the way " + apart + ", changed before the sitting " + Numbers.changed());
+                check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures - apart == 188 && creatures >= 20
                     && shadeLife != null && shadeLife.made == 24.0 && Numbers.get("creature.shade.blow") != null && Numbers.get("creature.dream_eater.life") == null
                     && Numbers.get("eater.life") != null && Numbers.get("invasion.health") != null);
                 check("each has what the mod was made with and bounds of its own: the spool's bridge 16, from 2 to 64; a time a hundredth to a hundred times", spool != null && spool.made == 16.0
@@ -173,7 +174,7 @@ public final class DevSelfTest5v {
                 boolean sound = true;
                 for (com.windykindy49.dreamrift.compat.Views.View v : views) {
                     byKind.merge(v.kind(), 1, Integer::sum);
-                    sound &= ids.add(v.id()) && !v.in().isEmpty() && v.in().size() <= 6 && !v.out().isEmpty() && !v.notes().isEmpty() && v.out().stream().noneMatch(ItemStack::isEmpty)
+                    sound &= ids.add(v.id()) && !v.in().isEmpty() && v.in().size() <= 6 && v.out().isEmpty() == (v.kind() == com.windykindy49.dreamrift.compat.Views.Kind.DEEP_BELL) && !v.notes().isEmpty() && v.out().stream().noneMatch(ItemStack::isEmpty)
                         && v.in().stream().noneMatch(java.util.List::isEmpty);
                 }
                 Dreamrift.LOG.info("SELFTEST note: views for the mods that show recipes: " + views.size() + " " + byKind);

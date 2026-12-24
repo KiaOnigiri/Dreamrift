@@ -527,7 +527,10 @@ public final class DeepItems {
         }
     }
 
-    /** A shell in which the whale's song has stayed. Once a day it can be blown: weariness leaves all around, and wounds close. */
+    /**
+     * A shell in which the whale's song has stayed. Once a day it can be blown: weariness leaves all around, and wounds close. It is the server that raises it and sounds it
+     * (the client's hand follows): only there it is known whether the shell has been blown today.
+     */
     public static class Shell extends Item {
         public static double REACHES = 12.0;
         public static int HEALS = 8;
@@ -549,12 +552,16 @@ public final class DeepItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (user instanceof ServerPlayerEntity player && !player.isCreative() && Diver.of(player).shellDay == day(player)) {
+            if (!(user instanceof ServerPlayerEntity player) || player.isUsingItem()) {
+                return TypedActionResult.consume(stack);
+            }
+            if (!player.isCreative() && Diver.of(player).shellDay == day(player)) {
+                player.getItemCooldownManager().set(this, 20);
                 player.sendMessage(Text.translatable("message.dreamrift.deep.shell.silent"), true);
                 return TypedActionResult.fail(stack);
             }
-            user.setCurrentHand(hand);
-            world.playSound(user, user.getBlockPos(), DeepSounds.SHELL, SoundCategory.PLAYERS, 2.0F, 1.0F);
+            player.setCurrentHand(hand);
+            world.playSoundFromEntity(null, player, DeepSounds.SHELL, SoundCategory.PLAYERS, 2.0F, 1.0F);
             return TypedActionResult.consume(stack);
         }
 
@@ -569,6 +576,7 @@ public final class DeepItems {
                 if (player.isCreative() || diver.shellDay != day(player)) {
                     diver.shellDay = day(player);
                     diver.save();
+                    player.getItemCooldownManager().set(this, 40);
                     sound(player);
                 }
             }

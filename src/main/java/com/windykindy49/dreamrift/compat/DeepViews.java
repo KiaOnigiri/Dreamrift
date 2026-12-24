@@ -23,14 +23,16 @@ final class DeepViews {
         for (Ferry.Part part : Ferry.PARTS) {
             List<Text> notes = new ArrayList<>();
             notes.add(Text.translatable("part.dreamrift.deep." + part.id()));
-            notes.add(Text.translatable("part.dreamrift.deep." + part.id() + ".tip"));
+            if (part.bit() != Diver.HULL && part.bit() != Diver.HULL_2) {
+                notes.add(Text.translatable("part.dreamrift.deep." + part.id() + ".tip"));   // (a hull says in its name how deep it goes)
+            }
             if (part.after() >= 0) {
                 notes.add(Text.translatable("screen.dreamrift.deep_ferry.after." + part.after()));
             }
             if (part.bit() == Diver.HULL_2) {
                 notes.add(Text.translatable("screen.dreamrift.deep_ferry.after_hull"));
             }
-            // it comes out as no thing one could hold: it is on the bell from then on
+            // it comes out as no thing one could hold, it is on the bell from then on: ViewDraw.part draws it
             out.add(new Views.View(Dreamrift.id("viewer/deep_bell_" + part.id()), Views.Kind.DEEP_BELL, each(part.cost()), List.of(), notes));
         }
         ItemStack faded = new ItemStack(DeepThings.PHOTO), fresh = new ItemStack(DeepThings.PHOTO);

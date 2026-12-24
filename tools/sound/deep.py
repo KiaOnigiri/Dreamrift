@@ -37,7 +37,6 @@ def _(n, i):
     return inside(mix((lev(links(n, 1.0, 11, 520), -25), 0), (lev(rising(n, 3.2, 170, 1500, ((0, 0), (0.5, 0.35), (2.5, 1), (3.2, 0))), -21), 0.25), (lev(bubbles(n, 3.0, 34, 240, 1500, lambda t: float(np.interp(t, [0, 2.2, 3.0], [0.2, 1, 0]))), -27), 0.3), (shimmer(n, ('A5', 'C6', 'E6', 'A6'), -28, 2.4, 0.17), 2.35)), 'sky', 0.3, 1.8)
 @sound('deep_chain_run', 3, WORK, fade=0.3)
 def _(n, i): d = 1.7 + 0.15 * i; return inside(lp(add(lev(running(n, d, 20 - 2 * i, 1880 + 230 * i), -23), lev(rising(n, d, 150, 170, ((0, 0), (0.2, 1), (d - 0.3, 0.9), (d, 0)), 0.7, 0.05), -33)), 4900, 1), 'deep', 0.17, 1.0)
-def _(n, i): d = 1.5 + 0.2 * i; return wet(add(lev(links(n, d, 22 + 4 * i, 640 + 50 * i), -23), lev(rising(n, d, 150, 170, ((0, 0), (0.2, 1), (d - 0.3, 0.9), (d, 0)), 0.7, 0.05), -30)), 4200, 0.22, 1.0)
 @sound('deep_chain_far', 4, SMALL - 3, fade=1.2, **DARK)
 def _(n, i): return inside(lp(add(lev(links(n, 1.6 + 0.4 * i, 6 + 2 * i, 330 + 40 * i, 1.3), -22), lev(creak(n, 1.4, 7, 11, ((120, 12), (260, 12), (520, 10)), 0.4), -28)), 620, 1), 'deep', 1.0, 3.4)
 @sound('deep_hull_groan', 5, CALL - 2, fade=0.7, **DARK)
@@ -45,15 +44,10 @@ def _(n, i):
     """The hull says what it bears: a sheet of brass as large as a room that gives by a hair, and a rivet or two."""
     d = (2.6, 3.1, 2.2, 2.9, 3.5)[i]; f0, f1 = ((25, 47), (44, 22), (22, 46), (36, 26), (18, 40))[i]; b = (320, 280, 300, 255, 290)[i]; a = creak(n, d, f0, f1, tuple((b * 2.2 ** k, 18) for k in range(5)), 0.46); x = line(d, (0, 74 - 3 * i), (d * 0.45, 63 - 2 * i), (d, 52)); m = sum(np.sin(TAU * h * np.cumsum(x) / SR) / h for h in (1, 2, 3)) * swell(d, d * 0.3, d * 0.4) * (0.6 + 0.4 * wander(d, 0.09, (n, 'sh')))
     return inside(mix((lev(a, -20), 0), (lev(m, -31), 0.05), *[(lev(plate((n, k_), 480 + 90 * k_, 0.7, 0.09), -31), d * (0.35 + 0.22 * k_)) for k_ in range(i % 3)]), 'well', 0.55, 1.6)
-def _(n, i):
-    """The hull says what it bears: a sheet of brass as large as a room that gives by a hair, and a rivet or two."""
-    d = (2.6, 3.3, 2.2, 3.0, 3.7)[i]; k = 1 + 0.06 * (i % 3); a = creak(n, d, (7, 5, 9, 6, 4)[i], (13, 9, 6, 14, 10)[i], ((84 * k, 14), (171 * k, 16), (333 * k, 14), (610 * k, 12), (1050 * k, 10)), 0.5); x = T(d); g = line(d, (0, 78 - 3 * i), (d * 0.45, 66 - 2 * i), (d, 57)); m = sum(np.sin(TAU * h * np.cumsum(g) / SR) / h for h in (1, 2, 3)) * swell(d, d * 0.3, d * 0.4) * (0.6 + 0.4 * wander(d, 0.09, (n, 'sh')))
-    return inside(mix((lev(a, -19), 0), (lev(m, -25), 0.05), *[(lev(plate((n, k_), 480 + 90 * k_, 0.7, 0.09), -30), d * (0.35 + 0.22 * k_)) for k_ in range(i % 3)]), 'well', 0.45, 1.4)
 @sound('deep_bell_clang', 4, BIG - 6, fade=1.0, **DARK)
 def _(n, i): f = hz(('D2', 'E2', 'C2', 'F2')[i]); return inside(lp(mix((lev(bell(f, 4.5, 'gong', 3.4, 0.75, 0.003, 0.002, n), -18), 0), (lev(bell(f * 2.02, 3.0, 'church', 2.2, 0.6, name=(n, 2)), -25), 0), (lev(burst(n, (72, 0.7, 0.35, 1.0), (270, 0.8, 0.16, 0.7), (950, 0.9, 0.07, 0.3)), -20), 0), (lev(links(n, 0.8, 5, 700), -29), 0.12)), 3400, 1), 'deep', 0.3, 2.4)
 @sound('deep_bell_creak', 4, THING - 1, fade=0.3)
 def _(n, i): d = 0.85 + 0.15 * i; f0, f1 = ((47, 31), (36, 12), (58, 32), (24, 44))[i]; b = (249, 257, 371, 215)[i]; return inside(lev(creak(n, d, f0, f1, tuple((b * 2.35 ** k, 11.5) for k in range(5)), 0.34), -22), 'well', 0.48, 1.0)
-def _(n, i): d = 0.9 + 0.2 * i; return inside(add(lev(creak(n, d, 13 + 3 * i, 26 - 3 * i, ((205, 14), (468, 14), (965, 12), (1900, 10)), 0.4), -22), lev(creak((n, 2), d * 0.8, 8, 12, ((96, 10), (210, 10)), 0.4), -29)), 'well', 0.35, 0.9)
 @sound('deep_bell_move', 1, AIR + 1, loop=2.0, q=2)
 def _(n, i):
     """It goes: link after link through the gland, and the water along the hull."""
@@ -78,7 +72,6 @@ def _(n, i): return inside(lp(mix((lev(squelch(n, 0.24, 380 + 50 * i), -27), 0),
 def _(n, i): return halo(lp(mix((lev(sand(n, 0.35, 0.05, 0.3), -29), 0), (lev(drop(n, 420 + 70 * i, 0.10, 0.6), -28), 0.05), (lev(cloth(n, 0.25, 0.5), -31), 0.04), (lev(bell(hz(('A5', 'C6', 'D6', 'E6')[i]), 1.0, 'kalimba', 0.8, 0.6, name=n), -29), 0.09)), 4200, 1), 0.3, 'dream', 1.0)
 @sound('deep_grass', 5, TINY + 2)
 def _(n, i): d = 0.26 + 0.09 * (i % 3); return inside(lp(mix((lev(leaves(n, d, 0.55), -26), 0), (lev(leaves((n, 2), d * 0.8, 0.35), -29), d * 0.45), (lev(rising(n, d * 1.6, 260, 480, ((0, 0), (d * 0.6, 1), (d * 1.6, 0)), 0.8, 0.05), -27), 0)), 5000, 1), 'deep', 0.015, 0.4)
-def _(n, i): return wet(mix((lev(leaves(n, 0.30 + 0.04 * i, 0.15), -26), 0), (lev(leaves((n, 2), 0.24, 0.1), -30), 0.12), (lev(dust(n, L(('E6', 'A6', 'G6', 'D6', 'C6')[i]), 0.9, 0.4), -37), 0.05)), 3000, 0.16, 0.6)
 @sound('deep_clam_open', 3, SMALL, fade=0.2, **DARK)
 def _(n, i): return wet(mix((lev(creak(n, 0.5 + 0.08 * i, 20, 38, ((330, 9), (810, 10), (1650, 9)), 0.4), -25), 0), (lev(knock(n, 420, 0.3, 0.06, 'wood', 0.5), -30), 0.02), (lev(bubbles(n, 0.7, 13, 420, 1400), -31), 0.3)), 4200, 0.2, 0.8)
 @sound('deep_clam_shut', 3, THING - 2)
@@ -90,24 +83,19 @@ def _(n, i):
     """A bell that the water rings when it likes."""
     f = 617 * (1, 0.994, 1.006, 1.0)[i]; r = seed(n); h = lambda k, db: lev(add(bell(f, 4.4, 'church', 3.0, 0.62, 0.0016, 0.0008, (n, k)), bell(f * 1.004, 3.2, 'chime', 2.4, 0.62, name=(n, k, 2)) * 0.25, burst((n, k), (900, 0.8, 0.03, 1.0), (2600, 0.9, 0.02, 0.6)) * 0.15), db)
     return inside(lp(mix((h(0, -22 - 2 * (i % 2)), 0), (h(1, -26), float(r.uniform(0.8, 1.2))), (lev(rising(n, 1.6, 320, 260, ((0, 0), (0.7, 1), (1.6, 0)), 0.9), -37), 0.1), (lev(creak(n, 0.4, 14, 20, ((420, 11), (930, 11))), -38), 0.3)), 6500, 1), 'far', 0.16, 1.2)
-def _(n, i):
-    """A bell that the water rings when it likes."""
-    f = hz('F#4') * (1, 0.994, 1.006, 1.0)[i]; r = seed(n); return inside(mix((lev(bell(f, 3.0, 'church', 2.2, 0.75, 0.002, 0.0012, n), -23 - 2 * (i % 2)), 0), (lev(bell(f, 2.6, 'church', 2.0, 0.7, 0.002, 0.0012, (n, 2)), -28), float(r.uniform(0.7, 1.2))), (lev(rising(n, 1.6, 320, 260, ((0, 0), (0.7, 1), (1.6, 0)), 0.9), -34), 0.1), (lev(creak(n, 0.4, 14, 20, ((420, 11), (930, 11))), -36), 0.3)), 'far', 0.18, 1.2)
 @sound('deep_tray', 2, SMALL)
 def _(n, i): return inside(mix((lev(paper(n, 0.22, 0.45), -28), 0), (lev(splash(n, 0.35, 0.05), -29), 0.14), (clink(n, 1700 + 160 * i, -35, 0.2), 0.16), (lev(rising(n, 0.6, 700, 500, ((0, 0), (0.15, 1), (0.6, 0)), 0.7), -34), 0.2)), 'room', 0.3)
 @sound('deep_develop', 2, SMALL + 1, fade=0.4)
 def _(n, i): return halo(mix((lev(pour(n, 0.7, 520, 900), -28), 0), (lev(bubbles(n, 1.4, 9, 380, 1100), -33), 0.3), (lev(reverse(dust(n, L(*(('E6', 'C6', 'A5'), ('D6', 'B5', 'G5'))[i]), 1.2, 0.4, 0.9, gap=0.2)), -30), 0.5)), 0.28, 'dream', 1.0)
 @sound('deep_shutter', 2, THING - 2)
 def _(n, i): return inside(mix((lev(knock((n, 1), 900 + 300 * i, 0.9, 0.022, 'wood', 0.2), -24), 0), (lev(burst(n, (640, 0.7, 0.03, 1.0), (2300, 0.8, 0.02, 0.7)), -28), 0.05), (lev(knock((n, 2), 1150, 0.9, 0.024, 'wood', 0.2), -25), 0.105 + 0.02 * i), (lev(ratchet((n, 3), 0.42, 52, 2600, False), -33), 0.24)), 'close', 0.35)
-def _(n, i): return inside(mix((click(n, 2300, -27), 0), (lev(ratchet(n, 0.08, 60, 2600, False), -33), 0.02), (lev(burst(n, (420, 0.7, 0.03, 1.0), (1500, 0.8, 0.02, 0.7)), -26), 0.09), (click((n, 2), 1500, -26), 0.13 + 0.03 * i), (lev(creak(n, 0.35, 120, 60, ((2600, 16), (4300, 16)), 0.15), -39), 0.16)), 'close', 0.4)
-@sound('deep_shell', 2, CALL - 1, fade=0.8, **DARK)
+@sound('deep_shell', 2, CALL - 5, fade=0.8, **DARK)
 def _(n, i):
     """A song that has stayed in a shell, and one's own breath behind it."""
     d = 3.0; g = line(d, (0, hz('C3')), (0.35, hz('D3')), (1.7, hz('D3') * 1.004), (2.3, hz(('A3', 'G3')[i])), (d, hz(('G3', 'E3')[i]))); y = pipe(g, d, 0.5, 0.22, 0.7, 0.004, n) + 0.5 * throat(cords(g, d, 0.012, 0.10, 0, 0.3, n), [(0, 'u'), (1.6, 'o'), (d, 'u')], 1.6) * swell(d, 0.4, 0.7)
     return mix((lev(inside(y, 'deep', 0.35, 2.4), -20), 0), (lev(breath(n, 0.5, 'out', 900), -31), 0), (lev(song((n, 'far'), ((0, hz('D2')), (1.6, hz('A2')), (3.0, hz('G2')), (4.2, hz('D2'))), 4.2, 0.2, 0, 0.9), -28), 1.6))
 @sound('deep_umbrella', 2, THING - 3)
 def _(n, i): d = 0.20 + 0.02 * i; return inside(mix((lev(knock(n, 1700, 0.85, 0.022, 'wood', 0.1), -36), 0), (lev(whoosh(n, d, 430, 1120, 0.7, 0.95), -25), 0.02), (lev(cloth(n, 0.20, 0.27, 0.02), -18), d * 0.75), (lev(burst(n, (170, 0.8, 0.09, 1.0), (620, 0.9, 0.05, 0.7), (2200, 0.9, 0.03, 0.3)), -29), d * 0.78), *[(lev(knock((n, k), 2300 + 180 * k, 0.85, 0.02, 'wood', 0.1), -39), d * 0.6 + 0.02 * k) for k in range(6)]), 'close', 0.3)
-def _(n, i): return inside(mix((click(n, 1700, -30), 0), (lev(whoosh(n, 0.24, 300, 1100, 0.6, 0.9), -25), 0.02), (lev(cloth(n, 0.16, 0.4, 0.02), -23), 0.17), *[(click((n, k), 2300 + 180 * k, -34), 0.15 + 0.022 * k) for k in range(5)]), 'close', 0.3)
 @sound('deep_toy', 3, SMALL + 2, fade=0.5)
 def _(n, i):
     """A tin fish wound up: it knows a bar of the tune and no more."""
@@ -116,12 +104,8 @@ def _(n, i):
 def _(n, i):
     """It unfolds: rib after rib knocks into its place, the air comes roaring in, and the glass stands and rings."""
     return inside(mix((lev(links(n, 0.9, 9, 760), -29), 0), *[(lev(plate((n, k), 300 * 2 ** (k * 2 / 12), 1.0, 0.18), -27), 0.25 + 0.21 * k) for k in range(7)], (lev(rising(n, 2.5, 420, 900, ((0, 0), (1.9, 1), (2.25, 0.5), (2.5, 0)), 0.9, 0.3), -20), 0.1), (lev(bubbles(n, 2.3, 52, 230, 1500, lambda t: float(np.interp(t, [0, 1.5, 2.3], [0.3, 1, 0]))), -18), 0.2), (lev(bell(hz('E4'), 3.6, 'bowl', 3.2, 0.7, 0.002, 0.02, n), -28), 2.0), (lev(bell(hz('B4'), 3.0, 'glass', 2.6, 0.6, 0.002, 0.01, n), -31), 2.08)), 'hall', 0.13, 1.4)
-def _(n, i):
-    """It unfolds: rib after rib knocks into its place, the air comes roaring in, and the glass stands and rings."""
-    return inside(mix((lev(links(n, 0.9, 9, 760), -27), 0), *[(lev(plate((n, k), 300 * 2 ** (k * 2 / 12), 1.0, 0.18), -23), 0.25 + 0.21 * k) for k in range(7)], (lev(rising(n, 2.6, 240, 1500, ((0, 0), (1.9, 1), (2.3, 0.5), (2.6, 0)), 0.9, 0.3), -20), 0.1), (lev(bubbles(n, 2.2, 45, 260, 1600, lambda t: float(np.interp(t, [0, 1.6, 2.2], [0.3, 1, 0]))), -27), 0.2), (lev(bell(hz('E4'), 3.6, 'bowl', 3.2, 0.7, 0.002, 0.02, n), -24), 2.1), (lev(bell(hz('B4'), 3.0, 'glass', 2.6, 0.6, 0.002, 0.01, n), -27), 2.18)), 'hall', 0.25, 1.4)
 @sound('deep_dome_down', 1, BIG - 8, fade=0.6)
 def _(n, i): return inside(mix((lev(rising(n, 1.9, 1100, 220, ((0, 0), (0.15, 1), (1.4, 0.7), (1.9, 0)), 0.9, 0.3), -21), 0), (lev(bubbles(n, 1.9, 52, 200, 1300, lambda t: 1 - t / 2), -20), 0), *[(lev(plate((n, k), 520 * 2 ** (-k * 2 / 12), 0.9, 0.12), -27), 0.35 + 0.17 * k) for k in range(6)], (lev(cloth(n, 0.4, 0.3), -29), 1.2), (lev(knock(n, 150, 0.5, 0.2, 'wood', 1.0), -24), 1.5)), 'deep', 0.14, 1.2)
-def _(n, i): return inside(mix((lev(rising(n, 1.9, 1300, 180, ((0, 0), (0.15, 1), (1.4, 0.7), (1.9, 0)), 0.9, 0.3), -22), 0), (lev(bubbles(n, 1.8, 40, 200, 1300, lambda t: 1 - t / 1.9), -27), 0), *[(lev(plate((n, k), 520 * 2 ** (-k * 2 / 12), 0.9, 0.12), -25), 0.35 + 0.17 * k) for k in range(6)], (lev(cloth(n, 0.4, 0.3), -29), 1.2), (lev(knock(n, 150, 0.5, 0.2, 'wood', 1.0), -23), 1.5)), 'deep', 0.2, 1.4)
 @sound('deep_passage', 1, BIG - 7, fade=0.7)
 def _(n, i): return inside(mix(*[(lev(add(plate((n, k), 380 + 22 * k, 1.0, 0.22), bell(hz('A3') * (1 + 0.004 * k), 1.0, 'anvil', 0.7, 0.6, name=(n, k)) * 0.3), -21 - 1.6 * k), 0.27 * k) for k in range(6)], (lev(rising(n, 1.9, 320, 700, ((0, 0), (1.2, 1), (1.9, 0)), 0.8), -27), 0.1), (lev(bubbles(n, 1.7, 26, 300, 1200), -31), 0.2)), 'well', 0.4, 1.0)
 @sound('deep_net_swing', 3, SMALL)
@@ -151,17 +135,12 @@ def _(n, i):
 def _(n, i):
     """The water shuts over one's ears."""
     return lp(mix((lev(splash(n, 0.7, 0.94 - 0.3 * i), -27), 0), (lev(rising(n, 1.3, 2250 - 900 * i, 360, ((0, 0), (0.06, 1), (0.5, 0.5), (1.3, 0))), -27), 0.02), (lev(bubbles(n, 1.3, 56 - 12 * i, 150, 900, lambda t: 1 - t / 1.3), -27), 0.08), (lev(thud(n, 58, 0.4, 0.5), -36), 0.05)), 3800, 1)
-def _(n, i):
-    """The water shuts over one's ears."""
-    return lp(mix((lev(splash(n, 0.5, 0.3), -29), 0), (lev(rising(n, 1.1, 1500, 170, ((0, 0), (0.06, 1), (0.5, 0.5), (1.1, 0))), -25), 0.02), (lev(bubbles(n, 1.0, 26, 190, 900, lambda t: 1 - t), -28), 0.08), (lev(thud(n, 58, 0.4, 0.5), -29), 0.05)), 1500 + 200 * i, 1)
 @sound('deep_out', 2, SMALL, fade=0.2)
 def _(n, i): return mix((lev(rising(n, 0.55, 190, 1700, ((0, 0), (0.3, 1), (0.55, 0)), 0.8, 0.3), -27), 0), (lev(splash(n, 0.4, 0.15), -28), 0.24), (lev(scatter(n, 7, 0.7, lambda k: drop(k, float(seed(k).uniform(700, 2100)), 0.045), thin=0.9), -33), 0.35))
 @sound('deep_hatch_open', 2, WORK, fade=0.3)
 def _(n, i): return inside(mix((lev(ratchet(n, 0.42, 21 + 2 * i, 1200, False), -28), 0), (lev(plate(n, 390 + 30 * i, 0.8, 0.12), -24), 0.46), (lev(puff(n, 0.4, 330, 0.5), -27), 0.48), (lev(creak(n, 0.75, 27, 53, tuple((207 * 2.49 ** k, 15.5) for k in range(4)), 0.35), -24), 0.5)), 'well', 0.45, 0.9)
-def _(n, i): return inside(mix((lev(ratchet(n, 0.42, 21 + 2 * i, 1200, False), -26), 0), (lev(creak(n, 0.5, 22, 40, ((240, 13), (560, 14), (1240, 12)), 0.35), -27), 0.05), (lev(plate(n, 390 + 30 * i, 0.8, 0.12), -24), 0.46), (lev(puff(n, 0.4, 330, 0.5), -26), 0.48), (lev(creak((n, 2), 0.6, 12, 26, ((170, 12), (410, 13), (900, 11)), 0.35), -27), 0.52)), 'well', 0.3, 0.8)
 @sound('deep_hatch_shut', 2, WORK + 1, fade=0.3)
 def _(n, i): return inside(mix((lev(creak(n, 0.55, 53, 27, tuple(((207 + 18 * i) * 2.49 ** k, 15.5) for k in range(4)), 0.35), -26), 0), (lev(plate(n, 353 + 40 * i, 1.0, 0.18), -22), 0.5), (lev(burst(n, (126, 0.7, 0.2, 1.0), (440, 0.8, 0.10, 0.6), (1500, 0.9, 0.04, 0.25)), -21), 0.5), (lev(ratchet(n, 0.3, 24, 1150, False), -31), 0.66), (lev(plate((n, 2), 740, 0.7, 0.05), -28), 0.96)), 'well', 0.45, 0.9)
-def _(n, i): return inside(mix((lev(creak(n, 0.35, 28, 14, ((170, 12), (410, 13), (900, 11)), 0.35), -28), 0), (lev(plate(n, 250 + 20 * i, 1.0, 0.22), -21), 0.32), (lev(burst(n, (95, 0.7, 0.2, 1.0), (340, 0.8, 0.10, 0.6)), -21), 0.32), (lev(ratchet(n, 0.32, 24, 1150, False), -28), 0.52), (lev(plate((n, 2), 540, 0.7, 0.05), -29), 0.86)), 'well', 0.3, 0.8)
 @sound('deep_suit_on', 2, WORK)
 def _(n, i): return inside(mix((lev(cloth(n, 0.45, 0.35), -24), 0), (lev(plate(n, 520 + 60 * i, 0.7, 0.10), -26), 0.26), (lev(burst(n, (110, 0.8, 0.10, 1.0), (420, 0.9, 0.05, 0.5)), -26), 0.26), *[(clink((n, k), 1900 + 260 * k, -34, 0.09), 0.42 + 0.075 * k) for k in range(3)]), 'close', 0.35)
 @sound('deep_scratch', 3, SMALL)
@@ -170,11 +149,6 @@ def _(n, i):
     r = seed(n); t = 0.0; p = []
     for k in range(5 + i): d = 0.2 * float(r.uniform(0.6, 1.3)); f = 190 - 40 * (k % 3); p.append((add(lev(noise(d, (n, k), 2800, 10000) * swell(d, 0.01, 0.03), -25), lev(creak((n, k), d, f, f * 1.4, ((3300, 7), (5300, 7)), 0.08), -22)), t, float(r.uniform(0.5, 1.0)))); t += d + 0.03 * float(r.uniform(0.6, 1.6))
     return inside(mix((lev(mix(*p), -25), 0), (lev(cloth(n, t, 0.7), -40), 0)), 'close', 0.35)
-def _(n, i):
-    """A name, one letter after another, into brass."""
-    r = seed(n); t = 0.0; p = []
-    for k in range(6 + i): d = float(r.uniform(0.05, 0.12)); p.append((mix((noise(d, (n, k), 2300, 6800) * swell(d, 0.01, 0.03), 0, 0.5), (creak((n, k), d, 330, 480, ((2700, 22), (4300, 20)), 0.08), 0, 0.5)), t, float(r.uniform(0.5, 1.0)))); t += d + float(r.uniform(0.02, 0.07))
-    return inside(mix((lev(mix(*p), -25), 0), (lev(cloth(n, t, 0.7), -36), 0)), 'close', 0.35)
 @sound('deep_letter', 3, SMALL)
 def _(n, i): return inside(mix((lev(paper(n, 0.34 + 0.05 * i, 0.35), -26), 0), (lev(drop(n, 640 + 90 * i, 0.05), -38), 0.2), (lev(paper((n, 2), 0.22, 0.25), -31), 0.24)), 'close', 0.3)
 @sound('deep_rap', 3, SMALL)
@@ -185,12 +159,8 @@ def _(n, i):
 def _(n, i):
     """China that is set a little aside."""
     r = seed(n); return inside(mix(*[(lev(add(bell(float(r.uniform(1450, 5000)), 0.85, 'glass', 0.30, 0.7, 0.003, 0.0006, (n, k)), burst((n, k), (540, 0.8, 0.04, 1.0), (1830, 0.8, 0.03, 0.6)) * 0.95), -26 - 2 * k), (0.052 + 0.012 * i) * k * float(r.uniform(0.7, 1.4))) for k in range(3 + i % 3)]), 'close', 0.35)
-def _(n, i):
-    """China that is set a little aside."""
-    r = seed(n); return inside(mix(*[(lev(add(bell(float(r.uniform(1300, 2700)), 0.4, 'chime', 0.14, 0.6, name=(n, k)), burst((n, k), (420, 0.8, 0.04, 1.0), (1500, 0.8, 0.03, 0.6)) * 0.9), -26 - 2 * k), 0.0 if k == 0 else 0.05 + 0.09 * k * float(r.uniform(0.7, 1.2))) for k in range(2 + i % 3)], (lev(knock(n, 300, 0.4, 0.06, 'wood', 0.9), -31), 0.03)), 'close', 0.4)
 @sound('deep_wheel', 2, THING - 1, fade=0.2)
 def _(n, i): d = 1.1 + 0.25 * i; b = 253 + 60 * i; return inside(mix((lev(creak(n, d, 61 + 9 * i, 80, ((b, 13.5), (b * 2.35, 14.5), (b * 5, 13.5)), 0.17), -24), 0), *[(lev(knock((n, k), 520 - 20 * k, 0.5, 0.05, 'wood', 0.5), -30), 0.1 + 0.15 * k * (1 + 0.05 * k)) for k in range(7)]), 'wood', 0.4)
-def _(n, i): d = 1.1 + 0.2 * i; return inside(mix((lev(creak(n, d, 17, 9, ((260, 10), (610, 11), (1300, 10)), 0.4), -24), 0), *[(lev(knock((n, k), 520 - 30 * k, 0.5, 0.05, 'wood', 0.5), -29 - k), 0.12 + 0.15 * k * (1 + 0.12 * k)) for k in range(5)]), 'wood', 0.4)
 
 # ------------------------------------------------------------------------------------------------------------------ memory
 
@@ -232,7 +202,6 @@ def _(n, i):
 
 @sound('deep_jelly_ambient', 4, SMALL - 1, fade=0.8, **DARK)
 def _(n, i): a = hz(('E6', 'F6', 'D6', 'G6')[i]); t = 2.6 - 0.15 * i; return inside(lp(mix((lev(bell(a, t, 'glass', t * 0.85, 0.4, 0.004, 0.21, n), -26), 0), (lev(bell(a * 1.7818, t * 0.9, 'glass', t * 0.7, 0.3, 0.004, 0.27, (n, 2)), -31), 0.45), (lev(rising(n, 1.6, 190, 330, ((0, 0), (0.9, 1), (1.6, 0)), 0.6, 0), -34), 0)), 3600, 1), 'deep', 0.75, 2.0)
-def _(n, i): a, b = (('E5', 'B5'), ('G5', 'D6'), ('A5', 'E6'), ('D5', 'A5'))[i]; return inside(lp(mix((lev(bell(hz(a), 2.8, 'glass', 2.4, 0.4, 0.004, 0.14, n), -26), 0), (lev(bell(hz(b), 2.4, 'glass', 2.0, 0.3, 0.004, 0.18, (n, 2)), -31), 0.45), (lev(rising(n, 1.6, 190, 330, ((0, 0), (0.9, 1), (1.6, 0)), 0.6, 0), -31), 0)), 3600, 1), 'deep', 0.5, 2.0)
 @sound('deep_jelly_sting', 3, HURT - 1, fade=0.1)
 def _(n, i): return wet(mix((lev(grains(0.30, lambda t: 260 * (1 - t / 0.3), lambda r, t: ring(noise(0.004, (n, round(t, 5)), 900, 10000), float(r.uniform(1500, 5200)), 3.0) * die(0.004, 0.003), (n, 'zap')), -21), 0), (lev(thud(n, 90, 0.12), -25), 0), (lev(bell(hz(('F6', 'E6', 'F#6')[i]), 0.8, 'glass', 0.5, 0.9, 0.006, name=n), -28), 0.01), (lev(bell(hz(('F#6', 'F6', 'G6')[i]), 0.8, 'glass', 0.5, 0.9, 0.006, name=(n, 2)), -29), 0.02)), 6500, 0.2, 0.8)
 @sound('deep_jelly_hurt', 3, HURT - 4, fade=0.2)
@@ -244,10 +213,8 @@ def _(n, i): return inside(lp(mix(*[(lev(bell(hz(q), 1.8, 'glass', 1.4, 0.5, 0.0
 
 @sound('deep_letters_rustle', 5, TINY + 4, fade=0.2)
 def _(n, i): d = 0.34 + 0.04 * i; return inside(lp(mix((lev(paper(n, d, 0.59), -27), 0), (lev(leaves(n, d * 1.2, 0.25), -30), 0.08), (lev(whispered(babble(n, 3 + i % 3, 'sly' if i % 2 else 'soft', 'she' if i % 2 else 'he', 0.9, 0.8)), -23), 0.10)), 7800, 1), 'deep', 0.04, 0.8)
-def _(n, i): return wet(mix((lev(paper(n, 0.35 + 0.05 * i, 0.4), -27), 0), (lev(leaves(n, 0.45, 0.25), -30), 0.08), (lev(whispered(babble(n, 3 + i % 3, 'sly' if i % 2 else 'soft', 'she' if i % 2 else 'he', 0.9, 0.8)), -31), 0.12)), 4400, 0.25, 1.0)
 @sound('deep_letters_bite', 3, HURT - 3)
 def _(n, i): d = 0.09 + 0.02 * i; return inside(lp(mix((lev(tear(n, d, 0.2), -24), 0), (lev(paper(n, 0.16, 0.7), -25), 0.05), (lev(knock(n, 900, 0.8, 0.03, 'wood', 0.3), -30), d), (lev(crumbs(n, 8, 0.16, 1200, 5200), -33), d + 0.01), (lev(whispered(babble(n, 1, 'sly', 'she', 0.8, 0.6, ipa=('sˈɪp.', 'tsˈɪk.', 'sˈɑp.')[i])), -29), 0.12)), 12000, 1), 'deep', 0.024, 0.5)
-def _(n, i): return wet(mix((lev(tear(n, 0.14, 0.2), -24), 0), (lev(paper(n, 0.16, 0.9), -25), 0.05), (lev(knock(n, 900, 0.8, 0.03, 'wood', 0.3), -27), 0.13), (lev(whispered(babble(n, 1, 'sly', 'she', 0.8, 0.6, ipa=('sˈɪp.', 'tsˈɪk.', 'sˈɑp.')[i])), -28), 0.12)), 6000, 0.15, 0.7)
 @sound('deep_letters_word', 3, THING - 3, fade=0.5, **DARK)
 def _(n, i): return inside(lp(mix((lev(whispered(babble(n, 3, 'soft', 'she', 1.0, 1.4)), -24), 0.1), (lev(whispered(babble((n, 2), 3, 'soft', 'he', 1.05, 1.4)), -27), 0.16), (lev(leaves(n, 0.5, 0.2), -30), 0), (shimmer(n, (('A5', 'E6'), ('G5', 'D6'), ('C6', 'E6'))[i], -31, 1.4, 0.2), 0.4)), 5200, 1), 'deep', 0.45, 1.8)
 @sound('deep_letters_caught', 2, THING - 3, fade=0.2)
@@ -288,7 +255,6 @@ def _(n, i): return wet(mix((lev(creak(n, 0.35, 240, 110, ((2200, 20), (3700, 20
 def _(n, i):
     d = 4.7 - 0.2 * i; r0, r1 = ((555, 231), (358, 250), (436, 209))[i]; f0, f1, f2 = ((127, 171, 58), (110, 190, 59), (125, 158, 48))[i]
     return inside(mix((lev(paint(d, lambda t, f: hum(f, r0 * (r1 / r0) ** (t / d), 0.95) * np.interp(t, [0, 0.4, d * 0.5, d], [0, 1, 0.45, 0]) ** 1.3, n) * 5, -22), 0), (lev(song((n, 'v'), ((0, f0), (d * 0.3, f1), (d, f2)), d, 0.74, 0.3, 0.5), -16), 0.15), (lev(creak(n, 2.2, 5, 9, ((150, 10), (340, 10), (700, 9)), 0.5), -34), 0.8)), 'deep', 0.22, 2.6)
-def _(n, i): d = 3.8 + 0.3 * i; return inside(mix((lev(rising(n, d, 420, 130, ((0, 0), (0.7, 1), (2.0, 0.5), (d, 0)), 0.9, 0.05), -21), 0), (lev(song((n, 'v'), ((0, 62 + 4 * i), (1.2, 74), (d, 40)), d, 0.1, 0.4, 0.5), -25), 0.2), (lev(creak(n, 2.2, 5, 9, ((150, 10), (340, 10), (700, 9)), 0.5), -32), 0.8)), 'deep', 0.4, 2.6)
 @sound('deep_whale_song', 3, CALL + 1, fade=1.6, **DARK)
 def _(n, i):
     """The lullaby, as something very large remembers it: a line to a breath, and the far end of the sea after it."""
@@ -308,7 +274,6 @@ def _(n, i): f = hz('C5') * (1, 1.003)[i]; h = lambda k, db: lev(add(bell(f, 3.6
 def _(n, i):
     """It has kept the time of a house that is not there, and strikes four."""
     return inside(mix((lev(ratchet(n, 0.6, 24, 1500, False), -33), 0), *[(lev(add(bell(hz(q) * 0.999 ** k, 4.2, 'church', 3.4, 0.7, 0.0016, 0.001, (n, k)), bell(hz(q) * 2.68, 2.0, 'chime', 1.2, 0.7, 0.002, 0.001, (n, k, 2)) * 0.35, knock((n, k), 260, 0.4, 0.09, 'wood', 0.8) * 0.25), -22), 0.85 + 1.18 * k) for k, q in enumerate(('E4', 'C4', 'D4', 'G3'))]), 'hall', 0.24, 1.2)
-def _(n, i): return inside(mix((lev(ratchet(n, 0.6, 24, 1500), -31), 0), *[(lev(bell(hz(q), 3.0, 'church', 2.4, 0.7, 0.002, 0.001, (n, k)), -22), 0.85 + 0.66 * k) for k, q in enumerate(('E4', 'C4', 'D4', 'G3'))], *[(lev(knock((n, k), 260, 0.4, 0.09, 'wood', 0.8), -31), 0.85 + 0.66 * k) for k in range(4)]), 'wood', 0.5, 0.5)
 @sound('deep_piano_note', 1, THING - 2, fade=0.3)
 def _(n, i): return inside(piano(hz('D4'), 4.6, 0.55, 5.2, 0.55, n), 'room', 0.28)                                                       # (one take, at the pitch the keys are reckoned from: DeepBlocks.Piano)
 @sound('deep_piano_strings', 2, THING - 2, fade=0.6)

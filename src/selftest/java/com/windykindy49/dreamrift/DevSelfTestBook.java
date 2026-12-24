@@ -176,7 +176,7 @@ final class DevSelfTestBook {
             Dreamrift.LOG.info("SELFTEST note: the book has " + sections.size() + " sections, " + chapters.size() + " chapters, " + pages + " page blocks, " + recipes + " recipes, " + mobs
                 + " creatures, " + links + " ways between chapters;" + (wrong.length() == 0 ? " nothing wrong" : wrong));
             check("the book has a chapter for everything that can be learnt, and five that are open from the first", whole && chapters.containsAll(Sonnik.ENTRIES)
-                && always.equals(Set.of("start", "ranks", "layers", "keeper", "hearing")) && chapters.size() == Sonnik.ENTRIES.size() + 5 && sections.size() == 17);
+                && always.equals(Set.of("start", "ranks", "layers", "keeper", "hearing")) && chapters.size() == Sonnik.ENTRIES.size() + 5 && sections.stream().filter(s -> !s.matches(DevSelfTest.CHAPTER)).count() == 17);
             check("every chapter has its title, its hint and its pages in both languages", worded && pages >= chapters.size());
             check("every thing and creature the book shows is in the game, and every way between chapters leads to one", real && ways && recipes >= 50 && links >= 100);
             // reading and ribbons

@@ -613,12 +613,16 @@ public final class DevDeep2 {
             Diver.of(p).memory = 30.0F;
             Diver.of(p).shellDay = -1L;
             ItemStack shell = new ItemStack(DeepThings.SHELL);
+            p.setStackInHand(Hand.MAIN_HAND, shell);
+            check("the whale shell is raised by the server", () -> shell.use(deep, p, Hand.MAIN_HAND).getResult() == net.minecraft.util.ActionResult.CONSUME && p.isUsingItem());
+            p.clearActiveItem();
             shell.finishUsing(deep, p);
             check("the whale shell takes weariness away, heals, and in the deep brings memory back", () -> !p.hasStatusEffect(ModEffects.WEARINESS) && !p.hasStatusEffect(StatusEffects.WEAKNESS) && p.getHealth() >= 14.0F && p.hasStatusEffect(StatusEffects.REGENERATION)
                 && Diver.of(p).memory > 60.0F);
             p.setHealth(6.0F);
             shell.finishUsing(deep, p);
-            check("once a day", () -> p.getHealth() < 7.0F && shell.use(deep, p, Hand.MAIN_HAND).getResult() == net.minecraft.util.ActionResult.FAIL);
+            check("once a day: after that it is not even raised, and so is not heard", () -> p.getHealth() < 7.0F && shell.use(deep, p, Hand.MAIN_HAND).getResult() == net.minecraft.util.ActionResult.FAIL && !p.isUsingItem());
+            p.getInventory().clear();
             p.setHealth(p.getMaxHealth());
             p.clearStatusEffects();
             // ---- the gift of the whales

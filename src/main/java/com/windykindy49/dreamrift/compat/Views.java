@@ -69,7 +69,7 @@ public final class Views {
         }
     }
 
-    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in). */
+    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in; none, if it is no thing one could hold). */
     public record View(Identifier id, Kind kind, List<List<ItemStack>> in, List<ItemStack> out, List<Text> notes) {
     }
 

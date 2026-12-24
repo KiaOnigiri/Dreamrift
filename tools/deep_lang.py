@@ -73,8 +73,8 @@ for _k, _en, _ru in [
         ('deep_bell', 'Bell panel', 'Панель колокола'), ('deep_bell.keeps', 'Protected: %s', 'Защищено: %s'), ('deep_bell.nothing', 'Photographs placed here protect memory', 'Снимки на этой полке защищают память'),
         ('deep_bell.from', '%s m', '%s м'), ('deep_bell.none', 'none', 'нет'), ('deep_bell.from.tip', 'Start at the buoy in layer %s', 'Начать спуск у буя в слое %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
         ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.parts', 'Bell parts', 'Части колокола'), ('deep_ferry.deals', 'Trades', 'Обмен'), ('deep_ferry.there', 'Installed', 'Установлено'),
-        ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_ferry.after.0', 'Return her umbrella first', 'Сначала верните ей зонт'),
-        ('deep_ferry.after.1', 'Give a name to a diver on the Street first', 'Сначала дайте имя водолазу на Улице'), ('deep_ferry.after_hull', 'Hull for 300 m is required', 'Нужен корпус на 300 м'), ('deep_album.take', 'Take', 'Забрать'),
+        ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_ferry.after.0', "Return the Ferrywoman's umbrella", 'Верните Паромщице зонт'),
+        ('deep_ferry.after.1', 'Name a diver on the Street', 'Дайте имя водолазу на Улице'), ('deep_ferry.after_hull', 'Hull for 300 m is required', 'Нужен корпус на 300 м'), ('deep_album.take', 'Take', 'Забрать'),
         ('deep_album.empty', 'Empty. Right-click the album with a photograph in the inventory', 'Пусто. Кладите снимки правой кнопкой мыши в инвентаре'), ('deep_tag', 'Name on the tag', 'Имя на бирке')]:
     t(f'screen.{M}.{_k}', _en, _ru)
 for _k, _en, _ru, _ten, _tru in [
@@ -184,8 +184,8 @@ t(f'screen.{M}.book.deep_holes', 'Some words are missing: this entry was made wh
 
 # ---- in the mods that show recipes
 for _k, _en, _ru in [
-        ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.note', 'Location: her pier in the Deep Sleep', 'Где найти: её причал в Глубоком сне'),
-        ('deep_bell', 'Diving bell parts', 'Части водолазного колокола'),
+        ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.note', 'Location: the pier in the Deep Sleep', 'Где найти: причал в Глубоком сне'),
+        ('deep_bell', 'Diving bell parts', 'Части колокола'),
         ('deep_photo_table.fresh', 'Put a faded photograph into the tray and add a pearl to restore it', 'Положите выцветший снимок в кювету и добавьте жемчужину, чтобы восстановить его'),
         ('deep_photo_table.second', 'Put a photograph into the tray and add paper to make a copy', 'Положите снимок в кювету и добавьте бумагу, чтобы сделать копию')]:
     t(f'viewer.{M}.{_k}', _en, _ru)
