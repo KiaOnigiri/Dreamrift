@@ -79,6 +79,20 @@ abstract class View {
     void close() {
     }
 
+    /** It has been noticed. */
+    void met() {
+    }
+
+    /** Whether something of it is drawn into the sky, though it is none of the great ones. */
+    boolean far() {
+        return false;
+    }
+
+    /** How long this dream has had it, in ticks: the same for everyone who is there. */
+    protected long time() {
+        return CLIENT.world == null ? 0L : CLIENT.world.getTime() - this.a.data.getLong("t0");
+    }
+
     // ---- small helps
 
     protected static Vec3d middle(BlockPos p) {

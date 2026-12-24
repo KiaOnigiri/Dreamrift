@@ -5763,6 +5763,31 @@
       "items": []
     },
     {
+      "id": "wonders",
+      "cat": "sleep",
+      "icon": "minecraft:ender_eye",
+      "title": "book.dreamrift.wonders.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.4"
+        }
+      ],
+      "items": []
+    },
+    {
       "id": "waking_coin",
       "cat": "waking",
       "icon": "dreamrift:waking_coin",

@@ -157,6 +157,8 @@ public final class Wonders {
     /** Draws the wonders of a dream that is being built and puts down what of them is built. Returns the angle about the middle that is free after them. */
     static double lay(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, List<BlockPos> centre, double free) {
         LIVE.remove(player.getUuid());
+        // (whoever has been told of the wonders of the dream before is told anew)
+        TOLD.values().removeIf(player.getUuid()::equals);
         d.memory.remove("wonders_now");
         if (!on || !d.nightmare.isEmpty()) {
             return free;
@@ -196,6 +198,7 @@ public final class Wonders {
             }
             Active a = WonderWorks.build(w, plan, player, d, o, centre, angle, random);
             if (a != null) {
+                a.data.putLong("t0", plan.world.getTime());
                 list.add(a);
                 small -= w.giant ? 0 : 1;
             }
@@ -332,6 +335,11 @@ public final class Wonders {
             }
             Deeds.wonders(player, count(d));
         }
+    }
+
+    /** How high the mist stands under a dream that has a tide, at a moment of the world of dreams. */
+    public static double tide(long seed, long time) {
+        return WonderWorks.tide(seed, time);
     }
 
     /** How many kinds this dreamer has met. */

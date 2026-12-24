@@ -52,6 +52,14 @@ public final class DevCreatures {
     private record View(String name, Runnable set, int settle) {
     }
 
+    /** One more picture to be taken: what is to be done for it, what the client does by itself just before, and for how long all of it is let be. */
+    static void add(String name, Runnable set, Runnable client, int settle) {
+        VIEWS.add(new View(name, () -> {
+            set.run();
+            clientDo = client;
+        }, settle));
+    }
+
     public static void init(String mode) {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (viewer == null) {
@@ -73,6 +81,7 @@ public final class DevCreatures {
             switch (mode) {
                 case "blocks" -> blocks(w);
                 case "screens" -> screens(w);
+                case "wonders" -> DevWonders.views(viewer);
                 default -> creatures(w);
             }
             String only = System.getProperty("dreamrift.gallery.only", "");

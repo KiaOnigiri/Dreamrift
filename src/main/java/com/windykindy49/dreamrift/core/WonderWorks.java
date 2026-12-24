@@ -94,15 +94,15 @@ final class WonderWorks {
             case SMALL_HOUSE -> {
                 List<BlockPos> spots = islet(plan, o, centre, angle, 24, 5, Blocks.MOSS_BLOCK.getDefaultState(), true, random);
                 at = middle(spots);
+                // a low table one bends over, and cushions about it
                 Sketch s = new Sketch();
-                BlockState slab = Build.slab(Blocks.DARK_OAK_SLAB, true), leg = Blocks.DARK_OAK_FENCE.getDefaultState();
                 for (int dz = -1; dz <= 1; dz++) {
                     for (int dx = -1; dx <= 1; dx++) {
-                        s.set(dx, 0, dz, dx != 0 && dz != 0 ? leg : null);
-                        s.set(dx, 1, dz, Build.slab(Blocks.DARK_OAK_SLAB, false));
+                        s.set(dx, 0, dz, Build.slab(Blocks.DARK_OAK_SLAB, false));
                     }
                 }
-                s.set(3, 0, 2, Blocks.LANTERN).set(-3, 0, -2, Blocks.POTTED_ALLIUM);
+                s.set(0, 0, 3, Blocks.PURPLE_CARPET).set(3, 0, 0, Blocks.MAGENTA_CARPET).set(-3, 0, 0, Blocks.BLUE_CARPET).set(0, 0, -3, Blocks.PURPLE_CARPET);
+                s.set(3, 0, 3, Blocks.LANTERN).set(-3, 0, -3, Blocks.POTTED_ALLIUM);
                 put(plan, at, s);
             }
             case GREAT_TABLE -> at = greatTable(plan, o, centre, angle, random);
@@ -448,7 +448,7 @@ final class WonderWorks {
         s.post(0, 0, 0, high, Blocks.CHERRY_FENCE.getDefaultState());
         for (int k = 0; k < high * 2 - 1; k++) {
             int[] p = round[k % 8];
-            s.set(p[0], k / 2, p[1], Build.slab(k % 2 == 0 ? Blocks.CHERRY_SLAB : Blocks.CHERRY_SLAB, k % 2 == 1));
+            s.set(p[0], k / 2, p[1], Build.slab(Blocks.CHERRY_SLAB, k % 2 == 1));
         }
         int[] last = round[(high * 2 - 2) % 8];
         for (int dz = -4; dz <= 4; dz++) {
@@ -527,7 +527,7 @@ final class WonderWorks {
         // the book
         for (int dz = 0; dz < 4; dz++) {
             for (int dx = -1; dx <= 3; dx++) {
-                s.set(1 + dx, high + 1, 1 + dz - 1, dx == 1 ? Build.slab(Blocks.PURPLE_CONCRETE == null ? Blocks.SPRUCE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB, false) : Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+                s.set(1 + dx, high + 1, 1 + dz - 1, Build.slab(dx == 1 ? Blocks.CUT_SANDSTONE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB, false));
             }
         }
         // the chair, half pushed away
