@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/music_box"
+  "parent": "dreamrift:block/music_box",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        4.29,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    }
+  }
 }

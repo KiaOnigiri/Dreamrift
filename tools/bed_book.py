@@ -17,7 +17,8 @@ def _ch(cid, icon, en, ru, hint_en, hint_ru, items=()):
     bch(cid, 'bed', icon, hint_en, hint_ru, None, items)
 
 
-_IN = ('Crawl under your bed where the light comes from', 'Пролезь под свою кровать, туда, откуда идёт свет')
+_IN = ('Crawl under the bed in your dream', 'Пролезьте под кровать в своём сне')
+_DARK = ('Wind up the music box in the room under the bed or wait there until it gets dark', 'Заведите шкатулку в комнате под кроватью или дождитесь там темноты')
 
 # ================================================================ the room and its night
 _ch('bed_light', mc('red_bed'), 'Light under the bed', 'Свет под кроватью', *_IN)
@@ -149,7 +150,7 @@ With company there are more of them: with each further person, by two fifths.'''
 
 В компании чудовищ больше: на каждого нового человека на две пятых.''')
 
-_ch('bed_child', 'bed_garland', "The child's fear", 'Страх ребёнка', *_IN)
+_ch('bed_child', 'bed_garland', "The child's fear", 'Страх ребёнка', *_DARK)
 draw('child', 76, 'When I am asleep, nothing is allowed to be loud.', 'Когда я сплю, шуметь нельзя.')
 tx('''## How to see it
 Fear goes from nothing to a hundred, and nobody tells you the number. The room tells it: the dark grows bluer and deeper, shadows stretch out, yours too, the breath over your head comes shorter, the music box is fainter and at last out of tune, and whatever has got up grows larger, up to half as large again and more.
@@ -227,7 +228,7 @@ Falling costs you the sleep, as a death in any dream does, but never anything yo
 
 Падение, как и любая смерть во сне, стоит тебе этого сна, но ничего из того, что есть у тебя в яви.''')
 
-_ch('bed_badges', 'bed_badge_1', 'Badges of courage', 'Значки храбрости', 'Watch a night through till morning', 'Продержись всю ночь до утра', ['bed_badge_1', 'bed_badge_2', 'bed_badge_3'])
+_ch('bed_badges', 'bed_badge_1', 'Badges of courage', 'Значки храбрости', 'Keep the child asleep until morning', 'Сохраните сон ребёнка до утра', ['bed_badge_1', 'bed_badge_2', 'bed_badge_3'])
 draw('badges', 60, 'This is for not being afraid. Or for being afraid and staying.', 'Это за то, что не испугался. Или испугался, но не ушёл.')
 tx('''## What for
 For each night watched through till morning the child gives you a badge, and with it comes a gift. The badge is a keepsake; the courage is yours for good and works in the rest of your dreams, whether you carry the badge or not.
@@ -276,7 +277,7 @@ From below you see only trunks. Its picture, a moon among stars, can be seen fro
 
 **Что здесь лежит:** большая часть всего, что в этой комнате когда-либо потеряли ([[bed_finds]]). Смотри вдоль троп и на полянах: то, чего ещё никто не нашёл, иногда поблёскивает.''')
 
-_ch('bed_town', 'bed_key', 'The toy town and the train', 'Игрушечный город и поезд', 'Come into the room on your second night', 'Попади в комнату на вторую ночь', ['bed_key'])
+_ch('bed_town', 'bed_key', 'The toy town and the train', 'Игрушечный город и поезд', 'Start the second night in the room under the bed', 'Начните вторую ночь в комнате под кроватью', ['bed_key'])
 draw('town', 72, 'The train goes all round and never gets anywhere. That is what I like.', 'Поезд едет по кругу и никуда не приезжает. Это мне и нравится.')
 tx('''## The town
 South of the carpet stands a town of toy blocks: houses, a square with an alarm clock, street lamps that burn all night. Under a lamp every monster is a thing, so the streets are quieter than the floor around them.
@@ -303,7 +304,7 @@ Sit in any of the three wagons, two to each. Use the engine as it goes and it wh
 
 Садись в любой из трёх вагонов, по двое в каждый. Используй паровоз на ходу, и он свистнет; у кровати это [[bed_child|пугает ребёнка]]. Всё, что в темноте вылезет на рельсы, он отбрасывает, и больно.''')
 
-_ch('bed_desk', 'bed_clip', 'The desk', 'Стол', 'Come into the room on your third night', 'Попади в комнату на третью ночь')
+_ch('bed_desk', 'bed_clip', 'The desk', 'Стол', 'Start the third night in the room under the bed', 'Начните третью ночь в комнате под кроватью')
 draw('desk', 74, 'I draw here. Do not touch the lamp.', 'Тут я рисую. Лампу не трогай.')
 tx('''## Thirty-seven blocks up
 By the window stands the desk. From its edge hangs a tailor's tape down to the floor: climb it.
@@ -319,7 +320,7 @@ From the edge of the desk a paper plane reaches the bed ([[bed_paper_plane]]).''
 С края стола бумажный самолётик долетает до кровати ([[bed_paper_plane]]).''')
 
 # ================================================================ what one finds
-_ch('bed_finds', 'bed_button', 'What lies about', 'Что валяется на полу', 'Pick up something small in the room', 'Подбери в комнате какую-нибудь мелочь',
+_ch('bed_finds', 'bed_button', 'What lies about', 'Что валяется на полу', 'Pick up any small item in the room under the bed', 'Подберите любую мелкую вещь в комнате под кроватью',
     ['bed_button', 'bed_thread', 'bed_spring', 'bed_cog', 'bed_rubber_band', 'bed_cotton', 'bed_bead', 'bed_marble', 'bed_coin', 'bed_clip', 'bed_paper', 'bed_matchbox', 'bed_spool'])
 spot(['bed_button', 'bed_thread', 'bed_spring'], '''## Small things
 Every evening small things are strewn over the floor anew: some thirty on the first night, some fifty on the third. Use one, or strike it, to pick it up. What nobody has taken by the next night is gone. A thing you lay down yourself stays: use it on the floor.
@@ -352,7 +353,7 @@ A dust bunny that falls apart leaves cotton, now and then thread or a bead.''',
 
 Из рассыпавшегося пыльника выпадает вата, а иногда нитка или бусина.''')
 
-_ch('bed_mending', 'bed_broken_yoyo', 'Mending toys', 'Как чинить игрушки', 'Pick up a broken toy, or mend one', 'Подбери сломанную игрушку или почини какую-нибудь',
+_ch('bed_mending', 'bed_broken_yoyo', 'Mending toys', 'Как чинить игрушки', 'Obtain a broken toy or mend one', 'Получите сломанную игрушку или почините её',
     ['bed_broken_yoyo', 'bed_broken_slingshot', 'bed_broken_water_pistol', 'bed_broken_top', 'bed_broken_car', 'bed_broken_bear', 'bed_broken_soldier'])
 draw('mending', 66, 'It is not broken for good. It only wants a button.', 'Она не насовсем сломалась. Ей просто нужна пуговица.')
 tx('''## The pincushion
@@ -395,7 +396,7 @@ Each lies in its place until you take it. Later some of them turn up a second ti
 Каждая лежит на своём месте, пока ты её не возьмёшь. Потом какая-нибудь может найтись ещё раз, где угодно.''')
 
 # ================================================================ toys
-_ch('bed_flashlight', 'bed_flashlight', 'The flashlight', 'Фонарик', 'Pick up a flashlight', 'Подбери фонарик', ['bed_flashlight'])
+_ch('bed_flashlight', 'bed_flashlight', 'The flashlight', 'Фонарик', 'Obtain a flashlight', 'Получите фонарик', ['bed_flashlight'])
 draw('torch', 66, 'If you shine at it, it is only a jacket.', 'Если посветить, это просто куртка.')
 tx('''## Light is stronger than a sword
 It lies on the carpet from the first night on, at the edge nearest the crack. Use it to switch it on or off. It shines **sixteen blocks** ahead.
@@ -418,7 +419,7 @@ It shines as far. The game's own monsters it does not turn into things, only daz
    '''## В яви
 Светит так же далеко. Обычных мобов в вещи не превращает, только слепит: в луче они идут медленнее. Заряжается от дневного света и от ламп.''')
 
-_ch('bed_yoyo', 'bed_yoyo', 'The yo-yo', 'Йо-йо', 'Pick up a yo-yo, or mend one', 'Подбери йо-йо или почини его', ['bed_yoyo'])
+_ch('bed_yoyo', 'bed_yoyo', 'The yo-yo', 'Йо-йо', 'Obtain a yo-yo', 'Получите йо-йо', ['bed_yoyo'])
 draw('yoyo', 56, 'There and back. And there again.', 'Туда и обратно. И опять туда.')
 tx('''It flies **six blocks** out and comes back, and strikes everybody on its way both times: 6 each, three hearts, so 12 to one who stands in the line. Against a wall it turns back sooner. It is thrown about once a second.
 
@@ -431,7 +432,7 @@ It holds 380 throws; an enchanting table gives it Unbreaking.
 
 **Откуда:** сломанное лежит на ковре с первой ночи ([[bed_mending]]). В яви работает так же.''')
 
-_ch('bed_slingshot', 'bed_slingshot', 'The slingshot', 'Рогатка', 'Pick up a slingshot, or mend one', 'Подбери рогатку или почини её', ['bed_slingshot'])
+_ch('bed_slingshot', 'bed_slingshot', 'The slingshot', 'Рогатка', 'Obtain a slingshot', 'Получите рогатку', ['bed_slingshot'])
 draw('sling', 56, 'Not at windows.', 'Только не в окно.')
 tx('''Hold it to draw, let go to shoot. Drawn fully, which takes a little under a second, it shoots hardest.
 
@@ -448,7 +449,7 @@ It holds 320 shots.
 
 **Откуда:** порванная лежит в игрушечном городе со второй ночи ([[bed_mending]]). В яви работает так же.''')
 
-_ch('bed_water_pistol', 'bed_water_pistol', 'The water pistol', 'Водяной пистолет', 'Pick up a water pistol, or mend one', 'Подбери водяной пистолет или почини его', ['bed_water_pistol'])
+_ch('bed_water_pistol', 'bed_water_pistol', 'The water pistol', 'Водяной пистолет', 'Obtain a water pistol', 'Получите водяной пистолет', ['bed_water_pistol'])
 draw('pistol', 56, 'Dust does not like to wash.', 'Пыль не любит умываться.')
 tx('''Hold it and it squirts in a thin stream. It holds 60 squirts, about nine seconds. Use it at water or a full cauldron to fill it: a saucer of water stands on the floor near the shoe box, and there is a glass on the bedside table.
 
@@ -469,7 +470,7 @@ It also washes away a drawn friend: careful ([[bed_friend]]).
 
 **Откуда:** дырявый лежит на ковре с первой ночи ([[bed_mending]]).''')
 
-_ch('bed_top', 'bed_top', 'The spinning top', 'Волчок', 'Pick up a top, or mend one', 'Подбери волчок или почини его', ['bed_top'])
+_ch('bed_top', 'bed_top', 'The spinning top', 'Волчок', 'Obtain a spinning top', 'Получите волчок', ['bed_top'])
 draw('top', 56, 'It is singing. Do not disturb it.', 'Он поёт. Не мешай ему.')
 tx('''Use it to send it off your hand. Where it comes down it stays, and for twelve seconds it hums and spins on the spot and throws aside whatever comes within a block and a half of it: 4 to a foe, and only a push to anyone else. Then it slows down and falls over; step up to it and it is yours again. Set it in a doorway, or between you and them.
 
@@ -482,7 +483,7 @@ It can be sent off 160 times.
 
 **Откуда:** сломанный лежит в игрушечном городе со второй ночи ([[bed_mending]]). В яви работает так же.''')
 
-_ch('bed_paper_plane', 'bed_paper_plane', 'The paper plane', 'Бумажный самолётик', 'Pick up a paper plane', 'Подбери бумажный самолётик', ['bed_paper_plane'])
+_ch('bed_paper_plane', 'bed_paper_plane', 'The paper plane', 'Бумажный самолётик', 'Obtain a paper plane', 'Получите бумажный самолётик', ['bed_paper_plane'])
 draw('plane', 50, 'I flew from the desk to the bed. Honestly.', 'Я долетел со стола до кровати. Честно.')
 tx('''Use it, and you are off. Nose down it gathers speed, nose up it spends it; it cannot climb by itself, but from the desk, the bed or the shelf it crosses the whole room. You land softly, and it is in your hand again.
 
@@ -491,7 +492,7 @@ tx('''Use it, and you are off. Nose down it gathers speed, nose up it spends it;
 
 **Откуда:** один лежит на ковре с первой ночи, другие складывают из бумаги. В яви летает так же.''')
 
-_ch('bed_car', 'bed_car', 'The clockwork car', 'Заводная машинка', 'Pick up a clockwork car, or mend one', 'Подбери машинку или почини её', ['bed_car'])
+_ch('bed_car', 'bed_car', 'The clockwork car', 'Заводная машинка', 'Obtain a clockwork car', 'Получите заводную машинку', ['bed_car'])
 draw('car', 56, 'Two fit in. The second one screams.', 'Влезают двое. Второй визжит.')
 tx('''Set it down and get in, two at the most. The first one steers. It goes twice as fast as you run.
 
@@ -512,7 +513,7 @@ To take it up: crouch and use it when it is wound more than a quarter, or strike
 
 **Откуда:** сломанная лежит между ковром и городом со второй ночи ([[bed_mending]]). В яви ездит так же.''')
 
-_ch('bed_bear', 'bed_bear', 'The plush bear', 'Плюшевый медведь', 'Pick up a plush bear, or mend one', 'Подбери плюшевого медведя или почини его', ['bed_bear'])
+_ch('bed_bear', 'bed_bear', 'The plush bear', 'Плюшевый медведь', 'Obtain a plush bear', 'Получите плюшевого медведя', ['bed_bear'])
 draw('bear', 70, 'He is not afraid of anybody. He is stuffed.', 'Он никого не боится. Он набитый.')
 tx('''Set him down and he guards that place. He does not walk. Whoever comes within three blocks is swatted, for 4, and thrown back. Foes would rather go for him than for you, and he has 90 health, ten times what a dust bunny has.
 
@@ -529,7 +530,7 @@ tx('''Set him down and he guards that place. He does not walk. Whoever comes wit
 
 **Откуда:** порванный лежит у сундука с игрушками с третьей ночи ([[bed_mending]]). В яви охраняет так же, от монстров, но не от тех, кто людей не трогает.''')
 
-_ch('bed_squad', 'bed_soldier', 'The tin squad', 'Оловянный отряд', 'Take a tin soldier in your hands', 'Возьми в руки оловянного солдатика', ['bed_soldier'])
+_ch('bed_squad', 'bed_soldier', 'The tin squad', 'Оловянный отряд', 'Obtain a tin soldier', 'Получите оловянного солдатика', ['bed_soldier'])
 draw('squad', 66, 'Left, left. The last one is always late.', 'Левой, левой. Последний всегда опаздывает.')
 tx('''Set one down and he is under your command. In the room he is a head taller than you, and there may be **six**.
 
@@ -562,7 +563,7 @@ They do not shoot at those who leave people alone, endermen for one, until those
 
 **Откуда:** сломанные, у которых вынули пружину ([[bed_broken]]), капитан ([[bed_captain]]) и подарок за вторую ночь.''')
 
-_ch('bed_captain', 'bed_coin', 'The tin captain', 'Оловянный капитан', 'Speak to the captain of the tin soldiers', 'Поговори с капитаном оловянных солдатиков')
+_ch('bed_captain', 'bed_coin', 'The tin captain', 'Оловянный капитан', 'Talk to the tin captain', 'Поговорите с оловянным капитаном')
 draw('captain', 72, 'He has one leg because there was not enough tin.', 'У него одна нога, потому что олова не хватило.')
 tx('''From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the **key** of the [[bed_town|engine]]. After that he has **one order** each night.
 
@@ -578,7 +579,7 @@ For an order: a soldier (for the first one two), six marbles and a handful of br
 За приказ: солдатик (за первый два), шесть шариков и горсть кубиков; за спокойную ночь то же, но без кубиков.''')
 
 # ================================================================ building
-_ch('bed_fort', 'bed_blanket', 'The blanket fort', 'Крепость из одеяла', 'Take a blanket or a clothes-peg in your hands', 'Возьми в руки одеяло или прищепку',
+_ch('bed_fort', 'bed_blanket', 'The blanket fort', 'Крепость из одеяла', 'Obtain a patchwork blanket or a clothes-peg', 'Получите лоскутное одеяло или прищепку',
     ['bed_peg', 'bed_blanket', 'bed_matchbox_bed', 'bed_spool_table', 'bed_pencil_case'])
 draw('fort', 72, 'Whoever is inside does not count.', 'Кто внутри, тот в домике.')
 tx('''## How to build it
@@ -618,7 +619,7 @@ They are put together in your hands or on a workbench. In the room they come up 
 
 Собирают их в руках или на верстаке. В комнате всё это снимается в одно касание. Всё можно отправить домой в коробке из-под обуви.''')
 
-_ch('bed_bricks', 'bed_brick_cube_red', 'Bricks', 'Конструктор', 'Take toy bricks in your hands', 'Возьми в руки кубики конструктора',
+_ch('bed_bricks', 'bed_brick_cube_red', 'Bricks', 'Конструктор', 'Obtain toy bricks', 'Получите кубики конструктора',
     [f'bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')])
 spot(['bed_brick_cube_red', 'bed_brick_slope_yellow', 'bed_brick_clear_light_blue'], '''**Sixteen colours, six forms:** brick, plate, slope, half, pillar and clear brick. They go on with a click and come off with a click, at one touch and with any hand. Nothing burns them, neither in the hand nor on the wall, and the studs on top hide where something stands on them.
 
@@ -631,7 +632,7 @@ A **slope** is walked up like a stair, but without steps. A **pillar** lies or s
 
 **В комнате** горсть, от 12 до 20 одинаковых, достают из ведра у лагеря ([[bed_town]]), получают от капитана и находят на полу.''')
 
-_ch('bed_defence', 'bed_domino', 'Guarding the bed', 'Как защитить кровать', 'See the light go out in the room', 'Дождись, когда в комнате погаснет свет',
+_ch('bed_defence', 'bed_domino', 'Guarding the bed', 'Как защитить кровать', 'Obtain a domino or stay in the room under the bed until it gets dark', 'Получите домино или дождитесь темноты в комнате под кроватью',
     ['bed_book_pile', 'bed_caltrops', 'bed_domino', 'bed_garland'])
 draw('defence', 66, 'One push, and all of them go. BAM.', 'Толкнул одну, и пошли все. БАМ.')
 tx('''They all go to the bed by the shortest way, and gather at its foot and along its side. Whatever you build across that way, they go round, if the way round is not much longer. Where there is no way round at all they stand about for some ten seconds and take a piece off it, and then another: a wall holds them up, but does not stop them. The pieces lie where they fell.
@@ -652,7 +653,7 @@ A lamp by the bed first: that alone turns the quiet part of the night in your fa
 Сначала лампа у кровати: одна она уже склоняет спокойную часть ночи на твою сторону. Потом медведь поближе к подушке, солдатики блоках в двенадцати перед кроватью с приказом держать место, а между ними и кроватью рассыпанные кубики. Заводи шкатулку каждый раз, как дыхание над головой станет частым, а фонарик береги для тех, кто прорвался.''')
 
 # ================================================================ drawing
-_ch('bed_crayons', 'bed_crayon_yellow', 'Crayons', 'Мелки', 'Take a crayon in your hands', 'Возьми в руки мелок',
+_ch('bed_crayons', 'bed_crayon_yellow', 'Crayons', 'Мелки', 'Obtain any crayon', 'Получите любой мелок',
     ['bed_crayon_yellow', 'bed_crayon_brown', 'bed_crayon_blue', 'bed_crayon_green', 'bed_crayon_red', 'bed_crayon_black', 'bed_crayon_pink', 'bed_crayon_white'])
 draw('crayons', 76, 'If I draw it, it is there.', 'Если я нарисовал, значит, оно есть.')
 tx('''## What is drawn is so
@@ -692,7 +693,7 @@ The same, only weaker. What is drawn lasts **three minutes**, the red line ten s
    '''## В яви
 То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд, чёрная дыра тоже десять и проходит **три блока**, но не сундуки и не чужие защищённые земли.''')
 
-_ch('bed_album', 'bed_album', 'The album', 'Альбом', 'Take an album in your hands', 'Возьми в руки альбом', ['bed_album', 'bed_drawing'])
+_ch('bed_album', 'bed_album', 'The album', 'Альбом', 'Obtain an album', 'Получите альбом', ['bed_album', 'bed_drawing'])
 spot(['bed_album', 'bed_drawing'], '''## Drawing
 Use the album to open it. It has eight leaves of 32 by 32 dots. On the left are the crayons: you draw only with those you have in your pockets, and drawing in the album does not wear them down. On the right: three widths of line, fill, undo, rub everything out, tear the leaf out.
 
@@ -720,7 +721,7 @@ It is the same awake.
 
 **Откуда:** на столе с третьей ночи и в подарке за неё.''')
 
-_ch('bed_friend', 'bed_drawing', 'The drawn friend', 'Нарисованный друг', 'Lay a drawing on the floor', 'Положи рисунок на пол')
+_ch('bed_friend', 'bed_drawing', 'The drawn friend', 'Нарисованный друг', 'Place a drawing on the floor', 'Положите рисунок на пол')
 draw('friend', 74, 'I drew him, and he said hello.', 'Я его нарисовал, а он поздоровался.')
 tx('''The leaf is folded along the outline, and what is drawn on it jumps off the paper and goes with you: flat, of paper, exactly as you drew them. Blank paper that is closed in by lines belongs to them; what is outside is cut away.
 
@@ -754,7 +755,7 @@ Crouch and use them to fold them up again. Use them with an empty hand and they 
 Присядь и используй его, чтобы сложить обратно. А если тронуть его пустой рукой, он подпрыгнет от радости.''')
 
 # ================================================================ who gets up in the dark
-_ch('bed_dust', 'bed_cotton', 'Dust bunnies', 'Пыльники', 'Meet a dust bunny in the dark, or shine at one', 'Встреть пыльника в темноте или посвети на него')
+_ch('bed_dust', 'bed_cotton', 'Dust bunnies', 'Пыльники', 'Meet a dust bunny in the dark or shine a flashlight at it', 'Встретьте пыльника в темноте или посветите на него фонариком')
 draw('dust', 72, 'They live under the wardrobe. They have no mother, so they roll together.', 'Они живут под шкафом. Мамы у них нет, вот они и слипаются.')
 mob('bed_dust_bunny', '''**By light:** a ball of dust, and it does not stir. Only the two hollows in it are always turned to whoever has just looked away. **In the dark** it has ears and eyes and hops to the bed, in a flock.
 
@@ -771,7 +772,7 @@ They leave cotton.''',
 
 Остаётся от них вата.''', 34)
 
-_ch('bed_sock_snake', 'bed_sock', 'The sock snake', 'Носочник', 'Pick up a lost sock, or meet the snake of socks', 'Подбери потерянный носок или встреть змею из носков', ['bed_sock'])
+_ch('bed_sock_snake', 'bed_sock', 'The sock snake', 'Носочник', 'Obtain a lost sock or meet a sock snake', 'Получите потерянный носок или встретьте носочника', ['bed_sock'])
 draw('sock', 66, 'It is not angry. It is looking for the other one.', 'Он не злой. Он ищет второй носок.')
 mob('bed_sock_snake', '''**By light:** a pair of socks on the floor. **In the dark:** a snake of all the socks that were ever lost.
 
@@ -788,7 +789,7 @@ It can be beaten, too, and then leaves thread.''',
 
 Можно и победить, тогда останутся нитки.''', 24)
 
-_ch('bed_broken', 'bed_spring', 'Broken soldiers', 'Сломанные солдатики', 'Meet a broken soldier in the dark, or shine at one', 'Встреть сломанного солдатика в темноте или посвети на него')
+_ch('bed_broken', 'bed_spring', 'Broken soldiers', 'Сломанные солдатики', 'Meet a broken soldier in the dark or shine a flashlight at it', 'Встретьте сломанного солдатика в темноте или посветите на него фонариком')
 draw('broken', 72, 'His key was lost. Now he walks where he likes.', 'У него потерялся ключ. Теперь он ходит, куда хочет.')
 mob('bed_broken_soldier', '''**By light:** a toy soldier on his face, without a key. **In the dark** he marches in jerks, bayonet first. There are three, from the second night on.
 
@@ -805,7 +806,7 @@ Beaten down, he leaves only cogwheels.''',
 
 Если его просто победить, останутся одни шестерёнки.''', 26)
 
-_ch('bed_branch', mc('dead_bush'), 'The shadow of the branches', 'Тень веток', 'Let the shadow on the wall take hold of yours, or shine at it', 'Дай тени на стене схватить твою или посвети на неё')
+_ch('bed_branch', mc('dead_bush'), 'The shadow of the branches', 'Тень веток', 'Get caught by the shadow of the branches or shine a flashlight at it', 'Попадитесь тени веток или посветите на неё фонариком')
 draw('branch', 72, 'It is only a tree. It is only a tree. It is only a tree.', 'Это просто дерево. Это просто дерево. Это просто дерево.')
 tx('''**By light:** the pattern a tree throws on the wall. **In the dark** it has fingers. It creeps along the walls to the pillow and bends down over it, and nothing frightens the child more.
 
@@ -827,7 +828,7 @@ It is there from the third night on.''',
 Приходит с третьей ночи.''')
 
 # ================================================================ what one carries home
-_ch('bed_travel_fort', 'bed_travel_fort', 'The travelling fort', 'Походная крепость', 'Be given the gift for your first night', 'Получи подарок за первую ночь', ['bed_travel_fort'])
+_ch('bed_travel_fort', 'bed_travel_fort', 'The travelling fort', 'Походная крепость', 'Receive the gift for the first night', 'Получите подарок за первую ночь', ['bed_travel_fort'])
 spot(['bed_travel_fort'], '''A blanket, four sticks and a mat that unfold out of your hand. Use it on level ground: it needs five blocks by five, almost free, and three high.
 
 **Whoever is inside is not noticed** by creatures: those that were after you lose you. No light is needed for that.
@@ -847,7 +848,7 @@ Crouch and use it to fold it up again.
 
 **Откуда:** подарок за первую пережитую ночь. Ещё одну можно сложить из одеяла и четырёх прищепок.''')
 
-_ch('bed_door', 'bed_door_wax', 'A door out of a dream', 'Дверь из сна', 'Watch three nights through', 'Переживи три ночи', ['bed_door_wax'])
+_ch('bed_door', 'bed_door_wax', 'A door out of a dream', 'Дверь из сна', 'Complete three nights in the room under the bed', 'Пройдите три ночи в комнате под кроватью', ['bed_door_wax'])
 draw('door', 70, 'If you do not like it here, draw a door.', 'Если тебе здесь не нравится, нарисуй дверь.')
 tx('''After three nights watched through, a **stub of black wax** is in your pocket each time you fall asleep. It is good for one door and gone when you wake.
 

@@ -72,11 +72,11 @@ public final class DrawingItem extends Item {
         } else if (side == Direction.UP) {
             NightRun run = Rooms.run(player);
             if (tired(stack, world, run)) {
-                player.sendMessage(Text.translatable("message.dreamrift.bed.friend_wet").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable(run != null ? "message.dreamrift.bed.friend_wet" : "message.dreamrift.bed.friend_wet_awake"), true);
                 return ActionResult.FAIL;
             }
             if (FriendEntity.of(player) != null) {
-                player.sendMessage(Text.translatable("message.dreamrift.bed.one_friend").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.bed.one_friend"), true);
                 return ActionResult.FAIL;
             }
             FriendEntity f = new FriendEntity(BedEntities.FRIEND, world);

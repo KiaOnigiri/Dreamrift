@@ -111,7 +111,12 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
     /** Whether one more may stand under this one's command here. */
     public static boolean room(PlayerEntity owner) {
         int n = owner.getWorld().getEntitiesByClass(SoldierEntity.class, owner.getBoundingBox().expand(64.0), e -> e.isAlive() && !e.lent && owner.getUuid().equals(e.ownerId())).size();
-        return n < (Rooms.is(owner.getWorld()) ? SQUAD : SQUAD_AWAKE);
+        return n < most(owner.getWorld());
+    }
+
+    /** How many of them one player may lead: in the room, and in the waking world. */
+    public static int most(World world) {
+        return Rooms.is(world) ? SQUAD : SQUAD_AWAKE;
     }
 
     @Override
@@ -257,7 +262,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
             } else {
                 this.hold(!this.holds());
                 this.playSound(BedSounds.CAPTAIN, 0.5F, this.holds() ? 0.9F : 1.2F);
-                player.sendMessage(net.minecraft.text.Text.translatable(this.holds() ? "message.dreamrift.bed.soldier_holds" : "message.dreamrift.bed.soldier_follows").formatted(net.minecraft.util.Formatting.GRAY), true);
+                player.sendMessage(net.minecraft.text.Text.translatable(this.holds() ? "message.dreamrift.bed.soldier_holds" : "message.dreamrift.bed.soldier_follows"), true);
             }
         }
         return ActionResult.success(this.getWorld().isClient());

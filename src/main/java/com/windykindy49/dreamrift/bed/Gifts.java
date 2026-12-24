@@ -26,7 +26,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -62,7 +61,7 @@ public final class Gifts {
             }
         }
         if (now >= A_NIGHT) {
-            player.sendMessage(Text.translatable("message.dreamrift.bed.box_full", A_NIGHT).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bed.box_full", A_NIGHT), true);
             return false;
         }
         return true;

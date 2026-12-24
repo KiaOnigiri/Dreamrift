@@ -42,7 +42,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -189,9 +188,10 @@ public final class Fort {
             if (world instanceof ServerWorld sw) {
                 BlockPos foot = ctx.getBlockPos().down(at.get(PART));
                 PlayerEntity player = ctx.getPlayer();
-                if (!cover(sw, foot, player == null ? Direction.NORTH : player.getHorizontalFacing().getOpposite())) {
-                    if (player != null) {
-                        player.sendMessage(Text.translatable("message.dreamrift.bed.no_room").formatted(Formatting.GRAY), true);
+                String no = hinders(sw, foot);
+                if (no != null || !cover(sw, foot, player == null ? Direction.NORTH : player.getHorizontalFacing().getOpposite())) {
+                    if (player != null && no != null) {
+                        player.sendMessage(Text.translatable(no), true);
                     }
                     return ActionResult.FAIL;
                 }
@@ -207,8 +207,8 @@ public final class Fort {
         }
     }
 
-    /** Throws a blanket over the post that stands here and all that stand near it. {@code door}: the side that is left up. */
-    public static boolean cover(ServerWorld world, BlockPos foot, Direction door) {
+    /** The posts a blanket thrown over this one lies on: it and all that stand near it, and near those. */
+    private static List<BlockPos> posts(ServerWorld world, BlockPos foot) {
         List<BlockPos> posts = new ArrayList<>();
         ArrayDeque<BlockPos> look = new ArrayDeque<>();
         look.add(foot);
@@ -224,17 +224,30 @@ public final class Fort {
                 }
             }
         }
-        BlockPos hub = foot.up(3);
-        if (!world.getBlockState(hub).isReplaceable()) {
-            return false;
+        return posts;
+    }
+
+    /** Why no blanket can be thrown over the post that stands here, as it is told; null when one can. */
+    public static String hinders(ServerWorld world, BlockPos foot) {
+        if (!world.getBlockState(foot.up(3)).isReplaceable()) {
+            return "message.dreamrift.bed.fort_space";
         }
+        List<BlockPos> posts = posts(world, foot);
         for (FortEntity f : in(world)) {
-            for (BlockPos p : posts) {
-                if (!f.isRemoved() && f.standsOn(p)) {
-                    return false;
-                }
+            if (!f.isRemoved() && posts.stream().anyMatch(f::standsOn)) {
+                return "message.dreamrift.bed.fort_covered";
             }
         }
+        return null;
+    }
+
+    /** Throws a blanket over the post that stands here and all that stand near it. {@code door}: the side that is left up. */
+    public static boolean cover(ServerWorld world, BlockPos foot, Direction door) {
+        if (hinders(world, foot) != null) {
+            return false;
+        }
+        List<BlockPos> posts = posts(world, foot);
+        BlockPos hub = foot.up(3);
         double[][] at = new double[posts.size()][];
         for (int i = 0; i < at.length; i++) {
             at[i] = new double[]{posts.get(i).getX() - hub.getX() + 0.5, posts.get(i).getZ() - hub.getZ() + 0.5};
@@ -331,7 +344,7 @@ public final class Fort {
             Direction door = ctx.getHorizontalPlayerFacing().getOpposite();
             if (ctx.getSide() == Direction.DOWN || !fits(world, at)) {
                 if (!world.isClient() && ctx.getPlayer() != null) {
-                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.no_room").formatted(Formatting.GRAY), true);
+                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.tent_space"), true);
                 }
                 return ActionResult.FAIL;
             }
@@ -564,7 +577,7 @@ public final class Fort {
             }
             if (this.travels() && player instanceof ServerPlayerEntity sp && this.covers(player.getPos()) && !SleepManager.isAsleep(sp)) {
                 if (!SleepManager.fallAsleep(sp, false)) {
-                    sp.sendMessage(Text.translatable("message.dreamrift.bed.not_sleepy").formatted(Formatting.GRAY), true);
+                    sp.sendMessage(Text.translatable(sp.hasStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS) ? "message.dreamrift.spindle.weary" : "message.dreamrift.spindle.already"), true);
                 }
                 return ActionResult.CONSUME;
             }

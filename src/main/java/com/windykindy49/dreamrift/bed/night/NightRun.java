@@ -422,7 +422,7 @@ public final class NightRun {
     /** One has lain down in the bed of a matchbox. When all who are here have, the evening goes by without their noticing. */
     public void rest(ServerPlayerEntity player, BlockPos bed) {
         if (this.phase != Phase.EVENING || this.ticks < OPENS || this.ticks > EVENING - 400) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.no_rest").formatted(net.minecraft.util.Formatting.GRAY), true);
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.no_rest"), true);
             return;
         }
         this.resting.put(player.getUuid(), this.world().getTime());
@@ -432,7 +432,7 @@ public final class NightRun {
             lie += this.world().getTime() - this.resting.getOrDefault(p.getUuid(), -1000L) < 200L ? 1 : 0;
         }
         if (lie < in.size()) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.rest_waits", lie, in.size()).formatted(net.minecraft.util.Formatting.GRAY), true);
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.rest_waits", lie, in.size()), true);
             return;
         }
         this.resting.clear();

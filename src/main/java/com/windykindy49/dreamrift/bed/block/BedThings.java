@@ -610,7 +610,7 @@ public final class BedThings {
                     r.putInt("bucket", 0);
                 }
                 if (r.getInt("bucket") >= HANDFULS) {
-                    player.sendMessage(Text.translatable("message.dreamrift.bed.bucket_empty").formatted(net.minecraft.util.Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.bed.bucket_empty"), true);
                     return ActionResult.CONSUME;
                 }
                 r.putInt("bucket", r.getInt("bucket") + 1);

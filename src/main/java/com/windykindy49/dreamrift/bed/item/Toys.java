@@ -537,7 +537,7 @@ public final class Toys {
             ItemStack stack = ctx.getStack();
             if (made instanceof SoldierEntity s) {
                 if (!SoldierEntity.room(ctx.getPlayer())) {
-                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.squad_full").formatted(Formatting.GRAY), true);
+                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.squad_full", SoldierEntity.most(world)), true);
                     return ActionResult.CONSUME;
                 }
                 s.of(ctx.getPlayer());

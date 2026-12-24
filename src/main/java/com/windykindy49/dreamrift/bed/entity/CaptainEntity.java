@@ -21,7 +21,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -101,7 +100,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
     }
 
     private void say(PlayerEntity to, Text what) {
-        to.sendMessage(Text.translatable("message.dreamrift.bed.captain", what).formatted(Formatting.GOLD), false);
+        to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), what), false);
         this.playSound(BedSounds.CAPTAIN, 0.8F, 1.0F);
         this.getWorld().sendEntityStatus(this, (byte)63);
     }

@@ -19,7 +19,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -114,7 +113,7 @@ public class TrainEntity extends Entity {
                 this.stands = Math.min(this.stands, 5);
             } else {
                 // there is a hole in its side for a key
-                player.sendMessage(Text.translatable("message.dreamrift.bed.train_key").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.bed.train_key"), true);
             }
             return ActionResult.CONSUME;
         }
