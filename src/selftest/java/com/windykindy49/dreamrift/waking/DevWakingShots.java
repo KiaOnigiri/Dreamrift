@@ -816,6 +816,7 @@ public final class DevWakingShots {
 
     /** The tab of deeds, with everything in it done. */
     private static void deeds() {
+        step("hear", c -> noisy = true, null, 0, 1, null);
         server("all of it done", 10, p -> {
             Dreamer d = d(p);
             d.bump(MidnightItems.WINS, 1);
@@ -827,7 +828,6 @@ public final class DevWakingShots {
             WakingData.stage(d, 4);
             WakingBook.level(p, d);
         });
-        step("hear", c -> noisy = true, null, 0, 1, null);
         shot("deeds_toasts", 30);
         step("hush", c -> noisy = false, null, 0, 1, null);
         step("the tab", c -> {
@@ -836,7 +836,11 @@ public final class DevWakingShots {
             var root = c.player.networkHandler.getAdvancementHandler().getManager().get(Dreamrift.id("waking/root"));
             c.player.networkHandler.getAdvancementHandler().selectTab(root, true);
             c.getToastManager().clear();
+            // (the pointer lies over no deed, or its words would hide the rest)
+            org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), 4.0, 4.0);
         }, null, 0, 10, "deeds_tab");
+        step("further on", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, 60.0), null, 0, 6, "deeds_tab_above");
+        step("and below", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, -120.0), null, 0, 6, "deeds_tab_below");
         step("shut", c -> c.setScreen(null), null, 0, 4, null);
     }
 

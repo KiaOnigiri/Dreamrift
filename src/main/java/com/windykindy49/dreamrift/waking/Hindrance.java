@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -349,16 +350,41 @@ public final class Hindrance {
             if (same >= FIGHT_MOST) {
                 continue;
             }
-            // against one he steps out on the far side, beyond the Eater; for one, at one's shoulder
-            BlockPos at = run.floor().stream().filter(b -> friend ? b.getSquaredDistance(p.getBlockPos().down()) < 9.0 : b.getSquaredDistance(p.getBlockPos().down()) > 36.0)
-                .max(Comparator.comparingDouble(b -> friend ? -b.getSquaredDistance(p.getBlockPos().down()) + b.getSquaredDistance(eater.getBlockPos()) * 0.2 : b.getSquaredDistance(p.getBlockPos()) - Math.abs(b.getSquaredDistance(eater.getBlockPos()) - 36.0) * 0.3)).orElse(null);
-            if (at == null) {
-                at = p.getBlockPos().down();
-            }
+            BlockPos at = where(run, p.getBlockPos(), friend);
             WakingDoubleEntity he = DoubleFighter.stepOut(run, p, Vec3d.ofBottomCenter(at.up()), friend);
             out.add(he);
             WakingBook.mark(d, "met");
         }
+    }
+
+    /** The block of the floor he steps out on: against one on the far side, beyond the Eater; for one, at one's shoulder. Not on the rim, and not by a tooth, as long as there is anywhere else. */
+    static BlockPos where(NestRun run, BlockPos one, boolean friend) {
+        BlockPos under = one.down();
+        LivingEntity eater = run.eater();
+        for (int room = 2; room >= 0; room--) {
+            int r = room;
+            BlockPos at = run.floor().stream().filter(b -> friend ? b.getSquaredDistance(under) < 9.0 : b.getSquaredDistance(under) > 36.0).filter(b -> room(run, b, r))
+                .max(Comparator.comparingDouble(b -> friend ? -b.getSquaredDistance(under) + b.getSquaredDistance(eater.getBlockPos()) * 0.2
+                    : b.getSquaredDistance(one) - Math.abs(b.getSquaredDistance(eater.getBlockPos()) - 36.0) * 0.3)).orElse(null);
+            if (at != null) {
+                return at;
+            }
+        }
+        return under;
+    }
+
+    /** Whether there is floor for so many blocks every way about this one, and nothing stands on it where he would. */
+    private static boolean room(NestRun run, BlockPos b, int r) {
+        for (int dz = -r; dz <= r; dz++) {
+            for (int dx = -r; dx <= r; dx++) {
+                if (!run.floor().contains(b.add(dx, 0, dz))) {
+                    return false;
+                }
+            }
+        }
+        net.minecraft.world.World world = run.eater().getWorld();
+        int near = Math.min(1, r);
+        return BlockPos.stream(b.add(-near, 1, -near), b.add(near, 2, near)).allMatch(p -> world.getBlockState(p).getCollisionShape(world, p).isEmpty());
     }
 
     /** For checks: whoever is out in this fight. */

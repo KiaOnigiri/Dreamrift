@@ -268,11 +268,14 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
         if (!self.isOnGround()) {
             return;
         }
-        for (double turn : new double[]{0.0, 0.5, -0.5, 1.05, -1.05, 1.7, -1.7}) {
-            Vec3d d = way.rotateY((float)turn);
-            if (floor(world, self.getPos().add(d.multiply(0.75))) && floor(world, self.getPos().add(d.multiply(1.25)))) {
-                self.setVelocity(d.x * pace, self.getVelocity().y, d.z * pace);
-                return;
+        for (boolean wide : new boolean[]{true, false}) {
+            // where the floor is as broad as he is; and if it is so nowhere, where there is floor under his middle
+            for (double turn : new double[]{0.0, 0.5, -0.5, 1.05, -1.05, 1.7, -1.7}) {
+                Vec3d d = way.rotateY((float)turn);
+                if (floor(world, self.getPos().add(d.multiply(0.75))) && floor(world, self.getPos().add(d.multiply(1.25))) && (!wide || broad(self, world, d))) {
+                    self.setVelocity(d.x * pace, self.getVelocity().y, d.z * pace);
+                    return;
+                }
             }
         }
         if (floor(world, self.getPos().add(way.multiply(2.6))) && floor(world, self.getPos().add(way.multiply(3.1)))) {
@@ -281,6 +284,18 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
             return;
         }
         still(self);
+    }
+
+    /** Whether there is floor on both sides of the next steps that way, and nothing in the way of them: whoever walks against a tooth at a slant slides along it, and off the rim. */
+    private static boolean broad(WakingDoubleEntity self, ServerWorld world, Vec3d d) {
+        Vec3d side = new Vec3d(-d.z, 0.0, d.x).multiply(0.36);
+        for (double far : new double[]{0.4, 0.75, 1.25}) {
+            Vec3d at = self.getPos().add(d.multiply(far));
+            if (!floor(world, at.add(side)) || !floor(world, at.subtract(side))) {
+                return false;
+            }
+        }
+        return world.isSpaceEmpty(self, self.getBoundingBox().contract(0.02).offset(d.x * 0.6, 0.05, d.z * 0.6));
     }
 
     private static boolean floor(ServerWorld world, Vec3d at) {

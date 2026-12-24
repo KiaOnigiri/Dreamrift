@@ -83,9 +83,11 @@ public final class WakingBook {
         List<String> learnt = WakingData.words(d, "checks");
         if (!learnt.isEmpty()) {
             MutableText all = Text.translatable("sonnik.dreamrift.waking_checks.note", learnt.size());
+            String between = "\n";
             for (String id : Checks.FIVE) {
                 if (learnt.contains(id)) {
-                    all.append("\n").append(Text.translatable("check.dreamrift." + id));
+                    all.append(between).append(Text.translatable("check.dreamrift." + id));
+                    between = " · ";
                 }
             }
             notes.put("waking_checks", all);

@@ -203,6 +203,8 @@ final class DevHindrance {
 
     // ------------------------------------------------------------------------------------------------ beside the Eater
 
+    private static double rim;
+
     static void eater(MinecraftServer server) {
         NestRun[] run = new NestRun[1];
         float[] life = new float[2];
@@ -293,6 +295,42 @@ final class DevHindrance {
                 after(1, () -> {
                     check("foe: he misses one who does not stay where one was", () -> p.getHealth() >= life[0] - 0.01F);
                     check("foe: he has not fallen through a hole of his own accord", () -> !he[0].isRemoved());
+                });
+                // one goes all the way round on the rim, between the teeth, and then hangs over the edge of it, out of his reach: he comes after one, but not over the edge
+                for (int i = 0; i < 420; i++) {
+                    int k = i;
+                    after(1, () -> {
+                        Vec3d mid = run[0].middle();
+                        double a = Math.min(k, 320) * 0.021, r = k < 320 ? 13.0 : 16.5;
+                        p.setPosition(mid.add(Math.cos(a) * r, k < 320 ? 0.0 : 1.5, Math.sin(a) * r));
+                        p.setVelocity(Vec3d.ZERO);
+                        p.setHealth(20.0F);
+                        he[0].setHealth(he[0].getMaxHealth());
+                        rim = Math.max(k == 0 ? 0.0 : rim, he[0].getPos().subtract(mid).horizontalLength());
+                    });
+                }
+                after(1, () -> {
+                    note("foe: along the rim he came as far out as " + rim + ", and is at " + he[0].getPos().subtract(run[0].middle()) + (he[0].isRemoved() ? ", gone" : ""));
+                    check("foe: after one who keeps to the rim he comes to the rim, and does not go over it", () -> !he[0].isRemoved() && he[0].getY() > run[0].middle().y - 0.6 && rim > 11.0);
+                    check("wherever one is he steps out where there is floor about him and nothing in his way", () -> {
+                        int asked = 0, well = 0;
+                        for (BlockPos b : run[0].floor()) {
+                            for (boolean one : new boolean[]{false, true}) {
+                                BlockPos at = Hindrance.where(run[0], b.up(), one);
+                                boolean ok = run[0].floor().contains(at) && (one ? at.getSquaredDistance(b) < 16.0 : at.getSquaredDistance(b) > 36.0);
+                                for (BlockPos q : BlockPos.iterate(at.add(-1, 0, -1), at.add(1, 0, 1))) {
+                                    ok &= run[0].floor().contains(q) && plane.getBlockState(q.up()).isAir() && plane.getBlockState(q.up(2)).isAir();
+                                }
+                                asked++;
+                                well += ok ? 1 : 0;
+                                if (!ok && asked - well < 4) {
+                                    note("asked from " + b.toShortString() + (one ? " for one" : " against one") + " he steps out at " + at.toShortString());
+                                }
+                            }
+                        }
+                        note("steps out well in " + well + " of " + asked);
+                        return asked > 1000 && well >= asked * 0.97;
+                    });
                     he[0].timeUntilRegen = 0;
                     he[0].damage(plane.getDamageSources().playerAttack(p), 1000.0F);
                 });

@@ -41,15 +41,11 @@ Lost it: feel in the same way under the pillow of any bed with a headboard. It i
 tx('''## What the morning will be like
 You will stand by your bed, and nobody will tell you that this is still the dream. The house is yours, but **three small things** in it are not as they were. When you find one, **stand still and look at it** until a thread sounds. After the third the morning comes apart at the seams.
 
-Do not fear for your things: whatever you break, eat or lose there, you only dream it.
-
-To leave early, go back to bed.''',
+Do not fear for your things: whatever you break, eat or lose there, you only dream it. To leave early, lie down in a bed there.''',
    '''## Каким будет утро
 Ты встанешь у своей кровати, и никто не скажет, что это ещё сон. Дом твой, но **три мелочи** в нём не такие, как были. Нашёл: **остановись и смотри** на неё, пока не зазвенит нить. После третьей утро разойдётся по швам.
 
-За вещи не бойся: всё, что ты там сломаешь, съешь или потеряешь, тебе только снится.
-
-Хочешь уйти раньше: ляг там в кровать.''')
+За вещи не бойся: сломанное, съеденное и потерянное там тебе только снится. Уйти раньше: ляг там в кровать.''')
 tx('''## Heads, tails, edge
 Toss the coin: use it in your hand.
 
@@ -63,13 +59,13 @@ It **stays on its edge**: you are asleep, whatever is around you.''',
 
 Она **осталась на ребре**: ты спишь, что бы ни было вокруг.''')
 tx('''## If this is not for you
-Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]); him, and all the rest of it, the keeper of the world can take away: **false_awakening** set to false in config/dreamrift.json, or the command /dreamrift waking off.
+Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: the command **/dreamrift waking off**.
 
-If you dislike a picture coming apart: in config/dreamrift-waking.json everybody may switch off for themselves the seams (**seams**), the eyelids (**lids**) and the paling of a dream that stands still (**pale**). The game's slider Distortion Effects at nought puts all of them out.''',
+If you dislike a picture that comes apart, eyelids that close, a dream that pales: everybody puts these out for themselves, in config/dreamrift-waking.json or with the game's slider Distortion Effects at nought.''',
    '''## Если это не для тебя
-Не клади монету, и ни одного ложного утра не будет. Кое-кто всё равно даст о себе знать, тихо ([[waking_double]]); его и всё остальное может убрать хозяин мира: **false_awakening** со значением false в файле config/dreamrift.json или команда /dreamrift waking off.
+Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Убрать всё целиком может хозяин мира: команда **/dreamrift waking off**.
 
-Если неприятно, когда картинка расползается: в файле config/dreamrift-waking.json каждый для себя выключает швы (**seams**), веки (**lids**) и бледность замершего сна (**pale**). Ползунок игры «Эффекты укачивания» на нуле гасит их все.''')
+Неприятно, когда картинка расползается, смыкаются веки, бледнеет сон? Каждый гасит это для себя: в config/dreamrift-waking.json или ползунком игры «Эффекты укачивания» на нуле.''')
 
 # ================================================================ false mornings
 _wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознай ложное утро')
@@ -303,17 +299,17 @@ Two of one kind, two doors or two windows, hardly ever come together.
 
 # ================================================================ the five checks
 _wch('checks', mc('lever'), 'Five Checks', 'Пять проверок', 'See through a false morning', 'Распознай ложное утро')
-tx('''Whether you are asleep you can find out for yourself. These five ways are true in **every** dream. Awake a thing is just what it is.
+tx('''Whether you are asleep you can find out for yourself, in **every** dream. Awake a thing is just what it is.
 
 **Read twice.** Read a sign or a signed book, look away, and read it again: the words are others.
-**A clock twice.** Look at a clock in a frame, look away, look again; or put the one in your hand away and take it out again. The hand has jumped.
+**A clock twice.** Look at a clock in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
 **A lever.** Throw it there and back with a flame near by: the light does as it likes.
 **A leap.** Leap on the spot, twice: at the top you hang.
 **Your hands.** Crouch with nothing in them and look down: there are six fingers, or they are somebody else's.''',
-   '''Спишь ты или нет, можно выяснить самому. Эти пять способов верны в **любом** сне. Наяву вещь просто такая, какая есть.
+   '''Спишь ты или нет, можно выяснить самому, в **любом** сне. Наяву вещь просто такая, какая есть.
 
 **Прочитать дважды.** Прочти табличку или подписанную книгу, отвернись и прочти снова: слова другие.
-**Часы дважды.** Посмотри на часы в рамке, отвернись и посмотри опять; или убери те, что в руке, и достань снова. Стрелка прыгнула.
+**Часы дважды.** Посмотри на часы в рамке, отвернись и посмотри опять, или убери свои и достань: стрелка прыгнула.
 **Рычаг.** Дёрни туда и обратно у огня: свет делает что хочет.
 **Прыжок.** Подпрыгни на месте два раза: наверху повисаешь.
 **Руки.** Присядь с пустыми руками и посмотри вниз: пальцев шесть, или руки чужие.''')
