@@ -38,6 +38,7 @@ public final class BedClient {
         BlockRenderLayerMap.INSTANCE.putBlock(com.windykindy49.dreamrift.bed.Doors.DOOR, RenderLayer.getCutout());
         Look.init();
         RoomSky.init();
+        Answers.init();
         RoomLook.init();
         entities();
         BlockEntityRendererFactories.register(BedThings.HOLDER, Fixtures.Holder::new);

@@ -130,6 +130,12 @@ def lullaby(broken):
         buf = buf[:int(SR * (at + 3.4))]
     return buf * env(len(buf), 0.01, 1.5)
 
+def blips(freqs, gap, dur=0.12):
+    buf = np.zeros(int(SR * (gap * len(freqs) + 0.5)))
+    for i, (f0, f1) in enumerate(freqs):
+        place(buf, glide(f0, f1, dur) * decay(int(SR * dur), 0.03), i * gap, 0.8)
+    return band(buf, 200, 6000)
+
 
 # ================================================================ the room
 RNG = np.random.default_rng(20261224)
