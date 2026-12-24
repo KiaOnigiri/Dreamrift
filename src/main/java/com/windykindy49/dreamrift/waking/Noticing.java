@@ -16,7 +16,7 @@ import net.minecraft.world.RaycastContext;
  * How a dreamer lets a dream know that they have seen what is wrong with it. There is no word for it and no button: one stops and looks. Whoever
  * stands still and keeps their eyes on the wrong thing for a second and a half has seen it. To walk past it is not to see it.
  */
-final class Noticing {
+public final class Noticing {
     /** For how long one must look, in ticks. */
     static final int LOOK = 30;
     /** And how long before that one must have stopped. */
@@ -60,6 +60,19 @@ final class Noticing {
         }
     }
 
+    /** How much larger, and how much smaller, a beast of the wrong size is seen than it is. */
+    public static final float BIG = 2.3F, SMALL = 0.34F;
+
+    /** The room somebody takes up to the eyes of whoever looks at them. */
+    public static Box seen(String odd, Entity e) {
+        float k = odd.equals("beast_big") ? BIG : odd.equals("beast_small") ? SMALL : 1.0F;
+        if (k == 1.0F) {
+            return e.getBoundingBox();
+        }
+        double w = e.getWidth() * k * 0.5;
+        return new Box(e.getX() - w, e.getY(), e.getZ() - w, e.getX() + w, e.getY() + e.getHeight() * k, e.getZ() + w);
+    }
+
     private static boolean looks(Morning m, Odd o, ServerPlayerEntity p, Vec3d eye, Vec3d way, double seen, double through) {
         double reach = Math.min(o.what.reach, seen + 0.4);
         Vec3d end = eye.add(way.multiply(reach));
@@ -83,7 +96,7 @@ final class Noticing {
         end = eye.add(way.multiply(Math.min(o.what.reach, through + 0.4)));
         for (UUID id : o.whom) {
             Entity e = p.getServerWorld().getEntity(id);
-            if (e != null && e.getBoundingBox().expand(0.25).raycast(eye, end).isPresent()) {
+            if (e != null && seen(o.what.id, e).expand(0.25).raycast(eye, end).isPresent()) {
                 return true;
             }
         }

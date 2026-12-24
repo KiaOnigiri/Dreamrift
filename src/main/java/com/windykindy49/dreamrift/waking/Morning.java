@@ -381,9 +381,30 @@ public final class Morning {
         Entity e = EntityType.getEntityFromNbt(here, into).orElse(null);
         if (e != null) {
             e.addCommandTag(FOLK);
+            dressed(e, into);
             if (into.spawnEntity(e)) {
                 this.folk.put(id, e.getUuid());
             }
+        }
+    }
+
+    /**
+     * A neighbour goes about in what he wears at home. He comes without his mind, and so without his place of work in it: left to itself the game would take his trade
+     * from him before one has got out of bed, or find him another by the nearest barrel, and that would be a thing wrong which nobody has counted.
+     */
+    private static void dressed(Entity e, ServerWorld into) {
+        if (!(e instanceof net.minecraft.entity.passive.VillagerEntity one)) {
+            return;
+        }
+        net.minecraft.village.VillagerData as = one.getVillagerData();
+        if (as.getProfession() == net.minecraft.village.VillagerProfession.NONE) {
+            // the mind of a simpleton looks for no work; to look at he is who he was
+            one.setVillagerData(as.withProfession(net.minecraft.village.VillagerProfession.NITWIT));
+            one.reinitializeBrain(into);
+            one.setVillagerData(as);
+        } else if (one.getExperience() == 0) {
+            // whoever has traded once stays what he is
+            one.setExperience(1);
         }
     }
 

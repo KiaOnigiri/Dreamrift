@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.mixin.waking.client;
 
+import com.windykindy49.dreamrift.waking.Noticing;
 import com.windykindy49.dreamrift.waking.client.WakingClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -26,9 +27,9 @@ public abstract class PoseMixin {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
         } else if (WakingClient.isAbout("beast_big", entity)) {
             // of no size a beast is of
-            matrices.scale(2.3F, 2.3F, 2.3F);
+            matrices.scale(Noticing.BIG, Noticing.BIG, Noticing.BIG);
         } else if (WakingClient.isAbout("beast_small", entity)) {
-            matrices.scale(0.34F, 0.34F, 0.34F);
+            matrices.scale(Noticing.SMALL, Noticing.SMALL, Noticing.SMALL);
         } else if (entity instanceof PaintingEntity && WakingClient.isAbout("painting_down", entity)) {
             Direction out = entity.getHorizontalFacing();
             matrices.multiply(RotationAxis.of(new Vector3f(out.getOffsetX(), 0.0F, out.getOffsetZ())).rotationDegrees(180.0F));

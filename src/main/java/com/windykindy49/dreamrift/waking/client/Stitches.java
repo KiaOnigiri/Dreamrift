@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking.client;
 
+import com.windykindy49.dreamrift.waking.Noticing;
 import com.windykindy49.dreamrift.waking.WakingThings;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
@@ -77,7 +78,8 @@ public final class Stitches extends SpriteBillboardParticle {
         for (int id : ids) {
             Entity e = client.world.getEntityById(id);
             if (e != null) {
-                about(client.world, e.getBoundingBox().expand(0.08), client.player.getEyePos());
+                Box size = Noticing.seen(WakingClient.isAbout("beast_big", e) ? "beast_big" : WakingClient.isAbout("beast_small", e) ? "beast_small" : "", e);
+                about(client.world, size.expand(0.08), client.player.getEyePos());
             }
         }
         if (sky != null) {

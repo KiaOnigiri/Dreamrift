@@ -261,6 +261,10 @@ public final class Oddities {
             for (Home.Soul s : h.folk("painting", "item_frame", "glow_item_frame")) {
                 ok &= s.pos().distanceTo(Vec3d.ofCenter(before.up())) > 1.8;
             }
+            for (Home.Soul s : h.folk("armor_stand")) {
+                // (behind a suit of armour nobody would find it)
+                ok &= s.pos().distanceTo(Vec3d.ofBottomCenter(before)) > 1.6;
+            }
             if (low) {
                 // a door wants wall on both sides of it, and floor before it
                 Direction side = w.in().rotateYClockwise();
@@ -1153,7 +1157,7 @@ public final class Oddities {
 
         // ---------------------------------------------------------------- light, sound, sky, and oneself: the dreamer's own game does these
         shown("shadow_sun", Oddity.How.LOOK, 28, (odd, m, h, r) -> {
-            List<BlockPos> near = nearest(h.fences, h.bed, 60);
+            List<BlockPos> near = nearest(h.fences, h.bed, 140);
             near.removeIf(p -> !(h.at(p).getBlock() instanceof FenceBlock));
             if (near.size() < 3) {
                 near = nearest(h.trunks, h.bed, 8);

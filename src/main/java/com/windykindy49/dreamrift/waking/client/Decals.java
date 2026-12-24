@@ -51,7 +51,7 @@ public final class Decals {
         Canvases.draw(context, matrices, cam);
         WakingClient.Shown s = WakingClient.odd("shadow_sun");
         if (s != null) {
-            shadows(client.world, matrices, context.consumers(), s, context.tickDelta());
+            shadows(client.world, matrices, context.consumers(), s, context.tickDelta(), cam);
         }
         s = WakingClient.odd("window_night");
         if (s != null) {
@@ -101,7 +101,7 @@ public final class Decals {
         return Double.NaN;
     }
 
-    private static void shadows(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s, float delta) {
+    private static void shadows(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s, float delta, Vec3d cam) {
         float a = world.getSkyAngleRadians(delta);
         double sx = -MathHelper.sin(a), sy = MathHelper.cos(a);
         if (sy < 0.04) {
@@ -113,6 +113,9 @@ public final class Decals {
         float dark = (float)MathHelper.clamp(sy * 3.0, 0.25, 0.42);
         VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityTranslucent(SHADE));
         for (BlockPos p : s.at) {
+            if (p.getSquaredDistance(cam) > 44.0 * 44.0) {
+                continue;
+            }
             BlockState st = world.getBlockState(p);
             if (st.getBlock() instanceof FenceBlock) {
                 strip(world, matrices, v, p, to, to > 0 ? 0.625 : 0.375, reach, 0.375, 0.625, 0.0, 1.0, dark);
@@ -194,22 +197,69 @@ public final class Decals {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
         // cut into slices, each laid on the ground where it falls; it stops at a wall as a shadow does not, for it is a flat thing
-        double long_ = 2.9, half = 0.52;
-        int slices = 24;
-        for (int k = 0; k < slices; k++) {
-            double z0 = -0.14 + long_ * k / slices, z1 = -0.14 + long_ * (k + 1) / slices, mid = (z0 + z1) / 2.0;
-            double g = ground(world, MathHelper.floor(at.x), MathHelper.floor(at.z - mid), MathHelper.floor(y + 0.02));
+        double turned = Math.toRadians(e.getId() == manOf ? MathHelper.lerpAngleDegrees(delta, manWas, manYaw) : 180.0F), dx = -Math.sin(turned), dz = Math.cos(turned), half = 0.52;
+        for (int k = 0; k < SLICES; k++) {
+            double r0 = -0.14 + LONG * k / SLICES, r1 = -0.14 + LONG * (k + 1) / SLICES, mid = (r0 + r1) / 2.0;
+            double g = ground(world, MathHelper.floor(at.x + dx * mid), MathHelper.floor(at.z + dz * mid), MathHelper.floor(y + 0.02));
             if (Double.isNaN(g) || Math.abs(g - y) > 1.01) {
                 break;
             }
-            int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at.x, g + 0.01, at.z - mid));
-            float v0 = 1.0F - (float)k / slices, v1 = 1.0F - (float)(k + 1) / slices, up = (float)g + 0.014F;
-            float x0 = (float)(at.x - half), x1 = (float)(at.x + half), a = 0.62F;
-            vertex(v, m, n, x0, up, (float)(at.z - z1), 0.0F, v1, 1.0F, 1.0F, 1.0F, a, light);
-            vertex(v, m, n, x0, up, (float)(at.z - z0), 0.0F, v0, 1.0F, 1.0F, 1.0F, a, light);
-            vertex(v, m, n, x1, up, (float)(at.z - z0), 1.0F, v0, 1.0F, 1.0F, 1.0F, a, light);
-            vertex(v, m, n, x1, up, (float)(at.z - z1), 1.0F, v1, 1.0F, 1.0F, 1.0F, a, light);
+            int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at.x + dx * mid, g + 0.01, at.z + dz * mid));
+            float v0 = 1.0F - (float)k / SLICES, v1 = 1.0F - (float)(k + 1) / SLICES, up = (float)g + 0.014F, a = 0.62F;
+            double sx = -dz * half, sz = dx * half;
+            vertex(v, m, n, (float)(at.x + dx * r1 + sx), up, (float)(at.z + dz * r1 + sz), 1.0F, v1, 1.0F, 1.0F, 1.0F, a, light);
+            vertex(v, m, n, (float)(at.x + dx * r0 + sx), up, (float)(at.z + dz * r0 + sz), 1.0F, v0, 1.0F, 1.0F, 1.0F, a, light);
+            vertex(v, m, n, (float)(at.x + dx * r0 - sx), up, (float)(at.z + dz * r0 - sz), 0.0F, v0, 1.0F, 1.0F, 1.0F, a, light);
+            vertex(v, m, n, (float)(at.x + dx * r1 - sx), up, (float)(at.z + dz * r1 - sz), 0.0F, v1, 1.0F, 1.0F, 1.0F, a, light);
         }
+    }
+
+    private static final int SLICES = 24;
+    private static final double LONG = 2.9;
+    /** Whose that shadow is, which way it lies, which way it lay a tick ago, and which way it is turning. */
+    private static int manOf = -1;
+    private static float manYaw, manWas, manTo;
+
+    /** How much of the shadow there is room for if it lies that way. */
+    private static int room(ClientWorld world, Entity e, float yaw) {
+        double t = Math.toRadians(yaw);
+        int y = MathHelper.floor(e.getY() + 0.1), n = 0;
+        for (int k = 0; k < SLICES; k++, n++) {
+            double r = -0.14 + LONG * (k + 0.5) / SLICES, g = ground(world, MathHelper.floor(e.getX() - Math.sin(t) * r), MathHelper.floor(e.getZ() + Math.cos(t) * r), y);
+            if (Double.isNaN(g) || Math.abs(g - e.getY()) > 1.01) {
+                break;
+            }
+        }
+        return n;
+    }
+
+    /** It lies away from the morning sun, as a shadow would. Where a wall is in its way it goes slowly round to where there is room for it. */
+    private static void turn(ClientWorld world, Entity e) {
+        if (e.getId() != manOf) {
+            manOf = e.getId();
+            manTo = best(world, e, 90.0F);
+            manYaw = manTo;
+        }
+        manWas = manYaw;
+        if (world.getTime() % 5L == 0L && room(world, e, manTo) < SLICES * 2 / 3) {
+            manTo = best(world, e, manTo);
+        }
+        manYaw += MathHelper.clamp(MathHelper.wrapDegrees(manTo - manYaw), -2.4F, 2.4F);
+    }
+
+    private static float best(ClientWorld world, Entity e, float now) {
+        float yaw = now;
+        int most = room(world, e, now);
+        for (int k = 1; k < 8 && most < SLICES; k++) {
+            // (the nearest way round first)
+            float to = now + (k % 2 == 0 ? -1 : 1) * ((k + 1) / 2) * 45.0F;
+            int n = room(world, e, to);
+            if (n > most + 3) {
+                most = n;
+                yaw = to;
+            }
+        }
+        return yaw;
     }
 
     // ------------------------------------------------------------------------------------------------ the window
@@ -298,6 +348,11 @@ public final class Decals {
             return;
         }
         var r = client.world.random;
+        WakingClient.Shown man = WakingClient.odd("cat_shadow");
+        Entity beast = man == null || man.whom.isEmpty() ? null : client.world.getEntityById(man.whom.iterator().next());
+        if (beast != null) {
+            turn(client.world, beast);
+        }
         WakingClient.Shown s = WakingClient.odd("leaves_up");
         if (s != null && !s.at.isEmpty()) {
             for (int k = 0; k < Math.min(3, s.at.size()); k++) {

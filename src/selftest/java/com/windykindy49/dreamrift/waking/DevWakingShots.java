@@ -858,6 +858,14 @@ public final class DevWakingShots {
         step("hands down", c -> Hands.stage(0.0F, 0), null, 0, 2, null);
     }
 
+    /** Where some of them are seen from: the eyes, and what they look at, in the coordinates of the home. */
+    private static final java.util.Map<String, double[]> EYES = java.util.Map.ofEntries(
+        java.util.Map.entry("roof_snow", new double[]{19.0, 1.62, 20.0, 8.0, 5.0, 7.0}), java.util.Map.entry("rain_alone", new double[]{14.5, 1.8, 15.5, 9.0, 2.0, 12.0}),
+        java.util.Map.entry("leaves_up", new double[]{9.0, 1.7, 18.5, 2.5, 2.4, 13.0}), java.util.Map.entry("shadow_sun", new double[]{-7.5, 4.2, 13.5, -1.2, 0.0, 5.5}),
+        java.util.Map.entry("smoke_down", new double[]{18.6, 2.1, 3.4, 22.6, 0.5, 1.4}), java.util.Map.entry("flames_lean", new double[]{3.6, 2.3, 3.4, 4.9, 2.5, 2.5}),
+        java.util.Map.entry("clock_back", new double[]{3.2, 1.62, 4.9, 5.9, 1.5, 4.5}), java.util.Map.entry("sign_shift", new double[]{9.2, 1.62, 7.6, 7.1, 1.5, 7.5}),
+        java.util.Map.entry("sun_west", new double[]{12.0, 8.5, 20.0, 11.0, 8.8, 20.0}));
+
     /** Each of these oddities in turn, from where one would see it; and the stitches that answer. */
     private static void odd(List<String> ids) {
         under(true);
@@ -890,6 +898,13 @@ public final class DevWakingShots {
                 done[0] = true;
             }), () -> done[0], 200, 16, "odd_" + id);
             step("stitches " + id, c -> { }, null, 0, 34, "odd_" + id + "_noticed");
+            if (id.equals("sign_shift")) {
+                // one looks away, and reads it again
+                step("looks away", c -> c.player.setYaw(c.player.getYaw() + 170.0F), null, 0, 26, null);
+                step("reads it again", c -> c.player.setYaw(c.player.getYaw() - 170.0F), null, 0, 12, "odd_" + id + "_again");
+            } else if (id.equals("clock_back") || id.equals("flames_lean") || id.equals("smoke_down") || id.equals("cat_shadow")) {
+                shot("odd_" + id + "_later", 30);
+            }
         }
         server("wakes", 5, p -> {
             Morning m = Morning.in(p);
@@ -903,6 +918,12 @@ public final class DevWakingShots {
 
     /** Finds a spot from which this can be seen well, and stands there. */
     private static void aim(ServerPlayerEntity p, Morning m, Odd o) {
+        double[] eyes = EYES.get(o.what.id);
+        if (eyes != null) {
+            BlockPos h = home.o;
+            place(p, new Vec3d(h.getX() + eyes[0] + m.shot.shift, h.getY() + eyes[1], h.getZ() + eyes[2]), new Vec3d(h.getX() + eyes[3] + m.shot.shift, h.getY() + eyes[4], h.getZ() + eyes[5]));
+            return;
+        }
         if (o.what.how == Oddity.How.SKY) {
             Vec3d sky = Noticing.sky(m, o), eye = new Vec3d(home.o.getX() + 12.0 + m.shot.shift, home.o.getY() + 1.62, home.o.getZ() + 18.0);
             place(p, eye, eye.add(sky == null ? new Vec3d(1.0, 0.2, 0.0) : sky.multiply(10.0)));
@@ -926,11 +947,12 @@ public final class DevWakingShots {
             place(p, eye, eye.add(0.0, -0.6, -2.0));
             return;
         }
-        double want = MathHelper.clamp(1.5 + size * 1.25, 2.6, 9.0);
-        if (o.what.id.equals("shadow_sun")) {
-            place(p, new Vec3d(home.o.getX() + 20.0 + m.shot.shift, home.o.getY() + 5.0, home.o.getZ() + 10.5), new Vec3d(home.o.getX() + 26.5 + m.shot.shift, home.o.getY(), home.o.getZ() + 4.5));
-            return;
+        if (o.what.id.equals("beast_big") || o.what.id.equals("beast_small")) {
+            Box seen = Noticing.seen(o.what.id, p.getServerWorld().getEntity(o.whom.get(0)));
+            at = seen.getCenter();
+            size = Math.max(seen.getXLength(), seen.getYLength());
         }
+        double want = MathHelper.clamp(1.5 + size * 1.25, o.what.id.equals("item_hangs") || o.what.id.equals("sign_name") ? 1.9 : 2.6, 9.0);
         List<BlockPos> spots = new ArrayList<>(m.home.floor);
         spots.addAll(m.home.open);
         Vec3d best = null;

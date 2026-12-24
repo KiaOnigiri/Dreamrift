@@ -290,6 +290,11 @@ final class DevHindrance {
                         double a = k * 0.045;
                         p.setPosition(mid.add(side.multiply(Math.cos(a) * 7.5)).add(out.multiply(Math.sin(a) * 7.5)));
                         p.setVelocity(Vec3d.ZERO);
+                        if (k == 14) {
+                            // (in the first half a second he still sees one where one stood, and may well be right)
+                            p.setHealth(20.0F);
+                            life[0] = p.getHealth();
+                        }
                     });
                 }
                 after(1, () -> {

@@ -13,6 +13,10 @@ import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.village.VillagerProfession;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -243,6 +247,13 @@ public final class DevWaking {
         });
         after(60, () -> {
             pockets = d().realInventory.toString();
+            // one of the neighbours has a trade, and has not yet dealt with anybody in it; the other has none, and by the bed stands a barrel, which would make a fisherman of him
+            Morning.of(p.getUuid()).shot.folk().values().stream().filter(n -> n.getString("id").equals("minecraft:villager")).findFirst().ifPresent(n -> {
+                NbtCompound as = n.getCompound("VillagerData");
+                as.putString("profession", "minecraft:librarian");
+                n.put("VillagerData", as);
+                n.putInt("Xp", 0);
+            });
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             Morning m = Morning.of(p.getUuid());
             check("the next waking is a false one: in the world of false mornings, by the bed, and still asleep", () -> WakingWorld.is(p.getWorld()) && SleepManager.isAsleep(p) && m.state == Morning.RISEN && p.getPos().distanceTo(Vec3d.ofCenter(home.head)) < 3.0);
@@ -270,6 +281,10 @@ public final class DevWaking {
             note("copy: same " + s + ", changed by the dream " + o + ", otherwise different " + w);
             check("the house is one's own to the last block, but for what the dream has changed", () -> s > 20000 && w <= 12);
             check("those who live there are there", () -> m.folk.size() == 12 && m.folk.values().stream().allMatch(id -> ww.getEntity(id) != null));
+            java.util.List<VillagerEntity> folk = m.folk.values().stream().map(ww::getEntity).filter(e -> e instanceof VillagerEntity).map(e -> (VillagerEntity)e).toList();
+            note("neighbours: " + folk.stream().map(v -> v.getVillagerData().getProfession() + " looks for work " + v.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE)).toList());
+            check("the neighbours go about in what they wear at home: one keeps his trade, the other looks for none", () -> folk.size() == 2 && folk.stream().filter(v -> v.getVillagerData().getProfession() == VillagerProfession.LIBRARIAN).count() == 1
+                && folk.stream().filter(v -> v.getVillagerData().getProfession() == VillagerProfession.NONE && !v.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE) && !v.getBrain().hasMemoryModule(MemoryModuleType.JOB_SITE)).count() == 1);
             check("it is morning there, though it is night", () -> ww.getTimeOfDay() % 24000L < 400L && ow.getTimeOfDay() % 24000L > 12000L);
             check("what lies in one's own chest is there", () -> ww.getBlockEntity(home.chest.add(m.shot.shift, 0, 0)) instanceof ChestBlockEntity c && c.count(Items.BREAD) == 12);
             // one lays about oneself in the dream
