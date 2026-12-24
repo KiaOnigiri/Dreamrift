@@ -314,6 +314,17 @@ public final class DevWakingShots {
         return best;
     }
 
+    /** The neighbours like to stand on one's bed: they wait in the yard, or go about again. */
+    private static void hold(boolean still) {
+        server("the neighbours " + (still ? "wait" : "go about"), 3, p -> p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, new net.minecraft.util.math.Box(home.head).expand(40.0), e -> true).forEach(v -> {
+            v.wakeUp();
+            v.setAiDisabled(still);
+            if (still) {
+                v.refreshPositionAndAngles(home.outside.getX() + 0.5 + v.getRandom().nextInt(5), home.outside.getY(), home.outside.getZ() + 4.5 + v.getRandom().nextInt(3), 180.0F, 0.0F);
+            }
+        }));
+    }
+
     /** The way through the chapter as one goes it: the coin, the pillow, the false morning, what is seen through and how it ends. */
     private static void path() {
         see(17.0, 6.5, 19.0, 6.0, 1.5, 6.0, 20, "house_awake");
@@ -327,6 +338,7 @@ public final class DevWakingShots {
         sleep();
         wake();
         settled(20);
+        hold(true);
         see(3.6, 1.75, 3.6, 2.45, 0.6, 2.4, 14, "coin_on_pillow");
         see(2.9, 1.15, 3.1, 2.5, 0.75, 2.35, 14, "coin_near");
         server("takes it", 4, p -> {
@@ -343,6 +355,7 @@ public final class DevWakingShots {
             p.getInventory().clear();
         });
         see(3.4, 1.6, 3.4, 2.5, 0.6, 2.4, 25, "coin_under_pillow");
+        hold(false);
         step("so much is wrong", c -> Morning.forcedOdd = List.of("torch_over", "chest_mirror", "shadow_sun"), null, 0, 1, null);
         sleep();
         ready();
@@ -398,17 +411,38 @@ public final class DevWakingShots {
     /** The camera stands so far from somebody, to that side of them, and looks at them. */
     private static void by(String shot, java.util.function.Function<ServerPlayerEntity, Entity> whom, double far, double up, float side, int wait) {
         boolean[] done = new boolean[1];
+        if (wait > 5) {
+            step("till " + shot, c -> { }, null, 0, wait - 5, null);
+        }
+        // (he walks on meanwhile: the place to look from is chosen when it is time)
         step("by " + shot, c -> c.getServer().execute(() -> {
             ServerPlayerEntity p = player(c);
             Entity e = whom.apply(p);
             if (e == null) {
                 say("NOBODY THERE " + shot);
             } else {
-                Vec3d way = Vec3d.fromPolar(0.0F, e.getYaw() + side);
-                place(p, e.getPos().add(way.x * far, up, way.z * far), e.getPos().add(0.0, e.getHeight() * 0.72, 0.0));
+                Vec3d at = e.getPos().add(0.0, e.getHeight() * 0.72, 0.0);
+                place(p, view(p, e, at, far, up, side), at);
             }
             done[0] = true;
-        }), () -> done[0], 200, wait, shot);
+        }), () -> done[0], 200, 5, shot);
+    }
+
+    /** A place to look at him from: the one asked for, or the nearest to it from which no wall and nobody else is in the way. */
+    private static Vec3d view(ServerPlayerEntity p, Entity e, Vec3d at, double far, double up, float side) {
+        for (double near : new double[]{1.0, 0.8, 0.6, 0.45}) {
+            for (int k = 0; k < 15; k++) {
+                Vec3d way = Vec3d.fromPolar(0.0F, e.getYaw() + side + (k % 2 == 0 ? 1 : -1) * (k + 1) / 2 * 24.0F);
+                Vec3d eye = e.getPos().add(way.x * far * near, up, way.z * far * near);
+                net.minecraft.util.math.Box about = net.minecraft.util.math.Box.of(eye, 0.6, 0.6, 0.6);
+                if (e.getWorld().isSpaceEmpty(about) && e.getWorld().raycast(new net.minecraft.world.RaycastContext(eye, at, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, p)).getType() == net.minecraft.util.hit.HitResult.Type.MISS
+                    && e.getWorld().getOtherEntities(p, new net.minecraft.util.math.Box(eye, at).expand(1.0), o -> o != e && o instanceof net.minecraft.entity.LivingEntity && o.getBoundingBox().expand(0.3).raycast(eye, at).isPresent()).isEmpty()) {
+                    return eye;
+                }
+            }
+        }
+        Vec3d way = Vec3d.fromPolar(0.0F, e.getYaw() + side);
+        return e.getPos().add(way.x * far, up, way.z * far);
     }
 
     /** The third morning: one's own figure of yesterday goes about the house. */
