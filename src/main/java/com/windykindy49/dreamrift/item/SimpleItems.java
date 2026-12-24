@@ -26,7 +26,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
@@ -92,7 +91,7 @@ public final class SimpleItems {
             String refuse = DreamWorld.isDreamWorld(world) ? "already" : !SleepManager.isAwakened(player) ? "no_headboard"
                 : player.hasStatusEffect(ModEffects.WEARINESS) ? "weary" : !user.isOnGround() ? "not_standing" : null;
             if (refuse != null) {
-                user.sendMessage(Text.translatable("message.dreamrift.pillow." + refuse).formatted(Formatting.GRAY), true);
+                user.sendMessage(Text.translatable("message.dreamrift.pillow." + refuse), true);
                 return TypedActionResult.fail(stack);
             }
             user.setCurrentHand(hand);
@@ -275,7 +274,7 @@ public final class SimpleItems {
             if (user instanceof ServerPlayerEntity player) {
                 String learnt = Sonnik.learnRandom(player);
                 if (learnt == null) {
-                    player.sendMessage(Text.translatable("message.dreamrift.page_nothing").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.page_nothing"), true);
                     return TypedActionResult.fail(stack);
                 }
                 world.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.1F);
@@ -308,7 +307,7 @@ public final class SimpleItems {
                 : player.hasStatusEffect(ModEffects.WEARINESS) ? "weary" : entity instanceof PlayerEntity ? "player"
                 : warden ? (player.hasStatusEffect(ModEffects.QUIET_STEP) ? null : "loud") : !Slumber.sleeps(entity) ? "awake" : null;
             if (refuse != null) {
-                user.sendMessage(Text.translatable("message.dreamrift.spindle." + refuse).formatted(Formatting.GRAY), true);
+                user.sendMessage(Text.translatable("message.dreamrift.spindle." + refuse), true);
                 return ActionResult.FAIL;
             }
             stack.damage(1, user, p -> p.sendToolBreakStatus(hand));
@@ -323,7 +322,7 @@ public final class SimpleItems {
                 return context.getWorld().getBlockState(context.getBlockPos()).isOf(net.minecraft.block.Blocks.DRAGON_EGG) ? ActionResult.SUCCESS : ActionResult.PASS;
             }
             if (!SleepManager.isAwakened(player) || player.hasStatusEffect(ModEffects.WEARINESS) || DreamWorld.isDreamWorld(player.getWorld())) {
-                player.sendMessage(Text.translatable("message.dreamrift.spindle." + (player.hasStatusEffect(ModEffects.WEARINESS) ? "weary" : "no_headboard")).formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.spindle." + (player.hasStatusEffect(ModEffects.WEARINESS) ? "weary" : "no_headboard")), true);
                 return ActionResult.FAIL;
             }
             context.getStack().damage(1, player, p -> p.sendToolBreakStatus(context.getHand()));

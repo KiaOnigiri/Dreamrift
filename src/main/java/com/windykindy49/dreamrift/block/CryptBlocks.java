@@ -27,7 +27,6 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +53,7 @@ public final class CryptBlocks {
             ItemStack held = player.getStackInHand(hand);
             if (!held.isOf(ModItems.CRYPT_KEY)) {
                 if (!world.isClient() && hand == Hand.MAIN_HAND) {
-                    player.sendMessage(Text.translatable("message.dreamrift.seal.locked").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.seal.locked"), true);
                     world.playSound(null, pos, SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 0.8F, 0.6F);
                 }
                 return ActionResult.CONSUME;
@@ -224,9 +223,9 @@ public final class CryptBlocks {
             if (lighter(held) && candles > 0) {
                 if (world instanceof ServerWorld sw) {
                     if (candles < 3) {
-                        player.sendMessage(Text.translatable("message.dreamrift.altar.few", candles).formatted(Formatting.GRAY), true);
+                        player.sendMessage(Text.translatable("message.dreamrift.altar.few", candles), true);
                     } else if (!midnight(world)) {
-                        player.sendMessage(Text.translatable("message.dreamrift.altar.not_midnight").formatted(Formatting.GRAY), true);
+                        player.sendMessage(Text.translatable("message.dreamrift.altar.not_midnight"), true);
                         world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 0.8F);
                     } else if (TerrorFight.summon(sw, pos, (ServerPlayerEntity)player)) {
                         spend(player, hand, held);

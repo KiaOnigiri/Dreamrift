@@ -26,7 +26,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -376,7 +375,7 @@ public final class FirstDream {
                 player.teleport(plane, pier.getX() + 0.5, pier.getY() + 1.0, pier.getZ() + 0.5, player.getYaw(), player.getPitch());
                 player.setVelocity(Vec3d.ZERO);
                 player.velocityModified = true;
-                player.sendMessage(Text.translatable("message.dreamrift.first.veil").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.first.veil"), true);
                 player.playSound(ModSounds.VEIL_TURN, SoundCategory.AMBIENT, 0.9F, 1.0F);
                 continue;
             }
@@ -423,7 +422,7 @@ public final class FirstDream {
         Dreamer d = DreamerState.of(player);
         int have = com.windykindy49.dreamrift.item.StoryPageItem.read(d);
         if (have < FirstDreamer.PAGES) {
-            player.sendMessage(Text.translatable(have == 0 ? "message.dreamrift.first.stand_blank" : "message.dreamrift.first.stand_short", have, FirstDreamer.PAGES).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable(have == 0 ? "message.dreamrift.first.stand_blank" : "message.dreamrift.first.stand_short", have, FirstDreamer.PAGES), true);
             plane.playSound(null, stand, ModSounds.PAGE_TURN, SoundCategory.BLOCKS, 0.8F, 0.8F);
             return 0;
         }
@@ -447,9 +446,9 @@ public final class FirstDream {
         }
         if (laid > 0) {
             plane.playSound(null, stand, ModSounds.FIRST_BRIDGE, SoundCategory.BLOCKS, 1.2F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.first.bridge").formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.first.bridge"), true);
         } else {
-            player.sendMessage(Text.translatable("message.dreamrift.first.bridge_stands").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.first.bridge_stands"), true);
         }
         return laid;
     }
@@ -464,7 +463,7 @@ public final class FirstDream {
         d.bump("first_spoken", 1);
         Sonnik.learn(player, "first_island");
         plane.playSound(null, dreamer.getBlockPos(), ModSounds.DREAMER_SPEAK, SoundCategory.NEUTRAL, 0.9F, 0.9F + player.getRandom().nextFloat() * 0.15F);
-        player.sendMessage(Text.translatable("message.dreamrift.first.says." + (1 + spoken % SAYS)).formatted(Formatting.ITALIC, Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(Text.translatable("chat.type.text", dreamer.getDisplayName(), Text.translatable("message.dreamrift.first.says." + (1 + spoken % SAYS))), false);
         if (d.memory.getLong("first_night") != d.sleepStart + 1) {
             d.memory.putLong("first_night", d.sleepStart + 1);
             d.bump("first_visits", 1);
@@ -476,7 +475,7 @@ public final class FirstDream {
             }
             plane.spawnParticles(ModParticles.DREAM_DUST, dreamer.getX(), dreamer.getY() + 0.8, dreamer.getZ(), 50, 0.4, 0.4, 0.4, 0.05);
             plane.playSound(null, dreamer.getBlockPos(), ModSounds.FIRST_GIFT, SoundCategory.NEUTRAL, 1.0F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.first.gift").formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.dreamrift.first.gift"), false);
         }
         return true;
     }
@@ -485,11 +484,11 @@ public final class FirstDream {
     public static int dreamFor(ServerPlayerEntity player) {
         Dreamer d = DreamerState.of(player);
         if (!com.windykindy49.dreamrift.core.Garden.inOwn(player, d)) {
-            player.sendMessage(Text.translatable("message.dreamrift.first.keep_home").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.first.keep_home"), true);
             return 0;
         }
         if (d.memory.getLong("first_dream_sleep") == d.sleepStart + 1) {
-            player.sendMessage(Text.translatable("message.dreamrift.first.keep_done").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.first.keep_done"), true);
             return 0;
         }
         d.memory.putLong("first_dream_sleep", d.sleepStart + 1);
@@ -498,7 +497,7 @@ public final class FirstDream {
             player.dropItem(dreams, false);
         }
         player.playSound(ModSounds.FIRST_GIFT, SoundCategory.BLOCKS, 0.8F, 1.2F);
-        player.sendMessage(Text.translatable("message.dreamrift.first.keep", FirstBlocks.DREAMS).formatted(Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(Text.translatable("message.dreamrift.first.keep", FirstBlocks.DREAMS), true);
         return FirstBlocks.DREAMS;
     }
 }

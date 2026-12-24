@@ -74,10 +74,10 @@ public final class Gifts {
             return;
         }
         d.gifts.addAll(earned);
-        MutableText line = Text.translatable("message.dreamrift.gift.choose").formatted(Formatting.GOLD);
+        MutableText line = Text.translatable("message.dreamrift.gift.choose");
         for (String g : earned) {
             line.append(Text.literal(" "));
-            line.append(Text.literal("[").append(Text.translatable("gift.dreamrift." + g)).append("]").styled(st -> st.withColor(Formatting.YELLOW)
+            line.append(Text.literal("[").append(Text.translatable("gift.dreamrift." + g)).append("]").styled(st -> st.withColor(Formatting.GREEN)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/dreamgift " + g))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("gift.dreamrift." + g + ".hint")))));
         }
@@ -87,7 +87,7 @@ public final class Gifts {
     public static boolean claim(ServerPlayerEntity player, String gift) {
         Dreamer d = DreamerState.of(player);
         if (!d.gifts.contains(gift)) {
-            player.sendMessage(Text.translatable("message.dreamrift.gift.none").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.gift.none"), true);
             return false;
         }
         d.gifts.clear();
@@ -112,7 +112,7 @@ public final class Gifts {
             Healing.thank(player, d);
         }
         d.bump("gifts", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.gift.taken", Text.translatable("gift.dreamrift." + gift), Text.translatable("gift.dreamrift." + gift + ".hint")).formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.gift.taken", Text.translatable("gift.dreamrift." + gift), Text.translatable("gift.dreamrift." + gift + ".hint")), false);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 1.0F);
     }
 }

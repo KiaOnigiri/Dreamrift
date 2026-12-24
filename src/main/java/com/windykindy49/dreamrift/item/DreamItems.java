@@ -58,11 +58,11 @@ public final class DreamItems {
                 return TypedActionResult.success(stack);
             }
             if (owner(stack) != null) {
-                player.sendMessage(Text.translatable("message.dreamrift.key.is", stack.getNbt().getString("OwnerName")).formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.key.is", stack.getNbt().getString("OwnerName")), true);
                 return TypedActionResult.fail(stack);
             }
             if (!SleepManager.isAwakened(player)) {
-                player.sendMessage(Text.translatable("message.dreamrift.key.no_dream").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.key.no_dream"), true);
                 return TypedActionResult.fail(stack);
             }
             ItemStack one = stack.split(1);
@@ -73,7 +73,7 @@ public final class DreamItems {
             } else if (!player.getInventory().insertStack(one)) {
                 player.dropItem(one, false);
             }
-            player.sendMessage(Text.translatable("message.dreamrift.key.made").formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.key.made"), true);
             Sonnik.learn(player, "key");
             return TypedActionResult.success(stack, false);
         }
@@ -104,7 +104,7 @@ public final class DreamItems {
             Dreamer d = DreamerState.of(player);
             boolean ofCreature = d.guestOf == null && !d.hostType.isEmpty() && d.hostUuid != null;
             if (!SleepManager.isDreaming(player) || !DreamWorld.isDreamWorld(world) || d.guestOf == null && !ofCreature) {
-                player.sendMessage(Text.translatable("message.dreamrift.thread.nowhere").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.thread.nowhere"), true);
                 return TypedActionResult.fail(stack);
             }
             // (in the dream of a villager or a pet it is tied to them: in a game played alone that is whose eyes there are to look through)
@@ -135,11 +135,11 @@ public final class DreamItems {
             }
             Dreamer d = DreamerState.of(player);
             if (!SleepManager.isDreaming(player) || !Plane.is(world)) {
-                player.sendMessage(Text.translatable("message.dreamrift.mirror.plane").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.mirror.plane"), true);
                 return TypedActionResult.fail(stack);
             }
             if (Gaze.resting(player) > 0) {
-                player.sendMessage(Text.translatable("message.dreamrift.gaze.rest", (Gaze.resting(player) + 19) / 20).formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.gaze.rest", (Gaze.resting(player) + 19) / 20), true);
                 return TypedActionResult.fail(stack);
             }
             if (player.isSneaking()) {
@@ -147,7 +147,7 @@ public final class DreamItems {
                 if (tied.who() != null && !(tied.who() instanceof ServerPlayerEntity)) {
                     // a villager or a pet: no server's rule stands between a dreamer and a creature
                     if (!Gaze.throughCreature(player, tied.who())) {
-                        player.sendMessage(Text.translatable("message.dreamrift.gaze.asleep").formatted(Formatting.GRAY), true);
+                        player.sendMessage(Text.translatable("message.dreamrift.gaze.asleep"), true);
                         return TypedActionResult.fail(stack);
                     }
                     return TypedActionResult.success(stack, false);
@@ -155,7 +155,7 @@ public final class DreamItems {
                 ServerPlayerEntity target = (ServerPlayerEntity)tied.who();
                 String refuse = target == null ? tied.why() == null ? "no_thread" : tied.why() : SleepManager.isAsleep(target) ? "asleep" : Rules.is(Rules.Row.LOOK, "key") && !PlayerDreams.hasKey(player, target.getUuid()) ? "key" : null;
                 if (refuse != null || !Gaze.through(player, target)) {
-                    player.sendMessage(Text.translatable("message.dreamrift.gaze." + (refuse == null ? "asleep" : refuse)).formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.gaze." + (refuse == null ? "asleep" : refuse)), true);
                     return TypedActionResult.fail(stack);
                 }
                 return TypedActionResult.success(stack, false);
@@ -164,7 +164,7 @@ public final class DreamItems {
             ServerWorld below = player.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(d.bodyWorld)));
             int x = player.getBlockX(), z = player.getBlockZ();
             if (below == null) {
-                player.sendMessage(Text.translatable("message.dreamrift.gaze.nothing").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.gaze.nothing"), true);
                 return TypedActionResult.fail(stack);
             }
             below.getChunk(x >> 4, z >> 4);
@@ -241,18 +241,18 @@ public final class DreamItems {
             if (user instanceof ServerPlayerEntity player) {
                 net.minecraft.nbt.NbtList known = com.windykindy49.dreamrift.block.PlaneThings.Waypost.known(DreamerState.of(player));
                 if (known.isEmpty()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.compass.no_posts").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.compass.no_posts"), true);
                     return TypedActionResult.fail(stack);
                 }
                 int mode = (stack.getOrCreateNbt().getInt("Post") + 1) % (known.size() + 1);
                 stack.getNbt().putInt("Post", mode);
                 if (mode == 0) {
                     stack.getNbt().remove("PostName");
-                    player.sendMessage(Text.translatable("message.dreamrift.compass.rifts").formatted(Formatting.GOLD), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.compass.rifts"), true);
                 } else {
                     String name = known.getCompound(mode - 1).getString("name");
                     stack.getNbt().putString("PostName", name);
-                    player.sendMessage(Text.translatable("message.dreamrift.compass.post", com.windykindy49.dreamrift.plane.PlanePlaces.nameOf(name)).formatted(Formatting.GOLD), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.compass.post", com.windykindy49.dreamrift.plane.PlanePlaces.nameOf(name)), true);
                 }
                 world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ITEM_LODESTONE_COMPASS_LOCK, net.minecraft.sound.SoundCategory.PLAYERS, 0.6F, 1.3F);
             }

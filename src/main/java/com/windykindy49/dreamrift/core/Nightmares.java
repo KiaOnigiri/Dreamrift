@@ -205,16 +205,16 @@ public final class Nightmares {
     public static boolean plant(ServerPlayerEntity player, Dreamer d, String rule) {
         ServerWorld where = player.getServer().getWorld(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.WORLD, new Identifier(d.bodyWorld)));
         if (where != null && SleepBlocks.NightLight.near(where, BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ))) {
-            player.sendMessage(Text.translatable("message.dreamrift.seed.night_light").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.seed.night_light"), true);
             return false;
         }
         if (d.badDream) {
-            player.sendMessage(Text.translatable("message.dreamrift.seed.already").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.seed.already"), true);
             return false;
         }
         d.badDream = true;
         d.badRule = rule;
-        player.sendMessage(Text.translatable("message.dreamrift.seed.planted").formatted(Formatting.DARK_RED), true);
+        player.sendMessage(Text.translatable("message.dreamrift.seed.planted").formatted(Formatting.RED), true);
         Sonnik.learn(player, "seed");
         return true;
     }
@@ -957,7 +957,7 @@ public final class Nightmares {
         if (s.done.containsAll(s.rules)) {
             solved(p, s);
         } else {
-            p.sendMessage(Text.translatable("message.dreamrift.nightmare.one_down").formatted(Formatting.LIGHT_PURPLE), true);
+            p.sendMessage(Text.translatable("message.dreamrift.nightmare.one_down"), true);
             if (s.nightmare != null && s.nightmare.isAlive()) {
                 s.nightmare.setMode(NightmareEntity.HEART);
                 s.nightmare.refreshPositionAndAngles(s.stage.getX() + 0.5, s.stage.getY(), s.stage.getZ() + 0.5, 0.0F, 0.0F);
@@ -1007,13 +1007,13 @@ public final class Nightmares {
                 Text name = Text.translatable("fear.dreamrift." + f.id);
                 told = told == null ? name : Text.translatable("message.dreamrift.and", told, name);
             }
-            p.sendMessage(Text.translatable("message.dreamrift.trial.rule_answered", told).formatted(Formatting.GOLD), false);
+            p.sendMessage(Text.translatable("message.dreamrift.trial.rule_answered", told), false);
             world.spawnParticles(ModParticles.DREAM_DUST, p.getX(), p.getY() + 1.0, p.getZ(), 40, 2.0, 1.0, 2.0, 0.02);
             return;
         }
         if (SleepManager.swap(p, com.windykindy49.dreamrift.registry.ModItems.MATURE_ONIRITE, com.windykindy49.dreamrift.registry.ModItems.REINFORCED_ONIRITE)) {
             // ripe onirite that was carried through a beaten nightmare comes out of it hardened
-            p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.onirite.reinforced").formatted(net.minecraft.util.Formatting.AQUA), false);
+            p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.onirite.reinforced"), false);
         }
         d.nightmare = "";
         boolean own = d.hostType.isEmpty();
@@ -1046,7 +1046,7 @@ public final class Nightmares {
             Text name = Text.translatable("fear.dreamrift." + f.id);
             names = names == null ? name : Text.translatable("message.dreamrift.and", names, name);
         }
-        p.sendMessage(Text.translatable("message.dreamrift.nightmare.solved", names).formatted(Formatting.GOLD), false);
+        p.sendMessage(Text.translatable("message.dreamrift.nightmare.solved", names), false);
         Sonnik.learn(p, "fears");
         // what a beaten nightmare leaves: dreams, and a scrap of itself
         int motes = 16 + world.random.nextInt(9);
@@ -1063,7 +1063,7 @@ public final class Nightmares {
         world.spawnParticles(ModParticles.DREAM_DUST, p.getX(), p.getY() + 1.0, p.getZ(), 80, 3.0, 1.5, 3.0, 0.02);
         if (own && d.rank < Dreamer.RANK_LUCID) {
             d.rank = Dreamer.RANK_LUCID;
-            p.sendMessage(Text.translatable("message.dreamrift.rank.lucid").formatted(Formatting.GOLD), false);
+            p.sendMessage(Text.translatable("message.dreamrift.rank.lucid"), false);
             world.playSound(null, p.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7F, 1.2F);
             Sonnik.learn(p, "lucid");
             // and with that comes building in one's own dream
@@ -1079,7 +1079,7 @@ public final class Nightmares {
         ServerWorld world = p.getServerWorld();
         s.nightmare = null;
         calm(p, s);
-        p.sendMessage(Text.translatable("message.dreamrift.nightmare.driven").formatted(Formatting.DARK_RED), false);
+        p.sendMessage(Text.translatable("message.dreamrift.nightmare.driven").formatted(Formatting.RED), false);
         for (int i = 0; i < 2 + world.random.nextInt(3) && !Trials.running(DreamerState.of(p)); i++) {
             DreamMoteEntity mote = new DreamMoteEntity(ModEntities.DREAM_MOTE, world);
             mote.setPosition(p.getX() + world.random.nextDouble() * 3.0 - 1.5, p.getY() + 1.0, p.getZ() + world.random.nextDouble() * 3.0 - 1.5);

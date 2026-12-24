@@ -162,7 +162,7 @@ public final class PlaneTools {
             PlayerEntity player = context.getPlayer();
             if (player == null || !dreaming(world)) {
                 if (player != null && !world.isClient()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.only_in_dream").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.only_in_dream"), true);
                 }
                 return ActionResult.FAIL;
             }
@@ -236,22 +236,21 @@ public final class PlaneTools {
                 return TypedActionResult.success(stack, true);
             }
             if (!Plane.is(world)) {
-                player.sendMessage(Text.translatable("message.dreamrift.monocle.not_plane").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.monocle.not_plane"), true);
                 return TypedActionResult.fail(stack);
             }
             UUID owner = sighted(player);
             world.playSound(null, player.getBlockPos(), ModSounds.MONOCLE_LOOK, SoundCategory.PLAYERS, 0.7F, 1.0F);
             if (owner == null) {
-                player.sendMessage(Text.translatable("message.dreamrift.monocle.nothing").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.monocle.nothing"), true);
                 return TypedActionResult.success(stack, false);
             }
             int look = Plane.lookOf(player.getServer(), owner);
             Text whose = Plane.nameOf(player.getServer(), owner);
             BlockPos at = Plane.sleepers().containsKey(owner) ? Plane.sleepers().get(owner) : Plane.own().get(owner);
             int far = (int)Math.sqrt(at.getSquaredDistance(player.getBlockPos()));
-            player.sendMessage(Text.translatable("message.dreamrift.monocle.rift", whose, far).formatted(Formatting.GOLD), false);
-            player.sendMessage(Text.translatable("message.dreamrift.monocle.look." + (look == RiftEntity.SEALED ? "sealed" : look == RiftEntity.RAGGED ? "ragged" : look == RiftEntity.QUIET ? "quiet" : "fading"))
-                .formatted(look == RiftEntity.RAGGED ? Formatting.RED : look == RiftEntity.SEALED ? Formatting.YELLOW : Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.monocle.rift", whose, far), false);
+            player.sendMessage(Text.translatable("message.dreamrift.monocle.look." + (look == RiftEntity.SEALED ? "sealed" : look == RiftEntity.RAGGED ? "ragged" : look == RiftEntity.QUIET ? "quiet" : "fading")), false);
             player.getItemCooldownManager().set(this, 20);
             Sonnik.learn(player, "monocle");
             return TypedActionResult.success(stack, false);
@@ -324,7 +323,7 @@ public final class PlaneTools {
                 return TypedActionResult.success(stack, true);
             }
             if (!dreaming(world)) {
-                player.sendMessage(Text.translatable("message.dreamrift.only_in_dream").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.only_in_dream"), true);
                 return TypedActionResult.fail(stack);
             }
             if (!player.isOnGround()) {
@@ -332,7 +331,7 @@ public final class PlaneTools {
             }
             int laid = weave(player);
             if (laid == 0) {
-                player.sendMessage(Text.translatable("message.dreamrift.spool.no_edge").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.spool.no_edge"), true);
                 return TypedActionResult.fail(stack);
             }
             world.playSound(null, player.getBlockPos(), ModSounds.SPOOL_WEAVE, SoundCategory.PLAYERS, 1.0F, 1.0F);
@@ -354,7 +353,7 @@ public final class PlaneTools {
         public ActionResult place(net.minecraft.item.ItemPlacementContext context) {
             if (!Plane.is(context.getWorld())) {
                 if (context.getPlayer() instanceof ServerPlayerEntity player) {
-                    player.sendMessage(Text.translatable("message.dreamrift.waypost.not_plane").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.waypost.not_plane"), true);
                     player.currentScreenHandler.syncState();
                 }
                 return ActionResult.FAIL;
@@ -374,7 +373,7 @@ public final class PlaneTools {
             if (context.getPlayer() instanceof ServerPlayerEntity player) {
                 String why = com.windykindy49.dreamrift.plane.Anchor.cannotSet(player, context.getBlockPos());
                 if (why != null) {
-                    player.sendMessage(Text.translatable("message.dreamrift.anchor." + why).formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.anchor." + why), true);
                     player.currentScreenHandler.syncState();
                     return ActionResult.FAIL;
                 }
@@ -397,7 +396,7 @@ public final class PlaneTools {
             PlayerEntity player = context.getPlayer();
             if (!dreaming(world)) {
                 if (player != null && !world.isClient()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.only_in_dream").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.only_in_dream"), true);
                 }
                 return ActionResult.FAIL;
             }
@@ -457,14 +456,14 @@ public final class PlaneTools {
             if (out != null) {
                 List<ItemStack> got = out.reel(player);
                 if (got.isEmpty()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.rod.nothing").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.rod.nothing"), true);
                 } else {
                     stack.damage(1, player, p -> p.sendToolBreakStatus(hand));
                 }
                 return TypedActionResult.success(stack, false);
             }
             if (!Plane.is(world)) {
-                player.sendMessage(Text.translatable("message.dreamrift.rod.not_plane").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.rod.not_plane"), true);
                 return TypedActionResult.fail(stack);
             }
             Vec3d eye = player.getEyePos();
@@ -472,7 +471,7 @@ public final class PlaneTools {
             BlockState state = world.getBlockState(hit.getBlockPos());
             if (hit.getType() != HitResult.Type.BLOCK || !state.isOf(ModBlocks.DREAM_GLAZE) || !world.getBlockState(hit.getBlockPos().up()).isAir()
                 || hit.getBlockPos().getSquaredDistance(player.getBlockPos()) < 6.0) {
-                player.sendMessage(Text.translatable("message.dreamrift.rod.no_stream").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.rod.no_stream"), true);
                 return TypedActionResult.fail(stack);
             }
             cast(player, hit.getBlockPos());
@@ -510,7 +509,7 @@ public final class PlaneTools {
             String why = com.windykindy49.dreamrift.plane.PlanePlaces.fireFails(holder, stack);
             if (why != null) {
                 stack.decrement(1);
-                holder.sendMessage(Text.translatable("message.dreamrift.fire.gone." + why).formatted(Formatting.GRAY), false);
+                holder.sendMessage(Text.translatable("message.dreamrift.fire.gone." + why), false);
                 holder.playSound(net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.6F, 1.2F);
             } else if (world instanceof ServerWorld sw) {
                 sw.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, holder.getX(), holder.getY() + 1.2, holder.getZ(), 2, 0.3, 0.3, 0.3, 0.01);

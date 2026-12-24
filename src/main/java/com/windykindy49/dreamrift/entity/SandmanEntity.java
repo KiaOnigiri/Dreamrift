@@ -137,7 +137,7 @@ public class SandmanEntity extends MerchantEntity {
                 // he lays out what this one has let fall, and nothing else
                 this.offers = com.windykindy49.dreamrift.plane.PlanePlaces.lostOffers((ServerPlayerEntity)player);
                 if (this.offers.isEmpty()) {
-                    player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.lost_trader.nothing").formatted(net.minecraft.util.Formatting.GRAY), true);
+                    player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.lost_trader.nothing"), true);
                     return ActionResult.SUCCESS;
                 }
                 this.setCustomer(player);

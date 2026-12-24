@@ -21,7 +21,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -242,9 +241,9 @@ public class SkyWhaleEntity extends Entity {
                 // whoever stands on its back as it leaves the bank is sat down, so as not to be left behind in the air
                 if (!docked && !p.hasVehicle() && !p.isSneaking()) {
                     p.startRiding(this, true);
-                    p.sendMessage(Text.translatable("message.dreamrift.whale.carried").formatted(Formatting.AQUA), true);
+                    p.sendMessage(Text.translatable("message.dreamrift.whale.carried"), true);
                 } else if (docked && leaves == 100 && !p.hasVehicle()) {
-                    p.sendMessage(Text.translatable("message.dreamrift.whale.leaving").formatted(Formatting.AQUA), true);
+                    p.sendMessage(Text.translatable("message.dreamrift.whale.leaving"), true);
                 }
             }
         }
@@ -275,7 +274,7 @@ public class SkyWhaleEntity extends Entity {
             } else if (this.onBack(player)) {
                 player.startRiding(this);
             } else {
-                player.sendMessage(Text.translatable("message.dreamrift.whale.far").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.whale.far"), true);
             }
         }
         return ActionResult.success(this.getWorld().isClient());

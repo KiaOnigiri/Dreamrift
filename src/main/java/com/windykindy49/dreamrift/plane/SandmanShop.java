@@ -238,7 +238,7 @@ public final class SandmanShop {
         MinecraftServer server = player.getServer();
         tonight(server, d);
         int before = step(d), handed = 0;
-        player.sendMessage(Text.translatable("message.dreamrift.order.title").formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.order.title"), false);
         int[] kinds = tonightKinds(player);
         for (int kind : kinds) {
             boolean was = done(d, kind);
@@ -257,11 +257,11 @@ public final class SandmanShop {
                     : kind == LIGHTHOUSE ? new ItemStack(ModItems.WAYPOST) : new ItemStack(ModItems.NIGHTMARE_SCRAP));
             }
             boolean now = done(d, kind);
-            MutableText text = Text.literal(now ? " ✔ " : " • ").append(line(player, kind));
+            MutableText text = Text.literal(now ? " ✔ " : " - ").append(line(player, kind));
             if (now && !was) {
                 text.append(" ").append(Text.translatable("message.dreamrift.order.paid"));
             }
-            player.sendMessage(text.formatted(now ? Formatting.GREEN : Formatting.YELLOW), false);
+            player.sendMessage(now ? text.formatted(Formatting.GREEN) : text, false);
         }
         // the order for two is on the board when another walker is out on the plane to do it with, or when it has been done already
         boolean company = false;
@@ -280,11 +280,11 @@ public final class SandmanShop {
                 give(player, new ItemStack(ModItems.MOON_GLASS, 2));
             }
             boolean now = done(d, PAIR);
-            MutableText text = Text.literal(now ? " ✔ " : " • ").append(Text.translatable("message.dreamrift.order.pair"));
+            MutableText text = Text.literal(now ? " ✔ " : " - ").append(Text.translatable("message.dreamrift.order.pair"));
             if (now && !pairWas) {
                 text.append(" ").append(Text.translatable("message.dreamrift.order.paid"));
             }
-            player.sendMessage(text.formatted(now ? Formatting.GREEN : Formatting.AQUA), false);
+            player.sendMessage(now ? text.formatted(Formatting.GREEN) : text, false);
         }
         if (handed > 0) {
             player.getWorld().playSound(null, player.getBlockPos(), ModSounds.ORDER_DONE, SoundCategory.PLAYERS, 1.0F, 1.0F);
@@ -295,15 +295,15 @@ public final class SandmanShop {
                 d.bump("sandman_full_nights", 1);
                 give(player, new ItemStack(ModItems.DREAM, 16));
                 give(player, new ItemStack(ModItems.SONNIK_PAGE));
-                player.sendMessage(Text.translatable("message.dreamrift.order.all").formatted(Formatting.GOLD), false);
+                player.sendMessage(Text.translatable("message.dreamrift.order.all"), false);
             }
             int after = step(d);
             if (after > before) {
-                player.sendMessage(Text.translatable("message.dreamrift.order.step", after).formatted(Formatting.LIGHT_PURPLE), false);
+                player.sendMessage(Text.translatable("message.dreamrift.order.step", after), false);
             }
         }
         int next = step(d) < STEPS.length ? STEPS[step(d)] - standing(d) : 0;
-        player.sendMessage((next > 0 ? Text.translatable("message.dreamrift.order.standing", step(d), next) : Text.translatable("message.dreamrift.order.standing_top")).formatted(Formatting.GRAY), false);
+        player.sendMessage((next > 0 ? Text.translatable("message.dreamrift.order.standing", step(d), next) : Text.translatable("message.dreamrift.order.standing_top")), false);
         Sonnik.learn(player, "shop");
         return handed;
     }

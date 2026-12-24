@@ -20,7 +20,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -87,7 +86,7 @@ public class InterpreterTableBlock extends HorizontalFacingBlock {
             }
             ServerPlayerEntity folder = (ServerPlayerEntity)player;
             if (!book) {
-                folder.sendMessage(Text.translatable("message.dreamrift.table.no_book").formatted(Formatting.GRAY), true);
+                folder.sendMessage(Text.translatable("message.dreamrift.table.no_book"), true);
                 return ActionResult.FAIL;
             }
             ItemStack map = com.windykindy49.dreamrift.core.Remembered.fold(folder, held);
@@ -107,7 +106,7 @@ public class InterpreterTableBlock extends HorizontalFacingBlock {
         }
         ServerPlayerEntity sp = (ServerPlayerEntity)player;
         if (!book) {
-            sp.sendMessage(Text.translatable("message.dreamrift.table.no_book").formatted(Formatting.GRAY), true);
+            sp.sendMessage(Text.translatable("message.dreamrift.table.no_book"), true);
             return ActionResult.FAIL;
         }
         Dreamer d = DreamerState.of(sp);
@@ -120,7 +119,7 @@ public class InterpreterTableBlock extends HorizontalFacingBlock {
         } else {
             int need = Interpreter.need(d);
             if (held.getCount() < need || DreamFragmentItem.mob(held) == null) {
-                sp.sendMessage(Text.translatable("message.dreamrift.table.need", need).formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.table.need", need), true);
                 return ActionResult.FAIL;
             }
             ItemStack out = Interpreter.fold((ServerWorld)world, pos, sp, d, held);
