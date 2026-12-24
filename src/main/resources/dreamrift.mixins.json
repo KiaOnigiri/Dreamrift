@@ -41,6 +41,7 @@
     "client.MuffleMixin",
     "client.WorldWarningMixin",
     "waking.client.SkyMixin",
+    "waking.client.DuskMixin",
     "waking.client.WarmLightMixin",
     "waking.client.HeldPictureMixin",
     "waking.client.PoseMixin",

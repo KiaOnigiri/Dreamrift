@@ -11,8 +11,8 @@ import net.minecraft.world.LightType;
  * How far one sees in a false morning, and into what. Its air is that of the upper world; only where out of doors is indoors the distance is not blue:
  * one hall after another goes off into a warm dusk, and where they end is not to be seen.
  */
-final class WakingEffects extends DimensionEffects.Overworld {
-    private static final Vec3d DUSK = new Vec3d(0.155, 0.098, 0.050);
+public final class WakingEffects extends DimensionEffects.Overworld {
+    public static final Vec3d DUSK = new Vec3d(0.155, 0.098, 0.050);
     private static float warm;
 
     static void tick(MinecraftClient client) {
@@ -21,10 +21,9 @@ final class WakingEffects extends DimensionEffects.Overworld {
         warm = MathHelper.clamp(warm + (halls ? 0.05F : -0.05F), 0.0F, 1.0F);
     }
 
-    @Override
-    public Vec3d adjustFogColor(Vec3d color, float sunHeight) {
-        Vec3d as = super.adjustFogColor(color, sunHeight);
-        return warm <= 0.0F ? as : as.lerp(DUSK, warm);
+    /** How far one is in the halls: 0 out of doors, 1 deep in them. The air itself is coloured in {@link com.windykindy49.dreamrift.mixin.waking.client.DuskMixin}. */
+    public static float warm() {
+        return WakingClient.kind == 0 ? 0.0F : warm;
     }
 
     @Override
