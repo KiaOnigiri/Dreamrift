@@ -741,8 +741,13 @@ public final class Hotel {
         return p.isCreative() ? ActionResult.PASS : ActionResult.FAIL;
     }
 
-    /** In the waking world: the card is felt for under the pillow. */
+    /** In the waking world: the card is put under the pillow, and felt for there with an empty hand. */
     private static ActionResult pillow(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
+        ItemStack card = player.getStackInHand(hand);
+        if (card.isOf(HotelItems.CARD) && !player.isSpectator() && world.getBlockState(hit.getBlockPos()).getBlock() instanceof BedBlock) {
+            // with the card in hand nobody means to lie down: it goes under the pillow
+            return world.isClient() ? ActionResult.SUCCESS : card.useOnBlock(new net.minecraft.item.ItemUsageContext(player, hand, hit)).isAccepted() ? ActionResult.SUCCESS : ActionResult.FAIL;
+        }
         if (world.isClient() || hand != Hand.MAIN_HAND || !player.isSneaking() || !player.getMainHandStack().isEmpty() || !(player instanceof ServerPlayerEntity p)) {
             return ActionResult.PASS;
         }

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "dreamrift:block/hotel_lift_panel"
+  },
+  "facing=east": {
+   "model": "dreamrift:block/hotel_lift_panel",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "dreamrift:block/hotel_lift_panel",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "dreamrift:block/hotel_lift_panel",
+   "y": 270
+  }
+ }
+}

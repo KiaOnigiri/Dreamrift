@@ -1,0 +1,308 @@
+"""What the hotel is made of: its colours, and how its woods, cloths, brass and paper are laid on a picture of 16 by 16. Used by hotel_tex.py and the
+others that draw for the hotel. Light falls from the upper left; steps of tone are even (tone.py); nothing is noise."""
+import math
+from PIL import Image
+from px import rgb, save, sprite
+from tone import tones, blend, step, at, lab, unlab, draw, Part, ball, rod, sheet, facets, fade, puff, glow, level, both, grain, M
+from stuff import nz, even, ranked, tidy, paint, shadow, _hash
+
+CLEAR = (0, 0, 0, 0)
+DYES = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black']
+# sixteen dyes as an old hotel would have them: deep, a little dusty, the shadows cool or red, the lights warm. Eleven tones each
+DYE = {
+    'white': tones('8a7a66', 'a89a84', 'c8bca6', 'e2d8c4', 'f2ebdc', 'fcf9f2', n=11),
+    'orange': tones('43180a', '6e300e', '9a5016', 'c07626', 'dc9c44', 'f0c47c', n=11),
+    'magenta': tones('2a0826', '4a1442', '6e2662', '924284', 'b468a4', 'd49ac6', n=11),
+    'light_blue': tones('22384e', '3a5a78', '567c9e', '7c9fc0', 'a6c2dc', 'd2e4f2', n=11),
+    'yellow': tones('4a300c', '745214', '9e7824', 'c49c40', 'deC070'.lower(), 'f4e2ac', n=11),
+    'lime': tones('22360e', '3c561c', '5a7a2e', '7e9e48', 'a6c072', 'd2e0a8', n=11),
+    'pink': tones('4e1c2a', '763646', '9e5668', 'c27c8a', 'dca6ac', 'f2d2d2', n=11),
+    'gray': tones('16181e', '282b32', '3e424a', '585d67', '787e89', 'a0a6af', n=11),
+    'light_gray': tones('48484c', '66666a', '868688', 'a6a6a6', 'c6c6c2', 'e6e6e0', n=11),
+    'cyan': tones('08262c', '104248', '1e6066', '368286', '62a4a2', '9ecac2', n=11),
+    'purple': tones('180a2c', '2c164c', '452a70', '624692', '886cb4', 'b69cd6', n=11),
+    'blue': tones('0a1230', '14204a', '213466', '345084', '5674a6', '8ca4cc', n=11),
+    'brown': tones('1c0e06', '34200f', '50341c', '70502e', '947248', 'bc9c72', n=11),
+    'green': tones('081c12', '123420', '205032', '366e4a', '5a9068', '92b896', n=11),
+    'red': tones('26040c', '460a14', '6a141e', '902630', 'b44444', 'd87c6c', n=11),
+    'black': tones('08070c', '13111a', '201e2a', '312f3d', '474556', '646274', n=11),
+}
+WOOD = {
+    'mahogany': tones('1e0806', '35110c', '501c14', '6c2c1e', '88402a', 'a45a3a', 'c47e56', n=11),
+    'walnut': tones('200f08', '381e10', '502e1a', '6c4226', '885a36', 'a6784e', 'c49a6e', n=11),
+    'cream': tones('8e7a5c', 'b09c7c', 'cebd9c', 'e2d5b8', 'f0e7d0', 'faf5e6', 'fffef8', n=11),
+    'navy': tones('0a0f20', '141c36', '1f2b4c', '2d3d64', '40547e', '5a719a', '8098bc', n=11),
+}
+BRASS = tones('3a1e08', '603a0e', '8a5c18', 'b48228', 'd6a83e', 'ecca66', 'fbe79c', 'fffadc', n=11)
+IRON = tones('0e0e14', '1c1d26', '2e3039', '44474f', '5e626b', '7e838c', 'a4a9b0', n=11)
+STEEL = tones('2e323c', '4a505c', '6a717e', '8e95a1', 'b0b6c0', 'd2d6dc', 'f4f6f8', n=11)
+LINEN = tones('8c8494', 'aca6b2', 'cac5cc', 'e0dcdf', 'f0edec', 'faf8f5', 'ffffff', n=11)
+MARBLE = tones('8a8490', 'a8a2aa', 'c2bdc2', 'd8d4d6', 'e8e5e4', 'f4f2ef', 'fffefa', n=11)
+PLASTER = tones('a0947e', 'b8ac94', 'ccc1aa', 'dcd3be', 'e9e2d0', 'f4efe2', 'fdfbf4', n=11)
+LEATHER = tones('1e0e06', '361b0c', '522c14', '704220', '8e5c30', 'ae7c48', 'cea26c', n=11)
+PAPER = tones('8a6a42', 'b09064', 'ceb488', 'e2cea6', 'f0e2c4', 'f9f1de', 'fffcf2', n=11)
+LEAF = tones('0a2010', '16381c', '27542a', '3e723a', '5e9250', '88b272', 'bcd49c', n=11)
+WARM = tones('6a2c0a', '9e5214', 'd08426', 'f0b248', 'fcd880', 'fef2c0', 'fffdf0', n=11)      # what a lamp throws
+EMBER = tones('3a0a04', '7a1c06', 'bc420c', 'ec7a1a', 'fcb03c', 'fede7c', 'fffbd8', n=11)
+VELVET = DYE['red']
+
+def new(w=16, h=16, c=CLEAR):
+    return Image.new('RGBA', (w, h), c)
+
+def tone(r, t):
+    """The t-th tone of a ramp of eleven; between two of them where t falls between."""
+    t = max(0.0, min(len(r) - 1, t))
+    return r[int(t)] if t == int(t) else blend(r[int(t)], r[min(len(r) - 1, int(t) + 1)], t - int(t))
+
+def put(img, x, y, c):
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((x, y), c)
+
+def field(img, x0, y0, w, h, r, f):
+    """Paints a rectangle of a picture: f(i, j) is the tone at i, j of it, kept to half tones."""
+    for j in range(h):
+        for i in range(w):
+            t = f(i, j)
+            if t is not None:
+                put(img, x0 + i, y0 + j, tone(r, round(t * 2) / 2))
+    return img
+
+def rows(img, x0, y0, art, pal):
+    """Lays a small picture of letters: pal gives a letter its colour, or a ramp and a tone."""
+    for j, row in enumerate(art.strip('\n').split('\n')):
+        for i, ch in enumerate(row):
+            if ch in '. ':
+                continue
+            c = pal[ch]
+            put(img, x0 + i, y0 + j, tone(*c) if len(c) == 2 else c)
+    return img
+
+def grain_at(x, y, seed, along='x', ln=5, amount=1.0):
+    """The run of polished wood: long quiet strokes, each line its own."""
+    a, b = (x, y) if along == 'x' else (y, x)
+    off = int(_hash(b, 3, seed) * 11)
+    n = ln + int(_hash(b, 4, seed) * 4)
+    k = _hash(((a + off) % 16) // n, b, seed + 1)
+    return (-amount if k < 0.26 else amount * 0.8 if k > 0.82 else 0.0)
+
+def wood_piece(img, x0, y0, w, h, r, base=5.0, along='x', seed=1, lit=(1.4, 0.8, -1.2, -0.8), amount=0.6):
+    """A worked piece of wood: grain along it, its upper and left edge in the light, its lower and right in shadow. lit: up, left, down, right."""
+    def f(i, j):
+        t = base + grain_at(i + x0, j + y0, seed, along, amount=amount)
+        t += lit[0] if j == 0 else 0.0
+        t += lit[1] if i == 0 and j > 0 else 0.0
+        t += lit[2] if j == h - 1 and h > 1 else 0.0
+        t += lit[3] if i == w - 1 and w > 1 and j < h - 1 else 0.0
+        return t
+    return field(img, x0, y0, w, h, r, f)
+
+def bead(img, x0, y0, n, r, across=True, tones_=(8, 5, 3)):
+    """A thin round moulding, as many pixels thick as there are tones."""
+    for k, t in enumerate(tones_):
+        for i in range(n):
+            put(img, x0 + (i if across else k), y0 + (k if across else i), tone(r, t))
+    return img
+
+def shade(img, x, y, w, h, by):
+    return shadow(img, x, y, w, h, by, (22, 10, 24, 255))
+
+def block(img, name):
+    save(img, f'block/hotel_{name}.png')
+def thing(img, name):
+    save(img, f'item/hotel_{name}.png')
+
+
+# ================================================================================================ things built of boxes
+# A piece of furniture is a list of boxes. Every face of every box gets a place of its own on the picture of the piece, at one pixel to a sixteenth of a
+# block, and is painted for the size it has: so no face is stretched, and each has its lit edge and its shaded one. Faces that are alike share their place.
+class Piece:
+    def __init__(s, name, size=64, seed=1, cutout=False):
+        s.name, s.size, s.seed, s.cutout = name, size, seed, cutout
+        s.img = new(size, size)
+        s.els, s.shelves, s.known, s.k = [], [], {}, 0
+        s.shift = (0, 0, 0)
+
+    def place(s, w, h):
+        """Finds room for w by h pixels: on the lowest shelf it fits, or on a new one."""
+        best = None
+        for sh in s.shelves:                                              # [y, height, next x]
+            if sh[1] >= h and sh[2] + w <= s.size and (best is None or sh[1] < best[1]):
+                best = sh
+        if best is None or best[1] > h + 3:
+            y = s.shelves[-1][0] + s.shelves[-1][1] if s.shelves else 0
+            if y + h <= s.size:
+                best = [y, h, 0]
+                s.shelves.append(best)
+            elif best is None:
+                raise SystemExit(f'{s.name}: no room for {w}x{h} on {s.size}')
+        x = best[2]
+        best[2] += w
+        return x, best[0]
+
+    def face(s, w, h, side, mat, over, seed):
+        W, H = int(math.ceil(w - 1e-6)), int(math.ceil(h - 1e-6))
+        key = (W, H, mat.key, side if side in ('up', 'down') else 'side', seed) if over is None and mat.key else None
+        if key and key in s.known:
+            x, y = s.known[key]
+        else:
+            x, y = s.place(W, H)
+            mat(s.img, x, y, W, H, side, seed)
+            if over:
+                over(s.img, x, y, W, H)
+            if key:
+                s.known[key] = (x, y)
+        k = 16.0 / s.size
+        r = lambda v: round(v * k, 4)
+        return [r(x), r(y), r(x + w), r(y + h)]
+
+    def box(s, a, b, mat, skip=(), over=None, turn=None, only=None, shade=True, seed=None, mats=None):
+        """a, b: corners. skip: faces nobody sees. over: side -> a painter that goes over the face. turn: (origin, axis, angle)."""
+        over, mats = over or {}, mats or {}
+        a = [a[i] + s.shift[i] for i in range(3)]; b = [b[i] + s.shift[i] for i in range(3)]
+        dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
+        faces = {}
+        for side in (only or ('north', 'south', 'east', 'west', 'up', 'down')):
+            w, h = sizes[side]
+            if side in skip or w <= 0 or h <= 0:
+                continue
+            m = mats.get(side, mat)
+            f = {'texture': '#t', 'uv': s.face(w, h, side, m, over.get(side), s.seed if seed is None else seed)}
+            if side == 'down' and a[1] == 0:
+                f['cullface'] = 'down'
+            if side == 'up' and b[1] == 16 and False:
+                f['cullface'] = 'up'
+            faces[side] = f
+        el = {'from': [round(v, 4) for v in a], 'to': [round(v, 4) for v in b], 'faces': faces}
+        if turn:
+            o = [turn[0][i] + s.shift[i] for i in range(3)]
+            el['rotation'] = {'origin': o, 'axis': turn[1], 'angle': turn[2]}
+        if not shade:
+            el['shade'] = False
+        s.els.append(el)
+        return s
+
+    def sheet(s, a, b, over, sides, turn=None, shade=True):
+        """A flat picture: cloth, leaves, a flame. over(img, x, y, w, h) paints it; both sides show the same."""
+        none = Mat(lambda *q: None, None)
+        a = [a[i] + s.shift[i] for i in range(3)]; b = [b[i] + s.shift[i] for i in range(3)]
+        dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        w, h = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}[sides[0]]
+        uv = s.face(w, h, sides[0], none, over, 0)
+        faces = {}
+        for i, side in enumerate(sides):
+            faces[side] = {'texture': '#t', 'uv': uv if i == 0 else [uv[2], uv[1], uv[0], uv[3]]}
+        el = {'from': [round(v, 4) for v in a], 'to': [round(v, 4) for v in b], 'faces': faces}
+        if turn:
+            el['rotation'] = {'origin': [turn[0][i] + s.shift[i] for i in range(3)], 'axis': turn[1], 'angle': turn[2]}
+            if len(turn) > 3:
+                el['rotation']['rescale'] = turn[3]
+        if not shade:
+            el['shade'] = False
+        s.els.append(el)
+        return s
+
+    def at(s, x, y, z):
+        s.shift = (x, y, z)
+        return s
+
+
+class Mat:
+    """What a face is made of: a painter (img, x, y, w, h, side, seed), and a name by which two faces are known to be alike."""
+    def __init__(s, f, key):
+        s.f, s.key = f, key
+
+    def __call__(s, *a):
+        s.f(*a)
+
+
+def m_wood(r, base=5.0, amount=0.6, along=None, name=None, cut=''):
+    """cut: where the piece goes on into its neighbour and has no edge: any of t, b, l, r."""
+    def f(img, x, y, w, h, side, seed):
+        way = along or ('x' if w >= h else 'y')
+        if side == 'up':
+            lit = (0.9, 0.6, -0.3, -0.3) if min(w, h) > 2 else (0.5, 0.0, 0.0, 0.0)
+            wood_piece(img, x, y, w, h, r, base + 1.0, way, seed + 3, lit, amount)
+        elif side == 'down':
+            wood_piece(img, x, y, w, h, r, base - 2.0, way, seed + 5, (0, 0, 0, 0), amount)
+        else:
+            lit = (1.5, 0.8, -1.2, -0.9) if w > 2 and h > 2 else (1.4, 0.5, -0.9, -0.5) if h > 1 else (0.8, 0.0, 0.0, 0.0)
+            if w == 1:
+                lit = (lit[0], 0.0, lit[2], 0.0)
+            lit = tuple(0.0 if c in cut else v for c, v in zip('tlbr', lit))
+            wood_piece(img, x, y, w, h, r, base, way, seed, lit, amount)
+    return Mat(f, ('wood', name or id(r), base, along, cut))
+
+
+def m_brass(base=6.0, r=None, name='brass'):
+    """Turned or cast: light runs down it a third of the way from its left."""
+    r = r or BRASS
+    def f(img, x, y, w, h, side, seed):
+        for j in range(h):
+            for i in range(w):
+                u = (i + 0.5) / w
+                t = base + (1.6 - abs(u - 0.32) * 4.2 if w > 2 else (0.8 if i == 0 else -0.8) if w == 2 else 0.0)
+                v = (j + 0.5) / h
+                t += (1.0 - v * 2.0) * (0.9 if h > 2 else 0.5)
+                if side == 'up':
+                    t = base + 1.8 - ((i + 0.5) / w + (j + 0.5) / h - 1.0) * 1.6
+                elif side == 'down':
+                    t = base - 2.5
+                elif j == h - 1 and h > 2:
+                    t -= 1.0
+                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+    return Mat(f, (name, base))
+
+
+def m_cloth(r, base=5.0, swell=1.0, name=None):
+    """Upholstery: full in the middle, going away at its edges; a quiet weave."""
+    def f(img, x, y, w, h, side, seed):
+        for j in range(h):
+            for i in range(w):
+                u, v = (i + 0.5) / w * 2 - 1, (j + 0.5) / h * 2 - 1
+                if side == 'up':
+                    t = base + 1.0 - (u * 0.35 + v * 0.35) * swell - (max(0.0, abs(u) - 0.72) + max(0.0, abs(v) - 0.72)) * 2.2 * swell
+                elif side == 'down':
+                    t = base - 2.4
+                else:
+                    t = base + 0.4 - v * 1.1 * swell - max(0.0, abs(u) - 0.7) * 2.6 * swell + (0.5 if j == 0 and h > 2 else 0.0) - (0.7 if j == h - 1 and h > 2 else 0.0)
+                k = _hash((x + i + (y + j) // 2) // 2, y + j, seed + 40)
+                t += -0.5 if k < 0.16 else 0.5 if k > 0.86 else 0.0
+                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+    return Mat(f, ('cloth', name or id(r), base, swell))
+
+
+def m_smooth(r, base=6.0, slope=1.0, edge=1.0, name=None):
+    """Anything smooth: enamel, marble, porcelain, painted iron."""
+    def f(img, x, y, w, h, side, seed):
+        for j in range(h):
+            for i in range(w):
+                u, v = (i + 0.5) / w, (j + 0.5) / h
+                if side == 'up':
+                    t = base + 1.2 - (u + v - 1.0) * 0.8 * slope
+                    if min(w, h) > 2 and (i == 0 or j == 0):
+                        t += 0.6 * edge
+                elif side == 'down':
+                    t = base - 2.2
+                else:
+                    t = base + (0.5 - v) * 2.0 * slope + (0.5 - u) * 1.0 * slope
+                    if h > 2:
+                        t += 1.0 * edge if j == 0 else -1.2 * edge if j == h - 1 else 0.0
+                    if w > 2:
+                        t += 0.5 * edge if i == 0 else -0.8 * edge if i == w - 1 else 0.0
+                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+    return Mat(f, ('smooth', name or id(r), base, slope, edge))
+
+
+def m_flat(r, t, name=None):
+    def f(img, x, y, w, h, side, seed):
+        for j in range(h):
+            for i in range(w):
+                put(img, x + i, y + j, tone(r, t))
+    return Mat(f, ('flat', name or id(r), t))
+
+
+def art(pal, *lines):
+    """An overlay of letters for a face, laid from its upper left corner."""
+    text = '\n'.join(lines)
+    return lambda img, x, y, w, h: rows(img, x, y, text, pal)

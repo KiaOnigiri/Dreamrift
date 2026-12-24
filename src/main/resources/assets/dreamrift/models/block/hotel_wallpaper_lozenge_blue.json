@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "dreamrift:block/hotel_wallpaper_lozenge_blue"
+ }
+}

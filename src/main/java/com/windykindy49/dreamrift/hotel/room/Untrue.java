@@ -220,8 +220,8 @@ public final class Untrue {
             if (p.isOnGround() && p.getY() < pos.getY() - 1.0) {
                 return true;
             }
-            // up onto it
-            Folds.by(p, pos.getX() + 0.5 - p.getX(), pos.getY() + 0.6 - p.getY(), pos.getZ() + 0.5 - p.getZ());
+            // up onto it, on the side of the chain where the ledge is
+            Folds.by(p, pos.getX() + 0.5 - p.getX(), pos.getY() + 0.6 - p.getY(), pos.getZ() + 0.92 - p.getZ());
             l.was = p.getPos();
             p.setVelocity(Vec3d.ZERO);
             p.velocityModified = true;

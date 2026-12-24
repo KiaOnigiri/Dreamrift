@@ -102,9 +102,9 @@ public final class DevSelfTest {
         }
         return best;
     }
-    static ServerWorld ow;
+    public static ServerWorld ow;
     static BlockPos bedHead, bedFoot, home;
-    static int Y;
+    public static int Y;
     private static float healthBefore;
     private static int vialBefore;
     private static int lastDiamonds;
@@ -146,12 +146,26 @@ public final class DevSelfTest {
         return best != null ? best : com.windykindy49.dreamrift.plane.PlaneField.nearestStream(i.x(), i.z(), 60);
     }
 
-    static void after(int ticks, Runnable run) {
+    /** The clock of the script stands still until this is so; a step that waits longer than it may has failed. */
+    private static BooleanSupplier hold;
+    private static String holdWhat = "";
+    private static int holdLeft, lag;
+
+    /** Lets the script wait for something that takes its own time, but no longer than so many ticks. */
+    public static void until(String what, int most, BooleanSupplier ready) {
+        after(1, () -> {
+            hold = ready;
+            holdWhat = what;
+            holdLeft = most;
+        });
+    }
+
+    public static void after(int ticks, Runnable run) {
         cursor += ticks;
         STEPS.add(new Step(cursor, run));
     }
 
-    static void check(String name, boolean ok) {
+    public static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
             Dreamrift.LOG.info("SELFTEST note: diamonds now " + lastDiamonds + " before '" + name + "' alive=" + p.isAlive() + " hp=" + p.getHealth());
@@ -165,7 +179,7 @@ public final class DevSelfTest {
         }
     }
 
-    static void check(String name, BooleanSupplier ok) {
+    public static void check(String name, BooleanSupplier ok) {
         boolean r;
         try {
             r = ok.getAsBoolean();
@@ -250,11 +264,11 @@ public final class DevSelfTest {
         return n;
     }
 
-    static void night() {
+    public static void night() {
         ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 24000L + 13000L);
     }
 
-    static void day() {
+    public static void day() {
         ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 24000L + 1000L);
     }
 
@@ -384,6 +398,12 @@ public final class DevSelfTest {
         bedHead = bedFoot.north();
 
         Dreamrift.LOG.info("SELFTEST note: world seed " + ow.getSeed());
+        // -Ddreamrift.selftest.only=h : the sittings of the hotel and nothing before them
+        if ("h".equals(System.getProperty("dreamrift.selftest.only"))) {
+            com.windykindy49.dreamrift.hotel.HotelTests.script(server);
+            after(10, () -> done = true);
+            return;
+        }
         after(1, () -> {
             try {
                 org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
@@ -953,6 +973,7 @@ public final class DevSelfTest {
         if (!skip.contains("7c")) {
             DevSelfTest7c.script(server);
         }
+        com.windykindy49.dreamrift.hotel.HotelTests.script(server);
         // ---- hourglass, shrine, book, leaving while asleep
         after(5, () -> {
             night();
@@ -1011,7 +1032,25 @@ public final class DevSelfTest {
         if (done) {
             return;
         }
-        int t = server.getTicks();
+        if (hold != null) {
+            boolean ready;
+            try {
+                ready = hold.getAsBoolean();
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("SELFTEST threw while waiting: " + holdWhat, e);
+                fail++;
+                ready = true;
+            }
+            if (!ready && --holdLeft > 0) {
+                lag++;
+                return;
+            }
+            if (!ready) {
+                check("it does not take for ever: " + holdWhat, false);
+            }
+            hold = null;
+        }
+        int t = server.getTicks() - lag;
         if (guard && p != null && !SleepManager.isAsleep(p)) {
             // the blow has landed: the test player must outlive the lesson
             guard = false;

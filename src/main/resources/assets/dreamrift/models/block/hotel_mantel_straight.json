@@ -1,0 +1,186 @@
+{
+ "parent": "minecraft:block/block",
+ "elements": [
+  {
+   "from": [
+    0,
+    12,
+    9
+   ],
+   "to": [
+    16,
+    14,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      13
+     ]
+    },
+    "down": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#t",
+     "uv": [
+      0,
+      0,
+      7,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#t",
+     "uv": [
+      0,
+      0,
+      7,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    10,
+    11
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#t",
+     "uv": [
+      0,
+      2,
+      5,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#t",
+     "uv": [
+      0,
+      2,
+      5,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    8,
+    13
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "up": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      9
+     ]
+    },
+    "down": {
+     "texture": "#t",
+     "uv": [
+      0,
+      6,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#t",
+     "uv": [
+      0,
+      4,
+      3,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#t",
+     "uv": [
+      0,
+      4,
+      3,
+      6
+     ]
+    }
+   }
+  }
+ ],
+ "textures": {
+  "t": "dreamrift:block/hotel_mantel",
+  "particle": "dreamrift:block/hotel_mantel"
+ }
+}

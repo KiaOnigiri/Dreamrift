@@ -1,0 +1,7 @@
+{
+ "parent": "dreamrift:block/hotel_table_lamp_lit",
+ "textures": {
+  "t": "dreamrift:block/hotel_table_lamp_lit_red",
+  "particle": "dreamrift:block/hotel_table_lamp_lit_red"
+ }
+}

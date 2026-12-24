@@ -1,0 +1,126 @@
+{
+ "parent": "minecraft:block/block",
+ "elements": [
+  {
+   "from": [
+    -4,
+    0,
+    8
+   ],
+   "to": [
+    20,
+    20,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      2.5
+     ]
+    },
+    "south": {
+     "texture": "#t",
+     "uv": [
+      3.0,
+      0.0,
+      0.0,
+      2.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    8,
+    0,
+    -4
+   ],
+   "to": [
+    8,
+    20,
+    20
+   ],
+   "faces": {
+    "west": {
+     "texture": "#t",
+     "uv": [
+      3.0,
+      0.0,
+      6.0,
+      2.5
+     ]
+    },
+    "east": {
+     "texture": "#t",
+     "uv": [
+      6.0,
+      0.0,
+      3.0,
+      2.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45,
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    -3,
+    0,
+    8
+   ],
+   "to": [
+    19,
+    18,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      6.0,
+      0.0,
+      8.75,
+      2.25
+     ]
+    },
+    "south": {
+     "texture": "#t",
+     "uv": [
+      8.75,
+      0.0,
+      6.0,
+      2.25
+     ]
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "t": "dreamrift:block/hotel_plant_upper",
+  "particle": "dreamrift:block/hotel_plant_upper"
+ }
+}

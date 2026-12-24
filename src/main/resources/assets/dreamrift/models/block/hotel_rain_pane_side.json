@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/template_glass_pane_side",
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "pane": "dreamrift:block/hotel_rain_pane",
+  "edge": "dreamrift:block/hotel_rain_pane_top"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/carpet",
+ "textures": {
+  "wool": "dreamrift:block/hotel_runner_green_edge"
+ }
+}
