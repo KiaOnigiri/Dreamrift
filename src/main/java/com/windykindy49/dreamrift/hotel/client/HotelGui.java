@@ -321,18 +321,21 @@ public final class HotelGui {
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
             fit(c, this.textRenderer, this.title, this.backgroundWidth / 2.0F, 7, 150, 0, GILT, true);
-            for (int i = 0; i < this.handler.offers.size(); i++) {
-                Text name = this.handler.offers.get(i).stack().getName();
-                List<OrderedText> lines = this.textRenderer.wrapLines(name, 72);
-                if (this.textRenderer.getWidth(name) <= 56 || lines.size() != 2) {
-                    fit(c, this.textRenderer, name, 12 + i * 52 + 24, 99, 50, 0, GILT, true);
-                    continue;
+            // the names are all written as small as the longest needs; one too long for its window goes on two rows
+            List<List<OrderedText>> names = new ArrayList<>();
+            float k = 0.75F;
+            for (HotelScreens.Offer o : this.handler.offers) {
+                List<OrderedText> lines = this.textRenderer.wrapLines(o.stack().getName(), 68);
+                names.add(lines);
+                for (OrderedText l : lines) {
+                    k = Math.min(k, 51.0F / this.textRenderer.getWidth(l));
                 }
-                // a long name goes on two rows and not smaller than one can read
-                for (int j = 0; j < 2; j++) {
-                    float k = Math.min(0.8F, 51.0F / this.textRenderer.getWidth(lines.get(j)));
+            }
+            for (int i = 0; i < names.size(); i++) {
+                List<OrderedText> lines = names.get(i);
+                for (int j = 0; j < lines.size(); j++) {
                     c.getMatrices().push();
-                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * k * 0.5F, 97.5F + j * 7.5F, 0.0F);
+                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * k * 0.5F, 101.0F + (j - (lines.size() - 1) * 0.5F) * 7.5F, 0.0F);
                     c.getMatrices().scale(k, k, 1.0F);
                     c.drawText(this.textRenderer, lines.get(j), 0, 0, GILT, true);
                     c.getMatrices().pop();
