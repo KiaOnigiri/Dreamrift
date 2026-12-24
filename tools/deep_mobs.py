@@ -560,6 +560,211 @@ def fallen_whale():
     f.save('entity/deep/fallen_whale.png'); glow.save('entity/deep/fallen_whale_glow.png')
 
 
+# ------------------------------------------------------------------ the diving bell
+def _each(f, base):
+    """The eight sides are one picture: of parts called limb<n>_base the first is painted."""
+    got = sorted(n for n in f.geo if n.startswith('limb') and n.split('.')[0].split('_', 1)[-1] == base)
+    d = got[0].split('_')[0]
+    return [n for n in got if n.split('_')[0] == d]
+
+
+@skin
+def bell():
+    f = Form.read(J % 'Bell')
+    glow = Skin(f.w, f.h); glow.boxes = f.boxes
+    f.ground = (-52.0, 28.0)
+    hull = Stuff(('2a1512', '4c2419', '743b26', '9c5a38', 'bd7f55', 'd8a77c', 'f0d0ac'), n=13, round=0.10, contrast=0.85, grain=(6.0, 0.07), rise=0.14, shade=0.36, lift=0.0)
+    brass = Stuff(('2e1d0c', '513710', '7a5a22', 'a37f36', 'c6a354', 'e4c981', 'f9eabc'), n=13, round=0.12, contrast=0.85, grain=(5.0, 0.05), rise=0.12, shade=0.36, lift=0.02)
+    iron = Stuff(('10151f', '1e2733', '313e4c', '485867', '637584', '8595a1', 'aab8c0'), n=11, round=0.12, contrast=0.85, grain=(4.0, 0.06), rise=0.06, shade=0.32, lift=0.0)
+    wood = Stuff(('1e0f0c', '361b14', '54301f', '74472c', '94623d', 'b48354'), n=11, round=0.08, contrast=0.7, grain=(4.0, 0.05), rise=0.04, shade=0.30, lift=0.08)
+    velvet = Stuff(('2a0a1c', '4a1230', '741e42', '9c3450', 'c25a68', 'e08c8c'), n=11, round=0.35, contrast=0.7, grain=(2.0, 0.04), rise=0.0, shade=0.18, lift=0.10)
+    lamp = Stuff(('c87a2e', 'f0b050', 'ffdc92', 'fff4d0', 'ffffff'), n=8, round=0.7, contrast=0.4, grain=None, rise=0.0, shade=0.0, lift=0.24, solid=False)
+    pane = Stuff(('6aa8b8', '9ad0d4', 'd0f0ec'), n=5, round=0.0, contrast=0.3, grain=None, rise=0.0, shade=0.0, alpha=40, solid=False)
+    E = lambda *names: [m for n in names for m in _each(f, n)]
+    made = {}
+    for stuff, names in ((iron, E('rim', 'skirt', 'weight', 'rib', 'ribbed', 'floor', 'ring', 'finger')), (hull, E('wall', 'dome', 'domed', 'crown')),
+                         (brass, E('sill', 'corner', 'cornes', 'head', 'cornice', 'post', 'band', 'strap', 'collar', 'dial', 'blade')), (wood, E('seat', 'locker', 'shelf')), (velvet, E('cushion')),
+                         (lamp, E('bulb')), (pane, E('glass')), (brass.but(lift=-0.10, contrast=0.7), E('pipe')),
+                         (iron, ['gland', 'stern', 'shoulder', 'claw', 'tong', 'axle', 'cheek', 'cheek.1', 'axle.1', 'shoulder.1', 'stern.1']),
+                         (brass, ['limb0_wheel', 'bracket', 'fork', 'fork.1', 'fork.2', 'lamp', 'lamp.1', 'lamp.2', 'hub', 'hub.1', 'pin', 'valve', 'valve.1', 'left_lever.1']), (iron.but(lift=0.16), ['left_lever']),
+                         (wood, ['board', 'board.1']), (lamp, ['lens'])):
+        for n in names:
+            f.stuff[n] = stuff; made[n] = stuff
+    f.paint()
+    P = lambda *names: [m for m in made if m.split('.')[0].split('_', 1)[-1] in names and m.startswith('limb')]
+
+    green, pale = rgb('4a8c7c'), rgb('86b8a0')
+
+    def patina(t):
+        """What water does to copper: green that runs down from under every ledge."""
+        if t.face in ('back', 'bottom'):
+            return None
+        a = noise3(np.array([[t.x + t.z * 0.6, t.y * 0.22, 0.0]]), 2.6, 5)[0]
+        b = noise3(np.array([[t.x, t.y, t.z]]), 5.0, 9)[0]
+        k = a * 0.62 + b * 0.5 - t.fy / max(4.0, t.fh) * 0.10
+        if k > 0.70:
+            return blend(f.px[t.u, t.v], green if k < 0.80 else pale, 0.34 if k < 0.76 else 0.50)
+    f.over(patina, P('wall', 'dome', 'domed', 'crown', 'skirt', 'cornice', 'head', 'sill', 'collar'))
+
+    def rivet(x, y, light=0.11):
+        o = f.px[x, y]
+        f.px[x, y] = moved(o, light); f.px[x, y + 1] = moved(f.px[x, y + 1], -0.09)
+
+    def row(part, face, y, step_, first=1, light=0.11):
+        fx, fy, fw, fh = f.faces(part)[face]
+        x = first
+        while x < fw:
+            rivet(fx + x, fy + y, light); x += step_
+
+    for part, face, y, st_, first in (('limb0_skirt', 'front', 1, 4, 1), ('limb0_wall', 'front', 1, 4, 2), ('limb0_wall', 'front', 6, 4, 2), ('limb0_head', 'front', 1, 4, 1), ('limb0_head', 'front', 4, 4, 1),
+                                      ('limb0_head', 'back', 1, 4, 1), ('limb0_dome', 'front', 1, 4, 2), ('limb0_domed', 'front', 1, 4, 1), ('limb0_band', 'front', 1, 4, 2), ('limb0_band.1', 'front', 1, 4, 2),
+                                      ('limb0_sill', 'back', 0, 5, 2)):
+        if y + 1 < f.faces(part)[face][3]:
+            row(part, face, y, st_, first)
+    for part, face in (('limb0_post', 'front'), ('limb0_post', 'back'), ('limb0_rib', 'front')):
+        fx, fy, fw, fh = f.faces(part)[face]
+        for y in range(2, fh - 2, 5):
+            rivet(fx + (1 if (y // 5) % 2 else fw - 2), fy + y)
+    for part in ('limb0_post.1', 'limb0_post.2', 'limb0_ribbed', 'limb0_strap'):
+        fx, fy, fw, fh = f.faces(part)['front']
+        for x, y in ((0, 0), (fw - 1, 0), (0, fh - 2), (fw - 1, fh - 2)):
+            rivet(fx + x, fy + y)
+
+    # the lamps within light what looks inwards
+    f.over(lambda t: 0.13 if t.face == 'back' else None, ['limb0_head', 'limb0_sill', 'limb0_post', 'limb0_cornice'])
+    # ---- within: boards about the walls, a ceiling painted as a night with stars of gold leaf
+    boards = tones('2a1610', '452519', '633a26', '835234', 'a37048', n=8)
+
+    def panel(t):
+        if t.face != 'back':
+            return None
+        k = t.fx % 5
+        n = noise3(np.array([[t.fx * 1.0, t.fy * 0.3, 3.0]]), 1.6, 4)[0]
+        if t.fy in (0, t.fh - 1):
+            return boards[5 if t.fy == 0 else 1]
+        return boards[1 if k == 0 else int(3 + n * 3 + (0.6 if k == 1 else 0))]
+    f.over(panel, ['limb0_wall'])
+    night = tones('0a1030', '101a48', '18285e', '243a78', n=6)
+    gold = [rgb('ffe9a8'), rgb('e0b45c'), rgb('94703a')]
+
+    def ceiling(t):
+        if t.face != 'bottom' and not (t.part in ('limb0_domed', 'limb0_crown') and t.face == 'back') and not (t.part == 'limb0_dome' and t.face == 'back'):
+            return None
+        n = noise3(np.array([[t.x, t.y, t.z]]), 5.0, 8)[0]
+        return night[int(1 + n * 4)]
+    f.over(ceiling, ['limb0_dome', 'limb0_domed', 'limb0_crown'])
+    for part, spots in (('limb0_dome', ((3, 5, 1), (9, 6, 0), (15, 4, 1), (18, 6, 0), (6, 3, 0))), ('limb0_domed', ((3, 3, 0), (8, 5, 1), (12, 3, 0), (5, 6, 0))), ('limb0_crown', ((3, 4, 1), (8, 6, 0)))):
+        fx, fy, fw, fh = f.faces(part)['bottom']
+        for x, y, big in spots:
+            if x < fw and y < fh:
+                f.px[fx + x, fy + y] = gold[0]
+                if big:
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        if 0 <= x + dx < fw and 0 <= y + dy < fh:
+                            f.px[fx + x + dx, fy + y + dy] = gold[1]
+
+    # ---- the floor: bars laid across, dark between them
+    def grate(t):
+        if t.face == 'top':
+            if t.fx in (0, t.fw - 1):
+                return 0.10
+            if t.fy % 4 == 0:
+                return 0.10
+            return None if t.fx % 3 == 0 else -0.24
+        if t.face == 'bottom':
+            return -0.10 if (t.fx // 2 + t.fy // 2) % 2 else None
+    f.over(grate, 'limb0_floor$')
+    # the pipe: seams and rings
+    f.over(lambda t: (0.12 if t.fy % 12 == 0 else -0.10 if t.fy % 12 == 1 else -0.06 if t.fx == t.fw - 1 else 0.05 if t.fx == 1 else None) if t.face not in ('top', 'bottom') else None, 'limb0_pipe$')
+    f.over(lambda t: (0.12 if t.fy == 0 else None) if t.face not in ('top', 'bottom') else None, P('collar'))
+
+    # ---- seats: a carved front, cushions with buttons and a braid
+    f.over(lambda t: (-0.14 if t.fx in (2, t.fw - 3) and 1 < t.fy < t.fh - 1 or t.fy in (2, t.fh - 2) and 2 <= t.fx <= t.fw - 3 else None) if t.face in ('front', 'back') else None, ['limb0_seat.1'])
+    f.over(lambda t: ((0.16 if (t.fx + t.fy) % 2 == 0 else -0.02) if t.face != 'top' and t.face != 'bottom' else -0.14 if t.fx % 4 == 2 and t.fy % 4 == 2 else 0.05 if t.fx % 4 == 1 and t.fy % 4 == 1 else None), P('cushion'))
+    d = _each(f, 'locker')[0]
+    f.over(lambda t: (-0.13 if t.fx in (1, t.fw - 2) or t.fy in (1, t.fh - 2) else 0.05 if t.fx == t.fw // 2 else None) if t.face in ('front', 'back') else None, [d])
+    fx, fy, fw, fh = f.faces(d)['back']
+    for dx, dy, c in ((6, 3, 'e4c981'), (7, 3, 'c6a354'), (6, 4, 'a37f36'), (7, 4, '7a5a22')):
+        f.px[fx + dx, fy + dy] = rgb(c)
+
+    # ---- the dials: what is outside and what is left
+    d = _each(f, 'dial')[0]
+    fx, fy, fw, fh = f.faces(d)['back']
+    face_, ink, red = tones('b8a888', 'd8ccac', 'f0e8d0', n=4), rgb('2a2420'), rgb('c0392b')
+    for y in range(fh):
+        for x in range(fw):
+            r = math.hypot(x - 4.5, y - 4.5)
+            if r < 3.7:
+                f.px[fx + x, fy + y] = face_[2 if x + y < 9 else 1]
+            elif r < 4.7:
+                f.px[fx + x, fy + y] = moved(f.px[fx + x, fy + y], 0.10 if x + y < 9 else -0.14)
+    for x, y in ((4, 1), (5, 1), (1, 4), (8, 4), (2, 2), (7, 2)):
+        f.px[fx + x, fy + y] = ink
+    for x, y in ((4, 5), (5, 4), (6, 3)):
+        f.px[fx + x, fy + y] = red
+    f.px[fx + 4, fy + 5] = ink
+    for x in range(1, 9):
+        for y in range(1, 9):
+            if math.hypot(x - 4.5, y - 4.5) < 3.7:
+                glow.px[fx + x, fy + y] = tuple(int(q * 0.34) for q in f.px[fx + x, fy + y][:3]) + (255,)
+
+    # ---- the board of the one who takes it down
+    f.over(lambda t: (-0.12 if t.fx % 5 == 0 else None) if t.face in ('front', 'back') else None, ['board'])
+    fx, fy, fw, fh = f.faces('board.1')['top']
+    for x in (2, 3, 12, 13):
+        for y in range(1, 5):
+            f.px[fx + x, fy + y] = rgb('140c0c') if x in (2, 13) else rgb('241410')
+    for x, y, c in ((7, 1, 'e4c981'), (8, 1, 'c6a354'), (7, 4, '3a6a8a'), (8, 4, 'c0392b')):
+        f.px[fx + x, fy + y] = rgb(c)
+    f.over(lambda t: 'clear' if t.face in ('top', 'bottom') and (t.fx in (0, 5) and t.fy in (0, 5) or t.fx in (1, 4) and t.fy in (2, 3) or t.fx in (2, 3) and t.fy in (1, 4)) and False else None, ['valve'])
+    red_ = tones('4a1014', '7c1e20', 'b23a30', 'dc6a4c', n=6)
+    for n in ('left_lever.1',):
+        for face in FACES:
+            x0, y0, fw, fh = f.faces(n)[face]
+            for y in range(fh):
+                for x in range(fw):
+                    f.px[x0 + x, y0 + y] = red_[max(0, min(5, 4 - y - x + (1 if face == 'top' else 0)))]
+
+    # ---- the wheels over it: grooved where the links run
+    f.over(lambda t: -0.18 if t.face not in ('left', 'right') and t.fx in (2, 3) else (0.10 if (t.fx - 2.5) ** 2 + (t.fy - 2.5) ** 2 < 2 else None), ['limb0_wheel'])
+    # ---- the lantern: a rim, a cross of wire over the glass, light
+    def lens(t):
+        r = math.hypot(t.fx - 4.5, t.fy - 4.5)
+        if t.face != 'front':
+            return 'clear'
+        c = lampr[max(0, min(5, int(5.4 - r * 0.75)))]
+        if t.fx in (4, 5) and r > 2.4 or t.fy in (4, 5) and r > 2.4:
+            c = blend(c, rgb('7a5a22'), 0.45)
+        glow.set(t.u, t.v, c)
+        return c
+    lampr = tones('d88a30', 'f6b850', 'ffdf8c', 'fff6cf', 'ffffff', n=6)
+    f.over(lens, ['lens'])
+    f.over(lambda t: (0.12 if t.fx in (0, t.fw - 1) or t.fy in (0, t.fh - 1) else None) if t.face in ('front', 'back') else 0.05 if t.fy == 0 else None, ['lamp.1'])
+    f.over(lambda t: (-0.16 if t.fx % 3 == 1 and 2 < t.fy < 8 else None) if t.face in ('left', 'right', 'top') else None, ['lamp'])
+    def bulb(t):
+        c = lampr[max(1, 5 - t.fy)] if t.face not in ('top', 'bottom') else lampr[2]
+        glow.set(t.u, t.v, c)
+        return c
+    f.over(bulb, P('bulb'))
+    # light of the bulbs on what is close to them
+    f.over(lambda t: (blend(f.px[t.u, t.v], rgb('ffc870'), max(0.0, 0.42 - abs(t.fy - 27) * 0.035)) if t.face not in ('top', 'bottom') and abs(t.fy - 27) < 11 else None), 'limb0_pipe$')
+    # ---- blades: bronze, worn bright at the edge
+    f.over(lambda t: 0.14 if t.face in ('front', 'back') and (t.fx == 0 or t.fy == 0) else None, P('blade'))
+    f.over(lambda t: (0.14 if t.fy == 0 else -0.10 if t.fy == t.fh - 1 else None) if t.face in ('front', 'back') else None, P('ring'))
+    f.over(lambda t: 0.16 if t.fy in (0, t.fh - 1) else -0.05, ['tong'])
+    # ---- the glass: nearly nothing, two slanting gleams
+    def glass(t):
+        if t.face not in ('front', 'back'):
+            return 'clear'
+        k = (t.fx + t.fy) % 29
+        if k in (3, 4, 5) or k == 8:
+            return rgb('e8fbff')[:3] + (64 if k != 8 else 44,)
+        edge = min(t.fx, t.fw - 1 - t.fx, t.fy, t.fh - 1 - t.fy)
+        return rgb('8cc8d4')[:3] + (70 if edge == 0 else 34 if edge == 1 else 18,)
+    f.over(glass, P('glass'))
+    f.save('entity/deep/bell.png'); glow.save('entity/deep/bell_glow.png')
+
+
 if __name__ == '__main__':
     want = sys.argv[1:]
     for n, g in SKINS.items():

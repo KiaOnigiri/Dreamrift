@@ -10,6 +10,7 @@ SPEC = {
     'ferrywoman': (M + 'FerrywomanModel', '-', ['deep/ferrywoman', 'deep/ferrywoman_glow'], ['knit:%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 24, 'false', 'false', 'false'), (4, 0, 24, 'false', 'false', 'false'), (8, 30, 10, 'true', 'false', 'false'), (13, -50, 0, 'true', 'false', 'false'),
               (20, 20, 5, 'true', 'true', 'false'), (30, 0, 20, 'false', 'false', 'true'), (34, 0, 20, 'false', 'false', 'true'))]),
     'fallen_whale': (M + 'FallenWhaleModel', '-', ['deep/fallen_whale', 'deep/fallen_whale_glow'], ['pose:0,0,0', 'pose:20,7,0', 'pose:40,31,1']),
+    'bell': (M + 'BellModel', '-', ['deep/bell', 'deep/bell_glow'], ['pose:0,0,0,0,0', 'pose:-1,1,0.3,0.6,0.5']),
     'bundle': (M + 'BundleModel', '-', ['deep/bundle'], []),
     'suit': (M + 'SuitModel', '-', ['../models/armor/deep_suit'], []),
 }
