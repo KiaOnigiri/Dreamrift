@@ -59,13 +59,9 @@ It **stays on its edge**: you are asleep, whatever is around you.''',
 
 Она **осталась на ребре**: ты спишь, что бы ни было вокруг.''')
 tx('''## If this is not for you
-Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: **/dreamrift waking off**.
-
-If you dislike a picture that comes apart and eyelids that close: the slider Distortion Effects at nought puts all of it out, config/dreamrift-waking.json one by one.''',
+Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: **/dreamrift waking off**.''',
    '''## Если это не для тебя
-Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Хозяин мира убирает всё целиком: **/dreamrift waking off**.
-
-Неприятно, когда картинка расползается и смыкаются веки? Ползунок «Эффекты укачивания» на нуле гасит это всё, config/dreamrift-waking.json по отдельности.''')
+Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Хозяин мира убирает всё целиком: **/dreamrift waking off**.''')
 
 # ================================================================ false mornings
 _wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознай ложное утро')
@@ -118,7 +114,10 @@ tx('''## Ways out
 After every way but the first the same morning is still before you.
 
 ## With others
-The others see you asleep and never come into your morning; everybody has their own. It does not give away what is not yours: of other people's chests only those are full in it that stand by your bed or that you have opened yourself, and the ore inside a hill is plain stone.''',
+The others see you asleep and never come into your morning; everybody has their own. It does not give away what is not yours: of other people's chests only those are full in it that stand by your bed or that you have opened yourself, and the ore inside a hill is plain stone.
+
+## If it is hard on the eyes
+The slider Distortion Effects at nought puts out the seams, the eyelids and the paling. One by one they are put out in config/dreamrift-waking.json.''',
    '''## Как уйти
 **Распознать**: картинка расходится по швам, и ты на одно утро дальше.
 **Лечь** там в любую кровать.
@@ -128,7 +127,10 @@ The others see you asleep and never come into your morning; everybody has their 
 После всего, кроме первого, то же утро ещё впереди.
 
 ## Если вы не одни
-Другие видят, что ты спишь, и в твоё утро не попадают: у каждого оно своё. Чужого оно не выдаёт: из чужих сундуков полны в нём только те, что стоят у твоей кровати или которые ты открывал сам, а руда внутри горы там простой камень.''')
+Другие видят, что ты спишь, и в твоё утро не попадают: у каждого оно своё. Чужого оно не выдаёт: из чужих сундуков полны в нём только те, что стоят у твоей кровати или которые ты открывал сам, а руда внутри горы там простой камень.
+
+## Если рябит в глазах
+Ползунок игры «Эффекты укачивания» на нуле гасит швы, веки и бледность. По отдельности их выключают в файле config/dreamrift-waking.json.''')
 
 # ================================================================ the first
 _wch('plain', mc('oak_door'), 'A Plain Morning', 'Обычное утро', 'Wake with the coin under your pillow', 'Проснись, когда монета под подушкой')
@@ -299,13 +301,13 @@ Two of one kind, two doors or two windows, hardly ever come together.
 
 # ================================================================ the five checks
 _wch('checks', mc('lever'), 'Five Checks', 'Пять проверок', 'See through a false morning', 'Распознай ложное утро')
-tx('''Whether you are asleep you can find out for yourself, in **every** dream. Awake a thing is just what it is.
+tx('''Five ways to find out that you are asleep, in **every** dream. Awake a thing is just what it is.
 
 **Read twice.** Read a sign or a signed book, look away, and read it again: the words are others.
-**A clock twice.** Look at a clock in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
+**A clock twice.** Look at one in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
 **A lever.** Throw it there and back with a flame near by: the light does as it likes.
 **A leap.** Leap on the spot, twice: at the top you hang.
-**Your hands.** Crouch with nothing in them and look down: there are six fingers, or they are somebody else's.''',
+**Your hands.** Crouch with nothing in them and look down: six fingers, or somebody else's hands.''',
    '''Спишь ты или нет, можно выяснить самому, в **любом** сне. Наяву вещь просто такая, какая есть.
 
 **Прочитать дважды.** Прочти табличку или подписанную книгу, отвернись и прочти снова: слова другие.
@@ -314,7 +316,7 @@ tx('''Whether you are asleep you can find out for yourself, in **every** dream. 
 **Прыжок.** Подпрыгни на месте два раза: наверху повисаешь.
 **Руки.** Присядь с пустыми руками и посмотри вниз: пальцев шесть, или руки чужие.''')
 tx('''## How they are learnt
-Make a check on purpose in a **false morning**. One is learnt in a morning, no more. Each that you have learnt is worth one lucid moment every night ([[waking_lucid]]).
+Make a check on purpose in a **false morning**: one is learnt in a morning, no more. Each is worth one lucid moment a night ([[waking_lucid]]).
 
 ~ The sixth finger is mine. I hold the page with it.''',
    '''## Как их выучить

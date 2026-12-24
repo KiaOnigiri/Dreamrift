@@ -269,6 +269,7 @@ public final class DevWakingShots {
                 case "path" -> path();
                 case "odd" -> odd(List.of(g.substring(4).split("\\+")));
                 case "hands" -> hands();
+                case "signs" -> signs(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("chase", "darkness", "doors", "falling", "silence", "lateness", "double", "mire", "familiar"));
                 case "yesterday" -> yesterday();
                 case "dayoff" -> dayOff();
                 case "inside" -> inside();
@@ -844,6 +845,56 @@ public final class DevWakingShots {
         step("further on", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, 60.0), null, 0, 6, "deeds_tab_above");
         step("and below", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, -120.0), null, 0, 6, "deeds_tab_below");
         step("shut", c -> c.setScreen(null), null, 0, 4, null);
+    }
+
+    /** The lucid moment in every kind of nightmare: over what settles it hangs a sign. */
+    private static void signs(List<String> fears) {
+        for (String fear : fears) {
+            server("night", 4, p -> p.getServer().getOverworld().setTimeOfDay(p.getServer().getOverworld().getTimeOfDay() / 24000L * 24000L + 14000L));
+            server("into a nightmare of " + fear, 2, p -> {
+                Dreamer d = d(p);
+                if (SleepManager.isAsleep(p)) {
+                    SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+                }
+                p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+                p.getAbilities().flying = false;
+                p.clearStatusEffects();
+                p.setHealth(20.0F);
+                p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 100000, 4, false, false));
+                p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 100000, 0, false, false));
+                if (d.count(MidnightItems.WINS) < 1) {
+                    d.bump(MidnightItems.WINS, 1);
+                }
+                for (String check : Checks.FIVE) {
+                    WakingData.add(d, "checks", check);
+                }
+                d.badDream = true;
+                d.badRule = fear;
+                d.awakened = true;
+                p.teleport(p.getServer().getOverworld(), home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
+                SleepManager.fallAsleep(p, false);
+            });
+            settled(40);
+            server("the moment", 12, p -> Lucid.ask(p));
+            for (int k = 0; k < 2; k++) {
+                int n = k;
+                step("looks at the sign", c -> {
+                    List<Vec3d> marks = com.windykindy49.dreamrift.waking.client.LucidView.marks();
+                    say(fear + ": signs " + marks.size());
+                    if (n < marks.size()) {
+                        c.player.setYaw(Way.yaw(c.player.getEyePos(), marks.get(n)));
+                        c.player.setPitch(Way.pitch(c.player.getEyePos(), marks.get(n)));
+                    } else {
+                        skip = true;
+                    }
+                }, null, 0, 4, "sign_" + fear + (k == 0 ? "" : "_second"));
+            }
+        }
+        server("awake", 5, p -> {
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+            p.clearStatusEffects();
+        });
+        settled(10);
     }
 
     private static void hands() {

@@ -116,6 +116,15 @@ public final class LucidView {
         return remains > 0 && !(e instanceof PlayerEntity) && e.squaredDistanceTo(middle) <= reach * reach && !e.getType().isIn(Lucid.NOT_HELD) && !(e.getControllingPassenger() instanceof PlayerEntity);
     }
 
+    /** For whoever stages pictures: where the signs hang. */
+    public static List<Vec3d> marks() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return MARKS.stream().map(s -> {
+            Entity e = s.whom < 0 || client.world == null ? null : client.world.getEntityById(s.whom);
+            return e == null ? s.at : e.getPos().add(0.0, e.getHeight() + 0.7, 0.0);
+        }).toList();
+    }
+
     private static void signs(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (MARKS.isEmpty() || client.world == null || context.matrixStack() == null) {

@@ -224,15 +224,19 @@ public final class Hindrance {
             t.he.step(then.at, 0.5F);
         }
         if (now % 10 == 0) {
+            // he stoops once for all that lies there: what lay beside the first thing would be behind him by the time he has straightened up
+            Vec3d at = null;
             for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class, t.he.getBoundingBox().expand(REACH, 1.6, REACH), i -> lost(world, i, p))) {
                 if (keep(d, item.getStack())) {
-                    t.he.crouch(true);
-                    t.he.swing();
-                    t.stoops = 16;
-                    world.playSound(null, item.getX(), item.getY(), item.getZ(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.25F, 1.3F);
+                    at = item.getPos();
                     item.discard();
-                    break;
                 }
+            }
+            if (at != null) {
+                t.he.crouch(true);
+                t.he.swing();
+                t.stoops = 16;
+                world.playSound(null, at.x, at.y, at.z, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.25F, 1.3F);
             }
         }
     }
