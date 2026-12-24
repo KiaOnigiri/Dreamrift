@@ -3,6 +3,7 @@ def bed_words():
     I, B, E, S = f'item.{M}.bed_', f'block.{M}.bed_', f'entity.{M}.bed_', f'message.{M}.bed.'
     t(f'screen.{M}.book.apart', 'Beside the way', 'В стороне от пути')
     t(f'itemGroup.{M}.bed', 'Dreamrift: Under the Bed', 'Разлом снов: под кроватью')
+    t(f'tag.item.{M}.bed_bricks', 'Toy bricks', 'Кубики конструктора')
     t(f'viewer.{M}.bed_pincushion', 'Lay the toy on the pincushion, then give it what it wants: part by part, or all at once with an empty hand.',
       'Положи игрушку на игольницу и отдай, чего ей не хватает: по одной вещи или всё сразу пустой рукой.')
 
