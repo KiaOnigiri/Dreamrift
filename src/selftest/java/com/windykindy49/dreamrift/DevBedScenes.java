@@ -236,6 +236,81 @@ final class DevBedScenes {
                 viewer.setStackInHand(Hand.MAIN_HAND, leaf);
                 Dreamrift.LOG.info("GALLERY picture " + leaf.useOnBlock(new net.minecraft.item.ItemUsageContext(viewer, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(o), d, o, false))));
             }
+            case "said" -> {
+                // what the chapter says to one, brought about by the thing itself: said <what>
+                viewer.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+                com.windykindy49.dreamrift.bed.night.NightRun run = Rooms.run(viewer);
+                String what = w[2];
+                BlockPos here = viewer.getBlockPos();
+                viewer.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+                switch (what) {
+                    case "captain" -> world.getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.CaptainEntity.class, new net.minecraft.util.math.Box(here).expand(300.0), e -> true).stream().findFirst()
+                        .ifPresentOrElse(c -> c.interact(viewer, Hand.MAIN_HAND), () -> Dreamrift.LOG.warn("GALLERY no captain here"));
+                    case "train" -> world.getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.TrainEntity.class, new net.minecraft.util.math.Box(here).expand(300.0), e -> e.car() == 0).stream().findFirst()
+                        .ifPresentOrElse(c -> c.interact(viewer, Hand.MAIN_HAND), () -> Dreamrift.LOG.warn("GALLERY no train here"));
+                    case "bucket" -> {
+                        run.record().putInt("bucket_night", run.count());
+                        run.record().putInt("bucket", com.windykindy49.dreamrift.bed.block.BedThings.HANDFULS);
+                        Registries.BLOCK.get(new Identifier(Dreamrift.ID, "bed_bucket")).getDefaultState().onUse(world, viewer, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(here), Direction.UP, here, false));
+                    }
+                    case "rest" -> run.rest(viewer, here);
+                    case "box" -> {
+                        com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
+                        d.memory.putLong("bed_sent_sleep", d.sleepStart);
+                        d.memory.putInt("bed_sent", com.windykindy49.dreamrift.bed.Gifts.A_NIGHT);
+                        com.windykindy49.dreamrift.bed.Gifts.mayLay(viewer, new ItemStack(BedItems.BUTTON));
+                    }
+                    case "soldier" -> {
+                        List<com.windykindy49.dreamrift.bed.entity.SoldierEntity> mine = world.getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.SoldierEntity.class, new net.minecraft.util.math.Box(here).expand(12.0),
+                            e -> viewer.getUuid().equals(e.ownerId()));
+                        com.windykindy49.dreamrift.bed.entity.SoldierEntity s = mine.isEmpty() ? new com.windykindy49.dreamrift.bed.entity.SoldierEntity(BedEntities.SOLDIER, world) : mine.get(0);
+                        if (mine.isEmpty()) {
+                            Vec3d at = viewer.getPos().add(viewer.getRotationVec(1.0F).multiply(3.0, 0.0, 3.0));
+                            s.of(viewer);
+                            s.refreshPositionAndAngles(at.x, viewer.getY(), at.z, viewer.getYaw() + 180.0F, 0.0F);
+                            world.spawnEntity(s);
+                            made.add(s);
+                        }
+                        s.interact(viewer, Hand.MAIN_HAND);
+                    }
+                    case "bundle", "parcel" -> {
+                        com.windykindy49.dreamrift.bed.entity.BundleEntity b = new com.windykindy49.dreamrift.bed.entity.BundleEntity(BedEntities.BUNDLE, world);
+                        b.of(List.of(new ItemStack(BedItems.BUTTON)), java.util.UUID.nameUUIDFromBytes("somebody".getBytes()), what.equals("parcel"));
+                        b.refreshPositionAndAngles(viewer.getX(), viewer.getY(), viewer.getZ(), 0.0F, 0.0F);
+                        b.interact(viewer, Hand.MAIN_HAND);
+                    }
+                    case "blanket" -> {
+                        // a blanket for pegs that have one already: the nearest one that stands here
+                        for (BlockPos q : BlockPos.iterateOutwards(here, 8, 3, 8)) {
+                            if (world.getBlockState(q).isOf(Fort.PEG)) {
+                                ItemStack b = new ItemStack(BedItems.BLANKET);
+                                viewer.setStackInHand(Hand.MAIN_HAND, b);
+                                b.useOnBlock(new net.minecraft.item.ItemUsageContext(viewer, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(q), Direction.NORTH, q.toImmutable(), false)));
+                                break;
+                            }
+                        }
+                    }
+                    case "tent" -> {
+                        ItemStack b = new ItemStack(BedItems.TRAVEL_FORT);
+                        viewer.setStackInHand(Hand.MAIN_HAND, b);
+                        b.useOnBlock(new net.minecraft.item.ItemUsageContext(viewer, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(here), Direction.DOWN, here, false)));
+                    }
+                    case "friend", "wet" -> {
+                        ItemStack leaf = DrawingItem.of(somebody(5), "Коля");
+                        if (what.equals("wet")) {
+                            leaf.getOrCreateNbt().putLong("washed", run != null ? run.count() : -1L - world.getTimeOfDay() / 24000L);
+                        }
+                        viewer.setStackInHand(Hand.MAIN_HAND, leaf);
+                        leaf.useOnBlock(new net.minecraft.item.ItemUsageContext(viewer, Hand.MAIN_HAND, new BlockHitResult(viewer.getPos().add(viewer.getRotationVec(1.0F).multiply(3.0, 0.0, 3.0)), Direction.UP, here.down(), false)));
+                        world.getEntitiesByType(BedEntities.FRIEND, e -> true).forEach(made::add);
+                    }
+                    // the rest as it stands in the word list: said key <what> [numbers]
+                    case "key" -> viewer.sendMessage(net.minecraft.text.Text.translatable(w[3], (Object[])java.util.Arrays.copyOfRange(w, 4, w.length)), true);
+                    default -> throw new IllegalArgumentException(what);
+                }
+                viewer.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+                return 6;
+            }
             default -> throw new IllegalArgumentException(name);
         }
         return 20;
