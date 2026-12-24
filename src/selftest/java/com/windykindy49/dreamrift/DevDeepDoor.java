@@ -64,7 +64,19 @@ public final class DevDeepDoor {
         return "deep".equals(System.getProperty("dreamrift.selftest"));
     }
 
+    private static net.minecraft.nbt.NbtList pockets;
+    private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
+
     static void script(MinecraftServer server, Set<String> skip) {
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4").anyMatch(s -> !skip.contains(s));
+        if (any && !only()) {
+            // among the sittings of the mod itself these leave everything of the player's as they found it
+            after(5, () -> {
+                awake();
+                pockets = player().getInventory().writeNbt(new net.minecraft.nbt.NbtList());
+                lived = new java.util.HashMap<>(com.windykindy49.dreamrift.core.DreamerState.of(player()).places);
+            });
+        }
         if (!skip.contains("d1")) {
             com.windykindy49.dreamrift.deep.DevDeep1.script(server);
         }
@@ -76,6 +88,23 @@ public final class DevDeepDoor {
         }
         if (!skip.contains("d4")) {
             com.windykindy49.dreamrift.deep.DevDeep4.script(server);
+        }
+        if (any && !only()) {
+            after(5, () -> {
+                awake();
+                player().clearStatusEffects();
+                player().getInventory().clear();
+                player().getInventory().readNbt(pockets);
+                var places = com.windykindy49.dreamrift.core.DreamerState.of(player()).places;
+                places.clear();
+                places.putAll(lived);
+            });
+        }
+    }
+
+    private static void awake() {
+        if (com.windykindy49.dreamrift.core.SleepManager.isAsleep(player())) {
+            com.windykindy49.dreamrift.core.SleepManager.wake(player(), com.windykindy49.dreamrift.core.SleepManager.Wake.WOKEN, 0.0F, null);
         }
     }
 

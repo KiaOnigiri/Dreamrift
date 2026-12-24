@@ -273,6 +273,7 @@ public final class DevDeep3 {
             }
             p.teleport(ow, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.0F, 0.0F);
             p.setOnGround(true);
+            me.places.clear();
             for (int i = 0; i < 60; i++) {
                 Visits.mark(p, me, 0L);
             }
@@ -281,6 +282,7 @@ public final class DevDeep3 {
             }
             p.teleport(ow, 0.5, DevDeepDoor.ground(), 0.5, 0.0F, 0.0F);
             sleep(p);
+            Ocean.forget(p.getUuid());
             Deep.arrive(p);
             ocean = Ocean.at(p.getX());
             awake(9);
@@ -513,6 +515,7 @@ public final class DevDeep3 {
         for (int i = 0; i < 120; i++) {
             // they are about the whale all the while, as they would be with nobody there to drive them off
             after(40, () -> {
+                d().memory = d().most();
                 if (Integer.bitCount(ocean.tufts) == 5) {
                     for (TailorFishEntity fish : deep.getEntitiesByClass(TailorFishEntity.class, new Box(ocean.x() - 200, 0, ocean.z() - 200, ocean.x() + 200, 180, ocean.z() + 200), e -> true)) {
                         fish.setPosition(ocean.x() + DeepBuild.WHALE_X + 1.5, DeepField.GROUND[2] + 9.0, ocean.z() + DeepBuild.WHALE_Z + 1.5);

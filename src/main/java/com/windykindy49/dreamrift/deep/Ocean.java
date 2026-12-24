@@ -211,6 +211,15 @@ public final class Ocean {
         }
     }
 
+    /** For the checks: whoever had an ocean comes to a new one the next time, as if for the first; the old one lies where it lay, and is nobody's. */
+    public static void forget(UUID owner) {
+        Ocean had = ofOwner(owner);
+        if (had != null) {
+            ALL.put(had.index, new Ocean(had.index, new UUID(0L, had.index), had.name, had.seed, had.places));
+            dirty();
+        }
+    }
+
     /** For the checks: an ocean without a player behind it. */
     public static Ocean bare(int index, long seed, List<NbtCompound> places) {
         return new Ocean(index, new UUID(0L, index), "bare", seed, places);

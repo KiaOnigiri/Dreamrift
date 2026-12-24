@@ -372,20 +372,35 @@ public final class DevDeep2 {
                 note("dug " + was + " there is now " + deep.getBlockState(g));
                 return dug && deep.getBlockState(g).isAir() && Deep.wet(deep, g);
             });
+            // a place for one, with a place for another near enough to be led to
             dome = null;
+            other = null;
             String[] why = {""};
             for (int r = 40; r < 110 && dome == null; r += 4) {
                 for (int a = 0; a < 24 && dome == null; a++) {
-                    int dx = (int)(Math.cos(a * Math.PI / 12.0) * r), dz = (int)(Math.sin(a * Math.PI / 12.0) * r);
-                    int[] at = DeepField.ground(ocean.seed, 0, dx, dz);
-                    if (at == null || !deep.isChunkLoaded(ocean.x() + dx >> 4, ocean.z() + dz >> 4)) {
+                    BlockPos b = floor((int)(Math.cos(a * Math.PI / 12.0) * r), (int)(Math.sin(a * Math.PI / 12.0) * r));
+                    if (b == null) {
                         continue;
                     }
-                    BlockPos b = new BlockPos(ocean.x() + dx, at[0] + 1, ocean.z() + dz);
                     p.setPosition(b.getX() + 7.5, b.getY(), b.getZ() + 0.5);
                     why[0] = Domes.raise(p, b);
-                    dome = why[0] == null ? b : null;
+                    if (why[0] != null) {
+                        continue;
+                    }
+                    Domes.finish();
+                    other = second(b);
+                    if (other != null) {
+                        dome = b;
+                    }
+                    p.setSneaking(true);
+                    Domes.touch(p, b.up(3));
+                    p.setSneaking(false);
                 }
+            }
+            p.getInventory().clear();
+            if (dome != null) {
+                p.setPosition(dome.getX() + 7.5, dome.getY(), dome.getZ() + 0.5);
+                why[0] = Domes.raise(p, dome);
             }
             note("a dome at " + dome + " " + why[0]);
             check("on the bottom a dome opens", () -> dome != null);
@@ -398,8 +413,11 @@ public final class DevDeep2 {
             });
             check("in one's own dome one builds, outside it one does not, and its glass is not to be broken", () -> {
                 boolean in = sets(dome.add(2, -1, 0), Direction.UP, new ItemStack(Blocks.OAK_PLANKS)) && deep.getBlockState(dome.east(2)).isOf(Blocks.OAK_PLANKS);
-                BlockPos out = dome.west(8);
-                out = new BlockPos(out.getX(), DeepField.ground(ocean.seed, 0, out.getX() - ocean.x(), out.getZ() - ocean.z())[0], out.getZ());
+                BlockPos out = null;
+                for (Direction way : Direction.Type.HORIZONTAL) {
+                    BlockPos b = dome.offset(way, 8);
+                    out = out == null && floor(b.getX() - ocean.x(), b.getZ() - ocean.z()) != null ? floor(b.getX() - ocean.x(), b.getZ() - ocean.z()).down() : out;
+                }
                 deep.setBlockState(out.up(), Blocks.AIR.getDefaultState());
                 boolean no = !sets(out, Direction.UP, new ItemStack(Blocks.OAK_PLANKS)) && !deep.getBlockState(out.up()).isOf(Blocks.OAK_PLANKS);
                 boolean glass = !p.interactionManager.tryBreakBlock(dome.west(5)) && deep.getBlockState(dome.west(5)).isSolid();
@@ -414,19 +432,9 @@ public final class DevDeep2 {
             });
             check("one's own planks can be taken away again, and air is left there", () -> p.interactionManager.tryBreakBlock(dome.east(2)) && deep.getBlockState(dome.east(2)).isOf(Blocks.CAVE_AIR));
             // ---- another one, and a passage
-            other = null;
-            for (int r = 13; r < 28 && other == null; r++) {
-                for (int a = 0; a < 32 && other == null; a++) {
-                    int x = dome.getX() + (int)Math.round(Math.cos(a * Math.PI / 16.0) * r), z = dome.getZ() + (int)Math.round(Math.sin(a * Math.PI / 16.0) * r);
-                    int[] at = DeepField.ground(ocean.seed, 0, x - ocean.x(), z - ocean.z());
-                    if (at == null || !deep.isChunkLoaded(x >> 4, z >> 4) || Math.abs(at[0] + 1 - dome.getY()) > r / 4) {
-                        continue;
-                    }
-                    p.setPosition(x + 0.5, at[0] + 1, z + 7.5);
-                    String no = Domes.raise(p, new BlockPos(x, at[0] + 1, z));
-                    other = no == null ? new BlockPos(x, at[0] + 1, z) : null;
-                }
-            }
+            p.setPosition(other.getX() + 0.5, other.getY(), other.getZ() + 7.5);
+            String no = Domes.raise(p, other);
+            note("the second: " + no);
             note("another at " + other);
             check("another one stands some way off", () -> other != null && ocean.domes.size() == 2);
         });
@@ -619,6 +627,39 @@ public final class DevDeep2 {
             n += deep.getBlockState(b).isOf(DeepThings.GLOW) ? 1 : 0;
         }
         return n;
+    }
+
+    /** The place over the ground of the first layer there, if there is ground and it is awake. */
+    private static BlockPos floor(int dx, int dz) {
+        int[] at = DeepField.ground(ocean.seed, 0, dx, dz);
+        return at == null || !deep.isChunkLoaded(ocean.x() + dx >> 4, ocean.z() + dz >> 4) ? null : new BlockPos(ocean.x() + dx, at[0] + 1, ocean.z() + dz);
+    }
+
+    /** Where a second dome would stand that a passage from the first reaches: tried, and folded up again. */
+    private static BlockPos second(BlockPos first) {
+        for (int r = 13; r < 27; r += 2) {
+            for (int a = 0; a < 24; a++) {
+                BlockPos b = floor(first.getX() - ocean.x() + (int)Math.round(Math.cos(a * Math.PI / 12.0) * r), first.getZ() - ocean.z() + (int)Math.round(Math.sin(a * Math.PI / 12.0) * r));
+                if (b == null || Math.abs(b.getY() - first.getY()) > r / 4) {
+                    continue;
+                }
+                p.setPosition(b.getX() + 0.5, b.getY(), b.getZ() + 7.5);
+                if (Domes.raise(p, b) == null) {
+                    Domes.finish();
+                    Vec3d way = Vec3d.of(b.subtract(first)).normalize();
+                    p.refreshPositionAndAngles(first.getX() + 0.5, first.getY(), first.getZ() + 0.5, (float)Math.toDegrees(Math.atan2(-way.x, way.z)), 0.0F);
+                    p.setHeadYaw(p.getYaw());
+                    boolean led = Domes.lead(p, first.up(3)) == null;
+                    p.setSneaking(true);
+                    Domes.touch(p, b.up(3));
+                    p.setSneaking(false);
+                    if (led) {
+                        return b;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private static BlockPos ground(int dx, int dz) {
