@@ -469,7 +469,6 @@ def wheel(spin):
             if c:
                 px[x, y] = c
     return img
-BLOCKS['spinning_wheel_wheel'] = wheel(False); BLOCKS['spinning_wheel_wheel_spin'] = wheel(True)
 
 def glass(on):
     img = Image.new('RGBA', (16, 16), T)
@@ -487,12 +486,11 @@ def glass(on):
             else:
                 px[x, y] = rgb('dff3f5', 70)
     return img
-BLOCKS['still_glass'] = glass(False); BLOCKS['still_glass_on'] = glass(True)
+BLOCKS['still_glass'] = glass(False)
 flask = Image.new('RGBA', (16, 16), T)
 for y in range(16):
     for x in range(16):
         flask.putpixel((x, y), rgb('cfe3ea', 235) if x in (0, 15) or y in (0, 15) else (PAL['b'] if y > 8 else rgb('dff3f5', 80)))
-BLOCKS['still_flask'] = flask
 
 def moon_water():
     img = Image.new('RGBA', (16, 16))
@@ -561,7 +559,6 @@ def mobile_ring():
             elif 2.6 <= r <= 3.4:
                 px[x, y] = rgb('e9defa', 200)
     return img
-BLOCKS['mobile_ring'] = mobile_ring()
 def charms(lit):
     g, h = ('A', 'B') if lit else ('b', 'c')
     rows = '''
@@ -583,7 +580,6 @@ def charms(lit):
 ................
 '''.replace('G', g).replace('H', h)
     return sprite(rows, 'charms')
-BLOCKS['mobile_charms'] = charms(False); BLOCKS['mobile_charms_lit'] = charms(True)
 
 def incense(lit):
     img = surface(16, 16, 41, [rgb('3d5a35'), rgb('5d7a4a'), rgb('7a9a5e')], scale=4, steps=3)

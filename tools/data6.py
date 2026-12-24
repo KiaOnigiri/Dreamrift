@@ -22,24 +22,26 @@ def _sides(tex, u0, v0, u1, v1):
     return {d: face(tex, [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west')}
 foot = _sides('#s', 3, 13, 13, 16); foot.update({'down': face('#t', [3, 3, 13, 13])})
 dish = _sides('#s', 1, 11, 15, 13); dish.update({'down': face('#t', [1, 1, 15, 15]), 'up': face('#i', [1, 1, 15, 15])})
-def wall(a, b):
-    f = _sides('#s', 1, 7, 15, 11)
-    f.update({'up': face('#t', [a[0], a[2], b[0], b[2]])})
-    return box(a, b, f)
-model('offering_bowl', BW, [box([3, 0, 3], [13, 3, 13], foot), box([1, 3, 1], [15, 5, 15], dish), wall([1, 5, 1], [15, 9, 3]), wall([1, 5, 13], [15, 9, 15]),
-                            wall([1, 5, 3], [3, 9, 13]), wall([13, 5, 3], [15, 9, 13])])
+def wall(a, b, sides):
+    return solid(a, b, {**{d: '#s' for d in ('north', 'south', 'west', 'east')}, 'up': '#t'}, sides + ' up')
+model('offering_bowl', BW, [box([3, 0, 3], [13, 3, 13], foot), box([1, 3, 1], [15, 5, 15], dish), wall([1, 5, 1], [15, 9, 3], 'north south west east'), wall([1, 5, 13], [15, 9, 15], 'north south west east'),
+                            wall([1, 5, 3], [3, 9, 13], 'west east'), wall([13, 5, 3], [15, 9, 13], 'west east')])
 w(f'{A}/blockstates/offering_bowl.json', {'variants': {'': {'model': f'{M}:block/offering_bowl'}}})
 w(f'{A}/models/item/offering_bowl.json', {'parent': f'{M}:block/offering_bowl'})
 
 # the trophy: a great fang standing on a foot, with a smaller one beside it
-ET = {'m': B6 + 'eater_trophy', 'particle': B6 + 'eater_trophy'}
+ET = {'m': B6 + 'eater_trophy', 'cu': 'minecraft:block/copper_block', 'particle': B6 + 'eater_trophy'}
 efoot = _sides('#m', 0, 13, 10, 16); efoot.update({'up': face('#m', [0, 0, 10, 10]), 'down': face('#m', [0, 0, 10, 10])})
-def fang(a, b, u):
-    f = _sides('#m', u, 0, u + (b[0] - a[0]), b[1] - a[1])
-    f.update({'up': face('#m', [u, 0, u + 1, 1])})
+def fang(a, b, u, v):
+    """A length of a fang: its sides from u, v of the picture; the ledge where the next, thinner length stands on it."""
+    w_, h_ = b[0] - a[0], b[1] - a[1]
+    f = _sides('#m', u, v, u + w_, v + h_)
+    f.update({'up': face('#m', [10, 12, 10 + w_, 12 + w_])})
     return box(a, b, f)
-model('eater_trophy', ET, [box([3, 0, 3], [13, 3, 13], efoot), fang([6, 3, 6], [10, 8, 10], 10), fang([6.5, 8, 6.5], [9.5, 12, 9.5], 10), fang([7.25, 12, 7.25], [8.75, 15, 8.75], 14),
-                           fang([10.5, 3, 5], [12.5, 7, 7], 14), fang([4, 3, 9.5], [5.5, 6, 11], 14)])
+# it leans forward as it rises: the root, the middle, the tip; two smaller ones beside it; a band of copper round the root
+model('eater_trophy', ET, [box([3, 0, 3], [13, 3, 13], efoot), fang([6, 3, 6.5], [10, 8, 10.5], 10, 7), fang([6.5, 8, 6], [9.5, 12, 9], 10, 3), fang([7, 12, 5], [9, 15, 7], 10, 0),
+                           fang([10.5, 3, 4.5], [12.5, 7, 6.5], 14, 0), fang([4, 3, 9], [6, 6, 11], 14, 1),
+                           solid([5, 3, 5.5], [11, 4, 11.5], '#cu', 'north south west east up')])
 w(f'{A}/blockstates/eater_trophy.json', {'variants': {'': {'model': f'{M}:block/eater_trophy'}}})
 w(f'{A}/models/item/eater_trophy.json', {'parent': f'{M}:block/eater_trophy'})
 

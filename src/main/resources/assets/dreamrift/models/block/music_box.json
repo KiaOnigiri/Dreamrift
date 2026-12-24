@@ -4,8 +4,7 @@
     "side": "dreamrift:block/music_box_side",
     "lid": "dreamrift:block/music_box_lid",
     "inside": "dreamrift:block/music_box_inside",
-    "gold": "minecraft:block/gold_block",
-    "dancer": "minecraft:block/white_wool",
+    "p": "dreamrift:block/music_box_parts",
     "particle": "dreamrift:block/music_box_side"
   },
   "elements": [

@@ -71,16 +71,18 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             boolean spark = entity.isSpark();
             float[] tint = kind == CompanionEntity.CALF ? new float[]{0.65F, 0.85F, 1.0F} : kind == CompanionEntity.SHEEP ? new float[]{0.95F, 0.95F, 1.0F}
                 : kind == CompanionEntity.NIGHTMARELING ? new float[]{0.8F, 0.55F, 1.0F} : new float[]{1.0F, 1.0F, 1.0F};
-            matrices.translate(0.0F, spark ? 0.1F : 0.2F, 0.0F);
+            matrices.translate(0.0F, spark ? 0.1F : 0.25F, 0.0F);
             matrices.multiply(this.dispatcher.getRotation());
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             VertexConsumer buf = vertexConsumers.getBuffer(LIGHT);
             if (spark) {
-                quad(matrices, buf, 0.16F + pulse * 0.03F, 0.0F, 0.3333F, tint[0], tint[1], tint[2], 0.3F + pulse * 0.15F);
-                quad(matrices, buf, 0.06F, 0.3333F, 0.6667F, tint[0], tint[1], tint[2], 0.9F);
+                quad(matrices, buf, 0.20F + pulse * 0.03F, 0.0F, 0.25F, tint[0], tint[1], tint[2], 0.5F + pulse * 0.2F);
+                quad(matrices, buf, 0.05F, 0.75F, 1.0F, tint[0], tint[1], tint[2], 0.9F);
             } else {
-                quad(matrices, buf, 0.5F + pulse * 0.12F, 0.0F, 0.3333F, 1.0F, 1.0F, 1.0F, 0.35F + pulse * 0.3F);
-                quad(matrices, buf, 0.17F, 0.3333F, 0.6667F, 1.0F, 1.0F, 1.0F, 1.0F);
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.11F) * 14.0F));
+                quad(matrices, buf, 0.55F + pulse * 0.15F, 0.0F, 0.25F, 1.0F, 1.0F, 1.0F, 0.55F + pulse * 0.4F);
+                matrices.translate(0.0F, 0.0F, 0.01F);
+                quad(matrices, buf, 0.25F, 0.25F, 0.5F, 1.0F, 1.0F, 1.0F, 1.0F);
             }
             matrices.pop();
             if (!spark && entity.isCollared()) {
@@ -114,7 +116,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
         }
         matrices.pop();
         if (entity.isCollared()) {
-            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.42F, 0.3F} : new float[]{0.5F, 0.2F};
+            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.36F, 0.54F} : new float[]{0.5F, 0.2F};
             this.ring(entity, matrices, vertexConsumers, at[0], at[1], age);
         }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);

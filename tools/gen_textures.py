@@ -597,32 +597,6 @@ def hourglass_frame():
     return img
 save(hourglass_frame(), 'block/hourglass_frame.png')
 
-def hourglass_glass(setting):
-    # each half of the sheet is one face of the bulbs: 8 wide, 16 tall, with the waist in the middle
-    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    px = img.load()
-    top = {0: 0, 1: 2, 2: 4, 3: 6}[setting]     # how much sand is still above
-    for half in (0, 8):
-        for y in range(16):
-            t = abs(y - 7.5) / 7.5
-            halfw = 0.6 + 3.4 * (t ** 0.8)
-            for x in range(8):
-                dist = abs(x - 3.5)
-                if dist <= halfw:
-                    rim = dist > halfw - 1.0
-                    c = (223, 243, 245, 200) if rim else (223, 243, 245, 70)
-                    if not rim:
-                        if y < 8 and y >= 8 - top:
-                            c = PAL['S'] if (x + y) % 3 else PAL['s']
-                        if y >= 8 and y >= 15 - (6 - top) - (0 if setting else 1):
-                            c = PAL['s'] if (x + y) % 3 else PAL['T']
-                        if 6 <= y <= 9 and setting > 0 and x in (3, 4):
-                            c = PAL['S']
-                    px[half + x, y] = c
-    return img
-for i in range(4):
-    save(hourglass_glass(i), f'block/hourglass_glass_{i}.png')
-
 def alarm(on):
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     px = img.load()

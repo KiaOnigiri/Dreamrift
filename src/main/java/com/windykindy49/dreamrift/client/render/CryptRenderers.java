@@ -62,7 +62,11 @@ public final class CryptRenderers {
         public void render(NightTerrorEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
             // veiled by the dark it is half gone; where it can be wounded it is all there
             this.model.fade = entity.isVeiled() ? 0.55F + MathHelper.sin((entity.age + tickDelta) * 0.2F) * 0.08F : 1.0F;
-            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            if (entity.isVeiled()) {
+                Veil.draw(TEXTURE, vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, light));
+            } else {
+                super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            }
         }
 
         @Override
@@ -81,7 +85,7 @@ public final class CryptRenderers {
         @Override
         public void render(TerrorShadowEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
             this.model.fade = 0.8F;
-            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            Veil.draw(TEXTURE, vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, light));
         }
 
         @Override
@@ -106,16 +110,32 @@ public final class CryptRenderers {
     /** The guard: a tall figure in black plate, sword in hand. How it stands, kneels and sleeps is in {@link com.windykindy49.dreamrift.client.model.Figures.Guard}. */
     public static class Guard extends BipedEntityRenderer<CryptGuardEntity, com.windykindy49.dreamrift.client.model.Figures.Guard> {
         private static final Identifier TEXTURE = Dreamrift.id("textures/entity/crypt_guard.png");
+        private static final RenderLayer EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/crypt_guard_eyes.png"));
 
         public Guard(EntityRendererFactory.Context context) {
             super(context, new com.windykindy49.dreamrift.client.model.Figures.Guard(context.getPart(com.windykindy49.dreamrift.client.model.Figures.Guard.LAYER)), 0.6F);
+            this.addFeature(new EyesFeatureRenderer<>(this) {
+                @Override
+                public RenderLayer getEyesTexture() {
+                    return EYES;
+                }
+
+                @Override
+                public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CryptGuardEntity entity, float limbAngle, float limbDistance, float tickDelta,
+                                   float animationProgress, float headYaw, float headPitch) {
+                    // asleep, or beaten down, the light behind the slit goes out
+                    if (!entity.isKneeling() && !entity.hasStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.SLEEP)) {
+                        super.render(matrices, vertexConsumers, light, entity, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
+                    }
+                }
+            });
         }
 
         @Override
         protected void scale(CryptGuardEntity entity, MatrixStack matrices, float amount) {
             matrices.scale(1.12F, 1.12F, 1.12F);
             if (entity.isKneeling()) {
-                matrices.translate(0.0F, 0.35F, 0.0F);
+                matrices.translate(0.0F, 0.215F, 0.0F);
             }
         }
 

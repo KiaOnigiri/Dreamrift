@@ -72,12 +72,13 @@ public class DreamFlaskItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         if (trial(stack) == null) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
             return;
         }
         boolean sandman = stack.getNbt().getBoolean("Sandman");
         tooltip.add((sandman ? Text.translatable(this.getTranslationKey() + ".of_sandman") : Text.translatable(this.getTranslationKey() + ".of", stack.getNbt().getString("Author")))
             .formatted(Formatting.LIGHT_PURPLE));
-        tooltip.add(Text.translatable(this.getTranslationKey() + (proof(stack) ? ".proof" : ".full")).formatted(Formatting.GRAY));
+        if (proof(stack)) {
+            tooltip.add(Text.translatable(this.getTranslationKey() + ".proof").formatted(Formatting.GRAY));
+        }
     }
 }

@@ -302,7 +302,14 @@ public final class DevSelfTest5r {
             for (PlaneField.Island i : tried) {
                 int top = PlaneField.level(i) + 1;
                 // the ground of the island is where its height says, under the middle of it or under what stands there
-                boolean there = !plane.getBlockState(new BlockPos(i.x() + 3, top - 1, i.z() + 3)).isAir() || !plane.getBlockState(new BlockPos(i.x() - 3, top - 1, i.z() - 3)).isAir();
+                // (a small one with a ragged edge need not reach to a corner: any of the spots about its middle will do)
+                boolean there = false;
+                for (int[] o : new int[][]{{3, 3}, {-3, -3}, {3, -3}, {-3, 3}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
+                    there |= !plane.getBlockState(new BlockPos(i.x() + o[0], top - 1, i.z() + o[1])).isAir();
+                }
+                if (!there) {
+                    Dreamrift.LOG.info("SELFTEST note: relief: no ground of the island of kind " + i.kind() + " at its height " + (top - 1));
+                }
                 ground += there ? 1 : 0;
                 BlockPos bank = PlaneField.nearestStream(i.x(), i.z(), 40);
                 boolean reached = false;

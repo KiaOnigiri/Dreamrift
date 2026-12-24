@@ -280,6 +280,10 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
+        if ("creatures".equals(System.getProperty("dreamrift.selftest")) || "blocks".equals(System.getProperty("dreamrift.selftest"))) {
+            DevCreatures.init("blocks".equals(System.getProperty("dreamrift.selftest")));
+            return;
+        }
         if ("textures".equals(System.getProperty("dreamrift.selftest"))) {
             DevTextures.init();
             return;

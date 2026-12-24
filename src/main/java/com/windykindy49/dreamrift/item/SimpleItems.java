@@ -10,9 +10,7 @@ import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModSounds;
-import java.util.List;
 import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -41,44 +39,8 @@ public final class SimpleItems {
     private SimpleItems() {
     }
 
-    /** An item whose only extra is a line or two of explanation under its name. */
-    public static class Described extends Item {
-        public Described(Settings settings) {
-            super(settings);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
-    }
-
-    /** A thing one puts down, that says what it is for. */
-    public static class DescribedBlock extends net.minecraft.item.BlockItem {
-        public DescribedBlock(net.minecraft.block.Block block, Settings settings) {
-            super(block, settings);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
-    }
-
-    /** A bed that says what it is for. */
-    public static class DescribedBed extends net.minecraft.item.BedItem {
-        public DescribedBed(net.minecraft.block.Block block, Settings settings) {
-            super(block, settings);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
-    }
-
     /** Sleepy sand: thrown like a snowball. */
-    public static class SleepySand extends Described {
+    public static class SleepySand extends Item {
         public SleepySand(Settings settings) {
             super(settings);
         }
@@ -103,7 +65,7 @@ public final class SimpleItems {
     }
 
     /** The travel pillow: sleep anywhere, at any hour. It sets no place to come back to after death. */
-    public static class TravelPillow extends Described {
+    public static class TravelPillow extends Item {
         public static int LIE_DOWN = 60;
 
         public TravelPillow(Settings settings) {
@@ -150,7 +112,7 @@ public final class SimpleItems {
     }
 
     /** A net for moths. */
-    public static class MothNet extends Described {
+    public static class MothNet extends Item {
         public MothNet(Settings settings) {
             super(settings);
         }
@@ -185,7 +147,7 @@ public final class SimpleItems {
     }
 
     /** A moth in the hand. Used on a block it is let go. */
-    public static class CaughtMoth extends Described {
+    public static class CaughtMoth extends Item {
         public CaughtMoth(Settings settings) {
             super(settings);
         }
@@ -209,7 +171,7 @@ public final class SimpleItems {
     }
 
     /** A little bell: its ring wakes one sleeper within four blocks and troubles nobody else. */
-    public static class HandBell extends Described {
+    public static class HandBell extends Item {
         public static double REACH = 4.0;
 
         public HandBell(Settings settings) {
@@ -237,7 +199,7 @@ public final class SimpleItems {
     }
 
     /** The invigorating brew: three minutes during which nothing can put the drinker to sleep. */
-    public static class Brew extends Described {
+    public static class Brew extends Item {
         public static int LASTS = 3600;
 
         public Brew(Settings settings) {
@@ -285,7 +247,7 @@ public final class SimpleItems {
     }
 
     /** The dream book. Opening it shows what its owner has learnt about dreams so far. */
-    public static class SonnikBook extends Described {
+    public static class SonnikBook extends Item {
         public SonnikBook(Settings settings) {
             super(settings);
         }
@@ -302,7 +264,7 @@ public final class SimpleItems {
     }
 
     /** A loose page of the dream book. Read, it adds one thing its reader did not know. */
-    public static class SonnikPage extends Described {
+    public static class SonnikPage extends Item {
         public SonnikPage(Settings settings) {
             super(settings);
         }
@@ -329,7 +291,7 @@ public final class SimpleItems {
      * The spindle of dreams. Touch a sleeper with it and lie down beside them, and you are in their dream. A Sleeper can only enter the
      * dreams of creatures; the dream of another player opens to one who has become Lucid.
      */
-    public static class Spindle extends Described {
+    public static class Spindle extends Item {
         public Spindle(Settings settings) {
             super(settings);
         }
@@ -371,7 +333,7 @@ public final class SimpleItems {
     }
 
     /** A villager's token, taken out of that villager's dream. Shown to them awake, it is remembered kindly: their prices come down. */
-    public static class VillagerToken extends Described {
+    public static class VillagerToken extends Item {
         public VillagerToken(Settings settings) {
             super(settings);
         }
