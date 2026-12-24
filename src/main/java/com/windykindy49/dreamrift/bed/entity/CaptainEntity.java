@@ -92,7 +92,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == 63) {
+        if (status == Signs.SALUTE) {
             this.salute = 1.0F;
         } else {
             super.handleStatus(status);
@@ -102,7 +102,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
     private void say(PlayerEntity to, Text what) {
         to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), what), false);
         this.playSound(BedSounds.CAPTAIN, 0.8F, 1.0F);
-        this.getWorld().sendEntityStatus(this, (byte)63);
+        this.getWorld().sendEntityStatus(this, Signs.SALUTE);
     }
 
     /** The order of this night: the room keeps which it is and how far it has got. */

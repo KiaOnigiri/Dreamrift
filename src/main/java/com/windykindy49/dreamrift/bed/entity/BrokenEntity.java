@@ -58,7 +58,7 @@ public class BrokenEntity extends Foe {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == 60) {
+        if (status == Signs.STAB) {
             this.stab = 12;
         } else {
             super.handleStatus(status);
@@ -111,7 +111,7 @@ public class BrokenEntity extends Foe {
     @Override
     protected void bite(LivingEntity target) {
         this.stab = 12;
-        this.getWorld().sendEntityStatus(this, (byte)60);
+        this.getWorld().sendEntityStatus(this, Signs.STAB);
         this.playSound(BedSounds.BROKEN_STAB, 0.8F, 1.0F);
         if (target.damage(this.getDamageSources().mobAttack(this), this.blow())) {
             Vec3d push = Vec3d.fromPolar(0.0F, this.getYaw());

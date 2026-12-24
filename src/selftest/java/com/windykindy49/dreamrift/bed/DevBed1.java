@@ -128,6 +128,19 @@ final class DevBed1 {
             note("without: " + bare);
         }
         check("bed: every item, block, creature and sound of the chapter has its name in both languages, its picture, its file", bare.isEmpty() && heard == 81);
+        // the bytes with which creatures tell what they do: none that the game takes for something else (it asks a sniffer of 63, a guardian of 21)
+        java.util.Set<Byte> theirs = new java.util.HashSet<>(), ours = new java.util.HashSet<>();
+        try {
+            for (java.lang.reflect.Field f : net.minecraft.entity.EntityStatuses.class.getFields()) {
+                theirs.add(f.getByte(null));
+            }
+            for (java.lang.reflect.Field f : com.windykindy49.dreamrift.bed.entity.Signs.class.getFields()) {
+                ours.add(f.getByte(null));
+            }
+        } catch (IllegalAccessException e) {
+            note("signs: " + e);
+        }
+        check("bed: the four signs of its creatures are none of the game's own " + theirs.size(), ours.size() == 4 && theirs.size() > 40 && java.util.Collections.disjoint(ours, theirs));
         List<String> odd = new ArrayList<>();
         for (Identifier i : mine(Registries.BLOCK)) {
             for (BlockState s : Registries.BLOCK.get(i).getStateManager().getStates()) {

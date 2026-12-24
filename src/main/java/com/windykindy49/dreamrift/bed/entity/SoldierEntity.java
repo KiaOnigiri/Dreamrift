@@ -155,7 +155,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
 
     @Override
     public void handleStatus(byte status) {
-        if (status == 61) {
+        if (status == Signs.SHOT) {
             this.kick = 1.0F;
         } else {
             super.handleStatus(status);
@@ -241,7 +241,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
         Vec3d to = at.getBoundingBox().getCenter().subtract(from).normalize();
         shot.setVelocity(to.x, to.y, to.z, 1.9F, 1.6F);
         this.getWorld().spawnEntity(shot);
-        this.getWorld().sendEntityStatus(this, (byte)61);
+        this.getWorld().sendEntityStatus(this, Signs.SHOT);
         com.windykindy49.dreamrift.bed.night.Child.loud(this, 0.35F);
         this.playSound(BedSounds.SOLDIER_SHOT, this.small() ? 0.25F : 0.6F, (this.small() ? 1.5F : 1.0F) + this.random.nextFloat() * 0.1F);
         if (this.small() && at instanceof MobEntity m && m.getTarget() instanceof PlayerEntity && this.random.nextInt(3) == 0) {

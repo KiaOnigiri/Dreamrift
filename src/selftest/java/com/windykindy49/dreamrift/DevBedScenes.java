@@ -239,6 +239,7 @@ final class DevBedScenes {
             case "said" -> {
                 // what the chapter says to one, brought about by the thing itself: said <what>
                 viewer.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+                viewer.setNoGravity(true);
                 com.windykindy49.dreamrift.bed.night.NightRun run = Rooms.run(viewer);
                 String what = w[2];
                 BlockPos here = viewer.getBlockPos();
@@ -275,7 +276,9 @@ final class DevBedScenes {
                     }
                     case "bundle", "parcel" -> {
                         com.windykindy49.dreamrift.bed.entity.BundleEntity b = new com.windykindy49.dreamrift.bed.entity.BundleEntity(BedEntities.BUNDLE, world);
-                        b.of(List.of(new ItemStack(BedItems.BUTTON)), java.util.UUID.nameUUIDFromBytes("somebody".getBytes()), what.equals("parcel"));
+                        java.util.UUID other = java.util.UUID.nameUUIDFromBytes("somebody".getBytes());
+                        world.getServer().getUserCache().add(new com.mojang.authlib.GameProfile(other, "Mira"));
+                        b.of(List.of(new ItemStack(BedItems.BUTTON)), other, what.equals("parcel"));
                         b.refreshPositionAndAngles(viewer.getX(), viewer.getY(), viewer.getZ(), 0.0F, 0.0F);
                         b.interact(viewer, Hand.MAIN_HAND);
                     }

@@ -83,7 +83,7 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
         this.rest = 22;
         this.setYaw((float)(MathHelper.atan2(near.getZ() - this.getZ(), near.getX() - this.getX()) * 57.2957763671875) - 90.0F);
         this.bodyYaw = this.headYaw = this.getYaw();
-        this.getWorld().sendEntityStatus(this, (byte)62);
+        this.getWorld().sendEntityStatus(this, Signs.BOX);
         this.playSound(BedSounds.BEAR, 0.7F, 0.9F + this.random.nextFloat() * 0.2F);
         if (near.damage(this.getDamageSources().mobAttack(this), BLOW)) {
             Vec3d push = near.getPos().subtract(this.getPos()).multiply(1.0, 0.0, 1.0).normalize();
@@ -93,7 +93,7 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == 62) {
+        if (status == Signs.BOX) {
             this.swing = 1.0F;
         } else {
             super.handleStatus(status);
