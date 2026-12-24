@@ -19,15 +19,26 @@ STRANDS = [(2, 7), (5, 10), (8, 5), (11, 9), (13, 3), (4, 13), (10, 14), (14, 12
 model('memory_seam_open', {'thread': B + 'memory_thread', 'particle': B + 'memory_thread'},
       [box([x, 0, z], [x + 1, 16, z + 1], sides('#thread', [(x * 5 + z) % 16, 0, (x * 5 + z) % 16 + 1, 16])) for x, z in STRANDS], extra={'ambientocclusion': False})
 w(f'{A}/blockstates/memory_seam.json', {'variants': {'open=false': {'model': B + 'memory_seam'}, 'open=true': {'model': B + 'memory_seam_open'}}})
-# the knot: each of its four blocks is a quarter of it. This quarter has the middle of the knot at its south-east corner
-model('memory_heart', {'base': B + 'memory_heart_base', 'knot': B + 'memory_heart_knot', 'top': B + 'memory_heart_top', 'particle': B + 'memory_heart_knot'}, [
-    box([0, 0, 0], [16, 4, 16], {'north': face('#base', [0, 12, 16, 16]), 'west': face('#base', [0, 12, 16, 16]), 'up': face('#base', [0, 0, 16, 16]), 'down': face('#base', [0, 0, 16, 16], 'down')}),
-    # the ball of thread, in four slices: narrow, wide, narrow, a cap
-    box([7, 4, 7], [16, 6, 16], {'north': face('#knot', [0, 14, 9, 16]), 'west': face('#knot', [7, 14, 16, 16]), 'down': face('#top', [7, 7, 16, 16])}),
-    box([3, 6, 3], [16, 14, 16], {'north': face('#knot', [0, 4, 13, 12]), 'west': face('#knot', [3, 4, 16, 12]), 'up': face('#top', [3, 3, 16, 16]), 'down': face('#top', [3, 3, 16, 16])}),
-    box([6, 14, 6], [16, 17, 16], {'north': face('#knot', [0, 1, 10, 4]), 'west': face('#knot', [6, 1, 16, 4]), 'up': face('#top', [6, 6, 16, 16])}),
-    box([10, 17, 10], [16, 19, 16], {'north': face('#top', [0, 0, 6, 2]), 'west': face('#top', [10, 0, 16, 2]), 'up': face('#top', [10, 10, 16, 16])})],
-    extra={'ambientocclusion': False})
+# the knot: a ball of thread twenty-two wide on a slab. Each of its four blocks is a quarter of it, and this quarter has the middle of the ball at its south-east corner.
+# The ball is laid in slices, each of two boxes crossed so that its corners are cut; its picture is thirty-two wide: what is seen from before (columns 0 to 15, from the
+# ground up), from above and from below (columns 16 to 31)
+def _knot():
+    k, els = '#knot', [box([0, 0, 0], [16, 4, 16], {'north': face('#base', [0, 12, 16, 16]), 'west': face('#base', [0, 12, 16, 16]), 'up': face('#base', [0, 0, 16, 16]), 'down': face('#base', [0, 0, 16, 16], 'down')})]
+    slices = [(4, 6, 6), (6, 8, 8), (8, 11, 10), (11, 18, 11), (18, 21, 10), (21, 23, 8), (23, 25, 6), (25, 26, 3)]
+    for y0, y1, wide in slices:
+        cut = 16 - int(round(wide * 0.72))
+        for x0, z0 in ((16 - wide, cut), (cut, 16 - wide)):
+            rows = [(32 - y1) / 2, (32 - y0) / 2]
+            f = {'north': face(k, [x0 / 2, rows[0], 8, rows[1]]), 'west': face(k, [z0 / 2, rows[0], 8, rows[1]])}
+            # (turned about for the north side: there the middle of the ball is on the left)
+            f['north']['uv'] = [8, rows[0], x0 / 2, rows[1]]
+            if y0 >= 11:
+                f['up'] = face(k, [(16 + x0) / 2, z0 / 2, 16, 8])
+            else:
+                f['down'] = face(k, [(16 + x0) / 2, 16, 16, (16 + z0) / 2])
+            els.append(box([x0, y0, z0], [16, y1, 16], f))
+    model('memory_heart', {'base': B + 'memory_heart_base', 'knot': B + 'memory_heart_knot', 'particle': B + 'memory_thread'}, els, extra={'ambientocclusion': False})
+_knot()
 w(f'{A}/blockstates/memory_heart.json', {'variants': {f'facing={d}': {'model': B + 'memory_heart', **({'y': ROT[d]} if ROT[d] else {})} for d in ROT}})
 # the reading stand: a foot, a post, a sloping board, and the pages on it
 SLOPE = {'origin': [8, 12, 8], 'axis': 'x', 'angle': -22.5}
