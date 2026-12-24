@@ -59,7 +59,11 @@ class Model:
                             self.used[y][x] = True
                     return u, v
                 u = hit + 1
-        raise SystemExit(f'{self.name}: no room on the skin for a box {w} by {h}')
+        if w > self.w:
+            raise SystemExit(f'{self.name}: a box {w} wide on a skin of {self.w}')
+        self.h += 32                                                    # the skin grows downward until it is enough
+        self.used += [[False] * self.w for _ in range(32)]
+        return self._room(w, h)
 
     def box(self, part, name, at, size, ramp=None, grain=plain, grow=0.0, like=None, mirror=False, **kw):
         w, h, d = size
@@ -131,59 +135,130 @@ class Model:
         return {'name': 'root', 'pivot': [0, 0, 0], 'rot': [0, 0, 0], 'scale': [1, 1, 1], 'visible': True, 'quads': [], 'children': [node(n) for n in self.order if self.parts[n]['parent'] is None]}
 
 
+def plush(depth=0.07):
+    """short pile: soft blots and a faint nap, no strokes"""
+    def f(sx, y, face, seed):
+        return (_smooth(sx, y, seed, 3.4) - 0.5) * depth * 1.6 + (_hash(sx, y, seed) - 0.5) * depth * 0.8
+    return f
+
+
+def lint(depth=0.10):
+    """matted fluff: large soft clumps, hairs lying across them"""
+    def f(sx, y, face, seed):
+        v = (_smooth(sx, y, seed, 3.0) - 0.5) * depth * 2.0
+        if _hash(sx // 3 + y, y, seed + 9) > 0.80:
+            v += depth * 0.7
+        return v
+    return f
+
+
+def round_boxes(r):
+    """half-sizes of the three boxes a disc of radius r (whole or half) is laid from"""
+    d = int(round(r * 2))
+    a = int(round(d * 0.42)); a += (d - a) % 2
+    b = int(round(d * 0.74)); b += (d - b) % 2
+    return ((d, a), (b, b), (a, d))
+
+
+def slab(m, part, name, r, y, h, ramp, grain=plain, at=(0, 0), **kw):
+    """a round slab lying flat"""
+    for i, (w, d) in enumerate(round_boxes(r)):
+        m.box(part, f'{name}{i}', (at[0] - w / 2, y, at[1] - d / 2), (w, h, d), ramp, grain, grow=0.012 * i, **kw)
+
+
+def wheel(m, part, name, r, thick, ramp, grain=plain, x=0.0, **kw):
+    """a round slab standing on its rim, its axle along x"""
+    for i, (h, d) in enumerate(round_boxes(r)):
+        m.box(part, f'{name}{i}', (x - thick / 2, -h / 2, -d / 2), (thick, h, d), ramp, grain, grow=0.012 * i, **kw)
+
+
+def on_slab(s, name, r, f, faces=('top',)):
+    """f(distance, angle, x, y) -> colour or None, over the flat of a slab"""
+    for i, (w, d) in enumerate(round_boxes(r)):
+        for face in faces:
+            fx, fy, fw, fh = s.faces(f'{name}{i}')[face]
+            for y in range(fh):
+                for x in range(fw):
+                    a, b = x - (fw - 1) / 2, y - (fh - 1) / 2
+                    c = f(math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360, a, b)
+                    if c:
+                        s.px[fx + x, fy + y] = c
+
+
+def on_wheel(s, name, r, f):
+    on_slab(s, name, r, f, ('left', 'right'))
+
+
 # ================================================================== dust
-DUST = cols('453f4c', '5f5966', '7c7680', '9b959b', 'b9b3b5', 'd3cecc')
-m = Model('dust', 64, 64)
+DUST = cols('57515f', '6c6673', '837d88', '9a949d', 'b0abb1', 'c6c2c4')
+m = Model('dust', 128, 64)
 m.part('body', None, (0, 24, 0))
-m.box('body', 'core', (-5, -9, -5), (10, 8, 10), DUST, fur(3, 0.20), round=0.10)
-m.box('body', 'brow', (-4, -11, -4), (8, 2, 7), DUST, fur(2, 0.20), light=0.05)
-m.box('body', 'left', (4, -7.5, -3), (3, 5, 6), DUST, fur(3, 0.20), light=-0.03)
-m.box('body', 'right', (-7, -6.5, -2), (3, 5, 6), DUST, fur(3, 0.20), light=0.0)
-m.box('body', 'rump', (-3, -7, 4), (7, 5, 3), DUST, fur(3, 0.20), light=-0.05)
-m.box('body', 'foot', (-4, -1.5, -4.5), (8, 1, 8), DUST, fur(2, 0.14), light=-0.12)
-# wisps that stand off it all round: thin sheets, full of holes
-m.box('body', 'wisp_x', (-8, -11.5, 0), (16, 12, 0), DUST, fur(2, 0.24), light=0.06)
-m.box('body', 'wisp_z', (0, -11.5, -7.5), (0, 12, 15), DUST, fur(2, 0.24), light=0.02)
-m.part('ear_l', 'body', (2.0, -10.5, -0.5), (-14, 0, 14))
-m.box('ear_l', 'ear', (-1.5, -8, -1), (3, 9, 2), DUST, fur(3, 0.20), light=0.04)
-m.part('ear_r', 'body', (-2.0, -10.5, -0.5), (-20, 0, -18))
+m.box('body', 'core', (-4.5, -9, -4.5), (9, 8, 9), DUST, lint(0.07), round=0.12)
+m.box('body', 'crown', (-3.5, -10.5, -3.5), (7, 2, 7), DUST, lint(0.07), light=0.05)
+m.box('body', 'cheek_l', (3.5, -7, -3), (3, 5, 6), DUST, lint(0.07), light=-0.02, round=0.10)
+m.box('body', 'cheek_r', (-6.5, -6, -2.5), (3, 5, 6), DUST, lint(0.07), light=0.0, round=0.10)
+m.box('body', 'rump', (-3, -7.5, 3.5), (6, 6, 3), DUST, lint(0.07), light=-0.04, round=0.10)
+# a haze of loose hairs round it: sheets with no edge to speak of
+m.box('body', 'haze_x', (-10, -14, -0.5), (20, 14, 0), DUST, plain, light=0.10)
+m.box('body', 'haze_z', (0.5, -14, -3.5), (0, 14, 14), DUST, plain, light=0.06)
+m.part('slant_a', 'body', (0, -7, 0), (0, 45, 0))
+m.box('slant_a', 'haze_a', (-10, -7, 0), (20, 14, 0), DUST, plain, light=0.08)
+m.part('slant_b', 'body', (0, -7, 0), (0, -45, 0))
+m.box('slant_b', 'haze_b', (-10, -7, 0), (20, 14, 0), DUST, plain, light=0.08)
+m.box('body', 'haze_y', (-10, -4.6, -4), (20, 0, 14), DUST, plain, light=0.0)
+m.part('ear_l', 'body', (2.2, -9.5, 0), (-10, 0, 16))
+m.box('ear_l', 'ear', (-1.5, -8, -1), (3, 9, 2), DUST, lint(0.07), light=0.05)
+m.box('ear_l', 'ear_haze', (-3.5, -11, 0), (7, 12, 0), DUST, plain, light=0.10)
+m.part('ear_r', 'body', (-2.2, -9.5, 0), (-16, 0, -20))
 m.box('ear_r', 'ear_', (-1.5, -8, -1), (3, 9, 2), like='ear', mirror=True)
+m.box('ear_r', 'ear_haze_', (-3.5, -11, 0), (7, 12, 0), like='ear_haze', mirror=True)
 
 
 @m.paint
 def _(s, v):
-    for n in ('wisp_x', 'wisp_z'):
-        for f in ('front', 'back') if n == 'wisp_x' else ('left', 'right'):
+    for n, fs in (('haze_x', ('front', 'back')), ('haze_z', ('left', 'right')), ('haze_a', ('front', 'back')), ('haze_b', ('front', 'back')), ('haze_y', ('top', 'bottom')), ('ear_haze', ('front', 'back'))):
+        ear = n == 'ear_haze'
+        for f in fs:
             fx, fy, fw, fh = s.faces(n)[f]
+            keep = {}
+            # hairs: they start in the ball and go out, each bending a little
+            for k in range(20 if not ear else 14):
+                q = _hash(k, 3, len(n) + ord(n[-1])) ; q2 = _hash(k, 8, len(n) + ord(n[-1]))
+                a = 2 * math.pi * (k + 0.6 * q) / (20 if not ear else 14)
+                x, y = (fw - 1) / 2, (fh - 1) / 2 + (0.5 if not ear else 1.5)
+                n_steps = int((fw / 2 if not ear else 5.5) * (0.72 + 0.34 * q2))
+                for i in range(n_steps + 1):
+                    if 0 <= int(round(x)) < fw and 0 <= int(round(y)) < fh:
+                        keep[(int(round(x)), int(round(y)))] = 0.35 + 0.5 * i / max(1, n_steps)
+                    a += (q - 0.5) * 0.34
+                    x += math.cos(a); y += math.sin(a) * (fh / fw if not ear else 1.0)
             for y in range(fh):
                 for x in range(fw):
-                    cx, cy = (x - (fw - 1) / 2) / (fw / 2), (y - fh * 0.55) / (fh / 2)
-                    q = math.hypot(cx, cy)
-                    if q < 0.72 or _hash(x // 2, y, 5) < (q - 0.55) * 1.9 or _hash(x, y // 2, 9) < 0.34:
+                    if (x, y) in keep:
+                        s.px[fx + x, fy + y] = s.shade(DUST, keep[(x, y)], x, y)
+                    else:
                         s.px[fx + x, fy + y] = (0, 0, 0, 0)
     # what has been caught in it: a red thread, a hair, a bead
     red = D('red')
-    for i, (x, y) in enumerate([(1, 5), (2, 5), (3, 6), (4, 6), (5, 5), (6, 5)]):
+    for i, (x, y) in enumerate([(1, 4), (2, 4), (3, 5), (4, 5), (5, 4), (6, 4), (7, 5)]):
         s.put('core', 'left', x, y, red[2 + i % 2])
-    for x, y in ((7, 1), (8, 2), (8, 3), (9, 4)):
-        s.put('core', 'back', x, y, rgb('3a3038'))
-    s.put('brow', 'top', 5, 4, D('blue')[3]); s.put('brow', 'top', 6, 4, D('blue')[2])
-    # sockets for its eyes; what shines in them is on the layer that shines
-    for x in (2, 6):
+    for x, y in ((6, 1), (7, 2), (7, 3), (6, 4)):
+        s.put('core', 'back', x, y, rgb('4a4450'))
+    s.put('crown', 'top', 4, 4, D('blue')[3]); s.put('crown', 'top', 5, 4, D('blue')[2])
+    # the hollows its eyes shine from (what shines is on the layer that shines), and a small mouth
+    for x in (1, 6):
         s.rect('core', 'front', x, 2, 2, 3, cols('1c1822', '28222e'))
-        s.tone('core', 'front', x, 1, 0.12); s.tone('core', 'front', x + 1, 1, 0.12)
-    for x in range(3, 7):
-        s.put('core', 'front', x, 6 if x in (4, 5) else 5 + (0 if x in (4, 5) else 0), rgb('2a2430') if x in (3, 6) else rgb('342c3a'))
-    s.ragged('ear', 2, 4, top=True)
+    for x, y in ((3, 6), (4, 5), (5, 6)):
+        s.put('core', 'front', x, y, rgb('2e2834'))
+    s.put('core', 'front', 4, 6, rgb('f0ece6'))
 
 
 def dust_glow(sk):
     g = Skin(sk.w, sk.h); g.boxes = dict(sk.boxes)
-    for x in (2, 6):
+    for x, ix in ((1, 2), (6, 6)):
         for dx in range(2):
-            g.put('core', 'front', x + dx, 2, rgb('fff2c8')); g.put('core', 'front', x + dx, 3, rgb('ffd98a'))
-        g.put('core', 'front', x + (1 if x == 2 else 0), 3, rgb('5a3a20'))
-        g.put('core', 'front', x, 4, rgb('c98a4a', 200)); g.put('core', 'front', x + 1, 4, rgb('c98a4a', 200))
+            g.put('core', 'front', x + dx, 2, rgb('fff2c8')); g.put('core', 'front', x + dx, 3, rgb('ffd98a')); g.put('core', 'front', x + dx, 4, rgb('d99a50'))
+        g.put('core', 'front', ix, 3, rgb('4a3020'))
     return g
 
 
@@ -273,7 +348,7 @@ m.variants = 6
 # ================================================================== the men of tin
 TIN_FACE = cols('a8765a', 'c9977a', 'e6bb9c', 'f6d8bf')
 def coat(v):
-    return [cols('1c2c5c', '2c4484', '4262ac', '6484c8'), cols('6a201c', '8e302a', 'ae4a3c', 'c86c58'), cols('1c2c5c', '2c4484', '4262ac', '6484c8')][v]
+    return [cols('1c2c5c', '2c4484', '4262ac', '6484c8'), cols('5c2422', '78342e', '94483e', 'ae6656'), cols('1c2c5c', '2c4484', '4262ac', '6484c8')][v]
 WHITE = cols('8e8a90', 'b4b0b2', 'd6d2cc', 'f0ece2')
 BLACK = cols('121018', '1e1b26', '2e2a38', '464152')
 GOLD = Mt('brass')
@@ -299,11 +374,13 @@ def tin_man(name, hat, peg=False):
         m.part('plume', 'head', (0, -15.5, -3.5), (6, 0, 0))
         m.box('plume', 'feather', (-1, -6, -1), (2, 7, 2), (lambda v: D('red') if v == 0 else D('gray')), fur(2, 0.16))
     else:
-        m.box('head', 'brim', (-8, -9, -2.5), (16, 3, 5), BLACK, soft(6, 0.05), light=0.03)
-        m.box('head', 'top', (-5.5, -12, -2), (11, 4, 4), BLACK, soft(6, 0.05), light=0.05)
-        m.box('head', 'edge', (-8.5, -9.6, -3), (17, 1, 6), GOLD, plain, light=0.04)
-        m.part('plume', 'head', (0, -12, -1), (0, 0, 0))
-        m.box('plume', 'feather', (-1.5, -4, -1.5), (3, 5, 3), D('red'), fur(2, 0.16))
+        m.box('head', 'cap', (-4, -11, -3), (8, 5, 6), BLACK, soft(6, 0.05), light=0.0)
+        m.part('flap_f', 'head', (0, -6.6, -4), (-7, 0, 0))
+        m.box('flap_f', 'front', (-9, -8, -0.5), (18, 8, 1), BLACK, soft(6, 0.05), light=0.05)
+        m.part('flap_b', 'head', (0, -6.6, 3.6), (7, 0, 0))
+        m.box('flap_b', 'behind', (-9, -9, -0.5), (18, 9, 1), BLACK, soft(6, 0.05), light=0.02)
+        m.part('plume', 'head', (0, -13.5, -4.5), (0, 0, 0))
+        m.box('plume', 'feather', (-1.5, -4, -1.5), (3, 6, 3), D('red'), fur(2, 0.12))
     for side, x, s in (('l', 6.0, 1), ('r', -6.0, -1)):
         m.part('arm_' + side, 'body', (x, -11.5, 0))
         if side == 'l':
@@ -355,15 +432,14 @@ def tin_paint(s, v, hat):
     else:
         for x in (2, 3, 4):
             s.put('face', 'front', x, 5, rgb('8a4a3a'))
-    # belts crossed on the breast, a row of buttons between them
-    for i in range(13):
-        for f, flip in (('front', False), ('back', True)):
-            a = int(round(i * 7 / 12))
-            for x in (a, 8 - a):
-                s.rect('coat', f, x, i, 1, 1, WHITE)
-                if x + 1 < 9:
-                    s.rect('coat', f, x + 1 if x < 4 else x - 1, i, 1, 1, WHITE, -0.06)
-    s.rect('coat', 'front', 3, 5, 3, 3, GOLD, 0.05)
+    # belts crossed on the breast, a plate where they meet
+    for y in range(11):
+        a = y * 7.0 / 10
+        for x in (int(a), 8 - int(a)):
+            for f in ('front', 'back'):
+                s.rect('coat', f, x, y, 1, 1, WHITE, 0.02)
+    s.rect('coat', 'front', 3, 4, 3, 3, GOLD, 0.05)
+    s.rect('coat', 'front', 4, 5, 1, 1, GOLD, 0.25)
     s.band('coat', 11, 1, WHITE)
     s.rect('coat', 'front', 4, 11, 1, 1, GOLD, 0.1)
     s.band('tails', 4, 1, D('red') if v != 1 else TINM)
@@ -377,7 +453,28 @@ def tin_paint(s, v, hat):
         for x, y in ((0, 1), (1, 2), (6, 2), (7, 1)):
             s.rect('shako', 'front', x, y, 1, 1, WHITE)
     else:
-        s.rect('brim', 'front', 7, 0, 2, 3, D('red'), 0.04)
+        # the hat is a half-moon worn across: the corners cut away, a gold edge along the curve, a cockade
+        for n, h in (('front', 8), ('behind', 9)):
+            for f in ('front', 'back'):
+                fx, fy, fw, fh = s.faces(n)[f]
+                for x in range(fw):
+                    q = abs(x - (fw - 1) / 2) / (fw / 2)
+                    top = int(round((h - 2.4) * q ** 2.6))
+                    for y in range(fh):
+                        if y < top:
+                            s.px[fx + x, fy + y] = (0, 0, 0, 0)
+                        elif y == top:
+                            s.rect(n, f, x, y, 1, 1, GOLD, 0.05)
+            for f in ('top',):
+                fx, fy, fw, fh = s.faces(n)[f]
+                for x in range(fw):
+                    q = abs(x - (fw - 1) / 2) / (fw / 2)
+                    s.px[fx + x, fy] = GOLD[2] if int(round((h - 2.4) * q ** 2.6)) == 0 else (0, 0, 0, 0)
+            for f in ('left', 'right'):
+                fx, fy, fw, fh = s.faces(n)[f]
+                for y in range(h - 3):
+                    s.px[fx, fy + y] = (0, 0, 0, 0)
+        s.rect('front', 'front', 8, 3, 2, 3, D('red'), 0.04); s.rect('front', 'front', 7, 4, 4, 1, D('red'), 0.0); s.rect('front', 'front', 8, 4, 2, 1, D('white'), 0.0)
     for y in range(8):
         for x in range(1, 6):
             if y in (2, 5):
@@ -387,10 +484,10 @@ def tin_paint(s, v, hat):
         rust = cols('5a2c18', '7c4222', 'a05c30', 'b87848')
         for n in ('coat', 'tails', 'sleeve', 'trouser', 'face', 'shako', 'crown'):
             for f, x, y, sx in list(s.each(n)):
-                q = _smooth(sx, y, 77 + len(n), 3.2)
-                if q > (0.70 if n != 'face' else 0.80):
-                    s.rect(n, f, x, y, 1, 1, TINM, 0.02)
-                elif q < 0.17:
+                q = _smooth(sx, y, 77 + len(n), 4.2)
+                if q > (0.74 if n != 'face' else 0.86):
+                    s.rect(n, f, x, y, 1, 1, TINM, 0.0)
+                elif q < 0.12:
                     s.rect(n, f, x, y, 1, 1, rust, 0.0)
         # and a crack goes down his face, through one eye
         for x, y in ((5, 0), (5, 1), (4, 2), (5, 4), (4, 5), (4, 6)):
@@ -415,74 +512,96 @@ m = tin_man('captain', 'bicorne', True)
 m.paint(lambda s, v: tin_paint(s, 2, 'bicorne'))
 
 # ================================================================== the bear
-FUR = cols('6e4426', '8a5a34', 'a87446', 'c08e5c', 'd6aa7a', 'e8c69c')
-PALE = cols('a8845c', 'c8a67c', 'e2c69c', 'f2dfbe', 'fcf0d8')
-m = Model('bear', 128, 128)
+FUR = cols('7a4a2a', '946038', 'ae7a4a', 'c4935e', 'd8ae7c', 'eacaa2')
+PALE = cols('b08c62', 'ceae84', 'e6caa2', 'f4e2c4', 'fcf2dc')
+m = Model('bear', 160, 96)
 m.part('body', None, (0, 24, 0))
-m.box('body', 'trunk', (-9, -20, -6), (18, 20, 13), FUR, fur(4, 0.12), round=0.06)
-m.box('body', 'belly', (-6, -17, -7.5), (12, 14, 2), PALE, fur(3, 0.10))
-m.part('head', 'body', (0, -19, 0))
-m.box('head', 'skull', (-9, -16, -7), (18, 16, 14), FUR, fur(4, 0.12), round=0.06)
-m.box('head', 'snout', (-4.5, -8, -11), (9, 7, 5), PALE, fur(3, 0.08))
-m.box('head', 'nose', (-2, -8.6, -12), (4, 3, 2), D('black'), plain, light=0.05)
-for side, x in (('l', 5), ('r', -11)):
-    m.box('head', 'ear_' + side, (x, -20, -2), (6, 6, 4), FUR, fur(3, 0.12), **({} if side == 'l' else {}))
-for side, x, z in (('l', 9, -8), ('r', -9, 8)):
-    m.part('arm_' + side, 'body', (x, -17, -1), (-32, 0, z))
+m.box('body', 'trunk', (-8, -17, -6), (16, 17, 12), FUR, plush(), round=0.12)
+m.box('body', 'hips', (-9, -8, -6.5), (18, 8, 13), FUR, plush(), round=0.08)
+m.box('body', 'belly', (-5.5, -15, -7.2), (11, 13, 2), PALE, plush(), round=0.06)
+m.part('head', 'body', (0, -16, -0.5))
+m.box('head', 'skull', (-10, -15, -7.5), (20, 15, 15), FUR, plush(), light=0.03, round=0.12)
+m.box('head', 'snout', (-4.5, -7, -11), (9, 6, 5), PALE, plush(), round=0.05)
+m.box('head', 'nose', (-2, -7.8, -12), (4, 3, 2), D('black'), plain, light=0.05)
+for side, x in (('l', 5.5), ('r', -11.5)):
+    m.box('head', 'ear_' + side, (x, -19.5, -2), (6, 7, 4), FUR, plush(), light=0.02, **({} if side == 'l' else {}))
+for side, x, z in (('l', 8.5, -14), ('r', -8.5, 14)):
+    m.part('arm_' + side, 'body', (x, -14.5, -1), (-38, 0, z))
     if side == 'l':
-        m.box('arm_l', 'arm', (-1, -2, -3), (6, 14, 7), FUR, fur(4, 0.12))
-        m.box('arm_l', 'paw', (-0.5, 11, -2.5), (5, 2, 6), PALE, fur(2, 0.08))
+        m.box('arm_l', 'arm', (-1.5, -2, -3.5), (6, 13, 7), FUR, plush(), light=-0.02, round=0.08)
+        m.box('arm_l', 'paw', (-1, 10, -3), (5, 2, 6), PALE, plush())
     else:
-        m.box('arm_r', 'arm_', (-5, -2, -3), (6, 14, 7), like='arm', mirror=True)
-        m.box('arm_r', 'paw_', (-4.5, 11, -2.5), (5, 2, 6), like='paw', mirror=True)
-for side, x, y in (('l', 6, -14), ('r', -6, 14)):
+        m.box('arm_r', 'arm_', (-4.5, -2, -3.5), (6, 13, 7), like='arm', mirror=True)
+        m.box('arm_r', 'paw_', (-4, 10, -3), (5, 2, 6), like='paw', mirror=True)
+for side, x, y in (('l', 6, -16), ('r', -6, 16)):
     m.part('leg_' + side, 'body', (x, -4, -4), (0, y, 0))
     if side == 'l':
-        m.box('leg_l', 'leg', (-3.5, -4, -12), (7, 8, 13), FUR, fur(4, 0.12))
-        m.box('leg_l', 'sole', (-3, -3.5, -13), (6, 7, 1), PALE, fur(2, 0.08))
+        m.box('leg_l', 'leg', (-3.5, -4, -12), (7, 8, 12), FUR, plush(), light=-0.02, round=0.08)
+        m.box('leg_l', 'sole', (-3, -3.5, -13), (6, 7, 2), PALE, plush(), light=0.04)
     else:
-        m.box('leg_r', 'leg_', (-3.5, -4, -12), (7, 8, 13), like='leg', mirror=True)
-        m.box('leg_r', 'sole_', (-3, -3.5, -13), (6, 7, 1), like='sole', mirror=True)
-m.part('bow', 'body', (0, -19.5, -7))
-m.box('bow', 'knot', (-1.5, -1.5, -1.5), (3, 3, 2), D('blue'), plain, light=0.04)
-m.box('bow', 'wing_l', (1, -2.5, -1), (6, 5, 1), D('blue'), cloth(2.4, 0.14))
-m.box('bow', 'wing_r', (-7, -2.5, -1), (6, 5, 1), like='wing_l', mirror=True)
-m.box('body', 'band', (-7.5, -21, -6.5), (15, 2, 14), D('blue'), cloth(3, 0.10))
+        m.box('leg_r', 'leg_', (-3.5, -4, -12), (7, 8, 12), like='leg', mirror=True)
+        m.box('leg_r', 'sole_', (-3, -3.5, -13), (6, 7, 2), like='sole', mirror=True)
+m.box('body', 'band', (-8.6, -17.6, -6.6), (17, 3, 13), D('blue'), cloth(3, 0.07))
+m.part('bow', 'body', (0, -15.5, -8), (0, 0, 0))
+m.box('bow', 'knot', (-1.5, -1.5, -1.5), (3, 3, 2), D('blue'), plain, light=0.06)
+m.part('wing_l', 'bow', (1, 0, 0), (0, -10, -8))
+m.box('wing_l', 'wing', (0, -2.5, -1), (6, 5, 1), D('blue'), cloth(2.4, 0.12), light=0.04)
+m.part('wing_r', 'bow', (-1, 0, 0), (0, 10, 8))
+m.box('wing_r', 'wing_', (-6, -2.5, -1), (6, 5, 1), like='wing', mirror=True)
 
 
 @m.paint
 def _(s, v):
-    # eyes of black glass, one of them a button sewn on later; a mouth in thread; a patch
-    for x in (4, 12):
-        for a in range(2):
-            for b in range(3):
-                s.put('skull', 'front', x + a, 7 + b, rgb('16121c'))
-        s.put('skull', 'front', x, 7, rgb('f4f0f8'))
+    # eyes: one of black glass, one a button sewn on later, with a cross of thread; brows give him his kindness
+    for a in range(3):
+        for b in range(3):
+            if (a, b) not in ((0, 0), (2, 0), (0, 2), (2, 2)):
+                s.put('skull', 'front', 3 + a, 6 + b, rgb('1a1420'))
+    for (a, b) in ((0, 0), (2, 0), (0, 2), (2, 2)):
+        s.put('skull', 'front', 3 + a, 6 + b, rgb('3a2a2a'))
+    s.put('skull', 'front', 3, 6, rgb('f6f2fa')); s.put('skull', 'front', 4, 6, rgb('4a4050'))
     br = D('brown')
-    for (x, y) in ((11, 6), (12, 6), (13, 6), (14, 6), (11, 7), (14, 7), (11, 8), (14, 8), (11, 9), (14, 9), (11, 10), (12, 10), (13, 10), (14, 10), (12, 7), (13, 7), (12, 8), (13, 8), (12, 9), (13, 9)):
-        s.put('skull', 'front', x, y, br[3] if (x, y) in ((11, 6), (12, 6), (11, 7)) else br[1] if (x, y) in ((14, 10), (13, 10), (14, 9)) else br[2])
-    for (x, y) in ((12, 7), (13, 7), (12, 9), (13, 9)):
+    for a in range(4):
+        for b in range(4):
+            if (a in (0, 3)) and (b in (0, 3)):
+                continue
+            s.put('skull', 'front', 14 + a, 5 + b, br[1] if a == 3 or b == 3 else br[3] if a == 0 or b == 0 else br[2])
+    for (x, y) in ((15, 6), (16, 7)):
         s.put('skull', 'front', x, y, br[0])
-    dk = rgb('4a2c1c')
-    for (x, y) in ((4, 3), (4, 4), (4, 5), (3, 5), (2, 6), (5, 5), (6, 6)):
+    for (x, y) in ((16, 6), (15, 7)):
+        s.put('skull', 'front', x, y, D('white')[3])
+    for x in (3, 4, 5):
+        s.tone('skull', 'front', x, 4, -0.16); s.tone('skull', 'front', x + 11, 3, -0.16)
+    dk = rgb('5a3622')
+    for (x, y) in ((4, 2), (4, 3), (3, 4), (2, 4), (5, 4), (6, 4), (1, 3), (7, 3)):
         s.put('snout', 'front', x, y, dk)
+    # a cheek worn pink by many nights
+    for x in (2, 17):
+        s.rect('skull', 'front', x, 10, 2, 2, cols('c07a58', 'd08c68', 'dc9c78'), 0.0)
     p = D('red')
-    for y in range(6):
+    for y in range(5):
         for x in range(6):
-            s.rect('trunk', 'left', 3 + x, 9 + y, 1, 1, p if (x // 2 + y // 2) % 2 else D('white'))
+            s.rect('hips', 'left', 4 + x, 2 + y, 1, 1, p if (x // 2 + y // 2) % 2 else D('white'))
     for i in range(0, 7, 2):
-        for (x, y) in ((2 + i, 8), (2 + i, 15), (2, 8 + i), (9, 8 + i)):
-            s.put('trunk', 'left', x, y, rgb('3a2a20'))
-    for n in ('sole', 'paw'):
-        f = 'front' if n == 'sole' else 'bottom'
+        for (x, y) in ((3 + i, 1), (3 + i, 7), (3, 1 + i), (10, 1 + i)):
+            if y < 8:
+                s.put('hips', 'left', x, y, rgb('4a3428'))
+    for n, f in (('sole', 'front'), ('paw', 'bottom')):
         fx, fy, fw, fh = s.faces(n)[f]
-        for y in range(1, fh - 1):
-            for x in range(1, fw - 1):
-                if (x in (1, fw - 2)) != (y in (1, fh - 2)):
-                    s.tone(n, f, x, y, -0.10)
-    for y in range(20):
+        for (x, y) in ((fw // 2 - 1, fh // 2), (fw // 2, fh // 2), (fw // 2 - 1, fh // 2 + 1), (fw // 2, fh // 2 + 1)):
+            s.rect(n, f, x, y, 1, 1, cols('b08058', 'c49468'), 0.0)
+        for x in (1, fw - 2):
+            s.rect(n, f, x, 1, 1, 1, cols('b08058', 'c49468'), 0.0)
+        s.rect(n, f, fw // 2 - 1, 1, 2, 1, cols('b08058', 'c49468'), 0.0)
+    for y in range(1, 12):
         if y % 2 == 0:
-            s.tone('belly', 'front', 6, y, -0.22)
+            s.tone('belly', 'front', 5, y, -0.20)
+    for n in ('ear_l', 'ear_r'):
+        s.rect(n, 'front', 1, 1, 4, 4, PALE, -0.04)
+        for f in ('front', 'back'):
+            fx, fy, fw, fh = s.faces(n)[f]
+            for (x, y) in ((0, 0), (fw - 1, 0)):
+                s.px[fx + x, fy + y] = (0, 0, 0, 0)
 
 
 # ================================================================== the clockwork car
@@ -493,7 +612,7 @@ m.box('body', 'floor', (-12, -7, -25), (24, 3, 48), RED, plain)
 m.box('body', 'bonnet', (-11, -14, -24), (22, 8, 16), RED, plain, light=0.03)
 m.box('body', 'nose', (-9, -12, -27), (18, 7, 3), TINM, plain)
 m.box('body', 'side_l', (9, -14, -9), (3, 8, 24), RED, plain)
-m.box('body', 'side_r', (-12, -14, -9), (3, 8, 24), like='side_l', mirror=True)
+m.box('body', 'side_r', (-12, -14, -9), (3, 8, 24), RED, plain)
 m.box('body', 'back', (-11, -15, 14), (22, 9, 9), RED, plain, light=0.02)
 m.box('body', 'seat', (-9, -9, 0), (18, 3, 6), D('brown'), soft(4, 0.08))
 m.box('body', 'rest', (-9, -15, 5), (18, 7, 2), D('brown'), soft(4, 0.08))
@@ -506,8 +625,8 @@ m.box('body', 'bumper2', (-13, -6, 24), (26, 2, 2), like='bumper')
 m.part('pane', 'body', (0, -13.5, -8.5), (-18, 0, 0))
 m.box('pane', 'glass', (-9, -8, 0), (18, 8, 0), cols('8ab4cc', 'b4d4e2', 'd8ecf2'), plain)
 m.part('wheel', None, (0, 0, 0))
-m.box('wheel', 'tyre', (-2, -5, -5), (4, 10, 10), BLACK, plain, light=0.03)
-m.box('wheel', 'hub', (-2.4, -2.5, -2.5), (5, 5, 5), TINM, plain, light=0.05)
+wheel(m, 'wheel', 'tyre', 5, 4, BLACK, light=0.03)
+wheel(m, 'wheel', 'hub', 2, 5, TINM, light=0.05)
 m.part('steer', 'body', (-4.5, -11, -6.5), (-32, 0, 0))
 m.box('steer', 'rim', (-3, -3, -0.5), (6, 6, 1), BLACK, plain, light=0.05)
 m.part('key', None, (0, 12, 23))
@@ -525,9 +644,15 @@ def _(s, v):
     for y in range(1, 6):
         for x in range(1, 17):
             s.put('nose', 'front', x, y, rgb('2a2832') if x % 2 else s.get('nose', 'front', x, y))
-    s.rect('side_l', 'left', 7, 0, 9, 8, w)
-    for (x, y) in ((11, 1), (10, 2), (11, 2), (11, 3), (11, 4), (11, 5), (10, 6), (11, 6), (12, 6)):
-        s.put('side_l', 'left', x, y, rgb('26242e'))
+    for n, f in (('side_l', 'left'), ('side_r', 'right')):
+        # a white round with the number seven in it
+        for y in range(8):
+            for x in range(9):
+                if (x in (0, 8)) and (y in (0, 1, 6, 7)) or (x in (1, 7)) and y in (0, 7):
+                    continue
+                s.rect(n, f, 7 + x, y, 1, 1, w)
+        for (x, y) in ((3, 2), (4, 2), (5, 2), (5, 3), (4, 4), (4, 5), (4, 6)):
+            s.put(n, f, 7 + x, y, rgb('26242e'))
     for x in range(1, 47, 5):
         s.rect('floor', 'left', x, 1, 1, 1, GOLD, 0.1); s.rect('floor', 'right', x, 1, 1, 1, GOLD, 0.1)
     for n in ('lamp_l', 'lamp_r'):
@@ -539,22 +664,8 @@ def _(s, v):
             for x in range(fw):
                 rim = x in (0, fw - 1) or y == 0
                 s.px[fx + x, fy + y] = TINM[3] if rim else rgb('d8ecf2', 70 if (x + y) % 9 > 1 else 130)
-    for f in ('left', 'right'):
-        fx, fy, fw, fh = s.faces('tyre')[f]
-        for y in range(10):
-            for x in range(10):
-                q = math.hypot(x - 4.5, y - 4.5)
-                if q > 5.4:
-                    s.px[fx + x, fy + y] = (0, 0, 0, 0)
-                elif q < 3.2:
-                    s.px[fx + x, fy + y] = w[3 if q < 2.4 else 2]
-        fx, fy, fw, fh = s.faces('hub')[f]
-        for y in range(5):
-            for x in range(5):
-                if (x == 2 or y == 2) and (x, y) != (2, 2):
-                    s.px[fx + x, fy + y] = TINM[1]
-                if math.hypot(x - 2, y - 2) > 2.5:
-                    s.px[fx + x, fy + y] = (0, 0, 0, 0)
+    on_wheel(s, 'tyre', 5, lambda q, a, x, y: (w[3 if q < 2.6 else 2] if q < 3.3 else BLACK[2] if q > 4.3 else None))
+    on_wheel(s, 'hub', 2, lambda q, a, x, y: TINM[1] if q > 1.0 and (a % 90 < 12 or a % 90 > 78) else None)
     for f in ('front', 'back'):
         fx, fy, fw, fh = s.faces('rim')[f]
         for y in range(6):
@@ -588,9 +699,9 @@ for side, x in (('l', 7), ('r', -11)):
     m.box('body', 'buffer_' + side, (x, -12, -40), (4, 4, 3), TINM, plain, light=0.04, **({} if side == 'l' else {}))
 m.box('body', 'lamp', (-2.5, -36, -33), (5, 6, 4), GOLD, plain, light=0.05)
 m.part('wheel', None, (0, 0, 0))
-m.box('wheel', 'disc', (-1.5, -8, -8), (3, 16, 16), D('red'), plain)
+wheel(m, 'wheel', 'disc', 8, 3, D('red'))
 m.part('small', None, (0, 0, 0))
-m.box('small', 'disc2', (-1.5, -5, -5), (3, 10, 10), D('red'), plain)
+wheel(m, 'small', 'disc2_', 5, 3, D('red'))
 m.part('rod', None, (0, 0, 0))
 m.box('rod', 'bar', (-0.5, -1, -13), (1, 2, 27), TINM, plain, light=0.08)
 m.part('key', None, (13, -2, 4))
@@ -599,25 +710,23 @@ m.box('key', 'bow', (4.5, -3, -6), (1, 6, 12), GOLD, plain, light=0.05)
 
 
 def spoked(s, name, r):
-    for f in ('left', 'right'):
-        fx, fy, fw, fh = s.faces(name)[f]
-        for y in range(fh):
-            for x in range(fw):
-                a, b = x - (fw - 1) / 2, y - (fh - 1) / 2
-                q = math.hypot(a, b)
-                if q > r + 0.4:
-                    s.px[fx + x, fy + y] = (0, 0, 0, 0)
-                elif q > r - 1.2:
-                    s.px[fx + x, fy + y] = TINM[2 + (y < fh / 2)]
-                elif q > r - 2.4 or q < 2.2 or min(abs(a), abs(b), abs(abs(a) - abs(b)) * 0.7) < 0.7:
-                    pass
-                else:
-                    s.px[fx + x, fy + y] = rgb('1c1a24')
-    for f in ('front', 'back', 'top', 'bottom'):
-        fx, fy, fw, fh = s.faces(name)[f]
-        for y in range(fh):
-            for x in range(fw):
-                s.px[fx + x, fy + y] = TINM[2]
+    def f(q, a, x, y):
+        if q > r - 1.1:
+            return TINM[2 + (y < 0)]
+        if q > r - 2.3:
+            return D('red')[3 if y < 0 else 2]
+        if q < 1.0:
+            return GOLD[3]
+        if q < r * 0.28 + 0.4 or min(abs(x), abs(y), abs(abs(x) - abs(y)) * 0.7) < 0.7:
+            return D('red')[2 if y < 0 else 1]
+        return rgb('1c1a24')
+    on_wheel(s, name, r, f)
+    for i in range(3):
+        for face in ('front', 'back', 'top', 'bottom'):
+            fx, fy, fw, fh = s.faces(f'{name}{i}')[face]
+            for y in range(fh):
+                for x in range(fw):
+                    s.px[fx + x, fy + y] = TINM[3 if face == 'top' else 2 if face != 'bottom' else 1]
 
 
 @m.paint
@@ -651,7 +760,7 @@ def _(s, v):
     for y in range(18, 26):
         s.rect('cab', 'left', 8, y, 1, 1, g); s.rect('cab', 'right', 8, y, 1, 1, g)
     s.rect('lamp', 'front', 1, 1, 3, 3, cols('fff0b8', 'fffbe8'))
-    spoked(s, 'disc', 7.6); spoked(s, 'disc2', 4.6)
+    spoked(s, 'disc', 8); spoked(s, 'disc2_', 5)
     for f in ('left', 'right'):
         fx, fy, fw, fh = s.faces('bow')[f]
         for (x, y) in ((2, 2), (3, 2), (2, 3), (3, 3), (8, 2), (9, 2), (8, 3), (9, 3), (0, 0), (0, 5), (11, 0), (11, 5)):
@@ -671,7 +780,7 @@ m.box('body', 'bench', (-10, -16, -16), (20, 3, 9), Wd('cherry'), plain, light=0
 m.box('body', 'bench2', (-10, -16, 8), (20, 3, 9), like='bench')
 m.box('body', 'hook', (-1.5, -11, -34), (3, 2, 5), TINM, plain, light=0.04)
 m.part('wheel', None, (0, 0, 0))
-m.box('wheel', 'disc', (-1.5, -6, -6), (3, 12, 12), D('red'), plain)
+wheel(m, 'wheel', 'disc', 6, 3, D('red'))
 
 
 @m.paint
@@ -688,58 +797,47 @@ def _(s, v):
     for y in range(56):
         if y % 8 == 0:
             s.rect('planks', 'top', 0, y, 22, 1, Wd('pine'), -0.25)
-    spoked(s, 'disc', 5.6)
+    spoked(s, 'disc', 6)
 
 
 m.variants = 3
 
 # ================================================================== small toys
-m = Model('yoyo', 32, 32)
+m = Model('yoyo', 48, 32)
 m.part('disc', None, (0, 0, 0))
-m.box('disc', 'half', (-3.5, -3.5, 0.5), (7, 7, 2), D('red'), plain, light=0.03)
-m.box('disc', 'half2', (-3.5, -3.5, -2.5), (7, 7, 2), like='half')
+for k, (nm, z) in enumerate((('half', 0.5), ('back', -2.5))):
+    for i, (h, w) in enumerate(round_boxes(4)):
+        if k == 0:
+            m.box('disc', f'half{i}', (-w / 2, -h / 2, z), (w, h, 2), D('red'), plain, grow=0.012 * i, light=0.03)
+        else:
+            m.box('disc', f'back{i}', (-w / 2, -h / 2, z), (w, h, 2), like=f'half{i}', grow=0.012 * i)
 m.box('disc', 'pin', (-1, -1, -0.5), (2, 2, 1), Wd('pine'), plain)
 
 
 @m.paint
 def _(s, v):
     w = D('white')
-    for f in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('half')[f]
-        for y in range(7):
-            for x in range(7):
-                q = math.hypot(x - 3, y - 3)
-                if q > 3.9:
-                    s.px[fx + x, fy + y] = (0, 0, 0, 0)
-                elif 1.5 < q < 2.5:
-                    s.rect('half', f, x, y, 1, 1, w)
-                elif q < 0.6:
-                    s.rect('half', f, x, y, 1, 1, GOLD, 0.15)
+    on_slab(s, 'half', 4, lambda q, a, x, y: GOLD[3] if q < 0.8 else w[3] if 1.6 < q < 2.7 else None, ('front', 'back'))
 
 
-m = Model('top', 64, 32)
+m = Model('top', 64, 64)
 m.part('top', None, (0, 24, 0))
 m.box('top', 'tip', (-1, -2, -1), (2, 2, 2), TINM, plain, light=0.05)
-m.box('top', 'low', (-3, -4, -3), (6, 2, 6), D('blue'), plain)
-m.box('top', 'mid', (-5, -6, -5), (10, 2, 10), D('red'), plain, light=0.02)
-m.box('top', 'wide', (-6, -9, -6), (12, 3, 12), D('yellow'), plain, light=0.03)
-m.box('top', 'cap', (-4, -10, -4), (8, 1, 8), D('red'), plain, light=0.04)
+slab(m, 'top', 'low', 3, -4, 2, D('blue'))
+slab(m, 'top', 'mid', 5, -6, 2, D('red'), light=0.02)
+slab(m, 'top', 'wide', 6, -9, 3, D('yellow'), light=0.03)
+slab(m, 'top', 'cap', 4, -10, 1, D('red'), light=0.04)
 m.box('top', 'stem', (-1, -15, -1), (2, 5, 2), Wd('pine'), plain, light=0.03)
 
 
 @m.paint
 def _(s, v):
     # rings, which run together as it spins
-    for x in range(12):
-        for y in range(12):
-            q = math.hypot(x - 5.5, y - 5.5)
-            if q > 6.6:
-                s.put('wide', 'top', x, y, (0, 0, 0, 0)); s.put('wide', 'bottom', x, y, (0, 0, 0, 0))
-            elif 4.8 < q < 5.8 and (int(math.degrees(math.atan2(y - 5.5, x - 5.5))) // 45) % 2:
-                s.rect('wide', 'top', x, y, 1, 1, D('blue'))
-    for f, x, y, sx in list(s.each('wide')):
-        if y == 1:
-            s.rect('wide', f, x, y, 1, 1, D('blue') if sx % 6 < 3 else D('white'))
+    on_slab(s, 'wide', 6, lambda q, a, x, y: (D('blue')[3] if (int(a) // 45) % 2 else D('white')[3]) if q > 4.6 else None)
+    for i in range(3):
+        for f, x, y, sx in list(s.each(f'wide{i}')):
+            if y == 1:
+                s.rect(f'wide{i}', f, x, y, 1, 1, D('blue') if sx % 4 < 2 else D('white'))
 
 
 # ================================================================== a bundle, and a parcel
@@ -755,7 +853,7 @@ for i, (x, z, ry) in enumerate(((-3.5, -1, 0), (3.5, -1, 0))):
 @m.paint
 def _(s, v):
     for n in ('sack', 'neck', 'ear'):
-        for f, x, y, sx in list(s.each(n)) + ([(('top'), x, y, x) for x in range(s.boxes[n][3]) for y in range(s.boxes[n][5])] if n != 'ear' else []):
+        for f, x, y, sx in list(s.each(n)) + ([(('top'), x, y, x) for x in range(s.boxes[n][2]) for y in range(s.boxes[n][4])] if n != 'ear' else []):
             if (sx % 4, y % 4) in ((1, 1), (2, 1), (1, 2), (2, 2)):
                 s.rect(n, f, x, y, 1, 1, D('white'))
 
@@ -788,15 +886,20 @@ m.box('body', 'chest', (-15, -11, -8), (30, 9, 18), LACQ, plain)
 m.box('body', 'edge', (-15.5, -12, -8.5), (31, 1, 19), GOLD, plain, light=0.03)
 m.part('lid', 'body', (0, -12, 10), (-78, 0, 0))
 m.box('lid', 'cover', (-15, -3, -18), (30, 3, 18), LACQ, plain, light=0.03)
-m.box('lid', 'mirror', (-13, 0, -16), (26, 0, 14), cols('9ab4c8', 'bcd2e0', 'dcecf4'), plain)
+m.box('lid', 'mirror', (-13, 0.12, -16), (26, 0, 14), cols('9ab4c8', 'bcd2e0', 'dcecf4'), plain)
 m.part('dancer', 'body', (0, -12, 1))
 m.box('dancer', 'stand', (-3, -1, -3), (6, 1, 6), GOLD, plain, light=0.05)
-m.box('dancer', 'skirt', (-3, -6, -3), (6, 2, 6), D('pink'), cloth(1.5, 0.12), light=0.05)
+slab(m, 'dancer', 'skirt', 4, -6, 1, D('pink'), cloth(1.5, 0.10), light=0.06)
+m.box('dancer', 'frill', (-2, -5.4, -2), (4, 1, 4), D('white'), cloth(1.5, 0.10))
 m.box('dancer', 'legs', (-0.5, -4.5, -0.5), (1, 4, 1), D('white'), plain)
 m.box('dancer', 'bodice', (-1, -9, -0.5), (2, 3, 1), D('pink'), plain)
 m.box('dancer', 'head', (-1, -11.5, -1), (2, 2, 2), TIN_FACE, plain)
-m.box('dancer', 'arms', (-2.5, -13, -0.5), (5, 1, 1), TIN_FACE, plain)
 m.box('dancer', 'hair', (-1, -12, -0.6), (2, 1, 2), D('brown'), plain, grow=0.2)
+for side, x, r in (('l', 1, 32), ('r', -1, -32)):
+    m.part('arm_' + side, 'dancer', (x, -8.6, 0), (0, 0, r))
+    m.box('arm_' + side, 'arm_' + side, (-0.5, -3, -0.5), (1, 3, 1), TIN_FACE, plain)
+    m.part('hand_' + side, 'arm_' + side, (0, -3, 0), (0, 0, -2 * r))
+    m.box('hand_' + side, 'hand_' + side, (-0.5, -2.6, -0.5), (1, 3, 1), TIN_FACE, plain, light=0.04, grow=-0.02)
 m.part('key', 'body', (15, -6, 1))
 m.box('key', 'shaft', (0, -0.5, -0.5), (4, 1, 1), GOLD, plain)
 m.box('key', 'bow', (3.5, -2, -3), (1, 4, 6), GOLD, plain, light=0.05)

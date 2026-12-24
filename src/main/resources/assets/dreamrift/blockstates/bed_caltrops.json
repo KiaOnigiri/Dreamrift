@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/bed_caltrops",
+        "y": 0
+      },
+      {
+        "model": "dreamrift:block/bed_caltrops",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/bed_caltrops",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/bed_caltrops",
+        "y": 270
+      }
+    ]
+  }
+}

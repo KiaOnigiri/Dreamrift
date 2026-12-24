@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_blanket"
+    },
+    {
+      "item": "dreamrift:bed_peg"
+    },
+    {
+      "item": "dreamrift:bed_peg"
+    },
+    {
+      "item": "dreamrift:bed_peg"
+    },
+    {
+      "item": "dreamrift:bed_peg"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_travel_fort",
+    "count": 1
+  }
+}

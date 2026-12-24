@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "dreamrift:item/bed_slingshot"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "dreamrift:item/bed_slingshot_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.55
+      },
+      "model": "dreamrift:item/bed_slingshot_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.95
+      },
+      "model": "dreamrift:item/bed_slingshot_2"
+    }
+  ]
+}

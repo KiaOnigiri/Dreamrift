@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dreamrift:item/bed_flashlight"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:on": 1.0
+      },
+      "model": "dreamrift:item/bed_flashlight_on"
+    }
+  ]
+}

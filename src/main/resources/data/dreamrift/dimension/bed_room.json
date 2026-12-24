@@ -1,0 +1,10 @@
+{
+  "type": "dreamrift:bed_room",
+  "generator": {
+    "type": "dreamrift:bed_room",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "dreamrift:bed_room"
+    }
+  }
+}

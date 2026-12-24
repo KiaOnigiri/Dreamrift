@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dreamrift:item/bed_water_pistol"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:water": 0.05
+      },
+      "model": "dreamrift:item/bed_water_pistol_1"
+    },
+    {
+      "predicate": {
+        "dreamrift:water": 0.4
+      },
+      "model": "dreamrift:item/bed_water_pistol_2"
+    },
+    {
+      "predicate": {
+        "dreamrift:water": 0.75
+      },
+      "model": "dreamrift:item/bed_water_pistol_3"
+    }
+  ]
+}

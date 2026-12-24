@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/bed_sock_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:pattern": 1
+      },
+      "model": "dreamrift:item/bed_sock_1"
+    },
+    {
+      "predicate": {
+        "dreamrift:pattern": 2
+      },
+      "model": "dreamrift:item/bed_sock_2"
+    },
+    {
+      "predicate": {
+        "dreamrift:pattern": 3
+      },
+      "model": "dreamrift:item/bed_sock_3"
+    },
+    {
+      "predicate": {
+        "dreamrift:pattern": 4
+      },
+      "model": "dreamrift:item/bed_sock_4"
+    },
+    {
+      "predicate": {
+        "dreamrift:pattern": 5
+      },
+      "model": "dreamrift:item/bed_sock_5"
+    }
+  ]
+}

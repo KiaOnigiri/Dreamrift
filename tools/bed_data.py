@@ -220,3 +220,4 @@ def bed_data():
 
 
 bed_data()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data2.py'), encoding='utf-8').read())
