@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -151,10 +152,10 @@ public final class Downflow {
             for (int z = -wide; z <= wide; z++) {
                 BlockPos p = new BlockPos(at.getX() - i, y, at.getZ() + z);
                 if (plane.getBlockState(p).isAir()) {
-                    plane.setBlockState(p, ModBlocks.DREAM_GLAZE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    plane.setBlockState(p, Glaze.towards(p.getX(), p.getZ(), -1.0, 0.0), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                 }
                 if (i > LEVEL && i < LONG - 3 && plane.getBlockState(p.down()).isAir()) {
-                    plane.setBlockState(p.down(), ModBlocks.DREAM_GLAZE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    plane.setBlockState(p.down(), Glaze.falling(p.getX(), p.getZ()), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                 }
                 for (int up = 1; up <= 3; up++) {
                     if (!plane.getBlockState(p.up(up)).isAir() && !plane.getBlockState(p.up(up)).isOf(ModBlocks.DREAM_GLAZE)) {

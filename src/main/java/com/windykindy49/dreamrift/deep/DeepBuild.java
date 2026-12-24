@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Snapshot;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
@@ -476,14 +477,14 @@ public final class DeepBuild {
         stairOfLight(p, 38, deck, DeepField.STAIR_FAR + 1, DeepField.STAIR_TOP - 2);
     }
 
-    /** Steps of dense light from (x1, y1) down to (x0, y0), three wide. */
+    /** Steps of dense light from (x1, y1) down to (x0, y0), three wide; the light in them runs down to the boards, and falls where a step does. */
     static void stairOfLight(Pen p, int x0, int y0, int x1, int y1) {
         for (int x = x0 + 1; x <= x1 + 6; x++) {
             int y = Math.min(y1, y0 + (int)Math.round((double)(x - x0) * (y1 - y0) / (x1 - x0)));
             for (int z = -1; z <= 1; z++) {
-                p.set(x, y, z, com.windykindy49.dreamrift.registry.ModBlocks.DREAM_GLAZE);
+                p.set(x, y, z, Glaze.towards(p.ox + x, p.oz + z, -1.0, 0.0));
                 if (x <= x1 - 1) {
-                    p.set(x, y - 1, z, com.windykindy49.dreamrift.registry.ModBlocks.DREAM_GLAZE);
+                    p.set(x, y - 1, z, Glaze.falling(p.ox + x, p.oz + z));
                 }
             }
         }

@@ -65,6 +65,25 @@ public final class DevDeep1 {
     }
 
     /** The game takes each line of a language for a pattern: a bare percent sign in it, or a place for a thing nobody gives, spoils the whole of it on the screen. */
+    /** Whether every block of a stream between here and there has its own piece of the picture, and runs westwards or falls. */
+    private static boolean flows(ServerWorld world, BlockPos from, BlockPos to) {
+        int runs = 0, falls = 0;
+        for (BlockPos b : BlockPos.iterate(from, to)) {
+            net.minecraft.block.BlockState s = world.getBlockState(b);
+            if (s.isOf(ModBlocks.DREAM_GLAZE)) {
+                int way = s.get(com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.RUNS);
+                runs += way == 5 ? 1 : 0;
+                falls += way == com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.FALLS ? 1 : 0;
+                if (way != 5 && way != com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.FALLS || s != com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.aligned(s, b.getX(), b.getZ())) {
+                    note("the light stands at " + b.toShortString() + ": " + s);
+                    return false;
+                }
+            }
+        }
+        note("light that runs: " + runs + ", that falls: " + falls);
+        return runs > 30 && falls > 20;
+    }
+
     private static boolean voiced() {
         boolean all = true;
         for (net.minecraft.util.Identifier id : net.minecraft.registry.Registries.BLOCK.getIds()) {
@@ -191,6 +210,7 @@ public final class DevDeep1 {
                 }
                 return true;
             });
+            check("the light in it runs down with it", () -> flows(plane, arm[0].add(-44, -34, -1), arm[0].add(-1, 0, 1)));
             check("the book has a page about it, and nothing has begun", () -> knows("deep_stream") && !knows("deep_ferry") && Diver.peek(p) == null);
             before = p.getHealth();
             p.teleport(plane, arm[0].getX() - 43.5, arm[0].getY() - 32.5, arm[0].getZ() + 0.5, 90.0F, 0.0F);
@@ -198,6 +218,7 @@ public final class DevDeep1 {
         after(12, () -> check("a haze closes first, and nobody falls meanwhile", () -> Plane.is(p.getWorld()) && Deep.waits(p)));
         after(24, () -> {
             check("at its end one comes out on one's own stair, still asleep", () -> Deep.is(p.getWorld()) && SleepManager.isDreaming(p) && Ocean.at(p.getX()) != null && Ocean.at(p.getX()).owner.equals(p.getUuid()));
+            check("and there too the light runs down, to the boards", () -> flows((ServerWorld)p.getWorld(), new BlockPos(Ocean.at(p.getX()).x() + 38, Deep.SURFACE, Ocean.at(p.getX()).z() - 1), new BlockPos(Ocean.at(p.getX()).x() + DeepField.STAIR_FAR + 8, DeepField.STAIR_TOP, Ocean.at(p.getX()).z() + 1)));
             ocean = Ocean.at(p.getX());
             note("ocean " + ocean.index + " seed " + ocean.seed + " stands at " + p.getPos());
             for (int cx = -5; cx <= 5; cx++) {

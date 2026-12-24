@@ -354,6 +354,8 @@ final class DevSelfTest5f {
             check("the Sandman comes to a backwater on some nights and not on others", some && none);
 
             flowers = DevSelfTest.home.add(9, 0, 9);
+            // (what is tried from here on is tried on calm nights: a chance nightmare lets no one out onto the plane)
+            com.windykindy49.dreamrift.core.Nightmares.quiet = true;
         });
         after(45, () -> {
             // ---- moths of a starfall, in the waking world
@@ -848,7 +850,8 @@ final class DevSelfTest5f {
                 return;
             }
             List<SkyWhaleEntity> whales = plane.getEntitiesByClass(SkyWhaleEntity.class, new Box(outside).expand(260.0, 60.0, 260.0), e -> e.isAlive());
-            whale = whales.isEmpty() ? null : whales.get(0);
+            // (a whale of the next part of the plane, one that comes every night, may be passing within sight of the place as well)
+            whale = whales.stream().filter(e -> e.migrant).findFirst().orElse(whales.isEmpty() ? null : whales.get(0));
             Dreamrift.LOG.info("SELFTEST note: migration " + Nights.is(server, Nights.MIGRATION) + ", whales by " + outside + ": " + whales.size() + (whale == null ? "" : ", migrant " + whale.migrant + ", garden " + whale.garden()
                 + ", at " + whale.getBlockPos()) + ", the dreamer at " + p.getBlockPos() + " in " + p.getWorld().getRegistryKey().getValue() + ", asleep " + com.windykindy49.dreamrift.core.SleepManager.isAsleep(p));
             check("on the night of a migration a whale comes through here too, with a garden on its back", Nights.is(server, Nights.MIGRATION) && whale != null && whale.migrant

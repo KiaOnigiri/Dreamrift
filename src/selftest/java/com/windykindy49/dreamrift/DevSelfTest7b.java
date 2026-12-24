@@ -82,6 +82,19 @@ final class DevSelfTest7b {
         return open(pos) && open(pos.up()) && !open(pos.down());
     }
 
+    /** How deep an island is in its middle: roots of stone hang under some of its columns by chance, so the shallowest of the nine is asked. */
+    private static int deep(BlockPos top) {
+        int least = 99;
+        for (int k = 0; k < 9; k++) {
+            int n = 0;
+            while (n < 20 && !dreams.getBlockState(top.add(k % 3 - 1, -n - 1, k / 3 - 1)).isAir()) {
+                n++;
+            }
+            least = Math.min(least, n);
+        }
+        return least;
+    }
+
     private static void sleep() {
         p.teleport(ow, home.getX() + 0.5, Y, home.getZ() + 0.5, 0.0F, 0.0F);
         p.removeStatusEffect(ModEffects.WEARINESS);
@@ -300,7 +313,7 @@ final class DevSelfTest7b {
             for (BlockPos at : d.wovenAt) {
                 rightFar += Math.abs(Math.sqrt(at.getSquaredDistance(o)) - Loom.FAR) < 1.5 ? 1 : 0;
                 grounded += dreams.getBlockState(at.down()).isOf(ModBlocks.DREAMSTONE) && dreams.getBlockState(at).isAir() ? 1 : 0;
-                shallow += dreams.getBlockState(at.down(9)).isAir() && !dreams.getBlockState(at.down(3)).isAir() ? 1 : 0;
+                shallow += deep(at) >= 3 && deep(at) <= 8 ? 1 : 0;
                 boolean on = false;
                 for (BlockPos c : BlockPos.iterate(at.add(-3, 0, -3), at.add(3, 0, 3))) {
                     on |= walked.contains(c);
@@ -474,8 +487,9 @@ final class DevSelfTest7b {
             boolean chest = dreams.getBlockState(at.add(0, 0, 2)).isAir();
             boolean snare = dreams.getBlockState(at.add(-1, 0, 0)).isOf(ModBlocks.DREAM_SNARE) && !dreams.getBlockState(at.add(-1, 0, 0)).get(LoomBlocks.Snare.SPRUNG);
             boolean hole = dreams.getBlockState(at.add(3, -1, 0)).isAir() && dreams.getBlockState(at.add(3, -2, 0)).isAir();
-            boolean same = dreams.getBlockState(at.down(9)).isAir() && !dreams.getBlockState(at.down(3)).isAir() && dreams.getBlockState(at.down()).isOf(ModBlocks.DREAMSTONE);
-            Dreamrift.LOG.info("SELFTEST note: the island on the third night: built " + built + ", chest gone " + chest + ", snare set " + snare + ", hole " + hole + ", no deeper " + same);
+            int deep = deep(at);
+            boolean same = deep >= 3 && deep <= 8 && dreams.getBlockState(at.down()).isOf(ModBlocks.DREAMSTONE);
+            Dreamrift.LOG.info("SELFTEST note: the island on the third night: built " + built + ", chest gone " + chest + ", snare set " + snare + ", hole " + hole + ", no deeper " + same + " (" + deep + ")");
             check("what was built on a woven island stands there the next night, block for block; a chest does not; a sprung snare is set again; a hole stays a hole; the island has not grown",
                 built && chest && snare && hole && same);
             boolean guards = dreams.getEntitiesByClass(WovenGuardianEntity.class, new Box(o).expand(60.0), g -> true).size() == Loom.GUARDIANS;
