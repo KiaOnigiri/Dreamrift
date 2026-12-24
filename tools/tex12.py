@@ -2463,29 +2463,45 @@ def wound(x, y):
     return t + (0.4 if end else -0.3) + (_hash(x // 2, y // 2, 135) - 0.5) * 1.2
 
 
-def wound_block():
-    img = blank()
-    for y in range(N):
-        for x in range(N):
-            img.putpixel((x, y), YARN[max(0, min(6, int(wound(x, y) + 0.5)))])
-    return img
-
-
-@block()
-def memory_heart_top():
-    img = wound_block()
-    return put(img, 'gold', [(2, 3, 6), (3, 3, 4), (10, 5, 6), (11, 5, 4), (6, 11, 6), (7, 11, 4), (13, 13, 6), (14, 13, 4), (3, 4, 1), (11, 6, 1), (7, 12, 1), (14, 14, 1)])
-
-
 @block()
 def memory_heart_knot():
-    img = wound_block()
-    for y in range(3, 13):
-        for x in range(3, 13):
-            if math.hypot(x - 7.5, y - 7.5) < 4.9:
-                shadow(img, x, y, 1, 1, 0.28)
-    ring(img, 7.5, 7.5, 3.2, 4.5, 'gold', 7, 2)
-    return put(img, 'gold', [(7, 7, 7), (8, 7, 6), (7, 8, 5), (8, 8, 3), (6, 7, 4), (9, 8, 2), (7, 6, 5), (8, 9, 2)])
+    """A quarter of a ball of thread, from before, from above and from below: wound three ways, one winding over another, with a golden thread in the last."""
+    import numpy as np
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    yarn = tones('1d1244', '37257c', '5a41b2', '8267d6', 'ac93f0', 'd8c8ff', n=12)
+    gold = tones('6a3c12', 'a8691e', 'dd9f35', 'f8cd5e', 'fff1b6', n=9)
+    axes = [np.array(v, float) / np.linalg.norm(v) for v in ((0.30, 1.0, 0.18), (0.80, 0.62, -0.20), (-0.55, 0.80, 0.10))]
+    R = 11.0
+
+    def way(n):
+        """Which winding lies on top here, which of its threads, and where across the thread."""
+        for k, low, high in ((2, -0.42, 0.14), (1, -0.20, 0.42), (0, -9.0, 9.0)):
+            d = float(n @ axes[k])
+            if low < d < high:
+                t = (d - max(low, -1.0)) * R / 3.0
+                return k, math.floor(t), t - math.floor(t), d - low < 0.07 or high - d < 0.07
+        return 0, 0, 0.5, False
+
+    def lay(u, v, n, dark=0.0):
+        n = n / max(1e-6, np.linalg.norm(n))
+        k, which, across, edge = way(n)
+        t = 6.2 + n[1] * 3.2 + (-1.3 if across < 0.30 else 0.7 if across > 0.55 else 0.1) - (1.0 if edge and k else 0.0) - dark + (_hash(u // 2, v // 2, 139) - 0.5) * 0.5 - (0.8 if k == 0 else 0.0)
+        if k == 2 and which == 1:
+            img.putpixel((u, v), gold[max(1, min(8, int(t * 0.62 + 1.4)))])
+        else:
+            img.putpixel((u, v), yarn[max(0, min(11, int(t + 0.5)))])
+    for y in range(32):
+        for x in range(16):                                                             # from before
+            X, Y = x + 0.5 - 16, y + 0.5 - 15
+            q = R * R - X * X - Y * Y
+            lay(x, 31 - y, np.array([X, Y, -math.sqrt(q) if q > 0 else -1.0]), 0.0 if q > 0 else 0.6)
+    for z in range(16):
+        for x in range(16):
+            X, Z = x + 0.5 - 16, z + 0.5 - 16
+            q = R * R - X * X - Z * Z
+            lay(16 + x, z, np.array([X, math.sqrt(q) if q > 0 else 1.0, Z]), 0.4)         # from above
+            lay(16 + x, 31 - z, np.array([X, -(math.sqrt(q) if q > 0 else 1.0), Z]), 1.0)  # from below
+    return img
 
 
 @block()

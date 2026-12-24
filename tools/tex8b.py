@@ -433,10 +433,6 @@ def cloths():
         if over:
             return yarn[3] if y % 2 == 0 else yarn[2]            # a thread lying across: lit above, shaded below
         return yarn[2] if x % 2 == 0 else yarn[1]                # a thread running down: lit on the left
-    top = tile(weave)
-    for (x, y) in ((2, 3), (10, 5), (6, 11), (13, 13)):
-        put(top, x, y, GOLD[3]); put(top, x + 1, y, GOLD[2])
-    save(top, 'block/memory_heart_top.png')
     knot = tile(weave)
     ring = ['..gggg..', '.gG..Gg.', 'gG....Gg', 'g......g', 'g......g', 'gG....Gg', '.gG..Gg.', '..gggg..']
     for yy, row in enumerate(ring):
