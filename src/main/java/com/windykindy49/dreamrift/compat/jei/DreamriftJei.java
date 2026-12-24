@@ -77,7 +77,9 @@ public class DreamriftJei implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         for (Views.Kind kind : Views.Kind.values()) {
-            registration.addRecipeCatalyst(kind.icon(), TYPES.get(kind));
+            if (!kind.station().isEmpty()) {
+                registration.addRecipeCatalyst(kind.station(), TYPES.get(kind));
+            }
         }
     }
 

@@ -47,7 +47,12 @@ public final class Views {
             return Dreamrift.id("viewer_" + this.key());
         }
 
-        /** The block it is made at. */
+        /** The block it is made at, as a thing; nothing where that block cannot be taken in the hand. */
+        public ItemStack station() {
+            return this == BED_PINCUSHION ? ItemStack.EMPTY : this.icon();
+        }
+
+        /** What stands for it: the block it is made at, or a thread for the pincushion, which stays where it is. */
         public ItemStack icon() {
             return new ItemStack(switch (this) {
                 case SPINNING_WHEEL -> ModBlocks.SPINNING_WHEEL;
@@ -57,13 +62,14 @@ public final class Views {
                 case FORGE -> ModBlocks.ONIRIC_FORGE;
                 case CRAFTING -> Blocks.CRAFTING_TABLE;
                 case SMITHING -> Blocks.SMITHING_TABLE;
-                case BED_PINCUSHION -> com.windykindy49.dreamrift.bed.block.BedThings.PINCUSHION;
+                case BED_PINCUSHION -> com.windykindy49.dreamrift.bed.item.BedItems.THREAD;
             });
         }
 
         /** A station and the forge are called as their blocks are; the two tables of the game have a name that says whose recipes these are. */
         public Text title() {
-            return this == CRAFTING || this == SMITHING ? Text.translatable("viewer.dreamrift." + this.key()) : this.icon().getName();
+            return this == CRAFTING || this == SMITHING ? Text.translatable("viewer.dreamrift." + this.key())
+                : this == BED_PINCUSHION ? com.windykindy49.dreamrift.bed.block.BedThings.PINCUSHION.getName() : this.icon().getName();
         }
     }
 

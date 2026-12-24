@@ -1614,7 +1614,7 @@
   "screen.dreamrift.book.apart": "В стороне от пути",
   "itemGroup.dreamrift.bed": "Разлом снов: под кроватью",
   "tag.item.dreamrift.bed_bricks": "Кубики конструктора",
-  "viewer.dreamrift.bed_pincushion": "Положи игрушку на игольницу и отдай, чего ей не хватает: по одной вещи или всё сразу пустой рукой.",
+  "viewer.dreamrift.bed_pincushion": "Положи игрушку на игольницу и отдай ей детали; пустая рука отдаст все сразу.",
   "item.dreamrift.bed_button": "Пуговица",
   "item.dreamrift.bed_thread": "Нитка",
   "item.dreamrift.bed_spring": "Пружина",

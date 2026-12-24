@@ -101,6 +101,13 @@ final class DevBed8 {
             check("bed: " + mine + " numbers of the chapter may be set by a server, each within its bounds", mine >= 85 && sad.isEmpty());
             boolean set = Numbers.set("bed.evening", 2400) && NightRun.EVENING == 2400 && Numbers.set("bed.evening", 4800) && NightRun.EVENING == 4800;
             check("bed: and what is set is what the night goes by", set);
+            // the mods that show recipes: every table has a picture and a name, and what is mended is mended there as it is in the room
+            String air = new net.minecraft.item.ItemStack(net.minecraft.item.Items.AIR).getName().getString();
+            check("bed: every table of the recipe viewers has a picture and a name of its own", java.util.Arrays.stream(com.windykindy49.dreamrift.compat.Views.Kind.values())
+                .allMatch(k -> !k.icon().isEmpty() && !k.title().getString().equals(air)));
+            long shown = com.windykindy49.dreamrift.compat.Views.all(server.getRecipeManager()).stream().filter(v -> v.kind() == com.windykindy49.dreamrift.compat.Views.Kind.BED_PINCUSHION
+                && v.in().stream().noneMatch(i -> i.isEmpty() || i.get(0).isEmpty()) && !v.out().get(0).isEmpty()).count();
+            check("bed: and each of the toys that can be mended is shown there with its parts", shown == com.windykindy49.dreamrift.bed.item.Mending.ALL.size() && shown == 7);
             // a pet by the bed
             up();
             d().memory.remove("bed_pets");
