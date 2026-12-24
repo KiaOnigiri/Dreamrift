@@ -731,6 +731,8 @@ public final class DevWakingShots {
             }
         }, () -> {
             MinecraftClient c = MinecraftClient.getInstance();
+            // (nothing is to lie over the page)
+            c.getToastManager().clear();
             if (!(c.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b)) {
                 return false;
             }
@@ -770,6 +772,7 @@ public final class DevWakingShots {
             c.setScreen(screen);
             var root = c.player.networkHandler.getAdvancementHandler().getManager().get(Dreamrift.id("waking/root"));
             c.player.networkHandler.getAdvancementHandler().selectTab(root, true);
+            c.getToastManager().clear();
         }, null, 0, 10, "deeds_tab");
         step("shut", c -> c.setScreen(null), null, 0, 4, null);
     }

@@ -1544,7 +1544,7 @@ public final class Oddities {
                         Odd other = other(m);
                         if (other != null) {
                             m.odd.set(m.odd.indexOf(odd), other);
-                            WakingNet.morning(p, m);
+                            m.told = WakingNet.morning(p, m);
                         }
                     }
                 }

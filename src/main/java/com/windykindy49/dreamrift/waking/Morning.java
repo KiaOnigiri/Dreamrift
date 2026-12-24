@@ -105,6 +105,8 @@ public final class Morning {
     Vec3d stood = Vec3d.ZERO;
     /** For how long the dreamer has not taken a step. */
     int still;
+    /** Whether the game of the dreamer knows everybody something is wrong with. */
+    boolean told;
     /** The check one has learnt in this morning: one a morning. */
     String learnt;
     /** When this morning began the last time: some of them begin anew within themselves, and it is early again. */
@@ -360,7 +362,7 @@ public final class Morning {
         for (Odd o : this.odd) {
             o.what.begin(this, o, player);
         }
-        WakingNet.morning(player, this);
+        this.told = WakingNet.morning(player, this);
         Checks.tell(player);
         // under this pillow too there is a coin
         Coin.put(into, bed, player.getUuid(), true);
@@ -504,6 +506,10 @@ public final class Morning {
         }
         this.ticks++;
         WakingWorld.time = this.timeNow();
+        if (!this.told && this.ticks % 6 == 3) {
+            // whoever has only just come is not found at once; and what is wrong with them is shown by the game of the dreamer, which has to know who they are
+            this.told = WakingNet.morning(player, this) || this.ticks > 200;
+        }
         if (this.ticks == SECOND_AT) {
             this.second(server, player);
         }

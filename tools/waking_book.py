@@ -2,8 +2,8 @@
 # book sets them in another ink and leaning the other way. The rest is said as the whole book says it. Every number was read off the code.
 # Run from gen_data.py after the other book_*.py, before book_finish().
 bcat('waking', 'waking_coin', 'A False Awakening', 'Ложное пробуждение',
-     'A coin that stands on its edge. Lay it under your pillow, and the next morning will not be a true one. Here is how to tell, what to look for, and who lives in your house while you sleep.\n\nNothing else in this book needs any of it, and none of it begins by itself: without the coin under the pillow every morning is what it is.\n\n~ I have written half of this. I hope you do not mind. We have the same hand anyway.',
-     'Монета, которая стоит на ребре. Положишь её под подушку, и следующее утро будет не настоящим. Здесь о том, как это заметить, что искать и кто живёт в твоём доме, пока ты спишь.\n\nДля остального в этой книге ничего отсюда не нужно, и само ничего не начинается: без монеты под подушкой любое утро настоящее.\n\n~ Половину этого написал я. Надеюсь, ты не против. Почерк у нас всё равно один.')
+     'A coin that stands on its edge. Lay it under your pillow, and the next morning will not be a true one. Here is how to tell, what to look for, and who lives in your house while you sleep.\n\nNothing else in this book needs any of it, and none of it begins by itself: no coin under the pillow, no false morning.\n\n~ Half of this I wrote. I hope you do not mind: our hands are much alike.',
+     'Монета, которая стоит на ребре. Положишь её под подушку, и следующее утро будет не настоящим. Здесь о том, как это заметить, что искать и кто живёт в твоём доме, пока ты спишь.\n\nДля остального в этой книге ничего отсюда не нужно, и само ничего не начинается: нет монеты под подушкой, нет и ложных утр.\n\n~ Половину этого написал я. Надеюсь, ты не против: почерк у нас почти один.')
 BOOK_CATS[-1]['apart'] = True
 
 
@@ -202,7 +202,7 @@ If hardly anybody lives by you, there are more neighbours that day than there we
 
 Если рядом с тобой почти никто не живёт, в этот день соседей окажется больше, чем было.''')
 tx('''~ ## How I slip
-~ One of them is I. For the first half a minute I hold out. Then I am half a second late. I stop and **look at you**, though a minute ago I did not. I turn back where I went on. I say my word half a tone lower. And so every ten or twenty seconds.
+~ One of them is me. For the first half a minute I hold out. Then I am half a second late. I stop and **look at you**, though a minute ago I did not. I turn back where I went on. I say my word half a tone lower. And so every ten or twenty seconds.
 
 Catch him at it: stand still, no further than **fourteen blocks** off, and look at him while he does it or straight after, until the thread sounds.''',
    '''~ ## Как я сбиваюсь
@@ -210,13 +210,13 @@ Catch him at it: stand still, no further than **fourteen blocks** off, and look 
 
 Поймай его на этом: встань не дальше **четырнадцати блоков** и смотри на него, пока он сбивается или сразу после, до звона нити.''')
 tx('''## Behind the house
-Now he knows that you know, and he goes away. **Follow him.** If you fall back he waits; if he loses you for ten seconds he goes back into the ring, and you begin from the beginning.
+Now he knows that you know, and he goes away. **Follow him.** If you fall back he waits; if he loses you for ten seconds he goes back into the ring, and you begin again.
 
 Behind the house he stands with his face to the wall. Go up to him.
 
 In the morning something lies on your bed to remember it by ([[waking_face]]).
 
-~ I have been a farmer, a sheep and your cat, a whole minute on end. You have no idea how hard it is to be somebody you have never properly looked at.''',
+~ I have been a farmer, a sheep and your cat, a minute on end. You have no idea how hard it is to be somebody you never really looked at.''',
    '''## За домом
 Он понял, что его узнали, и уходит. **Иди за ним.** Отстанешь, он подождёт; если потеряет тебя на десять секунд, вернётся в круг, и начинай сначала.
 
@@ -274,7 +274,7 @@ In your rooms there is sky, and it **rains**. Beyond the door, as far as one can
 tx('''~ ## Which way
 ~ I have hung pictures about the halls, all of one and the same thing: **your house, standing in a hall**. Where it is nearer in the picture it is nearer in truth. Go to where it is larger.
 
-~ The neighbours and the beasts I have set about the halls so that you should not find them empty. They do not know the way.
+~ The neighbours and the beasts I have set about the halls, so that you should not find them empty.
 
 In the largest hall the house stands whole, with its roof on. **Go in**, from outside to inside.
 
@@ -282,7 +282,7 @@ In the largest hall the house stands whole, with its roof on. **Go in**, from ou
    '''~ ## Куда идти
 ~ Я развесил по залам картины, и на всех одно и то же: **твой дом стоит в зале**. Где он на картине ближе, там и на деле ближе. Иди туда, где он крупнее.
 
-~ Соседей и зверей я расставил по залам, чтобы тебе не было там пусто. Дороги они не знают.
+~ Соседей и зверей я расставил по залам, чтобы тебе не было там пусто.
 
 В самом большом зале дом стоит целый, с крышей. **Войди в него**, снаружи внутрь.
 
@@ -345,31 +345,31 @@ The Night Terror, the Dream Eater and the sky whale are too large for one mind t
 tx('''## In a nightmare
 While the moment lasts a stitched badge hangs over whatever settles the nightmare:
 
-**an eye**: [[fear_chase]]
-**a flame**, and **a heart** where to carry it: [[fear_darkness]]
-**an arrow back**: [[fear_doors]]
-**an arrow down**: [[fear_falling]]
-**a bell**: [[fear_silence]]
-**a clock**: [[fear_lateness]]
-**a sword**: [[fear_double]]
-**rings on water**: [[fear_mire]]
-**one without a shadow**: [[fear_familiar]]''',
+**an eye**: [[fear_chase|the Chase]]
+**a flame**, and **a heart** where to carry it: [[fear_darkness|the Darkness]]
+**an arrow back**: [[fear_doors|the Doors]]
+**an arrow down**: [[fear_falling|the Fall]]
+**a bell**: [[fear_silence|the Silence]]
+**a clock**: [[fear_lateness|Being Late]]
+**a sword**: [[fear_double|the Double]]
+**rings on water**: [[fear_mire|the Mire]]
+**one without a shadow**: [[fear_familiar|a Familiar Face]]''',
    '''## В кошмаре
 Пока длится миг, над тем, что решает кошмар, висит вышитая метка:
 
-**глаз**: [[fear_chase]]
-**огонь**, а куда его нести, там **сердце**: [[fear_darkness]]
-**стрелка назад**: [[fear_doors]]
-**стрелка вниз**: [[fear_falling]]
-**колокол**: [[fear_silence]]
-**часы**: [[fear_lateness]]
-**меч**: [[fear_double]]
-**круги на воде**: [[fear_mire]]
-**тот, у кого нет тени**: [[fear_familiar]]''')
+**глаз**: [[fear_chase|Погоня]]
+**огонь**, а куда его нести, там **сердце**: [[fear_darkness|Тьма]]
+**стрелка назад**: [[fear_doors|Двери]]
+**стрелка вниз**: [[fear_falling|Падение]]
+**колокол**: [[fear_silence|Тишина]]
+**часы**: [[fear_lateness|Опоздание]]
+**меч**: [[fear_double|Двойник]]
+**круги на воде**: [[fear_mire|Трясина]]
+**тот, у кого нет тени**: [[fear_familiar|Знакомое лицо]]''')
 
 # ================================================================ the one who lives instead of you
 _wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'See his face', 'Увидь его лицо')
-mob('waking_double', '''~ Good morning. This is I. That is, it is you, but in the morning.''', '''~ Доброе утро. Это я. То есть ты, но утром.''', 36)
+mob('waking_double', '''~ Good morning. It is me. That is, it is you, but in the morning.''', '''~ Доброе утро. Это я. То есть ты, но утром.''', 36)
 tx('''## Who he is
 While you sleep somebody goes about your house. He has your face, your armour and almost your name: two letters in it have changed places. He is half a second late, and he does not blink. He wishes you no harm. He is only sure that by day it is his house.
 
@@ -407,7 +407,7 @@ spot(['waking_face'], '''A mask with your own face on it. It lies on your bed on
 
 The Night Terror and the Dream Eater do not look at it. They want you.
 
-~ It is too small for me. You it will fit.''',
+~ It is too small for me. It will fit you.''',
      '''Маска с твоим лицом. Она лежит на твоей кровати в утро после [[waking_day_off|«Выходного»]]; если потеряешь, снова ляжет туда после любого распознанного ложного утра.
 
 **Брось** её: используй в руке. Там, где она упадёт, на **десять секунд** встанет тот, кого не отличить от тебя, и все, кто охотится на тебя в восемнадцати блоках от него, пойдут к нему. Ранить его нельзя. Потом маска сама вернётся в руку и **полминуты** отдыхает.
@@ -421,7 +421,7 @@ t(f'sonnik.{M}.waking_mornings.note', 'Behind you: %s of 4. Seen through in all:
 t(f'sonnik.{M}.waking_oddities.note', '## Found by you: %s of %s', '## Найдено тобой: %s из %s')
 t(f'sonnik.{M}.waking_checks.note', '## Learnt by you: %s of 5', '## Выучено тобой: %s из 5')
 t(f'sonnik.{M}.waking_double.note', '~ Dreams of yours that I have: %s. Things of yours: %s. I write everything down.', '~ Твоих грёз у меня: %s. Твоих вещей: %s. Я всё записываю.')
-for _c, _en, _ru in [('read', 'to read twice', 'прочитать дважды'), ('clock', 'a clock twice', 'часы дважды'), ('lever', 'the lever', 'рычаг'), ('jump', 'the leap', 'прыжок'), ('hands', 'your hands', 'руки')]:
+for _c, _en, _ru in [('read', 'To read twice', 'Прочитать дважды'), ('clock', 'A clock twice', 'Часы дважды'), ('lever', 'The lever', 'Рычаг'), ('jump', 'The leap', 'Прыжок'), ('hands', 'Your hands', 'Руки')]:
     t(f'check.{M}.{_c}', _en, _ru)
 for _o, _en, _ru in [
         ('door_extra', 'A door that was not there', 'Дверь, которой не было'),

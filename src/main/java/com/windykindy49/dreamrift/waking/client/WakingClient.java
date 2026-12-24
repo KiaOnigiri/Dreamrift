@@ -155,6 +155,13 @@ public final class WakingClient {
     }
 
     private static void begin(MinecraftClient client, int k, int by, Map<String, Shown> all, NbtCompound more) {
+        if (k != 0 && kind == k && shift == by) {
+            // told once more of the same morning: some of those it is about had not come yet
+            all.forEach((id, s) -> s.noticed = odd.containsKey(id) && odd.get(id).noticed);
+            odd = all;
+            scene(more);
+            return;
+        }
         kind = k;
         shift = by;
         odd = all;

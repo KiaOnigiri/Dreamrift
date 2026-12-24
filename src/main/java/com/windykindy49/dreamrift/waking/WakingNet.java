@@ -89,7 +89,9 @@ public final class WakingNet {
     }
 
     /** All that is wrong with the morning this player has come to, as far as their own game must know it to show it. */
-    static void morning(ServerPlayerEntity player, Morning m) {
+    /** Tells the game of the dreamer what is wrong with this morning. False if somebody it is about is not to be found yet: then it has to be told again. */
+    static boolean morning(ServerPlayerEntity player, Morning m) {
+        boolean whole = true;
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeVarInt(m.kind);
         buf.writeInt(m.shot.shift);
@@ -101,9 +103,11 @@ public final class WakingNet {
             buf.writeNbt(told);
             int[] ids = o.whom.stream().map(id -> player.getServerWorld().getEntity(id)).filter(e -> e != null).mapToInt(Entity::getId).toArray();
             buf.writeIntArray(ids);
+            whole &= ids.length == o.whom.size();
         }
         buf.writeNbt(m.scene.told(m));
         send(player, MORNING, buf);
+        return whole;
     }
 
     static void stitch(ServerPlayerEntity player, Morning m, Odd o, int n) {

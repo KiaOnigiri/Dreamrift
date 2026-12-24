@@ -216,7 +216,8 @@ public final class Decals {
 
     /** It is night in this one window, and in no other. It can be seen from the room only. */
     private static void night(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s, Identifier picture, float sway) {
-        Direction out = Direction.byId(s.told.getInt("out")), along = out.rotateYCounterclockwise();
+        // (to the right of whoever looks out of it: so the picture is the right way round, and its face is towards the room)
+        Direction out = Direction.byId(s.told.getInt("out")), along = out.rotateYClockwise();
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (BlockPos p : s.at) {
             int a = p.getX() * along.getOffsetX() + p.getZ() * along.getOffsetZ();

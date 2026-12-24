@@ -477,6 +477,7 @@ final class DevScenes {
         sleep();
         after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(40, () -> {
+            check("the game of the dreamer has been told of everybody something is wrong with", () -> m().told);
             check("in a false morning the book says nothing", () -> WakingWorld.is(p.getWorld()) && d().known.stream().noneMatch(k -> k.startsWith("entry.waking_")));
             m().leave(p);
             check("one that was not seen through has its page all the same, and of the rest nothing is said yet", () -> knows("waking_plain") && !knows("waking_mornings") && !knows("waking_oddities") && !knows("waking_checks") && !knows("waking_day_off"));
