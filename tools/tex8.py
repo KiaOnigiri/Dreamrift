@@ -893,10 +893,15 @@ d......d
 
 # ------------------------------------------------------------------ the Night Terror of the crypt, and the shadow it casts off
 TERROR = dict(stole=(0, 0, 4, 17, 1), tail_5=(10, 0, 5, 16, 1), tail_4=(22, 0, 4, 16, 1), cage=(32, 0, 10, 10, 6), thumb=(32, 0, 1, 4, 1), small_hand=(58, 0, 1, 4, 2),
-    shroud=(64, 0, 18, 14, 1), candle_4=(102, 0, 2, 5, 2), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 3, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 7, 7, 8),
-    sleeve=(59, 15, 5, 10, 5), elbow=(79, 15, 3, 3, 3), candle_6=(46, 16, 2, 7, 2), mantle=(2, 17, 18, 5, 8), tier=(79, 22, 15, 4, 7), palm=(116, 22, 4, 3, 2),
+    shroud=(64, 0, 18, 14, 1), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 2, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 7, 7, 8),
+    sleeve=(59, 15, 5, 10, 5), elbow=(79, 15, 3, 3, 3), candle_6=(46, 16, 2, 6, 2), mantle=(2, 17, 18, 5, 8), tier=(79, 22, 15, 4, 7), palm=(116, 22, 4, 3, 2),
     spine_end=(52, 28, 2, 8, 2), circlet=(0, 30, 8, 2, 9), small=(0, 30, 1, 7, 1), upper=(27, 30, 2, 7, 2), spine=(36, 30, 3, 8, 3), cheeks=(60, 30, 5, 2, 6),
-    neck=(84, 33, 4, 5, 4), heart=(100, 33, 4, 5, 3), candle_5=(114, 33, 2, 6, 2), small_fore=(48, 38, 1, 7, 1), jaw=(56, 39, 5, 2, 5))
+    neck=(84, 33, 4, 5, 4), heart=(100, 33, 4, 5, 3), candle_5=(114, 33, 2, 5, 2), small_fore=(48, 38, 1, 7, 1), cup=(0, 48, 3, 1, 3), fire=(14, 48, 2, 2, 2), wick=(24, 48, 1, 1, 1), jaw=(56, 39, 5, 2, 5))
+
+# the candles of its crown, there and there: wax as old as the bone, and a quiet fire
+OLD_WAX = cols('483c40', '6f6260', '978a7e', 'b8aa94', 'd0c2a4', 'e0d0aa')
+CROWN_GOLD = cols('5a3416', '93601f', 'cf9632', 'f2c95a', 'fff0b4')
+GLARE = tones('8e2c1c', 'b8481f', 'd47428', 'e69b3c', 'f0bd60', 'f6d88c', n=11)
 
 # the teeth of the Terror, on itself and on its trophy: from the root of the upper ones to the root of the lower
 TOOTH = tones('3a2f3c', '6b5f62', '9c8f88', 'c6b9a8', 'e6dcc8', 'fbf6e8', n=13)
@@ -931,6 +936,8 @@ kkk.kkk
         for i, y, by in ((3, 4, -0.22), (4, 4, -0.22), (3, 5, -0.16), (4, 5, -0.22), (1, 5, 0.12), (2, 6, 0.12), (1, 6, 0.1), (5, 6, -0.18), (6, 6, -0.18)):
             s.tone('skull', face, col(i), y, by)                                         # the temple, and the cheekbone under it
     s.stamp('skull', 'back', 2, 3, 'c..\n.cc\n...', {'c': -0.18})
+    for x in range(7):                                                                  # the crown of the head lies in the shade of the other crown
+        for z in range(8): s.put('skull', 'top', x, z, s.shade(old, 0.22 + 0.05 * ((x + z) % 2), x, z))
     # three teeth over three: each comes softly out of the bone and is lightest at its tip, so the row is brightest along the line of the mouth
     s.box('cheeks', *W['cheeks'], old, soft(3, 0.04), seed=5, light=0.04, contrast=0.8)
     s.box('jaw', *W['jaw'], old, plain, seed=7, light=0.0, contrast=0.8)
@@ -964,23 +971,36 @@ kkk.kkk
             s.tone('circlet', face, x, y, -0.22)
         elif sx % 4 == 1:
             s.tone('circlet', face, x, y, 0.35)
-    for face, x in (('front', 3), ('front', 4), ('right', 4), ('left', 4)):
+    for face, x in (('front', 3), ('front', 4), ('right', 4), ('left', 4), ('back', 3), ('back', 4)):
         s.put('circlet', face, x, 0, EMBER[3 if x == 3 or face != 'front' else 2]); s.put('circlet', face, x, 1, EMBER[1])
-    for n in (4, 5, 6):
+    # wax as old as the bone under it: a little warmer near the flame, dull at the foot, and it has run down at every side and set in a bead
+    lit = OLD_WAX
+    for n in (5, 6):
         name = 'candle_%d' % n
         s.box(name, *W[name], wax, plain, seed=13 + n, light=0.02, edges=0)
         h = W[name][3]
         for face, x, y, sx in s.each(name):
-            drip = int(_hash(sx, 2, n) * 3) + 1
-            v = 0.86 - y * 0.075 + (0.16 if y <= drip else 0.0) - (0.10 if y == drip + 1 else 0.0) - (0.08 if face in ('left', 'back') else 0.0)
-            s.put(name, face, x, y, s.shade(wax, v, x, y))
-        s.rect(name, 'top', 0, 0, 2, 2, [wax[4], wax[3]])
-        s.put(name, 'top', 0, 1, rgb('5a4630'))
-    s.box('flame', *W['flame'], COALS, plain, seed=17, edges=0)
+            run = 2 + int(_hash(sx, 2, n) * (h - 3)); v = 0.96 - y * (0.66 / h); side = {'front': 0.0, 'right': -0.03, 'left': -0.09, 'back': -0.14}[face]
+            if sx % 2 == 0: v += 0.10 if y < run else 0.16 if y == run else -0.10 if y == run + 1 else -0.02
+            else: v -= 0.05
+            s.put(name, face, x, y, s.shade(lit, v + side, x, y))
+            if y < 2: eyes.boxes = s.boxes; eyes.put(name, face, x, y, tuple(int(q * (0.11 - 0.07 * y)) for q in (255, 160, 70)) + (255,))
+        s.rect(name, 'top', 0, 0, 2, 2, [lit[5], lit[4]]); eyes.boxes = s.boxes
+        for x in range(2):
+            for y in range(2): eyes.put(name, 'top', x, y, (42, 24, 10, 255))
+    s.box('cup', *W['cup'], gold, plain, seed=18, light=-0.16, edges=0)
+    for face, x, y, sx in s.each('cup'): s.put('cup', face, x, 0, s.shade(gold, 0.62 if sx % 3 == 1 else 0.42, x, 0))
+    s.box('wick', *W['wick'], cols('1a1210', '2a1c16', '3a2820'), plain, seed=19, edges=0)
+    # fire: dark at the wick, brightest just over it, and orange at the tip
+    glare = GLARE
+    s.box('fire', *W['fire'], COALS, plain, seed=17, edges=0); s.box('flame', *W['flame'], COALS, plain, seed=17, edges=0)
+    burn = lambda name, face, x, y, v: shine(s, eyes, name, face, x, y, glare[v], day=0.35, night=0.66)
     for face in ('right', 'front', 'left', 'back'):
-        for y, v in ((0, 0.62), (1, 0.86), (2, 1.0)):
-            shine(s, eyes, 'flame', face, 0, y, s.shade(COALS, v, 0, y), day=0.5, night=0.95)
-    shine(s, eyes, 'flame', 'top', 0, 0, s.shade(COALS, 0.6, 0, 0), night=0.9); shine(s, eyes, 'flame', 'bottom', 0, 0, s.shade(COALS, 0.9, 0, 0), night=0.9)
+        for x in range(2): burn('fire', face, x, 0, 8 - x); burn('fire', face, x, 1, 5 + x)
+        burn('flame', face, 0, 0, 3); burn('flame', face, 0, 1, 6)
+    for x in range(2):
+        for y in range(2): burn('fire', 'top', x, y, 7); burn('fire', 'bottom', x, y, 4)
+    burn('flame', 'top', 0, 0, 2); burn('flame', 'bottom', 0, 0, 6)
     # two capes, one over the other, edged with gold; the upper is closed with a red stone
     s.box('mantle', *W['mantle'], velvet, cloth(3.6, 0.10), seed=19, light=0.06)
     for x in range(18):                                                                 # folds run out from the neck over the shoulders

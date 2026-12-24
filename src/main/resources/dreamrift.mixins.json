@@ -29,6 +29,7 @@
     "bed.FloatingAccessor"
   ],
   "client": [
+    "client.AnyAngleMixin",
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",

@@ -27,6 +27,8 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
     /** The four tongues of the shroud, and the two bands that hang in front. */
     private final ModelPart[] tails = new ModelPart[6];
     private final ModelPart[] candles = new ModelPart[5], flames = new ModelPart[5];
+    /** How each candle of the crown leans out of the ring they stand in: forward or back, and to its side. */
+    private static final float[][] CANDLES = {{0.15F, -0.13F}, {-0.05F, -0.21F}, {-0.15F, 0.02F}, {-0.05F, 0.19F}, {0.13F, 0.15F}};
     /** How the small arms are held in prayer: pitch, yaw and roll of the upper arm, of the lower one and of the hand. */
     private static final float[] RIGHT_PRAYS = {-0.587F, -0.000F, 0.437F, -0.857F, 0.161F, -2.895F, 0.120F, 0.192F, -0.709F},
         LEFT_PRAYS = {-0.587F, -0.000F, -0.437F, -0.857F, -0.161F, 2.895F, 0.120F, -0.192F, 0.709F};
@@ -72,21 +74,17 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
             .uv(94, 7).cuboid(-3.5F, -9.0F, -4.5F, 7.0F, 7.0F, 8.0F).uv(60, 30).cuboid(-2.5F, -2.0F, -4.5F, 5.0F, 2.0F, 6.0F)
             .uv(0, 30).cuboid(-4.0F, -9.6F, -5.0F, 8.0F, 2.0F, 9.0F), ModelTransform.pivot(0.0F, -3.2F, -1.4F));
         head.addChild("jaw", ModelPartBuilder.create().uv(56, 39).cuboid(-2.5F, 0.0F, -4.1F, 5.0F, 2.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, -0.4F, 0.12F, 0.0F, 0.0F));
-        ModelPartData candle0 = head.addChild("candle0", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-            ModelTransform.of(-3.4F, -9.0F, -0.48F, -0.017F, 0.0F, -0.224F));
-        candle0.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
-        ModelPartData candle1 = head.addChild("candle1", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
-            ModelTransform.of(-2.2F, -9.0F, -2.86F, -0.076F, 0.0F, -0.112F));
-        candle1.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
-        ModelPartData candle2 = head.addChild("candle2", ModelPartBuilder.create().uv(46, 16).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 7.0F, 2.0F),
-            ModelTransform.of(0.0F, -9.0F, -3.8F, -0.1F, 0.0F, 0.0F));
-        candle2.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -6.0F, 0.0F));
-        ModelPartData candle3 = head.addChild("candle3", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
-            ModelTransform.of(2.2F, -9.0F, -2.86F, -0.076F, 0.0F, 0.112F));
-        candle3.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
-        ModelPartData candle4 = head.addChild("candle4", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-            ModelTransform.of(3.4F, -9.0F, -0.48F, -0.017F, 0.0F, 0.224F));
-        candle4.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
+        // each candle: where it stands, how tall it is, how it leans; a golden cup round its foot, and a flame as thick as it deserves
+        // (they have burned down unevenly)
+        float[][] at = {{-1.75F, 1.9F, 5}, {-2.8F, -1.5F, 4}, {0.0F, -3.3F, 6}, {2.8F, -1.5F, 5}, {1.75F, 1.9F, 3}};
+        for (int i = 0; i < 5; i++) {
+            float[] c = at[i];
+            ModelPartData candle = head.addChild("candle" + i, ModelPartBuilder.create().uv(c[2] > 5 ? 46 : 114, c[2] > 5 ? 16 : 33).cuboid(-1.0F, -c[2], -1.0F, 2.0F, c[2], 2.0F)
+                .uv(0, 48).cuboid(-1.5F, -1.3F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(0.05F)).uv(24, 48).cuboid(-0.5F, -c[2] - 1.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(-0.2F)),
+                ModelTransform.of(c[0], -9.2F, c[1], CANDLES[i][0], 0.0F, CANDLES[i][1]));
+            candle.addChild("flame", ModelPartBuilder.create().uv(14, 48).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new Dilation(-0.22F))
+                .uv(114, 0).cuboid(-0.5F, -3.4F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, -c[2] - 0.35F, 0.0F));
+        }
         // where legs would be the backbone goes on and tapers
         ModelPartData spine = body.addChild("spine", ModelPartBuilder.create().uv(36, 30).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F), ModelTransform.pivot(0.0F, 14.4F, 0.4F));
         spine.addChild("spine_end", ModelPartBuilder.create().uv(52, 28).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F), ModelTransform.of(0.0F, 7.5F, 0.0F, 0.1F, 0.0F, 0.0F));
@@ -221,9 +219,8 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
         this.jaw.pitch = jaw;
         for (int i = 0; i < 5; i++) {
             // the candles sway in their sockets; what burns on them shrinks when it is stunned and leaps when it calls the light
-            float a = (i - 2) * 0.70F;
-            this.candles[i].pitch = -0.10F * MathHelper.cos(a) + MathHelper.sin(t * 0.07F + i) * 0.02F;
-            this.candles[i].roll = a * 0.16F + MathHelper.sin(t * 0.06F + i * 1.7F) * 0.02F;
+            this.candles[i].pitch = CANDLES[i][0] + MathHelper.sin(t * 0.07F + i) * 0.015F;
+            this.candles[i].roll = CANDLES[i][1] + MathHelper.sin(t * 0.06F + i * 1.7F) * 0.015F;
             float fire = state == NightTerrorEntity.STUNNED ? 0.45F : state == NightTerrorEntity.DIM ? 1.7F : 1.0F;
             this.flames[i].yScale = fire * (1.0F + MathHelper.sin(t * 0.55F + i * 2.3F) * 0.16F + MathHelper.sin(t * 1.3F + i * 4.1F) * 0.08F);
             this.flames[i].xScale = Math.min(1.25F, 0.6F + fire * 0.4F);
