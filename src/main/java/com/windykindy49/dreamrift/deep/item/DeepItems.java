@@ -574,6 +574,7 @@ public final class DeepItems {
         /** What the song does to all who hear it. */
         public static void sound(ServerPlayerEntity player) {
             ServerWorld world = player.getServerWorld();
+            DeepDeeds.give(player, "song");
             for (PlayerEntity near : world.getEntitiesByClass(PlayerEntity.class, player.getBoundingBox().expand(REACHES), p -> p.isAlive())) {
                 near.heal(HEALS);
                 near.removeStatusEffect(ModEffects.WEARINESS);

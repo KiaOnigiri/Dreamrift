@@ -42,6 +42,8 @@ public abstract class FogMixin {
             RenderSystem.setShaderFogStart(Math.min(4.0F, far * 0.05F));
             RenderSystem.setShaderFogEnd(far);
             RenderSystem.setShaderFogShape(FogShape.SPHERE);
+        } else if (camera.getSubmersionType() == net.minecraft.client.render.CameraSubmersionType.WATER && com.windykindy49.dreamrift.deep.client.DeepClient.sharp()) {
+            RenderSystem.setShaderFogEnd(RenderSystem.getShaderFogEnd() * 2.0F);
         }
     }
 }

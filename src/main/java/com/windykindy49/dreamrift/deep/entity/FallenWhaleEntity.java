@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.deep.entity;
 
 import com.windykindy49.dreamrift.deep.Deep;
-import com.windykindy49.dreamrift.deep.DeepDeeds;
 import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Diver;
@@ -135,7 +134,6 @@ public class FallenWhaleEntity extends Entity {
                     p.getInventory().offerOrDrop(new ItemStack(DeepThings.SHELL));
                 }
                 Diver.log(p, "deep_whales");
-                DeepDeeds.give(p, "song");
             }
         }
         Ocean.dirty();

@@ -97,6 +97,12 @@ public final class DeepClient {
         return (deeds >> layer & 1) != 0;
     }
 
+    /** Whether the gift of the Twilight is at work where one is: in every dream, and only there. In the deep itself it is reckoned with elsewhere. */
+    public static boolean sharp() {
+        net.minecraft.client.world.ClientWorld world = MinecraftClient.getInstance().world;
+        return gift(0) && world != null && world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID) && !Deep.is(world);
+    }
+
     public static BellEntity bell() {
         MinecraftClient client = MinecraftClient.getInstance();
         return client.player != null && client.player.getVehicle() instanceof BellEntity bell ? bell : null;

@@ -64,7 +64,9 @@ import net.minecraft.world.BlockView;
 public final class DeepThings {
     /** What may be taken out in the open water, what may be set down there, and what the grass grows in. */
     public static final TagKey<Block> GATHER = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("deep_gather")), SETS = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("deep_sets")),
-        GRASS_BED = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("deep_grass_bed"));
+        GRASS_BED = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("deep_grass_bed")),
+        /** The ground itself: whoever builds may dig it. */
+        DIGS = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("deep_digs"));
     /** What was gathered: it stays on the bottom when one has forgotten the way. */
     public static final TagKey<Item> FOUND = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("deep_found"));
     private static final List<ItemStack> SHOWN = new ArrayList<>();
@@ -88,7 +90,7 @@ public final class DeepThings {
     public static final Block SILT = block("silt", new Block(of(MapColor.LIGHT_BLUE_GRAY, 0.5F, BlockSoundGroup.MUD)));
     public static final Block PALE_SILT = block("pale_silt", new Block(of(MapColor.OFF_WHITE, 0.5F, BlockSoundGroup.SAND)));
     public static final Block SOD = block("sod", new Block(of(MapColor.DARK_AQUA, 0.6F, BlockSoundGroup.MOSS_BLOCK)));
-    public static final Block SHELLSTONE = block("shellstone", new Block(of(MapColor.PALE_YELLOW, 1.2F, BlockSoundGroup.CALCITE).requiresTool()));
+    public static final Block SHELLSTONE = block("shellstone", new Block(of(MapColor.PALE_YELLOW, 1.2F, BlockSoundGroup.CALCITE)));
     public static final Block GRASS = block("grass", new DeepBlocks.Grass(of(MapColor.CYAN, 0.0F, BlockSoundGroup.WET_GRASS).noCollision().ticksRandomly().breakInstantly().offset(AbstractBlock.OffsetType.XZ)
         .luminance(s -> s.get(DeepBlocks.Grass.AGE) == 3 ? 7 : s.get(DeepBlocks.Grass.AGE) == 2 ? 3 : 0).pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block RIBBON = block("ribbon", new DeepBlocks.Ribbon(of(MapColor.DARK_GREEN, 0.0F, BlockSoundGroup.WET_GRASS).noCollision().breakInstantly().pistonBehavior(PistonBehavior.DESTROY)));

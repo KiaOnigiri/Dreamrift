@@ -147,7 +147,9 @@ public class DiverEntity extends Drifter {
         player.getInventory().offerOrDrop(new ItemStack(piece(this.which())));
         player.sendMessage(Text.translatable("message.dreamrift.deep.diver.named", name).formatted(Formatting.AQUA), false);
         Diver.log(player, "deep_street");
-        DeepDeeds.give(player, "named");
+        if (ocean != null && java.util.Arrays.stream(ocean.named).allMatch(java.util.Objects::nonNull)) {
+            DeepDeeds.give(player, "named");
+        }
         Diver.of(player).done(player, 1);
     }
 

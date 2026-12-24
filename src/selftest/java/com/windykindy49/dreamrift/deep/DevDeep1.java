@@ -116,7 +116,8 @@ public final class DevDeep1 {
             before = p.getHealth();
             p.teleport(plane, arm[0].getX() - 43.5, arm[0].getY() - 32.5, arm[0].getZ() + 0.5, 90.0F, 0.0F);
         });
-        after(12, () -> {
+        after(12, () -> check("a haze closes first, and nobody falls meanwhile", () -> Plane.is(p.getWorld()) && Deep.waits(p)));
+        after(24, () -> {
             check("at its end one comes out on one's own stair, still asleep", () -> Deep.is(p.getWorld()) && SleepManager.isDreaming(p) && Ocean.at(p.getX()) != null && Ocean.at(p.getX()).owner.equals(p.getUuid()));
             ocean = Ocean.at(p.getX());
             note("ocean " + ocean.index + " seed " + ocean.seed + " stands at " + p.getPos());
@@ -142,7 +143,7 @@ public final class DevDeep1 {
             Ferry.speak(p, her);
             check("spoken to, she begins to tell", () -> her.speaking() && her.topic().equals("meet") && her.line() == 0);
         });
-        after(100, () -> {
+        after(195, () -> {
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);
             check("she goes on, a line at a time", () -> her.topic().equals("meet") && her.line() >= 1);
             Ferry.speak(p, her);
@@ -292,8 +293,11 @@ public final class DevDeep1 {
         after(60, () -> {
             bell = all(BellEntity.class, 60).get(0);
             p.startRiding(bell);
-            check("the descent begins from it", () -> bell.from(p, 0) && Math.abs(bell.getY() - 386) < 0.1 && p.getVehicle() == bell);
-            check("and not from where there is none", () -> !bell.from(p, 1));
+            check("not from where there is none", () -> !bell.from(p, 1));
+            check("the descent may begin from it, behind the haze", () -> bell.from(p, 0) && bell.docked());
+        });
+        after(20, () -> {
+            check("and there the bell hangs", () -> Math.abs(bell.getY() - 386) < 0.1 && p.getVehicle() == bell);
             p.updateInput(0.0F, 0.0F, true, false);
         });
         after(320, () -> {
@@ -312,7 +316,7 @@ public final class DevDeep1 {
             DeepCommands.set(p, -1);
         });
         after(70, () -> put(p, DeepField.STAIR_FAR + 2.5, DeepField.STAIR_TOP, 0.5, 90.0F));
-        after(10, () -> {
+        after(30, () -> {
             check("up the stair one is on the plane again, by the arm", () -> Plane.is(p.getWorld()) && SleepManager.isDreaming(p));
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
             p.setNoGravity(false);

@@ -317,6 +317,9 @@ public final class DevSelfTest {
         return player;
     }
 
+    /** What belongs to the chapters beside the way: each counts its own. */
+    static final String APART = "(hotel|bed|waking|deep)_.*";
+
     private static void script(MinecraftServer server) {
         // the number of the world, so that a run that went wrong can be laid again: SEED=<number> test.sh
         Dreamrift.LOG.info("SELFTEST note: world seed " + server.getOverworld().getSeed());
@@ -401,15 +404,15 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 135);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 79);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 35);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 135);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 79);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 35);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
                 long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/")).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
-                    && (a.getParent() != null || a.getId().getPath().equals("deeds/root")));
+                    && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
                 check("the deeds are a tab of their own: a root and thirty-nine deeds under it, each with a face", count == 40 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();

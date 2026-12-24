@@ -597,7 +597,7 @@ public final class DeepBlocks {
             ItemStack held = player.getStackInHand(hand);
             boolean here = !tray.photo.isEmpty();
             if (!here && !held.isOf(DeepThings.PHOTO) || hand == Hand.OFF_HAND && here) {
-                return here ? ActionResult.PASS : ActionResult.PASS;
+                return ActionResult.PASS;
             }
             if (world.isClient()) {
                 return ActionResult.SUCCESS;

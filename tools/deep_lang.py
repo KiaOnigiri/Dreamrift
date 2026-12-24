@@ -159,13 +159,18 @@ for _k, _en, _ru in [
         ('entity.deep_ferrywoman.hum', 'Ferrywoman hums', 'Паромщица напевает'), ('entity.deep_ferrywoman.talk', 'Ferrywoman talks', 'Паромщица рассказывает'),
         ('entity.deep_ferrywoman.cross', 'Ferrywoman tuts', 'Паромщица цокает языком'), ('entity.deep_ferrywoman.work', 'Ferrywoman hammers at the bell', 'Паромщица чинит колокол'),
         ('entity.deep_lamp_jelly.ambient', 'Lamplighter glows', 'Мерцает светильница'), ('entity.deep_lamp_jelly.sting', 'Lamplighter stings', 'Жалит светильница'),
-        ('entity.deep_letters.rustle', 'Letter-fish rustle', 'Шелестят рыбы-буквы'), ('entity.deep_letters.bite', 'Letter-fish take a line', 'Рыбы-буквы откусывают строчку'),
-        ('entity.deep_letters.word', 'Letter-fish form a word', 'Рыбы-буквы складываются в слово'), ('entity.deep_letters.caught', 'Letter-fish are caught', 'Рыбы-буквы пойманы'),
+        ('entity.deep_letters.rustle', 'Letter fish rustle', 'Шелестят рыбы-буквы'), ('entity.deep_letters.bite', 'Letter fish take a line', 'Рыбы-буквы откусывают строчку'),
+        ('entity.deep_letters.word', 'Letter fish form a word', 'Рыбы-буквы складываются в слово'), ('entity.deep_letters.caught', 'Letter fish are caught', 'Рыбы-буквы пойманы'),
         ('entity.deep_diver.breath', 'Diver breathes', 'Дышит водолаз'), ('entity.deep_diver.step', 'Diver treads', 'Ступает водолаз'), ('entity.deep_diver.named', 'Diver remembers a name', 'Водолаз вспоминает имя'),
         ('entity.deep_diver.hurt', "Diver's helmet rings", 'Гудит шлем водолаза'),
-        ('entity.deep_tailor_fish.snip', 'Tailor-fish snips', 'Щёлкает ножницами рыба-закройщик'), ('entity.deep_tailor_fish.swim', 'Tailor-fish darts', 'Мечется рыба-закройщик'),
-        ('entity.deep_tailor_fish.hurt', 'Tailor-fish hurts', 'Рыба-закройщик ранена'),
+        ('entity.deep_tailor_fish.snip', 'Scissorfish snips', 'Щёлкает ножницами рыба-закройщик'), ('entity.deep_tailor_fish.swim', 'Scissorfish darts', 'Мечется рыба-закройщик'),
+        ('entity.deep_tailor_fish.hurt', 'Scissorfish hurts', 'Рыба-закройщик ранена'),
         ('entity.deep_whale.sigh', 'Fallen whale sighs', 'Вздыхает Падший кит'), ('entity.deep_whale.song', 'Fallen whale sings', 'Поёт Падший кит'), ('entity.deep_whale.plant', 'Grass takes root on a rib', 'Трава приживается на ребре'),
         ('ambient.deep.pier', 'Water under the boards', 'Вода под досками'), ('ambient.deep.twilight', 'Twilight water hums', 'Гудит сумеречная вода'), ('ambient.deep.street', 'Music box behind a window', 'Шкатулка за окном'),
         ('ambient.deep.whales', 'Far song', 'Далёкая песня'), ('block.deep_ship_bell.ring', "Ship's bell rings", 'Звонит корабельный колокол'), ('block.deep_tall_clock.chime', 'Tall clock strikes', 'Бьют напольные часы')]:
     t(f'subtitles.{M}.{_k}', _en, _ru)
+
+# ---- what the dream book itself says of the log
+t(f'screen.{M}.book.apart', 'Beside the way', 'В стороне от пути')
+t(f'screen.{M}.book.deep_holes', 'Some words here have been washed away: this was written down when memory was failing. Come upon the same again with a clear head, and the page will be whole.',
+  'Часть слов здесь смыло: это записано, когда память уже уходила. Повстречай то же самое с ясной головой, и страница станет целой.')

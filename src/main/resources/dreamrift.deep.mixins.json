@@ -6,12 +6,14 @@
   "mixins": [
     "BreathMixin",
     "JumpingAccessor",
+    "SuitMixin",
     "WaterMixin"
   ],
   "client": [
     "client.CountMixin",
     "client.EyesMixin",
     "client.FogMixin",
+    "client.GlassMixin",
     "client.HandMixin",
     "client.HeadsInvoker",
     "client.HeldModelMixin",

@@ -86,6 +86,7 @@ public class BookScreen extends Screen {
     protected void init() {
         if (this.data == null) {
             this.data = BookData.load();
+            this.data.quiet(this.known);
         }
         this.search = new Line(this.left() + LX + 3, this.top() + H - 34, PW - 6, 10, Text.translatable("screen.dreamrift.book.search"));
         this.search.setMaxLength(32);
@@ -366,9 +367,14 @@ public class BookScreen extends Screen {
 
     private List<Sheet> sheets(BookData.Chapter c) {
         List<Piece> flow = new ArrayList<>();
+        // the log of the deep has holes in it where its writer was forgetting already
+        int holes = com.windykindy49.dreamrift.deep.client.DeepLog.holes(c.id());
         for (BookData.Block b : c.blocks()) {
-            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : I18n.translate(b.key());
+            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(I18n.translate(b.key()), b.key(), holes);
             flow.add(new Piece(b.type().equals("text") ? null : b, BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
+        }
+        if (holes > 0) {
+            flow.add(new Piece(null, BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.deep_holes"), PW, this::titleOf), 0, true));
         }
         Text note = this.notes.get(c.id());
         if (note != null) {
@@ -501,7 +507,7 @@ public class BookScreen extends Screen {
         String hint = null;
         switch (this.view.kind) {
             case HOME -> {
-                this.renderHome(context, x, y);
+                this.renderHome(context, mouseX, mouseY, x, y);
                 hint = this.renderList(context, mouseX, mouseY, x + RX, y + TOP, null, 0, ROWS);
             }
             case CATEGORY, SEARCH -> {
@@ -565,7 +571,7 @@ public class BookScreen extends Screen {
         }
     }
 
-    private void renderHome(DrawContext context, int x, int y) {
+    private void renderHome(DrawContext context, int mouseX, int mouseY, int x, int y) {
         int lx = x + LX, ly = y + TOP;
         context.drawText(this.textRenderer, this.title, lx, ly, GOLD, false);
         context.fill(lx, ly + 11, lx + PW, ly + 12, 0x60806A9A);
@@ -577,6 +583,14 @@ public class BookScreen extends Screen {
         context.fill(lx, ly + 47, lx + PW, ly + 50, 0x40806A9A);
         context.fill(lx, ly + 47, lx + PW * n[0] / Math.max(1, n[1]), ly + 50, 0xFFB8862C);
         int ty = ly + 56;
+        List<BookData.Category> apart = this.data.categories.stream().filter(BookData.Category::apart).toList();
+        if (!apart.isEmpty()) {
+            // whoever has come upon a chapter beside the way knows by now how the book fills: such chapters stand here instead of being told that
+            context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.book.apart"), lx, ty + 4, GOLD, false);
+            context.fill(lx, ty + 15, lx + PW, ty + 16, 0x60806A9A);
+            this.sections(context, mouseX, mouseY, lx, ty + 20, apart, 11);
+            return;
+        }
         for (BookText.Line line : BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.intro"), PW, this::titleOf)) {
             if (ty + line.height() > y + H - 40) {
                 break;
@@ -617,6 +631,25 @@ public class BookScreen extends Screen {
         }
     }
 
+    /** Sections one under another, each with how much of it is open. */
+    private void sections(DrawContext context, int mouseX, int mouseY, int px, int py, List<BookData.Category> all, int pitch) {
+        for (int i = 0; i < all.size(); i++) {
+            BookData.Category cat = all.get(i);
+            int ry = py + i * pitch;
+            int[] n = this.count(cat.id());
+            boolean over = mouseX >= px && mouseX < px + PW && mouseY >= ry - 1 && mouseY < ry + pitch - 1;
+            this.small(context, cat.icon(), px, ry - 1);
+            String tally = n[0] + "/" + n[1];
+            int tw = BookText.width(this.textRenderer, tally, false);
+            this.hand(context, this.fit(I18n.translate("book.dreamrift.cat." + cat.id()), PW - 14 - tw - (n[2] > 0 ? 8 : 2)), px + 11, ry, over ? GOLD : n[0] == 0 ? FAINT : INK, false);
+            this.hand(context, tally, px + PW - tw, ry, n[0] == n[1] ? GOLD : FAINT, false);
+            if (n[2] > 0) {
+                this.sprite(context, px + PW - tw - 7, ry + 2, 110, 208, 5, 5);
+            }
+            this.spots.add(new Spot(px, ry - 1, PW, pitch, "#" + cat.id(), ItemStack.EMPTY));
+        }
+    }
+
     /** A list down one page: the sections (when {@code list} is null) or chapters. Returns the hint of a locked chapter the pointer is on. */
     private String renderList(DrawContext context, int mouseX, int mouseY, int px, int py, List<BookData.Chapter> list, int from, int rows) {
         String hint = null;
@@ -624,22 +657,8 @@ public class BookScreen extends Screen {
             context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.book.sections"), px, py, GOLD, false);
             context.fill(px, py + 11, px + PW, py + 12, 0x60806A9A);
             // with more sections than sixteen the rows stand a little closer, so that the last is still on the page
-            int pitch = this.data.categories.size() > 16 ? 9 : 10;
-            for (int i = 0; i < this.data.categories.size(); i++) {
-                BookData.Category cat = this.data.categories.get(i);
-                int ry = py + 16 + i * pitch;
-                int[] n = this.count(cat.id());
-                boolean over = mouseX >= px && mouseX < px + PW && mouseY >= ry - 1 && mouseY < ry + pitch - 1;
-                this.small(context, cat.icon(), px, ry - 1);
-                String tally = n[0] + "/" + n[1];
-                int tw = BookText.width(this.textRenderer, tally, false);
-                this.hand(context, this.fit(I18n.translate("book.dreamrift.cat." + cat.id()), PW - 14 - tw - (n[2] > 0 ? 8 : 2)), px + 11, ry, over ? GOLD : n[0] == 0 ? FAINT : INK, false);
-                this.hand(context, tally, px + PW - tw, ry, n[0] == n[1] ? GOLD : FAINT, false);
-                if (n[2] > 0) {
-                    this.sprite(context, px + PW - tw - 7, ry + 2, 110, 208, 5, 5);
-                }
-                this.spots.add(new Spot(px, ry - 1, PW, pitch, "#" + cat.id(), ItemStack.EMPTY));
-            }
+            List<BookData.Category> all = this.data.categories.stream().filter(c -> !c.apart()).toList();
+            this.sections(context, mouseX, mouseY, px, py + 16, all, all.size() > 16 ? 9 : 10);
             return null;
         }
         for (int i = 0; i < rows && from + i < list.size(); i++) {

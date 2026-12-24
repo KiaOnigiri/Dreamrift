@@ -21,6 +21,7 @@ def also(kind, ns, name, values):
 
 _ids = lambda names: [P_ + n for n in names.split()]
 tag('blocks', M, 'deep_gather', _ids('grass ribbon clam lost buoy'))
+tag('blocks', M, 'deep_digs', _ids('silt pale_silt sod shellstone'))
 tag('blocks', M, 'deep_sets', _ids('buoy grass'))
 tag('blocks', M, 'deep_grass_bed', _ids('silt pale_silt sod') + ['minecraft:mud', 'minecraft:clay', 'minecraft:sand', '#minecraft:dirt', f'{M}:garden_bed'])
 tag('items', M, 'deep_found', _ids('pearl grass scrap brass letter toy umbrella her_umbrella tag chain ribbon silt pale_silt sod shellstone clam figurehead ship_bell tall_clock ship_wheel'))

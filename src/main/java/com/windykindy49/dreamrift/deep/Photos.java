@@ -61,7 +61,7 @@ public final class Photos {
     private static final double TALL = Math.tan(Math.toRadians(28.0)), BROAD = TALL * 4.0 / 3.0;
 
     /** A photograph asked for and not yet sent. */
-    private record Shot(int number, int holds, List<String> words, long until) {
+    private record Shot(int number, int holds, List<String> words, boolean stranger, long until) {
     }
 
     private static final Map<UUID, Shot> WAITING = new HashMap<>();
@@ -169,7 +169,7 @@ public final class Photos {
         if (dream && !floor.isEmpty() && player.getRandom().nextInt(Math.max(1, STRANGER_ONE_IN)) == 0) {
             stranger = floor.get(player.getRandom().nextInt(floor.size()));
         }
-        Shot shot = new Shot(++numbers, holds, words, player.getServer().getTicks() + 200L);
+        Shot shot = new Shot(++numbers, holds, words, stranger != null, player.getServer().getTicks() + 200L);
         WAITING.put(player.getUuid(), shot);
         player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.SHUTTER, SoundCategory.PLAYERS, 0.9F, 1.0F);
         DeepNet.expose(player, shot.number, stranger);
@@ -210,6 +210,9 @@ public final class Photos {
         player.getInventory().offerOrDrop(photo);
         Diver.log(player, "deep_photos");
         DeepDeeds.give(player, "photo");
+        if (shot.stranger) {
+            DeepDeeds.give(player, "stranger");
+        }
         return photo;
     }
 

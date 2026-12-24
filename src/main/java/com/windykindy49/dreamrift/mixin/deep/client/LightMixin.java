@@ -60,4 +60,27 @@ public abstract class LightMixin {
         this.texture.upload();
         ci.cancel();
     }
+
+    /** With the gift of the Twilight a light reaches twice as far to one's eyes in any dream, and where there is none it is a little less dark. */
+    @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/texture/NativeImageBackedTexture;upload()V"))
+    private void dreamrift$keenEyes(float delta, CallbackInfo ci) {
+        if (!com.windykindy49.dreamrift.deep.client.DeepClient.sharp()) {
+            return;
+        }
+        for (int block = 0; block < 16; block++) {
+            for (int sky = 0; sky < 16; sky++) {
+                int c = this.image.getColor(Math.min(15, block * 2), Math.min(15, sky * 2)), out = 0xFF000000;
+                for (int i = 0; i < 3; i++) {
+                    int v = c >> i * 8 & 255;
+                    out |= Math.max(v, v + (int)((new int[]{158, 189, 214}[i] - v) * 0.10F)) << i * 8;
+                }
+                dreamrift$KEEN[block * 16 + sky] = out;
+            }
+        }
+        for (int i = 0; i < 256; i++) {
+            this.image.setColor(i >> 4, i & 15, dreamrift$KEEN[i]);
+        }
+    }
+
+    private static final int[] dreamrift$KEEN = new int[256];
 }

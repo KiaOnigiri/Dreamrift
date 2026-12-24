@@ -67,6 +67,11 @@
     {
       "id": "stars",
       "icon": "dreamrift:moon_compass"
+    },
+    {
+      "id": "deep",
+      "icon": "dreamrift:deep_buoy",
+      "apart": true
     }
   ],
   "chapters": [
@@ -5734,6 +5739,977 @@
         }
       ],
       "items": []
+    },
+    {
+      "id": "deep_stream",
+      "cat": "deep",
+      "icon": "dreamrift:dream_glaze",
+      "title": "sonnik.dreamrift.deep_stream.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_stream.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_stream.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "deep_ferry",
+      "cat": "deep",
+      "icon": "dreamrift:deep_her_umbrella",
+      "title": "sonnik.dreamrift.deep_ferry.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_ferrywoman",
+          "s": 30,
+          "k": "book.dreamrift.deep_ferry.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_ferry.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_ferry.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_net",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_net"
+      ]
+    },
+    {
+      "id": "deep_bell",
+      "cat": "deep",
+      "icon": "dreamrift:deep_porthole",
+      "title": "sonnik.dreamrift.deep_bell.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_bell.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_bell.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_bell.3"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_buoy"
+      ]
+    },
+    {
+      "id": "deep_memory",
+      "cat": "deep",
+      "icon": "dreamrift:deep_pearl",
+      "title": "sonnik.dreamrift.deep_memory.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_memory.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_memory.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_pearl",
+            "dreamrift:deep_clam"
+          ],
+          "k": "book.dreamrift.deep_memory.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_memory.4"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_pearl",
+        "dreamrift:deep_clam"
+      ]
+    },
+    {
+      "id": "deep_photos",
+      "cat": "deep",
+      "icon": "dreamrift:deep_camera",
+      "title": "sonnik.dreamrift.deep_photos.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_camera"
+          ],
+          "k": "book.dreamrift.deep_photos.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_photos.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_album",
+            "dreamrift:deep_frame",
+            "dreamrift:deep_photo_table"
+          ],
+          "k": "book.dreamrift.deep_photos.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_photos.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:book"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_album",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_frame",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:redstone_torch"
+            },
+            {
+              "item": "minecraft:bowl"
+            },
+            {
+              "item": "minecraft:glass_bottle"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_photo_table",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_camera",
+        "dreamrift:deep_photo",
+        "dreamrift:deep_album",
+        "dreamrift:deep_frame",
+        "dreamrift:deep_photo_table"
+      ]
+    },
+    {
+      "id": "deep_gifts",
+      "cat": "deep",
+      "icon": "dreamrift:deep_whale_shell",
+      "title": "sonnik.dreamrift.deep_gifts.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_gifts.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_whale_shell"
+          ],
+          "k": "book.dreamrift.deep_gifts.2"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_whale_shell"
+      ]
+    },
+    {
+      "id": "deep_twilight",
+      "cat": "deep",
+      "icon": "dreamrift:deep_grass",
+      "title": "sonnik.dreamrift.deep_twilight.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_twilight.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_her_umbrella"
+          ],
+          "k": "book.dreamrift.deep_twilight.2"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_lamp_jelly",
+          "s": 34,
+          "k": "book.dreamrift.deep_twilight.3"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_letters",
+          "s": 26,
+          "k": "book.dreamrift.deep_twilight.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_grass",
+            "dreamrift:deep_umbrella",
+            "dreamrift:deep_letter"
+          ],
+          "k": "book.dreamrift.deep_twilight.5"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_grass",
+        "dreamrift:deep_umbrella",
+        "dreamrift:deep_her_umbrella",
+        "dreamrift:deep_letter",
+        "dreamrift:deep_toy",
+        "dreamrift:deep_ribbon"
+      ]
+    },
+    {
+      "id": "deep_street",
+      "cat": "deep",
+      "icon": "dreamrift:deep_window",
+      "title": "sonnik.dreamrift.deep_street.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_street.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_diver",
+          "s": 30,
+          "k": "book.dreamrift.deep_street.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_tag"
+          ],
+          "k": "book.dreamrift.deep_street.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_suit_helmet",
+            "dreamrift:deep_suit_jacket",
+            "dreamrift:deep_suit_trousers",
+            "dreamrift:deep_suit_boots"
+          ],
+          "k": "book.dreamrift.deep_street.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_tag",
+            "count": 4
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_tag",
+        "dreamrift:deep_suit_helmet",
+        "dreamrift:deep_suit_jacket",
+        "dreamrift:deep_suit_trousers",
+        "dreamrift:deep_suit_boots"
+      ]
+    },
+    {
+      "id": "deep_whales",
+      "cat": "deep",
+      "icon": "minecraft:bone_block",
+      "title": "sonnik.dreamrift.deep_whales.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_whales.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_grass",
+            "dreamrift:deep_whale_shell"
+          ],
+          "k": "book.dreamrift.deep_whales.2"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_tailor_fish",
+          "s": 34,
+          "k": "book.dreamrift.deep_whales.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_whales.4"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_scrap"
+      ]
+    },
+    {
+      "id": "deep_dome",
+      "cat": "deep",
+      "icon": "dreamrift:deep_dome",
+      "title": "sonnik.dreamrift.deep_dome.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_dome.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_dome.2"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_dome",
+        "dreamrift:deep_passage"
+      ]
+    },
+    {
+      "id": "deep_blocks",
+      "cat": "deep",
+      "icon": "dreamrift:deep_brass",
+      "title": "sonnik.dreamrift.deep_blocks.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_blocks.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_window",
+            "dreamrift:deep_lamp",
+            "dreamrift:deep_table_setting"
+          ],
+          "k": "book.dreamrift.deep_blocks.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_figurehead",
+            "dreamrift:deep_ship_bell",
+            "dreamrift:deep_ship_wheel",
+            "dreamrift:deep_tall_clock"
+          ],
+          "k": "book.dreamrift.deep_blocks.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:deep_scrap"
+            },
+            {
+              "item": "dreamrift:deep_scrap"
+            },
+            {
+              "item": "dreamrift:deep_scrap"
+            },
+            {
+              "item": "dreamrift:deep_scrap"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_brass",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_brass_plating",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:chain"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:chain"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_chain",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_copper_plating",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_glass",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_hatch",
+            "count": 3
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:lantern"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_lamp",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_pearl"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_pearl_tile",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_pipe",
+            "count": 6
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null,
+            {
+              "item": "dreamrift:deep_brass"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_porthole",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_shellstone_brick_slab",
+            "count": 6
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            null,
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_shellstone_brick_stairs",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            {
+              "item": "dreamrift:deep_shellstone_bricks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_shellstone_brick_wall",
+            "count": 6
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:deep_shellstone"
+            },
+            {
+              "item": "dreamrift:deep_shellstone"
+            },
+            {
+              "item": "dreamrift:deep_shellstone"
+            },
+            {
+              "item": "dreamrift:deep_shellstone"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_shellstone_bricks",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:quartz"
+            },
+            {
+              "item": "minecraft:bowl"
+            },
+            {
+              "item": "minecraft:quartz"
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_table_setting",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:lantern"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_window",
+            "count": 8
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_brass",
+        "dreamrift:deep_silt",
+        "dreamrift:deep_pale_silt",
+        "dreamrift:deep_sod",
+        "dreamrift:deep_shellstone",
+        "dreamrift:deep_shellstone_bricks",
+        "dreamrift:deep_shellstone_brick_stairs",
+        "dreamrift:deep_shellstone_brick_slab",
+        "dreamrift:deep_shellstone_brick_wall",
+        "dreamrift:deep_pearl_tile",
+        "dreamrift:deep_brass_plating",
+        "dreamrift:deep_copper_plating",
+        "dreamrift:deep_porthole",
+        "dreamrift:deep_window",
+        "dreamrift:deep_glass",
+        "dreamrift:deep_pipe",
+        "dreamrift:deep_chain",
+        "dreamrift:deep_hatch",
+        "dreamrift:deep_lamp",
+        "dreamrift:deep_table_setting",
+        "dreamrift:deep_figurehead",
+        "dreamrift:deep_ship_bell",
+        "dreamrift:deep_tall_clock",
+        "dreamrift:deep_ship_wheel"
+      ]
     }
   ]
 }

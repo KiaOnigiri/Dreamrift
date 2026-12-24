@@ -15,6 +15,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BedBlock;
@@ -142,8 +143,18 @@ public final class Deep {
             lastDown = null;
             Diver.forget();
         });
+        // whoever leaves the game while the haze closes is not left hanging in it
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            if (BEHIND.remove(handler.player.getUuid()) != null) {
+                handler.player.setNoGravity(false);
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            BEHIND.values().forEach(b -> b.player.setNoGravity(false));
+            BEHIND.clear();
+        });
         ServerTickEvents.END_SERVER_TICK.register(Deep::tick);
-        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.isIn(DeepThings.GATHER) || Domes.mine(player, pos));
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.isIn(DeepThings.GATHER) || state.isIn(DeepThings.DIGS) || Domes.mine(player, pos));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (!is(world) || !(player instanceof ServerPlayerEntity sp)) {
                 return ActionResult.PASS;
@@ -232,6 +243,7 @@ public final class Deep {
         Diver diver = Diver.of(player);
         diver.newNight(player);
         Sonnik.learn(player, "deep_stream");
+        DeepDeeds.give(player, "root");
         return true;
     }
 
@@ -268,6 +280,11 @@ public final class Deep {
                 player.setNoGravity(true);
             }
         }
+    }
+
+    /** Whether the haze is closing over them just now. */
+    public static boolean waits(ServerPlayerEntity player) {
+        return BEHIND.containsKey(player.getUuid());
     }
 
     private static void behind(MinecraftServer server) {
