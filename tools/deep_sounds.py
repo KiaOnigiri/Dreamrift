@@ -3,10 +3,8 @@ import math, os, sys
 import numpy as np
 from numpy.fft import rfft, irfft
 
-if 'SR' not in globals():
-    # the kit (t, env, decay, noise, band, bell, glide, place, voice, save, hz) is that of gen_sounds.py, up to where its own sounds begin
-    _kit = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_sounds.py'), encoding='utf-8').read()
-    exec(_kit[:_kit.index('# ---------------------------------------------------------------- the lullaby')])
+# the kit (t, env, decay, noise, band, bell, glide, place, voice, save, hz) is the one the mod's sounds were once made with
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_kit.py'), encoding='utf-8').read())
 RNG = np.random.default_rng(480150)
 os.makedirs(os.path.join(OUT, 'deep'), exist_ok=True)
 _ONLY = [a for a in sys.argv[1:] if not a.startswith('-')] if __name__ == '__main__' and os.path.basename(sys.argv[0]) == 'deep_sounds.py' else []

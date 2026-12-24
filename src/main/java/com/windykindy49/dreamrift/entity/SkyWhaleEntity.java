@@ -207,6 +207,9 @@ public class SkyWhaleEntity extends Entity {
         return this.getWorld().getBlockState(under).getCollisionShape(this.getWorld(), under).isEmpty();
     }
 
+    /** Ticks until it is heard again. */
+    private int songIn = 200;
+
     @Override
     public void tick() {
         super.tick();
@@ -223,6 +226,11 @@ public class SkyWhaleEntity extends Entity {
         boolean docked = this.docked(time);
         if (leaves == 60) {
             server.playSound(null, this.getX(), this.deck(), this.getZ(), ModSounds.WHALE_SONG, SoundCategory.NEUTRAL, 3.0F, 1.0F);
+        } else if (--this.songIn <= 0 && (leaves > 300 || leaves < 0)) {
+            // on its way it calls to the others now and then; at a bank it only breathes; and where nightmares ride on it, it sings otherwise
+            this.songIn = docked ? 260 + this.random.nextInt(300) : 700 + this.random.nextInt(900);
+            boolean haunted = !server.getEntitiesByClass(WanderingNightmareEntity.class, this.getBoundingBox().expand(40.0), e -> e.isAlive()).isEmpty();
+            server.playSound(null, this.getX(), this.deck(), this.getZ(), haunted ? ModSounds.WITHERED_SONG : docked ? ModSounds.WHALE_BREATH : ModSounds.WHALE_SONG, SoundCategory.NEUTRAL, docked ? 1.6F : 3.0F, 0.95F + this.random.nextFloat() * 0.1F);
         }
         if (this.age % 5 == 0) {
             List<PlayerEntity> players = server.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(0.0, 2.0, 0.0), p -> p.isAlive() && !p.isSpectator());

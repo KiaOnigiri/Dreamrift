@@ -761,7 +761,7 @@ public final class Nightmares {
                 }
                 if (s.holding % 50 == 0) {
                     p.damage(p.getDamageSources().magic(), 1.5F);
-                    world.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 2.0F, 1.0F);
+                    world.playSound(null, p.getBlockPos(), ModSounds.HEART, SoundCategory.AMBIENT, 2.0F, 1.0F);
                 }
             }
             for (Iterator<Map.Entry<BlockPos, Integer>> it = s.crumbling.entrySet().iterator(); it.hasNext();) {
@@ -773,7 +773,9 @@ public final class Nightmares {
                 }
                 int left = c.getValue() - 1;
                 if (left == 8) {
-                    world.syncWorldEvent(2001, c.getKey(), net.minecraft.block.Block.getRawIdFromState(st));
+                    // it gives a little first
+                    world.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, st), c.getKey().getX() + 0.5, c.getKey().getY() + 1.02, c.getKey().getZ() + 0.5, 12, 0.3, 0.02, 0.3, 0.02);
+                    world.playSound(null, c.getKey(), st.getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.5F, 0.6F);
                 }
                 if (left <= 0) {
                     // it goes to dust: nothing is left to stand on, layer after layer

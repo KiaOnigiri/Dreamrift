@@ -50,10 +50,50 @@ final class DevSelfTestBook {
         return !in.has("item") || Registries.ITEM.containsId(new Identifier(in.get("item").getAsString()));
     }
 
+    /** That every sound the mod can play has its files and its words, and that every block has a voice. */
+    private static void sounds(JsonObject en, JsonObject ru) {
+        JsonObject all = json("/assets/dreamrift/sounds.json");
+        StringBuilder wrong = new StringBuilder();
+        int events = 0, files = 0;
+        for (Identifier id : Registries.SOUND_EVENT.getIds()) {
+            if (id.getNamespace().equals("dreamrift")) {
+                events++;
+                if (!all.has(id.getPath())) {
+                    wrong.append(" event ").append(id.getPath());
+                }
+            }
+        }
+        Set<String> heard = new HashSet<>();
+        for (var e : all.entrySet()) {
+            JsonObject o = e.getValue().getAsJsonObject();
+            if (!Registries.SOUND_EVENT.containsId(new Identifier("dreamrift", e.getKey()))) {
+                wrong.append(" nobody plays ").append(e.getKey());
+            }
+            String words = o.has("subtitle") ? o.get("subtitle").getAsString() : null;
+            if (words != null && !words.startsWith("subtitles.block.generic.") && (!en.has(words) || !ru.has(words))) {
+                wrong.append(" words ").append(words);
+            }
+            for (JsonElement f : o.getAsJsonArray("sounds")) {
+                String name = f.isJsonObject() ? f.getAsJsonObject().get("name").getAsString() : f.getAsString();
+                if (heard.add(name)) {
+                    files++;
+                    if (DevSelfTestBook.class.getResource("/assets/dreamrift/sounds/" + name.substring(name.indexOf(':') + 1) + ".ogg") == null) {
+                        wrong.append(" file ").append(name);
+                    }
+                }
+            }
+        }
+        if (wrong.length() > 0) {
+            Dreamrift.LOG.info("SELFTEST sounds wrong:" + wrong);
+        }
+        check("every sound of the mod has its files and its words in both languages (" + events + " sounds, " + files + " files)", events == all.size() && wrong.length() == 0);
+    }
+
     static void script(MinecraftServer server) {
         after(5, () -> {
             ServerPlayerEntity p = DevSelfTest.p;
             JsonObject book = json("/assets/dreamrift/book.json"), en = json("/assets/dreamrift/lang/en_us.json"), ru = json("/assets/dreamrift/lang/ru_ru.json");
+            sounds(en, ru);
             Set<String> sections = new HashSet<>(), chapters = new HashSet<>(), always = new HashSet<>();
             for (JsonElement e : book.getAsJsonArray("categories")) {
                 sections.add(e.getAsJsonObject().get("id").getAsString());

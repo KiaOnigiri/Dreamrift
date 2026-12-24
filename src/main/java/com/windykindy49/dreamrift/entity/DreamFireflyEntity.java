@@ -187,12 +187,12 @@ public class DreamFireflyEntity extends AmbientEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.MOTH_HURT;
+        return ModSounds.FIREFLY_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.MOTH_HURT;
+        return ModSounds.FIREFLY_DEATH;
     }
 
     @Override
