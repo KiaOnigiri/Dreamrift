@@ -94,7 +94,8 @@ final class DevBedScenes {
     static int run(String name, String[] w, ServerPlayerEntity viewer, List<Entity> made) {
         ServerWorld world = viewer.getServerWorld();
         int plot = Rooms.plotAt(viewer.getX());
-        BlockPos o = w.length > 4 ? Rooms.pos(plot, Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4])) : viewer.getBlockPos();
+        BlockPos o = w.length <= 4 ? viewer.getBlockPos() : Rooms.is(world) ? Rooms.pos(plot, Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]))
+            : new BlockPos(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]));
         switch (name) {
             case "fort" -> {
                 // four pegs and a blanket, a string of lamps within
@@ -116,6 +117,28 @@ final class DevBedScenes {
                         world.setBlockState(o.add(c.getId() * 2, 0, f * 2), s);
                     }
                 }
+            }
+            case "awake" -> {
+                // a room in the waking world, of the game's own blocks, for what one carries home to stand in
+                for (int x = -9; x <= 9; x++) {
+                    for (int z = -7; z <= 7; z++) {
+                        world.setBlockState(o.add(x, -1, z), net.minecraft.block.Blocks.SPRUCE_PLANKS.getDefaultState());
+                        for (int y = 0; y < 7; y++) {
+                            boolean rim = Math.abs(x) == 9 || z == 7;
+                            world.setBlockState(o.add(x, y, z), rim ? (y == 0 ? net.minecraft.block.Blocks.STRIPPED_OAK_LOG : net.minecraft.block.Blocks.WHITE_TERRACOTTA).getDefaultState() : net.minecraft.block.Blocks.AIR.getDefaultState());
+                        }
+                    }
+                }
+                Direction d = Direction.SOUTH;
+                world.setBlockState(o.add(-6, 0, 4), net.minecraft.block.Blocks.LIGHT_BLUE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, d).with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT));
+                world.setBlockState(o.add(-6, 0, 5), net.minecraft.block.Blocks.LIGHT_BLUE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, d).with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD));
+                world.setBlockState(o.add(-4, 0, 6), net.minecraft.block.Blocks.LANTERN.getDefaultState());
+                world.setBlockState(o.add(7, 0, 6), net.minecraft.block.Blocks.LANTERN.getDefaultState());
+                com.windykindy49.dreamrift.bed.entity.BundleEntity parcel = new com.windykindy49.dreamrift.bed.entity.BundleEntity(BedEntities.BUNDLE, world);
+                parcel.pack(viewer, true, java.util.List.of(new ItemStack(BedItems.COG, 3)));
+                parcel.refreshPositionAndAngles(o.getX() - 5.0, o.getY(), o.getZ() + 4.7, 100.0F, 0.0F);
+                world.spawnEntity(parcel);
+                made.add(parcel);
             }
             case "house" -> {
                 int[] wall = {14, 0};
