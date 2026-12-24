@@ -67,21 +67,23 @@ public final class BedLearn {
         grant(player, entry);
     }
 
-    /** Does a deed of the chapter's own tab for this one. */
-    public static void grant(ServerPlayerEntity player, String deed) {
+    /** Does a deed of the chapter's own tab for this one, if there is such a deed and it is not done yet; whether it did. */
+    public static boolean grant(ServerPlayerEntity player, String deed) {
         if (player.networkHandler == null || player.getServer() == null) {
-            return;
+            return false;
         }
         Advancement a = player.getServer().getAdvancementLoader().get(Dreamrift.id("bed/" + (deed.startsWith("bed_") ? deed.substring(4) : deed)));
         if (a == null) {
-            return;
+            return false;
         }
         AdvancementProgress p = player.getAdvancementTracker().getProgress(a);
-        if (!p.isDone()) {
-            for (String c : p.getUnobtainedCriteria()) {
-                player.getAdvancementTracker().grantCriterion(a, c);
-            }
+        if (p.isDone()) {
+            return false;
         }
+        for (String c : p.getUnobtainedCriteria()) {
+            player.getAdvancementTracker().grantCriterion(a, c);
+        }
+        return true;
     }
 
     static void entered(ServerPlayerEntity player, NightRun run) {
