@@ -76,7 +76,7 @@ class R:
         return s
 
     def shut(s, x, z, facing, number='', y=1):
-        """A door that does not open, in a wall; one looks that way when one looks at it."""
+        """A door that does not open, in a wall; one looks that way when one looks at it. number: what its plate says, "=" the number of the room itself."""
         return s.spot('shut', x, y, z, facing, number)
 
     # ---- what runs along the walls
@@ -365,7 +365,7 @@ for a in ((1, 2, 'east', 'large'), (1, 3, 'east', 'medium'), (2, 2, 'east', 'sma
 for x, z, c in ((1, 9, 'x'), (2, 9, 'z'), (9, 1, 'x'), (9, 10, 'z')):
     r.put(x, 1, z, 'minecraft:barrel[facing=up]')
 r.put(1, 2, 9, h('suitcase_small', facing='east')); r.tall('coat_rack', 1, 10, 'east'); r.put(9, 2, 1, h('table_lamp', facing='south', color='{shade}', lit='true'))
-r.runner(cells((5, 1, 5, 10))); r.chandelier(5, 5); r.sconce(3, 1, 'south'); r.sconce(8, 10, 'north'); r.sconce(1, 5, 'east'); r.shut(10, 6, 'east', '0'); r.picture(9, 9, 'west', 11)
+r.runner(cells((5, 1, 5, 10))); r.chandelier(5, 5); r.sconce(3, 1, 'south'); r.sconce(8, 10, 'north'); r.sconce(1, 5, 'east'); r.shut(10, 6, 'east'); r.picture(9, 9, 'west', 11)
 r.trims()
 
 r = near('gallery', 9, 7, 19, 4, 4, part='plain', behind='hotel.behind.clock', weight=10, staff=['paperer', 'paperer', 'cart'])
@@ -392,7 +392,7 @@ r.sconce(4, 1, 'south'); r.sconce(1, 5, 'east'); r.sconce(7, 11, 'west'); r.chan
 r.trims(skirt=False)
 
 r = near('breakfast_room', 15, 6, 14, 7, 11, part='plain,key', behind='hotel.behind.clock', weight=10, staff=['bellhop', 'paperer'])
-for x, z in ((3, 4), (11, 4), (3, 9), (8, 8)):
+for x, z in ((3, 4), (11, 4), (3, 9), (10, 8)):
     r.table(x, z, h('tea_set', facing='south', full='true') if (x + z) % 2 else h('table_lamp', facing='south', color='{shade}', lit='true')); r.chair(x - 1, z, 'east'); r.chair(x + 1, z, 'west')
 r.bench(1, 12, 5, 12, 'north'); r.window(2, 13, 5, 13, front='north'); r.runner(cells((7, 1, 7, 11), (7, 11, 11, 11), (11, 11, 11, 12)))
 r.put(13, 1, 6, h('counter_{wood}', facing='west')); r.put(13, 1, 7, h('counter_{wood}', facing='west')); r.put(13, 1, 8, h('counter_{wood}', facing='west')); r.put(13, 2, 7, h('tea_set', facing='west', full='true')); r.put(13, 2, 6, h('bell'))
@@ -527,7 +527,7 @@ r.shell(); r.way_in(3); r.way_out(3); r.runner(cells((2, 1, 4, 44)))
 for z in range(3, 45, 4):                                                        # every four steps the same
     r.chandelier(3, z); r.sconce(1, z + 1, 'east') if z < 44 else None; r.sconce(5, z + 1, 'west') if z < 44 else None
     if z + 2 < 44:
-        r.shut(0, z, 'west', '0'); r.shut(6, z, 'east', '0')
+        r.shut(0, z, 'west', '='); r.shut(6, z, 'east', '=')
 r.spot('gate', 3, 1, 14); r.spot('gate_end', 3, 1, 38); r.trims()
 
 r = R('stairs_down', 9, 27, 10, kind='stairs', mood='uneasy', part='odd', behind='hotel.behind.clock', weight=10, rise=8)

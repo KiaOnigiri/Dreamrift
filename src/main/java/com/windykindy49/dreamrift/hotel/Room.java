@@ -290,7 +290,8 @@ public final class Room {
             this.exit = this.door(this.pos(at.x(), at.y(), at.z()), Direction.SOUTH, RoomDoor.Role.ON, this.stay.says(this));
         }
         for (Place p : this.spots("shut")) {
-            this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg);
+            // (a door may bear the number of the room itself)
+            this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg.equals("=") ? Integer.toString(this.number) : p.arg);
         }
         Stash.fill(this);
         this.kind.built();
