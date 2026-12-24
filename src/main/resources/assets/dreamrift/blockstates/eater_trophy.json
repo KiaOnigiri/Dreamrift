@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "dreamrift:block/eater_trophy"
+    "facing=north": {
+      "model": "dreamrift:block/eater_trophy",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "dreamrift:block/eater_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/eater_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/eater_trophy",
+      "y": 270
     }
   }
 }

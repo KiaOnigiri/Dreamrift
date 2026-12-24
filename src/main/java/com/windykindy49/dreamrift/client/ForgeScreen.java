@@ -16,7 +16,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.MutableText;
-import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -69,9 +68,17 @@ public class ForgeScreen extends HandledScreen<ForgeBlock.Handler> {
         int status = this.handler.status();
         Text line = status == ForgeBlock.READY_OTHERS ? Text.translatable("forge.dreamrift.status." + status, this.handler.ownerName) : Text.translatable("forge.dreamrift.status." + status);
         int y = 56, colour = status == ForgeBlock.READY || status == ForgeBlock.NOTCH ? 0x2A7A7C : status == ForgeBlock.EMPTY || status == ForgeBlock.REMOVE ? 0x5A5470 : 0x8A4A5A;
-        for (OrderedText part : this.textRenderer.wrapLines(line, 104)) {
-            context.drawText(this.textRenderer, part, 8, y, colour, false);
+        // beside the button the line has less room than under it
+        int wide = this.strike.visible ? 104 : 160;
+        String left = line.getString();
+        while (!left.isEmpty()) {
+            int end = this.textRenderer.getWidth(left) <= wide ? left.length() : this.textRenderer.getTextHandler().getTrimmedLength(left, wide, net.minecraft.text.Style.EMPTY);
+            int gap = end >= left.length() ? end : left.lastIndexOf(' ', end);
+            end = gap > 0 ? gap : Math.max(1, end);
+            context.drawText(this.textRenderer, left.substring(0, end), 8, y, colour, false);
+            left = left.substring(end).stripLeading();
             y += 9;
+            wide = y >= 73 ? 160 : wide;
         }
     }
 

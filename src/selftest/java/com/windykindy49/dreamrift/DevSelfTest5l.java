@@ -123,6 +123,13 @@ final class DevSelfTest5l {
      * would draw whatever hunts them off the edge. The spot due east at that distance if no stream lies at it anywhere round.
      */
     /** Where the hunt stands: the great one, how long it has hunted since it last called, and every lesser nightmare within a hundred blocks of it. */
+    /** The most of its pack that were seen about the Great Nightmare at once. */
+    private static int called;
+
+    private static List<WanderingNightmareEntity> pack() {
+        return plane.getEntitiesByClass(WanderingNightmareEntity.class, beast.getBoundingBox().expand(30.0), w -> !w.isGreat());
+    }
+
     private static String hunt() {
         StringBuilder out = new StringBuilder();
         int call = -1;
@@ -328,6 +335,8 @@ final class DevSelfTest5l {
             after(part == 0 ? Invasion.CALLS_EVERY - 80 : 30, () -> {
                 if (ok) {
                     Dreamrift.LOG.info("SELFTEST note: the hunt: " + hunt());
+                    // (one that came may be gone again when they are counted for good: over the edge after its prey, or put out by a light near by)
+                    called = Math.max(called, pack().size());
                 }
             });
         }
@@ -335,9 +344,10 @@ final class DevSelfTest5l {
             if (!ok) {
                 return;
             }
-            List<WanderingNightmareEntity> pack = plane.getEntitiesByClass(WanderingNightmareEntity.class, beast.getBoundingBox().expand(30.0), w -> !w.isGreat());
+            List<WanderingNightmareEntity> pack = pack();
+            called = Math.max(called, pack.size());
             Dreamrift.LOG.info("SELFTEST note: target " + beast.getTarget() + ", pack " + pack.size() + "; " + hunt());
-            check("while it hunts, another nightmare comes out of its shadow, and no more than two are about it at once", beast.getTarget() == p && !pack.isEmpty() && pack.size() <= Invasion.PACK);
+            check("while it hunts, another nightmare comes out of its shadow, and no more than two are about it at once", beast.getTarget() == p && called > 0 && called <= Invasion.PACK);
             check("the one it called did not shove it off its stream: the great one stands on the plane still, and so does its pack", !beast.isRemoved() && beast.getY() >= PlaneField.level(beast.getBlockX(), beast.getBlockZ())
                 && pack.stream().allMatch(w -> w.getY() >= PlaneField.level(w.getBlockX(), w.getBlockZ())));
             pack.forEach(w -> w.discard());

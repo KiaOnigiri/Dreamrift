@@ -100,13 +100,27 @@ for n in range(4):
     ALTAR[f'candles={n},lit=true'] = {'model': f'{M}:block/black_altar_{n}' + ('_lit' if n == 3 else '')}
 w(f'{A}/blockstates/black_altar.json', {'variants': ALTAR})
 
-# the trophy: a small crowned skull on a foot
-T = {'m': f'{M}:block/terror_trophy', 'particle': f'{M}:block/terror_trophy'}
-sides = lambda u0, v0, u1, v1: {d: face('#m', [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west')}
-foot = sides(0, 14, 8, 16); foot.update({'up': face('#m', [8, 8, 16, 16]), 'down': face('#m', [8, 8, 16, 16])})
-neck = sides(0, 10, 4, 14)
-skull = {'north': face('#m', [0, 0, 8, 7]), 'south': face('#m', [8, 0, 16, 7]), 'east': face('#m', [8, 0, 16, 7]), 'west': face('#m', [8, 0, 16, 7]), 'up': face('#m', [8, 8, 16, 16]), 'down': face('#m', [8, 8, 16, 16])}
-horn = sides(4, 10, 5, 14); horn.update({'up': face('#m', [4, 10, 5, 11])})
-model('terror_trophy', T, [box([4, 0, 4], [12, 2, 12], foot), box([6, 2, 6], [10, 5, 10], neck), box([4, 5, 4], [12, 12, 12], skull),
-                           box([5, 12, 7.5], [6, 15, 8.5], horn), box([7.5, 12, 7.5], [8.5, 16, 8.5], horn), box([10, 12, 7.5], [11, 15, 8.5], horn)])
-w(f'{A}/blockstates/terror_trophy.json', {'variants': {'': {'model': f'{M}:block/terror_trophy'}}})
+# the trophy: the skull of the Terror on a cushion of velvet, in its circlet, with the five candles that never went out; it faces whoever set it down
+def _terror_trophy():
+    k, b_, c = '#skull', '#base', '#crown'
+    els = [piece([3, 0, 3], [13, 1, 13], tex=b_, ns=[0, 10, 10, 11], we=[0, 10, 10, 11], up=[0, 0, 10, 10], down=[0, 0, 10, 10]),
+           piece([4, 1, 4], [12, 3, 12], tex=b_, ns=[0, 12, 8, 14], we=[0, 12, 8, 14], up=(c, [0, 0, 8, 8]))]
+    for x in (3.5, 11.5):
+        for z in (3.5, 11.5):
+            els.append(piece([x, 1.4, z], [x + 1, 2.4, z + 1], tex=b_, ns=[10, 0, 11, 1], we=[10, 0, 11, 1], up=[10, 0, 11, 1]))
+    # the jaw stands right under the face and in one plane with it, and nothing of the skull lies over anything else of it
+    els += [piece([5.5, 3, 4.5], [10.5, 6, 9.5], tex=k, north=[0, 10, 5, 13], south=[0, 13, 5, 16], west=[10, 10, 5, 13], east=[5, 10, 10, 13]),
+            piece([4.5, 6, 4.5], [11.5, 11, 11.5], tex=k, north=[0, 0, 7, 5], south=[0, 5, 7, 10], west=[14, 0, 7, 5], east=[7, 0, 14, 5], up=[7, 5, 14, 12], down=[14, 2, 16, 4]),
+            piece([4, 10.2, 4], [12, 11.7, 5], tex=c, ns=[0, 8, 8, 9.5], we=[0, 8, 1, 9.5], up=[8, 8, 16, 9], down=[8, 15, 16, 16]),                    # the circlet: four bars
+            piece([4, 10.2, 11], [12, 11.7, 12], tex=c, ns=[0, 8, 8, 9.5], we=[0, 8, 1, 9.5], up=[8, 15, 16, 16], down=[8, 15, 16, 16]),
+            piece([4, 10.2, 5], [5, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[8, 9, 9, 15], down=[15, 9, 16, 15]),
+            piece([11, 10.2, 5], [12, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[15, 9, 16, 15], down=[15, 9, 16, 15])]
+    for x, z, h in ((5.3, 7.8, 1.6), (5.9, 5.7, 2.4), (8, 5.2, 3), (10.1, 5.7, 2.4), (10.7, 7.8, 1.6)):
+        top = 11.4 + h
+        els += [piece([x - 1, 10.9, z - 1], [x + 1, top, z + 1], tex=c, ns=[8, 0, 10, h + 0.5], we=[8, 0, 10, h + 0.5], up=[10, 0, 12, 2]),
+                piece([x - 0.5, top, z - 0.5], [x + 0.5, top + 2, z + 0.5], tex=c, ns=[12, 0, 13, 2], we=[12, 0, 13, 2], up=[12, 0, 13, 1])]
+        els[-1]['shade'] = False
+    p = f'{M}:block/terror_trophy'
+    model('terror_trophy', {'skull': p, 'base': p + '_base', 'crown': p + '_crown', 'particle': p + '_base'}, els, extra={'render_type': 'minecraft:cutout'})
+_terror_trophy()
+facing_states('terror_trophy', {'': 'terror_trophy'})

@@ -63,23 +63,23 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
             .uv(100, 33).cuboid(-2.0F, 7.0F, -1.5F, 4.0F, 5.0F, 3.0F), ModelTransform.of(0.0F, -14.0F, 0.0F, 0.12F, 0.0F, 0.0F));
         // a skull with a circlet, and five candles of unlike height set in it
         ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(84, 33).cuboid(-2.0F, -1.0F, -1.5F, 4.0F, 5.0F, 4.0F)
-            .uv(94, 7).cuboid(-4.0F, -9.0F, -4.5F, 8.0F, 7.0F, 8.0F).uv(60, 30).cuboid(-3.0F, -2.5F, -4.3F, 6.0F, 3.0F, 6.0F)
-            .uv(0, 30).cuboid(-4.5F, -9.6F, -5.0F, 9.0F, 2.0F, 9.0F), ModelTransform.pivot(0.0F, -3.2F, -1.4F));
-        head.addChild("jaw", ModelPartBuilder.create().uv(56, 39).cuboid(-2.5F, 0.0F, -4.2F, 5.0F, 2.0F, 5.0F), ModelTransform.of(0.0F, 0.1F, -0.4F, 0.12F, 0.0F, 0.0F));
+            .uv(94, 7).cuboid(-3.5F, -9.0F, -4.5F, 7.0F, 7.0F, 8.0F).uv(60, 30).cuboid(-2.5F, -2.0F, -4.5F, 5.0F, 2.0F, 6.0F)
+            .uv(0, 30).cuboid(-4.0F, -9.6F, -5.0F, 8.0F, 2.0F, 9.0F), ModelTransform.pivot(0.0F, -3.2F, -1.4F));
+        head.addChild("jaw", ModelPartBuilder.create().uv(56, 39).cuboid(-2.5F, 0.0F, -4.1F, 5.0F, 2.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, -0.4F, 0.12F, 0.0F, 0.0F));
         ModelPartData candle0 = head.addChild("candle0", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-            ModelTransform.of(-3.84F, -9.0F, -0.48F, -0.017F, 0.0F, -0.224F));
+            ModelTransform.of(-3.4F, -9.0F, -0.48F, -0.017F, 0.0F, -0.224F));
         candle0.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
         ModelPartData candle1 = head.addChild("candle1", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
-            ModelTransform.of(-2.51F, -9.0F, -2.86F, -0.076F, 0.0F, -0.112F));
+            ModelTransform.of(-2.2F, -9.0F, -2.86F, -0.076F, 0.0F, -0.112F));
         candle1.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
         ModelPartData candle2 = head.addChild("candle2", ModelPartBuilder.create().uv(46, 16).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 7.0F, 2.0F),
             ModelTransform.of(0.0F, -9.0F, -3.8F, -0.1F, 0.0F, 0.0F));
         candle2.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -6.0F, 0.0F));
         ModelPartData candle3 = head.addChild("candle3", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
-            ModelTransform.of(2.51F, -9.0F, -2.86F, -0.076F, 0.0F, 0.112F));
+            ModelTransform.of(2.2F, -9.0F, -2.86F, -0.076F, 0.0F, 0.112F));
         candle3.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
         ModelPartData candle4 = head.addChild("candle4", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
-            ModelTransform.of(3.84F, -9.0F, -0.48F, -0.017F, 0.0F, 0.224F));
+            ModelTransform.of(3.4F, -9.0F, -0.48F, -0.017F, 0.0F, 0.224F));
         candle4.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
         // where legs would be the backbone goes on and tapers
         ModelPartData spine = body.addChild("spine", ModelPartBuilder.create().uv(36, 30).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F), ModelTransform.pivot(0.0F, 14.4F, 0.4F));

@@ -73,18 +73,21 @@ public final class PlaneRenderers {
                 Matrix3f n = matrices.peek().getNormalMatrix();
                 VertexConsumer buf = vertexConsumers.getBuffer(HUSK);
                 float s = 0.16F;
-                buf.vertex(m, -s, -s, 0.0F).color(255, 255, 255, 255).texture(0.6667F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
-                buf.vertex(m, s, -s, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
-                buf.vertex(m, s, s, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
-                buf.vertex(m, -s, s, 0.0F).color(255, 255, 255, 255).texture(0.6667F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, -s, -s, 0.0F).color(255, 255, 255, 255).texture(0.5F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, s, -s, 0.0F).color(255, 255, 255, 255).texture(0.75F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, s, s, 0.0F).color(255, 255, 255, 255).texture(0.75F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, -s, s, 0.0F).color(255, 255, 255, 255).texture(0.5F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
             } else {
-                matrices.translate(0.0F, 0.15F, 0.0F);
+                matrices.translate(0.0F, 0.25F, 0.0F);
                 matrices.multiply(this.dispatcher.getRotation());
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.11F) * 14.0F));
                 VertexConsumer buf = vertexConsumers.getBuffer(LIT);
                 float pulse = 0.5F + 0.5F * MathHelper.sin(age * 0.17F);
-                quad(matrices, buf, 0.45F + pulse * 0.12F, 0.0F, 0.3333F, 1.0F, 1.0F, 1.0F, 0.35F + pulse * 0.3F);
-                quad(matrices, buf, 0.15F, 0.3333F, 0.6667F, 1.0F, 1.0F, 1.0F, 1.0F);
+                quad(matrices, buf, 0.55F + pulse * 0.15F, 0.0F, 0.25F, 1.0F, 1.0F, 1.0F, 0.55F + pulse * 0.4F);
+                // (a hair nearer than its light, so that it is never behind it)
+                matrices.translate(0.0F, 0.0F, 0.01F);
+                quad(matrices, buf, 0.22F, 0.25F, 0.5F, 1.0F, 1.0F, 1.0F, 1.0F);
             }
             matrices.pop();
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
@@ -102,6 +105,11 @@ public final class PlaneRenderers {
                     super.render(matrices, vertices, light, overlay, red, green, blue, alpha * 0.72F * this.there);
                 }
             }, 0.0F);
+        }
+
+        @Override
+        public void render(PasserbyEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+            Veil.draw(TEXTURE, vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, light));
         }
 
         @Override

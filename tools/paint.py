@@ -8,8 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h tex5i tex5j tex5k tex5l tex5m tex6 tex7 tex7b '   # as the mod grew
           'tex8 '                                          # creatures, lit (skin.py; as one body in space: form.py)
           'tex8b tex10 tex_sky tex_book '
-          'tex11 tex12 tex13 '
-          'bed_tex bed_tex2 bed_tex3 bed_mobs bed_draw').split()                     # items, blocks, all that is small or far (tone.py, stuff.py)
+          'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
+          'tex14 '                                         # what one wears, in forms of its own
+          'bed_tex bed_tex2 bed_tex3 bed_mobs bed_draw').split()  # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
 
 if __name__ == '__main__':
     t = time.time()
