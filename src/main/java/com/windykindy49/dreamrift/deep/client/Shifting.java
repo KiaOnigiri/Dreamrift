@@ -48,6 +48,11 @@ public final class Shifting {
     /** How many notes have been played to this one, for the pictures. */
     public static int played;
 
+    /** How far off a piano stands that plays by itself, or endlessly far. */
+    static double pianoIs(Vec3d from) {
+        return piano == null ? Double.MAX_VALUE : Math.sqrt(piano.getSquaredDistance(from));
+    }
+
     static void piano(net.minecraft.world.World world, BlockPos pos) {
         if (piano == null) {
             piano = pos.toImmutable();

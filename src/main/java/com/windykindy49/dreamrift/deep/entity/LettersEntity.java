@@ -208,7 +208,7 @@ public class LettersEntity extends Drifter {
             // they part before a hand, and come together behind it
             this.push(source.getPosition(), -0.35);
             this.dataTracker.set(WORD, -1);
-            this.playSound(DeepSounds.LETTERS_RUSTLE, 1.0F, 1.3F);
+            this.playSound(DeepSounds.LETTERS_HURT, 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
         }
         return false;
     }
@@ -216,6 +216,16 @@ public class LettersEntity extends Drifter {
     @Override
     protected SoundEvent getAmbientSound() {
         return null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return DeepSounds.LETTERS_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return DeepSounds.LETTERS_HURT;
     }
 
     @Override

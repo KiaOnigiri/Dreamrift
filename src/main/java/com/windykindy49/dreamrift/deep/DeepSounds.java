@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import com.windykindy49.dreamrift.Dreamrift;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
@@ -60,25 +61,53 @@ public final class DeepSounds {
     public static final SoundEvent MEMORY_GONE = add("deep.memory_gone");
     public static final SoundEvent STREAM_FALL = add("deep.stream_fall");
     public static final SoundEvent WAY = add("deep.way");
-    public static final SoundEvent AMBIENT_TWILIGHT = add("ambient.deep.twilight");
-    public static final SoundEvent AMBIENT_STREET = add("ambient.deep.street");
-    public static final SoundEvent AMBIENT_WHALES = add("ambient.deep.whales");
-    public static final SoundEvent AMBIENT_PIER = add("ambient.deep.pier");
     public static final SoundEvent HULL_GROAN = add("deep.hull_groan");
     public static final SoundEvent BREATH = add("deep.breath");
     public static final SoundEvent VEIL = add("deep.veil");
     public static final SoundEvent FLAPS = add("deep.flaps");
     public static final SoundEvent BUNDLE = add("deep.bundle");
     public static final SoundEvent TICK = add("deep.tick");
-    public static final SoundEvent AMBIENT_AIR = add("ambient.deep.air");
     public static final SoundEvent NET_SWING = add("deep.net_swing");
     public static final SoundEvent NET_CATCH = add("deep.net_catch");
 
     public static final SoundEvent FIND_BELL = add("block.deep_ship_bell.ring");
     public static final SoundEvent FIND_CLOCK = add("block.deep_tall_clock.chime");
+    public static final SoundEvent FIND_WHEEL = add("block.deep_ship_wheel.turn");
     public static final SoundEvent PIANO = add("block.deep_piano.note"), PIANO_STRINGS = add("block.deep_piano.strings");
 
+    // ---- hands
+    public static final SoundEvent STROKE = add("deep.stroke");
+    public static final SoundEvent UNDER = add("deep.under"), OUT = add("deep.out");
+    public static final SoundEvent SCRATCH = add("deep.scratch");
+    public static final SoundEvent LETTER = add("deep.letter");
+    public static final SoundEvent RAP = add("deep.rap");
+    public static final SoundEvent CUPS = add("deep.cups");
+    public static final SoundEvent SUIT = add("item.deep_suit.on");
+    public static final SoundEvent HATCH_OPEN = add("block.deep_hatch.open"), HATCH_SHUT = add("block.deep_hatch.shut");
+
+    // ---- the ends of those who live there
+    public static final SoundEvent JELLY_HURT = add("entity.deep_lamp_jelly.hurt"), JELLY_DEATH = add("entity.deep_lamp_jelly.death");
+    public static final SoundEvent LETTERS_HURT = add("entity.deep_letters.hurt");
+    public static final SoundEvent DIVER_DEATH = add("entity.deep_diver.death");
+    public static final SoundEvent TAILOR_DEATH = add("entity.deep_tailor_fish.death");
+
+    // ---- the places: their air, what is heard far off in them, their music
+    public static final SoundEvent AIR_PIER = add("ambient.deep.pier"), AIR_TWILIGHT = add("ambient.deep.twilight"), AIR_STREET = add("ambient.deep.street"), AIR_GRAVES = add("ambient.deep.graves");
+    public static final SoundEvent AIR_BELL = add("ambient.deep.bell"), AIR_ROOM = add("ambient.deep.room");
+    public static final SoundEvent FAR_PIER = add("ambient.deep.pier.far"), FAR_TWILIGHT = add("ambient.deep.twilight.far"), FAR_STREET = add("ambient.deep.street.far"), FAR_GRAVES = add("ambient.deep.graves.far");
+    public static final SoundEvent MUSIC_PIER = add("music.deep.pier"), MUSIC_TWILIGHT = add("music.deep.twilight"), MUSIC_STREET = add("music.deep.street"), MUSIC_GRAVES = add("music.deep.graves");
+
+    // ---- what the ground and the things down there sound of
+    public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china");
+    /** The skin of the water. */
+    public static final BlockSoundGroup SKIN = new BlockSoundGroup(0.7F, 1.0F, FILM, FILM, FILM, FILM, FILM);
+
     private DeepSounds() {
+    }
+
+    private static BlockSoundGroup group(String matter) {
+        String at = "block.deep_" + matter + ".";
+        return new BlockSoundGroup(1.0F, 1.0F, add(at + "break"), add(at + "step"), add(at + "place"), add(at + "hit"), add(at + "fall"));
     }
 
     private static SoundEvent add(String name) {

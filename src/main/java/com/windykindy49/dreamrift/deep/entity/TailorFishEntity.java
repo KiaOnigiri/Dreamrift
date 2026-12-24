@@ -209,7 +209,7 @@ public class TailorFishEntity extends Drifter {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return DeepSounds.TAILOR_HURT;
+        return DeepSounds.TAILOR_DEATH;
     }
 
     @Override

@@ -156,6 +156,7 @@ public final class DeepClient {
         HeldModels.init();
         Forgetting.init();
         com.windykindy49.dreamrift.deep.block.DeepBlocks.Piano.near = Shifting::piano;
+        com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(DeepPlaces::here);
         wayKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dreamrift.deep_way", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.dreamrift"));
         receive();
         ClientTickEvents.END_CLIENT_TICK.register(DeepClient::tick);

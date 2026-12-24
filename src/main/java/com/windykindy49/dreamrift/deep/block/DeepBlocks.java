@@ -32,7 +32,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
@@ -193,7 +192,7 @@ public final class DeepBlocks {
                 if (this.kind == WHEEL) {
                     world.setBlockState(pos, state.cycle(TURNED));
                 }
-                world.playSound(null, pos, this.kind == BELL ? DeepSounds.FIND_BELL : this.kind == CLOCK ? DeepSounds.FIND_CLOCK : DeepSounds.BELL_CREAK, SoundCategory.BLOCKS, 1.0F, this.kind == WHEEL ? 1.3F : 1.0F);
+                world.playSound(null, pos, this.kind == BELL ? DeepSounds.FIND_BELL : this.kind == CLOCK ? DeepSounds.FIND_CLOCK : DeepSounds.FIND_WHEEL, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
             return ActionResult.success(world.isClient());
         }
@@ -207,7 +206,7 @@ public final class DeepBlocks {
         /** How many keys there are; the key the sound was made of; the key that is wanting, told within an octave. The lowest is an E. */
         public static final int KEYS = 22, MIDDLE = 10, WANTING = 8;
         /** The lullaby: a key, and how many beats it is held. */
-        public static final int[][] TUNE = {{12, 1}, {15, 1}, {12, 1}, {10, 2}, {8, 1}, {5, 2}, {8, 1}, {10, 1}, {12, 3}, {15, 1}, {17, 1}, {15, 1}, {12, 1}, {10, 3}};
+        public static final int[][] TUNE = {{12, 1}, {15, 1}, {12, 1}, {10, 2}, {8, 1}, {5, 1}, {8, 1}, {10, 1}, {12, 3}, {12, 1}, {15, 1}, {17, 1}, {15, 2}, {12, 1}, {10, 1}, {8, 1}, {10, 3}};
         /** Told of a piano that stands somewhere near: the game of whoever is there. */
         public static java.util.function.BiConsumer<World, BlockPos> near = (world, pos) -> {
         };
@@ -447,7 +446,7 @@ public final class DeepBlocks {
             if (!state.get(OPEN)) {
                 // knocked on, it thinks it over, and as often as not opens
                 if (!world.isClient()) {
-                    world.playSound(null, pos, SoundEvents.BLOCK_BONE_BLOCK_HIT, SoundCategory.BLOCKS, 0.6F, 0.7F);
+                    world.playSound(null, pos, DeepSounds.RAP, SoundCategory.BLOCKS, 0.8F, 0.95F + world.getRandom().nextFloat() * 0.1F);
                     if (world.getRandom().nextInt(4) == 0) {
                         world.setBlockState(pos, state.with(OPEN, true));
                         world.playSound(null, pos, DeepSounds.CLAM_OPEN, SoundCategory.BLOCKS, 0.7F, 1.0F);
@@ -499,7 +498,7 @@ public final class DeepBlocks {
             }
             if (!world.isClient()) {
                 world.setBlockState(pos, state.cycle(KIND));
-                world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_HIT, SoundCategory.BLOCKS, 0.5F, 1.6F);
+                world.playSound(null, pos, DeepSounds.CUPS, SoundCategory.BLOCKS, 0.8F, 0.95F + world.getRandom().nextFloat() * 0.1F);
             }
             return ActionResult.success(world.isClient());
         }

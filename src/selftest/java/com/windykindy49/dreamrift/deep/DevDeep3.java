@@ -631,11 +631,14 @@ public final class DevDeep3 {
             chance = LettersEntity.NAME_GONE;
             LettersEntity.NAME_GONE = 200;
             d().deeds = 0;
+            // (while a name is gone they threaten nobody: the first word is a hint)
+            d().stolenSlot = 8;
+            d().stolenUntil = p.getServer().getTicks() + 100000;
             LettersEntity school = place(DeepThings.LETTERS, p.getX() + 4.0, p.getY() + 1.0, p.getZ());
             one = school;
             was = null;
         });
-        for (int i = 0; i < 240; i++) {
+        for (int i = 0; i < 80; i++) {
             after(5, () -> {
                 if (one instanceof LettersEntity school && was == null && school.word() == 0) {
                     was = school.getPos();
@@ -647,11 +650,20 @@ public final class DevDeep3 {
             float now = (float)Math.hypot(one.getX() - ocean.x() - DeepBuild.umbrella(ocean.seed)[0], one.getZ() - ocean.z() - DeepBuild.umbrella(ocean.seed)[1]);
             note("letter fish gave the word at " + was + ", " + before + " from the umbrella; now " + now);
             check("letter fish make the word of what is to be found in the layer", () -> was != null);
-            LettersEntity school = (LettersEntity)one;
+            check("and swim a way towards it", () -> now < before - 1.5F);
             p.getInventory().selectedSlot = 4;
             p.getInventory().setStack(4, new ItemStack(Items.GOLDEN_APPLE));
             d().stolenSlot = -1;
-            check("a name is eaten", () -> school.bite(p) && d().stolenSlot == 4);
+            one.setPosition(p.getX() + 5.0, p.getY() + 1.0, p.getZ());
+            ((LettersEntity)one).form(100, 130);
+        });
+        for (int i = 0; i < 13; i++) {
+            after(10, () -> still(p));
+        }
+        after(5, () -> {
+            check("a word that threatens comes up to one's face, and the name of a thing is eaten", () -> d().stolenSlot == 4);
+            LettersEntity school = (LettersEntity)one;
+            check("no second one while the first is gone", () -> !school.bite(p));
         });
         after(230, () -> {
             check("in its time it comes back of itself", () -> d().stolenSlot == -1);

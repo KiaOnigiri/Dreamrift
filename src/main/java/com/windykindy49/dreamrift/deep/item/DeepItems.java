@@ -36,7 +36,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -396,7 +395,7 @@ public final class DeepItems {
             } else {
                 player.getInventory().offerOrDrop(one);
             }
-            player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_AXE_SCRAPE, SoundCategory.PLAYERS, 0.5F, 1.6F);
+            player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.SCRATCH, SoundCategory.PLAYERS, 0.8F, 1.0F);
         }
 
         @Override
@@ -442,7 +441,7 @@ public final class DeepItems {
 
         @Override
         public SoundEvent getEquipSound() {
-            return SoundEvents.BLOCK_COPPER_PLACE;
+            return DeepSounds.SUIT;
         }
 
         @Override
@@ -662,7 +661,7 @@ public final class DeepItems {
                     write(player.getStackInHand(hand), player.getRandom());
                 }
                 DeepNet.open(player, OPEN_LETTER, hand);
-                world.playSound(null, player.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.1F);
+                world.playSound(null, player.getBlockPos(), DeepSounds.LETTER, SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
         }

@@ -162,7 +162,7 @@ for _k, _en, _ru in [
         ('deep.memory_fade', 'Something slips the mind', 'Что-то забывается'), ('deep.memory_back', 'Something comes back to mind', 'Что-то вспоминается'), ('deep.memory_gone', 'Everything is forgotten', 'Забылось всё'),
         ('deep.stream_fall', 'Stream carries down', 'Поток уносит вниз'), ('deep.way', 'The way is remembered', 'Вспоминается дорога'), ('deep.hull_groan', 'Hull groans', 'Стонет корпус'),
         ('deep.net_swing', 'Net swishes', 'Взмах сачка'), ('deep.breath', 'You breathe water', 'Ты дышишь водой'), ('deep.veil', 'Haze closes', 'Смыкается дымка'), ('deep.flaps', 'Board turns its leaves over', 'Табло перебирает строчки'),
-        ('deep.bundle', 'Bundle calls its owner', 'Узел зовёт хозяина'), ('ambient.deep.air', 'Water on the roof', 'Вода над крышей'), ('deep.tick', 'Clock ticks', 'Идут часы'), ('deep.net_catch', 'Net catches a word', 'В сачке слово'),
+        ('deep.bundle', 'Bundle calls its owner', 'Узел зовёт хозяина'), ('deep.tick', 'Clock ticks', 'Идут часы'), ('deep.net_catch', 'Net catches a word', 'В сачке слово'),
         ('entity.deep_bell.clang', 'Diving bell clangs', 'Гудит водолазный колокол'), ('entity.deep_bell.creak', 'Diving bell creaks', 'Скрипит водолазный колокол'), ('entity.deep_bell.move', 'Diving bell moves', 'Идёт водолазный колокол'),
         ('entity.deep_bell.lever', 'Lever clicks over', 'Щёлкает рычаг'), ('entity.deep_bell.lamp', 'Lantern of the bell switches', 'Щёлкает фонарь колокола'), ('entity.deep_bell.arm', 'Arm of the bell reaches', 'Тянется рука колокола'),
         ('entity.deep_ferrywoman.hum', 'Ferrywoman hums', 'Паромщица напевает'), ('entity.deep_ferrywoman.talk', 'Ferrywoman talks', 'Паромщица рассказывает'),
@@ -175,8 +175,7 @@ for _k, _en, _ru in [
         ('entity.deep_tailor_fish.snip', 'Scissorfish snips', 'Щёлкает ножницами рыба-закройщик'), ('entity.deep_tailor_fish.swim', 'Scissorfish darts', 'Мечется рыба-закройщик'),
         ('entity.deep_tailor_fish.hurt', 'Scissorfish hurts', 'Рыба-закройщик ранена'),
         ('entity.deep_whale.sigh', 'Fallen whale sighs', 'Вздыхает Падший кит'), ('entity.deep_whale.song', 'Fallen whale sings', 'Поёт Падший кит'), ('entity.deep_whale.plant', 'Grass takes root on a rib', 'Трава приживается на ребре'),
-        ('ambient.deep.pier', 'Water under the boards', 'Вода под досками'), ('ambient.deep.twilight', 'Twilight water hums', 'Гудит сумеречная вода'), ('ambient.deep.street', 'Music box behind a window', 'Шкатулка за окном'),
-        ('ambient.deep.whales', 'Far song', 'Далёкая песня'), ('block.deep_ship_bell.ring', "Ship's bell rings", 'Звонит корабельный колокол'), ('block.deep_tall_clock.chime', 'Tall clock strikes', 'Бьют напольные часы'),
+        ('block.deep_ship_bell.ring', "Ship's bell rings", 'Звонит корабельный колокол'), ('block.deep_tall_clock.chime', 'Tall clock strikes', 'Бьют напольные часы'),
         ('block.deep_piano.note', 'Piano plays', 'Играет рояль'), ('block.deep_piano.strings', 'Strings answer a hand', 'Струны отзываются на руку')]:
     t(f'subtitles.{M}.{_k}', _en, _ru)
 

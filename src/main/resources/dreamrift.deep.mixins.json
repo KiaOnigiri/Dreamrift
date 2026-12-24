@@ -26,7 +26,8 @@
     "client.SkinMixin",
     "client.SpecksMixin",
     "client.TurnMixin",
-    "client.WaterNoiseMixin"
+    "client.UnderMixin",
+    "client.WaterWordsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

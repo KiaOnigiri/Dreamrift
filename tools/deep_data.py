@@ -1,5 +1,5 @@
 # Deep sleep, the first stage: its dimension, what may be carried where, what lies in its chests, what can be made of what is found there, how its blocks and
-# things look. Run from gen_data.py after data12.py; the words are in deep_lang.py, the pictures come from deep_tex.py and the sounds from deep_sounds.py.
+# things look. Run from gen_data.py after data12.py; the words are in deep_lang.py, the pictures come from deep_tex.py and the sounds from sound/deep.py.
 P_ = f'{M}:deep_'
 
 # ---------------------------------------------------------------- the place
@@ -239,27 +239,54 @@ _it('whale_shell_blown', {'parent': 'minecraft:item/generated', 'textures': {'la
 for _e in ('lamp_jelly', 'letters', 'diver', 'tailor_fish'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
 
-# ---------------------------------------------------------------- sounds: made by deep_sounds.py, which gen_sounds.py runs at its end
-def _voices(prefix, rows, stream=False):
-    for row in rows.split():
-        key, _, many = row.partition('*')
-        base = {'entity.deep_bell.': 'bell_', 'entity.deep_ferrywoman.': 'ferry_', 'entity.deep_lamp_jelly.': 'jelly_', 'entity.deep_letters.': 'letters_', 'entity.deep_diver.': 'diver_',
-                'entity.deep_tailor_fish.': 'tailor_', 'entity.deep_whale.': 'whale_', 'ambient.deep.': 'ambient_'}.get(prefix, '')
-        SOUNDS[prefix + key] = ([f'deep/{base}{key}_{i}' for i in range(int(many))] if many else [f'deep/{base}{key}'], stream)
+# ---------------------------------------------------------------- sounds: every event is a family of makers in sound/deep.py; what is written under the older ones stands in deep_lang.py, under the newer ones here
+def _voices(prefix, family, names):
+    for key in names.split():
+        SOUNDS[prefix + key] = ([family + key], False)
 
 
-_voices('deep.', 'rise gift pick*3 grass*3 clam_open clam_shut pearl film*2 buoy tray develop shutter shell umbrella toy dome_up dome_down passage chain_run*2 chain_far*2 needles*3 memory_fade memory_back '
-    'memory_gone stream_fall way hull_groan*3 net_swing net_catch breath*3 veil flaps bundle tick*2')
-_voices('entity.deep_bell.', 'clang*2 creak*3 move lever lamp arm')
-_voices('entity.deep_ferrywoman.', 'hum talk*4 cross work')
-_voices('entity.deep_lamp_jelly.', 'ambient*3 sting')
-_voices('entity.deep_letters.', 'rustle*3 bite word caught')
-_voices('entity.deep_diver.', 'breath*2 step*3 named hurt')
-_voices('entity.deep_tailor_fish.', 'snip*3 swim*2 hurt')
-_voices('entity.deep_whale.', 'sigh*2 plant')
-_voices('entity.deep_whale.', 'song', True)
-_voices('ambient.deep.', 'pier twilight street whales air', True)
-SOUNDS['block.deep_ship_bell.ring'] = (['deep/ship_bell'], False)
-SOUNDS['block.deep_tall_clock.chime'] = (['deep/tall_clock'], False)
-SOUNDS['block.deep_piano.note'] = (['deep/piano_note'], False)
-SOUNDS['block.deep_piano.strings'] = (['deep/piano_strings'], False)
+_voices('deep.', 'deep_', 'rise gift pick grass clam_open clam_shut pearl film buoy tray develop shutter shell umbrella toy dome_up dome_down passage chain_run chain_far needles memory_fade memory_back '
+    'memory_gone stream_fall way hull_groan net_swing net_catch breath veil flaps bundle tick')
+_voices('entity.deep_bell.', 'deep_bell_', 'clang creak move lever lamp arm')
+_voices('entity.deep_ferrywoman.', 'deep_ferry_', 'hum talk cross work')
+_voices('entity.deep_lamp_jelly.', 'deep_jelly_', 'ambient sting')
+_voices('entity.deep_letters.', 'deep_letters_', 'rustle bite word caught')
+_voices('entity.deep_diver.', 'deep_diver_', 'breath step named hurt')
+_voices('entity.deep_tailor_fish.', 'deep_tailor_', 'snip swim hurt')
+_voices('entity.deep_whale.', 'deep_whale_', 'sigh song plant')
+SOUNDS['block.deep_ship_bell.ring'] = (['deep_ship_bell'], False)
+SOUNDS['block.deep_tall_clock.chime'] = (['deep_tall_clock'], False)
+SOUNDS['block.deep_piano.note'] = (['deep_piano_note'], False)
+SOUNDS['block.deep_piano.strings'] = (['deep_piano_strings'], False)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sound import events as _events
+_events.NEW.update({
+    'deep.stroke': ('deep_stroke', 'Кто-то плывёт', 'Somebody swims'),
+    'deep.under': ('deep_under', 'Вода смыкается над головой', 'Water closes overhead'),
+    'deep.out': ('deep_out', 'Вода отпускает', 'Water lets go'),
+    'deep.scratch': ('deep_scratch', 'По латуни царапают имя', 'A name is scratched into brass'),
+    'deep.letter': ('deep_letter', 'Разворачивают письмо', 'A letter is unfolded'),
+    'deep.rap': ('deep_rap', 'Стучат по раковине', 'Somebody knocks on a clam'),
+    'deep.cups': ('deep_cups', 'Звякает посуда', 'Crockery clinks'),
+    'item.deep_suit.on': ('deep_suit_on', 'Застёгивают водолазный костюм', 'Diving suit is fastened'),
+    'block.deep_hatch.open': ('deep_hatch_open', 'Открывается люк', 'Hatch opens'),
+    'block.deep_hatch.shut': ('deep_hatch_shut', 'Закрывается люк', 'Hatch shuts'),
+    'block.deep_ship_wheel.turn': ('deep_wheel', 'Скрипит штурвал', "Ship's wheel creaks"),
+    'entity.deep_lamp_jelly.hurt': ('deep_jelly_hurt', 'Светильнице больно', 'Lamplighter hurts'),
+    'entity.deep_lamp_jelly.death': ('deep_jelly_death', 'Светильница гаснет', 'Lamplighter goes out'),
+    'entity.deep_letters.hurt': ('deep_letters_hurt', 'Рыбы-буквы рассыпаются', 'Letter fish scatter'),
+    'entity.deep_diver.death': ('deep_diver_death', 'Водолаз падает', 'Diver falls'),
+    'entity.deep_tailor_fish.death': ('deep_tailor_death', 'Рыба-закройщик гибнет', 'Scissorfish dies'),
+    'ambient.deep.pier.far': ('deep_pier_far', 'Что-то над водой', 'Something over the water'),
+    'ambient.deep.twilight.far': ('deep_twilight_far', 'Что-то в толще воды', 'Something out in the water'),
+    'ambient.deep.street.far': ('deep_street_far', 'За окнами кто-то живёт', 'Somebody lives behind the windows'),
+    'ambient.deep.graves.far': ('deep_graves_far', 'Внизу ворочается что-то огромное', 'Something huge stirs below'),
+})
+for _k in ('pier', 'twilight', 'street', 'graves', 'bell', 'room'):
+    _events.NEW['ambient.deep.' + _k] = ('air_deep_' + _k, None, None)
+for _k in ('pier', 'twilight', 'street', 'graves'):
+    _events.NEW['music.deep.' + _k] = ('mus_deep_' + _k, None, None)
+for _k in ('silt', 'sod', 'shell', 'links', 'china'):
+    for _e, _f, _w in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
+        _events.NEW[f'block.deep_{_k}.{_e}'] = (f'deep_{_k}_{_f}', _events.G if _w else None, _w)

@@ -332,7 +332,7 @@ public class DiverEntity extends Drifter {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return DeepSounds.DIVER_HURT;
+        return DeepSounds.DIVER_DEATH;
     }
 
     @Override

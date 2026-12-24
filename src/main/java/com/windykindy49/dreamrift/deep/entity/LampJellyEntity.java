@@ -147,12 +147,12 @@ public class LampJellyEntity extends Drifter {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return DeepSounds.JELLY_STING;
+        return DeepSounds.JELLY_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return DeepSounds.JELLY_AMBIENT;
+        return DeepSounds.JELLY_DEATH;
     }
 
     @Override

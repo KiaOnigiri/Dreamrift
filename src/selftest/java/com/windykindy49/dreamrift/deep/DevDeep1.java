@@ -65,6 +65,22 @@ public final class DevDeep1 {
     }
 
     /** The game takes each line of a language for a pattern: a bare percent sign in it, or a place for a thing nobody gives, spoils the whole of it on the screen. */
+    private static boolean voiced() {
+        boolean all = true;
+        for (net.minecraft.util.Identifier id : net.minecraft.registry.Registries.BLOCK.getIds()) {
+            if (id.getNamespace().equals("dreamrift") && id.getPath().startsWith("deep_")) {
+                net.minecraft.sound.BlockSoundGroup g = net.minecraft.registry.Registries.BLOCK.get(id).getDefaultState().getSoundGroup();
+                for (net.minecraft.sound.SoundEvent e : new net.minecraft.sound.SoundEvent[] {g.getBreakSound(), g.getStepSound(), g.getPlaceSound(), g.getHitSound(), g.getFallSound()}) {
+                    if (!e.getId().getNamespace().equals("dreamrift")) {
+                        note(id + " sounds of " + e.getId());
+                        all = false;
+                    }
+                }
+            }
+        }
+        return all;
+    }
+
     private static boolean words() {
         Object[] given = new Object[16];
         java.util.Arrays.fill(given, 1);
@@ -130,6 +146,7 @@ public final class DevDeep1 {
             deep = Deep.world(server);
             check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == 0);
             check("every line of both languages is one the game can read, and both have the same lines", DevDeep1::words);
+            check("no block of the deep sounds of the game's own", DevDeep1::voiced);
             check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
             sleep(p);
             check("one is asleep", () -> SleepManager.isAsleep(p));
