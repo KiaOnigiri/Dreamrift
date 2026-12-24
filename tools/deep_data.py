@@ -224,3 +224,26 @@ _it('photo', {'parent': 'builtin/entity', 'gui_light': 'front', 'textures': {'pa
 _flat_item('camera', f'{M}:item/deep_camera_icon'); _flat_item('net', parent='minecraft:item/handheld'); _flat_item('whale_shell')
 for _e in ('lamp_jelly', 'letters', 'diver', 'tailor_fish'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
+
+# ---------------------------------------------------------------- sounds: made by deep_sounds.py, which gen_sounds.py runs at its end
+def _voices(prefix, rows, stream=False):
+    for row in rows.split():
+        key, _, many = row.partition('*')
+        base = {'entity.deep_bell.': 'bell_', 'entity.deep_ferrywoman.': 'ferry_', 'entity.deep_lamp_jelly.': 'jelly_', 'entity.deep_letters.': 'letters_', 'entity.deep_diver.': 'diver_',
+                'entity.deep_tailor_fish.': 'tailor_', 'entity.deep_whale.': 'whale_', 'ambient.deep.': 'ambient_'}.get(prefix, '')
+        SOUNDS[prefix + key] = ([f'deep/{base}{key}_{i}' for i in range(int(many))] if many else [f'deep/{base}{key}'], stream)
+
+
+_voices('deep.', 'rise gift pick*3 grass*3 clam_open clam_shut pearl film*2 buoy tray develop shutter shell umbrella toy dome_up dome_down passage chain_run*2 chain_far*2 needles*3 memory_fade memory_back '
+    'memory_gone stream_fall way hull_groan*3 net_swing net_catch')
+_voices('entity.deep_bell.', 'clang*2 creak*3 move lever lamp arm')
+_voices('entity.deep_ferrywoman.', 'hum talk*4 cross work')
+_voices('entity.deep_lamp_jelly.', 'ambient*3 sting')
+_voices('entity.deep_letters.', 'rustle*3 bite word caught')
+_voices('entity.deep_diver.', 'breath*2 step*3 named hurt')
+_voices('entity.deep_tailor_fish.', 'snip*3 swim*2 hurt')
+_voices('entity.deep_whale.', 'sigh*2 plant')
+_voices('entity.deep_whale.', 'song', True)
+_voices('ambient.deep.', 'pier twilight street whales', True)
+SOUNDS['block.deep_ship_bell.ring'] = (['deep/ship_bell'], False)
+SOUNDS['block.deep_tall_clock.chime'] = (['deep/tall_clock'], False)
