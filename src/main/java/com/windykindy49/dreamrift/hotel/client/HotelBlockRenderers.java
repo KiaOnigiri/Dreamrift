@@ -185,6 +185,8 @@ public final class HotelBlockRenderers {
             BlockPos before = e.getPos().offset(out);
             double floor = e.getWorld().getBlockState(before).getCollisionShape(e.getWorld(), before).getMax(Direction.Axis.Y);
             float y = floor > 0.0 && floor < 0.2 ? (float)floor + 0.012F : 0.012F;
+            // (a door may hang where there is no floor for the light to fall on)
+            boolean falls = floor > 0.0 && floor < 0.2 || e.getWorld().getBlockState(before.down()).isSideSolidFullSquare(e.getWorld(), before.down(), Direction.UP);
             float t = Math.floorMod(e.getWorld().getTime(), 72000L), flick = 0.90F + 0.07F * MathHelper.sin(t * 0.13F + e.getPos().getX()) + 0.03F * MathHelper.sin(t * 0.7F);
             float l = how * flick;
             m.push();
@@ -195,10 +197,12 @@ public final class HotelBlockRenderers {
             int full = 15728880, none = OverlayTexture.DEFAULT_UV;
             // a shut door is flush with the wall on the side one comes from, and the light lies before it
             float near = 0.0F, far = -1.2F;
-            corner(buf, p, 1.0F, y, near, 0.0F, v0 + 1.0F / 16.0F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
-            corner(buf, p, 1.35F, y, far, 0.0F, v0 + 0.5F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
-            corner(buf, p, -0.35F, y, far, 1.0F, v0 + 0.5F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
-            corner(buf, p, 0.0F, y, near, 1.0F, v0 + 1.0F / 16.0F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+            if (falls) {
+                corner(buf, p, 1.0F, y, near, 0.0F, v0 + 1.0F / 16.0F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+                corner(buf, p, 1.35F, y, far, 0.0F, v0 + 0.5F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+                corner(buf, p, -0.35F, y, far, 1.0F, v0 + 0.5F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+                corner(buf, p, 0.0F, y, near, 1.0F, v0 + 1.0F / 16.0F, full, none, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+            }
             upright(buf, p, 0.0F, 0.0F, 1.0F, 1.1F * P, near - 0.006F, 0.0F, v0, 1.0F, v0 + 1.0F / 16.0F, full, none);
             m.pop();
         }

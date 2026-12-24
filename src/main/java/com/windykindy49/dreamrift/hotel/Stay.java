@@ -329,6 +329,7 @@ public final class Stay {
             if (!r.ready || r.closed) {
                 continue;
             }
+            r.stands();
             for (Unseen.Watch w : r.watches) {
                 w.tick();
             }

@@ -212,6 +212,32 @@ public final class DevHotelShots {
         VIEWS.add(new View(name, set, settle, true, null));
     }
 
+    /** Says whether anything stands in a room that its plan knows nothing of. */
+    static int strangers(Room r) {
+        int n = 0;
+        StringBuilder some = new StringBuilder();
+        for (int i = 0; i < r.plan.cells.length; i++) {
+            if (r.plan.cells[i] != 0) {
+                continue;
+            }
+            BlockPos p = r.pos(i % r.plan.sx, i / (r.plan.sx * r.plan.sz), i / r.plan.sx % r.plan.sz);
+            BlockState st = r.world().getBlockState(p);
+            if (!st.isAir() && r.doorAt(p) == null && ++n <= 4) {
+                some.append(' ').append(st.getBlock().getTranslationKey()).append(p.toShortString());
+            }
+        }
+        if (n > 0) {
+            Dreamrift.LOG.error("GALLERY " + r + " at " + r.at.toShortString() + " in lane " + r.lane.index + ": " + n + " strange blocks:" + some);
+        }
+        return n;
+    }
+
+    /** Puts the one who looks on their feet somewhere, with the eyes on something. */
+    private static void stand(Vec3d at, float yaw, float pitch) {
+        Folds.to(viewer, at, yaw);
+        viewer.networkHandler.requestTeleport(at.x, at.y, at.z, yaw, pitch);
+    }
+
     private static Vec3d in(double x, double y, double z) {
         return Vec3d.of(room.at).add(x, y, z);
     }
@@ -225,14 +251,17 @@ public final class DevHotelShots {
             if (plan.to <= 0 || plan.from > 20) {
                 continue;
             }
-            add("r_" + n + "_1", 100, () -> {
+            add("r_" + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 room = HotelTests.put(eye, n);
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
-            add("r_" + n + "_2", 24, () -> corner(false));
-            add("r_" + n + "_3", 24, () -> corner(true));
+            add("r_" + n + "_2", 14, () -> {
+                strangers(room);
+                corner(false);
+            });
+            add("r_" + n + "_3", 14, () -> corner(true));
         }
         anchor("a_lobby", 0, 13.5, 2.7, 1.6, 13.5, 2.6, 30.0);
         anchor("a_lobby_desk", 0, 14.4, 2.75, 16.2, 20.5, 1.9, 21.0);
@@ -260,6 +289,14 @@ public final class DevHotelShots {
             room = HotelTests.put(eye, "void_corridor");
             Vec3d c = Vec3d.ofBottomCenter(room.entrance());
             look(room.world(), c.add(0.0, 1.62, 3.0), c.add(0.0, 1.8, 12.0));
+        });
+        add("x_void_back", 24, () -> {
+            Vec3d c = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), c.add(2.0, 1.2, 18.0), c.add(0.0, 1.6, 0.0));
+        });
+        add("x_void_up", 24, () -> {
+            Vec3d c = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), c.add(-1.5, -1.0, 6.0), c.add(1.0, 6.0, 24.0));
         });
         add("x_void_down", 24, () -> {
             Vec3d c = Vec3d.ofBottomCenter(room.entrance());
@@ -543,6 +580,44 @@ public final class DevHotelShots {
                 Staff.send(room, "cart", false);
             }
             return room.age > 64 && room.lamps.stream().filter(b -> !room.world().getBlockState(b).get(com.windykindy49.dreamrift.hotel.block.HotelLamp.LIT)).count() >= 2;
+        });
+        when("v_supper_opens", 9, false, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            viewer.closeHandledScreen();
+            viewer.getInventory().clear();
+            room = HotelTests.put(eye, "bedroom_small");
+            RoomService.expect(eye.lodger(), 2, false);
+            stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, 1)), 180.0F, 6.0F);
+        }, () -> {
+            RoomService s = room.service();
+            if (s != null && s.knocked() == 2 && s.openFor() < 0 && s.since() > 70) {
+                eye.use(s.door().pos);
+            }
+            return s != null && s.openFor() >= 4;
+        });
+        when("v_supper_bows", 2, false, () -> {
+        }, () -> room.service() != null && room.service().openFor() >= 34);
+        when("v_supper_side", 6, false, () -> {
+            room = HotelTests.put(eye, "bedroom_twin");
+            RoomService.expect(eye.lodger(), 2, false);
+            stand(Vec3d.ofBottomCenter(room.entrance().add(1, 0, 2)), 160.0F, 8.0F);
+        }, () -> {
+            RoomService s = room.service();
+            if (s != null && s.knocked() == 2 && s.openFor() < 0 && s.since() > 70) {
+                eye.use(s.door().pos);
+            }
+            return s != null && s.openFor() >= 5;
+        });
+        when("v_three_knocks", 6, false, () -> {
+            room = HotelTests.put(eye, "corridor");
+            RoomService.expect(eye.lodger(), 2, true);
+            stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, 3)), 180.0F, 4.0F);
+        }, () -> {
+            RoomService s = room.service();
+            if (s != null && s.knocked() == 3 && s.openFor() < 0 && s.since() > 110) {
+                eye.use(s.door().pos);
+            }
+            return s != null && s.openFor() >= 20;
         });
         for (int k = 0; k < 3; k++) {
             final int turn = k;

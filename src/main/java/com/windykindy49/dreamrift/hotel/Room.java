@@ -65,6 +65,9 @@ public final class Room {
     public int age;
     private Works.Job build;
     private final List<BlockPos> joints = new ArrayList<>();
+    /** Lamps that are to be lit once more, and how long the room has stood. */
+    private final List<BlockPos> again = new ArrayList<>();
+    private int stood;
 
     Room(Stay stay, Lane lane, int order, int number, RoomPlan plan, Decor decor, boolean flip, BlockPos at, long seed) {
         this.stay = stay;
@@ -157,25 +160,35 @@ public final class Room {
         int work(ServerWorld world, int budget) {
             RoomPlan plan = this.room.plan;
             int did = 0, looked = 0;
+            if (this.cell == 0) {
+                // a server that went down in the middle of a night may have kept what stood here and forgotten that it did
+                Works.sweep(world, this.box);
+            }
             while (this.cell < plan.cells.length && did < budget && looked < budget * 20L) {
                 int i = this.cell++;
                 looked++;
                 short c = plan.cells[i];
-                if (c == 0) {
-                    continue;
-                }
-                BlockState st = this.room.decor.state(plan.palette[c]);
-                if (st == null || st.isAir()) {
-                    continue;
-                }
+                BlockState st = c == 0 ? null : this.room.decor.state(plan.palette[c]);
                 BlockPos p = this.room.pos(i % plan.sx, i / (plan.sx * plan.sz), i / plan.sx % plan.sz);
+                if (st == null || st.isAir()) {
+                    if (!world.getBlockState(p).isAir()) {
+                        world.setBlockState(p, Works.air(), Works.FLAGS);
+                        did++;
+                    }
+                    continue;
+                }
                 if (this.room.flip) {
                     st = st.mirror(BlockMirror.FRONT_BACK);
                 }
-                world.setBlockState(p, st, Works.FLAGS);
                 if (st.getBlock() instanceof HotelLamp) {
                     this.room.lamps.add(p.toImmutable());
+                    if (world.getBlockState(p) == st && HotelLamp.lit(st, false) != st) {
+                        // the very lamp that a crash has left here: set again it would light nothing, on neither side. It is put out, and lit when that has been seen
+                        this.room.again.add(p.toImmutable());
+                        st = HotelLamp.lit(st, false);
+                    }
                 }
+                world.setBlockState(p, st, Works.FLAGS);
                 if (st.getBlock() instanceof Connects) {
                     this.room.joints.add(p.toImmutable());
                 }
@@ -365,6 +378,14 @@ public final class Room {
         }
         this.world().spawnEntity(e);
         return e;
+    }
+
+    /** Every tick the room stands, whoever is in it. */
+    void stands() {
+        if (!this.again.isEmpty() && ++this.stood > 4) {
+            this.again.forEach(p -> this.light(p, true));
+            this.again.clear();
+        }
     }
 
     /** All the lamps of the room, on or off. */
