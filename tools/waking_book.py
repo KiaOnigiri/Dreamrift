@@ -35,7 +35,7 @@ Lost it: feel in the same way under the pillow of any bed with a headboard. It i
    '''## Под подушку
 Нажми монетой на кровать с изголовьем. Из-под подушки будет виден её краешек, и теперь каждое **пробуждение по своей воле** в этой кровати сначала приводит в ложное утро.
 
-Раздумал: **присядь** и нажми на кровать **пустой рукой**, монета вернётся. Пока под подушкой пусто, ложных утр нет, а то, до чего ты в них дошёл, остаётся за тобой.
+Раздумал: **присядь** и нажми на кровать **пустой рукой**, монета вернётся. Пока под подушкой пусто, ложных утр нет, а пройденное остаётся за тобой.
 
 Потерял: пошарь так же под подушкой любой кровати с изголовьем. Монета там, а потерянная с этой минуты просто кружок металла.''')
 tx('''## What the morning will be like
@@ -43,7 +43,7 @@ You will stand by your bed, and nobody will tell you that this is still the drea
 
 Do not fear for your things: whatever you break, eat or lose there, you only dream it.
 
-To leave earlier, lie down in a bed there.''',
+To leave early, go back to bed.''',
    '''## Каким будет утро
 Ты встанешь у своей кровати, и никто не скажет, что это ещё сон. Дом твой, но **три мелочи** в нём не такие, как были. Нашёл: **остановись и смотри** на неё, пока не зазвенит нить. После третьей утро разойдётся по швам.
 
@@ -78,13 +78,13 @@ tx('''~ You used to wake, and I woke. You went to the chest, and I went. I thoug
 ## When they come
 The coin lies under the pillow, you sleep in that bed, and you wake **by yourself**: by the wake key, by the hourglass, or having slept a whole day round.
 
-A blow to your body, a bell, an alarm clock, a fall or a death in the dream, leaving the game: these wake you **in earnest**, always.''',
+A blow, a bell, an alarm clock, a fall, a death or leaving the game wakes you **in earnest**.''',
    '''~ Раньше ты просыпался, и я просыпался. Ты шёл к сундуку, и я шёл. Я думал, что это я так решил. Потом ты однажды не проснулся, а я всё равно встал.
 
 ## Когда они приходят
 Монета лежит под подушкой, ты спишь в этой кровати и просыпаешься **сам**: клавишей пробуждения, по песочным часам или проспав целые сутки.
 
-Удар по телу, колокол, будильник, падение или смерть во сне, выход из игры будят **по-настоящему**, всегда.''')
+Удар по телу, колокол, будильник, падение, смерть во сне и выход из игры будят **по-настоящему**.''')
 tx('''## One after another
 There are **four** of them: [[waking_plain]], [[waking_day_off]], [[waking_yesterday]], [[waking_inside_out]]. The next comes when the last has been seen through. If you have not seen through one, it comes again another time.
 
@@ -147,13 +147,13 @@ When you see that something is wrong, **stand still** and keep your eyes on it f
 ## Что делать
 В обычном утре неладны **три** вещи, каждый раз другие ([[waking_oddities]]); сначала приходят те, которых ты ещё не находил.
 
-Увидел неладное: **остановись** и не своди с него глаз полторы секунды. Зазвенит нить, и по вещи пробежит светлый стежок. Вторая нить звучит выше, третья ещё выше. После третьей утро расходится.''')
+Увидел неладное: **остановись** и не своди с него глаз полторы секунды. Зазвенит нить, и по вещи пробежит светлый стежок. Вторая нить звучит выше, третья ещё выше, и утро расходится.''')
 tx('''~ ## Where I go wrong
 ~ **Door, window, bed, chest.** I mix up which they are, where they stand and which way round.
 ~ **Paintings, frames, signs.** I do not remember what was on them.
 ~ **Fire.** I forget what colour it is, and which way the smoke goes.
 ~ **The yard.** The pond, the wheat, the gate, the trees, the shadows, the roof: I have only ever seen them out of the window.
-~ **Beasts and neighbours.** Who is who, how large they are, whose voice that is.
+~ **Beasts and neighbours.** Who is who, how large, whose voice.
 ~ **The sky.** Go out into the open and look straight at where it is not right.
 
 ~ What your house has not got I cannot get wrong either.''',
@@ -181,7 +181,7 @@ Sometimes what is wrong is **heard**, or is **about you**.
 
 **Лишний шаг** за спиной: остановись и обернись туда, где он был.
 **Шаги раньше ног** или по чужому полу: остановись и посмотри себе под ноги.
-**Дверь слышно** после того, как она закрылась: встань и смотри на неё.
+**Дверь слышно** с опозданием: встань и смотри на неё.
 **Рука** не с той стороны: посмотри вниз, на неё.
 **Табличка**: прочти, отвернись и прочти снова.
 
@@ -194,7 +194,7 @@ tx('''~ A day off. Everybody is at home and nobody is in a hurry. It would be go
 ## What goes on
 Everybody who lives by the house goes round in a ring. When a **minute** is over the rooster crows and all of it begins again: the same steps, the same voices, the same door opening at the same moment.
 
-If hardly anybody lives by you, there are more neighbours that day than there were.''',
+If hardly anybody lives by you, there are more that day.''',
    '''~ Выходной. Все дома, никто никуда не торопится. Хорошо бы так было всегда, подумал я, и устроил.
 
 ## Что происходит
@@ -216,7 +216,7 @@ Behind the house he stands with his face to the wall. Go up to him.
 
 In the morning something lies on your bed to remember it by ([[waking_face]]).
 
-~ I have been a farmer, a sheep and your cat, a minute on end. You have no idea how hard it is to be somebody you never really looked at.''',
+~ I have been a farmer, a sheep and your cat, a minute on end. You do not know how hard it is to be somebody you never looked at.''',
    '''## За домом
 Он понял, что его узнали, и уходит. **Иди за ним.** Отстанешь, он подождёт; если потеряет тебя на десять секунд, вернётся в круг, и начинай сначала.
 
@@ -294,7 +294,7 @@ tx('''**Seventy** different things can be wrong with a false morning, but only t
 
 Two of one kind, two doors or two windows, hardly ever come together.
 
-~ Not all of them are my doing. Look again when you are awake: some things in your house have always been so.''',
+~ Not all of it is my doing. Look again when you are awake: some of it has always been so.''',
    '''В ложном утре бывает неладно **семьдесят** разных вещей, но приходят только те, которым в твоём доме есть место: вода встаёт столбом там, где есть пруд, картину подменяют там, где картина висит. Чем больше всего в доме, тем больше в нём можно перепутать.
 
 Две одного рода, две двери или два окна, вместе почти не приходят.
@@ -314,7 +314,7 @@ tx('''Whether you are asleep you can find out for yourself. These five ways are 
 
 **Прочитать дважды.** Прочти табличку или подписанную книгу, отвернись и прочти снова: слова другие.
 **Часы дважды.** Посмотри на часы в рамке, отвернись и посмотри опять; или убери те, что в руке, и достань снова. Стрелка прыгнула.
-**Рычаг.** Дёрни его туда и обратно рядом с огнём: свет делает что хочет.
+**Рычаг.** Дёрни туда и обратно у огня: свет делает что хочет.
 **Прыжок.** Подпрыгни на месте два раза: наверху повисаешь.
 **Руки.** Присядь с пустыми руками и посмотри вниз: пальцев шесть, или руки чужие.''')
 tx('''## How they are learnt
@@ -322,7 +322,7 @@ Make a check on purpose in a **false morning**. One is learnt in a morning, no m
 
 ~ The sixth finger is mine. I hold the page with it.''',
    '''## Как их выучить
-Сделай проверку нарочно в **ложном утре**. За одно утро запоминается одна, не больше. Каждая выученная даёт на каждую ночь один осознанный миг ([[waking_lucid]]).
+Сделай проверку нарочно в **ложном утре**. За утро запоминается одна, не больше. Каждая выученная даёт на ночь один миг ([[waking_lucid]]).
 
 ~ Шестой палец мой. Я им придерживаю страницу.''')
 
@@ -332,7 +332,7 @@ tx('''Press the **key of the lucid moment** (G unless you have changed it) in an
 
 You have as many moments a night as you have learnt checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
 
-The Night Terror, the Dream Eater and the sky whale are too large for one mind to hold.
+The Night Terror, the Dream Eater and the sky whale are too large.
 
 ~ When you do that I stand still too. I do not mind. It is the only time I do not have to be you.''',
    '''Нажми **клавишу осознанного мига** (G, если ты её не менял) в любом сне, и на **пять секунд** всё в нём замрёт: кто бежал, стоит, стрела висит в воздухе, песок не падает. Двигаются только сновидцы.
@@ -343,7 +343,7 @@ The Night Terror, the Dream Eater and the sky whale are too large for one mind t
 
 ~ Когда ты так делаешь, я тоже замираю. Я не против. Это единственное время, когда мне не нужно быть тобой.''')
 tx('''## In a nightmare
-While the moment lasts a stitched badge hangs over whatever settles the nightmare:
+While it lasts a stitched badge hangs over whatever settles it:
 
 **an eye**: [[fear_chase|the Chase]]
 **a flame**, and **a heart** where to carry it: [[fear_darkness|the Darkness]]
@@ -353,9 +353,9 @@ While the moment lasts a stitched badge hangs over whatever settles the nightmar
 **a clock**: [[fear_lateness|Being Late]]
 **a sword**: [[fear_double|the Double]]
 **rings on water**: [[fear_mire|the Mire]]
-**one without a shadow**: [[fear_familiar|a Familiar Face]]''',
+**no shadow**: [[fear_familiar|a Familiar Face]]''',
    '''## В кошмаре
-Пока длится миг, над тем, что решает кошмар, висит вышитая метка:
+Пока длится миг, над разгадкой кошмара висит вышитая метка:
 
 **глаз**: [[fear_chase|Погоня]]
 **огонь**, а куда его нести, там **сердце**: [[fear_darkness|Тьма]]
@@ -365,7 +365,7 @@ While the moment lasts a stitched badge hangs over whatever settles the nightmar
 **часы**: [[fear_lateness|Опоздание]]
 **меч**: [[fear_double|Двойник]]
 **круги на воде**: [[fear_mire|Трясина]]
-**тот, у кого нет тени**: [[fear_familiar|Знакомое лицо]]''')
+**без тени**: [[fear_familiar|Знакомое лицо]]''')
 
 # ================================================================ the one who lives instead of you
 _wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'See his face', 'Увидь его лицо')
@@ -378,7 +378,7 @@ He can do what you have done. With what you have never done he is at a loss.''',
 Пока ты спишь, кто-то ходит по твоему дому. У него твоё лицо, твои доспехи и почти твоё имя: две буквы в нём поменялись местами. Он опаздывает на полсекунды и не моргает. Зла он тебе не желает. Он просто уверен, что днём хозяин здесь он.
 
 Он умеет то, что делал ты. Перед тем, чего ты не делал ни разу, он стоит в растерянности.''')
-tx('''~ ## While nothing is settled between us
+tx('''~ ## Till we have settled it
 ~ **Dreams.** Of what you gather on the plane of dreams in a night I keep **a tenth**. What was in the vial before I do not touch.
 
 ~ **Your way.** In the upper reaches ([[plane]]) I go after you, half a minute behind, and pick up what you have let fall. If you turn round and look closely, I am not there. I keep all of it.
@@ -386,7 +386,7 @@ tx('''~ ## While nothing is settled between us
 ~ **The Dream Eater.** When it is at half its life ([[eater]]) I step out onto the round floor in a copy of your armour, with a copy of your weapon. I strike half as hard as you, and at where you were half a second ago: do not stand still, and I miss. However many of you there are, no more than two of my kind come.
 
 All this begins once the Night Terror is beaten, even if the coin still stands on the pillow.''',
-   '''~ ## Пока между нами ничего не решено
+   '''~ ## Пока мы не решили
 ~ **Грёзы.** Из того, что ты собрал за ночь на плане снов, я оставляю себе **десятую часть**. То, что было в фиале раньше, не трогаю.
 
 ~ **Твоя дорога.** В верховьях ([[plane]]) я иду за тобой, на полминуты позже, и подбираю то, что ты обронил. Обернёшься, присмотришься, а меня нет. Всё подобранное я храню.
