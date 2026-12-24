@@ -3,17 +3,22 @@ package com.windykindy49.dreamrift.hotel.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.Cloakroom;
+import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelItems;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelScreens;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Rulebook;
 import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
+import com.windykindy49.dreamrift.hotel.entity.SleeperEntity;
 import com.windykindy49.dreamrift.hotel.room.Untrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.BedPart;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -22,8 +27,11 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
@@ -37,7 +45,10 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 /** Everything of the hotel that is looked at on a screen: the desk, the machine, the lifts, the booklet, the guest book, and the board where numbers are made up. */
@@ -52,6 +63,37 @@ public final class HotelGui {
 
     private static Identifier picture(String name) {
         return Dreamrift.id("textures/gui/hotel_" + name + ".png");
+    }
+
+    /** Somebody asleep in a bed of the hotel, for a page of the book: one looks down on them from the side. */
+    public static void asleep(DrawContext c, int x, int y, float size, SleeperEntity who) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (who.owner() == null && client.player != null) {
+            // (with the face of whoever reads)
+            who.setOwner(client.player.getUuid(), client.player.getGameProfile().getName());
+        }
+        MatrixStack m = c.getMatrices();
+        m.push();
+        m.translate(x, y, 80.0F);
+        m.multiplyPositionMatrix(new Matrix4f().scaling(size, -size, size));
+        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(38.0F));
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(58.0F));
+        m.translate(-0.5F, -0.45F, -1.0F);
+        BlockState bed = HotelBlocks.BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH);
+        client.getBlockRenderManager().renderBlockAsEntity(bed.with(BedBlock.PART, BedPart.HEAD), m, c.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
+        m.push();
+        m.translate(0.0F, 0.0F, 1.0F);
+        client.getBlockRenderManager().renderBlockAsEntity(bed.with(BedBlock.PART, BedPart.FOOT), m, c.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
+        m.pop();
+        long now = net.minecraft.util.Util.getMeasuringTimeMs();
+        who.setYaw(Direction.NORTH.asRotation());
+        // (it breathes, but breathes no letters out into the world)
+        who.age = who.lastZ = (int)(now / 50L);
+        client.getEntityRenderDispatcher().setRenderShadows(false);
+        RenderSystem.runAsFancy(() -> client.getEntityRenderDispatcher().render(who, 0.5, 0.5625, 0.5, 0.0F, now % 50L / 50.0F, m, c.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE));
+        client.getEntityRenderDispatcher().setRenderShadows(true);
+        c.draw();
+        m.pop();
     }
 
     /** Writes a line so that it fits into so much room: what is too long is written smaller. align: -1 from the left, 0 about the middle, 1 up to the right. */

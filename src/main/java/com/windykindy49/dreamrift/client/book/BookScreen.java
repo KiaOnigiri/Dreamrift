@@ -840,6 +840,8 @@ public class BookScreen extends Screen {
                     if (e instanceof LivingEntity living) {
                         int cx = px + PW / 2, cy = ty + 76;
                         InventoryScreen.drawEntity(context, cx, cy, (int)b.scale(), (float)(cx - mouseX), (float)(cy - b.scale() * 1.6F - mouseY), living);
+                    } else if (e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity sleeper) {
+                        com.windykindy49.dreamrift.hotel.client.HotelGui.asleep(context, px + PW / 2, ty + 44, b.scale(), sleeper);
                     }
                 }
                 default -> {

@@ -168,7 +168,7 @@ public final class HotelTests {
     static void cost(String when) {
         double mean = all / Math.max(1, ticks);
         Dreamrift.LOG.info("SELFTEST note: " + when + ": the hotel took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick, %.1f in the dearest of %d", mean, dearest, ticks));
-        if (ticks > 1000) {
+        if (ticks > 400) {
             check("a hotel with guests in it takes less than three milliseconds of a tick (" + when + ")", mean < 3.0);
         }
     }
