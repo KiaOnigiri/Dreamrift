@@ -1984,16 +1984,10 @@ def terror_trophy_crown():
     for i in range(8):                                                                  # the ring from above, open in the middle
         put(img, g, [(8 + i, 8, 6 if i < 5 else 5), (8, 8 + i, 6 if i < 5 else 5), (8 + i, 15, 3 if i < 5 else 2), (15, 8 + i, 3 if i < 5 else 2)])
     wax = lambda t: mix(OLD_WAX[int(max(0, min(4.99, t * 5)))], OLD_WAX[int(max(0, min(4.99, t * 5))) + 1], max(0, min(4.99, t * 5)) % 1)
-    for side in range(2):                                                               # two sides of a candle, with what has run down them
-        for x in range(2):
-            run = 2 + int(_hash(x + side * 2, 2, 5) * 3)
-            for y in range(6):
-                t = 0.90 - y * 0.12 - side * 0.09 + ((0.10 if y < run else 0.16 if y == run else -0.10 if y == run + 1 else -0.02) if x == 0 else -0.05); img.putpixel((8 + side * 2 + x, y), wax(t))
-    for x in range(2):
-        for y in range(2): img.putpixel((12 + x, y), wax(0.98 - 0.06 * (x + y)))
-        img.putpixel((14 + x, 0), GLARE[8 - x]); img.putpixel((14 + x, 1), GLARE[5 + x]); img.putpixel((14 + x, 2), GLARE[7]); img.putpixel((14 + x, 3), GLARE[6])
-    img.putpixel((12, 2), GLARE[3]); img.putpixel((12, 3), GLARE[6]); img.putpixel((13, 2), GLARE[2]); img.putpixel((13, 3), rgb('241812'))
-    put(img, g, [(8, 6, 4), (9, 6, 5), (10, 6, 3)] + [(12 + x, 4 + y, 6 - (x + y) // 2) for x in range(3) for y in range(3)])
+    for side in range(2):                                                               # wax from before and from the side: one run from light to dull
+        for y in range(6): img.putpixel((8 + side, y), wax(0.86 - y * 0.15 - side * 0.12))
+    img.putpixel((12, 0), wax(0.98)); img.putpixel((12, 2), GLARE[3]); img.putpixel((12, 3), GLARE[7]); img.putpixel((13, 2), GLARE[3])
+    put(img, g, [(8, 6, 4), (9, 6, 3), (12, 4, 5), (13, 4, 5), (12, 5, 5), (13, 5, 4)])
     return img
 
 

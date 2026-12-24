@@ -115,15 +115,14 @@ def _terror_trophy():
             piece([4, 10.2, 11], [12, 11.7, 12], tex=c, ns=[0, 8, 8, 9.5], we=[0, 8, 1, 9.5], up=[8, 15, 16, 16], down=[8, 15, 16, 16]),
             piece([4, 10.2, 5], [5, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[8, 9, 9, 15], down=[15, 9, 16, 15]),
             piece([11, 10.2, 5], [12, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[15, 9, 16, 15], down=[15, 9, 16, 15])]
-    # five candles in a ring, each in a cup of gold, as thick for their height as they are on the Terror; the two at the sides lean out
-    for x, z, h, lean in ((6.4, 10.1, 3.2, 0), (5.5, 7.4, 2.6, 22.5), (8, 5.6, 3.8, 0), (10.5, 7.4, 3.2, -22.5), (9.6, 10.1, 2.1, 0)):
+    # five candles in a ring, as thick for their height as they are on the Terror, and no finer drawn than the rest of the trophy: a foot of gold, a piece of wax, a flame.
+    # The two at the sides lean out
+    for x, z, h, lean in ((6.4, 10.1, 3, 0), (5.5, 7.4, 2.5, 22.5), (8, 5.6, 3.6, 0), (10.5, 7.4, 3, -22.5), (9.6, 10.1, 2, 0)):
         y = 10.9; turn = ('z', lean, [x, y, z]) if lean else None; top = y + h
-        els += [piece([x - 1.15, y + 0.25, z - 1.15], [x + 1.15, y + 1.0, z + 1.15], tex=c, ns=[8, 6, 11, 7], we=[8, 6, 11, 7], up=[12, 4, 15, 7], down=[12, 4, 15, 7], turn=turn),
-                piece([x - 0.75, y, z - 0.75], [x + 0.75, top, z + 0.75], tex=c, ns=[8, 0, 10, h + 1], we=[10, 0, 12, h + 1], up=[12, 0, 14, 2], turn=turn),
-                piece([x - 0.2, top, z - 0.2], [x + 0.2, top + 0.4, z + 0.2], tex=c, ns=[13, 3, 14, 4], we=[13, 3, 14, 4], turn=turn),
-                piece([x - 0.55, top + 0.25, z - 0.55], [x + 0.55, top + 1.35, z + 0.55], tex=c, ns=[14, 0, 16, 2], we=[14, 0, 16, 2], up=[14, 2, 16, 4], down=[14, 2, 16, 4], turn=turn),
-                piece([x - 0.3, top + 1.35, z - 0.3], [x + 0.3, top + 2.4, z + 0.3], tex=c, ns=[12, 2, 13, 4], we=[12, 2, 13, 4], up=[13, 2, 14, 3], turn=turn)]
-        els[-1]['shade'] = els[-2]['shade'] = False
+        els += [piece([x - 1.1, y + 0.2, z - 1.1], [x + 1.1, y + 1.0, z + 1.1], tex=c, ns=[8, 6, 10, 7], we=[8, 6, 10, 7], up=[12, 4, 14, 6], down=[12, 4, 14, 6], turn=turn),
+                piece([x - 0.75, y, z - 0.75], [x + 0.75, top, z + 0.75], tex=c, ns=[8, 0, 9, 4], we=[9, 0, 10, 4], up=[12, 0, 13, 1], turn=turn),
+                piece([x - 0.45, top, z - 0.45], [x + 0.45, top + 2, z + 0.45], tex=c, ns=[12, 2, 13, 4], we=[12, 2, 13, 4], up=[13, 2, 14, 3], turn=turn)]
+        els[-1]['shade'] = False
     p = f'{M}:block/terror_trophy'
     model('terror_trophy', {'skull': p, 'base': p + '_base', 'crown': p + '_crown', 'particle': p + '_base'}, els, extra={'render_type': 'minecraft:cutout'})
 _terror_trophy()
