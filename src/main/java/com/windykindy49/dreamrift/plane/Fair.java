@@ -143,21 +143,56 @@ public final class Fair {
         }
     }
 
-    /** The fair rises. Returns whether it did. */
-    public static boolean open(ServerWorld plane, int sleepers) {
-        if (up) {
-            return false;
-        }
-        // (on a stream of the plane itself: a fair that no one could walk to would be no fair)
+    /** Where it is held: on a stream of the plane itself (a fair that no one could walk to would be no fair), and near there on a reach that is level. */
+    private static BlockPos site() {
         BlockPos on = PlaneField.nearestWay(72, 72, 90);
         if (on == null) {
             on = PlaneField.nearestWay(0, 0, 24);
         }
         if (on == null) {
+            return null;
+        }
+        BlockPos best = on;
+        int least = uneven(on);
+        for (int far = 6; far <= 42 && least > 0; far += 6) {
+            for (int k = 0; k < 8 && least > 0; k++) {
+                BlockPos other = PlaneField.nearestWay(on.getX() + (int)Math.round(Math.cos(k * Math.PI / 4.0) * far), on.getZ() + (int)Math.round(Math.sin(k * Math.PI / 4.0) * far), 6);
+                int drop = other == null ? least : uneven(other);
+                if (drop < least) {
+                    least = drop;
+                    best = other;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** In how many places the stream lies higher or lower, within the bounds of a fair held here. */
+    private static int uneven(BlockPos on) {
+        int r = radius() + 2, n = 0;
+        for (int dz = -r; dz <= r; dz += 2) {
+            for (int dx = -r; dx <= r; dx += 2) {
+                if (dx * dx + dz * dz <= r * r && PlaneField.channel(on.getX() + dx, on.getZ() + dz, 0.0) && PlaneField.level(on.getX() + dx, on.getZ() + dz) != on.getY()) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /** The fair rises. Returns whether it did. */
+    public static boolean open(ServerWorld plane, int sleepers) {
+        if (up) {
+            return false;
+        }
+        int was = size;
+        size = Math.max(NEEDS, sleepers);
+        BlockPos on = site();
+        if (on == null) {
+            size = was;
             return false;
         }
         centre = on.up();
-        size = Math.max(NEEDS, sleepers);
         idle = 0;
         int r = radius(), level = centre.getY() - 1;
         for (int cz = (centre.getZ() - r - 2) >> 4; cz <= (centre.getZ() + r + 2) >> 4; cz++) {
@@ -170,8 +205,10 @@ public final class Fair {
         // the floor: sleep wood wherever there was nothing, so that the stream runs through the middle of the fair
         for (int dz = -r; dz <= r; dz++) {
             for (int dx = -r; dx <= r; dx++) {
-                if (dx * dx + dz * dz <= r * r + 2) {
-                    set(plane, laid, new BlockPos(centre.getX() + dx, level, centre.getZ() + dz), ModBlocks.SLEEP_PLANKS.getDefaultState());
+                BlockPos floor = new BlockPos(centre.getX() + dx, level, centre.getZ() + dz);
+                // (where the stream goes down within the fair it is left open: one comes up it onto the boards)
+                if (dx * dx + dz * dz <= r * r + 2 && !(PlaneField.channel(floor.getX(), floor.getZ(), 1.0) && PlaneField.level(floor.getX(), floor.getZ()) < level)) {
+                    set(plane, laid, floor, ModBlocks.SLEEP_PLANKS.getDefaultState());
                 }
             }
         }

@@ -108,7 +108,7 @@ public final class PlayerDreams {
             String refuse = host == null || host == guest ? "no_dream" : !SleepManager.isAwakened(guest) ? "no_headboard" : guest.hasStatusEffect(ModEffects.WEARINESS) ? "weary"
                 : DreamerState.of(guest).rank < Dreamer.RANK_LUCID && !friend(guest, host) ? "not_lucid" : cannotEnter(guest, host, false);
             if (refuse != null) {
-                guest.sendMessage(Text.translatable("message.dreamrift.enter." + refuse).formatted(Formatting.GRAY), true);
+                guest.sendMessage(Text.translatable("message.dreamrift.enter." + refuse), true);
                 return ActionResult.FAIL;
             }
             player.getMainHandStack().damage(1, player, p -> p.sendToolBreakStatus(hand));
@@ -288,7 +288,7 @@ public final class PlayerDreams {
         }
         if (!letters.isEmpty()) {
             d.memory.remove("letters");
-            player.sendMessage(Text.translatable("message.dreamrift.mail.came", letters.size()).formatted(Formatting.LIGHT_PURPLE), false);
+            player.sendMessage(Text.translatable("message.dreamrift.mail.came", letters.size()), false);
             Sonnik.learn(player, "mail");
         }
         // the rag guardian by the bed walks in the dream
@@ -436,7 +436,7 @@ public final class PlayerDreams {
                 note(hd, "guest");
             }
         } else {
-            host.sendMessage(Text.translatable("message.dreamrift.together.joined", guest.getDisplayName()).formatted(Formatting.LIGHT_PURPLE), false);
+            host.sendMessage(Text.translatable("message.dreamrift.together.joined", guest.getDisplayName()), false);
             // those who share a dream remember one another by it
             Figures.remember(DreamerState.of(host), guest, Figures.SHARED);
             Figures.remember(gd, host, Figures.SHARED);
@@ -460,7 +460,7 @@ public final class PlayerDreams {
     public static void expel(ServerPlayerEntity guest) {
         Dreamer gd = DreamerState.of(guest);
         if (gd.viaPlane && com.windykindy49.dreamrift.plane.Plane.world(guest.getServer()) != null) {
-            guest.sendMessage(Text.translatable("message.dreamrift.rift.thrown").formatted(Formatting.GRAY), true);
+            guest.sendMessage(Text.translatable("message.dreamrift.rift.thrown"), true);
             leave(guest, gd);
         } else {
             SleepManager.wake(guest, SleepManager.Wake.ENDED, 0.0F, null);
@@ -478,7 +478,7 @@ public final class PlayerDreams {
     static void linger(MinecraftServer server, UUID host, int plot, int[] built, List<ServerPlayerEntity> guests) {
         FADING.put(host, new Fading(plot, built, server.getTicks() + LINGER));
         for (ServerPlayerEntity guest : guests) {
-            guest.sendMessage(Text.translatable("message.dreamrift.dream_fading").formatted(Formatting.GRAY), true);
+            guest.sendMessage(Text.translatable("message.dreamrift.dream_fading"), true);
         }
     }
 
@@ -576,7 +576,7 @@ public final class PlayerDreams {
             } else if (s.startsWith("taken.")) {
                 taken.add(s.substring(6));
             } else if (s.equals("seed")) {
-                host.sendMessage(Text.translatable("message.dreamrift.morning.seed").formatted(Formatting.DARK_RED), false);
+                host.sendMessage(Text.translatable("message.dreamrift.morning.seed").formatted(Formatting.RED), false);
             }
         }
         if (rule.equals("guest")) {
@@ -637,7 +637,7 @@ public final class PlayerDreams {
             }
         }
         if (refuse != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.shard." + refuse).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.shard." + refuse), true);
             return;
         }
         gd.bump(nightKey(server, "took", owner), 1);
@@ -653,7 +653,7 @@ public final class PlayerDreams {
         ((ServerWorld)shard.getWorld()).spawnParticles(ModParticles.DREAM_DUST, shard.getX(), shard.getY() + 0.3, shard.getZ(), 16, 0.2, 0.3, 0.2, 0.02);
         shard.getWorld().playSound(null, shard.getBlockPos(), ModSounds.SHARD_TAKE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         shard.discard();
-        player.sendMessage(Text.translatable("message.dreamrift.shard.taken", data.getString("Owner")).formatted(Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(Text.translatable("message.dreamrift.shard.taken", data.getString("Owner")), true);
         Sonnik.learn(player, "shards");
         gd.bump("shards_taken", 1);
         if (host != null && SleepManager.isDreaming(host) && DreamWorld.isDreamWorld(host.getWorld()) && !hd.away) {
@@ -679,13 +679,13 @@ public final class PlayerDreams {
             refuse = "their_light";
         }
         if (refuse != null) {
-            guest.sendMessage(Text.translatable("message.dreamrift.seed." + refuse).formatted(Formatting.GRAY), true);
+            guest.sendMessage(Text.translatable("message.dreamrift.seed." + refuse), true);
             return false;
         }
         hd.badDream = true;
         hd.badRule = rule;
         note(hd, "seed");
-        guest.sendMessage(Text.translatable("message.dreamrift.seed.left").formatted(Formatting.DARK_RED), true);
+        guest.sendMessage(Text.translatable("message.dreamrift.seed.left").formatted(Formatting.RED), true);
         gd.bump("seeds_left", 1);
         Sonnik.learn(guest, "seed");
         return true;
@@ -696,7 +696,7 @@ public final class PlayerDreams {
         MinecraftServer server = guest.getServer();
         ServerPlayerEntity host = gd.guestOf == null ? null : server.getPlayerManager().getPlayer(gd.guestOf);
         if (host == null) {
-            guest.sendMessage(Text.translatable("message.dreamrift.thread.nowhere").formatted(Formatting.GRAY), true);
+            guest.sendMessage(Text.translatable("message.dreamrift.thread.nowhere"), true);
             return false;
         }
         NbtCompound threads = gd.memory.getCompound("threads");
@@ -706,7 +706,7 @@ public final class PlayerDreams {
         t.putLong("tied", server.getOverworld().getTime());
         threads.put(host.getUuid().toString(), t);
         gd.memory.put("threads", threads);
-        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getGameProfile().getName()).formatted(Formatting.LIGHT_PURPLE), true);
+        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getGameProfile().getName()), true);
         guest.getWorld().playSound(null, guest.getBlockPos(), ModSounds.THREAD_TIE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(guest, "sleep_thread");
         return true;
@@ -749,7 +749,7 @@ public final class PlayerDreams {
         MinecraftServer server = guest.getServer();
         net.minecraft.entity.LivingEntity host = gd.hostUuid == null ? null : com.windykindy49.dreamrift.plane.Plane.sleeper(server, gd.hostUuid);
         if (host == null || !ties(host)) {
-            guest.sendMessage(Text.translatable(host == null ? "message.dreamrift.thread.nowhere" : "message.dreamrift.thread.wild").formatted(Formatting.GRAY), true);
+            guest.sendMessage(Text.translatable(host == null ? "message.dreamrift.thread.nowhere" : "message.dreamrift.thread.wild"), true);
             return false;
         }
         NbtCompound threads = gd.memory.getCompound("threads");
@@ -762,7 +762,7 @@ public final class PlayerDreams {
         t.putLong("at", host.getBlockPos().asLong());
         threads.put(host.getUuid().toString(), t);
         gd.memory.put("threads", threads);
-        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getName()).formatted(Formatting.LIGHT_PURPLE), true);
+        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getName()), true);
         guest.getWorld().playSound(null, guest.getBlockPos(), ModSounds.THREAD_TIE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(guest, "sleep_thread");
         return true;

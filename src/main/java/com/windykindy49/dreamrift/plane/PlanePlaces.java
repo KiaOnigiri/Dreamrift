@@ -34,7 +34,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -85,7 +84,7 @@ public final class PlanePlaces {
     public static boolean takeFire(ServerPlayerEntity player, BlockPos hearth) {
         ServerWorld world = player.getServerWorld();
         if (player.getInventory().count(ModItems.LIGHTHOUSE_FIRE) > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.lighthouse.burning").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.lighthouse.burning"), true);
             return false;
         }
         ServerPlayerEntity keeper = null;
@@ -96,7 +95,7 @@ public final class PlanePlaces {
             }
         }
         if (keeper == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.fire.alone").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.fire.alone"), true);
             return false;
         }
         ItemStack fire = new ItemStack(ModItems.LIGHTHOUSE_FIRE);
@@ -104,12 +103,12 @@ public final class PlanePlaces {
         fire.getNbt().putUuid("Keeper", keeper.getUuid());
         fire.getNbt().putString("KeeperName", keeper.getGameProfile().getName());
         if (!player.getInventory().insertStack(fire)) {
-            player.sendMessage(Text.translatable("message.dreamrift.fire.hands").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.fire.hands"), true);
             return false;
         }
         world.playSound(null, hearth, ModSounds.LIGHTHOUSE_LIGHT, SoundCategory.BLOCKS, 0.8F, 1.5F);
-        player.sendMessage(Text.translatable("message.dreamrift.fire.taken", keeper.getGameProfile().getName()).formatted(Formatting.GOLD), false);
-        keeper.sendMessage(Text.translatable("message.dreamrift.fire.keep", player.getGameProfile().getName()).formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.fire.taken", keeper.getGameProfile().getName()), false);
+        keeper.sendMessage(Text.translatable("message.dreamrift.fire.keep", player.getGameProfile().getName()), false);
         Sonnik.learn(player, "pair_orders");
         Sonnik.learn(keeper, "pair_orders");
         return true;
@@ -153,7 +152,7 @@ public final class PlanePlaces {
             }
         }
         if (fire.isEmpty() && player.getInventory().count(ModItems.DREAM) < LIGHT_COST && !player.isCreative()) {
-            player.sendMessage(Text.translatable("message.dreamrift.lighthouse.cost", LIGHT_COST).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.lighthouse.cost", LIGHT_COST), true);
             return false;
         }
         java.util.UUID keeper = fire.isEmpty() ? null : fire.getNbt().getUuid("Keeper");
@@ -174,12 +173,12 @@ public final class PlanePlaces {
             ServerPlayerEntity kept = player.getServer().getPlayerManager().getPlayer(keeper);
             SandmanShop.paired(player);
             DreamerState.of(player).bump("fires_carried", 1);
-            player.sendMessage(Text.translatable("message.dreamrift.fire.brought").formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.dreamrift.fire.brought"), false);
             Sonnik.learn(player, "pair_orders");
             if (kept != null) {
                 SandmanShop.paired(kept);
                 DreamerState.of(kept).bump("lighthouses_kept", 1);
-                kept.sendMessage(Text.translatable("message.dreamrift.fire.arrived", player.getGameProfile().getName()).formatted(Formatting.GOLD), false);
+                kept.sendMessage(Text.translatable("message.dreamrift.fire.arrived", player.getGameProfile().getName()), false);
                 Sonnik.learn(kept, "pair_orders");
             }
         }
@@ -191,7 +190,7 @@ public final class PlanePlaces {
         d.earned.add(Gifts.INSPIRATION);
         SandmanShop.lit(player);
         int charted = chart(player, hearth);
-        player.sendMessage(Text.translatable("message.dreamrift.lighthouse.lit", charted).formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.lighthouse.lit", charted), false);
         Sonnik.learn(player, "lighthouse");
         return true;
     }
@@ -364,7 +363,7 @@ public final class PlanePlaces {
         PlaneField.Island island = islandAt(shelf);
         String key = "read." + (island == null ? shelf.getX() + "_" + shelf.getZ() : island.x() + "_" + island.z());
         if (d.known.contains(key)) {
-            player.sendMessage(Text.translatable("message.dreamrift.reading.read").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.reading.read"), true);
             return null;
         }
         d.known.add(key);
@@ -379,7 +378,7 @@ public final class PlanePlaces {
             if (!player.getInventory().insertStack(new ItemStack(ModItems.SONNIK_PAGE))) {
                 player.dropItem(new ItemStack(ModItems.SONNIK_PAGE), false);
             }
-            player.sendMessage(Text.translatable("message.dreamrift.reading.full").formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("message.dreamrift.reading.full"), true);
             return "";
         }
         return entry;
@@ -411,7 +410,7 @@ public final class PlanePlaces {
     public static List<ItemStack> rummage(ServerPlayerEntity player, BlockPos pos, BlockState state) {
         ServerWorld world = player.getServerWorld();
         if (!state.get(PlaceBlocks.LostHeap.FULL)) {
-            player.sendMessage(Text.translatable("message.dreamrift.shoal.empty").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.shoal.empty"), true);
             return List.of();
         }
         world.setBlockState(pos, state.with(PlaceBlocks.LostHeap.FULL, false), 3);

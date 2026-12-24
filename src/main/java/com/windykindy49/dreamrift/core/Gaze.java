@@ -84,7 +84,7 @@ public final class Gaze {
             return false;
         }
         if (Rules.claimsStopGaze && Compat.guarded(target.getServerWorld(), target.getBlockPos(), watcher)) {
-            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded").formatted(net.minecraft.util.Formatting.GRAY), true);
+            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded"), true);
             return false;
         }
         Look look = begin(watcher);
@@ -109,7 +109,7 @@ public final class Gaze {
             return false;
         }
         if (Rules.claimsStopGaze && Compat.guarded(where, target.getBlockPos(), watcher)) {
-            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded").formatted(net.minecraft.util.Formatting.GRAY), true);
+            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded"), true);
             return false;
         }
         Look look = begin(watcher);
@@ -129,7 +129,7 @@ public final class Gaze {
             return false;
         }
         if (Rules.claimsStopGaze && Compat.guarded(world, net.minecraft.util.math.BlockPos.ofFloored(spot), watcher)) {
-            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded").formatted(net.minecraft.util.Formatting.GRAY), true);
+            watcher.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.gaze.guarded"), true);
             return false;
         }
         Look look = begin(watcher);

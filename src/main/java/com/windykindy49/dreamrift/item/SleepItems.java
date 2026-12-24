@@ -88,7 +88,7 @@ public final class SleepItems {
                 if (d.badDream) {
                     d.badDream = false;
                     d.badRule = "";
-                    player.sendMessage(Text.translatable("message.dreamrift.moon_water.cured").formatted(Formatting.AQUA), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.moon_water.cured"), true);
                 }
                 player.removeStatusEffect(ModEffects.BAD_DREAM);
                 ((ServerWorld)world).spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getBodyY(0.7), player.getZ(), 14, 0.3, 0.4, 0.3, 0.01);
@@ -223,7 +223,7 @@ public final class SleepItems {
         public void appendTooltip(ItemStack stack, World world, java.util.List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
             com.windykindy49.dreamrift.core.Fear rule = com.windykindy49.dreamrift.core.Weaver.ruleOf(stack);
             if (rule != null) {
-                tooltip.add(Text.translatable("item.dreamrift.nightmare_seed.rule", Text.translatable("fear.dreamrift." + rule.id)).formatted(Formatting.DARK_RED));
+                tooltip.add(Text.translatable("item.dreamrift.nightmare_seed.rule", Text.translatable("fear.dreamrift." + rule.id)).formatted(Formatting.RED));
             }
         }
 
@@ -243,7 +243,7 @@ public final class SleepItems {
                 return TypedActionResult.success(player.getStackInHand(hand), false);
             }
             if (!DreamWorld.isDreamWorld(world) || !SleepManager.isDreaming(player)) {
-                player.sendMessage(Text.translatable("message.dreamrift.seed.awake").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.seed.awake"), true);
                 return TypedActionResult.fail(stack);
             }
             Dreamer d = DreamerState.of(player);
@@ -288,14 +288,14 @@ public final class SleepItems {
                 Dreamer d = DreamerState.of(player);
                 List<String> unknown = Interpreter.unknownPotions(d);
                 if (unknown.isEmpty()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.page_nothing").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.page_nothing"), true);
                     return TypedActionResult.fail(stack);
                 }
                 String potion = unknown.get(0);
                 d.known.add("potion." + potion);
                 Sonnik.learn(player, "potions");
                 player.sendMessage(Text.translatable("message.dreamrift.potion_learnt", Text.translatable("item.minecraft.potion.effect." + potion),
-                    Text.translatable("potion.dreamrift." + potion + ".recipe")).formatted(Formatting.GOLD), false);
+                    Text.translatable("potion.dreamrift." + potion + ".recipe")), false);
                 world.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.1F);
                 if (!user.getAbilities().creativeMode) {
                     stack.decrement(1);

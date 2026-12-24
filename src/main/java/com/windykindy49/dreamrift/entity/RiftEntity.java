@@ -182,7 +182,7 @@ public class RiftEntity extends Entity {
             if (this.getKind() == REMAINS || this.getKind() == MAW) {
                 com.windykindy49.dreamrift.plane.Nest.look((ServerPlayerEntity)player, this);
             } else if (this.getKind() == WAY_OUT) {
-                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.nest.way_out").formatted(net.minecraft.util.Formatting.AQUA), true);
+                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.nest.way_out"), true);
             } else {
                 Plane.peek((ServerPlayerEntity)player, this);
             }

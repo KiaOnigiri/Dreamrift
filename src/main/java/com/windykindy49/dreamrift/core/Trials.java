@@ -33,7 +33,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -256,8 +255,9 @@ public final class Trials {
         }
     }
 
-    private static void tell(ServerPlayerEntity player, String key, Formatting colour, Object... args) {
-        player.sendMessage(Text.translatable("message.dreamrift.trial." + key, args).formatted(colour), true);
+    /** A line that names rules is long, and goes to the chat; the rest stands over the hotbar. */
+    private static void tell(ServerPlayerEntity player, String key, Object... args) {
+        player.sendMessage(Text.translatable("message.dreamrift.trial." + key, args), args.length == 0 || !(args[0] instanceof Text));
     }
 
     private static Text names(List<String> rules) {
@@ -310,13 +310,13 @@ public final class Trials {
             Trial t = of(server, d);
             Run run = RUNS.get(player.getUuid());
             if (t == null || run == null) {
-                tell(player, "gone", Formatting.GRAY);
+                tell(player, "gone");
                 return ActionResult.SUCCESS;
             }
             Nightmares.Session s = Nightmares.of(player.getUuid());
             if (!run.passed && s != null && !s.solved) {
                 // the nightmare of the dream holds the lid down until its rule is answered
-                tell(player, "locked", Formatting.DARK_RED);
+                tell(player, "locked");
                 player.getServerWorld().playSound(null, pos, SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 0.7F);
                 return ActionResult.SUCCESS;
             }
@@ -327,7 +327,7 @@ public final class Trials {
             return ActionResult.SUCCESS;
         }
         if (!Loom.inOwnDream(player) || !Loom.onIsle(d, pos)) {
-            tell(player, "not_yours", Formatting.GRAY);
+            tell(player, "not_yours");
             return ActionResult.SUCCESS;
         }
         Trial t = ofAuthor(server, player.getUuid());
@@ -337,20 +337,20 @@ public final class Trials {
         if (Weaver.seed(held)) {
             Fear f = Weaver.ruleOf(held);
             if (f == null) {
-                tell(player, "seed_blank", Formatting.GRAY);
+                tell(player, "seed_blank");
             } else if (!Fear.solved(d, f)) {
-                tell(player, "rule_unsolved", Formatting.GRAY);
+                tell(player, "rule_unsolved");
             } else if (t.chosen.contains(f.id)) {
-                tell(player, "rule_twice", Formatting.GRAY);
+                tell(player, "rule_twice");
             } else if (t.chosen.size() >= RULES) {
-                tell(player, "rules_full", Formatting.GRAY, RULES);
+                tell(player, "rules_full", RULES);
             } else {
                 t.chosen.add(f.id);
                 if (!player.getAbilities().creativeMode) {
                     held.decrement(1);
                 }
                 state(server).markDirty();
-                tell(player, "rule_laid", Formatting.DARK_RED, names(t.chosen));
+                tell(player, "rule_laid", names(t.chosen));
                 player.getServerWorld().playSound(null, pos, ModSounds.SEED_RULE, SoundCategory.BLOCKS, 1.0F, 0.8F);
                 Sonnik.learn(player, "trials");
             }
@@ -358,7 +358,7 @@ public final class Trials {
         }
         if (held.isOf(ModItems.DREAM_FLASK)) {
             if (DreamFlaskItem.trial(held) != null) {
-                tell(player, "flask_full", Formatting.GRAY);
+                tell(player, "flask_full");
             } else {
                 fill(player, d, t, held, hand, pos);
             }
@@ -366,16 +366,16 @@ public final class Trials {
         }
         if (player.isSneaking() && held.isEmpty()) {
             if (t.chosen.isEmpty()) {
-                tell(player, "rules_none", Formatting.GRAY);
+                tell(player, "rules_none");
             } else {
                 t.chosen.clear();
                 state(server).markDirty();
-                tell(player, "rules_cleared", Formatting.GRAY);
+                tell(player, "rules_cleared");
             }
             return ActionResult.SUCCESS;
         }
         open(player, t.pool);
-        tell(player, !t.sealed ? "state_open" : t.proven && same(player.getServerWorld(), d, t) ? "state_proven" : "state_unproven", Formatting.LIGHT_PURPLE, names(t.chosen));
+        tell(player, !t.sealed ? "state_open" : t.proven && same(player.getServerWorld(), d, t) ? "state_proven" : "state_unproven", names(t.chosen));
         Sonnik.learn(player, "trials");
         return ActionResult.SUCCESS;
     }
@@ -447,7 +447,7 @@ public final class Trials {
         }
         world.playSound(null, chest, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 0.7F);
         world.spawnParticles(ModParticles.DREAM_DUST, chest.getX() + 0.5, chest.getY() + 1.1, chest.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.02);
-        player.sendMessage(Text.translatable(t.proven ? "message.dreamrift.trial.filled" : "message.dreamrift.trial.proof", names(t.rules)).formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable(t.proven ? "message.dreamrift.trial.filled" : "message.dreamrift.trial.proof", names(t.rules)), false);
         d.bump("flasks_filled", 1);
         Sonnik.learn(player, "trials");
     }
@@ -458,30 +458,30 @@ public final class Trials {
     public static boolean drink(ServerPlayerEntity player, ItemStack flask) {
         UUID id = DreamFlaskItem.trial(flask);
         if (id == null) {
-            tell(player, "flask_empty", Formatting.GRAY);
+            tell(player, "flask_empty");
             return false;
         }
         Trial t = byId(player.getServer(), id);
         if (t == null || !t.sealed || t.isles.isEmpty()) {
-            tell(player, "gone", Formatting.GRAY);
+            tell(player, "gone");
             return false;
         }
         if (!t.proven && !player.getUuid().equals(t.author)) {
-            tell(player, "unproven", Formatting.GRAY);
+            tell(player, "unproven");
             return false;
         }
         Dreamer d = DreamerState.of(player);
         if (d.asleep) {
-            tell(player, "awake_only", Formatting.GRAY);
+            tell(player, "awake_only");
             return false;
         }
         if (d.memory.contains(PENDING)) {
-            tell(player, "already", Formatting.GRAY);
+            tell(player, "already");
             return false;
         }
         d.memory.putString(PENDING, id.toString());
         player.getWorld().playSound(null, player.getBlockPos(), com.windykindy49.dreamrift.registry.ModSounds.VIAL_DRINK, SoundCategory.PLAYERS, 0.9F, 0.95F);
-        player.sendMessage(Text.translatable("message.dreamrift.trial.drunk").formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable("message.dreamrift.trial.drunk"), false);
         Sonnik.learn(player, "trials");
         return true;
     }
@@ -512,7 +512,7 @@ public final class Trials {
         d.cameIn = at;
         t.runs++;
         state(player.getServer()).markDirty();
-        player.sendMessage(Text.translatable(t.game ? "message.dreamrift.trial.begun_sandman" : "message.dreamrift.trial.begun", t.name, names(t.rules)).formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable(t.game ? "message.dreamrift.trial.begun_sandman" : "message.dreamrift.trial.begun", t.name, names(t.rules)), false);
         d.bump("trials_begun", 1);
     }
 
@@ -526,9 +526,9 @@ public final class Trials {
         if (author && !t.game) {
             if (!t.proven) {
                 t.proven = true;
-                player.sendMessage(Text.translatable("message.dreamrift.trial.proven", clock).formatted(Formatting.GOLD), false);
+                player.sendMessage(Text.translatable("message.dreamrift.trial.proven", clock), false);
             } else {
-                player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock).formatted(Formatting.GOLD), false);
+                player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), false);
             }
         } else {
             // the best run of each runner is kept, the quickest first
@@ -546,10 +546,10 @@ public final class Trials {
                     t.marks.remove(t.marks.size() - 1);
                 }
             }
-            player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock).formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), false);
             ServerPlayerEntity writer = t.author == null ? null : server.getPlayerManager().getPlayer(t.author);
             if (writer != null) {
-                writer.sendMessage(Text.translatable("message.dreamrift.trial.passed_by", player.getGameProfile().getName(), clock).formatted(Formatting.GOLD), false);
+                writer.sendMessage(Text.translatable("message.dreamrift.trial.passed_by", player.getGameProfile().getName(), clock), false);
                 Sonnik.learn(writer, "trials");
             }
             d.bump("trials_passed", 1);
@@ -578,7 +578,7 @@ public final class Trials {
     public static void onWake(ServerPlayerEntity player, Dreamer d) {
         Run run = RUNS.remove(player.getUuid());
         if (run != null && !run.passed) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.lost").formatted(Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.lost"), false);
         }
     }
 
@@ -821,24 +821,24 @@ public final class Trials {
     public static void board(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
         Dreamer d = DreamerState.of(player);
-        player.sendMessage(Text.translatable("message.dreamrift.trial.board.title").formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.trial.board.title"), false);
         List<Trial> all = proven(server);
         int shown = 0;
         for (int i = all.size() - 1; i >= 0 && shown < 8; i--) {
             Trial t = all.get(i);
             shown++;
-            MutableText line = Text.translatable("message.dreamrift.trial.board.dream", t.name, names(t.rules)).formatted(Formatting.LIGHT_PURPLE);
+            MutableText line = Text.translatable("message.dreamrift.trial.board.dream", t.name, names(t.rules));
             player.sendMessage(line, false);
             if (t.marks.isEmpty()) {
-                player.sendMessage(Text.translatable("message.dreamrift.trial.board.unrun").formatted(Formatting.GRAY), false);
+                player.sendMessage(Text.translatable("message.dreamrift.trial.board.unrun"), false);
             }
             for (int k = 0; k < t.marks.size() && k < 3; k++) {
                 Mark m = t.marks.get(k);
-                player.sendMessage(Text.translatable("message.dreamrift.trial.board.mark", k + 1, m.name(), com.windykindy49.dreamrift.plane.Rapids.clock(m.ticks())).formatted(Formatting.GRAY), false);
+                player.sendMessage(Text.translatable("message.dreamrift.trial.board.mark", k + 1, m.name(), com.windykindy49.dreamrift.plane.Rapids.clock(m.ticks())), false);
             }
         }
         if (shown == 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.none").formatted(Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.board.none"), false);
         }
         // of the Sandman's own dreams the board keeps the quickest run of each
         Mark best = null;
@@ -852,10 +852,10 @@ public final class Trials {
             }
         }
         if (best != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.sandman", run, SANDMAN_SET, best.name(), com.windykindy49.dreamrift.plane.Rapids.clock(best.ticks())).formatted(Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.board.sandman", run, SANDMAN_SET, best.name(), com.windykindy49.dreamrift.plane.Rapids.clock(best.ticks())), false);
         }
         if (d.count("trials_passed") > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.yours", d.count("trials_passed"), com.windykindy49.dreamrift.plane.Rapids.clock(d.count("trial_best"))).formatted(Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.board.yours", d.count("trials_passed"), com.windykindy49.dreamrift.plane.Rapids.clock(d.count("trial_best"))), false);
         }
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.0F);
         Sonnik.learn(player, "trials");

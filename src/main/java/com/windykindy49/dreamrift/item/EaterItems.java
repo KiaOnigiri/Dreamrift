@@ -65,7 +65,7 @@ public final class EaterItems {
     }
 
     private static void tip(ItemStack stack, List<Text> tooltip) {
-        tooltip.add(Text.translatable("item.dreamrift.eater.level", stamped(stack)).formatted(Formatting.DARK_RED));
+        tooltip.add(Text.translatable("item.dreamrift.eater.level", stamped(stack)).formatted(Formatting.RED));
     }
 
     private static final ArmorMaterial WEAVE = new ArmorMaterial() {
@@ -301,7 +301,7 @@ public final class EaterItems {
         player.velocityModified = true;
         world.playSound(null, player.getBlockPos(), ModSounds.MANTLE_CATCHES, SoundCategory.PLAYERS, 1.0F, 1.0F);
         world.spawnParticles(ModParticles.DREAM_DUST, to.x, to.y + 1.0, to.z, 40, 0.5, 0.9, 0.5, 0.04);
-        player.sendMessage(Text.translatable(d.mantled > 0 ? "message.dreamrift.mantle.caught_more" : "message.dreamrift.mantle.caught", d.mantled).formatted(Formatting.AQUA), true);
+        player.sendMessage(Text.translatable(d.mantled > 0 ? "message.dreamrift.mantle.caught_more" : "message.dreamrift.mantle.caught", d.mantled), true);
         return true;
     }
 }

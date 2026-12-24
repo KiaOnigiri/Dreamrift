@@ -23,7 +23,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -237,11 +236,11 @@ public final class Figures {
         boolean keepers = figure.keeperIsPlayer() && figure.keeperKey().equals(player.getUuid().toString());
         ServerWorld world = player.getServerWorld();
         if (keepers) {
-            player.sendMessage(Text.translatable("message.dreamrift.figure.mine." + figure.getHow(), figure.getWhoName()).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.figure.mine." + figure.getHow(), figure.getWhoName()), true);
         } else if (!own) {
-            player.sendMessage(Text.translatable("message.dreamrift.figure.other." + figure.getHow(), figure.getWhoName(), keeper).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.figure.other." + figure.getHow(), figure.getWhoName(), keeper), true);
         } else {
-            player.sendMessage(Text.translatable("message.dreamrift.figure.you." + figure.getHow(), keeper).formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.figure.you." + figure.getHow(), keeper), true);
             Dreamer d = DreamerState.of(player);
             NbtList seen = d.memory.getList("figures_seen", NbtElement.STRING_TYPE);
             boolean before = false;

@@ -23,7 +23,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -258,7 +257,7 @@ public class DreamEaterEntity extends HostileEntity {
         }
         if (player instanceof ServerPlayerEntity sp) {
             if (this.stunned() || this.seedWait > 0) {
-                sp.sendMessage(Text.translatable("message.dreamrift.eater.not_hungry").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.eater.not_hungry"), true);
                 return ActionResult.CONSUME;
             }
             if (!sp.isCreative()) {
@@ -268,7 +267,7 @@ public class DreamEaterEntity extends HostileEntity {
                 this.run.fought(sp);
             }
             this.stun(NestRun.STUN_SEED);
-            sp.sendMessage(Text.translatable("message.dreamrift.eater.seed").formatted(Formatting.GOLD), true);
+            sp.sendMessage(Text.translatable("message.dreamrift.eater.seed"), true);
         }
         return ActionResult.success(this.getWorld().isClient());
     }

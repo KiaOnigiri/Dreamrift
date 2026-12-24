@@ -239,7 +239,14 @@ public final class ClientDream {
             }
             // the newest chapter the reader has, for whoever stages pictures of the book
             lastKnown = known.isEmpty() ? null : known.get(known.size() - 1);
-            client.execute(() -> client.setScreen(new com.windykindy49.dreamrift.client.book.BookScreen(rank, sleeps, dreams, known, notes, read, marks)));
+            String at = buf.readString();
+            client.execute(() -> {
+                com.windykindy49.dreamrift.client.book.BookScreen book = new com.windykindy49.dreamrift.client.book.BookScreen(rank, sleeps, dreams, known, notes, read, marks);
+                client.setScreen(book);
+                if (!at.isEmpty()) {
+                    book.open(at);
+                }
+            });
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.STARS, (client, handler, buf, sender) -> {
             int have = buf.readVarInt(), mask = buf.readVarInt();
