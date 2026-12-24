@@ -281,6 +281,8 @@ BOUNDS = {
     'TimeRules.SLEEPLESS_EVERY': (100, 240000),
 }
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_numbers.py'), encoding='utf-8').read())      # the numbers of the room under the bed
+
 def clean(comment):
     text = re.sub(r'^\s*/\*\*?', '', comment.strip())
     text = re.sub(r'\*/\s*$', '', text)

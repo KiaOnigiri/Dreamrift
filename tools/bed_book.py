@@ -475,12 +475,12 @@ It also washes away a drawn friend: careful ([[bed_friend]]).
 
 _ch('bed_top', 'bed_top', 'The spinning top', 'Волчок', 'Pick up a top, or mend one', 'Подбери волчок или почини его', ['bed_top'])
 draw('top', 56, 'It is singing. Do not disturb it.', 'Он поёт. Не мешай ему.')
-tx('''Use it to send it off your hand. It hums, wanders about, goes for the nearest foe within seven blocks, and throws aside whatever it touches: 4 to a foe, and only a push to anyone else. Then it slows down and falls over; step up to it and it is yours again.
+tx('''Use it to send it off your hand. Where it comes down it stays, and for twelve seconds it hums and spins on the spot and throws aside whatever comes within a block and a half of it: 4 to a foe, and only a push to anyone else. Then it slows down and falls over; step up to it and it is yours again. Set it in a doorway, or between you and them.
 
-It holds 160 spins.
+It can be sent off 160 times.
 
 **From:** a broken one lies in the toy town from the second night ([[bed_mending]]). It works the same awake.''',
-   '''Используй его, чтобы запустить с руки. Он гудит, бродит вокруг, идёт на ближайшего врага в семи блоках и отбрасывает всех, кого коснётся: врагу 4 урона, остальных просто толкает. Потом замедляется и падает; подойди, и он снова твой.
+   '''Используй его, чтобы запустить с руки. Где он опустился, там и останется: двенадцать секунд гудит, кружится на месте и расталкивает всех, кто подойдёт ближе полутора блоков; врагу 4 урона, остальных просто толкает. Потом замедляется и падает; подойди, и он снова твой. Ставь его в проходе или между собой и ими.
 
 Хватает на 160 запусков.
 
@@ -642,13 +642,13 @@ A **slope** is walked up like a stair, but without steps. A **pillar** lies or s
 _ch('bed_defence', 'bed_domino', 'Guarding the bed', 'Как защитить кровать', 'See the light go out in the room', 'Дождись, когда в комнате погаснет свет',
     ['bed_book_pile', 'bed_caltrops', 'bed_domino', 'bed_garland'])
 draw('defence', 66, 'One push, and all of them go. BAM.', 'Толкнул одну, и пошли все. БАМ.')
-tx('''They all go to the bed by the shortest way, and gather at its foot and along its side. Whatever you build across that way, they go round, if the way round is not much longer.
+tx('''They all go to the bed by the shortest way, and gather at its foot and along its side. Whatever you build across that way, they go round, if the way round is not much longer. Where there is no way round at all they stand about for some seven seconds and take a piece off it, and then another: a wall holds them up, but does not stop them. The pieces lie where they fell.
 
 **A barricade of books:** simply a wall, set down and taken up quickly.
 **Scattered bricks:** whoever walks over them gets 2 twice a second and goes slowly. You as well, unless you crouch.
 **A string of lamps:** by its light everything is a thing, and a light by the bed calms the child. It hangs on walls.
 **Dominoes:** set up a row, each next to the last. Push the first with your hand, or let a monster walk into it: they fall one after another, and each strikes what it falls on for 5. A row may turn a corner. Use a fallen one to set it up again.''',
-   '''Все они идут к кровати самым коротким путём и собираются у её ножек и вдоль края. Если перегородить этот путь, они пойдут в обход, когда обход не намного длиннее.
+   '''Все они идут к кровати самым коротким путём и собираются у её ножек и вдоль края. Если перегородить этот путь, они пойдут в обход, когда обход не намного длиннее. Если обхода нет совсем, они потопчутся секунд семь и снимут с постройки кусок, потом ещё один: стена их задержит, но не остановит. Снятое лежит тут же.
 
 **Баррикада из книг:** просто стена, которую быстро ставят и быстро снимают.
 **Рассыпанные кубики:** каждый, кто по ним идёт, получает по 2 дважды в секунду и вязнет. Ты тоже, если не присядешь.
@@ -764,14 +764,14 @@ Crouch and use them to fold them up again. Use them with an empty hand and they 
 # ================================================================ who gets up in the dark
 _ch('bed_dust', 'bed_cotton', 'Dust bunnies', 'Пыльники', 'Meet a dust bunny in the dark, or shine at one', 'Встреть пыльника в темноте или посвети на него')
 draw('dust', 72, 'They live under the wardrobe. They have no mother, so they roll together.', 'Они живут под шкафом. Мамы у них нет, вот они и слипаются.')
-mob('bed_dust_bunny', '''**By light:** a ball of dust. **In the dark** it has ears and eyes and hops to the bed, in a flock.
+mob('bed_dust_bunny', '''**By light:** a ball of dust, and it does not stir. Only it always turns out to be facing whoever has just looked away. **In the dark** it has ears and eyes and hops to the bed, in a flock.
 
 It has 8 health and bites for 2. When two meet they **roll into one**: twice as much life, a harder bite, a larger shadow by the bed. Up to six can become one.
 
 **What to do:** break them singly, before they meet. Beat a large one, and for every 8 it loses a small one falls off and lies dazed for a second: finish it then. Best of all is **water** ([[bed_water_pistol]]).
 
 They leave cotton.''',
-    '''**На свету:** комок пыли. **В темноте** у него уши и глаза, и он скачет к кровати, стайкой.
+    '''**На свету:** комок пыли, и он не шевелится. Только почему-то всегда повёрнут к тому, кто на миг отвернулся. **В темноте** у него уши и глаза, и он скачет к кровати, стайкой.
 
 Здоровья у него 8, кусает на 2. Встретившись, двое **слипаются в одного**: вдвое больше жизни, больнее укус, крупнее тень у кровати. В одного могут слипнуться шестеро.
 

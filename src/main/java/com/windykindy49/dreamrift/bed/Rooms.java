@@ -289,6 +289,10 @@ public final class Rooms {
         Pockets.in(player, d);
         // what one has drunk or been struck by stays with the one who sleeps, not with the one who is as small as a thumb
         NightRun run = RUNS.get(plot);
+        if (run != null && run.players().isEmpty() && run.old()) {
+            run.close();
+            run = null;
+        }
         if (run == null) {
             run = NightRun.begin(server, plot);
             RUNS.put(plot, run);

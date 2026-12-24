@@ -37,7 +37,7 @@ import net.minecraft.util.Identifier;
 public final class Views {
     /** Where a thing is made. */
     public enum Kind {
-        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING;
+        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING, BED_PINCUSHION;
 
         public String key() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -57,6 +57,7 @@ public final class Views {
                 case FORGE -> ModBlocks.ONIRIC_FORGE;
                 case CRAFTING -> Blocks.CRAFTING_TABLE;
                 case SMITHING -> Blocks.SMITHING_TABLE;
+                case BED_PINCUSHION -> com.windykindy49.dreamrift.bed.block.BedThings.PINCUSHION;
             });
         }
 
@@ -213,6 +214,14 @@ public final class Views {
             }
         }
         out.add(new View(Dreamrift.id("viewer/oniric_setting"), Kind.SMITHING, List.of(bare, List.of(new ItemStack(ModItems.MATURE_ONIRITE))), set, List.of(Text.translatable("viewer.dreamrift.setting"))));
+        // ---- a broken toy made whole on the pincushion, in the room under the bed
+        for (com.windykindy49.dreamrift.bed.item.Mending mended : com.windykindy49.dreamrift.bed.item.Mending.ALL) {
+            List<List<ItemStack>> in = new ArrayList<>();
+            in.add(List.of(new ItemStack(mended.broken())));
+            mended.parts().forEach(part -> in.add(List.of(part.copy())));
+            out.add(new View(Dreamrift.id("viewer/" + Registries.ITEM.getId(mended.broken()).getPath()), Kind.BED_PINCUSHION, in, List.of(mended.result().copy()),
+                List.of(Text.translatable("viewer.dreamrift.bed_pincushion"))));
+        }
         return out;
     }
 

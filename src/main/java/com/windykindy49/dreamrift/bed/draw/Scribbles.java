@@ -186,6 +186,18 @@ public final class Scribbles {
         run.record().remove("drawn");
     }
 
+    /** The room is come back to in the same night: the suns drawn in it are known again (a server that went down has forgotten them). */
+    public static void recall(NightRun run) {
+        ServerWorld world = run.world();
+        for (long l : run.record().getLongArray("drawn")) {
+            BlockPos p = BlockPos.fromLong(l);
+            BlockState s = world.getBlockState(p);
+            if (s.isOf(SCRIBBLE) && s.get(WAX).equals("yellow")) {
+                of(SUNS, world).add(p);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- what is asked of them
     public static boolean sunNear(World world, Vec3d at, double far) {
         for (BlockPos p : of(SUNS, world)) {

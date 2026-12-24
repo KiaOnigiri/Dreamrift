@@ -168,6 +168,12 @@ public final class NightRun {
         return in;
     }
 
+    /** Whether this is the night of a sleep that is over: whoever's room it is has woken since, and fallen asleep again. */
+    public boolean old() {
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(this.server, this.plot);
+        return host != null && host.getValue().sleepStart != this.save.getLong("sleep");
+    }
+
     /** Whether nobody has been in the room for a while. */
     public boolean empty() {
         return this.alone > 40;
@@ -210,10 +216,19 @@ public final class NightRun {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
                 this.finds.scatter();
                 Gifts.own(this);
+            } else {
+                com.windykindy49.dreamrift.bed.draw.Scribbles.recall(this);
             }
+        } else {
+            this.foes.lay();
         }
         BedNet.night(player, this);
         BedLearn.entered(player, this);
+    }
+
+    /** How many have watched here tonight, whether they still do or not. */
+    public int watchers() {
+        return this.watched.size();
     }
 
     /** One goes out of the room, awake or not. What they put in the shoe box goes with them. */

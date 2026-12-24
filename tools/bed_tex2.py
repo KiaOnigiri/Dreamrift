@@ -655,25 +655,23 @@ def coin():
 
 @item('clip')
 def clip():
+    # one wire, bent three times: down on the right, round, up on the left, over the top, down inside, and up again half the way
     c = T('steel')
-    return thing({'c': P(c, puff(1.2), lo=3, hi=7)}, '''
-................
-..........###...
-.........#ccc##.
-........#c###cc#
-.......#c#..##c#
-......#c#.##.#c#
-.....#c#.#c#.#c#
-....#c#.#c#.#c#.
-...#c#.#c#.#c#..
-..#c#.#c#.#c#...
-..#c##c#.#c#....
-..#ccc#.#c#.....
-..##c#.#c#......
-...##.#c#.......
-.....##c........
-.......#........
-''')
+    img = Image.new('RGBA', (16, 16), CLEAR)
+    way = [(12, y) for y in range(4, 12)] + [(11, 12), (10, 13), (9, 14), (8, 14), (7, 14), (6, 13), (5, 12)] + [(4, y) for y in range(11, 3, -1)] + [(5, 3), (6, 2), (7, 2), (8, 2), (9, 3)] \
+        + [(10, y) for y in range(4, 10)] + [(9, 10), (8, 11), (7, 10)] + [(6, y) for y in range(9, 5, -1)]
+    on = set(way)
+    for x, y in way:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in on:
+                img.putpixel(q, c[1] if dx + dy > 0 else c[2])
+    for k, (x, y) in enumerate(way):
+        right, low = (x + 1, y) in on or (x - 1, y) in on, y > 9
+        img.putpixel((x, y), c[7 if x < 7 and not low else 6 if y < 4 else 5 if x in (10, 4, 6) else 4])
+    for q in ((4, 5), (4, 6), (10, 5), (6, 7), (12, 5)):
+        img.putpixel(q, c[8])
+    return img
 
 
 @item('paper')

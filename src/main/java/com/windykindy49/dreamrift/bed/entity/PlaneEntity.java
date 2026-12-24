@@ -102,12 +102,16 @@ public class PlaneEntity extends Ride {
         }
         this.roll += (MathHelper.clamp(MathHelper.wrapDegrees(this.getYaw() - this.prevYaw) * 7.0F, -38.0F, 38.0F) - this.roll) * 0.18F;
         if (!this.getWorld().isClient()) {
-            Vec3d gone = new Vec3d(this.getX() - this.prevX, this.getY() - this.prevY, this.getZ() - this.prevZ);
-            this.still = gone.lengthSquared() < 0.004 ? this.still + 1 : 0;
+            this.still = this.gone().lengthSquared() < 0.004 ? this.still + 1 : 0;
             if (pilot != null) {
                 pilot.fallDistance = 0.0F;
+                if (pilot instanceof net.minecraft.server.network.ServerPlayerEntity sp && sp.networkHandler != null) {
+                    // a server where nobody may fly takes a plane whose nose is up for one who cheats
+                    ((com.windykindy49.dreamrift.mixin.bed.FloatingAccessor)sp.networkHandler).dreamrift$vehicleFloats(0);
+                }
             }
-            if (this.still > 8) {
+            // (in the air it only stands still when nothing has been heard of its pilot for a moment)
+            if (this.still > (this.getWorld().isSpaceEmpty(this, this.getBoundingBox().expand(0.12)) ? 60 : 8)) {
                 // landed: whoever flew it has it in their hand again
                 Entity by = this.getFirstPassenger();
                 this.removeAllPassengers();

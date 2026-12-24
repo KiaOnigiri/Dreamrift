@@ -76,7 +76,7 @@ public final class DevSelfTest5v {
                 fileBefore = Files.exists(file("dreamrift-numbers.json")) ? Files.readString(file("dreamrift-numbers.json")) : null;
                 // ---- named and bounded
                 Numbers.Entry spool = Numbers.get("tools.spool_bridge_longest"), asleep = Numbers.get("sleep.falling_asleep"), shadeLife = Numbers.get("creature.shade.life");
-                int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.")).count();
+                int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.") || e.key.startsWith("bed.")).count();
                 Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of creatures " + creatures + ", changed before the sitting " + Numbers.changed());
                 check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures == 188 && creatures >= 20
                     && shadeLife != null && shadeLife.made == 24.0 && Numbers.get("creature.shade.blow") != null && Numbers.get("creature.dream_eater.life") == null

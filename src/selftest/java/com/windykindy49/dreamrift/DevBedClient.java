@@ -45,6 +45,20 @@ final class DevBedClient {
         });
     }
 
+    private static void tab(net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen screen, net.minecraft.item.ItemGroup group) {
+        try {
+            for (java.lang.reflect.Method m : net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.class.getDeclaredMethods()) {
+                if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.item.ItemGroup.class && m.getReturnType() == void.class) {
+                    m.setAccessible(true);
+                    m.invoke(screen, group);
+                    return;
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            Dreamrift.LOG.error("GALLERY no tab", e);
+        }
+    }
+
     private static void does(MinecraftClient client, String[] w) {
         switch (w[0]) {
             case "first" -> client.options.setPerspective(Perspective.FIRST_PERSON);
@@ -71,6 +85,24 @@ final class DevBedClient {
             }
             case "inventory" -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
             case "close" -> client.setScreen(null);
+            // the book, which the server has opened: a chapter and which two pages of it; or the list of a section
+            case "page" -> {
+                if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                    b.show(w[1], Integer.parseInt(w[2]));
+                    Dreamrift.LOG.info("GALLERY book " + b.state());
+                }
+            }
+            case "section" -> {
+                if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                    b.showSection(w.length > 1 ? w[1] : null);
+                }
+            }
+            case "creative" -> {
+                client.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(client.player, client.player.networkHandler.getEnabledFeatures(), true));
+                if (client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen c) {
+                    tab(c, com.windykindy49.dreamrift.bed.item.BedItems.GROUP);
+                }
+            }
             case "gamma" -> client.options.getGamma().setValue(Double.parseDouble(w[1]));
             default -> throw new IllegalArgumentException(w[0]);
         }

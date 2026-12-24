@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 public abstract class Ride extends Entity {
     private int steps;
     private double toX, toY, toZ, toYaw, toPitch;
+    private Vec3d was;
 
     protected Ride(EntityType<?> type, World world) {
         super(type, world);
@@ -52,6 +53,16 @@ public abstract class Ride extends Entity {
             this.setPosition(x, y, z);
             this.setRotation(this.getYaw(), this.getPitch());
         }
+    }
+
+    /**
+     * How far it has come since this was last asked, a tick ago. Whoever steers it moves it on their own side of the game, and what they say comes in
+     * between the server's ticks: what the game itself keeps as the place before is by then the place it is at.
+     */
+    protected Vec3d gone() {
+        Vec3d now = this.getPos(), by = this.was == null ? Vec3d.ZERO : now.subtract(this.was);
+        this.was = now;
+        return by.lengthSquared() > 16.0 ? Vec3d.ZERO : by;
     }
 
     /** What the one who steers asks for: along, and to the side. */

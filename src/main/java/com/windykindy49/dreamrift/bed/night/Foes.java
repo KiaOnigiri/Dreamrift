@@ -41,7 +41,7 @@ public final class Foes {
     private final NightRun run;
     private final List<Entity> here = new ArrayList<>();
     private final Map<Integer, Integer> places = new HashMap<>();
-    private final Set<Integer> down = new HashSet<>();
+    private final Set<Integer> down = new HashSet<>(), placed = new HashSet<>();
     private final TrainEntity[] train = new TrainEntity[TrainEntity.CARS];
     private boolean laid;
 
@@ -49,9 +49,11 @@ public final class Foes {
         this.run = run;
     }
 
+    /** Lays those who do not lie here yet: all of them when the night begins, and more of them when more have come to watch. */
     void lay() {
         ServerWorld world = this.run.world();
         NbtCompound r = this.run.record();
+        boolean first = !this.laid;
         this.laid = true;
         if (r.getInt("foes_night") == this.run.count()) {
             for (int i : r.getIntArray("down")) {
@@ -60,11 +62,12 @@ public final class Foes {
         } else {
             this.down.clear();
             r.putInt("foes_night", this.run.count());
+            r.putInt("foes_heads", 1);
         }
         Random dice = new Random(this.run.count() * 7919L + this.run.plot * 31L);
-        int night = this.run.night(), heads = Math.max(1, this.run.players().size());
+        int night = this.run.night(), heads = Math.max(Math.max(1, r.getInt("foes_heads")), this.run.watchers());
+        r.putInt("foes_heads", heads);
         double more = 1.0 + (heads - 1) * COMPANY / 100.0;
-        int n = 0;
         int dust = (int)Math.round((night == 1 ? DUST_FIRST : DUST_LATER) * more);
         for (int i = 0; i < dust; i++) {
             DustEntity d = new DustEntity(BedEntities.DUST, world);
@@ -72,22 +75,27 @@ public final class Foes {
             // they come in waves, the later the thicker
             int wave = i * 4 / Math.max(1, dust);
             d.wakes = 60 + wave * (NightRun.DARKNESS / 5) + dice.nextInt(200);
-            this.put(d, DUST_AT[(i * 5 + this.run.count() * 3) % DUST_AT.length], n++, dice);
+            this.put(d, DUST_AT[(i * 5 + this.run.count() * 3) % DUST_AT.length], i, dice);
         }
         int socks = (int)Math.round((night >= 3 ? SOCKS_LATER : SOCKS) * more);
         for (int i = 0; i < socks; i++) {
             SockEntity s = new SockEntity(BedEntities.SOCK, world);
             s.pattern(sockOf(this.run, i));
             s.wakes = NightRun.DARKNESS / 3 + i * NightRun.DARKNESS / 4 + dice.nextInt(200);
-            this.put(s, SOCK_AT[(i + this.run.count()) % SOCK_AT.length], n++, dice);
+            this.put(s, SOCK_AT[(i + this.run.count()) % SOCK_AT.length], 100 + i, dice);
         }
         if (night >= 2) {
             int soldiers = (int)Math.round(SOLDIERS * more);
             for (int i = 0; i < soldiers; i++) {
                 BrokenEntity b = new BrokenEntity(BedEntities.BROKEN, world);
                 b.wakes = 200 + i * NightRun.DARKNESS / 4 + dice.nextInt(300);
-                this.put(b, SOLDIER_AT[(i + this.run.count()) % SOLDIER_AT.length], n++, dice);
+                this.put(b, SOLDIER_AT[(i + this.run.count()) % SOLDIER_AT.length], 200 + i, dice);
             }
+        }
+        if (!first) {
+            return;
+        }
+        if (night >= 2) {
             CaptainEntity c = new CaptainEntity(BedEntities.CAPTAIN, world);
             Vec3d at = this.run.at(Room.CAMP[0] + 0.5, 0.0, Room.CAMP[2] + 0.5);
             c.refreshPositionAndAngles(at.x, at.y, at.z, 130.0F, 0.0F);
@@ -95,7 +103,7 @@ public final class Foes {
             this.spawn(c);
         }
         if (night >= 3) {
-            int k = n++;
+            int k = 300;
             if (!this.down.contains(k)) {
                 BranchEntity b = new BranchEntity(BedEntities.BRANCH, world);
                 b.wakes = 100;
@@ -125,11 +133,13 @@ public final class Foes {
     }
 
     private void put(Foe foe, int[] at, int place, Random dice) {
-        if (this.down.contains(place)) {
+        // (the dice are thrown for whoever is down too, so that the others lie where they lay)
+        double dx = dice.nextDouble() - 0.5, dz = dice.nextDouble() - 0.5;
+        float yaw = dice.nextFloat() * 360.0F;
+        if (this.down.contains(place) || !this.placed.add(place)) {
             return;
         }
-        Vec3d p = this.run.at(at[0] + 0.5 + (dice.nextDouble() - 0.5) * 2.0, at[1], at[2] + 0.5 + (dice.nextDouble() - 0.5) * 2.0);
-        float yaw = dice.nextFloat() * 360.0F;
+        Vec3d p = this.run.at(at[0] + 0.5 + dx * 2.0, at[1], at[2] + 0.5 + dz * 2.0);
         foe.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
         foe.bodyYaw = foe.headYaw = yaw;
         this.places.put(foe.getId(), place);
@@ -206,6 +216,7 @@ public final class Foes {
         }
         this.here.clear();
         this.places.clear();
+        this.placed.clear();
         this.laid = false;
     }
 }

@@ -121,7 +121,8 @@ public class CarEntity extends Ride {
         } else {
             this.setVelocity(Vec3d.ZERO);
         }
-        double gone = (this.getX() - this.prevX) * -MathHelper.sin(this.getYaw() * 0.017453292F) + (this.getZ() - this.prevZ) * MathHelper.cos(this.getYaw() * 0.017453292F);
+        Vec3d way = this.gone();
+        double gone = way.x * -MathHelper.sin(this.getYaw() * 0.017453292F) + way.z * MathHelper.cos(this.getYaw() * 0.017453292F);
         this.wheels += (float)gone * 110.0F;
         this.key -= (float)Math.abs(gone) * 40.0F;
         this.lean += (MathHelper.clamp(MathHelper.wrapDegrees(this.getYaw() - this.prevYaw) * 1.4F, -9.0F, 9.0F) - this.lean) * 0.3F;

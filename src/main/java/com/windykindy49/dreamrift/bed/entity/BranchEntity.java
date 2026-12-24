@@ -257,6 +257,11 @@ public class BranchEntity extends Foe {
         }
     }
 
+    /** It hangs on its wall and has no side to turn. */
+    @Override
+    protected void turnsUnseen(NightRun run) {
+    }
+
     /** It shrinks from light but does not become a thing: there is no thing for it to become. */
     @Override
     public void tick() {

@@ -196,6 +196,17 @@ public final class DevBedShots {
                 asked = java.util.Arrays.copyOfRange(w, 1, w.length);
                 return 2;
             }
+            case "book" -> {
+                // the dream book, with the whole of the chapter known; with "some": only what one knows after the first night
+                for (String e : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                    if (e.startsWith("bed_") && (w.length < 2 || List.of("bed_light", "bed_room", "bed_night", "bed_shoebox", "bed_carpet", "bed_finds", "bed_dust").contains(e))) {
+                        DreamerState.of(viewer).known.add("entry." + e);
+                    }
+                }
+                viewer.setStackInHand(Hand.MAIN_HAND, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.SONNIK));
+                viewer.getMainHandStack().use(world, viewer, Hand.MAIN_HAND);
+                return 20;
+            }
             case "hold" -> {
                 viewer.setStackInHand(Hand.MAIN_HAND, stack(w[1]));
                 viewer.setStackInHand(Hand.OFF_HAND, w.length > 2 ? stack(w[2]) : ItemStack.EMPTY);

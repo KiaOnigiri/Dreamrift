@@ -13,7 +13,8 @@ import net.minecraft.util.math.Vec3d;
 /**
  * The ways to the bed. For every spot of the floor it knows how far it is from there to the bed, so that whoever goes there has only to step
  * to the neighbour that is nearer. What stands in the room from the start is known from its drawing; what somebody has built across a way
- * is found out by walking into it, and then the way round is taken, if there is one that is not much longer.
+ * is found out by walking into it, and then the way round is taken, if there is one that is not much longer; where there is none, what has
+ * been built is taken apart, a piece at a time.
  */
 public final class Field {
     private static byte[] ground;
@@ -24,6 +25,8 @@ public final class Field {
     private int again, anew;
     /** How much longer a way round may be before one rather pushes through, in blocks. */
     private static final int ROUND = 34;
+    /** How many times one has to find no way on, two seconds and a little each time, before one takes a piece off what stands there. */
+    public static int PATIENCE = 3;
 
     Field(NightRun run) {
         this.run = run;
@@ -149,20 +152,25 @@ public final class Field {
         int x = Math.max(0, Math.min(Room.W - 1, (int)Math.floor(p.x))), z = Math.max(0, Math.min(Room.L - 1, (int)Math.floor(p.z)));
         int here = this.far[z * Room.W + x];
         // whoever does not get on finds that something stands there
-        double[] was = this.stuck.computeIfAbsent(who.getId(), k -> new double[]{p.x, p.z, 0.0});
+        double[] was = this.stuck.computeIfAbsent(who.getId(), k -> new double[]{p.x, p.z, 0.0, 0.0});
         if (Math.hypot(p.x - was[0], p.z - was[1]) > 1.2) {
             was[0] = p.x;
             was[1] = p.z;
             was[2] = 0.0;
+            was[3] = 0.0;
         } else if (++was[2] > 45.0 && here > 2) {
             was[2] = 0.0;
             Vec3d on = this.towards(x, z, here);
             if (on != null) {
                 int bx = (int)Math.floor(on.x), bz = (int)Math.floor(on.z);
+                boolean gap = ++was[3] >= PATIENCE && who.pull(Rooms.at(this.run.plot, on.x, p.y, on.z));
+                if (gap) {
+                    was[3] = 0.0;
+                }
                 for (int a = -1; a <= 1; a++) {
                     for (int b = -1; b <= 1; b++) {
                         if (bx + a >= 0 && bz + b >= 0 && bx + a < Room.W && bz + b < Room.L && (a == 0 || b == 0)) {
-                            this.shut[(bz + b) * Room.W + bx + a] = 1;
+                            this.shut[(bz + b) * Room.W + bx + a] = (byte)(gap ? 0 : 1);
                         }
                     }
                 }

@@ -1,0 +1,254 @@
+package com.windykindy49.dreamrift.bed;
+
+import static com.windykindy49.dreamrift.DevBedDoor.after;
+import static com.windykindy49.dreamrift.DevBedDoor.check;
+import static com.windykindy49.dreamrift.DevBedDoor.note;
+import static com.windykindy49.dreamrift.bed.DevBedTest.*;
+
+import com.windykindy49.dreamrift.DevBedDoor;
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.bed.entity.BundleEntity;
+import com.windykindy49.dreamrift.bed.entity.FigureEntity;
+import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.entity.SoldierEntity;
+import com.windykindy49.dreamrift.bed.block.BedThings;
+import com.windykindy49.dreamrift.bed.item.BedItems;
+import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Numbers;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Sonnik;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+
+/** b8: company of up to four; pets on the shelf; what the book and the deeds of the mod itself make of the chapter; numbers; what a whole night costs the server. */
+final class DevBed8 {
+    private static final List<ServerPlayerEntity> GUESTS = new ArrayList<>();
+    private static WolfEntity wolf;
+    private static int alone;
+    private static long world, worlds, from, runs, runTicks;
+    private static boolean timed;
+
+    private DevBed8() {
+    }
+
+    private static NightRun ours() {
+        return Rooms.run(d().home());
+    }
+
+    static void script() {
+        ServerTickEvents.START_WORLD_TICK.register(w -> {
+            if (timed && Rooms.is(w)) {
+                from = System.nanoTime();
+            }
+        });
+        ServerTickEvents.END_WORLD_TICK.register(w -> {
+            if (timed && Rooms.is(w)) {
+                world += System.nanoTime() - from;
+                worlds++;
+            }
+        });
+        // ---- the book
+        after(3, () -> {
+            ServerPlayerEntity reader = DevBedDoor.fake(server, "Reader");
+            Dreamer r = DreamerState.of(reader);
+            for (String e : Sonnik.ENTRIES) {
+                if (!e.startsWith("bed_")) {
+                    r.known.add(e.startsWith("page_") ? "story." + e.substring(5) : "entry." + e);
+                }
+            }
+            boolean silent = true;
+            for (int i = 0; i < 40; i++) {
+                silent &= Sonnik.learnRandom(reader) == null;
+            }
+            silent &= Sonnik.ENTRIES.stream().noneMatch(e -> e.startsWith("bed_") && Sonnik.knows(r, e));
+            check("bed: a loose page of the book never tells of the chapter", silent);
+            Deeds.level(reader);
+            net.minecraft.advancement.Advancement whole = server.getAdvancementLoader().get(Dreamrift.id("deeds/whole_book"));
+            check("bed: and one knows the whole book without it", whole != null && reader.getAdvancementTracker().getProgress(whole).isDone());
+            check("bed: nothing of the tab of the chapter is seen by one who has not been there", !deed(reader, "root"));
+            server.getPlayerManager().remove(reader);
+            List<String> sad = new ArrayList<>();
+            for (Numbers.Entry e : Numbers.all()) {
+                if (e.key.startsWith("bed.") && (e.made < e.least || e.made > e.most || e.about.isEmpty())) {
+                    sad.add(e.key);
+                }
+            }
+            long mine = Numbers.all().stream().filter(e -> e.key.startsWith("bed.")).count();
+            check("bed: " + mine + " numbers of the chapter may be set by a server, each within its bounds", mine >= 85 && sad.isEmpty());
+            boolean set = Numbers.set("bed.evening", 2400) && NightRun.EVENING == 2400 && Numbers.set("bed.evening", 4800) && NightRun.EVENING == 4800;
+            check("bed: and what is set is what the night goes by", set);
+            // a pet by the bed
+            up();
+            d().memory.remove("bed_pets");
+            stand(p, DevBedDoor.overworld(), DevBedDoor.bedHead().getX() - 2.5, DevBedDoor.ground(), DevBedDoor.bedHead().getZ() + 0.5, 0.0F, 0.0F);
+            wolf = EntityType.WOLF.create(DevBedDoor.overworld());
+            wolf.refreshPositionAndAngles(p.getX() + 3.0, p.getY(), p.getZ() + 3.0, 0.0F, 0.0F);
+            wolf.setTamed(true);
+            wolf.setOwnerUuid(p.getUuid());
+            wolf.setSitting(true);
+            wolf.setPersistent();
+            DevBedDoor.overworld().spawnEntity(wolf);
+        });
+        into(1);
+        after(20, () -> {
+            check("bed: in the room", inRoom(p));
+            List<FigureEntity> shelf = about(FigureEntity.class);
+            check("bed: the likeness of the dog that sleeps by one's bed stands on the shelf", shelf.size() == 1 && shelf.get(0).of().getString("id").equals("minecraft:wolf"));
+            alone = about(Foe.class).size();
+            // ---- three more come into the dream
+            for (int i = 0; i < 4; i++) {
+                ServerPlayerEntity g = DevBedDoor.fake(server, "Guest" + i);
+                g.teleport(DevBedDoor.overworld(), DreamerState.of(p).bodyX + 1.0, DevBedDoor.ground(), DreamerState.of(p).bodyZ + 1.0, 0.0F, 0.0F);
+                g.getInventory().setStack(3, new ItemStack(Items.BREAD, 2 + i));
+                GUESTS.add(g);
+            }
+            boolean all = true;
+            for (ServerPlayerEntity g : GUESTS) {
+                all &= SleepManager.fallAsleepBeside(g, p);
+            }
+            check("bed: guests come into the dream", all && GUESTS.stream().allMatch(g -> SleepManager.plotOf(DreamerState.of(g)) == d().home() && DreamWorld.isDreamWorld(g.getWorld())));
+        });
+        after(10, () -> {
+            // the light is there for them too, though none of them has answered a nightmare
+            boolean three = Rooms.crawl(GUESTS.get(0), d().home()) && Rooms.crawl(GUESTS.get(1), d().home()) && Rooms.crawl(GUESTS.get(2), d().home());
+            check("bed: whoever shares the dream may creep in after its dreamer", three);
+        });
+        after(60, () -> {
+            NightRun run = ours();
+            check("bed: four are in one room", run != null && run.players().size() == 4 && run.watchers() == 4);
+            check("bed: a fifth finds no room", !Rooms.crawl(GUESTS.get(3), d().home()) && DreamWorld.isDreamWorld(GUESTS.get(3).getWorld()));
+            check("bed: each with pockets of their own", GUESTS.get(1).getInventory().isEmpty() && GUESTS.get(1).getInventory() != p.getInventory());
+            int now = about(Foe.class).size();
+            note("creatures of the night: " + alone + " for one, " + now + " for four");
+            check("bed: the more watch, the more there is to watch for", now >= Math.round(alone * 2.0) && now <= Math.round(alone * 2.4));
+            // ---- one goes to rest, and the others do not
+            run.set(NightRun.Phase.EVENING, 500, 0.0F);
+            run.rest(p, at(60, 0, 150));
+            boolean waits = run.ticks() < 600;
+            run.rest(GUESTS.get(0), at(60, 0, 150));
+            run.rest(GUESTS.get(1), at(60, 0, 150));
+            waits &= run.ticks() < 600;
+            run.rest(GUESTS.get(2), at(60, 0, 150));
+            check("bed: the evening goes by when all of them have lain down", waits && run.ticks() >= NightRun.EVENING - 300);
+            // ---- a guest's thing in the shoe box, and the guest wakes
+            ServerPlayerEntity g = GUESTS.get(2);
+            BlockPos nest = Gifts.nest(run, 1);
+            Vec3d by = Rooms.local(Vec3d.ofBottomCenter(nest));
+            put(g, by.x, by.y + 1.0, by.z, 0.0F, 0.0F);
+            g.getInventory().selectedSlot = 0;
+            g.getInventory().setStack(0, new ItemStack(BedItems.COIN, 2));
+            click(g, nest, Direction.UP);
+            check("bed: the shoe box takes a guest's thing", rooms().getBlockEntity(nest) instanceof BedThings.HolderEntity h && g.getUuid().equals(h.by));
+            SleepManager.wake(g, SleepManager.Wake.SELF, 0.0F, null);
+        });
+        after(10, () -> {
+            ServerPlayerEntity g = GUESTS.get(2);
+            check("bed: a guest who wakes has it by where they lay, and their own things in their pockets; the others go on", !SleepManager.isAsleep(g) && g.getInventory().count(Items.BREAD) == 4
+                && near(DevBedDoor.overworld(), BundleEntity.class, g.getPos(), 6.0).stream().anyMatch(b -> g.getUuid().equals(b.whose()) && b.in().stream().anyMatch(s -> s.isOf(BedItems.COIN))) && ours().players().size() == 3);
+            near(DevBedDoor.overworld(), BundleEntity.class, g.getPos(), 8.0).forEach(Entity::discard);
+            // ---- a night of all of them, till morning; first what it costs
+            NightRun run = ours();
+            run.setNight(3);
+            run.set(NightRun.Phase.DARK, 4500, 30.0F);
+            for (int i = 0; i < 6; i++) {
+                SoldierEntity s = new SoldierEntity(com.windykindy49.dreamrift.bed.entity.BedEntities.SOLDIER, rooms());
+                s.of(p);
+                Vec3d at = vec(66.0 + i * 1.6, 0.0, 170.0);
+                s.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+                rooms().spawnEntity(s);
+            }
+            for (ServerPlayerEntity who : List.of(p, GUESTS.get(0), GUESTS.get(1))) {
+                who.setInvulnerable(true);
+                put(who, 70.0, 0.0, 178.0, 0.0F, 0.0F);
+            }
+        });
+        after(100, () -> {
+            world = worlds = runs = runTicks = 0L;
+            timed = true;
+        });
+        after(400, () -> {
+            timed = false;
+            NightRun run = ours();
+            long t = System.nanoTime();
+            for (int i = 0; i < 100; i++) {
+                run.tick();
+            }
+            runs = System.nanoTime() - t;
+            double w = world / 1.0e6 / Math.max(1L, worlds), r = runs / 1.0e6 / 100.0;
+            note(String.format(java.util.Locale.ROOT, "a tick of the room in the dark with %d creatures up, six soldiers and three players: %.2f ms for its world, %.2f ms for the night itself; %d ticks measured",
+                run.foes.up().size(), w, r, worlds));
+            check("bed: a night of a company costs the server no more than a few milliseconds a tick", worlds >= 350 && w + r < 12.0);
+            about(SoldierEntity.class).forEach(Entity::discard);
+            for (Foe f : about(Foe.class)) {
+                f.discard();
+            }
+            run.set(NightRun.Phase.DARK, NightRun.DARKNESS - 2, 5.0F);
+        });
+        after(NightRun.DAWN + 20, () -> {
+            boolean all = !SleepManager.isAsleep(p) && Bed.nights(d()) == 1;
+            for (int i = 0; i < 2; i++) {
+                all &= !SleepManager.isAsleep(GUESTS.get(i)) && Bed.nights(DreamerState.of(GUESTS.get(i))) == 1 && GUESTS.get(i).getInventory().count(Items.BREAD) == 2 + i;
+            }
+            check("bed: in the morning all of them wake, and the night counts for each", all);
+            check("bed: and each has a gift", near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 12.0).stream().filter(b -> b.in().stream().anyMatch(s -> s.isOf(BedItems.BADGES[0]))).count() == 3);
+            near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 16.0).forEach(Entity::discard);
+            p.setInvulnerable(false);
+            GUESTS.forEach(g -> g.setInvulnerable(false));
+        });
+        // ---- the dreamer wakes with guests in the room
+        after(40, () -> {
+            for (ServerPlayerEntity g : GUESTS) {
+                if (SleepManager.isAsleep(g)) {
+                    SleepManager.wake(g, SleepManager.Wake.WOKEN, 0.0F, null);
+                }
+            }
+            sleep(p);
+            Rooms.keep(server, d().home(), 1200);
+            GUESTS.get(0).removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+            SleepManager.fallAsleepBeside(GUESTS.get(0), p);
+        });
+        after(60, () -> {
+            Rooms.crawl(p, d().home());
+            Rooms.crawl(GUESTS.get(0), d().home());
+        });
+        after(230, () -> {
+            check("bed: host and guest are in the room", ours() != null && ours().players().size() == 2);
+            GUESTS.get(0).getInventory().setStack(4, new ItemStack(BedItems.SPRING, 3));
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        });
+        after(3, () -> {
+            ServerPlayerEntity g = GUESTS.get(0);
+            check("bed: when the dreamer wakes, whoever is with them is put back into the dream, with what they had in it", !Rooms.is(g.getWorld()) && !Pockets.aside(DreamerState.of(g)) && g.getInventory().count(Items.BREAD) == 2
+                && g.getInventory().count(BedItems.SPRING) == 0);
+        });
+        after(60, () -> {
+            check("bed: the room is put away when nobody is in it", Rooms.runs().isEmpty());
+            for (ServerPlayerEntity g : GUESTS) {
+                if (SleepManager.isAsleep(g)) {
+                    SleepManager.wake(g, SleepManager.Wake.WOKEN, 0.0F, null);
+                }
+                server.getPlayerManager().remove(g);
+            }
+            GUESTS.clear();
+            if (wolf != null) {
+                wolf.discard();
+            }
+            check("bed: and with nobody asleep nothing of the chapter is about", rooms().getPlayers().isEmpty() && near(dreams(), com.windykindy49.dreamrift.bed.entity.UnderlightEntity.class, Vec3d.ofCenter(DreamWorld.origin(d().home())), 8.0).isEmpty());
+        });
+    }
+}

@@ -25,7 +25,8 @@
     "UnseenMixin",
     "VigorMixin",
     "WeakRaidBeginsMixin",
-    "WeakRaidJoinsMixin"
+    "WeakRaidJoinsMixin",
+    "bed.FloatingAccessor"
   ],
   "client": [
     "client.OutlineMixin",

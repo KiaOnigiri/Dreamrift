@@ -162,7 +162,40 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
             if (Math.abs(want - this.size()) > 0.02F) {
                 this.dataTracker.set(SIZE, this.size() + (want - this.size()) * 0.4F);
             }
+            if (thing && run != null && (this.age + this.getId() * 4) % 24 == 0) {
+                this.turnsUnseen(run);
+            }
         }
+    }
+
+    /** A thing does not stir. But whoever looks away, and then looks again, finds it turned towards them. */
+    protected void turnsUnseen(NightRun run) {
+        if (this.done() || this.beam > 0) {
+            return;
+        }
+        PlayerEntity near = null;
+        for (PlayerEntity p : run.players()) {
+            double q = p.squaredDistanceTo(this);
+            if (p.isSpectator() || q > 60.0 * 60.0) {
+                continue;
+            }
+            if (sees(p, this)) {
+                return;
+            }
+            if (near == null || q < near.squaredDistanceTo(this)) {
+                near = p;
+            }
+        }
+        if (near != null) {
+            this.face(near.getPos(), 180.0F);
+            this.headYaw = this.bodyYaw;
+        }
+    }
+
+    /** Whether something is, or may be, on the screen of this one: it lies the way they look. */
+    static boolean sees(PlayerEntity who, Entity what) {
+        Vec3d to = what.getBoundingBox().getCenter().subtract(who.getEyePos());
+        return to.lengthSquared() < 1.0 || to.normalize().dotProduct(who.getRotationVec(1.0F)) > 0.3;
     }
 
     protected void gotUp() {
@@ -258,6 +291,27 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
         if (next != null) {
             this.go(next, false);
         }
+    }
+
+    /** Something that somebody has built stands in its way, and there is no way round: it takes a piece off it. True if it did. */
+    public boolean pull(Vec3d to) {
+        if (!(this.getWorld() instanceof net.minecraft.server.world.ServerWorld world)) {
+            return false;
+        }
+        Vec3d way = to.subtract(this.getPos()).multiply(1.0, 0.0, 1.0);
+        way = way.lengthSquared() < 1.0E-4 ? Vec3d.fromPolar(0.0F, this.getYaw()) : way.normalize();
+        // (from the top: what stands on another is not to hang in the air)
+        for (double d = 0.4; d < 2.4; d += 0.5) {
+            for (int up = 2; up >= 0; up--) {
+                net.minecraft.util.math.BlockPos p = net.minecraft.util.math.BlockPos.ofFloored(this.getX() + way.x * (this.getWidth() * 0.5 + d), this.getY() + up + 0.1, this.getZ() + way.z * (this.getWidth() * 0.5 + d));
+                net.minecraft.block.BlockState s = world.getBlockState(p);
+                if (s.getHardness(world, p) >= 0.0F && !s.getCollisionShape(world, p).isEmpty()) {
+                    this.playSound(com.windykindy49.dreamrift.bed.BedSounds.BRICK_OFF, 0.8F, 0.7F);
+                    return world.breakBlock(p, true, this);
+                }
+            }
+        }
+        return false;
     }
 
     /** Moves towards a place in its own manner. {@code hunts}: it is after somebody, not on its way. */
