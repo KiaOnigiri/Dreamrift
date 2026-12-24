@@ -204,6 +204,7 @@ public final class Room {
                 state.standing(this.body());
                 state.standing(this.wall());
             }
+            Works.hold(this.world(), this.box());
             this.build = new Build(this);
             Works.addFirst(this.build);
         }

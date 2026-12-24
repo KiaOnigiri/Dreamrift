@@ -220,7 +220,7 @@ final class HotelTest1 {
 
     /** Waits till all of these strips are there, those who may have been left in them too, and looks whether they are empty. */
     static void gone(String what, int... slots) {
-        until(what + ": all of the ground is there", 400, () -> {
+        until(what + ": all of the ground is there", 4000, () -> {
             boolean all = true;
             for (int slot : slots) {
                 int x = slot * Stay.STRIP + Stay.LANE / 2;

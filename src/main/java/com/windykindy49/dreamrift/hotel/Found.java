@@ -134,6 +134,19 @@ public final class Found {
         return home;
     }
 
+    /** Takes out of the pockets what is its owner's for good, with the marks off. */
+    static List<ItemStack> brought(PlayerInventory inv) {
+        List<ItemStack> home = new ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = inv.getStack(i);
+            if (is(stack) && stay(stack) < 0 && !stack.isIn(STAYS)) {
+                inv.setStack(i, ItemStack.EMPTY);
+                home.add(clean(stack));
+            }
+        }
+        return home;
+    }
+
     /** Counts the tips somebody has in hand. */
     public static int tips(Inventory inv) {
         int n = 0;

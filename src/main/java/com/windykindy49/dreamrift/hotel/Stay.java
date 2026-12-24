@@ -34,9 +34,8 @@ public final class Stay {
     public final ServerWorld world;
     public final int id, slot;
     public final long seed;
-    /** When it began and how long it may last, by the time of the waking world; whether it began at night. */
+    /** When it began and how long it may last, by the time of the waking world. */
     public final long began, lasts;
-    public final boolean night;
     public final Map<UUID, Lodger> lodgers = new LinkedHashMap<>();
     /** The lobby (0) and the landings, by number: each stands once for the whole company. */
     final Map<Integer, Room> anchors = new TreeMap<>();
@@ -58,8 +57,8 @@ public final class Stay {
         ServerWorld over = world.getServer().getOverworld();
         this.began = over.getTime();
         long tod = over.getTimeOfDay() % 24000L;
-        this.night = tod >= 12000L && tod < Hotel.DAWN - 200;
-        this.lasts = this.night ? Hotel.DAWN - tod : Hotel.DAY_STAY;
+        // it is over with the night it began in. Somebody else who wakes early may bring the morning before that: the thirteenth hour knows nothing of it
+        this.lasts = tod >= 12000L && tod < Hotel.DAWN - 200 ? Hotel.DAWN - tod : Hotel.DAY_STAY;
     }
 
     // ------------------------------------------------------------------------------------------------ all of them
@@ -274,11 +273,6 @@ public final class Stay {
         return this.lasts - (this.world.getServer().getOverworld().getTime() - this.began);
     }
 
-    private boolean dawn() {
-        long tod = this.world.getServer().getOverworld().getTimeOfDay() % 24000L;
-        return this.left() <= 0 || this.night && (tod >= Hotel.DAWN || tod < 12000L);
-    }
-
     // ------------------------------------------------------------------------------------------------ the tick
 
     private void tick() {
@@ -296,7 +290,7 @@ public final class Stay {
         }
         this.met = true;
         if (this.ticks % 10 == 0) {
-            if (this.dawn()) {
+            if (this.left() <= 0) {
                 for (Lodger l : new ArrayList<>(this.lodgers.values())) {
                     // (the silver card buys a guest one minute more)
                     if (l.guest().card() < 2 || this.left() <= -Hotel.LATE_CHECKOUT) {
@@ -359,8 +353,10 @@ public final class Stay {
             }
         }
         if (this.ticks % 100 == 0) {
-            for (Room r : this.anchors.values()) {
-                Works.hold(this.world, r.box());
+            for (Room r : this.standing()) {
+                if (!r.closed) {
+                    Works.hold(this.world, r.box());
+                }
             }
         }
     }

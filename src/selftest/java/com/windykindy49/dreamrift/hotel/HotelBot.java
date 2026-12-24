@@ -232,6 +232,20 @@ public final class HotelBot {
         this.p.setOnGround(true);
         this.p.getServerWorld().getChunkManager().updatePosition(this.p);
         this.put = this.p.getPos();
+        this.brush();
+    }
+
+    /** What one stands in notices it. A player's own steps see to that; nobody's steps move this one. */
+    private void brush() {
+        ServerWorld w = this.p.getServerWorld();
+        Box b = this.p.getBoundingBox().contract(1.0E-7);
+        for (BlockPos q : BlockPos.iterate(BlockPos.ofFloored(b.minX, b.minY, b.minZ), BlockPos.ofFloored(b.maxX, b.maxY, b.maxZ))) {
+            w.getBlockState(q).onEntityCollision(w, q, this.p);
+            if (this.p.getWorld() != w) {
+                this.put = this.p.getPos();
+                return;
+            }
+        }
     }
 
     public void look(Vec3d at) {

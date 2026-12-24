@@ -188,14 +188,14 @@ tx('''The Porter keeps things at the desk of the lobby and of every landing, and
 bch('hotel_guest_card', 'hotel', 'hotel_guest_card', 'opens when the Porter hands you a guest card', 'открывается, когда Портье вручит тебе карту гостя', title=('The Guest Card', 'Карта гостя'), items=['hotel_guest_card'])
 tx('''On the landing after No. 20 the Porter hands you a bronze guest card. It is good in every dream: your own, somebody else's, on the plane.
 
-**Once a night** use it in a dream and choose what is to be brought. The Bellhop comes out from behind your back, lays one whole stack out of your cloakroom at your feet and bows ([[hotel_cloakroom]]). Food, a weapon, a totem: whatever you have left there beforehand.
+**Once a night** use it in a dream and choose what is to be brought. The Bellhop comes out from behind your back, lays one whole stack out of your cloakroom at your feet and bows ([[hotel_cloakroom]]). Food, a weapon, a totem: whatever you have left there beforehand. What was found in the hotel comes home with you from that dream too.
 
 It also adds nine places to the cloakroom.
 
 Better cards are given on higher floors. Each comes in place of the one before.''',
    '''На площадке после номера 20 Портье вручает бронзовую карту гостя. Она действует в любом сне: в своём, в чужом, на плане.
 
-**Раз за ночь** используй её во сне и выбери, что принести. Коридорный выйдет у тебя из-за спины, отдаст целую стопку из твоей камеры хранения и поклонится ([[hotel_cloakroom]]). Еда, оружие, тотем: всё, что ты заранее туда положил.
+**Раз за ночь** используй её во сне и выбери, что принести. Коридорный выйдет у тебя из-за спины, отдаст целую стопку из твоей камеры хранения и поклонится ([[hotel_cloakroom]]). Еда, оружие, тотем: всё, что ты заранее туда положил. Найденное в отеле вернётся с тобой домой и из этого сна.
 
 Ещё она прибавляет девять мест в камере хранения.
 

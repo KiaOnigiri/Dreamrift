@@ -86,11 +86,12 @@ final class HotelTest6 {
 
     /** A clean stone floor with nothing on it. */
     private static void clean() {
-        for (Entity e : ow.getEntitiesByClass(Entity.class, new Box(O).expand(16.0), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
-            e.discard();
-        }
+        // (the blocks first: a chest that is taken away spills what was in it)
         for (BlockPos p : BlockPos.iterate(O.add(-9, -1, -9), O.add(9, 6, 9))) {
             ow.setBlockState(p, p.getY() < O.getY() ? Blocks.STONE.getDefaultState() : Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+        }
+        for (Entity e : ow.getEntitiesByClass(Entity.class, new Box(O).expand(16.0), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
+            e.discard();
         }
         nora.p.stopRiding();
         nora.p.setSneaking(false);

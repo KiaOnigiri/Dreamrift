@@ -180,7 +180,39 @@ public final class Hotel {
 
     // ------------------------------------------------------------------------------------------------ the tick
 
+    /** What the hotel has cost the server in each of its last hundred ticks, in nanoseconds. */
+    private static final long[] COST = new long[100];
+
     private static void tick(MinecraftServer server) {
+        long from = System.nanoTime();
+        work(server);
+        COST[server.getTicks() % COST.length] = System.nanoTime() - from;
+    }
+
+    /** Milliseconds a tick, on the average of the last hundred. What its people cost who walk about in it is not in this. */
+    public static double cost() {
+        long all = 0L;
+        for (long c : COST) {
+            all += c;
+        }
+        return all / 1.0E6 / COST.length;
+    }
+
+    /** What it cost in the tick just gone, in milliseconds. */
+    public static double cost(MinecraftServer server) {
+        return COST[server.getTicks() % COST.length] / 1.0E6;
+    }
+
+    /** How the house does, in a line, for whoever looks after the server. */
+    public static Text report() {
+        int guests = 0;
+        for (Stay s : Stay.all()) {
+            guests += s.lodgers.size();
+        }
+        return Text.translatable("command.dreamrift.hotel.busy", guests, Stay.all().size(), String.format(java.util.Locale.ROOT, "%.2f", cost()));
+    }
+
+    private static void work(MinecraftServer server) {
         ServerWorld world = world(server);
         if (world == null) {
             return;
@@ -572,6 +604,10 @@ public final class Hotel {
     public static void onWake(ServerPlayerEntity p, Dreamer d, SleepManager.Wake reason) {
         ENTRIES.remove(p.getUuid());
         if (!HOST.equals(d.hostType)) {
+            // what a bellhop has brought into another dream is its owner's, and goes home with them from there
+            for (ItemStack stack : Found.brought(p.getInventory())) {
+                d.pending.add(stack.writeNbt(new NbtCompound()));
+            }
             return;
         }
         HotelGuest g = HotelGuest.of(d);

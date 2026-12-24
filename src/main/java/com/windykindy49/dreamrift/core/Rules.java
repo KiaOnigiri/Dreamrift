@@ -149,6 +149,7 @@ public final class Rules {
             }));
             var house = CommandManager.literal("hotel").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(!hotel ? "command.dreamrift.hotel.off" : hotelGentle ? "command.dreamrift.hotel.gentle" : "command.dreamrift.hotel.on"), false);
+                c.getSource().sendFeedback(com.windykindy49.dreamrift.hotel.Hotel::report, false);
                 return 1;
             });
             for (String how : new String[]{"on", "gentle", "off"}) {

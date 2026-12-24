@@ -36,8 +36,9 @@ public final class HotelTests {
     static MinecraftServer server;
     private static final Map<HotelBot, BlockPos> BEDS = new HashMap<>();
     private static int beds;
-    /** The dearest tick of the hotel since it was asked last, and all of them together, in nanoseconds. */
-    static long dearest, all, ticks;
+    /** The dearest tick of the hotel since it was asked last, and all of them together, in milliseconds. */
+    static double dearest, all;
+    static int ticks;
     private static boolean ears;
 
     private HotelTests() {
@@ -48,7 +49,15 @@ public final class HotelTests {
         Set<String> skip = Set.of(System.getProperty("dreamrift.selftest.skip", "").split(","));
         if (!ears) {
             ears = true;
-            ServerTickEvents.END_SERVER_TICK.register(s -> HotelBot.tickAll());
+            ServerTickEvents.END_SERVER_TICK.register(s -> {
+                double c = Hotel.cost(s);
+                if (!Stay.all().isEmpty()) {
+                    all += c;
+                    ticks++;
+                    dearest = Math.max(dearest, c);
+                }
+                HotelBot.tickAll();
+            });
         }
         run(skip, "h1", HotelTest1::script);
         run(skip, "h2", HotelTest2::script);
@@ -63,6 +72,13 @@ public final class HotelTests {
             after(1, () -> Dreamrift.LOG.info("SELFTEST note: ---- the hotel, sitting " + name));
             script.run();
         }
+    }
+
+    /** Says what the hotel has cost since it was asked last. */
+    static void cost(String when) {
+        Dreamrift.LOG.info("SELFTEST note: " + when + ": the hotel took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick, %.1f in the dearest of %d", all / Math.max(1, ticks), dearest, ticks));
+        all = dearest = 0.0;
+        ticks = 0;
     }
 
     // ------------------------------------------------------------------------------------------------ beds and pockets
@@ -165,7 +181,9 @@ public final class HotelTests {
             HotelBot b = who.get();
             DevSelfTest.night();
             home(b);
-            hold(b, new ItemStack(HotelItems.CARD));
+            if (take(b, HotelItems.CARD).isEmpty()) {
+                hold(b, new ItemStack(HotelItems.CARD));
+            }
             if (Hotel.inVials(b.p.getInventory()) < Hotel.DEPOSIT) {
                 b.p.getInventory().insertStack(vial(20));
             }

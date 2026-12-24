@@ -103,6 +103,15 @@ public final class Anchors {
             return false;
         }
 
+        /** Whoever stands behind the desk; if the one who was put there is not there any more, whoever is there instead. */
+        protected PorterEntity porter() {
+            if (this.porter == null || !this.porter.isAlive()) {
+                List<PorterEntity> there = this.room.world().getEntitiesByClass(PorterEntity.class, this.room.space(), PorterEntity::isAlive);
+                this.porter = there.isEmpty() ? null : there.get(0);
+            }
+            return this.porter;
+        }
+
         /** Somebody has rung. Once is polite; twice he raises a finger; three times in a row is too much. */
         public void rung(Lodger l) {
             int[] r = this.rings.computeIfAbsent(l.id, k -> new int[2]);
@@ -110,7 +119,7 @@ public final class Anchors {
             r[1] = this.room.stay.ticks;
             ServerPlayerEntity p = l.player();
             HotelGuest g = l.guest();
-            if (this.porter == null || !this.porter.isAlive()) {
+            if (this.porter() == null) {
                 return;
             }
             if (this.room.stay.ticks < this.shut) {
@@ -270,8 +279,8 @@ public final class Anchors {
                 }
                 if (t == 60 && !l.guest().known()) {
                     say(l.player(), "expected");
-                    if (this.porter != null) {
-                        this.porter.mood(PorterEntity.BOWS, 60);
+                    if (this.porter() != null) {
+                        this.porter().mood(PorterEntity.BOWS, 60);
                     }
                 }
             }

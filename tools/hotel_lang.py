@@ -104,7 +104,8 @@ for k, en, ru in [
         ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.best', 'Farthest: No. %s', 'Дальше всего: № %s'), ('hotel_book.night', 'In one night: %s', 'За одну ночь: %s'), ('hotel_book.nights', 'Nights: %s', 'Ночей: %s'), ('hotel_book.words', 'A word from you', 'Пара слов от тебя'),
         ('hotel_book.sign', 'Sign', 'Записать'), ('hotel_book.empty', 'Nobody has gone farther than the lobby yet', 'Дальше холла пока никто не заходил'), ('hotel_struggle', 'Duck and strike to tear loose', 'Приседай и бей, чтобы вырваться')]:
     t(f'screen.{M}.{k}', en, ru)
-for k, en, ru in [('on', 'The hotel is open', 'Отель открыт'), ('gentle', 'The hotel is open and gentle with its guests', 'Отель открыт и бережёт гостей'), ('off', 'The hotel is closed', 'Отель закрыт')]:
+for k, en, ru in [('on', 'The hotel is open', 'Отель открыт'), ('gentle', 'The hotel is open and gentle with its guests', 'Отель открыт и бережёт гостей'), ('off', 'The hotel is closed', 'Отель закрыт'),
+                  ('busy', 'Guests: %s, houses: %s, %s ms a tick', 'Гостей: %s, домов: %s, %s мс на тик')]:
     t(f'command.{M}.hotel.{k}', en, ru)
 
 # ---------------------------------------------------------------- "House rules": a line for each rule that has been met, in the Porter's manner

@@ -51,6 +51,12 @@ public class CartEntity extends HotelStaff {
         this.dataTracker.startTracking(TURNED, false);
     }
 
+    /** It belongs to those whose room it is sent through, also while it is still in the doorway. */
+    @Override
+    protected com.windykindy49.dreamrift.hotel.Stay stay() {
+        return this.room != null ? this.room.stay : super.stay();
+    }
+
     /** Sends it through a room. In a first meeting it only pushes one aside. */
     public void run(Room room, List<Vec3d> way, boolean lesson) {
         this.room = room;
@@ -96,6 +102,10 @@ public class CartEntity extends HotelStaff {
             return;
         }
         if (this.room == null) {
+            // (sent by nobody, it has no business in the hotel)
+            if (this.onDuty() && this.goneSoon == 0 && this.age > 40) {
+                this.discard();
+            }
             return;
         }
         if (this.room.closed()) {

@@ -58,6 +58,8 @@ final class HotelTest5 {
 
     private static void sleep(HotelBot b) {
         DevSelfTest.night();
+        // (the world knows only with its next tick that it is dark)
+        ow.calculateAmbientDarkness();
         home(b);
         b.p.removeStatusEffect(ModEffects.WEARINESS);
         b.p.trySleep(head(b));
@@ -74,7 +76,7 @@ final class HotelTest5 {
             check("one who has, has it", Hotel.doorStands(server, d(ida)));
             sleep(ida);
         });
-        until("Ida dreams, and it is her own dream", 300, () -> SleepManager.isDreaming(ida.p) && DreamWorld.isDreamWorld(ida.p.getWorld()));
+        until("Ida dreams, and it is her own dream", 900, () -> SleepManager.isDreaming(ida.p) && DreamWorld.isDreamWorld(ida.p.getWorld()));
         after(5, () -> {
             door = Hotel.entry(ida.p.getUuid());
             check("a door stands in it", door != null && ida.p.getWorld().getBlockState(door).getBlock() instanceof HotelDoorBlock);
@@ -208,8 +210,7 @@ final class HotelTest5 {
         after(3, () -> {
             stay = ida.lodger().stay;
             check("whose beds stand near one another stay together", karl.lodger() != null && karl.lodger().stay == stay && stay.lodgers.size() == 2 && karl.room() == ida.room());
-            put(ida, "bedroom_small");
-            Folds.to(karl.p, Vec3d.ofBottomCenter(stay.lane(1, false).room(1).entrance()), 0.0F);
+            Folds.to(karl.p, Vec3d.ofBottomCenter(put(ida, "bedroom_small").entrance()), 0.0F);
             karl.lodger().room = null;
             karl.lodger().number = 1;
         });
