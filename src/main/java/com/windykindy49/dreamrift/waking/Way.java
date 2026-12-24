@@ -38,8 +38,21 @@ final class Way {
         return st.getBlock() instanceof DoorBlock && st.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER || st.getBlock() instanceof FenceGateBlock;
     }
 
+    /** Whether this is a piece of furniture: one does not walk over chests, beds and tables, not even in a dream. */
+    private static boolean thing(BlockState st) {
+        return st.hasBlockEntity() || st.getBlock() instanceof net.minecraft.block.BedBlock || st.getBlock() instanceof net.minecraft.block.CraftingTableBlock || st.getBlock() instanceof net.minecraft.block.FenceBlock
+            || st.getBlock() instanceof net.minecraft.block.AnvilBlock || st.getBlock() instanceof net.minecraft.block.AbstractCauldronBlock || st.getBlock() instanceof net.minecraft.block.ComposterBlock
+            || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
+            || st.getBlock() instanceof net.minecraft.block.TrapdoorBlock && !st.get(net.minecraft.block.TrapdoorBlock.OPEN) && st.get(net.minecraft.block.TrapdoorBlock.HALF) == net.minecraft.block.enums.BlockHalf.TOP;
+    }
+
+    /** Whether one stands here as one does: on the floor and not on the furniture. */
+    static boolean floor(Home h, BlockPos p) {
+        return h.stands(p) && !thing(h.at(p.down()));
+    }
+
     static boolean open(Home h, BlockPos p, boolean doors) {
-        return h.stands(p) || doors && leaf(h.at(p)) && !h.at(p.down()).getCollisionShape(h.shot, p.down()).isEmpty();
+        return floor(h, p) || doors && leaf(h.at(p)) && !h.at(p.down()).getCollisionShape(h.shot, p.down()).isEmpty();
     }
 
     /** The spots one can step to from here: beside, and a step higher or lower; across a corner only where both sides of it are free. */
@@ -69,7 +82,7 @@ final class Way {
                 if (level[i] && level[(i + 1) % 4]) {
                     BlockPos q = p.offset(round[i]).offset(round[(i + 1) % 4]);
                     for (int dy = 1; dy >= -1; dy--) {
-                        if (h.stands(q.up(dy)) && Math.abs(feet(h, q.up(dy)) - own) < 0.3) {
+                        if (floor(h, q.up(dy)) && Math.abs(feet(h, q.up(dy)) - own) < 0.3) {
                             out.add(q.up(dy));
                             break;
                         }
@@ -145,7 +158,8 @@ final class Way {
         double least = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.iterate(mid.add(-about, -2, -about), mid.add(about, 2, about))) {
             if (h.stands(p)) {
-                double far = stand(h, p).squaredDistanceTo(at);
+                // (on the furniture only if there is nowhere else)
+                double far = stand(h, p).squaredDistanceTo(at) + (floor(h, p) ? 0.0 : 20.0);
                 if (far < least) {
                     least = far;
                     best = p.toImmutable();

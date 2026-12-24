@@ -294,11 +294,20 @@ final class Home {
     List<Soul> folk(String... kinds) {
         List<Soul> out = new ArrayList<>();
         for (Soul s : this.folk) {
-            if (s.is(kinds)) {
+            if (s.is(kinds) && this.near(s)) {
                 out.add(s);
             }
         }
         return out;
+    }
+
+    /** How near to the bed anybody has to be to belong to the house, in blocks. */
+    private static final double BY = 28.0;
+
+    /** Whether this one lives by the house. A sheep over the hill is nobody's, and nobody would find what is wrong with it. */
+    boolean near(Soul s) {
+        Vec3d to = s.pos().subtract(Vec3d.ofCenter(this.bed));
+        return to.horizontalLengthSquared() < BY * BY && Math.abs(to.y) < BY * 0.5;
     }
 
     static Vec3d pos(NbtCompound creature) {

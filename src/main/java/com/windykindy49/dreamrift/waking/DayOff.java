@@ -109,7 +109,7 @@ final class DayOff extends Scene {
         Home h = m.home;
         Random r = this.random = m.random;
         List<Home.Soul> all = new ArrayList<>(h.folk);
-        all.removeIf(s -> !mob(s.n().getString("id")));
+        all.removeIf(s -> !mob(s.n().getString("id")) || !h.near(s));
         all.sort(Comparator.comparingDouble(s -> s.pos().squaredDistanceTo(Vec3d.ofCenter(h.bed))));
         for (Home.Soul s : all) {
             m.change(s.id(), n -> {

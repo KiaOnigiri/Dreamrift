@@ -985,7 +985,7 @@ public final class Oddities {
             Odd make(Morning m, Home h, Random r) {
                 Odd odd = new Odd(this);
                 for (Home.Soul s : h.folk) {
-                    if (s.is(BEASTS) || s.is("villager", "wandering_trader", "iron_golem", "parrot")) {
+                    if (h.near(s) && s.is(BEASTS) || h.near(s) && s.is("villager", "wandering_trader", "iron_golem", "parrot")) {
                         about(odd, s);
                     }
                 }
@@ -1012,7 +1012,7 @@ public final class Oddities {
         });
         made("pet_name", 16, (odd, m, h, r) -> {
             List<Home.Soul> fit = new ArrayList<>(h.folk);
-            fit.removeIf(s -> !s.n().contains("CustomName") || Text.Serializer.fromJson(s.n().getString("CustomName")) == null || Text.Serializer.fromJson(s.n().getString("CustomName")).getString().length() < 2);
+            fit.removeIf(s -> !h.near(s) || !s.n().contains("CustomName") || Text.Serializer.fromJson(s.n().getString("CustomName")) == null || Text.Serializer.fromJson(s.n().getString("CustomName")).getString().length() < 2);
             Home.Soul s = pick(fit, r);
             if (about(odd, s) == null) {
                 return null;
