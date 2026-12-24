@@ -135,7 +135,7 @@ public final class LucidView {
 
     private static final List<Seen> SEEN = new ArrayList<>();
     /** How near the rim of the screen a sign comes that hangs beyond it, as a part of the half of it. */
-    private static final float EDGE = 0.86F;
+    private static final float EDGE = 0.8F;
 
     /**
      * Finds where the signs are on the screen. They are not drawn in the world but over it, with what one has in one's pockets: a nightmare takes the colour out of
@@ -182,7 +182,7 @@ public final class LucidView {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         for (Seen s : SEEN) {
-            float beat = s.before ? 1.0F : 0.72F + 0.2F * MathHelper.sin(age * 0.35F);
+            float beat = s.before ? 1.0F : 0.9F + 0.1F * MathHelper.sin(age * 0.35F);
             context.setShaderColor(1.0F, 1.0F, 1.0F, a * beat);
             matrices.push();
             matrices.translate(Math.round(s.x * context.getScaledWindowWidth()), Math.round(s.y * context.getScaledWindowHeight() + MathHelper.sin(age * 0.09F) * 1.5F), 0.0F);
