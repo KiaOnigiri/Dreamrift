@@ -1,0 +1,297 @@
+package com.windykindy49.dreamrift.deep;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.deep.net.DeepNet;
+import com.windykindy49.dreamrift.plane.Nest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.item.BlockItem;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+/**
+ * Deep sleep: the ocean under the plane of dreams, into which everything forgotten runs down. It opens once the Eater of Dreams has been beaten, and
+ * never by itself: one has to go down the stream that turned downward, and sit down in the ferrywoman's bell. This class holds what the place is: its
+ * world, what is water in it and what is air, who may do what there, and how one comes and goes. What the water takes is in {@link Memory}.
+ */
+public final class Deep {
+    public static final RegistryKey<World> WORLD = RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id("deep"));
+    /** The skin of the water lies here; a depth of one is a block under it. The ocean of each dreamer has a stretch of the world to itself. */
+    public static final int SURFACE = 480, HEIGHT = 512, PLOT = 4096, LAYER = 150, LAYERS = 3;
+    /** Whose pier one comes out on: who followed whom down the stream within this many ticks goes with them; and how many go together. */
+    public static int FOLLOWS = 200, TOGETHER = 4;
+    private static final Map<UUID, Integer> CROSSED = new HashMap<>();
+    private static UUID lastDown;
+    private static int lastDownAt, lastDownOcean = -1;
+
+    private Deep() {
+    }
+
+    // ---- what is where
+    public static boolean is(World world) {
+        return world != null && world.getRegistryKey() == WORLD;
+    }
+
+    public static ServerWorld world(MinecraftServer server) {
+        return server.getWorld(WORLD);
+    }
+
+    public static int depth(double y) {
+        return (int)Math.round(SURFACE - y);
+    }
+
+    /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the dark under them; -1 above the water. */
+    public static int layer(double y) {
+        return y >= SURFACE ? -1 : Math.min(LAYERS, (int)((SURFACE - y) / LAYER));
+    }
+
+    /**
+     * Whether a spot of the deep is under water. There are no blocks of water there: plain air under the surface is the water, and cave air, which domes,
+     * houses and wrecks are filled with, is air. What stands in either and fills no whole block goes by what is about it.
+     */
+    public static boolean wet(BlockView world, BlockPos pos) {
+        if (pos.getY() >= SURFACE) {
+            return false;
+        }
+        BlockState state = world.getBlockState(pos);
+        if (state.isOf(Blocks.AIR)) {
+            return true;
+        }
+        if (state.isAir() || state.isOpaqueFullCube(world, pos)) {
+            return false;
+        }
+        for (Direction d : new Direction[]{Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+            BlockState by = world.getBlockState(pos.offset(d));
+            if (by.isOf(Blocks.AIR)) {
+                return true;
+            }
+            if (by.isOf(Blocks.CAVE_AIR)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** One may be there: whether the chapter is open to a dreamer. It is once they have beaten the Eater, if the server has the chapter at all. */
+    public static boolean open(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        return DeepConfig.chapter && d != null && d.count(Nest.WINS) > 0;
+    }
+
+    // ---- the start
+    public static void init() {
+        DeepConfig.load();
+        DeepSounds.init();
+        DeepThings.init();
+        Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("deep"), DeepChunkGenerator.CODEC);
+        DeepNet.initServer();
+        Ocean.init();
+        Memory.init();
+        Downflow.init();
+        Domes.init();
+        DeepLife.init();
+        Photos.init();
+        DeepCommands.init();
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            CROSSED.clear();
+            lastDown = null;
+            Diver.forget();
+        });
+        ServerTickEvents.END_SERVER_TICK.register(Deep::tick);
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.isIn(DeepThings.GATHER) || Domes.mine(player, pos));
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!is(world) || !(player instanceof ServerPlayerEntity sp)) {
+                return ActionResult.PASS;
+            }
+            BlockState at = world.getBlockState(hit.getBlockPos());
+            if (at.getBlock() instanceof BedBlock) {
+                // a bed under a dome, or in a house of the Street that still has air: lying down in it is coming up
+                if (SleepManager.isAsleep(sp)) {
+                    rise(sp);
+                }
+                return ActionResult.SUCCESS;
+            }
+            boolean sets = player.getStackInHand(hand).getItem() instanceof BlockItem b && !b.getBlock().getDefaultState().isIn(DeepThings.SETS);
+            if (!player.isCreative() && sets && !player.isSneaking() && at.hasBlockEntity()) {
+                return ActionResult.PASS;
+            }
+            return !player.isCreative() && sets && !Domes.mine(player, hit.getBlockPos().offset(hit.getSide())) ? ActionResult.FAIL : ActionResult.PASS;
+        });
+        // one does not fall in water, nor choke in it, nor burn
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !is(entity.getWorld())
+            || !(source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE)));
+    }
+
+    private static void tick(MinecraftServer server) {
+        ServerWorld deep = world(server);
+        if (deep == null) {
+            return;
+        }
+        for (ServerPlayerEntity player : new ArrayList<>(deep.getPlayers())) {
+            if (!SleepManager.isAsleep(player)) {
+                continue;
+            }
+            Ocean ocean = Ocean.at(player.getX());
+            if (ocean == null) {
+                continue;
+            }
+            // up the stair one came down by, back onto the plane
+            if (player.getY() > DeepField.STAIR_TOP - 1.5 && player.getX() - ocean.x() > DeepField.STAIR_FAR + 1.0 && may(player, server)) {
+                Downflow.back(player);
+                continue;
+            }
+            // out over the edge of one's own ocean there is nothing at all: the water turns one round
+            double far = player.getX() - ocean.x();
+            if (Math.abs(far) > PLOT / 2 - 200) {
+                player.addVelocity(-Math.signum(far) * 0.2, 0.0, 0.0);
+                player.velocityModified = true;
+            }
+            // and one who sinks past the last of the light is borne up again
+            if (player.getY() < 8.0) {
+                player.setVelocity(player.getVelocity().multiply(0.6, 0.0, 0.6).add(0.0, 0.5, 0.0));
+                player.velocityModified = true;
+            }
+            player.fallDistance = 0.0F;
+            player.setAir(player.getMaxAir());
+        }
+    }
+
+    private static boolean may(ServerPlayerEntity player, MinecraftServer server) {
+        Integer until = CROSSED.get(player.getUuid());
+        return until == null || server.getTicks() >= until;
+    }
+
+    // ---- coming and going
+    /** From the end of the stream that runs down, onto the pier: one's own, or that of whoever went down a moment before. */
+    public static boolean arrive(ServerPlayerEntity player) {
+        MinecraftServer server = player.getServer();
+        ServerWorld deep = world(server);
+        if (deep == null || !SleepManager.isAsleep(player) || !may(player, server)) {
+            return false;
+        }
+        Ocean ocean = null;
+        if (lastDown != null && !lastDown.equals(player.getUuid()) && server.getTicks() - lastDownAt < FOLLOWS) {
+            Ocean theirs = Ocean.byIndex(lastDownOcean);
+            if (theirs != null && company(deep, theirs).size() < TOGETHER) {
+                ocean = theirs;
+            }
+        }
+        if (ocean == null) {
+            ocean = Ocean.of(player);
+        }
+        lastDown = player.getUuid();
+        lastDownAt = server.getTicks();
+        lastDownOcean = ocean.index;
+        settle(player, ocean, new Vec3d(ocean.x() + DeepField.STAIR_FAR - 0.5, DeepField.STAIR_TOP - 1.0, ocean.z() + 0.5), 90.0F);
+        Diver diver = Diver.of(player);
+        diver.newNight(player);
+        Sonnik.learn(player, "deep_stream");
+        return true;
+    }
+
+    /** Sets a sleeper down in the deep behind the veil. */
+    public static void settle(ServerPlayerEntity player, Ocean ocean, Vec3d at, float yaw) {
+        MinecraftServer server = player.getServer();
+        ServerWorld deep = world(server);
+        Dreamer d = DreamerState.of(player);
+        d.onPlane = false;
+        d.viaPlane = false;
+        CROSSED.put(player.getUuid(), server.getTicks() + 60);
+        DeepNet.veil(player, true);
+        deep.getChunk(BlockPos.ofFloored(at));
+        SleepManager.move(player, deep, at.x, at.y, at.z, yaw, 10.0F);
+        player.setVelocity(Vec3d.ZERO);
+        player.velocityModified = true;
+        Memory.sync(player);
+    }
+
+    public static void crossed(ServerPlayerEntity player) {
+        CROSSED.put(player.getUuid(), player.getServer().getTicks() + 60);
+    }
+
+    public static boolean mayCross(ServerPlayerEntity player) {
+        return may(player, player.getServer());
+    }
+
+    /** Who is in this ocean now. */
+    public static List<ServerPlayerEntity> company(ServerWorld deep, Ocean ocean) {
+        List<ServerPlayerEntity> all = new ArrayList<>();
+        for (ServerPlayerEntity p : deep.getPlayers()) {
+            if (Ocean.at(p.getX()) == ocean) {
+                all.add(p);
+            }
+        }
+        return all;
+    }
+
+    /** Waking with all one has gathered: from the pier, from the bell, from a bed under a dome. */
+    public static void rise(ServerPlayerEntity player) {
+        SleepManager.tryWake(player);
+    }
+
+    /** One may wake by one's own will only where there is air: out in the water one does not remember how that is done. False: not here. */
+    public static boolean mayWake(ServerPlayerEntity player) {
+        if (!is(player.getWorld()) || Memory.sheltered(player)) {
+            return true;
+        }
+        player.sendMessage(Text.translatable("message.dreamrift.deep.no_waking").formatted(Formatting.BLUE), true);
+        return false;
+    }
+
+    /** Called as a sleeper wakes, before the pockets of the dream are emptied. */
+    public static void onWake(ServerPlayerEntity player, SleepManager.Wake reason) {
+        Diver diver = Diver.peek(player);
+        if (diver != null) {
+            diver.wayUsed = false;
+        }
+        if (!is(player.getWorld())) {
+            return;
+        }
+        player.stopRiding();
+        if (reason == SleepManager.Wake.DEATH || reason == SleepManager.Wake.FALL) {
+            Lost.sink(player);
+        }
+        Memory.left(player);
+        if (diver != null) {
+            diver.save();
+        }
+        player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.RISE, SoundCategory.PLAYERS, 0.8F, 1.0F);
+    }
+
+    /** Whether something of the deep stands on ground here. */
+    public static boolean firm(BlockView world, BlockPos pos) {
+        BlockState below = world.getBlockState(pos.down());
+        return below.isSideSolidFullSquare(world, pos.down(), Direction.UP) || below.isIn(BlockTags.LEAVES);
+    }
+}
