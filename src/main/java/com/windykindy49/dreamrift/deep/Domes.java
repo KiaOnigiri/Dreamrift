@@ -289,10 +289,9 @@ public final class Domes {
             return "message.dreamrift.deep.passage.none";
         }
         if (from.ways.contains(best.at)) {
-            build(world, ocean, from, best);                                  // mended, if something has been at it
-            return null;
+            return build(world, from, best, true);                            // mended, if something has been at it
         }
-        String no = build(world, ocean, from, best);
+        String no = build(world, from, best, false);
         if (no == null) {
             from.ways.add(best.at);
             best.ways.add(from.at);
@@ -301,7 +300,8 @@ public final class Domes {
         return no;
     }
 
-    private static String build(ServerWorld world, Ocean ocean, Dome a, Dome b) {
+    /** Lays the passage from one to the other, or what is missing of it. */
+    private static String build(ServerWorld world, Dome a, Dome b, boolean mend) {
         List<BlockPos> spots = new ArrayList<>();
         List<BlockState> states = new ArrayList<>();
         BlockPos lo = new BlockPos(Math.min(a.at.getX(), b.at.getX()) - 3, Math.min(a.at.getY(), b.at.getY()) - 2, Math.min(a.at.getZ(), b.at.getZ()) - 3);
@@ -320,15 +320,23 @@ public final class Domes {
                 continue;
             }
             BlockPos p = q.toImmutable();
-            if (!gives(world, p) && y >= 0 && in == 0 && !world.getBlockState(p).isOf(DeepThings.GLASS) && !world.getBlockState(p).isOf(DeepThings.SILT) && !world.getBlockState(p).isOf(DeepThings.PALE_SILT)
-                && !world.getBlockState(p).isOf(DeepThings.SOD)) {
+            BlockState there = world.getBlockState(p);
+            boolean own = there.isOf(DeepThings.GLASS) || there.isOf(DeepThings.COPPER_PLATING) || there.isOf(DeepThings.BRASS_PLATING);
+            if (!gives(world, p) && y >= 0 && in == 0 && !own && !there.isOf(DeepThings.SILT) && !there.isOf(DeepThings.PALE_SILT) && !there.isOf(DeepThings.SOD)) {
                 return "message.dreamrift.deep.passage.blocked";
             }
             spots.add(p);
             states.add((room ? Blocks.CAVE_AIR : y == -1 ? DeepThings.BRASS_PLATING : (int)Math.round(t * Math.sqrt(l)) % 4 == 0 ? DeepThings.COPPER_PLATING : DeepThings.GLASS).getDefaultState());
         }
+        int laid = 0;
         for (int i = 0; i < spots.size(); i++) {
-            world.setBlockState(spots.get(i), states.get(i), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            if (world.getBlockState(spots.get(i)) != states.get(i)) {
+                world.setBlockState(spots.get(i), states.get(i), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                laid++;
+            }
+        }
+        if (mend && laid == 0) {
+            return "message.dreamrift.deep.passage.whole";
         }
         world.playSound(null, a.at, DeepSounds.PASSAGE, SoundCategory.BLOCKS, 1.0F, 1.0F);
         return null;

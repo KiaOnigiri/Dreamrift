@@ -1728,6 +1728,7 @@
   "message.dreamrift.deep.passage.where": "Приставь его к стеклу купола",
   "message.dreamrift.deep.passage.none": "Впереди нет другого купола достаточно близко",
   "message.dreamrift.deep.passage.blocked": "Ему что-то мешает",
+  "message.dreamrift.deep.passage.whole": "Переход там цел",
   "message.dreamrift.deep.diver.blank": "На бирке пусто. Сначала нацарапай имя",
   "message.dreamrift.deep.diver.asks": "Он показывает тебе пустую бирку",
   "message.dreamrift.deep.diver.named": "%s кивает, медленно, как кивают под водой. И отдаёт то, что ему больше не нужно.",

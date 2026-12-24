@@ -456,6 +456,10 @@ public final class DevDeep2 {
                 note("in the middle of it is " + deep.getBlockState(mid) + ", inside " + Domes.inside(p));
                 return deep.getBlockState(mid).isOf(Blocks.CAVE_AIR) && Domes.inside(p) && Memory.restores(p);
             });
+            BlockPos before0 = p.getBlockPos();
+            p.refreshPositionAndAngles(dome.getX() + 0.5, dome.getY(), dome.getZ() + 0.5, (float)(Math.toDegrees(Math.atan2(-way.x, way.z))), 0.0F);
+            check("where one is and is whole, a second is not wasted", () -> "message.dreamrift.deep.passage.whole".equals(Domes.lead(p, glass)));
+            p.setPosition(Vec3d.ofBottomCenter(before0));
             BlockPos pane = Domes.glassNear(deep, mid, 30);
             check("scissors get at its glass, and water comes in", () -> pane != null && Domes.snip(deep, pane) && Deep.wet(deep, pane));
             p.refreshPositionAndAngles(dome.getX() + 0.5, dome.getY(), dome.getZ() + 0.5, (float)(Math.toDegrees(Math.atan2(-way.x, way.z))), 0.0F);

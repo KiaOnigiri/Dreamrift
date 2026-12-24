@@ -1728,6 +1728,7 @@
   "message.dreamrift.deep.passage.where": "Set it against the glass of a dome",
   "message.dreamrift.deep.passage.none": "There is no other dome in front of it near enough",
   "message.dreamrift.deep.passage.blocked": "Something stands in its way",
+  "message.dreamrift.deep.passage.whole": "The passage there is whole",
   "message.dreamrift.deep.diver.blank": "There is nothing on this tag. Scratch a name into it first",
   "message.dreamrift.deep.diver.asks": "He shows you his empty tag",
   "message.dreamrift.deep.diver.named": "%s nods, slowly, as one nods under water. And gives you what he does not need any more.",
