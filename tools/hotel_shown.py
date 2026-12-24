@@ -148,12 +148,10 @@ shows('bath', [('bath_left', (8, 0, 0), None), ('bath_right', (-8, 0, 0), None)]
 shows('piano', [('piano_left', (8, 0, 0), None), ('piano_right', (-8, 0, 0), None)])
 
 # ------------------------------------------------------------------------------------------------ things
-def flat(name, tex=None, hand=False, **kw):
-    hitem(name, {'parent': 'minecraft:item/handheld' if hand else 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/hotel_{tex or name}'}, **kw})
-for _n in ('card', 'booklet', 'tip', 'key', 'robe', 'slippers', 'tea', 'cocoa', 'supper', 'digit') + tuple('plan_' + k for k in ('doors', 'walls', 'lights', 'furniture', 'service')):
+def flat(name, tex=None, **kw):
+    hitem(name, {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/hotel_{tex or name}'}, **kw})
+for _n in ('card', 'booklet', 'tip', 'key', 'robe', 'slippers', 'tea', 'cocoa', 'supper', 'digit', 'lighter', 'hairpin') + tuple('plan_' + k for k in ('doors', 'walls', 'lights', 'furniture', 'service')):
     flat(_n)
-for _n in ('lighter', 'hairpin'):
-    flat(_n, hand=True)
 for x in WOODS_:
     flat('door_' + x)
 flat('sign', 'sign_quiet', overrides=[{'predicate': {f'{M}:tidy': 1}, 'model': f'{M}:item/hotel_sign_tidy'}])

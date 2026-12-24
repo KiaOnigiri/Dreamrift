@@ -71,16 +71,23 @@ public final class HotelTests {
 
     private static void run(Set<String> skip, String name, Runnable script) {
         if (!skip.contains(name)) {
-            after(1, () -> Dreamrift.LOG.info("SELFTEST note: ---- the hotel, sitting " + name));
+            after(1, () -> {
+                Dreamrift.LOG.info("SELFTEST note: ---- the hotel, sitting " + name);
+                all = dearest = 0.0;
+                ticks = 0;
+            });
             script.run();
+            after(1, () -> cost("sitting " + name));
         }
     }
 
-    /** Says what the hotel has cost since it was asked last. */
+    /** Says what the hotel has cost since it was asked last, and that it is little. */
     static void cost(String when) {
-        Dreamrift.LOG.info("SELFTEST note: " + when + ": the hotel took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick, %.1f in the dearest of %d", all / Math.max(1, ticks), dearest, ticks));
-        all = dearest = 0.0;
-        ticks = 0;
+        double mean = all / Math.max(1, ticks);
+        Dreamrift.LOG.info("SELFTEST note: " + when + ": the hotel took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick, %.1f in the dearest of %d", mean, dearest, ticks));
+        if (ticks > 1000) {
+            check("a hotel with guests in it takes less than three milliseconds of a tick (" + when + ")", mean < 3.0);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ beds and pockets
