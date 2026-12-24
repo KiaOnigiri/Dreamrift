@@ -182,7 +182,7 @@ public class NightTerrorEntity extends HostileEntity {
         if (stunned) {
             if (this.getState() != STUNNED) {
                 this.setState(STUNNED);
-                this.playSound(ModSounds.TERROR_HURT, 2.0F, 0.6F);
+                this.playSound(ModSounds.TERROR_STUNNED, 2.0F, 1.0F);
             }
             // struck down: it sinks to the floor and lies there
             this.glide(new Vec3d(this.getX(), this.altar.getY() + 1.0, this.getZ()), 0.15);
@@ -198,7 +198,7 @@ public class NightTerrorEntity extends HostileEntity {
             this.glide(home, 0.05);
             if (this.stateTicks > 60) {
                 this.setState(CHASE);
-                this.playSound(ModSounds.TERROR_AMBIENT, 2.5F, 0.8F);
+                this.playSound(ModSounds.TERROR_CALLS, 2.5F, 1.0F);
             }
             return;
         }
@@ -277,7 +277,7 @@ public class NightTerrorEntity extends HostileEntity {
         if (--this.dimIn <= 0) {
             this.dimIn = 320 - 50 * this.level;
             this.setState(DIM);
-            this.playSound(ModSounds.TERROR_AMBIENT, 2.0F, 0.6F);
+            this.playSound(ModSounds.TERROR_FEEDS, 2.0F, 1.0F);
             return;
         }
         if (--this.lullIn <= 0) {
@@ -454,5 +454,10 @@ public class NightTerrorEntity extends HostileEntity {
     @Override
     protected float getSoundVolume() {
         return 2.0F;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 130;
     }
 }

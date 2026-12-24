@@ -27,7 +27,8 @@ import net.minecraft.util.JsonHelper;
  * own assets (book.json) each time the book is opened; the words themselves are in the language files.
  */
 public final class BookData {
-    public record Category(String id, ItemStack icon) {
+    /** A section. One that is apart belongs to a chapter beside the way: nothing is said of it till its reader has met with something of it. */
+    public record Category(String id, ItemStack icon, boolean apart) {
     }
 
     /** One thing in a recipe: whichever of these will do, and how many. */
@@ -109,7 +110,7 @@ public final class BookData {
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
                 for (JsonElement e : root.getAsJsonArray("categories")) {
                     JsonObject o = e.getAsJsonObject();
-                    data.categories.add(new Category(o.get("id").getAsString(), stack(o.get("icon").getAsString())));
+                    data.categories.add(new Category(o.get("id").getAsString(), stack(o.get("icon").getAsString()), JsonHelper.getBoolean(o, "apart", false)));
                 }
                 for (JsonElement e : root.getAsJsonArray("chapters")) {
                     JsonObject o = e.getAsJsonObject();
@@ -132,6 +133,13 @@ public final class BookData {
             Dreamrift.LOG.error("Dreamrift: the dream book could not be read", e);
         }
         return data;
+    }
+
+    /** Takes out of the book the sections that are apart and that this reader has met with nothing of: they are not even counted. */
+    public void quiet(java.util.Set<String> known) {
+        this.categories.removeIf(c -> c.apart() && this.chapters.values().stream().noneMatch(k -> k.category().equals(c.id()) && known.contains(k.id())));
+        this.chapters.values().removeIf(k -> this.categories.stream().noneMatch(c -> c.id().equals(k.category())));
+        this.byItem.values().removeIf(k -> !this.chapters.containsKey(k));
     }
 
     public List<Chapter> in(String category) {

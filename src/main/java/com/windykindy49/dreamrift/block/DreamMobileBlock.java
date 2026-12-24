@@ -14,7 +14,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.ActionResult;
@@ -90,7 +89,7 @@ public class DreamMobileBlock extends BlockWithEntity {
                 }
                 be.markDirty();
                 world.setBlockState(pos, state.with(FILLED, true), Block.NOTIFY_ALL);
-                world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.0F, 1.2F);
+                world.playSound(null, pos, com.windykindy49.dreamrift.registry.ModSounds.MOBILE_RING, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
             return ActionResult.success(world.isClient());
         }
@@ -100,7 +99,7 @@ public class DreamMobileBlock extends BlockWithEntity {
                 be.essence = ItemStack.EMPTY;
                 be.markDirty();
                 world.setBlockState(pos, state.with(FILLED, false), Block.NOTIFY_ALL);
-                world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound(null, pos, com.windykindy49.dreamrift.registry.ModSounds.MOBILE_RING, SoundCategory.BLOCKS, 0.7F, 0.8F);
             }
             return ActionResult.success(world.isClient());
         }

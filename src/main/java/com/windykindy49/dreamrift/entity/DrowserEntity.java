@@ -152,7 +152,7 @@ public class DrowserEntity extends PathAwareEntity {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.DROWSER_HURT;
+        return ModSounds.DROWSER_DEATH;
     }
 
     @Override

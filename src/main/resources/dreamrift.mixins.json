@@ -38,6 +38,9 @@
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",
+    "client.MusicTrackerMixin",
+    "client.SoundEngineMixin",
+    "client.SourceMixin",
     "client.WorldWarningMixin",
     "hotel.client.HotelHandsMixin"
   ],

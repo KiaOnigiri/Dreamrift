@@ -3,6 +3,7 @@
 bcat('hotel', 'hotel_card', 'The Thirteenth Hour', 'Тринадцатый час',
      'A hotel that stands between midnight and one. Its rooms go by number, its staff goes by rules, and nobody has to stay in it.',
      'Отель, который стоит между полуночью и часом ночи. Номера в нём идут по порядку, персонал живёт по правилам, и останавливаться в нём никто не обязан.')
+BOOK_CATS[-1]['apart'] = True
 
 # ---------------------------------------------------------------- how one comes there
 bch('hotel_door', 'hotel', 'hotel_door_mahogany', 'opens when a door with the number 1 stands near you in your dream', 'открывается, когда в твоём сне рядом окажется дверь с номером 1', title=('The Door with the Number 1', 'Дверь с номером 1'))

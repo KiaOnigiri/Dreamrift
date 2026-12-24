@@ -189,7 +189,7 @@ public class StationBlockEntity extends BlockEntity implements Inventory, Extend
                 be.total = work.time();
                 be.progress++;
                 if (be.progress % 20 == 1) {
-                    world.playSound(null, pos, be.kind() == StationKind.SPINNING_WHEEL ? ModSounds.WHEEL_SPIN : be.kind() == StationKind.WORKBENCH ? ModSounds.WORKBENCH_TAP : be.kind() == StationKind.LOOM ? ModSounds.LOOM_WORK : ModSounds.STILL_BUBBLE, SoundCategory.BLOCKS, 0.6F, 0.9F + world.random.nextFloat() * 0.2F);
+                    world.playSound(null, pos, be.kind() == StationKind.SPINNING_WHEEL ? ModSounds.WHEEL_SPIN : be.kind() == StationKind.WORKBENCH ? ModSounds.WORKBENCH_TAP : be.kind() == StationKind.LOOM ? ModSounds.LOOM_WORK : ModSounds.STILL_BUBBLE, SoundCategory.BLOCKS, 0.8F, 0.96F + world.random.nextFloat() * 0.08F);
                 }
                 if (be.progress >= be.total) {
                     work.consume();

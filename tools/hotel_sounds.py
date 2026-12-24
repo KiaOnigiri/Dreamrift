@@ -1,15 +1,89 @@
 """What the hotel sounds like: brass, old wood, paper, carpets, bells, one tune that is the lullaby of the mod played by a lounge that has run down a little.
-Everything is reckoned, nothing is recorded. It is the last part of gen_sounds.py, and can also be called by itself:
+Everything is reckoned, nothing is recorded:
     python3 tools/hotel_sounds.py [name ...]"""
-import math, os, sys, zlib
+import math, os, subprocess, sys, tempfile, wave, zlib
 import numpy as np
 
-if 'lullaby' not in globals():
-    # by itself: the kit of gen_sounds.py, without the sounds it makes
-    _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_sounds.py'), encoding='utf-8').read()
-    exec(compile(_src[:_src.index('# ---------------------------------------------------------------- the lullaby')], 'gen_sounds.py', 'exec'))
-    _tune = _src[_src.index('TUNE = ['):_src.index('def lullaby')]
-    exec(_tune)
+SR = 44100
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'sounds')
+RNG = np.random.default_rng(20261122)
+
+def t(dur):
+    return np.arange(int(SR * dur)) / SR
+
+def env(n, attack, release, curve=2.0):
+    """Rises over attack seconds, falls away over release seconds; n samples in all."""
+    e = np.ones(n)
+    a = min(int(SR * attack), n)
+    r = min(int(SR * release), n)
+    if a > 0:
+        e[:a] = np.linspace(0, 1, a) ** 0.7
+    if r > 0:
+        e[-r:] *= np.linspace(1, 0, r) ** curve
+    return e
+
+def decay(n, half):
+    return np.exp(-np.arange(n) / SR * math.log(2) / half)
+
+def noise(dur):
+    return RNG.standard_normal(int(SR * dur))
+
+def band(x, lo, hi):
+    """Keeps what lies between lo and hi hertz, with soft shoulders."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    g = 1 / (1 + (lo / np.maximum(f, 1e-6)) ** 6) if lo > 0 else np.ones_like(f)
+    g = g / (1 + (f / hi) ** 6)
+    return np.fft.irfft(X * g, len(x))
+
+def bell(freq, dur, bright=1.0, half=0.35):
+    """A music-box note: a few partials that do not quite agree, each dying at its own speed."""
+    x = t(dur)
+    out = np.zeros_like(x)
+    for k, (ratio, amp, h) in enumerate([(1.0, 1.0, half), (2.76, 0.42 * bright, half * 0.45), (5.4, 0.2 * bright, half * 0.22), (8.93, 0.08 * bright, half * 0.12)]):
+        out += amp * np.sin(2 * math.pi * freq * ratio * x) * decay(len(x), h)
+    out[:int(SR * 0.004)] *= np.linspace(0, 1, int(SR * 0.004))
+    return out
+
+def glide(f0, f1, dur, shape=1.0):
+    x = t(dur)
+    f = f0 + (f1 - f0) * (x / dur) ** shape
+    return np.sin(2 * math.pi * np.cumsum(f) / SR)
+
+def place(buf, x, at, gain=1.0):
+    i = int(SR * at)
+    if i >= len(buf):
+        return
+    n = min(len(x), len(buf) - i)
+    buf[i:i + n] += x[:n] * gain
+
+def save(name, x, peak=0.8):
+    x = np.asarray(x, dtype=np.float64)
+    m = np.max(np.abs(x))
+    if m > 0:
+        x = x / m * peak
+    os.makedirs(OUT, exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+        path = f.name
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype('<i2').tobytes())
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '4', os.path.join(OUT, name + '.ogg')])
+    os.unlink(path)
+    if r.returncode != 0:
+        sys.exit('ffmpeg failed on ' + name)
+
+def hz(note):
+    name, octave = note[:-1], int(note[-1])
+    semi = NOTE[name[0]] + (1 if '#' in name else -1 if 'b' in name else 0)
+    return 440.0 * 2 ** ((semi - 9) / 12 + octave - 4)
+
+NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+# the lullaby of the mod: three-four time, slow; the tune rocks between two notes and comes home
+TUNE = [('E5', 1), ('G5', 1), ('E5', 1), ('D5', 2), ('C5', 1), ('A4', 1), ('C5', 1), ('D5', 1), ('E5', 3),
+        ('E5', 1), ('G5', 1), ('A5', 1), ('G5', 2), ('E5', 1), ('D5', 1), ('C5', 1), ('D5', 1), ('C5', 3),
+        ('A4', 1), ('C5', 1), ('E5', 1), ('D5', 2), ('B4', 1), ('C5', 1), ('D5', 1), ('B4', 1), ('A4', 3)]
 
 HOTEL = {}
 def snd(name, peak=0.6):
@@ -905,7 +979,7 @@ def _(): return _waltz(5.2, 1.5)
 def _(): return _waltz(3.6, 1.3, stumble=(2.5, 5.5))
 
 # ------------------------------------------------------------------------------------------------
-_only = sys.argv[1:] if os.path.basename(sys.argv[0]) == 'hotel_sounds.py' else []
+_only = sys.argv[1:]
 for _name, (_f, _peak) in HOTEL.items():
     if not _only or _name in _only:
         RNG = np.random.default_rng(zlib.crc32(_name.encode()))
@@ -913,5 +987,4 @@ for _name, (_f, _peak) in HOTEL.items():
         if _name not in ('hum', 'rain'):                                                                   # (these two go round and round, and have no ends)
             _y = ends(hp(_y, 34, 2), 0.001, 0.01)
         save('hotel/' + _name, _y, _peak)
-if os.path.basename(sys.argv[0]) == 'hotel_sounds.py':
-    print('sounds of the hotel written:', len([n for n in HOTEL if not _only or n in _only]))
+print('sounds of the hotel written:', len([n for n in HOTEL if not _only or n in _only]))

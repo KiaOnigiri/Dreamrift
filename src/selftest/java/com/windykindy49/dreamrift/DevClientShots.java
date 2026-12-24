@@ -9,7 +9,8 @@ public final class DevClientShots {
     private static int ticks;
     private static int shot;
 
-    private static boolean clicked;
+    private static boolean clicked, listening;
+    private static String air = "";
 
     private DevClientShots() {
     }
@@ -20,6 +21,10 @@ public final class DevClientShots {
             return;
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (DevGallery.over) {
+                client.scheduleStop();
+                return;
+            }
             if (client.world == null || client.player == null) {
                 // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does
                 if (client.currentScreen instanceof net.minecraft.client.gui.screen.BackupPromptScreen ask) {
@@ -141,6 +146,19 @@ public final class DevClientShots {
                 return;
             }
             ticks++;
+            // what is heard is written down: where the listener is taken to be, what is played there, and every single sound that begins
+            if (!listening) {
+                listening = true;
+                client.getSoundManager().registerListener((sound, set) -> Dreamrift.LOG.info("HEARD {} {} at {} {} {}{}", DevGallery.now(), sound.getId(), (int)sound.getX(), (int)sound.getY(), (int)sound.getZ(), sound.isRelative() ? " (at the ear)" : ""));
+            }
+            if (ticks % 10 == 0) {
+                String now = com.windykindy49.dreamrift.client.sound.DreamAir.ground() + " " + com.windykindy49.dreamrift.client.sound.DreamAir.near() + " " + Math.round(com.windykindy49.dreamrift.client.sound.DreamAir.closeness() * 5.0F)
+                    + " " + (com.windykindy49.dreamrift.client.sound.DreamScore.playing() == null ? "rest" : com.windykindy49.dreamrift.client.sound.DreamScore.playing().getId().getPath()) + " echo " + com.windykindy49.dreamrift.client.sound.DreamEcho.works();
+                if (!now.equals(air)) {
+                    air = now;
+                    Dreamrift.LOG.info("AIR {} {}", DevGallery.now(), now);
+                }
+            }
             if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());

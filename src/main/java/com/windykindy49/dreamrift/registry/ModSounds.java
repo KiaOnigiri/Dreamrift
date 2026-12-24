@@ -201,11 +201,103 @@ public final class ModSounds {
     public static final SoundEvent COLLAR_ON = add("entity.companion.collar");
     public static final SoundEvent NIGHTMARELING_CHITTER = add("entity.companion.nightmareling");
     public static final SoundEvent CALF_CATCH = add("entity.companion.calf_catch");
+    // what was added when the sound of the mod was gone over from the ground up: voices for those who had none, the air of places, music
+    public static final SoundEvent MOTH_DEATH = add("entity.dream_moth.death");
+    public static final SoundEvent DROWSER_DEATH = add("entity.drowser.death");
+    public static final SoundEvent SLEEPLESS_STEP = add("entity.sleepless.step");
+    public static final SoundEvent SANDMAN_YES = add("entity.sandman.yes");
+    public static final SoundEvent SANDMAN_NO = add("entity.sandman.no");
+    public static final SoundEvent TRADER_AMBIENT = add("entity.lost_trader.ambient");
+    public static final SoundEvent TRADER_YES = add("entity.lost_trader.yes");
+    public static final SoundEvent TRADER_NO = add("entity.lost_trader.no");
+    public static final SoundEvent SANDMAN_HURT = add("entity.sandman.hurt");
+    public static final SoundEvent SANDMAN_STEP = add("entity.sandman.step");
+    public static final SoundEvent PASSERBY_AMBIENT = add("entity.passerby.ambient");
+    public static final SoundEvent SLEEPWALKER_AMBIENT = add("entity.sleepwalker.ambient");
+    public static final SoundEvent SLEEPWALKER_HURT = add("entity.sleepwalker.hurt");
+    public static final SoundEvent SLEEPWALKER_DEATH = add("entity.sleepwalker.death");
+    public static final SoundEvent SLEEPWALKER_STEP = add("entity.sleepwalker.step");
+    public static final SoundEvent UNINVITED_HURT = add("entity.uninvited.hurt");
+    public static final SoundEvent FIREFLY_HURT = add("entity.dream_firefly.hurt");
+    public static final SoundEvent FIREFLY_DEATH = add("entity.dream_firefly.death");
+    public static final SoundEvent WHALE_BREATH = add("entity.sky_whale.breath");
+    public static final SoundEvent CALF_SONG = add("entity.sky_whale.calf");
+    public static final SoundEvent WITHERED_SONG = add("entity.sky_whale.withered");
+    public static final SoundEvent RAG_PURR = add("entity.rag_guardian.purr");
+    public static final SoundEvent RAG_STEP = add("entity.rag_guardian.step");
+    public static final SoundEvent SHEEP_AMBIENT = add("entity.cloud_sheep.ambient");
+    public static final SoundEvent SHEEP_SHEAR = add("entity.cloud_sheep.shear");
+    public static final SoundEvent FIRST_BREATH = add("entity.first_dreamer.breath");
+    public static final SoundEvent RAFT_CREAK = add("entity.dream_raft.creak");
+    public static final SoundEvent RAFT_DIP = add("entity.dream_raft.dip");
+    public static final SoundEvent NIGHTMARE_STEP = add("entity.nightmare.step");
+    public static final SoundEvent WANDERER_SNIFF = add("entity.wandering_nightmare.sniff");
+    public static final SoundEvent WANDERER_STEP = add("entity.wandering_nightmare.step");
+    public static final SoundEvent GREAT_AMBIENT = add("entity.great_nightmare.ambient");
+    public static final SoundEvent GREAT_STEP = add("entity.great_nightmare.step");
+    public static final SoundEvent GREAT_HURT = add("entity.great_nightmare.hurt");
+    public static final SoundEvent TERROR_CALLS = add("entity.night_terror.calls");
+    public static final SoundEvent TERROR_FEEDS = add("entity.night_terror.feeds");
+    public static final SoundEvent TERROR_STUNNED = add("entity.night_terror.stunned");
+    public static final SoundEvent TERROR_SHADOW_AMBIENT = add("entity.terror_shadow.ambient");
+    public static final SoundEvent GUARD_AMBIENT = add("entity.crypt_guard.ambient");
+    public static final SoundEvent GUARD_HURT = add("entity.crypt_guard.hurt");
+    public static final SoundEvent GUARD_DEATH = add("entity.crypt_guard.death");
+    public static final SoundEvent GUARD_STEP = add("entity.crypt_guard.step");
+    public static final SoundEvent GUARD_SWING = add("entity.crypt_guard.swing");
+    public static final SoundEvent EATER_STEP = add("entity.dream_eater.step");
+    public static final SoundEvent GUARDIAN_AMBIENT = add("entity.woven_guardian.ambient");
+    public static final SoundEvent GUARDIAN_STEP = add("entity.woven_guardian.step");
+    public static final SoundEvent VIAL_DRINK = add("item.dream_vial.drink");
+    public static final SoundEvent SONNIK_OPEN = add("item.sonnik.open");
+    public static final SoundEvent SONNIK_CLOSE = add("item.sonnik.close");
+    public static final SoundEvent FORGE_WORK = add("block.oniric_forge.work");
+    public static final SoundEvent CLOCK_TICK = add("block.alarm_clock.tick");
+    public static final SoundEvent MUSIC_BOX_WIND = add("block.music_box.wind");
+    public static final SoundEvent MOBILE_RING = add("block.dream_mobile.ring");
+    public static final SoundEvent CANDLE_LIGHT = add("block.night_candle.light");
+    public static final SoundEvent CANDLE_SNUFF = add("block.night_candle.snuff");
+    public static final SoundEvent TWIN_CLOSE = add("block.twin_chest.close");
+    public static final SoundEvent DREAM_FAR = add("dream.far");
+    public static final SoundEvent NIGHTMARE_FAR = add("ambient.nightmare.far");
+    public static final SoundEvent CRYPT_FAR = add("ambient.crypt.far");
+    public static final SoundEvent PLANE_FAR = add("ambient.plane.far");
+    public static final SoundEvent NEST_FAR = add("ambient.nest.far");
+    public static final SoundEvent HEART = add("ambient.heart");
+    public static final SoundEvent AIR_DREAM_STORM = add("ambient.air.dream_storm");
+    public static final SoundEvent AIR_INNER = add("ambient.air.inner");
+    public static final SoundEvent AIR_CRYPT = add("ambient.air.crypt");
+    public static final SoundEvent AIR_UPPER = add("ambient.air.upper");
+    public static final SoundEvent AIR_SOURCE = add("ambient.air.source");
+    public static final SoundEvent AIR_STORM = add("ambient.air.storm");
+    public static final SoundEvent AIR_STREAM = add("ambient.air.stream");
+    public static final SoundEvent AIR_GROVE = add("ambient.air.grove");
+    public static final SoundEvent AIR_RUIN = add("ambient.air.ruin");
+    public static final SoundEvent AIR_LAKE = add("ambient.air.lake");
+    public static final SoundEvent AIR_READING = add("ambient.air.reading");
+    public static final SoundEvent AIR_MAZE = add("ambient.air.maze");
+    public static final SoundEvent AIR_LIGHTHOUSE = add("ambient.air.lighthouse");
+    public static final SoundEvent AIR_SHOP = add("ambient.air.shop");
+    public static final SoundEvent AIR_FAIR = add("ambient.air.fair");
+    public static final SoundEvent AIR_FIRST = add("ambient.air.first");
+    public static final SoundEvent AIR_NEST = add("ambient.air.nest");
+    public static final SoundEvent AIR_BELLY = add("ambient.air.belly");
+    public static final SoundEvent MUSIC_DREAM = add("music.dream");
+    public static final SoundEvent MUSIC_PLANE = add("music.plane");
+    public static final SoundEvent MUSIC_UPPER = add("music.upper");
+    public static final SoundEvent MUSIC_SOURCE = add("music.source");
+    public static final SoundEvent MUSIC_FAIR = add("music.fair");
+    public static final SoundEvent MUSIC_FIRST = add("music.first");
+    public static final SoundEvent MUSIC_CRYPT = add("music.crypt");
+    public static final SoundEvent MUSIC_NIGHTMARE = add("music.nightmare");
+    public static final SoundEvent MUSIC_NEST = add("music.nest");
+    public static final SoundEvent MUSIC_TERROR = add("music.terror");
+    public static final SoundEvent MUSIC_EATER = add("music.eater");
 
     private ModSounds() {
     }
 
-    private static SoundEvent add(String name) {
+    static SoundEvent add(String name) {
         return Registry.register(Registries.SOUND_EVENT, Dreamrift.id(name), SoundEvent.of(Dreamrift.id(name)));
     }
 

@@ -125,6 +125,9 @@ public class ForgeBlock extends BlockWithEntity {
 
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        if (state.get(PRIMED) && random.nextInt(4) == 0) {
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, ModSounds.FORGE_WORK, SoundCategory.BLOCKS, 0.6F, 0.95F + random.nextFloat() * 0.1F, false);
+        }
         if (state.get(PRIMED) && random.nextInt(3) == 0) {
             world.addParticle(ModParticles.DREAM_DUST, pos.getX() + 0.25 + random.nextDouble() * 0.5, pos.getY() + 1.05, pos.getZ() + 0.25 + random.nextDouble() * 0.5, 0.0, 0.02, 0.0);
         }

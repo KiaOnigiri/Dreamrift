@@ -70,7 +70,8 @@
     },
     {
       "id": "hotel",
-      "icon": "dreamrift:hotel_card"
+      "icon": "dreamrift:hotel_card",
+      "apart": true
     }
   ],
   "chapters": [
@@ -590,6 +591,28 @@
       "items": [
         "dreamrift:dream"
       ]
+    },
+    {
+      "id": "hearing",
+      "cat": "sleep",
+      "icon": "minecraft:goat_horn",
+      "title": "book.dreamrift.hearing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.3"
+        }
+      ],
+      "items": [],
+      "always": true
     },
     {
       "id": "vial",

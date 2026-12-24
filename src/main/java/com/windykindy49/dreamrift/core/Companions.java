@@ -38,7 +38,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -286,7 +285,7 @@ public final class Companions {
         ItemEntity wool = new ItemEntity(world, sheep.getX(), sheep.getY() + 0.4, sheep.getZ(), new ItemStack(ModItems.CLOUD_WOOL, 1 + world.random.nextInt(2)));
         wool.setPickupDelay(10);
         world.spawnEntity(wool);
-        world.playSound(null, sheep.getBlockPos(), SoundEvents.ENTITY_SHEEP_SHEAR, SoundCategory.NEUTRAL, 1.0F, 1.2F);
+        world.playSound(null, sheep.getBlockPos(), ModSounds.SHEEP_SHEAR, SoundCategory.NEUTRAL, 1.0F, 1.0F);
         shears.damage(1, player, p -> p.sendToolBreakStatus(Hand.MAIN_HAND));
         d.bump("sheep_shorn", 1);
         return true;

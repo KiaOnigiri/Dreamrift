@@ -141,6 +141,6 @@ public class DreamMothEntity extends AmbientEntity {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.MOTH_HURT;
+        return ModSounds.MOTH_DEATH;
     }
 }
