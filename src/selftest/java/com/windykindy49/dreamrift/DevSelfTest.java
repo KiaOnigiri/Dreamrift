@@ -268,6 +268,10 @@ public final class DevSelfTest {
     }
 
     public static void init() {
+        if (System.getProperty("dreamrift.waking.shots") != null) {
+            // pictures of false awakenings are staged by their own script (waking/DevWakingShots)
+            return;
+        }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
             net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(DevPlaneMap::run);
             return;
