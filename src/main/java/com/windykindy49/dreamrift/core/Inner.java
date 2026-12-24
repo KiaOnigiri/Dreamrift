@@ -208,6 +208,18 @@ public final class Inner {
         // one comes back out beside the second rift, a step towards the middle of the dream
         double bx = o.getX() + 0.5 - (far.getX() + 0.5), bz = o.getZ() + 0.5 - (far.getZ() + 0.5), bl = Math.max(0.5, Math.sqrt(bx * bx + bz * bz));
         d.innerBack = new Vec3d(far.getX() + 0.5 + bx / bl * 2.2, far.getY(), far.getZ() + 0.5 + bz / bl * 2.2);
+        // (the ground of a dream rises and falls: the nearest spot there with ground under it and room above is taken)
+        search:
+        for (double way : new double[] {2.2, 1.6, 2.8, 1.0, 3.4}) {
+            for (int dy : new int[] {0, -1, 1, -2, 2}) {
+                BlockPos at = BlockPos.ofFloored(far.getX() + 0.5 + bx / bl * way, far.getY() + dy, far.getZ() + 0.5 + bz / bl * way);
+                if (world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), net.minecraft.util.math.Direction.UP)
+                    && world.getBlockState(at).getCollisionShape(world, at).isEmpty() && world.getBlockState(at.up()).getCollisionShape(world, at.up()).isEmpty()) {
+                    d.innerBack = new Vec3d(far.getX() + 0.5 + bx / bl * way, at.getY(), far.getZ() + 0.5 + bz / bl * way);
+                    break search;
+                }
+            }
+        }
     }
 
     private static void hang(ServerWorld world, BlockPos under, ItemStack stack, double aside) {

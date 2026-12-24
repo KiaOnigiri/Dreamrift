@@ -354,6 +354,8 @@ final class DevSelfTest5f {
             check("the Sandman comes to a backwater on some nights and not on others", some && none);
 
             flowers = DevSelfTest.home.add(9, 0, 9);
+            // (what is tried from here on is tried on calm nights: a chance nightmare lets no one out onto the plane)
+            com.windykindy49.dreamrift.core.Nightmares.quiet = true;
         });
         after(45, () -> {
             // ---- moths of a starfall, in the waking world
