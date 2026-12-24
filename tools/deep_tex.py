@@ -242,13 +242,14 @@ def glass():
             e = min(x, y, 15 - x, 15 - y)
             d = (x + y * 1.0)
             if e == 0:
-                img.putpixel((x, y), (170, 224, 216, 74 if x == 0 or y == 0 else 46))
+                # a bead of light along two of its edges and a darker one along the others: without them a dome of it could not be seen under the water
+                img.putpixel((x, y), (206, 244, 236, 168) if x == 0 or y == 0 else (120, 186, 188, 128))
             elif d in (9, 10) or d == 13 and x > 3:
-                img.putpixel((x, y), (232, 252, 246, 70))
+                img.putpixel((x, y), (236, 254, 248, 104))
             elif d in (24, 25) and 9 < x < 15:
-                img.putpixel((x, y), (214, 246, 238, 40))
+                img.putpixel((x, y), (220, 248, 240, 62))
             else:
-                img.putpixel((x, y), (112, 190, 190, 16))
+                img.putpixel((x, y), (150, 214, 210, 30))
     return img
 
 

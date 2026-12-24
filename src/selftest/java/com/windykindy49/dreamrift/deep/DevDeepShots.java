@@ -392,6 +392,58 @@ public final class DevDeepShots {
                 say("a dome: " + Domes.raise(p, at));
                 Domes.finish();
             });
+            // two: two domes with a passage between them, wherever there is room for that, and one looks at them from aside
+            case "two" -> server(client, (s, p) -> {
+                Ocean o = ocean(p);
+                ServerWorld deep = Deep.world(s);
+                o.domes.clear();
+                for (int r = 40; r < 110; r += 4) {
+                    for (int k = 0; k < 24; k++) {
+                        int[] g = DeepField.ground(o.seed, 0, (int)(Math.cos(k * Math.PI / 12.0) * r), (int)(Math.sin(k * Math.PI / 12.0) * r));
+                        if (g == null) {
+                            continue;
+                        }
+                        BlockPos b = new BlockPos(o.x() + (int)(Math.cos(k * Math.PI / 12.0) * r), g[0] + 1, o.z() + (int)(Math.sin(k * Math.PI / 12.0) * r));
+                        deep.getChunk(b);
+                        p.setPosition(b.getX() + 7.5, b.getY(), b.getZ() + 0.5);
+                        if (Domes.raise(p, b) != null) {
+                            continue;
+                        }
+                        Domes.finish();
+                        for (int far = 15; far < 25; far += 2) {
+                            for (int q = 0; q < 24; q++) {
+                                int dx = b.getX() - o.x() + (int)Math.round(Math.cos(q * Math.PI / 12.0) * far), dz = b.getZ() - o.z() + (int)Math.round(Math.sin(q * Math.PI / 12.0) * far);
+                                int[] h = DeepField.ground(o.seed, 0, dx, dz);
+                                if (h == null || Math.abs(h[0] - g[0]) > 2) {
+                                    continue;
+                                }
+                                BlockPos c = new BlockPos(o.x() + dx, h[0] + 1, o.z() + dz);
+                                deep.getChunk(c);
+                                p.setPosition(c.getX() + 0.5, c.getY(), c.getZ() + 7.5);
+                                if (Domes.raise(p, c) != null) {
+                                    continue;
+                                }
+                                Domes.finish();
+                                net.minecraft.util.math.Vec3d way = net.minecraft.util.math.Vec3d.of(c.subtract(b)).normalize();
+                                p.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, (float)Math.toDegrees(Math.atan2(-way.x, way.z)), 0.0F);
+                                p.setHeadYaw(p.getYaw());
+                                String no = Domes.lead(p, b.up(3));
+                                double mx = (b.getX() + c.getX()) / 2.0, mz = (b.getZ() + c.getZ()) / 2.0;
+                                p.getAbilities().flying = true;
+                                p.sendAbilitiesUpdate();
+                                double ex = mx - way.z * 17.0, ez = mz + way.x * 17.0;
+                                p.teleport(deep, ex, b.getY() + 7.0, ez, (float)Math.toDegrees(Math.atan2(-(mx - ex), mz - ez)), 18.0F);
+                                say("two domes at " + b.subtract(new BlockPos(o.x(), 0, o.z())).toShortString() + " and " + c.subtract(new BlockPos(o.x(), 0, o.z())).toShortString() + ", a passage: " + no);
+                                return;
+                            }
+                        }
+                        p.setSneaking(true);
+                        Domes.touch(p, b.up(3));
+                        p.setSneaking(false);
+                    }
+                }
+                say("no room for two domes");
+            });
             case "lead" -> server(client, (s, p) -> {
                 net.minecraft.util.hit.HitResult hit = p.raycast(12.0, 1.0F, false);
                 say("a passage: " + (hit instanceof net.minecraft.util.hit.BlockHitResult b ? Domes.lead(p, b.getBlockPos()) : "nothing there"));

@@ -89,6 +89,9 @@ public final class DevDeepDoor {
         if (!skip.contains("d4")) {
             com.windykindy49.dreamrift.deep.DevDeep4.script(server);
         }
+        if (only() && !skip.contains("d5")) {
+            com.windykindy49.dreamrift.deep.DevDeep5.script(server);
+        }
         if (any && !only()) {
             after(5, () -> {
                 awake();

@@ -221,7 +221,8 @@ public final class Domes {
         if (before && dy < 2) {
             return DeepThings.FILM.getDefaultState();
         }
-        return (dy == 0 && !(before && dy < 2) && (Math.abs(dx) + Math.abs(dz)) % 3 == 0 || dx == 0 && dz == 0 ? DeepThings.BRASS_PLATING : DeepThings.GLASS).getDefaultState();
+        // a ring of brass about the foot of it, four ribs that meet under the crown, and glass between them
+        return (dy == 0 || dx == 0 || dz == 0 ? DeepThings.BRASS_PLATING : DeepThings.GLASS).getDefaultState();
     }
 
     /** The one who owns a dome crouches and touches its heart: if the room is empty, it folds up into their hands. */
@@ -358,7 +359,8 @@ public final class Domes {
                 if (da.part(q) == 0 && db.part(q) == 0) {
                     world.setBlockState(q, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                 } else if (da.part(q) == 1 || db.part(q) == 1) {
-                    world.setBlockState(q, q.getY() < Math.min(a.getY(), b.getY()) ? DeepThings.BRASS_PLATING.getDefaultState() : DeepThings.GLASS.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    // the wall is whole again, as it was before anything was led through it
+                    world.setBlockState(q, what(da.part(q) == 1 ? da : db, q, 1, Direction.UP), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                 }
             }
         }
