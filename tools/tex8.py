@@ -17,85 +17,127 @@ def creature(f):
     MADE[f.__name__] = f
     return f
 
+def shine(s, glow, name, face, x, y, c, day=0.45, night=0.72):
+    """A spot that gives light of its own. The game adds the shining layer to the skin, so the colour is shared out between the two."""
+    s.put(name, face, x, y, tuple(int(v * day) for v in c[:3]) + (255,))
+    glow.boxes = s.boxes
+    glow.put(name, face, x, y, tuple(int(v * night) for v in c[:3]) + (255,))
+
+def flanks(s, name, faces=('right', 'left')):
+    """Both sides of a box with the columns counted from its front: (face, column of the i-th pixel, width)."""
+    for face in faces:
+        w = s.faces(name)[face][2]
+        yield face, (lambda i, w=w: w - 1 - i) if face == 'right' else (lambda i: i), w
+
 # ------------------------------------------------------------------ the Sleepless
+SLEEPLESS = dict(robe=(0, 0, 8, 15, 5), finger=(0, 0, 1, 4, 1), finger_m=(21, 0, 1, 4, 1), hood=(26, 0, 9, 9, 8), tip_end=(52, 0, 2, 2, 5), hollow=(60, 0, 8, 8, 7),
+    palm=(83, 0, 3, 2, 2), skirt=(90, 0, 9, 9, 6), fore=(120, 0, 2, 9, 2), train=(120, 11, 3, 11, 0), cape=(53, 15, 11, 7, 7), sleeve=(89, 15, 4, 9, 4),
+    leg=(105, 15, 3, 9, 3), face=(21, 17, 7, 7, 5), strands=(45, 17, 4, 9, 0), tip=(0, 20, 4, 4, 5), foot=(41, 26, 3, 2, 4), crown=(99, 27, 7, 2, 6))
+
+THREADS = cols('1c2a5c', '35509e', '5f8ad4', '9cc0ee', 'dcecff')
+
+def tangle(s, name, rows, ramp=THREADS):
+    """A flat sheet of loose threads, the same from both sides: rows of letters a (dark) to e (light), '.' is nothing."""
+    w, h = s.boxes[name][2:4]
+    s.clear(name)
+    for y, row in enumerate(rows.split()):
+        for x, ch in enumerate(row):
+            if ch != '.' and y < h:
+                s.put(name, 'front', x, y, ramp['abcde'.index(ch)]); s.put(name, 'back', w - 1 - x, y, ramp['abcde'.index(ch)])
+
 @creature
 def sleepless():
-    s, eyes = Skin(64, 64), Skin(64, 64)
-    robe = cols('0b0814', '140f28', '1f183c', '2c2354', '3d3372', '574b96')
-    skin = cols('2e2a42', '4a4560', '6a6584', '8f8aa6', 'b5b0c6', 'd6d2e0')
-    rope = cols('4a3a22', '6b5a34', '8a7748', 'b8a66e')
-    # the head inside the hood: a gaunt pale face, everything else in shadow
-    s.box('head', 0, 0, 8, 8, 8, robe, cloth(4), seed=3, light=-0.12)
-    s.rect('head', 'front', 0, 0, 8, 8, skin, push=-0.05)
-    s.stamp('head', 'front', 0, 0, '''
-dddddddd
-d......d
-.ss..ss.
-sBBssBBs
-sBBssBBs
-.ss..ss.
-d..hh..d
-dd.mm.dd
-''', {'d': -0.45, 's': rgb('17122a'), 'B': GOLD[3], 'h': -0.25, 'm': rgb('1a1326')})
-    for x, y in ((1, 3), (5, 3)):
-        s.put('head', 'front', x, y, GOLD[4])
-    s.put('head', 'front', 3, 5, skin[1]); s.put('head', 'front', 4, 5, skin[1])     # the hollow of the nose
-    for x in (2, 4):                                                                    # a mouth sewn shut
-        s.put('head', 'front', x, 7, skin[4])
-    for (x, y) in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)):
-        eyes.glow_from(s, 'head', 'front', x, y)
+    s, eyes = Skin(128, 64), Skin(128, 64)
+    W = SLEEPLESS
+    robe = cols('0b0814', '151028', '211a3e', '2f2656', '42387a', '5e529e')
+    skin = cols('2e2a42', '4a4560', '6a6584', '918ca8', 'b9b4ca', 'dad6e4')
+    sore = cols('3a1226', '6a1e36', 'a03a4c', 'cc6a72')
+    lamp = cols('8a2e14', 'd0661e', 'f6a83c', 'ffd866', 'fff2bc')
+    # what is inside the hood: the dark, and a gaunt face with two eyes as round and bright as lanterns
+    s.box('hollow', *W['hollow'], cols('050309', '0a0712', '100b1c'), plain, seed=1, edges=0, contrast=0.6)
+    s.clear('hollow', 'front')
+    s.box('face', *W['face'], skin, soft(3, 0.05), seed=3, light=-0.06, contrast=0.8)
+    for x0, out in ((0, 0), (4, 2)):
+        for y in range(3):
+            for x in range(3):
+                v = 0.42 if x != 1 and y != 1 else 0.80 if y != 1 else 0.66
+                if (x, y) == (out, 0):
+                    s.put('face', 'front', x0 + x, 1, s.shade(sore, 0.55, x, 1))         # a lid that has forgotten how to close
+                elif (x, y) != (1, 1):
+                    shine(s, eyes, 'face', 'front', x0 + x, 1 + y, s.shade(lamp, v, x, y), day=0.45, night=0.8)
+        s.put('face', 'front', x0 + 1, 2, rgb('1a0a14'))                                  # a pupil no wider than a pin
+        s.rect('face', 'front', x0, 0, 3, 1, sore, push=-0.25)
+        s.rect('face', 'front', x0, 4, 3, 1, sore, push=0.12)                             # the rims are raw
+        s.tone('face', 'front', x0 + (0 if out == 0 else 2), 4, -0.25)
+        s.tone('face', 'front', x0 + 1, 5, -0.22)                                         # and the cheeks have fallen in
+    for y, by in ((0, -0.3), (1, -0.10), (2, -0.05), (3, -0.22)):
+        s.tone('face', 'front', 3, y, by)
+    for x in range(7):
+        s.put('face', 'front', x, 6, THREADS[2] if x in (1, 3, 5) else s.shade(skin, 0.10, x, 6))   # a mouth sewn shut
     # the hood
-    s.box('hood', 32, 0, 8, 8, 8, robe, cloth(5, 0.12), seed=5, light=0.04)
-    opening = ['.oooooo.', 'oo....oo', 'o......o', 'o......o', 'o......o', 'o......o', 'o......o', 'oo....oo']
-    for y, row in enumerate(opening):
-        for x, ch in enumerate(row):
-            if ch == '.' and y > 0:
+    s.box('hood', *W['hood'], robe, cloth(3.5, 0.08), seed=5, light=0.05)
+    for y in range(9):
+        for x in range(9):
+            inside = 1 <= x <= 7 and y >= 1 and not (y == 1 and x in (1, 7))
+            if inside:
                 s.put('hood', 'front', x, y, (0, 0, 0, 0))
-            elif ch == 'o' and y > 0 and 0 < x < 7:
-                s.tone('hood', 'front', x, y, 0.16)                                    # the lit rim of the opening
-    for x in range(8):
-        s.tone('hood', 'front', x, 0, 0.10)
-    s.stamp('hood', 'back', 2, 1, '''
-.ll.
-l..l
-....
-.dd.
-''', {'l': 0.10, 'd': -0.3})                                                           # the fold where the hood hangs behind
-    # the robe
-    s.box('body', 0, 16, 8, 13, 4, robe, cloth(3.2, 0.13), seed=7)
-    s.band('body', 0, 1, robe, push=0.12)                                              # the collar
-    s.band('body', 7, 1, rope)
-    s.stamp('body', 'front', 2, 8, '''
-r.
-r.
-rr
-''', {'r': rope[2]})
-    # nights without sleep, scratched on the breast: four strokes and one across them
-    s.stamp('body', 'front', 1, 2, '''
-l.l.l.l
-l.l.lxl
-l.lxl.l
-lxl.l.l
-''', {'l': skin[2], 'x': skin[4]})
-    for arm, u in (('right_arm', 24), ('left_arm', 36)):
-        s.box(arm, u, 16, 3, 15, 3, robe, cloth(2.5, 0.12), seed=11 if u == 24 else 13)
-        s.band(arm, 11, 4, skin, push=-0.02)                                           # a long thin hand
-        s.band(arm, 10, 1, robe, push=-0.2)
-        for face in ('right', 'front', 'left', 'back'):                                # a torn cuff
-            for x in range(3):
-                if _hash(x, hash(face) % 7, u) < 0.45:
-                    s.put(arm, face, x, 11, s.get(arm, face, x, 10))
-            s.tone(arm, face, 1, 13, -0.3); s.tone(arm, face, 1, 14, -0.3)          # fingers
-        s.rect(arm, 'bottom', 0, 0, 3, 3, skin, push=-0.1)
-    for leg, u in (('right_leg', 0), ('left_leg', 12)):
-        s.box(leg, u, 33, 3, 14, 3, robe, cloth(2.2, 0.12), seed=17 if u == 0 else 19, light=-0.03)
-        s.band(leg, 12, 2, skin, push=-0.12)                                           # bare feet under the hem
+            else:
+                s.tone('hood', 'front', x, y, 0.13)                                       # the lit rim of the opening
+    s.box('crown', *W['crown'], robe, cloth(3.0, 0.08), seed=7, light=0.08)
+    s.box('tip', *W['tip'], robe, cloth(2.5, 0.08), seed=9, light=0.05)
+    s.box('tip_end', *W['tip_end'], robe, cloth(2.0, 0.06), seed=11, light=0.02)
+    for face, col, fw in flanks(s, 'tip_end'):
+        for y in range(2):
+            s.put('tip_end', face, col(fw - 1), y, THREADS[2 if y == 0 else 1])           # wound at the end with what it could not untangle
+    for x in range(2):
+        s.put('tip_end', 'top', x, 0, THREADS[3]); s.put('tip_end', 'bottom', x, 0, THREADS[1])
+        for y in range(2):
+            s.put('tip_end', 'back', x, y, THREADS[2 if (x + y) % 2 else 3])
+    # the cape on its bent shoulders, darned along the edge
+    s.box('cape', *W['cape'], robe, cloth(3.2, 0.09), seed=13, light=0.05)
+    for face, x, y, sx in s.each('cape'):
+        if y == 5 and sx % 3 == 1:
+            s.put('cape', face, x, y, THREADS[2 if sx % 2 else 1])
+    s.ragged('cape', 1, seed=15)
+    s.clear('cape', 'bottom')
+    s.stamp('cape', 'front', 4, 0, 'dcd\ncbc\n.b.\n.a.', {'a': THREADS[0], 'b': THREADS[1], 'c': THREADS[2], 'd': THREADS[3]})   # the knot it is tied with
+    # the robe: a belt of twisted thread, and over it a rent sewn up with the same
+    s.box('robe', *W['robe'], robe, cloth(3.0, 0.09), seed=17, light=0.0)
+    s.stamp('robe', 'front', 3, 7, 'cd\ndb\ncd\ndb', {'d': -0.35, 'c': THREADS[2], 'b': THREADS[1]})
+    for face, x, y, sx in s.each('robe'):
+        if y == 12:
+            s.put('robe', face, x, y, THREADS[1 + (sx + 1) % 2])
+        elif y == 11:
+            s.tone('robe', face, x, y, -0.15)
+    s.box('skirt', *W['skirt'], robe, cloth(3.0, 0.10), seed=19, light=0.0)
+    s.ragged('skirt', 2, seed=21)
+    s.clear('skirt', 'bottom')
+    # arms: wide sleeves, thin grey forearms with threads wound round them, long fingers
+    s.box('sleeve', *W['sleeve'], robe, cloth(2.6, 0.09), seed=23, light=0.04)
+    s.ragged('sleeve', 1, seed=25)
+    for z in range(4):
+        for x in range(4):
+            s.put('sleeve', 'bottom', x, z, robe[0])
+    s.box('fore', *W['fore'], skin, plain, seed=27, light=-0.02, contrast=0.8, edges=0)
+    for face, x, y, sx in s.each('fore'):
+        if y in (2, 3, 6):
+            s.put('fore', face, x, y, THREADS[(1 if y == 3 else 2) - (1 if face == 'back' else 0)])
+    s.box('palm', *W['palm'], skin, plain, seed=29, light=0.02, contrast=0.8)
+    for name in ('finger', 'finger_m'):
+        s.box(name, *W[name], skin, plain, seed=31, edges=0)
         for face in ('right', 'front', 'left', 'back'):
-            for x in range(3):
-                if _hash(x, hash(face) % 5, u + 2) < 0.5:
-                    s.put(leg, face, x, 12, s.get(leg, face, x, 11))
-                s.tone(leg, face, x, 11, -0.15)
-        s.rect(leg, 'bottom', 0, 0, 3, 3, skin, push=-0.15)
+            for y in range(4):
+                s.put(name, face, 0, y, s.shade(skin, (0.72, 0.58, 0.66, 0.30)[y] - (0.10 if face in ('left', 'back') else 0.0), 0, y))
+        s.put(name, 'bottom', 0, 0, skin[1])
+    s.box('leg', *W['leg'], robe, plain, seed=33, light=-0.10)
+    for face, x, y, sx in s.each('leg'):
+        if y >= 5:
+            s.put('leg', face, x, y, s.shade(skin, 0.42 - (0.16 if (y + sx // 2) % 2 else 0.0) - (0.05 if face == 'back' else 0.0), x, y))   # rags wound to the knee
+    s.box('foot', *W['foot'], skin, plain, seed=35, light=-0.14, contrast=0.8)
+    s.tone('foot', 'front', 1, 1, -0.3)
+    for name, rows in (('strands', 'b.b. c.bb c.b. b.c. bb.c .b.b .c.b .c.. .d..'), ('train', 'b.b b.c c.b c.b bcb .c. bcb b.c c.b c.. d..')):
+        s.box(name, *W[name], THREADS, plain, seed=37)
+        tangle(s, name, rows)
     s.save('entity/sleepless.png'); eyes.save('entity/sleepless_eyes.png')
 
 # ------------------------------------------------------------------ brushes for those who go on two legs
@@ -661,243 +703,401 @@ NIGHT = cols('07050c', '0f0a1a', '1a132e', '271e46', '3a2f62', '54478a')
 BONE = cols('3a3448', '5e586c', '8a8496', 'b6b0be', 'dcd6de', 'f6f2f4')
 EMBER = cols('3a0a14', '7a1622', 'c23a34', 'ff7a4a', 'ffc890')
 
-def _claw(s, name, u, v, h):
-    s.box(name, u, v, 1, h, 1, BONE, plain, seed=3, light=0.1, edges=0)
-    for face in ('right', 'front', 'left', 'back'):
-        s.put(name, face, 0, h - 1, K)
-        s.tone(name, face, 0, h - 2, -0.35)
+HIDE = cols('08060e', '120d1e', '1d1532', '2b1e46', '3d2a5c', '553c78')
+HORN = cols('1c1430', '372e4e', '5d5474', '8d849c', 'bdb4c2', 'e6dfe4')
+COALS = cols('2a0610', '5e101a', 'a82c22', 'ea642e', 'ffb056', 'ffeab0')
+GUM = cols('1c0509', '3c0b14', '66141e', '8e2028', 'b83a38')
 
-def _ribs(s, name, x0, y0, w, rows, glow=None, gap=2):
-    """A cage of ribs on the front of a cuboid, embers between them; the breastbone down the middle."""
-    mid = x0 + w // 2
-    for r in range(rows):
-        y = y0 + r * gap
-        for x in range(x0, x0 + w):
-            if x in (mid - 1, mid):
-                continue
-            droop = 1 if abs(x - mid + 0.5) > w / 2 - 1.5 else 0
-            s.put(name, 'front', x, y + droop, BONE[4] if droop == 0 else BONE[3])
-            s.put(name, 'front', x, y + droop + 1, EMBER[2] if (x + r) % 3 else EMBER[3]) if r < rows - 1 else None
-    for y in range(y0 - 1, y0 + rows * gap):
-        s.put(name, 'front', mid - 1, y, BONE[3]); s.put(name, 'front', mid, y, BONE[4])
-    if glow is not None:
-        fx, fy, fw, fh = s.faces(name)['front']
-        for y in range(fh):
-            for x in range(fw):
-                c = s.px[fx + x, fy + y]
-                if c in (EMBER[2], EMBER[3]):
-                    glow.px[fx + x, fy + y] = c
+def thorn(s, name, ramp, steps=(1, 2), light=0.0):
+    """A plate that stands on edge: dark at the root, pale at the point, its hind edge cut back in steps."""
+    u, v, w, h, d = s.boxes[name][:5]
+    for face, col, fw in flanks(s, name):
+        for y in range(h):
+            for i in range(fw):
+                s.put(name, face, col(i), y, s.shade(ramp, 0.98 - y / max(1, h - 1) * 0.80 - i * 0.10 + light, i, y))
+        for y, n in enumerate(reversed(steps)):
+            for k in range(n):
+                s.put(name, face, col(fw - 1 - k), y, (0, 0, 0, 0))
+    for y in range(h):
+        s.put(name, 'front', 0, y, s.shade(ramp, 1.0 - y / max(1, h - 1) * 0.75 + light, 0, y))
+        s.put(name, 'back', 0, y, (0, 0, 0, 0) if y < len(steps) else s.shade(ramp, 0.62 - y / max(1, h - 1) * 0.5 + light, 0, y))
+    for z in range(d):                                                                  # its upper edge: only the point is left of it
+        s.put(name, 'top', 0, z, s.shade(ramp, 1.0 + light, 0, z) if z >= max(steps) else (0, 0, 0, 0))
 
 # ------------------------------------------------------------------ the Nightmare one dreams oneself
+NIGHTMARE_SHEET = (128, 64)
+NIGHTMARE = dict(hem_5=(0, 0, 5, 16, 1), fore=(12, 0, 2, 14, 2), cage=(20, 0, 10, 9, 6), claw=(20, 0, 1, 4, 1), tine=(46, 0, 1, 4, 1), upper=(52, 0, 3, 12, 3),
+    skull=(64, 0, 8, 6, 7), claw_s=(64, 0, 1, 3, 1), tine_s=(87, 0, 1, 3, 1), jaw=(94, 0, 3, 2, 10), shin=(94, 0, 2, 8, 2), muzzle=(110, 0, 4, 4, 5),
+    beam=(120, 9, 1, 8, 1), beam_t=(124, 9, 1, 7, 1), cloak_5=(93, 12, 5, 11, 1), thigh=(105, 12, 3, 9, 3), mantle=(57, 13, 11, 4, 7), heart=(16, 15, 8, 7, 4),
+    waist=(40, 15, 3, 8, 3), hoof=(52, 15, 3, 2, 3), neck=(0, 17, 3, 6, 3), nose=(113, 20, 3, 3, 4), pelvis=(48, 24, 5, 4, 4), palm=(62, 24, 3, 2, 2))
+
+def torn(s, name, seed, deep=6, rim=None, faces=('front', 'back')):
+    """The lower end of a hanging cloth: torn to tongues of unlike length, two or three pixels wide, with a rim that catches a little light."""
+    w, h = s.boxes[name][2:4]
+    long, x = [], 0
+    while x < w:                                                                        # one tongue after another, no two alike
+        n = 1 + int(_hash(x, 1, seed) * 2.99); cut = int(_hash(x, 2, seed) * (deep + 0.99))
+        long += [cut] * n; x += n
+    for k, cut in enumerate(long[:w]):
+        for face in faces:
+            c = k if face == 'front' else w - 1 - k
+            for y in range(h - cut, h):
+                s.put(name, face, c, y, (0, 0, 0, 0))
+            if rim:
+                s.put(name, face, c, h - cut - 1, rim)
+    for z in range(s.boxes[name][4]):
+        for x in range(w):
+            s.put(name, 'bottom', x, z, (0, 0, 0, 0))
+    for face, k in (('right', 0), ('left', w - 1)):
+        for y in range(h - long[k], h):
+            for z in range(s.boxes[name][4]):
+                s.put(name, face, z, y, (0, 0, 0, 0))
+
 @creature
 def nightmare():
-    s, eyes = Skin(96, 96), Skin(96, 96)
-    # the head: shag and smoke, and over the face of it a long mask of bone
-    s.box('head', 0, 0, 8, 9, 8, NIGHT, fur(3, 0.20), seed=3, light=0.03)
-    s.rect('head', 'front', 1, 0, 6, 9, BONE, push=0.02)
-    s.stamp('head', 'front', 0, 0, """
-.dllllb.
-dllllllb
-lssllssl
-sEEssEEs
-sEEssEEs
-lssllssl
-dllnnlld
-.lllllld
-.tktktk.
-""", {'d': BONE[2], 'l': BONE[4], 'b': BONE[3], 's': K, 'E': EMBER[3], 'n': K, 't': BONE[5], 'k': K})
-    s.put('head', 'front', 1, 3, EMBER[4]); s.put('head', 'front', 5, 3, EMBER[4])
-    s.put('head', 'front', 2, 4, EMBER[2]); s.put('head', 'front', 6, 4, EMBER[2])
-    s.stamp('head', 'front', 3, 0, 'c\n.c', {'c': BONE[1]})                              # a crack down the brow
-    for (x, y) in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)):
-        eyes.glow_from(s, 'head', 'front', x, y)
-    # the mask goes round the corners a little way: it is a thing with thickness, tied on
-    for face, col in (('right', 7), ('left', 0)):
-        for y in range(1, 8):
-            s.put('head', face, col, y, BONE[2] if y in (1, 7) else BONE[3])
-        for x in range(8):
-            if x != col:
-                s.put('head', face, x, 4, mix(s.get('head', face, x, 4), BONE[1], 0.6) if x % 2 else s.get('head', face, x, 4))   # the cord
-    for x in range(8):
-        if x % 2 == 0:
-            s.put('head', 'back', x, 4, BONE[1])
-    s.put('head', 'back', 4, 5, BONE[2]); s.put('head', 'back', 3, 5, BONE[1]); s.put('head', 'back', 4, 6, BONE[1])           # and its knot
-    for x in range(1, 7):
-        s.put('head', 'top', x, 7, BONE[3])                                             # the upper edge of the mask
-    s.box('jaw', 44, 0, 6, 3, 6, BONE, plain, seed=5, light=-0.06)
-    s.rect('jaw', 'top', 0, 0, 6, 6, cols('1a0408', '3a0a14', '5a1220'))
-    for x in range(6):
-        s.put('jaw', 'top', x, 5, BONE[5] if x % 2 == 0 else K)                         # the lower teeth stand along the front edge
-        s.put('jaw', 'front', x, 0, BONE[5] if x % 2 == 0 else BONE[2])
-    for z in (1, 3):
-        s.put('jaw', 'top', 0, z, BONE[4]); s.put('jaw', 'top', 5, z, BONE[4])
-    horn = cols('1a132e', '3a3448', '6a6478', 'a09aa8', 'd8d2da', 'f6f2f4')
-    s.box('horn', 32, 0, 1, 9, 1, horn, plain, seed=7, edges=0)
-    for face in ('right', 'front', 'left', 'back'):
-        for y in range(9):
-            s.put('horn', face, 0, y, s.shade(horn, 0.95 - y * 0.1 - (0.08 if y % 3 == 2 else 0), 0, y))   # pale at the tip, ringed
-    s.box('prong', 36, 0, 1, 1, 3, horn, plain, seed=9, light=0.2, edges=0)
-    # the body: shag, and an open cage of ribs with embers in it
-    s.box('body', 0, 17, 10, 14, 5, NIGHT, fur(3, 0.20), seed=11)
-    _ribs(s, 'body', 2, 3, 6, 4, eyes)
-    for y in range(1, 13):                                                              # the spine shows through behind
-        s.put('body', 'back', 4, y, BONE[2] if y % 2 else BONE[1]); s.put('body', 'back', 5, y, BONE[3] if y % 2 else BONE[1])
-    s.band('body', 0, 1, NIGHT, push=0.14)
-    # the cloak: smoke that hangs from its shoulders and frays to nothing
-    smokec = cols('05040a', '0c0816', '151026', '20183a', '2e2452')
-    s.box('cloak', 30, 17, 12, 24, 1, smokec, smoke(5, 0.22), seed=13, edges=0.4)
-    for face in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('cloak')[face]
-        for x in range(fw):
-            n = 2 + int(_hash(x // 2, 3, 13) * 7) + (2 if x in (0, fw - 1) else 0)
-            for k in range(n):
-                a = 0 if k < n - 3 else (90 if k == n - 3 else 160 if k == n - 2 else 215)
-                c = s.px[fx + x, fy + fh - 1 - k]
-                s.px[fx + x, fy + fh - 1 - k] = (c[0], c[1], c[2], a) if a else (0, 0, 0, 0)
+    s, eyes = Skin(*NIGHTMARE_SHEET), Skin(*NIGHTMARE_SHEET)
+    W = NIGHTMARE
+    pelt = fur(4, 0.06)
+    # the skull of a stag: a broad brow, sockets one could put a fist in, and far down in each of them an ember
+    s.box('skull', *W['skull'], BONE, soft(4, 0.05), seed=3, light=0.02, contrast=0.8)
+    s.stamp('skull', 'front', 0, 0, """
+........
+kk....kk
+kkk..kkk
+kkk..kkk
+.k....k.
+d......d
+""", {'k': rgb('120b1c'), 'd': -0.25})
+    for x, y, v in ((1, 2, 0.92), (0, 2, 0.62), (1, 3, 0.45), (6, 2, 0.92), (7, 2, 0.62), (6, 3, 0.45)):
+        shine(s, eyes, 'skull', 'front', x, y, s.shade(COALS, v, x, y), day=0.45, night=0.85)
+    for face, col, fw in flanks(s, 'skull'):
+        for i, y in ((0, 1), (0, 2), (0, 3), (1, 1), (1, 2), (1, 3), (0, 4)):
+            s.put('skull', face, col(i), y, rgb('120b1c'))
+        shine(s, eyes, 'skull', face, col(0), 2, s.shade(COALS, 0.5, 0, 2), day=0.45, night=0.85)
+        for i, y in ((3, 4), (4, 4), (3, 5)):
+            s.tone('skull', face, col(i), y, -0.35)                                      # the hollow under the cheekbone
+        for i in range(2, 6):
+            s.tone('skull', face, col(i), 3, 0.18)                                       # and the cheekbone over it
+    s.stamp('skull', 'top', 3, 0, '.c\n.c\nc.\n.c\n.c\nc.\nc.', {'c': -0.18})       # the seam of the brow
+    s.box('muzzle', *W['muzzle'], BONE, soft(4, 0.05), seed=5, light=0.03, contrast=0.8)
+    s.box('nose', *W['nose'], BONE, soft(4, 0.05), seed=6, light=0.05, contrast=0.8)
+    for z in range(1, 4):
+        s.put('nose', 'top', 1, z, rgb('1d1428') if z > 1 else s.shade(BONE, 0.3, 1, z))  # the long opening of the nose
+    s.stamp('nose', 'front', 0, 0, '.k.\n...\nd.d', {'k': rgb('120b1c'), 'd': -0.2})
+    for face, col, fw in flanks(s, 'muzzle'):
+        for i in range(fw):
+            s.tone('muzzle', face, col(i), 1, 0.08)
+            s.tone('muzzle', face, col(i), 2, -0.14)
+            s.put('muzzle', face, col(i), 3, BONE[4] if i % 2 else BONE[1])              # the teeth of the cheek
+    for name in ('muzzle', 'nose'):
+        s.rect(name, 'bottom', 0, 0, W[name][2], W[name][4], GUM, push=-0.05)
+    s.box('jaw', *W['jaw'], BONE, plain, seed=7, light=-0.10, contrast=0.8)
+    for z in range(10):
+        for x in range(3):
+            s.put('jaw', 'top', x, z, BONE[3] if x != 1 and z % 2 == 0 and z < 6 else s.shade(GUM, 0.15 + z * 0.04, x, z))
+    s.put('jaw', 'top', 0, 9, BONE[4]); s.put('jaw', 'top', 2, 9, BONE[4])
+    antlerc = cols('241c30', '463c52', '736a7a', 'a49ca4', 'd2cace', 'f2edee')
+    for name, far in (('beam', 0.0), ('beam_t', 0.38), ('tine', 0.30), ('tine_s', 0.42)):
+        s.box(name, *W[name], antlerc, plain, seed=9, edges=0)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for y in range(h):
+                s.put(name, face, 0, y, s.shade(antlerc, far + 0.12 + (h - 1 - y) / (h - 1) * (0.42 if far < 0.3 else 0.5) - (0.07 if face in ('left', 'back') else 0.0), 0, y))
+        s.put(name, 'top', 0, 0, antlerc[5])
+    # the shoulders and the neck: a heavy pelt that hangs in locks over the ribs
+    s.box('neck', *W['neck'], NIGHT, pelt, seed=11, light=0.02)
+    s.box('mantle', *W['mantle'], NIGHT, fur(4, 0.09), seed=13, light=0.06)
+    s.ragged('mantle', 2, seed=15)
+    s.clear('mantle', 'bottom')
+    # the cage of ribs and what burns in it
+    s.box('heart', *W['heart'], COALS, plain, seed=17)
+    for face in ('right', 'front', 'left', 'back', 'top', 'bottom'):
+        fx, fy, fw, fh = s.faces('heart')[face]
         for y in range(fh):
             for x in range(fw):
-                if s.px[fx + x, fy + y][3] and _smooth(x, y * 0.5, 91, 2.5) > 0.78:
-                    s.px[fx + x, fy + y] = mix(s.px[fx + x, fy + y], rgb('54478a'), 0.4)   # the light catches a fold
-    for name, u in (('right_arm', 0), ('left_arm', 12)):
-        s.box(name, u, 42, 3, 24, 3, NIGHT, fur(3, 0.18), seed=15 + u)
-        s.band(name, 0, 2, NIGHT, push=0.12)                                            # a knob of shoulder
-        for y in range(13, 24):                                                         # below the elbow it is bare bone
-            s.band(name, y, 1, BONE, push=-0.1 - (0.12 if y % 4 == 0 else 0))
-        s.band(name, 12, 1, NIGHT, push=-0.1)
+                r = math.hypot((x - (fw - 1) / 2) / max(2.0, fw / 2), (y - (fh - 1) * 0.55) / (fh / 2)) if face in ('front', 'back') else 0.75
+                v = 1.0 - r * 0.72 + (_smooth(x, y, 19, 2.2) - 0.5) * 0.30
+                shine(s, eyes, 'heart', face, x, y, s.shade(COALS, max(0.08, min(1.0, v)), x, y))
+    s.box('cage', *W['cage'], NIGHT, pelt, seed=21, light=-0.06)
+    for r in range(4):
+        y = 2 + r * 2
+        for x in range(10):
+            if x in (4, 5):
+                continue
+            edge = abs(x - 4.5) > 4
+            s.put('cage', 'front', x, y, s.shade(BONE, 0.74 - r * 0.06 - (0.16 if edge else 0.0), x, y))
+            if r < 3:
+                s.put('cage', 'front', x, y + 1, (0, 0, 0, 0) if not edge else NIGHT[0])
+        for face, col, fw in flanks(s, 'cage'):
+            for i in range(fw - 1):
+                s.put('cage', face, col(i), y, s.shade(BONE, 0.58 - r * 0.05 - i * 0.05, i, y))
+                if r < 3 and 1 <= i <= 3:
+                    s.put('cage', face, col(i), y + 1, (0, 0, 0, 0))
+        for x in range(1, 9):
+            s.put('cage', 'back', x, y, s.shade(BONE, 0.36 - r * 0.03, x, y))
+    for y in range(2, 9):
+        s.put('cage', 'front', 4, y, s.shade(BONE, 0.72 - y * 0.03, 4, y)); s.put('cage', 'front', 5, y, s.shade(BONE, 0.58 - y * 0.03, 5, y))
+        s.put('cage', 'back', 4, y, s.shade(BONE, 0.62 if y % 2 else 0.40, 4, y)); s.put('cage', 'back', 5, y, s.shade(BONE, 0.52 if y % 2 else 0.32, 5, y))
+    # nothing between ribs and hips but the backbone
+    s.box('waist', *W['waist'], BONE, plain, seed=23, light=-0.16, contrast=0.8, edges=0)
+    for y in range(W['waist'][3]):
+        s.band('waist', y, 1, BONE, push=0.10 if y % 2 == 0 else -0.26)
         for face in ('right', 'front', 'left', 'back'):
-            for y in range(13, 24):
-                s.tone(name, face, 1, y, 0.12)
-            for x in range(3):
-                if _hash(x, hash(face) % 9, u) < 0.5:
-                    s.put(name, face, x, 13, s.get(name, face, x, 12))                   # shag hangs over the bone unevenly
-        s.rect(name, 'bottom', 0, 0, 3, 3, BONE, push=-0.2)
-    _claw(s, 'claw', 48, 42, 4)
-    for name, u in (('right_leg', 24), ('left_leg', 36)):
-        s.box(name, u, 42, 3, 16, 3, NIGHT, fur(3, 0.18), seed=21 + u, light=-0.03)
-        s.band(name, 13, 3, BONE, push=-0.15)                                           # cloven feet of bone
-        for face in ('front', 'back'):
-            s.put(name, face, 1, 14, K); s.put(name, face, 1, 15, K)
-        s.band(name, 12, 1, NIGHT, push=-0.12)
+            s.tone('waist', face, 1, y, 0.12)
+    s.box('pelvis', *W['pelvis'], NIGHT, pelt, seed=25, light=0.0)
+    for face in ('right', 'front', 'left', 'back'):                                      # the hip bones stand out of the pelt on either side
+        fw = s.faces('pelvis')[face][2]
+        for x in range(fw):
+            if face not in ('front', 'back') or x in (0, 1, fw - 2, fw - 1):
+                s.put('pelvis', face, x, 0, s.shade(BONE, 0.46, x, 0))
+            if face in ('front', 'back') and x in (0, fw - 1):
+                s.put('pelvis', face, x, 1, s.shade(BONE, 0.32, x, 1))
+    # arms: shag to the elbow, bare bone from there, and hands that are mostly claws
+    s.box('upper', *W['upper'], NIGHT, pelt, seed=27, light=0.07)
+    s.box('fore', *W['fore'], BONE, plain, seed=29, light=-0.02, contrast=0.7, edges=0)
+    s.box('palm', *W['palm'], BONE, plain, seed=31, light=-0.08, contrast=0.8)
+    for face in ('right', 'front', 'left', 'back'):
+        h = W['fore'][3]
+        for y in range(h):
+            s.tone('fore', face, 0, y, 0.10); s.tone('fore', face, 1, y, -0.16)          # two bones side by side
+            if y in (0, 1, h - 2, h - 1):
+                s.tone('fore', face, 0, y, 0.18); s.tone('fore', face, 1, y, 0.18)       # and the knobs of the joints
+        for x in range(3):
+            if _hash(s.strip_x('upper', face, x), 4, 33) < 0.55:
+                s.put('upper', face, x, W['upper'][3] - 1, (0, 0, 0, 0))                 # the pelt ends in locks over the elbow
+    s.rect('upper', 'bottom', 0, 0, 3, 3, NIGHT[0])
+    for name in ('claw', 'claw_s'):
+        s.box(name, *W[name], BONE, plain, seed=35, edges=0)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for y in range(h):
+                s.put(name, face, 0, y, s.shade(BONE, 0.62, 0, y) if y < h - 2 else rgb('4a4058') if y == h - 2 else rgb('1a1324'))
+        s.put(name, 'bottom', 0, 0, rgb('1a1324'))
+    # legs of a stag
+    s.box('thigh', *W['thigh'], NIGHT, pelt, seed=37, light=0.04)
+    s.box('shin', *W['shin'], NIGHT, pelt, seed=39, light=0.02)
+    for face in ('right', 'front', 'left', 'back'):
+        for y in range(W['shin'][3]):
+            for x in range(2):
+                if y >= 3 + int(_hash(s.strip_x('shin', face, x), 6, 41) * 2):
+                    s.put('shin', face, x, y, s.shade(BONE, 0.40 - x * 0.10 - (0.06 if face == 'back' else 0.0) + (0.10 if y == W['shin'][3] - 1 else 0.0), x, y))
+    s.box('hoof', *W['hoof'], HORN, plain, seed=43, light=-0.22, contrast=0.7)
+    s.put('hoof', 'front', 1, 0, HORN[0]); s.put('hoof', 'front', 1, 1, HORN[0]); s.put('hoof', 'top', 1, 2, HORN[0])
+    # the cloak: heavy and nearly black, its folds just seen, its torn ends rimmed with a paler thread
+    smokec = cols('08060f', '100b1c', '1a1330', '261c46', '35295c')
+    for name, seed in (('cloak_5', 45), ('hem_5', 47)):
+        s.box(name, *W[name], smokec, cloth(2.6, 0.10), seed=45, light=0.04 if name == 'cloak_5' else 0.0, edges=0.3)
+    s.band('cloak_5', 0, 1, NIGHT, push=0.18)
+    torn(s, 'hem_5', 49, deep=7, rim=smokec[4])
     s.save('entity/nightmare.png'); eyes.save('entity/nightmare_eyes.png')
 
 # ------------------------------------------------------------------ the Night Terror of the crypt, and the shadow it casts off
+TERROR = dict(stole=(0, 0, 4, 17, 1), tail_5=(10, 0, 5, 16, 1), tail_4=(22, 0, 4, 16, 1), cage=(32, 0, 10, 10, 6), thumb=(32, 0, 1, 4, 1), small_hand=(58, 0, 2, 3, 1),
+    shroud=(64, 0, 18, 14, 1), candle_4=(102, 0, 2, 5, 2), claw=(110, 0, 1, 6, 1), flame=(114, 0, 1, 3, 1), fore=(118, 0, 3, 11, 2), skull=(94, 7, 8, 7, 8),
+    sleeve=(59, 15, 5, 10, 5), elbow=(79, 15, 3, 3, 3), candle_6=(46, 16, 2, 7, 2), mantle=(2, 17, 18, 5, 8), tier=(79, 22, 15, 4, 7), palm=(116, 22, 4, 3, 2),
+    spine_end=(52, 28, 2, 8, 2), circlet=(0, 30, 9, 2, 9), small=(0, 30, 2, 7, 2), upper=(27, 30, 2, 7, 2), spine=(36, 30, 3, 8, 3), cheeks=(60, 30, 6, 3, 6),
+    neck=(84, 33, 4, 5, 4), heart=(100, 33, 4, 5, 3), candle_5=(114, 33, 2, 6, 2), small_fore=(48, 38, 2, 6, 2), jaw=(56, 39, 5, 2, 5))
+
 @creature
 def night_terror():
-    s, eyes = Skin(128, 64), Skin(128, 64)
-    velvet = cols('0a0612', '140c22', '22143a', '341e56', '4a2c78', '6a44a0')
-    # a skull, long, crowned; cracked across the brow
-    s.box('head', 0, 0, 8, 10, 8, BONE, stone(4, 0.08), seed=3, light=0.06)
-    s.stamp('head', 'front', 0, 0, """
+    s, eyes = Skin(128, 128), Skin(128, 128)
+    W = TERROR
+    velvet = cols('0b0714', '170d28', '281843', '3b2461', '523380', '7450a8')
+    lining = cols('08050e', '100a1c', '1a112c', '261a40')
+    gold = cols('5a3416', '93601f', 'cf9632', 'f2c95a', 'fff0b4')
+    wax = cols('7a5f4a', 'b3977a', 'dcc7a6', 'f4e6ca', 'fffaea')
+    old = cols('3a2f42', '655a64', '978a88', 'c2b5aa', 'e2d9c9', 'f7f2e4')
+    dark = rgb('120b1c')
+    # the skull: a high brow under the circlet, deep sockets with a coal in each, a hole for a nose, long teeth
+    s.box('skull', *W['skull'], old, soft(4, 0.05), seed=3, light=0.10, contrast=0.8)
+    s.stamp('skull', 'front', 0, 0, """
 ........
-..c.....
-...cc...
-.ss..ss.
-ssss.sss
-ssRs.sRs
-.ss..ss.
-...nn...
-h..nn..h
-tktktktk
-""", {'c': BONE[1], 's': K, 'R': EMBER[3], 'n': K, 'h': -0.3, 't': BONE[5], 'k': BONE[1]})
-    s.put('head', 'front', 2, 4, EMBER[2]); s.put('head', 'front', 6, 4, EMBER[2])
-    for (x, y) in ((2, 5), (6, 5), (2, 4), (6, 4)):
-        eyes.glow_from(s, 'head', 'front', x, y)
-    for face, front_col in (('right', 7), ('left', 0)):
-        d = -1 if face == 'right' else 1
-        for (x, y) in ((0, 4), (0, 5), (d, 5), (0, 9), (d * 2, 9)):
-            s.put('head', face, front_col + x, y, K if y < 9 else BONE[1])              # the sockets and the teeth turn the corner
-        s.stamp('head', face, 2, 2, 'cc.\n..c', {'c': BONE[2]})                        # the seams of the skull
-        s.put('head', face, front_col + d * 3, 6, BONE[1]); s.put('head', face, front_col + d * 3, 7, BONE[1])   # the hollow of the temple
-    s.stamp('head', 'back', 1, 2, '.c..c.\nc....c\n..cc..', {'c': BONE[2]})
-    s.stamp('head', 'top', 1, 2, 'c.c..c\n.c.cc.', {'c': BONE[2]})
-    s.box('jaw', 32, 0, 6, 2, 7, BONE, plain, seed=5, light=-0.05)
-    s.rect('jaw', 'top', 0, 0, 6, 7, cols('12060c', '2a0c16', '44121e'))
-    for x in range(6):
-        s.put('jaw', 'top', x, 6, BONE[5] if x % 2 else K); s.put('jaw', 'front', x, 0, BONE[5] if x % 2 else BONE[2])
-    spike = cols('5e586c', '8a8496', 'b6b0be', 'dcd6de', 'f6f2f4', 'fff6c8')
-    s.box('spike', 64, 0, 1, 6, 1, spike, plain, seed=7, edges=0)
+........
+........
+.kk..kk.
+kkk..kkk
+kkk..kkk
+........
+""", {'k': dark, 'n': dark, 'd': -0.25})
+    for x, y, v in ((1, 4, 0.80), (2, 4, 0.50), (6, 4, 0.80), (5, 4, 0.50)):
+        shine(s, eyes, 'skull', 'front', x, y, s.shade(COALS, v, x, y), night=0.85)
+    for face, col, fw in flanks(s, 'skull'):
+        s.put('skull', face, col(0), 4, dark)
+        for i, y, by in ((3, 4, -0.22), (4, 4, -0.22), (3, 5, -0.16), (4, 5, -0.22), (1, 5, 0.12), (2, 6, 0.12), (1, 6, 0.1), (5, 6, -0.18), (6, 6, -0.18)):
+            s.tone('skull', face, col(i), y, by)                                         # the temple, and the cheekbone under it
+    s.stamp('skull', 'back', 2, 3, 'c...\n.cc.\n...c', {'c': -0.18})
+    s.box('cheeks', *W['cheeks'], old, soft(3, 0.04), seed=5, light=0.04, contrast=0.8)
+    s.stamp('cheeks', 'front', 0, 0, """
+..nn..
+d.nn.d
+tktktk
+""", {'n': dark, 'd': -0.25, 't': old[5], 'k': old[1]})
+    for face, col, fw in flanks(s, 'cheeks'):
+        for i in range(fw):
+            s.put('cheeks', face, col(i), 2, (old[4] if i % 2 else old[1]) if i < 5 else s.shade(old, 0.2, i, 2))
+            s.tone('cheeks', face, col(i), 1, -0.12)
+    s.rect('cheeks', 'bottom', 0, 0, 6, 6, GUM, push=-0.05)
+    s.box('jaw', *W['jaw'], old, plain, seed=7, light=0.0, contrast=0.8)
+    for z in range(5):
+        for x in range(5):
+            s.put('jaw', 'top', x, z, old[4] if (x in (0, 4) or z == 4) and (x + z) % 2 == 0 else s.shade(GUM, 0.15 + z * 0.06, x, z))
+    for x in range(5):
+        s.put('jaw', 'front', x, 0, old[4] if x % 2 == 0 else old[1])
+    s.box('neck', *W['neck'], old, plain, seed=9, light=-0.14, contrast=0.8, edges=0)
+    for y in range(5):
+        s.band('neck', y, 1, old, push=0.08 if y % 2 else -0.24)
+    # the crown: a circlet of old gold, and in it five candles that have burned down unevenly
+    s.box('circlet', *W['circlet'], gold, plain, seed=11, light=0.0, edges=0.4)
+    s.clear('circlet', 'top'); s.clear('circlet', 'bottom')
+    for face, x, y, sx in s.each('circlet'):
+        if y == 1:
+            s.tone('circlet', face, x, y, -0.22)
+        elif sx % 4 == 1:
+            s.tone('circlet', face, x, y, 0.35)
+    for face, x in (('front', 4), ('right', 4), ('left', 4)):
+        s.put('circlet', face, x, 0, EMBER[3]); s.put('circlet', face, x, 1, EMBER[1])
+    for n in (4, 5, 6):
+        name = 'candle_%d' % n
+        s.box(name, *W[name], wax, plain, seed=13 + n, light=0.02, edges=0)
+        h = W[name][3]
+        for face, x, y, sx in s.each(name):
+            drip = int(_hash(sx, 2, n) * 3) + 1
+            v = 0.86 - y * 0.075 + (0.16 if y <= drip else 0.0) - (0.10 if y == drip + 1 else 0.0) - (0.08 if face in ('left', 'back') else 0.0)
+            s.put(name, face, x, y, s.shade(wax, v, x, y))
+        s.rect(name, 'top', 0, 0, 2, 2, [wax[4], wax[3]])
+        s.put(name, 'top', 0, 1, rgb('5a4630'))
+    s.box('flame', *W['flame'], COALS, plain, seed=17, edges=0)
     for face in ('right', 'front', 'left', 'back'):
-        for y in range(6):
-            s.put('spike', face, 0, y, s.shade(spike, 1.0 - y * 0.17, 0, y))
-        s.put('spike', face, 0, 5, GOLD[2])                                             # each is set in a band of old gold
-    # the mantle on its shoulders
-    s.box('mantle', 0, 18, 16, 5, 6, velvet, cloth(4, 0.12), seed=9, light=0.03)
-    s.band('mantle', 4, 1, GOLD, push=-0.12)
-    s.band('mantle', 0, 1, velvet, push=0.14)
-    s.stamp('mantle', 'front', 6, 1, """
+        for y, v in ((0, 0.62), (1, 0.86), (2, 1.0)):
+            shine(s, eyes, 'flame', face, 0, y, s.shade(COALS, v, 0, y), day=0.5, night=0.95)
+    shine(s, eyes, 'flame', 'top', 0, 0, s.shade(COALS, 0.6, 0, 0), night=0.9); shine(s, eyes, 'flame', 'bottom', 0, 0, s.shade(COALS, 0.9, 0, 0), night=0.9)
+    # two capes, one over the other, edged with gold; the upper is closed with a red stone
+    s.box('mantle', *W['mantle'], velvet, cloth(3.6, 0.10), seed=19, light=0.06)
+    for x in range(18):                                                                 # folds run out from the neck over the shoulders
+        for z in range(8):
+            d = abs(x - 8.5)
+            s.put('mantle', 'top', x, z, s.shade(velvet, 0.80 - d * 0.035 + (0.09 if int(d + z * 0.4) % 3 == 0 else 0.0) - (0.05 if z < 2 else 0.0), x, z))
+    s.band('mantle', 4, 1, gold, push=-0.02)
+    s.rect('mantle', 'bottom', 0, 0, 18, 8, lining)
+    s.stamp('mantle', 'front', 7, 1, """
 .gg.
-gRRg
-.gg.
-""", {'g': GOLD[3], 'R': EMBER[2]})                                                      # the clasp: a red stone
-    eyes.glow_from(s, 'mantle', 'front', 7, 2, 2, 1)
-    for face, x, y, sx in s.each('mantle'):
-        if y == 3 and sx % 4 == 2:
-            s.put('mantle', face, x, y, GOLD[2])
-    for x in range(16):
-        for z in range(6):
-            if (x + z) % 5 == 0:
-                s.tone('mantle', 'top', x, z, 0.12)
-    # under it the ribs, and nothing in them
-    s.box('chest', 0, 29, 10, 9, 5, NIGHT, plain, seed=11, light=-0.1)
-    for r in range(4):
-        y = 1 + r * 2
+gRrg
+gg.g
+""", {'g': gold[2], 'R': EMBER[3], 'r': EMBER[2]})
+    s.put('mantle', 'front', 9, 3, gold[1])
+    s.box('tier', *W['tier'], velvet, cloth(2.8, 0.10), seed=21, light=-0.04)
+    for face, x, y, sx in s.each('tier'):
+        if y == 2:
+            s.put('tier', face, x, y, s.shade(gold, 0.52, x, y))
+        elif y == 3:                                                                     # a fringe
+            s.put('tier', face, x, y, s.shade(gold, 0.36, x, y) if sx % 2 == 0 else (0, 0, 0, 0))
+    s.clear('tier', 'bottom')
+    # ribs, and in them a coal where a heart was
+    s.box('cage', *W['cage'], old, plain, seed=23, light=0.0, contrast=0.8, edges=0)
+    for r in range(5):
+        y = r * 2
         for face in ('right', 'front', 'left', 'back'):
-            fw = s.faces('chest')[face][2]
+            fw = s.faces('cage')[face][2]
             for x in range(fw):
-                if face in ('front', 'back') and x in (4, 5):
-                    continue
-                s.put('chest', face, x, y, BONE[4] if face == 'front' else BONE[3] if face != 'back' else BONE[2])
-                s.put('chest', face, x, y + 1, mix(NIGHT[1], BONE[0], 0.4))
-    for y in range(9):
-        s.put('chest', 'front', 4, y, BONE[3]); s.put('chest', 'front', 5, y, BONE[5])
-        s.put('chest', 'back', 4, y, BONE[2] if y % 2 else BONE[4]); s.put('chest', 'back', 5, y, BONE[2] if y % 2 else BONE[3])
-    s.stamp('chest', 'front', 4, 3, 'RR\nRR', {'R': EMBER[2]})                         # where a heart was, a coal
-    s.put('chest', 'front', 4, 3, EMBER[4])
-    eyes.glow_from(s, 'chest', 'front', 4, 3, 2, 2)
-    s.box('spine', 30, 29, 3, 8, 3, BONE, plain, seed=13, light=-0.05)
-    for y in range(8):
-        s.band('spine', y, 1, BONE, push=0.1 if y % 2 == 0 else -0.25)
-    # the tatters that hang from it
-    for name, u, seed in (('tail_back', 44, 15), ('tail_front', 54, 17)):
-        s.box(name, u, 18, 4, 16, 1, velvet, cloth(2.5, 0.14), seed=seed, light=-0.04 if 'front' in name else 0.0)
-        for face in ('front', 'back'):
-            fx, fy, fw, fh = s.faces(name)[face]
+                mid = face in ('front', 'back') and x in (4, 5)
+                short = r == 4 and face == 'front' and 2 < x < 7                          # the lowest ribs do not meet
+                v = (0.80 if face == 'front' else 0.62 if face != 'back' else 0.44) - r * 0.05 - (0.12 if face == 'front' and x in (0, 9) else 0.0)
+                s.put('cage', face, x, y, (0, 0, 0, 0) if short and not mid else s.shade(old, v, x, y))
+                s.put('cage', face, x, y + 1, s.shade(old, v - 0.10, x, y) if mid and r < 4 else (0, 0, 0, 0))
+    s.clear('cage', 'bottom')
+    s.rect('cage', 'top', 0, 0, 10, 6, lining)
+    s.box('heart', *W['heart'], COALS, plain, seed=25)
+    for face in ('right', 'front', 'left', 'back', 'top', 'bottom'):
+        fx, fy, fw, fh = s.faces('heart')[face]
+        for y in range(fh):
             for x in range(fw):
-                n = 1 + int(_hash(x, 5, seed) * 6)
-                for k in range(n):
-                    c = s.px[fx + x, fy + fh - 1 - k]
-                    s.px[fx + x, fy + fh - 1 - k] = (0, 0, 0, 0) if k < n - 2 else (c[0], c[1], c[2], 120 if k == n - 2 else 200)
-            for y in range(fh):
-                for x in range(fw):
-                    c = s.px[fx + x, fy + y]
-                    if c[3]:
-                        s.px[fx + x, fy + y] = mix(c, (7, 5, 12, c[3]), y / fh * 0.5)        # darker toward the ends
-            s.put(name, face, 1, 0, GOLD[2]); s.put(name, face, 2, 0, GOLD[1])
-    # arms: an upper arm in a sleeve of the mantle, a forearm of bare bone, three claws
-    s.box('upper', 0, 43, 3, 14, 3, BONE, plain, seed=19, light=-0.06)
-    s.band('upper', 0, 4, velvet); s.band('upper', 4, 1, GOLD, push=-0.15)
-    for face in ('right', 'front', 'left', 'back'):
-        for y in range(5, 14):
-            s.tone('upper', face, 1, y, 0.14)
-            s.tone('upper', face, 0, y, -0.1)
-        for x in range(3):
-            s.tone('upper', face, x, 13, 0.2); s.tone('upper', face, x, 5, -0.2)
-    s.box('fore', 12, 43, 2, 13, 2, BONE, plain, seed=21)
-    for face in ('right', 'front', 'left', 'back'):
-        for y in (0, 12):
-            for x in range(2):
-                s.tone('fore', face, x, y, 0.25)                                         # the knobs of the joints
-        for y in range(2, 11):
-            s.tone('fore', face, 1, y, -0.18)                                            # two bones side by side
-    _claw(s, 'claw', 20, 43, 4)
-    s.box('small', 28, 43, 2, 9, 2, BONE, plain, seed=23, light=-0.12)
-    s.band('small', 7, 2, BONE, push=0.2)
-    for face in ('right', 'front', 'left', 'back'):
-        s.put('small', face, 0, 8, K)
+                shine(s, eyes, 'heart', face, x, y, s.shade(COALS, max(0.15, min(1.0, 0.85 - 0.18 * (abs(x - (fw - 1) / 2) + abs(y - (fh - 1) / 2)) + (_hash(x, y, 27) - 0.5) * 0.3)), x, y))
+    # the backbone goes on where there is nothing else of it: every second bone of it stands out on both sides
+    for name in ('spine', 'spine_end'):
+        s.box(name, *W[name], old, plain, seed=29, light=-0.05, contrast=0.8, edges=0)
+        w, h = W[name][2], W[name][3]
+        for face, x, y, sx in s.each(name):
+            wide = y % 2 == 0
+            c = s.shade(old, 0.72 - y * 0.035 - (0.0 if name == 'spine' else 0.18) - (0.0 if wide else 0.18) - (0.12 if face == 'back' else 0.0), x, y)
+            s.put(name, face, x, y, c if wide or w == 2 or x == 1 else (0, 0, 0, 0))
+    # the shroud: one great cloth, gold along its sides, a crescent worked in the middle of its back; below it is torn to tongues
+    s.box('shroud', *W['shroud'], velvet, cloth(3.0, 0.11), seed=31, light=0.03)
+    for y in range(14):
+        for x in range(18):
+            s.put('shroud', 'front', x, y, s.shade(lining, 0.62 - y * 0.02 + (0.14 if (x + 1) % 4 == 0 else 0.0), x, y))
+    crescent = """
+..gg....
+.gG.....
+gG...l..
+gG..lGl.
+gG...l..
+gGg....g
+.gGg..gg
+..gGGgg.
+...ggg..
+""".strip().split()
+    for y, row in enumerate(crescent):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                s.put('shroud', 'back', 5 + x, 2 + y, {'g': gold[1], 'G': gold[2], 'l': gold[3]}[ch])
+    for name, w in (('tail_5', 5), ('tail_4', 4)):
+        s.box(name, *W[name], velvet, cloth(3.0, 0.11), seed=33, light=-0.04)
+        for y in range(16):
+            for x in range(w):
+                s.put(name, 'front', x, y, s.shade(lining, 0.36 - y * 0.015 + (0.14 if (x + 1) % 4 == 0 else 0.0), x, y))
+                c = s.get(name, 'back', x, y)
+                s.put(name, 'back', x, y, mix(c, (11, 7, 20, 255), y / 16 * 0.35))
+        if w == 5:                                                                        # the gold of the edge runs on down the outer ones, and wears away
+            for y in range(9):
+                s.put(name, 'back', 4, y, s.shade(gold, 0.26 - y * 0.02, 4, y) if y < 6 or y % 2 else velvet[2])
+        torn(s, name, 35 + w, deep=6, rim=velvet[3])
+    for y in range(14):
+        for x in (0, 17):
+            s.put('shroud', 'back', x, y, s.shade(gold, 0.42 - y * 0.012, x, y))
+        s.put('shroud', 'right', 0, y, velvet[1]); s.put('shroud', 'left', 0, y, velvet[1])
+    s.rect('shroud', 'back', 1, 0, 16, 1, velvet, push=0.18)
+    # the two bands in front
+    s.box('stole', *W['stole'], velvet, cloth(2.4, 0.06), seed=37, light=0.05)
+    for face in ('front', 'back'):
+        for y in range(17):
+            for x in (0, 3):
+                s.put('stole', face, x, y, s.shade(gold, (0.55 if face == 'front' else 0.3) - y * 0.015, x, y))
+        for y in (3, 8):
+            s.stamp('stole', face, 1, y, 'Gg\ngG', {'G': gold[3], 'g': gold[1]})
+    torn(s, 'stole', 39, deep=5, rim=velvet[4])
+    # the long arms: a wide sleeve, the bone of the arm, a knob of an elbow, two bones side by side, a hand that is all claws
+    s.box('sleeve', *W['sleeve'], velvet, cloth(2.6, 0.10), seed=41, light=0.04)
+    s.band('sleeve', 8, 1, gold, push=-0.04)
+    s.band('sleeve', 9, 1, velvet, push=-0.20)
+    s.rect('sleeve', 'bottom', 0, 0, 5, 5, lining, push=-0.1)
+    s.box('upper', *W['upper'], old, plain, seed=43, light=-0.04, contrast=0.8, edges=0)
+    s.box('elbow', *W['elbow'], old, plain, seed=45, light=0.06, contrast=0.8)
+    s.box('fore', *W['fore'], old, plain, seed=47, light=0.0, contrast=0.8, edges=0)
+    for face in ('front', 'back'):
+        for y in range(11):
+            s.put('fore', face, 0, y, s.shade(old, 0.74 - y * 0.02 - (0.12 if face == 'back' else 0.0), 0, y))
+            s.put('fore', face, 2, y, s.shade(old, 0.56 - y * 0.02 - (0.12 if face == 'back' else 0.0), 2, y))
+            s.put('fore', face, 1, y, (0, 0, 0, 0) if 1 <= y <= 9 else s.shade(old, 0.5, 1, y))
+    s.box('palm', *W['palm'], old, plain, seed=49, light=0.02, contrast=0.8)
+    for name in ('claw', 'thumb'):
+        s.box(name, *W[name], old, plain, seed=51, edges=0)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for y in range(h):
+                v = 0.70 if y == 0 else 0.60 if y == 1 else 0.68 if y == 2 else 0.46
+                s.put(name, face, 0, y, s.shade(old, v - (0.10 if face in ('left', 'back') else 0.0), 0, y) if y < h - 2 else rgb('4a4058') if y == h - 2 else rgb('1a1324'))
+        s.put(name, 'bottom', 0, 0, rgb('1a1324'))
+    # the small ones, folded
+    for name in ('small', 'small_fore', 'small_hand'):
+        s.box(name, *W[name], old, plain, seed=53, light=-0.06, contrast=0.8, edges=0)
+    for face, x, y, sx in s.each('small_fore'):
+        s.tone('small_fore', face, x, y, 0.08 if sx % 2 == 0 else -0.14)
+    for face in ('front', 'back'):
+        s.tone('small_hand', face, 1, 1, -0.3); s.tone('small_hand', face, 1, 2, -0.3)
     s.save('entity/night_terror.png'); eyes.save('entity/night_terror_eyes.png')
     # the shadow: the same shape with the light taken out of it
-    sh = Skin(128, 64)
-    for y in range(64):
+    sh = Skin(128, 128)
+    for y in range(128):
         for x in range(128):
             r, g, b, a = s.px[x, y]
             if a:
@@ -906,239 +1106,451 @@ gRRg
     sh.save('entity/terror_shadow.png')
 
 # ------------------------------------------------------------------ the wandering nightmare, and the great one
-HIDE = cols('08060e', '110c1c', '1c1430', '2a1c42', '3c2656', '54346e')
+WANDERER = dict(chest=(0, 0, 10, 10, 12), horn=(0, 0, 3, 7, 3), tail=(32, 0, 4, 4, 6), fang=(32, 0, 1, 3, 1), core=(44, 0, 8, 8, 10), tusk=(46, 0, 1, 2, 1),
+    plate_7=(70, 0, 1, 7, 3), claws=(75, 0, 3, 1, 2), thigh_hind=(80, 0, 3, 10, 5), haunch=(96, 0, 8, 8, 6), neck=(88, 14, 5, 6, 8), plate_5=(106, 14, 1, 5, 3),
+    thigh_front=(114, 14, 3, 10, 4), plate_4=(84, 15, 1, 4, 3), loin=(37, 18, 7, 6, 7), ear=(58, 18, 2, 2, 5), hump=(65, 21, 6, 3, 7), skull=(0, 22, 7, 6, 6),
+    paw=(20, 22, 3, 2, 3), thigh_mid=(26, 28, 3, 7, 3), shin=(91, 28, 2, 8, 2), jaw=(99, 28, 3, 2, 7), horn_tip=(119, 28, 2, 7, 2), snout=(38, 31, 4, 3, 6),
+    tail_mid=(58, 31, 3, 3, 6), plate_6=(76, 31, 1, 6, 3), tail_tip=(0, 34, 2, 2, 6), shin_mid=(16, 34, 2, 6, 2), teeth=(96, 37, 4, 1, 3))
 
-def _wanderer():
-    s, eyes = Skin(64, 64), Skin(64, 64)
-    s.box('body', 0, 0, 10, 8, 18, HIDE, stone(4, 0.10), seed=3)
-    # plates of horn lie along its back like roof tiles; the trough of the spine between them
-    for z in range(18):
-        for x in range(10):
-            edge = (z % 4 == 3)
-            v = 0.62 - abs(x - 4.5) * 0.05 + (0.12 if z % 4 == 0 else 0.0) - (0.3 if edge else 0.0)
-            s.put('body', 'top', x, z, s.shade(HIDE, v, x, z))
-            if x in (4, 5):
-                s.put('body', 'top', x, z, HIDE[0] if z % 4 else HIDE[1])
-    for face in ('right', 'left'):
-        for x in range(18):
-            # the plates hang a little way over the flank
-            for y in range(2):
-                if not (y == 1 and x % 4 == 3):
-                    s.put('body', face, x, y, s.shade(HIDE, 0.6 - y * 0.12 - (0.2 if x % 4 == 3 else 0), x, y))
-            if x % 3 == 1 and 3 <= x <= 14:
-                for y in range(3, 7):
-                    s.put('body', face, x, y, s.shade(BONE, 0.42 - (y - 3) * 0.08, x, y))       # ribs under the hide
-            s.put('body', face, x, 7, mix(HIDE[1], EMBER[2], 0.25 + 0.35 * _smooth(x, 0, 5, 3)))  # the belly burns low
-    for z in range(18):
-        for x in range(10):
-            heat = _smooth(x, z, 7, 3)
-            c = s.shade(EMBER, 0.1 + heat * 0.75, x, z) if heat > 0.45 else HIDE[1]
-            s.put('body', 'bottom', x, z, c)
-            if heat > 0.6:
-                fx, fy, fw, fh = s.faces('body')['bottom']
-                eyes.px[fx + x, fy + z] = (c[0], c[1], c[2], 170)
-    s.rect('body', 'back', 0, 0, 10, 8, HIDE, push=-0.08)
-    s.box('plate', 0, 54, 1, 4, 4, cols('2a1c42', '4a3a68', '7a6c94', 'aaa0bc'), plain, seed=5, edges=0.5)
-    for face in ('right', 'left'):
-        for x in range(4):
-            for y in range(4):
-                s.put('plate', face, x, y, s.shade(cols('2a1c42', '4a3a68', '7a6c94', 'aaa0bc', 'd8d0e0'), 0.9 - y * 0.22 - abs(x - 1.5) * 0.12, x, y))
-        s.put('plate', face, 0, 0, (0, 0, 0, 0)); s.put('plate', face, 3, 0, (0, 0, 0, 0)); s.put('plate', face, 0, 1, (0, 0, 0, 0))   # each comes to a point
-    # the head: a wedge, four eyes, the teeth of the upper jaw along its lower edge and round the corners
-    s.box('head', 0, 26, 8, 6, 7, HIDE, stone(3, 0.09), seed=7, light=0.03)
-    s.stamp('head', 'front', 0, 0, """
-........
-dRR..RRd
-dRr..rRd
-r..nn..r
-........
-tktkktkt
-""", {'R': EMBER[3], 'r': EMBER[2], 'd': -0.35, 'n': K, 't': BONE[5], 'k': K})
-    s.put('head', 'front', 1, 1, EMBER[4]); s.put('head', 'front', 6, 1, EMBER[4])
-    for (x, y) in ((1, 1), (2, 1), (1, 2), (2, 2), (5, 1), (6, 1), (5, 2), (6, 2), (0, 3), (7, 3)):
-        eyes.glow_from(s, 'head', 'front', x, y)
-    for face, fc in (('right', 6), ('left', 0)):
-        d = -1 if face == 'right' else 1
-        s.put('head', face, fc, 3, EMBER[2]); eyes.glow_from(s, 'head', face, fc, 3)     # the lower pair of eyes sits on the corners
-        for x in range(7):
-            s.put('head', face, x, 5, BONE[4] if (x + (0 if face == 'left' else 1)) % 2 == 0 else K)
-        s.stamp('head', face, 2 if face == 'right' else 1, 1, 'll..\n..ll', {'l': 0.14}, flip=(face == 'right'))   # a ridge of the brow
+def _wanderer(old=False):
+    s, glow = Skin(128, 64), Skin(128, 64)
+    W = WANDERER
+    hide = HIDE if not old else cols('06050c', '0e0a1a', '17112a', '221839', '31224c', '463264')
+    coals = COALS if not old else cols('22062e', '56105a', 'a02a86', 'ee5a86', 'ffa88c', 'fff0d2')
+    horn = HORN if not old else cols('140f24', '2c2440', '564c68', '8f8698', 'c9c0c6', 'f2ece6')
+    pelt = fur(4, 0.06)
+    # the fire inside, seen between the ribs: low and red at the top, hottest where it lies on the breastbone
+    s.box('core', *W['core'], coals, plain, seed=3)
+    for face in ('right', 'front', 'left', 'back', 'top', 'bottom'):
+        fx, fy, fw, fh = s.faces('core')[face]
+        for y in range(fh):
+            for x in range(fw):
+                v = 0.18 + y / (fh - 1) * 0.62 + (_smooth(s.strip_x('core', face, x), y, 5, 2.6) - 0.5) * 0.45 if face not in ('top', 'bottom') else 0.2 if face == 'top' else 0.85
+                shine(s, glow, 'core', face, x, y, s.shade(coals, max(0.05, min(1.0, v)), x, y))
+    # the chest: a cage. From the front: hide, a rib, the fire, a rib, the fire, a rib
+    s.box('chest', *W['chest'], hide, pelt, seed=5, light=-0.02)
+    cage = """
+hhhhhhhhhhhh
+hhhhhhhhhhhh
+hhhRhhRhhRhh
+hhhR..R..R.h
+hhhR..R..R.h
+hhhR..R..R.h
+hhhR..R..R.h
+hhhR..R..Rhh
+hhhhR.hR.hhh
+hhhhhhhhhhhh
+""".strip().split()
+    for face, col, fw in flanks(s, 'chest'):
+        for y, row in enumerate(cage):
+            for i, ch in enumerate(row):
+                if ch == 'R':
+                    s.put('chest', face, col(i), y, s.shade(BONE, 0.74 - (y - 2) * 0.07, i, y))
+                elif ch == '.':
+                    s.put('chest', face, col(i), y, (0, 0, 0, 0))
+                elif 2 <= y <= 8 and any(0 <= i + d < 12 and row[i + d] == '.' for d in (-1, 1)):
+                    s.tone('chest', face, col(i), y, -0.3)
+    for y in range(4, 10):                                                              # the breastbone, and the light that comes up over it
+        for x in (4, 5):
+            s.put('chest', 'front', x, y, s.shade(BONE, 0.45 - (y - 4) * 0.05, x, y))
+    for z in range(1, 11):
+        for x in (2, 3, 6, 7):
+            if z % 3:
+                shine(s, glow, 'chest', 'bottom', x, z, s.shade(coals, 0.35 + 0.25 * _smooth(x, z, 9, 2), x, z), night=0.6)
+        s.put('chest', 'bottom', 4, z, s.shade(BONE, 0.3, 4, z)); s.put('chest', 'bottom', 5, z, s.shade(BONE, 0.25, 5, z))
+    s.box('hump', *W['hump'], hide, pelt, seed=7, light=0.05)
+    s.box('neck', *W['neck'], hide, pelt, seed=9, light=0.01)
+    s.box('loin', *W['loin'], hide, pelt, seed=11, light=-0.03)
+    s.box('haunch', *W['haunch'], hide, pelt, seed=13, light=0.02)
+    # the head: a brow over burning eyes, that slant down to the snout; a smaller pair behind them at the temples
+    s.box('skull', *W['skull'], hide, pelt, seed=15, light=0.05)
+    s.stamp('skull', 'front', 0, 0, """
+lldddll
+.......
+d.....d
+ddddddd
+ddddddd
+ddddddd
+""", {'l': 0.10, 'd': -0.25})
+    for x, y, v in ((0, 1, 1.0), (1, 1, 0.82), (1, 2, 0.95), (2, 2, 0.7), (6, 1, 1.0), (5, 1, 0.82), (5, 2, 0.95), (4, 2, 0.7)):
+        shine(s, glow, 'skull', 'front', x, y, s.shade(coals, v, x, y), day=0.45, night=0.85)
+    for face, col, fw in flanks(s, 'skull'):
+        shine(s, glow, 'skull', face, col(0), 1, s.shade(coals, 0.9, 0, 1), day=0.45, night=0.85)
+        s.tone('skull', face, col(0), 0, 0.12); s.tone('skull', face, col(1), 0, 0.12); s.tone('skull', face, col(1), 1, -0.25)
+        shine(s, glow, 'skull', face, col(3), 2, s.shade(coals, 0.72, 0, 1), day=0.45, night=0.8)
+        for d in ((2, 2), (4, 2), (3, 3), (3, 1)):
+            s.tone('skull', face, col(d[0]), d[1], -0.2)
+    s.box('snout', *W['snout'], hide, pelt, seed=17, light=0.02)
+    for x in (1, 2):
+        for z in range(6):
+            s.tone('snout', 'top', x, z, 0.10)                                           # the bridge of the nose
+    s.put('snout', 'front', 0, 0, K); s.put('snout', 'front', 3, 0, K)
+    for face, col, fw in flanks(s, 'snout'):
+        for i in range(fw):
+            s.put('snout', face, col(i), 2, s.shade(GUM, 0.75 - i * 0.07, i, 2))         # the lip is drawn back from the gum
+    s.stamp('snout', 'front', 0, 2, 'gtgt', {'g': GUM[1], 't': BONE[4]})
+    s.rect('snout', 'bottom', 0, 0, 4, 6, GUM, push=0.1)
+    s.box('teeth', *W['teeth'], BONE, plain, seed=19, edges=0)
+    s.clear('teeth')
+    for face, col, fw in flanks(s, 'teeth'):
+        for i in (0, 2):
+            s.put('teeth', face, col(i), 0, BONE[5] if i == 0 else BONE[4])
+    for name in ('fang', 'tusk'):
+        s.box(name, *W[name], BONE, plain, seed=21, edges=0)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for y in range(h):
+                root = y if name == 'fang' else h - 1 - y
+                s.put(name, face, 0, y, BONE[3] if root == 0 else BONE[5] if root == h - 1 else BONE[4])
+        s.put(name, 'bottom' if name == 'fang' else 'top', 0, 0, BONE[5])
+    s.box('jaw', *W['jaw'], hide, pelt, seed=23, light=-0.04)
     for z in range(7):
-        s.put('head', 'top', 3, z, HIDE[0]); s.put('head', 'top', 4, z, HIDE[1])
-        s.tone('head', 'top', 1, z, 0.1); s.tone('head', 'top', 6, z, 0.1)
-    s.rect('head', 'bottom', 0, 0, 8, 7, cols('1a0408', '3a0a14', '6a1420', '9a2430'))
-    s.box('jaw', 30, 26, 7, 2, 6, HIDE, stone(3, 0.08), seed=9, light=-0.06)
-    for z in range(6):
-        for x in range(7):
-            edge = x in (0, 6) or z == 5
-            s.put('jaw', 'top', x, z, (BONE[5] if (x + z) % 2 == 0 else cols('2a0a12')[0]) if edge else s.shade(cols('3a0a14', '6a1420', '9a2430', 'c84a4a'), 0.3 + z * 0.1, x, z))
-    for x in range(7):
-        s.put('jaw', 'front', x, 0, BONE[5] if x % 2 == 1 else K)
-    # legs: three joints, the lowest of bare horn ending in two claws
-    s.box('leg', 0, 40, 3, 10, 3, HIDE, stone(3, 0.08), seed=11)
-    s.band('leg', 0, 1, HIDE, push=0.15); s.band('leg', 4, 1, HIDE, push=-0.25); s.band('leg', 5, 1, HIDE, push=0.12)
-    s.band('leg', 8, 2, BONE, push=-0.08)
-    for face in ('right', 'front', 'left', 'back'):
-        s.put('leg', face, 1, 8, HIDE[1]); s.put('leg', face, 1, 9, HIDE[0])
-        s.tone('leg', face, 0, 9, 0.2); s.tone('leg', face, 2, 9, 0.2)
-    s.box('tail', 12, 40, 3, 3, 10, HIDE, stone(3, 0.08), seed=13)
-    s.box('tail_tip', 38, 40, 2, 2, 8, HIDE, stone(3, 0.08), seed=15, light=-0.04)
-    for name, n in (('tail', 10), ('tail_tip', 8)):
-        w = s.boxes[name][2]
-        for z in range(n):
-            ring = z % 3 == 2
-            for x in range(w):
-                if ring:
-                    s.tone(name, 'top', x, z, -0.3); s.tone(name, 'bottom', x, z, -0.3)
-            for face in ('right', 'left'):
-                for y in range(s.boxes[name][3]):
-                    if ring:
-                        s.tone(name, face, z, y, -0.3)
-    # the barb at the end of the tail glows like the belly
-    for face in ('top', 'bottom', 'right', 'left'):
-        fx, fy, fw, fh = s.faces('tail_tip')[face]
-        cells = [(x, z) for x in range(fw) for z in range(fh)]
-        for (x, z) in cells:
-            along = z if face in ('top', 'bottom') else (x if face == 'left' else fw - 1 - x)
-            far = along <= 1 if face in ('top',) else along >= (fh - 2 if face == 'bottom' else fw - 2)
-            if face == 'top':
-                far = z <= 1
-            elif face == 'bottom':
-                far = z <= 1
-            if far:
-                s.px[fx + x, fy + z] = EMBER[3] if (x + z) % 2 == 0 else EMBER[2]
-                eyes.px[fx + x, fy + z] = s.px[fx + x, fy + z]
-    s.rect('tail_tip', 'back', 0, 0, 2, 2, EMBER[4]); eyes.glow_from(s, 'tail_tip', 'back', 0, 0, 2, 2)
-    return s, eyes
+        for x in range(3):
+            s.put('jaw', 'top', x, z, s.shade(GUM, 0.55 + z * 0.05 + (0.25 if x == 1 and z > 1 else 0), x, z))
+    for face in ('right', 'left', 'front'):
+        for x in range(s.faces('jaw')[face][2]):
+            s.put('jaw', face, x, 0, s.shade(GUM, 0.30, x, 0))
+    s.box('ear', *W['ear'], horn, plain, seed=25, edges=0)
+    for face, col, fw in flanks(s, 'ear'):
+        for i in range(fw):
+            for y in range(2):
+                s.put('ear', face, col(i), y, s.shade(horn, 0.15 + i * 0.2 - y * 0.12, i, y))
+    for z in range(5):
+        for x in range(2):
+            s.put('ear', 'top', x, 4 - z, s.shade(horn, 0.25 + z * 0.2, x, z)); s.put('ear', 'bottom', x, 4 - z, s.shade(horn, 0.05 + z * 0.12, x, z))
+    s.rect('ear', 'back', 0, 0, 2, 2, [horn[4], horn[5]])
+    # what grows on its back
+    for name in ('plate_7', 'plate_6', 'plate_5', 'plate_4'):
+        s.box(name, *W[name], horn, plain, seed=27, edges=0)
+        thorn(s, name, horn, light=0.0 if name != 'plate_4' else -0.08)
+    for name in ('horn', 'horn_tip'):
+        s.box(name, *W[name], horn, plain, seed=29, edges=0)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            fw = s.faces(name)[face][2]
+            for y in range(h):
+                for x in range(fw):
+                    v = (0.52 if name == 'horn' else 1.0) - y / (h - 1) * (0.42 if name == 'horn' else 0.45) - (0.12 if y % 3 == 1 and name == 'horn' else 0.0) + (0.10 if x == 0 else -0.05 if x == fw - 1 else 0.02)
+                    s.put(name, face, x, y, s.shade(horn, v, x, y))
+        s.rect(name, 'top', 0, 0, W[name][2], W[name][4], [horn[4], horn[5]] if name == 'horn_tip' else horn)
+    # the tail: it thins out link by link, and its end is a coal
+    for name, light in (('tail', 0.0), ('tail_mid', -0.02), ('tail_tip', -0.04)):
+        s.box(name, *W[name], hide, pelt, seed=31, light=light)
+        w, h, d = W[name][2:]
+        for face, col, fw in flanks(s, name):
+            for i in range(2, fw, 3):
+                for y in range(h):
+                    s.tone(name, face, col(i), y, -0.18)
+        for z in range(d):
+            if (d - 1 - z) % 3 == 2:
+                for x in range(w):
+                    s.tone(name, 'top', x, z, -0.18); s.tone(name, 'bottom', x, z, -0.18)
+    for i, v in ((3, 0.35), (4, 0.62), (5, 0.9)):
+        for face, col, fw in flanks(s, 'tail_tip'):
+            for y in range(2):
+                shine(s, glow, 'tail_tip', face, col(i), y, s.shade(coals, v - y * 0.08, i, y))
+        for x in range(2):
+            shine(s, glow, 'tail_tip', 'top', x, 5 - i, s.shade(coals, v + 0.05, x, i)); shine(s, glow, 'tail_tip', 'bottom', x, 5 - i, s.shade(coals, v - 0.1, x, i))
+    for x in range(2):
+        for y in range(2):
+            shine(s, glow, 'tail_tip', 'back', x, y, s.shade(coals, 1.0, x, y))
+    # legs: hide on the thigh, bare horn below the knee, two long claws
+    for name, light in (('thigh_front', 0.07), ('thigh_mid', -0.02), ('thigh_hind', 0.07)):
+        s.box(name, *W[name], hide, pelt, seed=33 + len(name), light=light)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for x in range(s.faces(name)[face][2]):
+                s.put(name, face, x, h - 1, s.shade(horn, 0.18 if face != 'back' else 0.08, x, h))   # the hide ends unevenly over the knee
+                if _hash(s.strip_x(name, face, x), 3, 41) < 0.4:
+                    s.put(name, face, x, h - 2, s.shade(horn, 0.12, x, h))
+    for name in ('shin', 'shin_mid'):
+        s.box(name, *W[name], horn, plain, seed=43, light=-0.18, contrast=0.8)
+        h = W[name][3]
+        for face in ('right', 'front', 'left', 'back'):
+            for y in range(h):
+                for x in range(2):
+                    s.put(name, face, x, y, s.shade(horn, 0.42 - y * 0.035 - x * 0.09 + (0.14 if y in (1, h - 1) else 0.0) - (0.08 if face == 'back' else 0.0), x, y))
+    s.box('paw', *W['paw'], horn, plain, seed=45, light=-0.16, contrast=0.8, edges=0.4)
+    for y in range(2):
+        s.tone('paw', 'front', 1, y, -0.4)
+    s.box('claws', *W['claws'], BONE, plain, seed=47, edges=0)
+    for face in ('top', 'bottom'):
+        for z in range(2):
+            for x in (0, 2):
+                s.put('claws', face, x, z, BONE[5 if z == 1 else 3] if face == 'top' else BONE[2])
+            s.put('claws', face, 1, z, (0, 0, 0, 0))
+    for x, c in ((0, BONE[5]), (1, (0, 0, 0, 0)), (2, BONE[4])):
+        s.put('claws', 'front', x, 0, c)
+    for face, col, fw in flanks(s, 'claws'):
+        s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
+    return s, glow
 
 @creature
 def wandering_nightmare():
     s, eyes = _wanderer()
     s.save('entity/wandering_nightmare.png'); eyes.save('entity/wandering_nightmare_eyes.png')
-    # the great one: the same beast grown old, its hide darker and split by cracks with a violet fire in them, its eyes white-hot
-    g, glow = Skin(64, 64), Skin(64, 64)
-    fire = cols('5a0f6e', 'b02a8a', 'ff5a6a', 'ffd9a0')
-    for y in range(64):
-        for x in range(64):
-            c = s.px[x, y]
-            if not c[3]:
-                continue
-            c = mix(c, (10, 6, 18, c[3]), 0.35)
-            ridge = abs(_smooth(x, y, 977, 7) - 0.5)
-            wide = _smooth(x, y, 978, 12) > 0.32
-            if ridge < 0.03 and wide:
-                c = g.shade(fire, 0.35 + 0.65 * (1 - ridge / 0.03), x, y, dither=False)
-                glow.px[x, y] = c
-            elif ridge < 0.065 and wide:
-                c = mix(c, rgb('3a0a3e'), 0.6)
-            e = eyes.px[x, y]
-            if e[3]:
-                c = mix(e, rgb('fff0d0'), 0.6)
-                glow.px[x, y] = c
-            g.px[x, y] = c
-    g.save('entity/great_nightmare.png'); glow.save('entity/great_nightmare_eyes.png')
+    # the great one: the same beast grown old, its hide darker, the fire in it gone from red to violet and white
+    s, eyes = _wanderer(old=True)
+    s.save('entity/great_nightmare.png'); eyes.save('entity/great_nightmare_eyes.png')
 
 # ------------------------------------------------------------------ the Eater of dreams
+EATER = dict(belly=(0, 0, 22, 19, 20), crystal_11=(0, 0, 4, 11, 4), point_1=(0, 0, 1, 2, 1), point_2=(12, 0, 2, 2, 2), tail_tip=(64, 0, 6, 5, 9), tusk=(64, 0, 2, 7, 2),
+    girth=(84, 0, 24, 13, 15), side_lid=(85, 0, 1, 2, 6), crystal_9=(147, 0, 3, 9, 3), crystal_7=(159, 0, 3, 7, 3), core=(162, 0, 8, 11, 12),
+    splinter_6=(190, 0, 2, 6, 2), wall=(202, 0, 21, 18, 1), splinter_5=(246, 0, 2, 5, 2), moon=(246, 7, 2, 3, 3), lid=(190, 8, 4, 3, 1), headboard=(246, 13, 3, 4, 1),
+    ridge=(64, 14, 2, 1, 5), claws=(0, 15, 7, 2, 2), pouch=(200, 19, 15, 5, 13), jaw=(145, 23, 19, 5, 17), head=(84, 28, 20, 10, 10), roof=(134, 28, 4, 2, 5),
+    house=(148, 31, 3, 3, 4), tail=(209, 37, 12, 10, 8), thigh=(0, 39, 5, 10, 7), bed=(17, 39, 3, 2, 5), floor=(24, 39, 21, 1, 15), tongue=(130, 45, 8, 2, 14),
+    tail_mid=(174, 46, 9, 7, 9), side_teeth=(83, 48, 1, 3, 13), low_teeth=(98, 48, 11, 2, 1), low_side=(111, 49, 1, 2, 12), muzzle=(15, 55, 18, 6, 9),
+    fangs=(60, 55, 17, 4, 1), foot=(201, 55, 7, 4, 9), brow=(225, 60, 6, 4, 8), plate_b=(129, 62, 19, 3, 8), plate_a=(61, 64, 16, 3, 8), nose=(178, 68, 12, 3, 5))
+
 @creature
 def dream_eater():
-    s, glow = Skin(128, 128), Skin(128, 128)
-    hide = cols('09061a', '120c2a', '1d143e', '2b1c56', '3d286e', '553a8c')
-    dream = cols('7a4a1e', 'c8822e', 'ffc24a', 'ffe89a', 'ffffff')
+    s, glow = Skin(256, 128), Skin(256, 128)
+    W = EATER
+    hide = cols('0b0720', '150e30', '221848', '322262', '473080', '64489e')
+    skin = cols('1c1030', '32194a', '512a68', '774488', 'a066a4', 'c88cbc')               # where it is stretched thin
+    plate = cols('16102a', '2b2244', '4a4064', '736988', 'a198aa', 'd2c9ce')
     maw = cols('14040a', '300814', '5a1020', '8c1c2c', 'c0383a')
-    def veins(name, seed, faces, thresh=0.035):
-        # what it has eaten shines through the hide in branching seams, thickest low on the belly
-        for face in faces:
-            fx, fy, fw, fh = s.faces(name)[face]
+    tongue = cols('5a1424', '8c2436', 'c04450', 'e47a74')
+    tooth = cols('6e5c44', 'a8946c', 'dccfa4', 'f4ebcb', 'fffbe8')
+    dream = cols('38145c', '7a2e80', 'c8568a', 'f79a62', 'ffd47c', 'fff6d4')
+    crystal = cols('8a4a1a', 'c8822a', 'f2b544', 'ffdc7a', 'fff5c4')
+    pelt = plates(6, 0.05)
+
+    def oval(i, y, ic, yc, r):
+        return ((i - ic) / r) ** 2 + ((y - yc) / r) ** 2
+    # the belly and the girth of it. In either flank the hide is gone from a round window: the hole in the outer skin is wider than the one in the inner
+    s.box('belly', *W['belly'], hide, pelt, seed=3)
+    s.box('girth', *W['girth'], skin, soft(5, 0.05), seed=5, light=-0.10)
+    for face, col, fw in flanks(s, 'belly'):
+        for y in range(19):
+            for i in range(fw):
+                d = oval(i, y, 11.0, 9.0, 4.1)
+                if d < 1.0:
+                    s.put('belly', face, col(i), y, (0, 0, 0, 0))
+                elif d < 1.5:
+                    s.put('belly', face, col(i), y, s.shade(dream, 0.26, i, y))
+                elif y > 11:
+                    s.put('belly', face, col(i), y, s.shade(skin, s.value('belly', face, col(i), y) - 0.10, i, y))
+    for face, col, fw in flanks(s, 'girth'):
+        for y in range(13):
+            for i in range(fw):
+                d = oval(i, y, 8.0, 5.0, 4.9)
+                v = s.value('girth', face, col(i), y)
+                if d < 1.0:
+                    s.put('girth', face, col(i), y, (0, 0, 0, 0))
+                elif d < 1.40:
+                    # the rim of the window: light comes through the hide here
+                    shine(s, glow, 'girth', face, col(i), y, s.shade(dream, 0.46, i, y), night=0.40, day=0.55)
+                else:
+                    k = max(0.0, 1.0 - (d - 1.40) / 2.2)                                    # it grows thick and dark again away from it
+                    s.put('girth', face, col(i), y, mix(s.shade(hide, v + 0.05, i, y), s.shade(skin, v + 0.12, i, y), k))
+    for face, h in (('front', 13), ('back', 13), ('top', 15), ('bottom', 15)):              # only its rim is outside the belly; the rest would show in the windows
+        s.rect('girth', face, 0, 0, 24, h, hide, push=-0.06 if face == 'top' else 0.0)
+        for y in range(h):
+            for x in range(2, 22):
+                s.put('girth', face, x, y, (0, 0, 0, 0))
+    for x in range(22):
+        for z in range(20):
+            s.put('belly', 'bottom', x, z, s.shade(skin, 0.40 + (0.10 if x % 4 == 1 else 0.0) - abs(x - 10.5) * 0.02, x, z))
+    # the gullet, behind the jaws: rings of wet flesh going down, and far down it something still shining
+    for y in range(19):
+        for x in range(22):
+            r = math.hypot((x - 10.5) / 8.4, (y - 8.5) / 6.6)
+            ring = 0.10 if int(r * 7) % 2 else -0.05
+            if r < 0.34:
+                shine(s, glow, 'belly', 'front', x, y, s.shade(dream, 1.0 - r * 1.5, x, y))
+            elif r < 1.0:
+                s.put('belly', 'front', x, y, s.shade(maw, 0.80 - r * 0.62 + ring, x, y))
+            else:
+                s.tone('belly', 'front', x, y, -0.30)
+    # what is inside: a sky of its own, violet at the walls, warm in the middle, with stars
+    for name in ('wall', 'floor'):
+        s.box(name, *W[name], dream, plain, seed=6)
+        for face, (fx, fy, fw, fh) in s.faces(name).items():
             for y in range(fh):
                 for x in range(fw):
-                    sx = s.strip_x(name, face, x) if face not in ('top', 'bottom') else x + 200
-                    yy = y if face not in ('top', 'bottom') else y + 300
-                    low = y / max(1, fh - 1) if face not in ('top', 'bottom') else (0.2 if face == 'top' else 1.0)
-                    ridge = abs(_smooth(sx, yy, seed, 6) - 0.5)
-                    lim = thresh * (0.4 + low * 1.3)
-                    if ridge < lim and _smooth(sx, yy, seed + 1, 11) > 0.35:
-                        c = s.shade(dream, 0.25 + 0.7 * (1 - ridge / lim), x, y, dither=False)
-                        s.px[fx + x, fy + y] = c; glow.px[fx + x, fy + y] = c
-                    elif ridge < lim * 2 and _smooth(sx, yy, seed + 1, 11) > 0.35:
-                        s.px[fx + x, fy + y] = mix(s.px[fx + x, fy + y], rgb('6a3a2a'), 0.35)
-    s.box('body', 0, 0, 22, 18, 26, hide, plates(6, 0.09), seed=3)
-    for z in range(26):
-        for x in range(22):
-            if x in (10, 11):
-                s.tone('body', 'top', x, z, -0.3 if z % 5 else 0.1)                       # knuckles of a spine
-    veins('body', 41, ('right', 'left', 'back', 'bottom', 'top'))
-    s.rect('body', 'front', 0, 0, 22, 18, maw, push=-0.15)                              # the gullet, behind the jaws
-    for y in range(18):
-        for x in range(22):
-            r = math.hypot(x - 10.5, y - 9) / 9
-            if r < 0.45:
-                c = s.shade(dream, 0.9 - r * 1.6, x, y)
-                s.put('body', 'front', x, y, c); glow.glow_from(s, 'body', 'front', x, y)  # far down it something still shines
-    crystal = cols('b06a1e', 'e8a93a', 'ffd966', 'fff6c8', 'ffffff')
-    s.box('shard', 96, 0, 4, 5, 4, crystal, plain, seed=5, light=0.12, edges=0.7)
-    for face in ('right', 'front', 'left', 'back'):
-        fx, fy, fw, fh = s.faces('shard')[face]
+                    v = 0.36 + (_smooth(x, y, 8, 5) - 0.5) * 0.30 + (0.12 if face == 'top' else -0.06 if face == 'bottom' else 0.0)
+                    star = _hash(x, y, 10)
+                    shine(s, glow, name, face, x, y, dream[5] if star > 0.975 else dream[3] if star > 0.95 else s.shade(dream, max(0.04, v), x, y), night=0.62)
+    s.box('core', *W['core'], dream, plain, seed=7)
+    for face in ('right', 'left', 'front', 'back', 'top', 'bottom'):
+        fx, fy, fw, fh = s.faces('core')[face]
         for y in range(fh):
             for x in range(fw):
-                s.px[fx + x, fy + y] = s.shade(crystal, 0.95 - y * 0.15 + (0.12 if x == 1 else -0.05), x, y)
-    for y in range(10):
-        for x in range(96, 112):
-            if s.px[x, y][3]:
-                glow.px[x, y] = s.px[x, y]
-    # the upper jaw is most of its head: small eyes in a row down each side, slits of nostrils, a lip of raw gum
-    s.box('head', 0, 44, 20, 10, 16, hide, plates(5, 0.09), seed=7, light=0.03)
-    for face in ('right', 'left'):
-        fw = 16
-        for i in range(4):
-            x = (3 + i * 3) if face == 'left' else (fw - 4 - i * 3)
-            s.put('head', face, x, 3, dream[3]); s.put('head', face, x, 4, dream[1])
-            s.tone('head', face, x, 2, -0.4)
-            glow.glow_from(s, 'head', face, x, 3, 1, 2)
-        for x in range(fw):
-            s.put('head', face, x, 9, maw[3] if x % 3 else maw[2]); s.tone('head', face, x, 8, -0.2)
-    for x in range(20):
-        s.put('head', 'front', x, 9, maw[3] if x % 3 else maw[2]); s.tone('head', 'front', x, 8, -0.2)
-    s.stamp('head', 'front', 7, 2, 'k....k\nk....k\n.k..k.', {'k': K})                    # nostrils
-    for x in (3, 16):
-        s.put('head', 'front', x, 3, dream[3]); s.put('head', 'front', x, 4, dream[1]); glow.glow_from(s, 'head', 'front', x, 3, 1, 2)
-    veins('head', 51, ('top',), 0.03)
-    for z in range(16):
-        for x in range(20):
-            s.put('head', 'bottom', x, z, s.shade(maw, 0.25 + (z / 15) * 0.6 - abs(x - 9.5) * 0.02 + (0.12 if (x // 2 + z // 2) % 2 else 0), x, z))   # the ridged roof of the mouth
-    s.rect('head', 'back', 0, 0, 20, 10, hide, push=-0.15)
-    s.box('jaw', 0, 70, 18, 4, 15, hide, plates(5, 0.08), seed=9, light=-0.05)
-    for z in range(15):
-        for x in range(18):
-            t = s.shade(maw, 0.3 + (z / 14) * 0.55, x, z)
-            if 5 <= x <= 12 and z > 3:
-                t = s.shade(cols('6a1020', '9a2030', 'c8404a', 'e8707a'), 0.3 + (z / 14) * 0.5 + (0.2 if x in (8, 9) else 0), x, z)   # a tongue
-                if x in (8, 9) and z % 3 == 0:
-                    t = mix(t, K, 0.3)
-            s.put('jaw', 'top', x, z, t)
-    for face in ('right', 'front', 'left'):
-        fw = s.faces('jaw')[face][2]
-        for x in range(fw):
-            s.put('jaw', face, x, 0, maw[3] if x % 3 else maw[2])
-    veins('jaw', 61, ('bottom',), 0.04)
-    tooth = cols('8a7a5a', 'c8b88e', 'ece2c0', 'fffbe8')
-    # four kinds of tooth: (name, u, v, w, h, d). Each is ivory, yellowed at the gum and bright at the point
-    for name, u, v, w, h, d, up in (('tooth_uf', 100, 44, 2, 3, 1, True), ('tooth_us', 108, 44, 1, 3, 2, True), ('tooth_lf', 100, 50, 2, 2, 1, False), ('tooth_ls', 108, 50, 1, 2, 2, False)):
-        s.box(name, u, v, w, h, d, tooth, plain, seed=11, light=0.1, edges=0)
+                r = math.hypot((x - (fw - 1) / 2) / 6.0, (y - fh * 0.55) / 6.0)
+                v = 0.80 - r * 0.62 + (_smooth(x, y, 9, 3) - 0.5) * 0.22
+                c = s.shade(dream, max(0.05, min(0.86, v)), x, y)
+                if _hash(x, y, 11) > 0.94 and r > 0.35:
+                    c = dream[5]
+                shine(s, glow, 'core', face, x, y, c)
+    # and drifting in it, what was swallowed: a house with a light in the window, a bed, two moons
+    roof, wall = cols('4a1c2c', '7c2e3a', 'b0484a', 'd86a5a'), cols('8a6a52', 'c0a07a', 'ecd8a8', 'fff0cc')
+    lit = lambda name, face, x, y, c: shine(s, glow, name, face, x, y, c, day=0.70, night=0.55)
+    for name, ramp in (('house', wall), ('roof', roof), ('ridge', roof)):
+        s.box(name, *W[name], ramp, plain, seed=13, edges=0)
+        for face, (fx, fy, fw, fh) in s.faces(name).items():
+            for y in range(fh):
+                for x in range(fw):
+                    v = {'top': 0.95, 'front': 0.7, 'back': 0.6, 'right': 0.8, 'left': 0.7, 'bottom': 0.2}[face] - y * 0.12
+                    lit(name, face, x, y, s.shade(ramp, v, x, y))
+    for face, col, fw in flanks(s, 'house'):
+        lit('house', face, col(1), 1, dream[5]); lit('house', face, col(3), 1, wall[0]); lit('house', face, col(3), 2, wall[0])   # a window with a light in it, and a door
+    red, linen, wood = cols('7c2436', 'b03a4a', 'd8605e'), rgb('f6f0e0'), cols('4a2e20', '6a4630', '8a6242')
+    for name in ('bed', 'headboard'):
+        s.box(name, *W[name], wood, plain, seed=15, edges=0)
+        for face, (fx, fy, fw, fh) in s.faces(name).items():
+            for y in range(fh):
+                for x in range(fw):
+                    lit(name, face, x, y, wood[2 if y == 0 else 1])
+    for face, col, fw in flanks(s, 'bed'):
+        for i in range(fw):
+            lit('bed', face, col(i), 0, linen if i > 2 else red[1])
+    for x in range(3):
+        for z in range(5):                                                                 # row 0 is the head of the bed
+            lit('bed', 'top', x, z, linen if z < 2 else red[2 if z == 2 else 1])
+        lit('bed', 'front', x, 0, red[1])
+    s.box('moon', *W['moon'], crystal, plain, seed=17, edges=0)
+    s.clear('moon')
+    for face, col, fw in flanks(s, 'moon'):
+        for i, y in ((1, 0), (2, 0), (0, 1), (0, 2), (1, 2), (0, 0)):
+            if (i, y) != (0, 0):
+                shine(s, glow, 'moon', face, col(i), y, crystal[4] if i < 2 else crystal[3], day=0.6, night=0.8)
+    for y in (1, 2):
+        for x in range(2):
+            shine(s, glow, 'moon', 'front', x, y, crystal[3], day=0.6, night=0.8)
+    # plates over its back, each lying on the next, their hind edges worn pale
+    for name in ('plate_a', 'plate_b'):
+        s.box(name, *W[name], plate, stone(4, 0.05), seed=19, light=0.0, contrast=0.9)
+        w, h, d = W[name][2:]
+        for x in range(w):
+            for z in range(d):                                                             # row 0 is the hind edge
+                v = 0.80 - z * 0.055 - abs(x - (w - 1) / 2) * 0.012 + (0.10 if z == 0 else 0.0) - (0.10 if x % 4 == 3 else 0.0)
+                s.put(name, 'top', x, z, s.shade(plate, v, x, z))
+            s.put(name, 'back', x, 0, s.shade(plate, 0.72 - (0.10 if x % 4 == 3 else 0.0), x, 0))
+    # crystals: the ends of dreams that would not go down
+    for name in ('crystal_9', 'crystal_11', 'crystal_7', 'splinter_6', 'splinter_5'):
+        s.box(name, *W[name], crystal, plain, seed=21, edges=0)
+        w, h = W[name][2:4]
         for face in ('right', 'front', 'left', 'back'):
-            fw = s.faces(name)[face][2]
-            for x in range(fw):
-                for y in range(h):
-                    from_gum = y if up else h - 1 - y
-                    s.put(name, face, x, y, tooth[1] if from_gum == 0 else tooth[3] if from_gum == h - 1 else tooth[2])
-        s.rect(name, 'bottom' if up else 'top', 0, 0, w, d, tooth[3])
-    s.box('tail', 0, 89, 12, 10, 10, hide, plates(5, 0.09), seed=13, light=-0.03)
-    s.box('tail_tip', 44, 89, 7, 6, 10, hide, plates(4, 0.09), seed=15, light=-0.06)
-    veins('tail', 71, ('right', 'left', 'bottom')); veins('tail_tip', 81, ('right', 'left', 'bottom'))
-    s.box('leg', 72, 44, 6, 9, 6, hide, plates(4, 0.09), seed=17, light=-0.04)
-    s.band('leg', 7, 2, hide, push=-0.22)
-    for face in ('front', 'right', 'left'):
-        for x in (0, 2, 4) if face == 'front' else (1, 4):
-            s.put('leg', face, x, 7, tooth[2]); s.put('leg', face, x, 8, tooth[3]); s.put('leg', face, x + 1, 8, tooth[1])     # claws
+            for y in range(h):
+                for x in range(w):
+                    v = 0.86 - y / (h - 1) * 0.72 + (0.12 if x == 0 else -0.10 if x == w - 1 else 0.0) - (0.10 if face in ('left', 'back') else 0.0) - (0.12 if (y + x) % 5 == 4 else 0.0)
+                    shine(s, glow, name, face, x, y, s.shade(crystal, max(0.0, min(1.0, v)), x, y), day=0.55, night=0.55)
+        for x in range(w):
+            for z in range(w):
+                shine(s, glow, name, 'top', x, z, crystal[4] if x + z < w else crystal[3], day=0.55, night=0.55)
+    for name in ('point_1', 'point_2'):
+        s.box(name, *W[name], crystal, plain, seed=22, edges=0)
+        for face, (fx, fy, fw, fh) in s.faces(name).items():
+            for y in range(fh):
+                for x in range(fw):
+                    shine(s, glow, name, face, x, y, crystal[4] if face == 'top' or y == 0 else crystal[3], day=0.55, night=0.6)
+    # the head: a brow that hangs over two eyes, a broad dip, a bump with the nostrils in it, lips drawn back from the gum
+    s.box('head', *W['head'], hide, pelt, seed=23, light=0.04)
+    s.box('muzzle', *W['muzzle'], hide, pelt, seed=25, light=0.05)
+    s.box('nose', *W['nose'], hide, soft(4, 0.05), seed=27, light=0.09)
+    s.stamp('nose', 'front', 0, 0, '............\n.kkk....kkk.\n..k......k..', {'k': rgb('0a0614')})
+    for x in (2, 9):
+        s.tone('nose', 'top', x, 4, -0.3)
+    s.box('brow', *W['brow'], hide, soft(4, 0.05), seed=29, light=0.10)
+    for x, y, v in ((1, 1, 0.90), (2, 1, 0.98), (1, 2, 0.74), (2, 2, 0.90), (3, 2, 0.70)):   # it looks out from under the brow, the inner corner shut
+        shine(s, glow, 'brow', 'front', x, y, s.shade(dream, v, x, y), night=0.8)
+    s.put('brow', 'front', 3, 1, s.shade(hide, 0.20, 3, 1))
+    for x in range(6):
+        s.tone('brow', 'front', x, 0, 0.10); s.tone('brow', 'front', x, 3, -0.30)
+    for face, col, fw in flanks(s, 'brow'):
+        for i in (2, 5):                                                                  # and a small eye or two behind, on the side
+            shine(s, glow, 'brow', face, col(i), 2, s.shade(dream, 0.66, i, 2), night=0.8)
+            s.tone('brow', face, col(i), 1, -0.35); s.tone('brow', face, col(i), 3, -0.2)
+    for name, y in (('muzzle', 5), ('head', 9)):
+        for face in ('right', 'front', 'left'):
+            for x in range(s.faces(name)[face][2]):
+                s.put(name, face, x, y, s.shade(maw, 0.80 if x % 4 else 0.62, x, y))
+                s.tone(name, face, x, y - 1, -0.18)
+    for name in ('muzzle', 'head'):
+        w, d = W[name][2], W[name][4]
+        for z in range(d):
+            for x in range(w):
+                s.put(name, 'bottom', x, z, s.shade(maw, 0.55 + (0.16 if z % 2 else 0.0) - abs(x - (w - 1) / 2) * 0.025, x, z))   # the ridged roof of the mouth
+    s.rect('head', 'back', 0, 5, 20, 5, maw, push=-0.35)
+    for name in ('lid', 'side_lid'):                                                       # shut when it sleeps
+        s.box(name, *W[name], hide, plain, seed=30, light=0.12, edges=0)
+        for face, x, y, sx in s.each(name):
+            if y == W[name][3] - 1:
+                s.put(name, face, x, y, hide[0])
+    # teeth: rows of them, no two neighbours alike, and two tusks that stand up over the lip from below
+    def row(name, face, cells, up):
+        h = W[name][3]
+        for x, n in enumerate(cells):
+            for y in range(h):
+                k = y if up else h - 1 - y                                                # counted from the gum
+                c = (0, 0, 0, 0) if k >= n else tooth[1] if k == 0 else tooth[4] if k == n - 1 else tooth[3]
+                s.put(name, face, x, y, c)
+    for name, up in (('fangs', True), ('side_teeth', True), ('low_teeth', False), ('low_side', False)):
+        s.box(name, *W[name], tooth, plain, seed=31, edges=0)
+        s.clear(name)
+        w, h, d = W[name][2:]
+        if name in ('fangs', 'low_teeth'):
+            cells = ([4, 3, 0, 3, 2, 0, 4, 3, 0, 3, 4, 0, 2, 3, 0, 3, 4] if name == 'fangs' else [2, 1, 0, 2, 2, 0, 1, 2, 0, 1, 2])
+            row(name, 'front', cells, up); row(name, 'back', cells[::-1], up)
+        else:
+            cells = [3, 2, 0, 2, 3, 0, 3, 2, 0, 2, 2, 0, 1] if name == 'side_teeth' else [2, 1, 0, 2, 1, 0, 1, 2, 0, 2, 1, 0]
+            for face, col, fw in flanks(s, name):
+                row(name, face, [cells[col(i)] for i in range(fw)], up)
+    s.box('tusk', *W['tusk'], tooth, plain, seed=33, edges=0)
+    for face in ('right', 'front', 'left', 'back'):
+        for y in range(7):
+            for x in range(2):
+                s.put('tusk', face, x, y, s.shade(tooth, 1.0 - y * 0.13 - x * 0.12 - (0.08 if face in ('left', 'back') else 0.0), x, y))
+    s.rect('tusk', 'top', 0, 0, 2, 2, [tooth[4], tooth[4]])
+    # the lower jaw and the pouch under it, pleated like the throat of a whale
+    s.box('jaw', *W['jaw'], hide, pelt, seed=35, light=-0.02)
+    for face in ('right', 'front', 'left'):
+        for x in range(s.faces('jaw')[face][2]):
+            s.put('jaw', face, x, 0, s.shade(maw, 0.80 if x % 4 else 0.62, x, 0))
+            s.tone('jaw', face, x, 1, 0.08)
+    for z in range(17):
+        for x in range(19):
+            s.put('jaw', 'top', x, z, s.shade(maw, 0.30 + z * 0.022 + (0.08 if (x // 2 + z // 3) % 2 else 0.0), x, z))
+    s.box('pouch', *W['pouch'], skin, plain, seed=37, light=-0.10)
+    for face, x, y, sx in s.each('pouch'):
+        if sx % 3 == 2:
+            s.tone('pouch', face, x, y, -0.32)
+        elif sx % 3 == 0:
+            s.tone('pouch', face, x, y, 0.08)
+    for x in range(15):
+        if x % 3 == 2:
+            for z in range(13):
+                s.tone('pouch', 'bottom', x, z, -0.3)
+    s.box('tongue', *W['tongue'], tongue, soft(3, 0.05), seed=39, light=-0.02)
+    for z in range(14):
+        s.tone('tongue', 'top', 3, z, -0.22); s.tone('tongue', 'top', 4, z, -0.12)
+    # legs and tail
+    s.box('thigh', *W['thigh'], hide, pelt, seed=41, light=0.05)
+    s.box('foot', *W['foot'], hide, pelt, seed=43, light=0.02)
+    s.box('claws', *W['claws'], tooth, plain, seed=45, edges=0)
+    gaps = (2, 4)
+    for x in range(7):
+        for face, n in (('front', 2), ('back', 2), ('top', 2), ('bottom', 2)):
+            for y in range(n):
+                if x in gaps:
+                    s.put('claws', face, x, y, (0, 0, 0, 0))
+                elif face == 'front':
+                    s.put('claws', face, x, y, tooth[3 if y == 0 else 2])
+                elif face == 'top':
+                    s.put('claws', face, x, y, tooth[2 if y == 0 else 4])
+    for name, light in (('tail', 0.02), ('tail_mid', 0.0), ('tail_tip', -0.02)):
+        s.box(name, *W[name], hide, pelt, seed=47, light=light)
+        w, h, d = W[name][2:]
+        for z in range(d):                                                                 # the plates of the back run on along it, smaller
+            for x in range(w // 2 - 2, w // 2 + 2):
+                s.put(name, 'top', x, z, s.shade(plate, 0.62 + (0.14 if z % 4 == 0 else -0.18 if z % 4 == 3 else 0.0) - abs(x - w / 2 + 0.5) * 0.06, x, z))
+        for x in range(w):
+            for z in range(d):
+                s.put(name, 'bottom', x, z, s.shade(skin, 0.32 + (0.08 if z % 3 == 0 else 0.0), x, z))
+        for face, col, fw in flanks(s, name):
+            for i in range(fw):
+                s.put(name, face, col(i), h - 1, s.shade(skin, 0.30, i, h))
     s.save('entity/dream_eater.png'); glow.save('entity/dream_eater_glow.png')
 
 # ------------------------------------------------------------------ the sky whale and the island on its back

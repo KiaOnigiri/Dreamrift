@@ -21,8 +21,9 @@ SPEC = {
     'sleepless': (M + 'SleeplessModel', E + 'SleeplessEntity', ['sleepless', 'sleepless_eyes'], ['0,0,5,0,0,0', '0,0,30,0,0,0', '0,0,47,0,0,0', '0,0,52,0,0,0'] + STEP + ['0.5,0.5,60,0,0,0;setAttacking=true', '0.5,0.5,64,0,0,0.5']),
     'nightmare': (M + 'NightmareModel', E + 'NightmareEntity', ['nightmare', 'nightmare_eyes'], ['0,0,0,0,0,0', '0,0,85,0,0,0'] + ['%s;MODE~1' % x for x in STEP] + ['0,0,20,0,0,0;MODE~2', '0,0,20,0,0,0;MODE~0;HELD~true', '0,0,20,0,0,0.2;HELD~false', '0,0,20,0,0,0.6']),
     'night_terror': (M + 'TerrorModel', E + 'NightTerrorEntity', ['night_terror', 'night_terror_eyes'], ['0,0,0,0,0,0', '0,0,40,0,0,0', '0.5,0.6,60,10,0,0', '0,0,20,0,0,0;STATE~1', '0,0,20,0,0,0;STATE~2', '0,0,20,0,0,0;STATE~3', '0,0,20,0,0,0;STATE~4', '0,0,20,0,0,0;STATE~5', '0,0,20,0,0,0.5;STATE~0']),
+    'terror_shadow': (M + 'TerrorModel', E + 'TerrorShadowEntity', ['terror_shadow', 'night_terror_eyes'], ['0,0,0,0,0,0', '0.5,0.6,60,10,0,0', '0,0,20,0,0,0.5']),
     'wandering_nightmare': (M + 'WandererModel', E + 'WanderingNightmareEntity', ['wandering_nightmare', 'wandering_nightmare_eyes'], ['0,0,0,0,0,0', '0,0,35,0,0,0'] + STEP + ['0,0,20,0,0,0.5', '0.5,0.3,20,0,0,0;WEAK~true']),
-    'great_nightmare': (M + 'WandererModel', E + 'WanderingNightmareEntity', ['great_nightmare', 'great_nightmare_eyes'], WALK[:1]),
+    'great_nightmare': (M + 'WandererModel', E + 'WanderingNightmareEntity', ['great_nightmare', 'great_nightmare_eyes'], ['0,0,0,0,0,0;GREAT~true', '0,0,35,0,0,0'] + STEP + ['0,0,20,0,0,0.5']),
     'dream_eater': (M + 'EaterModel', E + 'DreamEaterEntity', ['dream_eater', 'dream_eater_glow'], ['0,0,0,0,0,0;STATE~1', '0,0,30,25,0,0'] + STEP + ['0,0,20,0,0,0;jawNow:=1;jawBefore:=1', '0,0,20,0,0,0;jawNow:=0;jawBefore:=0;STATE~2', '0,0,20,0,0,0;STATE~0']),
     'sky_whale': (M + 'SkyWhaleModel', E + 'SkyWhaleEntity', ['sky_whale'], ['0,0,%d,0,0,0' % t for t in (0, 30, 60, 90)] + ['0,0.8,120,0,0,0']),
     'sky_whale_withered': (M + 'SkyWhaleModel', '-', ['sky_whale_withered'], []),
@@ -43,7 +44,7 @@ def dump(name, out):
     path = os.path.join(out, name + '.json')
     args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' else [])
     r = subprocess.run(args, capture_output=True, text=True)
-    err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and l.strip()]
+    err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and l.strip()]
     if err:
         print(name, 'stderr:', '\n'.join(err[:12]))
     lines = [l for l in r.stdout.splitlines() if l.startswith('{"model"')]

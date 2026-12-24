@@ -15,65 +15,104 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The Eater of Dreams: a broad low body that is mostly mouth, on four short legs, with a thick tail, and on its back the ends of dreams
- * it has not finished sticking out of its hide. Asleep it lies flat with its legs out; stunned, its head hangs and its jaw is slack.
+ * The Eater of Dreams: a heavy beast that is mostly mouth and belly. In each flank of it the hide is worn so thin that what it has swallowed is seen
+ * shining inside: a house, a bed, a moon. Plates lie along its back, and between them the ends of dreams it has not finished have grown out as
+ * crystals. Asleep it lies flat with its legs out; stunned, its head hangs and its jaw is slack.
  */
 public class EaterModel extends EntityModel<DreamEaterEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("dream_eater"), "main");
-    private final ModelPart root, body, head, jaw, tail, tailTip;
-    private final ModelPart[] legs = new ModelPart[4], shards = new ModelPart[3];
+    private final ModelPart root, body, head, lids, jaw, tongue, tail, tailMid, tailTip;
+    private final ModelPart[] legs = new ModelPart[4], feet = new ModelPart[4], shards = new ModelPart[3], plates = new ModelPart[3], dreams = new ModelPart[4];
+    /** How high in the belly each of the swallowed dreams drifts. */
+    private static final float[] DRIFT = {-1.0F, 2.6F, 0.6F, -2.4F};
     private float tickDelta;
 
     public EaterModel(ModelPart part) {
         this.root = part.getChild("root");
         this.body = this.root.getChild("body");
         this.head = this.root.getChild("head");
+        this.lids = this.head.getChild("lids");
         this.jaw = this.root.getChild("jaw");
+        this.tongue = this.jaw.getChild("tongue");
         this.tail = this.root.getChild("tail");
-        this.tailTip = this.tail.getChild("tail_tip");
+        this.tailMid = this.tail.getChild("tail_mid");
+        this.tailTip = this.tailMid.getChild("tail_tip");
         for (int i = 0; i < 4; i++) {
             this.legs[i] = this.root.getChild("leg" + i);
+            this.feet[i] = this.legs[i].getChild("foot");
+            this.dreams[i] = this.body.getChild("dream" + i);
         }
         for (int i = 0; i < 3; i++) {
             this.shards[i] = this.body.getChild("shard" + i);
+            this.plates[i] = this.body.getChild("plate" + i);
         }
     }
 
     public static TexturedModelData texturedModelData() {
         ModelData data = new ModelData();
-        ModelPartData root = data.getRoot().addChild("root", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-11.0F, -9.0F, -12.0F, 22.0F, 18.0F, 26.0F), ModelTransform.pivot(0.0F, -18.0F, 0.0F));
-        body.addChild("shard0", ModelPartBuilder.create().uv(96, 0).cuboid(-1.5F, -4.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.of(-6.0F, -9.0F, -5.0F, 0.0F, 0.4F, -0.3F));
-        body.addChild("shard1", ModelPartBuilder.create().uv(96, 0).cuboid(-2.0F, -5.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.of(3.0F, -9.0F, 3.0F, 0.2F, 0.9F, 0.25F));
-        body.addChild("shard2", ModelPartBuilder.create().uv(96, 0).cuboid(-1.5F, -3.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.of(-2.0F, -9.0F, 9.0F, -0.3F, 0.2F, 0.1F));
-        ModelPartBuilder upper = ModelPartBuilder.create().uv(0, 44).cuboid(-10.0F, -8.0F, -16.0F, 20.0F, 10.0F, 16.0F);
-        ModelPartBuilder lower = ModelPartBuilder.create().uv(0, 70).cuboid(-9.0F, 0.0F, -15.0F, 18.0F, 4.0F, 15.0F);
-        // the upper jaw is wider and longer than the lower by a pixel all round, and its teeth hang from that rim, outside the lower jaw:
-        // seven across the front, four down each side that grow shorter toward the hinge. Shut, they lie over the lower lip like a crocodile's
-        for (int i = 0; i < 7; i++) {
-            upper.uv(100, 44).cuboid(-10.0F + i * 3.0F, 2.0F, -16.0F, 2.0F, 3.0F, 1.0F);
-        }
-        for (int i = 0; i < 4; i++) {
-            float tall = i < 2 ? 3.0F : 2.0F;
-            upper.uv(108, 44).cuboid(-10.0F, 2.0F, -13.0F + i * 3.0F, 1.0F, tall, 2.0F);
-            upper.uv(108, 44).mirrored().cuboid(9.0F, 2.0F, -13.0F + i * 3.0F, 1.0F, tall, 2.0F).mirrored(false);
-        }
-        // the lower teeth stand inside that rim, six in front and three a side: with the mouth shut they are behind the upper ones
-        for (int i = 0; i < 6; i++) {
-            lower.uv(100, 50).cuboid(-8.5F + i * 3.0F, -2.0F, -14.5F, 2.0F, 2.0F, 1.0F);
-        }
-        for (int i = 0; i < 3; i++) {
-            lower.uv(108, 50).cuboid(-8.5F, -2.0F, -11.5F + i * 3.0F, 1.0F, 2.0F, 2.0F);
-            lower.uv(108, 50).mirrored().cuboid(7.5F, -2.0F, -11.5F + i * 3.0F, 1.0F, 2.0F, 2.0F).mirrored(false);
-        }
-        root.addChild("head", upper, ModelTransform.pivot(0.0F, -20.0F, -12.0F));
-        root.addChild("jaw", lower, ModelTransform.pivot(0.0F, -18.0F, -12.0F));
-        ModelPartData tail = root.addChild("tail", ModelPartBuilder.create().uv(0, 89).cuboid(-6.0F, -5.0F, 0.0F, 12.0F, 10.0F, 10.0F), ModelTransform.pivot(0.0F, -17.0F, 14.0F));
-        tail.addChild("tail_tip", ModelPartBuilder.create().uv(44, 89).cuboid(-3.5F, -3.0F, 0.0F, 7.0F, 6.0F, 10.0F), ModelTransform.pivot(0.0F, 1.0F, 10.0F));
-        for (int i = 0; i < 4; i++) {
-            root.addChild("leg" + i, ModelPartBuilder.create().uv(72, 44).cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 9.0F, 6.0F), ModelTransform.pivot(i % 2 == 0 ? -8.0F : 8.0F, -9.0F, i < 2 ? -7.0F : 9.0F));
-        }
-        return TexturedModelData.of(data, 128, 128);
+        ModelPartData top = data.getRoot();
+        ModelPartData root = top.addChild("root", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
+        // the belly, with a round window cut in either flank; the walls and the core inside are what is seen through it: only faces that look at one can shine
+        ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-11.0F, -9.0F, -7.0F, 22.0F, 19.0F, 20.0F)
+            .uv(84, 0).cuboid(-12.0F, -5.0F, -4.0F, 24.0F, 13.0F, 15.0F).uv(162, 0).cuboid(-4.0F, -4.6F, -2.0F, 8.0F, 11.0F, 12.0F)
+            .uv(202, 0).cuboid(-10.5F, -8.5F, -3.4F, 21.0F, 18.0F, 1.0F).uv(202, 0).cuboid(-10.5F, -8.5F, 11.9F, 21.0F, 18.0F, 1.0F)
+            .uv(24, 39).cuboid(-10.5F, -8.6F, -2.6F, 21.0F, 1.0F, 15.0F).uv(24, 39).cuboid(-10.5F, 8.7F, -2.6F, 21.0F, 1.0F, 15.0F), ModelTransform.pivot(0.0F, -14.0F, 0.0F));
+        body.addChild("plate0", ModelPartBuilder.create().uv(61, 64).cuboid(-8.0F, -2.0F, -3.5F, 16.0F, 3.0F, 8.0F), ModelTransform.of(0.0F, -9.0F, -3.2F, 0.1F, 0.0F, 0.0F));
+        body.addChild("plate1", ModelPartBuilder.create().uv(129, 62).cuboid(-9.5F, -2.0F, -3.5F, 19.0F, 3.0F, 8.0F), ModelTransform.of(0.0F, -9.2F, 3.2F, 0.1F, 0.0F, 0.0F));
+        body.addChild("plate2", ModelPartBuilder.create().uv(61, 64).cuboid(-8.0F, -2.0F, -3.5F, 16.0F, 3.0F, 8.0F), ModelTransform.of(0.0F, -8.8F, 9.4F, 0.06F, 0.0F, 0.0F));
+        ModelPartData shard0 = body.addChild("shard0", ModelPartBuilder.create().uv(147, 0).cuboid(-1.5F, -7.0F, -1.5F, 3.0F, 9.0F, 3.0F)
+            .uv(0, 0).cuboid(-0.5F, -9.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-5.4F, -10.4F, 0.4F, -0.25F, 0.4F, -0.35F));
+        shard0.addChild("splinter", ModelPartBuilder.create().uv(190, 0).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.of(2.0F, 0.0F, 1.0F, 0.35F, 0.0F, 0.55F));
+        ModelPartData shard1 = body.addChild("shard1", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -9.0F, -2.0F, 4.0F, 11.0F, 4.0F)
+            .uv(12, 0).cuboid(-1.0F, -11.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(4.6F, -10.4F, 6.8F, -0.35F, 0.9F, 0.3F));
+        shard1.addChild("splinter", ModelPartBuilder.create().uv(190, 0).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.of(-2.4F, 0.0F, 1.0F, 0.25F, 0.0F, -0.6F));
+        ModelPartData shard2 = body.addChild("shard2", ModelPartBuilder.create().uv(159, 0).cuboid(-1.5F, -5.0F, -1.5F, 3.0F, 7.0F, 3.0F)
+            .uv(0, 0).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-2.6F, -9.8F, 12.0F, -0.6F, 0.2F, -0.12F));
+        shard2.addChild("splinter", ModelPartBuilder.create().uv(246, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.of(2.2F, 0.0F, 0.0F, 0.1F, 0.0F, 0.65F));
+        // what it has swallowed: a house, a bed, two moons
+        body.addChild("dream0", ModelPartBuilder.create().uv(148, 31).cuboid(-1.5F, -0.5F, -2.0F, 3.0F, 3.0F, 4.0F).uv(134, 28).cuboid(-2.0F, -2.5F, -2.5F, 4.0F, 2.0F, 5.0F)
+            .uv(64, 14).cuboid(-1.0F, -3.5F, -2.5F, 2.0F, 1.0F, 5.0F), ModelTransform.pivot(-8.2F, -1.0F, 2.4F));
+        body.addChild("dream1", ModelPartBuilder.create().uv(246, 7).cuboid(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F), ModelTransform.pivot(-8.4F, 2.6F, 6.8F));
+        body.addChild("dream2", ModelPartBuilder.create().uv(17, 39).cuboid(-1.5F, -1.0F, -2.5F, 3.0F, 2.0F, 5.0F).uv(246, 13).cuboid(-1.5F, -3.0F, 2.5F, 3.0F, 4.0F, 1.0F),
+            ModelTransform.pivot(8.2F, 0.6F, 5.6F));
+        body.addChild("dream3", ModelPartBuilder.create().uv(246, 7).cuboid(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F), ModelTransform.pivot(8.4F, -2.4F, 1.4F));
+        // the upper jaw is most of the head: a heavy brow, a broad snout, teeth that hang outside the lower lip
+        ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(84, 28).cuboid(-10.0F, -9.0F, -8.6F, 20.0F, 10.0F, 10.0F)
+            .uv(15, 55).cuboid(-9.0F, -4.8F, -16.5F, 18.0F, 6.0F, 9.0F).uv(178, 68).cuboid(-6.0F, -7.0F, -17.0F, 12.0F, 3.0F, 5.0F)
+            .uv(225, 60).cuboid(-10.6F, -11.0F, -10.4F, 6.0F, 4.0F, 8.0F).uv(225, 60).mirrored().cuboid(4.6F, -11.0F, -10.4F, 6.0F, 4.0F, 8.0F)
+            .uv(60, 55).mirrored(false).cuboid(-8.5F, 1.0F, -16.2F, 17.0F, 4.0F, 1.0F).uv(83, 48).cuboid(-9.9F, 0.9F, -15.4F, 1.0F, 3.0F, 13.0F)
+            .uv(83, 48).mirrored().cuboid(8.9F, 0.9F, -15.4F, 1.0F, 3.0F, 13.0F), ModelTransform.pivot(0.0F, -16.0F, -5.0F));
+        // shut only while it sleeps
+        head.addChild("lids", ModelPartBuilder.create().uv(190, 8).cuboid(-9.8F, -10.1F, -10.7F, 4.0F, 3.0F, 1.0F)
+            .uv(190, 8).mirrored().cuboid(5.8F, -10.1F, -10.7F, 4.0F, 3.0F, 1.0F).uv(85, 0).mirrored(false).cuboid(-10.9F, -9.2F, -8.8F, 1.0F, 2.0F, 6.0F)
+            .uv(85, 0).mirrored().cuboid(9.9F, -9.2F, -8.8F, 1.0F, 2.0F, 6.0F), ModelTransform.NONE);
+        // the lower jaw is longer, and two tusks stand up from it before the snout
+        ModelPartData jaw = root.addChild("jaw", ModelPartBuilder.create().uv(145, 23).cuboid(-9.5F, 0.0F, -17.6F, 19.0F, 5.0F, 17.0F)
+            .uv(200, 19).cuboid(-7.5F, 4.0F, -13.0F, 15.0F, 5.0F, 13.0F).uv(64, 0).cuboid(-8.2F, -5.5F, -18.2F, 2.0F, 7.0F, 2.0F)
+            .uv(64, 0).mirrored().cuboid(6.2F, -5.5F, -18.2F, 2.0F, 7.0F, 2.0F).uv(98, 48).mirrored(false).cuboid(-5.5F, -2.0F, -17.2F, 11.0F, 2.0F, 1.0F)
+            .uv(111, 49).cuboid(-8.4F, -2.0F, -15.0F, 1.0F, 2.0F, 12.0F).uv(111, 49).mirrored().cuboid(7.4F, -2.0F, -15.0F, 1.0F, 2.0F, 12.0F), ModelTransform.pivot(0.0F, -14.6F, -5.0F));
+        jaw.addChild("tongue", ModelPartBuilder.create().uv(130, 45).cuboid(-4.0F, -1.5F, -13.0F, 8.0F, 2.0F, 14.0F), ModelTransform.pivot(0.0F, 0.4F, -1.0F));
+        ModelPartData tail = root.addChild("tail", ModelPartBuilder.create().uv(209, 37).cuboid(-6.0F, -5.4F, 1.4F, 12.0F, 10.0F, 8.0F),
+            ModelTransform.of(0.0F, -14.0F, 12.0F, -0.12F, 0.0F, 0.0F));
+        ModelPartData tailMid = tail.addChild("tail_mid", ModelPartBuilder.create().uv(174, 46).cuboid(-4.5F, -3.5F, 0.0F, 9.0F, 7.0F, 9.0F), ModelTransform.pivot(0.0F, 0.6F, 8.0F));
+        tailMid.addChild("tail_tip", ModelPartBuilder.create().uv(64, 0).cuboid(-3.0F, -2.5F, 0.0F, 6.0F, 5.0F, 9.0F), ModelTransform.pivot(0.0F, 0.6F, 8.0F));
+        ModelPartData leg0 = root.addChild("leg0", ModelPartBuilder.create().uv(0, 39).cuboid(-2.5F, -4.5F, -3.5F, 5.0F, 10.0F, 7.0F),
+            ModelTransform.of(-11.0F, -9.4F, -3.6F, 0.0F, 0.0F, 0.08F));
+        leg0.addChild("foot", ModelPartBuilder.create().uv(201, 55).cuboid(-2.7F, 0.0F, -5.0F, 7.0F, 4.0F, 9.0F).uv(0, 15).cuboid(-2.7F, 2.0F, -7.0F, 7.0F, 2.0F, 2.0F),
+            ModelTransform.of(0.0F, 5.4F, 0.0F, 0.0F, 0.0F, -0.08F));
+        ModelPartData leg1 = root.addChild("leg1", ModelPartBuilder.create().uv(0, 39).mirrored().cuboid(-2.5F, -4.5F, -3.5F, 5.0F, 10.0F, 7.0F),
+            ModelTransform.of(11.0F, -9.4F, -3.6F, 0.0F, 0.0F, -0.08F));
+        leg1.addChild("foot", ModelPartBuilder.create().uv(201, 55).mirrored().cuboid(-4.3F, 0.0F, -5.0F, 7.0F, 4.0F, 9.0F).uv(0, 15).cuboid(-4.3F, 2.0F, -7.0F, 7.0F, 2.0F, 2.0F),
+            ModelTransform.of(0.0F, 5.4F, 0.0F, 0.0F, 0.0F, 0.08F));
+        ModelPartData leg2 = root.addChild("leg2", ModelPartBuilder.create().uv(0, 39).cuboid(-2.5F, -4.5F, -3.5F, 5.0F, 10.0F, 7.0F),
+            ModelTransform.of(-11.0F, -9.4F, 12.4F, 0.0F, 0.0F, 0.08F));
+        leg2.addChild("foot", ModelPartBuilder.create().uv(201, 55).cuboid(-2.7F, 0.0F, -5.0F, 7.0F, 4.0F, 9.0F).uv(0, 15).cuboid(-2.7F, 2.0F, -7.0F, 7.0F, 2.0F, 2.0F),
+            ModelTransform.of(0.0F, 5.4F, 0.0F, 0.0F, 0.0F, -0.08F));
+        ModelPartData leg3 = root.addChild("leg3", ModelPartBuilder.create().uv(0, 39).mirrored().cuboid(-2.5F, -4.5F, -3.5F, 5.0F, 10.0F, 7.0F),
+            ModelTransform.of(11.0F, -9.4F, 12.4F, 0.0F, 0.0F, -0.08F));
+        leg3.addChild("foot", ModelPartBuilder.create().uv(201, 55).mirrored().cuboid(-4.3F, 0.0F, -5.0F, 7.0F, 4.0F, 9.0F).uv(0, 15).cuboid(-4.3F, 2.0F, -7.0F, 7.0F, 2.0F, 2.0F),
+            ModelTransform.of(0.0F, 5.4F, 0.0F, 0.0F, 0.0F, 0.08F));
+        return TexturedModelData.of(data, 256, 128);
     }
 
     @Override
@@ -87,43 +126,68 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
         float open = MathHelper.lerp(this.tickDelta, entity.jawBefore, entity.jawNow);
         boolean asleep = entity.asleep(), stunned = entity.stunned();
         float breath = MathHelper.sin(t * (asleep ? 0.045F : 0.09F));
-        this.root.pivotY = asleep ? 30.0F : 24.0F;
-        this.body.pivotY = -18.0F + breath * (asleep ? 0.6F : 0.35F);
+        this.root.pivotY = asleep ? 28.0F : 24.0F;
+        this.body.pivotY = -14.0F + breath * (asleep ? 0.5F : 0.3F);
+        // the full belly of it swells as it breathes
+        float swell = 1.0F + breath * (asleep ? 0.025F : 0.015F);
+        this.body.xScale = swell;
+        this.body.yScale = 1.0F + breath * 0.01F;
         this.body.roll = 0.0F;
         for (int i = 0; i < 4; i++) {
+            float side = i % 2 == 0 ? 1.0F : -1.0F;
             if (asleep) {
                 // lying on its belly, legs out to the sides
-                this.legs[i].pitch = i < 2 ? -0.4F : 0.4F;
-                this.legs[i].roll = i % 2 == 0 ? 1.25F : -1.25F;
+                this.legs[i].pitch = i < 2 ? -0.35F : 0.35F;
+                this.legs[i].roll = side * 1.05F;
                 this.legs[i].pivotY = -11.0F;
+                this.feet[i].pitch = -this.legs[i].pitch;
+                this.feet[i].roll = -side * 1.05F;
             } else {
-                this.legs[i].pitch = MathHelper.cos(limbAngle * 0.7F + (i == 0 || i == 3 ? 0.0F : (float)Math.PI)) * 0.8F * limbDistance;
-                this.legs[i].roll = i % 2 == 0 ? 0.1F : -0.1F;
-                this.legs[i].pivotY = -9.0F;
+                float phase = limbAngle * 0.7F + (i == 0 || i == 3 ? 0.0F : (float)Math.PI);
+                float swing = MathHelper.cos(phase) * 0.7F * limbDistance, lift = Math.max(0.0F, MathHelper.sin(phase)) * limbDistance;
+                this.legs[i].pitch = swing;
+                this.legs[i].roll = side * 0.08F;
+                this.legs[i].pivotY = -9.4F - lift * 2.0F;
+                this.feet[i].pitch = -swing * 0.85F + lift * 0.35F;
+                this.feet[i].roll = -side * 0.08F;
             }
         }
-        this.head.pivotY = -20.0F + breath * 0.3F;
-        this.jaw.pivotY = -18.0F + breath * 0.3F;
+        this.head.pivotY = -16.0F + breath * 0.3F;
+        this.jaw.pivotY = -14.6F + breath * 0.3F;
         this.head.yaw = 0.0F;
         this.head.roll = 0.0F;
+        this.lids.visible = asleep;
         if (asleep) {
-            this.head.pitch = 0.1F;
-            this.jaw.pitch = 0.04F + breath * 0.03F;
+            this.head.pitch = 0.06F;
+            this.jaw.pitch = 0.06F + breath * 0.03F;
         } else if (stunned) {
-            this.head.pitch = 0.38F;
+            this.head.pitch = 0.30F;
             this.head.roll = MathHelper.sin(t * 0.3F) * 0.1F;
-            this.jaw.pitch = 0.75F + MathHelper.sin(t * 0.21F) * 0.05F;
+            this.jaw.pitch = 0.62F + MathHelper.sin(t * 0.21F) * 0.05F;
             this.body.roll = MathHelper.sin(t * 0.3F) * 0.03F;
         } else {
-            this.head.pitch = -open * 0.5F;
-            this.jaw.pitch = open * 0.95F;
+            this.head.pitch = -open * 0.55F;
+            this.jaw.pitch = open * 0.66F;
         }
-        this.tail.yaw = asleep ? 0.9F : MathHelper.sin(t * 0.07F) * 0.3F;
-        this.tail.pitch = asleep ? 0.05F : -0.12F;
-        this.tailTip.yaw = asleep ? 0.9F : MathHelper.sin(t * 0.07F - 0.8F) * 0.45F;
+        // the tongue lifts off the floor of the mouth as it opens, and lolls when it is stunned
+        this.tongue.pitch = stunned ? 0.12F + MathHelper.sin(t * 0.21F) * 0.06F : -open * (0.16F + MathHelper.sin(t * 0.35F) * 0.08F);
+        this.tongue.roll = stunned ? 0.12F : 0.0F;
+        this.tail.yaw = asleep ? 0.7F : MathHelper.sin(t * 0.07F) * 0.25F;
+        this.tail.pitch = asleep ? 0.0F : -0.14F;
+        this.tailMid.yaw = asleep ? 0.75F : MathHelper.sin(t * 0.07F - 0.8F) * 0.35F;
+        this.tailMid.pitch = asleep ? 0.0F : -0.06F;
+        this.tailTip.yaw = asleep ? 0.8F : MathHelper.sin(t * 0.07F - 1.6F) * 0.45F;
+        this.tailTip.pitch = asleep ? 0.0F : 0.10F;
         for (int i = 0; i < 3; i++) {
-            // what it has not finished stirs in it
-            this.shards[i].pivotY = -9.0F + MathHelper.sin(t * 0.06F + i * 2.1F) * 0.5F;
+            // what it has not finished stirs in it, and the plates of its back rise and settle with its breath
+            this.shards[i].pivotY = (i == 2 ? -9.8F : -10.4F) + MathHelper.sin(t * 0.06F + i * 2.1F) * 0.4F;
+            this.plates[i].pitch = (i == 2 ? 0.06F : 0.10F) + MathHelper.sin(t * (asleep ? 0.045F : 0.09F) - i * 0.7F) * 0.025F + open * 0.05F;
+        }
+        for (int i = 0; i < 4; i++) {
+            // and what it has swallowed goes round and round
+            this.dreams[i].yaw = t * 0.018F * (i % 2 == 0 ? 1.0F : -1.4F) + i * 1.7F;
+            this.dreams[i].roll = MathHelper.sin(t * 0.05F + i * 1.9F) * 0.25F;
+            this.dreams[i].pivotY = DRIFT[i] + MathHelper.sin(t * 0.045F + i * 2.6F) * 0.9F;
         }
         if (!asleep && !stunned) {
             // awake, the whole weight of it goes from foot to foot, and the head swings to whoever it has in its eye
@@ -142,9 +206,10 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
                 float chew = Math.max(0.0F, MathHelper.sin(t * 0.05F)) * (0.5F + 0.5F * MathHelper.sin(t * 0.4F));
                 this.jaw.pitch += chew * 0.07F;
             }
-            this.tail.yaw += step * 0.25F * going;
-            this.tailTip.yaw += MathHelper.sin(limbAngle * 0.7F - 0.9F) * 0.3F * going;
-            this.tailTip.pitch = MathHelper.sin(t * 0.05F) * 0.08F;
+            this.tail.yaw += step * 0.22F * going;
+            this.tailMid.yaw += MathHelper.sin(limbAngle * 0.7F - 0.7F) * 0.22F * going;
+            this.tailTip.yaw += MathHelper.sin(limbAngle * 0.7F - 1.4F) * 0.28F * going;
+            this.tailTip.pitch += MathHelper.sin(t * 0.05F) * 0.08F;
         } else {
             this.body.pitch = 0.0F;
             this.jaw.yaw = 0.0F;
