@@ -12,11 +12,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
 /** What one hears all the time: each layer hums its own way and passes over into the next, and the bell groans and runs while it moves. */
-final class DeepLoops {
+public final class DeepLoops {
     private static final SoundEvent[] PLACES = {DeepSounds.AMBIENT_PIER, DeepSounds.AMBIENT_TWILIGHT, DeepSounds.AMBIENT_STREET, DeepSounds.AMBIENT_WHALES};
     private static final Loop[] LOOPS = new Loop[PLACES.length];
-    private static Loop run;
-    private static int chainIn = 300;
+    private static Loop run, air;
+    private static int chainIn = 300, breathIn = 60;
+    /** How much of the water one hears where one is: all of it out in it, less in the bell, little under a roof. */
+    private static float open = 1.0F;
 
     private DeepLoops() {
     }
@@ -30,9 +32,35 @@ final class DeepLoops {
         return Math.min(place == 1 ? MathHelper.clamp(depth / 10.0F, 0.0F, 1.0F) : MathHelper.clamp((depth - from + 14.0F) / 28.0F, 0.0F, 1.0F), MathHelper.clamp((to + 14.0F - depth) / 28.0F, 0.0F, 1.0F));
     }
 
+    /** How loud the game's own noise of water is: it is let through a little near the surface, and farther down there is only what the deep sounds like. */
+    public static float water() {
+        return MathHelper.clamp(0.34F - DeepClient.depth / 700.0F, 0.0F, 0.34F) * open;
+    }
+
     static void tick(MinecraftClient client) {
+        boolean sits = DeepClient.bell() != null, under = client.gameRenderer.getCamera().getPos().y < Deep.SURFACE, room = under && !sits && !DeepClient.inWater();
+        open += MathHelper.clamp((sits && under ? 0.62F : room ? 0.30F : 1.0F) - open, -0.05F, 0.05F);
+        float dry = room ? 0.55F : sits && under ? 0.30F : 0.0F;
+        if (dry > 0.0F && (air == null || air.isDone())) {
+            air = new Loop(DeepSounds.AMBIENT_AIR, SoundCategory.AMBIENT);
+            client.getSoundManager().play(air);
+        }
+        if (air != null) {
+            air.want = dry * (1.0F - DeepClient.veiled(0.0F) * 0.6F);
+        }
+        // one's own breath, slow; quicker as less is remembered; and in a helmet it is the helmet one hears
+        if (!room && !sits && under && client.player != null && !client.player.isSpectator()) {
+            if (--breathIn <= 0) {
+                boolean copper = client.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).isOf(com.windykindy49.dreamrift.deep.DeepThings.SUIT_HELMET);
+                float left = MathHelper.clamp(DeepClient.memory / (float)DeepClient.most, 0.0F, 1.0F);
+                breathIn = (int)(92 + 70 * left) + client.world.random.nextInt(24);
+                client.world.playSound(client.player.getX(), client.player.getEyeY(), client.player.getZ(), copper ? DeepSounds.DIVER_BREATH : DeepSounds.BREATH, SoundCategory.PLAYERS, copper ? 0.30F : 0.42F, 0.96F + client.world.random.nextFloat() * 0.08F, false);
+            }
+        } else {
+            breathIn = 50;
+        }
         for (int i = 0; i < PLACES.length; i++) {
-            float want = loud(i, DeepClient.depth) * 0.6F * (1.0F - DeepClient.veiled(0.0F) * 0.6F);
+            float want = loud(i, DeepClient.depth) * 0.6F * (under ? open : 1.0F) * (1.0F - DeepClient.veiled(0.0F) * 0.6F);
             if (want > 0.01F && (LOOPS[i] == null || LOOPS[i].isDone())) {
                 LOOPS[i] = new Loop(PLACES[i], SoundCategory.AMBIENT);
                 client.getSoundManager().play(LOOPS[i]);
@@ -68,6 +96,12 @@ final class DeepLoops {
                 LOOPS[i] = null;
             }
         }
+        if (air != null) {
+            air.want = 0.0F;
+            air.last = true;
+            air = null;
+        }
+        open = 1.0F;
         if (run != null) {
             run.last = true;
             run.want = 0.0F;

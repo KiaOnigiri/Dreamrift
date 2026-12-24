@@ -515,6 +515,11 @@ public final class DeepItems {
                 player.addVelocity(0.0, -0.022, 0.0);
             }
             if (entity instanceof ServerPlayerEntity player) {
+                // lead on the bottom is heard
+                if (this.getType() == ArmorItem.Type.BOOTS && player.getEquippedStack(this.getSlotType()) == stack && player.isTouchingWater() && player.isOnGround() && player.age % 11 == 0 && !player.isSneaking()
+                    && Math.hypot(player.getX() - player.prevX, player.getZ() - player.prevZ) > 0.04) {
+                    world.playSound(null, player.getBlockPos(), DeepSounds.DIVER_STEP, SoundCategory.PLAYERS, 0.35F, 0.9F + world.getRandom().nextFloat() * 0.2F);
+                }
                 this.keepOn(stack, player);
                 if (player.age % 40 == 0 && worn(player) == 4) {
                     DeepDeeds.give(player, "suit");

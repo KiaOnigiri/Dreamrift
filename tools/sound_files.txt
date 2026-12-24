@@ -19,6 +19,7 @@ collect3
 companion_bound
 companion_fed
 companion_scatter
+deep/ambient_air
 deep/ambient_pier
 deep/ambient_street
 deep/ambient_twilight
@@ -32,6 +33,10 @@ deep/bell_creak_2
 deep/bell_lamp
 deep/bell_lever
 deep/bell_move
+deep/breath_0
+deep/breath_1
+deep/breath_2
+deep/bundle
 deep/buoy
 deep/chain_far_0
 deep/chain_far_1
@@ -58,6 +63,7 @@ deep/ferry_talk_3
 deep/ferry_work
 deep/film_0
 deep/film_1
+deep/flaps
 deep/gift
 deep/grass_0
 deep/grass_1
@@ -100,9 +106,12 @@ deep/tailor_snip_2
 deep/tailor_swim_0
 deep/tailor_swim_1
 deep/tall_clock
+deep/tick_0
+deep/tick_1
 deep/toy
 deep/tray
 deep/umbrella
+deep/veil
 deep/way
 deep/whale_plant
 deep/whale_sigh_0

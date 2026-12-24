@@ -18,7 +18,13 @@ def sound(f):
     return f
 
 
-def put(name, x, peak=0.6):
+def put(name, x, peak=0.6, loops=False):
+    # nothing begins or ends in the middle of a wave: a hair's breadth of a rise, a little more of a fall
+    x = np.array(x, dtype=np.float64)
+    if not loops:
+        a, b = int(SR * 0.0015), int(SR * 0.012)
+        x[:a] *= np.linspace(0, 1, a)
+        x[-b:] *= np.linspace(1, 0, b)
     save('deep/' + name, x, peak)
 
 
@@ -269,7 +275,7 @@ def shutter():
     place(buf, np.sin(2 * math.pi * (2300 + 900 * x) * x) * env(len(x), 0.15, 0.4) * 0.05, 0.16, 1.0)
     for i in range(5):
         place(buf, band(noise(0.012), 1800, 6000) * decay(int(SR * 0.012), 0.003), 0.34 + i * 0.045, 0.25)
-    put('shutter', buf, 0.55)
+    put('shutter', buf, 0.7)
 
 
 @sound
@@ -340,7 +346,7 @@ def bell_():
     x += 0.10 * np.sin(2 * math.pi * 55 * t(8.0)) * (1 + 0.3 * np.sin(2 * math.pi * 0.5 * t(8.0)))
     c = low(links(7.4, 5.0, seed=21), 1300)
     x[:len(c)] += c[:len(x)] * 0.34
-    put('bell_move', loop(x, 6.0, 1.2), 0.42)
+    put('bell_move', loop(x, 6.0, 1.2), 0.42, True)
     buf = zeros(0.8)
     for i, g in enumerate((0.5, 0.7, 1.0)):
         place(buf, brass(640 - i * 90, 0.2, 0.02, 0.8), i * 0.07, g * 0.6)
@@ -406,7 +412,7 @@ def ferry():
         for i in range(4 + k):
             place(x, brass(RNG.uniform(2100, 2700), 0.06, 0.008, 0.7), at, RNG.uniform(0.4, 0.8))
             at += RNG.uniform(0.07, 0.16)
-        put('needles_%d' % k, x, 0.26)
+        put('needles_%d' % k, x, 0.36)
 
 
 # ------------------------------------------------------------------ those who live there
@@ -460,8 +466,9 @@ def diver():
         buf = zeros(0.8)
         place(buf, np.sin(2 * math.pi * (66 + 6 * k) * t(0.25)) * decay(int(SR * 0.25), 0.05), 0.0, 1.0)
         place(buf, low(noise(0.12), 700) * decay(int(SR * 0.12), 0.03), 0.0, 0.7)
-        place(buf, brass(700 + 60 * k, 0.2, 0.02, 0.7), 0.05, 0.10)
-        put('diver_step_%d' % k, hall(buf, 0.9, 0.3, 700), 0.46)
+        place(buf, brass(700 + 60 * k, 0.2, 0.03, 0.7), 0.04, 0.34)
+        place(buf, band(noise(0.10), 300, 1500) * decay(int(SR * 0.10), 0.022), 0.0, 0.5)
+        put('diver_step_%d' % k, hall(buf, 0.9, 0.3, 1300), 0.5)
     buf = zeros(3.4)
     place(buf, brass(220, 2.6, 0.7, 0.55), 0.0, 0.5)
     place(buf, swell(('D4', 'A4', 'F#5'), 2.8, 0.9), 0.2, 0.7)
@@ -482,7 +489,7 @@ def tailor():
         place(buf, s, 0.0, 0.5)
         place(buf, brass(2350 + 130 * k, 0.3, 0.035, 0.8), 0.095, 0.6)
         place(buf, band(noise(0.012), 2000, 9000) * decay(int(SR * 0.012), 0.003), 0.095, 1.0)
-        put('tailor_snip_%d' % k, buf, 0.42)
+        put('tailor_snip_%d' % k, buf, 0.62)
     for k in range(2):
         put('tailor_swim_%d' % k, low(noise(0.35), 1100) * env(int(SR * 0.35), 0.12, 0.2), 0.26)
     buf = zeros(0.5)
@@ -577,7 +584,7 @@ def finds():
     for at in (0.0, 0.26):
         for r, a, h in ((1.0, 1.0, 0.9), (2.0, 0.55, 0.6), (2.41, 0.5, 0.45), (3.01, 0.3, 0.3), (4.5, 0.2, 0.16), (5.9, 0.12, 0.09)):
             place(buf, np.sin(2 * math.pi * 587 * r * t(2.8)) * decay(int(SR * 2.8), h), at, a * 0.4)
-    put('ship_bell', hall(buf, 1.6, 0.22, 4200), 0.6)
+    put('ship_bell', hall(buf, 1.6, 0.22, 4200), 0.5)
     buf = zeros(4.6)
     for i, n in enumerate(('E4', 'C4', 'D4', 'G3')):
         for r, a, h in ((1.0, 1.0, 0.8), (2.0, 0.4, 0.5), (2.76, 0.35, 0.35), (5.4, 0.12, 0.12)):
@@ -594,6 +601,13 @@ def _sea(sec, hi, slow):
     return n * (0.6 + 0.4 * np.sin(2 * math.pi * slow * x + 1.0)) / np.std(n)
 
 
+def _stir(sec, lo, hi, much, slow):
+    """Water that moves past one's ear, now nearer and now farther."""
+    x = t(sec)
+    n = band(RNG.standard_normal(len(x)), lo, hi)
+    return much * n / np.std(n) * (0.45 + 0.55 * np.sin(2 * math.pi * slow * x + 2.0) ** 2)
+
+
 @sound
 def ambient_pier():
     sec, c = 20.0, 2.0
@@ -605,14 +619,14 @@ def ambient_pier():
     for at in (3.0, 9.5, 15.0):                                               # and water under the boards
         for i in range(3):
             place(y, bubble(RNG.uniform(180, 330), 0.12), at + i * RNG.uniform(0.1, 0.3), 0.22)
-    put('ambient_pier', loop(y, sec, c), 0.42)
+    put('ambient_pier', loop(y, sec, c), 0.42, True)
 
 
 @sound
 def ambient_twilight():
     sec, c = 24.0, 2.5
     x = t(sec + c)
-    y = 0.34 * _sea(sec + c, 240, 0.08)
+    y = 0.34 * _sea(sec + c, 240, 0.08) + _stir(sec + c, 260, 900, 0.10, 0.07)
     for f, a, s in ((73.4, 0.22, 0.05), (110.0, 0.16, 0.07), (146.8, 0.10, 0.04), (220.0, 0.05, 0.09), (329.6, 0.025, 0.06)):
         y += a * np.sin(2 * math.pi * f * x + a * 30) * (0.6 + 0.4 * np.sin(2 * math.pi * s * x + f))
     for _ in range(26):
@@ -621,14 +635,14 @@ def ambient_twilight():
             place(y, bubble(RNG.uniform(260, 700), 0.09), at + i * 0.08, 0.05)
     for at, n in ((4.0, 'A5'), (10.5, 'E5'), (17.0, 'D5'), (21.0, 'F#5')):
         place(y, hall(bell(hz(n), 2.0, 0.3, 0.6), 2.4, 0.7, 1500), at, 0.07)
-    put('ambient_twilight', loop(y, sec, c), 0.46)
+    put('ambient_twilight', loop(y, sec, c), 0.46, True)
 
 
 @sound
 def ambient_street():
     sec, c = 26.0, 2.5
     x = t(sec + c)
-    y = 0.40 * _sea(sec + c, 170, 0.06)
+    y = 0.40 * _sea(sec + c, 170, 0.06) + _stir(sec + c, 220, 700, 0.09, 0.05)
     for f, a, s in ((55.0, 0.24, 0.05), (82.4, 0.15, 0.08), (130.8, 0.07, 0.05)):
         y += a * np.sin(2 * math.pi * f * x + a * 40) * (0.6 + 0.4 * np.sin(2 * math.pi * s * x + f))
     # behind one of the windows a music box has gone on playing, and nobody has come to stop it
@@ -637,23 +651,100 @@ def ambient_street():
     for i, (n, b) in enumerate((('E5', 1), ('G5', 1), ('E5', 1), ('D5', 2), ('C5', 1), ('A4', 1), ('C5', 1), ('D5', 1), ('E5', 3))):
         place(m, bell(hz(n) * 2 ** (-0.25 / 12), 1.6, 0.6, 0.34), at, 0.5)
         at += b * 0.78
-    place(y, hall(low(m, 1500), 2.6, 0.7, 900), 5.0, 0.10)
+    place(y, hall(low(m, 1900), 2.6, 0.62, 1300), 5.0, 0.21)
     for at, k in ((1.5, 60), (20.0, 61)):
         place(y, hall(low(creak(66, 1.6, 7, k), 700) * env(int(SR * 1.6), 0.4, 0.7), 2.4, 0.7, 600), at, 0.10)
     place(y, hall(low(brass(196, 1.6, 0.4, 0.6), 700), 2.6, 0.7, 500), 23.0, 0.08)
-    put('ambient_street', loop(y, sec, c), 0.46)
+    put('ambient_street', loop(y, sec, c), 0.46, True)
 
 
 @sound
 def ambient_whales():
     sec, c = 30.0, 3.0
     x = t(sec + c)
-    y = 0.5 * _sea(sec + c, 110, 0.05)
+    y = 0.5 * _sea(sec + c, 110, 0.05) + _stir(sec + c, 160, 480, 0.10, 0.04)
     for f, a, s in ((36.7, 0.34, 0.04), (55.0, 0.18, 0.06), (73.4, 0.08, 0.05)):
         y += a * np.sin(2 * math.pi * f * x + a * 40) * (0.6 + 0.4 * np.sin(2 * math.pi * s * x + f))
     for i, (at, p) in enumerate(((3.0, [(0, 147, 0), (0.3, 196, 0.9), (0.7, 175, 0.8), (1, 110, 0)]), (13.5, [(0, 110, 0), (0.25, 131, 0.9), (0.55, 98, 0.9), (1, 87, 0)]), (22.0, [(0, 220, 0), (0.4, 262, 0.7), (1, 147, 0)]))):
         place(y, hall(low(whale(p, 4.6, 90 + i), 900), 4.0, 0.85, 600), at, 0.12)
-    put('ambient_whales', loop(y, sec, c), 0.5)
+    put('ambient_whales', loop(y, sec, c), 0.5, True)
+
+
+@sound
+def ambient_air():
+    """A dry room with the whole sea on its roof: under a dome, in a house of the Street, in the stern of a wreck, in the bell."""
+    sec, c = 22.0, 2.5
+    x = t(sec + c)
+    y = 0.16 * _sea(sec + c, 130, 0.05) + _stir(sec + c, 180, 420, 0.06, 0.06)
+    for f, a, s in ((98.0, 0.05, 0.05), (196.0, 0.022, 0.09)):                # the lamps
+        y += a * np.sin(2 * math.pi * f * x + f) * (0.7 + 0.3 * np.sin(2 * math.pi * s * x + f))
+    for at, k in ((2.0, 70), (12.6, 71)):                                     # timber and brass that bear a weight
+        d = 1.3
+        place(y, hall(low(creak(84 - 14 * (k - 70), d, 9, k), 900) * env(int(SR * d), 0.35, 0.6), 1.6, 0.6, 800), at, 0.15)
+    for at in (5.2, 8.9, 17.1, 19.4):                                         # and somewhere a drop falls into a pail
+        place(y, hall(bubble(RNG.uniform(900, 1300), 0.05), 1.4, 0.6, 2400), at, 0.16)
+    put('ambient_air', loop(y, sec, c), 0.4, True)
+
+
+@sound
+def breaths():
+    for k in range(3):
+        i_, o_ = (1.1, 1.25, 1.0)[k], (1.5, 1.35, 1.7)[k]
+        buf = zeros(i_ + o_ + 0.9)
+        place(buf, band(noise(i_), 480, 2100) * env(int(SR * i_), 0.45, 0.35), 0.0, 0.34)
+        place(buf, band(noise(o_), 220, 1200) * env(int(SR * o_), 0.18, 1.0), i_ + 0.2, 0.46)
+        bubbles(buf, 15, i_ + 0.25, i_ + o_, 240, 760, 0.30)
+        put('breath_%d' % k, hall(low(buf, 2300), 0.9, 0.2, 1500), 0.34)
+
+
+@sound
+def veils():
+    d = 2.4
+    x = t(d)
+    buf = zeros(d + 0.6)
+    n = RNG.standard_normal(len(x))
+    shut = np.clip(x / 0.75, 0, 1) ** 1.6
+    place(buf, (low(n, 420) * 1.6 + band(n, 420, 1500) * 0.7 * shut) * env(len(x), 0.7, 1.5), 0.0, 0.7)
+    place(buf, glide(92, 184, 0.9, 1.4) * env(int(SR * 0.9), 0.5, 0.35), 0.0, 0.4)
+    place(buf, swell(('D4', 'A4', 'E5'), 2.2, 0.8), 0.2, 0.55)
+    bubbles(buf, 16, 0.4, 1.6, 260, 820, 0.16)
+    put('veil', hall(buf, 1.9, 0.42, 1900), 0.46)
+
+
+@sound
+def flaps():
+    """The board of a station turning over its leaves."""
+    buf = zeros(1.9)
+    at, i = 0.0, 0
+    while at < 1.45:
+        k = 0.6 + 0.4 * math.sin(math.pi * at / 1.5)
+        place(buf, band(noise(0.018), 900, 4200) * decay(int(SR * 0.018), 0.004), at, k * RNG.uniform(0.6, 1.0))
+        place(buf, np.sin(2 * math.pi * RNG.uniform(430, 620) * t(0.03)) * decay(int(SR * 0.03), 0.007), at, 0.5 * k)
+        at += 0.026 + 0.05 * (at / 1.5) ** 2 + RNG.uniform(0, 0.012)
+        i += 1
+    put('flaps', hall(buf, 1.5, 0.3, 2600), 0.5)
+
+
+@sound
+def ticks():
+    for k in range(2):
+        buf = zeros(0.4)
+        place(buf, band(noise(0.012), 1400, 5200) * decay(int(SR * 0.012), 0.0025), 0.0, 0.8)
+        place(buf, np.sin(2 * math.pi * (1180, 890)[k] * t(0.12)) * decay(int(SR * 0.12), 0.016), 0.0, 0.7)
+        place(buf, np.sin(2 * math.pi * (310, 250)[k] * t(0.12)) * decay(int(SR * 0.12), 0.022), 0.001, 0.6)
+        put('tick_%d' % k, hall(buf, 0.6, 0.18, 2600), 0.4)
+
+
+@sound
+def bundles():
+    buf = zeros(2.4)
+    for i in range(3):
+        place(buf, band(noise(0.10), 500, 2200) * env(int(SR * 0.10), 0.03, 0.06), i * 0.09, 0.22)
+    for n, a, g in (('E5', 0.28, 0.6), ('D5', 0.86, 0.5)):                    # as one would whistle for somebody
+        d = 0.9
+        place(buf, np.sin(2 * math.pi * hz(n) * t(d) + 0.5 * np.sin(2 * math.pi * 5.2 * t(d))) * env(int(SR * d), 0.12, 0.6), a, g * 0.5)
+        place(buf, swell((n,), 1.1, 0.25), a, g * 0.4)
+    put('bundle', hall(buf, 1.7, 0.45, 2300), 0.26)
 
 
 for _f in _VOICES:

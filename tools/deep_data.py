@@ -236,7 +236,7 @@ def _voices(prefix, rows, stream=False):
 
 
 _voices('deep.', 'rise gift pick*3 grass*3 clam_open clam_shut pearl film*2 buoy tray develop shutter shell umbrella toy dome_up dome_down passage chain_run*2 chain_far*2 needles*3 memory_fade memory_back '
-    'memory_gone stream_fall way hull_groan*3 net_swing net_catch')
+    'memory_gone stream_fall way hull_groan*3 net_swing net_catch breath*3 veil flaps bundle tick*2')
 _voices('entity.deep_bell.', 'clang*2 creak*3 move lever lamp arm')
 _voices('entity.deep_ferrywoman.', 'hum talk*4 cross work')
 _voices('entity.deep_lamp_jelly.', 'ambient*3 sting')
@@ -245,6 +245,6 @@ _voices('entity.deep_diver.', 'breath*2 step*3 named hurt')
 _voices('entity.deep_tailor_fish.', 'snip*3 swim*2 hurt')
 _voices('entity.deep_whale.', 'sigh*2 plant')
 _voices('entity.deep_whale.', 'song', True)
-_voices('ambient.deep.', 'pier twilight street whales', True)
+_voices('ambient.deep.', 'pier twilight street whales air', True)
 SOUNDS['block.deep_ship_bell.ring'] = (['deep/ship_bell'], False)
 SOUNDS['block.deep_tall_clock.chime'] = (['deep/tall_clock'], False)

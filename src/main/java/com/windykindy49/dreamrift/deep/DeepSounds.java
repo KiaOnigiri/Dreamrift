@@ -65,6 +65,12 @@ public final class DeepSounds {
     public static final SoundEvent AMBIENT_WHALES = add("ambient.deep.whales");
     public static final SoundEvent AMBIENT_PIER = add("ambient.deep.pier");
     public static final SoundEvent HULL_GROAN = add("deep.hull_groan");
+    public static final SoundEvent BREATH = add("deep.breath");
+    public static final SoundEvent VEIL = add("deep.veil");
+    public static final SoundEvent FLAPS = add("deep.flaps");
+    public static final SoundEvent BUNDLE = add("deep.bundle");
+    public static final SoundEvent TICK = add("deep.tick");
+    public static final SoundEvent AMBIENT_AIR = add("ambient.deep.air");
     public static final SoundEvent NET_SWING = add("deep.net_swing");
     public static final SoundEvent NET_CATCH = add("deep.net_catch");
 

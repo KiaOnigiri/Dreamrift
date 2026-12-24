@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.BellPanel;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepConfig;
+import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Memory;
 import com.windykindy49.dreamrift.deep.client.model.BellModel;
@@ -236,6 +237,9 @@ public final class DeepClient {
 
     /** The haze closes, and opens again once there is something behind it. */
     public static void veil(boolean water) {
+        if (veil <= VEIL_OPENS) {
+            MinecraftClient.getInstance().getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ambient(DeepSounds.VEIL, 1.0F, 0.6F));
+        }
         veil = veil > VEIL_OPENS ? Math.max(veil, VEIL_HELD) : VEIL_HELD + VEIL_CLOSES;
         veilWater = water;
         turning = 0;
@@ -294,6 +298,7 @@ public final class DeepClient {
         float now = (float)(Deep.SURFACE - client.gameRenderer.getCamera().getPos().y);
         depth = Math.abs(now - depth) > 24.0F ? now : depth + (now - depth) * 0.2F;
         DeepLoops.tick(client);
+        Shifting.tick(client);
         DeepParticles.tick(client);
         // in the bell the button that uses things uses what the bell has
         BellEntity bell = bell();

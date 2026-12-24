@@ -1349,6 +1349,39 @@
       "dreamrift:deep/net_catch"
     ]
   },
+  "deep.breath": {
+    "subtitle": "subtitles.dreamrift.deep.breath",
+    "sounds": [
+      "dreamrift:deep/breath_0",
+      "dreamrift:deep/breath_1",
+      "dreamrift:deep/breath_2"
+    ]
+  },
+  "deep.veil": {
+    "subtitle": "subtitles.dreamrift.deep.veil",
+    "sounds": [
+      "dreamrift:deep/veil"
+    ]
+  },
+  "deep.flaps": {
+    "subtitle": "subtitles.dreamrift.deep.flaps",
+    "sounds": [
+      "dreamrift:deep/flaps"
+    ]
+  },
+  "deep.bundle": {
+    "subtitle": "subtitles.dreamrift.deep.bundle",
+    "sounds": [
+      "dreamrift:deep/bundle"
+    ]
+  },
+  "deep.tick": {
+    "subtitle": "subtitles.dreamrift.deep.tick",
+    "sounds": [
+      "dreamrift:deep/tick_0",
+      "dreamrift:deep/tick_1"
+    ]
+  },
   "entity.deep_bell.clang": {
     "subtitle": "subtitles.dreamrift.entity.deep_bell.clang",
     "sounds": [
@@ -1557,6 +1590,15 @@
     "sounds": [
       {
         "name": "dreamrift:deep/ambient_whales",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.deep.air": {
+    "subtitle": "subtitles.dreamrift.ambient.deep.air",
+    "sounds": [
+      {
+        "name": "dreamrift:deep/ambient_air",
         "stream": true
       }
     ]

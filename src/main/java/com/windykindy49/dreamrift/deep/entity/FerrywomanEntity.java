@@ -129,6 +129,9 @@ public class FerrywomanEntity extends MobEntity {
             this.dataTracker.set(WORK, this.dataTracker.get(WORK) - 1);
         }
         PlayerEntity near = this.getWorld().getClosestPlayer(this, 12.0);
+        if (near != null && !this.works() && this.age % 70 == 0 && this.random.nextInt(3) != 0) {
+            this.getWorld().playSound(null, this.getX(), this.getY() + 0.6, this.getZ(), DeepSounds.NEEDLES, SoundCategory.NEUTRAL, 0.5F, 0.94F + this.random.nextFloat() * 0.12F);
+        }
         this.look(near);
         if (this.topic().isEmpty()) {
             this.hum(near);

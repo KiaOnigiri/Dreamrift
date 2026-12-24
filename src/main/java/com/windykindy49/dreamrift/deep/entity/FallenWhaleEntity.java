@@ -86,7 +86,7 @@ public class FallenWhaleEntity extends Entity {
         if (this.next <= 0) {
             boolean sings = this.sings();
             this.getWorld().playSound(null, this.getX(), this.getY() + 4.0, this.getZ(), sings ? DeepSounds.WHALE_SONG : DeepSounds.WHALE_SIGH, SoundCategory.NEUTRAL, sings ? 4.0F : 2.5F, 0.96F + this.random.nextFloat() * 0.08F);
-            this.next = sings ? 300 : 700 + this.random.nextInt(500);
+            this.next = sings ? 460 + this.random.nextInt(200) : 700 + this.random.nextInt(500);
         }
     }
 

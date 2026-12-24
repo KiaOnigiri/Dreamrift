@@ -79,6 +79,9 @@ public class BundleEntity extends Entity {
             if (Deep.is(world)) {
                 DeepBlocks.Glow.light(world, this.getBlockPos().up(), 8, 30);
             }
+            if (this.age % 240 == 120) {
+                world.playSound(null, this.getBlockPos(), DeepSounds.BUNDLE, SoundCategory.NEUTRAL, 1.4F, 0.97F + this.random.nextFloat() * 0.06F);
+            }
             if (this.age % 200 == 0 && this.owner != null) {
                 Dreamer d = DreamerState.peek(world.getServer(), this.owner);
                 if (d != null && d.memory.getCompound("deep").getInt("nights") > this.until) {

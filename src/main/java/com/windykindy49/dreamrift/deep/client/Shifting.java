@@ -29,14 +29,28 @@ public final class Shifting {
         SEEN.clear();
     }
 
-    /** How many times one has turned away from a sign and looked at it again. */
-    static int turns(BlockPos pos, int now) {
-        int[] was = SEEN.computeIfAbsent(pos.toImmutable(), k -> new int[]{now, 0});
-        if (now - was[0] > AWAY) {
-            was[1]++;
-        }
+    /** How many times one has turned away from a sign. */
+    static int turns(BlockPos pos, int now, boolean board) {
+        int[] was = SEEN.computeIfAbsent(pos.toImmutable(), k -> new int[]{now, 0, board ? 1 : 0, 0});
         was[0] = now;
+        was[3] = 0;
         return was[1];
+    }
+
+    /** What nobody has looked at for a while says something else from now on; and of the board of the station one hears it, behind one's back. */
+    static void tick(MinecraftClient client) {
+        BlockPos heard = null;
+        for (Map.Entry<BlockPos, int[]> e : SEEN.entrySet()) {
+            int[] was = e.getValue();
+            if (was[3] == 0 && DeepClient.age - was[0] > AWAY) {
+                was[3] = 1;
+                was[1]++;
+                heard = was[2] == 1 ? e.getKey() : heard;
+            }
+        }
+        if (heard != null && client.world != null && client.player != null && heard.isWithinDistance(client.player.getPos(), 26.0)) {
+            client.world.playSound(heard.getX() + 0.5, heard.getY() + 0.5, heard.getZ() + 0.5, com.windykindy49.dreamrift.deep.DeepSounds.FLAPS, net.minecraft.sound.SoundCategory.BLOCKS, 0.9F, 0.96F + client.world.random.nextFloat() * 0.08F, false);
+        }
     }
 
     /** What a line says after so many looks; null if it is one that stays as it is. */
@@ -67,7 +81,8 @@ public final class Shifting {
         if (!DeepClient.here()) {
             return lines;
         }
-        int turns = turns(pos, DeepClient.age);
+        boolean board = text.getMessage(0, false).getContent() instanceof TranslatableTextContent first && first.getKey().startsWith(OURS + "board.");
+        int turns = turns(pos, DeepClient.age, board);
         OrderedText[] out = lines;
         for (int i = 0; i < lines.length && turns > 0; i++) {
             Text now = line(text.getMessage(i, false), turns);

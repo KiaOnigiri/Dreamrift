@@ -154,6 +154,14 @@ public final class DeepBlocks {
             return this.shape;
         }
 
+        @Override
+        public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+            // a clock goes, though not evenly: now two strokes close together, and now none for a long while
+            if (this.kind == CLOCK && !(state.get(SUNK) && Deep.is(world))) {
+                world.playSound(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, DeepSounds.TICK, SoundCategory.BLOCKS, 0.4F, 1.0F, false);
+            }
+        }
+
         /** What the arm brings up with it. */
         public static List<ItemStack> lifted(ServerWorld world, BlockPos pos, BlockState state, ServerPlayerEntity player) {
             List<ItemStack> got = new java.util.ArrayList<>();
@@ -504,6 +512,14 @@ public final class DeepBlocks {
         @Override
         public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
             return SHAPE;
+        }
+
+        @Override
+        public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+            // the water rocks it, and one hears it from some way off
+            if (random.nextInt(7) == 0) {
+                world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, DeepSounds.BUOY, SoundCategory.BLOCKS, 0.28F, 0.94F + random.nextFloat() * 0.1F, false);
+            }
         }
 
         @Override

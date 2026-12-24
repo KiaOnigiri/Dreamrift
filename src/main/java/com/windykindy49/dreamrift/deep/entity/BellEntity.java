@@ -165,6 +165,7 @@ public class BellEntity extends Entity implements RideableInventory {
         if (this.docked() && ocean != null) {
             return new Vec3d(ocean.x() + 4.7, Deep.SURFACE + 2.0, ocean.z() + 0.5);
         }
+        this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.FILM, SoundCategory.NEUTRAL, 0.8F, 0.9F);
         // out by the side one looks to, unless something stands there
         double yaw = Math.toRadians(passenger.getYaw());
         for (int i = 0; i < 8; i++) {

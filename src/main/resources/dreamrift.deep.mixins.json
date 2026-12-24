@@ -25,7 +25,8 @@
     "client.SignMixin",
     "client.SkinMixin",
     "client.SpecksMixin",
-    "client.TurnMixin"
+    "client.TurnMixin",
+    "client.WaterNoiseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
