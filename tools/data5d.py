@@ -44,7 +44,7 @@ def plate(name, front, back='minecraft:block/gold_block', thick=1.0, cut=False):
     z0 = 16 - thick
     els = [box([2, 1, z0], [14, 16, 16] if not cut else [14, 16, z0 + 0.02],
                {'north': face('#front', [2, 0, 14, 15]), 'south': face('#front' if cut else '#back', [14, 0, 2, 15] if cut else [2, 0, 14, 15]),
-                **({} if cut else {'east': face('#back', [0, 0, 1, 15]), 'west': face('#back', [0, 0, 1, 15]), 'up': face('#back', [2, 0, 14, 1]), 'down': face('#back', [2, 0, 14, 1])})})]
+                **({} if cut else {'east': face('#back', [0, 0, thick, 15]), 'west': face('#back', [0, 0, thick, 15]), 'up': face('#back', [2, 0, 14, thick]), 'down': face('#back', [2, 0, 14, thick])})})]
     w(f'{A}/models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': {'front': f'{M}:block/{front}', 'back': back, 'particle': f'{M}:block/{front}'}, 'elements': els})
 plate('dream_catcher', 'dream_catcher', cut=True)
 plate('dream_catcher_disturbed', 'dream_catcher_disturbed', cut=True)

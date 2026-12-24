@@ -39,7 +39,7 @@ def quads(model, pose=None, m=None, out=None):
 
 def draw(qs, textures, yaw=-35.0, pitch=18.0, px=6, size=None, centre=None, bg=(46, 42, 66, 255), extra=None, light=True):
     """textures: list of (image, fullbright). Returns an RGBA image."""
-    view = rx(math.radians(-pitch)) @ ry(math.radians(yaw)) @ np.diag([-1.0, -1.0, 1.0, 1.0]) @ tr(0, -24.0, 0)
+    view = rx(math.radians(-pitch)) @ ry(math.radians(-yaw)) @ np.diag([-1.0, -1.0, 1.0, 1.0]) @ tr(0, -24.0, 0)
     pts = [((view @ np.c_[p, np.ones(4)].T).T[:, :3], uv) for p, uv in qs]
     allp = np.concatenate([p for p, _ in pts]) if pts else np.zeros((1, 3))
     lo, hi = allp.min(0), allp.max(0)
@@ -56,7 +56,7 @@ def draw(qs, textures, yaw=-35.0, pitch=18.0, px=6, size=None, centre=None, bg=(
         th, tw = t.shape[:2]
         for p, uv in pts:
             s = np.empty((4, 2))
-            s[:, 0] = (p[:, 0] - centre[0]) * px + W / 2
+            s[:, 0] = (centre[0] - p[:, 0]) * px + W / 2              # (looking along z with y up, x runs to the left)
             s[:, 1] = -(p[:, 1] - centre[1]) * px + H / 2
             e1, e2 = s[1] - s[0], s[3] - s[0]
             det = e1[0] * e2[1] - e1[1] * e2[0]
@@ -112,7 +112,7 @@ def strip(model_json, textures, poses=None, px=5, yaw=-35, pitch=14, bg=(46, 42,
     d = json.load(open(model_json)) if isinstance(model_json, str) else model_json
     poses = range(len(d['poses'])) if poses is None else poses
     sets = [quads(d['model'], d['poses'][i]) for i in poses]
-    view = rx(math.radians(-pitch)) @ ry(math.radians(yaw)) @ np.diag([-1.0, -1.0, 1.0, 1.0]) @ tr(0, -24.0, 0)
+    view = rx(math.radians(-pitch)) @ ry(math.radians(-yaw)) @ np.diag([-1.0, -1.0, 1.0, 1.0]) @ tr(0, -24.0, 0)
     allp = np.concatenate([(view @ np.c_[p, np.ones(4)].T).T[:, :3] for qs in sets for p, _ in qs])
     lo, hi = allp.min(0), allp.max(0)
     size = (int((hi[0] - lo[0]) * px) + 2 * px, int((hi[1] - lo[1]) * px) + 2 * px)

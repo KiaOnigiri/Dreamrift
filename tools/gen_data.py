@@ -126,6 +126,18 @@ def face(tex, uv=None, cull=None):
 def box(a, b, faces):
     return {'from': a, 'to': b, 'faces': faces}
 ROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+def seen(side, a, b, back=False):
+    """The piece of a side's picture that lies over a box, one pixel to one: the picture of the block from that side, as the game itself would take it. The east
+    side takes the picture of the west turned round (the front to the left in it); back: the same piece from behind."""
+    (x1, y1, z1), (x2, y2, z2) = a, b
+    west = [z1, 16 - y2, z2, 16 - y1]
+    uv = {'up': [x1, z1, x2, z2], 'down': [x1, z1, x2, z2], 'north': [16 - x2, 16 - y2, 16 - x1, 16 - y1], 'south': [x1, 16 - y2, x2, 16 - y1], 'west': west, 'east': [west[2], west[1], west[0], west[3]]}[side]
+    return [uv[2], uv[1], uv[0], uv[3]] if back else uv
+def solid(a, b, tex, sides='north south west east up down', **own):
+    """A box whose faces show those pieces. tex: a texture for all, or {side: texture}; own: a side with its texture and piece given."""
+    f = {d: face(tex[d] if isinstance(tex, dict) else tex, seen(d, a, b)) for d in sides.split()}
+    f.update({k: face(*v) for k, v in own.items()})
+    return box(a, b, f)
 
 # headboard: a carved panel standing at the back of the block, with a raised frame
 def headboard(name, front):
@@ -148,14 +160,21 @@ w(f'{A}/models/block/moth_lantern_hanging.json', {'parent': 'minecraft:block/tem
 w(f'{A}/blockstates/moth_lantern.json', {'variants': {'hanging=false': {'model': f'{M}:block/moth_lantern'}, 'hanging=true': {'model': f'{M}:block/moth_lantern_hanging'}}})
 
 def hourglass(i):
-    f, g = '#frame', '#glass'
-    els = [box([4, 0, 4], [12, 2, 12], {'north': face(f, [0, 0, 8, 2]), 'south': face(f, [0, 0, 8, 2]), 'east': face(f, [0, 0, 8, 2]), 'west': face(f, [0, 0, 8, 2]), 'up': face(f, [0, 8, 8, 16]), 'down': face(f, [8, 8, 16, 16])}),
-           box([4, 12, 4], [12, 14, 12], {'north': face(f, [0, 0, 8, 2]), 'south': face(f, [0, 0, 8, 2]), 'east': face(f, [0, 0, 8, 2]), 'west': face(f, [0, 0, 8, 2]), 'up': face(f, [0, 8, 8, 16]), 'down': face(f, [8, 8, 16, 16])})]
+    f, g, s = '#frame', '#glass', '#sand'
+    els = [box([4, 0, 4], [12, 2, 12], {'north': face(f, [0, 0, 8, 2]), 'south': face(f, [0, 0, 8, 2]), 'east': face(f, [0, 0, 8, 2]), 'west': face(f, [0, 0, 8, 2]), 'up': face(f, [0, 8, 8, 16]), 'down': face(f, [0, 8, 8, 16])}),
+           box([4, 12, 4], [12, 14, 12], {'north': face(f, [0, 0, 8, 2]), 'south': face(f, [0, 0, 8, 2]), 'east': face(f, [0, 0, 8, 2]), 'west': face(f, [0, 0, 8, 2]), 'up': face(f, [0, 8, 8, 16]), 'down': face(f, [0, 8, 8, 16])})]
     for x, z in ((4, 4), (11, 4), (4, 11), (11, 11)):
-        els.append(box([x, 2, z], [x + 1, 12, z + 1], {d: face(f, [8, 0, 9, 8]) for d in ('north', 'south', 'east', 'west')}))
-    els.append(box([6, 2, 6], [10, 12, 10], {d: face(g, [0, 0, 8, 16] if d in ('north', 'south') else [8, 0, 16, 16]) for d in ('north', 'south', 'east', 'west')}))
+        els.append(box([x, 2, z], [x + 1, 12, z + 1], {d: face(f, [9, 0, 10, 10]) for d in ('north', 'south', 'east', 'west')}))
+    above, below = (0, 1, 2, 3)[i], (3, 2, 1, 1)[i]                               # how high the sand stands over the neck and under it
+    for y0, y1, h in ((9, 12, above), (2, 5, below)):                         # a bulb, five by three, and the sand in it
+        els.append(box([5.5, y0, 5.5], [10.5, y1, 10.5], {d: face(g, [0, 0, 5, 3]) for d in ('north', 'south', 'east', 'west')}))
+        if h:
+            els.append(box([6, y0, 6], [10, y0 + h, 10], {**{d: face(s, [0, 3 - h, 4, 3]) for d in ('north', 'south', 'east', 'west')}, 'up': face(s, [4, 0, 8, 4])}))
+    for y0 in (8, 5):                                                         # where the bulb draws in
+        els.append(box([6.5, y0, 6.5], [9.5, y0 + 1, 9.5], {**{d: face(g, [0, 4, 3, 5]) for d in ('north', 'south', 'east', 'west')}, 'up' if y0 == 5 else 'down': face(g, [0, 6, 3, 9])}))
+    els.append(box([7.5, 2, 7.5], [8.5, 9, 8.5], {d: face(s, [0, 4, 1, 11]) for d in ('north', 'south', 'east', 'west')}))       # the thread of sand
     w(f'{A}/models/block/sleep_hourglass_{i}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
-        'textures': {'frame': f'{M}:block/hourglass_frame', 'glass': f'{M}:block/hourglass_glass_{i}', 'particle': f'{M}:block/hourglass_frame'}, 'elements': els})
+        'textures': {'frame': f'{M}:block/hourglass_frame', 'glass': f'{M}:block/hourglass_glass', 'sand': f'{M}:block/hourglass_sand', 'particle': f'{M}:block/hourglass_frame'}, 'elements': els})
 for i in range(4):
     hourglass(i)
 w(f'{A}/blockstates/sleep_hourglass.json', {'variants': {f'setting={i}': {'model': f'{M}:block/sleep_hourglass_{i}'} for i in range(4)}})
@@ -163,10 +182,12 @@ w(f'{A}/blockstates/sleep_hourglass.json', {'variants': {f'setting={i}': {'model
 def alarm(name, tex):
     t = '#clock'
     els = [box([4, 0, 5], [12, 8, 11], {'north': face(t, [0, 0, 8, 8]), 'south': face(t, [8, 0, 16, 8]), 'east': face(t, [0, 8, 6, 16]), 'west': face(t, [0, 8, 6, 16]), 'up': face(t, [6, 8, 14, 14]), 'down': face(t, [6, 8, 14, 14])}),
-           box([4, 8, 6], [7, 10, 10], {'north': face(t, [14, 8, 16, 10]), 'south': face(t, [14, 8, 16, 10]), 'east': face(t, [12, 14, 16, 16]), 'west': face(t, [12, 14, 16, 16]), 'up': face(t, [6, 14, 9, 16])}),
-           box([9, 8, 6], [12, 10, 10], {'north': face(t, [14, 8, 16, 10]), 'south': face(t, [14, 8, 16, 10]), 'east': face(t, [12, 14, 16, 16]), 'west': face(t, [12, 14, 16, 16]), 'up': face(t, [6, 14, 9, 16])}),
+           *[box([x, 8, 6], [x + 3, 10, 10], {'north': face('#bell', [0, 0, 3, 2]), 'south': face('#bell', [0, 0, 3, 2]), 'east': face('#bell', [4, 0, 8, 2]), 'west': face('#bell', [4, 0, 8, 2]), 'up': face('#bell', [0, 4, 3, 8])})
+             for x in (4, 9)],
+           *[box([x, 10, 7], [x + 1, 11, 9], {'north': face('#bell', [8, 0, 9, 1]), 'south': face('#bell', [8, 0, 9, 1]), 'east': face('#bell', [8, 2, 10, 3]), 'west': face('#bell', [8, 2, 10, 3]), 'up': face('#bell', [8, 4, 9, 6])})
+             for x in (5, 10)],
            box([7.5, 8, 7.5], [8.5, 11, 8.5], {d: face(t, [14, 10, 15, 13]) for d in ('north', 'south', 'east', 'west', 'up')})]
-    w(f'{A}/models/block/{name}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'clock': f'{M}:block/{tex}', 'particle': f'{M}:block/{tex}'}, 'elements': els})
+    w(f'{A}/models/block/{name}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'clock': f'{M}:block/{tex}', 'bell': f'{M}:block/alarm_clock_bell', 'particle': f'{M}:block/{tex}'}, 'elements': els})
 alarm('alarm_clock', 'alarm_clock'); alarm('alarm_clock_on', 'alarm_clock_on')
 w(f'{A}/blockstates/alarm_clock.json', {'variants': {'powered=false': {'model': f'{M}:block/alarm_clock'}, 'powered=true': {'model': f'{M}:block/alarm_clock_on'}}})
 

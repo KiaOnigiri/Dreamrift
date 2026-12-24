@@ -703,6 +703,24 @@ def riddle_frame():
     return img
 
 
+@block()
+def riddle_post():
+    """The depth of a post, and the end of the lintel with a small star cut in it."""
+    img = marble_()
+    m = B['marble']
+    for y in range(N):
+        g = 1 if _hash(y // 2, 3, 44) < 0.3 else 0
+        for x, t in ((0, 6), (1, 4), (2, 4), (3, 2)):
+            img.putpixel((x, y), m[max(0, min(6, t - g + (1 if _hash(x, y // 3, 45) > 0.8 else 0)))])
+    stamp(img, 8, 0, """
+6555
+5143
+5312
+4321
+""", {str(i): (m, i) for i in range(7)})
+    return img
+
+
 @block('riddle_moon_0', 'riddle_moon_1', 'riddle_moon_2', 'riddle_moon_3')
 def riddle_moons():
     out = []
@@ -846,22 +864,25 @@ def dream_anchor_top():
 
 @block()
 def dream_anchor_spike():
-    # crystal, four pixels to a side: a lit face and a dark one, light gathered at the tip, a collar of gold low down
+    # the crystal in three lengths, a lit face and a dark one, light gathered at the tip; the collar of gold it stands in
     img = blank()
     v, g = M['violet'], M['gold']
-    for y in range(N):
-        for x in range(N):
-            w, k = (4, x) if x < 4 else (2, (x - 4) % 2) if x < 6 else (4, (x - 6) % 4)
-            n = 10 if x < 4 else 6 if x < 6 else 10
-            along = min(1.0, y / (n - 1))
-            t = 7.2 - along * 3.6 - (k / (w - 1)) * 2.4 + (0.8 if (y + k * 2) % 5 == 0 else 0.0)
-            img.putpixel((x, y), v[max(1, min(8, int(t + 0.5)))])
-    for y, t in ((8, 6), (9, 4)):
-        for x in range(4):
-            img.putpixel((x, y), g[t - (x > 1) - (x > 2)])
-    for x in range(6, N):
-        for y, t in ((9, 6), (10, 4)):
-            img.putpixel((x, y), g[t])
+    stamp(img, 0, 0, """
+87
+75
+764
+653
+""", {str(i): (v, i) for i in range(9)})
+    stamp(img, 8, 0, """
+876
+764
+643
+""", {str(i): (v, i) for i in range(9)})
+    for x in range(5):
+        img.putpixel((x, 8), g[(7, 6, 5, 4, 3)[x]])
+        for y in range(10, 15):
+            e = min(x, y - 10, 4 - x, 14 - y)
+            img.putpixel((x, y), g[max(1, min(8, int((6.6 if e == 0 else 4.0) - (x + y - 10) * 0.45 + 0.5)))])
     return img
 
 
@@ -1073,24 +1094,47 @@ def lighthouse_lamp_lit():
 # ------------------------------------------------------------------ water kept, things put away, a bed of earth
 @block()
 def rain_well():
+    # from the side: a step of old stone, on it four courses of a low wall; higher up in the picture, the wet inner side of that wall
     img = stone('dreamstone', 91, shares=(4, 14, 32, 32, 14, 4), chips=3)
     d = B['dreamstone']
+    for row, cuts in ((10, (5, 9)), (12, (3, 7, 12))):
+        for y in (row, row + 1):
+            for x in range(N):
+                own = (_hash(sum(x >= c for c in cuts), row, 93) - 0.5) * 1.6
+                t = (4.6 if y == row else 3.0) + own - (1.9 if x in cuts else 0) + (0.8 if x - 1 in cuts and y == row else 0)
+                img.putpixel((x, y), d[max(0, min(6, int(t + 0.5)))])
     for x in range(N):
-        g = 1 if _hash(x // 2, 0, 92) < 0.3 else 0
-        put(img, d, [(x, 0, 6 - g), (x, 1, 4 - g)])
-    wall = bricks_tones(93, 6, 3, w=12, h=6)
-    for y in range(6):
+        g = _hash(x // 2, 14, 92)
+        put(img, d, [(x, 10, 6 if g > 0.35 else 5), (x, 14, 6 if g > 0.25 else 5), (x, 15, 2 if g > 0.3 else 1)])
+    k = B['dreamstone_dark']
+    for y in range(4, 8):
         for x in range(N):
-            img.putpixel((x, 10 + y), d[max(0, min(6, wall[y][x % 12] - (1 if y == 5 else 0)))])
-    for x in range(N):
-        img.putpixel((x, 10), d[6 if _hash(x // 3, 10, 94) > 0.3 else 5])
-    w = M['wax']
-    # the water at the bottom, four pixels in from every side
-    for y in range(4, 10):
-        for x in range(4, 12):
-            t = 3.6 + nz(x, y, 95, 4, 2) * 2.4 - (0.9 if y == 4 or x == 4 else 0) + (0.5 if y > 7 else 0)
-            img.putpixel((x, y), w[max(2, min(7, int(t + 0.5)))])
-    put(img, w, [(6, 6, 8), (7, 6, 7), (9, 8, 7), (10, 8, 6)])
+            t = 4.4 - (y - 4) * 1.0 + (nz(x, y, 96, 3, 1.5) - 0.5) * 1.8
+            img.putpixel((x, y), k[max(0, min(6, int(t + 0.5)))])
+    for x, y in ((5, 6), (9, 5), (9, 6), (11, 7)):                             # wet
+        img.putpixel((x, y), M['wax'][5])
+    return img
+
+
+@block()
+def rain_well_top():
+    """From above: the rim, stone set by stone, and the water, in which a sky is seen that is not overhead."""
+    img = blank()
+    d, w = B['dreamstone'], M['wax']
+    for y in range(2, 14):
+        for x in range(2, 14):
+            e = min(x - 2, y - 2, 13 - x, 13 - y)
+            if e < 2:
+                along = x if y in (2, 3, 12, 13) else y
+                cut = along in (5, 9) if e == 0 else along in (5, 9)
+                own = (_hash((along - 2) // 4, (y > 7) * 2 + (x > 7) + (4 if y in (2, 3, 12, 13) else 0), 97) - 0.5) * 1.4
+                t = (4.9 if e == 0 else 3.6) + own - (1.8 if cut else 0) + (0.7 if (x + y) < 12 else -0.5 if x + y > 19 else 0)
+                img.putpixel((x, y), d[max(0, min(6, int(t + 0.5)))])
+            else:
+                v = 3.3 + (nz(x, y, 95, 3, 2) - 0.5) * 2.2 - (1.0 if x == 4 or y == 4 else 0) + (0.5 if y > 9 else 0)
+                img.putpixel((x, y), w[max(1, min(6, int(v + 0.5)))])
+    for x, y, t in ((6, 6, 8), (9, 9, 7), (10, 6, 6), (7, 10, 6), (5, 8, 5), (6, 5, 5), (6, 7, 5), (5, 6, 5), (7, 6, 5)):
+        img.putpixel((x, y), w[t])
     return img
 
 
@@ -1171,28 +1215,41 @@ def garden_bed_side():
 
 @block()
 def guardian_post():
-    img = blank()
-    st = stone('dusk', 101, chips=3)
-    for y in range(N):
-        for x in range(N):
-            img.putpixel((x, y), st.getpixel((x, y)))
-    g, v = B['gold'], M['violet']
-    for y in range(3):                                                        # the cap
-        for x in range(N):
-            k = (x - 6) % 4
-            img.putpixel((x, y), g[max(1, 6 - y * 2 - k // 2 + (1 if k == 0 and y == 0 else 0))])
-    for y in range(3, 13):                                                    # the pole, wound with thread
-        for x in range(N):
-            k = (x - 6) % 3
-            wind = (y + k) % 4
-            if wind == 0:
-                img.putpixel((x, y), v[6 - k])
-            elif wind == 1:
-                img.putpixel((x, y), v[3 - min(2, k)])
+    img = stone('dusk', 101, chips=3)
+    g, v, k_ = B['gold'], M['violet'], B['bark']
+    for y in range(10):                                                       # the pole, wound with thread
+        for x in range(3):
+            wind = (y + x) % 5
+            if wind < 2:
+                img.putpixel((x, y), v[(6, 5, 4)[x] - wind * 2 + (1 if y < 3 else 0)])
             else:
-                img.putpixel((x, y), B['bark'][5 - k * 2])
-    for x in range(N):
-        put(img, 'dusk', [(x, 13, 5 if _hash(x // 2, 13, 4) > 0.3 else 4), (x, 14, 3), (x, 15, 1)])
+                img.putpixel((x, y), k_[max(0, 5 - x * 2 - (1 if wind == 2 else 0))])
+    stamp(img, 4, 0, """
+7654
+4321
+....
+5676
+6543
+6432
+4321
+""", {str(i): (g, i) for i in range(8)})
+    stamp(img, 9, 0, """
+74
+76
+53
+""", {str(i): (g, i) for i in range(8)})
+    # the ribbon that hangs from the knot: a long end and a short one, each cut to a point
+    for u, long_ in ((12, 7), (14, 6)):
+        for y in range(8):
+            for x in (0, 1):
+                if y >= long_ or (y == long_ - 1 and x == (0 if u == 12 else 1)):
+                    img.putpixel((u + x, y), CLEAR)
+                else:
+                    c = g[6 - x * 2] if y == long_ - 3 else v[max(1, 6 - x - y // 2 + (1 if y % 3 == 0 else 0))]
+                    img.putpixel((u + x, y), c)
+    for x in range(6):
+        put(img, 'dusk', [(x, 14, 5 if _hash(x // 2, 13, 4) > 0.3 else 4), (x, 15, 2)])
+    rim(img, 8, 8, 6, 6, 'dusk', 5, 1)
     return img
 
 
@@ -1241,17 +1298,18 @@ def clock_atlas(ringing):
     p = M['paper']
     face = """
 cdeeeddb
-e667777c
-e66k777c
-d66k777c
-d67kkk7b
-d677778b
-c777788b
+e667447c
+e67k777c
+d47k774c
+d77kkk7b
+d677777b
+c777448b
 bccbbbba
 """
     pal = {c: (cu, i) for i, c in enumerate('abcdefgh')}
     pal.update({str(i): (p, i) for i in range(9)})
     pal['k'] = (M['red'], 4) if ringing else (M['dusk'], 1)
+    pal['4'] = (p, 3)
     stamp(img, 0, 0, face, pal)
     back = slab(8, 8, cu, 2, 5, seed=3, rough=1.2)
     for x, y, t in ((3, 3, 1), (4, 3, 2), (3, 4, 2), (4, 4, 6), (1, 1, 1), (6, 1, 1), (1, 6, 0), (6, 6, 0), (3, 5, 0), (4, 5, 1)):
@@ -1266,6 +1324,37 @@ bccbbbba
         img.putpixel((x, y), g[min(7, t + up)])
     for y, t in ((10, 7), (11, 5), (12, 3)):
         img.putpixel((14, y), M['steel'][t])
+    return img
+
+
+@block()
+def alarm_clock_bell():
+    """The bells on top: the end, the side, the top, and the button that holds each."""
+    img = blank()
+    g = B['gold']
+    pal = {str(i): (g, i) for i in range(8)}
+    stamp(img, 0, 0, """
+675
+431
+""", pal)
+    stamp(img, 4, 0, """
+6765
+4321
+""", pal)
+    stamp(img, 0, 4, """
+676
+754
+643
+532
+""", pal)
+    stamp(img, 8, 0, """
+5.
+..
+53
+..
+6.
+4.
+""", pal)
     return img
 
 
@@ -1734,12 +1823,18 @@ def eater_trophy():
     for x in (0, 3, 6, 9):                                                    # copper nails that hold it
         put(img, M['copper'], [(x, 13, 5), (x, 14, 3), (x, 15, 1)])
     b = M['bone']
+    # the fang, tip to root in one length: white at the tip, brown and grooved where it left the jaw; a narrow one beside it
     for y in range(N):
         for x in range(10, N):
             w, k = (4, x - 10) if x < 14 else (2, x - 14)
-            v = (7, 6, 5, 3)[k] if w == 4 else (7, 4)[k]
-            v += (0.8 if y % 5 < 2 else -0.5) + (_hash(x, y // 2, 213) - 0.5) * 1.2
+            n = 12 if w == 4 else 4
+            along = min(1.0, y / (n - 1))
+            v = 7.6 - along * 2.8 - (0, 0.7, 1.7, 3.0)[k] if w == 4 else 7.4 - along * 2.2 - k * 1.9
+            v += (_hash(x, y // 3, 213) - 0.5) * 0.9 - (1.0 if w == 4 and k == 1 and y > 6 and y % 4 != 0 else 0)
             img.putpixel((x, y), b[max(1, min(8, int(v + 0.5)))])
+    for y in range(12, 16):                                                   # where a length ends and a thinner one goes on
+        for x in range(10, 14):
+            img.putpixel((x, y), b[max(2, min(7, int(6.4 - (x - 10 + y - 12) * 0.5 + 0.5)))])
     return img
 
 
@@ -1805,6 +1900,34 @@ def brazier(lit):
     return img
 
 
+def brazier_top(lit):
+    img = blank()
+    b, e = B['black'], M['ember']
+    cold = tones('14121a', '211e28', '322e3a', '48434f', '625c66', n=6)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if x in (3, 12) or y in (3, 12):
+                img.putpixel((x, y), b[6 if x + y < 12 else 5 if x + y < 17 else 4])
+                continue
+            v = nz(x, y, 227, 2.7, 2.7) * 0.7 + _hash(x, y, 229) * 0.3
+            c = math.hypot(x - 7.5, y - 7.5) / 5.2
+            img.putpixel((x, y), e[max(1, min(8, int(2.0 + v * 7.2 - c * 1.6 + 0.5)))] if lit else cold[max(0, min(5, int(v * 6.2 + 0.2)))])
+    for x in range(3, 13):                                                   # the inner side over the coals
+        img.putpixel((x, 0), (e[3] if x % 3 else e[2]) if lit else b[2]); img.putpixel((x, 1), (e[5] if x % 4 else e[4]) if lit else b[1])
+        img.putpixel((x, 2), b[1])
+    return img
+
+
+@block()
+def vigil_brazier_top():
+    return brazier_top(False)
+
+
+@block()
+def vigil_brazier_lit_top():
+    return brazier_top(True)
+
+
 @block()
 def vigil_brazier():
     return brazier(False)
@@ -1831,11 +1954,12 @@ def first_dream_base():
 def first_dream_core():
     img = blank()
     r = tones('f2b84a', 'f8cd62', 'fcdf80', 'fdeba4', 'fef5ca', 'fffdf0', 'ffffff', n=8)
-    for y in range(N):
-        for x in range(N):
-            d = max(abs(x - 7.5), abs(y - 7.5)) * 0.45 + math.hypot(x - 7.5, y - 7.5) * 0.55
-            t = 7.4 - d * 0.78 + (nz(x, y, 239, 2.7, 2.7) - 0.5) * 2.2
-            img.putpixel((x, y), r[max(0, min(7, int(t + 0.5)))])
+    stamp(img, 0, 0, """
+4653
+6774
+5763
+3432
+""", {str(i): (r, i) for i in range(8)})
     return img
 
 
@@ -1843,15 +1967,14 @@ def first_dream_core():
 def first_dream_orb():
     img = blank()
     r = tones('8670c8', '9f8bda', 'b9a8ea', 'd4c8f6', 'efe6fc', 'fff8e0', n=8)
-    for y in range(N):
-        for x in range(N):
-            d = math.hypot(x - 7.5, y - 7.5)
-            e = min(x, y, 15 - x, 15 - y)
-            t = 5.6 - (x + y - 15) * 0.16 - (d - 6) * 0.22 + (nz(x, y, 241, 4, 4) - 0.5) * 1.6
+    for y in range(6):
+        for x in range(6):
+            corner = x in (0, 5) and y in (0, 5)
+            e = min(x, y, 5 - x, 5 - y)
+            t = 5.4 - (x + y - 5) * 0.42 + (0.8 if e == 0 else -0.6)
             c = r[max(0, min(7, int(t + 0.5)))]
-            a = 70 + int(min(1.0, d / 9.0) * 70) + (30 if e == 0 else 0)
-            img.putpixel((x, y), (c[0], c[1], c[2], a))
-    for x, y, a in ((3, 4, 235), (3, 5, 210), (4, 3, 235), (5, 3, 190), (4, 4, 160), (3, 6, 150), (12, 11, 150), (11, 12, 150), (12, 12, 120)):
+            img.putpixel((x, y), (c[0], c[1], c[2], 60 if corner else 150 if e == 0 else 70))
+    for x, y, a in ((1, 1, 240), (2, 1, 170), (1, 2, 190), (4, 4, 130)):
         img.putpixel((x, y), (255, 255, 255, a))
     return img
 
@@ -1867,26 +1990,28 @@ def first_lectern():
 
 @block()
 def first_lectern_book():
+    """The open book as it lies on the board: twelve pixels by ten, with the edges of its pages under it."""
     img = blank()
-    v, p = M['violet'], M['paper']
-    for y in range(N):
-        for x in range(N):
-            if x in (0, 15) or y in (0, 15):
-                img.putpixel((x, y), v[3 if x + y < 15 else 2 if x + y < 24 else 1])
+    v, p, ink = M['violet'], M['paper'], M['dusk']
+    for y in range(3, 13):
+        for x in range(2, 14):
+            if x in (2, 13) or y in (3, 12):
+                img.putpixel((x, y), v[4 if x + y < 14 else 3 if x + y < 21 else 2])
                 continue
             left = x < 8
             u = (7 - x) if left else (x - 8)                                   # how far from the fold
-            t = 7.2 - (1.6 if u == 0 else 0.8 if u == 1 else 0) - (0.0 if left else 0.5) - (0.7 if y > 12 else 0) - (0.8 if u == 6 else 0)
+            t = 7.4 - (2.0 if u == 0 else 0.9 if u == 1 else 0) - (0.0 if left else 0.6) - (0.6 if y == 11 else 0) - (0.6 if u == 4 else 0)
             img.putpixel((x, y), p[max(2, min(8, int(t + 0.5)))])
-    ink = M['dusk']
-    for y, a, b_ in ((2, 2, 6), (4, 2, 5), (6, 2, 6), (8, 2, 5), (10, 2, 6), (12, 2, 4), (2, 10, 14), (4, 10, 13), (6, 10, 14), (8, 10, 12)):
-        for x in range(a, b_):
-            if _hash(x, y, 249) > 0.14:
-                img.putpixel((x, y), blend(ink[3], p[5], 0.18 if _hash(x, y, 251) > 0.4 else 0.4))
-    for y in range(9, 15):
-        img.putpixel((12, y), M['red'][(5, 5, 4, 4, 3, 2)[y - 9]])                # the ribbon
-    for x, y, t in ((10, 11, 5), (11, 11, 6), (10, 12, 6), (13, 11, 4), (13, 12, 5), (10, 13, 4)):
+    for y, a, b_ in ((5, 3, 7), (7, 3, 6), (9, 3, 7), (5, 9, 13), (7, 9, 12)):   # lines of writing
+        for x in range(a, min(b_, 13)):
+            if x != 8 and x != 7:
+                img.putpixel((x, y), blend(ink[4], p[6], 0.30 if _hash(x, y, 251) > 0.4 else 0.55))
+    for x, y, t in ((10, 9, 6), (11, 9, 5), (9, 10, 5), (10, 10, 7), (11, 10, 4)):   # a small picture in gold
         img.putpixel((x, y), M['gold'][t])
+    for y in range(9, 13):
+        img.putpixel((12, y), M['red'][(5, 5, 4, 3)[y - 9]])                     # the ribbon
+    for x in range(N):
+        img.putpixel((x, 13), p[5 if x % 3 else 4]); img.putpixel((x, 14), p[4 if x % 4 else 5])
     return img
 
 
@@ -1948,47 +2073,52 @@ def hourglass_frame():
     g = B['gold']
     for x in range(8):
         put(img, g, [(x, 0, 6 if x % 5 else 7), (x, 1, 3 - (x > 5))])
-    for y in range(8):
-        put(img, g, [(8, y, (6, 5, 5, 4, 5, 4, 3, 3)[y])])
+    for y in range(10):
+        put(img, g, [(9, y, (6, 5, 5, 4, 6, 5, 3, 4, 3, 2)[y])])
     img.alpha_composite(slab(8, 8, g, 3, 6, seed=9, rough=1.4), (0, 8))
-    img.alpha_composite(slab(8, 8, g, 1, 4, seed=10, rough=1.4), (8, 8))
     for x, y in ((2, 11), (3, 10), (4, 9)):
         put(img, g, [(x, y, 7)])
     return img
 
 
-def hourglass(k):
-    """Two halves, the same glass seen from two sides: 8 by 16 each. k: how much sand is still above, 0 to 3."""
+@block()
+def hourglass_glass():
+    """A bulb, five by three; the narrower ring where it draws in, three by one, and its top. The edges of the glass and the light on it; the rest is clear."""
     img = blank()
-    shape = ['X......X', 'X......X', 'X......X', 'X......X', '.X....X.', '.X....X.', '..X..X..', '...XX...', '...XX...', '..X..X..', '.X....X.', '.X....X.', 'X......X', 'X......X', 'X......X', 'X......X']
-    glass, sand = M['glass'], tones('a08848', 'bba262', 'd2bb7e', 'e6d29c', 'f5e8c2', n=6)
-    upper, lower = (7, 5, 3, 1)[k], (9, 11, 12, 14)[k]                        # the level above, the top of the heap below
-    for half in (0, 8):
-        for y, row in enumerate(shape):
-            a, b_ = row.index('X'), row.rindex('X')
-            for x in range(a, b_ + 1):
-                if x in (a, b_):
-                    c = glass[7 if x == a else 4]
-                    img.putpixel((half + x, y), (c[0], c[1], c[2], 200))
-                    continue
-                heap = lower + int(abs(x - 3.5) * 0.8)
-                if upper <= y < 7:
-                    t = 4.0 + (1 if y == upper else 0) - (x - a) * 0.55 - (0.6 if y > upper + 1 else 0)
-                    img.putpixel((half + x, y), sand[max(0, min(5, int(t + 0.5)))])
-                elif y > 8 and y >= heap:
-                    t = 3.6 - (x - a) * 0.5 + (0.8 if y == heap else 0)
-                    img.putpixel((half + x, y), sand[max(0, min(5, int(t + 0.5)))])
-                else:
-                    c = glass[6]
-                    img.putpixel((half + x, y), (c[0], c[1], c[2], 70))
-        for x, y in ((1, 1), (1, 2), (2, 11), (1, 13)):
-            if img.getpixel((half + x, y))[3] == 70:
-                img.putpixel((half + x, y), (255, 255, 255, 200))
+    g = {str(i): (M['glass'], i) for i in range(9)}
+    stamp(img, 0, 0, """
+76665
+8...4
+75443
+""", g)
+    stamp(img, 0, 4, "764", g)
+    stamp(img, 0, 6, """
+765
+6.4
+543
+""", g)
     return img
 
 
-for _k in range(4):
-    MADE['hourglass_glass_%d' % _k] = ((lambda k: lambda: hourglass(k))(_k), ('hourglass_glass_%d' % _k,))
+@block()
+def hourglass_sand():
+    """Sand: its side, its top, and the thread of it that falls."""
+    img = blank()
+    r = tones('a08848', 'bba262', 'd2bb7e', 'e6d29c', 'f5e8c2', n=6)
+    stamp(img, 0, 0, """
+55435544
+44324543
+43215433
+4...4332
+4
+5
+4
+3
+4
+5
+4
+""", {str(i): (r, i) for i in range(6)})
+    return img
 
 
 def incense_(lit):

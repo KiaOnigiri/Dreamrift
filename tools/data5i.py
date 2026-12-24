@@ -35,15 +35,15 @@ model('first_lectern', {'wood': B + 'first_lectern', 'book': B + 'first_lectern_
     box([2, 0, 2], [14, 2, 14], {**sides('#wood', [2, 14, 14, 16]), 'up': face('#wood', [2, 2, 14, 14]), 'down': face('#wood', [2, 2, 14, 14], 'down')}),
     box([6, 2, 6], [10, 11, 10], sides('#wood', [6, 5, 10, 14])),
     {**box([1, 11, 2], [15, 13, 14], {**sides('#wood', [1, 0, 15, 2]), 'up': face('#wood', [1, 2, 15, 14]), 'down': face('#wood', [1, 2, 15, 14])}), 'rotation': SLOPE},
-    {**box([2, 13, 3], [14, 14, 13], {**sides('#book', [0, 15, 16, 16]), 'up': face('#book', [0, 0, 16, 16])}), 'rotation': SLOPE}])
+    {**box([2, 13, 3], [14, 14, 13], {'north': face('#book', [2, 13, 14, 14]), 'south': face('#book', [2, 13, 14, 14]), 'east': face('#book', [3, 14, 13, 15]), 'west': face('#book', [3, 14, 13, 15]), 'up': face('#book', [2, 3, 14, 13])}), 'rotation': SLOPE}])
 w(f'{A}/blockstates/first_lectern.json', {'variants': {f'facing={d}': {'model': B + 'first_lectern', **({'y': ROT[d]} if ROT[d] else {})} for d in ROT}})
 # the first dream: a cup of old gold on four short feet, and a light standing over it
 els = [box([4, 2, 4], [12, 4, 12], {**sides('#base', [4, 12, 12, 14]), 'up': face('#base', [4, 4, 12, 12]), 'down': face('#base', [4, 4, 12, 12])})]
 for x in (4, 10):
     for z in (4, 10):
         els.append(box([x, 0, z], [x + 2, 2, z + 2], {**sides('#base', [x, 14, x + 2, 16]), 'down': face('#base', [x, z, x + 2, z + 2], 'down')}))
-els.append(box([5, 5.5, 5], [11, 11.5, 11], {**sides('#orb', [0, 0, 16, 16]), 'up': face('#orb', [0, 0, 16, 16]), 'down': face('#orb', [0, 0, 16, 16])}))
-els.append(box([6, 6.5, 6], [10, 10.5, 10], {**sides('#core', [1, 1, 15, 15]), 'up': face('#core', [1, 1, 15, 15]), 'down': face('#core', [1, 1, 15, 15])}))
+els.append(box([5, 5.5, 5], [11, 11.5, 11], {**sides('#orb', [0, 0, 6, 6]), 'up': face('#orb', [0, 0, 6, 6]), 'down': face('#orb', [0, 0, 6, 6])}))
+els.append(box([6, 6.5, 6], [10, 10.5, 10], {**sides('#core', [0, 0, 4, 4]), 'up': face('#core', [0, 0, 4, 4]), 'down': face('#core', [0, 0, 4, 4])}))
 model('first_dream', {'base': B + 'first_dream_base', 'orb': B + 'first_dream_orb', 'core': B + 'first_dream_core', 'particle': B + 'first_dream_base'}, els, cutout=False,
       extra={'render_type': 'minecraft:translucent', 'ambientocclusion': False})
 w(f'{A}/blockstates/first_dream.json', {'variants': {'': {'model': B + 'first_dream'}}})

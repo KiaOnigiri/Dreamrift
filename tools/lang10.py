@@ -13,9 +13,7 @@ item('dream_flask', 'Flask for a Dream', 'Флакон для сна',
      'Поднеси к ларцу испытания в своём сне: он наберёт сон таким, как он есть. Сам проходит между слоями.')
 t(f'item.{M}.dream_flask.of', 'A dream of %s', 'Сон игрока %s')
 t(f'item.{M}.dream_flask.of_sandman', "A dream out of the Sandman's sack", 'Сон из мешка Песочника')
-t(f'item.{M}.dream_flask.full', 'Drink it: your next sleep leads into this dream. One run.', 'Выпей: следующий сон приведёт в этот сон. Одно прохождение.')
-t(f'item.{M}.dream_flask.proof', 'A proof draught: only the author can drink it. Until they reach the chest, no one else is given this dream.',
-  'Пробный: выпить может только автор. Пока он сам не дойдёт до ларца, этот сон никому не достанется.')
+t(f'item.{M}.dream_flask.proof', 'A proof', 'Пробный')
 t(f'item.{M}.memory_shard.camp', 'his camp', 'его стоянка')
 t(f'item.{M}.memory_shard.camp.says', 'A shard of the memory of the Uninvited: here he lies asleep while he walks in the dreams of others', 'Осколок памяти Незваного: здесь он спит, пока ходит по чужим снам')
 t(f'command.{M}.seepage.on', 'Dreams seep into the waking world', 'Сны просачиваются в явь')

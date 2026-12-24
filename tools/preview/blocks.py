@@ -142,7 +142,7 @@ def draw(blocks, yaw=35.0, pitch=32.0, px=12, bg=(46, 42, 66, 255), limit=None):
         if full:
             solid.add((x, y, z))
         resolved.append((x, y, z, models, full))
-    a, b = math.radians(yaw), math.radians(-pitch)      # a positive pitch looks down from above
+    a, b = math.radians(-yaw), math.radians(-pitch)     # a positive pitch looks down from above
     view = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]) @ np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
     faces = []
     for x, y, z, models, full in resolved:
@@ -172,7 +172,7 @@ def draw(blocks, yaw=35.0, pitch=32.0, px=12, bg=(46, 42, 66, 255), limit=None):
     zb = np.full((H, W), 1e9)
     for w, uv, t, light in faces:
         s = np.empty((3, 2))
-        s[:, 0] = (w[:, 0] - lo[0]) * px + px
+        s[:, 0] = (hi[0] - w[:, 0]) * px + px                     # (looking along z with y up, x runs to the left)
         s[:, 1] = (hi[1] - w[:, 1]) * px + px
         e1, e2 = s[1] - s[0], s[2] - s[0]
         det = e1[0] * e2[1] - e1[1] * e2[0]

@@ -70,8 +70,7 @@ public final class MidnightItems {
         }
     }
 
-    private static void tip(ItemStack stack, List<Text> tooltip, String key, Object... args) {
-        tooltip.add(Text.translatable(key + ".hint", args).formatted(Formatting.GRAY));
+    private static void tip(ItemStack stack, List<Text> tooltip) {
         tooltip.add(Text.translatable("item.dreamrift.midnight.level", stamped(stack)).formatted(Formatting.DARK_PURPLE));
     }
 
@@ -115,7 +114,8 @@ public final class MidnightItems {
         return false;
     }
 
-    private static boolean lit(ItemStack stack) {
+    /** Whether a lantern of vigil burns: its icon shows it. */
+    public static boolean lit(ItemStack stack) {
         return stack.isOf(ModItems.VIGIL_LANTERN) && stack.hasNbt() && stack.getNbt().getBoolean("Lit");
     }
 
@@ -174,8 +174,7 @@ public final class MidnightItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            int level = stamped(stack);
-            tip(stack, tooltip, this.getTranslationKey(), level >= 3 ? 3 : level == 2 ? "2.4" : "2");
+            tip(stack, tooltip);
         }
     }
 
@@ -218,8 +217,7 @@ public final class MidnightItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tip(stack, tooltip, this.getTranslationKey(), 8 + 4 * (stamped(stack) - 1));
-            tooltip.add(Text.translatable(lit(stack) ? "item.dreamrift.vigil_lantern.lit" : "item.dreamrift.vigil_lantern.out").formatted(lit(stack) ? Formatting.GOLD : Formatting.DARK_GRAY));
+            tip(stack, tooltip);
         }
     }
 
@@ -261,7 +259,7 @@ public final class MidnightItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tip(stack, tooltip, this.getTranslationKey(), 2 + 2 * stamped(stack));
+            tip(stack, tooltip);
         }
     }
 
@@ -308,12 +306,6 @@ public final class MidnightItems {
             user.sendMessage(Text.translatable("message.dreamrift.trophy.kept").formatted(Formatting.LIGHT_PURPLE), true);
             world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 0.6F);
             return TypedActionResult.success(stack);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            // the words about it are kept under the thing's own name, not under the block it stands as
-            tooltip.add(Text.translatable("item.dreamrift." + net.minecraft.registry.Registries.ITEM.getId(this).getPath() + ".hint").formatted(Formatting.GRAY));
         }
     }
 }
