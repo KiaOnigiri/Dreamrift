@@ -2243,24 +2243,33 @@ def uninvited():
     s.rect('hood', 'bottom', 0, 0, 9, 9, none)
     s.box('rim', 0, 36, 10, 2, 2, cloak, calm(0.04), seed=7, light=0.08, edges=0.3)
     s.rect('rim', 'bottom', 0, 0, 10, 2, dark, push=0.1); s.rect('rim', 'back', 0, 1, 10, 1, dark, push=0.1)
-    s.box('cheek', 20, 27, 2, 7, 2, cloak, calm(0.04), seed=9, light=0.04, edges=0)
-    s.rect('cheek', 'left', 0, 0, 2, 7, dark, push=0.15); s.rect('cheek', 'back', 1, 0, 1, 7, dark, push=0.1)     # the side toward the face
+    s.box('cheek', 20, 27, 1, 7, 2, cloak, calm(0.04), seed=9, light=0.04, edges=0)
+    s.rect('cheek', 'left', 0, 0, 2, 7, dark, push=0.15)                              # the side toward the face
     s.box('hood_mid', 50, 29, 6, 5, 3, cloak, drape({4: 1, 11: 1, 14: 1}, 0.07), seed=11, edges=0)
     s.box('hood_tip', 98, 29, 4, 4, 3, cloak, calm(0.04), seed=13, light=-0.04, edges=0.3)
-    # ---- the mask: smooth and pale, two slits, and under one of them a line of violet like a tear
-    s.box('mask', 84, 29, 6, 7, 1, ivory, calm(0.03, 3), seed=15, light=0.12, edges=0)
-    s.stamp('mask', 'front', 0, 0, """
-s....s
-......
-kk..kk
-.k..k.
-.v....
-.v....
-s....s
-""", {'k': rgb('120e1c'), 'v': rgb('7a4aa8'), 's': -0.10})
-    s.tone('mask', 'front', 0, 1, -0.05); s.tone('mask', 'front', 5, 1, -0.05); s.tone('mask', 'front', 2, 3, -0.08); s.tone('mask', 'front', 3, 3, -0.08)
-    s.tone('mask', 'front', 2, 5, -0.14); s.tone('mask', 'front', 3, 5, -0.14)             # the shade of a mouth that is not there
-    s.rect('mask', 'back', 0, 0, 6, 7, dark)
+    # ---- the mask: smooth porcelain that smiles, whoever is behind it; in the slits, a little violet: he looks at you
+    s.box('mask', 0, 44, 8, 8, 1, ivory, plain, seed=15, light=0.1, edges=0)
+    clay = tones('6f667c', '938a9c', 'b6afb9', 'd3cdd0', 'e9e4df', 'f6f2ea', 'fffdf6', n=9)
+    ink = {'k': rgb('0b0812'), 'v': rgb('7f4fd8'), 'm': rgb('7a6d86'), 'n': rgb('5b4d69')}
+    for y, row in enumerate((
+            '.677776.',
+            '67888876',
+            '52277225',
+            '5kv77vk5',
+            '46677664',
+            '4n6666n4',
+            '.4mnnm4.',
+            '..4554..')):
+        for x, c in enumerate(row):
+            s.put('mask', 'front', x, y, none if c == '.' else ink[c] if c in ink else clay[int(c)])
+    for y in range(8):
+        for face in ('left', 'right'):
+            s.put('mask', face, 0, y, none if y in (0, 6, 7) else clay[3 if y < 4 else 2])
+    for x in range(8):
+        s.put('mask', 'top', x, 0, clay[7] if 0 < x < 7 else none); s.put('mask', 'bottom', x, 0, clay[2] if 1 < x < 6 else none)
+    s.rect('mask', 'back', 0, 0, 8, 8, dark)
+    for x, y in ((0, 0), (7, 0), (0, 6), (7, 6), (0, 7), (1, 7), (6, 7), (7, 7)):
+        s.put('mask', 'back', x, y, none)
     # ---- the body: a dark tunic and a belt; the cloak's cape with its edge worn ragged; the bundle's cloth across his chest
     s.box('body', 36, 0, 8, 12, 5, tunic, drape({7: 5, 10: 4, 20: 5}, 0.07), seed=17, edges=0)
     s.band('body', 9, 2, leather, push=0.0); s.band('body', 10, 1, leather, push=-0.14)
