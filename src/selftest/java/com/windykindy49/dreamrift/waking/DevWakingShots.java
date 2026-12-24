@@ -648,15 +648,37 @@ public final class DevWakingShots {
         settled(10);
     }
 
-    /** On the round floor: the Eater at half its life, and whoever steps out. */
+    /** On the round floor: the Eater at half its life, and whoever steps out: against one first, and then, when the chapter is behind one, for one. */
     private static void eater() {
         plane();
+        fight(false);
+        fight(true);
+        server("over", 5, p -> {
+            WakingData.of(d(p)).remove("passed");
+            com.windykindy49.dreamrift.plane.NestRun.still = false;
+            com.windykindy49.dreamrift.plane.NestRun.reset();
+            p.clearStatusEffects();
+            p.getAbilities().flying = false;
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        });
+        settled(10);
+    }
+
+    private static void fight(boolean friend) {
+        String name = friend ? "eater_friend_" : "eater_";
         com.windykindy49.dreamrift.plane.NestRun[] run = new com.windykindy49.dreamrift.plane.NestRun[1];
+        java.util.function.Function<ServerPlayerEntity, Entity> he = p -> Hindrance.out(run[0]).stream().filter(e -> !e.isRemoved()).findFirst().orElse(null);
         server("into the nest", 20, p -> {
+            WakingData.of(d(p)).putBoolean("passed", friend);
             com.windykindy49.dreamrift.plane.NestRun.reset();
             com.windykindy49.dreamrift.plane.NestRun.still = true;
+            if (!com.windykindy49.dreamrift.plane.Plane.is(p.getWorld())) {
+                com.windykindy49.dreamrift.plane.Plane.enter(p, d(p));
+            }
             com.windykindy49.dreamrift.plane.NestRun.enter(p, com.windykindy49.dreamrift.plane.Nest.spot(0));
             run[0] = com.windykindy49.dreamrift.plane.NestRun.of(p.getUuid());
+            p.getAbilities().flying = false;
+            p.sendAbilitiesUpdate();
             p.getInventory().clear();
             p.getInventory().selectedSlot = 0;
             p.getInventory().setStack(0, new ItemStack(Items.DIAMOND_SWORD));
@@ -676,26 +698,56 @@ public final class DevWakingShots {
         });
         settled(20);
         server("it wakes", 60, p -> run[0].wake(p.getServer()));
-        shot("eater_whole", 2);
-        server("half its life", 14, p -> run[0].eater().setHealth(run[0].eater().getMaxHealth() * 0.49F));
-        // he comes out on the far side of it, and round it
-        for (int k = 0; k < 8; k++) {
-            step("looks at him", c -> {
-                List<WakingDoubleEntity> out = Hindrance.out(run[0]);
-                say("out: " + out.size() + (out.isEmpty() ? "" : ", " + out.get(0).distanceTo(c.player) + " blocks from one, " + out.get(0).distanceTo(run[0].eater()) + " from the Eater"));
-                if (!out.isEmpty()) {
-                    c.player.setYaw(Way.yaw(c.player.getEyePos(), out.get(0).getEyePos()));
-                    c.player.setPitch(Way.pitch(c.player.getEyePos(), out.get(0).getEyePos()));
-                }
-            }, null, 0, 11, "eater_he_steps_out_" + k);
+        if (!friend) {
+            shot("eater_whole", 2);
         }
-        server("over", 5, p -> {
-            com.windykindy49.dreamrift.plane.NestRun.still = false;
-            com.windykindy49.dreamrift.plane.NestRun.reset();
-            p.clearStatusEffects();
-            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+        server("half its life", 14, p -> run[0].eater().setHealth(run[0].eater().getMaxHealth() * 0.49F));
+        // he comes out on the far side of it, and round it; from beside him one sees both
+        for (int k = 0; k < (friend ? 4 : 3); k++) {
+            int n = k;
+            boolean[] done = new boolean[1];
+            step("beside him", c -> c.getServer().execute(() -> {
+                ServerPlayerEntity p = player(c);
+                Entity e = he.apply(p);
+                if (e == null) {
+                    say("NOBODY STEPPED OUT");
+                } else {
+                    say("out: " + e.distanceTo(run[0].eater()) + " from the Eater");
+                    Vec3d mid = run[0].middle(), off = e.getPos().subtract(mid).multiply(1.0, 0.0, 1.0).normalize();
+                    Vec3d eye = e.getPos().add(new Vec3d(off.z, 0.0, -off.x).multiply(friend ? 4.6 : 3.4)).add(off.multiply(friend ? 2.4 : 2.6));
+                    place(p, new Vec3d(eye.x, mid.y + 3.1, eye.z), e.getPos().multiply(0.72).add(mid.multiply(0.28)).add(0.0, 0.9, 0.0));
+                }
+                done[0] = true;
+            }), () -> done[0], 100, n == 0 ? 3 : friend ? 22 : 5, name + "he_steps_out_" + k);
+        }
+        if (friend) {
+            by(name + "he_strikes_it", he, 3.4, 2.0, 115.0F, 6);
+            by(name + "he_strikes_it_again", he, 3.0, 1.9, -110.0F, 9);
+            return;
+        }
+        server("onto one's feet", 2, p -> {
+            p.getAbilities().flying = false;
+            p.sendAbilitiesUpdate();
+            // (between him and the Eater: there is floor)
+            Vec3d mid = run[0].middle(), at = he.apply(p).getPos().add(mid.subtract(he.apply(p).getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(4.5));
+            p.teleport(p.getServerWorld(), at.x, mid.y + 0.1, at.z, Way.yaw(at, he.apply(p).getPos()), 4.0F);
         });
-        settled(10);
+        for (int k = 0; k < 7; k++) {
+            step("looks at him", c -> {
+                Entity e = he.apply(player(c));
+                if (e != null) {
+                    c.player.setYaw(Way.yaw(c.player.getEyePos(), e.getEyePos()));
+                    c.player.setPitch(Way.pitch(c.player.getEyePos(), e.getEyePos().add(0.0, -0.4, 0.0)));
+                }
+            }, null, 0, 7, "eater_he_comes_" + k);
+        }
+        server("struck down", 2, p -> {
+            Entity e = he.apply(p);
+            e.timeUntilRegen = 0;
+            e.damage(p.getServerWorld().getDamageSources().playerAttack(p), 1000.0F);
+        });
+        shot("eater_he_comes_undone", 1);
+        shot("eater_he_is_gone", 14);
     }
 
     // ------------------------------------------------------------------------------------------------ what is written of it

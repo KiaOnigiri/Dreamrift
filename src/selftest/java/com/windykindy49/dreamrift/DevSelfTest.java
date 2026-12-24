@@ -371,6 +371,8 @@ public final class DevSelfTest {
         com.windykindy49.dreamrift.plane.Bottles.quiet = true;
         // nor has any creature's dream a second rift
         com.windykindy49.dreamrift.core.Inner.forced = 0;
+        // nor is a night a nightmare by chance: one in sixteen is, once a dreamer has slept their fill twice, and whatever was to be done in that dream could not be
+        com.windykindy49.dreamrift.core.Nightmares.quiet = true;
         // the script's player sends no steps, so the world does not wake around it when it is moved: the places it will work in are kept awake
         // (the first of them is about its bed, at the middle of the world: the world's own spawn, which would keep that awake, lies now and then too far off)
         for (int[] r : new int[][]{{-3, -3, 3, 3}, {11, 11, 26, 22}, {67, 67, 70, 70}, {74, 74, 80, 80}}) {
