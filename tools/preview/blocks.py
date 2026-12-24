@@ -156,6 +156,10 @@ def draw(blocks, yaw=35.0, pitch=32.0, px=12, bg=(46, 42, 66, 255), limit=None):
                 w = (view @ (q + np.array([x, y, z])).T).T
                 n = np.cross(w[1] - w[0], w[2] - w[0])
                 normal = np.cross(q[1] - q[0], q[2] - q[0]); nn = np.linalg.norm(normal)
+                if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), NEXT[side]) < 0:
+                    normal = -normal                                           # outwards, whichever way the picture lies
+                if nn > 1e-9 and (view @ normal)[2] >= -1e-9:
+                    continue                                                   # a side seen from behind is not drawn, as in the game
                 light = 1.0
                 if nn > 1e-9:
                     normal = normal / nn
