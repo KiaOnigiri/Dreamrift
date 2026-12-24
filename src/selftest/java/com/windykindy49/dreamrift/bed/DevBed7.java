@@ -168,7 +168,7 @@ final class DevBed7 {
             // something on the line
             run().set(NightRun.Phase.DARK, 2000, 0.0F);
             double[] ahead = Track.at(engine.along() + 14.0);
-            dust = DevBed2.dust(ahead[0], 0.0, ahead[1], 3);
+            dust = DevBed2.dust(ahead[0], 0.0, ahead[1], 1);
             dust.setAiDisabled(true);
             health = dust.getHealth();
         });
@@ -202,7 +202,8 @@ final class DevBed7 {
             check("bed: he who holds stays, the other comes along", holds.squaredDistanceTo(p) > 200.0 && goes.squaredDistanceTo(p) < 80.0);
             run().set(NightRun.Phase.DARK, 2000, 0.0F);
             Vec3d l = Rooms.local(holds.getPos());
-            dust = DevBed2.dust(l.x + 5.0, 0.0, l.z, 4);
+            // (one by itself: of a heavier one pieces come off, and what has come off rolls back to it and makes it whole)
+            dust = DevBed2.dust(l.x + 5.0, 0.0, l.z, 1);
             dust.setAiDisabled(true);
             health = dust.getHealth();
         });
