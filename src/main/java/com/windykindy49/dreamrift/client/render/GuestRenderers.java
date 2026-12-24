@@ -154,7 +154,8 @@ public final class GuestRenderers {
             String model = entry != null ? entry.getModel() : entity.getWho() != null ? DefaultSkinHelper.getModel(entity.getWho()) : "default";
             this.model = model.equals("slim") ? this.slim : this.wide;
             // a memory has its own light
-            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, Math.max(light & 0xFFFF, 0xA0) | light & 0xFFFF0000);
+            int own = Math.max(light & 0xFFFF, 0xA0) | light & 0xFFFF0000;
+            Veil.draw(this.getTexture(entity), vertexConsumers, to -> super.render(entity, yaw, tickDelta, matrices, to, own));
         }
 
         @Override

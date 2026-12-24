@@ -785,10 +785,40 @@ def rift_maw():
 
 @made('entity/dream_firefly')
 def dream_firefly():
-    img = old('entity/dream_firefly')
-    d = M['dusk']
-    # the beetle itself, the third picture: a shell in two halves with a line of light down it
-    rows = """
+    """Four squares of 32: the halo, that thins out to nothing before its edge; the firefly itself, 8 by 8 pixels; its husk, 16 by 16; and a bare light, for a companion
+    that has gone into a spark."""
+    img = Image.new('RGBA', (128, 32), CLEAR)
+    g = M['gold']
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 15.5) / 15.5
+            if d < 1.0:
+                k = (1.0 - d) ** 1.6
+                q = blend(g[6], g[8], k)
+                img.putpixel((x, y), (q[0], q[1], q[2], int(k * 225)))
+            if d < 0.86:
+                k = 1.0 - d / 0.86
+                q = g[min(8, int(6.2 + k * 3))]
+                img.putpixel((96 + x, y), (q[0], q[1], q[2], 255 if d < 0.70 else 170))
+    pale, dusk = M['pale'], M['dusk']
+    pal = {'w': (*pale[6][:3], 110), 'W': (*pale[8][:3], 190), 'h': dusk[5], 'H': dusk[3], 'a': dusk[2], 'o': g[4], 'O': g[6], 'L': g[8]}
+    for j, row in enumerate("""
+a......a
+.a.hh.a.
+wWhhHHWw
+WWwhHwWW
+wW.oO.Ww
+..oLLO..
+..OLLo..
+...Oo...
+""".strip('\n').split('\n')):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                for dy in range(4):
+                    for dx in range(4):
+                        img.putpixel((32 + i * 4 + dx, j * 4 + dy), pal[ch])
+    d = M['dusk']                                                              # the husk: a shell in two halves with a line of light down it
+    for y, row in enumerate("""
 ................
 ................
 ................
@@ -805,11 +835,13 @@ def dream_firefly():
 ......21........
 ................
 ................
-"""
-    for y, row in enumerate(rows.strip('\n').split('\n')):
+""".strip('\n').split('\n')):
         for x, ch in enumerate(row):
-            img.putpixel((32 + x, y), d[int(ch)] if ch != '.' else CLEAR)
-    return put(img, M['gold'], [(32 + 7, 10, 5), (32 + 7, 11, 6), (32 + 6, 12, 5)])
+            c = g[{10: 5, 11: 6, 12: 5}[y]] if (x, y) in ((7, 10), (7, 11), (6, 12)) else d[int(ch)] if ch != '.' else None
+            if c:
+                for k in range(4):
+                    img.putpixel((64 + x * 2 + k % 2, y * 2 + k // 2), c)
+    return img
 
 
 # ------------------------------------------------------------------ the sky of the plane
@@ -1176,7 +1208,7 @@ if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
         was = old(n)
-        if img.size != was.size:
+        if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:

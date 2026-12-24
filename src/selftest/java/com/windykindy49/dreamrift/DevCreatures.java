@@ -158,6 +158,11 @@ public final class DevCreatures {
                 m.headYaw = m.prevHeadYaw = 180.0F;
             }
             set(e, states);
+            if (e instanceof com.windykindy49.dreamrift.entity.SkyWhaleEntity whale) {
+                // lying by its bank: it leaves when the time comes round, and that is not now
+                BlockPos bank = new BlockPos(0, Y + 7, 0);
+                whale.setRoute(bank, bank.add(0, 0, -200), w.getTime() - com.windykindy49.dreamrift.entity.SkyWhaleEntity.DOCK + 45L);
+            }
             w.spawnEntity(e);
             double size = Math.max(h, e.getWidth() * 1.1);
             camera(w, 0.5, e.getY() + h * 0.5, 0.5, (size * 1.05 + 0.7) * near, round, up);
@@ -170,21 +175,23 @@ public final class DevCreatures {
             {"first_dreamer", ModEntities.FIRST_DREAMER, "", 1.0}, {"uninvited", ModEntities.UNINVITED, "", 1.0}, {"crypt_guard", ModEntities.CRYPT_GUARD, "", 1.0},
             {"crypt_guard_kneeling", ModEntities.CRYPT_GUARD, "KNEELING=true", 1.0}, {"woven_guardian", ModEntities.WOVEN_GUARDIAN, "", 1.0}, {"woven_guardian_roused", ModEntities.WOVEN_GUARDIAN, "ROUSED=true", 1.0},
             {"passerby", ModEntities.PASSERBY, "", 1.0}, {"rag_guardian", ModEntities.RAG_GUARDIAN, "", 1.0}, {"dream_moth", ModEntities.DREAM_MOTH, "", 1.2}, {"drowser", ModEntities.DROWSER, "", 1.0},
-            {"companion_sheep", ModEntities.COMPANION, "KIND=1", 1.2}, {"companion_nightmare", ModEntities.COMPANION, "KIND=2", 1.2}, {"companion_firefly", ModEntities.COMPANION, "KIND=0", 1.2},
+            {"companion_calf", ModEntities.COMPANION, "KIND=1", 0.9}, {"companion_sheep", ModEntities.COMPANION, "KIND=2", 1.2}, {"companion_nightmare", ModEntities.COMPANION, "KIND=3", 1.2},
+            {"companion_firefly", ModEntities.COMPANION, "KIND=0", 1.2}, {"dream_firefly", ModEntities.DREAM_FIREFLY, "", 1.2},
             {"raft", ModEntities.RAFT, "", 1.0}, {"sky_whale", ModEntities.SKY_WHALE, "", 1.1}, {"sleepless", ModEntities.SLEEPLESS, "", 1.0}, {"nightmare", ModEntities.NIGHTMARE, "", 1.0},
-            {"night_terror", ModEntities.NIGHT_TERROR, "", 1.0}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.0}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
-            {"great_nightmare", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 2.2}, {"dream_eater", ModEntities.DREAM_EATER, "STATE=1", 1.3}, {"shade", ModEntities.SHADE, "", 1.0},
+            {"night_terror", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "STATE=4", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
+            {"great_nightmare", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 2.2}, {"dream_eater", ModEntities.DREAM_EATER, "STATE=1", 2.3}, {"shade", ModEntities.SHADE, "", 1.0},
             {"rift", ModEntities.RIFT, "", 1.0}};
         for (Object[] c : who) {
             one(w, "a_" + c[0] + "_1", (EntityType<?>)c[1], (String)c[2], 32.0, 10.0, (Double)c[3], false);
             one(w, "a_" + c[0] + "_2", (EntityType<?>)c[1], (String)c[2], 212.0, 14.0, (Double)c[3], false);
         }
-        one(w, "a_dream_eater_side", ModEntities.DREAM_EATER, "STATE=1", 80.0, 4.0, 1.1, false);
+        one(w, "a_dream_eater_side", ModEntities.DREAM_EATER, "STATE=1", 80.0, 4.0, 2.0, false);
+        one(w, "a_dream_eater_side2", ModEntities.DREAM_EATER, "STATE=1", -80.0, 4.0, 2.0, false);
         one(w, "a_sky_whale_top", ModEntities.SKY_WHALE, "", 50.0, 40.0, 1.2, false);
         for (Object[] c : who) {
             String n = (String)c[0];
             if (List.of("sleepwalker", "sleepwalker_awake", "crypt_guard", "woven_guardian_roused", "drowser", "sleepless", "nightmare", "night_terror", "terror_shadow", "wandering_nightmare", "great_nightmare",
-                "dream_eater", "companion_nightmare", "companion_firefly", "sky_whale").contains(n)) {
+                "dream_eater", "companion_nightmare", "companion_firefly", "dream_firefly", "sky_whale").contains(n)) {
                 one(w, "n_" + n, (EntityType<?>)c[1], (String)c[2], -32.0, 8.0, (Double)c[3], true);
             }
         }
