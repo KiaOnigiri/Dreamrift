@@ -309,7 +309,8 @@ final class DevHome {
             BlockState st = this.w.getBlockState(p);
             if (!st.isAir()) {
                 net.minecraft.block.entity.BlockEntity be = st.hasBlockEntity() ? this.w.getBlockEntity(p) : null;
-                out.put(p.toImmutable(), st + (be == null ? "" : " " + be.createNbt()));
+                // (a villager may lie down in the bed at night, and get up: that is nobody's doing but theirs)
+                out.put(p.toImmutable(), st.toString().replace("occupied=true", "occupied=false") + (be == null ? "" : " " + be.createNbt()));
             }
         }
         return out;

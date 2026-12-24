@@ -111,6 +111,13 @@ public final class Morning {
         this.stage = WakingData.stage(d);
     }
 
+    /** For checks: a morning that nobody will ever come to, to try things on. */
+    static Morning probe(ServerPlayerEntity player, HomeShot shot, long seed) {
+        Morning m = new Morning(player.getUuid(), player.getGameProfile().getName(), shot, 1, 1, seed, DreamerState.of(player));
+        m.home = Home.read(shot);
+        return m;
+    }
+
     /** The morning this player is in, or will be in; null if none is meant for them. */
     public static Morning of(UUID player) {
         return ALL.get(player);

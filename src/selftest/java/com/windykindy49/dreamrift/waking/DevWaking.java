@@ -48,6 +48,9 @@ public final class DevWaking {
         if (!skip.contains("w1")) {
             first(server);
         }
+        if (!skip.contains("w2")) {
+            oddities(server);
+        }
     }
 
     static Dreamer d() {
@@ -232,6 +235,123 @@ public final class DevWaking {
             check("the house in the waking world is as it was", DevWaking::untouched);
             check("nothing seen through is nothing gained", () -> WakingData.stage(d()) == 0 && WakingData.coin(d()) == WakingData.UNDER);
         });
+        // ---- each way a sleep can end in earnest while one is in a false morning
+        for (String way : new String[]{"struck", "died", "woken", "left", "broken off"}) {
+            sleep();
+            after(125, () -> {
+                level = p.experienceLevel;
+                SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+                check(way + ": in a false morning again", () -> WakingWorld.is(p.getWorld()) && Morning.of(p.getUuid()).state == Morning.RISEN);
+                p.getInventory().clear();
+                p.getInventory().insertStack(new ItemStack(Items.NETHER_STAR, 3));
+                p.getEnderChestInventory().setStack(5, new ItemStack(Items.NETHER_STAR));
+                p.setExperienceLevel(40);
+            });
+            after(15, () -> {
+                switch (way) {
+                    case "struck" -> SleepManager.onBodyHit(SleepManager.body(p.getUuid()), ow.getDamageSources().generic(), 2.0F);
+                    case "died" -> p.damage(p.getWorld().getDamageSources().outOfWorld(), 1000.0F);
+                    case "woken" -> SleepManager.rouse(SleepManager.body(p.getUuid()));
+                    case "left" -> SleepManager.wake(p, SleepManager.Wake.LEFT, 0.0F, null);
+                    default -> {
+                        // the server goes down in the middle of it: what the game keeps in its head is gone, what is written stays
+                        Morning.drop(server, p.getUuid());
+                        check("what is really one's own is written down while it lasts", () -> WakingData.peek(d()).contains("stash"));
+                        SleepManager.wake(p, SleepManager.Wake.LEFT, 0.0F, null);
+                    }
+                }
+                check(way + ": awake at once, by one's bed, with all that is one's own and nothing else", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && p.isAlive() && p.getInventory().count(Items.DIAMOND) == 7
+                    && p.getInventory().count(ModItems.DREAM_VIAL) == 1 && p.getInventory().count(Items.NETHER_STAR) == 0 && p.getEnderChestInventory().count(Items.NETHER_STAR) == 0
+                    && p.getEnderChestInventory().count(Items.NETHERITE_INGOT) == 2 && p.experienceLevel == level && !WakingData.peek(d()).contains("stash"));
+                check(way + ": and the house untouched", DevWaking::untouched);
+                p.setHealth(20.0F);
+                p.clearStatusEffects();
+            });
+        }
+        after(60, () -> check("when it is over nothing is left of it in the world of false mornings", () -> {
+            int folk = 0;
+            for (net.minecraft.entity.Entity e : WakingWorld.world(server).iterateEntities()) {
+                folk++;
+            }
+            note("left there: " + folk + " creatures, " + WakingWorld.world(server).getChunkManager().getLoadedChunkCount() + " chunks");
+            return folk == 0;
+        }));
+        after(300, () -> check("and not one chunk of it is kept or written", () -> {
+            java.nio.file.Path at = net.minecraft.world.dimension.DimensionType.getSaveDirectory(WakingWorld.WORLD, server.getSavePath(net.minecraft.util.WorldSavePath.ROOT));
+            long written = 0;
+            for (String kind : new String[]{"region", "entities"}) {
+                try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.exists(at.resolve(kind)) ? java.nio.file.Files.list(at.resolve(kind)) : java.util.stream.Stream.empty()) {
+                    written += files.mapToLong(f -> f.toFile().length()).filter(n -> n > 8192).count();
+                } catch (java.io.IOException e) {
+                    return false;
+                }
+            }
+            note("chunks there " + WakingWorld.world(server).getChunkManager().getLoadedChunkCount() + ", files with something in them " + written);
+            return written == 0 && WakingWorld.world(server).getChunkManager().getLoadedChunkCount() == 0;
+        }));
         after(5, DevWaking::end);
+    }
+
+    /** w2: every oddity can be done to a home that has everything, does something there, and is noticed by standing and looking. */
+    private static void oddities(MinecraftServer server) {
+        after(5, () -> {
+            begin();
+            HomeShot shot = shot(server);
+            Home h = Home.read(shot);
+            note("home of the oddities: rooms " + h.rooms.size() + " floor " + h.floor.size() + " doors " + h.doors.size() + " folk " + h.folk.size());
+            check("there are more than forty ways for a morning to be wrong", () -> Oddities.ALL.size() >= 40);
+            int fit = 0;
+            for (Oddity o : Oddities.ALL.values()) {
+                Odd made = null;
+                HomeShot own = null;
+                Morning m = null;
+                for (int seed = 1; seed <= 6 && made == null; seed++) {
+                    own = shot.again(0);
+                    m = Morning.probe(p, own, seed);
+                    made = o.make(m, m.home, m.random);
+                }
+                Odd odd = made;
+                HomeShot s = own;
+                boolean changed = false;
+                if (odd != null) {
+                    for (net.minecraft.util.math.Box b : odd.where) {
+                        for (BlockPos q : BlockPos.iterate(BlockPos.ofFloored(b.minX, b.minY, b.minZ), BlockPos.ofFloored(b.maxX - 0.01, b.maxY - 0.01, b.maxZ - 0.01))) {
+                            changed |= s.altered(q) && s.getBlockState(q) != s.was(q);
+                        }
+                    }
+                }
+                boolean does = changed || odd != null && (!odd.home.isEmpty() || !odd.told.isEmpty() || o.how != Oddity.How.LOOK);
+                fit += odd != null ? 1 : 0;
+                check("oddity " + o.id + (odd == null ? " does not fit a home that has everything" : ""), () -> odd != null && does);
+            }
+            int n = fit;
+            check("all of them fit it", () -> n == Oddities.ALL.size());
+            // three of them, a different three each time
+            java.util.Set<String> chosen = new java.util.HashSet<>();
+            boolean three = true;
+            for (int seed = 10; seed < 40; seed++) {
+                Morning m = Morning.probe(p, shot.again(0), seed);
+                java.util.List<Odd> odd = Oddities.choose(m, m.home, java.util.List.copyOf(chosen), 1, 3);
+                three &= odd.size() == 3 && odd.stream().map(o -> o.what.id).distinct().count() == 3;
+                odd.forEach(o -> chosen.add(o.what.id));
+            }
+            boolean t = three;
+            note("chosen in thirty mornings: " + chosen.size() + " of " + Oddities.ALL.size());
+            check("each morning has three, and what was seen comes again only after what was not", () -> t && chosen.size() >= Oddities.ALL.size() - 2);
+            check("a home with nothing in it can still be wrong", () -> {
+                Morning m = Morning.probe(p, new HomeShot(p.getUuid(), ow, WakingWorld.world(server), new BlockPos(20, 0, 20), 1, 0, q -> true), 5);
+                return Oddities.choose(m, m.home, java.util.List.of(), 1, 3).size() == 3;
+            });
+        });
+        after(5, DevWaking::end);
+    }
+
+    /** The home looked over at once, as it stands. */
+    static HomeShot shot(MinecraftServer server) {
+        HomeShot shot = new HomeShot(p.getUuid(), ow, WakingWorld.world(server), home.head, 3, 0, q -> true);
+        for (int i = 0; i < 3 && !shot.look(ow, 100); i++) {
+            ow.getChunk(home.head);
+        }
+        return shot;
     }
 }
