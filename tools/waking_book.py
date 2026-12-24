@@ -315,8 +315,8 @@ tx('''Five ways to find out that you are asleep, in **every** dream. None of thi
 **Рычаг.** Дёрни туда и обратно рядом с огнями: некоторые сами гаснут и загораются.
 **Прыжок.** Подпрыгни на месте два раза: наверху повисаешь.
 **Руки.** Присядь с пустыми руками и посмотри вниз: пальцев шесть, или руки чужие.''')
-tx('''## How they are learnt
-Make a check on purpose in a **false morning**: one is learnt in a morning, no more. Each is worth one lucid moment a night ([[waking_lucid]]).
+tx('''## How to learn them
+Make a check on purpose in a **false morning**: one is learned in a morning, no more. Each is worth one lucid moment a night ([[waking_lucid]]).
 
 ~ The sixth finger is mine. I hold the page with it.''',
    '''## Как их выучить
@@ -328,7 +328,7 @@ Make a check on purpose in a **false morning**: one is learnt in a morning, no m
 _wch('lucid', mc('ender_eye'), 'The Lucid Moment', 'Осознанный миг', 'Learn one of the five checks in a false morning', 'Выучите одну из пяти проверок в ложном утре')
 tx('''Press the **key of the lucid moment** (G unless you have changed it) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air, sand does not come down. Only dreamers move.
 
-You have as many moments a night as you have learnt checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
+You have as many moments a night as you have learned checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
 
 It has no effect on the Night Terror, the Eater of Dreams and the sky whale.
 
