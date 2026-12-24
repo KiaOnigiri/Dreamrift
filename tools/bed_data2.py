@@ -259,7 +259,7 @@ def bed_things():
     flat('bed_water_pistol', 'bed_water_pistol', HAND, [{'predicate': {f'{M}:water': q}, 'model': f'{I}bed_water_pistol_{i + 1}'} for i, q in enumerate((0.05, 0.4, 0.75))], display=GUN)
     for i in range(1, 4):
         flat(f'bed_water_pistol_{i}', parent=HAND, display=GUN)
-    flat('bed_sock', 'bed_sock_0', overrides=[{'predicate': {f'{M}:pattern': i}, 'model': f'{I}bed_sock_{i}'} for i in range(1, 6)])
+    flat('bed_sock', 'bed_sock_0', overrides=[{'predicate': {f'{M}:pattern': i / 10}, 'model': f'{I}bed_sock_{i}'} for i in range(1, 6)])   # (the game knows no number above one here)
     for i in range(1, 6):
         flat(f'bed_sock_{i}')
     for c in ('yellow', 'brown', 'blue', 'green', 'red', 'black', 'pink', 'white'):

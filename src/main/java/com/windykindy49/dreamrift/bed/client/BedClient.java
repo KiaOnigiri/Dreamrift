@@ -85,7 +85,7 @@ public final class BedClient {
         ModelPredicateProviderRegistry.register(BedItems.TORCH, Dreamrift.id("on"), (stack, world, who, seed) -> Toys.Torch.on(stack) ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(BedItems.YOYO, Dreamrift.id("out"), (stack, world, who, seed) -> who instanceof PlayerEntity p && p.getItemCooldownManager().isCoolingDown(BedItems.YOYO) ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(BedItems.PISTOL, Dreamrift.id("water"), (stack, world, who, seed) -> Toys.Pistol.water(stack) / (float)Toys.Pistol.HOLDS);
-        ModelPredicateProviderRegistry.register(BedItems.SOCK, Dreamrift.id("pattern"), (stack, world, who, seed) -> Toys.Sock.pattern(stack));
+        ModelPredicateProviderRegistry.register(BedItems.SOCK, Dreamrift.id("pattern"), (stack, world, who, seed) -> Toys.Sock.pattern(stack) / 10.0F);
         ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pulling"), (stack, world, who, seed) -> who != null && who.isUsingItem() && who.getActiveItem() == stack ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pull"), (stack, world, who, seed) -> who == null || who.getActiveItem() != stack ? 0.0F : (stack.getMaxUseTime() - who.getItemUseTimeLeft()) / 16.0F);
         BuiltinItemRendererRegistry.INSTANCE.register(BedItems.DRAWING, Papers::item);

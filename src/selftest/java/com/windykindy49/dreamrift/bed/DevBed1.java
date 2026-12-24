@@ -70,8 +70,20 @@ final class DevBed1 {
             if (!en.has(key) || !ru.has(key)) {
                 bare.add("name " + i.getPath());
             }
-            if (!is("/assets/dreamrift/models/item/" + i.getPath() + ".json")) {
+            JsonObject model = json("/assets/dreamrift/models/item/" + i.getPath() + ".json");
+            if (model == null) {
                 bare.add("picture " + i.getPath());
+            } else if (model.has("overrides")) {
+                // a thing with more than one picture: each has its number, no two the same, and none above one, for the game cuts them off there
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                model.getAsJsonArray("overrides").forEach(e -> {
+                    JsonObject when = e.getAsJsonObject().getAsJsonObject("predicate");
+                    String other = e.getAsJsonObject().get("model").getAsString();
+                    boolean near = when.entrySet().stream().allMatch(v -> v.getValue().getAsDouble() >= 0.0 && v.getValue().getAsDouble() <= 1.0);
+                    if (!near || !seen.add(when.toString()) || !is("/assets/dreamrift/models/" + other.substring(other.indexOf(':') + 1) + ".json")) {
+                        bare.add("another picture " + i.getPath() + " " + when + " " + other);
+                    }
+                });
             }
         }
         for (Identifier i : mine(Registries.BLOCK)) {

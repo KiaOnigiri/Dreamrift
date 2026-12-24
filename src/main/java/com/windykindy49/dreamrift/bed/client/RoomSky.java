@@ -84,6 +84,8 @@ final class RoomSky {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         m.push();
+        // (all of it is drawn a tenth as large and as far off, which looks the same: a sky six hundred blocks away would lie beyond what the game lets one see)
+        m.scale(0.1F, 0.1F, 0.1F);
         m.translate(-eye.x, -eye.y, -eye.z);
         Matrix4f p = m.peek().getPositionMatrix();
         BufferBuilder b = Tessellator.getInstance().getBuffer();
@@ -164,7 +166,10 @@ final class RoomSky {
         BufferRenderer.drawWithGlobalProgram(b.end());
         m.pop();
         // and before it all the bare room, with a hole where the window is
-        Shell.draw(p, eye, delta);
+        m.pop();
+        m.push();
+        m.translate(-eye.x, -eye.y, -eye.z);
+        Shell.draw(m.peek().getPositionMatrix(), eye, delta);
         m.pop();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();

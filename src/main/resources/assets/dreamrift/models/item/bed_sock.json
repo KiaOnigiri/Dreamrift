@@ -6,31 +6,31 @@
   "overrides": [
     {
       "predicate": {
-        "dreamrift:pattern": 1
+        "dreamrift:pattern": 0.1
       },
       "model": "dreamrift:item/bed_sock_1"
     },
     {
       "predicate": {
-        "dreamrift:pattern": 2
+        "dreamrift:pattern": 0.2
       },
       "model": "dreamrift:item/bed_sock_2"
     },
     {
       "predicate": {
-        "dreamrift:pattern": 3
+        "dreamrift:pattern": 0.3
       },
       "model": "dreamrift:item/bed_sock_3"
     },
     {
       "predicate": {
-        "dreamrift:pattern": 4
+        "dreamrift:pattern": 0.4
       },
       "model": "dreamrift:item/bed_sock_4"
     },
     {
       "predicate": {
-        "dreamrift:pattern": 5
+        "dreamrift:pattern": 0.5
       },
       "model": "dreamrift:item/bed_sock_5"
     }
