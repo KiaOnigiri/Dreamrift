@@ -59,11 +59,18 @@ public final class DevGallery {
         return e;
     }
 
+    /** How far the walk has come. */
+    static int now() {
+        return t;
+    }
+
     private static void tick(MinecraftServer server) {
         if (viewer == null || t < 0) {
             return;
         }
         t++;
+        // (on a slow machine the ground of a new place comes late, and one falls: that must not end the walk)
+        viewer.getAbilities().invulnerable = true;
         ServerWorld w = server.getOverworld();
         if (t == 20) {
             w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
@@ -310,7 +317,7 @@ public final class DevGallery {
         lively(server, w);
         trials(server, w);
         upper(server, w);
-        if (t == 40640 || t == 18700 && Integer.getInteger("dreamrift.gallery.from", 0) == 17790) {
+        if (t == Integer.getInteger("dreamrift.gallery.to", 40640) || t == 18700 && Integer.getInteger("dreamrift.gallery.from", 0) == 17790) {
             Dreamrift.LOG.info("GALLERY DONE");
             server.stop(false);
         }

@@ -159,7 +159,24 @@ def boots():
     f.save('entity/worn_boots.png')
 
 
+def amulet():
+    """A violet cord round the neck that comes down to an eye of green stone in gold."""
+    f = Form.read(MODEL, 'Amulet')
+    f.lay('eye', Stuff(('6a3c12', 'a8691e', 'dd9f35', 'f8cd5e', 'fff1b6'), n=9, round=0.6, grain=None, rise=0, shade=0, lift=0.10))
+    f.paint()
+    v = tones('4b2f8e', '7a55c8', 'a985ea', 'd6bdf8', n=6)
+    for face in ('front', 'back'):
+        f.stamp('body', face, 0, 0, 'a.....b\nb.....a\n.b...a.\n..b.a..', {'a': v[4], 'b': v[3]})
+    for z in range(5):
+        for x in (0, 6):
+            f.put('body.1', 'top', x, z, v[4 - z % 2]); f.put('body.1', 'bottom', x, z, v[2])
+    for x in range(1, 6):
+        f.put('body.1', 'top', x, 0, v[3]); f.put('body.1', 'bottom', x, 0, v[2])
+    f.stamp('eye', 'front', 0, 0, 'gEg\nheh', {'g': GOLD[6], 'h': GOLD[4], 'E': rgb('6ff0d2'), 'e': rgb('1f9a86')})
+    f.save('entity/worn_amulet.png')
+
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('cloak', 'mantle', 'mask', 'boots'):
+    for n in sys.argv[1:] or ('cloak', 'mantle', 'mask', 'boots', 'amulet'):
         globals()[n]()
     print('worn things painted')

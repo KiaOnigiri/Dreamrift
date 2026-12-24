@@ -101,7 +101,6 @@ def heart_knot(seed, twist):
     return img
 BLOCKS['memory_heart_base'] = heart_base()
 BLOCKS['memory_heart_knot'] = heart_knot(419, 1.0)
-BLOCKS['memory_heart_top'] = heart_knot(421, 0.6)
 
 # ---- the reading stand of the last pier: pale sleep wood, and an open book that is all written through
 def stand_wood():

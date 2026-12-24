@@ -143,7 +143,7 @@ public final class DevClientShots {
             if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens", "bed").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
-                ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d.png", shot++), client.getFramebuffer(), text -> { });
+                ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d_%05d.png", shot++, DevGallery.now()), client.getFramebuffer(), text -> { });
             }
         });
     }
