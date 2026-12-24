@@ -82,6 +82,19 @@ public final class MazeBlocks {
 
     /** A quarter of the knot the maze is tied in. Four of them stand together; FACING is which quarter this one is. */
     public static class Heart extends Block {
+        /** A quarter of the slab, and a quarter of the ball on it with its middle at the corner where the four meet. */
+        private static final java.util.Map<Direction, VoxelShape> SHAPES = java.util.Map.of(
+            Direction.NORTH, quarter(5, 5), Direction.EAST, quarter(0, 5), Direction.SOUTH, quarter(0, 0), Direction.WEST, quarter(5, 0));
+
+        private static VoxelShape quarter(int x, int z) {
+            return VoxelShapes.union(createCuboidShape(0.0, 0.0, 0.0, 16.0, 4.0, 16.0), createCuboidShape(x, 4.0, z, x + 11.0, 24.0, z + 11.0));
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return SHAPES.get(state.get(FACING));
+        }
+
         public Heart(Settings settings) {
             super(settings);
             this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
