@@ -135,7 +135,7 @@ final class DevBedScenes {
                 world.setBlockState(o.add(-4, 0, 6), net.minecraft.block.Blocks.LANTERN.getDefaultState());
                 world.setBlockState(o.add(7, 0, 6), net.minecraft.block.Blocks.LANTERN.getDefaultState());
                 com.windykindy49.dreamrift.bed.entity.BundleEntity parcel = new com.windykindy49.dreamrift.bed.entity.BundleEntity(BedEntities.BUNDLE, world);
-                parcel.pack(viewer, true, java.util.List.of(new ItemStack(BedItems.COG, 3)));
+                parcel.of(java.util.List.of(new ItemStack(BedItems.COG, 3)), viewer.getUuid(), true);
                 parcel.refreshPositionAndAngles(o.getX() - 5.0, o.getY(), o.getZ() + 4.7, 100.0F, 0.0F);
                 world.spawnEntity(parcel);
                 made.add(parcel);
