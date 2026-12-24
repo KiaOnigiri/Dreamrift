@@ -1927,8 +1927,8 @@ ekd5dke
 """, pal)
     for y in range(7):                                                                  # the crown of the head: a seam runs over it
         for x in range(7):
-            t = 7.2 - (x + y) * 0.22 + (_hash(x // 2, y, 281) - 0.5) * 1.4 - (1.4 if x == 3 + (y % 3 == 1) else 0)
-            img.putpixel((7 + x, 5 + y), SKULL[max(2, min(8, int(t + 0.5)))])
+            t = 3.0 - (x + y) * 0.10 + (_hash(x // 2, y, 281) - 0.5) * 1.0 - (0.8 if x == 3 + (y % 3 == 1) else 0)       # in the shade of the crown
+            img.putpixel((7 + x, 5 + y), SKULL[max(1, min(8, int(t + 0.5)))])
     # three teeth over three, lightest along the line of the mouth, as on the Terror itself
     for y, row in enumerate(TEETH[1:]):
         for x, v in enumerate(row):
@@ -1966,81 +1966,34 @@ def terror_trophy_base():
 
 @block()
 def terror_trophy_crown():
-    """The cushion from above; the circlet with its red stone; wax and flame."""
+    """The cushion from above; the circlet with its red stone; wax, a cup of gold, a wick and fire, as on the Terror itself."""
+    from tex8 import OLD_WAX, GLARE, CROWN_GOLD
+    from px import mix
     img = blank()
-    v, g, r, e = M['violet'], M['gold'], M['red'], M['ember']
+    v, r = M['violet'], M['red']; g = tones(*['%02x%02x%02x' % q[:3] for q in CROWN_GOLD], n=9)
     for y in range(8):
         for x in range(8):
             c = min(x, y, 7 - x, 7 - y)
             t = 5.4 - (x + y - 7) * 0.22 - (1.0 if c == 0 else 0.0) - (1.6 if 2 <= x <= 5 and 2 <= y <= 6 else 0) + (nz(x, y, 285, 3, 3) - 0.5) * 1.6
             img.putpixel((x, y), v[max(1, min(7, int(t + 0.5)))])
     stamp(img, 0, 8, """
-78766544
-43423321
+67655433
+32212211
 """, {str(i): (g, i) for i in range(9)})
     put(img, r, [(3, 8, 7), (4, 8, 5), (3, 9, 4), (4, 9, 3)])
     for i in range(8):                                                                  # the ring from above, open in the middle
-        put(img, g, [(8 + i, 8, 7 if i < 5 else 6), (8, 8 + i, 7 if i < 5 else 6), (8 + i, 15, 4 if i < 5 else 3), (15, 8 + i, 4 if i < 5 else 3)])
-    w_ = tones('7a6a58', '9e8e78', 'c4b69c', 'e0d6c0', 'f2ecdc', 'fffaf0', n=8)
-    stamp(img, 8, 0, """
-76
-75
-64
-53
-""", {str(i): (w_, i) for i in range(8)})
-    stamp(img, 10, 0, """
-75
-64
-""", {str(i): (w_, i) for i in range(8)})
-    put(img, e, [(12, 0, 6), (12, 1, 8)])
-    return img
-
-
-def brazier(lit):
-    img = stone('black', 223, chips=4)
-    b = B['black']
-    for x in range(10):
-        put(img, b, [(x, 0, 6), (x, 1, 4), (x, 4, 1)])
-        img.putpixel((x, 5), b[2])
-    for y in range(6):
-        for x in range(10, N):
-            img.putpixel((x, y), b[1 if (x in (10, 15) or y in (0, 5)) else 2])
-    for x in (1, 4, 7):
-        put(img, 'gold', [(x, 2, 5), (x + 1, 2, 3)])
-        shadow(img, x, 3, 2, 1, 0.3)
-    for y in range(10, 16):
-        put(img, b, [(6, y, 5), (7, y, 2)])
-    for x in range(6):
-        put(img, b, [(x, 14, 5), (x, 15, 2)])
-    if lit:
-        for x in range(10):
-            put(img, M['ember'], [(x, 0, 6 if x % 3 else 7), (x, 1, 2 if x % 2 else 3)])
-    e = M['ember']
-    for y in range(8, N):
-        for x in range(8, N):
-            v = nz(x, y, 227, 2.7, 2.7) * 0.7 + _hash(x, y, 229) * 0.3
-            if lit:
-                img.putpixel((x, y), e[max(1, min(8, int(1.4 + v * 7.4 + 0.5)))])
-            else:
-                img.putpixel((x, y), tones('14121a', '211e28', '322e3a', '48434f', '625c66', n=6)[max(0, min(5, int(v * 6.2 + 0.2)))])
-    return img
-
-
-def brazier_top(lit):
-    img = blank()
-    b, e = B['black'], M['ember']
-    cold = tones('14121a', '211e28', '322e3a', '48434f', '625c66', n=6)
-    for y in range(3, 13):
-        for x in range(3, 13):
-            if x in (3, 12) or y in (3, 12):
-                img.putpixel((x, y), b[6 if x + y < 12 else 5 if x + y < 17 else 4])
-                continue
-            v = nz(x, y, 227, 2.7, 2.7) * 0.7 + _hash(x, y, 229) * 0.3
-            c = math.hypot(x - 7.5, y - 7.5) / 5.2
-            img.putpixel((x, y), e[max(1, min(8, int(2.0 + v * 7.2 - c * 1.6 + 0.5)))] if lit else cold[max(0, min(5, int(v * 6.2 + 0.2)))])
-    for x in range(3, 13):                                                   # the inner side over the coals
-        img.putpixel((x, 0), (e[3] if x % 3 else e[2]) if lit else b[2]); img.putpixel((x, 1), (e[5] if x % 4 else e[4]) if lit else b[1])
-        img.putpixel((x, 2), b[1])
+        put(img, g, [(8 + i, 8, 6 if i < 5 else 5), (8, 8 + i, 6 if i < 5 else 5), (8 + i, 15, 3 if i < 5 else 2), (15, 8 + i, 3 if i < 5 else 2)])
+    wax = lambda t: mix(OLD_WAX[int(max(0, min(4.99, t * 5)))], OLD_WAX[int(max(0, min(4.99, t * 5))) + 1], max(0, min(4.99, t * 5)) % 1)
+    for side in range(2):                                                               # two sides of a candle, with what has run down them
+        for x in range(2):
+            run = 2 + int(_hash(x + side * 2, 2, 5) * 3)
+            for y in range(6):
+                t = 0.90 - y * 0.12 - side * 0.09 + ((0.10 if y < run else 0.16 if y == run else -0.10 if y == run + 1 else -0.02) if x == 0 else -0.05); img.putpixel((8 + side * 2 + x, y), wax(t))
+    for x in range(2):
+        for y in range(2): img.putpixel((12 + x, y), wax(0.98 - 0.06 * (x + y)))
+        img.putpixel((14 + x, 0), GLARE[8 - x]); img.putpixel((14 + x, 1), GLARE[5 + x]); img.putpixel((14 + x, 2), GLARE[7]); img.putpixel((14 + x, 3), GLARE[6])
+    img.putpixel((12, 2), GLARE[3]); img.putpixel((12, 3), GLARE[6]); img.putpixel((13, 2), GLARE[2]); img.putpixel((13, 3), rgb('241812'))
+    put(img, g, [(8, 6, 4), (9, 6, 5), (10, 6, 3)] + [(12 + x, 4 + y, 6 - (x + y) // 2) for x in range(3) for y in range(3)])
     return img
 
 

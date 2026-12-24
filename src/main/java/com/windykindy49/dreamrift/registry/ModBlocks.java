@@ -116,8 +116,8 @@ public final class ModBlocks {
     public static final Block BLACK_ALTAR = add("black_altar", new com.windykindy49.dreamrift.block.CryptBlocks.Altar(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F)
         .sounds(BlockSoundGroup.DEEPSLATE_TILES).nonOpaque().dropsNothing().luminance(s -> s.get(com.windykindy49.dreamrift.block.CryptBlocks.Altar.LIT) ? 3 : 0).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block TERROR_TROPHY = add("terror_trophy", new com.windykindy49.dreamrift.block.CryptBlocks.Trophy(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(1.5F)
-        .sounds(BlockSoundGroup.DEEPSLATE).nonOpaque().luminance(s -> 9), Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 14.0, 13.0),
-        new float[][]{{0.33F, 0.95F, 0.49F}, {0.37F, 1.0F, 0.36F}, {0.5F, 1.04F, 0.33F}, {0.63F, 1.0F, 0.36F}, {0.67F, 0.95F, 0.49F}}));
+        .sounds(BlockSoundGroup.DEEPSLATE).nonOpaque().luminance(s -> 9), Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 15.0, 13.0),
+        new float[][]{{0.400F, 1.006F, 0.631F}, {0.234F, 0.947F, 0.463F}, {0.500F, 1.044F, 0.350F}, {0.781F, 0.982F, 0.463F}, {0.600F, 0.938F, 0.631F}}));
 
     // ---- the nest of the Eater
     public static final Block DREAM_LOOM = add("dream_loom", new com.windykindy49.dreamrift.block.LoomBlocks.DreamLoom(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F, 1200.0F)
