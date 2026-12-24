@@ -1899,15 +1899,18 @@ SKULL = tones('362e3a', '5a505c', '857a80', 'aea49e', 'd0c7b8', 'e8e0d0', 'faf5e
 def terror_trophy():
     """The skull: its face, its side (what is to the right is before), its back and its top; under them the jaw from before, from the side and from behind."""
     img = blank()
-    pal = {**{str(i): (SKULL, i) for i in range(9)}, 'k': (tones('0b0810', '1c1420', n=4), 0)}
+    from tex8 import TOOTH, TEETH
+    pit = tones('020104', '0a0612', '1b1229', n=7)                                       # the sockets have no bottom: the deeper, the blacker
+    pal = {**{str(i): (SKULL, i) for i in range(9)}, 'k': (pit, 3), 'a': (pit, 0), 'b': (pit, 1), 'c': (pit, 2), 'd': (pit, 4), 'e': (pit, 6)}
     stamp(img, 0, 0, """
 7887665
-7kk6kk5
-k..6..k
-kkk5kkk
+7bc6cb5
+kab6bak
+ekd5dke
 565k543
 """, pal)
-    put(img, M['ember'], [(1, 2, 7), (2, 2, 4), (4, 2, 4), (5, 2, 7)])                     # what still burns in the sockets
+    for x in (0, 1, 3, 4):
+        img.putpixel((x + 1, 4), TOOTH[TEETH[0][x]])
     stamp(img, 7, 0, """
 4556777
 4566778
@@ -1926,17 +1929,12 @@ kkk5kkk
         for x in range(7):
             t = 7.2 - (x + y) * 0.22 + (_hash(x // 2, y, 281) - 0.5) * 1.4 - (1.4 if x == 3 + (y % 3 == 1) else 0)
             img.putpixel((7 + x, 5 + y), SKULL[max(2, min(8, int(t + 0.5)))])
-    # three teeth over three, and what is between them no darker than bone in shadow
-    stamp(img, 0, 10, """
-84847
-73736
-65544
-""", pal)
-    stamp(img, 5, 10, """
-45748
-34637
-33456
-""", pal)
+    # three teeth over three, lightest along the line of the mouth, as on the Terror itself
+    for y, row in enumerate(TEETH[1:]):
+        for x, v in enumerate(row):
+            img.putpixel((x, 10 + y), TOOTH[v])
+        for i in range(5):                                                              # the side: what is to the right is before
+            img.putpixel((9 - i, 10 + y), TOOTH[max(2, row[(4, 3, 4, 3, 4)[i]] - (i + 1) // 2)])
     stamp(img, 0, 13, """
 33322
 22211
