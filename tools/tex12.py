@@ -1899,15 +1899,18 @@ SKULL = tones('362e3a', '5a505c', '857a80', 'aea49e', 'd0c7b8', 'e8e0d0', 'faf5e
 def terror_trophy():
     """The skull: its face, its side (what is to the right is before), its back and its top; under them the jaw from before, from the side and from behind."""
     img = blank()
-    pal = {**{str(i): (SKULL, i) for i in range(9)}, 'k': (tones('0b0810', '1c1420', n=4), 0)}
+    from tex8 import TOOTH, TEETH
+    pit = tones('020104', '0a0612', '1b1229', n=7)                                       # the sockets have no bottom: the deeper, the blacker
+    pal = {**{str(i): (SKULL, i) for i in range(9)}, 'k': (pit, 3), 'a': (pit, 0), 'b': (pit, 1), 'c': (pit, 2), 'd': (pit, 4), 'e': (pit, 6)}
     stamp(img, 0, 0, """
 7887665
-7kk6kk5
-k..6..k
-kkk5kkk
+7bc6cb5
+kab6bak
+ekd5dke
 565k543
 """, pal)
-    put(img, M['ember'], [(1, 2, 7), (2, 2, 4), (4, 2, 4), (5, 2, 7)])                     # what still burns in the sockets
+    for x in (0, 1, 3, 4):
+        img.putpixel((x + 1, 4), TOOTH[TEETH[0][x]])
     stamp(img, 7, 0, """
 4556777
 4566778
@@ -1924,19 +1927,14 @@ kkk5kkk
 """, pal)
     for y in range(7):                                                                  # the crown of the head: a seam runs over it
         for x in range(7):
-            t = 7.2 - (x + y) * 0.22 + (_hash(x // 2, y, 281) - 0.5) * 1.4 - (1.4 if x == 3 + (y % 3 == 1) else 0)
-            img.putpixel((7 + x, 5 + y), SKULL[max(2, min(8, int(t + 0.5)))])
-    # three teeth over three, and what is between them no darker than bone in shadow
-    stamp(img, 0, 10, """
-84847
-73736
-65544
-""", pal)
-    stamp(img, 5, 10, """
-45748
-34637
-33456
-""", pal)
+            t = 3.0 - (x + y) * 0.10 + (_hash(x // 2, y, 281) - 0.5) * 1.0 - (0.8 if x == 3 + (y % 3 == 1) else 0)       # in the shade of the crown
+            img.putpixel((7 + x, 5 + y), SKULL[max(1, min(8, int(t + 0.5)))])
+    # three teeth over three, lightest along the line of the mouth, as on the Terror itself
+    for y, row in enumerate(TEETH[1:]):
+        for x, v in enumerate(row):
+            img.putpixel((x, 10 + y), TOOTH[v])
+        for i in range(5):                                                              # the side: what is to the right is before
+            img.putpixel((9 - i, 10 + y), TOOTH[max(2, row[(4, 3, 4, 3, 4)[i]] - (i + 1) // 2)])
     stamp(img, 0, 13, """
 33322
 22211
@@ -1968,33 +1966,29 @@ def terror_trophy_base():
 
 @block()
 def terror_trophy_crown():
-    """The cushion from above; the circlet with its red stone; wax and flame."""
+    """The cushion from above; the circlet with its red stone; wax, a cup of gold, a wick and fire, as on the Terror itself."""
+    from tex8 import OLD_WAX, GLARE, CROWN_GOLD
+    from px import mix
     img = blank()
-    v, g, r, e = M['violet'], M['gold'], M['red'], M['ember']
+    v, r = M['violet'], M['red']; g = tones(*['%02x%02x%02x' % q[:3] for q in CROWN_GOLD], n=9)
     for y in range(8):
         for x in range(8):
             c = min(x, y, 7 - x, 7 - y)
             t = 5.4 - (x + y - 7) * 0.22 - (1.0 if c == 0 else 0.0) - (1.6 if 2 <= x <= 5 and 2 <= y <= 6 else 0) + (nz(x, y, 285, 3, 3) - 0.5) * 1.6
             img.putpixel((x, y), v[max(1, min(7, int(t + 0.5)))])
     stamp(img, 0, 8, """
-78766544
-43423321
+67655433
+32212211
 """, {str(i): (g, i) for i in range(9)})
     put(img, r, [(3, 8, 7), (4, 8, 5), (3, 9, 4), (4, 9, 3)])
     for i in range(8):                                                                  # the ring from above, open in the middle
-        put(img, g, [(8 + i, 8, 7 if i < 5 else 6), (8, 8 + i, 7 if i < 5 else 6), (8 + i, 15, 4 if i < 5 else 3), (15, 8 + i, 4 if i < 5 else 3)])
-    w_ = tones('7a6a58', '9e8e78', 'c4b69c', 'e0d6c0', 'f2ecdc', 'fffaf0', n=8)
-    stamp(img, 8, 0, """
-76
-75
-64
-53
-""", {str(i): (w_, i) for i in range(8)})
-    stamp(img, 10, 0, """
-75
-64
-""", {str(i): (w_, i) for i in range(8)})
-    put(img, e, [(12, 0, 6), (12, 1, 8)])
+        put(img, g, [(8 + i, 8, 6 if i < 5 else 5), (8, 8 + i, 6 if i < 5 else 5), (8 + i, 15, 3 if i < 5 else 2), (15, 8 + i, 3 if i < 5 else 2)])
+    wax = lambda t: mix(OLD_WAX[int(max(0, min(4.99, t * 5)))], OLD_WAX[int(max(0, min(4.99, t * 5))) + 1], max(0, min(4.99, t * 5)) % 1)
+    for side in range(2):                                                               # wax from before and from the side: one run from light to dull
+        for y in range(6): img.putpixel((8 + side, y), wax(0.86 - y * 0.15 - side * 0.12))
+    img.putpixel((12, 0), wax(0.98))
+    for (x, y), k in {(14, 0): 9, (15, 0): 8, (14, 1): 6, (15, 1): 5, (14, 2): 7, (15, 2): 7, (14, 3): 7, (15, 3): 6, (12, 2): 3, (12, 3): 6, (13, 2): 2}.items(): img.putpixel((x, y), GLARE[k])   # brightest over the wick, red at the tip
+    put(img, g, [(8, 6, 4), (9, 6, 3), (12, 4, 5), (13, 4, 5), (12, 5, 5), (13, 5, 4)])
     return img
 
 
