@@ -15,7 +15,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.Map;
@@ -43,7 +42,7 @@ public final class Anchor {
             if (owner == null || owner.equals(sp.getUuid())) {
                 return true;
             }
-            sp.sendMessage(Text.translatable("message.dreamrift.anchor.not_yours", name(sp.getServer(), owner)).formatted(Formatting.GRAY), true);
+            sp.sendMessage(Text.translatable("message.dreamrift.anchor.not_yours", name(sp.getServer(), owner)), true);
             return false;
         });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
@@ -53,7 +52,7 @@ public final class Anchor {
                     Dreamer d = DreamerState.peek(sp.getServer(), owner);
                     d.memory.remove(KEY);
                     if (owner.equals(sp.getUuid())) {
-                        sp.sendMessage(Text.translatable("message.dreamrift.anchor.raised").formatted(Formatting.GRAY), true);
+                        sp.sendMessage(Text.translatable("message.dreamrift.anchor.raised"), true);
                     }
                 }
             }
@@ -120,7 +119,7 @@ public final class Anchor {
         d.memory.putLong(KEY, pos.asLong());
         plane.playSound(null, pos, ModSounds.ANCHOR_SET, SoundCategory.BLOCKS, 1.0F, 1.0F);
         plane.spawnParticles(ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 24, 0.3, 0.5, 0.3, 0.02);
-        player.sendMessage(Text.translatable(was != null ? "message.dreamrift.anchor.moved" : "message.dreamrift.anchor.set").formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable(was != null ? "message.dreamrift.anchor.moved" : "message.dreamrift.anchor.set"), false);
         Sonnik.learn(player, "anchor");
     }
 
@@ -129,11 +128,11 @@ public final class Anchor {
         MinecraftServer server = player.getServer();
         UUID owner = ownerOf(server, pos);
         if (owner == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.anchor.adrift").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.anchor.adrift"), true);
             return;
         }
         if (!owner.equals(player.getUuid())) {
-            player.sendMessage(Text.translatable("message.dreamrift.anchor.whose", name(server, owner)).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.anchor.whose", name(server, owner)), true);
             return;
         }
         Dreamer d = DreamerState.of(player);
@@ -142,7 +141,7 @@ public final class Anchor {
         }
         d.viaAnchor = true;
         Plane.home(player, d);
-        player.sendMessage(Text.translatable("message.dreamrift.anchor.home").formatted(Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(Text.translatable("message.dreamrift.anchor.home"), true);
     }
 
     /**
@@ -167,7 +166,7 @@ public final class Anchor {
         ServerWorld plane = Plane.world(server);
         plane.playSound(null, at, ModSounds.ANCHOR_PULL, SoundCategory.PLAYERS, 1.0F, 1.0F);
         plane.spawnParticles(ModParticles.DREAM_DUST, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 30, 0.4, 0.8, 0.4, 0.03);
-        player.sendMessage(Text.translatable("message.dreamrift.anchor.pulled").formatted(Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(Text.translatable("message.dreamrift.anchor.pulled"), true);
         d.bump("anchor_sleeps", 1);
         return true;
     }

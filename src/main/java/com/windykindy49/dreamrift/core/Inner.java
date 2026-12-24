@@ -27,7 +27,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -260,7 +259,7 @@ public final class Inner {
             d.within = true;
             turn(player, true);
             player.teleport(world, at.x, at.y, at.z, 0.0F, 0.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.inner.enter").formatted(Formatting.AQUA), true);
+            player.sendMessage(Text.translatable("message.dreamrift.inner.enter"), true);
             world.playSound(null, player.getBlockPos(), ModSounds.INNER_ENTER, SoundCategory.PLAYERS, 0.9F, 1.0F);
             d.bump("inner_dreams", 1);
             Sonnik.learn(player, "inner_dream");
@@ -308,7 +307,7 @@ public final class Inner {
                 // up past its ground and on: out of the dream, as off any edge
                 turn(player, false);
                 d.within = false;
-                player.sendMessage(Text.translatable("message.dreamrift.inner.fell").formatted(Formatting.GRAY), false);
+                player.sendMessage(Text.translatable("message.dreamrift.inner.fell"), false);
                 SleepManager.wake(player, SleepManager.Wake.FALL, 0.0F, null);
             } else if (player.getY() < d.inner.getY() - BELOW) {
                 leave(player, d, false);

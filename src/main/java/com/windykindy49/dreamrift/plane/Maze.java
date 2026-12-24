@@ -41,7 +41,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -492,7 +491,7 @@ public final class Maze {
                 return true;
             }
             if (player instanceof ServerPlayerEntity sp) {
-                sp.sendMessage(Text.translatable("message.dreamrift.maze.firm").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.maze.firm"), true);
             }
             return false;
         });
@@ -581,7 +580,7 @@ public final class Maze {
             } else if (SleepManager.isDreaming(player)) {
                 Long was = INSIDE.put(player.getUuid(), key(inside.island));
                 if (was == null || was != key(inside.island)) {
-                    player.sendMessage(Text.translatable("message.dreamrift.maze.enter").formatted(Formatting.LIGHT_PURPLE), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.maze.enter"), true);
                     player.playSound(ModSounds.MAZE_ENTER, SoundCategory.AMBIENT, 0.9F, 1.0F);
                     Sonnik.learn(player, "alien_memory");
                 } else if (server.getTicks() % 160 == 0 && player.getRandom().nextInt(3) == 0) {
@@ -666,7 +665,7 @@ public final class Maze {
         Dreamer d = DreamerState.of(player);
         Sonnik.learn(player, "alien_memory");
         if (!d.known.add("maze." + m.island.x() + "_" + m.island.z())) {
-            player.sendMessage(Text.translatable("message.dreamrift.maze.again").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.maze.again"), true);
             return false;
         }
         d.bump("mazes_solved", 1);
@@ -690,7 +689,7 @@ public final class Maze {
             item.setPickupDelay(10);
             plane.spawnEntity(item);
         }
-        player.sendMessage(Text.translatable("message.dreamrift.maze.heart").formatted(Formatting.GOLD), true);
+        player.sendMessage(Text.translatable("message.dreamrift.maze.heart"), true);
         // and a page of the story of the First Dreamer, of those that lie in such places
         FirstDreamer.find(player, FirstDreamer.MAZES);
         return true;

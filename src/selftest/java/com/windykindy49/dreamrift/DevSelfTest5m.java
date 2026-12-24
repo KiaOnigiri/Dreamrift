@@ -149,8 +149,16 @@ final class DevSelfTest5m {
             if (!ok) {
                 return;
             }
-            force(bank.getX(), bank.getZ(), 8, true);
+            // (the nearest may lie in a backwater, or a little above one, and carries nobody far: then one that does)
             walked = downstream(30);
+            for (int k = 0; k < 90 && !(walked.size() == 30 && Doubles.worth(walked)); k++) {
+                BlockPos other = PlaneField.nearestStream(p.getBlockX() + (int)(Math.cos(k * 2.4) * (40 + k * 8)), p.getBlockZ() + (int)(Math.sin(k * 2.4) * (40 + k * 8)), 48);
+                if (other != null) {
+                    bank = other;
+                    walked = downstream(30);
+                }
+            }
+            force(bank.getX(), bank.getZ(), 8, true);
             check("the stream runs on a hundred blocks from there", walked.size() == 30 && Doubles.worth(walked));
             ok = walked.size() == 30;
             if (!ok) {

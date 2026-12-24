@@ -37,7 +37,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -383,7 +382,7 @@ public final class Plane {
         plane.playSound(null, stand, ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "plane");
         if (first) {
-            player.sendMessage(Text.translatable("message.dreamrift.plane.first").formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.dreamrift.plane.first"), false);
             Sonnik.learn(player, "walker");
             Sonnik.learn(player, "streams");
         }
@@ -673,7 +672,7 @@ public final class Plane {
         MinecraftServer server = player.getServer();
         STEPPED.put(player.getUuid(), server.getTicks() + 40);
         if (!player.getMainHandStack().isOf(ModItems.DREAM_SPINDLE) && !player.getOffHandStack().isOf(ModItems.DREAM_SPINDLE)) {
-            player.sendMessage(Text.translatable("message.dreamrift.rift.spindle").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.rift.spindle"), true);
             return;
         }
         net.minecraft.entity.LivingEntity host = sleeper(server, rift.getOwner());
@@ -768,12 +767,12 @@ public final class Plane {
         MinecraftServer server = player.getServer();
         STEPPED.put(player.getUuid(), server.getTicks() + 40);
         if (!player.getMainHandStack().isOf(ModItems.DREAM_SPINDLE) && !player.getOffHandStack().isOf(ModItems.DREAM_SPINDLE)) {
-            player.sendMessage(Text.translatable("message.dreamrift.rift.spindle").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.rift.spindle"), true);
             return;
         }
         String refuse = com.windykindy49.dreamrift.core.PlayerDreams.cannotEnter(player, host, true);
         if (refuse != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.enter." + refuse).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.enter." + refuse), true);
             return;
         }
         d.planeAt = player.getBlockPos();
@@ -803,7 +802,7 @@ public final class Plane {
         if (!d.away) {
             return false;
         }
-        player.sendMessage(Text.translatable("message.dreamrift.rift.thrown").formatted(Formatting.GRAY), true);
+        player.sendMessage(Text.translatable("message.dreamrift.rift.thrown"), true);
         back(player, d);
         return true;
     }
@@ -811,7 +810,7 @@ public final class Plane {
     /** Someone looks into a rift without stepping in: whose dream it is, and what kind. */
     public static void peek(ServerPlayerEntity player, RiftEntity rift) {
         if (rift.getKind() == RiftEntity.DEEPER || rift.getKind() == RiftEntity.SHALLOWER) {
-            player.sendMessage(Text.translatable(rift.getKind() == RiftEntity.DEEPER ? "message.dreamrift.rift.deeper" : "message.dreamrift.rift.shallower").formatted(net.minecraft.util.Formatting.AQUA), true);
+            player.sendMessage(Text.translatable(rift.getKind() == RiftEntity.DEEPER ? "message.dreamrift.rift.deeper" : "message.dreamrift.rift.shallower"), true);
             com.windykindy49.dreamrift.core.Sonnik.learn(player, "inner_dream");
             return;
         }
@@ -827,9 +826,9 @@ public final class Plane {
         if (rift.getKind() == RiftEntity.TO_DREAM) {
             List<String> inside = inside(player.getServer(), rift.getOwner());
             inside.remove(player.getGameProfile().getName());
-            text.append(" ").append(inside.isEmpty() ? Text.translatable("message.dreamrift.rift.empty") : Text.translatable("message.dreamrift.rift.inside", String.join(", ", inside)));
+            text.append(". ").append(inside.isEmpty() ? Text.translatable("message.dreamrift.rift.empty") : Text.translatable("message.dreamrift.rift.inside", String.join(", ", inside)));
         }
-        player.sendMessage(text.formatted(Formatting.LIGHT_PURPLE), true);
+        player.sendMessage(text, true);
         Sonnik.learn(player, "rifts");
     }
 

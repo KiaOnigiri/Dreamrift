@@ -73,12 +73,12 @@ public class LetterBottleItem extends Item {
             return TypedActionResult.success(stack, false);
         }
         if (!Plane.is(world)) {
-            player.sendMessage(Text.translatable("message.dreamrift.bottle.not_plane").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bottle.not_plane"), true);
             return TypedActionResult.fail(stack);
         }
         BlockPos on = aim(player);
         if (on == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.bottle.no_stream").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bottle.no_stream"), true);
             return TypedActionResult.fail(stack);
         }
         Bottles.cast(player, stack, on);

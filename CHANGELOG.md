@@ -17,7 +17,7 @@ What changed from version to version, the newest first. The in-game book says ho
 - **The Dream Eater** is mostly mouth and belly. In each of its flanks there is a round window, and in it drifts what it has swallowed: a house under a
   moon, a bed under a star.
 - **Those who go on two legs.** The Sandman with his sack, a cap that bends and a beard; the Lost Trader in green copper; the sleepwalker with a candle in
-  its hand; the First Dreamer with the longest beard there is; the Uninvited with a bundle of what is not his; the guard of the crypt with a crest and
+  its hand; the First Dreamer with the longest beard there is; the Uninvited in a smiling mask, with a bundle of what is not his; the guard of the crypt with a crest and
   a visor; the woven guardian made of a spool, with a needle for a spear.
 - **Beasts of cloud and sky.** The Drowser is a cloud with a sleeping face; the cloud sheep, the dream moth, the sky whale with its island sunk into its
   back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs. Fireflies have wings and
@@ -81,6 +81,14 @@ installed, the mask and the Dreamer's Amulet in its slots are seen on the player
 - All of it has subtitles. How loud it is goes by the game's sliders ("Ambient/Environment", "Music" and the rest); the echo, the music, what is heard far off
   and the heart can each be turned off in `config/dreamrift-sound.json`. With Sound Physics installed the mod leaves the echo to it.
 - A new chapter of the book, open from the first: **What the ear tells**.
+
+**The mod speaks as the game does.** Every line in the chat, over the hotbar, in the toasts, the advancements, the commands, the hints of chapters not yet open and
+the subtitles is written anew: what has happened, what is needed, how much of it. They are white; red is kept for danger. A long line goes to the chat, a short one
+over the hotbar. The Russian text calls the game's own things by the game's own names. The First Dreamer and the Uninvited speak in the chat under their names, and a
+page of the old story opens the dream book at its chapter. The chapters of the book themselves are as they were.
+
+**The streams of the plane run.** Their light flows the way it carries you, stands in a backwater and falls where a stream falls; the streams of worlds begun
+earlier wake as one comes near.
 
 **What a thing is for and where it comes from is said in the book**, and no longer under its name: 95 short notes stand at the end of the chapters
 the things belong to. Under a name there is left only what is that thing's own: whose letter it is, how many dreams are in a vial, what a needle still wants.

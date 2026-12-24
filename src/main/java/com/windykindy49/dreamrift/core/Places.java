@@ -21,7 +21,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -159,8 +158,8 @@ public final class Places {
             }
             sw.spawnParticles(ModParticles.DREAM_DUST, here.getX() + 0.5, here.getY() + 1.0, here.getZ() + 0.5, 24, 0.4, 0.5, 0.4, 0.02);
             world.playSound(null, here, com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARE_FADE, SoundCategory.BLOCKS, 0.8F, 1.3F);
-            sp.sendMessage(best == null ? Text.translatable("message.dreamrift.well.silent").formatted(Formatting.GRAY)
-                : Text.translatable("message.dreamrift.well.whisper", whereabouts(here, best)).formatted(Formatting.LIGHT_PURPLE), false);
+            sp.sendMessage(best == null ? Text.translatable("message.dreamrift.well.silent")
+                : Text.translatable("message.dreamrift.well.whisper", whereabouts(here, best)), false);
             Sonnik.learn(sp, "places");
             return TypedActionResult.success(held);
         });

@@ -20,7 +20,7 @@ public abstract class PlaceMixin {
         if (player != null && com.windykindy49.dreamrift.plane.Plane.is(context.getWorld()) && !player.getAbilities().creativeMode
             && !((BlockItem)(Object)this).getBlock().getDefaultState().isIn(com.windykindy49.dreamrift.registry.ModTags.PLANE_PLACEABLE)) {
             if (player instanceof ServerPlayerEntity sp) {
-                sp.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.plane.no_building").formatted(net.minecraft.util.Formatting.GRAY), true);
+                sp.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.plane.no_building"), true);
                 sp.currentScreenHandler.syncState();
             }
             cir.setReturnValue(ActionResult.FAIL);

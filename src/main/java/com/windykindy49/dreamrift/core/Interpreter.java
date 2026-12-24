@@ -80,12 +80,12 @@ public final class Interpreter {
                 }
             }
             if (open.isEmpty()) {
-                return Text.translatable("message.dreamrift.hint.none").formatted(Formatting.GRAY);
+                return Text.translatable("message.dreamrift.hint.none");
             }
             fear = open.get(player.getRandom().nextInt(open.size()));
         }
         d.known.add("hint." + fear.id);
         Sonnik.learn(player, "fears");
-        return Text.translatable("message.dreamrift.hint", Text.translatable("fear.dreamrift." + fear.id), Text.translatable("fear.dreamrift." + fear.id + ".hint")).formatted(Formatting.LIGHT_PURPLE);
+        return Text.translatable("message.dreamrift.hint", Text.translatable("fear.dreamrift." + fear.id), Text.translatable("fear.dreamrift." + fear.id + ".hint"));
     }
 }

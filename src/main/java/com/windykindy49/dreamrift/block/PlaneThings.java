@@ -32,7 +32,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
@@ -256,7 +255,7 @@ public final class PlaneThings {
                     }
                 }
             }
-            player.sendMessage(Text.translatable("message.dreamrift.waypost.set", name).formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.waypost.set", name), true);
             return true;
         }
 
@@ -297,7 +296,7 @@ public final class PlaneThings {
             d.memory.put("waypost_names", names);
             learn(d, pos, name);
             com.windykindy49.dreamrift.net.Net.waypost(player, pos, name);
-            player.sendMessage(Text.translatable("message.dreamrift.waypost.set", name).formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.waypost.set", name), true);
             world.playSound(null, pos, ModSounds.WAYPOST_SET, SoundCategory.BLOCKS, 1.0F, 1.0F);
             Sonnik.learn(player, "waypost");
         }
@@ -319,7 +318,7 @@ public final class PlaneThings {
                     }
                 }
                 learn(DreamerState.of(sp), pos, name);
-                sp.sendMessage(Text.translatable("message.dreamrift.waypost.known", name).formatted(Formatting.LIGHT_PURPLE), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.waypost.known", name), true);
                 Sonnik.learn(sp, "waypost");
             }
             return ActionResult.success(world.isClient());

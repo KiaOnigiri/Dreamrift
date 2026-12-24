@@ -29,7 +29,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -263,7 +262,7 @@ public class NightTerrorEntity extends HostileEntity {
             if (this.stateTicks >= 60) {
                 // light is the only shelter from it, and the lantern of vigil
                 if (inDark(aimed) && this.canSee(aimed) && !Slumber.immune(aimed) && !aimed.hasStatusEffect(ModEffects.WEARINESS) && !SleepManager.isAsleep(aimed)) {
-                    aimed.sendMessage(Text.translatable("message.dreamrift.terror.lulled").formatted(Formatting.DARK_PURPLE), true);
+                    aimed.sendMessage(Text.translatable("message.dreamrift.terror.lulled"), true);
                     Slumber.putToSleep(aimed);
                 } else {
                     world.playSound(null, aimed.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.HOSTILE, 1.0F, 1.6F);
@@ -339,7 +338,7 @@ public class NightTerrorEntity extends HostileEntity {
             if (source.getAttacker() instanceof ServerPlayerEntity p) {
                 this.playSound(ModSounds.TERROR_VEIL, 1.4F, 0.9F + this.random.nextFloat() * 0.2F);
                 ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.SQUID_INK, this.getX(), this.getBodyY(0.6), this.getZ(), 8, 0.3, 0.4, 0.3, 0.03);
-                p.sendMessage(Text.translatable("message.dreamrift.terror.veiled").formatted(Formatting.GRAY), true);
+                p.sendMessage(Text.translatable("message.dreamrift.terror.veiled"), true);
             }
             return false;
         }

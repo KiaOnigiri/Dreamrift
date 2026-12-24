@@ -326,9 +326,9 @@ public final class Figures {
             ModelPartData root = data.getRoot();
             root.addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
             // the mask stands before the face, and the hood reaches out past the mask
-            root.addChild("head", ModelPartBuilder.create().uv(62, 0).cuboid(-4.0F, -8.0F, -3.8F, 8.0F, 8.0F, 8.0F).uv(84, 29).cuboid(-3.0F, -7.0F, -4.8F, 6.0F, 7.0F, 1.0F)
+            root.addChild("head", ModelPartBuilder.create().uv(62, 0).cuboid(-4.0F, -8.0F, -3.8F, 8.0F, 8.0F, 8.0F).uv(0, 44).cuboid(-4.0F, -7.5F, -4.9F, 8.0F, 8.0F, 1.0F)
                     .uv(0, 0).cuboid(-4.5F, -8.7F, -4.2F, 9.0F, 9.0F, 9.0F).uv(0, 36).cuboid(-5.0F, -9.1F, -6.0F, 10.0F, 2.0F, 2.0F)
-                    .uv(20, 27).cuboid(-4.9F, -7.4F, -5.6F, 2.0F, 7.0F, 2.0F).uv(20, 27).mirrored().cuboid(2.9F, -7.4F, -5.6F, 2.0F, 7.0F, 2.0F), ModelTransform.NONE)
+                    .uv(20, 27).cuboid(-4.95F, -7.4F, -5.6F, 1.0F, 7.0F, 2.0F).uv(20, 27).mirrored().cuboid(3.95F, -7.4F, -5.6F, 1.0F, 7.0F, 2.0F), ModelTransform.NONE)
                 .addChild("hood_mid", ModelPartBuilder.create().uv(50, 29).cuboid(-3.0F, -2.0F, 0.0F, 6.0F, 5.0F, 3.0F), ModelTransform.of(0.0F, -6.2F, 4.2F, -0.32F, 0.0F, 0.0F))
                 .addChild("hood_tip", ModelPartBuilder.create().uv(98, 29).cuboid(-2.0F, -1.4F, -0.4F, 4.0F, 4.0F, 3.0F), ModelTransform.of(0.0F, 0.6F, 2.6F, -0.6F, 0.0F, 0.0F));
             ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(36, 0).cuboid(-4.0F, 0.0F, -2.5F, 8.0F, 12.0F, 5.0F).uv(62, 16).cuboid(-5.0F, -0.6F, -3.5F, 10.0F, 6.0F, 7.0F), ModelTransform.NONE);

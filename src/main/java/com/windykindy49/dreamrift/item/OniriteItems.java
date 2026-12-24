@@ -50,7 +50,7 @@ public final class OniriteItems {
             if (context.getPlayer() instanceof ServerPlayerEntity player) {
                 String no = Onirite.cannotPlaceTwin(player);
                 if (no != null) {
-                    player.sendMessage(Text.translatable("message.dreamrift.twin." + no).formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.twin." + no), true);
                     // the client has already put it down for itself: set its picture of things right
                     player.currentScreenHandler.syncState();
                     return ActionResult.FAIL;
@@ -73,7 +73,7 @@ public final class OniriteItems {
                 return TypedActionResult.success(stack, true);
             }
             String result = Onirite.pin(player);
-            player.sendMessage(Text.translatable("message.dreamrift.fastener." + result).formatted(result.equals("done") ? Formatting.LIGHT_PURPLE : Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.fastener." + result), true);
             if (!result.equals("done")) {
                 return TypedActionResult.fail(stack);
             }
@@ -116,7 +116,7 @@ public final class OniriteItems {
             }
             if (user instanceof ServerPlayerEntity player) {
                 boolean took = capture(player, stack);
-                player.sendMessage(Text.translatable("message.dreamrift.globe." + (took ? "taken" : "empty")).formatted(took ? Formatting.LIGHT_PURPLE : Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.globe." + (took ? "taken" : "empty")), true);
             }
             return TypedActionResult.success(stack, world.isClient());
         }
