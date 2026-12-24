@@ -137,20 +137,22 @@ public final class DevDeep5 {
         after(5, () -> {
             who[0].setNoGravity(false);
             SleepManager.wake(who[0], SleepManager.Wake.WOKEN, 0.0F, null);
-        });
-        after(200, () -> {
-            world = 0L;
-            whole = 0L;
-            ticks = 0;
-            on = true;
             for (long c : DevDeep3.deep.getForcedChunks().toLongArray()) {
                 DevDeep3.deep.setChunkForced(net.minecraft.util.math.ChunkPos.getPackedX(c), net.minecraft.util.math.ChunkPos.getPackedZ(c), false);
             }
         });
+        // (what was awake is put away and saved first: that is the price of leaving, not of an empty world)
+        after(700, () -> {
+            note("with nobody in it " + DevDeep3.deep.getChunkManager().getLoadedChunkCount() + " chunks of the deep are loaded");
+            world = 0L;
+            whole = 0L;
+            ticks = 0;
+            on = true;
+        });
         after(400, () -> {
             on = false;
             note(String.format(java.util.Locale.ROOT, "with nobody in it the world of the deep takes %.3f ms a tick, the whole server %.2f", world / 1e6 / ticks, whole / 1e6 / ticks));
-            check("with nobody in it the deep costs next to nothing", () -> world / 1e6 / ticks < 0.6);
+            check("with nobody in it the deep holds no chunks and costs next to nothing", () -> world / 1e6 / ticks < 0.1 && DevDeep3.deep.getChunkManager().getLoadedChunkCount() == 0);
         });
     }
 }

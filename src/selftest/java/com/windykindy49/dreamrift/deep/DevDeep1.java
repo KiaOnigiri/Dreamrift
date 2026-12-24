@@ -253,14 +253,22 @@ public final class DevDeep1 {
             check("however long one stands there, it stays where it hangs and nothing begins", () -> bell.docked() && !p.hasVehicle() && !knows("deep_ferry") && !Diver.of(p).met);
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);
             put(p, 32.5, Deep.SURFACE + 2, 0.5, 180.0F);
+            DevDeepDoor.told(p);
             Ferry.speak(p, her);
             check("spoken to, she begins to tell", () -> her.speaking() && her.topic().equals("meet") && her.line() == 0);
+            List<String> told = DevDeepDoor.told(p);
+            note("in the chat: " + told);
+            check("what she tells stands in the chat as well, with her name before it", () -> told.equals(List.of("<" + her.getDisplayName().getString() + "> " + Ferry.line("meet", 0).getString())));
         });
         after(195, () -> {
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);
             check("she goes on, a line at a time", () -> her.topic().equals("meet") && her.line() >= 1);
             Ferry.speak(p, her);
             check("interrupted, she loses the thread", () -> her.topic().equals("cross"));
+            DevDeepDoor.told(p);
+            Ferry.speak(p, her);
+            Ferry.speak(p, her);
+            check("and says so once, however often one goes on", () -> DevDeepDoor.told(p).isEmpty());
         });
         after(70, () -> {
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);

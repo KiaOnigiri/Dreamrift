@@ -184,7 +184,7 @@ t(f'screen.{M}.book.deep_holes', 'Some words are missing: this entry was made wh
 
 # ---- in the mods that show recipes
 for _k, _en, _ru in [
-        ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.note', 'Location: the pier in the Deep Sleep', 'Где найти: причал в Глубоком сне'),
+        ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.note', 'On the pier in the Deep Sleep', 'На причале в Глубоком сне'),
         ('deep_bell', 'Diving bell parts', 'Части колокола'),
         ('deep_photo_table.fresh', 'Put a faded photograph into the tray and add a pearl to restore it', 'Положите выцветший снимок в кювету и добавьте жемчужину, чтобы восстановить его'),
         ('deep_photo_table.second', 'Put a photograph into the tray and add paper to make a copy', 'Положите снимок в кювету и добавьте бумагу, чтобы сделать копию')]:

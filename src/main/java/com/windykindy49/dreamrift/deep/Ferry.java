@@ -95,8 +95,9 @@ public final class Ferry {
     public static void speak(ServerPlayerEntity player, FerrywomanEntity her) {
         Diver diver = Diver.of(player);
         if (her.speaking()) {
-            her.crossed();
-            player.getWorld().playSound(null, her.getBlockPos(), DeepSounds.FERRY_CROSS, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+            if (her.crossed()) {
+                player.getWorld().playSound(null, her.getBlockPos(), DeepSounds.FERRY_CROSS, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+            }
             return;
         }
         String topic = topic(player, diver);

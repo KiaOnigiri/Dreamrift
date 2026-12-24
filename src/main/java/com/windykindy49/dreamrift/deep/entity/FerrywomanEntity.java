@@ -17,7 +17,9 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Language;
@@ -100,18 +102,25 @@ public class FerrywomanEntity extends MobEntity {
         // read aloud without hurry: so long for a breath, and so long for each letter
         this.left = MathHelper.clamp(34 + (int)(said.length() * 1.25), 50, 190);
         this.getWorld().playSound(null, this.getX(), this.getEyeY(), this.getZ(), DeepSounds.FERRY_TALK, SoundCategory.NEUTRAL, 0.8F, 0.94F + this.random.nextFloat() * 0.12F);
+        if (this.speaking() && this.getWorld() instanceof ServerWorld world) {
+            // what she tells somebody can be read again in the chat; what she mumbles to herself is only over her head
+            Text spoken = Text.translatable("chat.type.text", this.getDisplayName(), Ferry.line(this.topic(), line));
+            world.getPlayers(p -> p.squaredDistanceTo(this) < HEARS * HEARS).forEach(p -> p.sendMessage(spoken, false));
+        }
     }
 
-    /** Somebody has spoken over her. She loses the thread, says so, and begins again. */
-    public void crossed() {
-        if (!this.topic().equals("cross")) {
-            this.lostThread = this.topic();
-            this.lostLines = this.lines;
+    /** Somebody has spoken over her. She loses the thread, says so once, and begins again; false if she is cross already. */
+    public boolean crossed() {
+        if (this.topic().equals("cross")) {
+            return false;
         }
+        this.lostThread = this.topic();
+        this.lostLines = this.lines;
         this.dataTracker.set(TOPIC, "cross");
         this.lines = 1;
         this.begin(this.random.nextInt(Ferry.lines("cross")));
         this.left = 60;
+        return true;
     }
 
     /** She goes to the bell with rivets and a hammer; one hears it from the bench. */

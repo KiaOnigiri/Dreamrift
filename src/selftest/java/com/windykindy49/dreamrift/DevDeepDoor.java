@@ -36,6 +36,33 @@ public final class DevDeepDoor {
         return DevSelfTest.fake(server, name);
     }
 
+    /** What the game has put into the chat (or over the hotbar) of a player of the checks since this was last asked. */
+    public static java.util.List<String> told(ServerPlayerEntity player) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        try {
+            Object wire = part(player.networkHandler, net.minecraft.server.network.ServerPlayNetworkHandler.class, net.minecraft.network.ClientConnection.class);
+            Object pipe = part(wire, net.minecraft.network.ClientConnection.class, io.netty.channel.Channel.class);
+            for (Object o; (o = ((io.netty.channel.embedded.EmbeddedChannel)pipe).readOutbound()) != null; ) {
+                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket said) {
+                    all.add((said.overlay() ? "over the hotbar: " : "") + said.content().getString());
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            all.add(e.toString());
+        }
+        return all;
+    }
+
+    private static Object part(Object of, Class<?> in, Class<?> what) throws ReflectiveOperationException {
+        for (java.lang.reflect.Field f : in.getDeclaredFields()) {
+            if (what.isAssignableFrom(f.getType()) || f.getType() == what) {
+                f.setAccessible(true);
+                return f.get(of);
+            }
+        }
+        throw new NoSuchFieldException(what.getName());
+    }
+
     /** What is in a player's pockets and on them lives for so many ticks: nobody at a keyboard does it for the player of the checks. */
     public static void pockets(ServerPlayerEntity player, int ticks) {
         for (int i = 0; i < ticks; i++) {
