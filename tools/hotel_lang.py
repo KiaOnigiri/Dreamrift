@@ -50,29 +50,91 @@ t(f'effect.{M}.hotel_tremble', 'Tremble', 'Дрожь')
 t(f'tooltip.{M}.hotel_key', 'No. %s', '№ %s')
 
 # ---------------------------------------------------------------- what is heard
-for k, en, ru in [
-        ('block.hotel_door.open', 'Hotel door opens', 'Дверь номера открывается'), ('block.hotel_door.close', 'Hotel door closes', 'Дверь номера закрывается'), ('block.hotel_door.locked', 'Door handle rattles', 'Дверная ручка не поддаётся'), ('block.hotel_door.key', 'Key turns', 'Ключ поворачивается'),
-        ('block.hotel_door.knock', 'Knocking', 'Стук в дверь'), ('block.hotel_curtain.rustle', 'Curtain rustles', 'Шуршит портьера'), ('block.hotel_wallpaper.tear', 'Wallpaper tears', 'Рвутся обои'), ('block.hotel_lamp.click', 'Lamp clicks', 'Щёлкает лампа'),
-        ('block.hotel_lamp.blink', 'Lamp blinks', 'Мигает лампа'), ('block.hotel_drawer.open', 'Drawer opens', 'Ящик выдвигается'), ('block.hotel_drawer.close', 'Drawer shuts', 'Ящик задвигается'), ('block.hotel_suitcase.open', 'Suitcase snaps open', 'Щёлкают замки чемодана'),
-        ('block.hotel_suitcase.close', 'Suitcase shuts', 'Чемодан захлопывается'), ('block.hotel_wardrobe.creak', 'Wardrobe creaks', 'Скрипит шкаф'), ('block.hotel_bell.ring', 'Desk bell rings', 'Звонок на стойке'), ('block.hotel_piano.note', 'Piano sounds', 'Звучит пианино'),
-        ('block.hotel_radio.whisper', 'Wireless whispers', 'Шепчет радио'), ('block.hotel_phone.ring', 'Telephone rings', 'Звонит телефон'), ('block.hotel_phone.voice', 'Voice in the receiver', 'Голос в трубке'), ('block.hotel_vending.serve', 'Machine pours a drink', 'Автомат наливает напиток'),
-        ('block.hotel_key_rack.jingle', 'Keys jingle', 'Звенят ключи'), ('block.hotel_clock.strike', 'Clock strikes', 'Бьют часы'), ('block.hotel_clock.tick', 'Clock ticks in the wall', 'В стене тикают часы'), ('block.hotel_lift.ding', 'Lift arrives', 'Лифт приехал'),
-        ('block.hotel_lift.move', 'Lift hums', 'Гудит лифт'), ('block.hotel_lift.doors', 'Lift doors slide', 'Двери лифта разъезжаются'), ('item.hotel_tip.clink', 'Tips clink', 'Звякают чаевые'), ('item.hotel_found', 'Item found', 'Найден предмет'), ('item.hotel_sign.hang', 'Sign swings on a handle', 'Табличка качается на ручке'),
-        ('item.hotel_lighter.flick', 'Lighter flicks', 'Щёлкает зажигалка'), ('item.hotel_hairpin.pick', 'Lock gives way loudly', 'Замок громко поддаётся'), ('item.hotel_umbrella.open', 'Umbrella opens', 'Раскрывается зонт'),
-        ('music.hotel.lobby', 'Musical box plays out of tune', 'Играет расстроенная шкатулка'), ('music.hotel.corridor', 'Distant piano', 'Пианино вдалеке'), ('ambient.hotel.hum', 'Corridor hums', 'Гудит коридор'), ('ambient.hotel.rain', 'Rain on the window', 'Дождь за окном'), ('ambient.hotel.steps_above', 'Steps on the floor above', 'Шаги этажом выше'),
-        ('ambient.hotel.whisper', 'Somebody whispers', 'Кто-то шепчет'), ('ambient.hotel.creak', 'Something creaks', 'Что-то скрипнуло'), ('ambient.hotel.shiver', 'Your hands shake', 'Дрожат руки'), ('ambient.hotel.heart', 'Your heart beats', 'Стучит сердце'), ('ambient.hotel.unfolds', 'Floor appears', 'Проступает пол'),
-        ('ambient.hotel.right', 'Correct', 'Верно'), ('ambient.hotel.wrong', 'Incorrect', 'Неверно'), ('ambient.hotel.whale', 'Distant whale call', 'Далёкий зов кита'),
-        ('music.hotel.waltz_long', 'Waltz plays', 'Играет вальс'), ('music.hotel.waltz_short', 'Waltz plays', 'Играет вальс'), ('music.hotel.waltz_false', 'Waltz stumbles', 'Вальс сбивается'),
-        ('hotel.behind.water', 'Water behind the door', 'За дверью льётся вода'), ('hotel.behind.snore', 'Snoring behind the door', 'За дверью храпят'), ('hotel.behind.music', 'Music behind the door', 'За дверью музыка'), ('hotel.behind.fire', 'Fire crackles behind the door', 'За дверью трещит камин'),
-        ('hotel.behind.wind', 'Wind behind the door', 'За дверью ветер'), ('hotel.behind.steps', 'Steps behind the door', 'За дверью шаги'), ('hotel.behind.phone', 'Telephone rings behind the door', 'За дверью звонит телефон'), ('hotel.behind.clock', 'Clock ticks behind the door', 'За дверью тикают часы'),
-        ('hotel.behind.lift', 'Lift hums behind the door', 'За дверью гудит лифт'),
-        ('entity.hotel_porter.speak', 'Porter dings', 'Портье звякает'), ('entity.hotel_porter.angry', 'Porter clangs', 'Портье возмущённо звенит'), ('entity.hotel_porter.hurt', 'Porter jangles', 'Портье дребезжит'),
-        ('entity.hotel_bellhop.step', 'Suitcases patter', 'Топочут чемоданы'), ('entity.hotel_bellhop.locks', 'Bellhop snaps his locks', 'Коридорный щёлкает замками'), ('entity.hotel_bellhop.grab', 'Bellhop snatches something', 'Коридорный что-то схватил'), ('entity.hotel_bellhop.pleased', 'Bellhop is pleased', 'Коридорный доволен'),
-        ('entity.hotel_bellhop.hurt', 'Bellhop creaks', 'Коридорный скрипит'), ('entity.hotel_cart.squeak', 'Wheels squeak nearer', 'Скрип колёс приближается'), ('entity.hotel_cart.roll', 'Luggage cart rolls', 'Катится багажная тележка'), ('entity.hotel_cart.take', 'Luggage cart takes somebody along', 'Тележка кого-то увозит'),
-        ('entity.hotel_paperer.ripple', 'Pattern ripples on the wall', 'Рисунок на стене идёт рябью'), ('entity.hotel_paperer.grab', 'Paperer grabs', 'Обойник хватает'), ('entity.hotel_paperer.let_go', 'Paperer lets go', 'Обойник отпускает'), ('entity.hotel_liftman.speak', 'Liftman clears his throat', 'Лифтёр откашливается'),
-        ('entity.hotel_cat.purr', 'Cat purrs', 'Кот мурчит'), ('entity.hotel_cat.mew', 'Cat mews', 'Кот мяучит'), ('entity.hotel_cat.hiss', 'Cat hisses', 'Кот шипит'), ('entity.hotel_dancer.swish', 'Skirts swish', 'Шуршат юбки'), ('entity.hotel_dancer.turn', 'Everybody stops', 'Все замирают'),
-        ('entity.hotel_sleeper.snore', 'Sleeper snores', 'Спящий храпит'), ('entity.hotel_sleeper.stir', 'Sleeper stirs', 'Спящий ворочается')]:
-    t(f'subtitles.{M}.{k}', en, ru)
+# As the game words it: who or what, and what it does ("Door creaks", "Guardian hurts").
+_HEARD = '''
+block.hotel_door.open | Hotel door opens | Дверь номера открывается
+block.hotel_door.close | Hotel door closes | Дверь номера закрывается
+block.hotel_door.locked | Door locked | Дверь заперта
+block.hotel_door.key | Key turns | Ключ поворачивается
+block.hotel_door.knock | Knocking | Стук в дверь
+block.hotel_curtain.rustle | Curtain rustles | Портьера шуршит
+block.hotel_wallpaper.tear | Wallpaper tears | Обои рвутся
+block.hotel_lamp.click | Lamp clicks | Щелчок лампы
+block.hotel_lamp.blink | Lamp blinks | Лампа мигает
+block.hotel_drawer.open | Drawer opens | Ящик выдвигается
+block.hotel_drawer.close | Drawer closes | Ящик задвигается
+block.hotel_suitcase.open | Suitcase opens | Чемодан открывается
+block.hotel_suitcase.close | Suitcase closes | Чемодан закрывается
+block.hotel_wardrobe.creak | Wardrobe creaks | Шкаф скрипит
+block.hotel_bell.ring | Desk bell rings | Звонок звенит
+block.hotel_piano.note | Piano plays | Пианино играет
+block.hotel_radio.whisper | Wireless set whispers | Радиоприёмник шепчет
+block.hotel_phone.ring | Telephone rings | Телефон звонит
+block.hotel_phone.voice | Voice on the phone | Голос в трубке
+block.hotel_vending.serve | Drinks machine pours | Автомат наливает напиток
+block.hotel_key_rack.jingle | Keys jingle | Ключи звенят
+block.hotel_clock.strike | Clock strikes | Часы бьют
+block.hotel_clock.tick | Clock ticks | Часы тикают
+block.hotel_lift.ding | Lift arrives | Лифт прибывает
+block.hotel_lift.move | Lift hums | Лифт гудит
+block.hotel_lift.doors | Lift doors move | Двери лифта движутся
+item.hotel_tip.clink | Tips clink | Чаевые звенят
+item.hotel_found | Item found | Предмет найден
+item.hotel_sign.hang | Door sign swings | Табличка качается
+item.hotel_lighter.flick | Lighter clicks | Щелчок зажигалки
+item.hotel_hairpin.pick | Lock picked | Замок взломан
+item.hotel_umbrella.open | Umbrella opens | Зонт раскрывается
+music.hotel.lobby | Music box plays | Шкатулка играет
+music.hotel.corridor | Distant piano | Далёкое пианино
+music.hotel.waltz_long | Waltz plays | Вальс играет
+music.hotel.waltz_short | Waltz plays | Вальс играет
+music.hotel.waltz_false | Waltz falters | Вальс сбивается
+ambient.hotel.hum | Corridor hums | Коридор гудит
+ambient.hotel.rain | Rain on the window | Дождь за окном
+ambient.hotel.steps_above | Footsteps above | Шаги наверху
+ambient.hotel.whisper | Whispering | Шёпот
+ambient.hotel.creak | Creaking | Скрип
+ambient.hotel.shiver | Hands shake | Руки дрожат
+ambient.hotel.heart | Heart beats | Сердце бьётся
+ambient.hotel.unfolds | Floor appears | Пол появляется
+ambient.hotel.right | Correct | Верно
+ambient.hotel.wrong | Incorrect | Неверно
+ambient.hotel.whale | Distant whale call | Далёкий зов кита
+hotel.behind.water | Water behind the door | Шум воды за дверью
+hotel.behind.snore | Snoring behind the door | Храп за дверью
+hotel.behind.music | Music behind the door | Музыка за дверью
+hotel.behind.fire | Fire behind the door | Треск огня за дверью
+hotel.behind.wind | Wind behind the door | Ветер за дверью
+hotel.behind.steps | Footsteps behind the door | Шаги за дверью
+hotel.behind.phone | Telephone behind the door | Звонок телефона за дверью
+hotel.behind.clock | Clock behind the door | Тиканье часов за дверью
+hotel.behind.lift | Lift behind the door | Гул лифта за дверью
+entity.hotel_porter.speak | Porter dings | Портье звенит
+entity.hotel_porter.angry | Porter clangs | Портье сердито звенит
+entity.hotel_porter.hurt | Porter hurts | Портье ранен
+entity.hotel_bellhop.step | Bellhop steps | Шаги коридорного
+entity.hotel_bellhop.locks | Bellhop clicks his locks | Коридорный щёлкает замками
+entity.hotel_bellhop.grab | Bellhop steals | Коридорный крадёт предмет
+entity.hotel_bellhop.pleased | Bellhop is pleased | Коридорный доволен
+entity.hotel_bellhop.hurt | Bellhop hurts | Коридорный ранен
+entity.hotel_cart.squeak | Luggage cart approaches | Багажная тележка приближается
+entity.hotel_cart.roll | Luggage cart rolls | Багажная тележка катится
+entity.hotel_cart.take | Luggage cart takes a guest | Багажная тележка увозит гостя
+entity.hotel_paperer.ripple | Paperer rustles | Обойник шуршит
+entity.hotel_paperer.grab | Paperer grabs | Обойник хватает
+entity.hotel_paperer.let_go | Paperer lets go | Обойник отпускает
+entity.hotel_liftman.speak | Liftman coughs | Лифтёр кашляет
+entity.hotel_cat.purr | Cat purrs | Кот мурлычет
+entity.hotel_cat.mew | Cat meows | Кот мяукает
+entity.hotel_cat.hiss | Cat hisses | Кот шипит
+entity.hotel_dancer.swish | Shadows dance | Тени танцуют
+entity.hotel_dancer.turn | Shadows stop | Тени замирают
+entity.hotel_sleeper.snore | Sleeper snores | Спящий храпит
+entity.hotel_sleeper.stir | Sleeper stirs | Спящий ворочается
+'''
+for _l in _HEARD.strip().split('\n'):
+    _k, _e, _r = _l.split(' | ')
+    t(f'subtitles.{M}.{_k}', _e, _r)
 
 # ---------------------------------------------------------------- what is said
 # By the game itself: what has happened, what is needed, how much of it, and no more (see lang14.py for the rule and for all the rest of the mod).
@@ -153,7 +215,7 @@ for k, en, ru in [
         ('key', 'The key to a locked room is in the room before its door: in a drawer, a wardrobe, a suitcase or on a hook.', 'Ключ от запертой двери лежит в комнате перед ней: в ящике, шкафу, чемодане или на крючке.'),
         ('landing', 'If dawn comes, you keep the items carried to a landing and lose those found after it. If you are evicted, you lose all of them.', 'На рассвете предметы, донесённые до площадки, сохраняются, а найденные после неё пропадают. При выселении пропадают все.'),
         ('tremble', 'A fire, a blanket and tea stop your hands from shaking.', 'Дрожь в руках снимают камин, плед и чай.'),
-        ('bellhop', 'The bellhop asks for a tip once. With a tip he carries your items. Without one he steals an item and runs away.', 'Коридорный просит чаевые один раз. За чаевые он носит ваши вещи. Без чаевых крадёт одну и убегает.'),
+        ('bellhop', 'The bellhop asks for a tip once. With a tip he carries your items. Without one he steals an item and runs away.', 'Коридорный просит чаевые один раз. За чаевые он носит ваши предметы. Без чаевых крадёт один из них и убегает.'),
         ('supper', 'Supper is brought by the bellhop. He always knocks twice. After three knocks do not open the door.', 'Ужин приносит коридорный. Он всегда стучит два раза. После трёх ударов дверь не открывайте.'),
         ('cart', 'If the lamps blink one after another, stand close to a wall: the luggage cart goes down the middle.', 'Если лампы мигают по очереди, встаньте вплотную к стене: багажная тележка едет посередине.'),
         ('paperer', 'If the pattern on a wall ripples, stay away from the walls. The Paperer can\'t leave the wallpaper or cross torn wallpaper.', 'Если рисунок на стене идёт рябью, держитесь дальше от стен. Обойник не может сойти с обоев и пройти через рваные.'),
