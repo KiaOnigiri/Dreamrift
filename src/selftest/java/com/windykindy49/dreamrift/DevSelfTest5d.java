@@ -474,6 +474,12 @@ final class DevSelfTest5d {
 
             // ---- the waypost and the compass
             post = edge.west(2).up();
+            // (nor may anything that lives here be standing where the waypost goes)
+            java.util.List<net.minecraft.entity.Entity> onPost = plane.getOtherEntities(p, new net.minecraft.util.math.Box(post).stretch(0.0, 1.0, 0.0).expand(0.3), e -> !(e instanceof net.minecraft.server.network.ServerPlayerEntity));
+            if (!onPost.isEmpty()) {
+                Dreamrift.LOG.info("SELFTEST note: on the cell the waypost goes on: " + onPost);
+                onPost.forEach(net.minecraft.entity.Entity::discard);
+            }
             ItemStack postItem = new ItemStack(ModItems.WAYPOST);
             DevSelfTest.hold(postItem);
             ActionResult posted = ((BlockItem)ModItems.WAYPOST).place(new ItemPlacementContext(p, Hand.MAIN_HAND, postItem, top(post.down())));
