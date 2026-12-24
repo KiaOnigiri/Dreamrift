@@ -54,6 +54,8 @@ public final class HotelTests {
         run(skip, "h2", HotelTest2::script);
         run(skip, "h3", HotelTest3::script);
         run(skip, "h4", HotelTest4::script);
+        run(skip, "h5", HotelTest5::script);
+        run(skip, "h6", HotelTest6::script);
     }
 
     private static void run(Set<String> skip, String name, Runnable script) {

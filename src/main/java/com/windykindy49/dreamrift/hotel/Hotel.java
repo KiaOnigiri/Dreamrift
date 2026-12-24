@@ -728,7 +728,9 @@ public final class Hotel {
                 BlockPos base = st.getBlock() instanceof Furniture.Tall ? Furniture.Tall.base(st, pos) : pos;
                 Stash stash = r.stashes.get(base);
                 if (stash != null) {
-                    if (!stash.open(p) && st.getBlock() instanceof Furniture.Wardrobe) {
+                    // crouching one means to hide in a wardrobe at once, and not to look what is in it first
+                    boolean hides = st.getBlock() instanceof Furniture.Wardrobe && p.isSneaking() && held.isEmpty();
+                    if (hides || !stash.open(p) && st.getBlock() instanceof Furniture.Wardrobe) {
                         Furniture.Wardrobe.hide(p, world, base);
                     }
                     return ActionResult.SUCCESS;

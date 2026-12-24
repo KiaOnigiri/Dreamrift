@@ -2,10 +2,16 @@ package com.windykindy49.dreamrift.hotel;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
+import com.windykindy49.dreamrift.hotel.entity.BellhopEntity;
+import com.windykindy49.dreamrift.hotel.entity.DancerEntity;
 import com.windykindy49.dreamrift.hotel.entity.HotelSignEntity;
+import com.windykindy49.dreamrift.hotel.entity.PapererEntity;
 import com.windykindy49.dreamrift.hotel.entity.PorterEntity;
 import com.windykindy49.dreamrift.hotel.entity.SleeperEntity;
+import com.windykindy49.dreamrift.hotel.room.PartyRoom;
 import com.windykindy49.dreamrift.hotel.room.Scares;
+import com.windykindy49.dreamrift.hotel.room.Staff;
+import com.windykindy49.dreamrift.hotel.room.TwelveRoom;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,7 +43,7 @@ import net.minecraft.world.World;
 
 /**
  * The hotel as the game itself draws it (-Ddreamrift.selftest=hotel): r_ its rooms, a_ the lobby and the landings, x_ what is in some of the rooms, c_ its staff one at a time, d_ what is on its doors, s_ its screens, h_ what
- * is seen with one's own eyes there, w_ its things in the waking world. -Ddreamrift.gallery.only=<beginning of a name>,... takes only those, from=<n> goes on
+ * is seen with one's own eyes there, v_ what happens, w_ its things in the waking world. -Ddreamrift.gallery.only=<beginning of a name>,... takes only those, from=<n> goes on
  * from the n-th. The camera and the stage wait for one another. Never shipped.
  */
 public final class DevHotelShots {
@@ -55,8 +61,11 @@ public final class DevHotelShots {
     private DevHotelShots() {
     }
 
-    private record View(String name, Runnable set, int settle, boolean hud) {
+    private record View(String name, Runnable set, int settle, boolean hud, java.util.function.BooleanSupplier ready) {
     }
+
+    private static View waits;
+    private static int waited;
 
     public static void init() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -93,7 +102,7 @@ public final class DevHotelShots {
             }
             at = Integer.getInteger("dreamrift.gallery.from", 0) - 1;
             Dreamrift.LOG.info("GALLERY of " + VIEWS.size() + " views");
-            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshd".indexOf(v.name.charAt(0)) >= 0);
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdv".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -128,6 +137,18 @@ public final class DevHotelShots {
         if (stage != 3 || want != null || --settle > 0) {
             return;
         }
+        if (waits != null) {
+            // something has to happen first
+            if (!waits.ready.getAsBoolean() && ++waited < 900) {
+                return;
+            }
+            if (waited >= 900) {
+                Dreamrift.LOG.error("GALLERY " + waits.name + ": it did not happen");
+            }
+            take(waits);
+            waits = null;
+            return;
+        }
         if (++at >= VIEWS.size()) {
             Dreamrift.LOG.info("GALLERY DONE");
             t = -1;
@@ -141,10 +162,20 @@ public final class DevHotelShots {
         } catch (RuntimeException e) {
             Dreamrift.LOG.error("GALLERY " + v.name + " went wrong", e);
         }
+        if (v.ready != null) {
+            waits = v;
+            waited = 0;
+            settle = 2;
+            return;
+        }
+        take(v);
+    }
+
+    private static void take(View v) {
         hud = v.hud;
         settle = 2;
         patience = v.settle;
-        want = String.format("%s", v.name);
+        want = v.name;
     }
 
     // ------------------------------------------------------------------------------------------------ the camera
@@ -156,11 +187,16 @@ public final class DevHotelShots {
     }
 
     private static void add(String name, int settle, Runnable set) {
-        VIEWS.add(new View(name, set, settle, false));
+        VIEWS.add(new View(name, set, settle, false, null));
+    }
+
+    /** One that is taken when something has come about. */
+    private static void when(String name, int settle, boolean hud, Runnable set, java.util.function.BooleanSupplier ready) {
+        VIEWS.add(new View(name, set, settle, hud, ready));
     }
 
     private static void seen(String name, int settle, Runnable set) {
-        VIEWS.add(new View(name, set, settle, true));
+        VIEWS.add(new View(name, set, settle, true, null));
     }
 
     private static Vec3d in(double x, double y, double z) {
@@ -221,10 +257,12 @@ public final class DevHotelShots {
             Vec3d c = room.space().getCenter();
             look(room.world(), new Vec3d(c.x + 0.4, room.at.getY() + 2.6, room.at.getZ() + 3.2), new Vec3d(c.x, room.at.getY() - 2.0, c.z));
         });
-        staff();
         doors();
         screens();
         eyes();
+        events();
+        // (whoever leaves the hotel for the waking world is a guest no more: these come last)
+        staff();
         waking();
     }
 
@@ -263,6 +301,16 @@ public final class DevHotelShots {
         }
     }
 
+    private static void field(Entity e, String name, Object value) {
+        try {
+            Field f = e.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(e, value);
+        } catch (ReflectiveOperationException wrong) {
+            Dreamrift.LOG.error("GALLERY could not set " + name + " of " + e, wrong);
+        }
+    }
+
     private static void clear(ServerWorld w) {
         for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
             e.discard();
@@ -286,6 +334,12 @@ public final class DevHotelShots {
                 m.headYaw = m.prevHeadYaw = 180.0F;
             }
             set(e, states);
+            if (e instanceof BellhopEntity) {
+                field(e, "guest", viewer.getUuid());
+            }
+            if (e instanceof DancerEntity d) {
+                d.dance(e.getPos(), 0.0, 0.0, 0.0, 0.0, d.look());
+            }
             w.spawnEntity(e);
             double h = e.getHeight(), size = Math.max(h, e.getWidth() * 1.1), away = (size * 1.05 + 0.7) * near, r = Math.toRadians(round), u = Math.toRadians(up);
             Vec3d mid = new Vec3d(0.5, Y + h * 0.5, 0.5);
@@ -299,6 +353,7 @@ public final class DevHotelShots {
             {"bellhop_points", HotelEntities.BELLHOP, "STATE=4", 1.15}, {"cart", HotelEntities.CART, "", 0.9}, {"liftman", HotelEntities.LIFTMAN, "", 1.0}, {"liftman_asks", HotelEntities.LIFTMAN, "ASKS=true", 1.0},
             {"cat", HotelEntities.CAT, "STATE=2", 1.3}, {"cat_asleep", HotelEntities.CAT, "STATE=1", 1.3}, {"cat_sits", HotelEntities.CAT, "STATE=0", 1.3}, {"cat_hisses", HotelEntities.CAT, "STATE=3", 1.3},
             {"dancer", HotelEntities.DANCER, "LOOK=0", 1.0}, {"dancer_1", HotelEntities.DANCER, "LOOK=1", 1.0}, {"dancer_2", HotelEntities.DANCER, "LOOK=2;STATE=1", 1.0}, {"dancer_3", HotelEntities.DANCER, "LOOK=3;STATE=1", 1.0}};
+        add("c_0", 80, () -> look(viewer.getServer().getOverworld(), new Vec3d(0.5, Y + 2.0, -5.0), new Vec3d(0.5, Y + 1.0, 0.0)));
         for (Object[] c : who) {
             one(c[0] + "_1", (EntityType<?>)c[1], (String)c[2], 32.0, 10.0, (Double)c[3]);
             one(c[0] + "_2", (EntityType<?>)c[1], (String)c[2], 212.0, 14.0, (Double)c[3]);
@@ -430,6 +485,119 @@ public final class DevHotelShots {
                 }
             }
         });
+    }
+
+    private static <T extends Entity> T find(EntityType<T> type) {
+        return room.world().getEntitiesByType(type, e -> e.isAlive() && room.space().expand(2.0).contains(e.getPos())).stream().findFirst().orElse(null);
+    }
+
+    /** What happens in the hotel, at the moment it happens. */
+    private static void events() {
+        when("v_bellhop_asks", 12, true, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            viewer.closeHandledScreen();
+            viewer.getInventory().clear();
+            room = HotelTests.put(eye, "corridor");
+            Vec3d at = Vec3d.ofBottomCenter(room.entrance().add(0, 0, 7));
+            Folds.to(viewer, at, 180.0F);
+            Staff.send(room, "bellhop", false);
+        }, () -> find(HotelEntities.BELLHOP) != null && find(HotelEntities.BELLHOP).state() == BellhopEntity.ASKS);
+        when("v_cart", 0, false, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            room = HotelTests.put(eye, "corridor");
+            Vec3d e = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), e.add(1.1, 1.5, 11.0), e.add(0.0, 0.9, 2.0));
+            Staff.send(room, "cart", false);
+        }, () -> find(HotelEntities.CART) != null && find(HotelEntities.CART).getZ() > room.entrance().getZ() + 5.0);
+        when("v_lamps", 2, false, () -> {
+            room = HotelTests.put(eye, "corridor");
+            Vec3d e = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), e.add(0.0, 1.6, 0.0), e.add(0.0, 1.6, 12.0));
+        }, () -> {
+            if (room.age == 60) {
+                Staff.send(room, "cart", false);
+            }
+            return room.age > 64 && room.lamps.stream().filter(b -> !room.world().getBlockState(b).get(com.windykindy49.dreamrift.hotel.block.HotelLamp.LIT)).count() >= 2;
+        });
+        when("v_paperer", 20, false, () -> {
+            room = HotelTests.put(eye, "bedroom_small");
+            Staff.paperer(room, false);
+        }, () -> {
+            PapererEntity e = find(HotelEntities.PAPERER);
+            if (e == null) {
+                return false;
+            }
+            Direction f = e.face();
+            Vec3d v = e.getPos().add(f.getOffsetX() * 2.1, 1.1, f.getOffsetZ() * 2.1);
+            look(room.world(), v.add(f.getOffsetZ() * 0.8, 0.0, f.getOffsetX() * 0.8), e.getPos().add(0.0, 0.9, 0.0));
+            return room.age > 80;
+        });
+        when("v_paperer_grabs", 10, true, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            room = HotelTests.put(eye, "bedroom_small");
+            PapererEntity e = Staff.paperer(room, false);
+            if (e != null) {
+                Direction f = e.face();
+                Vec3d v = e.getPos().add(f.getOffsetX() * 0.95, 0.0, f.getOffsetZ() * 0.95);
+                viewer.teleport(room.world(), v.x, room.at.getY() + 1.0, v.z, f.getOpposite().asRotation(), 5.0F);
+            }
+        }, () -> eye.lodger().heldBy != null);
+        when("v_paperer_reaches", 6, false, () -> {
+        }, () -> {
+            PapererEntity e = find(HotelEntities.PAPERER);
+            if (e != null && eye.lodger().heldBy != null) {
+                back = true;
+            }
+            return true;
+        });
+        when("v_party", 6, false, () -> {
+            back = false;
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            room = HotelTests.put(eye, "party");
+            Vec3d c = room.space().getCenter();
+            look(room.world(), new Vec3d(c.x + 2.0, room.at.getY() + 3.0, room.at.getZ() + 4.0), new Vec3d(c.x, room.at.getY() + 1.6, c.z));
+        }, () -> room.age > 120 && room.kind instanceof PartyRoom p && p.plays());
+        when("v_party_looks", 6, false, () -> {
+            for (DancerEntity d : room.world().getEntitiesByType(HotelEntities.DANCER, e -> room.contains(e.getPos()))) {
+                d.looksAt(viewer);
+            }
+        }, () -> true);
+        when("v_wardrobe", 30, true, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            room = HotelTests.put(eye, "wardrobe_corridor");
+            for (BlockPos p : room.stashes.keySet()) {
+                BlockState st = room.world().getBlockState(p);
+                if (st.getBlock() instanceof com.windykindy49.dreamrift.hotel.block.Furniture.Wardrobe) {
+                    Direction f = st.get(com.windykindy49.dreamrift.hotel.block.Furniture.FACING);
+                    viewer.teleport(room.world(), p.getX() + 0.5 + f.getOffsetX(), p.getY(), p.getZ() + 0.5 + f.getOffsetZ(), f.asRotation(), 0.0F);
+                    com.windykindy49.dreamrift.hotel.block.Furniture.Wardrobe.hide(viewer, room.world(), p);
+                    break;
+                }
+            }
+        }, () -> eye.lodger().hidden);
+        when("v_thirteenth", 30, false, () -> {
+            viewer.stopRiding();
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            room = HotelTests.put(eye, "twelve");
+            Room.Place d = room.spot("thirteen");
+            Vec3d v = d.floor().add(d.facing().getOffsetX() * -2.0, 0.0, 1.6);
+            viewer.teleport(room.world(), v.x, v.y, v.z, d.facing().asRotation() + 35.0F * (d.facing() == Direction.EAST ? 1 : -1), 5.0F);
+        }, () -> room.kind instanceof TwelveRoom k && k.open());
+        add("v_thirteenth_inside", 40, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            Room.Place d = room.spot("thirteen"), c = room.spots("curio").get(1);
+            look(room.world(), d.floor().add(d.facing().getOffsetX() * 1.6, 1.7, 0.0), c.pos().toCenterPos().add(0.0, -0.2, 0.0));
+        });
+        add("v_curio", 20, () -> {
+            Room.Place d = room.spot("thirteen"), c = room.spots("curio").get(0);
+            look(room.world(), c.pos().toCenterPos().add(d.facing().getOffsetX() * -1.5, 0.5, 0.8), c.pos().toCenterPos().add(0.0, -0.3, 0.0));
+        });
+        when("v_dream_door", 40, false, () -> {
+            // the lone door by itself, as it stands in a dream: here on the stage of the void
+            room = HotelTests.put(eye, "corridor_bend");
+            Vec3d e = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), e.add(0.0, 1.6, 0.5), e.add(0.0, 1.5, 10.0));
+        }, () -> room.age > 60);
     }
 
     private static void sleeper(int stirs, double away, double up) {

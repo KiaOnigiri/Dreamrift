@@ -7,6 +7,7 @@ import net.minecraft.client.util.ScreenshotRecorder;
 /** The one who holds the camera of {@link DevHotelShots}. Never shipped. */
 public final class DevHotelCamera {
     private static boolean closed;
+    private static int stuck;
 
     private DevHotelCamera() {
     }
@@ -15,6 +16,12 @@ public final class DevHotelCamera {
         String want = DevHotelShots.want;
         if (want == null) {
             closed = false;
+            stuck = 0;
+            return;
+        }
+        // not before all of it is there and drawn, however slow the machine is
+        int cx = client.player.getBlockX() >> 4, cz = client.player.getBlockZ() >> 4;
+        if ((!client.world.getChunkManager().isChunkLoaded(cx, cz) || !client.world.getChunkManager().isChunkLoaded(cx, cz + 1) || !client.worldRenderer.isTerrainRenderComplete()) && ++stuck < 500) {
             return;
         }
         client.options.hudHidden = !DevHotelShots.hud;
