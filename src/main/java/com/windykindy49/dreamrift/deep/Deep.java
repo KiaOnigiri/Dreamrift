@@ -3,9 +3,11 @@ package com.windykindy49.dreamrift.deep;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Nightmares;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
+import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.plane.Nest;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -254,6 +256,11 @@ public final class Deep {
         Dreamer d = DreamerState.of(player);
         d.onPlane = false;
         d.viaPlane = false;
+        if (Nightmares.of(player.getUuid()) != null) {
+            // no nightmare follows anybody under the water: it waits for another night
+            Nightmares.end(player, d);
+            Net.nightmare(player, false);
+        }
         CROSSED.put(player.getUuid(), server.getTicks() + 60);
         DeepNet.veil(player, true);
         deep.getChunk(BlockPos.ofFloored(at));

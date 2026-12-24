@@ -36,7 +36,9 @@ import net.minecraft.world.GameMode;
 public final class DevDeepShots {
     private static Path script;
     private static int line, wait, inWorld, held;
-    private static boolean ended;
+    private static boolean ended, listening;
+    private static String air = "";
+    private static final java.util.Map<net.minecraft.client.option.KeyBinding, Integer> PRESSED = new java.util.HashMap<>();
 
     private DevDeepShots() {
     }
@@ -68,6 +70,12 @@ public final class DevDeepShots {
         if (++inWorld < 40) {
             return;
         }
+        hear(client);
+        PRESSED.replaceAll((key, left) -> {
+            key.setPressed(left > 0);
+            return left - 1;
+        });
+        PRESSED.values().removeIf(left -> left < 0);
         if (held > 0 && --held == 0) {
             client.options.useKey.setPressed(false);
         }
@@ -86,6 +94,20 @@ public final class DevDeepShots {
             }
         } catch (IOException | RuntimeException e) {
             Dreamrift.LOG.error("DEEPSHOT line " + line + " threw", e);
+        }
+    }
+
+    /** What is heard is written down: where the listener is taken to be, what is played there, and every sound that begins. */
+    private static void hear(MinecraftClient client) {
+        if (!listening) {
+            listening = true;
+            client.getSoundManager().registerListener((sound, set) -> Dreamrift.LOG.info("HEARD {} {} at {} {} {}{}", line, sound.getId(), (int)sound.getX(), (int)sound.getY(), (int)sound.getZ(), sound.isRelative() ? " (at the ear)" : ""));
+        }
+        String now = com.windykindy49.dreamrift.client.sound.DreamAir.ground() + " " + (com.windykindy49.dreamrift.client.sound.DreamScore.playing() == null ? "rest" : com.windykindy49.dreamrift.client.sound.DreamScore.playing().getId().getPath())
+            + " echo " + com.windykindy49.dreamrift.client.sound.DreamEcho.works();
+        if (!now.equals(air)) {
+            air = now;
+            Dreamrift.LOG.info("AIR {} {}", line, now);
         }
     }
 
@@ -153,6 +175,16 @@ public final class DevDeepShots {
             case "arrive" -> server(client, (s, p) -> Deep.arrive(p));
             case "mode" -> server(client, (s, p) -> p.changeGameMode(GameMode.byName(a[1])));
             case "hud" -> client.options.hudHidden = a[1].equals("off");
+            // press <forward|back|jump|sneak|sprint|use|attack> <ticks>
+            case "press" -> PRESSED.put(switch (a[1]) {
+                case "back" -> client.options.backKey;
+                case "jump" -> client.options.jumpKey;
+                case "sneak" -> client.options.sneakKey;
+                case "sprint" -> client.options.sprintKey;
+                case "use" -> client.options.useKey;
+                case "attack" -> client.options.attackKey;
+                default -> client.options.forwardKey;
+            }, Integer.parseInt(a[2]));
             case "bits" -> DeepClient.pretend = Integer.parseInt(a[1]);
             case "mem" -> server(client, (s, p) -> {
                 Diver.of(p).memory = Float.parseFloat(a[1]);
