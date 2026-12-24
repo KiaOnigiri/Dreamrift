@@ -1614,5 +1614,17 @@
     "sounds": [
       "dreamrift:deep/tall_clock"
     ]
+  },
+  "block.deep_piano.note": {
+    "subtitle": "subtitles.dreamrift.block.deep_piano.note",
+    "sounds": [
+      "dreamrift:deep/piano_note"
+    ]
+  },
+  "block.deep_piano.strings": {
+    "subtitle": "subtitles.dreamrift.block.deep_piano.strings",
+    "sounds": [
+      "dreamrift:deep/piano_strings"
+    ]
   }
 }

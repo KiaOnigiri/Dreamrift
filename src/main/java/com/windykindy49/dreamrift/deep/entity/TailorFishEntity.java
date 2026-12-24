@@ -36,6 +36,9 @@ import net.minecraft.world.World;
 public class TailorFishEntity extends Drifter {
     /** From this much light on it keeps away. */
     public static int FEARS = 9;
+    /** Laces that have been cut are not tied again for so many ticks, and till then there is nothing on one for any of them to cut. */
+    public static int TIES = 240;
+    private static final java.util.Map<PlayerEntity, Long> CUT = new java.util.WeakHashMap<>();
     /** Ticks since it closed its scissors, for the picture. */
     private static final TrackedData<Integer> SNIP = DataTracker.registerData(TailorFishEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private Vec3d to;
@@ -97,7 +100,7 @@ public class TailorFishEntity extends Drifter {
         }
         PlayerEntity p = world.getClosestPlayer(this.getX(), this.getY(), this.getZ(), 20.0, e -> !e.isSpectator() && !((PlayerEntity)e).isCreative() && !(e.getVehicle() instanceof BellEntity));
         if (this.afraid == 0 && this.rest == 0) {
-            if (p != null && this.light(p.getEyePos()) < FEARS && !(p instanceof ServerPlayerEntity sp && Memory.sheltered(sp))) {
+            if (p != null && tied(p) && this.light(p.getEyePos()) < FEARS && !(p instanceof ServerPlayerEntity sp && Memory.sheltered(sp))) {
                 // it circles first, and then darts
                 Vec3d at = p.getPos().add(0.0, 0.5, 0.0);
                 this.to = at;
@@ -137,9 +140,16 @@ public class TailorFishEntity extends Drifter {
         this.to = best;
     }
 
+    /** Whether there is anything tied about this one that they have not cut yet. */
+    private static boolean tied(PlayerEntity p) {
+        Long cut = CUT.get(p);
+        return cut == null || p.getWorld().getTime() - cut >= TIES || p.getWorld().getTime() < cut;
+    }
+
     /** What it does to one: it nicks, and it cuts the laces. */
     private void cut(PlayerEntity p) {
         this.cut();
+        CUT.put(p, p.getWorld().getTime());
         p.damage(this.getDamageSources().mobAttack(this), (float)this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE));
         p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1, false, false, true));
         this.push(p.getPos(), -0.4);

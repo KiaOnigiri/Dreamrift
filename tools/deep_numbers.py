@@ -6,7 +6,7 @@ TABLE += [
     ('deep', _D + 'Diver.java', 'LAYER_ADDS PHOTO_HOLDS'), ('deep', _D + 'Domes.java', 'MOST PASSAGE_REACHES'), ('deep', _D + 'Photos.java', 'LOOSE KEPT STRANGER_ONE_IN'),
     ('deep', _D + 'DeepLife.java', 'JELLIES TAILORS'), ('deep', _D + 'item/DeepItems.java', 'REACHES HEALS'),
     ('deep', _D + 'entity/BellEntity.java', 'DOWN UP ASIDE STRAYS LIGHTS REACHES'),
-    ('deep', _D + 'entity/LettersEntity.java', 'NAME_GONE'), ('deep', _D + 'entity/TailorFishEntity.java', 'FEARS'), ('deep', _D + 'entity/LampJellyEntity.java', 'STINGS'),
+    ('deep', _D + 'entity/LettersEntity.java', 'NAME_GONE'), ('deep', _D + 'entity/TailorFishEntity.java', 'FEARS TIES'), ('deep', _D + 'entity/LampJellyEntity.java', 'STINGS'),
 ]
 OWN.update({
     'Deep.FOLLOWS': ('deep.follows_within', 'For how long after one has gone down whoever steps off comes out on the same pier, in ticks.'),
@@ -40,6 +40,7 @@ OWN.update({
     'BellEntity.REACHES': ('deep.bell_reaches', 'How far its arm reaches, in blocks.'),
     'LettersEntity.NAME_GONE': ('deep.name_gone', 'How long a name the letter fish have eaten is gone unless it is caught, in ticks.'),
     'TailorFishEntity.FEARS': ('deep.scissorfish_fear', 'From this much light on scissorfish keep away.'),
+    'TailorFishEntity.TIES': ('deep.scissorfish_ties', 'After this many ticks laces they have cut are tied again; till then none of them touches that diver.'),
     'LampJellyEntity.STINGS': ('deep.lamplighter_stings', 'How much memory the tentacles of a lamplighter take, of a hundred.'),
 })
 BOUNDS.update({
@@ -47,5 +48,5 @@ BOUNDS.update({
     'Memory.SHELTER_GIVES': (1, 6000), 'Memory.SONG_GIVES': (0, 6000), 'Memory.PEARL_GIVES': (0, 100), 'Memory.LOOK_GIVES': (0, 100), 'Diver.LAYER_ADDS': (0, 100), 'Diver.PHOTO_HOLDS': (200, 720000),
     'Domes.MOST': (0, 32), 'Domes.PASSAGE_REACHES': (11, 64), 'Photos.LOOSE': (4, 1024), 'Photos.KEPT': (4, 8192), 'Photos.STRANGER_ONE_IN': (1, 100000), 'DeepLife.JELLIES': (0, 16), 'DeepLife.TAILORS': (0, 16),
     'DeepItems.REACHES': (1, 64), 'DeepItems.HEALS': (0, 100), 'BellEntity.DOWN': (2, 80), 'BellEntity.UP': (4, 120), 'BellEntity.ASIDE': (1, 60), 'BellEntity.STRAYS': (8, 160), 'BellEntity.LIGHTS': (4, 48),
-    'BellEntity.REACHES': (3, 24), 'TailorFishEntity.FEARS': (1, 16), 'LampJellyEntity.STINGS': (0, 100),
+    'BellEntity.REACHES': (3, 24), 'TailorFishEntity.FEARS': (1, 16), 'TailorFishEntity.TIES': (20, 72000), 'LampJellyEntity.STINGS': (0, 100),
 })

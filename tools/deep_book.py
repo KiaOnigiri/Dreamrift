@@ -389,7 +389,7 @@ spot(['deep_grass', 'deep_umbrella', 'deep_letter'], '''**Deep grass** glows whe
 
 # ================================================================ the second layer
 _log('deep_street', 'deep_window', '150-300: the Street that is on no map', '150-300: Улица, которой нет на карте', 'Get out of the bell between 150 and 300 blocks', 'Выйди из колокола между 150 и 300 блоками',
-     'tag suit_helmet suit_jacket suit_trousers suit_boots')
+     'tag suit_helmet suit_jacket suit_trousers suit_boots piano')
 tx('''## 284 m
 Windows alight. Tables laid, the tea still warm. Nobody at home. The door was open.
 
@@ -410,6 +410,16 @@ Do not trouble to remember the numbers of the houses: turn away, and they are di
 **В домах есть воздух.** Память там не уходит. Можно лечь в чью-нибудь кровать и проснуться. В спальнях стоят сундуки. Ещё два в камере хранения на вокзале.
 
 **Твои места.** Между домами стоят места, которые ты знаешь: те, где проходит твоя явь, такими, какими они были в день первого спуска. Они сухие, в плёнке, с чёрными лентами на столбах. Улица думает, что за ними никто не вернётся.''')
+spot(['deep_piano'], '''**Somebody plays** behind the houses. Go after the sound. Look, and it breaks off in the middle of a bar; turn away, and after a while it begins anew. The candles are burning, the chair is pushed back.
+
+The tune is always the same, the one the ferrywoman hums, and it always wants its last note. One key is yellower than the others. **Strike it**, and a quarter of your memory is back, once in a sleep.
+
+The piano is too big for hands, but not for the arm of the bell ([[deep_bell]]).''',
+     '''**Кто-то играет** за домами. Иди на звук. Посмотришь, и он обрывается посреди такта; отвернёшься, и чуть погодя всё начинается сначала. Свечи горят, стул отодвинут.
+
+Мелодия всегда одна, та, что напевает Паромщица, и ей всегда не хватает последней ноты. Одна клавиша желтее прочих. **Нажми её**, и вернётся четверть памяти, раз за сон.
+
+Рояль слишком велик для рук, но не для руки колокола ([[deep_bell]]).''')
 mob('deep_diver', '''**A diver without a name.** An empty suit, water in it, and a small flame behind the glass. He does what you do, as a mirror would: you step and he steps, you crouch and he crouches. There are four of them on the Street. Touch one, and he shows you his tag. There is nothing on it.''',
     '''**Водолаз без имени.** Пустой костюм, в нём вода, а за стеклом маленький огонёк. Делает то же, что и ты, как в зеркале: шагнёшь, и он шагнёт, присядешь, и он присядет. На Улице их четверо. Тронь одного, и он покажет свою бирку. На ней пусто.''', 30)
 spot(['deep_tag'], '''## What there is to do
@@ -459,10 +469,14 @@ Whoever is by gets a whale shell and the third gift ([[deep_gifts]]). And from t
 Посади ему на рёбра глубинной травы: пять кустов, по одному на ребро. Просто примени траву к киту. С пятым он вспомнит и **запоёт**.
 
 Кто был рядом, получит раковину кита и третий дар ([[deep_gifts]]). И пока он поёт, память сама возвращается ко всем в 56 блоках от него.''')
-mob('deep_tailor_fish', '''**Scissorfish** cut whatever is stretched: a lead in your hand, your bootlaces (then you barely move for three seconds), the glass of a passage between domes ([[deep_dome]]), the garden on the whale. If they shear it, the whale falls silent until you plant it again.
+mob('deep_tailor_fish', '''**Scissorfish** cut whatever is stretched: a lead in your hand, your bootlaces, the glass of a passage between domes ([[deep_dome]]), the garden on the whale. If they shear it, the whale falls silent until you plant it again.
+
+**With your laces cut** you barely move for three seconds. In twelve they are tied again, and till then no fish has any business with you: that is the time to get away.
 
 **They cannot bear light.** Where a lamp, a lamplighter or the lantern of the bell shines, they do not come. Killed, they leave brass scrap.''',
-    '''**Рыбы-закройщики** режут всё, что натянуто: поводок в руке, шнурки (и ты три секунды еле двигаешься), стекло перехода между куполами ([[deep_dome]]), сад на ките. Если они его остригут, кит замолчит, пока не посадишь снова.
+    '''**Рыбы-закройщики** режут всё, что натянуто: поводок в руке, шнурки, стекло перехода между куполами ([[deep_dome]]), сад на ките. Если они его остригут, кит замолчит, пока не посадишь снова.
+
+**С перерезанными шнурками** три секунды еле двигаешься. Через двенадцать они снова завязаны, а до тех пор ни одной рыбе до тебя нет дела: успевай уплыть.
 
 **Света они не выносят.** Где светит лампа, светильница или фонарь колокола, туда они не идут. С убитых остаётся латунный лом.''', 34)
 tx('''## 450 m
@@ -526,5 +540,5 @@ Blocks, plants, brass, letters, tin fish, umbrellas and the big finds go out int
 Блоки, растения, латунь, письма, жестяные рыбки, зонты и большие находки уходят с тобой в явь. Жемчужины, лом, бирки, буи и сложенные купола остаются в карманах сна.''')
 spot(['deep_window', 'deep_lamp', 'deep_table_setting'], '''**A lit window** shines by itself, as if somebody were at home behind it. **The deep lamp** stands large, or, set down crouching, hangs small over a door. **A place setting** changes under an empty hand: tea, a letter on the plate, a candle for the middle of the table.''',
      '''**Горящее окно** светит само, будто за ним кто-то дома. **Глубинная лампа** стоит большой, а если ставить её пригнувшись, висит маленькой над дверью. **Накрытое место** меняется под пустой рукой: чай, письмо на тарелке, свеча на середину стола.''')
-spot(['deep_figurehead', 'deep_ship_bell', 'deep_ship_wheel', 'deep_tall_clock'], '''**The big finds** stand in a house as well as on the bottom. The bell can be rung, the clock goes, though not evenly, and strikes when touched, the wheel turns. The figurehead does nothing. She looks ahead.''',
-     '''**Большие находки** стоят дома не хуже, чем на дне. В колокол можно звонить, часы идут, хоть и неровно, и бьют, если их тронуть, штурвал поворачивается. Носовая фигура ничего не делает. Она смотрит вперёд.''')
+spot(['deep_figurehead', 'deep_ship_bell', 'deep_ship_wheel', 'deep_tall_clock', 'deep_piano'], '''**The big finds** stand in a house as well as on the bottom. The bell can be rung, the clock goes, though not evenly, strikes when touched, the wheel turns, and on the piano one can play: the key under your eye sounds, and the next to it is half a tone away. The figurehead does nothing. She looks ahead.''',
+     '''**Большие находки** стоят дома не хуже, чем на дне. В колокол можно звонить, часы идут, хоть и неровно, и бьют, если их тронуть, штурвал поворачивается, а на рояле можно играть: звучит та клавиша, на которую смотришь, соседняя отличается на полтона. Носовая фигура ничего не делает. Она смотрит вперёд.''')

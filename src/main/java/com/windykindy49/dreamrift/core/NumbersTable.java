@@ -225,6 +225,7 @@ final class NumbersTable {
         Numbers.expose("deep.bell_reaches", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "REACHES", "How far its arm reaches, in blocks.", 3.0, 24.0);
         Numbers.expose("deep.name_gone", com.windykindy49.dreamrift.deep.entity.LettersEntity.class, "NAME_GONE", "How long a name the letter fish have eaten is gone unless it is caught, in ticks.");
         Numbers.expose("deep.scissorfish_fear", com.windykindy49.dreamrift.deep.entity.TailorFishEntity.class, "FEARS", "From this much light on scissorfish keep away.", 1.0, 16.0);
+        Numbers.expose("deep.scissorfish_ties", com.windykindy49.dreamrift.deep.entity.TailorFishEntity.class, "TIES", "After this many ticks laces they have cut are tied again; till then none of them touches that diver.", 20.0, 72000.0);
         Numbers.expose("deep.lamplighter_stings", com.windykindy49.dreamrift.deep.entity.LampJellyEntity.class, "STINGS", "How much memory the tentacles of a lamplighter take, of a hundred.", 0.0, 100.0);
     }
 }

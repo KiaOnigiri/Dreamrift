@@ -64,11 +64,73 @@ public final class DevDeep1 {
         player.teleport(deep, ocean.x() + dx, y, ocean.z() + dz, yaw, 0.0F);
     }
 
+    /** The game takes each line of a language for a pattern: a bare percent sign in it, or a place for a thing nobody gives, spoils the whole of it on the screen. */
+    private static boolean words() {
+        Object[] given = new Object[16];
+        java.util.Arrays.fill(given, 1);
+        boolean fine = true;
+        java.util.List<java.util.Set<String>> keys = new java.util.ArrayList<>();
+        for (String language : List.of("en_us", "ru_ru")) {
+            com.google.gson.JsonObject lines = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(DevDeep1.class.getResourceAsStream("/assets/dreamrift/lang/" + language + ".json"), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            keys.add(lines.keySet());
+            for (String key : lines.keySet()) {
+                try {
+                    String.format(java.util.Locale.ROOT, lines.get(key).getAsString(), given);
+                } catch (java.util.IllegalFormatException e) {
+                    note(language + ": " + key + " cannot be read: " + e.getMessage());
+                    fine = false;
+                }
+            }
+        }
+        java.util.Set<String> one = new java.util.TreeSet<>(keys.get(0)), other = new java.util.TreeSet<>(keys.get(1));
+        one.removeAll(keys.get(1));
+        other.removeAll(keys.get(0));
+        if (!one.isEmpty() || !other.isEmpty()) {
+            note("only in one language: " + one + " " + other);
+            fine = false;
+        }
+        return fine;
+    }
+
+    /** Lays out many oceans on paper: the umbrella under a wreck, or a clock in the ribs of a whale, would be found by nobody. Roads run up to doors, and houses stand shoulder to shoulder. */
+    private static boolean apart() {
+        java.util.List<net.minecraft.nbt.NbtCompound> places = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            places.add(new net.minecraft.nbt.NbtCompound());
+        }
+        java.util.Random random = new java.util.Random(20241224L);
+        java.util.Map<String, Integer> met = new java.util.TreeMap<>();
+        for (int k = 0; k < 200; k++) {
+            java.util.List<DeepBuild.Piece> all = Ocean.bare(700, random.nextLong(), places).pieces().stream().filter(q -> q.layer() >= 0 && !q.name().equals("road")).toList();
+            for (int i = 0; i < all.size(); i++) {
+                for (int j = i + 1; j < all.size(); j++) {
+                    DeepBuild.Piece a = all.get(i), b = all.get(j);
+                    int over = Math.min(Math.min(a.x1(), b.x1()) - Math.max(a.x0(), b.x0()), Math.min(a.z1(), b.z1()) - Math.max(a.z0(), b.z0())) + 1;
+                    if (a.name().equals("bones") || b.name().equals("bones")) {
+                        // a skeleton lies across the box it is given: what counts is how far from its middle, and half its length
+                        DeepBuild.Piece bones = a.name().equals("bones") ? a : b, other = bones == a ? b : a;
+                        double far = Math.hypot((a.x0() + a.x1() - b.x0() - b.x1()) / 2.0, (a.z0() + a.z1() - b.z0() - b.z1()) / 2.0);
+                        over = other.name().equals("bones") ? 0 : (int)((bones.x1() - bones.x0()) / 2.0 - 14.0 + (other.x1() - other.x0()) / 2.0 - far);
+                    }
+                    if (a.layer() == b.layer() && over > (a.layer() == 1 ? 2 : 0)) {
+                        met.merge(a.layer() + " " + a.name() + " and " + b.name(), 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        if (!met.isEmpty()) {
+            note("one on another: " + met);
+        }
+        return met.isEmpty();
+    }
+
     public static void script(MinecraftServer server) {
         after(5, () -> {
             p = DevDeepDoor.player();
             deep = Deep.world(server);
             check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == 0);
+            check("every line of both languages is one the game can read, and both have the same lines", DevDeep1::words);
+            check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
             sleep(p);
             check("one is asleep", () -> SleepManager.isAsleep(p));
             check("the way down is shut to one who has not beaten the Eater", () -> !Deep.open(p));

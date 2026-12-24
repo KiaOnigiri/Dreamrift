@@ -38,7 +38,7 @@ public final class Diver {
     /** Which chapters of the log were written with holes in them, and how big the holes are, in tenths. */
     public final Map<String, Integer> holes = new HashMap<>();
     // for as long as one is there
-    public transient boolean wayUsed;
+    public transient boolean wayUsed, tuneEnded;
     public transient int losing, turnsWith;
     public transient int stolenSlot = -1, stolenUntil;
     public transient int bits, shown = -1;

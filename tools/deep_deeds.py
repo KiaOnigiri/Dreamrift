@@ -21,6 +21,7 @@ def deep_deeds():
             ('named', 'gift_1', 'deep_suit_boots', 'goal', 'Roll call', 'Перекличка', 'Give all four divers of the Street a name', 'Дай имена всем четверым водолазам Улицы'),
             ('suit', 'named', 'deep_suit_helmet', 'goal', 'Dressed for the depth', 'Одет по глубине', 'Put on the whole diving suit', 'Надень костюм водолаза целиком'),
             ('arm', 'gift_1', 'deep_ship_bell', 'task', 'A long arm', 'Длинная рука', 'Lift with the arm of the bell what hands cannot', 'Подними рукой колокола то, чего не поднять руками'),
+            ('last_note', 'layer_1', 'deep_piano', 'goal', 'The last note', 'Последняя нота', 'Finish the tune that breaks off when somebody looks', 'Доиграй мелодию, которая обрывается, стоит посмотреть'),
             ('layer_2', 'gift_1', mc('bone_block'), 'task', 'Where whales lie down', 'Где ложатся киты', 'Go out among the bones of the Graveyard', 'Выйди к костям Кладбища китов'),
             ('gift_2', 'layer_2', 'deep_whale_shell', 'challenge', 'It remembered', 'Он вспомнил', 'Wake the song of the fallen whale', 'Разбуди песню Падшего кита'),
             ('song', 'gift_2', 'deep_whale_shell', 'task', 'A song to take along', 'Песня с собой', 'Blow into the whale shell', 'Подуй в китовую раковину'),

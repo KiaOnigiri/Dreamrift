@@ -345,6 +345,7 @@ public final class Deep {
         Diver diver = Diver.peek(player);
         if (diver != null) {
             diver.wayUsed = false;
+            diver.tuneEnded = false;
         }
         if (!is(player.getWorld())) {
             return;

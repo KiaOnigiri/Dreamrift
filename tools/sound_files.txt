@@ -91,6 +91,8 @@ deep/net_catch
 deep/net_swing
 deep/passage
 deep/pearl
+deep/piano_note
+deep/piano_strings
 deep/pick_0
 deep/pick_1
 deep/pick_2

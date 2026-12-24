@@ -131,6 +131,8 @@ public final class DeepThings {
     public static final Block FIGUREHEAD = find("figurehead", DeepBlocks.Find.FIGURE, MapColor.OAK_TAN, BlockSoundGroup.WOOD, Block.createCuboidShape(2.0, 0.0, 1.0, 14.0, 24.0, 15.0));
     public static final Block SHIP_BELL = find("ship_bell", DeepBlocks.Find.BELL, MapColor.GOLD, BlockSoundGroup.COPPER, Block.createCuboidShape(1.0, 0.0, 4.0, 15.0, 16.0, 12.0));
     public static final Block TALL_CLOCK = find("tall_clock", DeepBlocks.Find.CLOCK, MapColor.SPRUCE_BROWN, BlockSoundGroup.WOOD, Block.createCuboidShape(2.0, 0.0, 3.0, 14.0, 24.0, 13.0));
+    public static final Block PIANO = block("piano", new DeepBlocks.Piano(clear(of(MapColor.BLACK, 1.5F, BlockSoundGroup.WOOD)).pistonBehavior(PistonBehavior.BLOCK), DeepBlocks.Find.PIANO, net.minecraft.util.shape.VoxelShapes.union(
+        Block.createCuboidShape(-5.0, 0.0, 0.0, 21.0, 14.5, 14.0), Block.createCuboidShape(-3.0, 8.0, 14.0, 21.0, 14.5, 20.0), Block.createCuboidShape(1.0, 8.0, 20.0, 21.0, 14.5, 25.0), Block.createCuboidShape(6.0, 0.0, 25.0, 21.0, 14.5, 31.0))));
     public static final Block SHIP_WHEEL = find("ship_wheel", DeepBlocks.Find.WHEEL, MapColor.OAK_TAN, BlockSoundGroup.WOOD, Block.createCuboidShape(1.0, 0.0, 4.0, 15.0, 20.0, 12.0));
 
     // ---- creatures and what floats
@@ -191,7 +193,7 @@ public final class DeepThings {
         SHELLSTONE_WALL_ITEM = of("shellstone_brick_wall", SHELLSTONE_WALL), PEARL_TILE_ITEM = of("pearl_tile", PEARL_TILE), BRASS_PLATING_ITEM = of("brass_plating", BRASS_PLATING),
         COPPER_PLATING_ITEM = of("copper_plating", COPPER_PLATING), PORTHOLE_ITEM = of("porthole", PORTHOLE), WINDOW_ITEM = of("window", WINDOW), GLASS_ITEM = of("glass", GLASS), PIPE_ITEM = of("pipe", PIPE),
         CHAIN_ITEM = of("chain", CHAIN), LAMP_ITEM = of("lamp", LAMP), SETTING_ITEM = of("table_setting", SETTING), CLAM_ITEM = of("clam", CLAM), FIGUREHEAD_ITEM = of("figurehead", FIGUREHEAD), SHIP_BELL_ITEM = of("ship_bell", SHIP_BELL),
-        TALL_CLOCK_ITEM = of("tall_clock", TALL_CLOCK), SHIP_WHEEL_ITEM = of("ship_wheel", SHIP_WHEEL);
+        TALL_CLOCK_ITEM = of("tall_clock", TALL_CLOCK), SHIP_WHEEL_ITEM = of("ship_wheel", SHIP_WHEEL), PIANO_ITEM = of("piano", PIANO);
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
 
     private static Item egg(String name, EntityType<? extends MobEntity> type, int a, int b) {

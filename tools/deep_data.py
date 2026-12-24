@@ -24,14 +24,14 @@ tag('blocks', M, 'deep_gather', _ids('grass ribbon clam lost buoy'))
 tag('blocks', M, 'deep_digs', _ids('silt pale_silt sod shellstone'))
 tag('blocks', M, 'deep_sets', _ids('buoy grass'))
 tag('blocks', M, 'deep_grass_bed', _ids('silt pale_silt sod') + ['minecraft:mud', 'minecraft:clay', 'minecraft:sand', '#minecraft:dirt', f'{M}:garden_bed'])
-tag('items', M, 'deep_found', _ids('pearl grass scrap brass letter toy umbrella her_umbrella tag chain ribbon silt pale_silt sod shellstone clam figurehead ship_bell tall_clock ship_wheel'))
+tag('items', M, 'deep_found', _ids('pearl grass scrap brass letter toy umbrella her_umbrella tag chain ribbon silt pale_silt sod shellstone clam figurehead ship_bell tall_clock ship_wheel piano'))
 # what a sleeper has about them on both sides of sleep; what comes along only into the waking world
 also('items', M, 'crosses_layers', _ids('camera photo album suit_helmet suit_jacket suit_trousers suit_boots whale_shell'))
 also('items', M, 'passes_to_waking', _ids('frame photo_table brass umbrella letter toy silt pale_silt sod shellstone grass ribbon shellstone_bricks shellstone_brick_stairs shellstone_brick_slab '
-    'shellstone_brick_wall pearl_tile brass_plating copper_plating porthole window glass pipe chain hatch lamp table_setting clam figurehead ship_bell tall_clock ship_wheel'))
+    'shellstone_brick_wall pearl_tile brass_plating copper_plating porthole window glass pipe chain hatch lamp table_setting clam figurehead ship_bell tall_clock ship_wheel piano'))
 also('blocks', 'minecraft', 'mineable/pickaxe', _ids('shellstone shellstone_bricks shellstone_brick_stairs shellstone_brick_slab shellstone_brick_wall pearl_tile brass_plating copper_plating porthole pipe chain hatch lamp '
     'buoy clam ship_bell'))
-also('blocks', 'minecraft', 'mineable/axe', _ids('photo_table figurehead tall_clock ship_wheel'))
+also('blocks', 'minecraft', 'mineable/axe', _ids('photo_table figurehead tall_clock ship_wheel piano'))
 also('blocks', 'minecraft', 'mineable/shovel', _ids('silt pale_silt sod'))
 also('blocks', 'minecraft', 'stairs', _ids('shellstone_brick_stairs')); also('items', 'minecraft', 'stairs', _ids('shellstone_brick_stairs'))
 also('blocks', 'minecraft', 'slabs', _ids('shellstone_brick_slab')); also('items', 'minecraft', 'slabs', _ids('shellstone_brick_slab'))
@@ -47,7 +47,7 @@ def _drops(name, *pools):
     w(f'{D}/{M}/loot_tables/blocks/deep_{name}.json', {'type': 'minecraft:block', 'pools': list(pools)})
 _LIVES = [{'condition': 'minecraft:survives_explosion'}]
 for _b in ('silt pale_silt sod shellstone ribbon clam shellstone_bricks shellstone_brick_stairs shellstone_brick_wall pearl_tile brass_plating copper_plating porthole window glass pipe chain lamp table_setting buoy photo_table '
-           'frame figurehead ship_bell tall_clock ship_wheel').split():
+           'frame figurehead ship_bell tall_clock ship_wheel piano').split():
     _drops(_b, pool([item(P_ + _b)], conditions=_LIVES))
 _drops('hatch', pool([dict(item(P_ + 'hatch'), conditions=[_state('hatch', half='lower')])], conditions=_LIVES))
 _drops('shellstone_brick_slab', pool([dict(item(P_ + 'shellstone_brick_slab'), functions=[{'function': 'minecraft:set_count', 'count': 2, 'add': False, 'conditions': [_state('shellstone_brick_slab', type='double')]}])], conditions=_LIVES))
@@ -212,9 +212,14 @@ _states('lost', {f'kind={i},facing={d}': dict({'model': _T + 'lost_' + n}, **({'
 for _b in ('photo_table', 'frame'):
     _states(_b, {f'facing={d}': dict({'model': _T + _b}, **({'y': ROT[d]} if ROT[d] else {})) for d in ROT})
 _as_block('photo_table', gui=([30, 45, 0], [0, -0.5, 0], 0.6)); _flat_item('frame')
-for _b, _g in (('figurehead', ([20, 215, 0], [0, -2.5, 0], 0.58)), ('ship_bell', ([20, 215, 0], [0, 0, 0], 0.68)), ('tall_clock', ([20, 215, 0], [0, -3, 0], 0.55)), ('ship_wheel', ([15, 205, 0], [0, -1.8, 0], 0.66))):
+for _b, _g in (('figurehead', ([20, 215, 0], [0, -2.5, 0], 0.58)), ('ship_bell', ([20, 215, 0], [0, 0, 0], 0.68)), ('tall_clock', ([20, 215, 0], [0, -3, 0], 0.55)), ('ship_wheel', ([15, 205, 0], [0, -1.8, 0], 0.66)), ('piano', None)):
     _states(_b, {f'facing={d},turned={t}': dict({'model': _T + _b + ('_turned' if t == 'true' and _b == 'ship_wheel' else '')}, **({'y': ROT[d]} if ROT[d] else {})) for d in ROT for t in ('false', 'true')})
-    _as_block(_b, gui=_g)
+    if _g:
+        _as_block(_b, gui=_g)
+# a piano is three times as wide as its slot, and as a hand
+_at = lambda r, t, k: {'rotation': r, 'translation': t, 'scale': [k] * 3}
+_as_block('piano', gui=([25, 215, 0], [0.4, -2.2, 0], 0.37), ground=_at([0, 0, 0], [0, 2, 0], 0.16), fixed=_at([0, 180, 0], [0, -3, 0], 0.34), thirdperson_righthand=_at([75, 45, 0], [0, 2.5, 0], 0.2), thirdperson_lefthand=_at([75, 45, 0], [0, 2.5, 0], 0.2),
+          firstperson_righthand=_at([0, 60, 0], [0, 1.5, -1], 0.24), firstperson_lefthand=_at([0, 240, 0], [0, 1.5, -1], 0.24))
 for _i in 'pearl brass scrap umbrella her_umbrella letter toy album dome passage suit_helmet suit_jacket suit_trousers suit_boots tag'.split():
     _flat_item(_i)
 _at = lambda r, t, k: {'rotation': r, 'translation': t, 'scale': [k] * 3}
@@ -256,3 +261,5 @@ _voices('entity.deep_whale.', 'song', True)
 _voices('ambient.deep.', 'pier twilight street whales air', True)
 SOUNDS['block.deep_ship_bell.ring'] = (['deep/ship_bell'], False)
 SOUNDS['block.deep_tall_clock.chime'] = (['deep/tall_clock'], False)
+SOUNDS['block.deep_piano.note'] = (['deep/piano_note'], False)
+SOUNDS['block.deep_piano.strings'] = (['deep/piano_strings'], False)

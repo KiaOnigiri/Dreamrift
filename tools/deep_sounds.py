@@ -594,6 +594,34 @@ def finds():
     put('tall_clock', hall(buf, 1.4, 0.24, 3000), 0.55)
 
 
+def string(f, dur, hard=1.0, seed=0):
+    """A string struck by felt, and its two neighbours of the same note that have not been tuned for years."""
+    x = t(dur)
+    r = np.random.default_rng(300 + seed)
+    out = np.zeros_like(x)
+    for cents, g in ((-5.0, 0.8), (0.0, 1.0), (4.0, 0.7)):
+        for k in range(1, 9):
+            fk = f * 2 ** (cents / 1200.0) * k * math.sqrt(1 + 0.0006 * k * k)
+            if fk > SR * 0.42:
+                break
+            out += g * hard ** (k - 1) * (1.0, 0.62, 0.40, 0.24, 0.17, 0.10, 0.07, 0.04)[k - 1] * np.sin(2 * math.pi * fk * x + r.uniform(0, 6.28)) * (0.75 * decay(len(x), dur * 0.16 / (1 + 0.5 * k)) + 0.25 * decay(len(x), dur * 0.42 / (1 + 0.3 * k)))
+    m = int(SR * 0.004)
+    out[:m] *= np.linspace(0, 1, m)
+    place(out, low(r.standard_normal(int(SR * 0.05)), 700) * decay(int(SR * 0.05), 0.010), 0.0, 0.35)          # the hammer, and the key coming down on its bed
+    return out
+
+
+@sound
+def piano():
+    buf = zeros(3.4)
+    place(buf, string(hz('D4'), 3.2, 0.92, 1), 0.0, 0.5)
+    put('piano_note', hall(buf, 1.8, 0.26, 2600), 0.46)
+    buf = zeros(4.0)
+    for i, n in enumerate(('C3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5')):
+        place(buf, string(hz(n), 2.8, 0.55, 10 + i), 0.055 * i + 0.004 * (i % 3), 0.16 + 0.012 * i)
+    put('piano_strings', hall(buf, 2.2, 0.34, 2200), 0.34)
+
+
 # ------------------------------------------------------------------ what one hears all the time
 def _sea(sec, hi, slow):
     x = t(sec)

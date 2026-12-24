@@ -48,7 +48,8 @@ def _key(en, ru):
     n = c.get('_n', 0) + 1
     c['_n'] = n
     k = f'book.{M}.{c["id"]}.{n}'
-    t(k, en, ru)
+    whole = lambda words: _re.sub(r'(?<!%)%(?!%)', '%%', words)      # the game reads every line as a pattern: a bare percent sign would spoil the whole page
+    t(k, whole(en), whole(ru))
     return k
 
 def tx(en, ru):

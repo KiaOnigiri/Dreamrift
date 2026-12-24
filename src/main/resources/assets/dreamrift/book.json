@@ -6082,17 +6082,24 @@
           "k": "book.dreamrift.deep_street.1"
         },
         {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_piano"
+          ],
+          "k": "book.dreamrift.deep_street.2"
+        },
+        {
           "t": "mob",
           "e": "dreamrift:deep_diver",
           "s": 30,
-          "k": "book.dreamrift.deep_street.2"
+          "k": "book.dreamrift.deep_street.3"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:deep_tag"
           ],
-          "k": "book.dreamrift.deep_street.3"
+          "k": "book.dreamrift.deep_street.4"
         },
         {
           "t": "item",
@@ -6102,7 +6109,7 @@
             "dreamrift:deep_suit_trousers",
             "dreamrift:deep_suit_boots"
           ],
-          "k": "book.dreamrift.deep_street.4"
+          "k": "book.dreamrift.deep_street.5"
         },
         {
           "k": "",
@@ -6129,7 +6136,8 @@
         "dreamrift:deep_suit_helmet",
         "dreamrift:deep_suit_jacket",
         "dreamrift:deep_suit_trousers",
-        "dreamrift:deep_suit_boots"
+        "dreamrift:deep_suit_boots",
+        "dreamrift:deep_piano"
       ]
     },
     {
@@ -6210,7 +6218,8 @@
             "dreamrift:deep_figurehead",
             "dreamrift:deep_ship_bell",
             "dreamrift:deep_ship_wheel",
-            "dreamrift:deep_tall_clock"
+            "dreamrift:deep_tall_clock",
+            "dreamrift:deep_piano"
           ],
           "k": "book.dreamrift.deep_blocks.3"
         },

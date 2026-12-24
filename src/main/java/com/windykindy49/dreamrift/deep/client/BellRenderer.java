@@ -81,6 +81,7 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
         if (bell.has(Diver.ARM)) {
             this.arm(bell, delta, turn, matrices, to, light);
         }
+        Reflection.draw(bell, delta, matrices, to);
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - turn));
         matrices.scale(-1.0F, -1.0F, 1.0F);

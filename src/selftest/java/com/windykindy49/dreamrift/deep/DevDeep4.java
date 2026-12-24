@@ -130,7 +130,7 @@ public final class DevDeep4 {
         after(200, () -> {
             List<BundleEntity> lie = DevDeep3.deep.getEntitiesByClass(BundleEntity.class, DevDeep3.p.getBoundingBox().expand(8.0), e -> !e.isRemoved());
             check("the bundle lies where it was left, with what was in it", () -> lie.size() == 1 && lie.get(0).count() == 1 && lie.get(0).whose().equals("Dreamer"));
-            check("nobody has two of anybody", () -> DevDeep3.deep.getEntitiesByType(DeepThings.DIVER, d -> !d.isRemoved() && d.named()).size() == 1);
+            check("nobody has two of anybody", () -> DevDeep3.deep.getEntitiesByType(DeepThings.DIVER, d -> !d.isRemoved() && d.named() && Ocean.at(d.getX()) == DevDeep3.ocean).size() == 1);
             for (Entity e : lie) {
                 e.interact(DevDeep3.p, net.minecraft.util.Hand.MAIN_HAND);
             }

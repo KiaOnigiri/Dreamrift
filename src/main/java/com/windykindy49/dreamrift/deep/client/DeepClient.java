@@ -148,13 +148,14 @@ public final class DeepClient {
         DeepRenderers.suit();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), DeepThings.FILM, DeepThings.GLASS, DeepThings.PORTHOLE, DeepThings.WINDOW);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.GRASS, DeepThings.RIBBON, DeepThings.CLAM, DeepThings.LOST, DeepThings.PIPE, DeepThings.CHAIN, DeepThings.HATCH, DeepThings.LAMP, DeepThings.SETTING,
-            DeepThings.BUOY, DeepThings.DOME_HEART, DeepThings.PHOTO_TABLE, DeepThings.FRAME, DeepThings.FIGUREHEAD, DeepThings.SHIP_BELL, DeepThings.TALL_CLOCK, DeepThings.SHIP_WHEEL);
+            DeepThings.BUOY, DeepThings.DOME_HEART, DeepThings.PHOTO_TABLE, DeepThings.FRAME, DeepThings.FIGUREHEAD, DeepThings.SHIP_BELL, DeepThings.TALL_CLOCK, DeepThings.SHIP_WHEEL, DeepThings.PIANO);
         HandledScreens.register(BellPanel.TYPE, BellScreen::new);
         DeepSky.init();
         DeepParticles.init();
         DeepHud.init();
         HeldModels.init();
         Forgetting.init();
+        com.windykindy49.dreamrift.deep.block.DeepBlocks.Piano.near = Shifting::piano;
         wayKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dreamrift.deep_way", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.dreamrift"));
         receive();
         ClientTickEvents.END_CLIENT_TICK.register(DeepClient::tick);

@@ -48,7 +48,7 @@ public final class DeepBuild {
     }
 
     /** Something built, and the box it stays in. */
-    public record Piece(String name, int x0, int z0, int x1, int z1, How how) {
+    public record Piece(String name, int layer, int x0, int z0, int x1, int z1, How how) {
     }
 
     /** Lays blocks told from the chain. */
@@ -231,12 +231,35 @@ public final class DeepBuild {
         return new int[][]{{34, DeepField.street(34)}, {-44, DeepField.street(-44)}, {92, DeepField.street(92)}, {-104, DeepField.street(-104)}};
     }
 
+    /** The wreck in the meadows: {dx, dz, top of the ground}. It reaches so far to each side of that. */
+    public static int[] wreck(long seed) {
+        return DeepField.nearGround(seed, 0, -70 - (int)(DeepField.chance(seed + 82, 1, 1) * 20.0), 40 - (int)(DeepField.chance(seed + 82, 2, 1) * 80.0));
+    }
+
+    public static final int WRECK_X = 16, WRECK_Z = 8;
+    /** Where a place of the dreamer's own stands in the meadows, and how far it reaches. */
+    public static final int OWN_X = 58, OWN_Z = -64, OWN = 9;
+
+    /** Whether here, or within so many blocks, there stands already what was laid in the meadows first: whatever comes after looks for another spot. */
+    private static boolean taken(long seed, int[] at, int room) {
+        int[] w = wreck(seed);
+        return Math.abs(at[0] - w[0]) <= WRECK_X + room && Math.abs(at[1] - w[1]) <= WRECK_Z + room || Math.abs(at[0] - OWN_X) <= OWN + room && Math.abs(at[1] - OWN_Z) <= OWN + room;
+    }
+
     public static int[] umbrella(long seed) {
-        double a = DeepField.chance(seed + 81, 1, 1) * Math.PI * 2.0, far = 62.0 + DeepField.chance(seed + 81, 2, 1) * 30.0;
-        return DeepField.nearGround(seed, 0, (int)(Math.cos(a) * far), (int)(Math.sin(a) * far));
+        for (int turn = 0; ; turn++) {
+            long s = seed + 81 + turn * 17L;
+            double a = DeepField.chance(s, 1, 1) * Math.PI * 2.0, far = 62.0 + DeepField.chance(s, 2, 1) * 30.0;
+            int[] at = DeepField.nearGround(seed, 0, (int)(Math.cos(a) * far), (int)(Math.sin(a) * far));
+            if (turn > 60 || !taken(seed, at, 5)) {
+                return at;
+            }
+        }
     }
 
     public static final int WHALE_X = -52, WHALE_Z = 44;
+    /** The skeletons of the Graveyard: dx, dz, how they are turned, how long and how thick they are. */
+    private static final double[][] SKELETONS = {{58, -46, 0.5, 40, 8.5}, {64, 62, 2.4, 34, 7.0}, {-86, -58, 3.7, 46, 9.5}, {-14, -104, 1.7, 28, 6.0}, {118, 6, 1.2, 30, 6.5}};
     /** How many things too big for hands lie in each layer. */
     public static final int FINDS = 3;
 
@@ -250,10 +273,19 @@ public final class DeepBuild {
                 int mid = DeepField.street(dx);
                 dz = mid + (dz >= mid ? 1 : -1) * (32 + (int)(DeepField.chance(s, i, 3) * 26.0));
             }
-            boolean taken = layer == 2 && (Math.hypot(dx - WHALE_X, dz - WHALE_Z) < 22.0 || Math.hypot(dx - 58, dz + 46) < 22.0 || Math.hypot(dx - 64, dz - 62) < 20.0) || layer == 0 && Math.hypot(dx - 58, dz + 64) < 16.0;
             int[] at = DeepField.nearGround(seed, layer, dx, dz);
+            boolean taken = false;
+            if (layer == 0) {
+                int[] u = umbrella(seed);
+                taken = taken(seed, at, 6) || Math.abs(at[0] - u[0]) < 9 && Math.abs(at[1] - u[1]) < 9;
+            } else if (layer == 2) {
+                taken = Math.hypot(at[0] - WHALE_X, at[1] - WHALE_Z) < 24.0;
+                for (double[] w : SKELETONS) {
+                    taken |= Math.hypot(at[0] - w[0], at[1] - w[1]) < w[3] / 2.0 + 6.0;
+                }
+            }
             int[] g = DeepField.ground(seed, layer, at[0] + 2, at[1]), h = DeepField.ground(seed, layer, at[0] - 2, at[1]);
-            if (turn > 12 || !taken && g != null && h != null && Math.abs(g[0] - at[2]) < 3 && Math.abs(h[0] - at[2]) < 3) {
+            if (turn > 60 || !taken && g != null && h != null && Math.abs(g[0] - at[2]) < 3 && Math.abs(h[0] - at[2]) < 3) {
                 return at;
             }
         }
@@ -261,8 +293,10 @@ public final class DeepBuild {
 
     /** A thing that went down with its ship, or with somebody's house, and what lay by it. */
     static void sunk(Pen p, long seed, int layer, int i, int[] at) {
-        Block[] kinds = {DeepThings.SHIP_BELL, DeepThings.FIGUREHEAD, DeepThings.SHIP_WHEEL, DeepThings.TALL_CLOCK};
-        Block what = kinds[layer == 1 ? 3 - i % 2 * (int)(1 + DeepField.chance(seed + 821, i, 1) * 2.0) : (int)(DeepField.chance(seed + 822 + layer, i, 1) * 3.0 + i) % 3];
+        // somewhere behind the houses of the Street there is always a piano
+        Block[] kinds = {DeepThings.SHIP_BELL, DeepThings.FIGUREHEAD, DeepThings.SHIP_WHEEL, DeepThings.TALL_CLOCK, DeepThings.PIANO};
+        boolean piano = layer == 1 && i == 0;
+        Block what = kinds[piano ? 4 : layer == 1 ? 3 - i % 2 * (int)(1 + DeepField.chance(seed + 821, i, 1) * 2.0) : (int)(DeepField.chance(seed + 822 + layer, i, 1) * 3.0 + i) % 3];
         BlockState bed = (layer == 2 ? DeepThings.PALE_SILT : layer == 1 ? DeepThings.SILT : DeepThings.SOD).getDefaultState();
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
@@ -278,31 +312,43 @@ public final class DeepBuild {
                 for (int y = g[0] + 1; y <= at[2]; y++) {
                     p.set(at[0] + dx, y, at[1] + dz, bed);
                 }
-                if (r < 1.2) {
+                if (piano && (r < 2.6 || r < 3.4 && c < 0.5)) {
+                    // it stands on what is left of a drawing-room floor
+                    p.set(at[0] + dx, at[2], at[1] + dz, (dx + dz & 1) == 0 ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS);
+                } else if (r < 1.2) {
                     p.set(at[0] + dx, at[2], at[1] + dz, layer == 1 ? DeepThings.SHELLSTONE_BRICKS.getDefaultState() : Blocks.SPRUCE_PLANKS.getDefaultState());
                 } else if (r > 1.6 && c < 0.26) {
                     p.set(at[0] + dx, at[2] + 1, at[1] + dz, c < 0.07 ? Blocks.BARREL.getDefaultState() : c < 0.17 ? slab(Blocks.DARK_OAK_SLAB, false) : slab(Blocks.SPRUCE_SLAB, false));
                 }
             }
         }
-        p.set(at[0], at[2] + 1, at[1], what.getDefaultState().with(Properties.HORIZONTAL_FACING, facing(seed + i, at[0], at[1])).with(DeepBlocks.Find.SUNK, true));
+        Direction front = facing(seed + i, at[0], at[1]);
+        p.set(at[0], at[2] + 1, at[1], what.getDefaultState().with(Properties.HORIZONTAL_FACING, front).with(DeepBlocks.Find.SUNK, true));
         p.set(at[0], at[2] + 2, at[1], WATER);
+        if (piano) {
+            // the chair stands as somebody pushed it back, and the candles have not burned down
+            Direction treble = front.rotateYCounterclockwise();
+            p.set(at[0] + front.getOffsetX(), at[2] + 1, at[1] + front.getOffsetZ(), stair(Blocks.DARK_OAK_STAIRS, front, false));
+            int x = at[0] + treble.getOffsetX() * 2 + front.getOffsetX(), z = at[1] + treble.getOffsetZ() * 2 + front.getOffsetZ();
+            p.set(x, at[2] + 1, z, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
+            p.set(x, at[2] + 2, z, Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 4).with(Properties.LIT, true));
+        }
     }
 
     static List<Piece> plan(Ocean ocean) {
         long seed = ocean.seed;
         List<Piece> all = new ArrayList<>();
-        all.add(new Piece("chain", -1, -1, 1, 1, p -> {
+        all.add(new Piece("chain", -1, -1, -1, 1, 1, p -> {
             for (int y = 2; y < Deep.SURFACE + 11; y++) {
                 p.set(0, y, 0, along(DeepThings.CHAIN, Direction.Axis.Y));
             }
         }));
-        all.add(new Piece("pier", -8, -16, 64, 12, DeepBuild::pier));
+        all.add(new Piece("pier", -1, -8, -16, 64, 12, DeepBuild::pier));
         // the wreck in the meadows, with an air pocket in its stern
-        int[] w = DeepField.nearGround(seed, 0, -70 - (int)(DeepField.chance(seed + 82, 1, 1) * 20.0), 40 - (int)(DeepField.chance(seed + 82, 2, 1) * 80.0));
-        all.add(new Piece("wreck", w[0] - 16, w[1] - 8, w[0] + 16, w[1] + 8, p -> wreck(p, w[0], w[2], w[1], seed)));
+        int[] w = wreck(seed);
+        all.add(new Piece("wreck", 0, w[0] - WRECK_X, w[1] - WRECK_Z, w[0] + WRECK_X, w[1] + WRECK_Z, p -> wreck(p, w[0], w[2], w[1], seed)));
         int[] u = umbrella(seed);
-        all.add(new Piece("umbrella", u[0] - 3, u[1] - 3, u[0] + 3, u[1] + 3, p -> {
+        all.add(new Piece("umbrella", 0, u[0] - 3, u[1] - 3, u[0] + 3, u[1] + 3, p -> {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (dx * dx + dz * dz < 6) {
@@ -318,7 +364,7 @@ public final class DeepBuild {
             for (int i = 0; i < FINDS; i++) {
                 int l = layer, n = i;
                 int[] at = find(seed, layer, i);
-                all.add(new Piece("find", at[0] - 4, at[1] - 4, at[0] + 4, at[1] + 4, p -> sunk(p, seed, l, n, at)));
+                all.add(new Piece("find", l, at[0] - 4, at[1] - 4, at[0] + 4, at[1] + 4, p -> sunk(p, seed, l, n, at)));
             }
         }
         square(all, seed);
@@ -326,9 +372,9 @@ public final class DeepBuild {
         bones(all, seed);
         // one place of the dreamer's own lies in the meadows, whole in its film
         if (ocean.places.size() > 3) {
-            int[] at = DeepField.nearGround(seed, 0, 58, -64);
+            int[] at = DeepField.nearGround(seed, 0, OWN_X, OWN_Z);
             NbtCompound place = ocean.places.get(3);
-            all.add(new Piece("place", at[0] - 9, at[1] - 9, at[0] + 9, at[1] + 9, p -> keep(p, place, at[0], at[2] + 1, at[1], seed)));
+            all.add(new Piece("place", 0, at[0] - OWN, at[1] - OWN, at[0] + OWN, at[1] + OWN, p -> keep(p, place, at[0], at[2] + 1, at[1], seed)));
         }
         return List.copyOf(all);
     }
@@ -506,7 +552,7 @@ public final class DeepBuild {
     // ---- the square and the Street
     static void square(List<Piece> all, long seed) {
         int g = DeepField.GROUND[1];
-        all.add(new Piece("square", -23, -23, 23, 23, p -> {
+        all.add(new Piece("square", 1, -23, -23, 23, 23, p -> {
             for (int x = -22; x <= 22; x++) {
                 for (int z = -22; z <= 22; z++) {
                     double r = Math.sqrt(x * x + z * z);
@@ -550,13 +596,16 @@ public final class DeepBuild {
         p.set(x, g + 7, z, slab(Blocks.DARK_OAK_SLAB, false));
     }
 
+    /** Where the ground of the station begins, at the east end of the Street. */
+    private static final int STATION = 118;
+
     static void street(List<Piece> all, Ocean ocean) {
         long seed = ocean.seed;
         int g = DeepField.GROUND[1];
         // the roadway, laid in lengths so that no piece reaches far
         for (int k = -9; k < 9; k++) {
             int a = k * 15, b = a + 14;
-            all.add(new Piece("road", a, -16, b, 16, p -> {
+            all.add(new Piece("road", 1, a, -16, b, 16, p -> {
                 for (int x = a; x <= b; x++) {
                     if (Math.abs(x) < 20 || Math.abs(x) > 128) {
                         continue;
@@ -599,22 +648,32 @@ public final class DeepBuild {
                     if (mine) {
                         wide = 17;
                     }
+                    if (wing > 0) {
+                        // in the east the station ends the Street: the last house takes what room there is before it
+                        int left = STATION - 1 - at;
+                        if (left < wide) {
+                            break;
+                        }
+                        if (!mine && left - wide < 11) {
+                            wide = Math.min(13, left);
+                        }
+                    }
                     int x0 = wing > 0 ? at : -at - wide + 1, mid = middle(x0, wide), front = mid + side * 7;
                     number++;
                     if (mine) {
                         NbtCompound place = ocean.places.get(own++);
                         int cz = front + side * 8;
-                        all.add(new Piece("place", x0 - 1, Math.min(cz - 9, front), x0 + 18, Math.max(cz + 9, front), p -> keep(p, place, x0 + 8, g + 1, cz, seed)));
+                        all.add(new Piece("place", 1, x0 - 1, Math.min(cz - 9, front), x0 + 18, Math.max(cz + 9, front), p -> keep(p, place, x0 + 8, g + 1, cz, seed)));
                     } else {
                         int w = wide, n = 13 * number % 97 + 1;
-                        all.add(new Piece("house", x0 - 1, Math.min(front - 2, front + side * far) - 1, x0 + w, Math.max(front + 2, front + side * far) + 1, p -> house(p, x0, g, front, side, w, far, floors, h, n)));
+                        all.add(new Piece("house", 1, x0 - 1, Math.min(front - 2, front + side * far) - 1, x0 + w, Math.max(front + 2, front + side * far) + 1, p -> house(p, x0, g, front, side, w, far, floors, h, n)));
                     }
                     at += wide + 1 + (int)(h >>> 17 & 1);
                 }
             }
         }
-        all.add(new Piece("tram", 52, DeepField.street(58) - 3, 66, DeepField.street(58) + 3, p -> tram(p, 53, g, DeepField.street(58))));
-        all.add(new Piece("station", 118, DeepField.street(124) - 12, 136, DeepField.street(124) + 12, p -> station(p, 120, g, DeepField.street(124), seed)));
+        all.add(new Piece("tram", 1, 52, DeepField.street(58) - 3, 66, DeepField.street(58) + 3, p -> tram(p, 53, g, DeepField.street(58))));
+        all.add(new Piece("station", 1, STATION, DeepField.street(124) - 12, 136, DeepField.street(124) + 12, p -> station(p, 120, g, DeepField.street(124), seed)));
     }
 
     /** Houses stand along the line the Street takes by their middle. */
@@ -797,6 +856,12 @@ public final class DeepBuild {
                 p.set(right, y + 1, b, Blocks.YELLOW_CARPET);
             }
             case 3 -> {
+                if (w >= 11) {
+                    p.set(right, y, a, DRY);
+                    p.set(right - 1, y, a, DeepThings.PIANO.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
+                    p.set(right - 2, y, a, stair(m[6], Direction.WEST, false));
+                    return;
+                }
                 p.set(right, y, a, Blocks.JUKEBOX);
                 p.set(right, y + 1, a, pot(h >>> 17));
                 p.set(right, y, b, Blocks.NOTE_BLOCK);
@@ -1028,11 +1093,10 @@ public final class DeepBuild {
 
     // ---- the whales' graveyard
     static void bones(List<Piece> all, long seed) {
-        double[][] where = {{58, -46, 0.5, 40, 8.5}, {64, 62, 2.4, 34, 7.0}, {-86, -58, 3.7, 46, 9.5}, {-14, -104, 1.7, 28, 6.0}, {118, 6, 1.2, 30, 6.5}};
-        for (int i = 0; i < where.length; i++) {
-            double[] w = where[i];
+        for (int i = 0; i < SKELETONS.length; i++) {
+            double[] w = SKELETONS[i];
             int k = i, half = (int)w[3] / 2 + 14;
-            all.add(new Piece("bones", (int)w[0] - half, (int)w[1] - half, (int)w[0] + half, (int)w[1] + half, p -> skeleton(p, seed + 131 * k, seed, (int)w[0], (int)w[1], w[2], w[3], w[4])));
+            all.add(new Piece("bones", 2, (int)w[0] - half, (int)w[1] - half, (int)w[0] + half, (int)w[1] + half, p -> skeleton(p, seed + 131 * k, seed, (int)w[0], (int)w[1], w[2], w[3], w[4])));
         }
     }
 

@@ -49,6 +49,7 @@ public final class DevDeep2 {
     static ServerPlayerEntity p;
     static ServerWorld ow, deep;
     static Ocean ocean;
+    private static int blinks;
     static BellEntity bell;
     private static BlockPos stage, dome, other, find;
     private static int loose, jellies;
@@ -562,10 +563,20 @@ public final class DevDeep2 {
             // ---- the lantern
             deep.getEntitiesByClass(com.windykindy49.dreamrift.deep.entity.LampJellyEntity.class, bell.getBoundingBox().expand(90.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
             p.setPitch(0.0F);
+            // out over the shaft, where there is nothing in the way of the light
+            bell.setPosition(ocean.x() + 3.5, DeepField.GROUND[0] + 24.0, ocean.z() + 0.5);
             p.setYaw(0.0F);
         });
         after(24, () -> {
             check("its lantern lights the water ahead", () -> bell.lit() && glows(bell) > 1);
+            blinks = 0;
+        });
+        for (int i = 0; i < 26; i++) {
+            after(1, () -> blinks += deep.getBlockState(BlockPos.ofFloored(bell.getX(), bell.getY() + 2.0, bell.getZ())).isOf(DeepThings.GLOW) ? 0 : 1);
+        }
+        after(1, () -> {
+            note("ticks without light at the window in more than a second: " + blinks);
+            check("and burns without a blink", () -> blinks == 0);
             bell.use(p);
             check("and can be put out", () -> !bell.lit());
         });

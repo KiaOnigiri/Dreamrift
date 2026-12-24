@@ -47,6 +47,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -128,7 +129,7 @@ public final class DeepBlocks {
         public static final BooleanProperty SUNK = BooleanProperty.of("sunk"), TURNED = BooleanProperty.of("turned");
         /** What there is under one of them. */
         public static final net.minecraft.util.Identifier UNDER = com.windykindy49.dreamrift.Dreamrift.id("gameplay/deep_find");
-        public static final int FIGURE = 0, BELL = 1, CLOCK = 2, WHEEL = 3;
+        public static final int FIGURE = 0, BELL = 1, CLOCK = 2, WHEEL = 3, PIANO = 4;
         public final int kind;
         private final VoxelShape shape;
 
@@ -195,6 +196,109 @@ public final class DeepBlocks {
                 world.playSound(null, pos, this.kind == BELL ? DeepSounds.FIND_BELL : this.kind == CLOCK ? DeepSounds.FIND_CLOCK : DeepSounds.BELL_CREAK, SoundCategory.BLOCKS, 1.0F, this.kind == WHEEL ? 1.3F : 1.0F);
             }
             return ActionResult.success(world.isClient());
+        }
+    }
+
+    /**
+     * A grand piano, the largest of them. Every texel along its keyboard is a key, half a tone from the next. One that has gone down plays by itself for as long as
+     * nobody looks at it (client/Shifting.java): always the lullaby, and never its last note. Whoever strikes that one gets a piece of memory back, once in a sleep.
+     */
+    public static class Piano extends Find {
+        /** How many keys there are; the key the sound was made of; the key that is wanting, told within an octave. The lowest is an E. */
+        public static final int KEYS = 22, MIDDLE = 10, WANTING = 8;
+        /** The lullaby: a key, and how many beats it is held. */
+        public static final int[][] TUNE = {{12, 1}, {15, 1}, {12, 1}, {10, 2}, {8, 1}, {5, 2}, {8, 1}, {10, 1}, {12, 3}, {15, 1}, {17, 1}, {15, 1}, {12, 1}, {10, 3}};
+        /** Told of a piano that stands somewhere near: the game of whoever is there. */
+        public static java.util.function.BiConsumer<World, BlockPos> near = (world, pos) -> {
+        };
+        private final VoxelShape[] turned = new VoxelShape[4];
+
+        public Piano(Settings settings, int kind, VoxelShape shape) {
+            super(settings, kind, shape);
+            for (Direction d : Direction.Type.HORIZONTAL) {
+                VoxelShape[] out = {VoxelShapes.empty()};
+                shape.forEachBox((x0, y0, z0, x1, y1, z1) -> out[0] = VoxelShapes.union(out[0], switch (d) {
+                    case EAST -> VoxelShapes.cuboid(1.0 - z1, y0, x0, 1.0 - z0, y1, x1);
+                    case SOUTH -> VoxelShapes.cuboid(1.0 - x1, y0, 1.0 - z1, 1.0 - x0, y1, 1.0 - z0);
+                    case WEST -> VoxelShapes.cuboid(z0, y0, 1.0 - x1, z1, y1, 1.0 - x0);
+                    default -> VoxelShapes.cuboid(x0, y0, z0, x1, y1, z1);
+                }));
+                this.turned[d.getHorizontal()] = out[0];
+            }
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return this.turned[state.get(FACING).getHorizontal()];
+        }
+
+        public static float pitch(int key) {
+            return (float)Math.pow(2.0, (key - MIDDLE) / 12.0);
+        }
+
+        /** Which key it is that one looks at past the edge of the case; -1 if none. */
+        public static int key(BlockState state, BlockPos pos, Vec3d eye, Vec3d hit) {
+            Vec3d way = hit.subtract(eye);
+            double plane = pos.getY() + 11.0 / 16.0;
+            if (way.y > -1.0E-4 || eye.y <= plane) {
+                return -1;
+            }
+            Vec3d at = eye.add(way.multiply((plane - eye.y) / way.y)).subtract(pos.getX() + 0.5, 0.0, pos.getZ() + 0.5);
+            Direction front = state.get(FACING), bass = front.rotateYClockwise();
+            double along = 8.0 + 16.0 * (at.x * bass.getOffsetX() + at.z * bass.getOffsetZ()), deep = 8.0 - 16.0 * (at.x * front.getOffsetX() + at.z * front.getOffsetZ());
+            return deep < -0.5 || deep > 5.0 || along <= -3.0 || along > 19.0 ? -1 : (int)Math.floor(19.0 - along);
+        }
+
+        @Override
+        public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+            if (state.get(SUNK) && Deep.is(world)) {
+                near.accept(world, pos);
+            }
+        }
+
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (hand != Hand.MAIN_HAND) {
+                return ActionResult.PASS;
+            }
+            int key = key(state, pos, player.getEyePos(), hit.getPos());
+            boolean sunk = state.get(SUNK) && Deep.is(world);
+            if (key < 0 && sunk) {
+                return super.onUse(state, world, pos, player, hand, hit);
+            }
+            if (world instanceof ServerWorld server) {
+                if (key < 0) {
+                    world.playSound(null, pos, DeepSounds.PIANO_STRINGS, SoundCategory.BLOCKS, 0.9F, 0.97F + world.getRandom().nextFloat() * 0.06F);
+                } else {
+                    strike(server, pos, state, key);
+                    if (sunk && key % 12 == WANTING && player instanceof ServerPlayerEntity diver) {
+                        ends(server, pos, diver);
+                    }
+                }
+            }
+            return ActionResult.success(world.isClient());
+        }
+
+        /** A key goes down. */
+        public static void strike(ServerWorld world, BlockPos pos, BlockState state, int key) {
+            world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, DeepSounds.PIANO, SoundCategory.BLOCKS, 1.4F, pitch(key));
+            world.spawnParticles(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 0, key / 24.0, 0.0, 0.0, 1.0);
+        }
+
+        /** The tune has its last note. */
+        private static void ends(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
+            Diver diver = Diver.of(player);
+            if (diver.tuneEnded) {
+                return;
+            }
+            diver.tuneEnded = true;
+            com.windykindy49.dreamrift.deep.Memory.give(player, com.windykindy49.dreamrift.deep.Memory.PEARL_GIVES);
+            com.windykindy49.dreamrift.deep.DeepDeeds.give(player, "last_note");
+            world.playSound(null, pos, DeepSounds.PIANO_STRINGS, SoundCategory.BLOCKS, 1.2F, 1.0F);
+            for (int i = 0; i < 14; i++) {
+                double a = i * Math.PI / 7.0;
+                world.spawnParticles(DeepThings.SONG, pos.getX() + 0.5 + Math.cos(a) * 0.8, pos.getY() + 1.1, pos.getZ() + 0.5 + Math.sin(a) * 0.8, 0, Math.cos(a), 0.35, Math.sin(a), 0.12);
+            }
         }
     }
 
@@ -486,16 +590,39 @@ public final class DeepBlocks {
             return VoxelShapes.empty();
         }
 
+        /** Till when each spot is lit. What shines on lights its spots again before they are out, and they burn on without a blink. */
+        private static final java.util.Map<ServerWorld, it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap> UNTIL = new java.util.WeakHashMap<>();
+
         @Override
         public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+            it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap lit = UNTIL.get(world);
+            long left = lit == null ? 0L : lit.get(pos.asLong()) - world.getTime();
+            if (left > 0L) {
+                world.scheduleBlockTick(pos, this, (int)left);
+                return;
+            }
+            if (lit != null) {
+                lit.remove(pos.asLong());
+            }
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
         }
 
         /** Lights a spot of the water for a while. */
         public static void light(ServerWorld world, BlockPos pos, int level, int ticks) {
             BlockState at = world.getBlockState(pos);
-            if (at.isOf(Blocks.AIR) && pos.getY() < Deep.SURFACE) {
+            boolean burns = at.isOf(DeepThings.GLOW);
+            if (!burns && !at.isOf(Blocks.AIR) || pos.getY() >= Deep.SURFACE) {
+                return;
+            }
+            it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap lit = UNTIL.computeIfAbsent(world, w -> new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap());
+            long until = world.getTime() + ticks;
+            if (until > lit.get(pos.asLong())) {
+                lit.put(pos.asLong(), until);
+            }
+            if (!burns || at.get(LEVEL) < level) {
                 world.setBlockState(pos, DeepThings.GLOW.getDefaultState().with(LEVEL, level), 2);
+            }
+            if (!burns) {
                 world.scheduleBlockTick(pos, DeepThings.GLOW, ticks);
             }
         }

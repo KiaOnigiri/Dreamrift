@@ -444,6 +444,27 @@ public final class DevDeepShots {
                 }
                 say("no room for two domes");
             });
+            // piano <before> <up> <to the treble side>: by the piano behind the houses, looking at it
+            case "piano" -> server(client, (s, p) -> {
+                Ocean o = ocean(p);
+                int[] f = DeepBuild.find(o.seed, 1, 0);
+                BlockPos at = new BlockPos(o.x() + f[0], f[2] + 1, o.z() + f[1]);
+                p.getServerWorld().getChunk(at);
+                net.minecraft.block.BlockState state = p.getServerWorld().getBlockState(at);
+                if (!state.isOf(DeepThings.PIANO)) {
+                    say("no piano at " + at + " but " + state);
+                    return;
+                }
+                net.minecraft.util.math.Direction front = state.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING), treble = front.rotateYCounterclockwise();
+                double a1 = Double.parseDouble(a[1]), up = Double.parseDouble(a[2]), side = Double.parseDouble(a[3]);
+                double x = at.getX() + 0.5 + front.getOffsetX() * a1 + treble.getOffsetX() * side, z = at.getZ() + 0.5 + front.getOffsetZ() * a1 + treble.getOffsetZ() * side, y = at.getY() + up;
+                double dx = at.getX() + 0.5 - front.getOffsetX() * 0.5 - x, dy = at.getY() + 0.8 - y - p.getStandingEyeHeight(), dz = at.getZ() + 0.5 - front.getOffsetZ() * 0.5 - z;
+                p.stopRiding();
+                p.setNoGravity(true);
+                p.teleport(p.getServerWorld(), x, y, z, (float)Math.toDegrees(Math.atan2(-dx, dz)), (float)-Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+                say("piano at " + at + " facing " + front);
+            });
+            case "heard" -> say("notes heard " + com.windykindy49.dreamrift.deep.client.Shifting.played);
             case "lead" -> server(client, (s, p) -> {
                 net.minecraft.util.hit.HitResult hit = p.raycast(12.0, 1.0F, false);
                 say("a passage: " + (hit instanceof net.minecraft.util.hit.BlockHitResult b ? Domes.lead(p, b.getBlockPos()) : "nothing there"));

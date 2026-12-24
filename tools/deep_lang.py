@@ -8,7 +8,7 @@ for _k, _en, _ru in [
         ('glass', 'Deep Glass', 'Глубинное стекло'), ('pipe', 'Brass Pipe', 'Латунная труба'), ('chain', 'Anchor Chain', 'Якорная цепь'), ('hatch', 'Brass Hatch', 'Латунный люк'), ('lamp', 'Deep Lamp', 'Глубинная лампа'),
         ('table_setting', 'Place Setting', 'Накрытое место'), ('buoy', 'Buoy', 'Буй'), ('dome_heart', 'Heart of the Dome', 'Сердце купола'), ('photo_table', "Photographer's Table", 'Стол фотографа'),
         ('frame', 'Photograph Frame', 'Рамка для снимка'), ('figurehead', 'Figurehead', 'Носовая фигура'), ('ship_bell', "Ship's Bell", 'Корабельный колокол'), ('tall_clock', 'Tall Clock', 'Напольные часы'),
-        ('ship_wheel', "Ship's Wheel", 'Штурвал')]:
+        ('ship_wheel', "Ship's Wheel", 'Штурвал'), ('piano', 'Grand Piano', 'Рояль')]:
     t(f'block.{M}.deep_{_k}', _en, _ru)
 for _k, _en, _ru in [
         ('camera', 'Camera', 'Фотоаппарат'), ('photo', 'Photograph', 'Снимок'), ('album', 'Album', 'Альбом'), ('pearl', 'Pearl of Memory', 'Жемчужина памяти'), ('grass', 'Deep Grass', 'Глубинная трава'), ('dome', 'Folded Dome', 'Сложенный купол'),
@@ -176,7 +176,8 @@ for _k, _en, _ru in [
         ('entity.deep_tailor_fish.hurt', 'Scissorfish hurts', 'Рыба-закройщик ранена'),
         ('entity.deep_whale.sigh', 'Fallen whale sighs', 'Вздыхает Падший кит'), ('entity.deep_whale.song', 'Fallen whale sings', 'Поёт Падший кит'), ('entity.deep_whale.plant', 'Grass takes root on a rib', 'Трава приживается на ребре'),
         ('ambient.deep.pier', 'Water under the boards', 'Вода под досками'), ('ambient.deep.twilight', 'Twilight water hums', 'Гудит сумеречная вода'), ('ambient.deep.street', 'Music box behind a window', 'Шкатулка за окном'),
-        ('ambient.deep.whales', 'Far song', 'Далёкая песня'), ('block.deep_ship_bell.ring', "Ship's bell rings", 'Звонит корабельный колокол'), ('block.deep_tall_clock.chime', 'Tall clock strikes', 'Бьют напольные часы')]:
+        ('ambient.deep.whales', 'Far song', 'Далёкая песня'), ('block.deep_ship_bell.ring', "Ship's bell rings", 'Звонит корабельный колокол'), ('block.deep_tall_clock.chime', 'Tall clock strikes', 'Бьют напольные часы'),
+        ('block.deep_piano.note', 'Piano plays', 'Играет рояль'), ('block.deep_piano.strings', 'Strings answer a hand', 'Струны отзываются на руку')]:
     t(f'subtitles.{M}.{_k}', _en, _ru)
 
 # ---- what the dream book itself says of the log

@@ -76,6 +76,7 @@ public final class DeepSounds {
 
     public static final SoundEvent FIND_BELL = add("block.deep_ship_bell.ring");
     public static final SoundEvent FIND_CLOCK = add("block.deep_tall_clock.chime");
+    public static final SoundEvent PIANO = add("block.deep_piano.note"), PIANO_STRINGS = add("block.deep_piano.strings");
 
     private DeepSounds() {
     }

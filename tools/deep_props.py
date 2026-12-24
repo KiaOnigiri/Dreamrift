@@ -580,6 +580,89 @@ def tall_clock():
     return p
 
 
+EBONY = _Late('09090f', '12131b', '1c1d28', '292a37', '3b3c4b', '5c5e70', n=9, round=0.35, contrast=0.9, grain=(4.0, 0.02), rise=0.05, shade=0.28, rim=0.07)
+IVORY = _Late('a89a84', 'cbbfa6', 'e6dcc6', 'f6f0e0', 'fffdf4', n=8, round=0.1, contrast=0.4, grain=None, rise=0.0, shade=0.12, lift=0.10)
+PLATE = _Late('5a3a14', '87602a', 'b08a42', 'cfac60', 'e8cf90', n=9, round=0.2, contrast=0.7, grain=(3.0, 0.04), rise=0.0, shade=0.24)
+
+
+@prop
+def piano():
+    # a grand piano, its lid up as for a concert. One plays standing to the north of it: the bass is on the left hand, which is the east, and there the lid has its hinges;
+    # the treble side draws in by steps towards the tail. The upper row of keys is a texel to each half tone, so that what one touches is what one hears
+    p = Prop('piano')
+    steps = ((-5, 6, 14), (-3, 14, 20), (1, 20, 25), (6, 25, 29))                      # how far to the west the body reaches between two depths
+    for i, (x, a, b) in enumerate(steps):
+        p.box('case%d' % i, (x, 8, a), (21, 13, b), EBONY)
+        p.box('rim%d' % i, (x, 13, a), (x + 1, 14.5, b), EBONY)
+        if i:
+            p.box('step%d' % i, (steps[i - 1][0] + 1, 13, a - 1), (x + 1, 14.5, a), EBONY, sides='n s u')
+    p.box('tail', (10, 8, 29), (19, 13, 31), EBONY)
+    p.box('rimt', (10, 13, 30), (19, 14.5, 31), EBONY)
+    p.box('rimt1', (6, 13, 28), (11, 14.5, 29), EBONY)
+    p.box('rimt2', (10, 13, 29), (11, 14.5, 30), EBONY)
+    p.box('rimt3', (18, 13, 29), (19, 14.5, 30), EBONY)
+    p.box('rimt4', (18, 13, 28), (21, 14.5, 29), EBONY)
+    p.box('spine', (20, 13, 6), (21, 14.5, 28), EBONY)
+    # the keys between their cheeks, the board over them, the desk with a sheet on it
+    p.box('bed', (-5, 8, 0), (21, 10, 6), EBONY)
+    p.both('cheek', (-5, 10, 0), (-3, 13, 6), EBONY)
+    p.box('keys', (-3, 10, 0.5), (19, 11, 5), IVORY)
+    p.box('board', (-3, 10, 4.6), (19, 14.5, 6), EBONY)
+    p.box('top', (-5, 13, 5), (21, 14.5, 7), EBONY)
+    p.box('desk', (1, 14.5, 7.4), (15, 21, 8.2), EBONY, turn=('x', 22.5, (8, 14.5, 8)))
+    p.box('sheet', (4, 15.2, 7.0), (12, 20.2, 7.4), PAPER, turn=('x', 22.5, (8, 14.5, 8)))
+    for i, (x, a, b) in enumerate(((-5, 12, 14), (-3, 14, 20), (1, 20, 25), (6, 25, 29), (10, 29, 31))):
+        p.box('lid%d' % i, (x, 14.6, a), (21 if i < 4 else 19, 15.6, b), EBONY, turn=('z', -45, (21, 14.6, 16)))
+    p.box('stick', (-2.6, 14.5, 15.4), (-1.6, 32, 16.4), BRASS, turn=('z', -22.5, (-2.1, 14.5, 15.9)))
+    for i, (x, z) in enumerate(((-4, 1.5), (17, 1.5), (13, 24.5))):
+        p.box('leg%d' % i, (x, 4, z), (x + 3, 8, z + 3), EBONY, like='leg0' if i else None)
+        p.box('shin%d' % i, (x + 0.5, 1, z + 0.5), (x + 2.5, 4, z + 2.5), EBONY, like='shin0' if i else None)
+        p.box('wheel%d' % i, (x + 0.5, 0, z + 0.5), (x + 2.5, 1, z + 2.5), BRASS, like='wheel0' if i else None)
+    p.both('lyre', (6, 2, 5), (7, 8, 6), EBONY)
+    p.box('foot', (5, 1, 4.6), (11, 2.2, 6.4), EBONY)
+    p.box('pedal', (6, 1.2, 2.6), (7, 2, 4.6), BRASS); p.box('pedal1', (7.5, 1.2, 2.6), (8.5, 2, 4.6), BRASS, like='pedal'); p.box('pedal2', (9, 1.2, 2.6), (10, 2, 4.6), BRASS, like='pedal')
+    BLACK, WANTING = (2, 4, 6, 9, 11), 8                                              # of the twelve, told from the left hand, where the first is an E; and the C the tune wants
+
+    def works(q):
+        if q.part == 'keys' and q.side == 'u':
+            n = int(18.0 - math.floor(q.x))                                           # from the east end: 0 is the lowest
+            if q.z > 2.6 and n % 12 in BLACK:
+                return (30, 26, 38, 255) if q.z > 3.6 else (52, 46, 60, 255)
+            if n == WANTING:
+                return (232, 196, 134, 255) if q.z > 1.6 else (214, 170, 104, 255)            # yellow and hollow: struck more often than the rest
+            return -0.10 if n % 2 and q.z < 2.6 else 0.02
+        if q.part == 'keys' and q.side == 'n':
+            return -0.14 if int(18.0 - math.floor(q.x)) % 2 else 0.0
+        if q.part == 'board' and q.side == 'n' and q.fy == 1 and 8 <= q.fx <= 13:
+            return (216, 178, 90, 255) if q.fx in (8, 10, 11, 13) else (150, 112, 52, 255)      # the maker's name, worn
+        if (q.part.startswith('case') or q.part == 'tail') and q.side == 'u':
+            # a frame of iron, gilded; the strings, copper to the left hand and steel to the right; the dampers across them in a row
+            if q.z < 8:
+                return (150, 40, 44, 255) if q.z < 7 else (70, 48, 30, 255)
+            if 8 <= q.z < 9.5:
+                return (196, 176, 130, 255) if int(q.x) % 2 else (92, 70, 40, 255)
+            if 9.5 <= q.z < 11:
+                return (30, 26, 34, 255) if int(q.x) % 2 else (62, 54, 58, 255)
+            bar = (q.x + q.z * 0.25) % 7.0
+            if bar < 1.0:
+                return (207, 172, 96, 255)
+            wire = int(q.x) % 2
+            if q.x > 12:
+                return (190, 112, 66, 255) if wire else (110, 62, 40, 255)
+            return (206, 206, 196, 255) if wire else (128, 104, 66, 255)
+        if q.part.startswith('lid') and q.side == 'd':
+            # the strings are seen in its polish
+            return (84, 62, 46, 255) if (int(q.x) + int(q.z) // 3) % 4 == 0 else (52, 40, 38, 255)
+        if q.part == 'sheet' and q.side == 'n':
+            x, y = q.fx, q.fy
+            if y in (1, 3) and 0 < x < q.fw - 1:
+                return (92, 84, 84, 255) if (x, y) in ((2, 1), (4, 1), (5, 1), (1, 3), (3, 3), (6, 3)) else (206, 188, 156, 255)
+        if q.part == 'desk' and q.side == 'n' and (q.fx in (0, q.fw - 1) or q.fy == 0):
+            return 0.12
+    p.over(works)
+    return p
+
+
 def _wheel(name, turned):
     """The wheel a ship was steered by, on its post: a hoop of eight staves, spokes that go out through it into handles, a brass boss."""
     p = Prop(name)

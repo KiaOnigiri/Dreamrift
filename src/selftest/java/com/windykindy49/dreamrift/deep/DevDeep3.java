@@ -61,6 +61,7 @@ public final class DevDeep3 {
     private static int jellies, tailors, chance;
     private static Vec3d was;
     private static LivingEntity one;
+    private static final java.util.List<net.minecraft.entity.Entity> shoal = new java.util.ArrayList<>();
     private static BlockPos spot;
 
     private DevDeep3() {
@@ -377,6 +378,22 @@ public final class DevDeep3 {
         after(780, () -> check("heard out, she takes it, and gives the gift of the Twilight and a tenth more memory", () -> count(p, DeepThings.HER_UMBRELLA) == 0 && d().gift(0) && d().most() == 110.0F));
     }
 
+    /** Where the eyes of one are who stands before a piano; and where on the case the ray enters on its way to a key. */
+    private static Vec3d eye(BlockPos piano, Direction front) {
+        return Vec3d.ofBottomCenter(piano).add(front.getOffsetX() * 1.1, 1.62, front.getOffsetZ() * 1.1);
+    }
+
+    private static Vec3d key(BlockPos piano, Direction front, int key) {
+        Direction bass = front.rotateYClockwise();
+        double along = (19 - key - 0.5 - 8.0) / 16.0, near = (8.0 - 2.5) / 16.0;
+        Vec3d at = Vec3d.ofBottomCenter(piano).add(bass.getOffsetX() * along + front.getOffsetX() * near, 11.0 / 16.0, bass.getOffsetZ() * along + front.getOffsetZ() * near), eye = eye(piano, front);
+        return eye.add(at.subtract(eye).multiply(0.88));
+    }
+
+    private static void press(BlockPos piano, Direction front, int key) {
+        deep.getBlockState(piano).onUse(deep, p, Hand.MAIN_HAND, new BlockHitResult(key(piano, front, key), front, piano, false));
+    }
+
     /** What the Street takes, its houses with air, places of one's own in it. */
     private static void street(MinecraftServer server) {
         after(5, () -> {
@@ -438,6 +455,44 @@ public final class DevDeep3 {
                 p.setPosition(at.getX() + 1.5, at.getY() - 2, at.getZ() + 0.5);
                 return Memory.sheltered(p);
             });
+            // ---- the piano behind the houses
+            int[] f = DeepBuild.find(ocean.seed, 1, 0);
+            BlockPos piano = new BlockPos(ocean.x() + f[0], f[2] + 1, ocean.z() + f[1]);
+            deep.getChunk(piano);
+            BlockState black = deep.getBlockState(piano);
+            check("behind the houses there is a piano, the candles by it alight", () -> black.isOf(DeepThings.PIANO) && black.get(DeepBlocks.Find.SUNK)
+                && BlockPos.stream(piano.add(-3, 0, -3), piano.add(3, 2, 3)).anyMatch(b -> deep.getBlockState(b).isOf(Blocks.CANDLE) && deep.getBlockState(b).get(net.minecraft.state.property.Properties.LIT)));
+            check("each key under one's eye is half a tone from the next, whichever way it stands", () -> {
+                for (Direction front : Direction.Type.HORIZONTAL) {
+                    BlockState turned = black.with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, front);
+                    for (int key = 3; key <= 18; key++) {
+                        int heard = DeepBlocks.Piano.key(turned, piano, eye(piano, front), key(piano, front, key));
+                        if (heard != key) {
+                            note("facing " + front + " key " + key + " was taken for " + heard);
+                            return false;
+                        }
+                    }
+                    if (DeepBlocks.Piano.key(turned, piano, eye(piano, front), Vec3d.ofCenter(piano).add(front.getOffsetX() * -0.7, 0.42, front.getOffsetZ() * -0.7)) != -1) {
+                        note("facing " + front + " its lid was taken for a key");
+                        return false;
+                    }
+                }
+                return Math.abs(DeepBlocks.Piano.pitch(DeepBlocks.Piano.MIDDLE) - 1.0F) < 1.0E-5F && Math.abs(DeepBlocks.Piano.pitch(DeepBlocks.Piano.MIDDLE + 7) - 1.498F) < 0.001F;
+            });
+            check("the tune can be played through, and wants its last note", () -> java.util.Arrays.stream(DeepBlocks.Piano.TUNE).allMatch(n -> n[0] >= 3 && n[0] <= 18 && n[1] > 0)
+                && DeepBlocks.Piano.TUNE[DeepBlocks.Piano.TUNE.length - 1][0] % 12 != DeepBlocks.Piano.WANTING);
+            Direction front = black.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING);
+            Vec3d stands = eye(piano, front);
+            p.setPosition(stands.x, stands.y - p.getStandingEyeHeight(), stands.z);
+            d().memory = 40.0F;
+            press(piano, front, 5);
+            check("any other note is only a note", () -> d().memory == 40.0F && !d().tuneEnded);
+            press(piano, front, DeepBlocks.Piano.WANTING);
+            float after = d().memory;
+            press(piano, front, DeepBlocks.Piano.WANTING);
+            check("whoever strikes the last note has a piece of memory back, once in a sleep", () -> Math.abs(after - 40.0F - d().most() * Memory.PEARL_GIVES / 100.0F) < 0.01F && d().memory == after && d().tuneEnded);
+            List<ItemStack> lifted = BellEntity.lift(deep, piano, p);
+            check("and the arm of the bell lifts it like the others", () -> lifted.stream().anyMatch(q -> q.isOf(DeepThings.PIANO_ITEM)) && lifted.size() > 1 && !deep.getBlockState(piano).isOf(DeepThings.PIANO));
             // ---- a bed in a strange house
             for (BlockPos b : BlockPos.iterate(ocean.x() + 26, DeepField.GROUND[1], ocean.z() - 30, ocean.x() + 80, DeepField.GROUND[1] + 12, ocean.z() + 30)) {
                 if (deep.getBlockState(b).getBlock() instanceof BedBlock) {
@@ -614,6 +669,9 @@ public final class DevDeep3 {
                 }
             }
             one = place(DeepThings.TAILOR_FISH, p.getX() + 9.0, p.getY(), p.getZ());
+            for (int i = 0; i < 4; i++) {
+                shoal.add(place(DeepThings.TAILOR_FISH, p.getX() - 6.0 + i, p.getY() + 1.0, p.getZ() + 6.0));
+            }
         });
         for (int i = 0; i < 60; i++) {
             after(10, () -> {
@@ -625,7 +683,11 @@ public final class DevDeep3 {
             });
         }
         after(1, () -> {
+            note("half a minute among five scissorfish leaves " + p.getHealth());
             check("in the dark a scissorfish cuts one's laces: a nick, and one is slow", () -> was == Vec3d.ZERO && p.getHealth() < 20.0F);
+            check("however many there are, one is nicked no more often than one ties one's laces", () -> p.getHealth() >= 20.0F - 2.0F * (600 / TailorFishEntity.TIES + 1));
+            shoal.forEach(Entity::discard);
+            shoal.clear();
             p.setHealth(20.0F);
             p.clearStatusEffects();
             // light about one, as from a lantern
