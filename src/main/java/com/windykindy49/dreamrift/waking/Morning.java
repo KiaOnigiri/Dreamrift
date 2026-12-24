@@ -64,8 +64,11 @@ public final class Morning {
     public static int SECOND_ONE_IN = 2;
     /** How long the light takes to go out of a morning that was not seen through, in ticks. */
     static final int DUSK = 240;
-    /** So many chunks about the bed are laid out before the dreamer comes, and so many chunks are looked at in one tick. */
-    static final int LAID_READY = 4, LOOKS = 24;
+    /** So many chunks about the bed are laid out before the dreamer comes. */
+    static final int LAID_READY = 4;
+    /** So many chunks are looked at in a tick at the least, and more of them only until so many billionths of a second are gone. */
+    private static final int LOOKS = 4;
+    private static final long MOMENT = 2500000L;
 
     private static final Map<UUID, Morning> ALL = new LinkedHashMap<>();
     /** For checks: which kind of morning comes next, whatever has been seen through; and the number all choices are made by. */
@@ -91,7 +94,7 @@ public final class Morning {
     private long took;
     String by = "";
     private java.util.concurrent.CompletableFuture<Void> work;
-    /** For checks: the game waits for that work, and does not look in again a tick later. */
+    /** For checks: the game waits for that work, and does not look in again a tick later; and the home is looked over in as many ticks on a slow machine as on a quick one. */
     static boolean waits;
     /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; and coming to the last morning. */
     static long spent, longest, counted, came;
@@ -265,7 +268,7 @@ public final class Morning {
                 continue;
             }
             try {
-                if (m.state == LOOKING && m.shot.look(m.from(server), LOOKS)) {
+                if (m.state == LOOKING && (waits ? m.shot.look(m.from(server), 24, 0L) : m.shot.look(m.from(server), LOOKS, MOMENT))) {
                     m.settle(server);
                 } else if (m.state == SETTLING) {
                     m.settled(server);

@@ -136,15 +136,16 @@ public final class HomeShot implements BlockView {
 
     // ------------------------------------------------------------------------------------------------ looking the waking world over
 
-    /** Looks at so many more chunks; true when all of them have been seen, or no more are coming. */
-    boolean look(ServerWorld world, int most) {
+    /** Looks at so many more chunks, and at more than that until so many billionths of a second are gone; true when all of them have been seen, or no more are coming. */
+    boolean look(ServerWorld world, int least, long moment) {
+        long began = System.nanoTime();
         ChunkPos middle = new ChunkPos(this.bed);
         if (!this.looking) {
             this.looking = true;
             world.getChunkManager().addTicket(LOOKED_AT, middle, this.radius, this.owner);
         }
         int seen = 0;
-        for (int n = this.todo.size(); n > 0 && seen < most; n--) {
+        for (int n = this.todo.size(); n > 0 && (seen < least || System.nanoTime() - began < moment); n--) {
             ChunkPos at = this.todo.poll();
             WorldChunk chunk = world.getChunkManager().getWorldChunk(at.x, at.z);
             if (chunk == null) {

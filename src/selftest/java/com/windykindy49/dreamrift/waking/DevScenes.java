@@ -230,7 +230,7 @@ final class DevScenes {
             check("where nothing is remembered it does what one does in a house: goes about it, opens the chests, and out", () -> !y.remembered && y.track() != null && y.track().ticks() > 200 && y.track().acts.values().stream().flatMap(List::stream).anyMatch(e -> e.kind() == Track.Kind.OPEN) && y.door() != null);
             Morning bare = Morning.probe(p, new HomeShot(p.getUuid(), ow, WakingWorld.world(server), new BlockPos(20, DevWakingDoorDay.ground(), 20), 1, 0, q -> true), 5L);
             // (a chunk or two of open ground, with nothing on it)
-            bare.shot.look(ow, 500);
+            bare.shot.look(ow, 500, 0L);
             bare.home = Home.read(bare.shot);
             Yesterday lone = new Yesterday();
             lone.bake(bare);
@@ -357,7 +357,7 @@ final class DevScenes {
         sleep();
         // (the largest of them is left to be settled as it is in the game: by other hands, and nobody waits)
         after(1, () -> Morning.waits = false);
-        after(124, () -> Morning.waits = true);
+        after(170, () -> Morning.waits = true);
         after(3, () -> {
             Morning m = m();
             check("what it is like has been settled aside from the server's own thread", () -> m != null && !m.by.isEmpty() && !m.by.startsWith("Server thread"));

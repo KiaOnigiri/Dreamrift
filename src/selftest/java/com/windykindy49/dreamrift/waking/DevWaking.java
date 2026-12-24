@@ -460,7 +460,7 @@ public final class DevWaking {
                 ow.getChunk((home.head.getX() >> 4) + x, (home.head.getZ() >> 4) + z);
             }
         }
-        for (int i = 0; i < 3 && !shot.look(ow, 500); i++) {
+        for (int i = 0; i < 3 && !shot.look(ow, 500, 0L); i++) {
             note("a chunk of the home is not there yet");
         }
         return shot;
