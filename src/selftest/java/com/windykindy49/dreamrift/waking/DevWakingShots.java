@@ -954,6 +954,12 @@ public final class DevWakingShots {
             at = seen.getCenter();
             size = Math.max(seen.getXLength(), seen.getYLength());
         }
+        if (o.what.id.equals("footprints")) {
+            Vec3d mid = o.where.get(o.where.size() / 2).getCenter().add(m.shot.shift, 0.0, 0.0), last = o.where.get(o.where.size() - 1).getCenter().add(m.shot.shift, 0.0, 0.0);
+            Vec3d along = last.subtract(mid).multiply(1.0, 0.0, 1.0).normalize();
+            place(p, mid.add(along.multiply(-1.6)).add(0.0, 1.9, 0.0), mid.add(along.multiply(0.5)));
+            return;
+        }
         if (o.what.id.equals("sign_name")) {
             BlockPos hung = BlockPos.ofFloored(at);
             Direction out = p.getServerWorld().getBlockState(hung).getOrEmpty(net.minecraft.state.property.Properties.HORIZONTAL_FACING).orElse(Direction.SOUTH);

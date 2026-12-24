@@ -186,6 +186,21 @@ public final class HomeShot implements BlockView {
         return new PalettedContainer<>(Block.STATE_IDS, PalettedContainer.PaletteProvider.BLOCK_STATE, data.configuration(), data.storage().copy(), states);
     }
 
+    /** Whether the blocks of this chunk are still those that were looked at. Nothing is copied to find out. */
+    private boolean stands(Piece had, WorldChunk chunk) {
+        for (int i = 0; i < chunk.countVerticalSections(); i++) {
+            int to = chunk.getBottomSectionCoord() + i - this.bottom;
+            if (to < 0 || to >= this.sections) {
+                continue;
+            }
+            ChunkSection section = chunk.getSection(i);
+            if (section.isEmpty() ? had.blocks[to] != null : had.blocks[to] == null || !alike(had.blocks[to], section.getBlockStateContainer())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private Piece taken(WorldChunk chunk) {
         Piece piece = new Piece(this.sections);
         for (int i = 0; i < chunk.countVerticalSections(); i++) {
@@ -311,12 +326,9 @@ public final class HomeShot implements BlockView {
     }
 
     private void again(WorldChunk chunk, Piece had, long key) {
-        Piece now = this.taken(chunk);
-        if (!same(had, now)) {
-            this.pieces.put(key, now);
+        if (!this.stands(had, chunk)) {
+            this.pieces.put(key, this.taken(chunk));
             this.stale.add(key);
-        } else if (!had.things.equals(now.things)) {
-            this.pieces.put(key, now);
         }
     }
 
@@ -384,15 +396,6 @@ public final class HomeShot implements BlockView {
         }
         for (int i = 0; i < da.palette().getSize(); i++) {
             if (da.palette().get(i) != db.palette().get(i)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean same(Piece a, Piece b) {
-        for (int i = 0; i < a.blocks.length; i++) {
-            if ((a.blocks[i] == null) != (b.blocks[i] == null) || a.blocks[i] != null && !alike(a.blocks[i], b.blocks[i])) {
                 return false;
             }
         }

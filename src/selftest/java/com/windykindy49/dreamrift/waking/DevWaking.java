@@ -13,6 +13,7 @@ import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -95,6 +96,8 @@ public final class DevWaking {
 
     /** Gives the player of the script back what the other sittings count on. */
     static void end() {
+        long mean = Morning.spent / Math.max(1L, Morning.counted);
+        note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most, over " + Morning.counted + " ticks; to come to a morning " + Morning.came);
         AWAKE.forEach((world, all) -> all.forEach(c -> world.setChunkForced(c.x, c.z, false)));
         AWAKE.clear();
         if (SleepManager.isAsleep(p)) {
@@ -110,6 +113,7 @@ public final class DevWaking {
     }
 
     private static int second = 2;
+    private static final java.util.UUID[] extra = new java.util.UUID[2];
 
     static void begin() {
         p = DevWakingDoor.player();
@@ -121,6 +125,9 @@ public final class DevWaking {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
         before = p.getInventory().writeNbt(new NbtList());
+        // a morning is settled aside from the game's thread; here the game waits for it, so that it is always there at the same step
+        Morning.waits = true;
+        Morning.spent = Morning.longest = Morning.counted = 0L;
         // whether a second morning follows is left to chance in the game, and to nobody here
         second = Morning.SECOND_ONE_IN;
         Morning.SECOND_ONE_IN = 0;
@@ -247,16 +254,20 @@ public final class DevWaking {
         });
         after(60, () -> {
             pockets = d().realInventory.toString();
-            // one of the neighbours has a trade, and has not yet dealt with anybody in it; the other has none, and by the bed stands a barrel, which would make a fisherman of him
-            Morning.of(p.getUuid()).shot.folk().values().stream().filter(n -> n.getString("id").equals("minecraft:villager")).findFirst().ifPresent(n -> {
-                NbtCompound as = n.getCompound("VillagerData");
-                as.putString("profession", "minecraft:librarian");
-                n.put("VillagerData", as);
-                n.putInt("Xp", 0);
-            });
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             Morning m = Morning.of(p.getUuid());
             check("the next waking is a false one: in the world of false mornings, by the bed, and still asleep", () -> WakingWorld.is(p.getWorld()) && SleepManager.isAsleep(p) && m.state == Morning.RISEN && p.getPos().distanceTo(Vec3d.ofCenter(home.head)) < 3.0);
+            // two more neighbours come in the same way as the rest: one has a trade and has not yet dealt with anybody in it; the other has none, and by the bed stands a barrel, which would make a fisherman of him
+            for (int i = 0; i < 2; i++) {
+                VillagerEntity one = EntityType.VILLAGER.create(ow);
+                one.refreshPositionAndAngles(home.o.getX() + 3.5 + i, home.o.getY(), home.o.getZ() + 4.5, 0.0F, 0.0F);
+                one.setVillagerData(one.getVillagerData().withProfession(i == 0 ? VillagerProfession.LIBRARIAN : VillagerProfession.NONE));
+                NbtCompound n = new NbtCompound();
+                one.saveSelfNbt(n);
+                java.util.UUID id = java.util.UUID.randomUUID();
+                m.come(WakingWorld.world(server), id, n);
+                extra[i] = m.folk.remove(id);
+            }
             check("the body sleeps on in the waking world", () -> SleepManager.body(p.getUuid()) != null && SleepManager.body(p.getUuid()).getWorld() == ow);
             check("in one's pockets is what was there, and the vial with its dreams", () -> p.getInventory().count(Items.DIAMOND) == 7 && p.getInventory().count(ModItems.DREAM_VIAL) == 1);
         });
@@ -281,10 +292,14 @@ public final class DevWaking {
             note("copy: same " + s + ", changed by the dream " + o + ", otherwise different " + w);
             check("the house is one's own to the last block, but for what the dream has changed", () -> s > 20000 && w <= 12);
             check("those who live there are there", () -> m.folk.size() == 12 && m.folk.values().stream().allMatch(id -> ww.getEntity(id) != null));
-            java.util.List<VillagerEntity> folk = m.folk.values().stream().map(ww::getEntity).filter(e -> e instanceof VillagerEntity).map(e -> (VillagerEntity)e).toList();
-            note("neighbours: " + folk.stream().map(v -> v.getVillagerData().getProfession() + " looks for work " + v.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE)).toList());
-            check("the neighbours go about in what they wear at home: one keeps his trade, the other looks for none", () -> folk.size() == 2 && folk.stream().filter(v -> v.getVillagerData().getProfession() == VillagerProfession.LIBRARIAN).count() == 1
-                && folk.stream().filter(v -> v.getVillagerData().getProfession() == VillagerProfession.NONE && !v.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE) && !v.getBrain().hasMemoryModule(MemoryModuleType.JOB_SITE)).count() == 1);
+            VillagerEntity trader = ww.getEntity(extra[0]) instanceof VillagerEntity v ? v : null, idle = ww.getEntity(extra[1]) instanceof VillagerEntity v ? v : null;
+            note("neighbours: " + (trader == null ? null : trader.getVillagerData().getProfession()) + ", " + (idle == null ? null : idle.getVillagerData().getProfession() + " looks for work " + idle.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE)));
+            check("the neighbours go about in what they wear at home: one keeps his trade, the other looks for none", () -> trader != null && trader.getVillagerData().getProfession() == VillagerProfession.LIBRARIAN
+                && idle != null && idle.getVillagerData().getProfession() == VillagerProfession.NONE && !idle.getBrain().hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE) && !idle.getBrain().hasMemoryModule(MemoryModuleType.JOB_SITE));
+            if (trader != null && idle != null) {
+                trader.discard();
+                idle.discard();
+            }
             check("it is morning there, though it is night", () -> ww.getTimeOfDay() % 24000L < 400L && ow.getTimeOfDay() % 24000L > 12000L);
             check("what lies in one's own chest is there", () -> ww.getBlockEntity(home.chest.add(m.shot.shift, 0, 0)) instanceof ChestBlockEntity c && c.count(Items.BREAD) == 12);
             // one lays about oneself in the dream

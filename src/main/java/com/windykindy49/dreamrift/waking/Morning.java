@@ -53,7 +53,7 @@ import net.minecraft.world.GameRules;
  * dies in it. In each case the true waking follows, and it is the same waking it would have been.
  */
 public final class Morning {
-    static final int LOOKING = 0, READY = 1, RISEN = 2, OVER = 3;
+    static final int LOOKING = 0, READY = 1, RISEN = 2, OVER = 3, SETTLING = 4;
     /** How far about the bed the home is laid out anew, in chunks, if the server shows as far. */
     public static int RADIUS = 10;
     /** How long a false morning lasts if nobody sees through it, in ticks. */
@@ -87,8 +87,14 @@ public final class Morning {
     final DayLog day;
     Scene scene;
     Home home;
-    /** How long it took to lay it out, in thousandths of a second. */
+    /** How long it took to settle what it is like, in thousandths of a second; and on whose time: not on that of the server's ticks. */
     private long took;
+    String by = "";
+    private java.util.concurrent.CompletableFuture<Void> work;
+    /** For checks: the game waits for that work, and does not look in again a tick later. */
+    static boolean waits;
+    /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; and coming to the last morning. */
+    static long spent, longest, counted, came;
     /** The world it is laid out in. */
     ServerWorld into;
     int state = LOOKING, ticks;
@@ -206,10 +212,18 @@ public final class Morning {
         return server.getWorld(this.shot.from);
     }
 
-    /** The home has been looked over: what is wrong with this morning is settled, and the ground of it is laid. */
-    private void prepare(MinecraftServer server) {
-        long t = System.nanoTime();
+    /**
+     * The home has been looked over. What this morning is like is settled aside from the game's own thread: that reads nothing but what was looked at and what the
+     * dreamer did by day, and may take as long as it does. Nobody on the server waits for it.
+     */
+    private void settle(MinecraftServer server) {
         this.into = WakingWorld.world(server);
+        this.state = SETTLING;
+        this.work = java.util.concurrent.CompletableFuture.runAsync(this::bake, net.minecraft.util.Util.getMainWorkerExecutor());
+    }
+
+    private void bake() {
+        long t = System.nanoTime();
         this.home = Home.read(this.shot);
         this.scene = switch (this.kind) {
             case 2 -> new DayOff();
@@ -218,10 +232,19 @@ public final class Morning {
             default -> new PlainMorning();
         };
         this.scene.bake(this);
+        this.took = (System.nanoTime() - t) / 1000000L;
+        this.by = Thread.currentThread().getName();
+    }
+
+    /** If it is settled, the ground of it is laid, and one may come to it. */
+    private void settled(MinecraftServer server) {
+        if (this.state != SETTLING || !waits && !this.work.isDone()) {
+            return;
+        }
+        this.work.join();
         this.shot.lay(WakingWorld.world(server), LAID_READY);
         this.state = READY;
-        this.took = (System.nanoTime() - t) / 1000000L;
-        Dreamrift.LOG.debug("A false morning of kind {} is laid out in {} ms", this.kind, this.took);
+        Dreamrift.LOG.debug("A false morning of kind {} was settled in {} ms by {}", this.kind, this.took, this.by);
     }
 
     static void tick(MinecraftServer server) {
@@ -242,7 +265,9 @@ public final class Morning {
             }
             try {
                 if (m.state == LOOKING && m.shot.look(m.from(server), LOOKS)) {
-                    m.prepare(server);
+                    m.settle(server);
+                } else if (m.state == SETTLING) {
+                    m.settled(server);
                 } else if (m.state == RISEN) {
                     m.live(server, player);
                 }
@@ -261,7 +286,7 @@ public final class Morning {
     /** A chunk of the waking world is being put away. */
     static void leaves(ServerWorld world, net.minecraft.world.chunk.WorldChunk chunk) {
         for (Morning m : ALL.values()) {
-            if (m.state == READY && m.shot.from == world.getRegistryKey()) {
+            if ((m.state == READY || m.state == SETTLING) && m.shot.from == world.getRegistryKey()) {
                 m.shot.leaves(chunk);
             }
         }
@@ -305,6 +330,7 @@ public final class Morning {
     }
 
     private void rise(ServerPlayerEntity player, Dreamer d, boolean first) {
+        long t = System.nanoTime();
         MinecraftServer server = player.getServer();
         ServerWorld into = WakingWorld.world(server);
         this.shot.freshen(this.from(server), into);
@@ -369,13 +395,15 @@ public final class Morning {
         SleepBlocks.WindChimes.heard(into, player.getBlockPos());
         into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
         this.later(CROWS, p -> this.crow(p));
+        came = (System.nanoTime() - t) / 1000L;
         if (System.getProperty("dreamrift.selftest") != null) {
-            Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", laid out in " + this.took + " ms, wrong in it " + this.odd.stream().map(o -> o.what.id).toList());
+            Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", settled in " + this.took + " ms by " + this.by + ", come to in " + came / 1000L + " ms, wrong in it "
+                + this.odd.stream().map(o -> o.what.id).toList());
         }
     }
 
     /** One of those who live by the house comes into the dream as they were. */
-    private void come(ServerWorld into, UUID id, NbtCompound n) {
+    void come(ServerWorld into, UUID id, NbtCompound n) {
         NbtCompound here = this.shot.here(n);
         this.changed.getOrDefault(id, List.of()).forEach(change -> change.accept(here));
         Entity e = EntityType.getEntityFromNbt(here, into).orElse(null);
@@ -534,6 +562,15 @@ public final class Morning {
         if (this.ticks == SECOND_AT) {
             this.second(server, player);
         }
+        if (this.next != null && this.next.state == SETTLING) {
+            try {
+                this.next.settled(server);
+            } catch (RuntimeException e) {
+                // then there is no second one tonight, and the first goes on
+                Dreamrift.LOG.error("A second false morning could not be laid out", e);
+                this.next = null;
+            }
+        }
         for (Later l : new ArrayList<>(this.later)) {
             if (l.at <= this.ticks) {
                 this.later.remove(l);
@@ -600,7 +637,7 @@ public final class Morning {
             return;
         }
         this.next = new Morning(this.owner, this.name, this.shot.again(place(WakingWorld.world(server), this.shot.bed, this.shot.radius)), this.kind + 1, this.tonight + 1, this.random.nextLong(), d);
-        this.next.prepare(server);
+        this.next.settle(server);
     }
 
     /** One comes to for true, wherever one's body is. */
@@ -656,7 +693,8 @@ public final class Morning {
         if (from != null) {
             this.shot.stop(from);
         }
-        if (into == null || this.state == LOOKING) {
+        if (into == null || this.state == LOOKING || this.state == SETTLING) {
+            this.state = OVER;
             return;
         }
         if (this.scene != null) {

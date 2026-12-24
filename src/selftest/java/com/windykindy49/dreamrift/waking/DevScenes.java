@@ -90,6 +90,7 @@ final class DevScenes {
             DevWaking.hand(new ItemStack(Items.IRON_PICKAXE));
             check("nothing is remembered of a day before the coin lay there", () -> DayLog.of(p).n == 0);
         });
+        boolean[] through = new boolean[1];
         for (int i = 0; i < 160; i++) {
             int k = i;
             after(1, () -> {
@@ -101,7 +102,10 @@ final class DevScenes {
                     }
                     p.setOnGround(true);
                     // the inner door
-                    if (at.distanceTo(Vec3d.ofBottomCenter(home.inner)) < 1.3 && !Doings.isOpen(ow, home.inner)) {
+                    if (at.distanceTo(Vec3d.ofBottomCenter(home.inner)) < 1.3 && !through[0]) {
+                        // (a neighbour may have left it open: then it is shut first)
+                        through[0] = true;
+                        Doings.leaf(ow, home.inner, false);
                         DevWaking.use(ow, home.inner);
                         Doings.leaf(ow, home.inner, true);
                     }
@@ -351,8 +355,12 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> {
+        // (the largest of them is left to be settled as it is in the game: by other hands, and nobody waits)
+        after(1, () -> Morning.waits = false);
+        after(124, () -> Morning.waits = true);
+        after(3, () -> {
             Morning m = m();
+            check("what it is like has been settled aside from the server's own thread", () -> m != null && !m.by.isEmpty() && !m.by.startsWith("Server thread"));
             check("the fourth morning is made ready: inside out", () -> m != null && m.state == Morning.READY && m.kind == 4 && m.scene instanceof InsideOut && m.shot.ground != null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
         });

@@ -167,12 +167,17 @@ public final class Waking {
     }
 
     private static void tick(MinecraftServer server) {
+        long t = System.nanoTime();
         Morning.tick(server);
         Coin.tick(server);
         Lucid.tick(server);
         Hindrance.tick(server);
         SecondFace.tick(server);
         WakingBook.tick(server);
+        t = (System.nanoTime() - t) / 1000L;
+        Morning.spent += t;
+        Morning.longest = Math.max(Morning.longest, t);
+        Morning.counted++;
     }
 
     /** Whether the dream of this one may know what is kept there: what stands by their bed, what they have opened with their own hands, and, where they play alone, everything. */
