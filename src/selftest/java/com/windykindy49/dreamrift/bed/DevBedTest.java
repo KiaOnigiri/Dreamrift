@@ -186,8 +186,22 @@ public final class DevBedTest {
         });
     }
 
+    /** Whether all of the room is awake: what lies in its corners is there for whoever looks for it. */
+    private static boolean stirs() {
+        BlockPos a = at(0, 0, 0), b = at(com.windykindy49.dreamrift.bed.room.Room.W, 0, com.windykindy49.dreamrift.bed.room.Room.L);
+        for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) {
+            for (int x = a.getX() >> 4; x <= b.getX() >> 4; x++) {
+                if (!rooms().shouldTickEntity(new BlockPos(x << 4, a.getY(), z << 4))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Waits till every piece of the room is there. */
     static void whole() {
+        DevBedDoor.hold(DevBedTest::stirs);
         BlockPos a = at(-2, 0, -2), b = at(com.windykindy49.dreamrift.bed.room.Room.W + 2, 0, com.windykindy49.dreamrift.bed.room.Room.L + 2);
         for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) {
             for (int x = a.getX() >> 4; x <= b.getX() >> 4; x++) {

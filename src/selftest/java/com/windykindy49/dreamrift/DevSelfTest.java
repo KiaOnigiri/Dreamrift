@@ -146,6 +146,10 @@ public final class DevSelfTest {
         return best != null ? best : com.windykindy49.dreamrift.plane.PlaneField.nearestStream(i.x(), i.z(), 60);
     }
 
+    /** What the script waits for before it goes on, or null. */
+    static java.util.function.BooleanSupplier hold;
+    private static int held, late;
+
     static void after(int ticks, Runnable run) {
         cursor += ticks;
         STEPS.add(new Step(cursor, run));
@@ -675,7 +679,7 @@ public final class DevSelfTest {
             Slumber.sand(z);
             check("sand puts a creature to sleep", z.hasStatusEffect(ModEffects.SLEEP));
             ow.getServer().getCommandManager();
-            STEPS.add(new Step(ow.getServer().getTicks() + 20, () -> {
+            STEPS.add(new Step(ow.getServer().getTicks() - late + 20, () -> {
                 check("a sleeping creature does not hunt", z.getTarget() == null && z.getVelocity().horizontalLengthSquared() < 0.0001);
                 z.damage(ow.getDamageSources().generic(), 1.0F);
                 check("hurt wakes it", !z.hasStatusEffect(ModEffects.SLEEP));
@@ -1025,7 +1029,7 @@ public final class DevSelfTest {
         if (done) {
             return;
         }
-        int t = server.getTicks();
+        int t = server.getTicks() - late;
         if (guard && p != null && !SleepManager.isAsleep(p)) {
             // the blow has landed: the test player must outlive the lesson
             guard = false;
@@ -1038,6 +1042,15 @@ public final class DevSelfTest {
             } else {
                 script(server);
             }
+        }
+        // (a step may ask that the script stand still till something has come about, however long this machine takes for it: a minute at the most)
+        if (hold != null) {
+            if (!hold.getAsBoolean() && ++held < 1200) {
+                late++;
+                return;
+            }
+            hold = null;
+            held = 0;
         }
         for (int i = 0; i < STEPS.size(); i++) {
             Step s = STEPS.get(i);

@@ -22,6 +22,11 @@ public final class DevBedDoor {
         DevSelfTest.after(ticks, run);
     }
 
+    /** The script stands still till this is so. */
+    public static void hold(java.util.function.BooleanSupplier till) {
+        DevSelfTest.hold = till;
+    }
+
     public static void check(String name, boolean ok) {
         DevSelfTest.check(name, ok);
     }
