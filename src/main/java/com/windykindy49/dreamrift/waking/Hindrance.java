@@ -122,6 +122,7 @@ public final class Hindrance {
                 vial.getNbt().putInt("Fresh", DreamVialItem.fresh(vial) - of);
                 n.putInt("tithe", n.getInt("tithe") + of);
                 take -= of;
+                WakingBook.mark(d, WakingBook.HINDERED);
             }
         }
     }
@@ -204,6 +205,7 @@ public final class Hindrance {
             return;
         }
         if (seen && t.watched > 10) {
+            WakingBook.mark(d, WakingBook.HINDERED);
             // he stands and looks back
             t.he.face(p.getEyePos(), 9.0F);
             return;
@@ -228,6 +230,7 @@ public final class Hindrance {
             Vec3d at = null;
             for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class, t.he.getBoundingBox().expand(REACH, 1.6, REACH), i -> lost(world, i, p))) {
                 if (keep(d, item.getStack())) {
+                    WakingBook.mark(d, WakingBook.HINDERED);
                     at = item.getPos();
                     item.discard();
                 }

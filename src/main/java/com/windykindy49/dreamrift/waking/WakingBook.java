@@ -25,6 +25,8 @@ import net.minecraft.text.Text;
 public final class WakingBook {
     /** The chapters of the mornings, by their number. */
     private static final String[] MORNINGS = {"", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out"};
+    /** The mark of one who has felt something of what the Double does: dreams are missing, he has been seen in the upper reaches, or has picked up what was let fall there. */
+    static final String HINDERED = "hindered";
     /** So many different oddities found are a deed. */
     static final int KEEN = 20, KEENEST = 40;
 
@@ -57,7 +59,9 @@ public final class WakingBook {
             Sonnik.learn(player, "waking_checks");
             Sonnik.learn(player, "waking_lucid");
         }
-        if (WakingData.stage(d) >= 2 || WakingData.has(d, "marks", "met")) {
+        // (the page about him is there from the first time he has been in one's way: whoever has never laid the coin is to find in the book what has become of their dreams, and
+        // what can be done about it)
+        if (WakingData.stage(d) >= 2 || WakingData.has(d, "marks", "met") || WakingData.has(d, "marks", HINDERED)) {
             Sonnik.learn(player, "waking_double");
         }
         level(player, d);

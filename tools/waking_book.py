@@ -366,7 +366,7 @@ While it lasts a stitched badge hangs over whatever settles it:
 **без тени**: [[fear_familiar|Знакомое лицо]]''')
 
 # ================================================================ the one who lives instead of you
-_wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'See through the second false morning, or meet the Double in the arena of the Eater of Dreams', 'Распознайте второе ложное утро или встретьте Двойника на арене Пожирателя снов')
+_wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'Gather 10 dreams on the plane of dreams after beating the Night Terror, then wake up', 'Соберите 10 грёз на плане снов после победы над Ночным кошмаром и проснитесь')
 mob('waking_double', '''~ Good morning. It is me. That is, it is you, but in the morning.''', '''~ Доброе утро. Это я. То есть ты, но утром.''', 36)
 tx('''## Who he is
 While you sleep somebody goes about your house. He has your face, your armour and almost your name: two letters in it have changed places. He is half a second late, and he does not blink. He wishes you no harm. He is only sure that by day it is his house.
@@ -383,7 +383,7 @@ tx('''~ ## Till we have settled it
 
 ~ **The Eater of Dreams.** When it is at half its life ([[eater]]) I step out onto the round floor in a copy of your armour, with a copy of your weapon. I strike half as hard as you, and at where you were half a second ago: do not stand still, and I miss. However many of you there are, no more than two of my kind come.
 
-All this begins once the Night Terror is beaten, even if the coin still stands on the pillow.''',
+All this begins once the Night Terror is beaten, even if the coin still stands on the pillow. It is settled in the false mornings, and nowhere else: lay the **coin on its edge** under the pillow ([[waking_coin]]).''',
    '''~ ## Пока мы не решили
 ~ **Грёзы.** Из того, что ты собрал за ночь на плане снов, я оставляю себе **десятую часть**. То, что было в фиале раньше, не трогаю.
 
@@ -391,7 +391,7 @@ All this begins once the Night Terror is beaten, even if the coin still stands o
 
 ~ **Пожиратель снов.** Когда у него остаётся половина жизни ([[eater]]), я выхожу на круглый пол в копии твоей брони и с копией твоего оружия. Бью вдвое слабее тебя и туда, где ты был полсекунды назад: не стой на месте, и я промахнусь. Сколько бы вас ни было, таких, как я, выйдет не больше двух.
 
-Всё это начинается с победы над Ночным кошмаром, даже если монета так и стоит на подушке.''')
+Всё это начинается с победы над Ночным кошмаром, даже если монета так и стоит на подушке. Решается это только в ложных утрах: положи **монету на ребре** под подушку ([[waking_coin]]).''')
 tx('''~ ## When it is settled
 ~ Then no dream will be missing, what you let fall in a dream will lie by your bed in the morning, and before the Eater I shall stand at your side. Four mornings are too few for that. I need a little more time to find out what I like, when it is not what you like.''',
    '''~ ## Когда договоримся
