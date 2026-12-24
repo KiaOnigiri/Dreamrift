@@ -4,10 +4,13 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import rgb, mix, save
 from skin import Skin, cols, cloth, fur, stone, soft, thread, plates, smoke, plain, _hash, _smooth
+from form import Form, Stuff, moved, noise3
+from tone import blend, tones, lab
 
 GOLD = cols('7a4a1e', 'b9742a', 'e8a93a', 'ffd966', 'fff6c8')
 SAND = cols('6b5a34', '8a7748', 'b8a66e', 'dccf9c', 'f4ecc9')
 K = rgb('0d0a14')
+FACES6 = ('top', 'bottom', 'right', 'front', 'left', 'back')
 MADE = {}
 
 def creature(f):
@@ -232,229 +235,358 @@ def lost_trader():
     s.save('entity/lost_trader.png')
 
 # ------------------------------------------------------------------ the dream moth
+# the fore wing and the hind wing of its right side, seen from above, the tip to the left and the fore edge upward
+MOTH_FORE = """
+..XXXX.........
+.XXXXXXXX......
+XXXXXXXXXXX....
+XXXXXXXXXXXXX..
+.XXXXXXXXXXXXX.
+.XXXXXXXXXXXXXX
+..XXXXXXXXXXXXX
+..XXXXXXXXXXXXX
+...XXXXXXXXXXXX
+....XXXXXXXXXXX
+.....XXXXXXXXXX
+.......XXXXXXXX
+"""
+MOTH_HIND = """
+....XXXXXXX
+..XXXXXXXXX
+.XXXXXXXXXX
+XXXXXXXXXXX
+XXXXXXXXXXX
+XXXXXXXXXXX
+XXXXXXXXXX.
+.XXXXXXXXX.
+.XXXXXXXX..
+..XXXXXX...
+...XXX.....
+...XX......
+"""
+
 @creature
 def dream_moth():
-    s = Skin(64, 32)
-    fuzz = cols('4a3a7a', '6d58a6', '9a84cc', 'c8b6ea', 'efe6ff')
-    ring = cols('2a1e50', '443278', '6a50a8', '9a7ed0')
-    s.box('abdomen', 0, 0, 3, 3, 8, ring, plain, seed=3)
-    for face in ('top', 'bottom'):
-        for z in range(8):
-            for x in range(3):
-                if z % 2 == 0:
-                    s.put('abdomen', face, x, z, s.shade(GOLD, 0.45 + (0.2 if face == 'top' else -0.1) + (0.1 if x == 1 else 0), x, z))
+    f = Form.read('client/model/DreamMothModel.java')
+    fuzz = Stuff(('4c3c80', '7560ae', 'a48fd2', 'cdbcec', 'ece2fb', 'fffaf2'), n=9, round=0.55, contrast=0.85, grain=(1.6, 0.12), rise=0.0, shade=0.30, lift=0.02)
+    f.lay('body$', fuzz)
+    f.lay(r'body\.1', fuzz.but(ramp=('8f7ab0', 'c3aed0', 'e8d8e2', 'fbf1e6', 'fffdf6'), n=8, grain=(1.3, 0.16), lift=0.05))         # the ruff
+    f.lay('head$', Stuff(('1c1438', '30245c', '4a3a82', '6b58a8', '9683cc'), n=8, round=0.6, grain=(2.0, 0.05), rise=0.0, shade=0.2))
+    f.lay('eye', Stuff(('0a0712', '161026', '2a2146', '4c4078'), n=5, round=0.9, grain=None, rise=0.0, shade=0.0, lift=-0.12))
+    tail = Stuff(('43347a', '6853a4', '937cc8', 'bba6e4', 'dfd0f6', 'f8f0fa'), n=9, round=0.6, grain=(1.6, 0.08), rise=0.0, shade=0.25)
+    f.lay('abdomen', tail)
+    f.paint(only=[n for n in f.geo if n in f.stuff])
+    gold = tones('7d4a14', 'b9742a', 'e8a93a', 'ffd966', 'fff2b8', n=8)
+    def rings(t):                                                                      # a thin gold ring, a dark one before it, right round the tail
+        z = int(t.lz + (0.0 if t.part == 'abdomen' else 4.0))
+        if t.face in ('front', 'back'):
+            return None
+        up = 0.5 - t.ny * 0.45 + (0.16 if t.face in ('left', 'right') and t.fy == 0 else -0.16 if t.face in ('left', 'right') and t.fy == t.fh - 1 else 0.0)
+        if z % 3 == 1:
+            return gold[max(0, min(7, int(2.0 + 3.6 * up)))]
+        if z % 3 == 0:
+            return -0.10
+    f.over(rings, ['abdomen', 'abdomen_end', 'abdomen_end.1'])
+    f.over(lambda t: gold[5] if t.face == 'back' else None, ['abdomen_end.1'])
+    for face, x, y in (('front', 0, 0), ('right', 1, 0), ('top', 0, 1)):                # the light in its eyes
+        f.put('eye_right', face, x, y, rgb('f6f0ff'))
+    # three thin legs a side, hanging: the rest of their box is clear
+    f.over(lambda t: 'clear', ['legs'])
     for face in ('right', 'left'):
-        for z in range(8):
-            zz = (7 - z) if face == 'right' else z          # the tail end is the same end on both sides
-            for y in range(3):
-                if zz % 2 == 1:
-                    s.put('abdomen', face, z, y, s.shade(GOLD, 0.5 - y * 0.15, z, y))
-    s.rect('abdomen', 'back', 0, 0, 3, 3, ring, push=-0.2)
-    s.box('thorax', 24, 0, 4, 4, 4, fuzz, fur(2, 0.14), seed=5, light=0.05)
-    s.stamp('thorax', 'top', 1, 1, 'gg\ngg', {'g': GOLD[3]})                           # a mark like a closed eye on its back
-    s.put('thorax', 'top', 1, 2, GOLD[2]); s.put('thorax', 'top', 2, 2, GOLD[2])
-    s.box('head', 42, 0, 3, 3, 2, cols('1a1236', '2e2258', '4a3a80', '6d58a6'), plain, seed=7)
-    s.stamp('head', 'front', 0, 0, 'e.e\ne.e\n.m.', {'e': rgb('0d0a14'), 'm': fuzz[3]})
-    s.put('head', 'front', 0, 0, rgb('fff6c8')); s.put('head', 'front', 2, 0, rgb('fff6c8'))
-    s.rect('head', 'right', 1, 0, 1, 2, rgb('0d0a14')); s.rect('head', 'left', 0, 0, 1, 2, rgb('0d0a14'))
-    # feelers: two small plumes
-    plume = ['.g...', 'gfg..', '.gfg.', '..gff']
-    for y, row in enumerate(plume):
+        for x in (0, 2, 4):
+            for y in range(3 if x != 2 else 2):
+                f.put('legs', face, x, y, rgb('3a2c68') if y < 1 else rgb('231a44'))
+    # feelers: a stem and the barbs of a feather on both sides of it
+    plume = """
+gg.....
+.gg.f..
+f.gg.f.
+.f.ggf.
+..f.fgg
+"""
+    fx, fy, fw, fh = f.faces('feeler_right')['front']; bx = f.faces('feeler_right')['back'][0]
+    for y, row in enumerate(plume.strip('\n').split('\n')):
         for x, ch in enumerate(row):
-            c = {'g': GOLD[3], 'f': fuzz[3]}.get(ch)
-            if c:
-                s.set(54 + x, y, c); s.set(59 + (4 - x), y, mix(c, K, 0.25))
-    # ---- wings: x runs from the tip (0) to the root, y from the hind edge (0) to the fore edge
-    def wing(u, v, mask, big):
-        h, w = len(mask), len(mask[0])
-        for side in (0, 1):                                 # the upper face, then the under one
-            for y in range(h):
-                for x in range(w):
-                    if mask[y][x] == '.':
-                        continue
-                    edge = any(not (0 <= x + dx < w and 0 <= y + dy < h) or mask[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                    out = 1.0 - x / (w - 1)                   # 0 at the root, 1 at the tip
-                    base = [rgb('2a1e50'), rgb('4a3690'), rgb('7a5cc8'), rgb('b49ae8'), rgb('e6d8ff')]
-                    v0 = 0.25 + out * 0.5 + (_hash(x, y, 31 + big) - 0.5) * 0.12 + (y / (h - 1) - 0.5) * 0.15
-                    c = s.shade(base, v0, x, y)
-                    if big:
-                        # veins from the root
-                        if (y in (2, 5, 8) and x > 3 and (x + y) % 2 == 0):
-                            c = mix(c, K, 0.35)
-                        band = abs(x - (4 + (y % 3 == 1))) < 1
-                        if band:
-                            c = mix(c, rgb('fff6c8'), 0.75)        # the pale bar across the wing
-                        ex, ey = 8, 5
-                        r = max(abs(x - ex), abs(y - ey))
-                        if (x, y) == (ex, ey):
-                            c = rgb('0d0a14')
-                        elif r == 1 and abs(x - ex) + abs(y - ey) < 2:
-                            c = GOLD[3]
-                        elif r == 1:
-                            c = GOLD[2]
-                        elif r == 2 and abs(x - ex) + abs(y - ey) < 4:
-                            c = mix(rgb('1a1236'), c, 0.25)
-                        if (x, y) == (ex - 1, ey - 1):
-                            c = rgb('ffffff')
-                    else:
-                        gold = [rgb('7a4a1e'), rgb('b9742a'), rgb('e8a93a'), rgb('ffd966')]
-                        c = mix(c, s.shade(gold, 0.3 + (1.0 - out) * 0.6, x, y), 0.55 + 0.35 * (1.0 - out))
-                        if (x, y) in ((3, 3), (4, 3), (3, 4), (2, 4)):
-                            c = rgb('fff6c8')                    # a small moon
-                        if (x, y) == (4, 4):
-                            c = rgb('2a1e50')
-                    if edge:
-                        c = mix(c, rgb('1a1236'), 0.7) if (x + y) % 3 else rgb('efe6ff')    # a dark hem with pale fringe
-                    if side == 1:
-                        c = mix(c, rgb('8a80a8'), 0.45)              # the under side is duller
-                    s.set(u + side * w + x, v + y, c)
-    upper = ['......XXXXXXXX', '....XXXXXXXXXX', '...XXXXXXXXXXX', '..XXXXXXXXXXXX', '.XXXXXXXXXXXXX', '.XXXXXXXXXXXXX', 'XXXXXXXXXXXXXX', 'XXXXXXXXXXXXXX',
-             '.XXXXXXXXXXXXX', '...XXXXXXXXXXX']
-    lower = ['...XXXX...', '.XXXXXXX..', 'XXXXXXXXX.', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX', '.XXXXXXXXX', '...XXXXXXX']
-    wing(10, 12, upper, 1)
-    wing(38, 22, lower, 0)
-    s.save('entity/dream_moth.png')
+            if ch != '.':
+                c = {'g': gold[6], 'f': gold[4]}[ch]
+                f.set(fx + x, fy + y, c); f.set(bx + fw - 1 - x, fy + y, moved(c, -0.10))
+    # ---- the wings
+    wing = tones('2a1c58', '463191', '6b50c2', '9478e0', 'bda4f4', 'e2d2ff', n=10)
+    pale = tones('b9a0e0', 'e6d6f8', 'fff8ea', n=5)
+    dark = rgb('1f1544')
+    def paint(name, art, eye):
+        rows = art.strip('\n').split('\n')
+        h, w = len(rows), len(rows[0])
+        fx, fy, fw, fh = f.faces(name)['top']; ux = f.faces(name)['bottom'][0]
+        solid = lambda x, y: 0 <= x < w and 0 <= y < h and rows[y][x] == 'X'
+        # how far each spot is from the free edge of the wing; the side by which it hangs on the body does not count
+        def rim(x, y, r):
+            return any(not solid(x + i, y + j) and x + i < w for i in range(-r, r + 1) for j in range(-r, r + 1) if abs(i) + abs(j) <= r)
+        for y in range(h):
+            for x in range(w):
+                if not solid(x, y):
+                    continue
+                out = math.hypot((w - x) / w, (y - h * 0.42) / h * 0.9)                    # 0 at the root
+                v = 0.10 + 0.66 * min(1.0, out) + (_smooth(x, y * 1.2, 5 + eye, 3.0) - 0.5) * 0.10
+                c = wing[max(0, min(9, int(v * 9 + 0.5)))]
+                ang = math.atan2(y - h * 0.40, w + 1.5 - x)                                # veins fan out from the root
+                if out < 0.95 and any(abs(ang - a) * (w - x + 1) < 0.55 for a in (-0.42, -0.05, 0.36, 0.80)):
+                    c = moved(c, -0.055)
+                if rim(x, y, 1):
+                    c = dark if (x > 1 or y > 1) else wing[1]
+                elif rim(x, y, 2) and x < w * 0.72:
+                    c = pale[3 if (x + y) % 2 else 2]                                      # inside the dark hem a pale one
+                f.set(fx + x, fy + h - 1 - y, c)
+        # on the fore wing an eye, on the hind one a moon
+        def spot(cx, cy, art, pal):
+            for j, r in enumerate(art.split('/')):
+                for i, ch in enumerate(r):
+                    if ch != '.':
+                        f.set(fx + cx + i, fy + h - 1 - (cy + j), pal[ch])
+        pal = {'d': rgb('241850'), 'g': gold[4], 'G': gold[6], 'k': rgb('0d0818'), 'w': rgb('ffffff'), 'l': gold[5]}
+        if eye:
+            spot(4, 3, '.ddd./dlGld/dGkGd/dgwgd/.ddd.', pal)
+        else:
+            spot(3, 4, '.ddd./dGldd/dGddd/dgGld/.ddd.', pal)
+        for y in range(h):                                                                  # the under side is the same, duller and warmer
+            for x in range(w):
+                c = f.px[fx + x, fy + y]
+                if c[3]:
+                    f.px[ux + x, fy + y] = blend(c, rgb('8f7aa8'), 0.42)
+    paint('upper_right', MOTH_FORE, 1); paint('lower_right', MOTH_HIND, 0)
+    f.save('entity/dream_moth.png')
 
-# ------------------------------------------------------------------ the Drowser: a small cloud of sleep with a light in it
+# ------------------------------------------------------------------ the Drowser: a small heaped cloud with a sleeping face and a light under it
 @creature
 def drowser():
-    s, glow, wake = Skin(64, 64), Skin(64, 64), Skin(64, 64)
-    cloud = cols('9a90b0', 'c4b8a8', 'e6d8b0', 'f6ecc8', 'fffdf0')
-    def puff(name, u, v, w, h, d, seed, alpha, light=0.0):
-        s.box(name, u, v, w, h, d, cloud, soft(4, 0.10), seed=seed, alpha=alpha, round=0.22, soft_edge=40, light=light + 0.14)
-    puff('root', 0, 0, 10, 8, 10, 3, 205)
-    puff('puff_left', 0, 18, 6, 5, 6, 5, 185, 0.03); puff('puff_right', 24, 18, 6, 5, 6, 7, 185, -0.02)
-    puff('puff_top', 0, 29, 6, 4, 6, 9, 190, 0.06)
-    puff('tail', 0, 40, 6, 5, 6, 11, 160, -0.05); puff('tail_tip', 24, 40, 4, 4, 4, 13, 120, -0.10)
-    core = cols('e8a93a', 'ffd966', 'fff6c8', 'ffffff')
-    s.box('light', 40, 0, 4, 4, 4, core, plain, seed=2, round=0.8, light=0.25, edges=0)
-    for y in range(64):
-        for x in range(40, 56):
-            if y < 8 and s.px[x, y][3]:
-                glow.px[x, y] = s.px[x, y]; wake.px[x, y] = s.px[x, y]
-    # its face: asleep, two closed lids the light shows through; roused, two wide eyes
-    lids = {'g': GOLD[3], 'd': GOLD[1], 'm': rgb('6f6690', 200)}
-    s.stamp('root', 'front', 0, 0, """
-..........
-..........
-..........
-.g.g..g.g.
-..g....g..
-..........
-....mm....
-..........
-""", lids)
-    for (x, y) in ((1, 3), (3, 3), (2, 4), (6, 3), (8, 3), (7, 4)):
-        glow.glow_from(s, 'root', 'front', x, y)
-    open_eyes = Skin(64, 64)
-    open_eyes.boxes = s.boxes
-    for (x, y, c) in ((1, 2, GOLD[2]), (2, 2, GOLD[2]), (3, 3, GOLD[2]), (1, 3, GOLD[4]), (2, 3, GOLD[4]), (1, 4, GOLD[3]), (2, 4, GOLD[3]),
-                      (8, 2, GOLD[2]), (7, 2, GOLD[2]), (6, 3, GOLD[2]), (8, 3, GOLD[4]), (7, 3, GOLD[4]), (8, 4, GOLD[3]), (7, 4, GOLD[3]),
-                      (4, 6, GOLD[2]), (5, 6, GOLD[2])):
-        fx, fy, fw, fh = s.faces('root')['front']
-        wake.px[fx + x, fy + y] = c
-    # wisps on its sides: a few lighter curls
-    for name in ('root', 'puff_left', 'puff_right', 'puff_top', 'tail'):
-        for face, x, y, sx in s.each(name):
-            if _smooth(sx, y * 1.5, 77, 3) > 0.74:
-                s.tone(name, face, x, y, 0.22)
-    s.save('entity/drowser.png'); glow.save('entity/drowser_glow.png'); wake.save('entity/drowser_glow_roused.png')
+    f = Form.read('client/model/DrowserModel.java')
+    glow, wake = Skin(f.w, f.h), Skin(f.w, f.h)
+    cloud = Stuff(('8c80b8', 'b0a2cc', 'd3c4d6', 'efe2d6', 'fbf3dc', 'fffcec'), n=11, round=0.55, contrast=0.72, grain=(3.0, 0.05), rise=0.26, shade=0.50, lift=0.24)
+    thick = [n for n in f.geo if n.startswith(('root', 'puff')) and not n.endswith('.1')]
+    mist = [n for n in f.geo if n.endswith('.1')]
+    f.lay([n + '$' for n in thick], cloud)
+    f.lay([n.replace('.', r'\.') + '$' for n in mist], cloud.but(alpha=84, solid=False, shade=0.0, lift=0.24, grain=(3.0, 0.03)))
+    # the drop: clear, so that the light in it is seen, and thinner the further down
+    f.lay('tail$', cloud.but(alpha=150, solid=False, lift=0.06, shade=0.25)); f.lay('tail_mid$', cloud.but(alpha=132, solid=False, lift=0.02, shade=0.0))
+    f.lay('tail_tip$', cloud.but(alpha=92, solid=False, lift=0.0, shade=0.0))
+    f.lay('light$', Stuff(('e8a93a', 'ffd966', 'fff2b8', 'ffffff'), n=6, round=0.9, lift=0.25, rise=0.0, shade=0.0, grain=None, solid=False))
+    f.paint()
+    def wisp(t):
+        """Mist has no corners: it thins out from the middle of each side of its box and is gone before the edge."""
+        a, b = (t.fx + 0.5) / t.fw * 2 - 1, (t.fy + 0.5) / t.fh * 2 - 1
+        r = (abs(a) ** 2.6 + abs(b) ** 2.6) ** (1 / 2.6) + (_smooth(t.x + t.z, t.y * 1.3, 41, 2.2) - 0.5) * 0.30
+        o = f.px[t.u, t.v]
+        return 'clear' if r > 0.97 else (o[0], o[1], o[2], 52) if r > 0.78 else None
+    f.over(wisp, mist)
+    warm = [rgb('f6c878'), rgb('ffe2a0')]
+    def lit(t):
+        """The light under it warms the foot of the cloud."""
+        d = math.sqrt((t.x * 0.8) ** 2 + (t.y - 17.6) ** 2 + (t.z * 0.7) ** 2)
+        o = f.px[t.u, t.v]
+        k = max(0.0, 1.0 - d / 6.2)
+        if t.part.endswith('.1') or k <= 0.02:
+            return None
+        k = round(k * 5) / 5
+        c = blend(o, warm[1], min(0.75, k * 0.9))
+        return (c[0], c[1], c[2], o[3])
+    f.over(lit, thick + ['tail', 'tail_mid'])
+    # its face: asleep. Two lids drawn down, a blush, a small mouth fallen open
+    lid, soft_lid, mouth, blush = rgb('4c4076'), rgb('7a6c9c'), rgb('5c4878'), rgb('f2b9ae')
+    f.stamp('root', 'front', 0, 0, """
+............
+............
+............
+.s..s..s..s.
+..dd....dd..
+bb...oo...bb
+.....tt.....
+............
+""", {'d': lid, 's': soft_lid, 'b': blush, 'o': mouth, 't': rgb('d98f97')})
+    # what shines in the dark: the light in its drop, and through the lids a little of it; roused, two wide eyes
+    def shine(t):
+        d = math.sqrt(t.x ** 2 + (t.y - 17.4) ** 2 + (t.z * 0.9) ** 2)
+        k = max(0.0, 1.0 - d / (6.2 if t.part.startswith('tail') else 4.6)) * (1.0 if t.part.startswith('tail') else 0.5)
+        k = round(k * 7) / 7
+        if k > 0:
+            glow.set(t.u, t.v, (int(236 * k), int(170 * k), int(78 * k), 255)); wake.set(t.u, t.v, (int(255 * k), int(170 * k), int(70 * k), 255))
+    f.over(shine, ['tail', 'tail_mid', 'root'])
+    for face in ('top', 'bottom', 'front', 'back', 'left', 'right'):
+        fx, fy, fw, fh = f.faces('light')[face]
+        for y in range(fh):
+            for x in range(fw):
+                glow.px[fx + x, fy + y] = rgb('ffd966'); wake.px[fx + x, fy + y] = rgb('ffe89a')
+    for g in (glow, wake):
+        g.boxes = f.boxes
+    wake.stamp('root', 'front', 0, 0, """
+............
+..gg....gg..
+.gWWg..gWWg.
+.gWWg..gWWg.
+.gkkg..gkkg.
+..gg....gg..
+............
+............
+""", {'g': rgb('b9742a'), 'W': rgb('ffd966'), 'k': rgb('201408')})
+    f.save('entity/drowser.png'); glow.save('entity/drowser_glow.png'); wake.save('entity/drowser_glow_roused.png')
 
 # ------------------------------------------------------------------ the cloud sheep
 @creature
 def cloud_sheep():
-    s = Skin(64, 64)
-    wool = cols('8a93c0', 'b4bce0', 'd8def4', 'f1f4fd', 'ffffff')
-    skin = cols('2a2848', '3d3a64', '565284', '7672a6', '9a96c4')
-    s.box('body', 0, 0, 6, 5, 9, skin, soft(3, 0.06), seed=3)                          # shorn, it is a small dusk-blue thing
-    for face, x, y, sx in s.each('body'):
-        if (sx * 3 + y) % 5 == 0:
-            s.tone('body', face, x, y, 0.18)                                           # stubble of cloud left by the shears
-    s.box('head', 0, 14, 4, 4, 4, skin, soft(3, 0.05), seed=5, light=0.04)
-    s.stamp('head', 'front', 0, 0, """
-wwww
-e..e
+    f = Form.read('client/model/CloudSheepModel.java')
+    wool = Stuff(('7d88c0', 'a7b3de', 'cbd6f0', 'e4ebfa', 'f6f9ff', 'ffffff'), n=11, round=0.55, contrast=0.68, grain=(3.4, 0.06), rise=0.22, shade=0.34, lift=0.20)
+    hide = Stuff(('201d3c', '332f58', '4a4576', '676096', '8a82b6', 'aca4d0'), n=9, round=0.45, contrast=0.8, grain=(2.5, 0.05), rise=0.12, shade=0.30, lift=-0.02)
+    f.lay(['body', 'head', 'ear', 'leg'], hide)
+    f.lay([r'head\.1'], hide.but(lift=0.22, round=0.3))
+    f.lay(['wool', 'puff', 'tail', 'fringe'], wool)
+    f.paint()
+    for name, face, x, y in (('puff_top', 'top', 5, 4), ('wool', 'top', 1, 2), ('puff_left', 'left', 5, 3), ('puff_right', 'right', 1, 2), ('puff_rump', 'back', 5, 1), ('puff_nape', 'top', 1, 1)):
+        f.put(name, face, x, y, rgb('fff0b4'))                                         # motes of dream caught in the wool
+    # shorn, there is stubble of cloud on it, left by the shears: short tufts that lie along the body
+    def tuft(t):
+        if t.part == 'body' and t.face != 'bottom' or t.part == 'head' and t.face == 'top':
+            k = _hash(int(round(t.z + 20)) // 2, int(round((t.y if t.face not in ('top',) else t.x) + 20)), 5 if t.x > 0 else 11)
+            if k > 0.80:
+                return blend(f.px[t.u, t.v], rgb('c4d0f0'), 0.46 if k > 0.90 else 0.26)
+    f.over(tuft, ['body', 'head'])
+    # the face: heavy lids over mild eyes, a pale muzzle with a pink nose
+    f.stamp('head', 'front', 0, 0, """
+......
+ll..ll
+kw..wk
+......
+......
+""", {'l': rgb('8a82b6'), 'w': rgb('f4f6ff'), 'k': rgb('0f0c1e')})
+    f.stamp('head.1', 'front', 0, 0, """
 .nn.
 .mm.
-""", {'w': wool[3], 'e': rgb('0d0a14'), 'n': skin[4], 'm': rgb('e9a0b8')})
-    s.rect('head', 'top', 0, 0, 4, 4, wool, push=0.05)
-    for face in ('right', 'left', 'back'):
-        s.rect('head', face, 0, 0, 4, 1 if face != 'back' else 2, wool)
-    s.put('head', 'right', 3, 1, rgb('0d0a14')); s.put('head', 'left', 0, 1, rgb('0d0a14'))   # the eyes sit on the corners of the face
-    s.box('ear', 16, 14, 2, 1, 2, skin, plain, seed=7, light=0.05)
-    s.rect('ear', 'bottom', 0, 0, 2, 2, rgb('e9a0b8'))
-    s.box('leg', 24, 14, 2, 3, 2, skin, plain, seed=9, light=-0.06)
-    s.band('leg', 2, 1, cols('15132a', '232044'))                                      # small hooves
-    def puff(name, u, v, w, h, d, seed, light=0.0):
-        s.box(name, u, v, w, h, d, wool, soft(3, 0.09), seed=seed, round=0.4, light=light, edges=0.6)
-        for face in list(s.faces(name)):
-            fx, fy, fw, fh = s.faces(name)[face]
-            for y in range(fh):
-                for x in range(fw):
-                    # curls: small arcs of shadow with light above them
-                    k = _smooth(x + fx, (y + fy) * 1.2, seed + 50, 2.5)
-                    if 0.48 < k < 0.56:
-                        s.tone(name, face, x, y, -0.16)
-                    elif k > 0.80:
-                        s.tone(name, face, x, y, 0.5)
-    puff('wool', 0, 32, 8, 8, 10, 11)
-    puff('puff_side', 40, 32, 3, 6, 6, 13, 0.02)
-    puff('puff_top', 38, 46, 6, 3, 6, 15, 0.06)
-    puff('tail', 0, 52, 3, 3, 3, 17, 0.03)
-    for (x, y) in ((1, 2), (5, 1), (3, 6), (6, 5)):
-        s.put('wool', 'top', x, y, rgb('fff6c8'))                                      # motes of dream caught in the wool
-    s.save('entity/cloud_sheep.png')
+""", {'n': rgb('f0a8bc'), 'm': rgb('4a4576')})
+    f.rect('ear_left', 'front', 1, 0, 2, 1, rgb('b57f9f')); f.rect('ear_left', 'front', 1, 1, 2, 1, rgb('9a6a90'))
+    f.band('leg0', 3, 1, rgb('141126'))                                                # small hooves
+    f.save('entity/cloud_sheep.png')
 
 # ------------------------------------------------------------------ the rag guardian: a doll sewn of patches
 @creature
 def rag_guardian():
-    s = Skin(32, 32)
-    sack = cols('7c6a42', '9c8856', 'baa670', 'd6c48e', 'ece0b4')
-    yarn = cols('6e2a1c', '9a4226', 'c4622e', 'e08a48')
-    s.box('head', 0, 0, 6, 6, 6, sack, thread(2, 0.05), seed=3, round=0.2)
-    # yarn hair: a mop on top that hangs down the sides and the back, and a fringe on the brow
-    s.rect('head', 'top', 0, 0, 6, 6, yarn, push=0.05)
-    for x in range(6):
-        for z in range(6):
-            if (x + z * 2) % 3 == 0:
-                s.tone('head', 'top', x, z, -0.25)
-    for face, long in (('right', (3, 2, 3, 2, 2, 1)), ('left', (1, 2, 2, 3, 2, 3)), ('back', (4, 3, 4, 4, 3, 4)), ('front', (1, 1, 2, 1, 1, 1))):
-        for x, n in enumerate(long):
-            for y in range(n):
-                s.put('head', face, x, y, s.shade(yarn, 0.75 - y * 0.14 - (0.15 if x % 2 else 0), x, y))
-    s.stamp('head', 'front', 0, 2, """
-......
-.T..r.
-p....p
-.x..x.
-..xx..
-""", {'T': rgb('2e9a92'), 'r': rgb('c8413a'), 'x': rgb('4a301b'), 'p': rgb('e0a09a')})
-    s.put('head', 'front', 1, 2, rgb('0d0a14')); s.put('head', 'front', 4, 2, rgb('0d0a14'))   # the thread each button hangs by
-    s.stamp('head', 'back', 2, 4, 'x.x', {'x': rgb('4a301b')})                         # a seam at the back of the head
-    # the body: patches of old cloth, sewn with a dark thread
-    s.box('body', 0, 12, 5, 6, 3, sack, thread(2, 0.05), seed=5)
-    vio = cols('3a2a78', '5a44a8', '8068cc'); blue = cols('24386e', '3a58a0', '5a80c8'); gold = GOLD[1:4]
-    s.rect('body', 'front', 0, 0, 2, 3, vio); s.rect('body', 'front', 3, 2, 2, 4, blue); s.rect('body', 'front', 0, 4, 2, 2, gold)
-    s.rect('body', 'back', 0, 0, 3, 3, blue); s.rect('body', 'back', 2, 3, 3, 3, vio)
-    s.rect('body', 'right', 0, 2, 3, 2, gold); s.rect('body', 'left', 0, 0, 3, 2, vio); s.rect('body', 'left', 0, 4, 3, 2, blue)
-    s.stamp('body', 'front', 2, 0, """
-x
-.
-x
-h
-x
-.
-""", {'x': rgb('2a1a10'), 'h': rgb('c8413a')})                                           # the seam down its front, and a red heart-knot
-    s.put('body', 'front', 1, 3, rgb('2a1a10')); s.put('body', 'front', 3, 1, rgb('2a1a10'))
-    s.box('arm', 16, 12, 2, 5, 2, sack, thread(2, 0.05), seed=7)
-    s.band('arm', 0, 2, vio)
-    s.band('arm', 2, 1, cols('2a1a10', '2a1a10'))
-    s.band('arm', 4, 1, sack, push=0.12)
-    s.box('leg', 24, 12, 2, 4, 2, sack, thread(2, 0.05), seed=9)
-    for y in range(4):                                                                 # striped stockings
-        s.band('leg', y, 1, [yarn[2], yarn[3]] if y % 2 == 0 else [sack[3], sack[4]])
-    s.band('leg', 3, 1, cols('2a1a10', '4a301b'))
-    s.save('entity/rag_guardian.png'); s.save('block/rag_guardian.png')
+    f = Form.read('client/render/DreamersRenderers.java', 'Doll')
+    weave = lambda t, seed: ((t.v % 2) - 0.5) * 0.045 + (noise3(t.p, 2.2, seed) - 0.5) * 0.10
+    sack = Stuff(('6a5636', '8d774c', 'b39b68', 'd2bd8a', 'e9d9b0', 'f8efd4'), n=10, round=0.5, contrast=0.8, grain=weave, rise=0.10, shade=0.34, lift=0.06)
+    strands = lambda t, seed: np_wave(t.u, t.v, t.f)
+    yarn = Stuff(('5a2016', '863420', 'b4522a', 'd9773c', 'f29f5c', 'ffcf92'), n=10, round=0.6, contrast=0.9, grain=strands, rise=0.05, shade=0.30, lift=0.02)
+    f.lay(['root', 'head$', 'arm', 'leg'], sack)
+    f.lay(['mop', 'bunch'], yarn)
+    f.lay('skirt', sack)
+    f.lay(r'head\.1', Stuff(('145a5a', '1f8a86', '3cc0b4', '8cecd8'), n=5, round=0.5, grain=None, rise=0, shade=0)); f.lay(r'head\.2', Stuff(('7a1a20', 'b8322e', 'e8604a', 'ffa884'), n=5, round=0.5, grain=None, rise=0, shade=0))
+    f.lay('bell', Stuff(('7a4a14', 'b9742a', 'e8a93a', 'ffd966', 'fff6c8'), n=8, round=0.7, contrast=1.2, grain=None, rise=0, shade=0.2))
+    f.paint()
+    dark = rgb('3a2618')
+    # the dress: patches of old cloth, each lit as the sack under it was, sewn with a pale thread
+    cloth_ = {'v': tones('33246c', '4d3a94', '6b55b6', '9480d6', n=8), 'b': tones('1f3368', '32549a', '4d7cc4', '86aee6', n=8), 'g': tones('8a5a1a', 'c0862c', 'e6b24a', 'fbdc8c', n=8),
+              'r': tones('6a1826', '9c2c34', 'cc4c46', 'f08a70', n=8)}
+    def patch(t, k, up=0.0):
+        L = lab(f.px[t.u, t.v])[0]                                                       # how light the sack is here, that light the patch is
+        r = cloth_[k]
+        return r[max(0, min(7, int((L - 0.46 + up) / 0.42 * 7 + 0.5)))]
+    def bodice(t):
+        if t.face in ('top', 'bottom'):
+            return patch(t, 'v')
+        s = t.fx + {'right': 0, 'front': 3, 'left': 8, 'back': 11}[t.face]
+        if t.fy == 0:
+            return None                                                                  # the neck of the sack shows
+        k = 'v' if s in (0, 1, 2, 3, 4) else 'b' if s in (5, 6, 7, 8) else 'v' if s in (9, 10, 11) else 'g' if s in (12, 13) else 'b'
+        if t.face == 'front' and t.fx == 2:
+            return dark if t.fy % 2 else patch(t, 'v', 0.12)                             # the lacing down its front
+        return patch(t, k)
+    f.over(bodice, ['root'])
+    hem = 'vvvbbbbgggrrrrvvvbbbbgggrrr'
+    def dress(t):
+        if t.face in ('top', 'bottom'):
+            return patch(t, 'v', -0.05 if t.face == 'bottom' else 0.0)
+        s = t.fx + {'right': 0, 'front': 5, 'left': 12, 'back': 17}[t.face]
+        k = hem[s % len(hem)]
+        if t.fy == 2 and s % 2 == 0:
+            return rgb('f4e9c8')                                                         # running stitches at the hem
+        if s and hem[s % len(hem)] != hem[(s - 1) % len(hem)] and t.fy == 1:
+            return dark
+        return patch(t, k)
+    f.over(dress, ['skirt'])
+    # sleeves, and hands tied off at the wrist; striped stockings and dark shoes
+    for name, k in (('arm_left', 'v'),):
+        f.over(lambda t: patch(t, k) if t.fy < 3 and t.face not in ('bottom',) else dark if t.fy == 3 and t.face not in ('top', 'bottom') else None, [name])
+    f.over(lambda t: (dark if t.fy == 4 else patch(t, 'r', 0.05) if t.fy % 2 == 0 else None) if t.face not in ('top', 'bottom') else dark if t.face == 'bottom' else None, ['leg_left'])
+    # the face: a stitched smile, a blush, a patch on the brow; the buttons are sewn on through two holes
+    f.stamp('head', 'front', 0, 0, """
+.......
+.......
+.......
+.......
+px...xp
+..xxx..
+.......
+""", {'x': rgb('6a3424'), 'p': rgb('e0927e')})
+    f.stamp('head', 'left', 1, 3, 'bb\nbb', {'b': cloth_['v'][5]}); f.put('head', 'left', 3, 4, rgb('f4e9c8')); f.put('head', 'left', 0, 3, rgb('f4e9c8'))
+    for n, c in (('head.1', 'b8f4e6'), ('head.2', 'ffc4a8')):                          # a glint, and the thread that holds it
+        f.put(n, 'front', 0, 0, rgb(c)); f.put(n, 'front', 1, 1, dark)
+    # strands that hang over the brow; ribbons on the bunches; the slot of the bell
+    for x, y in ((0, 2), (3, 2), (6, 2), (0, 3), (6, 3)):
+        f.put('head', 'front', x, y, yarn.ramp[4 if y == 3 else 5])
+    for face in ('right', 'left'):
+        for x, y in ((0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (1, 3), (4, 3)):
+            if not (face == 'left' and y == 3):
+                f.put('head', face, x, y, yarn.ramp[4 - y % 2 + (x % 2)])
+    f.over(lambda t: -0.09 if t.face == 'top' and t.fx in (3, 4) and t.fy > 0 else None, ['mop'])          # the parting
+    f.band('bunch_left', 1, 1, cloth_['v'][5]); f.band('bunch_left', 4, 1, yarn.ramp[3])
+    for face in ('front', 'back'):
+        f.stamp('bell', face, 0, 0, '...\nddd\n.k.', {'d': rgb('b9742a'), 'k': rgb('4a2a0c')})
+    f.save('entity/rag_guardian.png'); f.save('block/rag_guardian.png')
+
+def np_wave(u, v, face):
+    """Strands of yarn: each two texels wide, light on its back."""
+    import numpy as np
+    across = u
+    return np.where(face == 0, 0.5, 1.0) * np.where(across % 2 == 0, 0.07, -0.06) + np.where(face == 0, 0.0, 1.0) * ((v * 3 + u) % 5 == 0) * -0.05
+
+# ------------------------------------------------------------------ the raft
+@creature
+def raft():
+    """Logs of sleep wood, two poles lashed over them with golden thread, a pillow of cloud wool."""
+    f = Form.read('client/render/ToolRenderers.java', 'Raft')
+    bark = Stuff(('44386c', '62538e', '8472b2', 'a593d0', 'c5b5e6', 'e2d7f6'), n=11, round=0.75, contrast=0.9, grain=(3.0, 0.05), rise=0.0, shade=0.30, lift=0.06)
+    f.lay(['log', 'inner', 'keel'], bark)
+    f.lay('tie', Stuff(('5c4a78', '7f6ba0', 'a591c6', 'c9b8e4', 'e8dcf6'), n=8, round=0.7, grain=(2.0, 0.05), rise=0.0, shade=0.2, lift=0.08))
+    f.lay('pillow', Stuff(('8d97c8', 'b4bfe4', 'd6def5', 'eef2fc', 'ffffff'), n=9, round=0.6, contrast=0.8, grain=(2.6, 0.07), rise=0.0, shade=0.36, lift=0.14))
+    f.paint()
+    rope = tones('8a6428', 'bd9244', 'e6c477', 'f8e4ae', 'fff8dc', n=7)
+    ring = tones('8a78b8', 'a897d2', 'c8bae8', 'e4daf8', 'f6f0ff', n=6)
+    # bark: long furrows that run with the log, and rings where branches were; the ends are sawn, a golden heart in each
+    def wood(t):
+        if t.face in ('front', 'back'):
+            r = max(abs(t.fx - 1.5), abs(t.fy - 1.5))
+            return M_gold[5 if t.fx + t.fy < 3 else 4] if r < 1 else ring[1] if (t.fx in (0, 3)) and (t.fy in (0, 3)) else ring[4 if t.fy < 2 else 2 if t.fy == 3 else 3]
+        across, along = (t.fx, t.fy) if t.face in ('top', 'bottom') else (t.fy, t.fx if t.face == 'left' else t.fw - 1 - t.fx)
+        seed = {'log_right': 3, 'inner_right': 11, 'keel': 19}.get(t.part, 5)
+        knot = (along + seed) % 11
+        if knot == 0 and across in (0, 1, 2):
+            return -0.13
+        if knot == 1 and across in (0, 1, 2):
+            return 0.06
+        if _hash(across + seed, along // 5, 7) > 0.62:
+            return -0.055
+    M_gold = tones('8a5a1a', 'c98a2c', 'f0b84a', 'ffdf80', 'fff4c4', n=7)
+    f.over(wood, ['log_right', 'inner_right', 'keel'])
+    # the lashings: three turns of thread over each log
+    logs = (-9.0, -4.6, 0.0, 4.6, 9.0)
+    def lash(t):
+        for c in logs:
+            d = t.x - c
+            if abs(d) < 1.1:
+                k = 0 if d < 0 else 1
+                up = {'top': 1, 'front': 0, 'back': 0, 'bottom': -2}.get(t.face, 0)
+                return rope[max(0, min(6, 3 + up - k + (0 if t.fy == 0 else -1)))]
+    f.over(lash, 'tie')
+    f.over(lambda t: rope[3 if t.fx % 3 else 2] if t.face in ('left', 'right', 'front', 'back') and t.fy == 1 and t.part == 'pillow' else None, ['pillow'])      # piping
+    for x, y in ((2, 2), (6, 4)):
+        f.put('pillow.1', 'top', x, y, rgb('fff0b4'))
+    f.save('entity/raft.png')
 
 # ------------------------------------------------------------------ shared stuff of nightmares
 NIGHT = cols('07050c', '0f0a1a', '1a132e', '271e46', '3a2f62', '54478a')
@@ -943,201 +1075,331 @@ def dream_eater():
 
 # ------------------------------------------------------------------ the sky whale and the island on its back
 def _whale(withered):
-    import random
-    s = Skin(512, 256)
-    rnd = random.Random(323)
-    back = cols('101a44', '18265e', '22347a', '2e4596', '3e5ab0', '5674c6')
-    belly = cols('6f86c8', '8fa3dc', 'b4c3ee', 'd6defa', 'f2f5ff')
-    groove = rgb('5a6fb0')
-    if withered:
-        back = cols('0e0e18', '161824', '202334', '2c3046', '3a3e58', '4c516c')
-        belly = cols('484c64', '5e637c', '7b8098', '9aa0b6', 'b8bdd0')
-        groove = rgb('3a3e58')
-    bone = cols('6a6478', '8a8498', 'bdb6c8', 'e6e0ee')
-    def hide(name, u, v, w, h, d, seed, long_axis=False, grooves=True):
-        s.box(name, u, v, w, h, d, back, soft(9, 0.10), seed=seed, edges=0.5)
-        F = s.faces(name)
-        # the belly, and the grooves of the throat that run along it
-        fx, fy, fw, fh = F['bottom']
-        for y in range(fh):
-            for x in range(fw):
-                c = s.shade(belly, 0.45 + (_smooth(x, y, seed + 1, 8) - 0.5) * 0.3 - abs(x - (fw - 1) / 2) / fw * 0.25, x, y)
-                if grooves and x % 5 == 2:
-                    c = mix(c, groove, 0.5)
-                elif grooves and x % 5 == 3:
-                    c = mix(c, (255, 255, 255, 255), 0.12)
-                s.px[fx + x, fy + y] = c
-        for face in ('right', 'left', 'front', 'back'):
-            fx, fy, fw, fh = F[face]
-            for y in range(fh):
-                t = y / max(1, fh - 1)
-                for x in range(fw):
-                    sx = s.strip_x(name, face, x)
-                    line = 0.56 + (_smooth(sx, 0, seed + 2, 10) - 0.5) * 0.12          # where the dark of the back meets the pale of the belly
-                    if t > line + 0.04 or (t > line - 0.04 and (x + y) % 2 == 0):
-                        c = s.shade(belly, 0.62 - (t - line) * 0.9 + (_smooth(sx, y, seed + 3, 6) - 0.5) * 0.2, x, y)
-                        if grooves and t > line + 0.1 and y % 4 == 1:
-                            c = mix(c, groove, 0.45)
-                        s.px[fx + x, fy + y] = c
-                    front = x if face == 'left' else fw - 1 - x                      # how far back from the head this column is
-                    torn = _hash(y, 3, seed) * 4
-                    if withered and long_axis and face in ('left', 'right') and t > 0.22 and 37 + torn <= front <= 77 - torn:
-                        # the other face of it: behind the shoulder the hide is gone, bare ribs, and between them nothing.
-                        # the shoulder itself is whole, so the fins have a body to be set in; so is the root of the tail
-                        k = (front - 37) % 9
-                        if k < 3:
-                            s.px[fx + x, fy + y] = s.shade(bone, 0.5 + 0.3 * (k == 1) - 0.4 * t, x, y)
-                        elif t < 0.92:
-                            s.px[fx + x, fy + y] = (0, 0, 0, 0)
-    hide('body', 0, 0, 48, 22, 88, 3, long_axis=True)
-    # its back is a night sky: freckles of stars, and here and there a constellation drawn between them
-    fx, fy, fw, fh = s.faces('body')['top']
-    for z in range(fh):
-        for x in range(fw):
-            if abs(x - 23.5) < 1.2:
-                s.tone('body', 'top', x, z, 0.10 if z % 6 else -0.12)                  # the ridge of the spine
+    import numpy as np
+    f = Form.read('client/model/SkyWhaleModel.java')
+    # one ramp from the night of its back to the pale of its belly
+    hide = tones('121b4a', '1a2863', '26397f', '35509c', '4a6ab8', '6b8bd0', '94b0e4', 'bccff4', 'dfe8fc', 'f8faff', n=20) if not withered \
+        else tones('0d0d17', '171826', '232536', '31344a', '43475f', '5b6079', '787d96', '969bb2', 'b4b8ca', 'd0d3e0', n=20)
+    bone = tones('4a4458', '7a7288', 'aaa2b4', 'd4ccd8', 'f2ecf0', n=9)
+    ink = rgb('070a1c') if not withered else rgb('05050a')
+
+    def line(part, x, y, z):
+        """Where the dark of the back gives way to the pale of the belly, and where the back begins, for each spot."""
+        wave = (noise3(np.stack([np.zeros_like(z), np.sign(x) * 3.0, z], 1), 9.0, 5) - 0.5) * 4.0 + 1.4 * np.sin(z * 0.08 + 0.6)
+        if part.startswith(('head', 'eye')):
+            return 23.8 + wave * 0.25, 6.0
+        if part.startswith('jaw'):
+            return 23.2 + wave * 0.15, 6.0
+        if part.startswith('tail'):
+            return {'tail': 19.5, 'tail2': 19.0, 'tail3': 18.4}.get(part.split('.')[0], 19.0) + wave * 0.45, 9.0
+        return 21.5 + wave, 4.0
+
+    def flank(part):
+        def g(t, seed):
+            x, y, z = t.p[:, 0], t.p[:, 1], t.p[:, 2]
+            if part.startswith(('fin', 'fluke')):
+                out = np.clip(np.abs(x) / 50.0, 0, 1) if part.startswith('fin') else np.clip(np.abs(x) / 28.0, 0, 1)
+                over = 0.12 + 0.26 * out + (noise3(t.p, 5.0, 9) - 0.5) * 0.10
+                under = 0.86 - 0.22 * out + (noise3(t.p, 4.0, 11) - 0.5) * 0.10
+                v = np.where(t.f == 1, under, np.where(t.f == 0, over, over + 0.12))
+                return v - 0.52
+            at, top = line(part, x, y, z)
+            k = np.clip((y - top) / np.maximum(1.0, at - top), 0, 1)
+            half = np.maximum(8.0, np.abs(x).max())
+            v = 0.07 + 0.36 * k ** 1.25 + 0.09 * (np.abs(x) / half) ** 2 * (t.f == 0) + (noise3(t.p, 7.0, 3) - 0.5) * 0.12 + (noise3(t.p, 3.0, 4) - 0.5) * 0.05
+            d = y - at
+            pale = 0.70 + 0.22 * np.clip(d / 8.0, 0, 1) + (noise3(t.p, 6.0, 8) - 0.5) * 0.10
+            v = np.where(d > 1.2, pale, np.where(d > 0, 0.57, v))
+            return v - 0.52
+        return g
+
+    skin = Stuff(hide, round=0.35, contrast=0.14, rise=0.0, shade=0.22, lift=0.0)
+    parts = [n for n in f.geo if n.split('.')[0].split('_')[0] in ('body', 'saddle', 'rim', 'head', 'eye', 'jaw', 'tail', 'tail2', 'tail3', 'fluke', 'fin')]
+    for n in parts:
+        f.lay(n.replace('.', r'\.') + '$', skin.but(grain=flank(n), solid=not n.startswith(('eye', 'saddle', 'rim'))))
+    earth = Stuff(tones('4e4478', '6a5c9a', '8878b6', 'a797d0', 'c4b6e6', n=9) if not withered else tones('2e2a3e', '433e55', '5c566e', '77718a', '918ba2', n=9), round=0.2, contrast=0.6, grain=(4.0, 0.12), rise=0.0, shade=0.2)
+    f.lay('island', earth.but(solid=False)); f.lay('boulder', earth)          # a calf has no island, and no shade of one on its back
+    f.lay('trunk', Stuff(tones('3e3266', '5a4b86', '7c6ba8', 'a08fc8', 'c2b3e2', n=8) if not withered else bone, round=0.5, grain=(2.0, 0.06), rise=0.0, shade=0.3))
+    leaf = Stuff(('33225f', '4c358c', '6b4fb2', '8c6dd2', 'b193ee', 'd9c4ff'), n=11, round=0.7, contrast=1.0, grain=(3.2, 0.10), rise=0.0, shade=0.30, lift=0.02)
+    f.lay(['crown', 'bush'], leaf)
+    f.paint()
+
+    # ---- the grooves of the throat: from the chin back along the belly, each as long as it likes
+    def groove(t):
+        if t.face == 'back' or t.face == 'top':
+            return None
+        at = 25.0 if t.part.startswith('jaw') else 23.5
+        if t.y < at + 0.8 + (2.0 + 1.6 * math.sin(t.x * 0.35) if t.face == 'front' else 0.0):
+            return None
+        s = int(math.floor(t.x if t.face in ('bottom', 'front') else t.y + 40)) + 200
+        if t.z > 2 + _hash(s // 4, 1 if t.x > 0 else 2, 7) * 18:
+            return None
+        soft = 0.6 if t.face == 'front' else 1.0
+        return -0.105 * soft if s % 4 == 0 else 0.03 if s % 4 == 1 else None
+    f.over(groove, ['jaw', 'jaw.1', 'jaw.2', 'body', 'body.2'])
+
+    # ---- the mouth: the long lip between the head and the jaw, and the corner of it turned up toward the eye
+    def lip(t):
+        if t.part.startswith('jaw'):
+            top = {'jaw': 22.0, 'jaw.1': 23.0}.get(t.part, 23.6)
+            if t.face == 'top':
+                return ink
+            if t.face in ('left', 'right', 'front') and t.y < top + 1.0:
+                return 0.08
+        elif t.face in ('left', 'right', 'front'):
+            if t.face == 'front' and (t.part == 'head' and abs(t.x) < 23 and t.y > 21 or t.part == 'head.1' and abs(t.x) < 17 and t.y > 20.5):
+                return ink                                                             # what one sees between the lips
+            if t.y > {'head': 21.0, 'head.1': 20.6}.get(t.part, 20.2):
+                return -0.08
+    f.over(lip, ['jaw', 'jaw.1', 'jaw.2', 'head', 'head.1', 'head.2'])
+
+    # ---- its eye, in a fold of hide: small for its size, and mild
+    dim = rgb('0f1638') if not withered else rgb('0a0a12')
+    f.stamp('eye_left', 'left', 0, 0, """
+.uuuuuuu.
+uuudddduu
+.ddkkkkd.
+.dkGGkwkd
+.dkGgkkkd
+..dddddd.
+.lllllll.
+""", {'u': 0.14, 'd': dim, 'k': ink, 'G': rgb('ffe08a') if not withered else rgb('d0202e'), 'g': rgb('d99a34') if not withered else rgb('7a0f1e'),
+      'w': rgb('ffffff') if not withered else rgb('ff8a7a'), 'l': 0.22})
+
+    # ---- the blowhole on its mound
+    f.stamp('head.3', 'top', 4, 5, """
+.dd..dd.
+dkkddkkd
+dkkddkkd
+.dd..dd.
+""", {'d': -0.05, 'k': ink})
+    f.over(lambda t: 0.05 if t.face == 'top' and abs(t.x) < 1.1 and t.z < -53 else None, ['head', 'head.1', 'head.2'])                   # the ridge down its snout
+
+    # ---- freckles of stars over all its back, and between some of them the lines of constellations
+    def starry(t):
+        if t.face == 'bottom' or t.part.startswith('rim') and t.face == 'top':
+            return None
+        lo = {'head': 19.0, 'head.1': 18.0, 'head.2': 17.0, 'tail': 17.0, 'tail2': 17.0, 'tail3': 17.0}.get(t.part, 17.5)
+        if t.y > lo:
+            return None
+        h = _hash(int(math.floor(t.x)) + 300, int(math.floor(t.y)) * 97 + int(math.floor(t.z)) + 900, 17)
+        many = 0.0085 if t.face == 'top' else 0.0065
+        if h < many:
+            return rgb('fff2c0') if h < many * 0.3 else rgb('b4d0ff')
+        if h < many * 2.6:
+            return 0.07
     if not withered:
-        stars = [(rnd.randrange(3, 45), rnd.randrange(3, 85)) for _ in range(70)]
-        for group in range(5):
-            pts = [stars[group * 5 + i] for i in range(4)]
-            pts.sort(key=lambda p: p[1])
-            pts = [p for i, p in enumerate(pts) if i == 0 or math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) < 40]
-            for a, b in zip(pts, pts[1:]):
-                n = int(max(abs(a[0] - b[0]), abs(a[1] - b[1])))
+        f.over(starry, [n for n in parts if not n.startswith(('jaw', 'eye', 'fin', 'fluke', 'rim', 'tail.'))])
+        def sky(name, face, pts, links):
+            fx, fy, fw, fh = f.faces(name)[face]
+            for a, b in links:
+                (x0, y0), (x1, y1) = pts[a], pts[b]
+                n = max(abs(x1 - x0), abs(y1 - y0))
                 for i in range(1, n):
-                    if i % 2 == 0:
-                        x, z = round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n)
-                        s.tone('body', 'top', x, z, 0.16)
-        for i, (x, z) in enumerate(stars):
-            s.put('body', 'top', x, z, rgb('fff6c8') if i % 3 == 0 else rgb('a8c8ff'))
-            if i % 7 == 0:
-                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    s.tone('body', 'top', x + dx, z + dz, 0.25)                        # a few of them are bright
-    # old scars along one flank, and pale things grown on it near the head
-    for face in ('right', 'left'):
-        fw2 = 88
-        for k in range(3):
-            x0 = 20 + k * 22 + (4 if face == 'left' else 0)
-            for i in range(7):
-                if not withered:
-                    s.tone('body', face, x0 + i, 5 + (i // 3) + k % 2, 0.18)
-        for k in range(9):
-            bx = (rnd.randrange(0, 10) if face == 'left' else fw2 - 1 - rnd.randrange(0, 10)); by = rnd.randrange(8, 14)
-            if s.get('body', face, bx, by)[3]:
-                s.put('body', face, bx, by, belly[4]); s.tone('body', face, bx, by + 1, -0.2)
-    # the head
-    hide('head', 272, 60, 40, 18, 20, 5)
-    dark = rgb('0c1230') if not withered else rgb('09090f')
-    for x in range(40):                                                                # the long line of the mouth, turned up at the corners
-        y = 11 if 3 <= x <= 36 else 10
-        s.put('head', 'front', x, y, dark); s.tone('head', 'front', x, y + 1, 0.15)
-    for face in ('right', 'left'):
-        for i in range(20):
-            x = (19 - i) if face == 'right' else i                                     # i counts back from the nose
-            y = 10 - (i // 4 if i < 12 else 3 + (i - 12) // 2)
-            if i < 16:
-                s.put('head', face, x, y, dark); s.tone('head', face, x, y + 1, 0.12)  # and it runs on back along the cheek toward the eye
-        ex = 3 if face == 'right' else 16
-        s.stamp('head', face, ex - 2, 4, """
-.ddd.
-dkkkd
-dkEkd
-.lll.
-""", {'d': -0.35, 'k': rgb('07060c'), 'E': rgb('ffe08a') if not withered else rgb('b3122a'), 'l': 0.18})
-        s.put('head', face, ex - 1 if face == 'left' else ex + 1, 5, rgb('ffffff') if not withered else rgb('ff8a7a'))
-    s.stamp('head', 'top', 17, 6, """
-.dddd.
-dkkkkd
-.dddd.
-""", {'d': -0.3, 'k': dark})                                                             # the blowhole
-    for x in range(40):
-        for z in range(20):
-            if abs(x - 19.5) < 1.2:
-                s.tone('head', 'top', x, z, 0.08)
-    hide('tail', 392, 60, 28, 14, 24, 7)
-    hide('tail2', 404, 98, 16, 8, 20, 9)
-    def blade(name, u, v, w, h, d, seed, tips):
-        hide(name, u, v, w, h, d, seed, grooves=False)
-        for face in ('top', 'bottom'):
-            fx, fy, fw, fh = s.faces(name)[face]
+                    x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
+                    if i % 2 == 1 and 0 <= x < fw and 0 <= y < fh:
+                        f.px[fx + x, fy + y] = moved(f.px[fx + x, fy + y], 0.10)
+            for i, (x, y) in enumerate(pts):
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if i % 2 == 0 else ():
+                    if 0 <= x + dx < fw and 0 <= y + dy < fh:
+                        f.px[fx + x + dx, fy + y + dy] = moved(f.px[fx + x + dx, fy + y + dy], 0.13)
+                f.put(name, face, x, y, rgb('fffbe8') if i % 2 == 0 else rgb('cfe0ff'))
+        dipper = [(8, 5), (15, 3), (22, 6), (28, 4), (31, 9), (39, 10), (41, 4)]
+        chain = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)]
+        sky('body', 'left', dipper, chain); sky('body', 'right', [(49 - x, y) for x, y in dipper], chain)
+        sky('body.1', 'left', [(8, 4), (15, 7), (22, 3)], [(0, 1), (1, 2)]); sky('body.1', 'right', [(21, 4), (14, 7), (7, 3)], [(0, 1), (1, 2)])
+        sky('head', 'top', [(6, 5), (12, 9), (10, 16), (17, 19), (40, 6), (46, 12), (41, 17)], [(0, 1), (1, 2), (2, 3), (4, 5), (5, 6)])
+        sky('body', 'top', [(18, 6), (25, 12), (36, 10), (43, 18), (34, 26), (25, 23), (30, 36), (22, 44)], [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 1), (4, 6), (6, 7)])
+    # ---- what has grown on it in all its years: rings of pale shell on the chin, the brow and the fins
+    def shells(name, face, spots):
+        for x, y in spots:
+            f.stamp(name, face, x, y, '.w.\nwkw\n.s.', {'w': rgb('e8ecf8') if not withered else rgb('9a9cb0'), 'k': rgb('6a78a8') if not withered else rgb('3a3c50'), 's': -0.05})
+    shells('jaw.1', 'left', [(1, 3)]); shells('jaw.2', 'front', [(4, 2), (7, 4), (31, 3)]); shells('head.1', 'top', [(1, 3), (42, 2)]); shells('head.2', 'top', [(3, 1), (28, 2)]); shells('jaw', 'left', [(3, 4), (6, 7)]); shells('jaw', 'right', [(20, 5)])
+
+    # ---- the blades of the tail and the fins: swept back, their hind edge notched
+    def blade(name, lead, trail, notch):
+        """lead, trail: for a share of the way out (0 root, 1 tip) where the blade begins and ends, of its depth."""
+        b = f.geo[name]; w, h, d = b.size
+        for face in FACES6:
+            fx, fy, fw, fh = f.faces(name)[face]
             for y in range(fh):
                 for x in range(fw):
-                    out = tips(x, fw)                                               # 0 at the root, 1 at the tip
-                    edge_back = y / (fh - 1) if face == 'top' else 1 - y / (fh - 1)
-                    # notched along the trailing edge, and worn thin at the tips
-                    notch = int(1 + _hash(x // 3, 2, seed) * 2.5 + out * 3)
-                    row_from_back = y if face == 'top' else fh - 1 - y
-                    if row_from_back < notch and out > 0.15:
-                        s.px[fx + x, fy + y] = (0, 0, 0, 0)
-                    elif row_from_back == notch and out > 0.15:
-                        s.tone(name, face, x, y, -0.25)
-                    elif (x + y * 2) % 7 == 0:
-                        s.tone(name, face, x, y, -0.10)
-    blade('flukes', 272, 98, 52, 3, 14, 11, lambda x, w: abs(x - (w - 1) / 2) / (w / 2))
-    blade('fin', 0, 110, 26, 3, 16, 13, lambda x, w: x / (w - 1))
+                    # (across: 0 at the root; along: 0 at the fore edge)
+                    if face in ('top', 'bottom'):
+                        out, along = (x + 0.5) / w, d - 1 - y
+                    elif face == 'left':
+                        out, along = 1.0, x
+                    elif face == 'right':
+                        out, along = 0.0, d - 1 - x
+                    else:
+                        out, along = ((x + 0.5) / w if face == 'front' else 1 - (x + 0.5) / w), (0 if face == 'front' else d - 1)
+                    a, e = lead(out) * d, trail(out) * d
+                    e -= notch(out)
+                    if along + 0.5 < a or along + 0.5 > e:
+                        f.px[fx + x, fy + y] = (0, 0, 0, 0)
+                    elif face == 'top' and along + 0.5 > e - 1.2:
+                        f.px[fx + x, fy + y] = moved(f.px[fx + x, fy + y], 0.13)
+                    elif face == 'top' and along + 0.5 < a + 1.2:
+                        f.px[fx + x, fy + y] = moved(f.px[fx + x, fy + y], 0.07)
+    bite = lambda k, s: lambda o: (_hash(int(o * k), 3, s) * 2.4 if o > 0.25 else 0.0)
+    # the middle of the flukes: thick, and rounded off behind
+    f.over(lambda t: 'clear' if t.face in ('top', 'bottom') and t.lz > 9 - (abs(t.lx) / 10.0) ** 2 * 6 or t.face in ('back',) and abs(t.lx) > 3 or t.face in ('left', 'right') and t.lz > 3 else None, ['flukes'])
+    blade('fluke_left', lambda o: 0.04 + 0.52 * o ** 1.7, lambda o: 0.62 + 0.38 * min(1.0, o / 0.45) - 0.10 * max(0.0, o - 0.85) / 0.15, bite(9, 5))
+    blade('fin_left', lambda o: 0.0, lambda o: 1.0, lambda o: 0.0)
+    blade('fin_tip_left', lambda o: 0.05 + 0.34 * o ** 1.6, lambda o: 1.0 - 0.10 * o, bite(6, 9))
+    # knobs along the fore edge of the fins, as the old singers have
+    f.over(lambda t: 0.14 if t.face == 'top' and t.lz < f.geo[t.part].at[2] + 2 + 3 * max(0.0, abs(t.lx) - 6) * 0.10 and int(abs(t.x)) % 4 == 0 else None, ['fin_left'])
+
+    # ---- the folds of hide that hold the island: moss creeps over them and hangs down
+    moss = tones('4a3c98', '6450b4', '826ace', 'a288e4', 'c6b0f8', n=7) if not withered else tones('322e42', '45405a', '5a556e', '736d86', '8a849c', n=7)
+    def drape(t):
+        s = int(math.floor(t.z if abs(t.nx) > 0.5 or t.part.startswith(('rim_left', 'rim_right')) else t.x)) + 100
+        if t.part in ('rim_left', 'rim_right'):
+            if t.face == 'top':
+                return moss[3 + (_hash(s // 2, int(abs(t.x)), 5) > 0.6)] if abs(t.x) < 29.0 + (_hash(s // 2, 1, 3) > 0.45) else None
+            if abs(t.nx) > 0.5 and t.y - 2.0 < _hash(s // 2, 9, 31) ** 2 * 6.5 - 0.6:
+                return moss[max(0, 4 - int((t.y - 2.0) * 0.8))]
+        else:
+            if t.face == 'top' and abs(t.z) < 29.4 + _hash(s // 2, 4, 3) * 2:
+                return moss[3 + (_hash(s // 2, int(abs(t.z)), 5) > 0.6)]
+            if abs(t.nz) > 0.5 and t.y - 6.0 < _hash(s // 2, 9, 33) ** 2 * 4.5 - 0.4:
+                return moss[max(0, 4 - int(t.y - 6.0))]
+    f.over(drape, ['rim'])
+
     # ---- the island
-    stonec = cols('7468a0', '8f84b8', 'a79cd0', 'bdb3e2', 'd2caf0')
-    grass = cols('5a4aa8', '6f5fc0', '8f78d0', 'a894e6', 'c9b8f4')
-    wool = cols('b4bce0', 'd8def4', 'f1f4fd', 'ffffff')
-    wood = cols('5a4e80', '7d6fa8', '9a8cc0', 'b3a6d6')
-    leaf = cols('3c2a70', '5a3f9a', '7453b8', '8f6fd6', 'b196ee')
+    grass = tones('4b3e9a', '5f4fb4', '7763c8', '917bd8', 'ae98ea', 'cdbcfa', n=9) if not withered else tones('35313f', '46414f', '5a5563', '716b7a', '8b8594', n=9)
+    flag = tones('5e5488', '7a6ea6', '988cc2', 'b6aada', 'd6ccf2', n=8) if not withered else tones('3a3648', '524d62', '6c667e', '88829a', 'a29cb2', n=8)
+    wool = tones('aab4dc', 'd2daf2', 'eef2fd', 'ffffff', n=6) if not withered else tones('5e6378', '7c8198', '9aa0b6', 'b4b9cc', n=6)
+    import random
+    rnd = random.Random(323)
+    blossoms = [(rnd.randrange(-23, 23), rnd.randrange(-23, 23)) for _ in range(26)]
+    def turf(t):
+        if t.face == 'bottom':
+            return None
+        x, z = int(math.floor(t.x)), int(math.floor(t.z))
+        if t.face == 'top':
+            edge = min(28 - abs(t.x), 28 - abs(t.z), (52.5 - abs(t.x) - abs(t.z)) * 0.8)
+            rag = _smooth(x + 90, z + 90, 13, 3.0) * 3.4
+            if edge < 0.9 + rag * 0.75:                                                # a rim of cloud wool, wide here and narrow there
+                return wool[max(1, min(5, int(2.2 + _smooth(x + 40, z + 40, 7, 2.6) * 3.6)))]
+            # a path of flat stones from the bow to the stern, winding round the tree
+            way = 3.0 * math.sin(t.z * 0.10) + 0.4
+            off = abs(t.x - way)
+            if off < 3.6 + (_smooth(x, z, 19, 4.0) - 0.5) * 2.4 and abs(t.z) < 25:
+                cell_z = (z + 100) // 5; cell_x = (x + 100 + (cell_z % 2) * 3) // 6
+                gap = (z + 100) % 5 == 0 or (x + 100 + (cell_z % 2) * 3) % 6 == 0
+                if gap:
+                    return grass[2]
+                v = 3.2 + (_hash(cell_x, cell_z, 21) - 0.5) * 2.4 + (0.8 if (z + 100) % 5 == 4 else 0) - (0.8 if (z + 100) % 5 == 1 else 0)
+                return flag[max(0, min(7, int(v + 0.5)))]
+            shade = 0.0
+            for cx, cz, r in ((9, 7, 11.0), (-13, -11, 8.0), (16, -14, 7.0)):              # the shade under what grows there
+                d = math.hypot(t.x - cx, t.z - cz)
+                shade = max(shade, 1.0 - d / r)
+            v = 3.9 + (_smooth(x + 60, z + 60, 29, 6.0) - 0.5) * 4.6 + (_smooth(x + 60, z + 60, 31, 2.4) - 0.5) * 1.6 - max(0.0, shade) * 2.6
+            if _hash(x, z, 11) < 0.055 and shade <= 0:
+                v += 2.0                                                               # a blade standing up in the light
+            c = grass[max(0, min(8, int(v + 0.5)))]
+            if not withered and (x, z) in blossoms and shade < 0.5:
+                return rgb('ffe08a') if (x + z) % 3 else rgb('fff8dc')
+            return c
+        s = x if t.face in ('front', 'back') else z
+        long = 1 + int(_hash(s // 2 + 50, 3, 17) * 3.2)
+        if t.y < long:
+            return wool[max(0, 4 - int(t.y * 1.4))]
+    f.over(turf, 'island')
+    # the stone: a cap of moss on it
+    f.over(lambda t: moss[4 if _hash(t.fx, t.fy, 3) > 0.5 else 3] if (t.face == 'top' and _smooth(t.fx, t.fy, 23, 3.0) > 0.42) or (t.face in ('left', 'front', 'right', 'back') and t.fy == 0 and _hash(t.fx, 2, 23) > 0.55) else None, ['boulder'])
+    # the trunk: long furrows, and the root of it spread
+    f.over(lambda t: -0.07 if (t.fx + (1 if t.face in ('left', 'right') else 0)) % 3 == 0 and _hash(t.fx, t.fy // 5, 9) > 0.35 else None, ['trunk'])
+
+    # ---- leaves: clumps with gaps at their edges, fruit of light among them; or what is left of them
+    fruit = {}
+    def foliage(t):
+        a = min(t.fx, t.fw - 1 - t.fx, t.fy, t.fh - 1 - t.fy)
+        if withered:
+            return 'clear'
+        k = _smooth(t.x + 80, t.y * 1.1 + t.z + 160, 37, 2.6)
+        if a == 0 and k < 0.52 or a == 1 and k < 0.24 or k < 0.10:
+            return 'clear'
+        h = _hash(int(t.x * 2) + 200, int(t.y * 2) * 53 + int(t.z * 2) + 500, 41)
+        if h < 0.014 and t.face != 'bottom':
+            return rgb('fff0b0')
+        if h > 0.90:
+            return 0.07
+        if h > 0.80:
+            return -0.06
+    f.over(foliage, '(crown|bush)')
     if withered:
-        stonec = cols('44405a', '55506a', '6a6580', '807b96', '9893aa')
-        grass = cols('3c3848', '4a4658', '5d586c', '706b80', '847f94')
-        wool = cols('6a6f86', '8a8fa6', '9aa0b6', 'b0b6c8')
-    s.box('island', 272, 0, 56, 4, 56, stonec, stone(5, 0.10), seed=15)
-    fx, fy, fw, fh = s.faces('island')['top']
-    flowers = {(rnd.randrange(5, 51), rnd.randrange(5, 51)) for _ in range(18)}
-    for y in range(56):
-        for x in range(56):
-            edge = min(x, y, 55 - x, 55 - y)
-            g = _smooth(x, y, 329, 7)
-            if edge < 2 or (edge == 2 and _hash(x, y, 3) < 0.4):
-                c = s.shade(wool, 0.55 + _smooth(x, y, 7, 3) * 0.5, x, y)              # a rim of cloud wool
-            elif g > 0.40:
-                c = s.shade(grass, 0.25 + (g - 0.40) * 1.6 + (_hash(x, y, 9) - 0.5) * 0.25, x, y)
-                if _hash(x, y, 11) < 0.07:
-                    c = grass[4]                                                        # a blade standing up in the light
-                if (x, y) in flowers and not withered:
-                    c = rgb('ffe08a') if (x + y) % 2 else rgb('fff6c8')
-            else:
-                c = s.shade(stonec, 0.3 + g * 1.2, x, y)
-                if _hash(x // 3, y // 3, 13) < 0.12 and (x % 3 == 0 or y % 3 == 0):
-                    c = mix(c, K, 0.25)                                                 # cracks between slabs
-            s.px[fx + x, fy + y] = c
-    for face, x, y, sx in s.each('island'):
-        if y == 0 or (y == 1 and _hash(sx, 1, 17) < 0.55) or (y == 2 and _hash(sx, 2, 17) < 0.2):
-            s.put('island', face, x, y, s.shade(wool, 0.9 - y * 0.25, x, y))           # the wool hangs over the edge in tufts
-    s.box('trunk', 84, 110, 4, 22, 4, wood if not withered else bone, plain, seed=19)
-    for face, x, y, sx in s.each('trunk'):
-        if (sx * 3 + y // 4) % 4 == 0:
-            s.tone('trunk', face, x, y, -0.22)                                         # furrows of bark
-        if (sx, y) in ((5, 9), (6, 9), (5, 10), (12, 15)):
-            s.tone('trunk', face, x, y, -0.4)                                          # a knot
-    def crown(name, u, v, w, h, d, seed):
-        s.box(name, u, v, w, h, d, leaf, soft(4, 0.16), seed=seed, round=0.25, edges=0.4)
-        for face in list(s.faces(name)):
-            fx, fy, fw, fh = s.faces(name)[face]
-            for y in range(fh):
-                for x in range(fw):
-                    r = _hash(x + fx, y + fy, seed)
-                    if withered:
-                        twig = (x * 5 + y * 3) % 11 == 0 or (x == y and x % 2 == 0) or (x + y == fw - 1 and y % 3 == 0)
-                        s.px[fx + x, fy + y] = rgb('2a2338') if twig else (0, 0, 0, 0)
-                    elif r < 0.10 or (min(x, y, fw - 1 - x, fh - 1 - y) == 0 and r < 0.4):
-                        s.px[fx + x, fy + y] = (0, 0, 0, 0)                           # gaps, most of them at the edges
-                    elif r > 0.965:
-                        s.px[fx + x, fy + y] = rgb('ffe08a')                           # fruit of light
-                    elif r > 0.90:
-                        s.tone(name, face, x, y, 0.22)
-    crown('crown', 100, 110, 20, 14, 20, 21)
-    crown('bush', 180, 110, 12, 8, 12, 23)
-    return s
+        # bare twigs: on each side of the crown a few that fork outward from the middle of its foot
+        for name in f.names('crown') + f.names('bush'):
+            for face in FACES6:
+                fx, fy, fw, fh = f.faces(name)[face]
+                r2 = random.Random(name + face)
+                for k in range(4 if fw > 12 else 3):
+                    x, y = fw / 2 + r2.uniform(-1, 1), (fh - 1 if face not in ('top', 'bottom') else fh / 2)
+                    ang = -math.pi / 2 + (k - 1.5) * 0.62 + r2.uniform(-0.2, 0.2) if face not in ('top', 'bottom') else k * math.pi / 2 + r2.uniform(-0.5, 0.5)
+                    for step in range(int(max(fw, fh))):
+                        if 0 <= int(x) < fw and 0 <= int(y) < fh:
+                            f.px[fx + int(x), fy + int(y)] = bone[2 if step % 5 else 3] if step < 5 else rgb('4a4258') if step < 10 else rgb('38324a')
+                        if step % 4 == 3:
+                            ang += r2.uniform(-0.7, 0.7)
+                        x += math.cos(ang); y += math.sin(ang)
+
+    if withered:
+        # the other face of it: behind the shoulder the hide is gone; there are bare ribs, and between them nothing
+        def gone(t):
+            if t.face in ('left', 'right') and t.part in ('body', 'body.1'):
+                a = -17 + _hash(int(t.y) // 2, 3, 5) * 5; e = 27 - _hash(int(t.y) // 2, 4, 5) * 5
+                lo = 11.5 + _hash(int(t.z + 60) // 3, 5, 5) * 2.0; hi = 24.5 - _hash(int(t.z + 60) // 3, 6, 5) * 2.0
+                if a < t.z < e and lo < t.y < hi:
+                    k = (t.z + 60 + (t.y - 11) ** 2 * 0.018) % 8.0
+                    if k < 3.0:
+                        return bone[max(1, min(8, int(6.4 - abs(k - 1.2) * 1.8 - (t.y - 11) * 0.22)))]
+                    return 'clear'
+                if a - 1.5 < t.z < e + 1.5 and lo - 1.5 < t.y < hi + 1.5:
+                    return -0.10
+            if t.part == 'body.1' and t.face == 'front' or t.part == 'body' and t.face == 'back':
+                return 'clear' if abs(t.x) < 27.5 and 9.5 < t.y < 25 else None
+            if t.part in ('body.2',) and t.face == 'top' or t.part == 'saddle' and t.face == 'bottom':       # what one sees within
+                if abs(t.x) < 3.2 and t.part == 'saddle':
+                    return bone[4 if int(t.z + 100) % 4 else 1]
+                return rgb('0c0b14') if _smooth(t.x + 60, t.z + 60, 3, 4.0) > 0.5 else rgb('12101c')
+        f.over(gone, ['body', 'body.1', 'body.2', 'saddle'])
+        # and elsewhere the hide is cracked
+        f.over(lambda t: -0.09 if t.face != 'bottom' and abs(_smooth(t.x + t.z * 0.5 + 200, t.y * 1.5 + t.z + 200, 53, 6.0) - 0.5) < 0.022 else None, ['head', 'body', 'tail', 'tail2', 'tail3'])
+    return f
 
 @creature
 def sky_whale():
-    _whale(False).save('entity/sky_whale.png')
+    f = _whale(False)
+    f.save('entity/sky_whale.png')
     _whale(True).save('entity/sky_whale_withered.png')
+    # and its shape from far off, for the sky of a migration: the same whale from the side, its flukes raised (tex13.py gives it its light)
+    from PIL import Image
+    far = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    k, z0, y0 = 0.352, -74.5, -38.0
+    fluke = [(80, 14), (90, 10), (98, -8), (104, -10), (103, 4), (99, 14), (106, 25), (104, 29), (96, 24), (86, 21)]
+    def inside(z, y):
+        for n, q in f.geo.items():
+            if n.startswith(('fluke', 'fin_tip')):
+                continue
+            c = Form._corners(q)
+            if c[:, 2].min() <= z <= c[:, 2].max() and c[:, 1].min() <= y <= c[:, 1].max():
+                return True
+        if -34 <= z <= -14 and 26 <= y <= 26 + (14 - abs(z + 24)) * 1.1:                  # a fin that hangs down
+            return True
+        hit = False                                                                      # the raised flukes
+        for (az, ay), (bz, by) in zip(fluke, fluke[1:] + fluke[:1]):
+            if (ay > y) != (by > y) and z < (bz - az) * (y - ay) / (by - ay) + az:
+                hit = not hit
+        return hit
+    for y in range(32):
+        for x in range(64):
+            n = sum(inside(z0 + (x + i) / k, y0 + (y + j) / k) for i in (0.25, 0.75) for j in (0.25, 0.75))
+            if n:
+                far.putpixel((x, y), (255, 255, 255, 255 if n > 2 else 150 if n == 2 else 80))
+    save(far, 'environment/far_whale.png')
 
 # ------------------------------------------------------------------ those built on the frame of a person
 PERSON = {'head': (0, 0, 8, 8, 8), 'hat': (32, 0, 8, 8, 8), 'right_leg': (0, 16, 4, 12, 4), 'body': (16, 16, 8, 12, 4), 'right_arm': (40, 16, 4, 12, 4),

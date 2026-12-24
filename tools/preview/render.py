@@ -51,10 +51,21 @@ def draw(qs, textures, yaw=-35.0, pitch=18.0, px=6, size=None, centre=None, bg=(
     col = np.zeros((H, W, 4), dtype=np.float64); col[:, :] = np.array(bg) / 255.0
     zb = np.full((H, W), 1e9)
     lightdir = np.array([-0.35, 0.8, -0.5]); lightdir /= np.linalg.norm(lightdir)
+    # the skin first, what is solid in it before what is clear, and the clear from the far to the near, as the game sorts it (both hide what is drawn later behind
+    # them); then the layers that shine,
+    # whose light is added to what lies under them
+    jobs = []
     for ti, (tex, bright) in enumerate(textures):
         t = np.asarray(tex.convert('RGBA'), dtype=np.float64) / 255.0
+        if bright:
+            jobs.append((t, pts, 'glow'))
+            continue
+        jobs.append((t, pts, 'solid'))
+        if ((t[..., 3] > 0.1) & (t[..., 3] < 0.97)).any():
+            jobs.append((t, sorted(pts, key=lambda q: -q[0][:, 2].mean()), 'clear'))
+    for t, some, how in jobs:
         th, tw = t.shape[:2]
-        for p, uv in pts:
+        for p, uv in some:
             s = np.empty((4, 2))
             s[:, 0] = (centre[0] - p[:, 0]) * px + W / 2              # (looking along z with y up, x runs to the left)
             s[:, 1] = -(p[:, 1] - centre[1]) * px + H / 2
@@ -78,21 +89,23 @@ def draw(qs, textures, yaw=-35.0, pitch=18.0, px=6, size=None, centre=None, bg=(
             c = t[vi, ui]
             n = np.cross(p[1] - p[0], p[3] - p[0]); nn = np.linalg.norm(n)
             shade = 1.0
-            if light and not bright and nn > 1e-9:
+            if light and how != 'glow' and nn > 1e-9:
                 n = n / nn
                 if n[2] > 0:
                     n = -n
                 shade = 0.62 + 0.38 * max(0.0, float(n @ lightdir)) + 0.12 * max(0.0, float(n[1]))
                 shade = min(1.0, shade)
             sub_z = zb[y0:y1, x0:x1]; sub_c = col[y0:y1, x0:x1]
-            ok = inside & (c[..., 3] > 0.1) & (z < sub_z + (1e-3 if ti else -1e-6))
             al = c[..., 3:4]
-            new = sub_c.copy()
-            new[..., :3] = sub_c[..., :3] * (1 - al) + c[..., :3] * shade * al
-            new[..., 3] = 1.0
+            if how == 'glow':
+                ok = inside & (z < sub_z + 1e-3)
+                sub_c[ok] = np.concatenate([np.minimum(1.0, sub_c[..., :3] + c[..., :3]), np.ones_like(al)], -1)[ok]
+                continue
+            clear = (c[..., 3] <= 0.97)
+            ok = inside & (c[..., 3] > 0.1) & (z < sub_z - 1e-6) & (clear if how == 'clear' else ~clear)
+            new = np.concatenate([sub_c[..., :3] * (1 - al) + c[..., :3] * shade * al, np.ones_like(al)], -1)
             sub_c[ok] = new[ok]
-            solid = ok & (c[..., 3] > 0.6)
-            sub_z[solid] = z[solid]
+            sub_z[ok] = z[ok]
     return Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8), 'RGBA')
 
 def turnaround(model_json, textures, pose=None, px=6, views=((-35, 18), (145, 18)), bg=(46, 42, 66, 255)):

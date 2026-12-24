@@ -687,45 +687,6 @@ MADE['entity/chalk_mark'] = lambda: chalk('entity/chalk_mark')
 MADE['entity/chalk_note'] = lambda: chalk('entity/chalk_note')
 
 
-@made('entity/raft')
-def raft():
-    """Logs of sleep wood tied with moonlight thread."""
-    s = Skin(128, 64)
-    bark = B['planks']
-    ends = tones('8a7dba', 'a093cc', 'b8aede', 'd0c7ec', 'e6e0f6', n=6)
-
-    def log(name, u, v, long, seed):
-        s.boxes[name] = (u, v, 4, 4, long, bark, None, seed, 0.0, 1.0, 0.0, False, 255, 0.0, 0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    if face in ('front', 'back'):
-                        r = math.hypot(x - 1.5, y - 1.5)
-                        c = B['gold'][6 if x + y < 3 else 4] if r < 0.8 else ends[4 if x + y < 3 else 2] if r < 1.7 else bark[1]
-                    else:
-                        across, along = (x, y) if face in ('top', 'bottom') else (y, x)
-                        t = {'top': (3.6, 4.8, 4.4, 3.0), 'bottom': (1.0, 1.6, 1.4, 0.8)}.get(face, (3.8, 3.2, 2.2, 1.0))[across]
-                        t += (nz(across + seed, along, seed, 2, 4, 32, 32) - 0.5) * 2.2
-                        if (along + seed) % 9 == 4 and across != 1:
-                            t = 0.4                                            # rings where branches were
-                        elif (along + seed) % 9 == 5 and across != 1:
-                            t += 0.9
-                        c = bark[max(0, min(6, int(t + 0.5)))]
-                    s.set(fx + x, fy + y, c)
-    log('a', 0, 0, 26, 353)
-    log('b', 0, 30, 24, 359)
-    w = M['wax']
-    for name, v in (('t', 0), ('u', 4)):
-        s.boxes[name] = (60, v, 23, 1, 3, w, None, 1, 0.0, 1.0, 0.0, False, 255, 0.0, 0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    k = (x + y) % 4                                            # a rope: strands on the slant
-                    t = (8, 7, 5, 4)[k] - (2 if face in ('back', 'front', 'left', 'right') else 4 if face == 'bottom' else 0) - (1 if y == 2 else 0)
-                    s.set(fx + x, fy + y, w[max(1, min(8, t))])
-    return s.img
-
-
 @made('entity/rift_threads')
 def rift_threads():
     a = old('entity/rift_threads')

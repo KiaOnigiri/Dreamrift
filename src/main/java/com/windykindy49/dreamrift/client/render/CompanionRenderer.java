@@ -114,7 +114,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
         }
         matrices.pop();
         if (entity.isCollared()) {
-            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.42F, 0.3F} : new float[]{0.5F, 0.2F};
+            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.36F, 0.54F} : new float[]{0.5F, 0.2F};
             this.ring(entity, matrices, vertexConsumers, at[0], at[1], age);
         }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
