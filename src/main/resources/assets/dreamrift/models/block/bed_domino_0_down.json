@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "f": "dreamrift:block/bed_domino_0",
+    "s": "dreamrift:block/bed_domino",
+    "particle": "dreamrift:block/bed_domino"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

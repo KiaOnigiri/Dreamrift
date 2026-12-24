@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "dreamrift:block/bed_shade"
+    },
+    "lit=true": {
+      "model": "dreamrift:block/bed_shade_lit"
+    }
+  }
+}

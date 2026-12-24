@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "kind=corridor": {
+      "model": "dreamrift:block/bed_glow_corridor"
+    },
+    "kind=bulb": {
+      "model": "dreamrift:block/bed_glow_bulb"
+    },
+    "kind=moon": {
+      "model": "dreamrift:block/bed_glow_moon"
+    },
+    "kind=window": {
+      "model": "dreamrift:block/bed_glow_window"
+    }
+  }
+}

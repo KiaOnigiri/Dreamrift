@@ -260,6 +260,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data8.py'), 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data10.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data11.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data12.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
 w(f'{A}/sounds.json', {k: {'subtitle': f'subtitles.{M}.{k}', 'sounds': [{'name': f'{M}:{f}', 'stream': True} if stream else f'{M}:{f}' for f in files]} for k, (files, stream) in SOUNDS.items()})
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound_files.txt'), 'w') as f:
     f.write('\n'.join(sorted({x for files, _ in SOUNDS.values() for x in files})) + '\n')

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "print=white": {
+      "model": "dreamrift:block/bed_sheet_white"
+    },
+    "print=fold": {
+      "model": "dreamrift:block/bed_sheet_fold"
+    },
+    "print=red": {
+      "model": "dreamrift:block/bed_sheet_red"
+    },
+    "print=house0": {
+      "model": "dreamrift:block/bed_sheet_house0"
+    },
+    "print=house1": {
+      "model": "dreamrift:block/bed_sheet_house1"
+    },
+    "print=house2": {
+      "model": "dreamrift:block/bed_sheet_house2"
+    },
+    "print=house3": {
+      "model": "dreamrift:block/bed_sheet_house3"
+    },
+    "print=house4": {
+      "model": "dreamrift:block/bed_sheet_house4"
+    },
+    "print=house5": {
+      "model": "dreamrift:block/bed_sheet_house5"
+    },
+    "print=house6": {
+      "model": "dreamrift:block/bed_sheet_house6"
+    },
+    "print=house7": {
+      "model": "dreamrift:block/bed_sheet_house7"
+    },
+    "print=house8": {
+      "model": "dreamrift:block/bed_sheet_house8"
+    }
+  }
+}

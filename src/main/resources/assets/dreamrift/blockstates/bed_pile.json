@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "color=burgundy,lit=false,part=low": {
+      "model": "dreamrift:block/bed_pile_burgundy_low"
+    },
+    "color=burgundy,lit=false,part=mid": {
+      "model": "dreamrift:block/bed_pile_burgundy_mid"
+    },
+    "color=burgundy,lit=false,part=top": {
+      "model": "dreamrift:block/bed_pile_burgundy_top"
+    },
+    "color=burgundy,lit=true,part=low": {
+      "model": "dreamrift:block/bed_pile_burgundy_low_lit"
+    },
+    "color=burgundy,lit=true,part=mid": {
+      "model": "dreamrift:block/bed_pile_burgundy_mid_lit"
+    },
+    "color=burgundy,lit=true,part=top": {
+      "model": "dreamrift:block/bed_pile_burgundy_top_lit"
+    },
+    "color=cream,lit=false,part=low": {
+      "model": "dreamrift:block/bed_pile_cream_low"
+    },
+    "color=cream,lit=false,part=mid": {
+      "model": "dreamrift:block/bed_pile_cream_mid"
+    },
+    "color=cream,lit=false,part=top": {
+      "model": "dreamrift:block/bed_pile_cream_top"
+    },
+    "color=cream,lit=true,part=low": {
+      "model": "dreamrift:block/bed_pile_cream_low_lit"
+    },
+    "color=cream,lit=true,part=mid": {
+      "model": "dreamrift:block/bed_pile_cream_mid_lit"
+    },
+    "color=cream,lit=true,part=top": {
+      "model": "dreamrift:block/bed_pile_cream_top_lit"
+    },
+    "color=navy,lit=false,part=low": {
+      "model": "dreamrift:block/bed_pile_navy_low"
+    },
+    "color=navy,lit=false,part=mid": {
+      "model": "dreamrift:block/bed_pile_navy_mid"
+    },
+    "color=navy,lit=false,part=top": {
+      "model": "dreamrift:block/bed_pile_navy_top"
+    },
+    "color=navy,lit=true,part=low": {
+      "model": "dreamrift:block/bed_pile_navy_low_lit"
+    },
+    "color=navy,lit=true,part=mid": {
+      "model": "dreamrift:block/bed_pile_navy_mid_lit"
+    },
+    "color=navy,lit=true,part=top": {
+      "model": "dreamrift:block/bed_pile_navy_top_lit"
+    },
+    "color=gold,lit=false,part=low": {
+      "model": "dreamrift:block/bed_pile_gold_low"
+    },
+    "color=gold,lit=false,part=mid": {
+      "model": "dreamrift:block/bed_pile_gold_mid"
+    },
+    "color=gold,lit=false,part=top": {
+      "model": "dreamrift:block/bed_pile_gold_top"
+    },
+    "color=gold,lit=true,part=low": {
+      "model": "dreamrift:block/bed_pile_gold_low_lit"
+    },
+    "color=gold,lit=true,part=mid": {
+      "model": "dreamrift:block/bed_pile_gold_mid_lit"
+    },
+    "color=gold,lit=true,part=top": {
+      "model": "dreamrift:block/bed_pile_gold_top_lit"
+    },
+    "color=teal,lit=false,part=low": {
+      "model": "dreamrift:block/bed_pile_teal_low"
+    },
+    "color=teal,lit=false,part=mid": {
+      "model": "dreamrift:block/bed_pile_teal_mid"
+    },
+    "color=teal,lit=false,part=top": {
+      "model": "dreamrift:block/bed_pile_teal_top"
+    },
+    "color=teal,lit=true,part=low": {
+      "model": "dreamrift:block/bed_pile_teal_low_lit"
+    },
+    "color=teal,lit=true,part=mid": {
+      "model": "dreamrift:block/bed_pile_teal_mid_lit"
+    },
+    "color=teal,lit=true,part=top": {
+      "model": "dreamrift:block/bed_pile_teal_top_lit"
+    }
+  }
+}

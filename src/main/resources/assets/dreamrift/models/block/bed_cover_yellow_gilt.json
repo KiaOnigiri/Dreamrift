@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/bed_cover_yellow_gilt"
+  }
+}
