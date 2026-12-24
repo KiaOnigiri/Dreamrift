@@ -1433,6 +1433,29 @@
       "dreamrift:sandman_no2"
     ]
   },
+  "entity.lost_trader.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.lost_trader.ambient",
+    "sounds": [
+      "dreamrift:trader_ambient1",
+      "dreamrift:trader_ambient2",
+      "dreamrift:trader_ambient3",
+      "dreamrift:trader_ambient4"
+    ]
+  },
+  "entity.lost_trader.yes": {
+    "subtitle": "subtitles.dreamrift.entity.lost_trader.yes",
+    "sounds": [
+      "dreamrift:trader_yes1",
+      "dreamrift:trader_yes2"
+    ]
+  },
+  "entity.lost_trader.no": {
+    "subtitle": "subtitles.dreamrift.entity.lost_trader.no",
+    "sounds": [
+      "dreamrift:trader_no1",
+      "dreamrift:trader_no2"
+    ]
+  },
   "entity.sandman.hurt": {
     "subtitle": "subtitles.dreamrift.entity.sandman.hurt",
     "sounds": [
@@ -1590,7 +1613,8 @@
       "dreamrift:raft_dip1",
       "dreamrift:raft_dip2",
       "dreamrift:raft_dip3",
-      "dreamrift:raft_dip4"
+      "dreamrift:raft_dip4",
+      "dreamrift:raft_dip5"
     ]
   },
   "entity.nightmare.step": {

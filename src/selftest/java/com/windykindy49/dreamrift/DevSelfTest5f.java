@@ -850,7 +850,8 @@ final class DevSelfTest5f {
                 return;
             }
             List<SkyWhaleEntity> whales = plane.getEntitiesByClass(SkyWhaleEntity.class, new Box(outside).expand(260.0, 60.0, 260.0), e -> e.isAlive());
-            whale = whales.isEmpty() ? null : whales.get(0);
+            // (a whale of the next part of the plane, one that comes every night, may be passing within sight of the place as well)
+            whale = whales.stream().filter(e -> e.migrant).findFirst().orElse(whales.isEmpty() ? null : whales.get(0));
             Dreamrift.LOG.info("SELFTEST note: migration " + Nights.is(server, Nights.MIGRATION) + ", whales by " + outside + ": " + whales.size() + (whale == null ? "" : ", migrant " + whale.migrant + ", garden " + whale.garden()
                 + ", at " + whale.getBlockPos()) + ", the dreamer at " + p.getBlockPos() + " in " + p.getWorld().getRegistryKey().getValue() + ", asleep " + com.windykindy49.dreamrift.core.SleepManager.isAsleep(p));
             check("on the night of a migration a whale comes through here too, with a garden on its back", Nights.is(server, Nights.MIGRATION) && whale != null && whale.migrant

@@ -61,6 +61,27 @@ installed, the mask and the Dreamer's Amulet in its slots are seen on the player
 - **The rest.** Signs of effects, motes, the rift, the moon and the islands of the far sky, cloaks and boots as they are worn, the pages
   and the cover of the book, the arrows of the stations, the picture of the mod.
 
+**Everything that is heard is made anew**: some eight hundred sounds, an hour in all, in place of the five hundred short ones of before. None is taken from the game.
+
+- **Every place has an air of its own.** One's own dream, a dream in a storm, a dream within a dream, a nightmare, the Black Crypt, the plane by day, in a
+  storm and in its upper reaches, the Source, the nest and the inside of the Eater. On the plane every kind of island is heard from the stream before it is
+  seen: a grove rustles, a reading room turns its pages, a fair can be found by its music.
+- **Dreams answer.** In a dream, in the crypt, in a ruin a sound has an echo, each place its own; on the plane whatever is of the waking world comes dull, as
+  through water.
+- **The heart is heard near a nightmare**, the faster the nearer it is. Now and then something is heard far off that is not there.
+- **Music of the mod's own**: for one's dream, a nightmare, the crypt, the plane, its upper reaches, the Source, the fair, the nest, the island of the First
+  Dreamer, and for the fights with the Night Terror and the Dream Eater. It all grows out of one lullaby. When the lullaby in your dream is out of tune,
+  somebody is standing by your body.
+- **Every creature has a voice, steps, a cry and an end of its own**, and those who speak do speak, in a language that is no language: the Sandman, the
+  passers-by, the lost, the First Dreamer. Before, some of them had the voices of the game's own creatures.
+- **What things are made of is heard**: dreamstone, sleep wood, cloud, light, crystal, woven cloth, the walls of the nest, bone, leaves, brass and ash each
+  break, are laid, are walked on and are struck in their own way.
+- Things and stations: the forge breathes, the wheel goes round, the shuttle of the loom flies, an alarm clock ticks, a music box is wound up and runs down.
+- Of many blocks that fall at once in the nest one in eight is heard and not every one.
+- All of it has subtitles. How loud it is goes by the game's sliders ("Ambient/Environment", "Music" and the rest); the echo, the music, what is heard far off
+  and the heart can each be turned off in `config/dreamrift-sound.json`. With Sound Physics installed the mod leaves the echo to it.
+- A new chapter of the book, open from the first: **What the ear tells**.
+
 **What a thing is for and where it comes from is said in the book**, and no longer under its name: 95 short notes stand at the end of the chapters
 the things belong to. Under a name there is left only what is that thing's own: whose letter it is, how many dreams are in a vial, what a needle still wants.
 
