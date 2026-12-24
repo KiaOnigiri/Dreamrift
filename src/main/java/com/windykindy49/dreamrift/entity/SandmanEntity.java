@@ -218,7 +218,7 @@ public class SandmanEntity extends MerchantEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.hasCustomer() ? null : ModSounds.SANDMAN_AMBIENT;
+        return this.hasCustomer() ? null : this.tradesLost() ? ModSounds.TRADER_AMBIENT : ModSounds.SANDMAN_AMBIENT;
     }
 
     @Override
@@ -233,12 +233,12 @@ public class SandmanEntity extends MerchantEntity {
 
     @Override
     protected SoundEvent getTradingSound(boolean sold) {
-        return sold ? ModSounds.SANDMAN_YES : ModSounds.SANDMAN_NO;
+        return this.tradesLost() ? sold ? ModSounds.TRADER_YES : ModSounds.TRADER_NO : sold ? ModSounds.SANDMAN_YES : ModSounds.SANDMAN_NO;
     }
 
     @Override
     public SoundEvent getYesSound() {
-        return ModSounds.SANDMAN_YES;
+        return this.tradesLost() ? ModSounds.TRADER_YES : ModSounds.SANDMAN_YES;
     }
 
     @Override

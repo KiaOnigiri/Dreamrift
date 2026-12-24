@@ -689,6 +689,14 @@ terror_veil1
 terror_veil2
 thread_tie1
 thread_tie2
+trader_ambient1
+trader_ambient2
+trader_ambient3
+trader_ambient4
+trader_no1
+trader_no2
+trader_yes1
+trader_yes2
 twin_close1
 twin_close2
 twin_open1

@@ -22,6 +22,7 @@ _T = [
     # ---- sleep and dreams
     ('first_dream', 'sleep', mc('red_bed'), ('Fall asleep in a bed that has a headboard at its head', 'Усни в кровати, у которой стоит изголовье'), None, [], False),
     ('dreams', 'sleep', 'dream', _hold('a dream', 'грёзу'), None, ['dream'], False),
+    ('hearing', 'sleep', mc('goat_horn'), ('', ''), ('What the ear tells', 'Что слышно'), [], True),
     ('vial', 'sleep', 'dream_vial', _hold('a vial of dreams', 'фиал грёз'), None, ['dream_vial'], False),
     ('body', 'sleep', mc('armor_stand'), ('Be woken by a blow on your sleeping body', 'Проснись от удара по своему спящему телу'), None, [], False),
     ('time', 'sleep', mc('clock'), ('Wake from a dream', 'Проснись после сна'), None, [], False),
