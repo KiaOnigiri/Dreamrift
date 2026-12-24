@@ -9,7 +9,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex8 '                                          # creatures, lit (skin.py)
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '
-          'bed_tex bed_tex2 bed_mobs').split()                     # items, blocks, all that is small or far (tone.py, stuff.py)
+          'bed_tex bed_tex2 bed_tex3 bed_mobs').split()                     # items, blocks, all that is small or far (tone.py, stuff.py)
 
 if __name__ == '__main__':
     t = time.time()

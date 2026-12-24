@@ -18,6 +18,9 @@ public final class DevClientShots {
             DevViewers.init();
             return;
         }
+        if ("bed".equals(System.getProperty("dreamrift.selftest"))) {
+            DevBedClient.init();
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null || client.player == null) {
                 // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does
@@ -114,7 +117,7 @@ public final class DevClientShots {
                 }
             }
             ticks++;
-            if (ticks % 60 == 0) {
+            if (ticks % 60 == 0 && !"bed".equals(System.getProperty("dreamrift.selftest"))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d.png", shot++), client.getFramebuffer(), text -> { });

@@ -200,7 +200,7 @@ public final class Foes {
         }
     }
 
-    void clear() {
+    public void clear() {
         for (Entity e : this.here) {
             e.discard();
         }

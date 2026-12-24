@@ -135,6 +135,16 @@ public final class Room {
         return state.contains("lit=");
     }
 
+    /** How high the quilt lies over the mattress here, and what the patch is made of: for the one who draws it rising and falling with the breath. */
+    public static double quilt(double x, double z) {
+        return Painter.quiltAt(x, z);
+    }
+
+    public static String patch(int x, int z) {
+        String p = Painter.patch(x, z);
+        return p.equals("cream") ? "white" : p;
+    }
+
     /** Draws the room, piece by piece, from the walls inward. */
     private static final class Painter {
         private final Sheet s;

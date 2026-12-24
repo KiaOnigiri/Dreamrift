@@ -155,6 +155,7 @@ public final class DreamriftClient implements ClientModInitializer {
         ModelPredicateProviderRegistry.register(ModItems.DREAM_VIAL, Dreamrift.id("fill"),
             (stack, world, entity, seed) -> (float)DreamVialItem.dreams(stack) / DreamVialItem.CAPACITY);
 
+        com.windykindy49.dreamrift.bed.client.BedClient.init();
         ClientDream.init();
         DreamSky.init();
         Hud.init();

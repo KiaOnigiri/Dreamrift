@@ -80,6 +80,7 @@ public final class BedNet {
         buf.writeFloat(run.fear());
         buf.writeVarInt(run.child.lullaby());
         buf.writeByte(net.minecraft.util.math.MathHelper.clamp((int)(player.getServer().getOverworld().getLunarTime() / 24000L % 8L), 0, 7));
+        buf.writeFloat(run.child.breathing());
         send(player, NIGHT, buf);
     }
 }

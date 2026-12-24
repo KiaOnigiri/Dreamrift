@@ -31,7 +31,11 @@
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",
-    "client.WorldWarningMixin"
+    "client.WorldWarningMixin",
+    "bed.client.LightmapMixin",
+    "bed.client.ShadeMixin",
+    "bed.client.VeilMixin",
+    "bed.client.SightMixin"
   ],
   "injectors": {
     "defaultRequire": 1

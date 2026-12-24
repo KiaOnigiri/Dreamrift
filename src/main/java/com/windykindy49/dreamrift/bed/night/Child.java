@@ -141,6 +141,11 @@ public final class Child {
         this.run.record().putFloat("worst", this.worst);
     }
 
+    /** How far through a breath the child is, 0 to 1: in till somewhat before the middle, then out. */
+    public float breathing() {
+        return Math.min(1.0F, this.breath / Math.max(1.0F, 88.0F - 46.0F * this.run.fear() / 100.0F));
+    }
+
     /** The breath that goes through the room, the later in fear the shorter; and what is to be heard from outside: a board, a car. */
     void always() {
         ServerWorld world = this.run.world();

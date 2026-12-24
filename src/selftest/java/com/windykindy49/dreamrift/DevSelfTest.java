@@ -284,6 +284,10 @@ public final class DevSelfTest {
             DevTextures.init();
             return;
         }
+        if ("bed".equals(System.getProperty("dreamrift.selftest"))) {
+            DevBedShots.init();
+            return;
+        }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
             // (the mods that show recipes are looked at on the client: DevViewers)
             return;
