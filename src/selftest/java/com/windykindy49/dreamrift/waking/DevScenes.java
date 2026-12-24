@@ -332,6 +332,11 @@ final class DevScenes {
             Morning m = m();
             InsideOut o = (InsideOut)m.scene;
             note("inside out: floor " + o.floorAt() + ", halls to each side " + o.reaches() + ", the house by " + o.houseBy() + " its door before " + o.before() + ", steps " + o.stepsFrom(home.head) + ", canvases " + o.canvases());
+            try {
+                net.minecraft.nbt.NbtIo.writeCompressed(o.told(m), new java.io.File("canvas.nbt"));
+            } catch (java.io.IOException e) {
+                note("the paintings cannot be kept: " + e);
+            }
             BlockPos bed = m.shot.dreamt(home.head);
             check("over the bed there is sky", () -> ww().isSkyVisible(bed.up()) && ww().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, bed.getX(), bed.getZ() + 2) <= bed.getY() + 2);
             check("and grass on the floor, and the chest stands in it with what is in it", () -> ww().getBlockState(m.shot.dreamt(home.foot).add(1, -1, 1)).isOf(Blocks.GRASS_BLOCK) && ww().getBlockEntity(m.shot.dreamt(home.chest)) instanceof ChestBlockEntity c && c.count(Items.BREAD) == 12);

@@ -62,6 +62,8 @@ import net.minecraft.world.chunk.PalettedContainer;
 final class InsideOut extends Scene implements HomeShot.Ground {
     /** One hall is so wide, wall to wall; and so high, unless it holds the house. */
     static final int WIDE = 16, HIGH = 7;
+    /** And so high close about the rooms. */
+    private static final int LOW = 5;
     /** The gap between two halls: from here to here along the wall, and so high. */
     private static final int GAP = 5, GAP_TO = 10, GAP_HIGH = 5;
     static final int SHELVES = 0, GALLERY = 1, BEDS = 2, TABLES = 3, STORES = 4, RAIN = 5, DOORS = 6;
@@ -205,6 +207,9 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         if (this.next.get(key(cx, cz)) == way || this.next.get(key(px, pz)) == way.getOpposite()) {
             return true;
         }
+        if (this.out != null && (this.out.out().getAxis() == Direction.Axis.X ? alongX && cz == 0 : !alongX && cx == 0)) {
+            return true;
+        }
         return hash(this.seed, cx, cz, alongX ? 2 : 3) % 4 != 0;
     }
 
@@ -222,6 +227,14 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         BlockPos lo = housed ? h.low : h.bed.add(-3, 0, -3), hi = housed ? h.high : h.bed.add(3, 2, 3);
         this.ox = (lo.getX() + hi.getX()) / 2 - WIDE / 2;
         this.oz = (lo.getZ() + hi.getZ()) / 2 - WIDE / 2;
+        if (this.out != null) {
+            // whoever opens the door looks through one gap after another as far as there are any
+            if (this.out.out().getAxis() == Direction.Axis.Z) {
+                this.ox = this.out.at().getX() - 8;
+            } else {
+                this.oz = this.out.at().getZ() - 8;
+            }
+        }
         this.reach = Math.max(1, (this.shot.radius * 16 - 8) / WIDE);
         this.airs = m.into.getRegistryManager().get(RegistryKeys.BIOME);
         this.air = this.airs.entryOf(BiomeKeys.PLAINS);
@@ -251,7 +264,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         for (int[] t : inside.values()) {
             top = Math.max(top, t[1]);
         }
-        int sky = this.floorY + 1 + HIGH + 3;
+        int sky = this.floorY + 1 + LOW + 1;
         top = Math.max(top + 1, this.floorY + 4);
         Block[] flowers = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET};
         for (Map.Entry<Long, int[]> e : inside.entrySet()) {
@@ -631,6 +644,17 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         if (lz == 0 && this.steps.containsKey(key(cx, cz - 1))) {
             high = Math.max(high, this.high(cx, cz - 1));
         }
+        if (this.clear.contains(ChunkPos.toLong(x, z))) {
+            // close about the rooms it is low, and nothing stands in the way of their door
+            this.put(of, chunk, into, x, f, z, this.floor);
+            for (int y = LOW; y <= high; y++) {
+                this.put(of, chunk, into, x, f + 1 + y, z, y == LOW ? this.ceiling : this.upper);
+            }
+            if ((x & 3) == 1 && (z & 3) == 1) {
+                this.put(of, chunk, into, x, f + 4, z, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14));
+            }
+            return;
+        }
         int kind = this.big(cx, cz) ? -1 : this.kind(cx, cz);
         boolean rain = kind == RAIN && lx >= 5 && lx <= 11 && lz >= 5 && lz <= 11;
         this.put(of, chunk, into, x, f, z, rain ? Blocks.GRASS_BLOCK.getDefaultState() : this.floor);
@@ -642,8 +666,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
                 this.put(of, chunk, into, x, f + high, z, this.beam.contains(PillarBlock.AXIS) ? this.beam.with(PillarBlock.AXIS, along || lx == 8 ? Direction.Axis.Z : Direction.Axis.X) : this.beam);
             }
         }
-        boolean near = this.clear.contains(ChunkPos.toLong(x, z));
-        if ((wallX || wallZ) && !near) {
+        if (wallX || wallZ) {
             boolean corner = wallX && wallZ;
             int at = wallX ? lz : lx;
             boolean gap = !corner && this.gap(cx, cz, wallX), post = corner || gap && (at == GAP - 1 || at == GAP_TO + 1);
@@ -654,12 +677,6 @@ final class InsideOut extends Scene implements HomeShot.Ground {
                     BlockState st = post ? this.beam : pane ? Blocks.GLASS.getDefaultState() : y == 1 ? this.lower : this.upper;
                     this.put(of, chunk, into, x, f + y, z, st);
                 }
-            }
-            return;
-        }
-        if (near) {
-            if ((lx & 3) == 0 && (lz & 3) == 0) {
-                this.put(of, chunk, into, x, f + 4, z, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 13));
             }
             return;
         }
@@ -678,8 +695,8 @@ final class InsideOut extends Scene implements HomeShot.Ground {
             }
             return;
         }
-        if ((lx == 4 || lx == 12) && (lz == 4 || lz == 12)) {
-            this.put(of, chunk, into, x, f + 4, z, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 13));
+        if ((lx == 3 || lx == 13) && (lz == 3 || lz == 13)) {
+            this.put(of, chunk, into, x, f + 4, z, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14));
         }
         if (lx == 8 && lz == 8 && !rain) {
             this.put(of, chunk, into, x, f + high - 1, z, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
@@ -824,6 +841,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
             }
         }
         n.put("canvases", l);
+        n.putBoolean("glow", true);
         return n;
     }
 

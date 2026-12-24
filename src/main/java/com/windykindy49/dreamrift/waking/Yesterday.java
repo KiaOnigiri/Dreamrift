@@ -19,11 +19,9 @@ import net.minecraft.nbt.NbtLongArray;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 
 /**
  * The third of them: yesterday. The house is as it was then, and through it goes the one who was there: oneself, doing over what one did. The doors
@@ -439,7 +437,7 @@ final class Yesterday extends Scene {
     }
 
     static boolean clear(ServerWorld world, Vec3d from, Vec3d to, ServerPlayerEntity p) {
-        return world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p)).getType() == HitResult.Type.MISS;
+        return Noticing.far(world, from, to, false) >= from.distanceTo(to) - 0.01;
     }
 
     /** Whether one has gone out after it; and, if the door has stood open long enough, it falls to. */

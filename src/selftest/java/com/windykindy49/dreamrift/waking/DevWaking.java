@@ -63,6 +63,18 @@ public final class DevWaking {
         if (!skip.contains("w6")) {
             DevScenes.twice(server);
         }
+        if (!skip.contains("w7")) {
+            DevHindrance.tenth(server);
+        }
+        if (!skip.contains("w8")) {
+            DevHindrance.eater(server);
+        }
+        if (!skip.contains("w9")) {
+            DevHindrance.mask(server);
+        }
+        if (!skip.contains("w10")) {
+            DevHindrance.switched(server);
+        }
     }
 
     static Dreamer d() {

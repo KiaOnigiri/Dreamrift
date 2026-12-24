@@ -160,11 +160,11 @@ public final class Oddities {
     }
 
     /** What would be the same wrong twice over: two things done to the windows, two to the doors, two to the beasts. */
-    private static final List<Set<String>> SORTS = List.of(Set.of("door_extra", "door_wood", "door_hinge", "door_late"), Set.of("window_blind", "window_colour", "window_night", "fish_air", "face_window"),
+    private static final List<Set<String>> SORTS = List.of(Set.of("door_extra", "door_wood", "door_hinge", "door_late"), Set.of("window_blind", "window_colour", "window_night", "window_deep", "fish_air", "face_window"),
         Set.of("bed_other", "bed_second", "bed_outside"), Set.of("torch_over", "flame_blue", "smoke_down", "flames_lean", "furnace_lit"), Set.of("steps_extra", "steps_early", "steps_other"),
-        Set.of("sun_west", "moon_day", "sky_seam", "shadow_sun"), Set.of("painting_other", "painting_down", "frame_turned", "clock_back"), Set.of("sign_name", "sign_shift"),
-        Set.of("pet_backwards", "cat_shadow", "voice_other", "coat_other", "all_stare", "pet_name", "rooster_low"), Set.of("tree_near", "leaves_up", "roof_snow"), Set.of("house_far", "tree_near", "bed_outside"),
-        Set.of("webs_years", "walls_mossy", "grass_indoors"), Set.of("hand_left", "steps_early"));
+        Set.of("sun_west", "moon_day", "sky_seam", "shadow_sun"), Set.of("painting_other", "painting_down", "frame_turned", "clock_back", "frames_clocks"), Set.of("sign_name", "sign_shift"),
+        Set.of("pet_backwards", "cat_shadow", "voice_other", "coat_other", "all_stare", "pet_name", "rooster_low", "beast_roof", "beast_big", "beast_small", "twin"), Set.of("tree_near", "leaves_up", "roof_snow", "leaves_other", "tree_indoors"), Set.of("house_far", "tree_near", "bed_outside"),
+        Set.of("webs_years", "walls_mossy", "grass_indoors", "tree_indoors", "table_over"), Set.of("item_hangs", "drop_hangs"), Set.of("carpet_shift", "footprints", "path_shift"), Set.of("hand_left", "steps_early"));
 
     private static boolean clash(Oddity a, Oddity b) {
         for (Set<String> sort : SORTS) {
@@ -1229,7 +1229,344 @@ public final class Oddities {
             Odd make(Morning m, Home h, Random r) {
                 return about(new Odd(this), pick(h.folk("chicken"), r));
             }
+
+            /** It crows, and hens do not; and it crows half a tone lower than a cock would. */
+            @Override
+            void tick(Morning m, Odd odd, ServerPlayerEntity p) {
+                if (m.ticks % 170 == 90 && m.who(odd, p) instanceof LivingEntity hen) {
+                    hen.getWorld().playSound(null, hen.getX(), hen.getEyeY(), hen.getZ(), WakingThings.ROOSTER, SoundCategory.NEUTRAL, 1.1F, Morning.LOWER);
+                }
+            }
         });
+
+        // ---------------------------------------------------------------- and some more, of all sorts
+        made("table_over", 14, (odd, m, h, r) -> {
+            List<BlockPos> fit = new ArrayList<>();
+            for (BlockPos p : h.rooms) {
+                // under the ceiling, three spots in a row, with room for whoever walks beneath
+                if (h.solid(p.up()) && h.at(p).isAir() && !h.feet.contains(p) && !h.feet.contains(p.down())) {
+                    fit.add(p);
+                }
+            }
+            Collections.shuffle(fit, r);
+            for (BlockPos p : fit) {
+                for (Direction d : new Direction[]{Direction.EAST, Direction.SOUTH}) {
+                    BlockPos a = p.offset(d), b = p.offset(d.getOpposite());
+                    if (fit.contains(a) && fit.contains(b) && h.at(p.down()).isAir()) {
+                        String wood = wood(h);
+                        h.shot.put(p, as("minecraft:" + wood + "_fence", Blocks.OAK_FENCE.getDefaultState()));
+                        h.shot.put(p.down(), as("minecraft:" + wood + "_trapdoor", Blocks.OAK_TRAPDOOR.getDefaultState()).with(net.minecraft.block.TrapdoorBlock.HALF, BlockHalf.TOP).with(net.minecraft.block.TrapdoorBlock.OPEN, false));
+                        BlockState chair = as("minecraft:" + wood + "_stairs", Blocks.OAK_STAIRS.getDefaultState()).with(StairsBlock.HALF, BlockHalf.TOP);
+                        h.shot.put(a, chair.with(StairsBlock.FACING, d));
+                        h.shot.put(b, chair.with(StairsBlock.FACING, d.getOpposite()));
+                        return odd.at(p, p.down()).at(a).at(b);
+                    }
+                }
+            }
+            return null;
+        });
+        made("tree_indoors", 16, (odd, m, h, r) -> {
+            for (int tries = 0; tries < 12; tries++) {
+                BlockPos p = h.corner(r);
+                if (p == null) {
+                    return null;
+                }
+                int high = 0;
+                while (high < 5 && h.room(p.up(high)) && h.at(p.up(high)).isAir()) {
+                    high++;
+                }
+                if (high < 3) {
+                    continue;
+                }
+                // of the kind that grows by the house
+                BlockState log = Blocks.OAK_LOG.getDefaultState(), leaves = Blocks.OAK_LEAVES.getDefaultState();
+                for (BlockPos t : nearest(h.trunks, h.bed, 1)) {
+                    log = h.at(t);
+                    for (BlockPos q : BlockPos.iterate(t.add(-2, -1, -2), t.add(2, 2, 2))) {
+                        leaves = h.at(q).getBlock() instanceof LeavesBlock ? h.at(q).getBlock().getDefaultState() : leaves;
+                    }
+                }
+                leaves = leaves.with(LeavesBlock.PERSISTENT, true).with(LeavesBlock.DISTANCE, 1);
+                for (int up = 0; up < high; up++) {
+                    h.shot.put(p.up(up), up < high - 1 ? log : leaves);
+                }
+                for (BlockPos q : BlockPos.iterate(p.add(-1, high - 2, -1), p.add(1, high - 1, 1))) {
+                    boolean corner = q.getX() != p.getX() && q.getZ() != p.getZ();
+                    if (h.room(q) && h.at(q).isAir() && !(corner && r.nextInt(3) == 0)) {
+                        h.shot.put(q, leaves);
+                    }
+                }
+                h.shot.put(p.down(), Blocks.GRASS_BLOCK.getDefaultState());
+                return odd.at(new Box(p.add(-1, high - 2, -1)).union(new Box(p.add(1, high - 1, 1)))).at(p, p.up(high - 1));
+            }
+            return null;
+        });
+        made("leaves_other", 48, (odd, m, h, r) -> {
+            BlockPos top = pick(nearest(h.trunks, h.bed, 5), r);
+            if (top == null) {
+                return null;
+            }
+            List<BlockPos> crown = together(top, q -> h.at(q).getBlock() instanceof LeavesBlock && Math.abs(q.getX() - top.getX()) <= 4 && Math.abs(q.getZ() - top.getZ()) <= 4, false, 220);
+            Block[] kinds = {Blocks.CHERRY_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES};
+            Block to = kinds[r.nextInt(kinds.length)];
+            int n = 0;
+            for (BlockPos q : crown) {
+                if (h.at(q).getBlock() instanceof LeavesBlock && !h.at(q).isOf(to)) {
+                    h.shot.put(q, as(to, h.at(q)));
+                    n++;
+                }
+            }
+            return n < 8 ? null : odd.at(new Box(top).expand(2.5, 0.0, 2.5).stretch(0.0, 3.0, 0.0).stretch(0.0, -3.0, 0.0));
+        });
+        made("path_shift", 24, (odd, m, h, r) -> {
+            Set<BlockPos> path = new LinkedHashSet<>();
+            for (BlockPos p : h.open) {
+                if (h.at(p.down()).isOf(Blocks.DIRT_PATH) && p.getSquaredDistance(h.bed) < 32 * 32) {
+                    path.add(p.down());
+                }
+            }
+            if (path.size() < 4) {
+                return null;
+            }
+            for (Direction d : Direction.values()) {
+                if (d.getAxis().isVertical()) {
+                    continue;
+                }
+                // three steps aside it leads to the wall
+                boolean ok = true;
+                for (BlockPos p : path) {
+                    BlockPos q = p.offset(d, 3);
+                    ok &= path.contains(q) || h.at(q).isIn(BlockTags.DIRT) && h.at(q.up()).isReplaceable();
+                }
+                if (ok) {
+                    for (BlockPos p : path) {
+                        if (!path.contains(p.offset(d.getOpposite(), 3))) {
+                            h.shot.put(p, Blocks.GRASS_BLOCK.getDefaultState());
+                        }
+                        h.shot.put(p.offset(d, 3), Blocks.DIRT_PATH.getDefaultState());
+                        h.shot.put(p.offset(d, 3).up(), Blocks.AIR.getDefaultState());
+                        odd.at(p.offset(d, 3));
+                    }
+                    return odd;
+                }
+            }
+            return null;
+        });
+        made("frames_clocks", 10, (odd, m, h, r) -> {
+            List<Home.Soul> fit = h.folk("item_frame", "glow_item_frame");
+            fit.removeIf(s -> s.pos().distanceTo(Vec3d.ofCenter(h.bed)) > 24.0 || s.n().getCompound("Item").getString("id").equals("minecraft:clock"));
+            fit.forEach(s -> about(odd, s));
+            if (odd.home.isEmpty()) {
+                return null;
+            }
+            m.change(odd, n -> n.put("Item", new ItemStack(Items.CLOCK).writeNbt(new NbtCompound())));
+            return odd;
+        });
+        made("beast_roof", 48, (odd, m, h, r) -> {
+            Home.Soul s = pick(h.folk("cow", "sheep", "pig", "goat", "horse", "mooshroom", "llama", "donkey"), r);
+            if (s == null || !h.housed()) {
+                return null;
+            }
+            BlockPos best = null;
+            for (BlockPos p : h.rooms) {
+                BlockPos on = p.withY(h.top(p.getX(), p.getZ()));
+                if (on.getY() - p.getY() <= 14 && h.at(on).getCollisionShape(h.shot, on).isEmpty() && (best == null || on.getY() > best.getY())) {
+                    best = on;
+                }
+            }
+            if (best == null) {
+                return null;
+            }
+            about(odd, s);
+            double y = Way.feet(h, best);
+            BlockPos at = best;
+            float yaw = r.nextFloat() * 360.0F;
+            m.change(odd, n -> {
+                NbtList pos = new NbtList();
+                pos.add(net.minecraft.nbt.NbtDouble.of(at.getX() + 0.5));
+                pos.add(net.minecraft.nbt.NbtDouble.of(y));
+                pos.add(net.minecraft.nbt.NbtDouble.of(at.getZ() + 0.5));
+                n.put("Pos", pos);
+                NbtList turned = new NbtList();
+                turned.add(net.minecraft.nbt.NbtFloat.of(yaw));
+                turned.add(net.minecraft.nbt.NbtFloat.of(0.0F));
+                n.put("Rotation", turned);
+                n.putBoolean("NoAI", true);
+            });
+            return odd;
+        });
+        shown("beast_big", Oddity.How.LOOK, 48, (odd, m, h, r) -> about(odd, pick(h.folk("chicken", "cat", "rabbit", "pig", "sheep", "cow", "wolf"), r)));
+        shown("beast_small", Oddity.How.LOOK, 14, (odd, m, h, r) -> about(odd, pick(h.folk("cow", "horse", "sheep", "pig", "villager", "goat", "donkey"), r)));
+        shown("window_deep", Oddity.How.LOOK, 16, (odd, m, h, r) -> {
+            List<BlockPos> w = window(h, r);
+            if (w.isEmpty()) {
+                return null;
+            }
+            odd.told.put("at", places(w));
+            odd.told.putInt("out", h.windows.get(w.get(0)).getId());
+            w.forEach(odd::at);
+            return odd;
+        });
+        shown("footprints", Oddity.How.LOOK, 14, (odd, m, h, r) -> {
+            BlockPos from = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 2);
+            Home.Wall w = bare(h, r, false);
+            if (from == null || w == null) {
+                return null;
+            }
+            // from the bed to a wall, and there they end
+            List<BlockPos> way = Way.find(h, from, w.at().offset(w.in()), true, 3000);
+            if (way.size() < 4) {
+                return null;
+            }
+            List<Vec3d> steps = Way.walk(h, way, 0.62);
+            NbtList prints = new NbtList();
+            for (int i = 0; i < steps.size() && i < 60; i++) {
+                Vec3d at = steps.get(i), next = steps.get(Math.min(steps.size() - 1, i + 1)), last = steps.get(Math.max(0, i - 1));
+                NbtCompound one = new NbtCompound();
+                one.putDouble("x", at.x);
+                one.putDouble("y", at.y);
+                one.putDouble("z", at.z);
+                one.putFloat("yaw", next.squaredDistanceTo(at) > 1.0E-4 ? Way.yaw(at, next) : Way.yaw(last, at));
+                prints.add(one);
+                odd.at(new Box(at.x - 0.3, at.y - 0.06, at.z - 0.3, at.x + 0.3, at.y + 0.1, at.z + 0.3));
+            }
+            odd.told.put("prints", prints);
+            return odd;
+        });
+        shown("drop_hangs", Oddity.How.LOOK, 9, (odd, m, h, r) -> {
+            BlockPos p = h.corner(r);
+            if (p == null || !h.room(p.up()) || !h.at(p.up()).isAir()) {
+                return null;
+            }
+            odd.told.put("at", places(List.of(p.up())));
+            odd.airy = true;
+            return odd.at(new Box(p.getX() + 0.2, p.getY() + 1.15, p.getZ() + 0.2, p.getX() + 0.8, p.getY() + 1.85, p.getZ() + 0.8));
+        });
+        add(new Oddity("twin", Oddity.How.LOOK, 24) {
+            @Override
+            Odd make(Morning m, Home h, Random r) {
+                Home.Soul s = pick(h.folk("cat", "wolf", "villager", "chicken", "sheep", "cow", "pig", "rabbit", "fox"), r);
+                return about(new Odd(this), s);
+            }
+
+            /** One's fellow: the same coat, the same name, and he does what the other does in the same moment, two steps aside. */
+            @Override
+            void begin(Morning m, Odd odd, ServerPlayerEntity p) {
+                if (!(m.who(odd, p) instanceof MobEntity one)) {
+                    return;
+                }
+                NbtCompound n = new NbtCompound();
+                one.saveSelfNbt(n);
+                for (String key : new String[]{"UUID", "Brain", "Leash"}) {
+                    n.remove(key);
+                }
+                n.putBoolean("NoAI", true);
+                n.putBoolean("Silent", true);
+                Entity other = EntityType.getEntityFromNbt(n, p.getServerWorld()).orElse(null);
+                if (other != null) {
+                    other.addCommandTag(Morning.FOLK);
+                    other.refreshPositionAndAngles(one.getX() + 1.3, one.getY(), one.getZ() + 0.4, one.getYaw(), 0.0F);
+                    p.getServerWorld().spawnEntity(other);
+                    odd.whom.add(other.getUuid());
+                }
+            }
+
+            @Override
+            void tick(Morning m, Odd odd, ServerPlayerEntity p) {
+                if (odd.whom.size() == 2 && p.getServerWorld().getEntity(odd.whom.get(0)) instanceof MobEntity one && p.getServerWorld().getEntity(odd.whom.get(1)) instanceof MobEntity other) {
+                    double x = one.getX() + 1.3, z = one.getZ() + 0.4;
+                    BlockPos at = BlockPos.ofFloored(x, one.getY() + 0.1, z);
+                    // it goes through nothing: where there is no room for it beside the other it stands on the other side
+                    if (!p.getWorld().getBlockState(at).getCollisionShape(p.getWorld(), at).isEmpty()) {
+                        x = one.getX() - 1.3;
+                        z = one.getZ() - 0.4;
+                    }
+                    other.setPosition(x, one.getY(), z);
+                    other.setYaw(one.getYaw());
+                    other.setBodyYaw(one.bodyYaw);
+                    other.setHeadYaw(one.getHeadYaw());
+                    other.setPitch(one.getPitch());
+                    other.setOnGround(one.isOnGround());
+                    if (one instanceof net.minecraft.entity.passive.TameableEntity a && other instanceof net.minecraft.entity.passive.TameableEntity b) {
+                        b.setInSittingPose(a.isInSittingPose());
+                    }
+                }
+            }
+        });
+        add(new Oddity("face_window", Oddity.How.LOOK, 16) {
+            @Override
+            Odd make(Morning m, Home h, Random r) {
+                List<BlockPos> fit = new ArrayList<>(h.windows.keySet());
+                Collections.shuffle(fit, r);
+                for (BlockPos w : fit) {
+                    Direction out = h.windows.get(w);
+                    for (int down = 0; down <= 2; down++) {
+                        BlockPos p = w.offset(out).down(down);
+                        // his eyes are where the pane is
+                        if (h.stands(p) && Math.abs(Way.feet(h, p) + 1.62 - w.getY() - 0.5) < 0.95) {
+                            Odd odd = new Odd(this);
+                            odd.told.putLong("by", p.asLong());
+                            odd.told.putInt("out", out.getId());
+                            return odd;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            @Override
+            void begin(Morning m, Odd odd, ServerPlayerEntity p) {
+                Direction out = Direction.byId(odd.told.getInt("out"));
+                BlockPos by = BlockPos.fromLong(odd.told.getLong("by"));
+                WakingDoubleEntity he = WakingDoubleEntity.of(p, p.getServerWorld(), (self, w) -> { });
+                Vec3d at = Way.stand(m.home, by).add(m.shot.shift - out.getOffsetX() * 0.12, 0.0, -out.getOffsetZ() * 0.12);
+                he.setCustomNameVisible(false);
+                he.at(at, out.getOpposite().asRotation(), 0.0F);
+                p.getServerWorld().spawnEntity(he);
+                odd.whom.add(he.getUuid());
+            }
+
+            @Override
+            void tick(Morning m, Odd odd, ServerPlayerEntity p) {
+                if (!(m.who(odd, p) instanceof WakingDoubleEntity he)) {
+                    return;
+                }
+                if (m.ticks % 2 == 0) {
+                    he.face(p.getEyePos(), 3.0F);
+                }
+                // whoever goes out to him finds nobody there
+                boolean out = !m.home.covered(m.shot.home(p.getBlockPos()));
+                if ((out && he.squaredDistanceTo(p) < 100.0 || he.squaredDistanceTo(p) < 5.0) && !Noticing.inSight(p, he.getBoundingBox()) || odd.seen && odd.gaze++ > 90.0F && !Noticing.inSight(p, he.getBoundingBox())) {
+                    he.discard();
+                    if (!odd.seen) {
+                        // and he is not at the window again; something else is wrong instead
+                        odd.whom.clear();
+                        Odd other = other(m);
+                        if (other != null) {
+                            m.odd.set(m.odd.indexOf(odd), other);
+                            WakingNet.morning(p, m);
+                        }
+                    }
+                }
+            }
+        }.from(1));
+    }
+
+    /** What wood the house is of: after its floor, its walls or its door. */
+    static String wood(Home h) {
+        for (BlockState st : new BlockState[]{h.floorState(), h.wallState()}) {
+            String n = name(st);
+            if (n.endsWith("_planks") && n.startsWith("minecraft:")) {
+                return n.substring(10, n.length() - 7);
+            }
+        }
+        for (Home.Door d : h.doors) {
+            String n = name(h.at(d.at()));
+            if (door(h.at(d.at())) && n.startsWith("minecraft:")) {
+                return n.substring(10, n.length() - 5);
+            }
+        }
+        return "oak";
     }
 
     /** It is about this one; null if there is no such one. */

@@ -29,7 +29,8 @@ import org.joml.Matrix4f;
 
 /** What a false morning lays over the world for the eyes of its dreamer: shadows that point at the sun, the shadow of somebody else under the cat, a window with the night in it. */
 public final class Decals {
-    private static final Identifier SHADE = Dreamrift.id("textures/misc/waking_shade.png"), MAN = Dreamrift.id("textures/misc/waking_shadow.png"), NIGHT = Dreamrift.id("textures/misc/waking_night.png");
+    private static final Identifier SHADE = Dreamrift.id("textures/misc/waking_shade.png"), MAN = Dreamrift.id("textures/misc/waking_shadow.png"), NIGHT = Dreamrift.id("textures/misc/waking_night.png"),
+        DEEP = Dreamrift.id("textures/misc/waking_deep.png"), PRINT = Dreamrift.id("textures/misc/waking_print.png"), DROP = Dreamrift.id("textures/misc/waking_drop.png");
 
     private Decals() {
     }
@@ -54,7 +55,20 @@ public final class Decals {
         }
         s = WakingClient.odd("window_night");
         if (s != null) {
-            night(client.world, matrices, context.consumers(), s);
+            night(client.world, matrices, context.consumers(), s, NIGHT, 0.0F);
+        }
+        s = WakingClient.odd("window_deep");
+        if (s != null) {
+            // the light in it wanders a little, as light does under water
+            night(client.world, matrices, context.consumers(), s, DEEP, MathHelper.sin((client.world.getTime() % 6283L + context.tickDelta()) * 0.02F) * 0.045F);
+        }
+        s = WakingClient.odd("footprints");
+        if (s != null) {
+            prints(client.world, matrices, context.consumers(), s);
+        }
+        s = WakingClient.odd("drop_hangs");
+        if (s != null && !s.at.isEmpty()) {
+            drop(client.world, matrices, context, s.at.get(0));
         }
         s = WakingClient.odd("cat_shadow");
         if (s != null) {
@@ -201,7 +215,7 @@ public final class Decals {
     // ------------------------------------------------------------------------------------------------ the window
 
     /** It is night in this one window, and in no other. It can be seen from the room only. */
-    private static void night(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s) {
+    private static void night(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s, Identifier picture, float sway) {
         Direction out = Direction.byId(s.told.getInt("out")), along = out.rotateYCounterclockwise();
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (BlockPos p : s.at) {
@@ -212,7 +226,7 @@ public final class Decals {
             high = Math.max(high, p.getY());
         }
         float size = Math.max(hi - lo + 1, high - low + 1);
-        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntitySolid(NIGHT));
+        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntitySolid(picture));
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
         for (BlockPos p : s.at) {
@@ -222,7 +236,8 @@ public final class Decals {
             int a = p.getX() * along.getOffsetX() + p.getZ() * along.getOffsetZ();
             // the pane is in the middle of its block: the night stands close behind it
             Vec3d mid = Vec3d.ofCenter(p).add(out.getOffsetX() * 0.09, 0.0, out.getOffsetZ() * 0.09);
-            float u0 = (a - lo) / size, u1 = (a - lo + 1) / size, v0 = (high - p.getY()) / size, v1 = (high - p.getY() + 1) / size;
+            // (a window with a sway in it is drawn from a little within the picture, so that its rim never shows)
+            float in = sway == 0.0F ? 0.0F : 0.06F, u0 = in + (a - lo) / size * (1.0F - 2.0F * in) + sway, u1 = in + (a - lo + 1) / size * (1.0F - 2.0F * in) + sway, v0 = (high - p.getY()) / size, v1 = (high - p.getY() + 1) / size;
             float ax = along.getOffsetX() * 0.5F, az = along.getOffsetZ() * 0.5F;
             float x = (float)mid.x, y = (float)mid.y, z = (float)mid.z;
             int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
@@ -231,6 +246,48 @@ public final class Decals {
                 v.vertex(m, x + c[0], y + c[1], z + c[2]).color(1.0F, 1.0F, 1.0F, 1.0F).texture(c[3], c[4]).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, nx, 0.0F, nz).next();
             }
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ somebody has gone barefoot and wet
+
+    private static void prints(ClientWorld world, MatrixStack matrices, VertexConsumerProvider consumers, WakingClient.Shown s) {
+        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityTranslucent(PRINT));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        Matrix3f n = matrices.peek().getNormalMatrix();
+        net.minecraft.nbt.NbtList all = s.told.getList("prints", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < all.size(); i++) {
+            net.minecraft.nbt.NbtCompound one = all.getCompound(i);
+            double x = one.getDouble("x") + WakingClient.shift, y = one.getDouble("y"), z = one.getDouble("z");
+            float yaw = (float)Math.toRadians(one.getFloat("yaw"));
+            boolean left = i % 2 == 0;
+            // the way they go, and across it
+            float fx = -MathHelper.sin(yaw), fz = MathHelper.cos(yaw), rx = -fz, rz = fx;
+            float ox = (float)x + rx * (left ? -0.13F : 0.13F), oz = (float)z + rz * (left ? -0.13F : 0.13F), up = (float)y + 0.011F + (i & 3) * 0.0006F;
+            int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(x, y + 0.1, z));
+            float half = 0.11F, along = 0.19F, u0 = left ? 0.0F : 1.0F, u1 = 1.0F - u0;
+            vertex(v, m, n, ox - rx * half + fx * along, up, oz - rz * half + fz * along, u0, 0.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
+            vertex(v, m, n, ox - rx * half - fx * along, up, oz - rz * half - fz * along, u0, 1.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
+            vertex(v, m, n, ox + rx * half - fx * along, up, oz + rz * half - fz * along, u1, 1.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
+            vertex(v, m, n, ox + rx * half + fx * along, up, oz + rz * half + fz * along, u1, 0.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
+        }
+    }
+
+    /** One drop of water that has not fallen. It trembles a little. */
+    private static void drop(ClientWorld world, MatrixStack matrices, WorldRenderContext context, BlockPos at) {
+        float t = (world.getTime() % 100000L) + context.tickDelta(), wide = 1.0F + MathHelper.sin(t * 0.21F) * 0.05F;
+        matrices.push();
+        matrices.translate(at.getX() + 0.5, at.getY() + 0.5 + MathHelper.sin(t * 0.05F) * 0.012, at.getZ() + 0.5);
+        matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(-context.camera().getYaw()));
+        VertexConsumer v = context.consumers().getBuffer(RenderLayer.getEntityTranslucent(DROP));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        Matrix3f n = matrices.peek().getNormalMatrix();
+        int light = Math.max(WorldRenderer.getLightmapCoordinates(world, at), LightmapTextureManager.pack(9, 0));
+        float w = 0.125F * wide, h = 0.125F / wide;
+        vertex(v, m, n, w, h, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
+        vertex(v, m, n, w, -h, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
+        vertex(v, m, n, -w, -h, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
+        vertex(v, m, n, -w, h, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
+        matrices.pop();
     }
 
     // ------------------------------------------------------------------------------------------------ and in the air

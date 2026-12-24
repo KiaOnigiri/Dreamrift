@@ -22,7 +22,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -64,6 +66,21 @@ public final class Waking {
         Checks.init();
         Lucid.init();
         DayLog.init();
+        Hindrance.init();
+        SecondFace.init();
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
+            CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("waking").executes(c -> {
+                c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.waking.on" : "command.dreamrift.waking.off"), false);
+                return ON;
+            }).then(CommandManager.literal("on").executes(c -> {
+                turn(c.getSource().getServer(), true);
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.waking.on"), true);
+                return 1;
+            })).then(CommandManager.literal("off").executes(c -> {
+                turn(c.getSource().getServer(), false);
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.waking.off"), true);
+                return 1;
+            })))));
         ServerTickEvents.END_SERVER_TICK.register(Waking::tick);
         ServerChunkEvents.CHUNK_UNLOAD.register(Morning::leaves);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Morning.stop());
@@ -119,6 +136,24 @@ public final class Waking {
         });
     }
 
+    /** Whoever keeps the server switches the whole chapter on or off. Off, whoever is in a false morning wakes from it, and what is made ready is taken down. */
+    public static void turn(MinecraftServer server, boolean on) {
+        ON = on ? 1 : 0;
+        com.windykindy49.dreamrift.core.Rules.save();
+        if (!on) {
+            for (Morning m : Morning.all()) {
+                ServerPlayerEntity player = player(server, m.owner);
+                if (player != null && m.state == Morning.RISEN) {
+                    m.leave(player);
+                } else {
+                    Morning.drop(server, m.owner);
+                }
+            }
+            server.getPlayerManager().getPlayerList().forEach(Hindrance::forget);
+        }
+        server.getPlayerManager().getPlayerList().forEach(Checks::tell);
+    }
+
     private static boolean own(BlockState state) {
         return Registries.BLOCK.getId(state.getBlock()).getNamespace().equals(Dreamrift.ID);
     }
@@ -129,13 +164,15 @@ public final class Waking {
 
     /** Which of the mod's things do in a false morning what they do elsewhere: the book, the coin and the mask. */
     private static boolean allowed(ItemStack stack) {
-        return stack.isOf(com.windykindy49.dreamrift.registry.ModItems.SONNIK) || stack.isOf(WakingThings.COIN);
+        return stack.isOf(com.windykindy49.dreamrift.registry.ModItems.SONNIK) || stack.isOf(WakingThings.COIN) || stack.isOf(WakingThings.FACE);
     }
 
     private static void tick(MinecraftServer server) {
         Morning.tick(server);
         Coin.tick(server);
         Lucid.tick(server);
+        Hindrance.tick(server);
+        SecondFace.tick(server);
     }
 
     /** Whether the dream of this one may know what is kept there: what stands by their bed, what they have opened with their own hands, and, where they play alone, everything. */
@@ -158,6 +195,7 @@ public final class Waking {
             WakingData.stage(d, m.kind);
         }
         d.bump("false_mornings", 1);
+        SecondFace.won(d, m.kind);
         if (first) {
             Sonnik.learn(player, "waking_mornings");
         }

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A beast that goes tail first, a painting that hangs head down. */
+/** A beast that goes tail first, or is as big as a shed, or as small as a loaf; a painting that hangs head down. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class PoseMixin {
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderer;render(Lnet/minecraft/entity/Entity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"))
@@ -24,6 +24,11 @@ public abstract class PoseMixin {
         }
         if (WakingClient.isAbout("pet_backwards", entity)) {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        } else if (WakingClient.isAbout("beast_big", entity)) {
+            // of no size a beast is of
+            matrices.scale(2.3F, 2.3F, 2.3F);
+        } else if (WakingClient.isAbout("beast_small", entity)) {
+            matrices.scale(0.34F, 0.34F, 0.34F);
         } else if (entity instanceof PaintingEntity && WakingClient.isAbout("painting_down", entity)) {
             Direction out = entity.getHorizontalFacing();
             matrices.multiply(RotationAxis.of(new Vector3f(out.getOffsetX(), 0.0F, out.getOffsetZ())).rotationDegrees(180.0F));

@@ -54,6 +54,10 @@ public class WakingDoubleEntity extends PathAwareEntity {
         /** He has been struck down. */
         default void fell(WakingDoubleEntity self) {
         }
+
+        /** He is there no longer, for whatever reason. */
+        default void gone(WakingDoubleEntity self) {
+        }
     }
 
     private static final TrackedData<Optional<UUID>> WHO = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
@@ -252,6 +256,14 @@ public class WakingDoubleEntity extends PathAwareEntity {
             world.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), WakingThings.STITCH, SoundCategory.NEUTRAL, 0.7F, 0.6F);
         }
         this.discard();
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (!this.getWorld().isClient() && this.mind != null) {
+            this.mind.gone(this);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ blows

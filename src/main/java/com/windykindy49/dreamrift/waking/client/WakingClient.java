@@ -146,6 +146,7 @@ public final class WakingClient {
         ParticleFactoryRegistry.getInstance().register(WakingThings.LEAF_PARTICLE, sprites -> new RisingLeaf.Factory(sprites));
         EntityRendererRegistry.register(WakingThings.COIN_ENTITY, CoinRenderer::new);
         EntityRendererRegistry.register(WakingThings.DOUBLE, DoubleRenderer::new);
+        EntityRendererRegistry.register(WakingThings.FACE_ENTITY, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         HeldFrame.init();
         Blink.init();
         Decals.init();
@@ -234,6 +235,7 @@ public final class WakingClient {
         Reading.tick(client);
         DreamClock.tick(client);
         Decals.tick(client);
+        HallSound.tick(client);
     }
 
     static void sound(net.minecraft.sound.SoundEvent sound, float volume, float pitch) {

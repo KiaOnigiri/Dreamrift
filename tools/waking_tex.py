@@ -209,6 +209,130 @@ def night():
     return img
 
 
+@pic('misc/waking_deep')
+def deep():
+    """What one sees through one window of a morning: water, up to over the roof. Light comes down through it aslant, weed stands, and something very large goes by far off and is in no hurry."""
+    n = 64
+    sea = tones('04101f', '06203a', '0b3558', '124f78', '1f7196', '3d99b4', '7cc6cf', 'c4ecdf')
+    img = Image.new('RGBA', (n, n))
+    for y in range(n):
+        for x in range(n):
+            t = 6.3 - y / 63 * 5.3 + 0.35 * math.sin(x * 0.12 + y * 0.03)
+            # shafts of light, wider and fainter the deeper they reach
+            for at_, lean, wide, g in ((6, 0.34, 3.4, 1.0), (19, 0.3, 2.2, 0.7), (33, 0.26, 4.2, 1.1), (50, 0.22, 2.6, 0.8)):
+                mid = at_ + y * lean
+                w = wide * (1 + y / 40)
+                t += max(0.0, 1 - abs(x - mid) / w) * g * max(0.0, 1 - y / 54) * 1.25
+            dither = 0.35 if (x + y) % 2 and (t % 1) > 0.8 else 0.0
+            img.putpixel((x, y), sea[max(0, min(8, int(t + dither)))])
+    # far off: a whale, only a darker blue than the blue it swims in
+    from PIL import ImageDraw
+    def shape(*lines, k=8):
+        """Closed smooth lines, drawn large and brought down: what is more than half covered is a pixel of the shape."""
+        big = Image.new('L', (n * k, n * k), 0)
+        for pts in lines:
+            out, m = [], len(pts)
+            for i in range(m):
+                p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+                for s_ in range(12):
+                    u = s_ / 12
+                    out.append(tuple(0.5 * (2 * p1[j] + (p2[j] - p0[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * u ** 3) * k for j in (0, 1)))
+            ImageDraw.Draw(big).polygon(out, fill=255)
+        return big.resize((n, n), Image.BOX)
+    body = shape([(57.4, 29.4), (56.6, 25.4), (52.6, 22.4), (45.0, 21.0), (36.0, 21.2), (28.0, 22.8), (20.6, 24.6), (14.4, 22.6), (12.6, 23.8), (16.6, 27.4), (22.6, 29.6), (29.0, 31.8), (36.0, 34.0), (44.0, 35.2), (51.4, 34.6), (56.0, 32.6)],
+                 [(13.6, 24.6), (9.6, 22.2), (5.4, 21.6), (3.6, 19.6), (6.6, 17.8), (11.0, 18.8), (13.6, 21.2), (15.2, 18.4), (18.8, 15.8), (22.0, 15.8), (21.6, 18.4), (18.6, 21.4), (15.8, 24.4)],
+                 [(27.4, 23.4), (25.0, 21.4), (24.0, 21.8), (24.6, 24.2)])
+    belly = shape([(57.2, 30.2), (50.0, 31.0), (43.0, 31.0), (35.0, 30.4), (28.0, 29.4), (28.0, 31.8), (35.0, 34.2), (43.0, 35.6), (51.0, 35.0), (56.4, 32.8)])
+    arm = shape([(46.0, 32.0), (44.6, 35.4), (41.0, 39.4), (37.0, 41.6), (37.0, 39.6), (39.8, 35.6), (41.6, 31.8)])
+    def into(x, y, to, k):
+        c = img.getpixel((x, y))
+        img.putpixel((x, y), tuple(int(c[i] * (1 - k) + to[i] * k) for i in range(3)) + (255,))
+    for y in range(n):
+        for x in range(n):
+            if arm.getpixel((x, y)) > 127:
+                into(x, y, (8, 46, 76), 0.86)
+            elif body.getpixel((x, y)) > 127:
+                if belly.getpixel((x, y)) > 127:
+                    into(x, y, (36, 104, 140) if (x + 2 * y) % 5 else (24, 82, 118), 0.8)
+                else:
+                    into(x, y, (14, 62, 98) if y > 24 or body.getpixel((x, y - 1)) > 127 else (26, 84, 120), 0.86)
+    img.putpixel((52, 28), rgb('a9dcd6'))            # it has seen the window, too
+    img.putpixel((53, 28), rgb('07283f'))
+    # a few small ones, nearer, all going one way
+    for x, y in ((9, 36), (13, 34), (14, 39), (18, 37), (21, 41), (24, 36)):
+        for dx, dy, c in ((0, 0, '8ed0d2'), (1, 0, 'b6e6da'), (2, 0, '5fa9b8'), (-1, -1, '4d93a8'), (-1, 1, '3f8098')):
+            if 0 <= x + dx < 64:
+                img.putpixel((x + dx, y + dy), rgb(c))
+    # the bottom, and what grows on it
+    for x in range(64):
+        floor = 58 + 1.6 * math.sin(x * 0.13 + 2) + 0.9 * math.sin(x * 0.37)
+        for y in range(64):
+            if y >= floor:
+                img.putpixel((x, y), rgb('071a2c') if y < floor + 1.2 else rgb('040f1c'))
+    # ribbons of weed, each with leaves that hang to both sides of it, all drawn one way by the same slow water
+    for foot, high, lean, dark, lit in ((3, 25, 1.1, '062833', '0c4048'), (13, 15, 0.9, '0a3344', '125460'), (29, 11, 0.8, '0a3344', '125460'), (46, 17, 0.9, '0a3344', '125460'), (53, 31, 1.2, '062833', '0c4048'), (60, 20, 1.0, '062833', '0c4048')):
+        stem = [(foot + 2.0 * math.sin(k * 0.2 + foot) * (k / high) + lean * (k / 9) ** 1.5, 60 - k) for k in range(high)]
+        for k in range(4, high - 1, 4):
+            x, y = stem[k]
+            side = 1 if (k // 4 + foot) % 2 else -1
+            blade = ((1, 0, 0), (1, -1, 0), (2, -1, 0), (2, -2, 1), (3, -2, 0), (3, -3, 1), (4, -4, 1))      # it rises beside the stem and its end stands off
+            for dx, dy, on in blade[:7 if k < high * 0.75 else 4]:
+                px, py = int(round(x)) + side * dx, y + dy
+                if 0 <= px < n and 0 <= py < n:
+                    img.putpixel((px, py), rgb(lit if on else dark))
+        for k, (x, y) in enumerate(stem):
+            if 0 <= int(round(x)) < n:
+                img.putpixel((int(round(x)), y), rgb(dark if k % 4 else lit))
+    # bubbles, from nowhere
+    for x, y in ((28, 53), (29, 48), (27, 43), (29, 38), (28, 16), (29, 9)):
+        img.putpixel((x, y), rgb('b6e6da'))
+        img.putpixel((x + 1, y), rgb('5fa9b8'))
+    return img
+
+
+@pic('misc/waking_print')
+def wet_foot():
+    """One bare wet foot, the left, seen from above, its toes away from one: darker than the boards it was set on, with a little light at one edge."""
+    rows = """
+...3.2..
+2.33.22.
+22.....2
+.2222...
+.333332.
+.333333.
+.233333.
+..23333.
+...2333.
+...2332.
+...2332.
+..23332.
+..33333.
+..33333.
+..23332.
+...222..""".strip('\n').split('\n')
+    img = Image.new('RGBA', (8, 16), (0, 0, 0, 0))
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                rim = x + 1 < 8 and r[x + 1] == '.'
+                img.putpixel((x, y), (150, 182, 214, 120) if rim and ch == '2' else (18, 26, 44, 118 if ch == '2' else 156))
+    return img
+
+
+@pic('misc/waking_drop')
+def drop():
+    """A drop of water that has not fallen."""
+    return small("""
+...a....
+...bb...
+..abc...
+..bbcc..
+.abbccd.
+.bacccd.
+.bbccdd.
+..cddd..""", {'a': rgb('f4fdff'), 'b': rgb('a8dcf4'), 'c': rgb('5aa6dc'), 'd': rgb('2f6cb4')})
+
+
 # ------------------------------------------------------------------ shadows
 @pic('misc/waking_shade')
 def shade():
@@ -499,6 +623,57 @@ def rim():
             a = max(0.0, (r - 0.62) / 0.42)
             weave = 0.93 + 0.07 * (1 if (x // 2 + y // 2) % 2 else -1)
             img.putpixel((x, y), (214, 222, 246, int(min(1.0, a * a * 0.85) * 205 * weave)))
+    return img
+
+
+# ------------------------------------------------------------------ the second face
+# unglazed clay that has been handled: warm on the side the light falls on; the other half is of another day, cooler, and sewn on
+CLAY = tones('2a1522', '4c2a34', '7a4a4a', 'a87664', 'cc9f82', 'e4c4a2', 'f3dfc2', 'fbf0dc', 'fffaf0')
+MASK = """
+................
+.....122221.....
+....14677631....
+...1467887631...
+..R1578877531R..
+.Rr1577877531rR.
+.r.15kk78kk41.r.
+...14kk78kk31...
+...1567787531...
+...1467866431...
+....14577531....
+....13mmmm31....
+.....146531.....
+.....123321.....
+......1111......
+................"""
+
+
+@pic('item/waking_face')
+def mask():
+    """A face with nobody behind it: two halves that do not quite agree, a golden seam where they meet, and the ribbons it is tied on by."""
+    rows = MASK.strip('\n').split('\n')
+    assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    red = tones('2c0a18', '5e1526', '9c2a30', 'd05a48', 'f29a78')
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch == '.':
+                continue
+            if ch in 'Rr':
+                img.putpixel((x, y), red[5 if ch == 'R' else 3])
+            elif ch == 'k':
+                # what is behind it is dark, and a little of the rim shows in the hole
+                img.putpixel((x, y), rgb('1a0e1c') if y == 6 else rgb('32203a'))
+            elif ch == 'm':
+                img.putpixel((x, y), CLAY[2 if x in (7, 8) else 3])
+            else:
+                c = CLAY[int(ch)]
+                if x >= 8:
+                    c = blend(c, rgb('6f86c8'), 0.24 if ch != '1' else 0.12)
+                img.putpixel((x, y), c)
+    # cross-stitch down the middle: each stitch a light dot over a dark one
+    for x, y, k in ((7, 2, 7), (8, 3, 5), (8, 5, 7), (7, 5, 4), (7, 9, 7), (8, 9, 5), (8, 10, 4), (7, 12, 6), (8, 13, 4)):
+        img.putpixel((x, y), GOLD[k])
     return img
 
 

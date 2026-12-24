@@ -1006,6 +1006,7 @@ public final class SleepManager {
         boolean lost = (reason == Wake.DEATH || reason == Wake.FALL) && !trialRun;
         // one who has the third star of the Guardian loses half of what the sleep gathered, not all of it
         boolean half = lost && Stars.has(d, "guardian", 3);
+        com.windykindy49.dreamrift.waking.Hindrance.tithe(player, d, lost);
         int melted = 0, washed = 0;
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getStack(i);

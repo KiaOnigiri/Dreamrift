@@ -26,11 +26,17 @@ public final class WakingThings {
 
     public static final Item COIN = item("waking_coin", new WakingCoinItem(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
 
+    public static final Item FACE = item("waking_face", new WakingFaceItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+
     public static final EntityType<WakingCoinEntity> COIN_ENTITY = entity("waking_coin",
         FabricEntityTypeBuilder.<WakingCoinEntity>create(SpawnGroup.MISC, WakingCoinEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(32).trackedUpdateRate(2));
     /** Somebody with one's own face: in a false morning, on one's trail in the upper reaches, beside the Dream Eater; and the copy a thrown mask leaves. */
     public static final EntityType<WakingDoubleEntity> DOUBLE = entity("waking_double",
         FabricEntityTypeBuilder.<WakingDoubleEntity>create(SpawnGroup.MISC, WakingDoubleEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.8F)).trackRangeBlocks(96).trackedUpdateRate(1));
+
+    /** The mask, thrown. */
+    public static final EntityType<WakingFaceEntity> FACE_ENTITY = entity("waking_face",
+        FabricEntityTypeBuilder.<WakingFaceEntity>create(SpawnGroup.MISC, WakingFaceEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(64).trackedUpdateRate(4));
 
     public static final SoundEvent STITCH = sound("waking.stitch");
     public static final SoundEvent SEAMS = sound("waking.seams");
@@ -46,6 +52,10 @@ public final class WakingThings {
     public static final SoundEvent WARY = sound("waking.wary");
     public static final SoundEvent SEEN = sound("waking.seen");
     public static final SoundEvent HELD = sound("waking.held");
+    /** The quiet of the halls a home is when it is turned inside out. */
+    public static final SoundEvent HALL = sound("waking.hall");
+    public static final SoundEvent FACE_THROWN = sound("item.waking_face.throw");
+    public static final SoundEvent FACE_STANDS = sound("item.waking_face.stand");
 
     /** A golden stitch that shows where a dream has been noticed; a leaf that falls upwards. */
     public static final net.minecraft.particle.DefaultParticleType STITCH_PARTICLE = particle("waking_stitch"), LEAF_PARTICLE = particle("waking_leaf");

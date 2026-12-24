@@ -612,6 +612,7 @@ public final class NestRun {
             this.world.playSound(null, this.at(FLOOR - FLOOR_R, 0, 0), ModSounds.NEST_CRUMBLES, SoundCategory.BLOCKS, 1.2F, 0.7F);
         }
         List<ServerPlayerEntity> prey = this.prey();
+        com.windykindy49.dreamrift.waking.Hindrance.fight(this, prey);
         // those inside it
         for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Belly> e = it.next();

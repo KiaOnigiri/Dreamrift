@@ -18,7 +18,7 @@ public final class Blink {
     /** How long the lids take to come down and to go up, in ticks. */
     private static final float DOWN = 4.0F, UP = 8.0F;
     private static final int STRIPS = 28;
-    private static boolean on;
+    private static boolean on, staged;
     private static float ticks, before, shut;
 
     private Blink() {
@@ -30,6 +30,7 @@ public final class Blink {
 
     static void begin(int hold) {
         on = true;
+        staged = false;
         ticks = before = 0.0F;
         shut = hold;
     }
@@ -39,7 +40,7 @@ public final class Blink {
     }
 
     static void tick(MinecraftClient client) {
-        if (!on) {
+        if (!on || staged) {
             return;
         }
         // they do not open on a world that is not there yet
@@ -53,7 +54,7 @@ public final class Blink {
 
     /** For whoever stages pictures. */
     public static void stage(float at) {
-        on = at >= 0.0F;
+        on = staged = at >= 0.0F;
         ticks = before = at;
         shut = 4.0F;
     }

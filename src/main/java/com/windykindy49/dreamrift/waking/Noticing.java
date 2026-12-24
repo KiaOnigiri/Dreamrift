@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
@@ -32,8 +33,8 @@ final class Noticing {
         }
         boolean stands = m.still >= STILL;
         Vec3d eye = p.getEyePos(), way = p.getRotationVec(1.0F);
-        double seen = -1.0;
-        for (Odd o : m.odd) {
+        double seen = -1.0, through = -1.0;
+        for (Odd o : List.copyOf(m.odd)) {
             if (o.seen || o.what.how == Oddity.How.OWN) {
                 continue;
             }
@@ -44,11 +45,12 @@ final class Noticing {
                     looks = to != null && way.dotProduct(to) >= NEAR && open(p, eye, way);
                 } else {
                     if (seen < 0.0) {
-                        // how far the look goes before something stops it
+                        // how far the look goes before something stops it; and how far through panes
                         HitResult hit = p.getWorld().raycast(new RaycastContext(eye, eye.add(way.multiply(160.0)), RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, p));
                         seen = hit.getType() == HitResult.Type.MISS ? 160.0 : hit.getPos().distanceTo(eye);
+                        through = seen < 48.0 ? far(p.getWorld(), eye, eye.add(way.multiply(64.0)), true) : seen;
                     }
-                    looks = looks(m, o, p, eye, way, seen);
+                    looks = looks(m, o, p, eye, way, seen, Math.max(seen, through));
                 }
             }
             o.gaze = looks ? o.gaze + 1.0F : Math.max(0.0F, o.gaze - 0.5F);
@@ -58,7 +60,7 @@ final class Noticing {
         }
     }
 
-    private static boolean looks(Morning m, Odd o, ServerPlayerEntity p, Vec3d eye, Vec3d way, double seen) {
+    private static boolean looks(Morning m, Odd o, ServerPlayerEntity p, Vec3d eye, Vec3d way, double seen, double through) {
         double reach = Math.min(o.what.reach, seen + 0.4);
         Vec3d end = eye.add(way.multiply(reach));
         for (Box b : o.where) {
@@ -77,6 +79,8 @@ final class Noticing {
                 return true;
             }
         }
+        // whoever stands or hangs somewhere is seen through a pane too
+        end = eye.add(way.multiply(Math.min(o.what.reach, through + 0.4)));
         for (UUID id : o.whom) {
             Entity e = p.getServerWorld().getEntity(id);
             if (e != null && e.getBoundingBox().expand(0.25).raycast(eye, end).isPresent()) {
@@ -107,6 +111,19 @@ final class Noticing {
         return p.getWorld().raycast(new RaycastContext(eye, eye.add(way.multiply(140.0)), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p)).getType() == HitResult.Type.MISS;
     }
 
+    /** How far one sees from here towards there, in blocks: glass and panes hide nothing. */
+    static double far(net.minecraft.world.World world, Vec3d from, Vec3d to, boolean outline) {
+        double all = from.distanceTo(to);
+        return net.minecraft.world.BlockView.raycast(from, to, world, (w, pos) -> {
+            net.minecraft.block.BlockState st = w.getBlockState(pos);
+            if (st.isAir() || st.getBlock() instanceof net.minecraft.block.PaneBlock || st.getBlock() instanceof net.minecraft.block.AbstractGlassBlock) {
+                return null;
+            }
+            net.minecraft.util.hit.BlockHitResult hit = (outline ? st.getOutlineShape(w, pos) : st.getCollisionShape(w, pos)).raycast(from, to, pos);
+            return hit == null ? null : hit.getPos().distanceTo(from);
+        }, w -> all);
+    }
+
     /** Whether this lies before the eyes of the player and nothing stands between: for what moves only when nobody looks. */
     static boolean inSight(ServerPlayerEntity p, Box what) {
         Vec3d eye = p.getEyePos(), to = what.getCenter().subtract(eye);
@@ -119,8 +136,8 @@ final class Noticing {
         }
         for (double up : new double[]{0.15, 0.5, 0.9}) {
             Vec3d at = new Vec3d(what.getCenter().x, what.minY + (what.maxY - what.minY) * up, what.getCenter().z);
-            HitResult hit = p.getWorld().raycast(new RaycastContext(eye, at, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p));
-            if (hit.getType() == HitResult.Type.MISS || what.expand(0.3).contains(hit.getPos())) {
+            double free = far(p.getWorld(), eye, at, false);
+            if (free >= at.distanceTo(eye) - 0.01 || what.expand(0.3).contains(eye.add(at.subtract(eye).normalize().multiply(free)))) {
                 return true;
             }
         }

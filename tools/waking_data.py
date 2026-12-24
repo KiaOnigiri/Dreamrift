@@ -9,6 +9,7 @@ tag('entity_types', M, 'waking_not_held', [f'{M}:night_terror', f'{M}:dream_eate
 
 # ---------------------------------------------------------------- things
 imodel('waking_coin')
+imodel('waking_face')
 
 # ---------------------------------------------------------------- sounds
 SOUNDS.update({
@@ -16,6 +17,8 @@ SOUNDS.update({
     'waking.check': (['waking/check'], False), 'waking.lucid': (['waking/lucid'], False), 'waking.lucid_end': (['waking/lucid_end'], False),
     'item.waking_coin.toss': (['waking/coin_toss'], False), 'item.waking_coin.fall': (['waking/coin_fall1', 'waking/coin_fall2'], False),
     'item.waking_coin.edge': (['waking/coin_edge'], False), 'item.waking_coin.pillow': (['waking/coin_pillow'], False),
+    'waking.wary': (['waking/wary'], False), 'waking.seen': (['waking/seen'], False), 'waking.held': (['waking/held'], False), 'waking.hall': (['waking/hall'], True),
+    'item.waking_face.throw': (['waking/face_throw'], False), 'item.waking_face.stand': (['waking/face_stand'], False),
 })
 
 # ---------------------------------------------------------------- what is seen in the air

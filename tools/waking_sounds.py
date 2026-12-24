@@ -147,3 +147,93 @@ place(buf, band(noise(0.4), 500, 3800) * env(int(SR * 0.4), 0.09, 0.28), 0.0, 0.
 place(buf, band(ting(2500, 0.4, 0.07), 0, 3200), 0.2, 0.55)
 place(buf, band(noise(0.22), 300, 2400) * env(int(SR * 0.22), 0.05, 0.16), 0.34, 0.35)
 save('waking/coin_pillow', buf, 0.34)
+
+# ---------------------------------------------------------------- whoever has one's own face
+# he has felt somebody behind him: a thread is drawn tight, tighter, and does not break
+buf = np.zeros(int(SR * 1.25))
+n = int(SR * 0.95)
+u = np.linspace(0, 1, n)
+f = hz('A3') * 2 ** (u ** 1.6 * 7 / 12)
+ph = 2 * math.pi * np.cumsum(f) / SR
+bow = sum(np.sin(ph * h + 0.4 * h) / h ** 1.25 for h in range(1, 9))
+bow *= 1 + 0.22 * band(RNG.standard_normal(n), 20, 120)
+place(buf, band(bow, 160, 3200) * u ** 1.7, 0.0, 0.5)
+place(buf, band(RNG.standard_normal(n), 1500, 6500) * u ** 2.4, 0.0, 0.12)
+place(buf, pluck(hz('A3') * 2 ** (7 / 12), 0.3, 0.3, 0.05), 0.95, 0.35)
+save('waking/wary', buf * env(len(buf), 0.02, 0.12), 0.4)
+
+# he has seen one: a breath caught, sharp and near, and under it the heart, once
+buf = np.zeros(int(SR * 1.7))
+n = int(SR * 0.42)
+u = np.linspace(0, 1, n)
+gasp = np.zeros(n)
+for lo, hi, g in ((500, 1100, 0.7), (1300, 2400, 1.0), (2600, 5200, 0.55)):
+    gasp += band(RNG.standard_normal(n), lo, hi) * g
+place(buf, gasp * np.minimum(1, u / 0.5) ** 1.4 * np.minimum(1, (1 - u) / 0.08), 0.0, 0.62)
+for at, g in ((0.44, 1.0), (0.72, 0.6)):
+    x = t(0.5)
+    place(buf, np.sin(2 * math.pi * (43 + 34 * np.exp(-x * 14)) * x) * decay(len(x), 0.1), at, 1.1 * g)
+place(buf, pluck(hz('A4') * 2 ** (1 / 12), 1.0, 0.5, 0.2), 0.42, 0.4)
+place(buf, pluck(hz('A4'), 1.1, 0.5, 0.22), 0.42, 0.4)
+save('waking/seen', buf * env(len(buf), 0.0, 0.4), 0.55)
+
+# a door that is held shut: the latch gives a little, and the wood knocks in its frame
+buf = np.zeros(int(SR * 0.7))
+for at, g, f in ((0.0, 0.8, 1900), (0.09, 0.5, 2300)):
+    place(buf, ting(f, 0.16, 0.022, 0.8), at, 0.35 * g)
+    place(buf, band(noise(0.02), 900, 5200) * decay(int(SR * 0.02), 0.004), at, 0.6 * g)
+for at, g, f in ((0.05, 1.0, 132), (0.17, 0.72, 141), (0.26, 0.4, 128)):
+    x = t(0.22)
+    knock = np.sin(2 * math.pi * (f + 60 * np.exp(-x * 60)) * x) * decay(len(x), 0.028) + 0.5 * band(RNG.standard_normal(len(x)), 220, 1300) * decay(len(x), 0.016)
+    place(buf, knock, at, g)
+save('waking/held', buf, 0.5)
+
+# a mask thrown: cloth goes by, turning over
+buf = np.zeros(int(SR * 0.75))
+n = int(SR * 0.6)
+u = np.linspace(0, 1, n)
+place(buf, band(RNG.standard_normal(n), 350, 3000) * (0.55 + 0.45 * np.sin(2 * math.pi * (6 + 9 * u) * u)) * np.sin(math.pi * u ** 0.7) ** 1.5, 0.0, 0.7)
+place(buf, pluck(hz('E4'), 0.5, 0.3, 0.12), 0.03, 0.22)
+save('waking/face_throw', buf, 0.36)
+
+# and somebody stands there: cloth fills out, threads draw it together, and he breathes in
+buf = np.zeros(int(SR * 1.6))
+n = int(SR * 0.5)
+u = np.linspace(0, 1, n)
+place(buf, band(RNG.standard_normal(n), 180, 1900) * np.sin(math.pi * u ** 0.55), 0.0, 0.62)
+for k, note in enumerate(('A3', 'E4', 'A4', 'C5')):
+    place(buf, pluck(hz(note), 0.9, 0.42, 0.16), 0.1 + k * 0.055, 0.42)
+n = int(SR * 0.55)
+u = np.linspace(0, 1, n)
+place(buf, (band(RNG.standard_normal(n), 700, 1700) + 0.6 * band(RNG.standard_normal(n), 2300, 4200)) * np.sin(math.pi * u) ** 1.3, 0.55, 0.3)
+save('waking/face_stand', buf * env(len(buf), 0.0, 0.3), 0.45)
+
+# ---------------------------------------------------------------- the halls out of doors
+# a great room with nobody in it: air that stands, wood that settles, and a clock some rooms off that does not keep time. It goes round without a seam
+long = 14.0
+n = int(SR * long)
+x = np.arange(n) / SR
+air = np.zeros(n)
+for lo, hi, g in ((60, 170, 1.0), (170, 420, 0.42), (420, 1100, 0.11)):
+    air += band(RNG.standard_normal(n), lo, hi) * g
+air *= 0.8 + 0.2 * np.sin(2 * math.pi * x / long * 2 + 0.7)
+buf = air * 0.35
+for note, g, turns in (('A2', 0.1, 3), ('E3', 0.07, 5), ('B3', 0.03, 7)):
+    whole = round(hz(note) * long) / long
+    buf += np.sin(2 * math.pi * whole * x) * g * (0.55 + 0.45 * np.sin(2 * math.pi * turns * x / long + turns))
+at, k = 0.6, 0
+while at < long - 0.8:
+    tick = band(noise(0.05), 700, 2600) * decay(int(SR * 0.05), 0.007) + 0.3 * ting(1500 if k % 2 else 1720, 0.05, 0.01)[:int(SR * 0.05)]
+    for d, g in ((0.0, 0.2), (0.07, 0.1), (0.15, 0.06), (0.27, 0.035)):
+        place(buf, tick, at + d, g)
+    # now a little too soon, now too late
+    at += 1.0 + 0.17 * math.sin(k * 1.9) + (0.9 if k == 5 else 0.0)
+    k += 1
+for at, f, g in ((4.3, 92, 0.16), (9.8, 78, 0.2)):
+    y = t(0.9)
+    place(buf, band(np.sin(2 * math.pi * f * y * (1 + 0.05 * np.sin(2 * math.pi * 5.3 * y))) * (0.5 + 0.5 * np.sign(np.sin(2 * math.pi * 31 * y))), 70, 900) * env(len(y), 0.12, 0.6), at, g)
+# the end is laid over the beginning
+fade = int(SR * 0.6)
+ramp = np.linspace(0, 1, fade)
+buf[:fade] = buf[:fade] * ramp + buf[-fade:] * (1 - ramp)
+save('waking/hall', buf[:-fade], 0.3)

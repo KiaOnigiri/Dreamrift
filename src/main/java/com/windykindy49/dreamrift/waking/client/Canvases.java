@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -72,44 +73,65 @@ public final class Canvases {
         return MathHelper.clamp(Math.round((c >> 16 & 255) * by), 0, 255) << 16 | MathHelper.clamp(Math.round((c >> 8 & 255) * by), 0, 255) << 8 | MathHelper.clamp(Math.round((c & 255) * by), 0, 255);
     }
 
-    /** One picture: a hall that runs away from the eye, gap behind gap, and in it, so many halls off, the house. */
     static NativeImage paint(NbtCompound more, int far) {
+        int[][] px = pixels(more, far);
+        NativeImage image = new NativeImage(px[0].length, px.length, false);
+        for (int y = 0; y < px.length; y++) {
+            for (int x = 0; x < px[y].length; x++) {
+                int c = px[y][x];
+                image.setColor(x, y, 0xFF000000 | (c & 255) << 16 | c & 0xFF00 | c >> 16 & 255);
+            }
+        }
+        return image;
+    }
+
+    /** How light a colour is, as one sees it: 0 to 255. */
+    private static float light(int c) {
+        return 0.3F * (c >> 16 & 255) + 0.59F * (c >> 8 & 255) + 0.11F * (c & 255);
+    }
+
+    /** One picture, frame and all: a hall that runs away from the eye, gap behind gap, full of light, and in it, so many halls off, the house. */
+    public static int[][] pixels(NbtCompound more, int far) {
         int floor = more.getInt("floor"), wall = more.getInt("wall"), low = more.getInt("low"), ceiling = more.getInt("ceiling"), carpet = more.getInt("carpet");
         int[] front = more.getIntArray("front");
-        int fw = Math.max(1, more.getInt("frontWide")), fh = front.length / fw, door = more.getInt("door");
+        int fw = Math.max(1, more.getInt("frontWide")), fh = Math.max(1, front.length / fw), door = more.getInt("door");
         int[][] px = new int[HIGH][WIDE];
-        // the hall: its end is where the lines run together, a little above the middle
-        float hx = WIDE / 2.0F, hy = HIGH * 0.52F;
-        int air = mix(mix(wall, ceiling, 0.5F), 0xFFE9BE, 0.45F);
+        // the hall: its end is where the lines run together, a little above the middle; and there it is all light
+        float hx = WIDE / 2.0F, hy = HIGH * 0.5F;
+        int air = mix(mix(wall, 0xFFF1D0, 0.72F), 0xBFD2EE, 0.12F);
         for (int y = 0; y < HIGH; y++) {
             for (int x = 0; x < WIDE; x++) {
-                float dx = (x + 0.5F - hx) / (WIDE * 0.5F), up = (hy - y - 0.5F) / (HIGH * 0.52F), down = (y + 0.5F - hy) / (HIGH * 0.48F);
+                float dx = (x + 0.5F - hx) / (WIDE * 0.5F), up = (hy - y - 0.5F) / (HIGH * 0.5F), down = (y + 0.5F - hy) / (HIGH * 0.5F);
                 float side = Math.abs(dx), deep = Math.max(side, Math.max(up, down));
                 int c;
                 if (deep == side) {
-                    c = down > side * 0.55F ? low : wall;
-                    c = lit(c, 0.62F + 0.2F * (dx < 0 ? 0.6F : 1.0F));
+                    c = down > side * 0.5F ? lit(low, 0.96F) : lit(wall, 1.0F);
+                    c = lit(c, dx < 0 ? 0.8F : 0.94F);
                 } else if (up > down) {
-                    c = lit(ceiling, 0.55F);
-                } else {
-                    c = lit(floor, 0.92F);
-                    // boards, narrower the farther off
-                    float plank = (x + 0.5F - hx) / Math.max(0.6F, y + 0.5F - hy) * 3.1F;
-                    if (plank - Math.floor(plank) < 0.16F) {
-                        c = lit(c, 0.86F);
+                    c = lit(ceiling, 0.62F);
+                    float beam = (x + 0.5F - hx) / Math.max(0.6F, hy - y - 0.5F) * 1.6F;
+                    if (beam - Math.floor(beam) < 0.2F) {
+                        c = lit(c, 0.8F);
                     }
-                    if (Math.abs(x + 0.5F - hx) < (y + 0.5F - hy) * 0.3F) {
-                        c = lit(carpet, 0.86F);
+                } else {
+                    c = lit(floor, 1.12F);
+                    // boards, narrower the farther off
+                    float plank = (x + 0.5F - hx) / Math.max(0.6F, y + 0.5F - hy) * 2.6F;
+                    if (plank - Math.floor(plank) < 0.15F) {
+                        c = lit(c, 0.84F);
+                    }
+                    if (Math.abs(x + 0.5F - hx) < (y + 0.5F - hy) * 0.28F) {
+                        c = lit(carpet, 1.0F);
                     }
                 }
                 // the farther, the more of the light between
-                px[y][x] = mix(air, c, MathHelper.clamp((deep - 0.08F) * 1.25F, 0.0F, 1.0F));
+                px[y][x] = mix(air, c, MathHelper.clamp((deep - 0.1F) * 1.15F, 0.0F, 1.0F));
             }
         }
         // the frames of the gaps one looks through
-        for (float d : new float[]{0.22F, 0.4F, 0.68F}) {
-            int x0 = Math.round(hx - d * WIDE * 0.5F), x1 = Math.round(hx + d * WIDE * 0.5F) - 1, y0 = Math.round(hy - d * HIGH * 0.52F), y1 = Math.round(hy + d * HIGH * 0.48F);
-            int post = mix(air, lit(wall, 0.45F), 0.3F + d * 0.8F);
+        for (float d : new float[]{0.2F, 0.36F, 0.62F}) {
+            int x0 = Math.round(hx - d * WIDE * 0.5F), x1 = Math.round(hx + d * WIDE * 0.5F) - 1, y0 = Math.round(hy - d * HIGH * 0.5F), y1 = Math.round(hy + d * HIGH * 0.5F);
+            int post = mix(air, lit(wall, 0.52F), 0.12F + d * 0.95F);
             for (int y = Math.max(0, y0); y <= Math.min(HIGH - 1, y1); y++) {
                 px[y][Math.max(0, x0)] = post;
                 px[y][Math.min(WIDE - 1, x1)] = post;
@@ -119,12 +141,13 @@ public final class Canvases {
             }
         }
         // the house, as big as it is near; at the last step one stands before its door
-        float[] tall = {0.0F, 25.0F, 19.0F, 14.0F, 10.0F, 7.0F, 5.0F, 3.2F};
+        float[] tall = {0.0F, 27.0F, 20.0F, 15.0F, 11.0F, 8.0F, 6.0F, 4.0F};
         float scale = far == 0 ? 3.4F : tall[far] / fh;
         if (far > 0) {
-            scale = Math.min(scale, WIDE * (0.86F - far * 0.05F) / fw);
+            scale = Math.min(scale, WIDE * (0.88F - far * 0.05F) / fw);
         }
-        float ground = far == 0 ? HIGH - 1.0F : hy + 1.0F + (HIGH - 3.0F - hy) * MathHelper.clamp(tall[far] / 26.0F, 0.0F, 1.0F), left = far == 0 ? hx - (door + 0.5F) * scale : hx - fw * scale / 2.0F;
+        float ground = far == 0 ? HIGH - 1.0F : hy + 1.0F + (HIGH - 2.5F - hy) * MathHelper.clamp(tall[far] / 27.0F, 0.0F, 1.0F), left = far == 0 ? hx - (door + 0.5F) * scale : hx - fw * scale / 2.0F;
+        boolean[][] house = new boolean[HIGH][WIDE];
         for (int y = 0; y < HIGH; y++) {
             for (int x = 0; x < WIDE; x++) {
                 float u = (x + 0.5F - left) / scale, v = fh - (ground - y - 0.5F) / scale;
@@ -132,53 +155,65 @@ public final class Canvases {
                     continue;
                 }
                 // of all the dots of the house that fall on this dot of the painting the mean, or it would crumble when it is small
-                int n = 0, r = 0, g = 0, b = 0;
+                int n = 0, r = 0, g = 0, b = 0, all = 0, glow = 0;
                 float half = Math.max(0.0F, 0.5F / scale - 0.5F);
                 for (int j = Math.max(0, (int)Math.floor(v - half)); j <= Math.min(fh - 1, (int)Math.floor(v + half)); j++) {
                     for (int i = Math.max(0, (int)Math.floor(u - half)); i <= Math.min(fw - 1, (int)Math.floor(u + half)); i++) {
                         int c = front[j * fw + i];
+                        all++;
                         if (c != 0) {
                             n++;
                             r += c >> 16 & 255;
                             g += c >> 8 & 255;
                             b += c & 255;
+                            glow += (c & 0xFFFFFF) == 0xF2DC96 ? 1 : 0;
                         }
                     }
                 }
-                int all = (Math.min(fh - 1, (int)Math.floor(v + half)) - Math.max(0, (int)Math.floor(v - half)) + 1) * (Math.min(fw - 1, (int)Math.floor(u + half)) - Math.max(0, (int)Math.floor(u - half)) + 1);
-                if (n * 2 >= all && n > 0) {
+                if (n > 0 && n * 2 >= all) {
                     int c = r / n << 16 | g / n << 8 | b / n;
-                    px[y][x] = mix(c, air, far * 0.035F);
+                    // there is light in its windows, however far off it is; and the rest of it stands out against the light behind
+                    c = glow * 2 >= n || glow > 0 && scale < 1.0F ? mix(c, 0xFFE58A, 0.8F) : lit(c, light(c) > 92.0F ? 0.94F : 1.22F);
+                    px[y][x] = mix(c, air, far * 0.028F);
+                    house[y][x] = true;
                 }
             }
         }
         if (far > 0) {
-            // it stands on its shadow
-            int y = Math.min(HIGH - 1, Math.round(ground));
-            for (int x = Math.max(0, Math.round(left) - 1); x <= Math.min(WIDE - 1, Math.round(left + fw * scale)); x++) {
-                px[y][x] = lit(px[y][x], 0.68F);
+            // a dark line about it, and under it its shadow
+            int[][] was = new int[HIGH][];
+            for (int y = 0; y < HIGH; y++) {
+                was[y] = px[y].clone();
+            }
+            for (int y = 0; y < HIGH; y++) {
+                for (int x = 0; x < WIDE; x++) {
+                    if (!house[y][x] && (y > 0 && house[y - 1][x] || y + 1 < HIGH && house[y + 1][x] || x > 0 && house[y][x - 1] || x + 1 < WIDE && house[y][x + 1])) {
+                        boolean under = y > 0 && house[y - 1][x];
+                        px[y][x] = mix(was[y][x], 0x24141A, (under ? 0.62F : 0.5F) - far * 0.035F);
+                    }
+                }
             }
         }
-        NativeImage image = new NativeImage(WIDE + FRAME * 2, HIGH + FRAME * 2, false);
-        int[] frame = {0x3B2A1C, 0x7A5733, 0x5C4026, 0x99703F};
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                int in = Math.min(Math.min(x, image.getWidth() - 1 - x), Math.min(y, image.getHeight() - 1 - y)), c;
+        int[][] out = new int[HIGH + FRAME * 2][WIDE + FRAME * 2];
+        int[] frame = {0x4A331F, 0x8A6238, 0x6B4A2B, 0xB4864C};
+        for (int y = 0; y < out.length; y++) {
+            for (int x = 0; x < out[y].length; x++) {
+                int in = Math.min(Math.min(x, out[y].length - 1 - x), Math.min(y, out.length - 1 - y)), c;
                 if (in < FRAME) {
-                    boolean lightSide = y < FRAME || x < FRAME && y < image.getHeight() - FRAME;
+                    boolean lightSide = y < FRAME && x >= y && x < out[y].length - y || x < FRAME && y >= x && y < out.length - x;
                     c = in == 0 ? lightSide ? frame[1] : frame[0] : lightSide ? frame[3] : frame[2];
                 } else {
                     int qx = x - FRAME, qy = y - FRAME;
                     c = px[qy][qx];
                     // laid on with a brush, dab by dab, in few tones
                     int dab = (qx * 7 + qy * 13 + (qx >> 1) * 5 + (qy >> 1) * 11) & 7;
-                    c = lit(c, 0.955F + dab * 0.012F);
-                    c = (c >> 16 & 255) / 9 * 9 + 4 << 16 | (c >> 8 & 255) / 9 * 9 + 4 << 8 | (c & 255) / 9 * 9 + 4;
+                    c = lit(c, 0.965F + dab * 0.01F);
+                    c = Math.min(255, (c >> 16 & 255) / 8 * 8 + 4) << 16 | Math.min(255, (c >> 8 & 255) / 8 * 8 + 4) << 8 | Math.min(255, (c & 255) / 8 * 8 + 4);
                 }
-                image.setColor(x, y, 0xFF000000 | (c & 255) << 16 | c & 0xFF00 | c >> 16 & 255);
+                out[y][x] = c;
             }
         }
-        return image;
+        return out;
     }
 
     // ------------------------------------------------------------------------------------------------ and hanging them
@@ -194,7 +229,8 @@ public final class Canvases {
             if (PAINTED[one.far] == null || mid.squaredDistanceTo(cam) > 72.0 * 72.0 || context.frustum() != null && !context.frustum().isVisible(Box.of(mid, 3.4, 2.4, 3.4))) {
                 continue;
             }
-            int light = WorldRenderer.getLightmapCoordinates(client.world, one.at);
+            // a painting is seen, however little light there is on it: there is light enough in it
+            int light = Math.max(WorldRenderer.getLightmapCoordinates(client.world, one.at), LightmapTextureManager.pack(13, 0));
             VertexConsumer v = context.consumers().getBuffer(RenderLayer.getEntitySolid(PAINTED[one.far]));
             Direction right = one.out.rotateYCounterclockwise();
             Matrix4f m = matrices.peek().getPositionMatrix();

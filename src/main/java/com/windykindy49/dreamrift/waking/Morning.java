@@ -164,6 +164,8 @@ public final class Morning {
     public static void onSleep(ServerPlayerEntity player, Dreamer d) {
         MinecraftServer server = player.getServer();
         drop(server, player.getUuid());
+        DayLog.keep(player);
+        Hindrance.onSleep(player, d);
         BlockPos bed = BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ);
         if (!Waking.open(d) || !d.viaBed || WakingData.coin(d) != WakingData.UNDER || !bed.equals(WakingData.coinBed(d)) || !d.bodyWorld.equals(WakingData.coinWorld(d))) {
             return;

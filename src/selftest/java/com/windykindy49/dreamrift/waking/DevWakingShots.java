@@ -453,7 +453,7 @@ public final class DevWakingShots {
                 there[0] = o.he() != null && o.arrivedFor() > 20;
                 Entity e = o.he() != null ? o.he() : p.getServerWorld().getEntity(o.odd.here);
                 if (e != null && c.world.getTime() % 10 == 0) {
-                    c.getServer().execute(() -> place(p, e.getPos().add(-3.0, 9.0, -3.0), e.getPos().add(-9.0, 9.0, -9.0)));
+                    c.getServer().execute(() -> place(p, e.getPos().add(-2.5, 4.2, -2.5), e.getPos().add(-9.0, 6.0, -9.0)));
                 }
             }
             return there[0];
