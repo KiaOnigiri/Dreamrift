@@ -410,25 +410,28 @@ def dream_thread():
 
 @it
 def tangled_thread():
-    # one thread that loops over itself again and again: light where it lies on top, deep where it goes under
-    return digits('wax', '''
-................
-....666..77.....
-..56...67..66...
-.5.4567756...5..
-.5.36..3776..5..
-.46.52.6323755..
-..5653762.5645..
-.5.3267732463.6.
-6.2653776532.55.
-5.64.5642356.2.5
-5.5.253.67332.5.
-.55.63.5534.55..
-..45335.3.553...
-.5..4455.44.5...
-....5...55..6...
-.........55.....
-''')
+    """One thread that loops over itself again and again: light where it lies on top, deep where it goes under, with two ends that got away."""
+    r = tones('152a5e', '2a4a92', '4a78c6', '7ba8e8', 'b2d3fb', 'eaf5ff', n=9)
+    top = {}
+    for i in range(1400):
+        t = 2 * math.pi * i / 1400
+        x, y = 5.9 * math.sin(3 * t + 1.0), 5.9 * math.sin(4 * t + 0.6)
+        x, y = 7.5 + x * math.cos(0.4) - y * math.sin(0.4), 7.5 + x * math.sin(0.4) + y * math.cos(0.4)
+        up = math.sin(7 * t)
+        for j in range(16):
+            for k in range(16):
+                if math.hypot(k - x, j - y) < 0.62 and up > top.get((k, j), (-9, 0))[0]:
+                    top[k, j] = (up, 0.62 - 0.028 * (k + j - 15) + 0.16 * up)
+    for x, y, v in ((13, 13, .3), (14, 14, .35), (15, 13, .4), (15, 12, .45), (1, 2, .75), (0, 3, .6), (0, 4, .55)):
+        top[x, y] = (2, v)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for (x, y), (_, v) in top.items():
+        img.putpixel((x, y), r[max(0, min(8, int(v * 8 + 0.5)))])
+    for (x, y) in top:                                                       # its own dark tone where it ends against nothing, below and to the right
+        for q, c in (((x + 1, y), r[1]), ((x, y + 1), r[0])):
+            if q not in top and q[0] < 16 and q[1] < 16:
+                img.putpixel(q, c)
+    return img
 
 
 @it
