@@ -926,6 +926,8 @@ public final class DevSelfTest {
         // the whole run has grown long: -Ddreamrift.selftest.skip=3,3b,4 leaves parts of it out, so that it can be gone through in two sittings
         // (the world is laid anew for every sitting, by chance unless a seed is given: with this line a sitting that failed can be laid again)
         Dreamrift.LOG.info("SELFTEST note: the seed of this world is " + server.getOverworld().getSeed());
+        // (and out of which jar all this comes: with two of them in the folder of mods it is anybody's guess)
+        Dreamrift.LOG.info("SELFTEST note: the mod is " + net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Dreamrift.ID).map(m -> m.getOrigin().getPaths().toString()).orElse("?"));
         java.util.Set<String> skip = java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(","));
         if (!skip.contains("3")) {
             DevSelfTest3.script(server);

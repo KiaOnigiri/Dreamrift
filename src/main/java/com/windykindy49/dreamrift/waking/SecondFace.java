@@ -84,6 +84,12 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
         WakingData.of(p).putBoolean("faceOut", !WakingWorld.is(p.getWorld()));
     }
 
+    /** For checks. */
+    static String out(ServerPlayerEntity p) {
+        net.minecraft.entity.Entity e = OUT.get(p.getUuid());
+        return (e == null ? "nothing" : e.getType().getUntranslatedName() + " at " + e.getPos() + " age " + e.age + (e.isRemoved() ? " removed " + e.getRemovalReason() : "")) + ", is said to be out " + WakingData.peek(com.windykindy49.dreamrift.core.DreamerState.of(p)).getBoolean("faceOut");
+    }
+
     static void init() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> OUT.clear());
     }

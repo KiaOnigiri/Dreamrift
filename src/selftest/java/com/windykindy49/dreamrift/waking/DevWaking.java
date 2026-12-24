@@ -49,42 +49,59 @@ public final class DevWaking {
     private DevWaking() {
     }
 
+    /** A sitting that has been gone through says so: whoever reads the count of checks sees that it was among them. */
+    private static void done(String which) {
+        after(1, () -> note("gone through " + which));
+    }
+
     public static void script(MinecraftServer server, Set<String> skip) {
         if (!skip.contains("w1")) {
             first(server);
+            done("w1");
         }
         if (!skip.contains("w2")) {
             oddities(server);
+            done("w2");
         }
         if (!skip.contains("w3")) {
             DevScenes.yesterday(server);
+            done("w3");
         }
         if (!skip.contains("w4")) {
             DevScenes.dayOff(server);
+            done("w4");
         }
         if (!skip.contains("w5")) {
             DevScenes.insideOut(server);
+            done("w5");
         }
         if (!skip.contains("w6")) {
             DevScenes.twice(server);
+            done("w6");
         }
         if (!skip.contains("w7")) {
             DevHindrance.tenth(server);
+            done("w7");
         }
         if (!skip.contains("w8")) {
             DevHindrance.eater(server);
+            done("w8");
         }
         if (!skip.contains("w9")) {
             DevHindrance.mask(server);
+            done("w9");
         }
         if (!skip.contains("w10")) {
             DevHindrance.switched(server);
+            done("w10");
         }
         if (!skip.contains("w11")) {
             DevScenes.written(server);
+            done("w11");
         }
         if (!skip.contains("w12")) {
             DevApart.nights(server);
+            done("w12");
         }
     }
 
@@ -97,7 +114,7 @@ public final class DevWaking {
     /** Gives the player of the script back what the other sittings count on. */
     static void end() {
         long mean = Morning.spent / Math.max(1L, Morning.counted);
-        note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most, over " + Morning.counted + " ticks; to come to a morning " + Morning.came);
+        note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most (" + Morning.longestAt + "), over " + Morning.counted + " ticks; to come to a morning " + Morning.came);
         AWAKE.forEach((world, all) -> all.forEach(c -> world.setChunkForced(c.x, c.z, false)));
         AWAKE.clear();
         if (SleepManager.isAsleep(p)) {

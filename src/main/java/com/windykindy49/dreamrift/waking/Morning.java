@@ -95,6 +95,7 @@ public final class Morning {
     static boolean waits;
     /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; and coming to the last morning. */
     static long spent, longest, counted, came;
+    static String longestAt = "";
     /** The world it is laid out in. */
     ServerWorld into;
     int state = LOOKING, ticks;

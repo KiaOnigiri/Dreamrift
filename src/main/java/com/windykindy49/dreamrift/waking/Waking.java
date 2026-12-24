@@ -176,7 +176,10 @@ public final class Waking {
         WakingBook.tick(server);
         t = (System.nanoTime() - t) / 1000L;
         Morning.spent += t;
-        Morning.longest = Math.max(Morning.longest, t);
+        if (t > Morning.longest) {
+            Morning.longest = t;
+            Morning.longestAt = Morning.all().stream().map(m -> "state " + m.state + " tick " + m.ticks).toList().toString();
+        }
         Morning.counted++;
     }
 

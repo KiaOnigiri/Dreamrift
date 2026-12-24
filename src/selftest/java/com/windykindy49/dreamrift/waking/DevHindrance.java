@@ -419,12 +419,14 @@ final class DevHindrance {
             p.getMainHandStack().use(ow, p, Hand.MAIN_HAND);
         });
         after(40, () -> {
+            note("thrown again: out is " + SecondFace.out(p) + ", I am at " + p.getPos() + " with " + p.getInventory().count(WakingThings.FACE));
             ow.getEntitiesByClass(WakingDoubleEntity.class, p.getBoundingBox().expand(40.0), e -> true).forEach(e -> {
                 e.mind = null;
                 e.discard();
             });
         });
         after(45, () -> {
+            note("and then: out is " + SecondFace.out(p) + ", I have " + p.getInventory().count(WakingThings.FACE));
             check("one that goes with a piece of the world is back in the hand", () -> p.getInventory().count(WakingThings.FACE) == 1);
             foe[0].discard();
         });
