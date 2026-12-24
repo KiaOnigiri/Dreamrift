@@ -247,7 +247,7 @@ def _(s, v):
     s.put('crown', 'top', 4, 4, D('blue')[3]); s.put('crown', 'top', 5, 4, D('blue')[2])
     # where the face will be there is nothing by day but fluff that lies a little hollow
     for x, y in ((1, 3), (2, 3), (6, 3), (7, 3), (4, 5)):
-        s.put('core', 'front', x, y, DUST[2])
+        s.put('core', 'front', x, y, DUST[1])
 
 
 def dust_face(sk):

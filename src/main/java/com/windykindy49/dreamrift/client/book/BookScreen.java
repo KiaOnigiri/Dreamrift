@@ -821,7 +821,7 @@ public class BookScreen extends Screen {
                         if (living instanceof com.windykindy49.dreamrift.bed.entity.Foe foe) {
                             // on this page the pointer is a torch: whatever it falls on is the thing it is by light
                             foe.pictured(mouseX >= px + 14 && mouseX < px + PW - 14 && mouseY >= ty && mouseY < ty + 79);
-                            cx -= foe instanceof com.windykindy49.dreamrift.bed.entity.SockEntity ? (int)(foe.up * b.scale() * 1.3F) : 0;
+                            cx += foe instanceof com.windykindy49.dreamrift.bed.entity.SockEntity ? (int)(foe.up * b.scale() * 0.95F) : 0;
                             cy -= foe instanceof com.windykindy49.dreamrift.bed.entity.BrokenEntity ? (int)((1.0F - foe.up) * b.scale() * 0.7F) : 0;
                         }
                         InventoryScreen.drawEntity(context, cx, cy, (int)b.scale(), (float)(cx - mouseX), (float)(cy - b.scale() * 1.6F - mouseY), living);

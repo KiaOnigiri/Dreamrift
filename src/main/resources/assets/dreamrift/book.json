@@ -6142,7 +6142,7 @@
         {
           "t": "draw",
           "img": "dreamrift:textures/gui/bed/plane.png",
-          "h": 56,
+          "h": 50,
           "k": "book.dreamrift.bed_paper_plane.1"
         },
         {
@@ -6881,7 +6881,7 @@
         {
           "t": "mob",
           "e": "dreamrift:bed_sock_snake",
-          "s": 21,
+          "s": 24,
           "k": "book.dreamrift.bed_sock_snake.2"
         }
       ],

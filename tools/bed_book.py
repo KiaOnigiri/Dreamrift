@@ -483,13 +483,13 @@ It can be sent off 160 times.
 **Откуда:** сломанный лежит в игрушечном городе со второй ночи ([[bed_mending]]). В яви работает так же.''')
 
 _ch('bed_paper_plane', 'bed_paper_plane', 'The paper plane', 'Бумажный самолётик', 'Pick up a paper plane', 'Подбери бумажный самолётик', ['bed_paper_plane'])
-draw('plane', 56, 'I flew from the desk to the bed. Honestly.', 'Я долетел со стола до кровати. Честно.')
-tx('''Use it, and you sit on it and are off. Look where you want to go: nose down it gathers speed, nose up it spends it. It cannot climb by itself, but from the desk, the bed or the shelf it goes across the whole room. You do not get hurt on landing, and then it is in your hand again.
+draw('plane', 50, 'I flew from the desk to the bed. Honestly.', 'Я долетел со стола до кровати. Честно.')
+tx('''Use it, and you are off. Nose down it gathers speed, nose up it spends it; it cannot climb by itself, but from the desk, the bed or the shelf it crosses the whole room. You land softly, and it is in your hand again.
 
-**From:** one lies on the carpet from the first night. Two slips of paper from the room, or three sheets of common paper, make one. It flies the same awake, from any height.''',
-   '''Используй его, и ты уже сидишь на нём и летишь. Смотри туда, куда хочешь: носом вниз он набирает скорость, носом вверх тратит. Сам он вверх не поднимается, но со стола, с кровати или с полки перелетает всю комнату. При посадке не ушибёшься, и самолётик снова окажется в руке.
+**From:** one lies on the carpet from the first night, others are folded of paper. It flies the same awake.''',
+   '''Используй его, и ты летишь. Носом вниз он набирает скорость, носом вверх тратит; сам не поднимется, но со стола, с кровати или с полки перелетит всю комнату. Сядешь мягко, и он снова в руке.
 
-**Откуда:** один лежит на ковре с первой ночи. Складывают его из двух листков бумаги из комнаты или из трёх листов обычной. В яви летает так же, с любой высоты.''')
+**Откуда:** один лежит на ковре с первой ночи, другие складывают из бумаги. В яви летает так же.''')
 
 _ch('bed_car', 'bed_car', 'The clockwork car', 'Заводная машинка', 'Pick up a clockwork car, or mend one', 'Подбери машинку или почини её', ['bed_car'])
 draw('car', 56, 'Two fit in. The second one screams.', 'Влезают двое. Второй визжит.')
@@ -610,13 +610,13 @@ tx('''## Furniture
 **Spool table:** use a thing on it and it lies there to be seen; use it again to take it.
 **Pencil case:** a chest of 27 places.
 
-They are put together in your hands or on a workbench. In the room they come up again at a touch. All of it can go home in the shoe box and stands awake as well.''',
+They are put together in your hands or on a workbench. In the room they come up again at a touch. All of it can go home in the shoe box.''',
    '''## Мебель
 **Кровать из коробка:** чтобы пропустить остаток вечера ([[bed_night]]).
 **Стол из катушки:** используй на нём вещь, и она будет лежать на виду; используй ещё раз, чтобы забрать.
 **Пенал:** сундук на 27 мест.
 
-Собирают их в руках или на верстаке. В комнате всё это снимается в одно касание. Всё можно отправить домой в коробке из-под обуви, в яви оно тоже стоит.''')
+Собирают их в руках или на верстаке. В комнате всё это снимается в одно касание. Всё можно отправить домой в коробке из-под обуви.''')
 
 _ch('bed_bricks', 'bed_brick_cube_red', 'Bricks', 'Конструктор', 'Take toy bricks in your hands', 'Возьми в руки кубики конструктора',
     [f'bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')])
@@ -634,13 +634,13 @@ A **slope** is walked up like a stair, but without steps. A **pillar** lies or s
 _ch('bed_defence', 'bed_domino', 'Guarding the bed', 'Как защитить кровать', 'See the light go out in the room', 'Дождись, когда в комнате погаснет свет',
     ['bed_book_pile', 'bed_caltrops', 'bed_domino', 'bed_garland'])
 draw('defence', 66, 'One push, and all of them go. BAM.', 'Толкнул одну, и пошли все. БАМ.')
-tx('''They all go to the bed by the shortest way, and gather at its foot and along its side. Whatever you build across that way, they go round, if the way round is not much longer. Where there is no way round at all they stand about for some seven seconds and take a piece off it, and then another: a wall holds them up, but does not stop them. The pieces lie where they fell.
+tx('''They all go to the bed by the shortest way, and gather at its foot and along its side. Whatever you build across that way, they go round, if the way round is not much longer. Where there is no way round at all they stand about for some ten seconds and take a piece off it, and then another: a wall holds them up, but does not stop them. The pieces lie where they fell.
 
 **A barricade of books:** simply a wall, set down and taken up quickly.
 **Scattered bricks:** whoever walks over them gets 2 twice a second and goes slowly. You as well, unless you crouch.
 **A string of lamps:** by its light everything is a thing, and a light by the bed calms the child. It hangs on walls.
 **Dominoes:** set up a row, each next to the last. Push the first with your hand, or let a monster walk into it: they fall one after another, and each strikes what it falls on for 5. A row may turn a corner. Use a fallen one to set it up again.''',
-   '''Все они идут к кровати самым коротким путём и собираются у её ножек и вдоль края. Если перегородить этот путь, они пойдут в обход, когда обход не намного длиннее. Если обхода нет совсем, они потопчутся секунд семь и снимут с постройки кусок, потом ещё один: стена их задержит, но не остановит. Снятое лежит тут же.
+   '''Все они идут к кровати самым коротким путём и собираются у её ножек и вдоль края. Если перегородить этот путь, они пойдут в обход, когда обход не намного длиннее. Если обхода нет совсем, они потопчутся секунд десять и снимут с постройки кусок, потом ещё один: стена их задержит, но не остановит. Снятое лежит тут же.
 
 **Баррикада из книг:** просто стена, которую быстро ставят и быстро снимают.
 **Рассыпанные кубики:** каждый, кто по ним идёт, получает по 2 дважды в секунду и вязнет. Ты тоже, если не присядешь.
@@ -676,21 +676,21 @@ Hold a crayon to a wall or floor within six blocks and move it. In the room what
 **Розовый** это улыбка, по одной за касание. Она успокаивает ребёнка, а чудовище в шести блоках от неё становится маленьким и смешным и пугает вчетверо меньше.
 **Белый** стирает нарисованное, своё и чужое.''')
 tx('''## Black: a hole
-Draw it on a wall or a floor and go through, up to **five blocks** of whatever is there. It stays twenty seconds, then all is as it was; whoever is still inside is put out where the hole began. It does not go through anything that keeps something in it.
+Draw it on a wall or a floor and go through, up to **five blocks** of anything but a chest. It stays twenty seconds, then all is as it was; whoever is still inside is put out where the hole began.
 
 **From:** all eight lie on the desk from the third night ([[bed_desk]]).
 
 **One stick is enough for:** yellow 48 blocks, brown 160, blue 140, green 40, red 120, black 10 holes, pink 24 smiles, white 220. They cannot be made; later nights bring new ones now and then.''',
    '''## Чёрный: дыра
-Нарисуй её на стене или на полу и проходи, до **пяти блоков** чего угодно. Держится двадцать секунд, потом всё становится как было; кто не успел, того вынесет туда, где дыра начиналась. Сквозь то, в чём что-то хранится, она не идёт.
+Нарисуй её на стене или на полу и проходи, до **пяти блоков** чего угодно, только не сундука. Держится двадцать секунд, потом всё становится как было; кто не успел, того вынесет туда, где дыра начиналась.
 
 **Откуда:** все восемь лежат на столе с третьей ночи ([[bed_desk]]).
 
-**Одного мелка хватает на:** жёлтого 48 блоков, коричневого 160, синего 140, зелёного 40, красного 120, чёрного 10 дыр, розового 24 улыбки, белого 220. Сделать их нельзя; в следующие ночи иногда находятся новые.''')
+**Одного мелка хватает на:** жёлтого 48 блоков, коричневого 160, синего 140, зелёного 40, красного 120, чёрного 10 дыр, розового 24 улыбки, белого 220. Сделать их нельзя, но потом находятся новые.''')
 tx('''## Awake
 The same, only weaker. What is drawn lasts **three minutes**, the red line ten seconds. A black hole goes through **three blocks** for ten seconds, but not through what is harder than obsidian, nor through chests, nor through land that is guarded from you.''',
    '''## В яви
-То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд. Чёрная дыра проходит **три блока** и держится десять секунд, и ничего твёрже обсидиана она не берёт. Сундуки и всё, в чём что-то лежит, она не прошивает, и чужие защищённые земли тоже.''')
+То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд. Чёрная дыра проходит **три блока** и держится десять секунд; сквозь сундуки, чужие защищённые земли и то, что твёрже обсидиана, не идёт.''')
 
 _ch('bed_album', 'bed_album', 'The album', 'Альбом', 'Take an album in your hands', 'Возьми в руки альбом', ['bed_album', 'bed_drawing'])
 spot(['bed_album', 'bed_drawing'], '''## Drawing
@@ -756,14 +756,14 @@ Crouch and use them to fold them up again. Use them with an empty hand and they 
 # ================================================================ who gets up in the dark
 _ch('bed_dust', 'bed_cotton', 'Dust bunnies', 'Пыльники', 'Meet a dust bunny in the dark, or shine at one', 'Встреть пыльника в темноте или посвети на него')
 draw('dust', 72, 'They live under the wardrobe. They have no mother, so they roll together.', 'Они живут под шкафом. Мамы у них нет, вот они и слипаются.')
-mob('bed_dust_bunny', '''**By light:** a ball of dust, and it does not stir. Only it always turns out to be facing whoever has just looked away. **In the dark** it has ears and eyes and hops to the bed, in a flock.
+mob('bed_dust_bunny', '''**By light:** a ball of dust, and it does not stir. Only the two hollows in it are always turned to whoever has just looked away. **In the dark** it has ears and eyes and hops to the bed, in a flock.
 
 It has 8 health and bites for 2. When two meet they **roll into one**: twice as much life, a harder bite, a larger shadow by the bed. Up to six can become one.
 
 **What to do:** break them singly, before they meet. Beat a large one, and for every 8 it loses a small one falls off and lies dazed for a second: finish it then. Best of all is **water** ([[bed_water_pistol]]).
 
 They leave cotton.''',
-    '''**На свету:** комок пыли, и он не шевелится. Только почему-то всегда повёрнут к тому, кто на миг отвернулся. **В темноте** у него уши и глаза, и он скачет к кровати, стайкой.
+    '''**На свету:** комок пыли, и он не шевелится. Только две ямки на нём всегда смотрят на того, кто на миг отвернулся. **В темноте** у него уши и глаза, и он скачет к кровати, стайкой.
 
 Здоровья у него 8, кусает на 2. Встретившись, двое **слипаются в одного**: вдвое больше жизни, больнее укус, крупнее тень у кровати. В одного могут слипнуться шестеро.
 
@@ -773,31 +773,31 @@ They leave cotton.''',
 
 _ch('bed_sock_snake', 'bed_sock', 'The sock snake', 'Носочник', 'Pick up a lost sock, or meet the snake of socks', 'Подбери потерянный носок или встреть змею из носков', ['bed_sock'])
 draw('sock', 66, 'It is not angry. It is looking for the other one.', 'Он не злой. Он ищет второй носок.')
-mob('bed_sock_snake', '''**By light:** a pair of socks rolled up. **In the dark:** a snake of all the socks that were ever lost.
+mob('bed_sock_snake', '''**By light:** a pair of socks on the floor. **In the dark:** a snake of all the socks that were ever lost.
 
 It winds, is quick when it hunts, has 44 health and bites for 4. The first bite takes your **boots** off, any further one slows you down. You get the boots back when it is over.
 
 **What to do:** every evening the **missing sock** of tonight's snake lies somewhere on the floor. There are six patterns: hold the one with the same pattern to its nose. It falls asleep as a pair for good and leaves thread and cotton. A wrong sock only makes it sad.
 
 It can be beaten, too, and then leaves thread.''',
-    '''**На свету:** свёрнутая пара носков. **В темноте:** змея из всех носков, какие когда-либо потерялись.
+    '''**На свету:** пара носков на полу. **В темноте:** змея из всех носков, какие когда-либо потерялись.
 
 Ползёт извиваясь, на охоте быстрая, здоровья 44, кусает на 4. Первым укусом стаскивает с тебя **обувь**, следующими замедляет. Обувь вернётся, когда всё кончится.
 
 **Что делать:** каждый вечер где-то на полу лежит **парный носок** сегодняшней змеи. Узоров шесть: поднеси к её носу носок с таким же. Она уснёт, уже навсегда парой, и оставит нитки и вату. От чужого носка ей только грустно.
 
-Можно и победить, тогда останутся нитки.''', 21)
+Можно и победить, тогда останутся нитки.''', 24)
 
 _ch('bed_broken', 'bed_spring', 'Broken soldiers', 'Сломанные солдатики', 'Meet a broken soldier in the dark, or shine at one', 'Встреть сломанного солдатика в темноте или посвети на него')
 draw('broken', 72, 'His key was lost. Now he walks where he likes.', 'У него потерялся ключ. Теперь он ходит, куда хочет.')
-mob('bed_broken_soldier', '''**By light:** a toy soldier on his back, without a key. **In the dark** he marches in jerks, bayonet first. There are three, from the second night on.
+mob('bed_broken_soldier', '''**By light:** a toy soldier on his face, without a key. **In the dark** he marches in jerks, bayonet first. There are three, from the second night on.
 
 He has 46 health and armour, and stabs for 6, but only straight ahead, and he turns slowly.
 
 **What to do:** get behind him and use your hand on his back: the **spring** comes out and he falls apart. You have the spring and a broken soldier, and with that spring he is mended and **yours** ([[bed_mending]], [[bed_squad]]). While he is a thing, in the evening or in the beam of a flashlight, the spring can be pulled from any side.
 
 Beaten down, he leaves only cogwheels.''',
-    '''**На свету:** игрушечный солдатик лежит на спине, без ключа. **В темноте** он марширует рывками, штыком вперёд. Их трое, со второй ночи.
+    '''**На свету:** игрушечный солдатик лежит ничком, без ключа. **В темноте** он марширует рывками, штыком вперёд. Их трое, со второй ночи.
 
 Здоровья 46, на нём броня, колет на 6, но только прямо перед собой, а поворачивается медленно.
 

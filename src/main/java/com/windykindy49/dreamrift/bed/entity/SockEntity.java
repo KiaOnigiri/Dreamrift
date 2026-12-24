@@ -82,14 +82,13 @@ public class SockEntity extends Foe {
     @Override
     public void pictured(boolean lit) {
         super.pictured(lit);
-        // it lies across the page: out from behind its head and then to one side, winding
+        // it lies in a ring, so that all of it has room on the page, and the ring stirs a little as it breathes
         Vec3d at = this.getPos();
-        double way = Math.PI / 2.0;
+        double way = Math.PI / 2.0 + 0.35, round = 1.02 + 0.05 * Math.sin(this.age * 0.05);
         for (int i = 0; i < TRAIL; i++) {
             this.trail[i] = at;
-            double far = i * 0.15, to = far < 0.45 ? Math.PI / 2.0 : 1.15 * Math.cos((far - 0.45) * 2.4 + this.age * 0.035);
-            way += (to - way) * 0.34;
             at = at.add(Math.cos(way) * 0.15, 0.0, Math.sin(way) * 0.15);
+            way -= 0.15 / (round + 0.07 * Math.sin(i * 0.5 - this.age * 0.08));
         }
     }
 
