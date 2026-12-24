@@ -98,140 +98,208 @@ lxl.l.l
         s.rect(leg, 'bottom', 0, 0, 3, 3, skin, push=-0.15)
     s.save('entity/sleepless.png'); eyes.save('entity/sleepless_eyes.png')
 
+# ------------------------------------------------------------------ brushes for those who go on two legs
+def calm(depth=0.045, cell=4.0):
+    """Quiet stuff: broad patches a tone apart, longer than they are wide."""
+    def f(sx, y, face, seed):
+        return (_smooth(sx, y if face in ('top', 'bottom') else y * 0.5, seed, cell) - 0.5) * depth * 2
+    return f
+
+def drape(folds, depth=0.13, quiet=0.035, cell=4.0):
+    """Cloth that hangs, with its folds where they are wanted: {how far round the cuboid: the row where the fold begins}. A fold deepens as it
+    goes down, and the cloth beside it catches a little light."""
+    still = calm(quiet, cell)
+    def f(sx, y, face, seed):
+        g = still(sx, y, face, seed)
+        if face not in ('top', 'bottom'):
+            for at, start in folds.items():
+                if y >= start and -1 <= sx - at <= 1:
+                    g += {0: -1.0, -1: 0.45, 1: -0.35}[sx - at] * depth * min(1.0, (y - start + 1) / 4.0)
+        return g
+    return f
+
+def coil(depth=0.05, seam=3, run=5.0):
+    """Thread wound round and round in even turns: each turn light on its back and dark where it dips to the next. Somewhere round it a turn
+    climbs to the one above, as it must."""
+    def f(sx, y, face, seed):
+        if face in ('top', 'bottom'):
+            return (0.5 if y % 2 else -0.5) * depth
+        turn = y + (1 if sx >= seam else 0)
+        return (depth if turn % 2 == 0 else -depth) + (_hash(int(sx // run), turn, seed) - 0.5) * depth * 0.5
+    return f
+
+def timber(depth=0.07, way='y'):
+    """Wood: a few long streaks along the grain."""
+    def f(sx, y, face, seed):
+        a, b = (sx, y) if way == 'y' else (y, sx)
+        return (_hash(a, b // 5, seed) - 0.5) * depth * 2
+    return f
+
+WOOD = cols('453224', '66503a', '8b6f52', 'b0916d', 'd0b48e', 'ead6b4')
+STEEL = cols('4c4a66', '74729a', 'a3a2c2', 'cfcfe2', 'f4f4fc')
+YARN = cols('2c1e5a', '44308a', '6048b4', '8468d4', 'a890ec', 'd0c0fa')
+INDIGO = cols('1a1440', '281f60', '3a2d82', '5040a4', '6a58c2', '8c7cdc')
+
 # ------------------------------------------------------------------ the Sandman, and the trader of lost things who wears his shape
-def _sandman(name, coat, hat, trim, skin, beard, sackc, boots, star, lost=False):
-    s = Skin(64, 64)
-    s.box('head', 0, 0, 8, 8, 8, skin, soft(4, 0.05), seed=2)
-    # hair goes right round the head under the hat, and joins the beard along the jaw: no face of the head ends it short
-    s.rect('head', 'back', 0, 0, 8, 7, beard, push=-0.08)
-    s.rect('head', 'back', 1, 7, 6, 1, beard, push=-0.2)
+def _sandman(coat, hat, trim, skin, beard, sackc, felt, sand, lost=False):
+    s = Skin(128, 64)
+    lining = [mix(c, K, 0.45) for c in coat[:4]]
+    strap = cols('2e1d12', '4c321d', '6e4a2a', '94683e') if not lost else cols('14231c', '22382c', '34503e', '4c6c54')
+    legs = cols('16121f', '231c33', '322a48', '443a5e') if not lost else cols('0a1714', '12251f', '1c352d', '294a3e')
+    ink = rgb('2a2150') if not lost else rgb('0a2a22')
+    # ---- the head: white hair right round under the hat, that runs into the beard along the jaw
+    s.box('head', 28, 0, 8, 8, 8, skin, calm(0.03), seed=2, edges=0)
+    s.rect('head', 'back', 0, 0, 8, 8, beard, push=-0.10)
+    s.rect('head', 'top', 0, 0, 8, 8, hat, push=-0.25)
+    s.rect('head', 'bottom', 0, 0, 8, 8, beard, push=-0.10)
     for face in ('right', 'left'):
-        front = (lambda x: 7 - x) if face == 'right' else (lambda x: x)        # how far a column is from the face
         for y in range(8):
             for x in range(8):
-                f = front(x)
-                hair = (y <= 1) or (y <= 3 and f >= 1) or (y <= 5 and f >= 5) or (y == 6 and f >= 6)
-                jaw = (y >= 4 and f <= 1) or (y >= 6 and f <= 3) or (y == 7 and f <= 4)
-                if hair or jaw:
-                    s.rect('head', face, x, y, 1, 1, beard, push=-0.08 if hair else 0.02)
-        ex = 5 if face == 'right' else 2                                           # an ear in the gap
-        s.put('head', face, ex, 4, skin[2]); s.put('head', face, ex, 5, skin[3])
-    s.rect('head', 'bottom', 0, 0, 8, 8, beard, push=-0.05)
-    s.rect('head', 'top', 0, 0, 8, 8, hat, push=-0.2)
-    eye = rgb('2a2440') if not lost else rgb('0c241e')
+                f = 7 - x if face == 'right' else x                                      # how far from the face
+                if y <= 1 or f >= 4 or (y >= 5 and f <= 3) or (y == 2 and f >= 1):
+                    s.rect('head', face, x, y, 1, 1, beard, push=-0.06 - (0.06 if f >= 6 else 0.0))
+        ear = 4 if face == 'right' else 3
+        s.rect('head', face, ear, 3, 1, 2, skin, push=0.10); s.tone('head', face, ear, 4, -0.15)
     s.stamp('head', 'front', 0, 0, """
-HHhHHhHH
-H......H
-wwW..Www
-hee..eeh
-b..nn..b
-bbnnnnbb
-bbbmmbbb
-bbbbbbbb
-""", {'H': beard[2], 'h': beard[3], 'w': beard[3], 'W': beard[4], 'e': eye, 'n': mix(skin[3], rgb('d98a7a'), 0.55 if not lost else 0.0), 'c': mix(skin[3], rgb('e09a8a'), 0.5 if not lost else 0.0),
-      'b': beard[3], 'm': mix(skin[1], rgb('7a3a3a'), 0.4)})
-    s.put('head', 'front', 1, 3, skin[1]); s.put('head', 'front', 6, 3, skin[1])       # heavy lids: he is half asleep himself
-    for x in range(8):
-        s.tone('head', 'front', x, 7, -0.12 if x % 2 else 0.06)
-    for x in (0, 7):
-        s.put('head', 'front', x, 5, beard[2])
-    s.put('head', 'front', 1, 4, mix(skin[3], rgb('e09a8a'), 0.5 if not lost else 0.0)); s.put('head', 'front', 6, 4, mix(skin[3], rgb('e09a8a'), 0.5 if not lost else 0.0))
-    # the hat: a wide brim, a crown with a band, a bent point
-    s.box('brim', 0, 16, 14, 1, 14, hat, soft(5, 0.08), seed=4)
-    s.rect('brim', 'bottom', 0, 0, 14, 14, hat, push=-0.22)
+HHHHHHHH
+h......h
+BBb..bBB
+bwe..ewb
+b.c..c.b
+BbbbbbbB
+HBBBBBBH
+HHHHHHHH
+""", {'H': beard[1], 'h': beard[2], 'b': beard[3], 'B': beard[2], 'e': ink, 'w': mix(beard[3], skin[4], 0.3),
+      'c': mix(skin[3], rgb('dd8f7c'), 0.0 if lost else 0.55)})
+    s.put('head', 'front', 1, 2, beard[4]); s.put('head', 'front', 6, 2, beard[4])
+    for face in SIDES:                                                                   # the brim throws its shade on all of it
+        for x in range(8):
+            s.tone('head', face, x, 0, -0.34); s.tone('head', face, x, 1, -0.14)
+    s.box('nose', 16, 27, 2, 3, 2, skin, plain, seed=3, light=0.04, edges=0.4)
+    if not lost:
+        for face in ('front', 'right', 'left'):
+            for x in range(2):
+                s.put('nose', face, x, 2, mix(s.get('nose', face, x, 2), rgb('d98474'), 0.4))
+    s.box('beard', 34, 35, 7, 4, 3, beard, drape({4: 1, 7: 2, 9: 1}, 0.10, 0.03), seed=10, light=0.10, edges=0)
+    s.rect('beard', 'front', 2, 1, 3, 1, (mix(skin[0], rgb('6a2a34'), 0.5) if not lost else skin[0]))
+    s.tone('beard', 'front', 1, 0, 0.3); s.tone('beard', 'front', 5, 0, 0.3); s.tone('beard', 'front', 2, 0, 0.2); s.tone('beard', 'front', 4, 0, 0.2)
+    s.box('beard_tip', 116, 28, 4, 4, 2, beard, drape({3: 0, 5: 1}, 0.10, 0.03), seed=11, light=0.10, edges=0)
+    # ---- the hat
+    s.box('brim', 60, 0, 14, 1, 14, hat, calm(0.05, 5), seed=4, edges=0)
+    s.rect('brim', 'bottom', 0, 0, 14, 14, hat, push=-0.10)
     for i in range(14):
         for j in range(14):
             if i in (0, 13) or j in (0, 13):
-                s.put('brim', 'top', i, j, s.shade(trim, 0.55 + (0.1 if (i + j) % 3 == 0 else 0), i, j))
-    for (x, y) in ((2, 3), (10, 2), (11, 9), (3, 10), (6, 11)):
-        s.put('brim', 'top', x, y, star)
-    s.box('crown', 32, 0, 6, 4, 6, hat, cloth(4, 0.08), seed=6)
-    s.band('crown', 3, 1, trim)
-    s.put('crown', 'front', 2, 1, star); s.put('crown', 'left', 3, 0, star); s.put('crown', 'back', 4, 1, star); s.put('crown', 'right', 1, 1, star)
-    s.stamp('crown', 'front', 2, 3, 'ss', {'s': trim[4]})                              # the buckle of the band
-    s.box('point', 0, 31, 4, 3, 4, hat, cloth(3, 0.08), seed=8, light=0.03)
-    s.put('point', 'top', 1, 1, star); s.put('point', 'top', 2, 2, trim[3])
-    s.put('point', 'front', 1, 1, star)
-    s.box('beard', 16, 31, 6, 4, 1, beard, fur(2, 0.10), seed=10, light=0.08)
-    for x in (0, 5):
-        s.put('beard', 'front', x, 3, (0, 0, 0, 0)); s.put('beard', 'back', x, 3, (0, 0, 0, 0))
-    s.put('beard', 'front', 0, 2, (0, 0, 0, 0)); s.put('beard', 'front', 5, 2, (0, 0, 0, 0))
-    s.put('beard', 'back', 0, 2, (0, 0, 0, 0)); s.put('beard', 'back', 5, 2, (0, 0, 0, 0))
-    # the coat
-    s.box('body', 38, 31, 8, 13, 5, coat, cloth(3.4, 0.11), seed=12)
-    s.band('body', 0, 1, trim, push=-0.05)                                             # collar
-    for y in range(1, 13):                                                             # the coat closes down the middle
+                s.put('brim', 'top', i, j, s.shade(trim, 0.60 + (0.10 if i + j < 13 else -0.06), i, j))
+            elif 2 < i < 11 and 2 < j < 11:
+                s.tone('brim', 'top', i, j, -0.12)                                      # where the crown stands on it
+    for x, y in ((1, 4), (11, 2), (12, 9), (4, 12)):
+        s.put('brim', 'top', x, y, sand)
+    for face in SIDES:
+        s.rect('brim', face, 0, 0, 14, 1, hat, push=0.05)
+    s.box('crown', 28, 16, 7, 3, 7, hat, calm(0.05), seed=6, light=0.02, edges=0)
+    s.band('crown', 2, 1, trim, push=0.02)
+    s.rect('crown', 'front', 2, 1, 3, 2, trim, push=0.22)                               # a buckle, cut like a crescent
+    s.put('crown', 'front', 3, 1, s.shade(hat, 0.3, 0, 0))
+    s.box('point', 96, 28, 5, 3, 5, hat, calm(0.05), seed=7, light=0.05, edges=0)
+    s.box('point_mid', 116, 34, 3, 3, 3, hat, calm(0.05), seed=8, light=0.08, edges=0)
+    for name, spots in (('point', (('front', 1, 1), ('left', 3, 0), ('back', 2, 1))), ('point_mid', (('right', 1, 1),))):
+        for face, x, y in spots:
+            s.put(name, face, x, y, sand)
+    s.box('point_tip', 76, 30, 2, 2, 2, trim, plain, seed=9, light=0.10, edges=0.3)     # a small bell of gold
+    s.put('point_tip', 'front', 0, 1, trim[0]); s.put('point_tip', 'back', 1, 1, trim[0])
+    # ---- the coat: quiet cloth that closes down the middle, a belt, a collar edged with gold
+    s.box('body', 0, 0, 8, 11, 6, coat, drape({9: 2, 17: 3, 23: 2, 26: 4}, 0.10), seed=12, edges=0)
+    for y in range(11):
         s.tone('body', 'front', 4, y, -0.22)
-        s.tone('body', 'front', 3, y, 0.07)
-    for y in (2, 5, 9):
-        s.put('body', 'front', 2, y, star)
-        s.put('body', 'front', 5, y, mix(star, K, 0.25))
-    s.band('body', 7, 1, cols('2a1d12', '4a301b', '6e4a2a', '94683e'))                # belt
-    s.stamp('body', 'front', 3, 7, 'gg', {'g': trim[3]})
-    s.stamp('body', 'left', 1, 8, """
-ppp
-pkp
-ppp
-""", {'p': sackc[2], 'k': sackc[0]})                                                   # a pouch of sand at the hip
-    s.band('body', 12, 1, trim, push=-0.1)                                             # hem
-    for face, x, y, sx in s.each('body'):
-        if y == 11 and sx % 4 == 1:
-            s.put('body', face, x, y, star)
-    # the sack: burlap, tied at the neck, mended, leaking a little
-    s.box('sack', 0, 40, 9, 10, 6, sackc, thread(2, 0.07), seed=14)
-    for face, x, y, sx in s.each('sack'):
-        if (sx + y) % 2 == 0:
-            s.tone('sack', face, x, y, -0.07)                                          # the weave
-    s.band('sack', 1, 1, cols('4a301b', '6e4a2a', '94683e'))                            # the cord about its neck
-    s.stamp('sack', 'back', 4, 4, """
-zzzz
-zPPz
-zPPz
-zzzz
-""", {'z': mix(sackc[0], K, 0.3), 'P': hat[3]})                                         # a patch cut from an old hat
-    s.stamp('sack', 'back', 1, 7, 'x.x.x', {'x': sackc[0]})                            # a mended tear
-    for (x, y) in ((1, 9), (2, 8), (7, 9), (5, 9)):
-        s.put('sack', 'back', x, y, star)                                              # grains that got out
-    for (x, y) in ((2, 1), (6, 3), (4, 0)):
-        s.put('sack', 'top', x, y, star)
-    for u, seed in ((30, 16),):
-        s.box('arm', u, 49, 3, 11, 3, coat, cloth(2.6, 0.10), seed=seed)
-        s.band('arm', 7, 1, trim)                                                      # a cuff
-        s.band('arm', 8, 3, skin, push=-0.03)                                          # a hand
-        for face in ('right', 'front', 'left', 'back'):
-            s.tone('arm', face, 1, 10, -0.2)
-        s.rect('arm', 'bottom', 0, 0, 3, 3, skin, push=-0.1)
-        s.rect('arm', 'top', 0, 0, 3, 3, coat, push=0.05)
-    s.box('leg', 42, 49, 3, 9, 3, cols('100c1c', '1c1630', '2a2244', '3a305c'), cloth(2.5, 0.08), seed=18)
-    s.band('leg', 6, 3, boots)
-    s.band('leg', 6, 1, boots, push=0.12)
-    s.rect('leg', 'bottom', 0, 0, 3, 3, boots, push=-0.2)
-    for face in ('right', 'front', 'left', 'back'):
-        for x in range(3):
-            s.tone('leg', face, x, 8, -0.2)
+    s.put('body', 'front', 3, 6, trim[3]); s.put('body', 'front', 3, 4, trim[3])
+    s.band('body', 8, 2, strap, push=0.02); s.band('body', 9, 1, strap, push=-0.16)
+    s.rect('body', 'front', 2, 8, 2, 2, trim, push=0.10)
+    s.box('collar', 26, 26, 9, 2, 7, coat, calm(0.04), seed=13, light=0.10, edges=0)
+    s.band('collar', 1, 1, trim, push=0.0)
+    s.rect('collar', 'top', 1, 1, 7, 5, lining, push=-0.1)
+    s.box('strap', 58, 30, 2, 1, 7, strap, plain, seed=14, light=0.06, edges=0.4)
+    s.box('strap_front', 118, 10, 2, 8, 1, strap, plain, seed=15, light=0.05, edges=0)
+    s.rect('strap_front', 'front', 0, 3, 2, 1, trim, push=0.05)                          # a buckle on each
+    s.box('pouch', 118, 19, 3, 4, 2, sackc, calm(0.04), seed=16, light=0.02, edges=0.5)
+    s.band('pouch', 0, 1, strap, push=0.08)
+    s.put('pouch', 'front', 1, 1, sand); s.rect('pouch', 'top', 0, 0, 3, 2, [mix(c, sand, 0.55) for c in sackc], push=0.0)
+    # the skirts: gold down the edge where they part, and along the hem
+    s.box('skirt', 60, 15, 5, 8, 7, coat, drape({2: 2, 5: 3, 9: 2, 21: 1, 23: 3}, 0.13), seed=17, light=-0.02, edges=0)
+    s.band('skirt', 7, 1, trim, push=-0.02)
+    for y in range(7):
+        s.rect('skirt', 'front', 4, y, 1, 1, trim, push=-0.02)
+    s.rect('skirt', 'left', 0, 0, 7, 8, lining, push=0.0)                               # the side the other half hides
+    s.rect('skirt', 'bottom', 0, 0, 5, 7, lining, push=0.05)
+    for face, x, y in (('front', 1, 5), ('right', 4, 5), ('right', 1, 4), ('back', 2, 5)):
+        s.put('skirt', face, x, y, sand)
+    # ---- the sack: burlap that bellies out at the bottom, a cord about its neck, and in its open mouth the sand
+    s.box('sack_top', 0, 17, 7, 5, 5, sackc, drape({1: 1, 3: 0, 7: 1, 10: 0, 14: 1, 18: 0, 21: 1}, 0.10), seed=18, light=0.02, edges=0)
+    s.box('sack_low', 84, 15, 10, 6, 7, sackc, calm(0.05, 4), seed=19, light=0.02, edges=0.5)
+    for face, x, y, sx in s.each('sack_low'):
+        if y == 5:
+            s.tone('sack_low', face, x, y, -0.10)
+    s.stamp('sack_low', 'back', 5, 0, """
+.z..
+zPPP
+.PppZ
+.PppZ
+..z..
+""", {'z': sackc[0], 'Z': mix(sackc[0], K, 0.2), 'P': hat[3], 'p': hat[2]})              # a patch cut from an old hat, sewn on
+    s.stamp('sack_low', 'back', 1, 3, 'x.x', {'x': sackc[1]})
+    s.box('neck', 76, 37, 4, 2, 3, strap, plain, seed=20, light=0.04, edges=0)
+    s.band('neck', 1, 1, trim, push=-0.05)
+    s.box('ruffle', 96, 36, 6, 2, 4, sackc, drape({1: 0, 5: 0, 7: 0, 12: 0, 16: 0}, 0.12), seed=21, light=0.08, edges=0)
+    s.rect('ruffle', 'top', 1, 1, 4, 2, [mix(c, sand, 0.7) for c in sackc[1:]], push=0.12)
+    s.put('ruffle', 'top', 2, 1, mix(sand, rgb('ffffff'), 0.5)); s.put('ruffle', 'top', 4, 2, mix(sand, rgb('ffffff'), 0.3))
+    # ---- arms and legs
+    s.box('upper', 84, 28, 3, 6, 3, coat, calm(0.04), seed=22, light=0.0, edges=0)
+    s.box('sleeve', 0, 27, 4, 5, 4, coat, drape({2: 1, 9: 1}, 0.09), seed=23, light=0.05, edges=0)
+    s.band('sleeve', 4, 1, trim, push=0.0)
+    s.rect('sleeve', 'bottom', 0, 0, 4, 4, lining, push=-0.05)
+    s.box('hand', 0, 36, 3, 3, 3, skin, plain, seed=24, edges=0.3)
+    for face in ('front', 'back', 'right', 'left'):
+        s.tone('hand', face, 1, 2, -0.18)
+    s.box('leg', 116, 0, 3, 7, 3, legs, calm(0.05, 3), seed=25, edges=0)
+    s.box('shoe', 16, 35, 4, 3, 5, felt, calm(0.04), seed=26, edges=0.4)
+    s.band('shoe', 0, 1, trim, push=-0.10)
+    s.box('toe', 54, 38, 2, 2, 2, felt, plain, seed=27, light=0.08, edges=0.3)
+    s.rect('toe', 'top', 0, 0, 2, 2, trim, push=-0.05)
     return s
 
 @creature
 def sandman():
-    s = _sandman('sandman', cols('14143a', '1e1e52', '2a2a6c', '3a3c8a', '5054a8'), cols('1a1440', '281e5c', '3a2c7c', '4e3e9c', '6a58b8'), GOLD,
-                 cols('8a5f48', 'b07e5e', 'd4a27c', 'ecc29c', 'f8dcc0'), cols('8f92a8', 'b4b8cc', 'd4d8e6', 'eef0f8', 'ffffff'),
-                 cols('5e4a28', '7c6638', '9c8448', 'baa25e', 'd6c07e'), cols('2a1a10', '4a301b', '6e4a2a', '8e6238'), GOLD[3])
+    s = _sandman(cols('171748', '21215f', '2d2e79', '3e4096', '5557b2', '7274cc'), cols('25195a', '35257a', '483398', '5e47b4', '7a62cc', '9880e0'), GOLD,
+                 cols('8e604a', 'b4825f', 'd8a67e', 'eec69e', 'f9dec2'), cols('8b8fa8', 'b0b5cb', 'd2d6e6', 'eceff8', 'ffffff'),
+                 cols('5f4a28', '806839', 'a38a4c', 'c2a966', 'dcc688', 'eeddaa'), cols('3a1e4a', '542c66', '723e86', '9356a4'), rgb('ffd966'))
     s.save('entity/sandman.png')
 
 @creature
 def lost_trader():
-    # one who went looking for a lost thing and never woke: the same coat and hat, gone the green of old copper, moss in the folds
-    s = _sandman('lost_trader', cols('0e2a24', '164038', '205a4c', '2e7662', '46967c'), cols('0c241e', '143a30', '1e5244', '2a6c58', '3c8a70'),
-                 cols('2c5a4a', '4a8a70', '6cb894', '9ee0b8', 'd0ffe4'), cols('4e7a68', '6c9c86', '8ebca4', 'b2dcc4', 'd6f4e2'),
-                 cols('173c30', '24574a', '347462', '4a947c', '6cb69a'), cols('1a3a30', '27503f', '366a54', '4a866c', '64a488'),
-                 cols('0a1c18', '12302a', '1c463c', '2a5e50'), rgb('c8ffe0'), lost=True)
-    # moss and verdigris gather where the cloth folds
-    for part in ('body', 'sack', 'crown', 'arm', 'leg'):
-        for face, x, y, sx in s.each(part):
-            if _smooth(sx, y, 41, 3) > 0.72 and _hash(sx, y, 9) > 0.4:
-                s.put(part, face, x, y, s.shade(cols('3a6a2a', '5a8a3a', '86b05a'), 0.3 + _hash(sx, y, 5) * 0.6, x, y))
-    for (x, y) in ((3, 4), (9, 7), (5, 2), (11, 11)):
-        s.put('brim', 'top', x, y, rgb('86b05a'))
+    # one who went looking for a lost thing and never woke: the same coat and hat, gone the green of old copper, worn to rags, moss in the folds
+    s = _sandman(cols('123229', '1b473b', '275f4f', '357a66', '4a9780', '68b49a'), cols('0f2a22', '183e33', '245546', '336e5b', '478a73', '62a68c'),
+                 cols('2f5e4e', '4b8a72', '6cb494', '98d8b6', 'c8f6dc'), cols('3a6050', '527c69', '6e9a85', '8db7a2', 'b0d4c1'),
+                 cols('47705f', '6c9a86', '96c2ab', 'c0e2ce', 'e4fbee'), cols('343a28', '4d5439', '6a724e', '8a9268', 'aab286', 'c8cfa6'),
+                 cols('12302a', '1c463c', '2a5e50', '3c7866'), rgb('c8ffe0'), lost=True)
+    moss = cols('35591f', '4d7a2c', '6d9a3e', '93ba58')
+    def grow(part, face, spots):
+        for x, y, n in spots:                                                            # a cushion of it along an edge, uneven below
+            for k in range(n):
+                s.rect(part, face, x + k, y, 1, 1, moss, push=0.10 - 0.04 * k)
+                if _hash(x + k, y, 19) > 0.45:
+                    s.rect(part, face, x + k, y + 1, 1, 1, moss, push=-0.08)
+    grow('brim', 'top', ((9, 11, 3), (2, 2, 2))); grow('crown', 'left', ((1, 0, 3),)); grow('body', 'front', ((0, 2, 2),)); grow('collar', 'back', ((2, 0, 4),))
+    grow('sack_low', 'back', ((0, 0, 4),)); grow('sack_low', 'left', ((3, 1, 3),)); grow('sack_top', 'back', ((3, 2, 3),)); grow('skirt', 'right', ((1, 1, 3),))
+    grow('upper', 'right', ((0, 1, 2),)); grow('shoe', 'right', ((1, 1, 2),)); grow('skirt', 'back', ((2, 3, 2),))
+    none = (0, 0, 0, 0)
+    for x, y, face, i in ((3, 13, 'front', 3), (4, 13, 'front', 4), (0, 6, 'right', 6), (13, 9, 'left', 4), (13, 10, 'left', 3), (8, 0, 'back', 5)):
+        s.put('brim', 'top', x, y, none); s.put('brim', 'bottom', x, y, none); s.put('brim', face, i, 0, none)      # bites out of the brim
+    s.put('brim', 'top', 3, 12, none); s.put('brim', 'bottom', 3, 12, none)
+    for face, long in (('right', (1, 0, 2, 1, 0, 0, 1)), ('front', (0, 1, 2, 0, 1)), ('left', (1, 0, 0, 2, 1, 0, 1)), ('back', (1, 2, 0, 0, 1))):
+        for x, n in enumerate(long):                                                     # and the hem of the coat in tatters
+            for k in range(n):
+                s.put('skirt', face, x, 7 - k, none)
+    s.rect('skirt', 'bottom', 0, 0, 5, 7, none)
     s.save('entity/lost_trader.png')
 
 # ------------------------------------------------------------------ the dream moth
@@ -1436,505 +1504,624 @@ def clear_parts(s, *parts):
             for x in range(u, u + 2 * (w + d)):
                 s.px[x, y] = (0, 0, 0, 0)
 
+# ---- the habit of the abode: its keepers walk in it still, and so does he who founded it
+def _habit(s, robe, trim, lining, skin, rope, seed=0):
+    s.box('body', 24, 0, 8, 12, 6, robe, drape({8: 4, 12: 5, 22: 4, 25: 5}, 0.09), seed=seed + 7, edges=0)
+    for y in range(12):
+        s.tone('body', 'front', 4, y, -0.16)
+    s.band('body', 9, 1, rope, push=0.02)
+    s.box('cowl', 52, 16, 10, 4, 7, robe, drape({9: 1, 14: 1, 26: 1, 31: 1}, 0.07), seed=seed + 9, light=0.05, edges=0)
+    s.band('cowl', 3, 1, trim, push=0.02)
+    s.rect('cowl', 'top', 1, 1, 8, 5, lining, push=-0.1)                                # the shade about the neck
+    s.rect('cowl', 'bottom', 0, 0, 10, 7, lining, push=0.0)
+    s.box('upper', 106, 0, 4, 7, 4, robe, calm(0.04), seed=seed + 11, light=0.01, edges=0)
+    s.box('sleeve', 84, 0, 5, 6, 6, robe, drape({3: 1, 7: 2, 13: 1, 19: 1}, 0.10), seed=seed + 13, light=0.03, edges=0)
+    s.band('sleeve', 5, 1, trim, push=0.0)
+    s.rect('sleeve', 'bottom', 0, 0, 5, 6, lining, push=0.0)                            # one looks into it
+    s.box('half', 0, 0, 5, 12, 7, robe, drape({1: 4, 4: 2, 8: 3, 10: 5, 19: 4, 22: 3}, 0.11), seed=seed + 15, light=-0.03, edges=0)
+    s.band('half', 10, 1, trim, push=0.0)
+    for face in SIDES:
+        for x in range(s.faces('half')[face][2]):
+            s.tone('half', face, x, 11, -0.22)
+    s.rect('half', 'left', 0, 0, 7, 12, lining, push=0.02)                              # the side that lies against the other half
+    s.rect('half', 'bottom', 0, 0, 5, 7, lining, push=0.05)
+    for y in range(12):
+        s.tone('half', 'front', 4, y, -0.14)
+    s.box('foot', 86, 12, 3, 2, 5, skin, plain, seed=seed + 17, light=0.04, edges=0)
+    s.band('foot', 1, 1, cols('2a1c14', '46301f', '66492e', '8a6844'), push=0.05)       # a sole, and a strap over the instep
+    s.rect('foot', 'top', 0, 2, 3, 1, cols('2a1c14', '46301f', '66492e', '8a6844'), push=0.0)
+    s.tone('foot', 'front', 1, 0, -0.14)
+    s.box('hand', 106, 11, 3, 4, 2, skin, plain, seed=seed + 19, edges=0)
+    for face in ('front', 'back'):
+        s.tone('hand', face, 1, 3, -0.30); s.tone('hand', face, 1, 2, -0.10); s.tone('hand', face, 2, 3, -0.10)
+    for face in ('right', 'left'):
+        s.tone('hand', face, 0, 3, -0.10)
+
 # ---- the sleepwalker
 def _sleepwalker(awake):
-    s = Skin(128, 64)
-    robe = cols('1e1a2c', '2c2640', '3e3658', '544a74', '6e6492', '8e84b0')
-    skin = cols('6a5a6e', '8c7a8a', 'b09ca6', 'cfbcc0', 'e6d8d8')
-    under = cols('14111e', '1f1a2e', '2c2640')
-    pbox(s, 'head', skin, soft(4, 0.04), seed=3)
-    for face in ('right', 'left', 'back', 'top'):
-        s.rect('head', face, 0, 0, 8, 8, robe, push=-0.2)                              # in the shadow of the hood
+    s, glow = Skin(128, 64), Skin(128, 64)
+    robe = cols('221d33', '322b49', '443c62', '5a507e', '74699c', '9288ba')
+    under = cols('17132a', '211b38', '2d254a', '3b315e')
+    skin = cols('6c5c72', '907f92', 'b3a2ae', 'd0c0c6', 'e8dcda')
+    cap = cols('2a2358', '3b3278', '4f449a', '685cb8', '877bd2', 'a99fe6')
+    cream = cols('857a90', 'ada1b0', 'd2c8cc', 'ece4de', 'fffaf0')
+    _habit(s, robe, GOLD, under, skin, SAND)
+    s.rect('cowl', 'front', 4, 1, 2, 3, robe, push=-0.05)                               # a clasp: a sickle moon
+    s.stamp('cowl', 'front', 4, 1, 'gG\ng.\ngG', {'g': GOLD[3], 'G': GOLD[4]})
+    # ---- the face, half hidden under the cap
+    s.box('head', 52, 0, 8, 8, 8, skin, calm(0.03), seed=3, edges=0)
+    for face in SIDES:
+        for x in range(8):
+            s.tone('head', face, x, 2, -0.26); s.tone('head', face, x, 3, -0.07)
+    for face in ('right', 'left', 'back'):                                              # hair cropped close about the ears and the neck
+        for y in range(2, 8):
+            for x in range(8):
+                f = 7 - x if face == 'right' else x if face == 'left' else 9
+                if f >= 3 and not (y >= 7 and f < 6):
+                    s.rect('head', face, x, y, 1, 1, cols('2e2838', '40384e', '564c66', '6e6480'), push=-0.05 - (0.06 if y == 2 else 0.0))
+        if face != 'back':
+            ear = 4 if face == 'right' else 3
+            s.rect('head', face, ear, 4, 1, 2, skin, push=0.06)
     if awake:
         s.stamp('head', 'front', 0, 0, """
-dddddddd
-d......d
-.bb..bb.
-.wE..Ew.
+........
+........
+.dd..dd.
+bEE..EEb
+.Eo..oE.
 .ss..ss.
-...nn...
 ..mmmm..
-d......d
-""", {'d': -0.3, 'b': skin[1], 'w': rgb('f4f0ff'), 'E': GOLD[3], 's': -0.2, 'n': -0.12, 'm': rgb('4a2a3a')})
+s......s
+""", {'d': skin[0], 'b': -0.12, 'E': GOLD[4], 'o': rgb('4a2a18'), 's': -0.16, 'm': rgb('3c2236')})
+        for x, y in ((1, 3), (2, 3), (1, 4), (5, 3), (6, 3), (6, 4)):
+            glow.boxes['head'] = s.boxes['head']; glow.glow_from(s, 'head', 'front', x, y)
     else:
         s.stamp('head', 'front', 0, 0, """
-dddddddd
-d......d
 ........
-.b....b.
-..bb.bb.
-...nn...
+........
+........
+.ll..ll.
+.kk..kk.
+.s....s.
 ...mm...
-d......d
-""", {'d': -0.3, 'b': skin[0], 'n': -0.12, 'm': rgb('4a2a3a')})                         # the lids shut, the mouth a little open
-        s.put('head', 'front', 2, 3, skin[0]); s.put('head', 'front', 5, 3, skin[0])
-    pbox(s, 'hat', robe, cloth(5, 0.11), seed=5, light=0.03)
-    hood_opening(s)
-    for x in range(1, 7):
-        s.put('hat', 'front', x, 0, s.shade(GOLD, 0.45, x, 0))                          # a braid of gold along the brow of the hood
-    for face in ('right', 'left'):
-        fc = 7 if face == 'right' else 0
-        s.put('hat', face, fc, 0, GOLD[2])
-        s.stamp('hat', face, 2, 2, '..l.\n.l..\nl...' if face == 'left' else '.l..\n..l.\n...l', {'l': 0.10})      # folds that run back to the tip
-    s.stamp('hat', 'back', 2, 1, '.ll.\nl..l\nl..l\n.dd.', {'l': 0.10, 'd': -0.25})
-    pbox(s, 'body', robe, cloth(3.3, 0.11), seed=7)
-    for y in range(12):
-        s.tone('body', 'front', 4, y, -0.2); s.tone('body', 'front', 3, y, 0.06)
-    s.stamp('body', 'front', 2, 2, """
-.gg.
-g...
-g...
-.gg.
-""", {'g': GOLD[3]})                                                                     # a sickle moon on the breast
-    s.put('body', 'front', 5, 3, GOLD[4])
-    s.band('body', 9, 1, SAND, push=-0.1)
-    s.put('body', 'front', 5, 9, SAND[4]); s.put('body', 'front', 6, 9, SAND[1])
-    s.stamp('body', 'back', 2, 2, 'l..l\n.ll.', {'l': -0.18})                         # the hood's weight pulls a fold between the shoulders
-    # the cowl over the shoulders, on the outer layer
-    clear_parts(s, 'jacket', 'right_sleeve', 'left_sleeve', 'right_pants', 'left_pants')
-    pbox(s, 'jacket', robe, cloth(4, 0.10), seed=9, light=0.05)
-    u, v, w, h, d = PERSON['jacket']
-    for face, x, y, sx in s.each('jacket'):
-        depth = 3 + (1 if (face in ('front', 'back') and 2 <= x <= 5) else 0)
-        if y >= depth:
-            s.put('jacket', face, x, y, (0, 0, 0, 0))
-        elif y == depth - 1:
-            s.put('jacket', face, x, y, s.shade(GOLD, 0.4 + (0.15 if sx % 2 else 0), x, y))
-    s.rect('jacket', 'bottom', 0, 0, 8, 4, (0, 0, 0, 0))
-    for arm, seed in (('right_arm', 11), ('left_arm', 13)):
-        pbox(s, arm, robe, cloth(2.8, 0.10), seed=seed)
-    hands(s, skin, 3)
-    for leg, seed in (('right_leg', 15), ('left_leg', 17)):
-        pbox(s, leg, robe, cloth(2.5, 0.08), seed=seed, light=-0.10)                    # under the skirt, more of the robe: a leg that shows is a fold
-        s.band(leg, 10, 2, skin, push=-0.1)                                             # bare feet in sandals
-        s.band(leg, 10, 1, cols('3a2a1a', '5a4228', '7a5c38'))
-        s.rect(leg, 'bottom', 0, 0, 4, 4, cols('3a2a1a', '5a4228'))
-    # ---- what hangs on the frame
-    s.box('hood_tip', 64, 0, 4, 4, 5, robe, cloth(3, 0.10), seed=19, light=0.02)
-    s.rect('hood_tip', 'back', 1, 1, 2, 2, GOLD[1:4])                                   # a tassel-knot at its end
-    s.box('robe', 64, 16, 8, 11, 4, robe, cloth(3.3, 0.13), seed=21)
-    for y in range(11):
-        s.tone('robe', 'front', 4, y, -0.2); s.tone('robe', 'front', 3, y, 0.06)
-    s.band('robe', 9, 1, GOLD, push=-0.08)
-    for face, x, y, sx in s.each('robe'):
-        if y == 8 and sx % 3 == 1:
-            s.put('robe', face, x, y, GOLD[2])                                          # small moons worked along the hem
-        if y == 10:
-            s.tone('robe', face, x, y, -0.25)
-    s.rect('robe', 'bottom', 0, 0, 8, 4, under); s.rect('robe', 'top', 0, 0, 8, 4, robe, push=-0.1)
-    s.box('cuff', 90, 16, 4, 4, 4, robe, cloth(3, 0.10), seed=23, light=0.04)
-    s.band('cuff', 3, 1, GOLD, push=-0.1)
-    s.rect('cuff', 'bottom', 0, 0, 4, 4, under)
-    s.box('cord', 108, 16, 1, 5, 1, SAND, plain, seed=25, edges=0)
-    for face in SIDES:
-        s.put('cord', face, 0, 4, SAND[4]); s.put('cord', face, 0, 3, SAND[1])        # the knot at the end of the cord
-    return s
+s......s
+""", {'l': 0.14, 'k': mix(skin[0], rgb('3c3048'), 0.45), 's': -0.10, 'm': rgb('5a3a4c')})                 # the lids shut, the mouth a little open
+    s.box('nose', 122, 8, 2, 2, 1, skin, plain, seed=4, light=0.06, edges=0.2)
+    # ---- the nightcap
+    s.box('band', 0, 19, 9, 3, 9, cream, calm(0.05, 3), seed=5, light=0.02, edges=0.3)
+    s.rect('band', 'top', 1, 1, 7, 7, cap, push=-0.2)
+    for face, x, y, sx in s.each('band'):
+        if y == 1 and sx % 6 == 4:
+            s.put('band', face, x, y, cap[3])                                           # a stitch of blue in it, all the way round
+    s.box('cap_low', 86, 19, 7, 3, 7, cap, calm(0.05), seed=6, light=0.02, edges=0)
+    s.box('cap_mid', 36, 27, 5, 4, 5, cap, calm(0.05), seed=8, light=0.05, edges=0)
+    s.box('cap_end', 116, 11, 3, 5, 3, cap, calm(0.05), seed=10, light=0.06, edges=0)
+    for name, spots in (('cap_low', (('front', 5, 1), ('left', 2, 0), ('back', 3, 1), ('right', 3, 1))), ('cap_mid', (('front', 1, 1), ('back', 2, 2), ('left', 1, 1))), ('cap_end', (('front', 1, 2), ('back', 1, 1)))):
+        for face, x, y in spots:
+            s.put(name, face, x, y, GOLD[3])                                            # small stars on it
+    s.box('pompon', 36, 18, 3, 3, 3, cream, plain, seed=12, light=0.12, edges=0.6, round=0.3)
+    # ---- the cord, and the candle in its dish
+    for name, u, v, h in (('cord', 122, 0, 7), ('cord_b', 102, 12, 5)):
+        s.box(name, u, v, 1, h, 1, SAND, plain, seed=14, edges=0, light=0.05)
+        for face in SIDES:
+            s.put(name, face, 0, h - 2, SAND[0]); s.put(name, face, 0, h - 1, SAND[4])
+    brass = cols('5a3c16', '8a6124', 'b98a38', 'e0b658', 'f8e09a')
+    s.box('saucer', 56, 27, 4, 1, 4, brass, plain, seed=16, edges=0.5)
+    s.rect('saucer', 'top', 1, 1, 2, 2, brass, push=-0.25)
+    s.box('stub', 114, 19, 2, 3, 2, cream, plain, seed=18, light=0.10, edges=0)
+    s.put('stub', 'front', 1, 1, cream[4]); s.put('stub', 'right', 0, 2, cream[4])     # wax that has run
+    if awake:
+        s.put('stub', 'top', 0, 0, rgb('2a2230'))
+    else:
+        for x in (0, 1):
+            for y in (0, 1):
+                s.put('stub', 'top', x, y, rgb('fff2c0'))
+    for skin_, on in ((s, True), (glow, not awake)):
+        if on:
+            skin_.boxes['flame'] = (48, 18, 1, 2, 1, GOLD, plain, 1, 0, 1, 0, False, 255, 0.0, 0)
+            for face in SIDES:
+                skin_.put('flame', face, 0, 0, rgb('ffc24a')); skin_.put('flame', face, 0, 1, rgb('fff3b8'))
+            skin_.put('flame', 'top', 0, 0, rgb('ff9c38')); skin_.put('flame', 'bottom', 0, 0, rgb('fff3b8'))
+    return s, glow
 
 @creature
 def sleepwalker():
-    _sleepwalker(False).save('entity/sleepwalker.png')
-    _sleepwalker(True).save('entity/sleepwalker_awake.png')
+    s, glow = _sleepwalker(False)
+    s.save('entity/sleepwalker.png'); glow.save('entity/sleepwalker_glow.png')          # asleep, its candle shines
+    s, glow = _sleepwalker(True)
+    s.save('entity/sleepwalker_awake.png'); glow.save('entity/sleepwalker_awake_glow.png')      # awake, its eyes
 
 # ---- the guard of the crypt
+def forged(depth=0.03):
+    """Iron plate: it takes the light in one long streak a third of the way down, and is quiet beside it."""
+    still = calm(depth, 5)
+    def f(sx, y, face, seed):
+        return still(sx, y, face, seed) + (0.05 if y == 1 and face not in ('top', 'bottom') else 0.0)
+    return f
+
 @creature
 def crypt_guard():
-    s = Skin(128, 64)
-    plate = cols('07070c', '10101a', '1c1c2a', '2c2c3e', '424258', '60607a')
-    trim = cols('3a2a12', '6a4e1e', '9a7630', 'c8a04a')
-    glowc = cols('3a1e78', '6a3cc0', 'a070f0', 'd8c0ff')
-    cape = cols('0a0612', '140c22', '22143a', '341e56', '4a2c78')
-    pbox(s, 'head', plate, plates(4, 0.06), seed=3, light=0.03)
-    # the helm: a slit for the eyes with a light behind it, breathing holes, a ridge down the middle
-    s.stamp('head', 'front', 0, 0, """
-tttttttt
-...rr...
-...rr...
-kGGkkGGk
-...rr...
-.h.rr.h.
-.h.rr.h.
-tttttttt
-""", {'t': trim[2], 'r': 0.16, 'k': K, 'G': glowc[2], 'h': K})
-    s.put('head', 'front', 1, 3, glowc[3]); s.put('head', 'front', 6, 3, glowc[3])
+    s, eyes = Skin(128, 64), Skin(128, 64)
+    iron = cols('0c0c15', '171723', '252534', '37374b', '4e4e66', '6c6c88', '9090ac')
+    deep = cols('050509', '0b0b13', '14141f', '1e1e2c')
+    mail = cols('0b0b12', '15151f', '20202c', '2e2e3e')
+    trim = cols('3e2c14', '6c4f20', '9c7732', 'c9a14c', 'ecce84')
+    violet = cols('2c1662', '5a30b0', '9464ea', 'c8a6ff', 'f0e4ff')
+    cape = cols('160c26', '22143a', '331f54', '482c74', '603e96')
+    none = (0, 0, 0, 0)
+    # ---- the helm: the face is a dark slit with a light in it, between a brow and two cheek plates edged with gold
+    s.box('head', 0, 0, 8, 8, 8, iron, forged(), seed=3, light=0.0, edges=0.4)
+    s.rect('head', 'front', 0, 1, 8, 7, deep, push=0.0)
     for face, fc in (('right', 7), ('left', 0)):
+        s.rect('head', face, fc, 2, 1, 2, deep, push=0.0)                               # the slit turns the corner
         d = -1 if face == 'right' else 1
-        s.put('head', face, fc, 3, K); s.put('head', face, fc + d, 3, K)             # the slit turns the corner
+        s.tone('head', face, fc + d, 2, -0.2); s.tone('head', face, fc + d, 3, -0.2)
         for x in range(8):
-            s.put('head', face, x, 0, trim[1] if x % 2 else trim[2]); s.put('head', face, x, 7, trim[1])
-        s.stamp('head', face, 3, 4, 'rr\nrr', {'r': 0.14})                              # a boss over the ear
+            s.rect('head', face, x, 7, 1, 1, trim, push=-0.05)
+        for x, y in ((fc + 3 * d, 5), (fc + 5 * d, 5)):
+            s.put('head', face, x, y, trim[3])                                          # rivets
     for x in range(8):
-        s.put('head', 'back', x, 0, trim[1]); s.put('head', 'back', x, 7, trim[1])
-        s.tone('head', 'top', 3, x, 0.14); s.tone('head', 'top', 4, x, 0.2)
-    clear_parts(s, 'hat', 'jacket', 'right_sleeve', 'left_sleeve', 'right_pants', 'left_pants')
-    pbox(s, 'body', plate, plates(4, 0.06), seed=5)
-    s.stamp('body', 'front', 0, 0, """
-tttttttt
-l..rr..l
-l.rGGr.l
-..rGGr..
-...rr...
-.d.rr.d.
+        s.rect('head', 'back', x, 7, 1, 1, trim, push=-0.05)
+    s.stamp('head', 'front', 0, 0, """
 ........
-.d....d.
 ........
-bbbbbbbb
-bbbggbbb
+.vv..vv.
+.VW..WV.
 ........
-""", {'t': trim[2], 'l': 0.12, 'r': 0.16, 'G': glowc[1], 'd': -0.3, 'b': trim[1], 'g': trim[3]})
-    s.put('body', 'front', 3, 2, glowc[3])
-    s.band('body', 9, 1, trim, push=-0.1, faces=('right', 'left', 'back'))
-    s.stamp('body', 'back', 1, 1, 'l....l\n.l..l.\n..ll..', {'l': 0.12})
-    for arm, seed in (('right_arm', 7), ('left_arm', 9)):
-        pbox(s, arm, plate, plates(3, 0.06), seed=seed)
-        s.band(arm, 5, 1, plate, push=-0.25); s.band(arm, 6, 1, plate, push=0.12)    # the joint of the elbow
-        s.band(arm, 9, 3, plate, push=0.06)                                             # a gauntlet
-        s.band(arm, 9, 1, trim, push=-0.1)
-        for face in SIDES:
-            s.tone(arm, face, 1, 11, -0.3); s.tone(arm, face, 2, 11, -0.3)
-    for leg, seed in (('right_leg', 11), ('left_leg', 13)):
-        pbox(s, leg, plate, plates(3, 0.06), seed=seed, light=-0.02)
-        s.band(leg, 4, 1, plate, push=0.16); s.band(leg, 5, 1, plate, push=-0.25)    # the knee
-        s.put(leg, 'front', 1, 4, trim[2]); s.put(leg, 'front', 2, 4, trim[2])
-        s.band(leg, 9, 3, plate, push=0.04)
-        s.band(leg, 9, 1, trim, push=-0.15)
-        s.rect(leg, 'bottom', 0, 0, 4, 4, plate, push=-0.2)
-    # the crest: a fin of stiff violet hair
-    crestc = cols('1e1040', '3a1e78', '5a34a8', '7e54d0', 'a888ec')
-    s.box('crest', 64, 0, 1, 4, 9, crestc, fur(2, 0.2), seed=15, edges=0)
-    for face in ('right', 'left'):
-        for x in range(9):
-            for y in range(4):
-                front = (8 - x) if face == 'right' else x
-                tall = 4 if 1 <= front <= 6 else 3 if front in (0, 7) else 2
-                if y < 4 - tall:
-                    s.put('crest', face, x, y, (0, 0, 0, 0))
-                elif y == 3:
-                    s.put('crest', face, x, y, trim[2])
-    s.box('pauldron', 86, 0, 5, 4, 6, plate, plates(3, 0.06), seed=17, light=0.05)
-    s.band('pauldron', 3, 1, trim, push=-0.05)
-    for (x, z) in ((1, 1), (3, 1), (1, 4), (3, 4)):
-        s.put('pauldron', 'top', x, z, trim[3])                                         # rivets
-    s.box('fauld', 64, 16, 8, 4, 4, plate, plates(4, 0.06), seed=19)
-    for face, x, y, sx in s.each('fauld'):
-        if sx % 4 == 0:
-            s.tone('fauld', face, x, y, -0.3)                                           # hanging plates, a gap between each
-        if y == 3:
-            s.put('fauld', face, x, y, trim[1] if sx % 4 else K)
-    s.box('cape', 64, 26, 10, 18, 1, cape, cloth(3, 0.14), seed=21, edges=0.4)
-    for face in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('cape')[face]
-        for x in range(fw):
-            n = 1 + int(_hash(x // 2, 5, 21) * 6)
-            for k in range(n):
-                s.px[fx + x, fy + fh - 1 - k] = (0, 0, 0, 0)
-        for x in range(fw):
-            s.put('cape', face, x, 0, trim[2] if x % 3 else trim[3])
-    s.stamp('cape', 'back', 3, 4, """
+........
+""", {'v': violet[1], 'V': violet[3], 'W': violet[4]})
+    for x, y in ((1, 3), (2, 3), (5, 3), (6, 3), (1, 2), (2, 2), (5, 2), (6, 2)):
+        eyes.boxes['head'] = s.boxes['head']; eyes.glow_from(s, 'head', 'front', x, y)
+    s.box('brow', 0, 27, 9, 2, 1, iron, plain, seed=5, light=0.08, edges=0.3)
+    for face in SIDES:
+        s.rect('brow', face, 0, 1, s.faces('brow')[face][2], 1, trim, push=0.02)
+    s.box('cheek', 110, 13, 3, 5, 1, iron, calm(0.03), seed=7, light=0.05, edges=0)
+    for y in range(5):
+        s.rect('cheek', 'front', 2, y, 1, 1, trim, push=0.0)                            # gold along the edge of the slit
+    s.rect('cheek', 'front', 1, 2, 1, 2, deep, push=0.1)                                # a slot to breathe through
+    s.tone('cheek', 'front', 0, 4, -0.2)
+    s.box('ridge', 88, 13, 2, 2, 9, iron, calm(0.03), seed=9, light=0.06, edges=0)
+    s.rect('ridge', 'top', 0, 0, 2, 9, trim, push=0.0)
+    s.rect('ridge', 'front', 0, 0, 2, 2, trim, push=0.10)
+    hair = cols('24123e', '3c2068', '583494', '7a50bc', 'a07ade')
+    s.box('plume', 118, 11, 2, 3, 3, hair, drape({1: 0, 5: 0, 8: 0}, 0.12), seed=11, light=0.10, edges=0)
+    s.band('plume', 2, 1, trim, push=0.05)
+    s.box('tail', 118, 0, 2, 9, 2, hair, drape({1: 1, 3: 3, 5: 0, 7: 2}, 0.12), seed=13, light=0.02, edges=0)
+    s.put('tail', 'back', 0, 8, none); s.put('tail', 'right', 0, 8, none); s.rect('tail', 'bottom', 0, 0, 2, 2, none)
+    # ---- mail beneath, and over it a breastplate that rises to a keel, with a stone in it
+    s.box('body', 32, 0, 8, 12, 4, mail, calm(0.02), seed=15, edges=0)
+    def rings(name, y0, y1):
+        for face, x, y, sx in s.each(name):                                             # rings of mail lie in rows, each row over the next
+            if y0 <= y < y1:
+                s.tone(name, face, x, y, 0.05 if y % 2 == 0 else -0.07 if (sx + y // 2) % 3 == 0 else -0.02)
+    rings('body', 6, 12)
+    s.box('breast', 88, 0, 9, 7, 6, iron, forged(), seed=17, light=0.03, edges=0)
+    for y in range(7):
+        s.tone('breast', 'front', 4, y, 0.13); s.tone('breast', 'front', 5, y, -0.12)
+    s.band('breast', 0, 1, trim, push=0.0)
+    s.band('breast', 6, 1, iron, push=-0.18)
+    s.stamp('breast', 'front', 0, 1, 'L.......d\n.L.....d.\n..L...d..', {'L': 0.07, 'd': -0.10})
+    s.rect('breast', 'top', 1, 1, 7, 4, mail, push=0.0)
+    s.box('gem', 110, 19, 2, 2, 1, violet, plain, seed=19, light=0.10, edges=0)
+    s.put('gem', 'front', 0, 0, violet[4]); s.put('gem', 'front', 1, 1, violet[1])
+    s.box('fauld', 44, 16, 9, 3, 6, iron, forged(), seed=21, light=0.03, edges=0)
+    s.band('fauld', 0, 1, cols('2a1c12', '46301f', '66492e'), push=0.0); s.rect('fauld', 'front', 3, 0, 3, 1, trim, push=0.12)       # a belt and its buckle
+    s.band('fauld', 2, 1, trim, push=-0.05)
+    # ---- the cape: heavy cloth, worn through at the bottom, with the sign of the crypt upon it nearly gone
+    s.box('cape', 0, 16, 10, 10, 1, cape, drape({2: 2, 5: 4, 8: 3, 13: 4, 16: 2, 19: 3}, 0.12), seed=23, light=0.04, edges=0)
+    s.box('cape_low', 22, 16, 10, 9, 1, cape, drape({2: 0, 5: 0, 8: 0, 13: 0, 16: 0, 19: 0}, 0.12), seed=25, light=-0.05, edges=0)
+    for name, h in (('cape', 10), ('cape_low', 9)):
+        s.rect(name, 'front', 0, 0, 10, h, deep, push=0.25)
+    for face in ('back', 'front', 'right', 'left'):
+        s.rect('cape', face, 0, 0, s.faces('cape')[face][2], 1, trim, push=0.0)
+    s.rect('cape', 'back', 0, 0, 2, 2, trim, push=0.12); s.rect('cape', 'back', 8, 0, 2, 2, trim, push=0.12)                         # clasps
+    sign = mix(trim[1], cape[3], 0.45)
+    s.stamp('cape', 'back', 3, 3, """
 .gg.
+gggg
 g..g
-g..g
+gggg
 .gg.
 .gg.
-""", {'g': mix(trim[1], cape[3], 0.3)})                                                   # the sign of the crypt, worn nearly away
-    s.save('entity/crypt_guard.png')
+""", {'g': sign})                                                                        # an eye? a keyhole? one cannot tell any more
+    torn = (2, 0, 1, 3, 1, 0, 0, 2, 4, 1)
+    for x, n in enumerate(torn):
+        for k in range(n):
+            s.put('cape_low', 'back', x, 8 - k, none); s.put('cape_low', 'front', 9 - x, 8 - k, none)
+    s.rect('cape_low', 'bottom', 0, 0, 10, 1, none)
+    for k in range(2):
+        s.put('cape_low', 'left', 0, 8 - k, none)
+    s.put('cape_low', 'right', 0, 8, none)
+    # ---- arms: mail, a gauntlet with a flared cuff; two plates on the shoulder
+    s.box('arm', 56, 0, 4, 12, 4, mail, calm(0.02), seed=27, edges=0)
+    rings('arm', 0, 8)
+    s.band('arm', 8, 4, iron, push=0.02); s.band('arm', 11, 1, iron, push=-0.18)
+    for face in SIDES:
+        s.tone('arm', face, 1, 10, -0.12); s.tone('arm', face, 2, 10, -0.12)
+    s.rect('arm', 'bottom', 0, 0, 4, 4, iron, push=-0.2)
+    s.box('cuff', 98, 24, 5, 3, 5, iron, plain, seed=29, light=0.06, edges=0)
+    s.band('cuff', 0, 1, trim, push=0.0)
+    s.box('pauldron', 74, 24, 6, 3, 6, iron, forged(), seed=31, light=0.08, edges=0)
+    s.band('pauldron', 2, 1, trim, push=0.02)
+    for x, z in ((1, 1), (4, 1), (1, 4), (4, 4)):
+        s.tone('pauldron', 'top', x, z, -0.25)                                          # rivets sunk in it
+    s.box('lame', 22, 26, 5, 2, 5, iron, plain, seed=33, light=0.0, edges=0)
+    s.band('lame', 1, 1, iron, push=-0.12)
+    # ---- legs: greaves, a plate over the thigh, one at the knee
+    s.box('thigh', 72, 0, 4, 7, 4, mail, calm(0.02), seed=35, light=-0.02, edges=0)
+    rings('thigh', 0, 7)
+    s.box('shin', 18, 33, 4, 5, 4, iron, forged(), seed=36, light=-0.02, edges=0)
+    s.band('shin', 2, 1, trim, push=-0.08)
+    for name, h in (('thigh', 7), ('shin', 5)):
+        for y in range(h):
+            s.tone(name, 'front', 3, y, -0.28); s.tone(name, 'back', 0, y, -0.28)       # where one leg stands against the other
+    s.box('tasset', 74, 15, 4, 5, 1, iron, calm(0.03), seed=37, light=0.05, edges=0)
+    for x in range(4):
+        s.rect('tasset', 'front', x, 4, 1, 1, trim, push=0.0)
+    s.tone('tasset', 'front', 0, 1, 0.12); s.tone('tasset', 'front', 1, 1, 0.12)
+    s.box('knee', 118, 17, 4, 3, 1, iron, plain, seed=39, light=0.08, edges=0.6)
+    s.rect('knee', 'front', 1, 1, 2, 1, trim, push=0.02)
+    s.box('sabaton', 44, 25, 4, 2, 6, iron, plain, seed=41, light=0.02, edges=0.5)
+    for face, xs in (('right', (1, 3)), ('left', (2, 4))):
+        for x in xs:
+            s.tone('sabaton', face, x, 0, -0.2)                                         # laps of the iron shoe
+    for y in range(2):
+        s.tone('sabaton', 'front', 3, y, -0.35)
+    for y in range(6):
+        s.tone('sabaton', 'top', 3, y, -0.35)
+    s.save('entity/crypt_guard.png'); eyes.save('entity/crypt_guard_eyes.png')
 
 # ---- the Uninvited
 @creature
 def uninvited():
     s = Skin(128, 64)
-    cloak = cols('0c1218', '141e28', '1e2c3a', '2a3c4e', '3a5066', '507086')
-    tunic = cols('16161e', '22222e', '303040', '424256')
-    leather = cols('2a1a10', '46301c', '66482a', '8a6438')
-    skin = cols('6a5448', '8c7260', 'b0947e', 'd0b49c')
-    pbox(s, 'head', skin, soft(4, 0.04), seed=3)
-    for face in ('right', 'left', 'back', 'top'):
-        s.rect('head', face, 0, 0, 8, 8, cloak, push=-0.22)
-    mask = cols('1a1a24', '2a2a38', '3c3c4e')
-    s.rect('head', 'front', 0, 4, 8, 4, mask)                                           # a cloth tied over the lower face
-    for face, fc in (('right', 7), ('left', 0)):
-        for x in range(8):
-            s.put('head', face, x, 4, mask[1]); s.put('head', face, x, 5, mask[0] if (x % 3 == 0) else mask[1])
-    for x in range(8):
-        s.put('head', 'back', x, 4, mask[1]); s.put('head', 'back', x, 5, mask[0])
-    s.put('head', 'back', 3, 4, mask[2]); s.put('head', 'back', 4, 4, mask[2])
-    s.stamp('head', 'front', 0, 0, """
-dddddddd
-d......d
-.bb..bb.
-.wk..kw.
-........
-..f..f..
-...ff...
-........
-""", {'d': -0.35, 'b': skin[0], 'w': rgb('e8eef4'), 'k': rgb('0c1218'), 'f': -0.18})
-    pbox(s, 'hat', cloak, cloth(5, 0.11), seed=5, light=0.02)
-    hood_opening(s, rim=0.14)
-    s.stamp('hat', 'back', 2, 1, '.ll.\nl..l\n....\n.dd.', {'l': 0.10, 'd': -0.25})
-    pbox(s, 'body', tunic, cloth(3.5, 0.08), seed=7)
-    for i in range(8):                                                                  # the strap of his satchel, shoulder to hip, front and back
-        s.put('body', 'front', i, 1 + i, leather[2]); s.put('body', 'front', i, 2 + i, leather[1])
-        s.put('body', 'back', 7 - i, 1 + i, leather[2]); s.put('body', 'back', 7 - i, 2 + i, leather[1])
-    s.put('body', 'front', 3, 4, GOLD[2])
-    s.band('body', 9, 2, leather, push=-0.05)
-    s.stamp('body', 'front', 0, 9, 'pp.gg.pp\npp....pp\n.h....h.', {'p': leather[3], 'g': GOLD[2], 'h': BONE[3]})   # pouches, a buckle, and two picks
-    clear_parts(s, 'jacket', 'right_sleeve', 'left_sleeve', 'right_pants', 'left_pants')
-    pbox(s, 'jacket', cloak, cloth(4, 0.11), seed=9, light=0.03)                        # the cloak: open in front, whole behind
-    for face, x, y, sx in s.each('jacket'):
-        if face == 'front' and 2 <= x <= 5:
-            s.put('jacket', face, x, y, (0, 0, 0, 0))
-        elif face == 'front' and x in (1, 6):
-            s.tone('jacket', face, x, y, 0.12)
-    for face in SIDES:
-        fx, fy, fw, fh = s.faces('jacket')[face]
-        for x in range(fw):
-            n = int(_hash(s.strip_x('jacket', face, x), 3, 9) * 3)
+    cloak = cols('0f1a24', '182836', '23394b', '315064', '446a80', '5f8a9e')
+    dark = cols('05080c', '0a1017', '101a24', '182632')
+    tunic = cols('1a1a24', '262633', '343445', '45455a', '5a5a72')
+    leather = cols('22160f', '3a2618', '543a22', '705030', '8f6c42')
+    ivory = cols('8a8496', 'b2acb8', 'd6d0d2', 'eee9e2', 'fffcf4')
+    cloth = cols('301838', '47244c', '612f63', '7e467c', '9f659a', 'c492ba')
+    none = (0, 0, 0, 0)
+    # ---- the hood: deep, with nothing in it but dark; its front edge stands out before the face
+    s.box('head', 62, 0, 8, 8, 8, dark, plain, seed=3, edges=0)
+    s.box('hood', 0, 0, 9, 9, 9, cloak, drape({3: 3, 6: 1, 21: 1, 24: 3, 28: 2, 34: 2}, 0.08), seed=5, light=0.02, edges=0)
+    for y in range(1, 9):
+        for x in range(1, 8):
+            s.put('hood', 'front', x, y, none)
+    s.rect('hood', 'bottom', 0, 0, 9, 9, none)
+    s.box('rim', 0, 36, 10, 2, 2, cloak, calm(0.04), seed=7, light=0.08, edges=0.3)
+    s.rect('rim', 'bottom', 0, 0, 10, 2, dark, push=0.1); s.rect('rim', 'back', 0, 1, 10, 1, dark, push=0.1)
+    s.box('cheek', 20, 27, 2, 7, 2, cloak, calm(0.04), seed=9, light=0.04, edges=0)
+    s.rect('cheek', 'left', 0, 0, 2, 7, dark, push=0.15); s.rect('cheek', 'back', 1, 0, 1, 7, dark, push=0.1)     # the side toward the face
+    s.box('hood_mid', 50, 29, 6, 5, 3, cloak, drape({4: 1, 11: 1, 14: 1}, 0.07), seed=11, edges=0)
+    s.box('hood_tip', 98, 29, 4, 4, 3, cloak, calm(0.04), seed=13, light=-0.04, edges=0.3)
+    # ---- the mask: smooth and pale, two slits, and under one of them a line of violet like a tear
+    s.box('mask', 84, 29, 6, 7, 1, ivory, calm(0.03, 3), seed=15, light=0.12, edges=0)
+    s.stamp('mask', 'front', 0, 0, """
+s....s
+......
+kk..kk
+.k..k.
+.v....
+.v....
+s....s
+""", {'k': rgb('120e1c'), 'v': rgb('7a4aa8'), 's': -0.10})
+    s.tone('mask', 'front', 0, 1, -0.05); s.tone('mask', 'front', 5, 1, -0.05); s.tone('mask', 'front', 2, 3, -0.08); s.tone('mask', 'front', 3, 3, -0.08)
+    s.tone('mask', 'front', 2, 5, -0.14); s.tone('mask', 'front', 3, 5, -0.14)             # the shade of a mouth that is not there
+    s.rect('mask', 'back', 0, 0, 6, 7, dark)
+    # ---- the body: a dark tunic and a belt; the cloak's cape with its edge worn ragged; the bundle's cloth across his chest
+    s.box('body', 36, 0, 8, 12, 5, tunic, drape({7: 5, 10: 4, 20: 5}, 0.07), seed=17, edges=0)
+    s.band('body', 9, 2, leather, push=0.0); s.band('body', 10, 1, leather, push=-0.14)
+    s.rect('body', 'front', 3, 9, 2, 2, STEEL, push=-0.05)
+    s.rect('body', 'front', 1, 9, 1, 2, leather, push=0.16); s.rect('body', 'front', 6, 9, 1, 2, leather, push=0.16)
+    s.box('mantle', 62, 16, 10, 6, 7, cloak, drape({2: 1, 5: 2, 9: 1, 14: 2, 19: 1, 22: 2, 27: 1, 31: 2}, 0.09), seed=19, light=0.03, edges=0)
+    s.rect('mantle', 'bottom', 0, 0, 10, 7, none)
+    for face, long in (('right', (0, 1, 0, 0, 1, 0, 0)), ('front', (0, 1, 0, 0, 0, 0, 1, 0, 0, 1)), ('left', (0, 0, 1, 0, 0, 1, 0)), ('back', (1, 0, 0, 1, 0, 0, 0, 1, 0, 0))):
+        for x, n in enumerate(long):
             for k in range(n):
-                s.px[fx + x, fy + fh - 1 - k] = (0, 0, 0, 0)
-    s.put('jacket', 'front', 1, 0, BONE[3]); s.put('jacket', 'front', 6, 0, BONE[3])  # a clasp of bone at the throat
-    s.rect('jacket', 'bottom', 0, 0, 8, 4, (0, 0, 0, 0))
-    for arm, seed in (('right_arm', 11), ('left_arm', 13)):
-        pbox(s, arm, tunic, cloth(2.8, 0.08), seed=seed)
-        s.band(arm, 7, 5, leather, push=-0.1)                                           # long gloves, wrapped at the wrist
-        s.band(arm, 7, 1, leather, push=0.15)
-        for face in SIDES:
-            s.tone(arm, face, 1, 11, -0.25)
-    for sl, seed in (('right_sleeve', 15), ('left_sleeve', 17)):
-        pbox(s, sl, cloak, cloth(3, 0.10), seed=seed, light=0.03)
-        for face, x, y, sx in s.each(sl):
-            if y >= 5 + int(_hash(sx, 1, seed) * 2):
-                s.put(sl, face, x, y, (0, 0, 0, 0))                                     # the cloak falls to the elbow
-        s.rect(sl, 'bottom', 0, 0, 4, 4, (0, 0, 0, 0))
-    for leg, seed in (('right_leg', 19), ('left_leg', 21)):
-        pbox(s, leg, tunic, cloth(2.6, 0.07), seed=seed, light=-0.03)
-        s.band(leg, 7, 5, leather, push=-0.15)                                          # soft boots, bound with cord so they make no sound
-        for y in (8, 10):
-            s.band(leg, y, 1, SAND, push=-0.25)
-        s.rect(leg, 'bottom', 0, 0, 4, 4, leather, push=-0.25)
-    s.box('hood_tip', 64, 0, 4, 3, 4, cloak, cloth(3, 0.10), seed=23)
-    s.box('ties', 84, 0, 1, 6, 1, mask, plain, seed=25, edges=0)
-    s.box('satchel', 64, 10, 6, 6, 3, leather, soft(3, 0.06), seed=27)
-    s.band('satchel', 0, 2, leather, push=0.12)                                         # the flap
-    s.rect('satchel', 'back', 2, 2, 2, 1, GOLD[2:4])
-    for x in range(6):
-        if x % 2 == 0:
-            s.put('satchel', 'back', x, 2, GOLD[3])                                     # what he has taken shines along the seam of the flap
-    s.rect('satchel', 'top', 0, 0, 6, 3, leather, push=0.1)
+                s.put('mantle', face, x, 5 - k, none)
+    for x, y in ((0, 0), (1, 0), (1, 1), (2, 1), (2, 2), (3, 2), (3, 3)):
+        for k in (x, 9 - x):
+            s.rect('mantle', 'front', k, y, 1, 1, cloth, push=0.05 if y % 2 else 0.0)       # the band of the bundle, over both shoulders to the knot
+    for y in range(7):
+        s.rect('mantle', 'top', 1, y, 2, 1, cloth, push=0.05); s.rect('mantle', 'top', 7, y, 2, 1, cloth, push=0.05)
+    s.box('cape', 36, 17, 10, 9, 1, cloak, drape({3: 1, 6: 0, 9: 2, 13: 0, 16: 1, 19: 0}, 0.11), seed=21, edges=0)
+    s.box('cape_low', 28, 27, 10, 7, 1, cloak, drape({3: 0, 6: 0, 9: 0, 13: 0, 16: 0, 19: 0}, 0.11), seed=23, light=-0.07, edges=0)
+    for name in ('cape', 'cape_low'):
+        h = s.boxes[name][3]
+        s.rect(name, 'front', 0, 0, 10, h, dark, push=0.2)                              # its lining
+    torn = (1, 0, 2, 1, 0, 0, 3, 1, 0, 2)
+    for x, n in enumerate(torn):
+        for k in range(n):
+            s.put('cape_low', 'back', x, 6 - k, none); s.put('cape_low', 'front', 9 - x, 6 - k, none)
+    s.rect('cape_low', 'bottom', 0, 0, 10, 1, none)
+    s.put('cape_low', 'left', 0, 6, none); s.put('cape_low', 'right', 0, 6, none); s.put('cape_low', 'right', 0, 5, none)
+    # ---- the bundle: a plum-coloured cloth with pale dots, and light at the fold where what he took shines through
+    s.box('bundle', 96, 16, 8, 7, 6, cloth, calm(0.05, 4), seed=25, light=0.02, edges=0.4)
+    for face, x, y in (('right', 1, 2), ('right', 4, 4), ('back', 1, 4), ('back', 3, 2), ('back', 6, 4), ('left', 1, 4), ('left', 4, 2), ('top', 2, 1), ('top', 6, 4)):
+        s.put('bundle', face, x, y, cloth[5])
+    for x, y in ((2, 0), (3, 0), (4, 0), (5, 0), (3, 1)):
+        s.put('bundle', 'back', x, y, GOLD[3] if x in (3, 4) and y == 0 else GOLD[2])
+    s.put('bundle', 'top', 3, 0, GOLD[4]); s.put('bundle', 'top', 4, 0, GOLD[3])
+    s.box('knot', 112, 29, 3, 2, 2, cloth, plain, seed=27, light=0.08, edges=0.4)
+    s.box('knot_end', 124, 16, 1, 3, 1, cloth, plain, seed=29, edges=0.5)
+    # ---- arms and legs
+    s.box('arm', 94, 0, 4, 12, 4, tunic, calm(0.04), seed=31, edges=0)
+    s.band('arm', 9, 3, leather, push=-0.08)
+    for face in SIDES:
+        s.tone('arm', face, 1, 11, -0.22); s.tone('arm', face, 2, 11, -0.10)
+    s.rect('arm', 'bottom', 0, 0, 4, 4, leather, push=-0.2)
+    s.box('sleeve', 0, 18, 5, 5, 5, cloak, drape({2: 1, 7: 2, 12: 1, 17: 2}, 0.09), seed=33, light=0.05, edges=0)
+    for face, long in (('right', (0, 1, 0, 0, 1)), ('front', (0, 0, 1, 0, 0)), ('left', (1, 0, 0, 1, 0)), ('back', (0, 1, 0, 0, 1))):
+        for x, n in enumerate(long):
+            for k in range(n):
+                s.put('sleeve', face, x, 4 - k, none)
+    s.rect('sleeve', 'bottom', 0, 0, 5, 5, none)
+    s.box('bracer', 68, 29, 4, 4, 4, leather, calm(0.04), seed=35, light=0.0, edges=0)
+    for y in (0, 2):
+        s.band('bracer', y, 1, leather, push=0.17)                                        # bound with cord
+    s.rect('bracer', 'top', 0, 0, 4, 4, none); s.rect('bracer', 'bottom', 0, 0, 4, 4, none)
+    s.box('leg', 110, 0, 4, 7, 4, tunic, calm(0.04), seed=37, light=-0.02, edges=0)
+    s.box('boot', 20, 18, 4, 5, 4, leather, calm(0.04), seed=39, light=-0.02, edges=0)
+    s.band('boot', 0, 1, leather, push=0.06)
+    for y in (2, 4):
+        s.band('boot', y, 1, leather, push=0.13)                                          # soft boots, bound so that they make no sound
+    s.box('foot', 0, 28, 4, 2, 6, leather, plain, seed=41, light=-0.06, edges=0.4)
+    for name, h in (('leg', 7), ('boot', 5), ('foot', 2)):
+        for y in range(h):
+            s.tone(name, 'front', 3, y, -0.30); s.tone(name, 'back', 0, y, -0.30)       # where one leg stands against the other
+    for y in range(6):
+        s.tone('foot', 'top', 3, y, -0.30)
     s.save('entity/uninvited.png')
 
 # ---- the First Dreamer
 @creature
 def first_dreamer():
     s = Skin(128, 64)
-    robe = cols('8a84a8', 'aaa4c4', 'c8c2dc', 'e0dcee', 'f4f2fb', 'ffffff')
-    skin = cols('7a5a48', '9c7a62', 'be9c80', 'd8ba9e', 'ecd6be')
-    hair = cols('a8a8bc', 'c6c6d6', 'e0e0ea', 'f6f6fa', 'ffffff')
-    pbox(s, 'head', skin, soft(4, 0.05), seed=3)
-    # white hair right round, long behind; brows that hang; the beard begins on the cheeks
-    s.rect('head', 'top', 0, 0, 8, 8, hair, push=0.02)
-    s.rect('head', 'back', 0, 0, 8, 8, hair, push=-0.05)
+    robe = cols('8d86ae', 'aea8ca', 'cbc6e0', 'e2deF0', 'f3f1fa', 'ffffff')
+    under = cols('6a6490', '847ea8', '9e98c0', 'b8b2d4')
+    skin = cols('7c5c4a', '9f7e66', 'c1a084', 'dabea2', 'efdac4')
+    hair = cols('9c9cb4', 'bcbcd0', 'd8d8e6', 'eeeef6', 'ffffff')
+    _habit(s, robe, GOLD, under, skin, cols('5a4a8e', '7868b0', '988ad0', 'b8ace6'), seed=40)
+    s.rect('cowl', 'front', 4, 1, 2, 2, GOLD, push=0.10); s.put('cowl', 'front', 4, 1, rgb('ffffff'))
+    for face, x, y in (('front', 1, 8), ('right', 2, 7), ('right', 5, 8), ('back', 1, 7), ('back', 3, 8)):
+        s.put('half', face, x, y, GOLD[3])                                              # stars worked above the hem
+    # ---- the face: deep eyes under hanging brows, a brow with lines in it
+    s.box('head', 52, 0, 8, 8, 8, skin, calm(0.03), seed=3, edges=0)
+    s.rect('head', 'top', 0, 0, 8, 8, hair, push=-0.02); s.rect('head', 'back', 0, 0, 8, 8, hair, push=-0.06); s.rect('head', 'bottom', 0, 0, 8, 8, hair, push=-0.05)
     for face in ('right', 'left'):
-        front = (lambda x: 7 - x) if face == 'right' else (lambda x: x)
         for y in range(8):
             for x in range(8):
-                f = front(x)
-                if y <= 1 or (y <= 4 and f >= 2) or f >= 5 or (y >= 5 and f <= 2) or y == 7:
-                    s.rect('head', face, x, y, 1, 1, hair, push=-0.06 + (0.08 if (x + y) % 3 == 0 else 0))
-        ex = 5 if face == 'right' else 2
-        s.put('head', face, ex, 3, skin[2]); s.put('head', face, ex, 4, skin[3])
+                f = 7 - x if face == 'right' else x
+                if y <= 1 or f >= 4 or (y >= 5 and f <= 2) or (y <= 4 and f == 0 and y != 3):
+                    s.rect('head', face, x, y, 1, 1, hair, push=-0.05)
+        ear = 4 if face == 'right' else 3
+        s.rect('head', face, ear, 3, 1, 2, skin, push=0.08); s.tone('head', face, ear, 4, -0.14)
     s.stamp('head', 'front', 0, 0, """
-hhHhhHhh
-h......h
-WWw..wWW
-hk....kh
-h.cnnc.h
-bbnnnnbb
-bBbmmbBb
-bbBbbBbb
-""", {'h': hair[2], 'H': hair[3], 'W': hair[4], 'w': hair[3], 'k': rgb('3a3050'), 'c': mix(skin[3], rgb('d98a7a'), 0.4), 'n': skin[2], 'b': hair[3], 'B': hair[2],
-      'm': mix(skin[1], rgb('6a3a3a'), 0.5)})
-    s.put('head', 'front', 3, 1, skin[2]); s.put('head', 'front', 4, 1, skin[2]); s.put('head', 'front', 2, 1, skin[2])     # lines on the brow
-    s.rect('head', 'bottom', 0, 0, 8, 8, hair, push=-0.1)
-    clear_parts(s, 'hat', 'jacket', 'right_sleeve', 'left_sleeve', 'right_pants', 'left_pants')
-    # a thin band of gold round the brow with a star at the front, on the outer layer
-    u, v, w, h, d = PERSON['hat']
-    s.boxes['hat'] = (u, v, w, h, d, GOLD, plain, 5, 0.0, 1.0, 1.0, True, 255, 0.0, 0)
-    s.band('hat', 1, 1, GOLD, push=0.05)
-    s.put('hat', 'front', 3, 0, GOLD[4]); s.put('hat', 'front', 4, 0, GOLD[4]); s.put('hat', 'front', 3, 1, rgb('ffffff')); s.put('hat', 'front', 4, 1, GOLD[4])
-    pbox(s, 'body', robe, cloth(3.4, 0.09), seed=7)
-    for y in range(12):
-        s.tone('body', 'front', 4, y, -0.14)
-    for (x, y) in ((1, 3), (6, 5), (2, 8), (5, 10), (6, 1)):
-        s.put('body', 'front', x, y, GOLD[3])                                           # stars worked into the robe
-    for (x, y) in ((2, 2), (5, 6), (1, 9), (6, 10)):
-        s.put('body', 'back', x, y, GOLD[3])
-    s.band('body', 0, 1, GOLD, push=-0.1)
-    s.band('body', 8, 1, cols('6a5a9a', '8a7aba', 'aa9cd6'))
-    pbox(s, 'jacket', robe, cloth(4, 0.08), seed=9, light=0.05)                         # a mantle across the shoulders
-    for face, x, y, sx in s.each('jacket'):
-        if y >= 3:
-            s.put('jacket', face, x, y, (0, 0, 0, 0))
-        elif y == 2:
-            s.put('jacket', face, x, y, s.shade(GOLD, 0.45 + (0.15 if sx % 2 else 0), x, y))
-    s.rect('jacket', 'bottom', 0, 0, 8, 4, (0, 0, 0, 0))
-    for arm, seed in (('right_arm', 11), ('left_arm', 13)):
-        pbox(s, arm, robe, cloth(2.8, 0.08), seed=seed)
-    hands(s, skin, 3)
-    for sl, seed in (('right_sleeve', 15), ('left_sleeve', 17)):
-        pbox(s, sl, robe, cloth(3, 0.09), seed=seed, light=0.04)                        # wide sleeves
-        for face, x, y, sx in s.each(sl):
-            if y >= 9:
-                s.put(sl, face, x, y, (0, 0, 0, 0))
-            elif y == 8:
-                s.put(sl, face, x, y, s.shade(GOLD, 0.45, x, y))
-        s.rect(sl, 'bottom', 0, 0, 4, 4, (0, 0, 0, 0))
-    for leg, seed in (('right_leg', 19), ('left_leg', 21)):
-        pbox(s, leg, robe, cloth(2.6, 0.09), seed=seed, light=-0.03)
-        s.band(leg, 9, 1, GOLD, push=-0.12)
-        s.band(leg, 10, 2, skin, push=-0.08)                                            # bare old feet
-        s.rect(leg, 'bottom', 0, 0, 4, 4, skin, push=-0.15)
-        for face in ('front',):
-            s.tone(leg, face, 1, 11, -0.2); s.tone(leg, face, 2, 11, -0.2)
-    s.box('beard', 64, 0, 6, 7, 1, hair, fur(3, 0.10), seed=23, light=0.06)
+HHHHHHHH
+hsllllsh
+WWW..WWW
+wEe..eEw
+bcs..scb
+bBbbbbBb
+HbbbbbbH
+HHHHHHHH
+""", {'H': hair[1], 'h': hair[2], 's': -0.12, 'l': -0.06, 'W': hair[4], 'w': hair[3], 'E': rgb('f4f6ff'), 'e': rgb('3c62a6'), 'c': mix(skin[3], rgb('d98a7a'), 0.35), 'b': hair[3], 'B': hair[4]})
+    s.box('nose', 116, 11, 2, 3, 2, skin, plain, seed=4, light=0.03, edges=0.3)
+    # ---- the circlet with its star
+    s.box('circlet', 38, 27, 9, 1, 9, GOLD, plain, seed=5, light=0.04, edges=0.4)
+    s.rect('circlet', 'top', 1, 1, 7, 7, hair, push=0.0)
+    s.box('star', 122, 0, 2, 2, 1, GOLD, plain, seed=6, light=0.30, edges=0)
+    s.put('star', 'front', 0, 0, rgb('ffffff')); s.put('star', 'front', 1, 1, GOLD[3])
+    # ---- hair down his back; the beard, bound with a ring of gold where it reaches his lap
+    s.box('hair', 102, 17, 9, 12, 3, hair, drape({1: 2, 4: 3, 6: 1, 9: 4, 13: 2, 16: 1, 18: 3, 21: 2}, 0.09, 0.03), seed=8, light=0.02, edges=0)
     for face in ('front', 'back'):
-        for x in range(6):
-            cut = (3, 1, 0, 0, 1, 3)[x]
-            for k in range(cut):
-                s.put('beard', face, x, 6 - k, (0, 0, 0, 0))                           # it comes to a point
-        s.put('beard', face, 2, 3, GOLD[3]); s.put('beard', face, 3, 3, GOLD[2])      # a ring of gold holds it, half way down
+        for x, n in enumerate((1, 0, 0, 2, 0, 1, 0, 0, 2)):
+            for k in range(n):
+                s.put('hair', face, x, 11 - k, (0, 0, 0, 0))
+    s.rect('hair', 'bottom', 0, 0, 9, 3, (0, 0, 0, 0))
+    s.box('beard', 74, 27, 8, 5, 3, hair, drape({1: 1, 5: 2, 8: 1}, 0.09, 0.03), seed=10, light=0.08, edges=0)
+    s.rect('beard', 'front', 3, 1, 2, 1, mix(skin[0], rgb('6a3a3a'), 0.4))
+    s.box('beard_mid', 86, 19, 6, 6, 2, hair, drape({3: 0, 6: 1}, 0.09, 0.03), seed=12, light=0.05, edges=0)
+    s.band('beard_mid', 4, 1, GOLD, push=0.05)
+    s.box('beard_end', 38, 18, 4, 7, 1, hair, plain, seed=14, light=-0.05, edges=0)
+    for face in ('front', 'back'):                                                      # it lies along his lap in locks, and comes to a point
+        for y in range(7):
+            for x, by in enumerate((0.10, -0.12, 0.04, -0.16)):
+                s.tone('beard_end', face, x if face == 'front' else 3 - x, y, by)
+        for x, y in ((0, 6), (3, 6), (3, 5)):
+            s.put('beard_end', face, x if face == 'front' else 3 - x, y, (0, 0, 0, 0))
+    s.rect('beard_end', 'bottom', 0, 0, 4, 1, (0, 0, 0, 0)); s.put('beard_end', 'right', 0, 6, (0, 0, 0, 0)); s.put('beard_end', 'left', 0, 6, (0, 0, 0, 0)); s.put('beard_end', 'left', 0, 5, (0, 0, 0, 0))
+    # ---- the robe where it lies about him on the ground
+    s.box('pool', 0, 19, 11, 4, 8, robe, drape({3: 1, 9: 1, 13: 2, 17: 1, 22: 1, 29: 1, 34: 2}, 0.10), seed=16, light=-0.02, edges=0)
+    s.band('pool', 3, 1, GOLD, push=-0.02)
     s.save('entity/first_dreamer.png')
 
 # ---- a passer-by
 @creature
 def passerby():
     s = Skin(64, 64)
-    pale = cols('8a98d0', 'aab8e6', 'c8d4f4', 'e2e9fb', 'f6f8ff')
-    for part, seed in (('head', 3), ('body', 5), ('right_arm', 7), ('left_arm', 9), ('right_leg', 11), ('left_leg', 13)):
-        pbox(s, part, pale, soft(5, 0.10), seed=seed, round=0.25, edges=0.5)
-    # no face: only a shallow hollow where one would be
+    pale = cols('8492cc', 'a4b2e2', 'c3cff2', 'dde5fb', 'f2f6ff')
+    linen = cols('8f9dd4', 'b2bfea', 'd2dcf7', 'eaf0fe', 'ffffff')
+    hair = cols('6675b4', '7f8ecb', '9aa9de', 'b6c3ee', 'd2dcf9')
+    def fade(part, thick, faces=SIDES):
+        """How thick it is at each row, from the top: it thins toward the ground and toward the ends of its hands."""
+        for face in faces:
+            fx, fy, fw, fh = s.faces(part)[face]
+            for y in range(fh):
+                for x in range(fw):
+                    c = s.px[fx + x, fy + y]
+                    if c[3]:
+                        s.px[fx + x, fy + y] = (c[0], c[1], c[2], int(c[3] * thick[y] / 255))
+    none = (0, 0, 0, 0)
+    # ---- a head with no face: smooth, with the least shade where the eyes would be
+    pbox(s, 'head', pale, calm(0.03, 5), seed=3, light=0.10, edges=0)
     s.stamp('head', 'front', 0, 0, """
 ........
-..dddd..
-.dDDDDd.
-.dDDDDd.
-.dDDDDd.
-..dddd..
 ........
 ........
-""", {'d': -0.08, 'D': -0.17})
-    # it thins toward the ground, and toward the ends of its hands
-    for part in ('right_leg', 'left_leg'):
+.dd..dd.
+.Dd..dD.
+...ll...
+........
+d......d
+""", {'d': -0.05, 'D': -0.10, 'l': 0.10})
+    # ---- someone's sleeping shirt, open at the neck, down to the knee; bare feet that do not quite come to the ground
+    pbox(s, 'body', linen, drape({5: 6, 10: 7, 17: 6, 21: 5}, 0.07, 0.03), seed=5, light=0.04, edges=0)
+    s.stamp('body', 'front', 2, 0, 'dddd\n.dd.\n.b..\n....\n.b..\n....\n.b..', {'d': -0.14, 'b': -0.20})
+    for part, seed in (('right_arm', 7), ('left_arm', 9)):
+        pbox(s, part, linen, drape({3: 4, 7: 5, 11: 4}, 0.07, 0.03), seed=seed, light=0.02, edges=0)
+        s.band(part, 9, 3, pale, push=0.04)
+        fade(part, (255,) * 8 + (235, 200, 140, 70))
+        s.rect(part, 'bottom', 0, 0, 4, 4, none)
+    for part, seed in (('right_leg', 11), ('left_leg', 13)):
+        pbox(s, part, pale, calm(0.03, 5), seed=seed, light=0.0, edges=0)
+        fade(part, (255, 255, 255, 255, 245, 230, 205, 170, 130, 90, 52, 22))
+        s.rect(part, 'bottom', 0, 0, 4, 4, none); s.rect(part, 'top', 0, 0, 4, 4, none)
+    # ---- on the outer layer: hair, the ends of the sleeves, the skirt of the shirt
+    clear_parts(s, 'hat', 'jacket', 'right_sleeve', 'left_sleeve', 'right_pants', 'left_pants')
+    pbox(s, 'hat', hair, drape({2: 1, 5: 2, 18: 1, 21: 2, 26: 2, 29: 1}, 0.08, 0.03), seed=15, light=0.06, edges=0)
+    long = {'right': (7, 7, 7, 6, 6, 5, 4, 3), 'front': (3, 2, 1, 1, 2, 1, 2, 3), 'left': (3, 4, 5, 6, 6, 7, 7, 7), 'back': (7, 8, 8, 7, 8, 8, 8, 7)}
+    for face, cut in long.items():
+        for x, n in enumerate(cut):
+            for y in range(n, 8):
+                s.put('hat', face, x, y, none)
+    s.rect('hat', 'bottom', 0, 0, 8, 8, none)
+    for part, seed in (('right_pants', 17), ('left_pants', 19)):
+        pbox(s, part, linen, drape({2: 1, 6: 2, 9: 1, 14: 1}, 0.09, 0.03), seed=seed, light=0.02, edges=0)
         for face, x, y, sx in s.each(part):
-            fx, fy, fw, fh = s.faces(part)[face]
-            c = s.px[fx + x, fy + y]
-            a = 255 if y < 4 else max(0, int(255 * (1 - (y - 3) / 9.5)))
-            if y >= 6 and _hash(sx, y, 17) < (y - 5) * 0.09:
-                a = 0
-            s.px[fx + x, fy + y] = (c[0], c[1], c[2], a)
-        s.rect(part, 'bottom', 0, 0, 4, 4, (0, 0, 0, 0))
-    for part in ('right_arm', 'left_arm'):
+            if y > 6 or (y == 6 and sx % 3 == 1):
+                s.put(part, face, x, y, none)
+            elif y == 5:
+                s.tone(part, face, x, y, -0.06)
+        fade(part, (255, 255, 250, 240, 225, 205, 175) + (0,) * 5)
+        s.rect(part, 'bottom', 0, 0, 4, 4, none); s.rect(part, 'top', 0, 0, 4, 4, none)
+    for part, seed in (('right_sleeve', 21), ('left_sleeve', 23)):
+        pbox(s, part, linen, drape({2: 5, 6: 6, 10: 5}, 0.08, 0.03), seed=seed, light=0.04, edges=0)
         for face, x, y, sx in s.each(part):
-            fx, fy, fw, fh = s.faces(part)[face]
-            c = s.px[fx + x, fy + y]
-            if y >= 8:
-                s.px[fx + x, fy + y] = (c[0], c[1], c[2], max(60, int(255 * (1 - (y - 7) / 6.5))))
-    # wisps that stand off it, on the outer layer
-    for part, seed in (('hat', 21), ('jacket', 23), ('right_sleeve', 25), ('left_sleeve', 27), ('right_pants', 29), ('left_pants', 31)):
-        u, v, w, h, d = PERSON[part]
-        s.boxes[part] = (u, v, w, h, d, pale, plain, seed, 0.1, 1.0, 0.0, True, 255, 0.0, 0)
-        for face, x, y, sx in s.each(part):
-            k = _smooth(sx, y * 0.5, seed, 2.5)
-            if k > 0.74 and not (part == 'hat' and face == 'front'):
-                fx, fy, fw, fh = s.faces(part)[face]
-                s.px[fx + x, fy + y] = (236, 241, 255, int(70 + (k - 0.74) * 500))
+            if y < 5 or y > 9:
+                s.put(part, face, x, y, none)
+        fade(part, (0,) * 5 + (170, 215, 225, 205, 170, 0, 0))
+        s.rect(part, 'bottom', 0, 0, 4, 4, none); s.rect(part, 'top', 0, 0, 4, 4, none)
     s.save('entity/passerby.png')
 
 # ---- the woven guardian
 @creature
 def woven_guardian():
     s, eyes = Skin(64, 64), Skin(64, 64)
-    yarn = cols('2c1e5a', '44308a', '6048b4', '8468d4', 'a890ec', 'd0c0fa')
-    steel = cols('5e5a78', '8a86a4', 'b8b4cc', 'e2e0ee', 'ffffff')
-    woodc = cols('4a301b', '6e4a2a', '94683e', 'b98a5a')
-    def wound(name, seed, turns=2):
-        # thread wound round and round: bands that slant, each with a light side and a dark
-        for face, x, y, sx in s.each(name):
-            s.tone(name, face, x, y, (0.13, 0.04, -0.15, -0.05)[(y * turns + sx) % 4])
-            if (sx * 7 + y * 13 + seed) % 23 == 0:
-                s.put(name, face, x, y, GOLD[3])                                        # a thread of gold comes up here and there
-    s.box('head', 0, 0, 7, 7, 7, yarn, plain, seed=3, round=0.5)
-    for face in list(s.faces('head')):
-        fx, fy, fw, fh = s.faces('head')[face]
-        way = {'front': 1, 'back': -1, 'right': 2, 'left': -2, 'top': 3, 'bottom': 3}[face]
-        for y in range(fh):
-            for x in range(fw):
-                k = (x + y * (1 if way > 0 else -1)) % 3 if abs(way) == 1 else (x * 2 + y * (1 if way > 0 else -1)) % 4 if abs(way) == 2 else (x - y) % 3
-                s.tone('head', face, x, y, 0.15 if k == 0 else -0.14 if k == 1 else 0.0)   # a ball of thread: every side wound a different way
-    s.stamp('head', 'front', 0, 2, """
-x.x.x.x
-.x...x.
-x.x.x.x
+    linen = cols('9c866e', 'c6b090', 'e4d4b4', 'f6ecd4', 'fffaf0')
+    sewn = rgb('3a2a6a')
+    # ---- the face: a hoop of light wood, a cloth stretched in it, two gold beads sewn on with dark thread, a mouth of running stitches
+    s.box('ring', 4, 23, 9, 9, 2, WOOD, timber(0.05, 'x'), seed=3, light=0.10, edges=0.4)
+    hoop = ['..OOOOO..', '.OO...OO.', 'OO.....OO', 'O.......O', 'O.......O', 'O.......O', 'OO.....OO', '.OO...OO.', '..OOOOO..']
+    for face in ('front', 'back'):
+        for y, row in enumerate(hoop):
+            for x, ch in enumerate(row):
+                if ch == '.':
+                    s.put('ring', face, x, y, (0, 0, 0, 0))
+        s.tone('ring', face, 2, 0, 0.12); s.tone('ring', face, 3, 0, 0.2); s.tone('ring', face, 0, 3, 0.1)
+    for face in ('top', 'bottom'):
+        for x in (0, 1, 7, 8):
+            for y in (0, 1):
+                s.put('ring', face, x, y, (0, 0, 0, 0))
+    for face in ('right', 'left'):
+        for y in (0, 1, 7, 8):
+            for x in (0, 1):
+                s.put('ring', face, x, y, (0, 0, 0, 0))
+    s.box('linen', 44, 0, 7, 7, 1, linen, calm(0.04, 3), seed=5, light=0.26, edges=0)
+    for x in range(7):
+        s.tone('linen', 'front', x, 0, -0.22)                                           # the hoop throws its shade on the cloth
+    for y in range(1, 7):
+        s.tone('linen', 'front', 0, y, -0.12)
+    s.stamp('linen', 'front', 0, 0, """
 .......
-.sssss.
-""", {'x': GOLD[3], 's': rgb('1a1236')})
-    s.put('head', 'front', 1, 3, GOLD[4]); s.put('head', 'front', 5, 3, GOLD[4])       # two stitched crosses for eyes
-    for y in (5, 7):
-        for x in (1, 3, 5):
-            s.put('head', 'front', x, y - 1 if y == 7 else y, GOLD[1]) if y == 7 else None
-    for (x, y) in ((0, 2), (2, 2), (1, 3), (0, 4), (2, 4), (4, 2), (6, 2), (5, 3), (4, 4), (6, 4)):
-        eyes.glow_from(s, 'head', 'front', x, y)
-    # loose loops stand off the head
-    s.boxes['hat'] = (28, 0, 7, 7, 7, yarn, plain, 5, 0.1, 1.0, 0.0, True, 255, 0.0, 0)
-    for face in list(s.faces('hat')):
-        fx, fy, fw, fh = s.faces('hat')[face]
+...m...
+.dd.dd.
+.Gg.Gg.
+.go.go.
+.dd.dd.
+.......
+""", {'G': GOLD[4], 'g': GOLD[3], 'o': GOLD[2], 'd': sewn, 'm': YARN[3]})
+    s.rect('linen', 'back', 0, 0, 7, 7, linen, push=-0.12)
+    for face in ('front', 'back'):                                                      # cut round, or its corners show beside the hoop
+        for x, y in ((0, 0), (6, 0), (0, 6), (6, 6)):
+            s.put('linen', face, x, y, (0, 0, 0, 0))
+    for face, ends in (('top', ((0, 0), (6, 0))), ('bottom', ((0, 0), (6, 0))), ('right', ((0, 0), (0, 6))), ('left', ((0, 0), (0, 6)))):
+        for x, y in ends:
+            s.put('linen', face, x, y, (0, 0, 0, 0))
+    eyes.boxes['linen'] = s.boxes['linen']
+    for (x, y) in ((1, 3), (2, 3), (1, 4), (2, 4), (4, 3), (5, 3), (4, 4), (5, 4)):
+        eyes.glow_from(s, 'linen', 'front', x, y)
+    s.box('screw', 54, 33, 2, 2, 1, GOLD, plain, seed=7, edges=0)
+    s.box('neck', 54, 28, 2, 3, 2, WOOD, timber(), seed=9, light=-0.12, edges=0)
+    # ---- the ball of thread behind the face: every side wound another way
+    s.box('ball', 24, 12, 7, 6, 5, YARN, plain, seed=11, round=0.35, edges=0)
+    for face, way in (('right', 1), ('left', -1), ('top', 1), ('back', 0)):
+        fx, fy, fw, fh = s.faces('ball')[face]
         for y in range(fh):
             for x in range(fw):
-                k = _smooth(x + fx, y + fy, 55, 2.2)
-                if 0.50 < k < 0.58 and not (face == 'front' and 2 <= y <= 6):
-                    s.px[fx + x, fy + y] = s.shade(yarn, 0.86 - y / fh * 0.34, x, y)
-    s.box('needle', 0, 30, 1, 1, 16, steel, plain, seed=7, light=0.1, edges=0)
-    for face in ('top', 'bottom', 'right', 'left'):
-        fx, fy, fw, fh = s.faces('needle')[face]
-        long = fh if face in ('top', 'bottom') else fw
-        for i in range(long):
-            x, y = (0, i) if face in ('top', 'bottom') else (i, 0)
-            from_point = i if face in ('top', 'bottom', 'left') else long - 1 - i
-            if face in ('top', 'bottom'):
-                from_point = long - 1 - i                                               # the point is at the front
-            c = s.shade(steel, 0.85 - abs(from_point - 6) * 0.03, x, y)
-            if from_point >= 13:
-                c = GOLD[3] if from_point != 14 else K                                 # the eye of the needle, gilt
-            if from_point == 0:
-                c = steel[4]
-            s.px[fx + x, fy + y] = c
-    s.box('body', 0, 14, 6, 12, 3, yarn, plain, seed=9)
-    wound('body', 1)
-    for i in range(6):                                                                  # a band of gold thread crosses it like a sash
-        s.put('body', 'front', i, 2 + i, GOLD[3]); s.put('body', 'front', i, 3 + i, GOLD[1])
-        s.put('body', 'back', 5 - i, 2 + i, GOLD[3]); s.put('body', 'back', 5 - i, 3 + i, GOLD[1])
-    s.band('body', 11, 1, yarn, push=-0.25)
-    s.box('spool', 18, 14, 4, 6, 3, yarn, thread(2, 0.14), seed=11, light=0.05)
-    s.band('spool', 0, 1, woodc); s.band('spool', 5, 1, woodc)
-    s.rect('spool', 'top', 0, 0, 4, 3, woodc); s.rect('spool', 'bottom', 0, 0, 4, 3, woodc, push=-0.1)
-    s.put('spool', 'top', 1, 1, K); s.put('spool', 'top', 2, 1, K)
-    s.box('arm', 32, 14, 2, 14, 2, yarn, plain, seed=13)
-    wound('arm', 5, 1)
-    s.band('arm', 6, 1, yarn, push=-0.3)                                                # a knot for an elbow
-    s.band('arm', 13, 1, GOLD, push=-0.05)
-    s.box('leg', 40, 14, 2, 12, 2, yarn, plain, seed=15, light=-0.04)
-    wound('leg', 9, 1)
-    s.band('leg', 5, 1, yarn, push=-0.3)
-    s.band('leg', 10, 2, yarn, push=-0.22)
-    s.box('finger', 56, 0, 1, 3, 1, steel, plain, seed=17, light=0.15, edges=0)
+                k = (x + way * y) % 3 if way else y % 2 * 2
+                s.tone('ball', face, x, y, (0.09, 0.0, -0.10)[k])
+    for x in range(7):
+        s.rect('ball', 'back', x, 2, 1, 1, GOLD, push=0.0)                              # the end of a gold thread goes once round it
+    for face in ('right', 'left'):
+        s.rect('ball', face, 0, 2, 5, 1, GOLD, push=0.0)
+    # ---- the spool: the thread lies round it in even turns, a turn of gold among them
+    s.box('spindle', 24, 0, 6, 8, 4, YARN, coil(0.11, 17), seed=13, light=0.05, edges=0)
+    s.band('spindle', 2, 1, GOLD, push=0.0); s.band('spindle', 5, 2, INDIGO, push=0.04)
+    for face, x, y, sx in s.each('spindle'):
+        if y == 0:
+            s.tone('spindle', face, x, y, -0.25)                                        # under the upper wheel
+    s.box('flange', 26, 23, 8, 2, 6, WOOD, timber(0.05, 'x'), seed=19, light=0.06, edges=0.6)
+    s.box('flange_low', 26, 31, 8, 2, 6, WOOD, timber(0.05, 'x'), seed=21, light=0.0, edges=0.6)
+    # ---- the loose ends under it
+    for name, u, v, w, d in (('fringe', 48, 8, 8, 0), ('fringe_side', 4, 0, 0, 6)):
+        s.boxes[name] = (u, v, w, 8, d, YARN, plain, 1, 0, 1, 0, False, 255, 0.0, 0)
+    for name, faces, long in (('fringe', ('front', 'back'), (6, 8, 5, 7, 7, 5, 8, 6)), ('fringe_side', ('right', 'left'), (7, 5, 8, 6, 8, 5))):
+        for face in faces:
+            for x, n in enumerate(long if face in ('front', 'right') else long[::-1]):
+                r = GOLD if n == 5 else INDIGO if n == 8 else YARN
+                for y in range(n):
+                    s.put(name, face, x, y, s.shade(r, 0.62 - y * 0.05 - (0.08 if n == 7 else 0.0), x, y))
+    # ---- shoulders: two bobbins of pale thread; arms and legs: rods wound in a deeper blue, with beads of wood for elbows and hands
+    pale = cols('6a58b0', '8c78cc', 'ae9ce4', 'cdc0f4', 'eae4ff')
+    s.box('spool', 4, 14, 4, 4, 4, pale, plain, seed=23, edges=0.4)
+    for face in ('front', 'back', 'top', 'bottom'):
+        for y in range(s.faces('spool')[face][3]):
+            for x in (0, 3):
+                s.rect('spool', face, x, y, 1, 1, WOOD, push=0.04)
+            s.tone('spool', face, 2, y, -0.12)
+    for face in ('right', 'left'):
+        s.rect('spool', face, 0, 0, 4, 4, WOOD, push=0.08)
+        s.rect('spool', face, 1, 1, 2, 2, WOOD, push=-0.26)
+    for name, u, v, h, seed in (('rod', 48, 16, 5, 25), ('fore', 56, 16, 4, 27), ('leg', 16, 0, 12, 29)):
+        s.box(name, u, v, 2, h, 2, INDIGO, coil(0.07, 4, 3.0), seed=seed, light=0.02, edges=0)
+    s.band('fore', 3, 1, GOLD, push=-0.05)
+    s.band('leg', 10, 1, GOLD, push=-0.12)
+    s.box('bead', 26, 39, 3, 2, 3, WOOD, plain, seed=31, light=0.04, edges=0.6)
+    s.box('hand', 14, 34, 3, 3, 3, WOOD, plain, seed=33, light=0.06, edges=0.5)
     for face in SIDES:
-        s.put('finger', face, 0, 2, steel[4])
-    # the loose ends that hang from its wrists
-    for side in (0, 1):
-        for x in range(4):
-            long = (7, 9, 5, 8)[x] if side == 0 else (8, 5, 9, 7)[x]
-            for y in range(long):
-                if x in (0, 1, 3) or y < 3:
-                    c = yarn[4] if x != 1 else GOLD[3]
-                    s.set(48 + side * 4 + x, 14 + y, mix(c, K, 0.3 * side) if y < long - 1 else (c[0], c[1], c[2], 150))
+        s.tone('hand', face, 1, 2, -0.3)
+    s.box('foot', 0, 34, 3, 2, 4, WOOD, timber(0.05, 'x'), seed=35, light=-0.02, edges=0.5)
+    # ---- the needle: bright at the point, bound with thread where the hand holds it, an eye at the other end
+    s.box('needle', 0, 0, 1, 29, 1, STEEL, plain, seed=37, edges=0)
+    for face in SIDES:
+        side = {'front': 0.10, 'right': 0.0, 'left': -0.14, 'back': -0.22}[face]
+        for y in range(29):
+            v = 0.98 if y < 2 else 0.74 - y * 0.008
+            c = s.shade(STEEL, v + side * 0.8, 0, y)
+            if 17 <= y <= 26:
+                c = s.shade(INDIGO if y % 2 else YARN, 0.60 + side, 0, y)
+            if y in (16, 27):
+                c = s.shade(GOLD, 0.66 + side, 0, y)
+            s.put('needle', face, 0, y, c)
+    s.box('eye', 56, 22, 3, 5, 1, STEEL, plain, seed=39, light=0.04, edges=0.6)
+    for face in ('front', 'back'):
+        for y in (1, 2, 3):
+            s.put('eye', face, 1, y, (0, 0, 0, 0))
+        for x in (0, 2):
+            s.put('eye', face, x, 4, (0, 0, 0, 0)); s.tone('eye', face, x, 0, -0.1)
+    s.put('eye', 'front', 1, 3, GOLD[3]); s.put('eye', 'back', 1, 3, GOLD[2])          # a thread of gold through it
     s.save('entity/woven_guardian.png'); eyes.save('entity/woven_guardian_eyes.png')
 
 if __name__ == '__main__':

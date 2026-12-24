@@ -30,10 +30,11 @@ SPEC = {
     'rag_guardian': (R + 'DreamersRenderers$Doll', E + 'RagGuardianEntity', ['rag_guardian'], ['0,0,0,0,0,0'] + STEP + ['0,0,10,0,0,0;ALARMED~true', '0,0,13,0,0,0']),
     'woven_guardian': (M + 'Figures$Woven', E + 'WovenGuardianEntity', ['woven_guardian', 'woven_guardian_eyes'], ['0,0,0,0,0,0', '0,0,120,0,0,0'] + STEP + ['0,0,10,0,0,0;ROUSED~true', '0,0,14,0,0,0', '0,0,10,0,0,0.3', '0,0,10,0,0,0.7']),
     'raft': (R + 'ToolRenderers$Raft', '-', ['raft'], []),
-    'sleepwalker': (M + 'Figures$Sleepwalker', E + 'SleepwalkerEntity', ['sleepwalker'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0;AWAKE~true', '2.0,0.8,14,0,0,0']),
-    'first_dreamer': (M + 'Figures$Elder', '-', ['first_dreamer'], []),
+    'sleepwalker': (M + 'Figures$Sleepwalker', E + 'SleepwalkerEntity', ['sleepwalker', 'sleepwalker_glow'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0;AWAKE~true', '2.0,0.8,14,0,0,0']),
+    'sleepwalker_awake': (M + 'Figures$Sleepwalker', E + 'SleepwalkerEntity', ['sleepwalker_awake', 'sleepwalker_awake_glow'], ['0,0,0,0,0,0;AWAKE~true', '0,0,40,20,0,0'] + STEP + ['0,0,10,0,0,0.3', '0,0,10,0,0,0.6']),
+    'first_dreamer': (M + 'Figures$Elder', E + 'FirstDreamerEntity', ['first_dreamer'], ['sit:0,0,0.05,false', 'sit:40,0.6,-0.2,false', 'sit:40,-1.1,0,false', 'sit:75,0,0.42,true', 'sit:40,0,-0.6,false', 'sit:40,0,0.5,false']),
     'uninvited': (M + 'Figures$Intruder', E + 'UninvitedEntity', ['uninvited'], ['0,0,0,0,0,0;MODE~0;STATE~0', '0,0,30,0,0,0'] + STEP + ['0,0,20,0,0,0;STATE~1', '2.0,0.9,20,0,0,0;STATE~2', '0,0,20,0,0,0;STATE~0;MODE~1', '0,0,20,0,0,0;MODE~2']),
-    'crypt_guard': (M + 'Figures$Guard', E + 'CryptGuardEntity', ['crypt_guard'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0.4', '0,0,10,0,0,0;KNEELING~true']),
+    'crypt_guard': (M + 'Figures$Guard', E + 'CryptGuardEntity', ['crypt_guard', 'crypt_guard_eyes'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0.4', '0,0,10,0,0,0.7', '0,0,10,0,0,0;KNEELING~true', '0,0,10,0,0,0;KNEELING~false;asleep', '0,0,60,0,0,0']),
     'passerby': ('player', '-', ['passerby'], []),
 }
 
