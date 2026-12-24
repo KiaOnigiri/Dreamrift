@@ -55,6 +55,9 @@ public class WanderingNightmareEntity extends HostileEntity {
     /** Its leap over a narrow tear in the stream, while it is in the air; and whether a wide one has turned it to go the other way along its stream. */
     private com.windykindy49.dreamrift.plane.Tears.Crossing crossing;
     private boolean turned;
+    /** The rift it has set out for, and how far that was. */
+    private BlockPos aim;
+    private double aimFar;
     /** How fast it goes over a tear it leaps, in blocks a tick, and how high the leap takes it. */
     public static double LEAP_PACE = 0.32, LEAP_ARC = 0.9;
 
@@ -363,10 +366,14 @@ public class WanderingNightmareEntity extends HostileEntity {
                 return;
             }
             com.windykindy49.dreamrift.plane.PlaneField.Tear before = com.windykindy49.dreamrift.plane.Tears.before(this, rift.getX() + 0.5, rift.getZ() + 0.5);
-            if (before != null && before.wide()) {
-                // a wide tear lies between it and that rift: it gives that one up
+            double far = Math.sqrt(rift.getSquaredDistance(this.getPos()));
+            if (before != null && before.wide() || rift.equals(this.aim) && far > this.aimFar - 1.0) {
+                // a wide tear lies between it and that rift, or it has set out for it already and is no nearer: it gives that one up
                 this.visited = rift;
+                this.aim = null;
             } else {
+                this.aim = rift;
+                this.aimFar = far;
                 this.crossing = com.windykindy49.dreamrift.plane.Tears.begin(this, rift.getX() + 0.5, rift.getZ() + 0.5, false, LEAP_PACE, LEAP_ARC);
                 if (this.crossing != null || this.getNavigation().startMovingTo(rift.getX() + 0.5, rift.getY(), rift.getZ() + 0.5, 0.8)) {
                     return;
