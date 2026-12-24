@@ -625,6 +625,46 @@ forge.dreamrift.property.spider_tread.does | Cobwebs do not slow you down | Па
 forge.dreamrift.property.third_eye.does | At night shows sleepers within 16 blocks through walls | Ночью показывает спящих в 16 блоках сквозь стены
 forge.dreamrift.property.waking_dash.does | No damage for 3 seconds after being woken by a hit | 3 секунды без урона после пробуждения от удара
 forge.dreamrift.property.ward.does | You can't be put to sleep while the shield is raised | Пока щит поднят, усыпить вас нельзя
+sonnik.dreamrift.rank.0 | No rank yet | Ступени пока нет
+sonnik.dreamrift.stats | Full sleeps: %s · dreams: %s | Полных снов: %s · грёз: %s
+sonnik.dreamrift.rapids.note | Best time: %s. Runs: %s | Лучшее время: %s. Заплывов: %s
+sonnik.dreamrift.lighthouse.note | Lighthouses lit: %s | Зажжено маяков: %s
+sonnik.dreamrift.lost_trader.note | Your items at the trader: %s | Ваших вещей у торговца: %s
+sonnik.dreamrift.reading_room.note | Reading rooms read: %s | Прочитано читален: %s
+sonnik.dreamrift.migration.note | Harvested from the gardens: %s | Собрано в садах: %s
+sonnik.dreamrift.forgotten_dreams.note | Ruins visited: %s | Посещено руин: %s
+sonnik.dreamrift.riddles.note | Riddles solved: %s | Решено загадок: %s
+sonnik.dreamrift.alien_memory.note | Knots untied: %s | Распущено узлов: %s
+sonnik.dreamrift.first_island.note | Visits: %s | Посещений: %s
+sonnik.dreamrift.constellations.note | Stars received: %s. Lit: %s | Получено звёзд: %s. Зажжено: %s
+sonnik.dreamrift.companions.note | Companion: %s | Спутник: %s
+sonnik.dreamrift.uninvited.note | Visits: %s. Driven off: %s. Memories stolen now: %s | Визитов: %s. Прогнан: %s. Украдено воспоминаний сейчас: %s
+sonnik.dreamrift.dream_of_you.note | Encounters with your own figure: %s | Встреч со своей фигурой: %s
+sonnik.dreamrift.invasion.note | Great Nightmares defeated with you: %s. Unsolved nightmares on the server: %s/%s | Побеждено Больших кошмаров с вашим участием: %s. Неразгаданных кошмаров на сервере: %s/%s
+sonnik.dreamrift.invasion.note_abroad | The Great Nightmare is on the plane now. Defeated with you: %s | Большой кошмар сейчас на плане снов. Побеждено с вашим участием: %s
+sonnik.dreamrift.bottles.note | Letters sent: %s. Bottles opened: %s. Times your letters were read: %s | Отправлено писем: %s. Открыто бутылок: %s. Прочтений ваших писем: %s
+sonnik.dreamrift.double.note | Races won against the double: %s | Побед над двойником: %s
+sonnik.dreamrift.inner_dream.note | Dreams within dreams visited: %s | Посещено снов во сне: %s
+sonnik.dreamrift.offerings.note | Offerings accepted: %s/3 | Принято подношений: %s/3
+sonnik.dreamrift.offerings.note_open | The passage is open | Проход открыт
+sonnik.dreamrift.eater.note | Victories: %s | Побед: %s
+sonnik.dreamrift.anchor.note | Anchor: %s, %s. Sleeps begun at it: %s | Якорь: %s, %s. Снов начато у якоря: %s
+sonnik.dreamrift.source.note | Your depth: %s. Record of the server: %s | Ваша глубина: %s. Рекорд сервера: %s
+sonnik.dreamrift.source.note_none | Nobody on this server has entered the Source yet | На этом сервере в Исток ещё никто не входил
+sonnik.dreamrift.loom.note | Woven islands: %s/%s | Тканых островов: %s/%s
+sonnik.dreamrift.traps.note | Triggered: snares %s · loops %s · false floors %s | Сработало: силки %s · петли %s · зыбкий пол %s
+sonnik.dreamrift.guardians.note | Intruders caught: %s · hits dealt: %s | Поймано посторонних: %s · нанесено ударов: %s
+sonnik.dreamrift.trials.note | You have completed your own trial. Attempts: %s · best times: %s · trials of others completed: %s | Своё испытание пройдено. Попыток: %s · лучшее время: %s · пройдено чужих испытаний: %s
+sonnik.dreamrift.trials.note_unproven | You have not completed your own trial yet. Attempts: %s · best times: %s · trials of others completed: %s | Своё испытание ещё не пройдено. Попыток: %s · лучшее время: %s · пройдено чужих испытаний: %s
+sonnik.dreamrift.trials.note_none | You have no trial of your own. Trials of others completed: %s | Своего испытания нет. Пройдено чужих испытаний: %s
+station.dreamrift.spinning_wheel.blocked | Requires a sleeper within 8 blocks | Нужен спящий в 8 блоках от прялки
+station.dreamrift.spinning_wheel.spent | Requires a sleeper within 8 blocks | Нужен спящий в 8 блоках от прялки
+station.dreamrift.dream_still.blocked | Works only at night | Работает только ночью
+station.dreamrift.dream_still.spent | One essence per night at most | Не больше одной эссенции за ночь
+station.dreamrift.workbench.blocked | Works only in a dream and on the plane | Работает только во сне и на плане снов
+station.dreamrift.workbench.spent | Works only in a dream and on the plane | Работает только во сне и на плане снов
+station.dreamrift.loom.blocked | Works only in a dream | Работает только во сне
+station.dreamrift.loom.spent | Works only in a dream | Работает только во сне
 viewer.dreamrift.still | Cost: %s dreams from a vial | Расход грёз из фиала: %s
 viewer.dreamrift.forge.vial | Cost: %s dreams from a vial | Расход грёз из фиала: %s
 viewer.dreamrift.needle | Scraps of different kinds of creature: %s, one or several at a time | Обрывки снов разных существ: %s, по одному или по несколько сразу
@@ -971,6 +1011,6 @@ def _game():
             v = _r.sub(p, said, v)
         RU[k] = v
 # the pages of the old story are read in the book, not in the chat
-for _k in [k for k in EN if k.startswith(f'story.{M}.')]: del EN[_k], RU[_k]
+for _k in [k for k in EN if k.startswith(f'story.{M}.') or k == f'sonnik.{M}.empty']: del EN[_k], RU[_k]
 _said()
 _game()
