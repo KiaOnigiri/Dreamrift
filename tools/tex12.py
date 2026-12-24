@@ -281,36 +281,6 @@ def moon_glass_dark():
     return pane(tones('161c34', '1e2744', '2a3556', '3a486c', '4e5e88', n=6), rgb('1c2644', 218), (rgb('5a6c98', 235), rgb('42527c', 230)), rgb('97a2c6', 240), rgb('6f7ba4', 235))
 
 
-def glaze(ramp, alpha, seed):
-    """What the paths of a dream are laid of: slow bands of light on the slant, broken at the edges, that run on from block to block."""
-    v = [[0.0] * N for _ in range(N)]
-    for y in range(N):
-        for x in range(N):
-            u, w = (x + y) % 16, (x - y) % 16
-            v[y][x] = 0.60 * (0.5 + 0.5 * math.sin(u * math.pi / 8 + 0.6)) + 0.42 * nz(u, w, seed, 2.7, 8) + 0.10 * nz(x, y, seed + 3, 2, 2)
-    t = tidy(ranked(v, (7, 18, 28, 26, 15, 6)), 0.0, seed)
-    img = paint(t, ramp, alpha)
-    return img
-
-
-@block()
-def dream_glaze():
-    img = glaze(tones('dc9a34', 'eab044', 'f4c457', 'fbd76e', 'fee58c', 'fff2b4', n=6), 205, 61)
-    for x, y in ((4, 11), (12, 4)):
-        img.putpixel((x, y), (255, 255, 255, 255))
-        img.putpixel((x + 1, y), rgb('fff6c8', 230))
-    return img
-
-
-@block()
-def hidden_glaze():
-    img = glaze(tones('93a4d0', 'a4b5de', 'b6c6ea', 'c8d6f3', 'dae5fa', 'eef4ff', n=6), 175, 67)
-    for x, y in ((9, 3), (3, 12)):
-        img.putpixel((x, y), (255, 255, 255, 255))
-        img.putpixel((x, y + 1), rgb('f2f6ff', 210))
-    return img
-
-
 @block()
 def moon_bridge():
     # a plank of moonlight: silver at the edges, deepest along the middle of each half, with streaks that run the length of it

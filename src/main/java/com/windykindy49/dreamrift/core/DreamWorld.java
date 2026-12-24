@@ -913,7 +913,6 @@ public final class DreamWorld {
         double len = Math.max(Math.sqrt(dx * dx + dz * dz), 0.001);
         double ux = dx / len, uz = dz / len;
         int steps = (int)Math.ceil(len * 2.0);
-        BlockState glaze = ModBlocks.DREAM_GLAZE.getDefaultState();
         int lastY = a.getY() - 1;
         for (int i = 0; i <= steps; i++) {
             double t = len * i / Math.max(steps, 1);
@@ -925,7 +924,8 @@ public final class DreamWorld {
                 BlockPos p = BlockPos.ofFloored(a.getX() + 0.5 + ux * t - uz * w, y, a.getZ() + 0.5 + uz * t + ux * w);
                 BlockState there = plan.world.getBlockState(p);
                 if (there.getCollisionShape(plan.world, p).isEmpty() || !there.isFullCube(plan.world, p)) {
-                    plan.set(p, glaze);
+                    // (its light runs away from the bed: a way leads one on)
+                    plan.set(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.towards(p.getX(), p.getZ(), ux, uz));
                 }
                 for (int h = 1; h <= 2; h++) {
                     BlockPos q = p.up(h);

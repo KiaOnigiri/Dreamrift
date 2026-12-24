@@ -59,12 +59,12 @@ public final class PlaneThings {
     public static class HiddenGlaze extends Block implements Hides {
         public HiddenGlaze(Settings settings) {
             super(settings);
-            this.setDefaultState(this.stateManager.getDefaultState().with(REVEALED, false));
+            this.setDefaultState(this.stateManager.getDefaultState().with(REVEALED, false).with(PlaneBlocks.Glaze.PART, 0));
         }
 
         @Override
         protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(REVEALED);
+            builder.add(REVEALED, PlaneBlocks.Glaze.PART);
         }
 
         @Override
