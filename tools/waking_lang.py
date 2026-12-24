@@ -11,10 +11,10 @@ t('command.dreamrift.waking.on', 'False awakenings are now enabled', 'Ложны
 t('command.dreamrift.waking.off', 'False awakenings are now disabled', 'Ложные пробуждения отключены')
 t('key.dreamrift.lucid', 'Lucid moment', 'Осознанный миг')
 for k, en, ru in [
-        ('waking.stitch', 'Thread twangs', 'Звенит нить'), ('waking.seams', 'Cloth tears', 'Рвётся ткань'), ('waking.rooster', 'Rooster crows', 'Кричит петух'),
+        ('waking.stitch', 'Thread twangs', 'Нить звенит'), ('waking.seams', 'Cloth tears', 'Ткань рвётся'), ('waking.rooster', 'Rooster crows', 'Петух кричит'),
         ('waking.check', 'Check learned', 'Проверка выучена'), ('waking.lucid', 'Dream freezes', 'Сон замирает'), ('waking.lucid_end', 'Dream resumes', 'Сон продолжается'),
         ('item.waking_coin.toss', 'Coin tossed', 'Монета подброшена'), ('item.waking_coin.fall', 'Coin falls', 'Монета падает'),
-        ('item.waking_coin.edge', 'Coin spins on its edge', 'Монета крутится на ребре'), ('item.waking_coin.pillow', 'Coin clinks', 'Звякает монета'),
+        ('item.waking_coin.edge', 'Coin spins on its edge', 'Монета крутится на ребре'), ('item.waking_coin.pillow', 'Coin clinks', 'Монета звякает'),
         ('waking.wary', 'Double takes notice', 'Двойник настораживается'), ('waking.seen', 'Double notices you', 'Двойник замечает вас'), ('waking.held', 'Door is held shut', 'Дверь не открывается'),
-        ('waking.hall', 'Halls hum', 'Гудят залы'), ('item.waking_face.throw', 'Mask flies', 'Летит маска'), ('item.waking_face.stand', 'Double appears', 'Появляется двойник')]:
+        ('waking.hall', 'Halls hum', 'Залы гудят'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'), ('item.waking_face.stand', 'Double appears', 'Двойник появляется')]:
     t(f'subtitles.{M}.{k}', en, ru)
