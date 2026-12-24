@@ -306,7 +306,7 @@ public final class Loom {
             snaps.add(kept(Snapshot.capture(world, at, R, DOWN, UP)));
         }
         for (BlockPos p : paths) {
-            world.setBlockState(p, ModBlocks.DREAM_GLAZE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            world.setBlockState(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.still(p), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
         }
         for (BlockPos p : opened) {
             world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);

@@ -182,8 +182,8 @@ final class DevSelfTestBook {
             }
             Dreamrift.LOG.info("SELFTEST note: the book has " + sections.size() + " sections and " + apart.size() + " beside the way, " + chapters.size() + " chapters, " + beside.size() + " of them beside it, " + pages + " page blocks, " + recipes + " recipes, " + mobs
                 + " creatures, " + links + " ways between chapters;" + (wrong.length() == 0 ? " nothing wrong" : wrong));
-            check("the book has a chapter for everything that can be learnt, and four that are open from the first", whole && chapters.containsAll(Sonnik.ENTRIES)
-                && always.equals(Set.of("start", "ranks", "layers", "keeper")) && chapters.size() == Sonnik.ENTRIES.size() + 4 && sections.size() == 17);
+            check("the book has a chapter for everything that can be learnt, and five that are open from the first", whole && chapters.containsAll(Sonnik.ENTRIES)
+                && always.equals(Set.of("start", "ranks", "layers", "keeper", "hearing")) && chapters.size() == Sonnik.ENTRIES.size() + 5 && sections.size() == 17);
             check("what is learnt in a chapter beside the way stands in a section of its own and nowhere else, and is not open from the first",
                 beside.equals(Sonnik.ENTRIES.stream().filter(Sonnik.APART).collect(Collectors.toSet())) && beside.stream().noneMatch(always::contains)
                     && apart.stream().allMatch(cat -> beside.stream().anyMatch(id -> id.startsWith(cat + "_"))));

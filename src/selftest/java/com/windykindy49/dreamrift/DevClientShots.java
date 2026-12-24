@@ -43,6 +43,11 @@ public final class DevClientShots {
                 }
                 return;
             }
+            // (a walk begun in the middle may drop its viewer into the void: up again, for the next scene)
+            if (client.currentScreen instanceof net.minecraft.client.gui.screen.DeathScreen) {
+                client.player.requestRespawn();
+                client.setScreen(null);
+            }
             // the one who stages the pictures says with a number that the sky of the plane is to be shown
             com.windykindy49.dreamrift.client.DreamSky.preview = client.player.experienceLevel == 77 ? com.windykindy49.dreamrift.client.DreamSky.PLANE : -1;
             // and with other numbers, that the dream book is to lie open at the constellations

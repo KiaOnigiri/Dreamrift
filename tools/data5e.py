@@ -83,7 +83,6 @@ facing_states('dreamer_workbench', {'working=false': 'dreamer_workbench', 'worki
 w(f'{A}/models/item/dreamer_workbench.json', {'parent': f'{M}:block/dreamer_workbench'})
 # what the plane hides
 w(f'{A}/models/block/hidden_glaze.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': B + 'hidden_glaze'}, 'render_type': 'minecraft:translucent'})
-w(f'{A}/blockstates/hidden_glaze.json', {'variants': {'revealed=false': {'model': B + 'hidden_glaze'}, 'revealed=true': {'model': B + 'hidden_glaze'}}})
 w(f'{A}/models/block/plane_cache.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': B + 'plane_cache_top', 'side': B + 'plane_cache_side', 'bottom': B + 'dreamstone'}})
 w(f'{A}/blockstates/plane_cache.json', {'variants': {'revealed=false': {'model': B + 'dreamstone'}, 'revealed=true': {'model': B + 'plane_cache'}}})
 # a bridge of moon thread: a thin weave at the top of its block

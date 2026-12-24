@@ -1,10 +1,52 @@
 {
   "variants": {
-    "revealed=false": {
-      "model": "dreamrift:block/hidden_glaze"
+    "part=0": {
+      "model": "dreamrift:block/glaze/hidden_00"
     },
-    "revealed=true": {
-      "model": "dreamrift:block/hidden_glaze"
+    "part=1": {
+      "model": "dreamrift:block/glaze/hidden_10"
+    },
+    "part=2": {
+      "model": "dreamrift:block/glaze/hidden_20"
+    },
+    "part=3": {
+      "model": "dreamrift:block/glaze/hidden_30"
+    },
+    "part=4": {
+      "model": "dreamrift:block/glaze/hidden_01"
+    },
+    "part=5": {
+      "model": "dreamrift:block/glaze/hidden_11"
+    },
+    "part=6": {
+      "model": "dreamrift:block/glaze/hidden_21"
+    },
+    "part=7": {
+      "model": "dreamrift:block/glaze/hidden_31"
+    },
+    "part=8": {
+      "model": "dreamrift:block/glaze/hidden_02"
+    },
+    "part=9": {
+      "model": "dreamrift:block/glaze/hidden_12"
+    },
+    "part=10": {
+      "model": "dreamrift:block/glaze/hidden_22"
+    },
+    "part=11": {
+      "model": "dreamrift:block/glaze/hidden_32"
+    },
+    "part=12": {
+      "model": "dreamrift:block/glaze/hidden_03"
+    },
+    "part=13": {
+      "model": "dreamrift:block/glaze/hidden_13"
+    },
+    "part=14": {
+      "model": "dreamrift:block/glaze/hidden_23"
+    },
+    "part=15": {
+      "model": "dreamrift:block/glaze/hidden_33"
     }
   }
 }
