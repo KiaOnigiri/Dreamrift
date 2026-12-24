@@ -37,6 +37,8 @@ public final class DevCreatures {
     static volatile boolean over;
     /** A state the client alone is to see in the middle of the stage. */
     static volatile BlockState clientState;
+    /** What the client is to do by itself just before the picture is taken. */
+    static volatile Runnable clientDo;
     static volatile BlockPos stageAt;
     private static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
@@ -50,17 +52,17 @@ public final class DevCreatures {
     private record View(String name, Runnable set, int settle) {
     }
 
-    public static void init(boolean blocks) {
+    public static void init(String mode) {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (viewer == null) {
                 viewer = handler.player;
                 t = 0;
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server, blocks));
+        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server, mode));
     }
 
-    private static void tick(MinecraftServer server, boolean blocks) {
+    private static void tick(MinecraftServer server, String mode) {
         if (viewer == null || t < 0) {
             return;
         }
@@ -68,10 +70,10 @@ public final class DevCreatures {
         ServerWorld w = server.getOverworld();
         if (t == 20) {
             stage(server, w);
-            if (blocks) {
-                blocks(w);
-            } else {
-                creatures(w);
+            switch (mode) {
+                case "blocks" -> blocks(w);
+                case "screens" -> screens(w);
+                default -> creatures(w);
             }
             String only = System.getProperty("dreamrift.gallery.only", "");
             if (!only.isEmpty()) {
@@ -250,6 +252,67 @@ public final class DevCreatures {
                 BlockState idle = b.getDefaultState();
                 block(w, "c_" + Registries.BLOCK.getId(b).getPath() + "_works_" + k, idle, null, BlockPos.ORIGIN,
                     () -> clientState = idle.with(com.windykindy49.dreamrift.station.StationBlock.WORKING, true), 14 + k * 5);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ what is seen on screens: the stations, the forge, the book
+    private static void screen(String name, Runnable open, Runnable client) {
+        VIEWS.add(new View(name, () -> {
+            viewer.closeHandledScreen();
+            open.run();
+            clientDo = client;
+        }, 16));
+    }
+
+    private static void station(ServerWorld w, String name, Block block, net.minecraft.item.ItemStack... in) {
+        screen("s_" + name, () -> {
+            BlockPos at = new BlockPos(0, Y, 0);
+            w.setBlockState(at, Blocks.AIR.getDefaultState());
+            w.setBlockState(at, block.getDefaultState());
+            viewer.changeGameMode(GameMode.CREATIVE);
+            viewer.teleport(w, 0.5, Y, -2.0, 0.0F, 20.0F);
+            if (w.getBlockEntity(at) instanceof net.minecraft.inventory.Inventory inv) {
+                for (int i = 0; i < in.length; i++) {
+                    inv.setStack(i, in[i]);
+                }
+            }
+            if (w.getBlockEntity(at) instanceof net.minecraft.screen.NamedScreenHandlerFactory f) {
+                viewer.openHandledScreen(f);
+            }
+        }, null);
+    }
+
+    private static void book(String name, String chapter, int spread) {
+        screen("k_" + name, () -> {
+            com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
+            for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                d.known.add(entry.startsWith("page_") ? "story." + entry.substring(5) : "entry." + entry);
+            }
+            com.windykindy49.dreamrift.core.Sonnik.open(viewer);
+        }, () -> {
+            if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                if (chapter == null) {
+                    b.showSection(null);
+                } else {
+                    b.show(chapter, spread);
+                }
+            }
+        });
+    }
+
+    private static void screens(ServerWorld w) {
+        net.minecraft.item.Item dream = com.windykindy49.dreamrift.registry.ModItems.DREAM;
+        station(w, "wheel", ModBlocks.SPINNING_WHEEL, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.TANGLED_THREAD, 3), new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "still", ModBlocks.DREAM_STILL, new net.minecraft.item.ItemStack(dream, 12));
+        station(w, "loom", ModBlocks.DREAM_LOOM, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM_THREAD, 8));
+        station(w, "workbench", ModBlocks.DREAMER_WORKBENCH, new net.minecraft.item.ItemStack(dream, 5));
+        station(w, "forge", ModBlocks.ONIRIC_FORGE);
+        book("index", null, 0);
+        // where the short notes on things stand: the last leaves of the chapters that have them, and the longest chapters
+        for (String c : System.getProperty("dreamrift.gallery.chapters", "moth,vials,thread,essence,mobile,bedside,nightmare,terror,loom,forge,plane,eater,companions").split(",")) {
+            for (int k = 0; k < 3; k++) {
+                book(c + "_" + k, c, k);
             }
         }
     }

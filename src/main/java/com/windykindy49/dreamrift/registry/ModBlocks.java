@@ -144,7 +144,7 @@ public final class ModBlocks {
     public static final Block BELLY_SEAM = add("belly_seam", new Block(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.2F, 1.0F).sounds(BlockSoundGroup.WOOL).dropsNothing().luminance(s -> 11)
         .allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block EATER_TROPHY = add("eater_trophy", new com.windykindy49.dreamrift.block.CryptBlocks.Trophy(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F)
-        .sounds(BlockSoundGroup.BONE).nonOpaque().luminance(s -> 5), Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 15.0, 13.0), new float[0][]));
+        .sounds(BlockSoundGroup.BONE).nonOpaque().luminance(s -> 5), Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0), new float[0][]));
 
     // ---- the things made for the plane, and what the plane hides
     public static final Block DREAMER_WORKBENCH = add("dreamer_workbench", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F).sounds(BlockSoundGroup.CHERRY_WOOD).nonOpaque()

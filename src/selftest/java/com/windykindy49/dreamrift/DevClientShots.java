@@ -122,6 +122,10 @@ public final class DevClientShots {
             String want = DevCreatures.want;
             if (want != null) {
                 client.options.hudHidden = true;
+                if (DevCreatures.clientDo != null && DevCreatures.patience <= 7) {
+                    DevCreatures.clientDo.run();
+                    DevCreatures.clientDo = null;
+                }
                 if (DevCreatures.clientState != null && DevCreatures.patience == 12) {
                     client.world.setBlockState(DevCreatures.stageAt, DevCreatures.clientState, 3);
                     DevCreatures.clientState = null;
@@ -133,7 +137,7 @@ public final class DevClientShots {
                 return;
             }
             ticks++;
-            if (ticks % 60 == 0 && !List.of("creatures", "blocks").contains(System.getProperty("dreamrift.selftest", ""))) {
+            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d.png", shot++), client.getFramebuffer(), text -> { });

@@ -1809,32 +1809,86 @@ def dream_snare_sprung():
 
 
 # ------------------------------------------------------------------ trophies
+HIDE = tones('0b0720', '150e30', '221848', '322262', '473080', '64489e', n=9)
+
+
+def hide_patch(img, x, y, w, h, lo=2, hi=6, seed=1, lip=True):
+    """A piece of the Eater's hide: lit from above, a little paler along its upper edge, in big soft scales."""
+    for j in range(h):
+        for i in range(w):
+            t = lo + (hi - lo) * (1 - (j + 0.35 * i) / max(1.0, h + 0.35 * w - 1.35)) + (nz(i + x, j + y, 287 + seed, 4, 2.5) - 0.5) * 1.8
+            t += 1.0 if lip and j == 0 else -0.8 if j == h - 1 and h > 1 else 0
+            img.putpixel((x + i, y + j), HIDE[max(0, min(8, int(t + 0.5)))])
+
+
 @block()
 def eater_trophy():
-    hide = tones('150c24', '20123a', '2e1c50', '3e2a66', '523c80', n=6)
+    """The foot, bound in copper; the brows with their eyes, the bump of the nose, a tusk, a crystal."""
     img = blank()
-    t = lumps_tones(211, count=16, top=5, squash=1.3)
-    for y in range(N):
-        for x in range(10):
-            img.putpixel((x, y), hide[t[y][x]])
-    for x in range(10):
-        img.putpixel((x, 13), hide[4 if x % 3 else 3])
-        img.putpixel((x, 15), hide[0])
-    for x in (0, 3, 6, 9):                                                    # copper nails that hold it
-        put(img, M['copper'], [(x, 13, 5), (x, 14, 3), (x, 15, 1)])
+    hide_patch(img, 0, 0, 12, 11, 1, 3, 3, False)
+    hide_patch(img, 0, 11, 12, 2, 2, 4, 5)
+    c = M['copper']
+    for x in (0, 11):
+        put(img, c, [(x, 11, 6 if x == 0 else 4), (x, 12, 4 if x == 0 else 2)])
+    for i in range(12):
+        put(img, c, [(i, 0, 5 if i % 5 else 6), (i, 10, 3 if i % 5 else 4)])
+    for j in range(11):
+        put(img, c, [(0, j, 5 if j % 5 else 6), (11, j, 3 if j % 5 else 4)])
+    hide_patch(img, 12, 0, 4, 2, 4, 6, 7)
+    hide_patch(img, 12, 2, 4, 2, 3, 6, 9)
+    hide_patch(img, 12, 4, 4, 4, 5, 7, 11)
+    e = tones('7a2e80', 'c8568a', 'f79a62', 'ffd47c', 'fff6d4', n=8)
+    for x, y, t in ((13, 0, 5), (14, 0, 7), (13, 1, 4), (14, 1, 6)):
+        img.putpixel((x, y), e[t])
+    hide_patch(img, 0, 13, 12, 3, 4, 7, 13)
+    for x in (1, 4):
+        img.putpixel((x, 14), rgb('0a0614'))
     b = M['bone']
-    # the fang, tip to root in one length: white at the tip, brown and grooved where it left the jaw; a narrow one beside it
-    for y in range(N):
-        for x in range(10, N):
-            w, k = (4, x - 10) if x < 14 else (2, x - 14)
-            n = 12 if w == 4 else 4
-            along = min(1.0, y / (n - 1))
-            v = 7.6 - along * 2.8 - (0, 0.7, 1.7, 3.0)[k] if w == 4 else 7.4 - along * 2.2 - k * 1.9
-            v += (_hash(x, y // 3, 213) - 0.5) * 0.9 - (1.0 if w == 4 and k == 1 and y > 6 and y % 4 != 0 else 0)
-            img.putpixel((x, y), b[max(1, min(8, int(v + 0.5)))])
-    for y in range(12, 16):                                                   # where a length ends and a thinner one goes on
-        for x in range(10, 14):
-            img.putpixel((x, y), b[max(2, min(7, int(6.4 - (x - 10 + y - 12) * 0.5 + 0.5)))])
+    for y in range(5):
+        put(img, b, [(12, 8 + y, (8, 7, 6, 5, 3)[y])])
+    y_ = tones('8a4a1a', 'c8822a', 'f2b544', 'ffdc7a', 'fff5c4', n=8)
+    for y in range(5):
+        img.putpixel((13, 8 + y), y_[(7, 6, 5, 4, 2)[y]]); img.putpixel((14, 8 + y), y_[(6, 4, 4, 2, 1)[y]])
+    for x, y, t in ((13, 13, 7), (14, 13, 6), (13, 14, 6), (14, 14, 5)):
+        img.putpixel((x, y), y_[t])
+    return img
+
+
+@block()
+def eater_trophy_head():
+    img = blank()
+    hide_patch(img, 0, 0, 9, 3, 3, 6, 15)
+    hide_patch(img, 9, 0, 5, 3, 2, 5, 17)
+    hide_patch(img, 0, 3, 9, 5, 4, 7, 19, False)
+    hide_patch(img, 9, 3, 6, 5, 2, 5, 21)
+    hide_patch(img, 0, 8, 10, 8, 4, 7, 23, False)
+    r = M['red']
+    for x in range(9):                                                                   # the lip is drawn back from the gum
+        put(img, r, [(x, 2, 3 if x % 3 else 2)])
+    for x in range(9, 14):
+        put(img, r, [(x, 2, 2)])
+    return img
+
+
+@block()
+def eater_trophy_maw():
+    """The lower jaw from before and from the side, red over its edge; the dark of the mouth; teeth; what one sees looking in."""
+    img = blank()
+    hide_patch(img, 0, 0, 10, 2, 2, 4, 25)
+    hide_patch(img, 0, 2, 10, 2, 1, 4, 27)
+    r, b = M['red'], M['bone']
+    for x in range(6):
+        img.putpixel((10 + x, 0), rgb('1a040c')); img.putpixel((10 + x, 1), rgb('240810'))
+    for x, n_ in enumerate((2, 1, 0, 2, 1, 0, 1, 2, 1)):
+        for y in range(n_):
+            put(img, b, [(x, 4 + y, 7 if y == 0 else 6)])
+    for x, n_ in enumerate((2, 1, 0, 1, 2, 0)):
+        for y in range(n_):
+            put(img, b, [(x, 6 + y, 6 if y == 0 else 5)])
+    for y in range(8, N):
+        for x in range(10):
+            t = 1.4 + (nz(x, y, 289, 3, 2) - 0.5) * 1.6 + (1.2 if x in (4, 5) else 0) + (0.8 if y == 8 else 0)
+            put(img, r, [(x, y, max(0, min(5, int(t + 0.5))))])
     return img
 
 
