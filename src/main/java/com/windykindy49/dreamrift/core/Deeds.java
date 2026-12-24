@@ -65,6 +65,9 @@ public final class Deeds {
     private static void counted(ServerPlayerEntity player, Dreamer d) {
         boolean fears = true, book = true;
         for (String e : Sonnik.ENTRIES) {
+            if (Sonnik.APART.test(e)) {
+                continue;
+            }
             boolean knows = Sonnik.knows(d, e);
             book &= knows;
             fears &= knows || !e.startsWith("fear_");
@@ -78,7 +81,7 @@ public final class Deeds {
     }
 
     /** Marks a deed done, if there is such a deed and it is not done yet. */
-    private static void grant(ServerPlayerEntity player, String id) {
+    public static void grant(ServerPlayerEntity player, String id) {
         Advancement deed = player.getServer().getAdvancementLoader().get(Dreamrift.id("deeds/" + id));
         if (deed == null) {
             return;

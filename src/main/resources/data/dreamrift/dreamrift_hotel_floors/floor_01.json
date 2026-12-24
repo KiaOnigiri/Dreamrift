@@ -1,0 +1,54 @@
+{
+ "numbers": [
+  1,
+  10
+ ],
+ "staff": 45,
+ "who": [
+  "bellhop",
+  "cart"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "key"
+  ],
+  [
+   "lesson_bellhop|plain"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "lesson_cart|key"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "odd"
+  ]
+ ],
+ "shuffle": [
+  [
+   2,
+   5
+  ],
+  [
+   8,
+   9,
+   10
+  ]
+ ]
+}

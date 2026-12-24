@@ -137,7 +137,7 @@ public final class SleepManager {
             LYING.clear();
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
-            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to)) {
+            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to) && !com.windykindy49.dreamrift.hotel.Hotel.is(to)) {
                 finish(player, DreamerState.of(player), Wake.LEFT, false);
             }
         });
@@ -207,7 +207,7 @@ public final class SleepManager {
     }
 
     public static boolean isDreaming(ServerPlayerEntity player) {
-        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld())) && isAsleep(player);
+        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) || com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld())) && isAsleep(player);
     }
 
     public static boolean isAwakened(ServerPlayerEntity player) {
@@ -248,7 +248,8 @@ public final class SleepManager {
             }
             Dreamer d = DreamerState.of(player);
             long slept = server.getOverworld().getTime() - d.sleepStart;
-            if (player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
+            // (out of the hotel nobody falls: it takes care of its guests itself)
+            if (!com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld()) && player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
                 // the mantle of the weaver catches its wearer, on the plane, as often in a sleep as it has it in it
                 if (!Nightmares.onFall(player) && !com.windykindy49.dreamrift.item.EaterItems.caught(player, null)) {
                     wake(player, Wake.FALL, 0.0F, null);
@@ -645,8 +646,14 @@ public final class SleepManager {
         PlaceDreams.Place place = sharedWith == null && host == null && special.equals("pillow") ? PlaceDreams.find(player, d, from, at) : null;
         // one who has drunk a flask with a dream in it does not come to their own dream this once, but to that one
         Trials.Trial trial = sharedWith == null && terror == null && host == null && place == null && !special.equals(GreatDreams.EGG) ? Trials.take(server, d) : null;
+        // whoever has put the card of the hotel under the pillow comes neither to their own dream nor to anyone's, but to its lobby
+        boolean hotel = sharedWith == null && terror == null && host == null && place == null && trial == null && special.isEmpty() && com.windykindy49.dreamrift.hotel.Hotel.claims(player, d, from, at);
         if (sharedWith != null || terror != null) {
             d.nightmare = "";
+        } else if (hotel) {
+            d.hostType = com.windykindy49.dreamrift.hotel.Hotel.HOST;
+            d.nightmare = "";
+            d.bedroom = null;
         } else if (trial != null) {
             d.hostType = Trials.PREFIX + trial.id;
             d.nightmare = String.join("+", trial.rules);
@@ -725,6 +732,8 @@ public final class SleepManager {
         DreamWorld.Built built;
         if (terror != null) {
             built = terror.enter(server, player);
+        } else if (hotel) {
+            built = com.windykindy49.dreamrift.hotel.Hotel.enter(server, player, d);
         } else if (sharedWith != null) {
             // the dream is already there: one steps into it beside the one who dreams it
             BlockPos door = PlayerDreams.doorstep(server, sharedWith, DreamerState.of(sharedWith));
@@ -758,10 +767,12 @@ public final class SleepManager {
         }
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(from, at);
         from.playSound(null, at, ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        DreamWorld.hold(server, player.getUuid(), plotOf(d));
+        if (!hotel) {
+            DreamWorld.hold(server, player.getUuid(), plotOf(d));
+        }
         moving = true;
         try {
-            player.teleport(DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, yaw, 0.0F);
+            player.teleport(hotel ? com.windykindy49.dreamrift.hotel.Hotel.world(server) : DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, yaw, 0.0F);
         } finally {
             moving = false;
         }
@@ -775,6 +786,11 @@ public final class SleepManager {
         player.getHungerManager().setFoodLevel(20);
         player.extinguish();
         Net.dreamState(player, true, built.stormy(), Wake.SELF);
+        if (hotel) {
+            com.windykindy49.dreamrift.hotel.Hotel.arrived(player);
+            player.playSound(ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.8F, 1.0F);
+            return true;
+        }
         Invasion.onSleep(player);
         com.windykindy49.dreamrift.plane.Doubles.onSleep(player, d);
         Nightmares.Session nightmare = Nightmares.of(player.getUuid());
@@ -835,7 +851,9 @@ public final class SleepManager {
 
     public static void tryWake(ServerPlayerEntity player) {
         Dreamer d = DreamerState.of(player);
-        if (player.getServer().getOverworld().getTime() - d.sleepStart < LOCK) {
+        if (com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld())) {
+            com.windykindy49.dreamrift.hotel.Hotel.tryWake(player);
+        } else if (player.getServer().getOverworld().getTime() - d.sleepStart < LOCK) {
             player.sendMessage(Text.translatable("message.dreamrift.too_deep").formatted(Formatting.GRAY), true);
         } else {
             wake(player, Wake.SELF, 0.0F, null);
@@ -982,6 +1000,7 @@ public final class SleepManager {
             Net.nightmare(player, false);
         }
         Crypt.onWake(player, d);
+        com.windykindy49.dreamrift.hotel.Hotel.onWake(player, d, reason);
         com.windykindy49.dreamrift.plane.Plane.onWake(player, d);
         Nightmares.end(player, d);
         FLIGHT.remove(player.getUuid());

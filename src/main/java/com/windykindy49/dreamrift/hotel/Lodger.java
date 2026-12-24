@@ -1,0 +1,78 @@
+package com.windykindy49.dreamrift.hotel;
+
+import java.util.UUID;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.Vec3d;
+
+/** One guest of the company for the length of a stay: where they are, how they feel, what is being done with them. */
+public final class Lodger {
+    public final Stay stay;
+    public final UUID id;
+    /** The room they are in; null for a moment between rooms. */
+    public Room room;
+    /** The number on the last door they went through. */
+    public int number;
+    /** How badly their hands shake: 0 to 100. */
+    public float tremble;
+    /** Ticks they have stood without moving. */
+    public int still;
+    /** Ticks since they were last frightened. */
+    public int calm = 1000;
+    /** Where they were a tick ago. */
+    public Vec3d was = Vec3d.ZERO;
+    /** What they moved in this tick. */
+    public Vec3d step = Vec3d.ZERO;
+    /** They have rung for the bill: the waking that follows is a check-out. */
+    boolean leaving;
+    /** They are being taken from one place to another behind a curtain. */
+    Crossing crossing;
+    /** How many times they asked to wake in a room, and when. */
+    int wakeAsked;
+    /** When they struck something last. */
+    int lastBlow = -100;
+    /** Who holds them, if they are held: they can go nowhere until let go. */
+    public net.minecraft.entity.Entity heldBy;
+    /** They sit in a wardrobe, a niche or under a blanket. */
+    public boolean hidden;
+    int shownTremble = -1;
+
+    /** A passage that is hidden from the eyes of the one who makes it. */
+    static final class Crossing {
+        /** Ticks till the eyes are covered and the step can be made. */
+        int in = Stay.CLOSING;
+        Room to;
+        /** What to add to where they are, or, if {@link #set}, where to put them. */
+        Vec3d by;
+        boolean set;
+        float yaw;
+        Runnable then;
+    }
+
+    Lodger(Stay stay, UUID id) {
+        this.stay = stay;
+        this.id = id;
+    }
+
+    public ServerPlayerEntity player() {
+        return this.stay.world.getServer().getPlayerManager().getPlayer(this.id);
+    }
+
+    public HotelGuest guest() {
+        return HotelGuest.of(this.player());
+    }
+
+    /** Whether they are being taken from one place to another behind a curtain. */
+    public boolean crossing() {
+        return this.crossing != null;
+    }
+
+    public boolean is(net.minecraft.entity.Entity e) {
+        return e != null && e.getUuid().equals(this.id);
+    }
+
+    @Override
+    public String toString() {
+        ServerPlayerEntity p = this.player();
+        return (p == null ? this.id.toString() : p.getGameProfile().getName()) + " at " + (this.room == null ? "nowhere" : this.room.toString());
+    }
+}

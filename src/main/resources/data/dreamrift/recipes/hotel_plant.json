@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F",
+    "D",
+    "T"
+  ],
+  "key": {
+    "F": {
+      "tag": "minecraft:leaves"
+    },
+    "T": {
+      "item": "minecraft:flower_pot"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_plant",
+    "count": 1
+  }
+}

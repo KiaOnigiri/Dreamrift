@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "BCB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "C": {
+      "item": "minecraft:campfire"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_lights"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_hearth",
+    "count": 1
+  }
+}

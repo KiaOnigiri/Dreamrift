@@ -25,7 +25,12 @@
     "UnseenMixin",
     "VigorMixin",
     "WeakRaidBeginsMixin",
-    "WeakRaidJoinsMixin"
+    "WeakRaidJoinsMixin",
+    "hotel.HotelBellMixin",
+    "hotel.HotelBlindMixin",
+    "hotel.HotelBreakDoorMixin",
+    "hotel.HotelNoticedMixin",
+    "hotel.HotelStepMixin"
   ],
   "client": [
     "client.OutlineMixin",

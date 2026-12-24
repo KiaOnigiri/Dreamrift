@@ -67,6 +67,10 @@
     {
       "id": "stars",
       "icon": "dreamrift:moon_compass"
+    },
+    {
+      "id": "hotel",
+      "icon": "dreamrift:music_box"
     }
   ],
   "chapters": [
@@ -5066,6 +5070,474 @@
         {
           "t": "text",
           "k": "book.dreamrift.constellations.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_door",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_door.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_card",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_card.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_card.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_lobby",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_lobby.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_lobby.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_numbers",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_numbers.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_numbers.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_landing",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_landing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_landing.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_out",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_out.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_out.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cloakroom",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_cloakroom.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cloakroom.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_guest_card",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_guest_card.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_guest_card.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_tips",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_tips.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_tips.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_tremble",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_tremble.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_tremble.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cozy",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_cozy.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cozy.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_bellhop",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_bellhop.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_bellhop.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cart",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_cart.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cart.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_paperer",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_paperer.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_paperer.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_liftman",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_liftman.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_liftman.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cat",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_cat.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cat.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_long",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_long.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_long.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_stairs",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_stairs.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_stairs.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_two_doors",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_two_doors.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_two_doors.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_behind",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_behind.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_behind.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_dollhouse",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_dollhouse.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_dollhouse.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_falling",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_falling.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_falling.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_asleep",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_asleep.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_asleep.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_party",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_party.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_party.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_wrong_lift",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_wrong_lift.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_wrong_lift.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_void",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_void.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_void.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_thirteen",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_room_thirteen.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_thirteen.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_curios",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_curios.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_curios.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_bell",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_bell.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_bell.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_sign",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_sign.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_sign.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_robe",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_robe.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_robe.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_plan_doors",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_plan_doors.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_doors.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_plan_walls",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_plan_walls.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_walls.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_plan_lights",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_plan_lights.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_lights.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_plan_furniture",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_plan_furniture.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_furniture.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_plan_service",
+      "cat": "hotel",
+      "icon": "dreamrift:music_box",
+      "title": "book.dreamrift.hotel_plan_service.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_service.1"
         }
       ],
       "items": []

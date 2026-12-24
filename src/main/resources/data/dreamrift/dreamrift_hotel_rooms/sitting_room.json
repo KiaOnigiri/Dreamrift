@@ -1,0 +1,164 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 11,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.clock",
+ "size": [
+  13,
+  6,
+  12
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "bellhop",
+   "paperer"
+  ]
+ },
+ "spots": [
+  [
+   "in",
+   6,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   9,
+   1,
+   11,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "c": "minecraft:bookshelf",
+  "d": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "e": "dreamrift:hotel_runner_{runner}",
+  "f": "dreamrift:hotel_dresser[facing=west]",
+  "g": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=false]",
+  "h": "dreamrift:hotel_table",
+  "i": "dreamrift:hotel_armchair[facing=west,color={cloth},plaid=false]",
+  "j": "dreamrift:hotel_nightstand[facing=west]",
+  "k": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=true]",
+  "l": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "m": "dreamrift:hotel_banquette[facing=north,color={cloth}]",
+  "n": "dreamrift:hotel_wallpaper_{paper}",
+  "p": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "q": "minecraft:chiseled_bookshelf[facing=east,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]",
+  "r": "dreamrift:hotel_radio[facing=west]",
+  "s": "dreamrift:hotel_tea_set[facing=south,full=true]",
+  "t": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "u": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "v": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
+  "w": "dreamrift:hotel_rain_pane",
+  "y": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "z": "dreamrift:hotel_clock[facing=west]",
+  "A": "dreamrift:hotel_picture[facing=east,picture=5]",
+  "B": "dreamrift:hotel_picture[facing=west,picture=3]",
+  "C": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "D": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "E": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "F": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "G": "dreamrift:hotel_chandelier[lit=true]",
+  "H": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "I": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "...... ......",
+   ".oxxxx xxxxx.",
+   ".aa        b.",
+   ".cd        b.",
+   ".cd eeeee  f.",
+   ".cd gehei  b.",
+   ".xx eeeee  j.",
+   ".d  eekee  b.",
+   ".l         b.",
+   ".d         b.",
+   ".aammmmaa ao.",
+   "............."
+  ],
+  [
+   "nnnnnn nnnnnn",
+   "np          n",
+   "n           n",
+   "nc          n",
+   "nq         rn",
+   "nc    s     n",
+   "n          tn",
+   "n           n",
+   "nu          n",
+   "n           n",
+   "n  vvvv    pn",
+   "nnnwwwwnnnnnn"
+  ],
+  [
+   "nnnnnnnnnnnnn",
+   "n  y     y  n",
+   "n           n",
+   "nc          n",
+   "nc          n",
+   "nc         zn",
+   "nA          n",
+   "n           n",
+   "n          Bn",
+   "n           n",
+   "n  vvvv C   n",
+   "nnnwwwwnnnnnn"
+  ],
+  [
+   "nnnnnnnnnnnnn",
+   "nDDDDDDDDDDDn",
+   "nE         Fn",
+   "nE         Fn",
+   "nE         Fn",
+   "nE    G    Fn",
+   "nE         Fn",
+   "nE         Fn",
+   "nE         Fn",
+   "nE         Fn",
+   "nHHvvvvHHHHHn",
+   "nnnwwwwnnnnnn"
+  ],
+  [
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII",
+   "IIIIIIIIIIIII"
+  ]
+ ]
+}

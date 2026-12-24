@@ -1,0 +1,209 @@
+{
+ "kind": "behind",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "size": [
+  15,
+  6,
+  13
+ ],
+ "args": {
+  "part": "odd"
+ },
+ "spots": [
+  [
+   "in",
+   4,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   7,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "wall",
+   1,
+   1,
+   6,
+   "west"
+  ],
+  [
+   "wall",
+   13,
+   1,
+   6,
+   "east"
+  ],
+  [
+   "chair",
+   5,
+   1,
+   6,
+   "east"
+  ],
+  [
+   "chair",
+   9,
+   1,
+   6,
+   "west"
+  ],
+  [
+   "chair",
+   7,
+   1,
+   4,
+   "south"
+  ],
+  [
+   "chair",
+   7,
+   1,
+   8,
+   "north"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "x": "dreamrift:hotel_nightstand[facing=east]",
+  "a": "dreamrift:hotel_dresser[facing=west]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "c": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "d": "dreamrift:hotel_runner_{runner}",
+  "e": "dreamrift:hotel_armchair[facing=south,color={cloth},plaid=false]",
+  "f": "dreamrift:hotel_portiere[facing=east,half=lower,color=red]",
+  "g": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=false]",
+  "h": "dreamrift:hotel_table",
+  "i": "dreamrift:hotel_armchair[facing=west,color={cloth},plaid=false]",
+  "j": "dreamrift:hotel_portiere[facing=west,half=lower,color=red]",
+  "k": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=false]",
+  "l": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "m": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "n": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "p": "dreamrift:hotel_wallpaper_{paper}",
+  "q": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "r": "dreamrift:hotel_portiere[facing=east,half=upper,color=red]",
+  "s": "dreamrift:hotel_table_lamp[facing=south,color={shade},lit=true]",
+  "t": "dreamrift:hotel_portiere[facing=west,half=upper,color=red]",
+  "u": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "v": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "w": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "y": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "z": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "A": "dreamrift:hotel_picture[facing=east,picture=9]",
+  "B": "dreamrift:hotel_picture[facing=west,picture=2]",
+  "C": "dreamrift:hotel_picture[facing=north,picture=1]",
+  "D": "dreamrift:hotel_picture[facing=north,picture=5]",
+  "E": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "F": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "G": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "H": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "I": "dreamrift:hotel_chandelier[lit=true]",
+  "J": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "K": "{ceiling}"
+ },
+ "layers": [
+  [
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# ",
+   " ############# "
+  ],
+  [
+   " ... ......... ",
+   " .oo oooooooo. ",
+   " .x         a. ",
+   " .b         c. ",
+   " .b  ddedd  c. ",
+   " .b  ddddd  c. ",
+   "f.   gdhdi   .j",
+   " .b  ddddd  c. ",
+   " .b  ddkdd  c. ",
+   " .b         c. ",
+   " .l         c. ",
+   " .mmmmm mmmmn. ",
+   " ............. "
+  ],
+  [
+   " ppp ppppppppp ",
+   " p           p ",
+   " pq          p ",
+   " p           p ",
+   " p           p ",
+   " p           p ",
+   "rp     s     pt",
+   " p           p ",
+   " p           p ",
+   " p           p ",
+   " pu          p ",
+   " p          vp ",
+   " ppppppppppppp "
+  ],
+  [
+   " ppppppppppppp ",
+   " p       w   p ",
+   " p           p ",
+   " p           p ",
+   " py         zp ",
+   " p           p ",
+   " p           p ",
+   " p           p ",
+   " pA         Bp ",
+   " p           p ",
+   " p           p ",
+   " p  C     DE p ",
+   " ppppppppppppp "
+  ],
+  [
+   " ppppppppppppp ",
+   " pFFFFFFFFFFFp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pG    I    Hp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pG         Hp ",
+   " pJJJJJJJJJJJp ",
+   " ppppppppppppp "
+  ],
+  [
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK ",
+   " KKKKKKKKKKKKK "
+  ]
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "kind": "dollhouse",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.clock",
+ "size": [
+  13,
+  7,
+  13
+ ],
+ "args": {
+  "part": "odd"
+ },
+ "spots": [
+  [
+   "in",
+   3,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   9,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "model",
+   6,
+   2,
+   6,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "b": "dreamrift:hotel_bed[facing=east,part=foot,color={cloth}]",
+  "c": "dreamrift:hotel_bed[facing=east,part=head,color={cloth}]",
+  "d": "dreamrift:hotel_runner_{runner}",
+  "e": "dreamrift:hotel_nightstand[facing=west]",
+  "f": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "g": "dreamrift:hotel_table",
+  "h": "dreamrift:hotel_dresser[facing=east]",
+  "i": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=false]",
+  "j": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "k": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "l": "dreamrift:hotel_wallpaper_{paper}",
+  "m": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "n": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "p": "dreamrift:hotel_dollhouse[facing=north]",
+  "q": "dreamrift:hotel_curtain[facing=west,color={drape},open=true]",
+  "r": "dreamrift:hotel_rain_pane",
+  "s": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "t": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "u": "dreamrift:hotel_picture[facing=east,picture=0]",
+  "v": "dreamrift:hotel_picture[facing=north,picture=7]",
+  "w": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "y": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "z": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "A": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "B": "{ceiling}",
+  "C": "minecraft:glass"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "... .........",
+   ".oo oooooooo.",
+   ".x         a.",
+   ".x        bc.",
+   ".x  ddddd  e.",
+   ".x  ddddd  a.",
+   ".f  ddgdd  a.",
+   ".x  ddddd  a.",
+   ".h  ddddd  a.",
+   ".x         a.",
+   ".xi        e.",
+   ".jkkkkkkk kk.",
+   "............."
+  ],
+  [
+   "lll lllllllll",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l          ml",
+   "l           l",
+   "ln    p     l",
+   "l          qr",
+   "ls         qr",
+   "l           l",
+   "l          ml",
+   "lt          l",
+   "lllllllllllll"
+  ],
+  [
+   "lllllllllllll",
+   "l           l",
+   "l           l",
+   "l           l",
+   "lu          l",
+   "l           l",
+   "l           l",
+   "l          qr",
+   "l          qr",
+   "l           l",
+   "l           l",
+   "l     v     l",
+   "lllllllllllll"
+  ],
+  [
+   "lllllllllllll",
+   "l     w     l",
+   "l           l",
+   "ly          l",
+   "l           l",
+   "l          zl",
+   "l           l",
+   "l          qr",
+   "l          qr",
+   "l           l",
+   "l           l",
+   "l  A        l",
+   "lllllllllllll"
+  ],
+  [
+   "lllllllllllll",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "l           l",
+   "lllllllllllll"
+  ],
+  [
+   "BBBBBBBBBBBBB",
+   "BBBBBBBBBBBBB",
+   "BBBBBBBBBBBBB",
+   "BBBCCCBCCCBBB",
+   "BBBCCCBCCCBBB",
+   "BBBCCCBCCCBBB",
+   "BBBBBBBBBBBBB",
+   "BBBCCCBCCCBBB",
+   "BBBCCCBCCCBBB",
+   "BBBCCCBCCCBBB",
+   "BBBBBBBBBBBBB",
+   "BBBBBBBBBBBBB",
+   "BBBBBBBBBBBBB"
+  ]
+ ]
+}

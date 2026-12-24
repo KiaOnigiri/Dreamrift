@@ -1,0 +1,165 @@
+{
+ "kind": "cozy",
+ "mood": "cozy",
+ "weight": 8,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.clock",
+ "size": [
+  10,
+  6,
+  11
+ ],
+ "args": {
+  "part": "cozy",
+  "sky": "moon"
+ },
+ "spots": [
+  [
+   "in",
+   2,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   6,
+   1,
+   10,
+   "south"
+  ],
+  [
+   "tea",
+   5,
+   2,
+   3,
+   "south"
+  ],
+  [
+   "cat",
+   8,
+   1,
+   5,
+   "west",
+   "0.44"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "x": "minecraft:bookshelf",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "c": "dreamrift:hotel_runner_{runner}",
+  "d": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=true]",
+  "e": "dreamrift:hotel_table",
+  "f": "dreamrift:hotel_banquette[facing=west,color={cloth}]",
+  "g": "dreamrift:hotel_nightstand[facing=east]",
+  "h": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "i": "dreamrift:hotel_dresser[facing=east]",
+  "j": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "k": "dreamrift:hotel_wallpaper_{paper}",
+  "l": "dreamrift:hotel_tea_set[facing=south,full=true]",
+  "m": "dreamrift:hotel_curtain[facing=west,color={drape},open=true]",
+  "n": "dreamrift:hotel_rain_pane",
+  "p": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "q": "dreamrift:hotel_radio[facing=east]",
+  "r": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "s": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "t": "dreamrift:hotel_clock[facing=south]",
+  "u": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "v": "dreamrift:hotel_picture[facing=east,picture=3]",
+  "w": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "y": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "z": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "A": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "B": "dreamrift:hotel_chandelier[lit=true]",
+  "C": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "D": "{ceiling}"
+ },
+ "layers": [
+  [
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########"
+  ],
+  [
+   ".. .......",
+   ".o ooooox.",
+   ".a     bx.",
+   ".a cdecbx.",
+   ".a ccccof.",
+   ".g cdcc f.",
+   ".a cccchf.",
+   ".ihccccbx.",
+   ".xhhh  oo.",
+   ".xxxhh hj.",
+   ".........."
+  ],
+  [
+   "kk kkkkkkk",
+   "k       xk",
+   "k       xk",
+   "k    l  xk",
+   "k       mn",
+   "kp      mn",
+   "k       mn",
+   "kq      xk",
+   "kx       k",
+   "kxxx    rk",
+   "kkkkkkkkkk"
+  ],
+  [
+   "kkkkkkkkkk",
+   "k   s t xk",
+   "k       xk",
+   "ku      xk",
+   "k       mn",
+   "k       mn",
+   "kv      mn",
+   "k       xk",
+   "kx       k",
+   "kxxx w   k",
+   "kkkkkkkkkk"
+  ],
+  [
+   "kkkkkkkkkk",
+   "kyyyyyyyxk",
+   "kz     Axk",
+   "kz     Axk",
+   "kz     ymn",
+   "kz      mn",
+   "kz   B Cmn",
+   "kCC    Axk",
+   "kxCCC  yyk",
+   "kxxxCCCCCk",
+   "kkkkkkkkkk"
+  ],
+  [
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD",
+   "DDDDDDDDDD"
+  ]
+ ]
+}

@@ -1,0 +1,365 @@
+package com.windykindy49.dreamrift.hotel;
+
+import com.windykindy49.dreamrift.hotel.block.Connects;
+import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
+import com.windykindy49.dreamrift.hotel.block.HotelLamp;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoorHinge;
+import net.minecraft.entity.Entity;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.BlockMirror;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+
+/** One room as it stands tonight: a plan, dressed, laid at a place, with its doors, its hiding places and whoever runs it. */
+public final class Room {
+    /** A spot of the plan where it came to be in the world. */
+    public record Place(BlockPos pos, Direction facing, String arg) {
+        public Vec3d floor() {
+            return Vec3d.ofBottomCenter(this.pos);
+        }
+    }
+
+    public final Stay stay;
+    /** The chain it is a link of; null for the lobby and the landings, which belong to the whole company. */
+    public final Lane lane;
+    public final int order, number;
+    public final RoomPlan plan;
+    public final Decor decor;
+    public final boolean flip;
+    /** Its lowest corner. */
+    public final BlockPos at;
+    public final RoomKind kind;
+    public final Random random;
+    public final List<RoomDoor> doors = new ArrayList<>();
+    /** The door that leads on; null if this room has none of its own. */
+    public RoomDoor exit;
+    public final List<BlockPos> lamps = new ArrayList<>();
+    /** What stands in the room that can be looked into, and what is in it. */
+    public final Map<BlockPos, Stash> stashes = new HashMap<>();
+    public final List<Unseen.Watch> watches = new ArrayList<>();
+    /** Who of the staff is to come here tonight, "" for nobody. */
+    public String visitor = "";
+    /** When they are to come, by the age of the room; and what has been set going. */
+    public int visitAt = -1;
+    public com.windykindy49.dreamrift.hotel.room.Staff.Run run;
+    /** Whether the way on is locked and the key lies here. */
+    public boolean wantsKey;
+    boolean ready, visited, closed;
+    /** Ticks somebody has been in it. */
+    public int age;
+    private Works.Job build;
+    private final List<BlockPos> joints = new ArrayList<>();
+
+    Room(Stay stay, Lane lane, int order, int number, RoomPlan plan, Decor decor, boolean flip, BlockPos at, long seed) {
+        this.stay = stay;
+        this.lane = lane;
+        this.order = order;
+        this.number = number;
+        this.plan = plan;
+        this.decor = decor;
+        this.flip = flip;
+        this.at = at;
+        this.random = new Random(seed);
+        this.kind = RoomKinds.create(plan.kind);
+        this.kind.room = this;
+    }
+
+    public ServerWorld world() {
+        return this.stay.world;
+    }
+
+    int[] box() {
+        return new int[]{this.at.getX(), this.at.getY(), this.at.getZ(), this.at.getX() + this.plan.sx - 1, this.at.getY() + this.plan.sy - 1, this.at.getZ() + this.plan.sz - 1};
+    }
+
+    /** All of the room but its far wall: that one stays standing as the back of the next room, and goes with it. */
+    int[] body() {
+        int[] b = this.box();
+        b[5]--;
+        return b;
+    }
+
+    int[] wall() {
+        int[] b = this.box();
+        b[2] = b[5];
+        return b;
+    }
+
+    public Box space() {
+        return new Box(this.at.getX(), this.at.getY(), this.at.getZ(), this.at.getX() + this.plan.sx, this.at.getY() + this.plan.sy, this.at.getZ() + this.plan.sz);
+    }
+
+    public boolean contains(Vec3d p) {
+        return p.x >= this.at.getX() && p.x < this.at.getX() + this.plan.sx && p.y >= this.at.getY() - 1.0 && p.y < this.at.getY() + this.plan.sy && p.z >= this.at.getZ()
+            && p.z < this.at.getZ() + this.plan.sz;
+    }
+
+    // ------------------------------------------------------------------------------------------------ from the plan to the world
+
+    public BlockPos pos(int x, int y, int z) {
+        return this.at.add(this.flip ? this.plan.sx - 1 - x : x, y, z);
+    }
+
+    public Direction turn(Direction d) {
+        return this.flip && d.getAxis() == Direction.Axis.X ? d.getOpposite() : d;
+    }
+
+    public List<Place> spots(String id) {
+        List<Place> out = new ArrayList<>();
+        for (RoomPlan.Spot s : this.plan.spots) {
+            if (s.id().equals(id)) {
+                out.add(new Place(this.pos(s.x(), s.y(), s.z()), this.turn(s.facing()), s.arg()));
+            }
+        }
+        return out;
+    }
+
+    /** The first spot of this name, or null. */
+    public Place spot(String id) {
+        List<Place> all = this.spots(id);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /** The place just inside the way in. */
+    public BlockPos entrance() {
+        RoomPlan.Spot s = this.plan.in;
+        return s == null ? this.at.add(this.plan.sx / 2, 1, 1) : this.pos(s.x(), s.y(), s.z() + 1);
+    }
+
+    // ------------------------------------------------------------------------------------------------ building
+
+    private static final class Build extends Works.Job {
+        private final Room room;
+        private int cell;
+
+        Build(Room room) {
+            super(room.box());
+            this.room = room;
+        }
+
+        @Override
+        int work(ServerWorld world, int budget) {
+            RoomPlan plan = this.room.plan;
+            int did = 0, looked = 0;
+            while (this.cell < plan.cells.length && did < budget && looked < budget * 20L) {
+                int i = this.cell++;
+                looked++;
+                short c = plan.cells[i];
+                if (c == 0) {
+                    continue;
+                }
+                BlockState st = this.room.decor.state(plan.palette[c]);
+                if (st == null || st.isAir()) {
+                    continue;
+                }
+                BlockPos p = this.room.pos(i % plan.sx, i / (plan.sx * plan.sz), i / plan.sx % plan.sz);
+                if (this.room.flip) {
+                    st = st.mirror(BlockMirror.FRONT_BACK);
+                }
+                world.setBlockState(p, st, Works.FLAGS);
+                if (st.getBlock() instanceof HotelLamp) {
+                    this.room.lamps.add(p.toImmutable());
+                }
+                if (st.getBlock() instanceof Connects) {
+                    this.room.joints.add(p.toImmutable());
+                }
+                if (Stash.holds(st)) {
+                    this.room.stashes.put(p.toImmutable(), new Stash(this.room, p.toImmutable()));
+                }
+                did++;
+            }
+            if (this.cell >= plan.cells.length) {
+                this.done = true;
+                this.room.finish();
+            }
+            return did + looked / 20;
+        }
+    }
+
+    /** Has the builders put the room up; with {@code now}, at once. */
+    void build(boolean now) {
+        if (this.build == null && !this.ready) {
+            HotelState state = HotelState.of(this.world().getServer());
+            for (Works.Job job : Works.touching(this.box())) {
+                Works.finish(this.world(), job);
+                state.cleared(job.box);
+            }
+            if (this.lane == null) {
+                state.standing(this.box());
+            } else {
+                state.standing(this.body());
+                state.standing(this.wall());
+            }
+            this.build = new Build(this);
+            Works.addFirst(this.build);
+        }
+        if (now && !this.ready) {
+            Works.finish(this.world(), this.build);
+        }
+    }
+
+    public boolean ready() {
+        return this.ready;
+    }
+
+    /** Whether it is over: being taken down, or gone. */
+    public boolean closed() {
+        return this.closed;
+    }
+
+    private void finish() {
+        for (BlockPos p : this.joints) {
+            BlockState st = this.world().getBlockState(p);
+            if (st.getBlock() instanceof Connects c) {
+                BlockState to = c.connected(st, this.world(), p);
+                if (to != st) {
+                    this.world().setBlockState(p, to, Works.FLAGS);
+                }
+            }
+        }
+        this.joints.clear();
+        // the way on
+        RoomPlan.Spot out = this.plan.out;
+        if (out != null && !this.plan.kind.equals("passage")) {
+            // (it may hang before the end of the room, with a passage behind it)
+            RoomPlan.Spot at = this.plan.spot("exit_door") != null ? this.plan.spot("exit_door") : out;
+            this.exit = this.door(this.pos(at.x(), at.y(), at.z()), Direction.SOUTH, RoomDoor.Role.ON, this.stay.says(this));
+        }
+        for (Place p : this.spots("shut")) {
+            this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg);
+        }
+        Stash.fill(this);
+        this.kind.built();
+        if (this.wantsKey && this.exit != null) {
+            Stash.hideKey(this);
+        }
+        for (RoomDoor d : this.doors) {
+            d.show();
+        }
+        this.ready = true;
+    }
+
+    /** Hangs a door in this room's own wood. */
+    public RoomDoor door(BlockPos pos, Direction facing, RoomDoor.Role role, String number) {
+        RoomDoor d = new RoomDoor(this, pos, facing, role, number);
+        this.doors.add(d);
+        Block kind = Registries.BLOCK.get(new Identifier("dreamrift", "hotel_door_" + this.decor.value("door")));
+        d.hang(kind instanceof HotelDoorBlock ? kind : HotelBlocks.DOOR_MAHOGANY, this.flip ? DoorHinge.RIGHT : DoorHinge.LEFT);
+        return d;
+    }
+
+    public RoomDoor doorAt(BlockPos pos) {
+        for (RoomDoor d : this.doors) {
+            if (d.hangs() && (d.pos.equals(pos) || d.pos.up().equals(pos))) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /** Has it taken down. The room itself is over from this moment. */
+    void raze(boolean whole) {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        this.kind.closed();
+        if (this.build != null && !this.ready) {
+            this.build.done = true;
+        }
+        if (this.lane == null || whole) {
+            Works.add(new Works.Clear(this.box()));
+        } else {
+            Works.add(new Works.Clear(this.body()));
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ for whoever runs it
+
+    public List<Lodger> here() {
+        List<Lodger> out = new ArrayList<>();
+        for (Lodger l : this.stay.lodgers.values()) {
+            if (l.room == this && l.player() != null) {
+                out.add(l);
+            }
+        }
+        return out;
+    }
+
+    /** Watches a box of the room for as long as the room stands: whether anybody has it before their eyes. */
+    public Unseen.Watch watch(Box box) {
+        Unseen.Watch w = new Unseen.Watch(this, box);
+        this.watches.add(w);
+        return w;
+    }
+
+    public void sound(Vec3d at, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+        this.world().playSound(null, at.x, at.y, at.z, sound, category, volume, pitch);
+    }
+
+    public void set(BlockPos pos, BlockState st) {
+        this.world().setBlockState(pos, st, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+    }
+
+    /** Puts one of the hotel's own into the room. */
+    public <T extends Entity> T spawn(net.minecraft.entity.EntityType<T> type, Vec3d at, float yaw) {
+        T e = type.create(this.world());
+        if (e == null) {
+            return null;
+        }
+        e.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+        if (e instanceof net.minecraft.entity.mob.MobEntity mob) {
+            mob.setPersistent();
+            mob.setHeadYaw(yaw);
+            mob.setBodyYaw(yaw);
+        }
+        this.world().spawnEntity(e);
+        return e;
+    }
+
+    /** All the lamps of the room, on or off. */
+    public void light(boolean on) {
+        for (BlockPos p : this.lamps) {
+            this.light(p, on);
+        }
+    }
+
+    public void light(BlockPos p, boolean on) {
+        BlockState st = this.world().getBlockState(p);
+        if (st.getBlock() instanceof HotelLamp) {
+            BlockState to = HotelLamp.lit(st, on);
+            if (to != st) {
+                this.world().setBlockState(p, to, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+    }
+
+    /** Gives a found thing to the guest: into the hands if there is room, else at their feet. */
+    public void give(ServerPlayerEntity player, net.minecraft.item.ItemStack stack) {
+        if (!player.getInventory().insertStack(stack) && !stack.isEmpty()) {
+            net.minecraft.entity.ItemEntity drop = player.dropItem(stack, false);
+            if (drop != null) {
+                drop.resetPickupDelay();
+            }
+        }
+    }
+
+    @Override
+    public String toString() {
+        return this.plan.id.getPath() + "#" + this.number + (this.lane == null ? "" : "@" + this.lane.index + "." + this.order);
+    }
+}

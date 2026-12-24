@@ -70,6 +70,8 @@ public final class Rules {
      * alone. The game asks it of every world that has a dimension of a mod's, each time the world is opened; a world with this mod always has.
      */
     public static boolean hideWorldWarning = true;
+    /** Whether the hotel "The Thirteenth Hour" stands in dreams at all, and whether it is asked to frighten its guests less: no voices, no more than half the fright. */
+    public static boolean hotel = true, hotelGentle;
 
     /** Whether the plane shows the sleepers of this world. */
     public static boolean mirrors(String world) {
@@ -145,7 +147,20 @@ public final class Rules {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.numbers.reloaded", Numbers.all().size(), Numbers.changed().size()), true);
                 return 1;
             }));
-            dispatcher.register(root.then(set).then(invasion).then(seepage).then(numbers));
+            var house = CommandManager.literal("hotel").executes(c -> {
+                c.getSource().sendFeedback(() -> Text.translatable(!hotel ? "command.dreamrift.hotel.off" : hotelGentle ? "command.dreamrift.hotel.gentle" : "command.dreamrift.hotel.on"), false);
+                return 1;
+            });
+            for (String how : new String[]{"on", "gentle", "off"}) {
+                house.then(CommandManager.literal(how).executes(c -> {
+                    hotel = !how.equals("off");
+                    hotelGentle = how.equals("gentle");
+                    save();
+                    c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.hotel." + how), true);
+                    return 1;
+                }));
+            }
+            dispatcher.register(root.then(set).then(invasion).then(seepage).then(numbers).then(house));
         });
     }
 
@@ -206,7 +221,10 @@ public final class Rules {
             }
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("world_warning") && json.has("hotel");
+            String house = json == null || !json.has("hotel") ? "on" : json.get("hotel").getAsString().toLowerCase(Locale.ROOT);
+            hotel = !house.equals("off");
+            hotelGentle = house.equals("gentle");
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -244,6 +262,8 @@ public final class Rules {
         json.addProperty("invasion", Invasion.enabled);
         json.addProperty("_about_seepage", "seepage: whether dreams leave a trace about the headboard they are slept by (moths, sleep grass, the window, the dark stains).");
         json.addProperty("seepage", Seepage.enabled);
+        json.addProperty("_about_hotel", "hotel: whether the hotel 'The Thirteenth Hour' stands in dreams: on, gentle (no voices, half the fright) or off.");
+        json.addProperty("hotel", !hotel ? "off" : hotelGentle ? "gentle" : "on");
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
             rows.addProperty(row.name().toLowerCase(Locale.ROOT), OWN.getOrDefault(row, ""));

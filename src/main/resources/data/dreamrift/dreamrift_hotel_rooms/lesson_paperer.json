@@ -1,0 +1,157 @@
+{
+ "kind": "lesson_paperer",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  100
+ ],
+ "behind": "hotel.behind.steps",
+ "size": [
+  13,
+  6,
+  15
+ ],
+ "args": {
+  "part": "lesson_paperer"
+ },
+ "spots": [
+  [
+   "in",
+   6,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   6,
+   1,
+   14,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "x": "dreamrift:hotel_runner_{runner}",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "c": "dreamrift:hotel_banquette[facing=west,color={cloth}]",
+  "d": "dreamrift:hotel_banquette[facing=east,color={cloth}]",
+  "e": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "f": "dreamrift:hotel_wallpaper_{paper}",
+  "g": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "h": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "i": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "j": "dreamrift:hotel_chandelier[lit=true]",
+  "k": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "l": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "...... ......",
+   ".ooooxxxoooo.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".a c xxx d b.",
+   ".a c xxx d b.",
+   ".a c xxx d b.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".a   xxx   b.",
+   ".eeeexxxeeee.",
+   "............."
+  ],
+  [
+   "ffffff ffffff",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "fffffffffffff"
+  ],
+  [
+   "fffffffffffff",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "f           f",
+   "fffffffffffff"
+  ],
+  [
+   "fffffffffffff",
+   "fgggggggggggf",
+   "fh         if",
+   "fh    j    if",
+   "fh         if",
+   "fh         if",
+   "fh         if",
+   "fh    j    if",
+   "fh         if",
+   "fh         if",
+   "fh         if",
+   "fh    j    if",
+   "fh         if",
+   "fkkkkkkkkkkkf",
+   "fffffffffffff"
+  ],
+  [
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll",
+   "lllllllllllll"
+  ]
+ ]
+}
