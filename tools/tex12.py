@@ -2121,20 +2121,51 @@ def hourglass_sand():
     return img
 
 
+GRASS = tones('1f3f1a', '30592a', '47743a', '66934c', '8db466', 'b8d48c', n=7)
+
+
 def incense_(lit):
+    """The cone: two sides of each step, one beside the other, the tops to the right. Pressed grass, darker toward the foot; lit, its tip glows and is grey under it."""
     img = blank()
-    g = tones('24481e', '356128', '4b7c34', '659742', '82b256', 'a4cc74', n=7)
-    for y in range(N):
-        for x in range(N):
-            k = (x - 6) % 4
-            t = (4.6, 5.0, 3.2, 1.6)[k] - (y - 8) * 0.10 + (_hash(x, y // 2, 253) - 0.5) * 1.3
-            img.putpixel((x, y), g[max(0, min(6, int(t + 0.5)))])
+    e = M['ember']
+    for u, dark in ((0, 0), (4, 1.3)):                                        # the lit side and the one turned away
+        for y, w_ in ((0, 1), (1, 2), (2, 2), (3, 3), (4, 3)):
+            for x in range(w_):
+                t = 5.2 - y * 0.35 - x * 0.8 - dark + (_hash(x + u, y, 253) - 0.5) * 1.2
+                img.putpixel((u + x, y), GRASS[max(0, min(6, int(t + 0.5)))])
+        if lit:
+            put(img, e, [(u, 0, 7 - int(dark))])
+            for x in range(2):
+                img.putpixel((u + x, 1), blend(e[(4, 3)[x]], M['iron'][4], 0.25 if dark == 0 else 0.45))
+    for u, w_ in ((8, 3), (12, 2), (14, 1)):                                  # from above: each step is a ring round the next
+        for y in range(w_):
+            for x in range(w_):
+                img.putpixel((u + x, y), GRASS[max(1, min(6, int(5.6 - (x + y) * 0.7 + 0.5)))])
     if lit:
-        e = M['ember']
-        for x in range(N):
-            put(img, e, [(x, 7, 7 if x % 2 else 6), (x, 8, 6 if x % 2 else 5), (x, 11, 5 if x % 3 else 6), (x, 0, 7), (x, 1, 6), (x, 2, 5), (x, 3, 3)])
-            c = img.getpixel((x, 12))
-            img.putpixel((x, 12), blend(c, e[3], 0.22))
+        img.putpixel((14, 0), e[8])
+        for x, y, t in ((12, 0, 5), (13, 0, 4), (12, 1, 4), (13, 1, 3)):
+            img.putpixel((x, y), blend(e[t], M['iron'][4], 0.3))
+    return img
+
+
+@block()
+def incense_dish():
+    """The dish of clay: its side in row 0, the rim outside, inside and from above in rows 1 to 4, ash in it, and its bottom."""
+    img = blank()
+    c = tones('5e2c1c', '7c3f28', '985238', 'b2684a', 'c98062', 'dd9c80', n=7)
+    for x in range(6):
+        for y, t in ((0, 1.6), (1, 4.4), (2, 1.2), (3, 5.6), (4, 4.6)):
+            img.putpixel((x, y), c[max(0, min(6, int(t - (x > 3) * 0.7 + (_hash(x, y, 255) - 0.5) * 1.0 + 0.5)))])
+    for y in range(4):
+        img.putpixel((7, y), c[(5, 5, 6, 5)[y]]); img.putpixel((8, y), c[(4, 3, 4, 3)[y]])
+    a = tones('6a645c', '857f76', 'a09a90', 'b9b4aa', 'd2cec6', n=6)
+    for y in range(6):
+        for x in range(6):
+            t = 3.0 + (nz(x, y, 257, 2.7, 2) - 0.5) * 3.2 - (1.2 if x == 1 or y == 1 else 0)
+            img.putpixel((x, 8 + y), a[max(0, min(5, int(t + 0.5)))])
+            img.putpixel((8 + x, 8 + y), c[2 if min(x, y, 5 - x, 5 - y) else 1])
+    for x, y in ((2, 9), (4, 11), (3, 12)):                                   # crumbs of the grass
+        img.putpixel((x, y), GRASS[4])
     return img
 
 
@@ -2360,51 +2391,112 @@ def memory_pin():
 
 
 # ------------------------------------------------------------------ things that hang
-def charms(lit):
-    """Three threads with a star, a moon and a drop at their ends; the block shows the piece from 3,4 to 13,13."""
+def mobile_(lit):
+    """Sticks, hoop and thread, and the pieces of the four charms: a star, a moon, a cloud, a bell. Full, they are of gold and light."""
     img = blank()
-    p = M['pale']
-    for x, y0, y1 in ((4, 4, 9), (8, 4, 8), (12, 4, 9)):
-        for y in range(y0, y1):
-            img.putpixel((x, y), p[7 if (y + x) % 3 else 5])
-    g = M['gold'] if lit else M['violet']
-    w = M['gold'] if lit else M['wax']
-    o = 1 if lit else 0
-    for x, y, r, t in ((4, 9, g, 6), (3, 10, g, 6), (4, 10, g, 7), (5, 10, g, 5), (4, 11, g, 4),
-                       (8, 8, w, 6), (7, 9, w, 7), (7, 10, w, 6), (8, 11, w, 5), (9, 11, w, 5), (9, 8, w, 5), (8, 9, w, 4), (8, 10, w, 4),
-                       (12, 9, g, 6), (12, 10, g, 7), (11, 11, g, 6), (12, 11, g, 6), (12, 12, g, 4), (11, 12, g, 5)):
-        img.putpixel((x, y), r[min(8, t + o)])
+    o, p = B['walnut'], M['pale']
+    for x in range(11):
+        g = 1 if _hash(x // 2, 1, 259) < 0.35 else 0
+        put(img, o, [(x, 0, 6 - g), (x, 1, 3 - g)])
+    put(img, o, [(11, 0, 5), (3, 0, 4), (8, 1, 1)])
+    for x in range(4):
+        put(img, M['lilac'], [(x, 2, (7, 6, 6, 5)[x]), (x, 3, (4, 4, 3, 3)[x])])
+    for y in range(16):
+        c = p[7 if y % 3 else 5]
+        img.putpixel((14, y), c); img.putpixel((15, y), c)
+    star, moon = (M['gold'], M['gold']) if lit else (M['violet'], M['wax'])
+    k = 1 if lit else 0
+    put(img, star, [(0, 5, 7 + k), (0, 6, 6 + k), (0, 7, 4 + k), (0, 9, 6 + k), (1, 9, 7 + k), (2, 9, 4 + k)])
+    put(img, moon, [(5, 5, 6 + k), (5, 6, 7 + k), (5, 7, 6 + k), (5, 8, 4 + k), (6, 5, 6 + k), (6, 8, 4 + k)])
+    cl = M['cloud']
+    for x in range(4):
+        put(img, cl, [(8 + x, 5, (8, 7, 8, 7)[x]), (8 + x, 6, (6, 5, 5, 4)[x]), (8 + x, 8, (8, 8, 7, 7)[x])])
     if lit:
-        for x, y in ((4, 10), (7, 9), (12, 10)):
+        for x, y in ((8, 6), (10, 5), (11, 6), (9, 8)):
+            img.putpixel((x, y), blend(img.getpixel((x, y)), M['gold'][7], 0.55))
+        for x, y in ((0, 6), (1, 9), (5, 6)):
             img.putpixel((x, y), rgb('fffdf0'))
+    b = M['gold'] if lit else M['brass']
+    put(img, b, [(12, 5, 6 + k), (13, 5, 4 + k), (12, 6, 5 + k), (13, 6, 3 + k), (12, 8, 3 + k)])
     return img
 
 
 @block()
-def mobile_charms():
-    return charms(False)
+def mobile():
+    return mobile_(False)
 
 
 @block()
-def mobile_charms_lit():
-    return charms(True)
+def mobile_lit():
+    return mobile_(True)
 
 
 @block()
-def mobile_ring():
-    old = Image.open(os.path.join(TEX, 'block', 'mobile_ring.png')).convert('RGBA')
+def wind_chimes():
+    """The knob and the disc of wood, thread, the clapper; a tube with its top light and the hole of its lower end; the paper moon that takes the wind."""
     img = blank()
-    ring(img, 7.5, 7.5, 5.9, 8.3, 'walnut', 6, 1)
-    ring(img, 7.5, 7.5, 5.9, 6.6, 'walnut', 3, 4)
-    for y in range(N):
-        for x in range(N):
-            a = old.getpixel((x, y))[3]
-            if a == 0:
-                img.putpixel((x, y), CLEAR)
-            elif img.getpixel((x, y))[3] == 0:                                # the cross of threads the charms hang by
-                d = math.hypot(x - 7.5, y - 7.5)
-                c = M['lilac'][max(4, min(8, int(8.2 - d * 0.55 + (0.6 if (x + y) % 2 else 0))))]
-                img.putpixel((x, y), (c[0], c[1], c[2], a if a < 255 else 200))
+    o, d, g, p = B['walnut'], B['dark_oak'], M['brass'], M['pale']
+    put(img, o, [(0, 0, 5), (1, 0, 4), (2, 0, 3)])
+    img.alpha_composite(slab(3, 3, o, 3, 5, seed=5, rough=0.8), (0, 1))
+    for x in range(7):
+        put(img, o, [(4 + x, 0, 4 if x % 3 else 3)])
+    img.alpha_composite(slab(7, 7, o, 2, 5, seed=9, rough=1.0), (4, 1))
+    for x, y in ((5, 2), (9, 2), (5, 6), (9, 6)):                              # where the threads go through
+        put(img, d, [(x, y, 0)])
+    put(img, o, [(0, 5, 5), (1, 5, 3), (0, 6, 5), (1, 6, 4), (0, 7, 4), (1, 7, 2)])
+    for y in range(8):                                                        # rows count from the lower end up
+        put(img, g, [(12, y, max(2, 8 - y * 5 // 7 if y else 8)), (13, y, max(1, 6 - y * 5 // 7))])
+    put(img, g, [(12, 3, 8)])
+    for y in range(16):
+        c = p[7 if y % 3 else 5]
+        img.putpixel((14, y), c); img.putpixel((15, y), c)
+    stamp(img, 0, 9, """
+.76
+75.
+74.
+.53
+""", {str(i): (M['wax'], i) for i in range(9)})
+    return img
+
+
+@block()
+def bed_leash():
+    """The plate and its bolts, the stake, its head; three turns of leather, the loop and the knot."""
+    img = blank()
+    s = M['steel']
+    l = tones('3c2012', '54301c', '6e4428', '8a5a38', 'a8744c', 'c69468', n=7)
+    for x in range(6):
+        put(img, s, [(x, 0, (5, 4, 4, 4, 3, 3)[x])])
+    img.alpha_composite(slab(6, 6, s, 3, 6, seed=3, rough=1.0), (0, 1))
+    for x, y in ((1, 2), (4, 2), (1, 5), (4, 5)):
+        put(img, s, [(x, y, 8 if (x, y) == (1, 2) else 7)])
+    for y in range(9):
+        w_ = 1 if _hash(1, y, 261) < 0.3 else 0
+        put(img, s, [(7, y, 6 - w_), (8, y, 4 - w_), (9, y, 4 - w_), (10, y, 2)])
+    stamp(img, 12, 0, """
+765
+432
+876
+765
+653
+432
+321
+210
+""", {str(i): (s, i) for i in range(9)})
+    for y in range(3):                                                        # each turn is a round strap: light above, dark below, its strands aslant
+        for x in range(8):
+            t = (5.2, 4.0, 2.2)[(x + y * 0) % 3] - (0.0 if x < 4 else 1.0) - (y == 2) * 0.6 + (y == 0) * 0.5 + (0.6 if (x + 2 * y) % 3 == 0 else -0.4)
+            img.putpixel((x, 8 + y), l[max(0, min(6, int(t + 0.5)))])
+    for u in (0, 4):
+        for y in range(4):
+            for x in range(4):
+                e = min(x, y, 3 - x, 3 - y)
+                img.putpixel((u + x, 12 + y), l[max(0, min(6, int((5.0 if e == 0 else 2.4) - (x + y) * 0.35 - (1.6 if u else 0) + 0.5)))])
+    for y in range(3):
+        put(img, l, [(9, 10 + y, (5, 4, 3)[y]), (10, 10 + y, (4, 3, 2)[y])])
+    for y in range(3):
+        for x in range(2):
+            put(img, l, [(12 + x, 10 + y, max(1, 6 - x * 2 - y))])
     return img
 
 
@@ -2536,6 +2628,38 @@ def music_box_inside():
     for x in range(5, 11):
         img.putpixel((x, 9), s[7 if x % 2 else 5]); img.putpixel((x, 8), s[6 if x % 2 else 2])
         img.putpixel((x, 6), g[5 if x % 2 else 4]); img.putpixel((x, 7), g[2 if x % 3 else 6])
+    return img
+
+
+@block()
+def music_box_parts():
+    """The drum with its pins, the comb, the plate, and the dancer: her skirt, her body, her head, her arms."""
+    img = blank()
+    g, st, c, v = B['gold'], M['steel'], M['cloud'], M['lilac']
+    for x in range(6):                                                        # the drum: its side, and from above
+        put(img, g, [(x, 0, 6), (x, 1, 3), (x, 2, 5), (x, 3, 6)])
+    for x, y, t in ((1, 0, 7), (4, 1, 6), (0, 2, 7), (3, 2, 7), (5, 3, 7), (2, 3, 7)):
+        put(img, g, [(x, y, t)])
+    for x, y in ((2, 0), (5, 1), (1, 2), (4, 2), (3, 3), (0, 3)):             # each pin throws a shadow beside it
+        put(img, g, [(x, y, 2)])
+    stamp(img, 7, 0, """
+52
+31
+""", {str(i): (g, i) for i in range(8)})
+    for x in range(6):
+        put(img, st, [(x, 4, 7 if x % 2 == 0 else 3), (x, 5, 4 if x % 2 == 0 else 2)])
+    put(img, g, [(10, 0, 6), (11, 0, 5), (12, 0, 4)])
+    img.alpha_composite(slab(3, 3, g, 3, 6, seed=3), (10, 1))
+    put(img, c, [(14, 0, 5), (14, 1, 4)])
+    put(img, v, [(0, 7, 7), (1, 7, 5), (2, 7, 6)])                             # the skirt: folds, and lighter from above
+    for y in range(3):
+        for x in range(3):
+            put(img, v, [(x, 8 + y, 8 if (x, y) == (1, 1) else 7 if x + y < 2 else 6 if x + y < 4 else 5), (4 + x, 8 + y, 3)])
+    put(img, v, [(8, 7, 8), (8, 8, 6), (9, 7, 6), (9, 8, 5)])
+    skin, hair = tones('a8785c', 'c89878', 'e4b898', 'f6d4b8', n=6), M['wood']
+    img.putpixel((8, 9), skin[4])                                             # the head, one pixel to a side: a face before, hair on the other sides
+    put(img, hair, [(9, 9, 4), (10, 9, 3)])
+    img.putpixel((8, 11), skin[4])
     return img
 
 
@@ -2834,95 +2958,264 @@ def sleep_bed_end():
 
 
 # ------------------------------------------------------------------ the spinning wheel and the still
-def wheel(spin):
+STAVE = tones('4a2e16', '6b4522', '8c6032', 'aa7a44', 'c6985e', 'dfb880', n=7)
+
+
+def spokes(turn, spin):
+    """The spokes in the ring of the wheel, eleven by eleven pixels; turn: by how much of the way from one spoke to the next they stand on."""
     img = blank()
-    o = B['walnut']
-    ring(img, 7.5, 7.5, 5.7, 7.2, tones('4a2e16', '6b4522', '8c6032', 'aa7a44', 'c6985e', 'dfb880', n=7), 6, 1)
-    w = tones('4a2e16', '6b4522', '8c6032', 'aa7a44', 'c6985e', 'dfb880', n=7)
-    for y in range(N):
-        for x in range(N):
-            dx, dy = x - 7.5, y - 7.5
+    for y in range(11):
+        for x in range(11):
+            dx, dy = x - 5, y - 5
             d = math.hypot(dx, dy)
-            if d < 2.1:
-                img.putpixel((x, y), o[max(0, min(6, int(4.6 - (dx + dy) * 0.9 + 0.5)))])
-            elif d < 5.7:
-                if spin:
-                    a = (math.atan2(dy, dx) + math.pi) / (2 * math.pi) * 8
-                    k = 0.5 + 0.5 * math.sin((a + d * 0.35) * math.pi)
-                    c = at(w, 0.35 + k * 0.4)
-                    img.putpixel((x, y), (c[0], c[1], c[2], 66 + int(k * 44)))
-                elif abs(abs(dx) - abs(dy)) < 0.1 or (x == 7 and dy < 0) or (x == 8 and dy > 0):
-                    img.putpixel((x, y), w[5 if dx + dy < 0 else 3])
-                elif (y == 8 and dx < 0) or (y == 7 and dx > 0):
-                    img.putpixel((x, y), w[4 if dx < 0 else 2])
-    for cx, cy in ((7, 0), (7, 15), (0, 7), (15, 7)):                        # pegs on the rim
-        for i in range(2):
-            x, y = (cx + i, cy) if cy in (0, 15) else (cx, cy + i)
-            img.putpixel((x, y), w[(5 if cy == 0 or cx == 0 else 2) - i])
+            if d > 5.6 or d < 0.5:
+                continue
+            a = ((math.atan2(dy, dx) / (math.pi / 4) - turn) % 1.0)
+            off = min(a, 1 - a) * d * (math.pi / 4)                            # how far from the nearest spoke, in pixels
+            lit = 0.8 if dx + dy < 0 else -0.8
+            if off < 0.5:
+                img.putpixel((x, y), STAVE[max(0, min(6, int(4.0 + lit - d * 0.12 + 0.5)))])
+            elif spin and off < 1.35 and a < 0.5:                              # the trail of a turning spoke
+                c = STAVE[3]
+                if (x + y) % 2 == 0:
+                    img.putpixel((x, y), c)
     return img
 
 
 @block()
 def spinning_wheel_wheel():
-    return wheel(False)
+    return spokes(0, False)
 
 
 @block()
 def spinning_wheel_wheel_spin():
-    return wheel(True)
+    out = Image.new('RGBA', (N, N * 4), CLEAR)
+    for k in range(4):
+        out.paste(spokes(k / 4, True), (0, N * k))
+    return out
 
 
-def still_vessel(kind):
+@block()
+def spinning_wheel_parts():
+    """Walnut, turned and rubbed: the bench, the posts, the legs, the treadle; the staves of the ring; the bobbin with its thread; the heart of the wheel."""
     img = blank()
-    f = tones('9cb8cc', 'b4cddc', 'cfe2ec', 'e6f2f8', 'ffffff', n=6)
-    v, g = tones('5a40a4', '7258bc', '8c72d0', 'a88fe2', 'c6b2f0', 'e6dafc', n=7), B['gold']
-    for y in range(N):
-        for x in range(N):
-            if x in (0, 15) or y in (0, 15):
-                c = f[max(0, min(5, int(5 - (x + y) / 30 * 4.4 + 0.5)))]
-                img.putpixel((x, y), (c[0], c[1], c[2], 226))
-                continue
-            c = (188, 206, 214)
-            if kind == 'flask' and y >= 8:
-                t = 4.6 - (x - 1) * 0.10 - (y - 8) * 0.38 + (nz(x, y, 191, 4, 2) - 0.5) * 1.4 + (1.6 if y == 8 else 0)
-                q = v[max(0, min(6, int(t + 0.5)))]
-                img.putpixel((x, y), (q[0], q[1], q[2], 238))
-            elif kind == 'on' and y >= 5:
-                d = nz(x, y, 193, 5.3, 4) + y * 0.05
-                if d > 0.98 and y > 6:
-                    t = 3 + (nz(x, y, 195, 2.7, 2) - 0.3) * 5
-                    q = g[max(2, min(7, int(t)))]
-                    img.putpixel((x, y), (*q[:3], 255))
-                else:
-                    t = 4.4 - (y - 5) * 0.26 + (nz(x, y, 197, 4, 2) - 0.5) * 2.0 + (1.4 if y == 5 else 0)
-                    q = v[max(0, min(6, int(t + 0.5)))]
-                    img.putpixel((x, y), (*q[:3], 255))
-            else:
-                img.putpixel((x, y), (*c, 70 if kind != 'flask' else 80))
-    for x, y in ((3, 2), (4, 2), (3, 3), (3, 4)):
-        img.putpixel((x, y), (255, 255, 255, 230 if (x, y) != (3, 4) else 160))
-    if kind == 'glass':
-        for x, y in ((11, 11), (12, 11), (12, 12)):
-            img.putpixel((x, y), (255, 255, 255, 150))
-    if kind == 'on':
-        for x, y in ((5, 7), (9, 9), (7, 12), (12, 6)):
-            img.putpixel((x, y), (255, 250, 220, 255))
+    o, g, v = B['walnut'], B['gold'], M['violet']
+    for x in range(14):
+        j = _hash(x // 3, 1, 263) < 0.3
+        put(img, o, [(x, 0, 5 - j), (x, 1, 2 - (1 if x > 10 else 0))])
+    put(img, g, [(1, 0, 6), (12, 0, 5), (1, 1, 3), (12, 1, 2)])                 # gold nails at its ends
+    t = planks_tones(265, joints=None, top=6, bh=3)
+    for y in range(6):
+        for x in range(14):
+            e = 1 if y == 0 or x == 0 else -1 if y == 5 or x == 13 else 0
+            img.putpixel((x, 2 + y), o[max(1, min(6, t[y][x] + e))])
+    for y in range(6):                                                         # a slot worn under the wheel
+        if y in (2, 3):
+            for x in range(5, 13):
+                img.putpixel((x, 2 + y), o[1 if y == 2 else 2])
+    put(img, o, [(0, 8, 5), (1, 8, 4), (2, 8, 4), (3, 8, 3), (4, 8, 4), (5, 8, 3), (0, 9, 2), (1, 9, 2), (2, 9, 1), (3, 9, 2), (4, 9, 1), (5, 9, 0)])
+    for y in range(7):                                                         # a post, turned on a lathe: a bead above, a waist, a bead below
+        k = (1, 0, -1, 0, 0, -1, 1)[y]
+        put(img, o, [(6, 8 + y, max(1, min(6, 5 + k))), (7, 8 + y, max(0, 3 + k)), (8, 8 + y, max(0, 3 + k))])
+    put(img, o, [(6, 15, 6), (7, 15, 5)])
+    for y in range(8):
+        put(img, o, [(9, 8 + y, (5, 4, 3, 4, 5, 3, 4, 2)[y])])
+    put(img, o, [(10, 8, 5), (11, 8, 3), (10, 9, 3), (11, 9, 1)])
+    stamp(img, 12, 8, """
+76
+43
+""", {str(i): (v, i) for i in range(9)})
+    put(img, g, [(14, 8, 7), (14, 9, 3)])
+    for x in range(4):                                                         # the thread on the bobbin, turn by turn
+        put(img, v, [(10 + x, 10, 7 if x % 2 == 0 else 5), (10 + x, 11, 4 if x % 2 == 0 else 3)])
+    for y in range(4):
+        for x in range(5):
+            put(img, o, [(10 + x, 12 + y, 5 if y == 0 or x == 0 else 2 if y == 3 or x == 4 else 4 - (_hash(x, y, 267) < 0.4))])
+    for x in range(5):                                                         # the ring: its flat side, its outer and its inner one
+        n_ = _hash(x, 1, 269) < 0.35
+        img.putpixel((x, 10), STAVE[5 - n_])
+        img.putpixel((x, 11), STAVE[4]); img.putpixel((x, 12), STAVE[3 - n_])
+        img.putpixel((x, 13), STAVE[2]); img.putpixel((x, 14), STAVE[1])
     return img
 
 
 @block()
-def still_flask():
-    return still_vessel('flask')
+def spinning_wheel_wool():
+    """The tuft on the distaff: cloud, with a ribbon round it."""
+    img = blank()
+    c, v = M['cloud'], M['violet']
+    stamp(img, 0, 0, """
+876
+654
+543
+""", {str(i): (c, i) for i in range(9)})
+    put(img, v, [(0, 1, 6), (1, 1, 5), (2, 1, 4)])
+    put(img, c, [(0, 4, 7), (1, 4, 5)])
+    stamp(img, 4, 0, """
+887
+876
+765
+...
+544
+443
+433
+""", {str(i): (c, i) for i in range(9)})
+    return img
+
+
+COPPER = tones('5a2212', '7e3620', 'a44e30', 'c46a46', 'dc8a62', 'eeaa84', 'fbd0b0', n=8)
+
+
+@block()
+def still_copper():
+    """The pot: its belly from before and from the side, the narrower rings above and below it, the neck, the cap, the pipe; seams with rivets, green in them."""
+    img = blank()
+    p = M['teal']
+    for u, v, w_ in ((0, 0, 9), (0, 4, 10)):
+        for y in range(4):
+            for x in range(w_):
+                c = (x + 0.5) / w_
+                t = 5.6 - abs(c - 0.3) * 4.6 + (0.9, 0.3, -0.4, -1.5)[y] + (_hash(x, y + v, 271) - 0.5) * 0.7 - (0.9 if v else 0)
+                img.putpixel((u + x, v + y), COPPER[max(1, min(7, int(t + 0.5)))])
+        for x in range(1, w_, 2):                                              # a seam of rivets round the belly
+            img.putpixel((u + x, v + 2), COPPER[6 if x < w_ * 0.6 else 4])
+            img.putpixel((u + x, v + 3), COPPER[1])
+        for x, y in ((w_ - 2, 3), (w_ - 1, 2)):
+            img.putpixel((u + x, v + y), blend(p[4], COPPER[3], 0.35))
+    for u, v, w_, dark in ((9, 0, 7, 0), (8, 8, 8, 1)):
+        for x in range(w_):
+            img.putpixel((u + x, v), COPPER[max(1, min(7, int(5.4 - abs((x + 0.5) / w_ - 0.3) * 5 - dark + 0.5)))])
+    stamp(img, 10, 1, "642", {str(i): (COPPER, i) for i in range(8)})
+    stamp(img, 13, 1, "753", {str(i): (COPPER, i) for i in range(8)})
+    stamp(img, 13, 2, """
+765
+654
+543
+""", {str(i): (COPPER, i) for i in range(8)})
+    put(img, B['gold'], [(10, 3, 6)])
+    for x in range(6):                                                         # the pipe: lit from above, and down
+        put(img, COPPER, [(x, 8, 6 if x != 3 else 7), (x, 9, 4 if x != 2 else 5), (x, 10, 2)])
+    for y in range(7):
+        put(img, COPPER, [(6, 8 + y, (6, 5, 5, 6, 5, 4, 4)[y]), (7, 8 + y, (3, 3, 2, 3, 2, 2, 1)[y])])
+    return img
+
+
+@block()
+def still_copper_top():
+    """The pot from above: the shoulder of the belly, and the ring round the neck, hammered."""
+    img = blank()
+    for u, w_, h_, lift in ((0, 9, 10, 0.0), (9, 7, 8, 0.7)):
+        for y in range(h_):
+            for x in range(w_):
+                e = min(x, y, w_ - 1 - x, h_ - 1 - y)
+                t = 4.4 + lift - ((x / w_) + (y / h_) - 1) * 2.2 + (1.0 if e == 0 else 0) + (nz(x + u, y, 273, 2.7, 2.7) - 0.5) * 1.6
+                img.putpixel((u + x, y), COPPER[max(1, min(7, int(t + 0.5)))])
+    for x, y in ((7, 8), (8, 8), (8, 9)):
+        img.putpixel((x, y), blend(M['teal'][4], COPPER[3], 0.35))
+    return img
+
+
+def still_hearth_(lit, step_=0):
+    """The hearth under the pot: its front with the mouth, its side, its top, its back; and beside them the foot of the flask."""
+    img = blank()
+    b, e = B['slate'], M['ember']
+    t = bricks_tones(275, bw=5, bh=3, top=6, seam=0)
+    for (u, v, w_, h_) in ((0, 0, 9, 3), (0, 3, 10, 3), (0, 13, 9, 3), (6, 6, 9, 10)):
+        for y in range(h_):
+            for x in range(w_):
+                q = t[(y + v) % 16][(x + u) % 16] * 0.55 + (0.7 if y == 0 else -0.8 if y == h_ - 1 and h_ == 3 else 0) + 0.2
+                img.putpixel((u + x, v + y), b[max(0, min(6, int(q + 0.5)))])
+    for x in range(2, 7):                                                      # the mouth with its bars
+        for y in (0, 1):
+            if lit:
+                k = 4.6 + (nz(x + step_ * 3, y + step_, 277, 2, 2) - 0.5) * 4 + (0.8 if y else 0)
+                img.putpixel((x, y), e[max(2, min(8, int(k + 0.5)))])
+            else:
+                img.putpixel((x, y), B['black'][1 if y == 0 else 2])
+    for x in (3, 5):
+        put(img, B['black'], [(x, 0, 3), (x, 1, 4)])
+    if lit:
+        for x, y in ((1, 0), (7, 0), (1, 1), (7, 1), (3, 2), (5, 2), (4, 2)):
+            img.putpixel((x, y), blend(img.getpixel((x, y)), e[4], 0.3))
+    o = B['walnut']
+    img.alpha_composite(slab(4, 3, o, 3, 5, seed=7, rough=0.8), (10, 0))
+    for x in range(4):
+        put(img, o, [(10 + x, 3, 3 - (x > 2))])
+    return img
+
+
+@block()
+def still_hearth():
+    return still_hearth_(False)
+
+
+@block()
+def still_hearth_on():
+    out = Image.new('RGBA', (N, N * 4), CLEAR)
+    for k in range(4):
+        out.paste(still_hearth_(True, k), (0, N * k))
+    return out
 
 
 @block()
 def still_glass():
-    return still_vessel('glass')
+    """The bulb and the flask: only the edges of the glass and the light on it; between them it is clear."""
+    img = blank()
+    g = {str(i): (M['glass'], i) for i in range(9)}
+    stamp(img, 0, 0, """
+76655
+8...4
+7...4
+65443
+""", g)
+    stamp(img, 0, 4, """
+76655
+6...4
+6...4
+5...3
+54433
+""", g)
+    stamp(img, 5, 0, """
+765
+8.4
+7.4
+543
+""", g)
+    stamp(img, 5, 4, """
+765
+6.4
+543
+""", g)
+    stamp(img, 8, 0, "775", g)
+    stamp(img, 9, 1, """
+76
+54
+""", g)
+    return img
 
 
 @block()
-def still_glass_on():
-    return still_vessel('on')
+def still_brew():
+    """What is in them: seen through the bulb and the flask, and its top; bubbles of gold rise in it."""
+    out = Image.new('RGBA', (N, N * 4), CLEAR)
+    v, g = M['violet'], M['gold']
+    for k in range(4):
+        img = blank()
+        for x in range(4):
+            put(img, v, [(x, 0, 6 if (x + k) % 3 else 7), (x, 1, 4 if (x + k) % 2 else 3)])
+        for x in range(2):
+            put(img, v, [(4 + x, 0, 7 - x), (4 + x, 1, 4 - x)])
+        for y in range(4):
+            for x in range(4):
+                put(img, v, [(x, 4 + y, 7 if (x + y + k) % 4 == 0 else 6 if (x + y) % 2 else 5)])
+        for y in range(2):
+            for x in range(2):
+                put(img, v, [(4 + x, 4 + y, 7 if x + y == k % 3 else 6)])
+        for x, y in (((1, 1), (6, 6)), ((1, 0), (2, 5)), ((3, 1), (0, 6)), ((3, 0), (1, 7)))[k]:
+            if x < 4:
+                put(img, g, [(x, y, 7)])
+        out.paste(img, (0, N * k))
+    return out
 
 
 # ------------------------------------------------------------------ what a nightmare leaves behind
