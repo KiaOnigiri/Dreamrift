@@ -33,6 +33,14 @@ public class VoidRoom extends RoomKind {
     }
 
     @Override
+    protected void built() {
+        // behind some of the doors out there somebody is awake
+        for (com.windykindy49.dreamrift.hotel.RoomDoor d : this.room.doors) {
+            d.glow |= d.role == com.windykindy49.dreamrift.hotel.RoomDoor.Role.SHUT && this.room.random.nextInt(2) == 0;
+        }
+    }
+
+    @Override
     protected void entered(Lodger l, boolean first) {
         HotelNet.sky(l.player(), HotelNet.STARS);
     }

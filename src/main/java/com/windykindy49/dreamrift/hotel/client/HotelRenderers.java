@@ -134,12 +134,15 @@ public final class HotelRenderers {
                     if (s.isEmpty()) {
                         return;
                     }
-                    boolean high = e.state() == BellhopEntity.RUNS || e.state() == BellhopEntity.SERVES;
+                    boolean tray = e.serving(), high = !tray && (e.state() == BellhopEntity.RUNS || e.state() == BellhopEntity.SERVES);
                     m.push();
                     this.getContextModel().load(m, high);
+                    if (tray) {
+                        m.translate(0.0F, -3.4F / 16.0F, -2.6F / 16.0F);
+                    }
                     m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
-                    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(age * 0.2F) * 12.0F));
-                    m.scale(0.9F, 0.9F, 0.9F);
+                    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tray ? 180.0F : MathHelper.sin(age * 0.2F) * 12.0F));
+                    m.scale(tray ? 1.15F : 0.9F, tray ? 1.15F : 0.9F, tray ? 1.15F : 0.9F);
                     context.getItemRenderer().renderItem(s, ModelTransformationMode.GROUND, light, OverlayTexture.DEFAULT_UV, m, consumers, e.getWorld(), e.getId());
                     m.pop();
                 }
@@ -457,6 +460,9 @@ public final class HotelRenderers {
         /** The patch of wall that is drawn anew, in sixteenths: so many to either side, so many up. */
         private static final int WIDE = 21, HIGH = 34;
         private final float[][] height = new float[WIDE * 2 + 1][HIGH + 1];
+        /** The light on the wall, in the middle of each of the blocks the patch lies on: of lamps, and of the sky. */
+        private final float[][] lamps = new float[5][5], sky = new float[5][5];
+        private int column, row;
 
         public Paperer(EntityRendererFactory.Context context) {
             super(context);
@@ -510,6 +516,50 @@ public final class HotelRenderers {
             return d;
         }
 
+        /** Takes down the light of the air before the wall, block by block; where there is no air it is that of the nearest there is. */
+        private void light(World world, Direction face, Direction right, double px, double py, double pz) {
+            double along = right.getOffsetX() * px + right.getOffsetZ() * pz;
+            this.column = MathHelper.floor(along - WIDE / 16.0 - 0.5);
+            this.row = MathHelper.floor(py - 0.5);
+            BlockPos before = BlockPos.ofFloored(px + face.getOffsetX() * 0.5, py + 0.1, pz + face.getOffsetZ() * 0.5);
+            boolean x = right.getAxis() == Direction.Axis.X;
+            int sign = right.getDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1;
+            for (int i = 0; i < 5; i++) {
+                int a = MathHelper.floor(sign * (this.column + i + 0.5));
+                for (int j = 0; j < 5; j++) {
+                    BlockPos b = new BlockPos(x ? a : before.getX(), this.row + j, x ? before.getZ() : a);
+                    boolean shut = world.getBlockState(b).isOpaqueFullCube(world, b);
+                    int l = shut ? 0 : net.minecraft.client.render.WorldRenderer.getLightmapCoordinates(world, b);
+                    this.lamps[i][j] = shut ? -1.0F : l & 0xFFFF;
+                    this.sky[i][j] = shut ? -1.0F : l >> 16 & 0xFFFF;
+                }
+            }
+            for (int turn = 0; turn < 3; turn++) {
+                for (int i = 0; i < 5; i++) {
+                    for (int j = 0; j < 5; j++) {
+                        for (int k = 0; k < 4 && this.lamps[i][j] < 0.0F; k++) {
+                            int u = i + (k == 0 ? -1 : k == 1 ? 1 : 0), v = j + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                            if (u >= 0 && u < 5 && v >= 0 && v < 5 && this.lamps[u][v] >= 0.0F) {
+                                this.lamps[i][j] = this.lamps[u][v];
+                                this.sky[i][j] = this.sky[u][v];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /** The light at a point of the wall, run from the middle of one block to that of the next. */
+        private int lit(double along, double y) {
+            float a = MathHelper.clamp((float)(along - this.column - 0.5), 0.0F, 3.999F), b = MathHelper.clamp((float)(y - this.row - 0.5), 0.0F, 3.999F);
+            int i = (int)a, j = (int)b;
+            return (int)Math.max(0.0F, run(this.lamps, i, j, a - i, b - j)) | (int)Math.max(0.0F, run(this.sky, i, j, a - i, b - j)) << 16;
+        }
+
+        private static float run(float[][] l, int i, int j, float a, float b) {
+            return MathHelper.lerp(b, MathHelper.lerp(a, l[i][j], l[i + 1][j]), MathHelper.lerp(a, l[i][j + 1], l[i + 1][j + 1]));
+        }
+
         private static float out(float d, float x, float y, float t, float stir) {
             // inside he presses the paper out, softly at the edge; round him it runs in rings
             float body = d < 0.0F ? 0.105F * (1.0F - (float)Math.exp(d * 20.0F)) : 0.0F;
@@ -539,6 +589,7 @@ public final class HotelRenderers {
                 }
             }
             // the blocks of wall behind the patch, and the paper on each
+            this.light(world, face, right, px, py, pz);
             double along = right.getOffsetX() * px + right.getOffsetZ() * pz;
             float shade = face.getAxis() == Direction.Axis.Z ? 0.8F : 0.6F;
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
@@ -580,16 +631,17 @@ public final class HotelRenderers {
                     // the more light he throws back than there is, the more it is his
                     float u0 = here.getFrameU(iu + 0.04), u1 = here.getFrameU(iu + 0.96), v0 = here.getFrameV(iv + 0.04), v1 = here.getFrameV(iv + 0.96);
                     float z = 0.004F;
-                    vertex(buf, p, face, right, x0, y0, h00 + z, u0, v1, r, g, bl, light);
-                    vertex(buf, p, face, right, x0 + 0.0625F, y0, h10 + z, u1, v1, r, g, bl, light);
-                    vertex(buf, p, face, right, x0 + 0.0625F, y0 + 0.0625F, h11 + z, u1, v0, r, g, bl, light);
-                    vertex(buf, p, face, right, x0, y0 + 0.0625F, h01 + z, u0, v0, r, g, bl, light);
+                    int near = this.lit(along + cx, py + cy);
+                    vertex(buf, p, face, right, x0, y0, h00 + z, u0, v1, r, g, bl, near);
+                    vertex(buf, p, face, right, x0 + 0.0625F, y0, h10 + z, u1, v1, r, g, bl, near);
+                    vertex(buf, p, face, right, x0 + 0.0625F, y0 + 0.0625F, h11 + z, u1, v0, r, g, bl, near);
+                    vertex(buf, p, face, right, x0, y0 + 0.0625F, h01 + z, u0, v0, r, g, bl, near);
                 }
             }
             if (reach > 0.02F) {
                 BlockState st = world.getBlockState(BlockPos.ofFloored(px - face.getOffsetX() * 0.5, py + 1.2, pz - face.getOffsetZ() * 0.5));
                 if (st.getBlock() instanceof Fittings.Wallpaper) {
-                    arms(e, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(st), reach, t, face, m, buf, light);
+                    arms(e, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(st), reach, t, held, face, m, buf, this.lit(along, py + 1.0));
                 }
             }
             super.render(e, yaw, delta, m, consumers, light);
@@ -606,36 +658,55 @@ public final class HotelRenderers {
                 .texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F).next();
         }
 
-        /** Two arms out of the wall, each of an upper and a lower part and a hand with four fingers. */
-        private static void arms(PapererEntity e, Sprite paper, float reach, float t, Direction face, MatrixStack m, VertexConsumer buf, int light) {
+        /**
+         * Two long arms of paper out of the wall, each of an upper and a lower part and a hand with four fingers. They feel for whoever stands before him,
+         * who is lower than he, and close round the chest of whoever is held.
+         */
+        private static void arms(PapererEntity e, Sprite paper, float reach, float t, float held, Direction face, MatrixStack m, VertexConsumer buf, int light) {
+            // the one he is after: how far below his feet they stand
+            net.minecraft.entity.player.PlayerEntity who = e.getWorld().getClosestPlayer(e.getX(), e.getY(), e.getZ(), 3.0, p -> !p.isSpectator());
+            float low = who == null ? -1.0F : MathHelper.clamp((float)(who.getY() - e.getY()), -1.6F, 0.1F);
+            boolean holds = e.state() == PapererEntity.HOLDS;
+            float grip = holds ? soft(held / 5.0F) : 0.0F, pull = holds ? MathHelper.sin(t * 0.8F) * 0.02F : 0.0F;
+            for (int s = -1; s <= 1; s += 2) {
+                float sway = MathHelper.sin(t * 0.21F + s * 1.3F) * 0.05F;
+                org.joml.Vector3f shoulder = new org.joml.Vector3f(s * 0.25F, 1.32F, 0.02F);
+                org.joml.Vector3f wrist = new org.joml.Vector3f(s * MathHelper.lerp(grip, 0.44F, 0.17F), low + MathHelper.lerp(grip, 1.42F + sway, 1.16F + pull + s * 0.05F), MathHelper.lerp(grip, 0.72F + sway, 0.75F - pull));
+                org.joml.Vector3f elbow = new org.joml.Vector3f(s * MathHelper.lerp(grip, 0.50F, 0.56F), low * 0.5F + 1.36F + sway * 0.5F, MathHelper.lerp(grip, 0.34F, 0.44F));
+                wrist = shoulder.lerp(wrist, reach, new org.joml.Vector3f());
+                elbow = shoulder.lerp(elbow, reach, new org.joml.Vector3f());
+                bone(buf, m, paper, face, shoulder, elbow, 0.055F, 0.0F, 0.92F, light);
+                bone(buf, m, paper, face, elbow, wrist, 0.046F, 0.02F, 1.0F, light);
+                // the hand goes on the way of the arm, or lies across the chest
+                org.joml.Vector3f way = wrist.sub(elbow, new org.joml.Vector3f());
+                if (way.length() < 0.02F) {
+                    continue;
+                }
+                way.normalize().lerp(new org.joml.Vector3f(-s * 0.96F, -0.10F, 0.24F), grip * 0.9F).normalize();
+                org.joml.Vector3f palm = way.mul(0.12F * reach, new org.joml.Vector3f()).add(wrist);
+                bone(buf, m, paper, face, wrist, palm, 0.040F, 0.034F, 1.05F, light);
+                for (int f = 0; f < 4; f++) {
+                    org.joml.Vector3f root = new org.joml.Vector3f(palm).add(0.0F, 0.054F - f * 0.036F, 0.0F);
+                    float spread = (1.0F - grip) * (1.5F - f) * 0.16F + (1.0F - grip) * MathHelper.sin(t * 0.5F + f * 0.9F) * 0.10F;
+                    org.joml.Vector3f tip = new org.joml.Vector3f(way).add(0.0F, spread, -grip * 0.55F).normalize().mul(0.18F * reach).add(root);
+                    bone(buf, m, paper, face, root, tip, 0.015F, 0.0F, 1.1F, light);
+                }
+            }
+        }
+
+        /** A papered stick from one point before the wall to another: to the right of him, up, and out of the wall. {@code flat}: how much higher than wide it is. */
+        private static void bone(VertexConsumer buf, MatrixStack m, Sprite paper, Direction face, org.joml.Vector3f from, org.joml.Vector3f to, float thick, float flat, float l, int light) {
+            float dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, long_ = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
+            if (long_ < 0.004F) {
+                return;
+            }
             m.push();
             // now the wall is behind and the way out of it is towards the negative depth, as for any creature
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - face.asRotation()));
-            boolean holds = e.state() == PapererEntity.HOLDS;
-            float grip = holds ? 1.0F : 0.0F, pull = holds ? MathHelper.sin(t * 0.8F) * 0.012F : 0.0F;
-            for (int s = -1; s <= 1; s += 2) {
-                m.push();
-                m.translate(s * (0.24F + 0.03F * reach), 1.34F, 0.06F);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * (10.0F - 20.0F * grip) + (1.0F - reach) * s * 20.0F));
-                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-8.0F + MathHelper.sin(t * 0.21F + s) * 3.0F));
-                float upper = 0.42F * reach + pull;
-                box(buf, m, paper, -0.055F, -0.055F, -upper, 0.055F, 0.055F, 0.10F, 0.92F, light);
-                m.translate(0.0F, 0.0F, -upper + 0.03F);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * MathHelper.lerp(grip, -12.0F, 58.0F)));
-                m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(grip, 14.0F, -4.0F)));
-                float fore = 0.36F * reach;
-                box(buf, m, paper, -0.046F, -0.046F, -fore, 0.046F, 0.046F, 0.02F, 1.0F, light);
-                m.translate(0.0F, 0.0F, -fore);
-                box(buf, m, paper, -0.034F, -0.075F, -0.12F * reach, 0.034F, 0.075F, 0.01F, 1.06F, light);
-                for (int f = 0; f < 4; f++) {
-                    m.push();
-                    m.translate(0.0F, 0.06F - f * 0.04F, -0.11F * reach);
-                    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * (grip * 52.0F + 8.0F * MathHelper.sin(t * 0.5F + f * 0.9F) * (1.0F - grip))));
-                    box(buf, m, paper, -0.015F, -0.015F, -0.17F * reach, 0.015F, 0.015F, 0.01F, 1.1F, light);
-                    m.pop();
-                }
-                m.pop();
-            }
+            m.translate(from.x, from.y, -from.z);
+            m.multiply(RotationAxis.POSITIVE_Y.rotation((float)MathHelper.atan2(-dx, dz)));
+            m.multiply(RotationAxis.POSITIVE_X.rotation((float)MathHelper.atan2(dy, MathHelper.sqrt(dx * dx + dz * dz))));
+            box(buf, m, paper, -thick, -thick - flat, -long_, thick, thick + flat, thick * 0.6F, l, light);
             m.pop();
         }
 

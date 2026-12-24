@@ -14,6 +14,10 @@ public final class RoomKinds {
 
     /** A room with nothing untrue in it. */
     static final class Plain extends RoomKind {
+        @Override
+        protected boolean served() {
+            return true;
+        }
     }
 
     /** The passage behind a curtain. */

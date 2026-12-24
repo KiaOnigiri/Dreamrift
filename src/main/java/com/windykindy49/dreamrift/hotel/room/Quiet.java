@@ -24,6 +24,9 @@ import net.minecraft.util.math.BlockPos;
 
 /** Rooms where nothing is untrue, though in some of them something is going on. */
 public final class Quiet {
+    /** Of a hundred guests who are in, how many push a tip out under the door to be left in peace. */
+    public static int COIN = 50;
+
     private Quiet() {
     }
 
@@ -41,6 +44,11 @@ public final class Quiet {
 
     /** One of these stands on every floor: tea, a fire, a blanket, and a cat asleep, which says all there is to say about the place. */
     public static final class Cozy extends RoomKind {
+        @Override
+        protected boolean served() {
+            return true;
+        }
+
         @Override
         protected boolean safe() {
             return true;
@@ -88,6 +96,11 @@ public final class Quiet {
             if (SAID.size() > 400) {
                 SAID.clear();
             }
+        }
+
+        @Override
+        protected boolean served() {
+            return true;
         }
 
         @Override
@@ -148,6 +161,11 @@ public final class Quiet {
         private int note;
 
         @Override
+        protected boolean served() {
+            return true;
+        }
+
+        @Override
         protected void entered(Lodger l, boolean first) {
             sky(this.room, l);
         }
@@ -181,6 +199,12 @@ public final class Quiet {
     /** A corridor of doors. Somebody lives behind each of the others; knocked on, they knock back. */
     public static final class ManyDoors extends RoomKind {
         private int next = 90;
+        private final java.util.Set<RoomDoor> asked = new java.util.HashSet<>();
+
+        @Override
+        protected boolean served() {
+            return true;
+        }
 
         @Override
         protected void built() {
@@ -227,16 +251,29 @@ public final class Quiet {
         protected boolean opens(Lodger l, RoomDoor door) {
             if (door.role == RoomDoor.Role.SHUT) {
                 door.sound(HotelSounds.DOOR_LOCKED, 0.7F, 1.0F);
-                // whoever is in there answers in a moment, and the light under the door goes out
-                if (door.glow && this.room.random.nextInt(2) == 0) {
-                    door.knock(3);
+                // where a light burns somebody is in: they put it out and knock back, or push a coin out under the door, to be left in peace
+                if (door.glow && this.asked.add(door)) {
                     door.glow = false;
+                    if (this.room.random.nextInt(100) < COIN) {
+                        this.coin(door);
+                    } else {
+                        door.knock(3);
+                        Tremble.fright(l, 8.0F);
+                    }
                     door.show();
-                    Tremble.fright(l, 8.0F);
                     return false;
                 }
             }
             return true;
+        }
+
+        private void coin(RoomDoor door) {
+            net.minecraft.util.math.Vec3d at = net.minecraft.util.math.Vec3d.ofBottomCenter(door.pos).add(door.facing.getOffsetX() * 0.62, 0.05, door.facing.getOffsetZ() * 0.62);
+            net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(this.room.world(), at.x, at.y, at.z, this.found(new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.hotel.HotelItems.TIP)),
+                door.facing.getOffsetX() * 0.12, 0.02, door.facing.getOffsetZ() * 0.12);
+            e.setPickupDelay(16);
+            this.room.world().spawnEntity(e);
+            door.sound(HotelSounds.TIPS, 0.8F, 1.1F);
         }
     }
 }

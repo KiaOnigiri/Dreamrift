@@ -286,7 +286,7 @@ def liftman():
 @mob
 def cat():
     f = Form.read(J, 'Cat')
-    fur = Stuff(('050409', '0d0b14', '171422', '231f32', '342e48', '4c4566', '6e668a'), n=11, round=0.7, contrast=1.15, grain=(2.4, 0.05), rise=0.12, shade=0.22, lift=0.02)
+    fur = Stuff(('040307', '09080d', '110f16', '19171f', '25222d', '363240', '4e495a'), n=11, round=0.7, contrast=1.15, grain=(2.4, 0.05), rise=0.12, shade=0.22, lift=0.02)
     f.lay(['chest', 'hips', 'head', 'jaw', 'right_ear', 'left_ear', 'right_fore', 'left_fore', 'right_hind', 'left_hind', 'right_paw', 'left_paw', 'tail'], fur)
     f.lay('collar$', WINE_.but(lift=0.08)); f.lay(r'collar\.1', BRASSY)
     f.paint()

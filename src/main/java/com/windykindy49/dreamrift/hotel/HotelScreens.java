@@ -28,7 +28,7 @@ import net.minecraft.util.math.Vec3d;
 /** The desk, the machine, the lift and the call for a bellhop, on the server's side of the screen. */
 public final class HotelScreens {
     /** What the Porter sells, and what the machine on a landing does, in tips. */
-    public static int BELL_PRICE = 8, PLAN_PRICE = 10, SIGN_PRICE = 3, TEA_PRICE = 1, COCOA_PRICE = 2;
+    public static int BELL_PRICE = 8, PLAN_PRICE = 10, SIGN_PRICE = 3, TEA_PRICE = 1, COCOA_PRICE = 2, SUPPER_PRICE = 3;
     /** What the lost and found asks for a thing, what the lift costs, and what it costs to have a companion called back. */
     public static int LOST_PRICE = 2, LIFT_PRICE = 1, RECALL_PRICE = 5;
 
@@ -98,7 +98,7 @@ public final class HotelScreens {
         public final List<ItemStack> lost;
         private final List<UUID> awayIds = new ArrayList<>();
         private final SimpleInventory store = new SimpleInventory(Cloakroom.MOST), bed = new SimpleInventory(3);
-        private final Property tips = Property.create(), left = Property.create();
+        private final Property tips = Property.create(), left = Property.create(), supper = Property.create();
         private final PlayerEntity player;
 
         Desk(int syncId, PlayerInventory inv, PacketByteBuf buf) {
@@ -146,6 +146,7 @@ public final class HotelScreens {
             }
             this.addProperty(this.tips);
             this.addProperty(this.left);
+            this.addProperty(this.supper);
             if (this.player instanceof ServerPlayerEntity p) {
                 HotelGuest g = HotelGuest.of(p);
                 List<ItemStack> s = g.store(), b = g.forBed();
@@ -166,6 +167,12 @@ public final class HotelScreens {
             this.tips.set(purse(p));
             Lodger l = Stay.lodger(p);
             this.left.set(l == null ? 0 : (int)Math.max(0L, l.stay.left() / 20L));
+            this.supper.set(l != null && l.supper > 0 ? 1 : 0);
+        }
+
+        /** Whether a supper has been ordered and has not come yet. */
+        public boolean supperComes() {
+            return this.supper.get() != 0;
         }
 
         public int tips() {
@@ -260,7 +267,10 @@ public final class HotelScreens {
             }
             if (id >= SOLD && id < SOLD + this.offers.size()) {
                 Offer o = this.offers.get(id - SOLD);
-                if (pay(p, o.price)) {
+                if (o.stack.isOf(HotelItems.SUPPER)) {
+                    // not over the desk: it is brought
+                    RoomService.order(p, this.landing);
+                } else if (pay(p, o.price)) {
                     hand(p, o.stack);
                 } else {
                     poor(p);
@@ -308,6 +318,9 @@ public final class HotelScreens {
         List<Offer> offers = new ArrayList<>(List.of(new Offer(new ItemStack(HotelBlocks.BELL), BELL_PRICE)));
         for (net.minecraft.item.Item plan : List.of(HotelItems.PLAN_DOORS, HotelItems.PLAN_WALLS, HotelItems.PLAN_LIGHTS, HotelItems.PLAN_FURNITURE, HotelItems.PLAN_SERVICE)) {
             offers.add(new Offer(new ItemStack(plan), PLAN_PRICE));
+        }
+        if (RoomService.serves(landing)) {
+            offers.add(new Offer(new ItemStack(HotelItems.SUPPER), SUPPER_PRICE));
         }
         List<String> away = new ArrayList<>();
         List<UUID> ids = new ArrayList<>();

@@ -626,6 +626,9 @@ public final class Hotel {
             d.pending.add(stack.writeNbt(new NbtCompound()));
         }
         g.addTips(tips[0]);
+        if (l != null) {
+            RoomService.settle(l, g);
+        }
         for (ItemStack stack : g.forBed()) {
             if (!stack.isEmpty()) {
                 d.pending.add(Found.clean(stack.copy()).writeNbt(new NbtCompound()));
@@ -753,8 +756,11 @@ public final class Hotel {
         if (hand == Hand.MAIN_HAND && l != null) {
             Room r = l.stay.roomAt(pos.toCenterPos());
             RoomDoor d = r == null ? null : r.doorAt(pos);
+            if (d == null) {
+                d = l.stay.passed(l, pos);
+            }
             if (d != null) {
-                if (held.isOf(HotelItems.SIGN) && !d.open) {
+                if (held.isOf(HotelItems.SIGN) && !d.open && !d.room.closed()) {
                     return held.useOnBlock(new net.minecraft.item.ItemUsageContext(p, hand, hit)).isAccepted() ? ActionResult.SUCCESS : ActionResult.FAIL;
                 }
                 l.stay.touch(l, d);

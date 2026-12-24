@@ -80,17 +80,15 @@ public final class QuietRooms {
         if (server.getTicks() % 10 != 3) {
             return;
         }
-        for (ServerWorld world : server.getWorlds()) {
-            if (Hotel.is(world) || world.getPlayers().isEmpty()) {
+        for (HotelSignEntity sign : HotelSignEntity.hung()) {
+            if (!(sign.getWorld() instanceof ServerWorld world) || world.getServer() != server || Hotel.is(world) || world.getPlayers().isEmpty()) {
                 continue;
             }
-            for (HotelSignEntity sign : world.getEntitiesByType(com.windykindy49.dreamrift.hotel.HotelEntities.SIGN, e -> e.isAlive())) {
-                Zone z = ZONES.computeIfAbsent(key(world, sign.door()), k -> new Zone(world, sign.door().toImmutable(), sign.tidy()));
-                z.seen = world.getTime();
-                if (z.measured == 0L || world.getTime() - z.measured >= MEASURED) {
-                    z.measured = Math.max(1L, world.getTime());
-                    measure(z, sign.side().getOpposite());
-                }
+            Zone z = ZONES.computeIfAbsent(key(world, sign.door()), k -> new Zone(world, sign.door().toImmutable(), sign.tidy()));
+            z.seen = world.getTime();
+            if (z.measured == 0L || world.getTime() - z.measured >= MEASURED) {
+                z.measured = Math.max(1L, world.getTime());
+                measure(z, sign.side().getOpposite());
             }
         }
         for (Iterator<Zone> it = ZONES.values().iterator(); it.hasNext();) {

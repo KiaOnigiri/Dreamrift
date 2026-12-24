@@ -43,8 +43,8 @@ import net.minecraft.world.World;
 
 /**
  * The hotel as the game itself draws it (-Ddreamrift.selftest=hotel): r_ its rooms, a_ the lobby and the landings, x_ what is in some of the rooms, c_ its staff one at a time, d_ what is on its doors, s_ its screens, h_ what
- * is seen with one's own eyes there, v_ what happens, w_ its things in the waking world. -Ddreamrift.gallery.only=<beginning of a name>,... takes only those, from=<n> goes on
- * from the n-th. The camera and the stage wait for one another. Never shipped.
+ * is seen with one's own eyes there, v_ what happens, w_ its things in the waking world, f_ its things in frames. -Ddreamrift.gallery.only=<beginning of a name>,... takes only
+ * those, from=<n> goes on from the n-th; only=l_ shows the lone door in a dream of one's own, and nothing else can be shown beside it. The camera and the stage wait for one another. Never shipped.
  */
 public final class DevHotelShots {
     /** What the camera is asked to take; it sets this back to null when it has. */
@@ -57,6 +57,7 @@ public final class DevHotelShots {
     private static HotelBot eye;
     private static Room room;
     private static int t = -1, at, settle, stage;
+    private static boolean lone;
 
     private DevHotelShots() {
     }
@@ -65,7 +66,7 @@ public final class DevHotelShots {
     }
 
     private static View waits;
-    private static int waited;
+    private static int waited, since;
 
     public static void init() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -102,7 +103,11 @@ public final class DevHotelShots {
             }
             at = Integer.getInteger("dreamrift.gallery.from", 0) - 1;
             Dreamrift.LOG.info("GALLERY of " + VIEWS.size() + " views");
-            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdv".indexOf(v.name.charAt(0)) >= 0);
+            lone = !VIEWS.isEmpty() && VIEWS.stream().allMatch(v -> v.name.startsWith("l_"));
+            if (!lone) {
+                VIEWS.removeIf(v -> v.name.startsWith("l_"));
+            }
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvl".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -116,6 +121,10 @@ public final class DevHotelShots {
             t = 0;
         } else if (stage == 1 && t == 30) {
             viewer.getInventory().selectedSlot = 8;
+            if (lone) {
+                com.windykindy49.dreamrift.core.DreamerState.of(viewer).rank = com.windykindy49.dreamrift.core.Dreamer.RANK_WALKER;
+                return;
+            }
             HotelTests.hold(eye, new ItemStack(HotelItems.CARD));
             viewer.getInventory().insertStack(HotelTests.vial(20));
             eye.use(HotelTests.head(eye));
@@ -123,6 +132,10 @@ public final class DevHotelShots {
             viewer.trySleep(HotelTests.head(eye));
             stage = 2;
             t = 0;
+        } else if (stage == 2 && lone && Hotel.entry(viewer.getUuid()) != null && t > 80) {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            viewer.setInvulnerable(true);
+            stage = 3;
         } else if (stage == 2 && Hotel.is(viewer.getWorld()) && eye.room() != null && t > 80) {
             viewer.changeGameMode(GameMode.SPECTATOR);
             viewer.setInvulnerable(true);
@@ -257,6 +270,14 @@ public final class DevHotelShots {
             Vec3d c = room.space().getCenter();
             look(room.world(), new Vec3d(c.x + 0.4, room.at.getY() + 2.6, room.at.getZ() + 3.2), new Vec3d(c.x, room.at.getY() - 2.0, c.z));
         });
+        for (int[] v : new int[][]{{0, 6, 2}, {38, 4, 1}, {-60, 9, 3}, {180, 5, 2}}) {
+            add("l_door_" + v[0], v[0] == 0 ? 100 : 30, () -> {
+                BlockPos d = Hotel.entry(viewer.getUuid());
+                ServerWorld w = viewer.getServerWorld();
+                double a = Math.toRadians(w.getBlockState(d).get(net.minecraft.block.DoorBlock.FACING).getOpposite().asRotation() + v[0]);
+                look(w, Vec3d.ofBottomCenter(d).add(-Math.sin(a) * v[1], 0.6 + v[2] * 0.6, Math.cos(a) * v[1]), Vec3d.ofBottomCenter(d).add(0.0, 1.1, 0.0));
+            });
+        }
         doors();
         screens();
         eyes();
@@ -407,8 +428,12 @@ public final class DevHotelShots {
             HotelGuest.of(viewer).reach(20);
             HotelScreens.openLift(viewer, 0);
         });
-        seen("s_machine", 20, () -> {
-            BlockPos p = viewer.getBlockPos().up(2);
+        seen("s_machine", 60, () -> {
+            viewer.closeHandledScreen();
+            Room there = eye.lodger().stay.anchor(10);
+            there.build(true);
+            BlockPos p = HotelTest1.find(there, HotelBlocks.VENDING);
+            Folds.to(viewer, Vec3d.ofBottomCenter(p.offset(there.world().getBlockState(p).get(com.windykindy49.dreamrift.hotel.block.Furniture.FACING))), 90.0F);
             HotelScreens.openMachine(viewer, p);
         });
         seen("s_call", 20, () -> HotelScreens.openCall(viewer));
@@ -519,37 +544,38 @@ public final class DevHotelShots {
             }
             return room.age > 64 && room.lamps.stream().filter(b -> !room.world().getBlockState(b).get(com.windykindy49.dreamrift.hotel.block.HotelLamp.LIT)).count() >= 2;
         });
-        when("v_paperer", 20, false, () -> {
-            room = HotelTests.put(eye, "bedroom_small");
-            Staff.paperer(room, false);
-        }, () -> {
-            PapererEntity e = find(HotelEntities.PAPERER);
-            if (e == null) {
-                return false;
-            }
-            Direction f = e.face();
-            Vec3d v = e.getPos().add(f.getOffsetX() * 2.1, 1.1, f.getOffsetZ() * 2.1);
-            look(room.world(), v.add(f.getOffsetZ() * 0.8, 0.0, f.getOffsetX() * 0.8), e.getPos().add(0.0, 0.9, 0.0));
-            return room.age > 80;
-        });
+        for (int k = 0; k < 3; k++) {
+            final int turn = k;
+            when("v_paperer_" + k, 6, false, () -> {
+                if (turn == 0) {
+                    viewer.changeGameMode(GameMode.SPECTATOR);
+                    room = HotelTests.put(eye, "lesson_paperer");
+                    Staff.paperer(room, false);
+                }
+                since = room.age;
+            }, () -> {
+                PapererEntity e = find(HotelEntities.PAPERER);
+                if (e == null) {
+                    return false;
+                }
+                Direction f = e.face();
+                double off = turn == 1 ? 1.4 : 2.8, aside = turn == 2 ? 2.2 : 0.3;
+                Vec3d v = e.getPos().add(f.getOffsetX() * off + f.getOffsetZ() * aside, turn == 1 ? 1.7 : 1.4, f.getOffsetZ() * off + f.getOffsetX() * aside);
+                look(room.world(), v, e.getPos().add(0.0, turn == 1 ? 1.5 : 1.0, 0.0));
+                return room.age > since + (turn == 0 ? 90 : 25);
+            });
+        }
         when("v_paperer_grabs", 10, true, () -> {
             viewer.changeGameMode(GameMode.ADVENTURE);
-            room = HotelTests.put(eye, "bedroom_small");
-            PapererEntity e = Staff.paperer(room, false);
+            PapererEntity e = find(HotelEntities.PAPERER);
             if (e != null) {
                 Direction f = e.face();
                 Vec3d v = e.getPos().add(f.getOffsetX() * 0.95, 0.0, f.getOffsetZ() * 0.95);
-                viewer.teleport(room.world(), v.x, room.at.getY() + 1.0, v.z, f.getOpposite().asRotation(), 5.0F);
+                viewer.teleport(room.world(), v.x, room.at.getY() + 1.0, v.z, f.asRotation(), 5.0F);
             }
         }, () -> eye.lodger().heldBy != null);
-        when("v_paperer_reaches", 6, false, () -> {
-        }, () -> {
-            PapererEntity e = find(HotelEntities.PAPERER);
-            if (e != null && eye.lodger().heldBy != null) {
-                back = true;
-            }
-            return true;
-        });
+        when("v_paperer_holds", 8, false, () -> back = true, () -> true);
+        when("v_paperer_after", 3, false, () -> back = false, () -> true);
         when("v_party", 6, false, () -> {
             back = false;
             viewer.changeGameMode(GameMode.SPECTATOR);
@@ -592,12 +618,6 @@ public final class DevHotelShots {
             Room.Place d = room.spot("thirteen"), c = room.spots("curio").get(0);
             look(room.world(), c.pos().toCenterPos().add(d.facing().getOffsetX() * -1.5, 0.5, 0.8), c.pos().toCenterPos().add(0.0, -0.3, 0.0));
         });
-        when("v_dream_door", 40, false, () -> {
-            // the lone door by itself, as it stands in a dream: here on the stage of the void
-            room = HotelTests.put(eye, "corridor_bend");
-            Vec3d e = Vec3d.ofBottomCenter(room.entrance());
-            look(room.world(), e.add(0.0, 1.6, 0.5), e.add(0.0, 1.5, 10.0));
-        }, () -> room.age > 60);
     }
 
     private static void sleeper(int stirs, double away, double up) {
@@ -629,6 +649,36 @@ public final class DevHotelShots {
         });
         seen("w_worn_umbrella", 20, () -> HotelTests.hold(eye, new ItemStack(HotelItems.UMBRELLA)));
         add("w_end", 5, () -> back = false);
+        List<net.minecraft.item.Item> all = new ArrayList<>();
+        for (net.minecraft.item.Item item : net.minecraft.registry.Registries.ITEM) {
+            net.minecraft.util.Identifier id = net.minecraft.registry.Registries.ITEM.getId(item);
+            if (id.getNamespace().equals("dreamrift") && id.getPath().startsWith("hotel_") && !(id.getPath().matches("hotel_(wallpaper|runner)_.*") && !id.getPath().endsWith("_red"))) {
+                all.add(item);
+            }
+        }
+        for (int from = 0, n = 0; from < all.size(); from += 28, n++) {
+            List<net.minecraft.item.Item> some = all.subList(from, Math.min(all.size(), from + 28));
+            add("f_" + n, 30, () -> {
+                ServerWorld w = viewer.getServer().getOverworld();
+                viewer.changeGameMode(GameMode.SPECTATOR);
+                w.setTimeOfDay(5000L);
+                clear(w);
+                for (int i = 0; i < 28; i++) {
+                    BlockPos p = new BlockPos(3 - i % 7, Y + 3 - i / 7, 3);
+                    set(w, p.getX(), p.getY(), p.getZ(), Blocks.LIGHT_GRAY_CONCRETE.getDefaultState());
+                    if (i < some.size()) {
+                        net.minecraft.entity.decoration.ItemFrameEntity frame = new net.minecraft.entity.decoration.ItemFrameEntity(w, p.north(), Direction.NORTH);
+                        ItemStack stack = new ItemStack(some.get(i));
+                        if (some.get(i) == HotelItems.GUEST_CARD) {
+                            stack = Things.GuestCard.of(1);
+                        }
+                        frame.setHeldItemStack(stack, false);
+                        w.spawnEntity(frame);
+                    }
+                }
+                look(w, new Vec3d(0.5, Y + 2.0, -1.9), new Vec3d(0.5, Y + 2.0, 3.0));
+            });
+        }
     }
 
     static Block b(String name) {

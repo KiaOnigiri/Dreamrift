@@ -210,6 +210,7 @@ final class NumbersTable {
         Numbers.expose("hotel.sign_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "SIGN_PRICE", "What a sign for a door costs in the machine, in tips.", 0.0, 64.0);
         Numbers.expose("hotel.tea_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "TEA_PRICE", "What a cup of tea costs in the machine, in tips.", 0.0, 64.0);
         Numbers.expose("hotel.cocoa_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "COCOA_PRICE", "What a cup of cocoa costs in the machine, in tips.", 0.0, 64.0);
+        Numbers.expose("hotel.supper_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "SUPPER_PRICE", "What a supper brought to the room costs at the desk, in tips.", 0.0, 64.0);
         Numbers.expose("hotel.lost_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "LOST_PRICE", "What it costs to have a thing back out of lost and found, in tips.", 0.0, 64.0);
         Numbers.expose("hotel.lift_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "LIFT_PRICE", "What the Liftman takes for going where he is told, in tips.", 0.0, 64.0);
         Numbers.expose("hotel.recall_price", com.windykindy49.dreamrift.hotel.HotelScreens.class, "RECALL_PRICE", "What it costs to call back a companion who has been put out, in tips.", 0.0, 64.0);
@@ -222,7 +223,11 @@ final class NumbersTable {
         Numbers.expose("hotel.tremble_fire", com.windykindy49.dreamrift.hotel.Tremble.class, "FIRE", "How much a minute by a fire.", 0.0, 6000.0);
         Numbers.expose("hotel.tremble_blanket", com.windykindy49.dreamrift.hotel.Tremble.class, "BLANKET", "And how much a minute under a blanket.", 0.0, 6000.0);
         Numbers.expose("hotel.built_per_tick", com.windykindy49.dreamrift.hotel.Works.class, "BLOCKS_PER_TICK", "How many blocks of the hotel are set or taken away in one tick, for all its guests together.", 100.0, 6000.0);
+        Numbers.expose("hotel.three_knocks", com.windykindy49.dreamrift.hotel.RoomService.class, "OTHERS", "Before how many ordered suppers of a hundred somebody else comes to the door, who knocks three times.", 0.0, 100.0);
+        Numbers.expose("hotel.supper_waits", com.windykindy49.dreamrift.hotel.RoomService.class, "WAITS", "How long it is from one knocking to the next, in ticks. After four of them nobody waits any longer.", 60.0, 1200.0);
         Numbers.expose("hotel.scares", com.windykindy49.dreamrift.hotel.room.Scares.class, "CHANCE", "In how many uneasy rooms of a hundred something small happens that one cannot explain.", 0.0, 100.0);
+        Numbers.expose("hotel.coin_under_door", com.windykindy49.dreamrift.hotel.room.Quiet.class, "COIN", "How many guests of a hundred who are in push a tip out under the door when somebody tries the handle. The others knock back.", 0.0, 100.0);
+        Numbers.expose("hotel.cat_at_two_doors", com.windykindy49.dreamrift.hotel.room.Untrue.class, "CAT", "In how many rooms of a hundred with two doors of one number the cat sits before the true one.", 0.0, 100.0);
         Numbers.expose("hotel.cart_warns", com.windykindy49.dreamrift.hotel.room.Staff.class, "CART_WARNS", "How long the luggage cart is heard before it comes, in ticks.", 80.0, 600.0);
         Numbers.expose("hotel.cart_speed", com.windykindy49.dreamrift.hotel.entity.CartEntity.class, "SPEED", "How fast it rolls, in blocks a tick.", 0.1, 1.2);
         Numbers.expose("hotel.bellhop_waits", com.windykindy49.dreamrift.hotel.entity.BellhopEntity.class, "PATIENCE", "How long the bellhop holds out his hand, in ticks.", 40.0, 6000.0);

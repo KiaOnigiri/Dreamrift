@@ -311,6 +311,23 @@ public final class Things {
         }
     }
 
+    /** A supper under a silver cover, brought to the room. After it nothing trembles. */
+    public static class Supper extends Drink {
+        public Supper(Settings settings) {
+            super(settings, 100.0F, true);
+        }
+
+        @Override
+        public UseAction getUseAction(ItemStack stack) {
+            return UseAction.EAT;
+        }
+
+        @Override
+        public SoundEvent getEatSound() {
+            return SoundEvents.ENTITY_GENERIC_EAT;
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ the three things of the room that is not there
 
     /** An umbrella out of the room that is not there. Held, it lets one down gently; but nobody runs with an open umbrella. */
@@ -343,7 +360,15 @@ public final class Things {
         }
 
         public static boolean carried(LivingEntity e) {
-            return e instanceof PlayerEntity p && p.getInventory().contains(new ItemStack(HotelItems.LIGHTER)) || e.getMainHandStack().isOf(HotelItems.LIGHTER) || e.getOffHandStack().isOf(HotelItems.LIGHTER);
+            if (e instanceof PlayerEntity p) {
+                for (int i = 0; i < p.getInventory().size(); i++) {
+                    if (p.getInventory().getStack(i).isOf(HotelItems.LIGHTER)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            return e.getMainHandStack().isOf(HotelItems.LIGHTER) || e.getOffHandStack().isOf(HotelItems.LIGHTER);
         }
 
         @Override

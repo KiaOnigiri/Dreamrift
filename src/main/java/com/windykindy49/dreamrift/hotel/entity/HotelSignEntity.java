@@ -33,9 +33,17 @@ public class HotelSignEntity extends Entity {
     private static final TrackedData<Integer> SIDE = DataTracker.registerData(HotelSignEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<BlockPos> DOOR = DataTracker.registerData(HotelSignEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
 
+    /** All the signs that hang in the worlds of this server, as far as they are loaded. */
+    private static final java.util.Set<HotelSignEntity> HUNG = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     public HotelSignEntity(EntityType<? extends HotelSignEntity> type, World world) {
         super(type, world);
         this.noClip = true;
+    }
+
+    public static java.util.List<HotelSignEntity> hung() {
+        HUNG.removeIf(Entity::isRemoved);
+        return new java.util.ArrayList<>(HUNG);
     }
 
     @Override
@@ -78,6 +86,9 @@ public class HotelSignEntity extends Entity {
         e.dataTracker.set(DOOR, door.toImmutable());
         e.settle();
         world.spawnEntity(e);
+        if (!world.isClient()) {
+            HUNG.add(e);
+        }
         world.playSound(null, door, HotelSounds.SIGN, SoundCategory.BLOCKS, 0.8F, 1.0F);
         mark(world, door, tidy ? "tidy" : "quiet");
         if (!world.isClient()) {
@@ -136,6 +147,9 @@ public class HotelSignEntity extends Entity {
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient()) {
+            if (this.age < 3) {
+                HUNG.add(this);
+            }
             if (this.age % 10 == 0 && !(this.getWorld().getBlockState(this.door()).getBlock() instanceof DoorBlock)) {
                 this.take(null);
             } else if (this.age % 5 == 0) {

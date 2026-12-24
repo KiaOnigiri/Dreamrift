@@ -87,7 +87,12 @@ public final class HotelBlockRenderers {
         corner(buf, m, x1, y1, z, u0, v0, light, overlay, 0.0F, 0.0F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    /** A number out of brass digits about a point of an upright face that looks north; each of its pixels is half of one of a block's, or less if there are many. */
+    /** Polished brass is never quite dark: a number has to be read by the light there is. */
+    private static int polished(int light) {
+        return Math.max(light & 0xFFFF, 11 << 4) | light & 0xFFFF0000;
+    }
+
+    /** A number cut into brass about a point of an upright face that looks north; each of its pixels is half of one of a block's, or less if there are many. */
     static void number(String number, float x, float y, float z, float most, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
         if (number.isEmpty()) {
             return;
@@ -102,7 +107,7 @@ public final class HotelBlockRenderers {
             }
             // the first digit is on the left of whoever looks, which is towards greater x
             float x1 = x + wide / 2.0F - i * 6 * px, x0 = x1 - 5 * px;
-            upright(buf, m.peek(), x0, y - 4 * px, x1, y + 4 * px, z, (d * 8 + 1) / 128.0F, 0.0F, (d * 8 + 6) / 128.0F, 8.0F / 32.0F, light, overlay);
+            upright(buf, m.peek(), x0, y - 4.5F * px, x1, y + 4.5F * px, z, (d * 8 + 1) / 128.0F, 10.0F / 32.0F, (d * 8 + 6) / 128.0F, 19.0F / 32.0F, light, overlay);
         }
     }
 
@@ -166,8 +171,9 @@ public final class HotelBlockRenderers {
                 m.push();
                 face(m, Direction.WEST);
                 VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PLATE));
-                upright(buf, m.peek(), 4.0F * P, 22.0F * P, 12.0F * P, 27.0F * P, -0.012F, 0.0F, 0.0F, 8.0F / 16.0F, 5.0F / 16.0F, light, overlay);
-                number(e.number, 0.5F, 24.5F * P, -0.022F, 6.4F * P, m, consumers, light, overlay);
+                int lit = polished(light);
+                upright(buf, m.peek(), 4.0F * P, 22.0F * P, 12.0F * P, 27.0F * P, -0.012F, 0.0F, 0.0F, 8.0F / 16.0F, 5.0F / 16.0F, lit, overlay);
+                number(e.number, 0.5F, 24.4F * P, -0.022F, 6.6F * P, m, consumers, lit, overlay);
                 m.pop();
             }
             m.pop();
@@ -210,7 +216,7 @@ public final class HotelBlockRenderers {
             }
             m.push();
             face(m, e.getCachedState().get(Furniture.FACING));
-            number(e.number, 0.5F, 0.5F, 15.2F * P - 0.01F, 7.4F * P, m, consumers, light, overlay);
+            number(e.number, 0.5F, 0.5F, 15.2F * P - 0.01F, 7.4F * P, m, consumers, polished(light), overlay);
             m.pop();
         }
     }

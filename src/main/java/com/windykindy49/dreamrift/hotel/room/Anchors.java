@@ -51,6 +51,8 @@ public final class Anchors {
         public static int AFFRONTED = 1200;
         protected PorterEntity porter;
         private final Map<UUID, int[]> rings = new HashMap<>();
+        /** Who has greeted him, and when: whoever leaves it at one ring is thanked for it. */
+        private final Map<UUID, Integer> greeted = new HashMap<>();
         private int shut;
 
         @Override
@@ -112,6 +114,30 @@ public final class Anchors {
             return this.porter;
         }
 
+        @Override
+        protected void tick() {
+            if (this.greeted.isEmpty() || this.room.age % 10 != 0) {
+                return;
+            }
+            for (Lodger l : this.room.here()) {
+                Integer at = this.greeted.get(l.id);
+                ServerPlayerEntity p = l.player();
+                if (at == null || this.room.stay.ticks - at < IN_A_ROW || p.currentScreenHandler != p.playerScreenHandler) {
+                    continue;
+                }
+                this.greeted.remove(l.id);
+                if (!l.thanked && this.porter() != null && p.squaredDistanceTo(this.porter()) < 64.0) {
+                    // a coin over the desk, once a night
+                    l.thanked = true;
+                    this.porter.mood(PorterEntity.HANDS, 40);
+                    this.porter.playSound(HotelSounds.PORTER_SPEAKS, 0.8F, 1.15F);
+                    this.room.give(p, this.found(new ItemStack(HotelItems.TIP)));
+                    p.playSound(HotelSounds.TIPS, SoundCategory.PLAYERS, 0.8F, 1.0F);
+                    say(p, "polite");
+                }
+            }
+        }
+
         /** Somebody has rung. Once is polite; twice he raises a finger; three times in a row is too much. */
         public void rung(Lodger l) {
             int[] r = this.rings.computeIfAbsent(l.id, k -> new int[2]);
@@ -130,6 +156,8 @@ public final class Anchors {
                 g.meet("bell");
                 this.speak(p, this.porter);
             } else if (r[0] == 2) {
+                this.greeted.remove(l.id);
+                l.thanked = true;
                 this.porter.mood(PorterEntity.WARNS, 60);
                 this.porter.playSound(HotelSounds.PORTER_SPEAKS, 1.0F, 0.75F);
                 p.closeHandledScreen();
@@ -179,6 +207,7 @@ public final class Anchors {
             }
             g.meet("lobby");
             porter.mood(PorterEntity.BOWS, 40);
+            this.greeted.put(p.getUuid(), this.room.stay.ticks);
             HotelScreens.openDesk(p, this.room.number);
         }
 
@@ -268,6 +297,7 @@ public final class Anchors {
 
         @Override
         protected void tick() {
+            super.tick();
             // each hears the tune from its beginning, from where the box stands
             Room.Place box = this.room.spot("music");
             Vec3d at = box == null ? this.room.space().getCenter() : box.pos().toCenterPos();

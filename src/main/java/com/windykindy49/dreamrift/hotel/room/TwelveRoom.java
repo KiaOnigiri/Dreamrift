@@ -54,13 +54,29 @@ public class TwelveRoom extends RoomKind {
             Entity e = EntityType.ITEM_DISPLAY.create(this.room.world());
             NbtCompound n = new NbtCompound();
             n.put("item", s.writeNbt(new NbtCompound()));
-            n.putString("item_display", "ground");
+            // it stands a hand above the table and turns its face to whoever looks
+            n.putString("item_display", "fixed");
+            n.putString("billboard", "vertical");
+            NbtCompound how = new NbtCompound();
+            how.put("translation", floats(0.0F, 0.0F, 0.0F));
+            how.put("scale", floats(0.72F, 0.72F, 0.72F));
+            how.put("left_rotation", floats(0.0F, 0.0F, 0.0F, 1.0F));
+            how.put("right_rotation", floats(0.0F, 0.0F, 0.0F, 1.0F));
+            n.put("transformation", how);
             e.readNbt(n);
-            e.refreshPositionAndAngles(p.getX() + 0.5, p.getY() + 0.28, p.getZ() + 0.5, 0.0F, 0.0F);
+            e.refreshPositionAndAngles(p.getX() + 0.5, p.getY() + 0.46, p.getZ() + 0.5, 0.0F, 0.0F);
             this.room.world().spawnEntity(e);
             this.shown.put(p, e);
             this.lies.put(p, THINGS[i]);
         }
+    }
+
+    private static net.minecraft.nbt.NbtList floats(float... all) {
+        net.minecraft.nbt.NbtList out = new net.minecraft.nbt.NbtList();
+        for (float f : all) {
+            out.add(net.minecraft.nbt.NbtFloat.of(f));
+        }
+        return out;
     }
 
     @Override

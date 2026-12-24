@@ -56,6 +56,8 @@ public final class Room {
     /** When they are to come, by the age of the room; and what has been set going. */
     public int visitAt = -1;
     public com.windykindy49.dreamrift.hotel.room.Staff.Run run;
+    /** Whoever is at the door with a supper, or is thought to be; null as long as nobody has come. */
+    RoomService service;
     /** Whether the way on is locked and the key lies here. */
     public boolean wantsKey;
     boolean ready, visited, closed;
@@ -190,6 +192,31 @@ public final class Room {
         }
     }
 
+    /** Puts up something small that is no room of its own, at once. The lamps of it are added to the list. */
+    static void lay(ServerWorld world, RoomPlan plan, Decor decor, BlockPos at, List<BlockPos> lamps) {
+        List<BlockPos> joints = new ArrayList<>();
+        for (int i = 0; i < plan.cells.length; i++) {
+            BlockState st = plan.cells[i] == 0 ? null : decor.state(plan.palette[plan.cells[i]]);
+            if (st == null || st.isAir()) {
+                continue;
+            }
+            BlockPos p = at.add(i % plan.sx, i / (plan.sx * plan.sz), i / plan.sx % plan.sz);
+            world.setBlockState(p, st, Works.FLAGS);
+            if (st.getBlock() instanceof HotelLamp) {
+                lamps.add(p);
+            }
+            if (st.getBlock() instanceof Connects) {
+                joints.add(p);
+            }
+        }
+        for (BlockPos p : joints) {
+            BlockState st = world.getBlockState(p);
+            if (st.getBlock() instanceof Connects c) {
+                world.setBlockState(p, c.connected(st, world, p), Works.FLAGS);
+            }
+        }
+    }
+
     /** Has the builders put the room up; with {@code now}, at once. */
     void build(boolean now) {
         if (this.build == null && !this.ready) {
@@ -279,6 +306,9 @@ public final class Room {
         }
         this.closed = true;
         this.kind.closed();
+        if (this.service != null) {
+            this.service.end();
+        }
         if (this.build != null && !this.ready) {
             this.build.done = true;
         }
@@ -290,6 +320,11 @@ public final class Room {
     }
 
     // ------------------------------------------------------------------------------------------------ for whoever runs it
+
+    /** Whoever has come to the door of this room with a supper; null if nobody has. */
+    public RoomService service() {
+        return this.service;
+    }
 
     public List<Lodger> here() {
         List<Lodger> out = new ArrayList<>();

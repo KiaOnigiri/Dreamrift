@@ -35,6 +35,12 @@ public final class Lodger {
     /** They sit in a wardrobe, a niche or under a blanket. */
     public boolean hidden;
     int shownTremble = -1;
+    /** From which number on a supper they have ordered may come; 0 if they have not. */
+    int supper;
+    /** Whether somebody else is to knock before it. */
+    boolean other;
+    /** The Porter has shown his appreciation tonight. */
+    public boolean thanked;
 
     /** A passage that is hidden from the eyes of the one who makes it. */
     static final class Crossing {

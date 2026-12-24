@@ -35,7 +35,7 @@ for n, en, ru in [
     tb('hotel_' + n, en, ru)
 for n, en, ru in [
         ('card', 'Visiting Card', 'Визитка'), ('booklet', 'House Rules', 'Правила проживания'), ('tip', 'Tip', 'Чаевые'), ('key', 'Room Key', 'Ключ от номера'), ('sign.quiet', '"Do Not Disturb"', '«Не беспокоить»'),
-        ('sign.tidy', '"Please Make Up the Room"', '«Уберите номер»'), ('sign', 'Door Sign', 'Табличка на дверь'), ('robe', 'Hotel Robe', 'Халат'), ('slippers', 'Hotel Slippers', 'Тапочки'), ('tea', 'Cup of Tea', 'Чашка чая'), ('cocoa', 'Cup of Cocoa', 'Чашка какао'),
+        ('sign.tidy', '"Please Make Up the Room"', '«Уберите номер»'), ('sign', 'Door Sign', 'Табличка на дверь'), ('robe', 'Hotel Robe', 'Халат'), ('slippers', 'Hotel Slippers', 'Тапочки'), ('tea', 'Cup of Tea', 'Чашка чая'), ('cocoa', 'Cup of Cocoa', 'Чашка какао'), ('supper', 'Supper in the Room', 'Ужин в номер'),
         ('umbrella', 'Forgotten Umbrella', 'Забытый зонт'), ('lighter', "Some Guest's Lighter", 'Чья-то зажигалка'), ('hairpin', 'Hairpin', 'Шпилька'), ('plan_doors', 'Drawing: Doors and Numbers', 'Чертёж: двери и номера'),
         ('plan_walls', 'Drawing: Walls and Floors', 'Чертёж: стены и полы'), ('plan_lights', 'Drawing: Light', 'Чертёж: свет'), ('plan_furniture', 'Drawing: Furniture', 'Чертёж: мебель'), ('plan_service', 'Drawing: Reception', 'Чертёж: стойка и служба'),
         ('digit', 'Brass Digits', 'Латунные цифры'), ('guest_card.1', 'Bronze Guest Card', 'Бронзовая карта гостя'), ('guest_card.2', 'Silver Guest Card', 'Серебряная карта гостя'), ('guest_card.3', 'Gold Guest Card', 'Золотая карта гостя'),
@@ -83,12 +83,14 @@ for k, en, ru in [
         ('called_back', 'The telephone in your head rings: your party has paid for you. Fall asleep by a headboard before dawn', 'В голове звонит телефон: твоя компания заплатила за тебя. Усни у изголовья до рассвета'), ('no_floor', 'The sheets on the next floor are still drying', 'На следующем этаже ещё сохнут простыни'),
         ('card_earned', 'The Porter hands you something: %s', 'Портье вручает тебе: %s'), ('card_awake', 'The card is good in dreams only', 'Карта действует только во сне'), ('card_not_yours', 'This is somebody else\'s card', 'Это чужая карта'),
         ('card_served', 'The bellhop has been to you tonight', 'Коридорный сегодня уже приходил'), ('card_empty', 'Your cloakroom is empty', 'Твоя камера хранения пуста'), ('poor', 'Too few tips', 'Не хватает чаевых'), ('snatched', 'Snatched from you: %s', 'У тебя выхватили: %s'),
-        ('in_lost', 'It will turn up in the lost and found', 'Найдётся в бюро находок'), ('few_digits', 'That takes %s digits', 'На это нужно цифр: %s'),
+        ('in_lost', 'It will turn up in the lost and found', 'Найдётся в бюро находок'), ('no_supper', 'Somebody has had your supper', 'Твой ужин кто-то съел'), ('few_digits', 'That takes %s digits', 'На это нужно цифр: %s'),
         ('radio.clear', '...clear for about %s min...', '...ясно ещё минут %s...'), ('radio.rain', '...rain for about %s min more...', '...дождь ещё минут %s...'), ('radio.storm', '...a storm for about %s min more, stay indoors...', '...гроза ещё минут %s, не выходите...')]:
     t(f'message.{M}.hotel.{k}', en, ru)
 for k, en, ru in [
         ('expected', '— Good evening. You have been expected', '— Добрый вечер. Вас ждали'), ('welcome', '— Your card. Under the pillow, if you please. And do read the rules', '— Ваша визитка. Кладите под подушку. И прочтите, будьте добры, правила'),
-        ('twice', '— Once is quite enough', '— Одного раза достаточно'), ('shut', '— The desk is closed for a minute', '— Стойка закрыта на минуту'), ('lift', '— The lift for the impatient gentleman', '— Лифт для нетерпеливых')]:
+        ('twice', '— Once is quite enough', '— Одного раза достаточно'), ('shut', '— The desk is closed for a minute', '— Стойка закрыта на минуту'), ('lift', '— The lift for the impatient gentleman', '— Лифт для нетерпеливых'),
+        ('polite', '— For your courtesy', '— За вежливость'), ('supper', '— Supper will be brought to your room. He knocks twice. Twice only', '— Ужин принесут в номер. Он стучит дважды. Только дважды'),
+        ('supper.coming', '— Your supper is on its way', '— Ваш ужин уже несут')]:
     t(f'hotel.{M}.porter.{k}', en, ru)
 for k, en, ru in [
         ('own', '— "%s", says your own voice', '— «%s», говорит твой собственный голос'), ('breath', '— Somebody breathes in the receiver, in time with you', '— В трубке кто-то дышит, в такт с тобой'),
@@ -98,7 +100,7 @@ for k, en, ru in [
         ('hotel_desk', 'Reception', 'Стойка'), ('hotel_lift', 'Which floor?', 'Какой этаж?'), ('hotel_call', 'What shall he bring?', 'Что принести?'), ('hotel_bag', "Bellhop's top suitcase", 'Верхний чемодан коридорного'),
         ('hotel_desk.out', 'Check out', 'Выписаться'), ('hotel_desk.bed', 'To the bed', 'К кровати'), ('hotel_desk.bed.tip', 'Whatever happens, it will be by your bed when you wake', 'Что бы ни случилось, это будет у кровати, когда проснёшься'),
         ('hotel_desk.store', 'Cloakroom', 'Камера хранения'), ('hotel_desk.lost', 'Lost and found', 'Бюро находок'), ('hotel_desk.back', 'Call back: %s', 'Вернуть: %s'), ('hotel_desk.tips', 'Tips: %s', 'Чаевые: %s'), ('hotel_desk.dawn', 'Till dawn: %s', 'До рассвета: %s'),
-        ('hotel_desk.sold', 'For tips', 'За чаевые'), ('hotel_desk.out.tip', 'Wake with everything you have found', 'Проснуться со всем, что нашёл'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'), ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'), ('hotel_lift.tip', 'Without a tip he goes where he likes', 'Без чаевых везёт куда захочет сам'),
+        ('hotel_desk.sold', 'For tips', 'За чаевые'), ('hotel_desk.supper', 'It is brought to one of the next rooms', 'Принесут в один из следующих номеров'), ('hotel_desk.supper.comes', 'It is on its way', 'Уже несут'), ('hotel_desk.out.tip', 'Wake with everything you have found', 'Проснуться со всем, что нашёл'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'), ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'), ('hotel_lift.tip', 'Without a tip he goes where he likes', 'Без чаевых везёт куда захочет сам'),
         ('hotel_buttons', 'You need No. %s', 'Тебе нужен № %s'), ('hotel_number', 'What number?', 'Какой номер?'), ('hotel_number.done', 'Screw on', 'Привинтить'), ('hotel_number.none', 'Without a number', 'Без номера'),
         ('hotel_rules', 'House Rules', 'Правила проживания'), ('hotel_rules.none', 'The pages are blank. They are said to fill in when a rule has been met', 'Страницы пусты. Говорят, строка проступает, когда с правилом столкнёшься'),
         ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.best', 'Farthest: No. %s', 'Дальше всего: № %s'), ('hotel_book.night', 'In one night: %s', 'За одну ночь: %s'), ('hotel_book.nights', 'Nights: %s', 'Ночей: %s'), ('hotel_book.words', 'A word from you', 'Пара слов от тебя'),
@@ -111,11 +113,12 @@ for k, en, ru in [('on', 'The hotel is open', 'Отель открыт'), ('gent
 # ---------------------------------------------------------------- "House rules": a line for each rule that has been met, in the Porter's manner
 for k, en, ru in [
         ('lobby', 'A card under the pillow is a room for the night. The deposit comes back to those who check out.', 'Визитка под подушкой означает номер на ночь. Задаток возвращается тем, кто выписался.'),
-        ('bell', 'The bell is rung once. Twice is impatience. Three times is the lift down.', 'В звонок звонят один раз. Два раза — нетерпение. Три раза — лифт вниз.'),
+        ('bell', 'The bell is rung once, and courtesy is rewarded. Twice is impatience. Three times is the lift down.', 'В звонок звонят один раз, и вежливость вознаграждается. Два раза — нетерпение. Три раза — лифт вниз.'),
         ('key', 'A locked room keeps its key inside. Kindly look in the drawers.', 'Ключ от запертого номера лежит в самом номере. Загляните в ящики.'),
         ('landing', 'What you have carried to a landing is yours by morning. What you have not is at the hotel\'s disposal.', 'Донесённое до площадки утром будет вашим. Остальным распоряжается отель.'),
         ('tremble', 'Shaking hands are cured by the fire, a blanket and tea. The management recommends all three.', 'Дрожь в руках лечат камин, плед и чай. Дирекция рекомендует всё сразу.'),
         ('bellhop', 'The bellhop holds out his hand once. A tip, and he carries. No tip, and he carries off.', 'Коридорный протягивает руку один раз. С чаевыми он несёт. Без чаевых уносит.'),
+        ('supper', 'Supper is brought by the bellhop. He knocks twice. If there are three knocks, it is not he.', 'Ужин приносит коридорный. Он стучит два раза. Если стук тройной, это не он.'),
         ('cart', 'If the lamps blink one after another, stand against the wall: the cart keeps to the middle.', 'Если лампы мигают по очереди, прижмитесь к стене: тележка держится середины.'),
         ('paperer', 'If the pattern ripples, keep to the carpet. He does not leave the wallpaper, and does not cross a tear.', 'Если рисунок на стене пошёл рябью, держитесь ковра. С обоев он не сходит, через рваное место не проходит.'),
         ('liftman', 'Name the floor and tip the Liftman. He has preferences of his own.', 'Назовите этаж и не забудьте лифтёра. У него есть собственные предпочтения.'),

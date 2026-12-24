@@ -53,6 +53,11 @@ public abstract class RoomKind {
         return true;
     }
 
+    /** Whether a supper can be brought here: the way back is where it was, and nothing else goes on that hangs on it. */
+    protected boolean served() {
+        return false;
+    }
+
     /** A place where one can sit in peace: hands stop shaking, and nothing comes in. */
     protected boolean safe() {
         return false;

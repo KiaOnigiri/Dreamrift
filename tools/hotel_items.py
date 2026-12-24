@@ -343,6 +343,36 @@ def cocoa():
         img.putpixel((x, y), (244, 240, 236, a))
     return img
 
+@it
+def supper():
+    # a silver cover on a tray, a napkin beside it; under the edge it is still hot
+    img = draw({'d': P(SILVER, ball(), lo=2, hi=7.5, line=(1, 2, 3)), 'r': P(SILVER, fade(1.0, 0.35, 1.0, 0.0), lo=3, hi=9, line=(1, 2, 3)), 'k': P(BRASS, ball(), lo=4, hi=10, line=(1, 2, 3)), 't': P(SILVER, fade(1.0, 0.45, 1.0, 0.2), lo=3, hi=8, line=(0, 1, 2)),
+                'n': P(WINE, fade(1.0, 0.5, 1.0, 0.4), lo=4, hi=8, line=(1, 2, 3))}, '''
+................
+................
+......##........
+.....#kk#.......
+.....#kk#.......
+....######......
+..##dddddd##....
+.#dddddddddd#...
+.#dddddddddd#...
+#dddddddddddd#..
+#dddddddddddd##.
+#rrrrrrrrrrrr#n#
+################
+#tttttttttttttt#
+.##############.
+................
+''')
+    # the bell of the house in the shine of the cover, a window's light, and the dark line of the table it reflects
+    dots(img, SILVER, [(4, 7, 9), (5, 7, 10), (3, 8, 9), (4, 8, 10), (3, 9, 8), (2, 9, 8), (2, 10, 7), (6, 7, 8), (5, 8, 8), (9, 9, 3), (10, 9, 3), (8, 10, 3.5), (9, 10, 2.5), (10, 10, 2.5), (11, 10, 3), (11, 9, 3.5), (10, 8, 4), (6, 6, 8), (5, 6, 8.5), (7, 6, 7)])
+    dots(img, BRASS, [(3, 13, 7), (4, 13, 7), (11, 13, 5), (12, 13, 5), (6, 3, 10)])
+    dots(img, WINE, [(14, 11, 8), (14, 12, 6), (13, 12, 7), (13, 10, 7), (12, 12, 5), (14, 10, 6)])
+    for x, y, a in ((2, 4, 90), (3, 3, 110), (2, 2, 70), (11, 4, 110), (12, 3, 90), (11, 2, 60), (12, 1, 35)):
+        img.putpixel((x, y), (244, 240, 236, a))
+    return img
+
 # ------------------------------------------------------------------------------------------------ the three things of the room that is not there
 @it
 def umbrella():

@@ -204,18 +204,22 @@ Better cards are given on higher floors. Each comes in place of the one before.'
 bch('hotel_tips', 'hotel', 'hotel_tip', 'opens when the Bellhop carries something for you', 'открывается, когда Коридорный понесёт что-нибудь за тебя', title=('Tips', 'Чаевые'), items=['hotel_tip'])
 tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitcases, and the Bellhop adds two or three of his own when he has been caught ([[hotel_bellhop]]). They cannot be taken home, but what is left of them waits at the desk for the next night.
 
+**Courtesy pays too.** Once a night the Porter gives a tip to a guest who greets him or rings once and leaves it at that. And in a corridor full of other people's doors try the handle where light shows under the door: whoever is in may push a coin out, to be left in peace. Or knock back.
+
 ## What they buy
 **The Bellhop**: 1. He carries your things to the landing and points out a hiding place.
 **The Liftman**: 1. He goes where you tell him ([[hotel_liftman]]).
 **The machine on a landing**: tea 1, cocoa 2, a sign for a door 3.
-**The desk**: a desk bell 8 ([[hotel_bell]]), any of the five drawings for the workbench 10, a thing out of lost and found 2, calling back a companion 5.''',
+**The desk**: a desk bell 8 ([[hotel_bell]]), any of the five drawings for the workbench 10, a supper brought to the room 3 ([[hotel_bellhop]]), a thing out of lost and found 2, calling back a companion 5.''',
    '''Чаевые это деньги отеля. Они лежат в ящиках, шкафах и чемоданах, и ещё две-три монеты добавляет пойманный Коридорный ([[hotel_bellhop]]). Домой их не вынести, но всё, что осталось, ждёт тебя у стойки до следующей ночи.
+
+**Вежливость тоже окупается.** Раз за ночь Портье даёт монету гостю, который поздоровался или позвонил один раз и больше не звонит. А в коридоре чужих дверей нажми на ручку там, где из-под двери виден свет: жилец может вытолкнуть монету, лишь бы ты отошёл. Или постучит в ответ.
 
 ## На что они идут
 **Коридорному**: 1. Донесёт вещи до площадки и покажет тайник.
 **Лифтёру**: 1. Поедет туда, куда сказано ([[hotel_liftman]]).
 **В автомат на площадке**: чай 1, какао 2, табличка на дверь 3.
-**У стойки**: звонок 8 ([[hotel_bell]]), любой из пяти чертежей для верстака 10, вещь из бюро находок 2, вернуть товарища 5.''')
+**У стойки**: звонок 8 ([[hotel_bell]]), любой из пяти чертежей для верстака 10, ужин в номер 3 ([[hotel_bellhop]]), вещь из бюро находок 2, вернуть товарища 5.''')
 
 bch('hotel_tremble', 'hotel', 'hotel_tea', 'opens when your hands begin to shake', 'открывается, когда у тебя задрожат руки', title=('The Tremble', 'Дрожь'), items=['hotel_tea', 'hotel_cocoa'])
 tx('''Fright gathers in the hands. The more of it there is, the more they shake: aim wanders, steps grow shorter, blows slower, colours fade, and in the end you hear your own heart. There are three degrees of it, and each takes 6 % of your speed and 10 % of the speed of your blows.
@@ -225,7 +229,8 @@ It passes by itself, but slowly. What helps, from least to most:
 **a safe place**: the lobby, a landing, a cosy room;
 **a fire** within three blocks;
 **a blanket**: sit down in an armchair that has one;
-**a cup of tea** takes off almost a third at once, **a cup of cocoa** almost half and heals a little besides.
+**a cup of tea** takes off almost a third at once, **a cup of cocoa** almost half and heals a little besides;
+**a supper** brought to the room takes off all of it ([[hotel_bellhop]]).
 
 In the hotel robe you are a quarter braver ([[hotel_robe]]).
 
@@ -237,7 +242,8 @@ How frightening the hotel is on this server can be asked by the command /dreamri
 **безопасное место**: холл, площадка, уютный номер;
 **огонь** в трёх блоках;
 **плед**: сядь в кресло, на котором он лежит;
-**чашка чая** сразу снимает почти треть, **чашка какао** почти половину и немного лечит.
+**чашка чая** сразу снимает почти треть, **чашка какао** почти половину и немного лечит;
+**ужин в номер** снимает её всю ([[hotel_bellhop]]).
 
 В халате отеля ты на четверть храбрее ([[hotel_robe]]).
 
@@ -260,7 +266,7 @@ One can stay as long as one likes. Only the night goes on.
 **Радио** говорит, сколько минут ещё будет ясно, дождь или гроза там, где лежит твоё тело.''')
 
 # ---------------------------------------------------------------- who works there
-bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'opens when you meet the Bellhop', 'открывается, когда встретишь Коридорного', title=('The Bellhop', 'Коридорный'))
+bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'opens when you meet the Bellhop', 'открывается, когда встретишь Коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
 mob('hotel_bellhop', 'Three suitcases on thin legs, a cap on top, and two eyes in the slit under the lid.', 'Три чемодана на тонких ножках, сверху шапочка, а из щели под крышкой глядят глаза.', scale=34)
 tx('''**What you hear**: pattering feet and the snap of locks, two seconds before he comes in.
 
@@ -268,14 +274,28 @@ He walks up to you, opens the upper case a little and holds out a hand. He asks 
 
 **Give him a tip** (use one on him), and he is yours until the landing: he carries nine stacks for you in his upper suitcase, which opens when you use him, and he walks up to a thing in the room worth looking into.
 
-**Give him nothing**, and he snatches something out of your pockets and runs. He runs for twenty seconds. Strike him, and he gives it back with two or three tips on top. If he gets away, the thing is in lost and found on the next landing ([[hotel_cloakroom]]).''',
+**Give him nothing**, and he snatches something out of your pockets and runs. He runs for twenty seconds. Strike him, and he gives it back with two or three tips on top. If he gets away, the thing is in lost and found on the next landing ([[hotel_cloakroom]]).
+
+## Supper in the room
+At the desk of the lobby and of a landing you can order a supper for 3 tips. The Bellhop brings it to one of the next rooms, to the door you came in by. He **knocks twice** and waits. Open to him, and he hands you the tray. If you go on without opening, he tries again in a later room, and to a landing he comes running without any knocking.
+
+The supper fills you almost to the brim, heals a little and takes the whole of the tremble off.
+
+**If there are three knocks, it is not he.** That happens before almost every second supper. Do not open and go on: the true one comes later. Whoever opens sees nobody, the lamps go out one after another, and there is no supper that time.''',
    '''**Что слышно**: топот и щелчок замков, за две секунды до того, как он войдёт.
 
 Он подходит, приоткрывает верхний чемодан и протягивает руку. Просит он **один раз** и ждёт семь секунд.
 
 **Дай чаевые** (нажми ими на него), и до площадки он твой: несёт девять стопок в верхнем чемодане, который открывается, если нажать на Коридорного, и подходит к тому в комнате, куда стоит заглянуть.
 
-**Не дашь**, и он выхватит что-нибудь из карманов и побежит. Бегает он двадцать секунд. Ударь его, и он вернёт вещь и добавит две-три монеты. Если ушёл, вещь найдётся в бюро находок на следующей площадке ([[hotel_cloakroom]]).''')
+**Не дашь**, и он выхватит что-нибудь из карманов и побежит. Бегает он двадцать секунд. Ударь его, и он вернёт вещь и добавит две-три монеты. Если ушёл, вещь найдётся в бюро находок на следующей площадке ([[hotel_cloakroom]]).
+
+## Ужин в номер
+У стойки в холле и на площадке можно заказать ужин за 3 чаевых. Коридорный принесёт его в один из следующих номеров, к той двери, через которую ты вошёл. Он **стучит два раза** и ждёт. Открой, и он отдаст поднос. Если уйти дальше, не открыв, он попробует ещё раз в другом номере, а на площадку прибежит с ужином безо всякого стука.
+
+Ужин почти полностью насыщает, немного лечит и снимает всю дрожь.
+
+**Если стук тройной, это не он.** Так бывает почти перед каждым вторым ужином. Не открывай и иди дальше: настоящий придёт позже. Кто откроет, никого не увидит, лампы погаснут одна за другой, а ужина в этот раз не будет.''')
 
 bch('hotel_cart', 'hotel', 'hotel_suitcase_small', 'opens when you hear the Luggage Cart', 'открывается, когда услышишь Багажную тележку', title=('The Luggage Cart', 'Багажная тележка'))
 mob('hotel_cart', 'A cart for luggage with a lantern in front. Nobody pushes it.', 'Тележка для багажа с фонарём впереди. Её никто не толкает.', scale=26)

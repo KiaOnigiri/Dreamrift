@@ -39,6 +39,7 @@ public final class HotelItems {
     public static final Item SLIPPERS = add("hotel_slippers", new Things.Worn(ArmorItem.Type.BOOTS, new FabricItemSettings().maxCount(1)));
     public static final Item TEA = add("hotel_tea", new Things.Drink(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(2).saturationModifier(0.4F).alwaysEdible().build()), 30.0F, false));
     public static final Item COCOA = add("hotel_cocoa", new Things.Drink(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(4).saturationModifier(0.6F).alwaysEdible().build()), 45.0F, true));
+    public static final Item SUPPER = add("hotel_supper", new Things.Supper(new FabricItemSettings().maxCount(1).food(new FoodComponent.Builder().hunger(14).saturationModifier(0.9F).alwaysEdible().build())));
     public static final Item UMBRELLA = add("hotel_umbrella", new Things.Umbrella(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
     public static final Item LIGHTER = add("hotel_lighter", new Things.Lighter(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
     public static final Item HAIRPIN = add("hotel_hairpin", new Things.Hairpin(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));

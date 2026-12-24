@@ -187,7 +187,7 @@ public final class HotelGui {
     /** The Porter has turned the book round: the cloakroom, the parcels to the bed, what he sells, and the way home. */
     public static final class DeskScreen extends Kept<HotelScreens.Desk> {
         private static final int LEFT = HotelScreens.Desk.LEFT, MID = 176, RIGHT = HotelScreens.Desk.RIGHT, FOOT = 97;
-        private Key lost;
+        private Key lost, supper;
 
         public DeskScreen(HotelScreens.Desk handler, PlayerInventory inv, Text title) {
             super(handler, inv, title);
@@ -209,10 +209,16 @@ public final class HotelGui {
                 Key k = new Key(DESK, 320, 0, 35, 20, this.x + 5 + i % 2 * 37, y + i / 2 * 21, 35, Text.literal(Integer.toString(o.price())), HotelSounds.TIPS, () -> this.press(id));
                 k.stack = o.stack();
                 k.setTooltip(Tooltip.of(o.stack().getName()));
+                if (o.stack().isOf(HotelItems.SUPPER)) {
+                    this.supper = k;
+                    this.handledScreenTick();
+                }
                 this.addDrawableChild(k);
             }
-            y += (this.handler.offers.size() + 1) / 2 * 21 + 1;
-            this.lost = new Key(DESK, 414, 0, 17, 20, this.x + 5, y, 17, Text.empty(), HotelSounds.SUITCASE_OPENS, () -> this.press(HotelScreens.LOST));
+            int goods = this.handler.offers.size();
+            // the lost and found lies beside the last of the goods, and under them are those who can be called back
+            this.lost = new Key(DESK, 414, 0, 17, 20, this.x + 5 + goods % 2 * 37, y + goods / 2 * 21, goods % 2 == 1 ? 35 : 17, Text.empty(), HotelSounds.SUITCASE_OPENS, () -> this.press(HotelScreens.LOST));
+            y += (goods + 1) / 2 * 21 + 1;
             this.lost.sign = new int[]{460, 18, 12, 9};
             this.lost.active = !this.handler.lost.isEmpty();
             this.lost.setTooltip(Tooltip.of(this.handler.lost.isEmpty() ? Text.translatable("screen.dreamrift.hotel_desk.lost")
@@ -221,7 +227,7 @@ public final class HotelGui {
             this.addDrawableChild(this.lost);
             for (int i = 0; i < Math.min(3, this.handler.away.size()); i++) {
                 final int id = HotelScreens.CALL_BACK + i;
-                Key k = new Key(DESK, 414, 0, 17, 20, this.x + 23 + i * 18, y, 17, Text.empty(), HotelSounds.PHONE_RINGS, () -> this.press(id));
+                Key k = new Key(DESK, 414, 0, 17, 20, this.x + (goods % 2 == 1 ? 5 : 23) + i * 18, y, 17, Text.empty(), HotelSounds.PHONE_RINGS, () -> this.press(id));
                 k.sign = new int[]{476, 18, 12, 9};
                 k.setTooltip(Tooltip.of(Text.translatable("screen.dreamrift.hotel_desk.priced", Text.translatable("screen.dreamrift.hotel_desk.back", this.handler.away.get(i)), HotelScreens.RECALL_PRICE)));
                 this.addDrawableChild(k);
@@ -229,6 +235,18 @@ public final class HotelGui {
             Key out = new Key(DESK, 360, 0, 50, 24, this.x + LEFT + MID + 4, this.y + this.backgroundHeight - 32, 50, Text.translatable("screen.dreamrift.hotel_desk.out"), HotelSounds.BELL, () -> this.press(HotelScreens.CHECK_OUT));
             out.setTooltip(Tooltip.of(Text.translatable("screen.dreamrift.hotel_desk.out.tip")));
             this.addDrawableChild(out);
+        }
+
+        @Override
+        protected void handledScreenTick() {
+            if (this.supper != null) {
+                boolean comes = this.handler.supperComes();
+                if (this.supper.active == comes || this.supper.getTooltip() == null) {
+                    this.supper.setTooltip(Tooltip.of(Text.translatable("item.dreamrift.hotel_supper").append(ScreenTexts.LINE_BREAK)
+                        .append(Text.translatable("screen.dreamrift.hotel_desk.supper" + (comes ? ".comes" : "")).formatted(Formatting.GRAY))));
+                }
+                this.supper.active = !comes;
+            }
         }
 
         @Override
@@ -759,9 +777,9 @@ public final class HotelGui {
                 int row = y + 20 + i * 34;
                 fit(c, this.textRenderer, Text.literal(k + 1 + ". " + e.name()), x + 2, row, 94, -1, INK, false);
                 fit(c, this.textRenderer, Text.literal(Integer.toString(e.best())).formatted(k == 0 ? Formatting.BOLD : Formatting.RESET), x + 113, row, 26, 0, k == 0 ? RED : INK, false);
-                Text under = e.words().isEmpty() ? Text.translatable("screen.dreamrift.hotel_book.night", e.night()).append(" · ").append(Text.translatable("screen.dreamrift.hotel_book.nights", e.nights()))
-                    : Text.literal("«" + e.words() + "»").setStyle(Style.EMPTY.withItalic(true));
-                List<OrderedText> lines = this.textRenderer.wrapLines(under, 126);
+                // what they have written; of those who have written nothing, how far they go
+                List<OrderedText> lines = e.words().isEmpty() ? List.of(Text.translatable("screen.dreamrift.hotel_book.night", e.night()).asOrderedText(), Text.translatable("screen.dreamrift.hotel_book.nights", e.nights()).asOrderedText())
+                    : this.textRenderer.wrapLines(Text.literal("«" + e.words() + "»").setStyle(Style.EMPTY.withItalic(true)), 126);
                 for (int j = 0; j < Math.min(2, lines.size()); j++) {
                     fit(c, this.textRenderer, lines.get(j), x + 6, row + 17 + (lines.size() > 1 ? j * 7 - 3 : 0), 0.72F, PALE);
                 }

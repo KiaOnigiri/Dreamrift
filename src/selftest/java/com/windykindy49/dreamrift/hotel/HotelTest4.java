@@ -308,8 +308,8 @@ final class HotelTest4 {
         });
         after(30, () -> check("where nothing lies to one it sleeps on", find(HotelEntities.CAT) != null && find(HotelEntities.CAT).state() == HotelCatEntity.SLEEPS));
         after(2, () -> {
-            cats = Untrue.TwoDoors.CAT;
-            Untrue.TwoDoors.CAT = 100;
+            cats = Untrue.CAT;
+            Untrue.CAT = 100;
             enter("two_doors");
         });
         inside("a room with two doors and a cat before them", () -> {
@@ -323,7 +323,7 @@ final class HotelTest4 {
             RoomDoor liar = ((Untrue.TwoDoors)room.kind).liar();
             Vec3d cat = find(HotelEntities.CAT).getPos();
             check("by the door that does not lie", cat.distanceTo(Vec3d.ofBottomCenter(room.exit.pos)) < 2.3 && cat.distanceTo(Vec3d.ofBottomCenter(room.exit.pos)) + 1.0 < cat.distanceTo(Vec3d.ofBottomCenter(liar.pos)));
-            Untrue.TwoDoors.CAT = cats;
+            Untrue.CAT = cats;
             Staff.send(room, "cart", false);
             check("when somebody is on the way it hisses", find(HotelEntities.CAT).state() == HotelCatEntity.HISSES);
         });

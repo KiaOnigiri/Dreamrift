@@ -135,8 +135,9 @@ public final class HotelModels {
                     this.head.pitch = MathHelper.lerp(k, this.head.pitch, 0.25F);
                     to(this.leftArm, k, -0.75F, 0.0F, 0.10F);
                     to(this.leftFore, k, -1.35F, 0.0F, 0.95F);
-                    this.rightTail.pitch += k * 0.35F;
-                    this.leftTail.pitch += k * 0.35F;
+                    // (his coat tails hang as before, whatever his back does)
+                    this.rightTail.pitch -= k * 0.80F;
+                    this.leftTail.pitch -= k * 0.80F;
                     // the bell gives a little ring of itself as he comes up
                     this.knob.pivotY += k * 0.7F;
                 }
@@ -289,7 +290,13 @@ public final class HotelModels {
                     this.low.pivotY -= Math.max(0.0F, MathHelper.sin(t * 0.5F)) * 0.9F;
                     lids += 0.16F;
                 }
+                case BellhopEntity.WAITS -> this.tray(1.0F, t);
                 case BellhopEntity.RUNS, BellhopEntity.SERVES -> {
+                    if (e.serving()) {
+                        this.tray(1.0F, t + 40.0F);
+                        this.top.pitch += rise(t, 5.0F, 14.0F, 6.0F) * 0.14F;
+                        break;
+                    }
                     // held high over the cap, in both hands
                     float k = soft(t / 5.0F);
                     to(this.rightArm, k, -2.95F, 0.0F, -0.10F);
@@ -315,6 +322,18 @@ public final class HotelModels {
                 }
             }
             this.lid.pitch = -Math.max(0.0F, lids);
+        }
+
+        /** Both palms under a tray, held out level; he shifts from foot to foot while he waits. */
+        private void tray(float k, float t) {
+            to(this.rightArm, k, -1.12F, -0.16F, 0.06F);
+            to(this.leftArm, k, -1.12F, 0.16F, -0.06F);
+            to(this.rightFore, k, -0.36F, 0.0F, 0.0F);
+            to(this.leftFore, k, -0.36F, 0.0F, 0.0F);
+            float shift = MathHelper.sin(t * 0.09F);
+            this.low.roll += shift * 0.03F;
+            this.rightLeg.pitch -= Math.max(0.0F, shift) * 0.12F;
+            this.leftLeg.pitch -= Math.max(0.0F, -shift) * 0.12F;
         }
 
         /** Between his hands, over the cap or before him. */

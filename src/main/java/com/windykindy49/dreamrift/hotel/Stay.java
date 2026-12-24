@@ -341,6 +341,7 @@ public final class Stay {
                 if (anybody && r.lane != null) {
                     com.windykindy49.dreamrift.hotel.room.Staff.tick(r);
                     com.windykindy49.dreamrift.hotel.room.Scares.tick(r);
+                    RoomService.tick(r);
                 }
             }
             this.doors(r);
@@ -381,7 +382,7 @@ public final class Stay {
     private final Map<UUID, Integer> astray = new HashMap<>();
 
     private void locate(Lodger l, ServerPlayerEntity p) {
-        Room r = l.room != null && !l.room.closed && l.room.contains(p.getPos()) ? l.room : this.roomAt(p.getPos());
+        Room r = l.room != null && !l.room.closed && (l.room.contains(p.getPos()) || l.room.service != null && l.room.service.contains(p.getPos())) ? l.room : this.roomAt(p.getPos());
         if (r == null) {
             // outside of everything: nobody is lost in this hotel for long
             if (this.astray.merge(l.id, 1, Integer::sum) > 10 || p.getY() < FLOOR - 60) {
@@ -503,6 +504,7 @@ public final class Stay {
             l.number = Math.max(l.number, r.number);
             if (r.number > 0) {
                 this.landed(l, p, r);
+                RoomService.late(l, r);
             }
             if (FloorPlan.exists(FloorPlan.after(r.number))) {
                 this.lane(FloorPlan.after(r.number), false);
@@ -527,10 +529,20 @@ public final class Stay {
 
     // ------------------------------------------------------------------------------------------------ doors
 
+    /** The door this guest has come by, if this is it and there is nothing behind it any more. */
+    RoomDoor passed(Lodger l, BlockPos pos) {
+        Room before = l.room == null || l.room.lane == null ? null : l.room.lane.room(l.room.order - 1);
+        RoomDoor d = before == null || !before.closed ? null : before.exit;
+        return d != null && d.hangs() && (d.pos.equals(pos) || d.pos.up().equals(pos)) ? d : null;
+    }
+
     /** Somebody has laid a hand on a door. */
     void touch(Lodger l, RoomDoor d) {
         Room r = d.room;
         ServerPlayerEntity p = l.player();
+        if (r.closed && l.room != null && l.room.service != null && l.room.service.at(d.pos) && l.room.service.touched(l)) {
+            return;
+        }
         if (d.open) {
             if (this.clear(d)) {
                 d.close();

@@ -13,6 +13,7 @@ _HD = [
     ('card_1', 'landing_20', 'hotel_guest_card', 'goal', 'A guest of standing', 'Гость с положением', 'Be given the bronze card', 'Получи бронзовую карту гостя'),
     ('served', 'card_1', 'hotel_suitcase_small', 'task', 'Room service', 'Обслуживание сна', 'Have the bellhop bring you something out of the cloakroom in another dream', 'Пусть коридорный принесёт тебе вещь из камеры хранения в другой сон'),
     ('tipped', 'root', 'hotel_tip', 'task', 'Keep the change', 'Сдачи не надо', 'Tip a bellhop', 'Дай чаевые коридорному'),
+    ('supper', 'tipped', 'hotel_supper', 'task', 'Two knocks', 'Два стука', 'Open the door to the bellhop with your supper', 'Открой дверь коридорному с ужином'),
     ('caught_bellhop', 'tipped', 'hotel_suitcase_medium', 'task', 'Lost luggage', 'Багаж нашёлся', 'Catch a bellhop who has run off with something of yours', 'Догони коридорного, который удрал с твоей вещью'),
     ('by_cart', 'number_1', 'hotel_suitcase_large', 'task', 'Mislabelled', 'Не тот ярлык', 'Be taken five numbers back by the luggage cart', 'Уедь на багажной тележке на пять номеров назад'),
     ('not_disturbed', 'by_cart', 'hotel_sign', 'task', 'Do not disturb', 'Не беспокоить', 'Turn the luggage cart back with a sign on a door', 'Разверни багажную тележку табличкой на двери'),

@@ -367,7 +367,9 @@ public final class HotelEyes {
 
     private static void arms(MinecraftClient client, DrawContext context, int w, int h, float held, float t) {
         int c = paper(client);
-        float r = 0.35F + (c >> 16 & 255) / 255.0F * 0.85F, g = 0.35F + (c >> 8 & 255) / 255.0F * 0.85F, b = 0.35F + (c & 255) / 255.0F * 0.85F;
+        float lit = net.minecraft.client.render.LightmapTextureManager.getBrightness(client.world.getDimension(), client.world.getLightLevel(client.player.getBlockPos().up()));
+        lit = MathHelper.clamp(0.42F + lit * 0.75F, 0.45F, 1.0F);
+        float r = (0.20F + (c >> 16 & 255) / 255.0F * 0.95F) * lit, g = (0.20F + (c >> 8 & 255) / 255.0F * 0.95F) * lit, b = (0.20F + (c & 255) / 255.0F * 0.95F) * lit;
         // the more is torn, the farther they slip
         float slip = Math.max(0, struggle) / 100.0F;
         float in = soft(held) * (1.0F - slip * 0.45F);

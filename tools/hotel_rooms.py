@@ -638,14 +638,23 @@ r.put(6, 2, 10, h('lift_panel', facing='west')); r.put(4, 4, 10, h('chandelier',
 r.runner(cells((3, 1, 5, 7))); r.put(4, 4, 7, h('lift_dial', facing='north')); r.plant(1, 6); r.plant(7, 7) if False else None; r.bench(8, 2, 8, 4, 'west'); r.case(7, 6, 'large', 'west'); r.case(8, 7, 'medium', 'north'); r.put(1, 1, 3, h('umbrella_stand', facing='east')); r.picture(8, 3, 'west', 4); r.picture(1, 4, 'east', 6)
 r.sconce(2, 7, 'north'); r.sconce(7, 7, 'north'); r.chandelier(4, 3); r.sconce(6, 1, 'south'); r.trims(z1=7)
 
-r = R('void_corridor', 11, 18, 26, kind='void', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, decor='void')
+r = R('void_corridor', 31, 42, 26, kind='void', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, decor='void')
+# at either end the outside of the house goes up and down and to both sides farther than one sees: storeys of paper, and doors in it at heights where nobody can stand
+for wz, near_, look, hung in ((0, 1, 'north', ((7, 5, '404'), (22, 10, '31'), (4, 21, '52'), (24, 23, '1001'), (10, 28, '88'), (19, 34, '7'))),
+                              (25, 24, 'south', ((9, 9, '99'), (25, 4, '205'), (6, 23, '1313'), (22, 21, '66'), (11, 33, '3'), (26, 29, '118')))):
+    r.fill(0, 0, wz, 30, 41, wz, PAPER)
+    for y in range(4, 41, 6):
+        r.fill(0, y - 1, wz, 30, y - 1, wz, PANEL)
+        r.fill(0, y - 2, near_, 30, y - 2, near_, h('cornice_{wood}', facing=OPP[look]))
+    for x, y, n in hung:
+        r.spot('shut', x, y, wz, look, n); r.sconce(x + (1 if x < 15 else -1), near_, OPP[look], y=y + 1)
 for z0, z1, wz in ((0, 3, 0), (22, 25, 25)):
-    r.fill(3, 8, z0, 7, 8, z1, FLOOR); r.fill(4, 7, z0 + (1 if z0 == 0 else 0), 6, 7, z1 - (0 if z0 == 0 else 1), PANEL)
-    r.fill(3, 9, wz, 7, 9, wz, PANEL); r.fill(3, 10, wz, 7, 12, wz, PAPER)
-r.way_in(5, 9); r.way_out(5, 9); r.spot('void_from', 5, 8, 4); r.spot('void_to', 5, 8, 21)
-r.runner([(5, 1), (5, 2), (5, 3), (5, 22), (5, 23), (5, 24)], y=9); r.sconce(4, 1, 'south', y=11); r.sconce(6, 1, 'south', y=11); r.sconce(4, 24, 'north', y=11); r.sconce(6, 24, 'north', y=11)
-r.put(3, 9, 3, h('plant', facing='south', half='lower')); r.put(3, 10, 3, h('plant', facing='south', half='upper')); r.put(7, 9, 22, h('umbrella_stand', facing='north'))
-for x, y, z, f, n in ((1, 11, 6, 'south', '88'), (9, 5, 8, 'south', '17'), (2, 4, 12, 'south', '41'), (9, 12, 13, 'south', '200'), (1, 8, 16, 'south', '7'), (8, 14, 18, 'south', '1313'), (9, 9, 19, 'south', '66'), (3, 13, 21, 'south', '9'), (3, 2, 5, 'south', '3')):
+    r.fill(13, 15, z0, 17, 15, z1, FLOOR); r.fill(14, 14, z0 + (1 if z0 == 0 else 0), 16, 14, z1 - (0 if z0 == 0 else 1), PANEL)
+    r.fill(13, 16, wz, 17, 16, wz, PANEL); r.fill(13, 17, wz, 17, 19, wz, PAPER)
+r.way_in(15, 16); r.way_out(15, 16); r.spot('void_from', 15, 15, 4); r.spot('void_to', 15, 15, 21)
+r.runner([(15, 1), (15, 2), (15, 3), (15, 22), (15, 23), (15, 24)], y=16); r.sconce(14, 1, 'south', y=18); r.sconce(16, 1, 'south', y=18); r.sconce(14, 24, 'north', y=18); r.sconce(16, 24, 'north', y=18)
+r.put(13, 16, 3, h('plant', facing='south', half='lower')); r.put(13, 17, 3, h('plant', facing='south', half='upper')); r.put(17, 16, 22, h('umbrella_stand', facing='north'))
+for x, y, z, f, n in ((11, 18, 6, 'south', '88'), (19, 12, 8, 'south', '17'), (12, 11, 12, 'south', '41'), (19, 19, 13, 'south', '200'), (11, 15, 16, 'south', '7'), (18, 21, 18, 'south', '1313'), (19, 16, 19, 'south', '66'), (13, 20, 21, 'south', '9'), (13, 9, 5, 'south', '3')):
     r.spot('shut', x, y, z, f, n)
 
 r = near('twelve', 15, 6, 21, 3, 3, kind='twelve', part='twelve', behind='hotel.behind.clock', numbers=(12, 12), weight=10, sky='stars')
@@ -673,6 +682,11 @@ r = R('passage_in', 5, 6, 5, kind='passage', numbers=None)
 r.fill(0, 0, 0, 4, 5, 4, h('velvet')); velvet(r, 2, 1); r.fill(2, 1, 4, 2, 2, 4, None); r.put(2, 4, 3, h('velvet')); r.spot('in', 2, 1, 0); r.spot('out', 2, 1, 4); r.spot('curtain_in', 2, 1, 2)
 r = R('passage_out', 5, 6, 5, kind='passage', numbers=None)
 r.fill(0, 0, 0, 4, 5, 4, h('velvet')); velvet(r, 2, 1); r.fill(2, 1, 0, 2, 2, 0, None); r.spot('in', 2, 1, 0); r.spot('out', 2, 1, 4); r.spot('curtain_out', 2, 1, 2)
+
+# the little place behind a door one has come by, for as long as somebody stands there with a supper: the door hangs where a next step along z would be, in the middle
+r = R('service', 5, 5, 4, kind='passage', numbers=None)
+r.fill(0, 0, 0, 4, 0, 3, '{floor}'); r.fill(0, 1, 0, 4, 3, 3, PAPER); r.fill(0, 1, 0, 4, 1, 3, PANEL); r.fill(0, 4, 0, 4, 4, 3, '{ceiling}'); r.fill(1, 1, 1, 3, 3, 3, None)
+r.fill(2, 1, 0, 2, 2, 0, None); r.curtain(2, 0); r.sconce(1, 1, 'east', y=2); r.sconce(3, 1, 'west', y=2); r.runner([(2, z) for z in range(4)], colour='red'); r.spot('in', 2, 1, 0)
 
 r = R('lobby', 27, 11, 38, kind='lobby', numbers=None, decor='lobby')
 r.shell(); r.fill(1, 1, 33, 25, 9, 36, None); r.fill(1, 1, 32, 25, 9, 36, PAPER); r.fill(1, 1, 32, 25, 1, 36, PANEL); r.fill(1, 1, 24, 9, 9, 31, PAPER); r.fill(1, 1, 24, 9, 1, 31, PANEL); r.fill(17, 1, 24, 25, 9, 31, PAPER); r.fill(17, 1, 24, 25, 1, 31, PANEL)

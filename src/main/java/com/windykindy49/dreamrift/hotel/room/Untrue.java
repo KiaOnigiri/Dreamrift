@@ -29,6 +29,9 @@ import net.minecraft.util.math.Vec3d;
 
 /** Rooms that are built on one untruth each, made of nothing but folds, doors and lamps. */
 public final class Untrue {
+    /** In how many rooms with two doors of one number, of a hundred, the cat sits before them. */
+    public static int CAT = 60;
+
     private Untrue() {
     }
 
@@ -236,8 +239,6 @@ public final class Untrue {
 
     /** Both say the same, and one lies. Light comes from under the true one. Behind the other hangs a curtain, and behind the curtain are rooms one has been through. */
     public static final class TwoDoors extends RoomKind {
-        /** In how many such rooms of a hundred the cat sits before the doors. */
-        public static int CAT = 60;
         private RoomDoor liar;
 
         @Override

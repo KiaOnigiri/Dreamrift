@@ -55,8 +55,8 @@ import net.minecraft.world.World;
  * and holds out a hand. Given a tip he carries things and shows where something is hidden; given nothing he snatches one thing and runs.
  */
 public class BellhopEntity extends HotelStaff {
-    /** What he is about: standing idle; running up to a guest; holding out a hand; carrying for a guest; pointing at a hiding place; running off with something; bowing before he goes; bringing something. */
-    public static final int IDLE = 0, COMES = 1, ASKS = 2, CARRIES = 3, POINTS = 4, RUNS = 5, BOWS = 6, SERVES = 7;
+    /** What he is about: standing idle; running up to a guest; holding out a hand; carrying for a guest; pointing at a hiding place; running off with something; bowing before he goes; bringing something; standing before a door with it. */
+    public static final int IDLE = 0, COMES = 1, ASKS = 2, CARRIES = 3, POINTS = 4, RUNS = 5, BOWS = 6, SERVES = 7, WAITS = 8;
     /** How long he waits with his hand out, and how long he runs, in ticks. */
     public static int PATIENCE = 140, RUN = 400;
     private static final TrackedData<Integer> STATE = DataTracker.registerData(BellhopEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -65,6 +65,8 @@ public class BellhopEntity extends HotelStaff {
     private UUID guest;
     private int since;
     private boolean lesson;
+    /** He stands behind a door with a supper: whoever sent him takes him away again. */
+    private boolean sent;
     private BlockPos shows;
     private Room shownIn;
     private final SimpleInventory bag = new SimpleInventory(9);
@@ -109,6 +111,11 @@ public class BellhopEntity extends HotelStaff {
         return this.dataTracker.get(HOLDS);
     }
 
+    /** Whether what he holds is a supper on a tray: that is not held up, but held out. */
+    public boolean serving() {
+        return this.holds().isOf(HotelItems.SUPPER);
+    }
+
     // ------------------------------------------------------------------------------------------------ what he is told
 
     /** Comes for a tip. At a first meeting he gives back what he took by himself. */
@@ -125,6 +132,33 @@ public class BellhopEntity extends HotelStaff {
         this.dataTracker.set(HOLDS, stack.copy());
         this.state(SERVES);
         this.playSound(HotelSounds.BELLHOP_LOCKS, 1.0F, 1.0F);
+    }
+
+    /** Stands before a door with a supper until it is opened. */
+    public void await(ServerPlayerEntity to, ItemStack stack) {
+        this.guest = to.getUuid();
+        this.sent = true;
+        this.dataTracker.set(HOLDS, stack);
+        this.state(WAITS);
+        this.playSound(HotelSounds.BELLHOP_LOCKS, 0.7F, 1.1F);
+    }
+
+    /** It is opened. */
+    public void opened(ServerPlayerEntity to) {
+        this.guest = to.getUuid();
+        this.state(SERVES);
+        this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 1.3F);
+    }
+
+    /** Whether he has given it, and has bowed. */
+    public boolean bowed() {
+        return this.state() == BOWS && this.since > 32;
+    }
+
+    /** Goes, with whatever he has brought. */
+    public void leave() {
+        this.dataTracker.set(HOLDS, ItemStack.EMPTY);
+        this.discard();
     }
 
     private ServerPlayerEntity guest() {
@@ -164,7 +198,7 @@ public class BellhopEntity extends HotelStaff {
         switch (st) {
             case COMES -> {
                 this.getLookControl().lookAt(p);
-                if (this.squaredDistanceTo(p) < 4.0) {
+                if (this.squaredDistanceTo(p) < 6.8 && this.canSee(p)) {
                     this.getNavigation().stop();
                     this.state(ASKS);
                     this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 1.2F);
@@ -227,21 +261,24 @@ public class BellhopEntity extends HotelStaff {
             }
             case BOWS -> {
                 this.getNavigation().stop();
-                if (this.since > 34) {
+                if (this.since > 34 && !this.sent) {
                     this.vanish();
                 }
             }
             case SERVES -> {
                 this.getLookControl().lookAt(p);
-                if (this.squaredDistanceTo(p) < 5.0) {
+                // (out of a doorway he holds it out from where he stands: he is too broad for it with the leaf open)
+                if (this.squaredDistanceTo(p) < (this.sent ? 30.0 : 5.0)) {
                     this.getNavigation().stop();
                     this.face(p.getPos(), 30.0F);
                     if (this.since > 20) {
-                        ItemStack stack = this.holds();
-                        this.dataTracker.set(HOLDS, ItemStack.EMPTY);
-                        this.toss(p, stack);
-                        this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
-                        this.state(BOWS);
+                        this.handOver(p);
+                    }
+                } else if (this.sent && this.since < 160) {
+                    this.getNavigation().stop();
+                    this.face(p.getPos(), 20.0F);
+                    if (this.since % 40 == 30) {
+                        this.playSound(HotelSounds.BELLHOP_LOCKS, 0.9F, 1.2F);
                     }
                 } else {
                     this.go(p.getPos(), 1.3);
@@ -250,9 +287,21 @@ public class BellhopEntity extends HotelStaff {
                     }
                 }
             }
+            case WAITS -> {
+                this.getNavigation().stop();
+                this.face(this.getPos().add(0.0, 0.0, 2.0), 180.0F);
+            }
             default -> {
             }
         }
+    }
+
+    private void handOver(ServerPlayerEntity p) {
+        ItemStack stack = this.holds();
+        this.dataTracker.set(HOLDS, ItemStack.EMPTY);
+        this.toss(p, stack);
+        this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
+        this.state(BOWS);
     }
 
     private void go(Vec3d to, double speed) {
@@ -275,7 +324,7 @@ public class BellhopEntity extends HotelStaff {
         }
     }
 
-    private void vanish() {
+    public void vanish() {
         this.puff();
         this.discard();
     }
@@ -466,7 +515,7 @@ public class BellhopEntity extends HotelStaff {
     public void remove(RemovalReason reason) {
         if (!this.getWorld().isClient() && !this.isRemoved() && reason.shouldDestroy()) {
             ItemStack held = this.holds();
-            if (!held.isEmpty()) {
+            if (!held.isEmpty() && !this.sent) {
                 if (this.state() == SERVES) {
                     this.backToStore(held);
                 } else {
@@ -534,6 +583,11 @@ public class BellhopEntity extends HotelStaff {
                     }
                 }
                 case RUNS -> this.caught(p, !this.lesson);
+                case SERVES -> {
+                    if (his) {
+                        this.handOver(p);
+                    }
+                }
                 case IDLE -> this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 1.0F);
                 default -> {
                 }
