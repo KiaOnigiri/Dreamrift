@@ -114,7 +114,7 @@ tx('''## Ways out
 After every way but the first the same morning is still before you.
 
 ## With others
-The others see you asleep and never come into your morning; everybody has their own. Of chests that are not yours only those are full in it that stand by your bed or that you have looked into, and the ore inside a hill is plain stone.
+The others see you asleep, and have mornings of their own. Of strangers' chests only those by your bed or those you have looked into are full, and the ore inside a hill is plain stone.
 
 ## If it is hard on the eyes
 The slider Distortion Effects at nought puts out the seams, the eyelids and the paling; config/dreamrift-waking.json does it one by one.''',
