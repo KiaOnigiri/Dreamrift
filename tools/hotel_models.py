@@ -265,7 +265,8 @@ for x in WOODS_:
 for n in ('basin', 'key_rack', 'guest_book', 'booklets', 'clock', 'phone', 'dollhouse', 'lift_panel', 'lift_dial', 'plate'):
     hstate(n, facings([('', n)]))
 for n in ('bath', 'piano'):
-    hstate(n, facings([('part=left', n + '_left'), ('part=right', n + '_right')]))
+    # (a thing two blocks wide is never one block nor three; the states are there all the same, and look like its left piece)
+    hstate(n, facings([(f'part={p}', n + ('_right' if p == 'right' else '_left')) for p in ('left', 'right', 'single', 'middle')]))
 hstate('tea_set', facings([('full=true', 'tea_set_full'), ('full=false', 'tea_set_empty')]))
 for n in ('small', 'medium', 'large'):
     hstate('suitcase_' + n, facings([('open=false', f'suitcase_{n}_closed'), ('open=true', f'suitcase_{n}_open')]))

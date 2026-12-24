@@ -87,7 +87,10 @@ for b in HELD:
         cond.append(_when(b, part='left'))
     if b == 'hotel_bed':
         cond.append(_when(b, part='head'))
-    w(f'{D}/{M}/loot_tables/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [pool([item(f'{M}:{b}', fn)], conditions=cond)]})
+    pools = [pool([item(f'{M}:{b}', fn)], conditions=cond)]
+    if b == 'hotel_armchair':
+        pools.append(pool([item('minecraft:red_carpet')], conditions=[{'condition': 'minecraft:survives_explosion'}, _when(b, plaid='true')]))            # and the blanket that lay on it
+    w(f'{D}/{M}/loot_tables/blocks/{b}.json', {'type': 'minecraft:block', 'pools': pools})
 PLANS = ['hotel_plan_doors', 'hotel_plan_walls', 'hotel_plan_lights', 'hotel_plan_furniture', 'hotel_plan_service']
 def _stash(name, rolls, entries):
     w(f'{D}/{M}/loot_tables/hotel/{name}.json', {'type': 'minecraft:chest', 'pools': [pool([item(i if ':' in i else f'{M}:{i}', [count(lo, hi)] if hi > 1 else None, wt) for i, lo, hi, wt in entries],

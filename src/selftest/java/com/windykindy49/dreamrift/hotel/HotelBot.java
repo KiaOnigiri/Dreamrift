@@ -415,6 +415,11 @@ public final class HotelBot {
 
     /** A cell beside a block from which it can be reached, or null. */
     public static Vec3d beside(ServerWorld w, Vec3d from, BlockPos b) {
+        for (int dx = -3; dx <= 3; dx += 6) {
+            for (int dz = -3; dz <= 3; dz += 6) {
+                w.getChunk(b.add(dx, 0, dz));
+            }
+        }
         Vec3d best = null;
         double d = 1.0E9;
         for (int dy = 0; dy >= -2; dy--) {

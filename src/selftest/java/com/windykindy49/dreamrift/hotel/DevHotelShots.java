@@ -36,7 +36,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 /**
- * The hotel as the game itself draws it (-Ddreamrift.selftest=hotel): r_ its rooms, c_ its staff one at a time, d_ what is on its doors, s_ its screens, h_ what
+ * The hotel as the game itself draws it (-Ddreamrift.selftest=hotel): r_ its rooms, a_ the lobby and the landings, x_ what is in some of the rooms, c_ its staff one at a time, d_ what is on its doors, s_ its screens, h_ what
  * is seen with one's own eyes there, w_ its things in the waking world. -Ddreamrift.gallery.only=<beginning of a name>,... takes only those, from=<n> goes on
  * from the n-th. The camera and the stage wait for one another. Never shipped.
  */
@@ -93,7 +93,7 @@ public final class DevHotelShots {
             }
             at = Integer.getInteger("dreamrift.gallery.from", 0) - 1;
             Dreamrift.LOG.info("GALLERY of " + VIEWS.size() + " views");
-            boolean dreams = VIEWS.stream().anyMatch(v -> "rshd".indexOf(v.name.charAt(0)) >= 0);
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshd".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -173,24 +173,67 @@ public final class DevHotelShots {
         // the rooms: from the way in, and from the far corner under the ceiling
         for (RoomPlan plan : RoomPlans.all()) {
             String n = plan.id.getPath();
-            boolean anchor = plan.to <= 0;
-            if (!anchor && plan.from > 20) {
+            if (plan.to <= 0 || plan.from > 20) {
                 continue;
             }
-            add("r_" + n + "_1", 60, () -> {
+            add("r_" + n + "_1", 100, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
-                room = anchor ? eye.lodger().stay.anchor(n.contains("lobby") ? 0 : 20) : HotelTests.put(eye, n);
+                room = HotelTests.put(eye, n);
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
-            add("r_" + n + "_2", 14, () -> corner(false));
-            add("r_" + n + "_3", 14, () -> corner(true));
+            add("r_" + n + "_2", 24, () -> corner(false));
+            add("r_" + n + "_3", 24, () -> corner(true));
         }
+        anchor("a_lobby", 0, 13.5, 2.7, 1.6, 13.5, 2.6, 30.0);
+        anchor("a_lobby_desk", 0, 14.4, 2.75, 16.2, 20.5, 1.9, 21.0);
+        anchor("a_lobby_fire", 0, 13.0, 2.8, 14.5, 2.0, 1.4, 9.5);
+        anchor("a_lobby_window", 0, 14.0, 2.7, 9.5, 26.0, 2.4, 10.0);
+        anchor("a_lobby_above", 0, 2.2, 8.2, 2.2, 17.0, 1.0, 22.0);
+        anchor("a_lobby_lift", 0, 8.6, 2.7, 17.5, 5.6, 2.0, 26.0);
+        for (int landing : new int[]{10, 20}) {
+            anchor("a_landing_" + landing, landing, 8.5, 2.7, 5.2, 8.5, 1.9, 20.0);
+            anchor("a_landing_" + landing + "_desk", landing, 7.2, 2.7, 18.6, 14.5, 1.8, 11.5);
+            anchor("a_landing_" + landing + "_lift", landing, 10.6, 2.7, 17.2, 1.5, 1.7, 13.0);
+        }
+        // the model of the room in the doll room, near by; and the corridor over nothing from its middle
+        add("x_dollhouse", 100, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            room = HotelTests.put(eye, "dollhouse");
+            Vec3d c = room.spot("model").pos().toCenterPos();
+            look(room.world(), c.add(1.1, 0.9, -1.3), c.add(0.0, -0.1, 0.0));
+        });
+        add("x_dollhouse_near", 20, () -> {
+            Vec3d c = room.spot("model").pos().toCenterPos();
+            look(room.world(), c.add(-0.45, 0.62, 0.75), c.add(0.0, -0.2, 0.0));
+        });
+        add("x_void", 100, () -> {
+            room = HotelTests.put(eye, "void_corridor");
+            Vec3d c = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), c.add(0.0, 1.62, 3.0), c.add(0.0, 1.8, 12.0));
+        });
+        add("x_void_down", 24, () -> {
+            Vec3d c = Vec3d.ofBottomCenter(room.entrance());
+            look(room.world(), c.add(0.0, 2.2, 6.0), c.add(0.5, -4.0, 9.0));
+        });
+        add("x_falling", 100, () -> {
+            room = HotelTests.put(eye, "falling");
+            Vec3d c = room.space().getCenter();
+            look(room.world(), new Vec3d(c.x + 0.4, room.at.getY() + 2.6, room.at.getZ() + 3.2), new Vec3d(c.x, room.at.getY() - 2.0, c.z));
+        });
         staff();
         doors();
         screens();
         eyes();
         waking();
+    }
+
+    private static void anchor(String name, int landing, double x, double y, double z, double tx, double ty, double tz) {
+        add(name, 60, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            room = eye.lodger().stay.anchor(landing);
+            look(room.world(), in(x, y, z), in(tx, ty, tz));
+        });
     }
 
     private static void corner(boolean other) {
@@ -251,10 +294,11 @@ public final class DevHotelShots {
     }
 
     private static void staff() {
-        Object[][] who = {{"porter", HotelEntities.PORTER, "", 1.0}, {"porter_bows", HotelEntities.PORTER, "MOOD=1", 1.0}, {"porter_rings", HotelEntities.PORTER, "MOOD=3", 1.0}, {"bellhop", HotelEntities.BELLHOP, "", 1.15},
-            {"bellhop_hides", HotelEntities.BELLHOP, "STATE=0", 1.15}, {"cart", HotelEntities.CART, "", 0.9}, {"liftman", HotelEntities.LIFTMAN, "", 1.0}, {"liftman_asks", HotelEntities.LIFTMAN, "ASKS=true", 1.0},
-            {"cat", HotelEntities.CAT, "STATE=2", 1.3}, {"cat_asleep", HotelEntities.CAT, "STATE=0", 1.3}, {"cat_sits", HotelEntities.CAT, "STATE=1", 1.3}, {"dancer", HotelEntities.DANCER, "LOOK=0", 1.0},
-            {"dancer_1", HotelEntities.DANCER, "LOOK=1", 1.0}, {"dancer_2", HotelEntities.DANCER, "LOOK=2", 1.0}, {"dancer_3", HotelEntities.DANCER, "LOOK=3;STATE=1", 1.0}};
+        Object[][] who = {{"porter", HotelEntities.PORTER, "", 1.0}, {"porter_bows", HotelEntities.PORTER, "MOOD=1", 1.0}, {"porter_warns", HotelEntities.PORTER, "MOOD=2", 1.0},
+            {"porter_affronted", HotelEntities.PORTER, "MOOD=3", 1.0}, {"porter_hands", HotelEntities.PORTER, "MOOD=4", 1.0}, {"bellhop", HotelEntities.BELLHOP, "STATE=0", 1.15}, {"bellhop_asks", HotelEntities.BELLHOP, "STATE=2", 1.15},
+            {"bellhop_points", HotelEntities.BELLHOP, "STATE=4", 1.15}, {"cart", HotelEntities.CART, "", 0.9}, {"liftman", HotelEntities.LIFTMAN, "", 1.0}, {"liftman_asks", HotelEntities.LIFTMAN, "ASKS=true", 1.0},
+            {"cat", HotelEntities.CAT, "STATE=2", 1.3}, {"cat_asleep", HotelEntities.CAT, "STATE=1", 1.3}, {"cat_sits", HotelEntities.CAT, "STATE=0", 1.3}, {"cat_hisses", HotelEntities.CAT, "STATE=3", 1.3},
+            {"dancer", HotelEntities.DANCER, "LOOK=0", 1.0}, {"dancer_1", HotelEntities.DANCER, "LOOK=1", 1.0}, {"dancer_2", HotelEntities.DANCER, "LOOK=2;STATE=1", 1.0}, {"dancer_3", HotelEntities.DANCER, "LOOK=3;STATE=1", 1.0}};
         for (Object[] c : who) {
             one(c[0] + "_1", (EntityType<?>)c[1], (String)c[2], 32.0, 10.0, (Double)c[3]);
             one(c[0] + "_2", (EntityType<?>)c[1], (String)c[2], 212.0, 14.0, (Double)c[3]);

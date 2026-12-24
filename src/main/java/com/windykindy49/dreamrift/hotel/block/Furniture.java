@@ -290,7 +290,7 @@ public class Furniture extends Block {
         }
     }
 
-    /** An armchair. A carpet laid over it is a blanket to sit under; shears take it off again. */
+    /** An armchair. A red carpet laid over it is a blanket to sit under; shears take it off again. */
     public static class Armchair extends Seat {
         public static final BooleanProperty PLAID = BooleanProperty.of("plaid");
 
@@ -309,7 +309,7 @@ public class Furniture extends Block {
             ItemStack held = player.getStackInHand(hand);
             boolean on = state.get(PLAID);
             if (player.getAbilities().allowModifyWorld && !com.windykindy49.dreamrift.hotel.Hotel.is(world)
-                && (!on && held.isIn(net.minecraft.registry.tag.ItemTags.WOOL_CARPETS) || on && held.isOf(net.minecraft.item.Items.SHEARS))) {
+                && (!on && held.isOf(net.minecraft.item.Items.RED_CARPET) || on && held.isOf(net.minecraft.item.Items.SHEARS))) {
                 if (!world.isClient()) {
                     world.setBlockState(pos, state.with(PLAID, !on), Block.NOTIFY_ALL);
                     world.playSound(null, pos, on ? SoundEvents.ENTITY_SHEEP_SHEAR : SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 0.8F, 1.0F);
