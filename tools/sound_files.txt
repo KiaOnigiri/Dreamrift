@@ -620,6 +620,7 @@ raft_dip1
 raft_dip2
 raft_dip3
 raft_dip4
+raft_dip5
 rag_jingle1
 rag_jingle2
 rag_jingle3

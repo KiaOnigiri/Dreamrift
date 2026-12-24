@@ -397,6 +397,28 @@ public final class Room {
             this.s.ball(136.6, 50.0, 5.0, 1.2, 1.6, 1.2, this.plush("green"));
             this.s.set(133, 54, 4, this.plush("pink"));
             this.s.drum(95.5, 42, 4.5, 48, 2.6, 2.6, this.m("bed_pane"));
+            this.s.drum(95.5, 43, 4.5, 45, 1.5, 1.5, this.m("minecraft:water[level=0]"));
+            this.s.drum(95.5, 46, 4.5, 48, 1.5, 1.5, 0);
+            this.brush(95, 43, 4, 60, 3, -1, "red", "blue");
+            this.brush(95, 43, 5, 57, -3, 1, "yellow", "red");
+        }
+
+        /** A paint brush in a jar, leaning on its rim, hair up: the handle goes from (x, y0, z) by {@code dx} and {@code dz} on its way to {@code y1}; then the tin, and the hair with what is left of the last colour. */
+        private void brush(int x, int y0, int z, int y1, int dx, int dz, String handle, String hair) {
+            int wood = this.paint(handle), fur = this.cloth("brown"), wet = this.cloth(hair), px = x, pz = z;
+            for (int y = y0; y <= y1; y++) {
+                double t = (y - y0) / (double)(y1 - y0);
+                int nx = x + (int)Math.round(dx * t), nz = z + (int)Math.round(dz * t), left = y1 - y;
+                int what = left > 4 ? wood : left == 4 ? this.metal("steel") : left > 1 ? fur : wet;
+                // where it steps aside it stays in one piece
+                this.s.box(Math.min(px, nx), y, Math.min(pz, nz), Math.max(px, nx), y, Math.max(pz, nz), what);
+                if (left > 0 && left < 4) {
+                    this.s.box(nx - 1, y, nz, nx + 1, y, nz, what);
+                    this.s.box(nx, y, nz - 1, nx, y, nz + 1, what);
+                }
+                px = nx;
+                pz = nz;
+            }
         }
 
         private void door() {

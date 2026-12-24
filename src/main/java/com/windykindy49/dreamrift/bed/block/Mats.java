@@ -88,6 +88,12 @@ public final class Mats {
             return 0;
         }
 
+        /** Glass casts no shade into the corner it stands in. */
+        @Override
+        public float getAmbientOcclusionLightLevel(BlockState state, BlockView world, BlockPos pos) {
+            return 1.0F;
+        }
+
         @Override
         public boolean isSideInvisible(BlockState state, BlockState from, Direction direction) {
             return from.isOf(this) || super.isSideInvisible(state, from, direction);

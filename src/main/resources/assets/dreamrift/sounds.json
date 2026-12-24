@@ -2067,7 +2067,8 @@
       "dreamrift:raft_dip1",
       "dreamrift:raft_dip2",
       "dreamrift:raft_dip3",
-      "dreamrift:raft_dip4"
+      "dreamrift:raft_dip4",
+      "dreamrift:raft_dip5"
     ]
   },
   "entity.nightmare.step": {
