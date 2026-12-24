@@ -56,7 +56,9 @@ final class HotelTest3 {
                     }
                 }
                 for (Stash s : r.stashes.values()) {
-                    if (HotelBot.beside(r.world(), vera.p.getPos(), s.pos) == null && !r.plan.kind.equals("falling")) {
+                    // (what stands behind the wall of the twelfth is come to through a door that is not there yet: see the first sitting)
+                    boolean behind = r.plan.kind.equals("twelve") && s.pos.getX() > r.spot("thirteen").pos().getX();
+                    if (!behind && HotelBot.beside(r.world(), vera.p.getPos(), s.pos) == null && !r.plan.kind.equals("falling")) {
                         bad.add("nobody can come to " + r.world().getBlockState(s.pos).getBlock().getTranslationKey() + " at " + s.pos.subtract(r.at));
                     }
                 }

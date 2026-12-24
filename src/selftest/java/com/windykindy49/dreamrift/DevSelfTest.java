@@ -165,6 +165,11 @@ public final class DevSelfTest {
         STEPS.add(new Step(cursor, run));
     }
 
+    /** Whether a name belongs to one of the great side chapters, which count what is theirs in sittings of their own. */
+    static boolean chapter(String path) {
+        return path.startsWith("hotel_") || path.startsWith("hotel/");
+    }
+
     public static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
@@ -417,13 +422,13 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 135);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 79);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift")).count() == 35);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !chapter(i.getPath())).count() == 135);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !chapter(i.getPath())).count() == 79);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !chapter(i.getPath())).count() == 35);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
-                long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/")).count();
+                long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().equals("deeds/root")));
                 check("the deeds are a tab of their own: a root and thirty-nine deeds under it, each with a face", count == 40 && shown);
