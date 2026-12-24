@@ -678,15 +678,16 @@ public final class DevWakingShots {
         server("it wakes", 60, p -> run[0].wake(p.getServer()));
         shot("eater_whole", 2);
         server("half its life", 14, p -> run[0].eater().setHealth(run[0].eater().getMaxHealth() * 0.49F));
-        for (int k = 0; k < 5; k++) {
+        // he comes out on the far side of it, and round it
+        for (int k = 0; k < 8; k++) {
             step("looks at him", c -> {
                 List<WakingDoubleEntity> out = Hindrance.out(run[0]);
-                say("out: " + out.size());
+                say("out: " + out.size() + (out.isEmpty() ? "" : ", " + out.get(0).distanceTo(c.player) + " blocks from one, " + out.get(0).distanceTo(run[0].eater()) + " from the Eater"));
                 if (!out.isEmpty()) {
                     c.player.setYaw(Way.yaw(c.player.getEyePos(), out.get(0).getEyePos()));
                     c.player.setPitch(Way.pitch(c.player.getEyePos(), out.get(0).getEyePos()));
                 }
-            }, null, 0, 3 + k * 4, "eater_he_steps_out_" + k);
+            }, null, 0, 11, "eater_he_steps_out_" + k);
         }
         server("over", 5, p -> {
             com.windykindy49.dreamrift.plane.NestRun.still = false;

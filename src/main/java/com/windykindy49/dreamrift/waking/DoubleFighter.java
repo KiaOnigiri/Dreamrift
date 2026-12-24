@@ -202,7 +202,7 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
             return;
         }
         if (far > reach * 0.8) {
-            this.step(self, world, to.multiply(1.0 / Math.max(0.001, far)), this.guard > 0 ? PACE * 0.5 : PACE);
+            this.step(self, world, this.round(self, at, to.multiply(1.0 / Math.max(0.001, far))), this.guard > 0 ? PACE * 0.5 : PACE);
         } else {
             // near enough: to and fro, as one does
             if (--this.sideFor <= 0) {
@@ -246,6 +246,21 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
 
     private static void still(WakingDoubleEntity self) {
         self.setVelocity(self.getVelocity().multiply(0.4, 1.0, 0.4));
+    }
+
+    /** The Eater stands on that floor as well, and nobody goes through it: whoever it is between goes round it, on the side he is on already. */
+    private Vec3d round(WakingDoubleEntity self, LivingEntity to, Vec3d way) {
+        LivingEntity eater = this.run.eater();
+        if (eater == null || eater == to || !eater.isAlive()) {
+            return way;
+        }
+        Vec3d off = self.getPos().subtract(eater.getPos()).multiply(1.0, 0.0, 1.0);
+        double far = off.length(), room = eater.getWidth() * 0.5 + 1.0;
+        if (far > room + 0.8 || far < 0.01 || way.dotProduct(off) >= 0.0) {
+            return way;
+        }
+        Vec3d away = off.multiply(1.0 / far), along = new Vec3d(-away.z, 0.0, away.x);
+        return along.multiply(along.dotProduct(way) < 0.0 ? -1.0 : 1.0).add(away.multiply(MathHelper.clamp(room - far, -0.3, 0.6))).normalize();
     }
 
     /** One step that way, or as near to it as there is floor. Over a hole of one block he leaps. */
