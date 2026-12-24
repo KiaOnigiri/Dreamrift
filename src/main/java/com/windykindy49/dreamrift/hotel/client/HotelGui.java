@@ -323,16 +323,17 @@ public final class HotelGui {
             fit(c, this.textRenderer, this.title, this.backgroundWidth / 2.0F, 7, 150, 0, GILT, true);
             for (int i = 0; i < this.handler.offers.size(); i++) {
                 Text name = this.handler.offers.get(i).stack().getName();
-                List<OrderedText> lines = this.textRenderer.wrapLines(name, 62);
+                List<OrderedText> lines = this.textRenderer.wrapLines(name, 72);
                 if (this.textRenderer.getWidth(name) <= 56 || lines.size() != 2) {
                     fit(c, this.textRenderer, name, 12 + i * 52 + 24, 99, 50, 0, GILT, true);
                     continue;
                 }
                 // a long name goes on two rows and not smaller than one can read
                 for (int j = 0; j < 2; j++) {
+                    float k = Math.min(0.8F, 51.0F / this.textRenderer.getWidth(lines.get(j)));
                     c.getMatrices().push();
-                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * 0.4F, 97.5F + j * 7.5F, 0.0F);
-                    c.getMatrices().scale(0.8F, 0.8F, 1.0F);
+                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * k * 0.5F, 97.5F + j * 7.5F, 0.0F);
+                    c.getMatrices().scale(k, k, 1.0F);
                     c.drawText(this.textRenderer, lines.get(j), 0, 0, GILT, true);
                     c.getMatrices().pop();
                 }

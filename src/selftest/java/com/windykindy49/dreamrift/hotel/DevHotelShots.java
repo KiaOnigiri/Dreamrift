@@ -544,13 +544,25 @@ public final class DevHotelShots {
                 look(room.world(), e.getPos().add(f.multiply(2.6)).add(0.7, 1.75, 0.0), e.getPos().add(0.0, 1.45, 0.0));
             }
         });
-        add("h_sleeper_face", 80, () -> {
+        when("h_sleeper_face", 20, false, () -> {
             viewer.changeGameMode(GameMode.SPECTATOR);
             room = HotelTests.put(eye, "asleep");
+        }, () -> {
             for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
                 // from over the blanket, towards the pillow
                 Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
-                look(room.world(), e.getPos().add(f.multiply(1.1)).add(0.35, 1.15, 0.0), e.getPos().add(f.multiply(-0.75)).add(0.0, 0.25, 0.0));
+                look(room.world(), e.getPos().add(f.multiply(-0.45)).add(0.30, 1.45, 0.0), e.getPos().add(f.multiply(0.62)).add(0.0, 0.25, 0.0));
+                return true;
+            }
+            return false;
+        });
+        add("h_sleeper_side", 20, () -> sleeper(0, 1.5, 1.1));
+        add("h_sleeper_wakes", 20, () -> {
+            for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
+                Hotel.onLucidMoment(viewer);
+                e.setStirs(2);
+                Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
+                look(room.world(), e.getPos().add(f.multiply(-1.5)).add(f.rotateY(1.3F).multiply(1.0)).add(0.0, 1.1, 0.0), e.getPos().add(f.multiply(0.55)).add(0.0, 0.3, 0.0));
             }
         });
         for (int k = 0; k < 2; k++) {
@@ -713,6 +725,13 @@ public final class DevHotelShots {
             Vec3d v = d.floor().add(d.facing().getOffsetX() * -2.0, 0.0, 1.6);
             viewer.teleport(room.world(), v.x, v.y, v.z, d.facing().asRotation() + 35.0F * (d.facing() == Direction.EAST ? 1 : -1), 5.0F);
         }, () -> room.kind instanceof TwelveRoom k && k.open());
+        add("v_thirteenth_seen", 30, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            Room.Place d = room.spot("thirteen");
+            Vec3d c = d.floor().add(0.0, 1.1, 0.0);
+            Dreamrift.LOG.info("GALLERY note: the thirteenth door at " + d.pos().toShortString() + " facing " + d.facing() + ": " + room.world().getBlockState(d.pos()) + ", hangs " + room.doorAt(d.pos()));
+            look(room.world(), c.add(d.facing().getOffsetX() * -3.3, 0.6, 2.2), c);
+        });
         add("v_thirteenth_inside", 40, () -> {
             viewer.changeGameMode(GameMode.SPECTATOR);
             Room.Place d = room.spot("thirteen"), c = room.spots("curio").get(1);
@@ -725,6 +744,8 @@ public final class DevHotelShots {
     }
 
     private static void sleeper(int stirs, double away, double up) {
+        // (held still, for the room not to lull it again)
+        Hotel.onLucidMoment(viewer);
         for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
             e.setStirs(stirs);
             Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
@@ -735,7 +756,7 @@ public final class DevHotelShots {
     // ------------------------------------------------------------------------------------------------ in the waking world
 
     private static void waking() {
-        add("w_corridor", 40, () -> {
+        add("w_built", 40, () -> {
             ServerWorld w = viewer.getServer().getOverworld();
             viewer.changeGameMode(GameMode.SPECTATOR);
             w.setTimeOfDay(18000L);
@@ -743,6 +764,15 @@ public final class DevHotelShots {
             corridor(w, 0, Y, -6);
             look(w, new Vec3d(0.5, Y + 1.75, -5.2), new Vec3d(0.4, Y + 1.3, 6.0));
         });
+        add("w_corridor", 40, () -> {
+            // (built in the same moment as it was first shown: the light of it has to be told once more)
+            for (int cx = -1; cx <= 0; cx++) {
+                for (int cz = -1; cz <= 0; cz++) {
+                    viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket(new net.minecraft.util.math.ChunkPos(cx, cz), viewer.getServerWorld().getChunkManager().getLightingProvider(), null, null));
+                }
+            }
+        });
+        add("w_doors", 16, () -> look(viewer.getServer().getOverworld(), new Vec3d(1.2, Y + 1.7, -1.6), new Vec3d(-1.6, Y + 1.0, 0.9)));
         seen("w_worn", 30, () -> {
             viewer.changeGameMode(GameMode.ADVENTURE);
             viewer.equipStack(EquipmentSlot.CHEST, new ItemStack(HotelItems.ROBE));
@@ -768,7 +798,7 @@ public final class DevHotelShots {
                 w.setTimeOfDay(5000L);
                 clear(w);
                 for (int i = 0; i < 28; i++) {
-                    BlockPos p = new BlockPos(3 - i % 7, Y + 3 - i / 7, 3);
+                    BlockPos p = new BlockPos(3 - i % 7, Y + 3 - i / 7, -17);
                     set(w, p.getX(), p.getY(), p.getZ(), Blocks.LIGHT_GRAY_CONCRETE.getDefaultState());
                     if (i < some.size()) {
                         net.minecraft.entity.decoration.ItemFrameEntity frame = new net.minecraft.entity.decoration.ItemFrameEntity(w, p.north(), Direction.NORTH);
@@ -780,7 +810,7 @@ public final class DevHotelShots {
                         w.spawnEntity(frame);
                     }
                 }
-                look(w, new Vec3d(0.5, Y + 2.0, -1.9), new Vec3d(0.5, Y + 2.0, 3.0));
+                look(w, new Vec3d(0.5, Y + 2.0, -21.9), new Vec3d(0.5, Y + 2.0, -17.0));
             });
         }
     }
@@ -804,7 +834,7 @@ public final class DevHotelShots {
         for (int z = z0 + 2; z < 7; z += 4) {
             for (Direction d : new Direction[]{Direction.EAST, Direction.WEST}) {
                 int x = d == Direction.EAST ? x0 - 2 : x0 + 2;
-                BlockState door = b("door_mahogany").getDefaultState().with(net.minecraft.block.DoorBlock.FACING, d);
+                BlockState door = b("door_mahogany").getDefaultState().with(net.minecraft.block.DoorBlock.FACING, d.getOpposite());
                 set(w, x, y, z, door);
                 set(w, x, y + 1, z, upper(door));
                 if (w.getBlockEntity(new BlockPos(x, y, z)) instanceof HotelDoorBlock.Entity e) {

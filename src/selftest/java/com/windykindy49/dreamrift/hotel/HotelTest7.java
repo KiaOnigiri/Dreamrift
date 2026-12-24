@@ -40,7 +40,8 @@ final class HotelTest7 {
     private static boolean listening, eared;
     /** What the ears have noted: houses that were opened, guests in the hotel's world, words of the hotel to a player's game. */
     private static int opened, inside, stood, early, late, near, ground;
-    private static double dearest;
+    private static double spent;
+    private static int ticks;
     private static final TreeSet<String> TOLD = new TreeSet<>();
 
     private HotelTest7() {
@@ -108,14 +109,16 @@ final class HotelTest7 {
                 b.heard.clear();
             }
             ground = HotelTests.hotel().getChunkManager().getLoadedChunkCount();
-            opened = inside = stood = early = late = near = 0;
+            opened = inside = stood = early = late = near = ticks = 0;
+            spent = 0.0;
             if (!eared) {
                 eared = true;
                 ServerTickEvents.END_SERVER_TICK.register(s -> {
                     if (listening) {
                         opened += Stay.all().size();
                         inside += HotelTests.hotel().getPlayers().size();
-                        dearest = Math.max(dearest, Hotel.cost());
+                        spent += Hotel.cost(s);
+                        ticks++;
                     }
                 });
             }
@@ -157,7 +160,7 @@ final class HotelTest7 {
             check("nor did it say a word to anybody's game: " + TOLD, TOLD.isEmpty());
             check("it stands empty: no ground is held for it, nothing is built, nothing is to be cleared",
                 HotelTests.hotel().getChunkManager().getLoadedChunkCount() <= ground && Works.waiting() == 0 && HotelState.of(server).dirty.isEmpty());
-            check(String.format(java.util.Locale.ROOT, "and costs nothing (%.4f ms a tick at the most)", dearest), dearest < 0.1);
+            check(String.format(java.util.Locale.ROOT, "and costs nothing (%.4f ms a tick, over %d of them)", spent / Math.max(1, ticks), ticks), spent / Math.max(1, ticks) < 0.05);
 
             check("whoever has not been out on the plane never sees a door", early == 0);
             check("nor hears of it: no page, no deed, no recipe, nothing in the pockets, nothing in the record", pages(newt).isEmpty() && deeds(newt) == 0 && recipes(newt) == 0 && things(newt).isEmpty()

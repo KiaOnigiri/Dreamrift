@@ -319,7 +319,7 @@ public final class HotelRenderers {
                 // it has sat up from the neck, and looks at whoever is there
                 net.minecraft.entity.player.PlayerEntity who = MinecraftClient.getInstance().player;
                 float to = who == null ? 0.0F : MathHelper.wrapDegrees((float)(MathHelper.atan2(who.getZ() - e.getZ(), who.getX() - e.getX()) * 180.0 / Math.PI) - 90.0F - e.getYaw() - 180.0F);
-                model.head.setAngles(0.62F, 0.0F, MathHelper.clamp(-to, -70.0F, 70.0F) * 0.017453292F);
+                model.head.setAngles(0.62F, 0.0F, MathHelper.clamp(to, -70.0F, 70.0F) * 0.017453292F);
             } else {
                 model.head.setAngles(0.10F + breath * 0.015F, 0.30F + toss * 0.45F, 0.04F);
             }
@@ -331,8 +331,10 @@ public final class HotelRenderers {
             m.push();
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - e.getYaw()));
             m.push();
-            m.translate(0.0F, 0.19F + breath * 0.006F, 1.42F);
-            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
+            m.translate(0.0F, 0.16F + breath * 0.006F, 1.42F);
+            // on the back, the face up
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
             m.scale(-0.9375F, -0.9375F, 0.9375F);
             m.translate(0.0F, -1.501F, 0.0F);
             Identifier skin = this.getTexture(e);

@@ -23,17 +23,17 @@ The door comes back every night until the Porter has given you his card. From th
 
 bch('hotel_card', 'hotel', 'hotel_card', 'opens when the Porter hands you his card', 'открывается, когда Портье вручит тебе визитку', title=('A Card under the Pillow', 'Визитка под подушкой'), items=['hotel_card'])
 tx('''## Checking in
-Use the card on a bed that has a dreamer's headboard. It goes under the pillow, and 8 dreams are taken out of the vials you carry: that is the deposit. The next sleep in this bed begins in the lobby of the hotel. In the morning the card lies by the bed again.
+Use the card on a bed that has a dreamer's headboard. It goes under the pillow, and 8 dreams are taken out of your vials: that is the deposit. The next sleep in this bed begins in the lobby of the hotel. In the morning the card lies by the bed again.
 
 If you have changed your mind, crouch and use the bed with an empty hand: the card and the deposit come back.
 
 Without the card under the pillow every sleep is as it always was.
 
 ## How long a night lasts
-The hotel wakes its guests a little before dawn. A minute before that a clock strikes. A sleep that began by day lasts 8 minutes.
+The hotel wakes its guests a little before dawn; a minute earlier a clock strikes. A sleep begun by day lasts 8 minutes.
 
 ## Together
-Up to four guests share one stay if their beds stand within 8 blocks of one another. Each needs a card; whoever falls asleep later comes to the same lobby.
+Up to four guests with cards share one stay if their beds stand within 8 blocks of one another. Whoever falls asleep later comes to the same lobby.
 
 ## If the card is lost
 A guest who has no card for a day finds a new one in a pocket.''',
@@ -104,16 +104,16 @@ Drawers, wardrobes and suitcases may hold tips, dreams, brass digits, a robe, a 
 
 **Дверь, которая нарушает счёт, врёт.** За ней ты окажешься на три номера назад.
 
-После номера 12 идёт номер 14. Персонал скажет, что так было всегда.
+После номера 12 идёт 14. Персонал скажет, что так было всегда.
 
 ## Сначала послушай
 Подойди к закрытой двери, и услышишь, что за ней: вода, храп, шкатулка, шаги, лифт или ничего. Это всегда правда.
 
 ## Заперто
-Если ручка не поддаётся, номер заперт, и ключ от него лежит в этой же комнате: в ящике, шкафу, чемодане или на крючке. Ищи во всём, что открывается. Ключ подходит только к своему номеру.
+Если номер заперт, ключ лежит в этой же комнате: в ящике, шкафу, чемодане или на крючке. Он подходит только к своему номеру.
 
 ## Что находят
-В ящиках, шкафах и чемоданах лежат чаевые, грёзы, латунные цифры, халат, чертёж для верстака ([[hotel_plan_walls]]) или ничего. Найденное вернётся с тобой, только если уйти как следует ([[hotel_out]]).''')
+В ящиках, шкафах и чемоданах лежат чаевые, грёзы, цифры, халат, [[hotel_plan_walls|чертежи]] или ничего. Найденное вернётся с тобой, если [[hotel_out|выписаться]].''')
 
 bch('hotel_landing', 'hotel', 'hotel_vending', 'opens on the landing after No. 10', 'открывается на площадке после номера 10', title=('The Landing', 'Площадка'))
 tx('''After every tenth number there is a landing: a desk with the Porter behind it, a lift, a bench and a drinks machine. Nobody comes after you here.
@@ -210,7 +210,7 @@ tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitca
 **The Bellhop**: 1. He carries your things to the landing and points out a hiding place.
 **The Liftman**: 1. He goes where you tell him ([[hotel_liftman]]).
 **The machine on a landing**: tea 1, cocoa 2, a sign for a door 3.
-**The desk**: a desk bell 8 ([[hotel_bell]]), any of the five drawings for the workbench 10, a supper brought to the room 3 ([[hotel_bellhop]]), a thing out of lost and found 2, calling back a companion 5.''',
+**The desk**: a desk bell 8 ([[hotel_bell]]), any drawing for the workbench 10, a supper brought to the room 3 ([[hotel_bellhop]]), a thing out of lost and found 2, calling back a companion 5.''',
    '''Чаевые это деньги отеля. Они лежат в ящиках, шкафах и чемоданах, и ещё две-три монеты добавляет пойманный Коридорный ([[hotel_bellhop]]). Домой их не вынести, но всё, что осталось, ждёт тебя у стойки до следующей ночи.
 
 **Вежливость тоже окупается.** Раз за ночь Портье даёт монету гостю, который поздоровался или позвонил один раз и больше не звонит. А в коридоре чужих дверей нажми на ручку там, где из-под двери виден свет: жилец может вытолкнуть монету, лишь бы ты отошёл. Или постучит в ответ.
@@ -222,20 +222,20 @@ tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitca
 **У стойки**: звонок 8 ([[hotel_bell]]), любой из пяти чертежей для верстака 10, ужин в номер 3 ([[hotel_bellhop]]), вещь из бюро находок 2, вернуть товарища 5.''')
 
 bch('hotel_tremble', 'hotel', 'hotel_tea', 'opens when your hands begin to shake', 'открывается, когда у тебя задрожат руки', title=('The Tremble', 'Дрожь'), items=['hotel_tea', 'hotel_cocoa'])
-tx('''Fright gathers in the hands. The more of it there is, the more they shake: aim wanders, steps grow shorter, blows slower, colours fade, and in the end you hear your own heart. There are three degrees of it, and each takes 6 % of your speed and 10 % of the speed of your blows.
+tx('''Fright gathers in the hands. The more of it there is, the more they shake: aim wanders, steps grow shorter, blows slower, colours fade, and in the end you hear your own heart. There are three degrees of it, and each takes 6 %% of your speed and 10 %% of the speed of your blows.
 
 It passes by itself, but slowly. What helps, from least to most:
-**quiet**: wait where nothing happens;
+**quiet**, where nothing happens;
 **a safe place**: the lobby, a landing, a cosy room;
 **a fire** within three blocks;
 **a blanket**: sit down in an armchair that has one;
 **a cup of tea** takes off almost a third at once, **a cup of cocoa** almost half and heals a little besides;
 **a supper** brought to the room takes off all of it ([[hotel_bellhop]]).
 
-In the hotel robe you are a quarter braver ([[hotel_robe]]).
+In the [[hotel_robe|hotel robe]] you are a quarter braver.
 
-How frightening the hotel is on this server can be asked by the command /dreamrift hotel; it can be set to "gentle" or closed altogether. Whether the picture shakes is up to you: the hands in the hotel obey the game's own setting for distortion effects.''',
-   '''Страх копится в руках. Чем его больше, тем сильнее они дрожат: прицел гуляет, шаг короче, удары реже, цвета блекнут, а под конец слышно собственное сердце. У дрожи три ступени, каждая отнимает 6 % скорости и 10 % скорости ударов.
+How frightening the hotel is on this server the command /dreamrift hotel will tell; it can be made gentler or closed. How much the hands shake on the screen is set by the game's own slider for distortion effects.''',
+   '''Страх копится в руках. Чем его больше, тем сильнее они дрожат: прицел гуляет, шаг короче, удары реже, цвета блекнут, а под конец слышно собственное сердце. У дрожи три ступени, каждая отнимает 6 %% скорости и 10 %% скорости ударов.
 
 Она проходит сама, но медленно. Что помогает, от слабого к сильному:
 **тишина**: постой там, где ничего не происходит;
@@ -247,7 +247,7 @@ How frightening the hotel is on this server can be asked by the command /dreamri
 
 В халате отеля ты на четверть храбрее ([[hotel_robe]]).
 
-Насколько отель страшен на этом сервере, скажет команда /dreamrift hotel; его можно сделать мягче или закрыть совсем. А дрожат ли руки на экране, решаешь ты: в отеле они слушаются настройки искажений самой игры.''')
+Насколько отель страшен на этом сервере, скажет команда /dreamrift hotel; его можно сделать мягче или закрыть совсем. А дрожат ли руки на экране, решает настройка искажений в самой игре.''')
 
 bch('hotel_cozy', 'hotel', 'hotel_armchair', 'opens in a cosy room of the hotel', 'открывается в уютном номере отеля', title=('Cosy Rooms', 'Уютные номера'))
 tx('''Among the ten numbers of every floor there is one where nothing will happen. There is a fire, armchairs, tea that does not run out, a wireless that whispers the weather of the waking world, and a cat asleep ([[hotel_cat]]).
@@ -257,13 +257,13 @@ One can stay as long as one likes. Only the night goes on.
 **Tea** from the service on a table steadies the hands and feeds a little; in such a room it is filled again after half a minute.
 **An armchair with a blanket** calms sooner than anything else.
 **The wireless** tells how many minutes of clear sky, rain or storm are left out there, where your body lies.''',
-   '''Среди десяти номеров каждого этажа есть один, где ничего не случится. Там огонь, кресла, чай, который не кончается, радио, шёпотом передающее погоду наяву, и спящий кот ([[hotel_cat]]).
+   '''На каждом этаже есть один номер, где ничего не случится. Там огонь, кресла, чай, который не кончается, радио, которое шепчет, и спящий [[hotel_cat|кот]].
 
 Сидеть можно сколько хочешь. Только ночь идёт.
 
-**Чай** из сервиза на столике унимает дрожь и немного кормит; в таком номере его доливают через полминуты.
+**Чай** из сервиза унимает дрожь и немного кормит; доливают его через полминуты.
 **Кресло с пледом** успокаивает быстрее всего остального.
-**Радио** говорит, сколько минут ещё будет ясно, дождь или гроза там, где лежит твоё тело.''')
+**Радио** говорит, сколько минут там, где лежит твоё тело, ещё будет ясно, дождь или гроза.''')
 
 # ---------------------------------------------------------------- who works there
 bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'opens when you meet the Bellhop', 'открывается, когда встретишь Коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
@@ -299,22 +299,22 @@ The supper fills you almost to the brim, heals a little and takes the whole of t
 
 bch('hotel_cart', 'hotel', 'hotel_suitcase_small', 'opens when you hear the Luggage Cart', 'открывается, когда услышишь Багажную тележку', title=('The Luggage Cart', 'Багажная тележка'))
 mob('hotel_cart', 'A cart for luggage with a lantern in front. Nobody pushes it.', 'Тележка для багажа с фонарём впереди. Её никто не толкает.', scale=26)
-tx('''**What you hear and see**: the lamps blink one after another along the corridor, and the squeak of wheels grows. From the first blink you have a little more than four seconds.
+tx('''**What you hear and see**: the lamps blink one after another, and wheels squeak nearer. From the first blink you have a little over four seconds.
 
-It comes in at the door you came by, keeps to the middle of the carpet and goes out at the door on. Whoever stands in its way is taken along: **five numbers back**, though never past the last landing.
+It comes in at the door you came by, keeps to the middle of the carpet and leaves by the door on. Whoever is in its way is taken **five numbers back**, but never past the last landing.
 
-**What to do**: stand close to the wall, in a niche, behind furniture, or in a wardrobe (crouch and use it with an empty hand). It passes within a block of you and does not turn.
+**What to do**: stand by the wall, in a niche, behind furniture or in a wardrobe (crouch and use it with an empty hand). It passes a block away and does not turn.
 
-**Or hang a sign** "Do not disturb" on the door on ([[hotel_sign]]): the cart stops in front of it, waits a little, and rolls back the way it came.
+**Or hang a sign** on the door on, [[hotel_sign|the red side out]]: the cart waits before it and rolls back.
 
-The first time it only knocks you aside.''',
-   '''**Что слышно и видно**: лампы в коридоре мигают по очереди, и нарастает скрип колёс. От первого мигания у тебя чуть больше четырёх секунд.
+At first it only knocks you aside.''',
+   '''**Что слышно и видно**: лампы мигают по очереди, и нарастает скрип колёс. У тебя чуть больше четырёх секунд.
 
-Она въезжает в дверь, через которую вошёл ты, держится середины ковра и уезжает в дверь дальше. Кого застанет на пути, забирает с собой: **на пять номеров назад**, но не дальше последней площадки.
+Она въезжает в дверь, через которую вошёл ты, держится середины ковра и уезжает в дверь дальше. Кого застанет на пути, увозит **на пять номеров назад**, но не дальше последней площадки.
 
 **Что делать**: встань вплотную к стене, в нишу, за мебель или в шкаф (присядь и нажми на него пустой рукой). Она пройдёт в блоке от тебя и не свернёт.
 
-**Или повесь табличку** «Не беспокоить» на дверь дальше ([[hotel_sign]]): тележка постоит перед ней и уедет туда, откуда приехала.
+**Или повесь табличку** «Не беспокоить» на дверь дальше ([[hotel_sign|красной стороной]]): тележка постоит и уедет назад.
 
 В первый раз она только сбивает с ног.''')
 
@@ -479,7 +479,7 @@ tx('''After No. 12 comes No. 14, and the whole staff knows that there is no thir
 
 But if you stand in the corridor after No. 12 and do not stir, not a step, for **thirteen seconds**, a clock begins to tick in the wall, the lamps go down, and a door comes through the wallpaper.
 
-Inside three things lie on three tables, left behind by three guests ([[hotel_curios]]). You may take one. The others are gone when you look again, but the room will be there on other nights.''',
+Inside three things lie on three tables, left behind by three guests ([[hotel_curios]]). You may take one. Look again, and the others are gone; the room will be there on other nights.''',
    '''После номера 12 идёт номер 14, и весь персонал знает, что тринадцатого в отеле нет.
 
 Но если в коридоре после двенадцатого простоять, не сделав ни шагу, **тринадцать секунд**, в стене начнут тикать часы, лампы притухнут, и сквозь обои проступит дверь.
@@ -538,9 +538,9 @@ In the hotel itself the red side turns the Luggage Cart back ([[hotel_cart]]).''
 В самом отеле красная сторона разворачивает Багажную тележку ([[hotel_cart]]).''')
 
 bch('hotel_robe', 'hotel', 'hotel_robe', 'opens when you find a hotel robe', 'открывается, когда найдёшь халат отеля', title=('The Robe and Slippers', 'Халат и тапочки'), items=['hotel_robe', 'hotel_slippers'])
-tx('''They lie in wardrobes and suitcases. They protect from nothing.
+tx('''They lie in wardrobes and suitcases and protect from nothing.
 
-**The robe** is worn on the chest. In it you do not grow hungry in dreams, any dreams, and are a quarter braver in the hotel ([[hotel_tremble]]).
+**The robe** is worn on the chest. In it you do not grow hungry in any dream and are a quarter braver in the hotel ([[hotel_tremble]]).
 
 **The slippers** are worn on the feet. Your steps are not heard: they give off no vibrations, do not wake sleepers, and creatures notice you from a fifth less far.
 

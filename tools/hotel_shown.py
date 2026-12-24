@@ -46,11 +46,13 @@ def shown(els, view=(30, 225, 0), most=1.35, room=15.0, wall=False):
     k = min(1.0, max(0.5, 11.0 / size)) if size > 11 else min(1.6, 11.0 / size)
     g = 0.25 * min(2.0, 16.0 / size) if size < 16 else 0.25 * 16.0 / size * 1.3
     h, f = round(0.375 * k * 1.15, 4), round(0.40 * k * 1.1, 4)
+    # in a frame it is seen as in a pocket: the frame looks at a thing from the other side, and the whole of it stands before the leather
+    s_f = round(min(1.2, s * 0.82), 4)
     up = lambda sc: round((8.0 - (low + min(size, 16) / 2.0)) * sc, 3)
     return {
         'gui': {'rotation': list(view), 'translation': [mid[0], mid[1], 0], 'scale': [s, s, s]},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, round(3 + (8 - low) * g - 2, 3), 0], 'scale': [round(g, 4)] * 3},
-        'fixed': {'rotation': [0, 180, 0], 'translation': [0, up(0.5 * k), round(mz * 0.5 * k, 3) if wall else 0], 'scale': [round(0.5 * k * 1.1, 4)] * 3},
+        'fixed': {'rotation': [-view[0], (view[1] + 180) % 360, 0], 'translation': [round(-mid[0] / s * s_f, 3), round(mid[1] / s * s_f, 3), round(lo[2] * s_f * 0.95, 3)], 'scale': [s_f] * 3},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [h] * 3},
         'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [h] * 3},
         'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, up(f), 0], 'scale': [f] * 3},
@@ -100,8 +102,10 @@ def dyed(name, make):
     hitem(name, {'parent': f'{M}:item/hotel_{name}_red', 'overrides': [{'predicate': {COLOUR: round(i / 16.0, 4)}, 'model': f'{M}:item/hotel_{name}_{d}'} for i, d in enumerate(HD)]})
 
 # ---- full blocks
-for _b in PAPERS + [f'hotel_panel_{x}' for x in WOODS_] + ['hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet'] + RUNNERS:
+for _b in PAPERS + [f'hotel_panel_{x}' for x in WOODS_] + ['hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet']:
     as_block(_b[6:])
+for _b in RUNNERS:
+    as_block(_b[6:], els=[{'from': [0, 0, 0], 'to': [16, 1, 16]}], most=0.66)
 hitem('rain_pane', {'parent': 'minecraft:item/generated', 'textures': {'layer0': _T('rain_pane')}})
 
 # ---- what runs along a wall: a length of it, turned so that its face is seen
