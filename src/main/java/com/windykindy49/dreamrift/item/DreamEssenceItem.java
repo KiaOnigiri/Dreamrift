@@ -1,16 +1,12 @@
 package com.windykindy49.dreamrift.item;
 
 import com.windykindy49.dreamrift.registry.ModItems;
-import java.util.List;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 
 /** The essence of a dream: dreams thickened in the still around the scrap of some creature's dream. It keeps what was particular to that dream. */
 public class DreamEssenceItem extends Item {
@@ -46,10 +42,5 @@ public class DreamEssenceItem extends Item {
     @Override
     public boolean hasGlint(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(Text.translatable("item.dreamrift.dream_essence.hint").formatted(Formatting.GRAY));
     }
 }

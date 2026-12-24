@@ -5,20 +5,50 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## 1.1.0
 
+**A crash mended.** In every version before this one the server could stop when Vigour was taken away before its time: by milk, by a totem, by
+`/effect clear`. It does not any more, and the drowsiness that follows Vigour comes all the same.
+
+**Every creature of the mod is built anew**, not only painted: joints where a body bends, faces one can read, no plain boxes.
+
+- **Nightmares.** The wandering one is a lean beast on six jointed legs with a fire behind its ribs, and the Great one is the same beast grown old, horned
+  and spined. The nightmare of a dream has the skull of a stag. The Sleepless looks out of a deep hood with eyes like lanterns. The Night Terror is a
+  king of bone under a crown of candles, which die down as it is stunned.
+- **The Dream Eater** is mostly mouth and belly. In each of its flanks there is a round window, and in it drifts what it has swallowed: a house under a
+  moon, a bed under a star.
+- **Those who go on two legs.** The Sandman with his sack, a cap that bends and a beard; the Lost Trader in green copper; the sleepwalker with a candle in
+  its hand; the First Dreamer with the longest beard there is; the Uninvited with a bundle of what is not his; the guard of the crypt with a crest and
+  a visor; the woven guardian made of a spool, with a needle for a spear.
+- **Beasts of cloud and sky.** The Drowser is a cloud with a sleeping face; the cloud sheep, the dream moth, the sky whale with its island sunk into its
+  back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs.
+
+**Blocks.**
+
+- **The Dream Loom is built anew**: a frame with a warp on a slope, a cloth with a moon on its roll, the heart of the Eater set in gold. While it works
+  the shuttle flies from side to side and the batten beats after it.
+- **The spinning wheel is a wheel**: a ring of staves with eight spokes, a bobbin, a distaff; while it works it goes round, and the treadle goes up and down.
+- The dream still has a hearth that glows, a bulb of real glass and a flask; the dream mobile has a hoop and four charms, wind chimes hang on threads, the
+  hourglass has bulbs, the music box opens on a dancer; the bed leash, the incense, the well, the anchor, the trophies, the brazier, the lectern, the alarm
+  clock and the riddle door are laid out again so that no side of them is stretched.
+- The outlines of blocks follow their new forms.
+- The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
+- The screens of the stations have pictures of their own, a night sky pressed into the panel, and gold about the place of what is made.
+
 **Every picture of the mod is painted anew.** The things are the same and easy to know again; the way they are lit is the game's own.
 
 - **Things one carries.** Each is drawn as a body with a form, lit from the upper left, in up to nine even tones of its own stuff, the
   shadows cooler and the lights warmer. The outline is the thing's own dark tone, lighter where the light falls; there is no black
-  line round everything any more, no chequer in place of shade.
+  line round everything any more, no chequer in place of shade. The Lantern of Vigil shows whether it burns.
 - **Blocks.** Stone, boards, bark, leaves, wool, metal and cloth are laid as the game lays them: more tones, closer together, in small
   clean patches along the grain, with an edge that catches the light and a seam in shadow. Dreamstone no longer looks spotted.
-- **Creatures.** A dozen tones where there were four or five; folds of cloth, locks of fur and plates each have a light side and a dark
-  one, and dark creatures are lit enough to be seen.
 - **The rest.** Signs of effects, motes, the rift, the moon and the islands of the far sky, cloaks and boots as they are worn, the pages
   and the cover of the book, the arrows of the stations, the picture of the mod.
-- The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
-- For those who build from the sources: `tools/paint.py` paints everything. In the sources of 0.29.0 and 1.0.0 the script
-  `tools/numbers.py` hid a module of Python's own, and the painters did not start; it is `tools/gen_numbers.py` now.
+
+**What a thing is for and where it comes from is said in the book**, and no longer under its name: 95 short notes stand at the end of the chapters
+the things belong to. Under a name there is left only what is that thing's own: whose letter it is, how many dreams are in a vial, what a needle still wants.
+
+For those who build from the sources: `tools/paint.py` paints everything. In the sources of 0.29.0 and 1.0.0 the script `tools/numbers.py` hid a module of
+Python's own, and the painters did not start; it is `tools/gen_numbers.py` now. `tools/form.py` paints the skin of a creature in space, reading its boxes
+from the model; `-Ddreamrift.selftest.pace=<ms>` sets how fast the server of the self-test goes.
 
 ## 1.0.0
 

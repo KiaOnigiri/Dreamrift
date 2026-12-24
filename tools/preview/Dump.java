@@ -4,6 +4,8 @@ import net.minecraft.client.model.*;
 
 /** Dumps the geometry of an entity model, and how its parts stand after setAngles, as JSON for tools/preview.py. Not part of the mod. */
 public class Dump {
+    /** The game takes System.err for its log once it has started, and the log is silent here: errors are told to what it was before. */
+    static final java.io.PrintStream OUT = System.err;
     static StringBuilder out = new StringBuilder();
     static Field F(Class<?> c, String n) throws Exception { Field f = c.getDeclaredField(n); f.setAccessible(true); return f; }
 
@@ -73,7 +75,7 @@ public class Dump {
             try { init = c.getDeclaredMethod("initDataTracker"); } catch (NoSuchMethodException x) { }
         }
         init.setAccessible(true);
-        try { init.invoke(e); } catch (InvocationTargetException x) { System.err.println("initDataTracker: " + x.getCause()); }
+        try { init.invoke(e); } catch (InvocationTargetException x) { OUT.println("initDataTracker: " + x.getCause()); }
         // what the field initialisers would have made, as far as posing asks for it
         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
             for (Field f : c.getDeclaredFields()) {
@@ -84,7 +86,7 @@ public class Dump {
                     if (f.getName().equals("handItems")) f.set(e, net.minecraft.util.collection.DefaultedList.ofSize(2, net.minecraft.item.ItemStack.EMPTY));
                     if (f.getName().equals("armorItems")) f.set(e, net.minecraft.util.collection.DefaultedList.ofSize(4, net.minecraft.item.ItemStack.EMPTY));
                     if (f.getName().equals("random")) f.set(e, net.minecraft.util.math.random.Random.create(1L));
-                } catch (Throwable x) { System.err.println("field " + f.getName() + ": " + x); }
+                } catch (Throwable x) { OUT.println("field " + f.getName() + ": " + x); }
             }
         }
         return e;
@@ -101,13 +103,18 @@ public class Dump {
 
     /**
      * args: modelClass dataMethod|- entityClass|- then samples "limbAngle,limbDistance,progress,headYaw,headPitch,handSwing[;call=arg;field:=value...]"
-     * modelClass may be "player" or "player_slim" for the vanilla player model data.
+     * modelClass may be "player" or "player_slim" for the vanilla player model data. "asleep" among the calls puts the entity to sleep.
+     * A sample "sit:age,turn,nod,alone" is for a model that is seated by its renderer through sit(float, float, float, boolean).
      */
     public static void main(String[] a) throws Exception {
         java.io.PrintStream stdout = System.out;
         net.minecraft.SharedConstants.createGameVersion();
         if (a.length > 3 && !a[2].equals("-")) {
             net.minecraft.Bootstrap.initialize();
+            // a model that asks after an effect of the mod brings its registry in: let it
+            for (Object r : net.minecraft.registry.Registries.REGISTRIES) {
+                try { F(net.minecraft.registry.SimpleRegistry.class, "frozen").setBoolean(r, false); } catch (Throwable x) { }
+            }
         }
         TexturedModelData data;
         Class<?> mc = null;
@@ -142,13 +149,26 @@ public class Dump {
             }
             Class<?> em = Class.forName("net.minecraft.client.render.entity.model.EntityModel");
             for (int i = 3; i < a.length; i++) {
+                if (a[i].startsWith("sit:")) {
+                    String[] v = a[i].substring(4).split(",");
+                    root.traverse().forEach(ModelPart::resetTransform);
+                    mc.getMethod("sit", float.class, float.class, float.class, boolean.class).invoke(model, Float.parseFloat(v[0]), Float.parseFloat(v[1]), Float.parseFloat(v[2]), Boolean.parseBoolean(v[3]));
+                    if (i > 3) out.append(',');
+                    part("root", root, false);
+                    continue;
+                }
                 String[] bits = a[i].split(";");
                 String[] n = bits[0].split(",");
                 float[] f = new float[6];
                 for (int k = 0; k < n.length && k < 6; k++) f[k] = Float.parseFloat(n[k]);
                 for (int k = 1; k < bits.length; k++) {
                     try {
-                        if (bits[k].contains("~")) {
+                        if (bits[k].equals("asleep")) {
+                            Field fld = Class.forName("net.minecraft.entity.LivingEntity").getDeclaredField("activeStatusEffects");
+                            fld.setAccessible(true);
+                            Object eff = Class.forName("com.windykindy49.dreamrift.registry.ModEffects").getField("SLEEP").get(null);
+                            ((Map) fld.get(ent)).put(eff, new net.minecraft.entity.effect.StatusEffectInstance((net.minecraft.entity.effect.StatusEffect) eff, 200));
+                        } else if (bits[k].contains("~")) {
                             // a tracked value, by the name of its static field: STATE~2
                             String[] kv = bits[k].split("~");
                             Field fld = null;
@@ -183,9 +203,9 @@ public class Dump {
                                     }
                                 }
                             }
-                            if (!done) System.err.println("no method " + kv[0]);
+                            if (!done) OUT.println("no method " + kv[0]);
                         }
-                    } catch (Throwable x) { System.err.println("call " + bits[k] + ": " + (x.getCause() != null ? x.getCause() : x)); }
+                    } catch (Throwable x) { OUT.println("call " + bits[k] + ": " + (x.getCause() != null ? x.getCause() : x)); }
                 }
                 root.traverse().forEach(ModelPart::resetTransform);
                 F(em, "handSwingProgress").setFloat(model, f[5]);
@@ -193,7 +213,7 @@ public class Dump {
                     if (anim != null) anim.invoke(model, ent, f[0], f[1], 0.0F);
                     set.invoke(model, ent, f[0], f[1], f[2], f[3], f[4]);
                 } catch (InvocationTargetException x) {
-                    System.err.println("setAngles: " + x.getCause());
+                    OUT.println("setAngles: " + x.getCause());
                     x.getCause().printStackTrace();
                 }
                 if (i > 3) out.append(',');

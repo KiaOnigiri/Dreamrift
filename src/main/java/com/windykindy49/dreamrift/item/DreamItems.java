@@ -42,7 +42,7 @@ public final class DreamItems {
     }
 
     /** The key to a dream. Its maker turns it once to make it theirs, then gives it to a friend: to that friend the maker's dream is open, sealed or not. */
-    public static class Key extends SimpleItems.Described {
+    public static class Key extends Item {
         public Key(Settings settings) {
             super(settings);
         }
@@ -90,7 +90,7 @@ public final class DreamItems {
     }
 
     /** A thread of sleep. Used inside a player's dream, it is tied to them: for three days one can look out of their eyes. */
-    public static class SleepThread extends SimpleItems.Described {
+    public static class SleepThread extends Item {
         public SleepThread(Settings settings) {
             super(settings);
         }
@@ -122,7 +122,7 @@ public final class DreamItems {
      * The viewing mirror. On the plane it shows the waking world at the spot one stands over. Used crouching, it looks instead out of
      * the eyes of the one a thread of sleep is tied to.
      */
-    public static class ViewingMirror extends SimpleItems.Described {
+    public static class ViewingMirror extends Item {
         public ViewingMirror(Settings settings) {
             super(settings);
         }
@@ -175,7 +175,7 @@ public final class DreamItems {
     }
 
     /** The moon compass. On the plane its needle turns to the one a thread of sleep is tied to, where they stand in the waking world, or else to the nearest rift. */
-    public static class MoonCompass extends SimpleItems.Described {
+    public static class MoonCompass extends Item {
         public MoonCompass(Settings settings) {
             super(settings);
         }
@@ -266,7 +266,6 @@ public final class DreamItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            super.appendTooltip(stack, world, tooltip, context);
             int what = stack.hasNbt() ? stack.getNbt().getInt("What") : 0;
             if (what == 3) {
                 tooltip.add(Text.translatable("item.dreamrift.moon_compass.to.3", com.windykindy49.dreamrift.plane.PlanePlaces.nameOf(stack.getNbt().getString("PostName"))).formatted(Formatting.GOLD));
@@ -360,11 +359,6 @@ public final class DreamItems {
             NbtCompound data = data(stack);
             return data.contains("Kind") ? Text.translatable("item.dreamrift.memory_shard.named", Text.translatable("item.dreamrift.memory_shard." + data.getString("Kind")), data.getString("Owner"))
                 : super.getName(stack);
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.translatable("item.dreamrift.memory_shard.hint").formatted(Formatting.GRAY));
         }
     }
 }

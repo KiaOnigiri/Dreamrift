@@ -57,9 +57,12 @@ for name, tex in [('moon_glass', 'moon_glass'), ('moon_glass_dark', 'moon_glass_
     w(f'{A}/models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{M}:block/{tex}'}})
 w(f'{A}/blockstates/moon_glass.json', {'variants': {'lit=true': {'model': f'{M}:block/moon_glass'}, 'lit=false': {'model': f'{M}:block/moon_glass_dark'}}})
 w(f'{A}/blockstates/shifting_brick.json', {'variants': {'solid=true': {'model': f'{M}:block/shifting_brick'}, 'solid=false': {'model': f'{M}:block/shifting_brick_open'}}})
-T = {'m': f'{M}:block/rain_well', 'particle': f'{M}:block/rain_well'}
-ring = lambda a, b: box(a, b, {'north': face('#m', [0, 10, 16, 16]), 'south': face('#m', [0, 10, 16, 16]), 'east': face('#m', [0, 10, 16, 16]), 'west': face('#m', [0, 10, 16, 16]),
-                                'up': face('#m', [0, 0, 16, 2]), 'down': face('#m', [0, 0, 16, 2])})
-model('rain_well', T, [box([2, 0, 2], [14, 2, 14], {d: face('#m', [0, 0, 12, 2] if d not in ('up', 'down') else [2, 2, 14, 14]) for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
-                       ring([2, 2, 2], [14, 6, 4]), ring([2, 2, 12], [14, 6, 14]), ring([2, 2, 4], [4, 6, 12]), ring([12, 2, 4], [14, 6, 12])])
+# the well: a step, four low walls round it, and the water standing between them
+T = {'m': f'{M}:block/rain_well', 't': f'{M}:block/rain_well_top', 'particle': f'{M}:block/rain_well'}
+_in = {'north': ('#m', [4, 4, 12, 8]), 'south': ('#m', [4, 4, 12, 8]), 'west': ('#m', [4, 4, 12, 8]), 'east': ('#m', [4, 4, 12, 8])}       # the wet inner side
+_wt = {'north': '#m', 'south': '#m', 'west': '#m', 'east': '#m', 'up': '#t', 'down': '#m'}
+model('rain_well', T, [solid([2, 0, 2], [14, 2, 14], _wt),
+                       solid([2, 2, 2], [14, 6, 4], _wt, 'north west east up', south=('#m', [2, 4, 14, 8])), solid([2, 2, 12], [14, 6, 14], _wt, 'south west east up', north=('#m', [2, 4, 14, 8])),
+                       solid([2, 2, 4], [4, 6, 12], _wt, 'west up', east=_in['east']), solid([12, 2, 4], [14, 6, 12], _wt, 'east up', west=_in['west']),
+                       box([4, 4.5, 4], [12, 4.5, 12], {'up': face('#t', [4, 4, 12, 12])})])
 w(f'{A}/blockstates/rain_well.json', {'variants': {'': {'model': f'{M}:block/rain_well'}}})

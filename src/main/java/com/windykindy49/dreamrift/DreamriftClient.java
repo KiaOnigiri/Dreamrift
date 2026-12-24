@@ -28,9 +28,11 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 public final class DreamriftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DREAM_GLAZE, RenderLayer.getTranslucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.DREAM_GLAZE, ModBlocks.DREAM_STILL);
+        com.windykindy49.dreamrift.client.render.StationRenderers.register();
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.windykindy49.dreamrift.registry.ModBlockEntities.STATION, com.windykindy49.dreamrift.client.render.StationRenderers.Moving::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.DREAMER_HEADBOARD, ModBlocks.MOTH_LANTERN, ModBlocks.SLEEP_HOURGLASS,
-            ModBlocks.ALARM_CLOCK, ModBlocks.CLOUD_WOOL, ModBlocks.SPINNING_WHEEL, ModBlocks.DREAM_STILL, ModBlocks.MOON_BASIN, ModBlocks.INTERPRETER_TABLE, ModBlocks.DREAM_MOBILE,
+            ModBlocks.ALARM_CLOCK, ModBlocks.CLOUD_WOOL, ModBlocks.SPINNING_WHEEL, ModBlocks.MOON_BASIN, ModBlocks.INTERPRETER_TABLE, ModBlocks.DREAM_MOBILE,
             ModBlocks.SLEEP_INCENSE, ModBlocks.SLEEP_TRAP, ModBlocks.MUSIC_BOX, ModBlocks.NIGHT_LIGHT, ModBlocks.WIND_CHIMES, ModBlocks.BED_LEASH, ModBlocks.SLEEP_GRASS,
             ModBlocks.NIGHTMARE_TRACE, ModBlocks.DREAM_FLAME);
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(com.windykindy49.dreamrift.registry.ModBlockEntities.STATION_SCREEN, com.windykindy49.dreamrift.client.StationScreen::new);
@@ -86,6 +88,8 @@ public final class DreamriftClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BOTTLE, com.windykindy49.dreamrift.client.render.ToolRenderers.Bottle::new);
         ModelPredicateProviderRegistry.register(ModItems.DREAM_FLASK, Dreamrift.id("full"),
             (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.DreamFlaskItem.trial(stack) != null ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(ModItems.VIGIL_LANTERN, Dreamrift.id("lit"),
+            (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.MidnightItems.lit(stack) ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(ModItems.LETTER_BOTTLE, Dreamrift.id("written"),
             (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.LetterBottleItem.written(stack) ? 1.0F : 0.0F);
         EntityRendererRegistry.register(ModEntities.DREAM_BOBBER, com.windykindy49.dreamrift.client.render.ToolRenderers.Bobber::new);
@@ -112,20 +116,6 @@ public final class DreamriftClient implements ClientModInitializer {
                 net.minecraft.nbt.NbtCompound tag = stack.getNbt().getCompound(com.windykindy49.dreamrift.core.Onirite.SETTING);
                 lines.add(1, tag.contains("Name") ? net.minecraft.text.Text.translatable("item.dreamrift.setting.of", tag.getString("Name")).formatted(net.minecraft.util.Formatting.AQUA)
                     : net.minecraft.text.Text.translatable("item.dreamrift.setting").formatted(net.minecraft.util.Formatting.AQUA));
-            }
-        });
-
-        // where a thing that no recipe makes comes from: a line under what it says of itself (the words are in the language file, one a thing)
-        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
-            net.minecraft.util.Identifier id = net.minecraft.registry.Registries.ITEM.getId(stack.getItem());
-            String key = "where." + id.getNamespace() + "." + id.getPath();
-            if (id.getNamespace().equals(Dreamrift.ID) && net.minecraft.client.resource.language.I18n.hasTranslation(key)) {
-                int at = lines.size();
-                // (above the line that names the thing to those who have asked the game for such lines)
-                while (at > 1 && context.isAdvanced() && lines.get(at - 1).getString().contains(id.toString())) {
-                    at--;
-                }
-                lines.add(at, net.minecraft.text.Text.translatable("tooltip.dreamrift.where", net.minecraft.text.Text.translatable(key)).formatted(net.minecraft.util.Formatting.DARK_AQUA));
             }
         });
 

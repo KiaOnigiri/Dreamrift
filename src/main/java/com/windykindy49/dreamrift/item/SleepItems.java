@@ -10,7 +10,6 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepyDartEntity;
 import com.windykindy49.dreamrift.registry.ModEffects;
-import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import com.windykindy49.dreamrift.registry.ModSounds;
 import java.util.List;
@@ -22,6 +21,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ArrowItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
@@ -60,7 +60,7 @@ public final class SleepItems {
     }
 
     /** Moon water. Drunk, it takes a bad dream away. Poured on a headboard, it washes the dark stains off it. */
-    public static class MoonWater extends SimpleItems.Described {
+    public static class MoonWater extends Item {
         public MoonWater(Settings settings) {
             super(settings);
         }
@@ -101,7 +101,7 @@ public final class SleepItems {
     }
 
     /** Sleepy tea. It makes the one who drinks it drowsy; a cup can be offered to someone else. */
-    public static class SleepyTea extends SimpleItems.Described {
+    public static class SleepyTea extends Item {
         public SleepyTea(Settings settings) {
             super(settings);
         }
@@ -146,7 +146,7 @@ public final class SleepItems {
     }
 
     /** A lullaby flute. Played for three seconds standing still, it makes every creature within eight blocks drowsy; played again to the drowsy, it lays them down. */
-    public static class LullabyFlute extends SimpleItems.Described {
+    public static class LullabyFlute extends Item {
         public static int PLAY = 60;
         public static double RANGE = 8.0;
 
@@ -212,22 +212,16 @@ public final class SleepItems {
         public PersistentProjectileEntity createArrow(World world, ItemStack stack, LivingEntity shooter) {
             return new SleepyDartEntity(world, shooter);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
     }
 
     /** A seed of nightmare. Left in a dream, it makes the next dream of the one who dreams it a nightmare. */
-    public static class NightmareSeed extends SimpleItems.Described {
+    public static class NightmareSeed extends Item {
         public NightmareSeed(Settings settings) {
             super(settings);
         }
 
         @Override
         public void appendTooltip(ItemStack stack, World world, java.util.List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            super.appendTooltip(stack, world, tooltip, context);
             com.windykindy49.dreamrift.core.Fear rule = com.windykindy49.dreamrift.core.Weaver.ruleOf(stack);
             if (rule != null) {
                 tooltip.add(Text.translatable("item.dreamrift.nightmare_seed.rule", Text.translatable("fear.dreamrift." + rule.id)).formatted(Formatting.DARK_RED));
@@ -283,7 +277,7 @@ public final class SleepItems {
     }
 
     /** A page with the recipe of a potion: read, it teaches one potion the reader could not brew before. */
-    public static class PotionPage extends SimpleItems.Described {
+    public static class PotionPage extends Item {
         public PotionPage(Settings settings) {
             super(settings);
         }

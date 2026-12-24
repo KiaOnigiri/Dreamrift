@@ -152,7 +152,7 @@ public final class BedsideBlocks {
 
     /** The rag guardian as it sits by the bed. In its owner's dream it walks. */
     public static class RagGuardian extends HorizontalFacingBlock {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0);
+        private static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 0.0, 3.5, 12.0, 13.5, 12.0);
 
         public RagGuardian(Settings settings) {
             super(settings);

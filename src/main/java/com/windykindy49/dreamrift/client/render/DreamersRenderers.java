@@ -130,14 +130,21 @@ public final class DreamersRenderers {
         }
     }
 
-    /** The rag guardian: a small doll sewn of patches, with buttons for eyes. When it has someone to follow, its head jerks and its arms go up. */
+    /**
+     * The rag guardian: a small doll sewn of patches, with buttons for eyes, a mop of yarn in two bunches and a bell at its neck. When it has someone
+     * to follow, its head jerks, its arms go up and the bell will not be still.
+     */
     public static class Doll extends EntityModel<RagGuardianEntity> {
         public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("rag_guardian"), "main");
-        private final ModelPart root, head, armLeft, armRight, legLeft, legRight;
+        private final ModelPart root, head, bunchLeft, bunchRight, bell, skirt, armLeft, armRight, legLeft, legRight;
 
         public Doll(ModelPart part) {
             this.root = part.getChild("root");
             this.head = this.root.getChild("head");
+            this.bunchLeft = this.head.getChild("bunch_left");
+            this.bunchRight = this.head.getChild("bunch_right");
+            this.bell = this.root.getChild("bell");
+            this.skirt = this.root.getChild("skirt");
             this.armLeft = this.root.getChild("arm_left");
             this.armRight = this.root.getChild("arm_right");
             this.legLeft = this.root.getChild("leg_left");
@@ -146,13 +153,18 @@ public final class DreamersRenderers {
 
         public static TexturedModelData texturedModelData() {
             ModelData data = new ModelData();
-            ModelPartData root = data.getRoot().addChild("root", ModelPartBuilder.create().uv(0, 12).cuboid(-2.5F, 0.0F, -1.5F, 5.0F, 6.0F, 3.0F), ModelTransform.pivot(0.0F, 14.0F, 0.0F));
-            root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -6.0F, -3.0F, 6.0F, 6.0F, 6.0F), ModelTransform.NONE);
-            root.addChild("arm_left", ModelPartBuilder.create().uv(16, 12).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.pivot(3.5F, 0.5F, 0.0F));
-            root.addChild("arm_right", ModelPartBuilder.create().uv(16, 12).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.pivot(-3.5F, 0.5F, 0.0F));
-            root.addChild("leg_left", ModelPartBuilder.create().uv(24, 12).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F), ModelTransform.pivot(1.3F, 6.0F, 0.0F));
-            root.addChild("leg_right", ModelPartBuilder.create().uv(24, 12).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F), ModelTransform.pivot(-1.3F, 6.0F, 0.0F));
-            return TexturedModelData.of(data, 32, 32);
+            ModelPartData root = data.getRoot().addChild("root", ModelPartBuilder.create().uv(20, 18).cuboid(-2.5F, 0.0F, -1.5F, 5.0F, 5.0F, 3.0F), ModelTransform.pivot(0.0F, 15.0F, 0.0F));
+            ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-3.5F, -7.0F, -3.0F, 7.0F, 7.0F, 6.0F).uv(50, 10).cuboid(-3.0F, -5.0F, -3.6F, 2.0F, 2.0F, 1.0F).uv(20, 13).cuboid(1.0F, -5.0F, -3.6F, 2.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.4F, 0.0F));
+            head.addChild("mop", ModelPartBuilder.create().uv(26, 0).cuboid(-4.0F, -8.0F, -3.5F, 8.0F, 3.0F, 7.0F).uv(0, 13).cuboid(-3.7F, -5.6F, 0.6F, 7.0F, 5.0F, 3.0F), ModelTransform.NONE);
+            head.addChild("bunch_left", ModelPartBuilder.create().uv(56, 8).cuboid(-0.5F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.of(3.8F, -5.2F, 0.4F, 0.0F, 0.0F, -0.35F));
+            head.addChild("bunch_right", ModelPartBuilder.create().uv(56, 8).mirrored().cuboid(-1.5F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.of(-3.8F, -5.2F, 0.4F, 0.0F, 0.0F, 0.35F));
+            root.addChild("bell", ModelPartBuilder.create().uv(36, 18).cuboid(-1.5F, -0.4F, -1.0F, 3.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 0.7F, -1.8F));
+            root.addChild("skirt", ModelPartBuilder.create().uv(26, 10).cuboid(-3.5F, 0.0F, -2.5F, 7.0F, 3.0F, 5.0F), ModelTransform.pivot(0.0F, 3.4F, 0.0F));
+            root.addChild("arm_left", ModelPartBuilder.create().uv(56, 0).cuboid(-0.5F, -0.5F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(2.8F, 0.8F, 0.0F));
+            root.addChild("arm_right", ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-1.5F, -0.5F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(-2.8F, 0.8F, 0.0F));
+            root.addChild("leg_left", ModelPartBuilder.create().uv(50, 15).cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.pivot(1.4F, 5.0F, 0.0F));
+            root.addChild("leg_right", ModelPartBuilder.create().uv(50, 15).mirrored().cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.pivot(-1.4F, 5.0F, 0.0F));
+            return TexturedModelData.of(data, 64, 32);
         }
 
         @Override
@@ -163,7 +175,7 @@ public final class DreamersRenderers {
             // it walks as a doll is walked: rocked from foot to foot, the legs thrown out stiff
             float rock = MathHelper.sin(limbAngle * 1.3F) * going;
             this.root.roll = rock * 0.16F + (alarmed ? MathHelper.sin(t * 1.3F) * 0.05F : 0.0F);
-            this.root.pivotY = 14.0F - Math.abs(rock) * 0.6F - (alarmed ? Math.abs(MathHelper.sin(t * 0.45F)) * 1.2F : 0.0F);   // alarmed, it hops
+            this.root.pivotY = 15.0F - Math.abs(rock) * 0.6F - (alarmed ? Math.abs(MathHelper.sin(t * 0.45F)) * 1.2F : 0.0F);   // alarmed, it hops
             this.legLeft.pitch = MathHelper.cos(limbAngle * 1.3F) * 1.2F * limbDistance;
             this.legRight.pitch = -this.legLeft.pitch;
             this.legLeft.roll = -this.root.roll;
@@ -179,6 +191,15 @@ public final class DreamersRenderers {
             this.head.pitch = headPitch * 0.017453292F + Math.abs(rock) * 0.06F;
             // the head is heavy for the neck: it lags behind the body's rocking and overshoots
             this.head.roll = (alarmed ? MathHelper.sin(t * 1.3F) * 0.25F : MathHelper.sin(t * 0.05F) * 0.06F) - MathHelper.sin(limbAngle * 1.3F - 0.8F) * 0.2F * going;
+            // the bunches of yarn and the bell swing after the head and the body, later still
+            float swing = (alarmed ? MathHelper.sin(t * 1.3F - 1.0F) * 0.45F : MathHelper.sin(t * 0.05F - 0.6F) * 0.05F) + MathHelper.sin(limbAngle * 1.3F - 1.5F) * 0.35F * going;
+            this.bunchLeft.roll = -0.35F + swing;
+            this.bunchRight.roll = 0.35F + swing;
+            this.bunchLeft.pitch = MathHelper.cos(limbAngle * 1.3F - 1.5F) * 0.25F * going;
+            this.bunchRight.pitch = -this.bunchLeft.pitch;
+            this.bell.roll = (alarmed ? MathHelper.sin(t * 2.1F) * 0.6F : 0.0F) + MathHelper.sin(limbAngle * 1.3F - 1.0F) * 0.4F * going;
+            this.skirt.roll = -this.root.roll * 0.5F;
+            this.skirt.pitch = MathHelper.sin(limbAngle * 1.3F - 0.6F) * 0.08F * going;
         }
 
         @Override

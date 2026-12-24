@@ -24,6 +24,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.PickaxeItem;
@@ -94,11 +95,6 @@ public final class PlaneTools {
         public Pickaxe(Settings settings) {
             super(DREAMSTONE, 1, -2.8F, settings);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
     }
 
     /** Boots of cloud wool: the streams do not carry their wearer off, and cloud wool bears them up. */
@@ -152,15 +148,10 @@ public final class PlaneTools {
         public static boolean worn(Entity entity) {
             return entity instanceof LivingEntity living && living.getEquippedStack(EquipmentSlot.FEET).isOf(ModItems.CLOUD_BOOTS);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
     }
 
     /** The dreamer's chalk: draws an arrow of light on the ground, seen by its maker and the maker's companions. */
-    public static class Chalk extends SimpleItems.Described {
+    public static class Chalk extends Item {
         public Chalk(Settings settings) {
             super(settings);
         }
@@ -209,7 +200,7 @@ public final class PlaneTools {
     }
 
     /** The interpreter's monocle: looked through on the plane, it tells of a rift far off whose it is, whether it is sealed, and whether the dream behind it is quiet. */
-    public static class Monocle extends SimpleItems.Described {
+    public static class Monocle extends Item {
         public static double REACH = 192.0;
 
         public Monocle(Settings settings) {
@@ -268,7 +259,7 @@ public final class PlaneTools {
     }
 
     /** The moon lantern: while it is held on the plane, its light shows what the plane hides. */
-    public static class MoonLantern extends SimpleItems.Described {
+    public static class MoonLantern extends Item {
         public MoonLantern(Settings settings) {
             super(settings);
         }
@@ -286,7 +277,7 @@ public final class PlaneTools {
     }
 
     /** A spool of moon thread: weaves a bridge a block wide straight out over the void, sixteen blocks at most, that melts in five minutes. */
-    public static class Spool extends SimpleItems.Described {
+    public static class Spool extends Item {
         public static int LONGEST = 16;
 
         public Spool(Settings settings) {
@@ -354,7 +345,7 @@ public final class PlaneTools {
     }
 
     /** A waypost as an item: it is set up on the plane and nowhere else. */
-    public static class WaypostItem extends SimpleItems.DescribedBlock {
+    public static class WaypostItem extends BlockItem {
         public WaypostItem(net.minecraft.block.Block block, Settings settings) {
             super(block, settings);
         }
@@ -373,7 +364,7 @@ public final class PlaneTools {
     }
 
     /** The anchor of a dream as an item: it is set down on the plane, by one who is dreaming, and nowhere a nest holds the ground. */
-    public static class AnchorItem extends SimpleItems.DescribedBlock {
+    public static class AnchorItem extends BlockItem {
         public AnchorItem(net.minecraft.block.Block block, Settings settings) {
             super(block, settings);
         }
@@ -395,7 +386,7 @@ public final class PlaneTools {
     }
 
     /** A raft of sleep wood, to be set on a stream. */
-    public static class Raft extends SimpleItems.Described {
+    public static class Raft extends Item {
         public Raft(Settings settings) {
             super(settings);
         }
@@ -435,7 +426,7 @@ public final class PlaneTools {
     }
 
     /** The dreamer's rod: cast onto a stream of the plane, and reeled in when something takes the float. */
-    public static class Rod extends SimpleItems.Described {
+    public static class Rod extends Item {
         public Rod(Settings settings) {
             super(settings);
         }
@@ -495,18 +486,13 @@ public final class PlaneTools {
         public SleepFish(Settings settings) {
             super(settings);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-        }
     }
 
     /**
      * Fire out of the hearth of a lit lighthouse, carried to light another. It burns only while the one who stayed behind keeps the
      * lighthouse it came from: if they leave it, or it goes out, or the carrier leaves the plane, the fire is gone.
      */
-    public static class Fire extends SimpleItems.Described {
+    public static class Fire extends Item {
         public Fire(Settings settings) {
             super(settings);
         }
@@ -533,7 +519,6 @@ public final class PlaneTools {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
-            super.appendTooltip(stack, world, tooltip, context);
             if (stack.hasNbt()) {
                 tooltip.add(Text.translatable("item.dreamrift.lighthouse_fire.keeper", stack.getNbt().getString("KeeperName")).formatted(Formatting.GOLD));
             }

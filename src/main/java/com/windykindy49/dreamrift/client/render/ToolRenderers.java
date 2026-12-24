@@ -204,12 +204,16 @@ public final class ToolRenderers {
         public static TexturedModelData texturedModelData() {
             ModelData data = new ModelData();
             ModelPartData root = data.getRoot();
-            // logs lie along z; the model is drawn turned over, so y grows downwards and the ground is at 24
-            for (int i = 0; i < 5; i++) {
-                root.addChild("log" + i, ModelPartBuilder.create().uv(0, i % 2 == 0 ? 0 : 30).cuboid(-11.0F + i * 4.5F, 20.0F, -13.0F + (i % 2), 4.0F, 4.0F, 26.0F - (i % 2) * 2), ModelTransform.NONE);
-            }
-            root.addChild("tie_front", ModelPartBuilder.create().uv(60, 0).cuboid(-11.5F, 19.0F, -9.0F, 23.0F, 1.0F, 3.0F), ModelTransform.NONE);
-            root.addChild("tie_back", ModelPartBuilder.create().uv(60, 4).cuboid(-11.5F, 19.0F, 6.0F, 23.0F, 1.0F, 3.0F), ModelTransform.NONE);
+            // logs lie along z, no two neighbours alike; the model is drawn turned over, so y grows downwards and the ground is at 24
+            root.addChild("log_right", ModelPartBuilder.create().uv(64, 0).cuboid(-11.0F, 20.0F, -13.0F, 4.0F, 4.0F, 25.0F), ModelTransform.NONE);
+            root.addChild("inner_right", ModelPartBuilder.create().uv(64, 29).cuboid(-6.6F, 19.6F, -11.5F, 4.0F, 4.0F, 24.0F), ModelTransform.NONE);
+            root.addChild("keel", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, 20.1F, -14.5F, 4.0F, 4.0F, 28.0F), ModelTransform.NONE);
+            root.addChild("inner_left", ModelPartBuilder.create().uv(64, 29).mirrored().cuboid(2.6F, 19.6F, -12.2F, 4.0F, 4.0F, 24.0F), ModelTransform.NONE);
+            root.addChild("log_left", ModelPartBuilder.create().uv(64, 0).mirrored().cuboid(7.0F, 20.0F, -12.4F, 4.0F, 4.0F, 25.0F), ModelTransform.NONE);
+            // two poles across them, lashed to each log, and a pillow of cloud wool to sit on
+            root.addChild("tie_front", ModelPartBuilder.create().uv(0, 52).cuboid(-12.0F, 18.4F, -9.0F, 24.0F, 2.0F, 2.0F), ModelTransform.NONE);
+            root.addChild("tie_back", ModelPartBuilder.create().uv(0, 56).cuboid(-12.0F, 18.4F, 7.6F, 24.0F, 2.0F, 2.0F), ModelTransform.NONE);
+            root.addChild("pillow", ModelPartBuilder.create().uv(0, 32).cuboid(-5.0F, 17.0F, -4.0F, 10.0F, 3.0F, 9.0F).uv(0, 44).cuboid(-4.0F, 16.4F, -3.0F, 8.0F, 1.0F, 7.0F), ModelTransform.NONE);
             return TexturedModelData.of(data, 128, 64);
         }
 

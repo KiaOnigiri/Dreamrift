@@ -3,6 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "clock": "dreamrift:block/alarm_clock_on",
+    "bell": "dreamrift:block/alarm_clock_bell",
     "particle": "dreamrift:block/alarm_clock_on"
   },
   "elements": [
@@ -87,48 +88,48 @@
       ],
       "faces": {
         "north": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            14,
-            8,
-            16,
-            10
+            0,
+            0,
+            3,
+            2
           ]
         },
         "south": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            14,
-            8,
-            16,
-            10
+            0,
+            0,
+            3,
+            2
           ]
         },
         "east": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            12,
-            14,
-            16,
-            16
+            4,
+            0,
+            8,
+            2
           ]
         },
         "west": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            12,
-            14,
-            16,
-            16
+            4,
+            0,
+            8,
+            2
           ]
         },
         "up": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            6,
-            14,
-            9,
-            16
+            0,
+            4,
+            3,
+            8
           ]
         }
       }
@@ -146,48 +147,166 @@
       ],
       "faces": {
         "north": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            14,
-            8,
-            16,
-            10
+            0,
+            0,
+            3,
+            2
           ]
         },
         "south": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            14,
-            8,
-            16,
-            10
+            0,
+            0,
+            3,
+            2
           ]
         },
         "east": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            12,
-            14,
-            16,
-            16
+            4,
+            0,
+            8,
+            2
           ]
         },
         "west": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            12,
-            14,
-            16,
-            16
+            4,
+            0,
+            8,
+            2
           ]
         },
         "up": {
-          "texture": "#clock",
+          "texture": "#bell",
           "uv": [
-            6,
-            14,
+            0,
+            4,
+            3,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10,
+        7
+      ],
+      "to": [
+        6,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            0,
             9,
-            16
+            1
+          ]
+        },
+        "south": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            2,
+            10,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            2,
+            10,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            4,
+            9,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        10,
+        7
+      ],
+      "to": [
+        11,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            2,
+            10,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            2,
+            10,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#bell",
+          "uv": [
+            8,
+            4,
+            9,
+            6
           ]
         }
       }

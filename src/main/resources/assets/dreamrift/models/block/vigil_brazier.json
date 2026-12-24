@@ -2,6 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "m": "dreamrift:block/vigil_brazier",
+    "t": "dreamrift:block/vigil_brazier_top",
+    "under": "minecraft:block/blackstone",
     "particle": "dreamrift:block/vigil_brazier"
   },
   "elements": [
@@ -132,7 +134,7 @@
       "to": [
         13,
         13,
-        13
+        4
       ],
       "faces": {
         "north": {
@@ -145,9 +147,77 @@
           ]
         },
         "south": {
+          "texture": "#t",
+          "uv": [
+            3,
+            0,
+            13,
+            5
+          ]
+        },
+        "west": {
           "texture": "#m",
           "uv": [
             0,
+            0,
+            1,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#m",
+          "uv": [
+            9,
+            0,
+            10,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        12
+      ],
+      "to": [
+        13,
+        13,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#t",
+          "uv": [
+            3,
+            0,
+            13,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#m",
+          "uv": [
+            9,
             0,
             10,
             5
@@ -158,35 +228,99 @@
           "uv": [
             0,
             0,
-            10,
-            5
-          ]
-        },
-        "west": {
-          "texture": "#m",
-          "uv": [
-            0,
-            0,
-            10,
+            1,
             5
           ]
         },
         "up": {
+          "texture": "#t",
+          "uv": [
+            3,
+            12,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        4
+      ],
+      "to": [
+        4,
+        13,
+        12
+      ],
+      "faces": {
+        "west": {
           "texture": "#m",
           "uv": [
-            10,
+            1,
             0,
-            16,
-            6
+            9,
+            5
           ]
         },
-        "down": {
+        "east": {
+          "texture": "#t",
+          "uv": [
+            4,
+            0,
+            12,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            3,
+            4,
+            4,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        8,
+        4
+      ],
+      "to": [
+        13,
+        13,
+        12
+      ],
+      "faces": {
+        "east": {
           "texture": "#m",
           "uv": [
+            1,
             0,
-            8,
-            6,
-            14
+            9,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            4,
+            0,
+            12,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            12,
+            4,
+            13,
+            12
           ]
         }
       }
@@ -194,22 +328,54 @@
     {
       "from": [
         4,
-        13.02,
+        8,
         4
       ],
       "to": [
         12,
-        13.02,
+        11,
         12
       ],
       "faces": {
         "up": {
-          "texture": "#m",
+          "texture": "#t",
           "uv": [
-            8,
-            8,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#under",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        8,
+        3
+      ],
+      "to": [
+        13,
+        8,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#under",
+          "uv": [
+            3,
+            3,
+            13,
+            13
           ]
         }
       }

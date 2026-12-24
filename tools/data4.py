@@ -45,8 +45,11 @@ SOUNDS.update({
 })
 
 # ---------------------------------------------------------------- item models
-for n in ['nightmare_sting', 'nightmare_trophy', 'crypt_key', 'midnight_cloak', 'vigil_lantern']:
+for n in ['nightmare_sting', 'nightmare_trophy', 'crypt_key', 'midnight_cloak']:
     imodel(n)
+# the lantern of vigil shows whether it burns
+imodel('vigil_lantern_lit', 'vigil_lantern')
+w(f'{A}/models/item/vigil_lantern.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/vigil_lantern_out'}, 'overrides': [{'predicate': {f'{M}:lit': 1}, 'model': f'{M}:item/vigil_lantern_lit'}]})
 imodel('nightmare_dagger', parent='minecraft:item/handheld')
 for e in ['sandman', 'crypt_guard', 'night_terror']:
     w(f'{A}/models/item/{e}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
@@ -58,13 +61,21 @@ w(f'{A}/models/block/crypt_seal.json', {'parent': 'minecraft:block/cube_all', 't
 w(f'{A}/blockstates/crypt_seal.json', {'variants': {'': {'model': f'{M}:block/crypt_seal'}}})
 
 def brazier(name, tex):
-    t = {'m': f'{M}:block/{tex}', 'particle': f'{M}:block/{tex}'}
+    t = {'m': f'{M}:block/{tex}', 't': f'{M}:block/{tex}_top', 'under': 'minecraft:block/blackstone', 'particle': f'{M}:block/{tex}'}
     side = lambda u0, v0, u1, v1: {d: face('#m', [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west')}
     foot = side(0, 14, 6, 16); foot.update({'up': face('#m', [0, 8, 6, 14]), 'down': face('#m', [0, 8, 6, 14])})
     stem = side(6, 10, 8, 16)
-    bowl = side(0, 0, 10, 5); bowl.update({'up': face('#m', [10, 0, 16, 6]), 'down': face('#m', [0, 8, 6, 14])})
-    coals = {'up': face('#m', [8, 8, 16, 16])}
-    model(name, t, [box([5, 0, 5], [11, 2, 11], foot), box([7, 2, 7], [9, 8, 9], stem), box([3, 8, 3], [13, 13, 13], bowl), box([4, 13.02, 4], [12, 13.02, 12], coals)])          # the coals lie over the plate of the bowl: under it no one saw them
+    # a hollow bowl: four walls, their rims, and the coals two pixels under the rim
+    walls = [box([3, 8, 3], [13, 13, 4], {'north': face('#m', [0, 0, 10, 5]), 'south': face('#t', [3, 0, 13, 2]), 'west': face('#m', [0, 0, 1, 5]), 'east': face('#m', [9, 0, 10, 5]), 'up': face('#t', [3, 3, 13, 4])}),
+             box([3, 8, 12], [13, 13, 13], {'south': face('#m', [0, 0, 10, 5]), 'north': face('#t', [3, 0, 13, 2]), 'west': face('#m', [9, 0, 10, 5]), 'east': face('#m', [0, 0, 1, 5]), 'up': face('#t', [3, 12, 13, 13])}),
+             box([3, 8, 4], [4, 13, 12], {'west': face('#m', [1, 0, 9, 5]), 'east': face('#t', [4, 0, 12, 2]), 'up': face('#t', [3, 4, 4, 12])}),
+             box([12, 8, 4], [13, 13, 12], {'east': face('#m', [1, 0, 9, 5]), 'west': face('#t', [4, 0, 12, 2]), 'up': face('#t', [12, 4, 13, 12])})]
+    for i in (0, 1):                                                       # (the inner faces stand five high: what is over the coals is two)
+        walls[i]['faces'][('south', 'north')[i]]['uv'] = [3, 0, 13, 5]
+    for i, d in ((2, 'east'), (3, 'west')):
+        walls[i]['faces'][d]['uv'] = [4, 0, 12, 5]
+    model(name, t, [box([5, 0, 5], [11, 2, 11], foot), box([7, 2, 7], [9, 8, 9], stem), *walls, box([4, 8, 4], [12, 11, 12], {'up': face('#t', [4, 4, 12, 12]), 'down': face('#under', [4, 4, 12, 12])}),
+                    box([3, 8, 3], [13, 8, 13], {'down': face('#under', [3, 3, 13, 13])})])
 brazier('vigil_brazier', 'vigil_brazier'); brazier('vigil_brazier_lit', 'vigil_brazier_lit')
 w(f'{A}/blockstates/vigil_brazier.json', {'variants': {'lit=false': {'model': f'{M}:block/vigil_brazier'}, 'lit=true': {'model': f'{M}:block/vigil_brazier_lit'}}})
 
@@ -76,8 +87,9 @@ def altar(n, lit):
     slab = side(4, 7); slab.update({'up': face('#top'), 'down': face('#top')})
     els = [box([1, 0, 1], [15, 3, 15], base), box([3, 3, 3], [13, 9, 13], mid), box([0, 9, 0], [16, 12, 16], slab)]
     for i, (x, z) in enumerate([(4, 4), (10, 5), (7, 10)][:n]):
-        els.append(box([x, 12, z], [x + 2, 16 + (1 if i == 1 else 0) - (1 if i == 2 else 0), z + 2],
-                       {'north': face('#wax', [0, 0, 2, 5]), 'south': face('#wax', [2, 0, 4, 5]), 'east': face('#wax', [4, 0, 6, 5]), 'west': face('#wax', [6, 0, 8, 5]), 'up': face('#wax', [8, 0, 10, 2])}))
+        tall = (4, 5, 3)[i]
+        els.append(box([x, 12, z], [x + 2, 12 + tall, z + 2],
+                       {'north': face('#wax', [0, 0, 2, tall]), 'south': face('#wax', [2, 0, 4, tall]), 'east': face('#wax', [4, 0, 6, tall]), 'west': face('#wax', [6, 0, 8, tall]), 'up': face('#wax', [8, 0, 10, 2])}))
     model(f'black_altar_{n}' + ('_lit' if lit else ''), t, els)
 ALTAR = {}
 for n in range(4):

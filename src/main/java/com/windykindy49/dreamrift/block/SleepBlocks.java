@@ -47,7 +47,7 @@ public final class SleepBlocks {
     public static class Incense extends Block {
         public static final BooleanProperty LIT = Properties.LIT;
         public static final IntProperty BURNT = IntProperty.of("burnt", 0, 3);
-        private static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 5.0, 11.0);
+        private static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
         public static final double RANGE = 5.0;
 
         public Incense(Settings settings) {
@@ -283,7 +283,8 @@ public final class SleepBlocks {
 
     /** A tether by the bed: a body tied with it does not get up and walk in its sleep. */
     public static class BedLeash extends Block {
-        private static final VoxelShape SHAPE = Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 12.0, 10.0);
+        private static final VoxelShape SHAPE = net.minecraft.util.shape.VoxelShapes.union(Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 1.0, 11.0),
+            Block.createCuboidShape(6.0, 1.0, 6.0, 10.0, 12.0, 10.0));
 
         public BedLeash(Settings settings) {
             super(settings);
@@ -344,7 +345,7 @@ public final class SleepBlocks {
     /** Wind chimes under a ceiling: they ring when someone within sixteen blocks falls asleep or wakes, and give a redstone pulse. */
     public static class WindChimes extends Block {
         public static final BooleanProperty POWERED = Properties.POWERED;
-        private static final VoxelShape SHAPE = Block.createCuboidShape(4.0, 2.0, 4.0, 12.0, 16.0, 12.0);
+        private static final VoxelShape SHAPE = Block.createCuboidShape(4.5, 1.0, 4.5, 11.5, 16.0, 11.5);
         public static final int RANGE = 16;
 
         public WindChimes(Settings settings) {

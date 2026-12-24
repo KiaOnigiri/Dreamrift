@@ -201,6 +201,20 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sonnik"
+          ],
+          "k": "book.dreamrift.sonnik.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sonnik_page"
+          ],
+          "k": "book.dreamrift.sonnik.5"
         }
       ],
       "items": [
@@ -255,6 +269,27 @@
             "item": "dreamrift:moth_net",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:caught_moth"
+          ],
+          "k": "book.dreamrift.moth.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_pollen"
+          ],
+          "k": "book.dreamrift.moth.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moth_net"
+          ],
+          "k": "book.dreamrift.moth.5"
         }
       ],
       "items": [
@@ -364,6 +399,13 @@
             "count": 4
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleepy_sand"
+          ],
+          "k": "book.dreamrift.sand.2"
         }
       ],
       "items": [
@@ -383,6 +425,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.core.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_core"
+          ],
+          "k": "book.dreamrift.core.2"
         }
       ],
       "items": [
@@ -529,6 +578,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.dreams.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream"
+          ],
+          "k": "book.dreamrift.dreams.2"
         }
       ],
       "items": [
@@ -698,6 +754,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.seepage.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_grass"
+          ],
+          "k": "book.dreamrift.seepage.2"
         }
       ],
       "items": [
@@ -842,6 +905,13 @@
             "count": 1
           },
           "ticks": 80
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:garden_bed"
+          ],
+          "k": "book.dreamrift.garden.1"
         }
       ],
       "items": [
@@ -887,6 +957,13 @@
             "item": "dreamrift:travel_pillow",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:travel_pillow"
+          ],
+          "k": "book.dreamrift.pillow.1"
         }
       ],
       "items": [
@@ -1020,6 +1097,13 @@
             "item": "dreamrift:hand_bell",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:hand_bell"
+          ],
+          "k": "book.dreamrift.bell.1"
         }
       ],
       "items": [
@@ -1057,6 +1141,13 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:invigorating_brew"
+          ],
+          "k": "book.dreamrift.brew.1"
         }
       ],
       "items": [
@@ -1323,6 +1414,27 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:lullaby_flute"
+          ],
+          "k": "book.dreamrift.lulling.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleepy_dart"
+          ],
+          "k": "book.dreamrift.lulling.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleepy_tea"
+          ],
+          "k": "book.dreamrift.lulling.3"
         }
       ],
       "items": [
@@ -1356,6 +1468,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.sleepless.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:tangled_thread"
+          ],
+          "k": "book.dreamrift.sleepless.1"
         }
       ],
       "items": [
@@ -1409,6 +1528,13 @@
             "item": "dreamrift:dream_spindle",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_spindle"
+          ],
+          "k": "book.dreamrift.spindle.3"
         }
       ],
       "items": [
@@ -1445,6 +1571,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.fragments.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_fragment"
+          ],
+          "k": "book.dreamrift.fragments.2"
         }
       ],
       "items": [
@@ -1490,6 +1623,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.token.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:villager_token"
+          ],
+          "k": "book.dreamrift.token.1"
         }
       ],
       "items": [
@@ -1509,6 +1649,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.villagers.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:villager_keepsake"
+          ],
+          "k": "book.dreamrift.villagers.2"
         }
       ],
       "items": [
@@ -1636,6 +1783,13 @@
             "item": "dreamrift:spinning_wheel",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_thread"
+          ],
+          "k": "book.dreamrift.thread.1"
         }
       ],
       "items": [
@@ -1684,6 +1838,13 @@
             "item": "dreamrift:moon_basin",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_water"
+          ],
+          "k": "book.dreamrift.moon_water.1"
         }
       ],
       "items": [
@@ -1777,6 +1938,13 @@
             "item": "dreamrift:dream_still",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_essence"
+          ],
+          "k": "book.dreamrift.essence.1"
         }
       ],
       "items": [
@@ -1838,6 +2006,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.potions.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:potion_page"
+          ],
+          "k": "book.dreamrift.potions.1"
         }
       ],
       "items": [
@@ -1883,6 +2058,20 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamer_needle"
+          ],
+          "k": "book.dreamrift.needle.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:unfinished_needle"
+          ],
+          "k": "book.dreamrift.needle.4"
         }
       ],
       "items": [
@@ -1907,6 +2096,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.nightmare.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_scrap"
+          ],
+          "k": "book.dreamrift.nightmare.3"
         }
       ],
       "items": [
@@ -1957,6 +2153,13 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_seed"
+          ],
+          "k": "book.dreamrift.seed.2"
         }
       ],
       "items": [
@@ -2154,6 +2357,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.candles.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:night_candle"
+          ],
+          "k": "book.dreamrift.candles.1"
         }
       ],
       "items": [
@@ -2190,6 +2400,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.crypt.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:crypt_key"
+          ],
+          "k": "book.dreamrift.crypt.3"
         }
       ],
       "items": [
@@ -2234,6 +2451,41 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.midnight.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:midnight_cloak"
+          ],
+          "k": "book.dreamrift.midnight.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_blade"
+          ],
+          "k": "book.dreamrift.midnight.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_dagger"
+          ],
+          "k": "book.dreamrift.midnight.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:terror_trophy"
+          ],
+          "k": "book.dreamrift.midnight.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:vigil_lantern"
+          ],
+          "k": "book.dreamrift.midnight.5"
         }
       ],
       "items": [
@@ -2369,6 +2621,41 @@
             "count": 4
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:cloud_wool"
+          ],
+          "k": "book.dreamrift.islands.5"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamstone"
+          ],
+          "k": "book.dreamrift.islands.6"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_glass"
+          ],
+          "k": "book.dreamrift.islands.7"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:shifting_brick"
+          ],
+          "k": "book.dreamrift.islands.8"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_sapling"
+          ],
+          "k": "book.dreamrift.islands.9"
         }
       ],
       "items": [
@@ -2418,6 +2705,27 @@
         {
           "t": "text",
           "k": "book.dreamrift.onirite.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:mature_onirite"
+          ],
+          "k": "book.dreamrift.onirite.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:raw_onirite"
+          ],
+          "k": "book.dreamrift.onirite.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:reinforced_onirite"
+          ],
+          "k": "book.dreamrift.onirite.5"
         }
       ],
       "items": [
@@ -2508,6 +2816,20 @@
             "count": 1
           },
           "ticks": 80
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamer_workbench"
+          ],
+          "k": "book.dreamrift.workbench.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamstone_pickaxe"
+          ],
+          "k": "book.dreamrift.workbench.4"
         }
       ],
       "items": [
@@ -2548,6 +2870,13 @@
             "count": 1
           },
           "ticks": 60
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamer_chalk"
+          ],
+          "k": "book.dreamrift.chalk.1"
         }
       ],
       "items": [
@@ -2587,6 +2916,13 @@
             "count": 1
           },
           "ticks": 100
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:interpreter_monocle"
+          ],
+          "k": "book.dreamrift.monocle.1"
         }
       ],
       "items": [
@@ -2626,6 +2962,13 @@
             "count": 1
           },
           "ticks": 100
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_lantern"
+          ],
+          "k": "book.dreamrift.moon_lantern.1"
         }
       ],
       "items": [
@@ -2665,6 +3008,13 @@
             "count": 1
           },
           "ticks": 100
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_spool"
+          ],
+          "k": "book.dreamrift.spool.1"
         }
       ],
       "items": [
@@ -2704,6 +3054,13 @@
             "count": 1
           },
           "ticks": 120
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:cloud_boots"
+          ],
+          "k": "book.dreamrift.boots.1"
         }
       ],
       "items": [
@@ -2743,6 +3100,13 @@
             "count": 1
           },
           "ticks": 80
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:waypost"
+          ],
+          "k": "book.dreamrift.waypost.1"
         }
       ],
       "items": [
@@ -2782,6 +3146,13 @@
             "count": 1
           },
           "ticks": 120
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:raft"
+          ],
+          "k": "book.dreamrift.raft.1"
         }
       ],
       "items": [
@@ -2862,6 +3233,20 @@
             "count": 1
           },
           "ticks": 100
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamer_rod"
+          ],
+          "k": "book.dreamrift.fishing.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_fish"
+          ],
+          "k": "book.dreamrift.fishing.4"
         }
       ],
       "items": [
@@ -2918,6 +3303,13 @@
             "count": 2
           },
           "ticks": 60
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:letter_bottle"
+          ],
+          "k": "book.dreamrift.bottles.5"
         }
       ],
       "items": [
@@ -3031,6 +3423,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.wanderers.5"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_trophy"
+          ],
+          "k": "book.dreamrift.wanderers.6"
         }
       ],
       "items": [
@@ -3046,6 +3445,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.hunt.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nightmare_sting"
+          ],
+          "k": "book.dreamrift.hunt.1"
         }
       ],
       "items": [
@@ -3181,6 +3587,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.pair_orders.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:lighthouse_fire"
+          ],
+          "k": "book.dreamrift.pair_orders.1"
         }
       ],
       "items": [
@@ -3226,6 +3639,13 @@
             "item": "dreamrift:companion_collar",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:companion_collar"
+          ],
+          "k": "book.dreamrift.companions.1"
         }
       ],
       "items": [
@@ -3379,6 +3799,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.first_island.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:first_dream"
+          ],
+          "k": "book.dreamrift.first_island.1"
         }
       ],
       "items": [
@@ -3529,6 +3956,20 @@
             "item": "dreamrift:twin_chest",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_bed"
+          ],
+          "k": "book.dreamrift.twin_chest.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:twin_chest"
+          ],
+          "k": "book.dreamrift.twin_chest.3"
         }
       ],
       "items": [
@@ -3589,6 +4030,13 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:memory_fastener"
+          ],
+          "k": "book.dreamrift.fastener.1"
         }
       ],
       "items": [
@@ -3642,6 +4090,13 @@
             "item": "dreamrift:dream_globe",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_globe"
+          ],
+          "k": "book.dreamrift.globe.1"
         }
       ],
       "items": [
@@ -3685,6 +4140,13 @@
             "item": "dreamrift:oniric_forge",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:oniric_forge"
+          ],
+          "k": "book.dreamrift.forge.1"
         }
       ],
       "items": [
@@ -3742,6 +4204,27 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_notch"
+          ],
+          "k": "book.dreamrift.sockets.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:small_notch"
+          ],
+          "k": "book.dreamrift.sockets.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:weaver_notch"
+          ],
+          "k": "book.dreamrift.sockets.3"
         }
       ],
       "items": [
@@ -3912,6 +4395,41 @@
             "dreamrift:eater_fang"
           ],
           "k": "book.dreamrift.eater_things.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:eater_fang"
+          ],
+          "k": "book.dreamrift.eater_things.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:eater_heart"
+          ],
+          "k": "book.dreamrift.eater_things.5"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:eater_trophy"
+          ],
+          "k": "book.dreamrift.eater_things.6"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleepwalker_mask"
+          ],
+          "k": "book.dreamrift.eater_things.7"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:weaver_mantle"
+          ],
+          "k": "book.dreamrift.eater_things.8"
         }
       ],
       "items": [
@@ -3993,6 +4511,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.anchor.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_anchor"
+          ],
+          "k": "book.dreamrift.anchor.4"
         }
       ],
       "items": [
@@ -4073,6 +4598,13 @@
             "item": "dreamrift:dream_loom",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_loom"
+          ],
+          "k": "book.dreamrift.loom.3"
         }
       ],
       "items": [
@@ -4130,6 +4662,13 @@
             "count": 1
           },
           "ticks": 200
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:woven_island"
+          ],
+          "k": "book.dreamrift.woven_island.4"
         }
       ],
       "items": [
@@ -4248,6 +4787,27 @@
             "count": 4
           },
           "ticks": 80
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_loop"
+          ],
+          "k": "book.dreamrift.traps.5"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_snare"
+          ],
+          "k": "book.dreamrift.traps.6"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:false_floor"
+          ],
+          "k": "book.dreamrift.traps.7"
         }
       ],
       "items": [
@@ -4305,6 +4865,13 @@
             "count": 1
           },
           "ticks": 200
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:guardian_post"
+          ],
+          "k": "book.dreamrift.guardians.3"
         }
       ],
       "items": [
@@ -4394,6 +4961,27 @@
         {
           "t": "text",
           "k": "book.dreamrift.trials.7"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_flask"
+          ],
+          "k": "book.dreamrift.trials.8"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:trial_board"
+          ],
+          "k": "book.dreamrift.trials.9"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:trial_chest"
+          ],
+          "k": "book.dreamrift.trials.10"
         }
       ],
       "items": [
@@ -4440,6 +5028,13 @@
         {
           "t": "text",
           "k": "book.dreamrift.shards.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:memory_shard"
+          ],
+          "k": "book.dreamrift.shards.2"
         }
       ],
       "items": [
@@ -4493,6 +5088,13 @@
             "item": "dreamrift:dream_catcher",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_catcher"
+          ],
+          "k": "book.dreamrift.catcher.1"
         }
       ],
       "items": [
@@ -4532,6 +5134,13 @@
             "count": 1
           },
           "ticks": 100
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_key"
+          ],
+          "k": "book.dreamrift.key.1"
         }
       ],
       "items": [
@@ -4571,6 +5180,13 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:sleep_thread"
+          ],
+          "k": "book.dreamrift.sleep_thread.2"
         }
       ],
       "items": [
@@ -4616,6 +5232,13 @@
             "item": "dreamrift:viewing_mirror",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:viewing_mirror"
+          ],
+          "k": "book.dreamrift.gaze.1"
         }
       ],
       "items": [
@@ -4653,6 +5276,13 @@
             "count": 1
           },
           "shapeless": true
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dreamer_amulet"
+          ],
+          "k": "book.dreamrift.watched.1"
         }
       ],
       "items": [
@@ -4711,6 +5341,13 @@
             "item": "dreamrift:moon_compass",
             "count": 1
           }
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:moon_compass"
+          ],
+          "k": "book.dreamrift.compass.1"
         }
       ],
       "items": [
@@ -4756,6 +5393,13 @@
             "count": 1
           },
           "ticks": 160
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:watch_mirror"
+          ],
+          "k": "book.dreamrift.watch_mirror.1"
         }
       ],
       "items": [
@@ -4801,6 +5445,13 @@
             "count": 1
           },
           "ticks": 200
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:rag_guardian"
+          ],
+          "k": "book.dreamrift.guardian.1"
         }
       ],
       "items": [
@@ -4846,6 +5497,13 @@
             "count": 1
           },
           "ticks": 160
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:dream_mail"
+          ],
+          "k": "book.dreamrift.mail.1"
         }
       ],
       "items": [
@@ -4891,6 +5549,13 @@
         {
           "t": "text",
           "k": "sonnik.dreamrift.story.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:story_page"
+          ],
+          "k": "book.dreamrift.story.1"
         }
       ],
       "items": [

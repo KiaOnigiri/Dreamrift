@@ -94,13 +94,22 @@ public final class MobRenderers {
         }
     }
 
-    /** A keeper of the abode: a hooded figure in a robe. How it stands and walks is in {@link com.windykindy49.dreamrift.client.model.Figures.Sleepwalker}. */
+    /** A keeper of the abode in its habit and a nightcap, with a candle. How it stands and walks is in {@link com.windykindy49.dreamrift.client.model.Figures.Sleepwalker}. */
     public static class Sleepwalker extends net.minecraft.client.render.entity.BipedEntityRenderer<com.windykindy49.dreamrift.entity.SleepwalkerEntity,
         com.windykindy49.dreamrift.client.model.Figures.Sleepwalker> {
         private static final Identifier TEXTURE = Dreamrift.id("textures/entity/sleepwalker.png"), AWAKE = Dreamrift.id("textures/entity/sleepwalker_awake.png");
+        private static final RenderLayer CANDLE = RenderLayer.getEyes(Dreamrift.id("textures/entity/sleepwalker_glow.png")), EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/sleepwalker_awake_glow.png"));
 
         public Sleepwalker(EntityRendererFactory.Context context) {
             super(context, new com.windykindy49.dreamrift.client.model.Figures.Sleepwalker(context.getPart(com.windykindy49.dreamrift.client.model.Figures.Sleepwalker.LAYER)), 0.5F);
+            // asleep, the flame of its candle shines; woken, the candle is out and its eyes shine instead
+            this.addFeature(new net.minecraft.client.render.entity.feature.FeatureRenderer<com.windykindy49.dreamrift.entity.SleepwalkerEntity, com.windykindy49.dreamrift.client.model.Figures.Sleepwalker>(this) {
+                @Override
+                public void render(MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertexConsumers, int light, com.windykindy49.dreamrift.entity.SleepwalkerEntity entity, float limbAngle,
+                                   float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+                    this.getContextModel().render(matrices, vertexConsumers.getBuffer(entity.isAwake() ? EYES : CANDLE), 15728640, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+                }
+            });
         }
 
         @Override

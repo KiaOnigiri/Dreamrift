@@ -66,25 +66,109 @@ def facing_states(name, variants):
     w(f'{A}/blockstates/{name}.json', {'variants': out})
 V = 'minecraft:block/'
 
-# spinning wheel: a bench, two posts, the wheel between them, and a distaff with a tuft of wool
-def spinning_wheel(name, wheel):
-    els = [box([1, 0, 4], [15, 2, 12], auto('#wood')),
-           box([2, 2, 7], [4, 10, 9], auto('#wood', ('north', 'south', 'east', 'west', 'up'))), box([9, 2, 7], [11, 10, 9], auto('#wood', ('north', 'south', 'east', 'west', 'up'))),
-           box([0, 2, 7.9], [13, 15, 8.1], {'north': face('#wheel', [16, 0, 0, 16]), 'south': face('#wheel', [0, 0, 16, 16])}),
-           box([13, 2, 7.5], [14, 14, 8.5], auto('#wood', ('north', 'south', 'east', 'west', 'up'))),
-           box([12, 11, 6.5], [15, 15, 9.5], auto('#wool'))]
-    model(name, {'wood': V + 'spruce_planks', 'wheel': f'{M}:block/{wheel}', 'wool': V + 'white_wool', 'particle': V + 'spruce_planks'}, els)
-spinning_wheel('spinning_wheel', 'spinning_wheel_wheel'); spinning_wheel('spinning_wheel_on', 'spinning_wheel_wheel_spin')
+def piece(a, b, ns=None, we=None, up=None, down=None, tex='#p', turn=None, **own):
+    """A box with the piece of the picture for its two long sides, its two ends, its top and its bottom given; what is not given is not drawn.
+    turn: (axis, angle, origin); own: a side by name. A piece may come with a texture of its own: (texture, piece)."""
+    f = {}
+    given = [(d, v) for sides, v in ((('north', 'south'), ns), (('west', 'east'), we), (('up',), up), (('down',), down)) for d in sides if v is not None] + list(own.items())
+    for d, v in given:
+        f[d] = face(v[0], list(v[1])) if isinstance(v[0], str) else face(tex, list(v))
+    b_ = box(list(a), list(b), f)
+    if turn:
+        b_['rotation'] = {'origin': list(turn[2]), 'axis': turn[0], 'angle': turn[1]}
+    return b_
+
+
+def hoop(cx, cy, cz, r, axis, depth, ns, out, ins, tex='#p', thick=1.0):
+    """Eight bars round a middle: a ring that stands (axis z) or lies (axis y), r from its middle to the outside of a bar. ns: the flat side of a bar, out and
+    ins: its outer and its inner side. The slanting bars are a hair thinner, so that no two flat sides lie in one plane."""
+    half = r * 0.41421
+    els = []
+    for turned in (0, 45):
+        d = depth / 2 - (0.03 if turned else 0)
+        t = (axis, turned, [cx, cy, cz]) if turned else None
+        if axis == 'z':
+            els += [piece([cx - half, cy + r - thick, cz - d], [cx + half, cy + r, cz + d], ns=ns, up=out, down=ins, tex=tex, turn=t),
+                    piece([cx - half, cy - r, cz - d], [cx + half, cy - r + thick, cz + d], ns=ns, up=ins, down=out, tex=tex, turn=t),
+                    piece([cx - r, cy - half, cz - d], [cx - r + thick, cy + half, cz + d], tex=tex, turn=t, north=ns, south=ns, west=out, east=ins),
+                    piece([cx + r - thick, cy - half, cz - d], [cx + r, cy + half, cz + d], tex=tex, turn=t, north=ns, south=ns, west=ins, east=out)]
+            for e in els[-2:]:                                                # an upright bar shows the same strip, turned
+                for f in e['faces'].values():
+                    f['rotation'] = 90
+        else:
+            els += [piece([cx - half, cy - d, cz - r], [cx + half, cy + d, cz - r + thick], up=ns, down=ns, north=out, south=ins, tex=tex, turn=t),
+                    piece([cx - half, cy - d, cz + r - thick], [cx + half, cy + d, cz + r], up=ns, down=ns, north=ins, south=out, tex=tex, turn=t),
+                    piece([cx - r, cy - d, cz - half], [cx - r + thick, cy + d, cz + half], west=out, east=ins, tex=tex, turn=t, up=ns, down=ns),
+                    piece([cx + r - thick, cy - d, cz - half], [cx + r, cy + d, cz + half], west=ins, east=out, tex=tex, turn=t, up=ns, down=ns)]
+            for e in els[-2:]:
+                for d_ in ('up', 'down'):
+                    e['faces'][d_]['rotation'] = 90
+    return els
+
+
+# spinning wheel: a bench on four legs with a treadle under it; two posts, and between them the wheel, a ring of eight staves with eight spokes and a heart
+# of a sleep core; to the left the bobbin with the thread of dreams and the distaff with its tuft of cloud. While it works the wheel and the treadle are drawn
+# by client/render/StationRenderers: they go round and rock; so there is a model of all of it, one without what moves, and one of each thing that does
+def spinning_wheel(name, stands=True, wheel=True, treadle=True):
+    c = [10, 10, 8]
+    els = []
+    if stands:
+        els.append(piece([1, 2, 5], [15, 4, 11], ns=[0, 0, 14, 2], we=[0, 8, 6, 10], up=[0, 2, 14, 8], down=[0, 2, 14, 8]))
+        for x in (1, 13):
+            for z in (5, 9):
+                els.append(piece([x, 0, z], [x + 2, 2, z + 2], ns=[10, 8, 12, 10], we=[10, 8, 12, 10]))
+        els += [piece([9, 4, 5], [11, 11, 6], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
+                piece([9, 4, 10], [11, 11, 11], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
+                piece([9.5, 9.5, 4.5], [10.5, 10.5, 11.5], ns=[14, 8, 15, 9], we=[14, 9, 15, 10], up=[14, 8, 15, 9], down=[14, 9, 15, 10]),
+                piece([2, 4, 5], [3, 10, 6], ns=[9, 8, 10, 14], we=[9, 8, 10, 14], up=[9, 8, 10, 9]),
+                piece([2, 4, 10], [3, 12, 11], ns=[9, 8, 10, 16], we=[9, 8, 10, 16]),
+                piece([1.5, 7.5, 6], [3.5, 9.5, 10], we=[10, 10, 14, 12], up=[10, 10, 14, 12], down=[10, 10, 14, 12]),
+                piece([1, 11, 9], [4, 14, 12], tex='#wool', ns=[0, 0, 3, 3], we=[0, 0, 3, 3], up=[4, 0, 7, 3], down=[4, 4, 7, 7]),
+                piece([1.5, 14, 9.5], [3.5, 15, 11.5], tex='#wool', ns=[0, 4, 2, 5], we=[0, 4, 2, 5], up=[4, 0, 6, 2]),
+                # the thread from the bobbin to the wheel, along the slope of the ring
+                piece([2.6, 9.6, 7.75], [7.4, 9.85, 8.25], ns=[10, 10, 14, 10.5], up=[10, 10, 14, 10.5], down=[10, 11, 14, 11.5], turn=('z', 45, [2.6, 9.6, 8]))]
+        for d in ('up', 'down'):                                              # the bobbin lies along the axis: the strip of thread runs round it
+            els[10]['faces'][d]['rotation'] = 90
+    if treadle:
+        els.append(piece([4, 0.5, 2.5], [9, 1.5, 6.5], ns=[2, 0, 7, 1], we=[2, 0, 6, 1], up=[10, 12, 15, 16], down=[10, 12, 15, 16]))
+    if wheel:
+        els += hoop(*c, 5.5, 'z', 2, [0, 10, 4.5, 11], [0, 11, 4.5, 13], [0, 13, 4.5, 15])
+        for turn in (0, 45):
+            t, d = ('z', 45, c) if turn else None, 0.47 if turn else 0.5
+            els += [piece([9.5, 5.5, 8 - d], [10.5, 14.5, 8 + d], ns=[5, 10, 6, 16], we=[5, 10, 6, 16], turn=t),
+                    piece([5.5, 9.5, 8 - d * 0.96], [14.5, 10.5, 8 + d * 0.96], ns=[5, 10, 6, 16], up=[5, 10, 6, 16], down=[5, 10, 6, 16], turn=t)]
+            for f in els[-1]['faces'].values():
+                f['rotation'] = 90
+        els.append(piece([9, 9, 7], [11, 11, 9], ns=[12, 8, 14, 10], we=[12, 8, 14, 10], up=[12, 8, 14, 10], down=[12, 8, 14, 10], turn=('z', 45, c)))
+    model(name, {'p': f'{M}:block/spinning_wheel_parts', 'wool': f'{M}:block/spinning_wheel_wool', 'particle': f'{M}:block/spinning_wheel_parts'}, els)
+spinning_wheel('spinning_wheel'); spinning_wheel('spinning_wheel_on', wheel=False, treadle=False)
+spinning_wheel('spinning_wheel_wheel', stands=False, treadle=False); spinning_wheel('spinning_wheel_treadle', stands=False, wheel=False)
 facing_states('spinning_wheel', {'working=false': 'spinning_wheel', 'working=true': 'spinning_wheel_on'})
 
-# dream still: a copper pot, a glass bulb over it, a pipe bending down to a small flask
-def dream_still(name, glass):
-    els = [box([3, 0, 3], [12, 8, 12], auto('#copper')), box([5.5, 8, 5.5], [9.5, 10, 9.5], auto('#copper', ('north', 'south', 'east', 'west'))),
-           box([4, 10, 4], [11, 16, 11], auto('#glass')),
-           box([11, 13, 7], [15, 14, 8], auto('#copper', ('north', 'south', 'up', 'down'))), box([14, 6, 7], [15, 13, 8], auto('#copper', ('north', 'south', 'east', 'west'))),
-           box([13, 0, 6], [16, 6, 9], auto('#flask'))]
-    model(name, {'copper': V + 'cut_copper', 'glass': f'{M}:block/{glass}', 'flask': f'{M}:block/still_flask', 'particle': V + 'cut_copper'}, els)
-dream_still('dream_still', 'still_glass'); dream_still('dream_still_on', 'still_glass_on')
+# dream still: a hearth of dark brick, on it a round copper pot, a glass bulb under a copper cap, a pipe out of the cap and down into a flask on its own foot
+def dream_still(name, on):
+    s = '#hearth'
+    els = [piece([2, 0, 3], [11, 3, 13], north=(s, [0, 0, 9, 3]), south=(s, [0, 13, 9, 16]), west=(s, [0, 3, 10, 6]), east=(s, [0, 3, 10, 6]), up=(s, [6, 6, 15, 16]), down=(s, [6, 6, 15, 16])),
+           piece([3, 3, 4], [10, 4, 12], ns=[9, 0, 16, 1], we=[8, 8, 16, 9]),
+           piece([2, 4, 3], [11, 8, 13], ns=[0, 0, 9, 4], we=[0, 4, 10, 8], up=('#top', [0, 0, 9, 10]), down=('#top', [0, 0, 9, 10])),
+           piece([3, 8, 4], [10, 9, 12], ns=[9, 0, 16, 1], we=[8, 8, 16, 9], up=('#top', [9, 0, 16, 8])),
+           piece([5, 9, 6.5], [8, 10, 9.5], ns=[10, 1, 13, 2], we=[10, 1, 13, 2]),
+           piece([4, 10, 5.5], [9, 14, 10.5], tex='#glass', ns=[0, 0, 5, 4], we=[0, 0, 5, 4], up=[0, 4, 5, 9], down=[0, 4, 5, 9]),
+           piece([4.5, 10.2, 6], [8.5, 12.2 if on else 11.2, 10], tex='#brew', ns=[0, 0 if on else 1, 4, 2], we=[0, 0 if on else 1, 4, 2], up=[0, 4, 4, 8]),
+           piece([5, 14, 6.5], [8, 15, 9.5], ns=[13, 1, 16, 2], we=[13, 1, 16, 2], up=[13, 2, 16, 5]),
+           piece([6, 15, 7.5], [7, 16, 8.5], ns=[10, 3, 11, 4], we=[10, 3, 11, 4], up=[10, 3, 11, 4]),
+           piece([8, 14, 7.5], [14, 15, 8.5], ns=[0, 9, 6, 10], east=[5, 8, 6, 9], up=[0, 8, 6, 9], down=[0, 10, 6, 11]),
+           piece([13, 7, 7.5], [14, 14, 8.5], ns=[6, 8, 7, 15], we=[7, 8, 8, 15]),
+           piece([11.5, 0, 6], [15.5, 1, 10], tex='#hearth', ns=[10, 3, 14, 4], we=[10, 3, 14, 4], up=[10, 0, 14, 3]),
+           piece([12, 1, 6.5], [15, 5, 9.5], tex='#glass', ns=[5, 0, 8, 4], we=[5, 0, 8, 4], up=[5, 4, 8, 7]),
+           piece([12.5, 1.2, 7], [14.5, 3.2 if on else 2.2, 9], tex='#brew', ns=[4, 0 if on else 1, 6, 2], we=[4, 0 if on else 1, 6, 2], up=[4, 4, 6, 6]),
+           piece([13, 5, 7.5], [14, 6, 8.5], tex='#glass', ns=[8, 0, 9, 1], we=[8, 0, 9, 1]),
+           piece([12.5, 6, 7], [14.5, 7, 9], tex='#glass', ns=[9, 0, 11, 1], we=[9, 0, 11, 1], up=[9, 1, 11, 3])]
+    model(name, {'p': f'{M}:block/still_copper', 'top': f'{M}:block/still_copper_top', 'hearth': f'{M}:block/' + ('still_hearth_on' if on else 'still_hearth'), 'glass': f'{M}:block/still_glass',
+                 'brew': f'{M}:block/still_brew', 'particle': f'{M}:block/still_copper'}, els, extra={'render_type': 'minecraft:translucent'})
+dream_still('dream_still', False); dream_still('dream_still_on', True)
+w(f'{A}/textures/block/still_brew.png.mcmeta', {'animation': {'frametime': 5}})
+w(f'{A}/textures/block/still_hearth_on.png.mcmeta', {'animation': {'frametime': 6}})
 facing_states('dream_still', {'working=false': 'dream_still', 'working=true': 'dream_still_on'})
 
 # moon basin: a stone foot, a stem, a wide bowl, and the water in it
@@ -111,21 +195,39 @@ def interpreter(name, book):
 interpreter('interpreter_table', False); interpreter('interpreter_table_book', True)
 facing_states('interpreter_table', {'book=false': 'interpreter_table', 'book=true': 'interpreter_table_book'})
 
-# dream mobile: a hoop on a string, with threads and charms hanging under it
-def mobile(name, charms):
-    els = [box([7.5, 12, 7.5], [8.5, 16, 8.5], auto('#string', ('north', 'south', 'east', 'west'))),
-           box([3, 11.9, 3], [13, 12, 13], {'up': face('#ring'), 'down': face('#ring')}),
-           box([3, 3, 7.95], [13, 12, 8.05], {'north': face('#charms', [3, 4, 13, 13]), 'south': face('#charms', [3, 4, 13, 13])}),
-           box([7.95, 3, 3], [8.05, 12, 13], {'east': face('#charms', [3, 4, 13, 13]), 'west': face('#charms', [3, 4, 13, 13])})]
-    model(name, {'string': V + 'white_wool', 'ring': f'{M}:block/mobile_ring', 'charms': f'{M}:block/{charms}', 'particle': f'{M}:block/mobile_ring'}, els, extra={'ambientocclusion': False})
-mobile('dream_mobile', 'mobile_charms'); mobile('dream_mobile_filled', 'mobile_charms_lit')
+# dream mobile: two crossed sticks and a hoop on a cord; on threads of different length a star, a moon, a cloud and a bell, each with a body
+def mobile(name, tex):
+    up = [0, 0, 11, 1]
+    els = [piece([7.5, 12, 7.5], [8.5, 16, 8.5], ns=[15, 0, 16, 4], we=[15, 0, 16, 4]),
+           piece([2.5, 11.5, 7.5], [13.5, 12.5, 8.5], ns=[0, 1, 11, 2], west=[11, 0, 12, 1], east=[11, 0, 12, 1], up=up, down=[0, 1, 11, 2]),
+           piece([7.5, 11.52, 2.5], [8.5, 12.48, 13.5], north=[11, 0, 12, 1], south=[11, 0, 12, 1], we=[0, 1, 11, 2], up=up, down=[0, 1, 11, 2])]
+    for d in ('up', 'down'):
+        els[2]['faces'][d]['rotation'] = 90
+    els += hoop(8, 12.0, 8, 4.5, 'y', 0.8, [0, 2, 4, 3], [0, 3, 4, 4], [0, 3, 4, 4])
+    def thread(x, y, z):
+        els.append(piece([x - 0.125, y, z - 0.125], [x + 0.125, 11.5, z + 0.125], ns=[14, 0, 14.25, 11.5 - y], we=[14, 0, 14.25, 11.5 - y]))
+    def lump(a, b, u, v):                                                     # a piece of a charm: its picture's corner; the light comes from above
+        x, y, z = (b[k] - a[k] for k in range(3))
+        els.append(piece(a, b, ns=[u, v, u + x, v + y], we=[u, v, u + z, v + y], up=[u, v, u + x, v + z], down=[u, v + y - 1, u + x, v + y - 1 + z]))
+    thread(3, 9, 8); thread(13, 7, 8); thread(8, 8, 3); thread(8, 6, 13)
+    lump([2.5, 6, 7.5], [3.5, 9, 8.5], 0, 5); lump([1.5, 7, 7.52], [4.5, 8, 8.48], 0, 9)                                        # a star
+    lump([12.5, 3, 7.5], [13.5, 7, 8.5], 5, 5); lump([11.5, 6, 7.52], [12.5, 7, 8.48], 6, 5); lump([11.5, 3, 7.52], [12.5, 4, 8.48], 6, 8)          # a moon
+    lump([6, 6, 2], [10, 7.5, 4], 8, 5); lump([7, 7.5, 2.25], [9, 8.5, 3.75], 8, 8)                                             # a cloud
+    lump([7, 4, 12], [9, 6, 14], 12, 5); lump([7.5, 3.4, 12.5], [8.5, 4, 13.5], 12, 8)                                          # a bell
+    model(name, {'p': f'{M}:block/{tex}', 'particle': f'{M}:block/{tex}'}, els, extra={'ambientocclusion': False})
+mobile('dream_mobile', 'mobile'); mobile('dream_mobile_filled', 'mobile_lit')
 w(f'{A}/blockstates/dream_mobile.json', {'variants': {'filled=false': {'model': f'{M}:block/dream_mobile'}, 'filled=true': {'model': f'{M}:block/dream_mobile_filled'}}})
 
-# sleepy incense: a clay dish and a cone on it
+# sleepy incense: a clay dish with a rim, ash in it, and a cone of three steps pressed of sleep grass
 def incense(name, tex):
-    els = [box([5, 0, 5], [11, 1, 11], auto('#dish')), box([6.5, 1, 6.5], [9.5, 3, 9.5], auto('#cone', ('north', 'south', 'east', 'west'))),
-           box([7, 3, 7], [9, 5, 9], auto('#cone', ('north', 'south', 'east', 'west', 'up')))]
-    model(name, {'dish': V + 'terracotta', 'cone': f'{M}:block/{tex}', 'particle': V + 'terracotta'}, els)
+    els = [piece([5, 0, 5], [11, 1, 11], ns=[0, 0, 6, 1], we=[0, 0, 6, 1], up=[0, 8, 6, 14], down=[8, 8, 14, 14]),
+           piece([5, 1, 5], [11, 2, 6], north=[0, 1, 6, 2], south=[0, 2, 6, 3], west=[0, 1, 1, 2], east=[5, 1, 6, 2], up=[0, 3, 6, 4]),
+           piece([5, 1, 10], [11, 2, 11], north=[0, 2, 6, 3], south=[0, 1, 6, 2], west=[5, 1, 6, 2], east=[0, 1, 1, 2], up=[0, 4, 6, 5]),
+           piece([5, 1, 6], [6, 2, 10], west=[1, 1, 5, 2], east=[1, 2, 5, 3], up=[7, 0, 8, 4]), piece([10, 1, 6], [11, 2, 10], west=[1, 2, 5, 3], east=[1, 1, 5, 2], up=[8, 0, 9, 4]),
+           piece([6.5, 1, 6.5], [9.5, 3, 9.5], tex='#cone', ns=[0, 3, 3, 5], we=[4, 3, 7, 5], up=[8, 0, 11, 3]),
+           piece([7, 3, 7], [9, 5, 9], tex='#cone', ns=[0, 1, 2, 3], we=[4, 1, 6, 3], up=[12, 0, 14, 2]),
+           piece([7.5, 5, 7.5], [8.5, 6, 8.5], tex='#cone', ns=[0, 0, 1, 1], we=[4, 0, 5, 1], up=[14, 0, 15, 1])]
+    model(name, {'p': f'{M}:block/incense_dish', 'cone': f'{M}:block/{tex}', 'particle': f'{M}:block/incense_dish'}, els)
 incense('sleep_incense', 'incense'); incense('sleep_incense_lit', 'incense_lit')
 w(f'{A}/blockstates/sleep_incense.json', {'variants': {'lit=false': {'model': f'{M}:block/sleep_incense'}, 'lit=true': {'model': f'{M}:block/sleep_incense_lit'}}})
 
@@ -133,15 +235,23 @@ model('sleep_trap', {'top': f'{M}:block/sleep_trap', 'particle': f'{M}:block/sle
       [box([1, 0, 1], [15, 1, 15], {'up': face('#top'), 'down': face('#top'), 'north': face('#top', [1, 0, 15, 1]), 'south': face('#top', [1, 0, 15, 1]), 'east': face('#top', [1, 0, 15, 1]), 'west': face('#top', [1, 0, 15, 1])})])
 w(f'{A}/blockstates/sleep_trap.json', {'variants': {'': {'model': f'{M}:block/sleep_trap'}}})
 
-# music box: a little chest; open, its lid stands up and the drum and a dancer show
+# music box: a little chest; open, its lid stands up, and one sees the pinned drum, the comb, and a dancer on her plate
 def music_box(name, playing):
     els = [box([3, 0, 4], [13, 5, 12], {'north': face('#side'), 'south': face('#side'), 'east': face('#side'), 'west': face('#side'), 'up': face('#inside'), 'down': face('#side')})]
     if playing:
         els += [box([3, 5, 11], [13, 11, 12], {'north': face('#lid'), 'south': face('#lid'), 'east': face('#side'), 'west': face('#side'), 'up': face('#side')}),
-                box([5, 5, 6], [11, 6.5, 8], auto('#gold')), box([7.5, 5, 8.5], [8.5, 9, 9.5], auto('#dancer', ('north', 'south', 'east', 'west', 'up')))]
+                piece([5, 4.5, 5.5], [11, 6.5, 7.5], ns=[0, 0, 6, 2], we=[7, 0, 9, 2], up=[0, 2, 6, 4]),
+                piece([5, 5, 7.5], [11, 5.5, 8.5], north=[0, 5, 6, 5.5], south=[0, 5, 6, 5.5], we=[0, 5, 1, 5.5], up=[0, 4, 6, 5]),
+                piece([6.5, 5, 8.6], [9.5, 5.6, 10.9], ns=[10, 0, 13, 0.6], we=[10, 0, 12.3, 0.6], up=[10, 1, 13, 3.3]),
+                piece([7.75, 5.6, 9.5], [8.25, 7, 10], ns=[14, 0, 14.5, 1.4], we=[14, 0, 14.5, 1.4]),
+                piece([6.5, 7, 8.25], [9.5, 8, 11], ns=[0, 7, 3, 8], we=[0, 7, 2.75, 8], up=[0, 8, 3, 10.75], down=[4, 8, 7, 10.75]),
+                piece([7.5, 8, 9.25], [8.5, 9.5, 10.25], ns=[8, 7, 9, 8.5], we=[9, 7, 10, 8.5]),
+                piece([7.5, 9.5, 9.25], [8.5, 10.5, 10.25], north=[8, 9, 9, 10], south=[9, 9, 10, 10], west=[10, 9, 11, 10], east=[10, 9, 11, 10], up=[9, 9, 10, 10]),
+                piece([6.5, 9, 9.5], [7.5, 9.5, 10], ns=[8, 11, 9, 11.5], we=[8, 11, 8.5, 11.5], up=[8, 11, 9, 11.5], down=[8, 11, 9, 11.5]),
+                piece([8.5, 9, 9.5], [9.5, 9.5, 10], ns=[8, 11, 9, 11.5], we=[8, 11, 8.5, 11.5], up=[8, 11, 9, 11.5], down=[8, 11, 9, 11.5])]
     else:
         els.append(box([3, 5, 4], [13, 7, 12], {'north': face('#side'), 'south': face('#side'), 'east': face('#side'), 'west': face('#side'), 'up': face('#lid')}))
-    model(name, {'side': f'{M}:block/music_box_side', 'lid': f'{M}:block/music_box_lid', 'inside': f'{M}:block/music_box_inside', 'gold': V + 'gold_block', 'dancer': V + 'white_wool',
+    model(name, {'side': f'{M}:block/music_box_side', 'lid': f'{M}:block/music_box_lid', 'inside': f'{M}:block/music_box_inside', 'p': f'{M}:block/music_box_parts',
                  'particle': f'{M}:block/music_box_side'}, els)
 music_box('music_box', False); music_box('music_box_playing', True)
 w(f'{A}/blockstates/music_box.json', {'variants': {'playing=false': {'model': f'{M}:block/music_box'}, 'playing=true': {'model': f'{M}:block/music_box_playing'}}})
@@ -149,18 +259,27 @@ w(f'{A}/blockstates/music_box.json', {'variants': {'playing=false': {'model': f'
 w(f'{A}/models/block/night_light.json', {'parent': 'minecraft:block/template_lantern', 'render_type': 'minecraft:cutout', 'textures': {'lantern': f'{M}:block/night_light'}})
 w(f'{A}/blockstates/night_light.json', {'variants': {'': {'model': f'{M}:block/night_light'}}})
 
-# wind chimes: a small disc under the ceiling, tubes of different length, a clapper
-tubes = [(5, 4, 5), (10, 6, 5), (5, 5, 10), (10, 3, 10)]
-els = [box([7.5, 15, 7.5], [8.5, 16, 8.5], auto('#string', ('north', 'south', 'east', 'west'))), box([4.5, 14, 4.5], [11.5, 15, 11.5], auto('#wood'))]
-for x, y, z in tubes:
-    els.append(box([x, y, z], [x + 1, 14, z + 1], auto('#gold', ('north', 'south', 'east', 'west', 'down'))))
-els += [box([7.75, 6, 7.75], [8.25, 14, 8.25], auto('#string', ('north', 'south', 'east', 'west'))), box([7, 5, 7], [9, 6, 9], auto('#wood'))]
-model('wind_chimes', {'string': V + 'white_wool', 'wood': V + 'spruce_planks', 'gold': V + 'gold_block', 'particle': V + 'gold_block'}, els)
+# wind chimes: a small disc under the ceiling, tubes of different length on threads, a clapper and under it a paper moon that takes the wind
+els = [piece([7.5, 15, 7.5], [8.5, 16, 8.5], ns=[14, 0, 15, 1], we=[14, 0, 15, 1]), piece([6.5, 14, 6.5], [9.5, 15, 9.5], ns=[0, 0, 3, 1], we=[0, 0, 3, 1], up=[0, 1, 3, 4]),
+       piece([4.5, 13, 4.5], [11.5, 14, 11.5], ns=[4, 0, 11, 1], we=[4, 0, 11, 1], up=[4, 1, 11, 8], down=[4, 1, 11, 8])]
+for x, z, long_ in ((5, 5, 7), (10, 5, 5), (5, 10, 6), (10, 10, 8), (7.5, 4.5, 4), (7.5, 10.5, 4.5)):
+    els += [piece([x + 0.375, 12, z + 0.375], [x + 0.625, 13, z + 0.625], ns=[14, 0, 14.25, 1], we=[14, 0, 14.25, 1]),
+            piece([x, 12 - long_, z], [x + 1, 12, z + 1], ns=[12, 8 - long_ + 0, 13, 8], we=[13, 8 - long_ + 0, 14, 8], up=[12, 0, 13, 1], down=[13, 7, 14, 8])]
+els += [piece([7.875, 3, 7.875], [8.125, 13, 8.125], ns=[14, 0, 14.25, 10], we=[14, 0, 14.25, 10]), piece([7, 6, 7], [9, 7, 9], ns=[0, 5, 2, 6], we=[0, 5, 2, 6], up=[0, 6, 2, 8], down=[0, 6, 2, 8]),
+        piece([6.5, 1, 7.95], [9.5, 5, 8.05], north=[3, 9, 0, 13], south=[0, 9, 3, 13])]
+model('wind_chimes', {'p': f'{M}:block/wind_chimes', 'particle': f'{M}:block/wind_chimes'}, els, extra={'render_type': 'minecraft:cutout'})
 w(f'{A}/blockstates/wind_chimes.json', {'variants': {'': {'model': f'{M}:block/wind_chimes'}}})
 
-model('bed_leash', {'iron': V + 'iron_block', 'rope': V + 'brown_wool', 'particle': V + 'iron_block'},
-      [box([7, 0, 7], [9, 11, 9], auto('#iron', ('north', 'south', 'east', 'west'))), box([6, 11, 6], [10, 12, 10], auto('#iron')), box([6, 0, 6], [10, 1, 10], auto('#iron')),
-       box([6.5, 5, 6.5], [9.5, 8, 9.5], auto('#rope', ('north', 'south', 'east', 'west', 'up', 'down')))])
+# bed leash: an iron stake in a plate, three turns of leather round it, a loop hanging down, and the ring it is tied to
+model('bed_leash', {'p': f'{M}:block/bed_leash', 'particle': f'{M}:block/bed_leash'},
+      [piece([5, 0, 5], [11, 1, 11], ns=[0, 0, 6, 1], we=[0, 0, 6, 1], up=[0, 1, 6, 7], down=[0, 1, 6, 7]),
+       piece([7, 1, 7], [9, 10, 9], ns=[7, 0, 9, 9], we=[9, 0, 11, 9]),
+       piece([6.5, 10, 6.5], [9.5, 12, 9.5], ns=[12, 0, 15, 2], we=[12, 0, 15, 2], up=[12, 2, 15, 5], down=[12, 5, 15, 8]),
+       piece([6, 4, 6], [10, 7, 10], ns=[0, 8, 4, 11], we=[4, 8, 8, 11], up=[0, 12, 4, 16], down=[4, 12, 8, 16]),
+       piece([10, 3, 7.5], [11, 6, 8.5], ns=[9, 10, 10, 13], we=[10, 10, 11, 13], up=[9, 10, 10, 11], down=[9, 12, 10, 13]),
+       piece([9, 1, 8.5], [10, 4, 9.5], ns=[9, 10, 10, 13], we=[10, 10, 11, 13], up=[9, 10, 10, 11]),
+       piece([5, 5, 7], [6, 7, 9], ns=[12, 10, 13, 12], we=[12, 10, 14, 12], up=[12, 10, 13, 12], down=[12, 11, 13, 13]),
+       piece([7, 8, 6], [9, 9, 7], ns=[12, 0, 14, 1], we=[12, 1, 13, 2], up=[12, 2, 14, 3], down=[12, 5, 14, 6])])
 w(f'{A}/blockstates/bed_leash.json', {'variants': {'': {'model': f'{M}:block/bed_leash'}}})
 
 w(f'{A}/models/block/sleep_grass.json', {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout', 'textures': {'cross': f'{M}:block/sleep_grass'}})

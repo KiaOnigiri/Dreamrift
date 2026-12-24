@@ -18,13 +18,15 @@ SOUNDS.update({
 
 # ---------------------------------------------------------------- models
 # a door without walls: two posts, a lintel, and the moon over it
-POSTS = [box([0, 0, 6], [2, 16, 10], sides('#frame', [0, 0, 2, 16]) | {'up': face('#frame', [0, 6, 2, 10]), 'down': face('#frame', [0, 6, 2, 10])}),
-         box([14, 0, 6], [16, 16, 10], sides('#frame', [14, 0, 16, 16]) | {'up': face('#frame', [14, 6, 16, 10]), 'down': face('#frame', [14, 6, 16, 10])})]
-model('riddle_door_lower', {'frame': B + 'riddle_frame', 'particle': B + 'riddle_frame'}, POSTS)
+def _post(u, v0):
+    return {'north': face('#frame', [u, v0, u + 2, 16]), 'south': face('#frame', [u, v0, u + 2, 16]), 'east': face('#post', [0, v0, 4, 16]), 'west': face('#post', [0, v0, 4, 16])}
+POSTS = [box([0, 0, 6], [2, 16, 10], _post(0, 0) | {'up': face('#frame', [0, 6, 2, 10]), 'down': face('#frame', [0, 6, 2, 10])}),
+         box([14, 0, 6], [16, 16, 10], _post(14, 0) | {'up': face('#frame', [14, 6, 16, 10]), 'down': face('#frame', [14, 6, 16, 10])})]
+model('riddle_door_lower', {'frame': B + 'riddle_frame', 'post': B + 'riddle_post', 'particle': B + 'riddle_frame'}, POSTS)
 for phase in range(4):
-    model(f'riddle_door_upper_{phase}', {'frame': B + 'riddle_frame', 'moon': B + f'riddle_moon_{phase}', 'particle': B + 'riddle_frame'}, [
-        box([0, 0, 6], [2, 12, 10], sides('#frame', [0, 4, 2, 16])), box([14, 0, 6], [16, 12, 10], sides('#frame', [14, 4, 16, 16])),
-        box([0, 12, 6], [16, 16, 10], {'north': face('#moon', [0, 6, 16, 10]), 'south': face('#moon', [0, 6, 16, 10]), 'east': face('#frame', [6, 0, 10, 4]), 'west': face('#frame', [6, 0, 10, 4]),
+    model(f'riddle_door_upper_{phase}', {'frame': B + 'riddle_frame', 'post': B + 'riddle_post', 'moon': B + f'riddle_moon_{phase}', 'particle': B + 'riddle_frame'}, [
+        box([0, 0, 6], [2, 12, 10], _post(0, 4)), box([14, 0, 6], [16, 12, 10], _post(14, 4)),
+        box([0, 12, 6], [16, 16, 10], {'north': face('#moon', [0, 6, 16, 10]), 'south': face('#moon', [0, 6, 16, 10]), 'east': face('#post', [8, 0, 12, 4]), 'west': face('#post', [8, 0, 12, 4]),
                                        'up': face('#frame', [0, 6, 16, 10]), 'down': face('#frame', [0, 6, 16, 10])}),
         # the moon itself, standing on the lintel
         box([4, 16, 7.5], [12, 24, 8.5], {'north': face('#moon', [4, 0, 12, 6]), 'south': face('#moon', [4, 0, 12, 6])})])

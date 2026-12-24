@@ -16,9 +16,11 @@ def _round(tex, u0, v0, u1, v1):
     return {d: face(tex, [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west')}
 afoot = _round('#b', 2, 13, 14, 16); afoot.update({'up': face('#b', [2, 2, 14, 14]), 'down': face('#b', [2, 2, 14, 14])})
 acore = _round('#s', 4, 4, 12, 12); acore.update({'up': face('#t', [4, 4, 12, 12])})
-aneedle = _round('#n', 0, 0, 4, 10); aneedle.update({'up': face('#n', [0, 0, 4, 4])})
-atip = _round('#n', 4, 0, 6, 6); atip.update({'up': face('#n', [4, 0, 6, 2])})
-model('dream_anchor', AN, [box([2, 0, 2], [14, 3, 14], afoot), box([4, 3, 4], [12, 11, 12], acore), box([6.5, 11, 6.5], [9.5, 14, 9.5], aneedle), box([7.25, 14, 7.25], [8.75, 16, 8.75], atip)])
+def _prong(w_, u, v, h_):
+    return {**_round('#n', u, v, u + w_, v + h_), 'up': face('#n', [8, 0, 8 + w_, w_])}
+# a collar of gold, and the crystal in three lengths, each thinner than the one under it
+model('dream_anchor', AN, [box([2, 0, 2], [14, 3, 14], afoot), box([4, 3, 4], [12, 11, 12], acore), box([5.5, 11, 5.5], [10.5, 12, 10.5], {**_round('#n', 0, 8, 5, 9), 'up': face('#n', [0, 10, 5, 15])}),
+                           box([6.5, 12, 6.5], [9.5, 14, 9.5], _prong(3, 0, 2, 2)), box([7, 14, 7], [9, 16, 9], _prong(2, 0, 0, 2))])
 w(f'{A}/blockstates/dream_anchor.json', {'variants': {'': {'model': f'{M}:block/dream_anchor'}}})
 w(f'{A}/models/item/dream_anchor.json', {'parent': f'{M}:block/dream_anchor'})
 

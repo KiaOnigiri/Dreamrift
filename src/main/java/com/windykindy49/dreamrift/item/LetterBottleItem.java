@@ -47,9 +47,6 @@ public class LetterBottleItem extends Item {
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         if (written(stack)) {
             tooltip.add(Text.literal("«" + Bottles.textOf(stack) + "»").formatted(Formatting.AQUA, Formatting.ITALIC));
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".written.hint").formatted(Formatting.GRAY));
-        } else {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
         }
     }
 

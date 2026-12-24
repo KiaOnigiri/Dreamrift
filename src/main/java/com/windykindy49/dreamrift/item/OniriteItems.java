@@ -14,6 +14,8 @@ import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.nbt.NbtCompound;
@@ -38,7 +40,7 @@ public final class OniriteItems {
     }
 
     /** The twin chest as an item: it is set down only in the waking world, and one dreamer has only one. */
-    public static class TwinChest extends SimpleItems.DescribedBlock {
+    public static class TwinChest extends BlockItem {
         public TwinChest(Block block, Settings settings) {
             super(block, settings);
         }
@@ -59,7 +61,7 @@ public final class OniriteItems {
     }
 
     /** A memory fastener: driven into an island of one's own dream, it keeps that place from fading out of it. */
-    public static class Fastener extends SimpleItems.Described {
+    public static class Fastener extends Item {
         public Fastener(Settings settings) {
             super(settings);
         }
@@ -83,7 +85,7 @@ public final class OniriteItems {
     }
 
     /** A globe: in a dream it takes in the piece of the dream about its holder; in the waking world it is set down and shows it. */
-    public static class Globe extends SimpleItems.DescribedBlock {
+    public static class Globe extends BlockItem {
         public Globe(Block block, Settings settings) {
             super(block, settings);
         }
@@ -130,7 +132,9 @@ public final class OniriteItems {
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
             super.appendTooltip(stack, world, tooltip, context);
-            tooltip.add(Text.translatable("item.dreamrift.dream_globe." + (Onirite.scene(stack) != null ? "full" : "empty")).formatted(Formatting.GOLD));
+            if (Onirite.scene(stack) != null) {
+                tooltip.add(Text.translatable("item.dreamrift.dream_globe.full").formatted(Formatting.GOLD));
+            }
         }
     }
 
