@@ -4,7 +4,7 @@ A Fabric mod for Minecraft 1.20.1 about night and dreams. Fall asleep by a dream
 together from the places you live in and from what the day brought. Beyond the edge of the dream lies the plane of dreams, where
 every sleeper of the world has a rift. Nothing changes for a player who has not found the devices.
 
-Everything the mod does is written in its in-game book, the Sonnik: 188 chapters in 18 sections, in English and Russian. The book
+Everything the mod does is written in its in-game book, the Sonnik: 221 chapters in 19 sections, in English and Russian. The book
 is the documentation; this file only says how to install, set up and build the mod.
 
 ## Installing
@@ -22,8 +22,9 @@ Three files in `config`, written by the mod on first start:
   table by itself), invasions, seepage, whether the night may be slept through while somebody dreams, which worlds have rifts on the
   plane, behaviour beside land-claim mods, whether the game's "experimental settings" question is passed over (`world_warning`), and
   whether there is the side chapter of false awakenings (`false_awakening`).
-- `dreamrift-numbers.json`: 210 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
-  each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
+- `dreamrift-numbers.json`: 297 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+  each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be. `bed.open` at 0 takes away
+  the side chapter under the bed.
 - `dreamrift-sound.json`, on each player's own computer: whether dreams and the plane answer with an echo (`echo`), whether the mod plays its own
   music (`music`), whether something is heard far off now and then (`far_things`), whether one's heart is heard near a nightmare (`heart`).
   How loud all this is, the game's own sliders set.
@@ -78,7 +79,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 где ты живёшь, и из того, что принёс день. За краем сна лежит план снов, где у каждого спящего в мире есть свой разлом. Для игрока,
 который не нашёл приборов, ничего не меняется.
 
-Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 188 глав в 18 разделах, на русском и английском. Книга и есть
+Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 221 глава в 19 разделах, на русском и английском. Книга и есть
 документация; здесь сказано только, как мод поставить, настроить и собрать.
 
 ## Установка
@@ -96,8 +97,9 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   отдельно), нашествия, просачивание, можно ли проспать ночь, пока кто-то видит сон, у каких миров есть разломы на плане, поведение
   рядом с модами привата, пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`) и есть ли боковая глава
   о ложных пробуждениях (`false_awakening`).
-- `dreamrift-numbers.json`: 210 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
-  каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
+- `dreamrift-numbers.json`: 297 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+  каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть. `bed.open`, равное 0,
+  убирает боковую главу «Под кроватью».
 - `dreamrift-sound.json`, у каждого игрока на своём компьютере: отвечают ли сны и план эхом (`echo`), играет ли мод свою музыку (`music`),
   слышно ли иногда что-то вдалеке (`far_things`), слышно ли сердце рядом с кошмаром (`heart`). Насколько всё это громко, решают ползунки
   самой игры.

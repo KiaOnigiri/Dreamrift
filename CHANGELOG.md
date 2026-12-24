@@ -21,6 +21,21 @@ to: without the coin under the pillow there are no false mornings, and nothing i
 - The Second Face, a mask that stands in for you for ten seconds. The coin, tossed, tells whether you are awake.
 - A section of the book, half of it in another hand, and a tab of deeds. `/dreamrift waking off` or `false_awakening` in the settings takes all of it away.
 
+**A chapter beside the way: Under the Bed.** Once you have solved your first nightmare, light comes from under the bed of your own dream. Crouch close to
+it and you crawl under, into a child's bedroom where a block is two centimetres and you are as tall as a toy. In the evening you look for things, mend toys
+and build; then the light goes out, whatever lay about the floor gets up, and the child has to sleep till morning. Nobody has to go there, and nothing in
+the rest of the mod asks for it.
+
+- Three nights, each with more in it than the last: a carpet that is a forest of wool, a toy town with a train that runs, a desk one climbs to by a
+  tailor's tape, the shadow of a branch on the wall. The nights after are like the third. Up to four can go together.
+- Toys to find, and a pincushion to mend them on: a flashlight, a yo-yo, a slingshot, a water pistol, a top, a clockwork car, a paper plane, a plush bear.
+- Eight wax crayons. What is drawn is so: light, a ladder, ice, springy grass, a line that nothing steps over, a smile, a hole in the wall. A friend you
+  draw gets up from the paper and goes with you.
+- A fort of clothes-pegs and a blanket, toy bricks, and a squad of tin soldiers, whose captain has an order for every night.
+- Three things a night come home with you in a shoe box. For a night watched through till morning there is a badge and a gift, and courage that works in
+  the rest of your dreams.
+- A section of the book, a tab of deeds and one of things. With `bed.open` at 0 in `dreamrift-numbers.json` no light comes from under any bed.
+
 **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 
 **Every creature of the mod is built anew**, not only painted: joints where a body bends, faces one can read, no plain boxes.
