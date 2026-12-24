@@ -1,3 +1,4 @@
+import math
 # The data of the fourth stage: the Black Crypt, its guard, the Night Terror and the things of midnight. Run from gen_data.py after data3.py.
 
 # ---------------------------------------------------------------- tags
@@ -116,12 +117,13 @@ def _terror_trophy():
             piece([4, 10.2, 5], [5, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[8, 9, 9, 15], down=[15, 9, 16, 15]),
             piece([11, 10.2, 5], [12, 11.7, 11], tex=c, we=[1, 8, 7, 9.5], up=[15, 9, 16, 15], down=[15, 9, 16, 15])]
     # five candles in a ring, as thick for their height as they are on the Terror, and no finer drawn than the rest of the trophy: a foot of gold, a piece of wax, a flame.
-    # The two at the sides lean out
-    for x, z, h, lean in ((6.4, 10.1, 3, 0), (5.5, 7.4, 2.5, 22.5), (8, 5.6, 3.6, 0), (10.5, 7.4, 3, -22.5), (9.6, 10.1, 2, 0)):
-        y = 10.9; turn = ('z', lean, [x, y, z]) if lean else None; top = y + h
+    # Each leans a little out of the ring, as on the Terror (angles the game alone would not take: see AnyAngleMixin), and its flame stands upright
+    for x, z, h, axis, lean in ((6.4, 10.1, 3, 'x', 6), (5.4, 7.4, 2.6, 'z', 11), (8, 5.6, 3.6, 'x', -5), (10.6, 7.4, 3, 'z', -11), (9.6, 10.1, 2, 'x', 6)):
+        y = 10.9; turn = (axis, lean, [x, y, z]); s_, c_ = math.sin(math.radians(lean)) * h, math.cos(math.radians(lean)) * h
+        fx, fy, fz = (x, y + c_, z + s_) if axis == 'x' else (x - s_, y + c_, z)
         els += [piece([x - 1.1, y + 0.2, z - 1.1], [x + 1.1, y + 1.0, z + 1.1], tex=c, ns=[8, 6, 10, 7], we=[8, 6, 10, 7], up=[12, 4, 14, 6], down=[12, 4, 14, 6], turn=turn),
-                piece([x - 0.75, y, z - 0.75], [x + 0.75, top, z + 0.75], tex=c, ns=[8, 0, 9, 4], we=[9, 0, 10, 4], up=[12, 0, 13, 1], turn=turn),
-                piece([x - 0.45, top, z - 0.45], [x + 0.45, top + 2, z + 0.45], tex=c, ns=[12, 2, 13, 4], we=[12, 2, 13, 4], up=[13, 2, 14, 3], turn=turn)]
+                piece([x - 0.75, y, z - 0.75], [x + 0.75, y + h, z + 0.75], tex=c, ns=[8, 0, 9, 4], we=[9, 0, 10, 4], up=[12, 0, 13, 1], turn=turn),
+                piece([round(fx - 0.45, 3), round(fy - 0.1, 3), round(fz - 0.45, 3)], [round(fx + 0.45, 3), round(fy + 1.9, 3), round(fz + 0.45, 3)], tex=c, ns=[12, 2, 13, 4], we=[12, 2, 13, 4], up=[13, 2, 14, 3])]
         els[-1]['shade'] = False
     p = f'{M}:block/terror_trophy'
     model('terror_trophy', {'skull': p, 'base': p + '_base', 'crown': p + '_crown', 'particle': p + '_base'}, els, extra={'render_type': 'minecraft:cutout'})
