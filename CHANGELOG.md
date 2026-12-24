@@ -35,7 +35,7 @@ a door that is not opened does nothing, without the card every night is as it al
 - **The Dream Eater** is mostly mouth and belly. In each of its flanks there is a round window, and in it drifts what it has swallowed: a house under a
   moon, a bed under a star.
 - **Those who go on two legs.** The Sandman with his sack, a cap that bends and a beard; the Lost Trader in green copper; the sleepwalker with a candle in
-  its hand; the First Dreamer with the longest beard there is; the Uninvited with a bundle of what is not his; the guard of the crypt with a crest and
+  its hand; the First Dreamer with the longest beard there is; the Uninvited in a smiling mask, with a bundle of what is not his; the guard of the crypt with a crest and
   a visor; the woven guardian made of a spool, with a needle for a spear.
 - **Beasts of cloud and sky.** The Drowser is a cloud with a sleeping face; the cloud sheep, the dream moth, the sky whale with its island sunk into its
   back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs. Fireflies have wings and
