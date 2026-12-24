@@ -23,17 +23,45 @@ station('false_floor', 'loom', [(f'{M}:dreamstone', 4), (f'{M}:dream', 6)], 'fal
 station('dream_loop', 'loom', [(f'{M}:moon_glass', 1), (f'{M}:raw_onirite', 1), (f'{M}:dream', 8)], 'dream_loop', 1, 120)
 station('guardian_post', 'loom', [(f'{M}:sleep_log', 2), (f'{M}:nightmare_trophy', 1), (f'{M}:dream', 16)], 'guardian_post', 1, 200)
 
-# the loom: a foot, two cheeks, the breast beam with the heart in it, the cloth, the back beam and the warp standing behind
-def _loom(name, top):
-    wood = lambda u0, v0, u1, v1: {d: face('#side', [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west', 'up', 'down')}
-    els = [box([0, 0, 0], [16, 2, 16], wood(0, 14, 16, 16)),
-           box([0, 2, 0], [2, 15, 16], wood(0, 0, 2, 13)), box([14, 2, 0], [16, 15, 16], wood(14, 0, 16, 13)),
-           box([2, 8, 1], [14, 12, 3], {**wood(2, 0, 14, 2), 'north': face('#front', [2, 9, 14, 13])}),
-           box([2, 12, 13], [14, 15, 15], wood(2, 0, 14, 2)),
-           box([2, 10.5, 3], [14, 11, 13], {'up': face('#top', [2, 2, 14, 12]), 'down': face('#top', [2, 2, 14, 12])}),
-           box([2, 2, 13.9], [14, 12, 14], {'north': face('#side', [2, 2, 14, 12]), 'south': face('#side', [2, 2, 14, 12])})]
-    model(name, {'side': B8 + 'dream_loom_side', 'top': B8 + top, 'front': B8 + 'dream_loom_front', 'particle': B8 + 'dream_loom_side'}, els)
-_loom('dream_loom', 'dream_loom_top'); _loom('dream_loom_on', 'dream_loom_top_on')
+# the loom: a foot, two cheeks that rise at the back, the roll of finished cloth in front with its end hanging down, the warp climbing from it to
+# the beam behind, the batten and the shuttle lying on it, two treadles, and in the middle of the beam the heart. Every picture is the loom seen
+# from that side, one to one: front, back, side (the front to the left) and top; what is left over is on dream_loom_parts.
+def _seen(side, a, b, back=False):
+    """The piece of a side's picture that lies over a box, as the game would take it itself; the east side takes the picture of the west turned round."""
+    (x1, y1, z1), (x2, y2, z2) = a, b
+    west = [z1, 16 - y2, z2, 16 - y1]
+    uv = {'up': [x1, z1, x2, z2], 'down': [x1, z1, x2, z2], 'north': [16 - x2, 16 - y2, 16 - x1, 16 - y1], 'south': [x1, 16 - y2, x2, 16 - y1], 'west': west, 'east': [west[2], west[1], west[0], west[3]]}[side]
+    return [uv[2], uv[1], uv[0], uv[3]] if back else uv
+_LOOMPIC = {'north': '#front', 'south': '#back', 'west': '#side', 'east': '#side', 'up': '#top', 'down': '#wood'}
+def _solid(a, b, sides='north south west east up down', **own):
+    f = {d: face(_LOOMPIC[d], _seen(d, a, b)) for d in sides.split()}
+    f.update({k: face('#parts', v) for k, v in own.items()})
+    return box(a, b, f)
+def _slope(el):
+    el['rotation'] = {'origin': [8, 10.5, 3], 'axis': 'x', 'angle': -22.5}
+    return el
+def _loom(name, on):
+    els = [_solid([0, 0, 0], [16, 2, 16], 'north south west east down')]
+    els[0]['faces']['up'] = face('#wood', [0, 0, 16, 16])
+    for x in (0, 14):
+        els += [_solid([x, 2, 1], [x + 2, 10, 15], 'north south west east up'), _solid([x, 10, 11], [x + 2, 16, 14], 'north south west east up')]
+    els += [_solid([2, 13, 11.5], [14, 15, 13.5], 'north south'),                                                             # the beam
+            _solid([2, 8, 1], [14, 11, 4], 'north up', down=[0, 5, 12, 8], south=[0, 5, 12, 8], west=[12, 5, 15, 8], east=[12, 5, 15, 8]),
+            box([3, 4, 1.5], [13, 8, 1.5], {'north': face('#front', _seen('north', [3, 4, 1.5], [13, 8, 1.5])), 'south': face('#front', _seen('north', [3, 4, 1.5], [13, 8, 1.5], True))}),
+            _slope(box([2, 10.5, 3], [14, 10.5, 14], {'up': face('#top', [2, 3, 14, 14]), 'down': face('#top', [2, 3, 14, 14])})),
+            box([2, 2, 12.5], [14, 13, 12.5], {'south': face('#back', _seen('south', [2, 2, 12.5], [14, 13, 12.5])), 'north': face('#back', _seen('south', [2, 2, 12.5], [14, 13, 12.5], True))}),
+            _slope(box([2, 10.5, 7], [14, 12.5, 8], {'north': face('#parts', [0, 8, 12, 10]), 'south': face('#parts', [0, 8, 12, 10]), 'up': face('#parts', [0, 8, 12, 9])})),
+            _slope(box([4 if on else 8, 10.5, 4.5], [8 if on else 12, 11.5, 6.5], {'up': face('#parts', [0, 10, 4, 12]), **{d: face('#parts', [0, 12, 4, 13]) for d in ('north', 'south')}, **{d: face('#parts', [4, 12, 6, 13]) for d in ('west', 'east')}})),
+            box([5.5, 11, 10.5], [10.5, 16, 14.5], {'north': face('#parts', [0, 0, 5, 5]), 'south': face('#parts', [5, 0, 0, 5]), 'west': face('#parts', [5, 0, 9, 5]), 'east': face('#parts', [9, 0, 5, 5]),
+                                                    'up': face('#parts', [9, 0, 14, 4]), 'down': face('#parts', [9, 4, 14, 0])})]
+    for x, y in ((4, 2 if not on else 3), (9, 2)):
+        els.append(box([x, y, 2], [x + 3, y + 1, 9], {'north': face('#parts', [12, 8, 15, 9]), 'up': face('#parts', [12, 8, 15, 15]), 'down': face('#parts', [12, 8, 15, 15]),
+                                                      'west': face('#parts', [5, 14, 12, 15]), 'east': face('#parts', [5, 14, 12, 15])}))
+    els[5]['faces'].update({d: face('#top', [2, 12, 14, 14]) for d in ('up', 'down')})
+    p = B8 + 'dream_loom'
+    model(name, {'side': p + '_side', 'top': p + ('_top_on' if on else '_top'), 'front': p + '_front', 'back': p + '_back', 'parts': p + ('_parts_on' if on else '_parts'), 'wood': B8 + 'sleep_planks', 'particle': B8 + 'sleep_planks'}, els)
+_loom('dream_loom', False); _loom('dream_loom_on', True)
+w(f'{A}/textures/block/dream_loom_top_on.png.mcmeta', {'animation': {'frametime': 4}})
 facing_states('dream_loom', {'working=false': 'dream_loom', 'working=true': 'dream_loom_on'})
 w(f'{A}/models/item/dream_loom.json', {'parent': f'{M}:block/dream_loom'})
 

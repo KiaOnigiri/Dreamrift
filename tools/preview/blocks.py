@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 MOD = os.path.join(ROOT, 'src', 'main', 'resources', 'assets')
-VANILLA = os.environ.get('VANILLA', '/tmp/claude-0/-home-claude/78362689-b215-5680-b404-1e8a9143f2ee/scratchpad/dream/vanilla/assets')
+VANILLA = os.environ.get('VANILLA', os.path.join(ROOT, 'build', 'vanilla', 'assets'))      # the assets of the game's own jar, unpacked
 _json, _tex, _model, _state = {}, {}, {}, {}
 SEE_THROUGH = ('glass', 'glaze', 'leaves', 'bridge', 'water', 'ice', 'gap', 'snare', 'loop')
 

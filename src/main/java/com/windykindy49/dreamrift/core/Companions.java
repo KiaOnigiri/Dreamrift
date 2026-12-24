@@ -77,6 +77,9 @@ public final class Companions {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Companions::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (server.getPlayerManager() == null) {
+                return;                                                      // it did not come up at all
+            }
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 dim(player);
             }

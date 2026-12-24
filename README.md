@@ -48,8 +48,8 @@ JDK 17 or newer and Gradle 8 (the build uses Fabric Loom 1.11).
     gradle build -Pselftest      # the same with the self-test in it (never to be shipped)
 
 What lies under `src/main/resources` is generated: recipes, loot, tags, models, the language files and the book come from
-`tools/gen_data.py` (run it after changing anything in `tools/`), textures from `tools/gen_textures.py`, sounds from
-`tools/gen_sounds.py`. `tools/numbers.py` names the constants that `dreamrift-numbers.json` sets and writes
+`tools/gen_data.py` (run it after changing anything in `tools/`), textures from `tools/paint.py`, which runs every painter in
+order (Python 3 with Pillow), sounds from `tools/gen_sounds.py`. `tools/gen_numbers.py` names the constants that `dreamrift-numbers.json` sets and writes
 `core/NumbersTable.java`.
 
 The self-test runs on a dedicated server: `-Ddreamrift.selftest=1`, on a superflat world, difficulty easy. Its sittings are the
@@ -111,8 +111,8 @@ JDK 17 или новее и Gradle 8 (сборка идёт на Fabric Loom 1.1
     gradle build -Pselftest      # то же с самопроверкой внутри (не для выпуска)
 
 То, что лежит в `src/main/resources`, сгенерировано: рецепты, лут, теги, модели, языковые файлы и книга делает `tools/gen_data.py`
-(запускай после любых правок в `tools/`), текстуры `tools/gen_textures.py`, звуки `tools/gen_sounds.py`. `tools/numbers.py`
-называет константы, которые задаёт `dreamrift-numbers.json`, и пишет `core/NumbersTable.java`.
+(запускай после любых правок в `tools/`), текстуры `tools/paint.py`: он запускает все рисующие скрипты по порядку (нужен Python 3
+с Pillow), звуки `tools/gen_sounds.py`. `tools/gen_numbers.py` называет константы, которые задаёт `dreamrift-numbers.json`, и пишет `core/NumbersTable.java`.
 
 Самопроверка идёт на выделенном сервере: `-Ddreamrift.selftest=1`, суперплоский мир, сложность easy. Её части — классы
 `DevSelfTest*` в `src/selftest`.

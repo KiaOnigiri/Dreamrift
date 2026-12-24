@@ -1,6 +1,6 @@
 package com.windykindy49.dreamrift.core;
 
-/** Written by tools/numbers.py: the constants of the mod that a server may set for itself, each with what the source says of it. Not to be edited by hand. */
+/** Written by tools/gen_numbers.py: the constants of the mod that a server may set for itself, each with what the source says of it. Not to be edited by hand. */
 final class NumbersTable {
     private NumbersTable() {
     }

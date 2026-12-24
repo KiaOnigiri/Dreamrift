@@ -3,6 +3,23 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## 1.1.0
+
+**Every picture of the mod is painted anew.** The things are the same and easy to know again; the way they are lit is the game's own.
+
+- **Things one carries.** Each is drawn as a body with a form, lit from the upper left, in up to nine even tones of its own stuff, the
+  shadows cooler and the lights warmer. The outline is the thing's own dark tone, lighter where the light falls; there is no black
+  line round everything any more, no chequer in place of shade.
+- **Blocks.** Stone, boards, bark, leaves, wool, metal and cloth are laid as the game lays them: more tones, closer together, in small
+  clean patches along the grain, with an edge that catches the light and a seam in shadow. Dreamstone no longer looks spotted.
+- **Creatures.** A dozen tones where there were four or five; folds of cloth, locks of fur and plates each have a light side and a dark
+  one, and dark creatures are lit enough to be seen.
+- **The rest.** Signs of effects, motes, the rift, the moon and the islands of the far sky, cloaks and boots as they are worn, the pages
+  and the cover of the book, the arrows of the stations, the picture of the mod.
+- The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
+- For those who build from the sources: `tools/paint.py` paints everything. In the sources of 0.29.0 and 1.0.0 the script
+  `tools/numbers.py` hid a module of Python's own, and the painters did not start; it is `tools/gen_numbers.py` now.
+
 ## 1.0.0
 
 The concept the mod was built from was gone through once more, line by line. Five things in its part on playing alone were not

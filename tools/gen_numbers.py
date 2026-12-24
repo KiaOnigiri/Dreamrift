@@ -1,7 +1,7 @@
 """The numbers of the mod that a server may set for itself (config/dreamrift-numbers.json): this lists which constants of the sources those are,
 takes `final` off their declarations (so that the code reads them where it used to have them compiled in), and writes core/NumbersTable.java,
 which hands each to core/Numbers with the words the source says about it. Run it again after adding a line here.
-    python3 tools/numbers.py"""
+    python3 tools/gen_numbers.py"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift')
 # group, file (under the mod's package), the constants
@@ -332,7 +332,7 @@ for group, pkg, cls, name, about, own, bounds in out:
     lines.append(f'        Numbers.expose("{key}", com.windykindy49.dreamrift.{pkg}.{cls}.class, "{name}", "{esc}"{held});')
 java = '''package com.windykindy49.dreamrift.core;
 
-/** Written by tools/numbers.py: the constants of the mod that a server may set for itself, each with what the source says of it. Not to be edited by hand. */
+/** Written by tools/gen_numbers.py: the constants of the mod that a server may set for itself, each with what the source says of it. Not to be edited by hand. */
 final class NumbersTable {
     private NumbersTable() {
     }

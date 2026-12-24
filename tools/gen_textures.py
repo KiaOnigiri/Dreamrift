@@ -931,42 +931,6 @@ for y in range(256):
         vig.putpixel((x, y), (16, 10, 36, int((a ** 1.5) * 245)))
 save(vig, 'gui/drowsy_vignette.png')
 
-def book():
-    img = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
-    px = img.load()
-    W, H = 292, 180
-    n = noise_grid(512, 256, 3, scale=8)
-    for y in range(H):
-        for x in range(W):
-            cover = x < 6 or x >= W - 6 or y < 6 or y >= H - 6
-            if cover:
-                e = min(x, y, W - 1 - x, H - 1 - y)
-                c = [rgb('1e1640'), rgb('37286e'), rgb('5d43a6'), rgb('5d43a6'), rgb('37286e'), rgb('1e1640')][e]
-            else:
-                v = 0.72 + (n[y][x] - 0.5) * 0.35
-                side = abs(x - W / 2)
-                if side < 10:
-                    v -= (10 - side) / 10 * 0.35          # the gutter
-                if x < 12 or x > W - 13 or y < 12 or y > H - 13:
-                    v -= 0.08
-                c = ramp([rgb('a89468'), rgb('d9c9a0'), rgb('f3e9cf'), rgb('fbf5e3')], quantize(max(0, min(1, v)), 7))
-            px[x, y] = c
-    for x in range(14, W // 2 - 10):
-        if x % 3:
-            px[x, 40] = rgb('a89468')
-            px[W // 2 + 10 + x - 14, 26] = rgb('a89468')
-    gold = rgb('b9742a')
-    for cx, cy in [(W // 4, H - 30), (3 * W // 4, H - 14)]:
-        pass
-    # a small moon in each outer corner of the cover
-    for cx, cy in [(3, 3), (W - 4, 3), (3, H - 4), (W - 4, H - 4)]:
-        for dx in range(-1, 2):
-            for dy in range(-1, 2):
-                if abs(dx) + abs(dy) <= 1:
-                    px[cx + dx, cy + dy] = rgb('ffd966')
-    return img
-save(book(), 'gui/sonnik.png')
-
 def icon():
     img = Image.new('RGBA', (128, 128))
     px = img.load()
@@ -998,7 +962,7 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
 sheet(list(ITEMS.values()) + list(EFFECTS.values()), cols=7, scale=8).save(os.path.join(out, 'sheet_items.png'))
 blocks = [Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/dreamrift/textures/block', f)).convert('RGBA')
-          for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/dreamrift/textures/block')))]
+          for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/dreamrift/textures/block'))) if f.endswith('.png')]
 sheet(blocks, cols=7, scale=8).save(os.path.join(out, 'sheet_blocks.png'))
 sheet([moth_texture(), dt, st, mote(), moon()], cols=5, scale=5).save(os.path.join(out, 'sheet_entities.png'))
 print('textures written')

@@ -62,9 +62,9 @@ def brazier(name, tex):
     side = lambda u0, v0, u1, v1: {d: face('#m', [u0, v0, u1, v1]) for d in ('north', 'south', 'east', 'west')}
     foot = side(0, 14, 6, 16); foot.update({'up': face('#m', [0, 8, 6, 14]), 'down': face('#m', [0, 8, 6, 14])})
     stem = side(6, 10, 8, 16)
-    bowl = side(0, 0, 10, 5); bowl.update({'up': face('#m', [6, 5, 16, 15]) if False else face('#m', [10, 0, 16, 6]), 'down': face('#m', [0, 8, 6, 14])})
+    bowl = side(0, 0, 10, 5); bowl.update({'up': face('#m', [10, 0, 16, 6]), 'down': face('#m', [0, 8, 6, 14])})
     coals = {'up': face('#m', [8, 8, 16, 16])}
-    model(name, t, [box([5, 0, 5], [11, 2, 11], foot), box([7, 2, 7], [9, 8, 9], stem), box([3, 8, 3], [13, 13, 13], bowl), box([4, 12.5, 4], [12, 12.5, 12], coals)])
+    model(name, t, [box([5, 0, 5], [11, 2, 11], foot), box([7, 2, 7], [9, 8, 9], stem), box([3, 8, 3], [13, 13, 13], bowl), box([4, 13.02, 4], [12, 13.02, 12], coals)])          # the coals lie over the plate of the bowl: under it no one saw them
 brazier('vigil_brazier', 'vigil_brazier'); brazier('vigil_brazier_lit', 'vigil_brazier_lit')
 w(f'{A}/blockstates/vigil_brazier.json', {'variants': {'lit=false': {'model': f'{M}:block/vigil_brazier'}, 'lit=true': {'model': f'{M}:block/vigil_brazier_lit'}}})
 

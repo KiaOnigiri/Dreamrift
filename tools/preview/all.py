@@ -8,7 +8,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 TEX = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity')
 P = 'com.windykindy49.dreamrift.'
 M, R, E = P + 'client.model.', P + 'client.render.', P + 'entity.'
-DUMP = os.environ.get('DUMP', '/tmp/claude-0/-home-claude/78362689-b215-5680-b404-1e8a9143f2ee/scratchpad/dream/dump.sh')
+DUMP = os.environ.get('DUMP', os.path.join(ROOT, 'build', 'dump.sh'))       # a script that runs Dump.java with the game's classes on the path
 
 # name: (model class, entity class, [textures: main then glowing layers], [pose samples])
 WALK = ['0,0,0,0,0,0', '0,0,20,0,0,0', '0.8,0.7,40,15,5,0', '2.4,0.7,60,-15,0,0', '4.0,0.7,80,0,0,0', '0,0,100,0,0,0.5']
@@ -42,7 +42,7 @@ def dump(name, out):
     path = os.path.join(out, name + '.json')
     args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' else [])
     r = subprocess.run(args, capture_output=True, text=True)
-    err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and l.strip()]
+    err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and l.strip()]
     if err:
         print(name, 'stderr:', '\n'.join(err[:12]))
     lines = [l for l in r.stdout.splitlines() if l.startswith('{"model"')]

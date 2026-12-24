@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Paints every picture of the mod, in the order the passes were made: later ones draw over what the earlier ones left, and some read it.
+    python3 tools/paint.py            all of it, into src/main/resources
+A single pass can be run by itself while one works on it, but tex13.py reads what the passes before it drew: after changing it run this."""
+import os, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h tex5i tex5j tex5k tex5l tex5m tex6 tex7 tex7b '   # as the mod grew
+          'tex8 '                                          # creatures, lit (skin.py)
+          'tex8b tex10 tex_sky tex_book '
+          'tex11 tex12 tex13').split()                     # items, blocks, all that is small or far (tone.py, stuff.py)
+
+if __name__ == '__main__':
+    t = time.time()
+    for name in PASSES:
+        r = subprocess.run([sys.executable, os.path.join(HERE, name + '.py')], cwd=os.path.join(HERE, '..'), capture_output=True, text=True)
+        if r.returncode:
+            print(name, 'failed:\n', r.stderr[-1500:] or r.stdout[-1500:])
+            raise SystemExit(1)
+        print('%-14s %5.1f s' % (name, time.time() - t), flush=True)

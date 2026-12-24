@@ -280,6 +280,10 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
+        if ("textures".equals(System.getProperty("dreamrift.selftest"))) {
+            DevTextures.init();
+            return;
+        }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
             // (the mods that show recipes are looked at on the client: DevViewers)
             return;
@@ -670,6 +674,18 @@ public final class DevSelfTest {
             p.removeStatusEffect(ModEffects.VIGOR);
             check("when vigour ends drowsiness comes", p.hasStatusEffect(ModEffects.DROWSINESS));
             p.removeStatusEffect(ModEffects.DROWSINESS);
+            // milk, a totem and the command take all effects off in one walk over them: what comes after vigour must not get in its way
+            p.addStatusEffect(new StatusEffectInstance(ModEffects.VIGOR, 200, 0));
+            p.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 200, 0));
+            boolean whole = true;
+            try {
+                p.clearStatusEffects();
+            } catch (java.util.ConcurrentModificationException e) {
+                whole = false;
+            }
+            check("milk drunk over vigour does not stop the server", whole && !p.hasStatusEffect(ModEffects.VIGOR) && !p.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SPEED));
+            check("and drowsiness comes after it all the same", p.hasStatusEffect(ModEffects.DROWSINESS));
+            p.clearStatusEffects();
             Slumber.sand(p);
             check("sand makes a player drowsy", p.hasStatusEffect(ModEffects.DROWSINESS) && !SleepManager.isAsleep(p));
             Slumber.sand(p);

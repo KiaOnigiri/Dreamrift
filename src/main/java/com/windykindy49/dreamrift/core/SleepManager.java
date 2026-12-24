@@ -124,6 +124,9 @@ public final class SleepManager {
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (server.getPlayerManager() == null) {
+                return;                                                      // it did not come up at all: its port was taken, or its world could not be read
+            }
             for (ServerPlayerEntity player : new ArrayList<>(server.getPlayerManager().getPlayerList())) {
                 if (isAsleep(player)) {
                     wake(player, Wake.LEFT, 0.0F, null);

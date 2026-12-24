@@ -1596,8 +1596,7 @@ def woven_guardian():
     def wound(name, seed, turns=2):
         # thread wound round and round: bands that slant, each with a light side and a dark
         for face, x, y, sx in s.each(name):
-            k = (y * turns + sx) % (2 * turns)
-            s.tone(name, face, x, y, 0.16 if k == 0 else -0.16 if k == turns else 0.0)
+            s.tone(name, face, x, y, (0.13, 0.04, -0.15, -0.05)[(y * turns + sx) % 4])
             if (sx * 7 + y * 13 + seed) % 23 == 0:
                 s.put(name, face, x, y, GOLD[3])                                        # a thread of gold comes up here and there
     s.box('head', 0, 0, 7, 7, 7, yarn, plain, seed=3, round=0.5)
@@ -1629,7 +1628,7 @@ x.x.x.x
             for x in range(fw):
                 k = _smooth(x + fx, y + fy, 55, 2.2)
                 if 0.50 < k < 0.58 and not (face == 'front' and 2 <= y <= 6):
-                    s.px[fx + x, fy + y] = yarn[4] if (x + y) % 2 else yarn[3]
+                    s.px[fx + x, fy + y] = s.shade(yarn, 0.86 - y / fh * 0.34, x, y)
     s.box('needle', 0, 30, 1, 1, 16, steel, plain, seed=7, light=0.1, edges=0)
     for face in ('top', 'bottom', 'right', 'left'):
         fx, fy, fw, fh = s.faces('needle')[face]

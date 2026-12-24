@@ -1,5 +1,6 @@
-"""Painting the skins of creatures: every cuboid of a model is lit as a small solid thing (lighter above, darker below, its edges picked out),
-given the grain of what it is made of, and then drawn on by hand. Colours come from short ramps, dithered, so it stays pixel art."""
+"""Painting the skins of creatures: every cuboid of a model is lit as a small solid thing (lighter above and to the left, darker below, its edges
+picked out), given the grain of what it is made of, and then drawn on by hand. The few colours one names are drawn out into a dozen even tones, the
+shadows a little deeper and cooler, the lights a little warmer; nothing is dithered: one tone passes into the next in small clean patches."""
 import math, random
 from PIL import Image
 from px import rgb, mix, save
@@ -11,6 +12,37 @@ FACE_LIGHT = {'top': 0.74, 'front': 0.58, 'right': 0.50, 'left': 0.50, 'back': 0
 def cols(*hexes):
     """A ramp from dark to light."""
     return [rgb(h) for h in hexes]
+
+
+_FINE = {}
+
+
+def lift(ramp):
+    """Dark stuffs are lit a little more than they would be, or no form is seen in them."""
+    fine(ramp)
+    return _FINE[tuple(ramp), 'lift']
+
+
+def fine(ramp):
+    """A ramp of a few colours drawn out into even small steps, as the eye sees them."""
+    key = tuple(ramp)
+    if key not in _FINE:
+        from tone import lab, unlab
+        pts = [lab(c) for c in ramp]
+        n = max(len(ramp) + 1, min(15, int(round(abs(pts[-1][0] - pts[0][0]) / 0.042)) + 1))
+        out = []
+        for i in range(n):
+            t = i / (n - 1) * (len(ramp) - 1)
+            k = min(int(t), len(ramp) - 2)
+            f = t - k
+            L, a, b = [pts[k][j] + (pts[k + 1][j] - pts[k][j]) * f for j in range(3)]
+            w = i / (n - 1) - 0.5                       # -0.5 in the dark, 0.5 in the light
+            a, b = a * (1 - w * 0.10) - 0.000 * w, b * (1 - w * 0.10) + 0.010 * w
+            al = ramp[k][3] if len(ramp[k]) > 3 else 255
+            out.append(unlab(L, a, b, al))
+        _FINE[key] = out
+        _FINE[key, 'lift'] = max(0.0, 0.36 - pts[len(pts) // 2][0]) * 0.62
+    return _FINE[key]
 
 
 def _hash(x, y, seed):
@@ -37,24 +69,31 @@ def plain(sx, y, face, seed):
 def cloth(folds=3.0, depth=0.10):
     def f(sx, y, face, seed):
         if face in ('top', 'bottom'):
-            return (_smooth(sx, y, seed, 3) - 0.5) * 0.08
-        wave = math.sin(sx * math.pi * 2 / folds + _smooth(0, y, seed, 6) * 2.0)
-        return wave * depth + (_hash(sx, y, seed) - 0.5) * 0.05
+            return (_smooth(sx, y, seed, 3) - 0.5) * 0.10
+        # a fold is broad and light on its back, narrow and deep in the crease; it wanders a little and deepens as the cloth hangs
+        p = (sx + _smooth(0, y, seed, 6) * 1.1 + _smooth(sx, y, seed + 2, 5) * 0.8) / folds + _hash(int(sx // folds), 3, seed) * 0.12
+        p -= math.floor(p)
+        wave = 1.0 - 2.4 * p if p < 0.62 else -0.49 - (p - 0.62) * 1.2 if p < 0.84 else -0.9 + (p - 0.84) * 9.0
+        return wave * depth * (0.95 + min(y, 14) * 0.035) + (_hash(sx, y // 2, seed) - 0.5) * 0.05
     return f
 
 
 def fur(length=3, depth=0.16):
     def f(sx, y, face, seed):
-        # short strokes that run down, each column with its own start
+        # short locks that lie down over one another: each light where it leaves the one above, dark where it goes under the next
         o = int(_hash(sx, 0, seed) * length * 2)
-        k = (y + o) // length
-        return (_hash(sx, k, seed + 5) - 0.5) * depth * 2 + (_hash(sx, y, seed) - 0.5) * 0.04
+        k, q = divmod(y + o, length)
+        lock = (_hash(sx, k, seed + 5) - 0.5) * depth * 1.5
+        return lock + (0.5 - q / max(1, length - 1)) * depth * 0.9 + (_hash(sx, y, seed) - 0.5) * 0.03
     return f
 
 
 def stone(cell=4, depth=0.16):
     def f(sx, y, face, seed):
-        return (_smooth(sx, y, seed, cell) - 0.5) * depth * 2 + (_hash(sx, y, seed) - 0.5) * 0.07
+        # patches, and here and there a chip: a light edge with its shade below
+        c = _hash(sx // 2, y, seed + 9)
+        chip = 0.09 if c > 0.93 else -0.09 if _hash(sx // 2, y - 1, seed + 9) > 0.93 else 0.0
+        return (_smooth(sx, y * 1.4, seed, cell) - 0.5) * depth * 2 + (_hash(sx // 2, y, seed) - 0.5) * 0.07 + chip
     return f
 
 
@@ -77,8 +116,8 @@ def plates(size=4, depth=0.12):
         row = y // size
         px_ = (sx + (size // 2 if row % 2 else 0)) % size
         py = y % size
-        edge = -depth * 1.4 if (px_ == 0 or py == size - 1) else (depth * 0.8 if py == 0 else 0.0)
-        return edge + (_hash(sx // size, row, seed) - 0.5) * depth
+        edge = -depth * 1.4 if (px_ == 0 or py == size - 1) else depth * (0.9 - 1.1 * py / max(1, size - 1)) + (depth * 0.35 if px_ == 1 else 0.0)
+        return edge + (_hash((sx + (size // 2 if row % 2 else 0)) // size, row, seed) - 0.5) * depth
     return f
 
 
@@ -134,39 +173,38 @@ class Skin:
         fx, fy, fw, fh = self.faces(name)[face]
         val = FACE_LIGHT[face]
         if face in ('top', 'bottom'):
-            # nearer the front is a little lighter; the rim catches the light
-            val += (y / max(1, fh - 1) - 0.5) * 0.08
+            # nearer the front and the left is a little lighter; the rim catches the light
+            val += (y / max(1, fh - 1) - 0.5) * 0.08 + (0.5 - x / max(1, fw - 1)) * 0.05
             if edges and fw > 2 and fh > 2 and (x in (0, fw - 1) or y in (0, fh - 1)):
                 val += (0.05 if face == 'top' else -0.04) * edges
             g = grain(x, y, face, seed)
         else:
-            val += (0.5 - y / max(1, fh - 1)) * 0.20 if fh > 1 else 0.0
+            val += (0.5 - y / max(1, fh - 1)) * 0.22 if fh > 1 else 0.0
             if edges and fh > 2:
                 if y == 0:
                     val += 0.08 * edges
                 elif y == fh - 1:
                     val -= 0.10 * edges
-            if edges and fw > 2 and (x == 0 or x == fw - 1):
-                val -= 0.045 * edges
+                elif fh > 5 and y == 1:
+                    val += 0.03 * edges
+                elif fh > 5 and y == fh - 2:
+                    val -= 0.04 * edges
+            if fw > 2:                                   # it rounds away from the light: the left side keeps it, the right loses it
+                val += (0.5 - x / (fw - 1)) * 0.07
+                if edges:
+                    val -= {0: 0.02, fw - 1: 0.06}.get(x, 0.025 if fw > 5 and x == fw - 2 else 0.0) * edges
             g = grain(self.strip_x(name, face, x), y, face, seed)
         rnd = self.boxes[name][13] if len(self.boxes[name]) > 13 else 0.0
         if rnd and fw > 1 and fh > 1:
             # a round thing: each face falls away from its middle
             dx, dy = (x - (fw - 1) / 2) / (fw / 2), (y - (fh - 1) / 2) / (fh / 2)
             val -= rnd * (dx * dx + dy * dy) * 0.5 - rnd * 0.15
-        return 0.5 + (val - 0.5 + g) * contrast + light
+        return 0.5 + (val - 0.5 + g) * contrast * 1.22 + light
 
-    def shade(self, ramp, val, x, y, dither=True, alpha=255):
-        t = max(0.0, min(1.0, val)) * (len(ramp) - 1)
-        i = int(t)
-        frac = t - i
-        if dither:
-            # only the middle of a step is mixed: clean patches with a little weave where they meet
-            if frac > 0.36 + 0.28 * (BAYER[y & 3][x & 3] + 0.5) / 16.0:
-                i += 1
-        elif frac >= 0.5:
-            i += 1
-        c = ramp[min(i, len(ramp) - 1)]
+    def shade(self, ramp, val, x, y, dither=False, alpha=255):
+        f = fine(ramp) if len(ramp) > 1 else ramp
+        val += lift(ramp) if len(ramp) > 1 else 0.0
+        c = f[max(0, min(len(f) - 1, int(max(0.0, min(1.0, val)) * (len(f) - 1) + 0.5)))]
         return (c[0], c[1], c[2], alpha if c[3] == 255 else c[3])
 
     def _lit(self, name, face, x, y, ramp=None, push=0.0):
