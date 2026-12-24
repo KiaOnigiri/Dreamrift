@@ -55,7 +55,7 @@ public final class Finds {
             // the third: the desk, and a bear that fell out of the chest
             t.add(toy(3, 164, 0, 220, BedItems.BROKEN_BEAR, 1));
             t.add(toy(3, 98, Room.DESK_TOP + 1, 22, BedItems.ALBUM, 1));
-            int[][] at = {{118, 27}, {109, 12}, {122, 20}, {96, 29}, {126, 14}, {114, 9}, {130, 29}, {106, 26}};
+            int[][] at = {{118, 27}, {115, 12}, {128, 20}, {96, 29}, {129, 13}, {114, 8}, {130, 29}, {115, 20}};
             for (int i = 0; i < at.length; i++) {
                 t.add(toy(3, at[i][0], Room.DESK_TOP, at[i][1], BedItems.CRAYONS[i], 1));
             }
@@ -98,7 +98,7 @@ public final class Finds {
             this.later(t.what.get(), p[0] + 0.5, 0.0, p[1] + 0.5, dice.nextFloat() * 360.0F);
         }
         // the other sock of each of tonight's snakes
-        int[][] socks = {{126, 60}, {46, 172}, {164, 232}, {82, 233}, {24, 88}, {168, 116}, {60, 150}};
+        int[][] socks = {{126, 60}, {46, 172}, {164, 232}, {82, 233}, {24, 88}, {168, 116}, {66, 152}};
         for (int i = 0; i < 2; i++) {
             int[] p = socks[Math.floorMod(this.run.count() * 3 + i * 4, socks.length)];
             this.later(Toys.Sock.of(Foes.sockOf(this.run, i)), p[0] + 0.5, 0.0, p[1] + 0.5, dice.nextFloat() * 360.0F);

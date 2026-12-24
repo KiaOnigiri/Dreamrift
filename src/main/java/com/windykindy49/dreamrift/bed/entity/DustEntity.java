@@ -35,6 +35,7 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
     /** How far off others are company for it, in blocks. */
     private static final double FLOCK = 7.0;
     private DustEntity mate;
+    private boolean wet;
     private int hop, joins = 60;
     private float lost;
     /** For the client: how it is squashed and stretched by its hops. */
@@ -173,7 +174,9 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
                 float left = this.getHealth();
                 this.weigh(this.mass() - 1);
                 this.setHealth(Math.min(left, this.getMaxHealth()));
-                this.piece();
+                if (!this.wet) {
+                    this.piece();
+                }
             }
         }
         if (hurt) {
@@ -197,11 +200,13 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
         }
     }
 
-    /** Water: it is mud, and then it is nothing. */
+    /** Water: it is mud, and then it is nothing. What water takes off it does not hop away. */
     @Override
     public void wash(Entity by) {
         this.timeUntilRegen = 0;
+        this.wet = true;
         this.damage(by instanceof LivingEntity l ? this.getDamageSources().mobProjectile(this, l) : this.getDamageSources().generic(), 5.0F);
+        this.wet = false;
     }
 
     @Override

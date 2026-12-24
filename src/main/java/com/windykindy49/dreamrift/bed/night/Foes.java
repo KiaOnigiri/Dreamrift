@@ -34,9 +34,9 @@ public final class Foes {
     public static int DUST_FIRST = 9, DUST_LATER = 7, SOCKS = 1, SOCKS_LATER = 2, SOLDIERS = 3;
     /** By how much more of them there are for each further one who watches, in hundredths. */
     public static int COMPANY = 40;
-    private static final int[][] DUST_AT = {{181, 0, 104}, {186, 0, 69}, {190, 0, 92}, {195, 0, 32}, {150, 0, 5}, {74, 0, 5}, {112, 0, 6}, {163, 0, 240}, {62, 0, 241}, {82, 0, 243}, {20, 0, 60}, {196, 0, 142}, {166, 0, 25}, {88, 0, 30},
+    private static final int[][] DUST_AT = {{181, 0, 104}, {186, 0, 69}, {190, 0, 92}, {195, 0, 32}, {150, 0, 5}, {74, 0, 5}, {112, 0, 6}, {163, 0, 240}, {62, 0, 241}, {82, 0, 243}, {20, 0, 60}, {196, 0, 142}, {164, 0, 33}, {100, 0, 29},
         {30, 0, 14}, {196, 0, 219}};
-    private static final int[][] SOCK_AT = {{28, 0, 78}, {110, 0, 62}, {180, 0, 146}, {80, 0, 226}};
+    private static final int[][] SOCK_AT = {{28, 0, 78}, {110, 0, 62}, {185, 0, 146}, {80, 0, 226}};
     private static final int[][] SOLDIER_AT = {{158, 0, 166}, {168, 0, 54}, {68, 0, 158}, {140, 0, 228}, {60, 0, 44}};
     private final NightRun run;
     private final List<Entity> here = new ArrayList<>();
@@ -44,6 +44,14 @@ public final class Foes {
     private final Set<Integer> down = new HashSet<>(), placed = new HashSet<>();
     private final TrainEntity[] train = new TrainEntity[TrainEntity.CARS];
     private boolean laid;
+
+    /** Every place where one of them may lie, for whoever wants to know that it is free. */
+    public static List<int[]> places() {
+        List<int[]> all = new ArrayList<>(List.of(DUST_AT));
+        all.addAll(List.of(SOCK_AT));
+        all.addAll(List.of(SOLDIER_AT));
+        return all;
+    }
 
     Foes(NightRun run) {
         this.run = run;

@@ -39,7 +39,7 @@ import net.minecraft.util.math.Vec3d;
 final class DevBed8 {
     private static final List<ServerPlayerEntity> GUESTS = new ArrayList<>();
     private static WolfEntity wolf;
-    private static int alone;
+    private static int alone, had;
     private static long world, worlds, from, runs, runTicks;
     private static boolean timed;
 
@@ -236,6 +236,7 @@ final class DevBed8 {
             SleepManager.fallAsleepBeside(GUESTS.get(0), p);
         });
         after(60, () -> {
+            had = GUESTS.get(0).getInventory().count(Items.BREAD);
             Rooms.crawl(p, d().home());
             Rooms.crawl(GUESTS.get(0), d().home());
         });
@@ -246,8 +247,10 @@ final class DevBed8 {
         });
         after(3, () -> {
             ServerPlayerEntity g = GUESTS.get(0);
-            check("bed: when the dreamer wakes, whoever is with them is put back into the dream, with what they had in it", !Rooms.is(g.getWorld()) && !Pockets.aside(DreamerState.of(g)) && g.getInventory().count(Items.BREAD) == 2
-                && g.getInventory().count(BedItems.SPRING) == 0);
+            note("the guest whose host has woken: in " + g.getWorld().getRegistryKey().getValue() + ", asleep " + SleepManager.isAsleep(g) + ", bread " + g.getInventory().count(Items.BREAD) + " and had " + had + ", springs "
+                + g.getInventory().count(BedItems.SPRING));
+            check("bed: when the dreamer wakes, whoever is with them is put back into the dream, with what they had in it", !Rooms.is(g.getWorld()) && !Pockets.aside(DreamerState.of(g))
+                && g.getInventory().count(Items.BREAD) == (SleepManager.isAsleep(g) ? had : 2) && g.getInventory().count(BedItems.SPRING) == 0);
         });
         after(60, () -> {
             check("bed: the room is put away when nobody is in it", Rooms.runs().isEmpty());

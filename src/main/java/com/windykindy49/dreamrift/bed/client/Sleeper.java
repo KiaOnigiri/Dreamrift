@@ -169,6 +169,9 @@ final class Sleeper {
             Look.corner(c, e.getPositionMatrix(), e.getNormalMatrix(), dx, dy, dz, u0, v1, 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV, nx, ny, nz);
         }
 
+        /** By how much what moves is larger on every side than the quilt of blocks under it, so that the two do not show through each other. */
+        private static final float OVER = 0.012F;
+
         /** The quilt over the breast: every column of it stands as much higher as there is breath under it. */
         private void quilt(MatrixStack m, VertexConsumerProvider to, int light, float up) {
             if (tops == null) {
@@ -184,11 +187,11 @@ final class Sleeper {
                     if (swell[i] < 0.02F) {
                         continue;
                     }
-                    float y = tops[i] + swell[i] * up + 0.004F;
+                    float y = tops[i] + swell[i] * up + OVER;
                     Sprite s = patch(Z0 + z > 214 ? "white" : Room.patch(X0 + x, Z0 + z));
-                    float x0 = ox + x, z0 = oz + z, ty = oy + y;
+                    float x0 = ox + x - OVER, z0 = oz + z - OVER, x1 = ox + x + 1.0F + OVER, z1 = oz + z + 1.0F + OVER, ty = oy + y;
                     float u0 = s.getMinU(), u1 = s.getMaxU(), v0 = s.getMinV(), v1 = s.getMaxV();
-                    face(c, e, x0, ty, z0, x0, ty, z0 + 1, x0 + 1, ty, z0 + 1, x0 + 1, ty, z0, u0, v0, u0, v1, u1, v1, u1, v0, 0xFFFFFFFF, light);
+                    face(c, e, x0, ty, z0, x0, ty, z1, x1, ty, z1, x1, ty, z0, u0, v0, u0, v1, u1, v1, u1, v0, 0xFFFFFFFF, light);
                     // the sides that stand out over those beside it
                     for (int k = 0; k < 4; k++) {
                         int nx = x + (k == 0 ? -1 : k == 1 ? 1 : 0), nz = z + (k == 2 ? -1 : k == 3 ? 1 : 0);
@@ -200,13 +203,13 @@ final class Sleeper {
                         float by = ty - drop, vb = v0 + (v1 - v0) * Math.min(1.0F, drop);
                         int shade = k < 2 ? 0xFFC7C7C7 : 0xFFE0E0E0;
                         if (k == 0) {
-                            face(c, e, x0, ty, z0, x0, by, z0, x0, by, z0 + 1, x0, ty, z0 + 1, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
+                            face(c, e, x0, ty, z0, x0, by, z0, x0, by, z1, x0, ty, z1, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
                         } else if (k == 1) {
-                            face(c, e, x0 + 1, ty, z0 + 1, x0 + 1, by, z0 + 1, x0 + 1, by, z0, x0 + 1, ty, z0, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
+                            face(c, e, x1, ty, z1, x1, by, z1, x1, by, z0, x1, ty, z0, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
                         } else if (k == 2) {
-                            face(c, e, x0 + 1, ty, z0, x0 + 1, by, z0, x0, by, z0, x0, ty, z0, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
+                            face(c, e, x1, ty, z0, x1, by, z0, x0, by, z0, x0, ty, z0, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
                         } else {
-                            face(c, e, x0, ty, z0 + 1, x0, by, z0 + 1, x0 + 1, by, z0 + 1, x0 + 1, ty, z0 + 1, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
+                            face(c, e, x0, ty, z1, x0, by, z1, x1, by, z1, x1, ty, z1, u0, v0, u0, vb, u1, vb, u1, v0, shade, light);
                         }
                     }
                 }

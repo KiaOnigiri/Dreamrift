@@ -175,12 +175,14 @@ final class DevBed5 {
             about(ItemEntity.class).forEach(Entity::discard);
             // ---- a string of lamps
             hold(new ItemStack(BedItems.GARLAND));
-            put(4.0, 0.0, 139.5);
-            click(at(0, 3, 139), Direction.EAST);
-            check("bed: a string of lamps hangs on the wall", state(1, 3, 139).isOf(BedThings.GARLAND));
+            put(4.0, 0.0, 143.5);
+            click(at(0, 3, 143), Direction.EAST);
+            check("bed: a string of lamps hangs on the wall", state(1, 3, 143).isOf(BedThings.GARLAND));
         });
         after(10, () -> {
-            check("bed: and what stands in its light is a thing", run().lit(vec(2.5, 1.5, 139.5)) && run().child.lamped());
+            check("bed: and what stands in its light is a thing", run().lit(vec(2.5, 1.5, 143.5)));
+            check("bed: hung by the bed it is a light by the bed", run().child.lamped());
+            rooms().removeBlock(at(1, 3, 143), false);
             // ---- scattered bricks and dominoes, out on the floor by the door
             hold(new ItemStack(BedItems.CALTROPS, 4));
             put(134.0, 0.0, 226.0);

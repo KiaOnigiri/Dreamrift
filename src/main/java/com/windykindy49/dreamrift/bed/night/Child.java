@@ -80,16 +80,31 @@ public final class Child {
         return be instanceof BedThings.MusicBoxEntity m && m.plays() ? m.wound : 0;
     }
 
-    /** Whether a light burns by the bed: at its foot or along its side. */
+    /** The places by the bed where a light is looked for: along its two open sides, below and above, and over the pillow. */
+    private static final int[][] BY_BED = byBed();
+
+    private static int[][] byBed() {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        for (int x = 5; x < Room.BED_X1; x += 8) {
+            out.add(new int[]{x, 1, Room.BED_Z0 - 3});
+        }
+        for (int z = Room.BED_Z0 + 2; z < Room.BED_Z1; z += 9) {
+            out.add(new int[]{Room.BED_X1 + 3, 1, z});
+            out.add(new int[]{Room.BED_X1 + 3, Room.BED_TOP + 3, z});
+        }
+        out.add(new int[]{24, Room.BED_TOP + 9, 212});
+        return out.toArray(new int[0][]);
+    }
+
+    /** Whether a light burns by the bed: at its foot, along its side, or on it. */
     public boolean lamped() {
         ServerWorld world = this.run.world();
-        int lit = 0;
-        for (int[] p : new int[][]{{Room.BED_X1 + 3, 1, 160}, {Room.BED_X1 + 3, 1, 190}, {Room.BED_X1 + 3, 1, 218}, {24, 1, Room.BED_Z0 - 3}, {24, Room.BED_TOP + 9, 212}, {Room.BED_X1 + 3, Room.BED_TOP + 3, 200}}) {
+        for (int[] p : BY_BED) {
             if (world.getLightLevel(LightType.BLOCK, this.run.pos(p[0], p[1], p[2])) >= 7) {
-                lit++;
+                return true;
             }
         }
-        return lit > 0;
+        return false;
     }
 
     /** Something is loud here: a rifle, a whistle, clockwork, feet that run. By the bed it frightens the one who sleeps, the farther off the less. */

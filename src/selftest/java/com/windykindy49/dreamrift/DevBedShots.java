@@ -126,11 +126,19 @@ public final class DevBedShots {
                 server.getOverworld().getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
                 server.getOverworld().setTimeOfDay(15000L + 24000L * (w.length > 1 ? Integer.parseInt(w[1]) : 0));
                 viewer.getInventory().clear();
+                // a bed of one's own by which to lie down: the dream has the same
+                BlockPos foot = viewer.getBlockPos().east(2), head = foot.north();
+                for (BlockPos q : new BlockPos[]{foot, head}) {
+                    server.getOverworld().setBlockState(q, net.minecraft.block.Blocks.LIGHT_BLUE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, net.minecraft.util.math.Direction.NORTH)
+                        .with(net.minecraft.block.BedBlock.PART, q == foot ? net.minecraft.block.enums.BedPart.FOOT : net.minecraft.block.enums.BedPart.HEAD));
+                }
+                server.getOverworld().setBlockState(head.north(), com.windykindy49.dreamrift.registry.ModBlocks.DREAMER_HEADBOARD.getDefaultState());
                 Dreamer d = DreamerState.of(viewer);
                 if (d.count("nightmares_solved") == 0) {
                     d.bump("nightmares_solved", 1);
                 }
-                Dreamrift.LOG.info("GALLERY asleep " + SleepManager.fallAsleep(viewer, false) + " nightmare '" + d.nightmare + "'");
+                viewer.setSleepingPosition(head);
+                Dreamrift.LOG.info("GALLERY asleep " + SleepManager.fallAsleep(viewer, true) + " nightmare '" + d.nightmare + "'");
                 if (!d.nightmare.isEmpty()) {
                     com.windykindy49.dreamrift.core.Nightmares.shutOut(viewer, d);
                 }

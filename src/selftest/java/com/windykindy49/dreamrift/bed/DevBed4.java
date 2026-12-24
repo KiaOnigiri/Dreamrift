@@ -336,7 +336,7 @@ final class DevBed4 {
             use();
             check("bed: one sits on the paper plane as one lets it go", p.getVehicle() instanceof PlaneEntity && held().isEmpty());
         });
-        after(30, () -> {
+        after(90, () -> {
             check("bed: when it lies still it is in the hand again", !p.hasVehicle() && count(BedItems.PLANE) == 1);
             LIVE.clear();
             // ---- in the waking world

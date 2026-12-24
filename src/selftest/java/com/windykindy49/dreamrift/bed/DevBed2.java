@@ -82,6 +82,13 @@ final class DevBed2 {
             note("tonight: " + foes.stream().map(f -> f.getType().getUntranslatedName() + (f.thing() ? "" : " up") + (f.isAlive() ? "" : " dead") + " " + Rooms.local(f.getPos())).toList());
             check("bed: nine lumps of dust and a sock lie about the first night, and nothing else; in the evening each is a thing", foes.size() == 10 && foes.stream().filter(f -> f instanceof DustEntity).count() == 9
                 && foes.stream().allMatch(Foe::thing) && run.foes.up().isEmpty());
+            List<String> shut = new java.util.ArrayList<>();
+            for (int[] a : com.windykindy49.dreamrift.bed.night.Foes.places()) {
+                if (!rooms().isSpaceEmpty(new net.minecraft.util.math.Box(vec(a[0] - 0.9, 0.05, a[2] - 0.9), vec(a[0] + 1.9, 1.9, a[2] + 1.9)))) {
+                    shut.add(a[0] + " " + a[2]);
+                }
+            }
+            check("bed: every place where one of them may lie is free " + shut, shut.isEmpty());
             check("bed: somebody sleeps in the great bed", about(ChildEntity.class).size() == 1 && p.getUuid().equals(about(ChildEntity.class).get(0).who()));
             boolean home = false;
             for (BlockPos q : BlockPos.iterate(at(Room.GLADE_X - 5, 0, Room.GLADE_Z - 5), at(Room.GLADE_X + 5, 4, Room.GLADE_Z + 5))) {
@@ -90,9 +97,9 @@ final class DevBed2 {
             check("bed: on the carpet stands the dreamer's own house, and their bed in it", home);
             run.set(NightRun.Phase.EVENING, NightRun.EVENING * 3 / 4, 0.0F);
             // one stands and looks at a lump of dust; it is turned the other way
-            walker = dust(176.0, 0.0, 226.0, 1);
+            walker = dust(130.0, 0.0, 226.0, 1);
             walker.setYaw(0.0F);
-            put(p, 170.0, 0.0, 226.0, -90.0F, 0.0F);
+            put(p, 124.0, 0.0, 226.0, -90.0F, 0.0F);
         });
         after(60, () -> {
             check("bed: a thing one looks at does not stir", Math.abs(walker.getYaw()) < 0.1F);
