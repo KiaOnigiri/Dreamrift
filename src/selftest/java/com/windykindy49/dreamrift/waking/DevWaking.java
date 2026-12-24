@@ -78,6 +78,9 @@ public final class DevWaking {
         if (!skip.contains("w11")) {
             DevScenes.written(server);
         }
+        if (!skip.contains("w12")) {
+            DevApart.nights(server);
+        }
     }
 
     static Dreamer d() {

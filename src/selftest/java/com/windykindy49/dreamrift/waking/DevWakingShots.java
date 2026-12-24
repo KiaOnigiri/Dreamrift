@@ -41,7 +41,7 @@ public final class DevWakingShots {
     }
 
     private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
-    private static boolean begun, acted, ended;
+    private static boolean begun, acted, ended, noisy;
     private static int ticks, since, frames, framesAt, number, inWorld;
     private static boolean reached;
     static DevHome home;
@@ -91,6 +91,11 @@ public final class DevWakingShots {
             say("GALLERY DONE, " + number + " pictures");
             client.scheduleStop();
             return;
+        }
+        if (!noisy) {
+            // nothing is to lie over the picture: no word, no notice
+            client.getToastManager().clear();
+            client.inGameHud.getChatHud().clear(true);
         }
         Step s = STEPS.peek();
         if (!acted) {
@@ -649,6 +654,7 @@ public final class DevWakingShots {
         com.windykindy49.dreamrift.plane.NestRun[] run = new com.windykindy49.dreamrift.plane.NestRun[1];
         server("into the nest", 20, p -> {
             com.windykindy49.dreamrift.plane.NestRun.reset();
+            com.windykindy49.dreamrift.plane.NestRun.still = true;
             com.windykindy49.dreamrift.plane.NestRun.enter(p, com.windykindy49.dreamrift.plane.Nest.spot(0));
             run[0] = com.windykindy49.dreamrift.plane.NestRun.of(p.getUuid());
             p.getInventory().clear();
@@ -660,11 +666,12 @@ public final class DevWakingShots {
             p.equipStack(net.minecraft.entity.EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
             p.equipStack(net.minecraft.entity.EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
             p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 100000, 4, false, false));
+            p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1.0);
             p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 100000, 0, false, false));
         });
         settled(20);
         server("onto the floor", 20, p -> {
-            Vec3d at = run[0].middle().add(Vec3d.of(com.windykindy49.dreamrift.plane.Nest.spot(0).out().rotateYClockwise().getVector()).multiply(8.0));
+            Vec3d at = run[0].middle().add(Vec3d.of(com.windykindy49.dreamrift.plane.Nest.spot(0).out().rotateYClockwise().getVector()).multiply(6.5));
             p.teleport(p.getServerWorld(), at.x, at.y + 0.2, at.z, Way.yaw(at, run[0].middle()), 0.0F);
         });
         settled(20);
@@ -682,6 +689,7 @@ public final class DevWakingShots {
             }, null, 0, 3 + k * 4, "eater_he_steps_out_" + k);
         }
         server("over", 5, p -> {
+            com.windykindy49.dreamrift.plane.NestRun.still = false;
             com.windykindy49.dreamrift.plane.NestRun.reset();
             p.clearStatusEffects();
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
@@ -766,7 +774,9 @@ public final class DevWakingShots {
             WakingData.stage(d, 4);
             WakingBook.level(p, d);
         });
-        shot("deeds_toasts", 20);
+        step("hear", c -> noisy = true, null, 0, 1, null);
+        shot("deeds_toasts", 30);
+        step("hush", c -> noisy = false, null, 0, 1, null);
         step("the tab", c -> {
             var screen = new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(c.player.networkHandler.getAdvancementHandler());
             c.setScreen(screen);
