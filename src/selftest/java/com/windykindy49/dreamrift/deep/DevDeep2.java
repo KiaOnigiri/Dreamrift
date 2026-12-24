@@ -444,13 +444,19 @@ public final class DevDeep2 {
             Vec3d way = Vec3d.of(other.subtract(dome));
             p.refreshPositionAndAngles(dome.getX() + 0.5, dome.getY(), dome.getZ() + 0.5, (float)(Math.toDegrees(Math.atan2(-way.x, way.z))), 0.0F);
             p.setHeadYaw(p.getYaw());
+            // (straight through a corner of the wall a line may slip between two panes that meet by their edges: then a hair to the side)
             BlockPos wall = null;
-            for (double t = 3.0; t < 7.0 && wall == null; t += 0.25) {
-                BlockPos b = BlockPos.ofFloored(Vec3d.ofCenter(dome.up()).add(way.normalize().multiply(t)));
-                wall = deep.getBlockState(b).isAir() ? null : b;
+            for (double aside = 0.0; aside < 0.5 && wall == null; aside += 0.12) {
+                Vec3d line = way.normalize().rotateY((float)aside);
+                for (double t = 3.0; t < 7.0 && wall == null; t += 0.25) {
+                    BlockPos b = BlockPos.ofFloored(Vec3d.ofCenter(dome.up()).add(line.multiply(t)));
+                    wall = deep.getBlockState(b).isAir() ? null : b;
+                }
             }
             BlockPos glass = wall;
-            check("a passage set against the glass leads to the other one", () -> glass != null && Domes.lead(p, glass) == null);
+            String led = glass == null ? "no glass" : Domes.lead(p, glass);
+            note("from " + dome + " to " + other + " by the glass at " + glass + ": " + led);
+            check("a passage set against the glass leads to the other one", () -> led == null);
             BlockPos mid = new BlockPos((dome.getX() + other.getX()) / 2, Math.round((dome.getY() + other.getY()) / 2.0F) + 1, (dome.getZ() + other.getZ()) / 2);
             check("one goes through it dry-shod, and memory comes back in it too", () -> {
                 // all along it, on whatever step of it one stands
