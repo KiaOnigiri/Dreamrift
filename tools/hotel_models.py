@@ -143,8 +143,9 @@ _RUN = {
     'corner_out': ([0, 0, 0], [4, 1, 4], 'e', ('north', 'west')), 'corner_along': ([0, 0, 0], [4, 1, 4], 'along', ('north',)), 'corner_down': ([0, 0, 0], [4, 1, 4], 'down', ('west',)),
     'corner_in': ([0, 0, 0], [4, 1, 4], 'i', ()), 'corner_joined': ([0, 0, 0], [4, 1, 4], 'f', ())}
 def _raised(n, a, b, up, open_):
-    """The same piece of carpet, over the floor block that carries it (its open sides a hair inside, for there the light is taken from the block itself)."""
-    lo, hi = [a[0], 16, a[2]], [b[0], 17, b[2]]
+    """The same piece of carpet, over the floor block that carries it: a hair lower, for the foot of a table is as thick as a carpet,
+    and its open sides a hair inside, for there the light is taken from the block itself."""
+    lo, hi = [a[0], 16, a[2]], [b[0], 16.95, b[2]]
     for s_ in open_:
         lo[2 if s_ == 'north' else 0] = 0.02
     return {'from': lo, 'to': hi, 'faces': {'up': up, **{s_: {'texture': '#e', 'uv': [4, 0, 4 + (b[0] - a[0] if s_ == 'north' else b[2] - a[2]), 1]} for s_ in open_}}}
