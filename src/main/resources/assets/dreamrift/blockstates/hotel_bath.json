@@ -29,6 +29,36 @@
     "facing=west,part=right": {
       "model": "dreamrift:block/hotel_bath_right",
       "y": 270
+    },
+    "facing=north,part=single": {
+      "model": "dreamrift:block/hotel_bath_left"
+    },
+    "facing=east,part=single": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 90
+    },
+    "facing=south,part=single": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 180
+    },
+    "facing=west,part=single": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 270
+    },
+    "facing=north,part=middle": {
+      "model": "dreamrift:block/hotel_bath_left"
+    },
+    "facing=east,part=middle": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 90
+    },
+    "facing=south,part=middle": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 180
+    },
+    "facing=west,part=middle": {
+      "model": "dreamrift:block/hotel_bath_left",
+      "y": 270
     }
   }
 }

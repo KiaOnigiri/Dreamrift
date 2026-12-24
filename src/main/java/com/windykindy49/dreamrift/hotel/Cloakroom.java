@@ -13,7 +13,7 @@ public final class Cloakroom {
     }
 
     public static int places(HotelGuest g) {
-        return Math.min(MOST, PLACES + PLACES_PER_CARD * g.card());
+        return Math.min(MOST, Math.max(9, (PLACES + PLACES_PER_CARD * g.card()) / 9 * 9));
     }
 
     public static int parcels(HotelGuest g) {
