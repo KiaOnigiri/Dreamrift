@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * The Eater of Dreams: a heavy beast that is mostly mouth and belly. In each flank of it the hide is worn so thin that what it has swallowed is seen
- * shining inside: a house, a bed, a moon. Plates lie along its back, and between them the ends of dreams it has not finished have grown out as
+ * shining inside: a house under a moon, a bed under a star. Plates lie along its back, and between them the ends of dreams it has not finished have grown out as
  * crystals. Asleep it lies flat with its legs out; stunned, its head hangs and its jaw is slack.
  */
 public class EaterModel extends EntityModel<DreamEaterEntity> {
@@ -24,7 +24,7 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
     private final ModelPart root, body, head, lids, jaw, tongue, tail, tailMid, tailTip;
     private final ModelPart[] legs = new ModelPart[4], feet = new ModelPart[4], shards = new ModelPart[3], plates = new ModelPart[3], dreams = new ModelPart[4];
     /** How high in the belly each of the swallowed dreams drifts. */
-    private static final float[] DRIFT = {-1.0F, 2.6F, 0.6F, -2.4F};
+    private static final float[] DRIFT = {-0.8F, -3.6F, 1.0F, -4.4F};
     private float tickDelta;
 
     public EaterModel(ModelPart part) {
@@ -54,7 +54,7 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
         ModelPartData root = top.addChild("root", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
         // the belly, with a round window cut in either flank; the walls and the core inside are what is seen through it: only faces that look at one can shine
         ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-11.0F, -9.0F, -7.0F, 22.0F, 19.0F, 20.0F)
-            .uv(84, 0).cuboid(-12.0F, -5.0F, -4.0F, 24.0F, 13.0F, 15.0F).uv(162, 0).cuboid(-4.0F, -4.6F, -2.0F, 8.0F, 11.0F, 12.0F)
+            .uv(84, 0).cuboid(-12.0F, -8.0F, -3.0F, 24.0F, 13.0F, 15.0F).uv(162, 0).cuboid(-4.0F, -7.0F, -1.5F, 8.0F, 11.0F, 12.0F)
             .uv(202, 0).cuboid(-10.5F, -8.5F, -3.4F, 21.0F, 18.0F, 1.0F).uv(202, 0).cuboid(-10.5F, -8.5F, 11.9F, 21.0F, 18.0F, 1.0F)
             .uv(24, 39).cuboid(-10.5F, -8.6F, -2.6F, 21.0F, 1.0F, 15.0F).uv(24, 39).cuboid(-10.5F, 8.7F, -2.6F, 21.0F, 1.0F, 15.0F), ModelTransform.pivot(0.0F, -14.0F, 0.0F));
         body.addChild("plate0", ModelPartBuilder.create().uv(61, 64).cuboid(-8.0F, -2.0F, -3.5F, 16.0F, 3.0F, 8.0F), ModelTransform.of(0.0F, -9.0F, -3.2F, 0.1F, 0.0F, 0.0F));
@@ -69,13 +69,15 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
         ModelPartData shard2 = body.addChild("shard2", ModelPartBuilder.create().uv(159, 0).cuboid(-1.5F, -5.0F, -1.5F, 3.0F, 7.0F, 3.0F)
             .uv(0, 0).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-2.6F, -9.8F, 12.0F, -0.6F, 0.2F, -0.12F));
         shard2.addChild("splinter", ModelPartBuilder.create().uv(246, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F), ModelTransform.of(2.2F, 0.0F, 0.0F, 0.1F, 0.0F, 0.65F));
-        // what it has swallowed: a house, a bed, two moons
-        body.addChild("dream0", ModelPartBuilder.create().uv(148, 31).cuboid(-1.5F, -0.5F, -2.0F, 3.0F, 3.0F, 4.0F).uv(134, 28).cuboid(-2.0F, -2.5F, -2.5F, 4.0F, 2.0F, 5.0F)
-            .uv(64, 14).cuboid(-1.0F, -3.5F, -2.5F, 2.0F, 1.0F, 5.0F), ModelTransform.pivot(-8.2F, -1.0F, 2.4F));
-        body.addChild("dream1", ModelPartBuilder.create().uv(246, 7).cuboid(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F), ModelTransform.pivot(-8.4F, 2.6F, 6.8F));
-        body.addChild("dream2", ModelPartBuilder.create().uv(17, 39).cuboid(-1.5F, -1.0F, -2.5F, 3.0F, 2.0F, 5.0F).uv(246, 13).cuboid(-1.5F, -3.0F, 2.5F, 3.0F, 4.0F, 1.0F),
-            ModelTransform.pivot(8.2F, 0.6F, 5.6F));
-        body.addChild("dream3", ModelPartBuilder.create().uv(246, 7).cuboid(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F), ModelTransform.pivot(8.4F, -2.4F, 1.4F));
+        // what it has swallowed. In the right flank a house with its gable to the window, and a moon over it; in the left one a bed, and a star
+        body.addChild("dream0", ModelPartBuilder.create().uv(0, 80).cuboid(-1.5F, 0.0F, -2.0F, 3.0F, 3.0F, 4.0F).uv(16, 80).cuboid(-2.0F, -1.0F, -3.0F, 4.0F, 1.0F, 6.0F)
+            .uv(38, 80).cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 1.0F, 4.0F).uv(56, 80).cuboid(-2.0F, -3.0F, -1.0F, 4.0F, 1.0F, 2.0F), ModelTransform.pivot(-8.4F, -0.8F, 5.3F));
+        body.addChild("dream1", ModelPartBuilder.create().uv(118, 80).cuboid(-0.5F, -2.0F, -0.5F, 1.0F, 1.0F, 2.0F).uv(126, 80).cuboid(-0.5F, -1.0F, -1.5F, 1.0F, 2.0F, 1.0F)
+            .uv(118, 80).cuboid(-0.5F, 1.0F, -0.5F, 1.0F, 1.0F, 2.0F), ModelTransform.pivot(-7.0F, -3.6F, 1.6F));
+        body.addChild("dream2", ModelPartBuilder.create().uv(70, 80).cuboid(-1.5F, -1.0F, -2.5F, 3.0F, 2.0F, 5.0F).uv(98, 80).cuboid(-1.5F, -3.0F, 2.5F, 3.0F, 4.0F, 1.0F)
+            .uv(108, 80).cuboid(-1.5F, -2.0F, -3.5F, 3.0F, 3.0F, 1.0F).uv(88, 80).cuboid(-1.0F, -2.0F, 0.4F, 2.0F, 1.0F, 2.0F), ModelTransform.pivot(8.4F, 1.0F, 4.6F));
+        body.addChild("dream3", ModelPartBuilder.create().uv(132, 80).cuboid(-0.5F, -0.5F, -1.5F, 1.0F, 1.0F, 3.0F).uv(142, 80).cuboid(-0.5F, -1.5F, -0.5F, 1.0F, 3.0F, 1.0F),
+            ModelTransform.pivot(7.0F, -4.4F, 2.4F));
         // the upper jaw is most of the head: a heavy brow, a broad snout, teeth that hang outside the lower lip
         ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(84, 28).cuboid(-10.0F, -9.0F, -8.6F, 20.0F, 10.0F, 10.0F)
             .uv(15, 55).cuboid(-9.0F, -4.8F, -16.5F, 18.0F, 6.0F, 9.0F).uv(178, 68).cuboid(-6.0F, -7.0F, -17.0F, 12.0F, 3.0F, 5.0F)
@@ -184,10 +186,10 @@ public class EaterModel extends EntityModel<DreamEaterEntity> {
             this.plates[i].pitch = (i == 2 ? 0.06F : 0.10F) + MathHelper.sin(t * (asleep ? 0.045F : 0.09F) - i * 0.7F) * 0.025F + open * 0.05F;
         }
         for (int i = 0; i < 4; i++) {
-            // and what it has swallowed goes round and round
-            this.dreams[i].yaw = t * 0.018F * (i % 2 == 0 ? 1.0F : -1.4F) + i * 1.7F;
-            this.dreams[i].roll = MathHelper.sin(t * 0.05F + i * 1.9F) * 0.25F;
-            this.dreams[i].pivotY = DRIFT[i] + MathHelper.sin(t * 0.045F + i * 2.6F) * 0.9F;
+            // and what it has swallowed rocks at its window like things in still water, never quite turning away
+            this.dreams[i].yaw = MathHelper.sin(t * 0.021F + i * 1.7F) * 0.4F;
+            this.dreams[i].pitch = MathHelper.sin(t * 0.033F + i * 2.3F) * 0.10F;
+            this.dreams[i].pivotY = DRIFT[i] + MathHelper.sin(t * 0.045F + i * 2.6F) * 0.5F;
         }
         if (!asleep && !stunned) {
             // awake, the whole weight of it goes from foot to foot, and the head swings to whoever it has in its eye

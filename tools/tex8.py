@@ -1296,11 +1296,13 @@ def wandering_nightmare():
 # ------------------------------------------------------------------ the Eater of dreams
 EATER = dict(belly=(0, 0, 22, 19, 20), crystal_11=(0, 0, 4, 11, 4), point_1=(0, 0, 1, 2, 1), point_2=(12, 0, 2, 2, 2), tail_tip=(64, 0, 6, 5, 9), tusk=(64, 0, 2, 7, 2),
     girth=(84, 0, 24, 13, 15), side_lid=(85, 0, 1, 2, 6), crystal_9=(147, 0, 3, 9, 3), crystal_7=(159, 0, 3, 7, 3), core=(162, 0, 8, 11, 12),
-    splinter_6=(190, 0, 2, 6, 2), wall=(202, 0, 21, 18, 1), splinter_5=(246, 0, 2, 5, 2), moon=(246, 7, 2, 3, 3), lid=(190, 8, 4, 3, 1), headboard=(246, 13, 3, 4, 1),
-    ridge=(64, 14, 2, 1, 5), claws=(0, 15, 7, 2, 2), pouch=(200, 19, 15, 5, 13), jaw=(145, 23, 19, 5, 17), head=(84, 28, 20, 10, 10), roof=(134, 28, 4, 2, 5),
-    house=(148, 31, 3, 3, 4), tail=(209, 37, 12, 10, 8), thigh=(0, 39, 5, 10, 7), bed=(17, 39, 3, 2, 5), floor=(24, 39, 21, 1, 15), tongue=(130, 45, 8, 2, 14),
+    splinter_6=(190, 0, 2, 6, 2), wall=(202, 0, 21, 18, 1), splinter_5=(246, 0, 2, 5, 2), lid=(190, 8, 4, 3, 1),
+    claws=(0, 15, 7, 2, 2), pouch=(200, 19, 15, 5, 13), jaw=(145, 23, 19, 5, 17), head=(84, 28, 20, 10, 10),
+    tail=(209, 37, 12, 10, 8), thigh=(0, 39, 5, 10, 7), floor=(24, 39, 21, 1, 15), tongue=(130, 45, 8, 2, 14),
     tail_mid=(174, 46, 9, 7, 9), side_teeth=(83, 48, 1, 3, 13), low_teeth=(98, 48, 11, 2, 1), low_side=(111, 49, 1, 2, 12), muzzle=(15, 55, 18, 6, 9),
-    fangs=(60, 55, 17, 4, 1), foot=(201, 55, 7, 4, 9), brow=(225, 60, 6, 4, 8), plate_b=(129, 62, 19, 3, 8), plate_a=(61, 64, 16, 3, 8), nose=(178, 68, 12, 3, 5))
+    fangs=(60, 55, 17, 4, 1), foot=(201, 55, 7, 4, 9), brow=(225, 60, 6, 4, 8), plate_b=(129, 62, 19, 3, 8), plate_a=(61, 64, 16, 3, 8), nose=(178, 68, 12, 3, 5),
+    house=(0, 80, 3, 3, 4), eaves=(16, 80, 4, 1, 6), roof=(38, 80, 4, 1, 4), ridge=(56, 80, 4, 1, 2), bed=(70, 80, 3, 2, 5), pillow=(88, 80, 2, 1, 2), headboard=(98, 80, 3, 4, 1),
+    footboard=(108, 80, 3, 3, 1), moon_end=(118, 80, 1, 1, 2), moon_mid=(126, 80, 1, 2, 1), star_bar=(132, 80, 1, 1, 3), star_post=(142, 80, 1, 3, 1))
 
 @creature
 def dream_eater():
@@ -1316,34 +1318,40 @@ def dream_eater():
     crystal = cols('8a4a1a', 'c8822a', 'f2b544', 'ffdc7a', 'fff5c4')
     pelt = plates(6, 0.05)
 
-    def oval(i, y, ic, yc, r):
-        return ((i - ic) / r) ** 2 + ((y - yc) / r) ** 2
-    # the belly and the girth of it. In either flank the hide is gone from a round window: the hole in the outer skin is wider than the one in the inner
+    def far(i, y, ic, yc):
+        """In how wide a round of pixels a spot lies: 9, 11, 13 ... across."""
+        d = (i - ic) ** 2 + (y - yc) ** 2
+        return next(k for k in range(1, 60, 2) if d <= (k / 2) ** 2)
+    # the belly and the girth of it. In either flank a round window, nine pixels across, where the hide is worn away; the hole in the inner skin is wider, so
+    # that the window has an edge and not a second rim
     s.box('belly', *W['belly'], hide, pelt, seed=3)
-    s.box('girth', *W['girth'], skin, soft(5, 0.05), seed=5, light=-0.10)
+    s.box('girth', *W['girth'], hide, pelt, seed=5, edges=0)
+    at_belly = {}
     for face, col, fw in flanks(s, 'belly'):
+        at_belly[face] = col
         for y in range(19):
             for i in range(fw):
-                d = oval(i, y, 11.0, 9.0, 4.1)
-                if d < 1.0:
+                k = far(i, y, 11, 7)
+                if k <= 11:
                     s.put('belly', face, col(i), y, (0, 0, 0, 0))
-                elif d < 1.5:
-                    s.put('belly', face, col(i), y, s.shade(dream, 0.26, i, y))
-                elif y > 11:
-                    s.put('belly', face, col(i), y, s.shade(skin, s.value('belly', face, col(i), y) - 0.10, i, y))
+                elif y > 13 or y == 13 and _smooth(i, 2, 4, 3) > 0.5:                        # the pale of its underside, with an uneven edge
+                    s.put('belly', face, col(i), y, s.shade(skin, s.value('belly', face, col(i), y) - (0.16 if y < 15 else 0.10), i, y))
     for face, col, fw in flanks(s, 'girth'):
         for y in range(13):
             for i in range(fw):
-                d = oval(i, y, 8.0, 5.0, 4.9)
-                v = s.value('girth', face, col(i), y)
-                if d < 1.0:
+                k, dx, dy = far(i, y, 7, 6), i - 7, y - 6
+                v = s.value('belly', face, at_belly[face](i + 4), y + 1) + 0.03              # it goes on as the hide beside it does
+                up = -(dy * 0.8 - dx * 0.0) / max(1.0, math.hypot(dx, dy))                   # 1 at the top of the round, -1 at its foot
+                if k <= 9:
                     s.put('girth', face, col(i), y, (0, 0, 0, 0))
-                elif d < 1.40:
-                    # the rim of the window: light comes through the hide here
-                    shine(s, glow, 'girth', face, col(i), y, s.shade(dream, 0.46, i, y), night=0.40, day=0.55)
+                elif k == 11:
+                    # the rim: a tight fold, lit from above, and from within at its foot
+                    c = s.shade(hide, 0.62 + up * 0.26, i, y) if up > -0.2 else mix(s.shade(hide, 0.52, i, y), dream[2], 0.45)
+                    shine(s, glow, 'girth', face, col(i), y, c, day=0.80, night=0.20 if up > -0.2 else 0.34)
+                elif k == 13:
+                    s.put('girth', face, col(i), y, s.shade(hide, v - (0.30 if up > 0 else 0.20), i, y))   # and the crease round it
                 else:
-                    k = max(0.0, 1.0 - (d - 1.40) / 2.2)                                    # it grows thick and dark again away from it
-                    s.put('girth', face, col(i), y, mix(s.shade(hide, v + 0.05, i, y), s.shade(skin, v + 0.12, i, y), k))
+                    s.put('girth', face, col(i), y, s.shade(hide, v + (0.05 if y == 0 else 0.0), i, y))
     for face, h in (('front', 13), ('back', 13), ('top', 15), ('bottom', 15)):              # only its rim is outside the belly; the rest would show in the windows
         s.rect('girth', face, 0, 0, 24, h, hide, push=-0.06 if face == 'top' else 0.0)
         for y in range(h):
@@ -1377,47 +1385,37 @@ def dream_eater():
         fx, fy, fw, fh = s.faces('core')[face]
         for y in range(fh):
             for x in range(fw):
-                r = math.hypot((x - (fw - 1) / 2) / 6.0, (y - fh * 0.55) / 6.0)
-                v = 0.80 - r * 0.62 + (_smooth(x, y, 9, 3) - 0.5) * 0.22
-                c = s.shade(dream, max(0.05, min(0.86, v)), x, y)
-                if _hash(x, y, 11) > 0.94 and r > 0.35:
+                r = math.hypot(x - (fw - 1) / 2, y - (fh - 1) / 2 - 0.6) / 6.4
+                c = s.shade(dream, max(0.10, 0.84 - r * 0.72 if face in ('right', 'left') else 0.26), x, y)      # rings of light, warm in the middle, and no spots in them
+                if face in ('right', 'left') and (x, y) in ((1, 2), (10, 1), (9, 8), (2, 9)):
                     c = dream[5]
                 shine(s, glow, 'core', face, x, y, c)
-    # and drifting in it, what was swallowed: a house with a light in the window, a bed, two moons
-    roof, wall = cols('4a1c2c', '7c2e3a', 'b0484a', 'd86a5a'), cols('8a6a52', 'c0a07a', 'ecd8a8', 'fff0cc')
-    lit = lambda name, face, x, y, c: shine(s, glow, name, face, x, y, c, day=0.70, night=0.55)
-    for name, ramp in (('house', wall), ('roof', roof), ('ridge', roof)):
+    # and drifting in it, what was swallowed: a house with a light in its window and a moon over it, a bed and a star
+    roof, wall = cols('6a2030', '9a3442', 'c8504e', 'ea7c62'), cols('a88460', 'd2b080', 'f0dcac', 'fff4d4')
+    lit = lambda name, face, x, y, c: shine(s, glow, name, face, x, y, c, day=0.70, night=0.50)
+    def solid(name, ramp, base=0.62):
         s.box(name, *W[name], ramp, plain, seed=13, edges=0)
         for face, (fx, fy, fw, fh) in s.faces(name).items():
             for y in range(fh):
                 for x in range(fw):
-                    v = {'top': 0.95, 'front': 0.7, 'back': 0.6, 'right': 0.8, 'left': 0.7, 'bottom': 0.2}[face] - y * 0.12
-                    lit(name, face, x, y, s.shade(ramp, v, x, y))
+                    lit(name, face, x, y, s.shade(ramp, base + {'top': 0.34, 'right': 0.10, 'left': 0.10, 'bottom': -0.45}.get(face, -0.10) - y * 0.10, x, y))
+    solid('house', wall, 0.72)
+    for name, v in (('eaves', 0.42), ('roof', 0.56), ('ridge', 0.72)):
+        solid(name, roof, v)
     for face, col, fw in flanks(s, 'house'):
-        lit('house', face, col(1), 1, dream[5]); lit('house', face, col(3), 1, wall[0]); lit('house', face, col(3), 2, wall[0])   # a window with a light in it, and a door
-    red, linen, wood = cols('7c2436', 'b03a4a', 'd8605e'), rgb('f6f0e0'), cols('4a2e20', '6a4630', '8a6242')
-    for name in ('bed', 'headboard'):
-        s.box(name, *W[name], wood, plain, seed=15, edges=0)
+        lit('house', face, col(1), 1, dream[4]); lit('house', face, col(3), 1, rgb('5a3424')); lit('house', face, col(3), 2, rgb('4a281c'))      # a window with a light in it, and a door
+    red, linen, wood = cols('8c2436', 'c03c4c', 'e8685e'), cols('c8bca8', 'f0e8d8', 'fffcf4'), cols('4a2e20', '7a5236', 'a87c50')
+    solid('bed', red, 0.70); solid('pillow', linen, 0.75); solid('headboard', wood, 0.62); solid('footboard', wood, 0.55)
+    for face, col, fw in flanks(s, 'bed'):
+        for i in range(fw):
+            lit('bed', face, col(i), 1, wood[0] if i % 4 else wood[1])                       # the frame under the blanket
+        lit('bed', face, col(fw - 1), 0, linen[1]); lit('bed', face, col(fw - 2), 0, linen[1])
+    for name, v in (('moon_end', 0.80), ('moon_mid', 0.92), ('star_bar', 0.90), ('star_post', 0.98)):
+        s.box(name, *W[name], crystal, plain, seed=17, edges=0)
         for face, (fx, fy, fw, fh) in s.faces(name).items():
             for y in range(fh):
                 for x in range(fw):
-                    lit(name, face, x, y, wood[2 if y == 0 else 1])
-    for face, col, fw in flanks(s, 'bed'):
-        for i in range(fw):
-            lit('bed', face, col(i), 0, linen if i > 2 else red[1])
-    for x in range(3):
-        for z in range(5):                                                                 # row 0 is the head of the bed
-            lit('bed', 'top', x, z, linen if z < 2 else red[2 if z == 2 else 1])
-        lit('bed', 'front', x, 0, red[1])
-    s.box('moon', *W['moon'], crystal, plain, seed=17, edges=0)
-    s.clear('moon')
-    for face, col, fw in flanks(s, 'moon'):
-        for i, y in ((1, 0), (2, 0), (0, 1), (0, 2), (1, 2), (0, 0)):
-            if (i, y) != (0, 0):
-                shine(s, glow, 'moon', face, col(i), y, crystal[4] if i < 2 else crystal[3], day=0.6, night=0.8)
-    for y in (1, 2):
-        for x in range(2):
-            shine(s, glow, 'moon', 'front', x, y, crystal[3], day=0.6, night=0.8)
+                    shine(s, glow, name, face, x, y, s.shade(crystal, v, x, y), day=0.6, night=0.75)
     # plates over its back, each lying on the next, their hind edges worn pale
     for name in ('plate_a', 'plate_b'):
         s.box(name, *W[name], plate, stone(4, 0.05), seed=19, light=0.0, contrast=0.9)
@@ -1526,7 +1524,13 @@ def dream_eater():
     for z in range(14):
         s.tone('tongue', 'top', 3, z, -0.22); s.tone('tongue', 'top', 4, z, -0.12)
     # legs and tail
-    s.box('thigh', *W['thigh'], hide, pelt, seed=41, light=0.05)
+    s.box('thigh', *W['thigh'], hide, soft(4, 0.04), seed=41, light=0.05)
+    for face, x, y, sx in s.each('thigh'):                                                 # three rows of round scales over the shoulder, each lying on the next
+        if y < 8:
+            r, k = divmod(y, 3)
+            c = (sx + r * 2) % 4
+            fade = 1.0 - y * 0.09
+            s.tone('thigh', face, x, y, (0.07 if k == 0 and c in (1, 2) else -0.20 if k == 2 and c in (1, 2) or k < 2 and c == 0 and k == 1 else 0.02) * fade)
     s.box('foot', *W['foot'], hide, pelt, seed=43, light=0.02)
     s.box('claws', *W['claws'], tooth, plain, seed=45, edges=0)
     gaps = (2, 4)
