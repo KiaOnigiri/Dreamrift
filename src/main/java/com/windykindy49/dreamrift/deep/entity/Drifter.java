@@ -43,11 +43,19 @@ public abstract class Drifter extends MobEntity {
         }
     }
 
+    /** Whether nothing but water lies the next so many blocks of the way there. */
+    protected boolean clear(Vec3d to, double far) {
+        Vec3d from = this.getPos().add(0.0, this.getHeight() * 0.5, 0.0), way = to.subtract(from);
+        Vec3d there = from.add(way.normalize().multiply(Math.min(far, way.length())));
+        return this.water(there) && this.getWorld().raycast(new net.minecraft.world.RaycastContext(from, there, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this))
+            .getType() == net.minecraft.util.hit.HitResult.Type.MISS;
+    }
+
     /** A way past what stands between here and there: over it if there is water above, else by its side, else under it. */
     protected Vec3d past(Vec3d to) {
         Vec3d way = to.subtract(this.getPos()).normalize(), side = new Vec3d(-way.z, 0.0, way.x);
         for (Vec3d v : new Vec3d[]{new Vec3d(0.0, 1.0, 0.0), side, side.negate(), new Vec3d(0.0, -1.0, 0.0)}) {
-            if (this.water(this.getPos().add(v.multiply(1.6)))) {
+            if (this.clear(this.getPos().add(v.multiply(1.6)), 1.6)) {
                 return this.getPos().add(v.multiply(4.0)).add(way.multiply(0.6));
             }
         }

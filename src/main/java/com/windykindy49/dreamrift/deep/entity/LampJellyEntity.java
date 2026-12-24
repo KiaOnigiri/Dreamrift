@@ -106,8 +106,7 @@ public class LampJellyEntity extends Drifter {
         if (this.to != null && this.age % 24 == this.getId() % 24) {
             double far = Math.sqrt(this.squaredDistanceTo(this.to));
             if (far > 0.8) {
-                boolean open = this.water(this.getPos().add(this.to.subtract(this.getPos()).normalize().multiply(Math.min(1.6, far))));
-                this.push(open ? this.to : this.past(this.to), Math.min(0.17, 0.05 + far * 0.02));
+                this.push(this.clear(this.to, 2.2) ? this.to : this.past(this.to), Math.min(0.17, 0.05 + far * 0.02));
             }
         }
         if (this.stung == 0) {

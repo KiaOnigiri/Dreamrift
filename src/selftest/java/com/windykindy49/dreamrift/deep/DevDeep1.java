@@ -210,7 +210,20 @@ public final class DevDeep1 {
                 }
                 return true;
             });
-            check("the light in it runs down with it", () -> flows(plane, arm[0].add(-44, -34, -1), arm[0].add(-1, 0, 1)));
+            check("the light in it runs down with it", () -> {
+                // (its first steps lie on the stream it leaves, whose light runs its own way)
+                for (int i = 10; i <= 40; i++) {
+                    for (int z = -1; z <= 1; z++) {
+                        BlockPos b = new BlockPos(arm[0].getX() - i, arm[0].getY() - Math.min(34, i - 7), arm[0].getZ() + z);
+                        net.minecraft.block.BlockState top = plane.getBlockState(b), under = plane.getBlockState(b.down());
+                        if (top != com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.towards(b.getX(), b.getZ(), -1.0, 0.0) || under != com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.falling(b.getX(), b.getZ())) {
+                            note("at step " + i + ": " + top + " over " + under);
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            });
             check("the book has a page about it, and nothing has begun", () -> knows("deep_stream") && !knows("deep_ferry") && Diver.peek(p) == null);
             before = p.getHealth();
             p.teleport(plane, arm[0].getX() - 43.5, arm[0].getY() - 32.5, arm[0].getZ() + 0.5, 90.0F, 0.0F);

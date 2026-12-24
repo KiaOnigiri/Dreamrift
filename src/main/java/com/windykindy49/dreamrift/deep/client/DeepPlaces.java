@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.client.sound.Place.Echo;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
+import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundEvent;
@@ -28,7 +29,7 @@ public final class DeepPlaces {
     /** In the bell while it hangs over the water, and then in each of the layers. */
     private static final Place[] BELLS = new Place[Deep.LAYERS + 1];
     private static final Place[] WATERS = new Place[Deep.LAYERS], DOMES = new Place[Deep.LAYERS], ROOMS = new Place[Deep.LAYERS];
-    /** Out on a layer while somewhere near a piano plays by itself: nothing else plays then. */
+    /** Out on a layer while somewhere near a piano plays by itself, or the whale sings: nothing else plays then. */
     private static final Place[] HUSHED = new Place[Deep.LAYERS];
 
     static {
@@ -76,8 +77,8 @@ public final class DeepPlaces {
         if (!DeepClient.inWater() && !Deep.wet(client.world, at)) {
             return glass(client, at) ? DOMES[layer] : ROOMS[layer];
         }
-        double piano = Shifting.pianoIs(eye);
-        hush = piano < (hush ? 46.0 : 36.0);
+        double reach = hush ? 46.0 : 36.0;
+        hush = Shifting.pianoIs(eye) < reach || layer == 2 && !client.world.getEntitiesByClass(FallenWhaleEntity.class, client.player.getBoundingBox().expand(reach + 20.0), FallenWhaleEntity::sings).isEmpty();
         return hush ? HUSHED[layer] : WATERS[layer];
     }
 
