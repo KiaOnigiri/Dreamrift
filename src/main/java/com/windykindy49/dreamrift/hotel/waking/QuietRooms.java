@@ -227,7 +227,11 @@ public final class QuietRooms {
         java.util.List<BlockEntity> out = new ArrayList<>();
         for (int cx = (int)z.box.minX - 1 >> 4; cx <= (int)z.box.maxX + 1 >> 4; cx++) {
             for (int cz = (int)z.box.minZ - 1 >> 4; cz <= (int)z.box.maxZ + 1 >> 4; cz++) {
-                for (BlockEntity be : z.world.getChunk(cx, cz).getBlockEntities().values()) {
+                net.minecraft.world.chunk.WorldChunk ground = z.world.getChunkManager().getWorldChunk(cx, cz);
+                if (ground == null) {
+                    continue;
+                }
+                for (BlockEntity be : ground.getBlockEntities().values()) {
                     if (be instanceof net.minecraft.block.entity.LockableContainerBlockEntity && !(be instanceof net.minecraft.block.entity.AbstractFurnaceBlockEntity)
                         && !(be instanceof HopperBlockEntity) && !(be instanceof net.minecraft.block.entity.BrewingStandBlockEntity) && beside(z, be.getPos())) {
                         out.add(be);

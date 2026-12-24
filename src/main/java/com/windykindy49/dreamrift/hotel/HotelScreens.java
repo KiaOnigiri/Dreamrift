@@ -21,7 +21,6 @@ import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -258,7 +257,7 @@ public final class HotelScreens {
                             }
                             openDesk(p, this.landing);
                         } else {
-                            poor(p);
+                            poor(p, LOST_PRICE);
                         }
                         return true;
                     }
@@ -273,7 +272,7 @@ public final class HotelScreens {
                 } else if (pay(p, o.price)) {
                     hand(p, o.stack);
                 } else {
-                    poor(p);
+                    poor(p, o.price);
                 }
                 return true;
             }
@@ -288,15 +287,15 @@ public final class HotelScreens {
                     Hotel.callBack(other, l.stay);
                     openDesk(p, this.landing);
                 } else {
-                    poor(p);
+                    poor(p, RECALL_PRICE);
                 }
                 return true;
             }
             return false;
         }
 
-        private static void poor(ServerPlayerEntity p) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor").formatted(Formatting.GRAY), true);
+        private static void poor(ServerPlayerEntity p, int price) {
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", price), true);
         }
 
         @Override
@@ -401,7 +400,7 @@ public final class HotelScreens {
                 if (pay(p, o.price)) {
                     com.windykindy49.dreamrift.hotel.block.Fittings.Vending.dispense(p.getWorld().getBlockState(this.at), p.getWorld(), this.at, Found.keep(o.stack.copy()));
                 } else {
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.poor").formatted(Formatting.GRAY), true);
+                    p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", o.price), true);
                 }
             }
             return true;

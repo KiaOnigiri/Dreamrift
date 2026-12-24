@@ -132,7 +132,7 @@ public final class Things {
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
             if (stack.hasNbt() && !stack.getNbt().getString("Number").isEmpty()) {
-                lines.add(Text.translatable("tooltip.dreamrift.hotel_key", stack.getNbt().getString("Number")).formatted(Formatting.GOLD));
+                lines.add(Text.translatable("tooltip.dreamrift.hotel_key", stack.getNbt().getString("Number")).formatted(Formatting.GRAY));
             }
         }
     }
@@ -164,7 +164,7 @@ public final class Things {
         public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
             NbtCompound n = getBlockEntityNbt(stack);
             if (n != null && !n.getString("Number").isEmpty()) {
-                lines.add(Text.translatable("tooltip.dreamrift.hotel_key", n.getString("Number")).formatted(Formatting.GOLD));
+                lines.add(Text.translatable("tooltip.dreamrift.hotel_key", n.getString("Number")).formatted(Formatting.GRAY));
             }
         }
     }

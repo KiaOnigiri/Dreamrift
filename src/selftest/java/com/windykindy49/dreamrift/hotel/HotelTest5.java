@@ -116,6 +116,7 @@ final class HotelTest5 {
             check("nothing has been taken for it", record(ida).deposit() == 0 && !record(ida).known());
             ((Anchors.Desk)ida.room().kind).rung(ida.lodger());
             check("the Porter hands over the card and the rules", ida.count(HotelItems.CARD) == 1 && ida.count(HotelItems.BOOKLET) == 1 && record(ida).known() && Sonnik.knows(d(ida), "hotel_card"));
+            check("and says what they are for, in the chat and under his own name", ida.porterSaid("welcome"));
         });
         HotelTests.checkOut(() -> ida);
         after(2, () -> {
@@ -150,6 +151,8 @@ final class HotelTest5 {
         after(3, () -> {
             check("alive", ida.p.isAlive() && ida.p.getHealth() > 0.0F);
             check("without the finds of the night and without the deposit", ida.count(Items.DIAMOND) == 0 && dreams(ida) == 12);
+            List<String> told = ida.told("result");
+            check("one is told so, and how many things are lost", ida.told("evicted_deposit") != null && told != null && told.get(1).equals("0") && told.get(2).equals("4"));
             check("but the parcel lies by the bed, and what is in the cloakroom is there", ida.count(Items.BREAD) == 3 && record(ida).store().get(3).isOf(Items.GOLDEN_CARROT));
             check("the card comes back all the same", ida.count(HotelItems.CARD) == 1);
         });
@@ -195,6 +198,11 @@ final class HotelTest5 {
             check("who leaves the game wakes as by dawn: with what was past a landing, and not with the rest", !SleepManager.isAsleep(ida.p) && ida.count(Items.DIAMOND) == 4 && ida.count(Items.LAPIS_LAZULI) == 0);
             check("the deposit is back and the card too", ida.count(HotelItems.CARD) == 1 && dreams(ida) > was);
             check("and the hotel knows its guest", record(ida).known());
+        });
+        until("back in the game, one is told how the night ended", 200, () -> ida.told("dawn") != null);
+        after(1, () -> {
+            List<String> told = ida.told("result");
+            check("and how many things were kept and how many lost", told != null && told.get(1).equals("4") && told.get(2).equals("9"));
         });
 
         // ------------------------------------------------------------------------------------------------ two of them

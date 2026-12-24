@@ -32,7 +32,6 @@ import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -181,8 +180,9 @@ public final class Anchors {
 
         // ---- the Porter
 
+        /** The Porter says something to a guest: a line in the chat, as anybody's. */
         public static void say(ServerPlayerEntity p, String line) {
-            p.sendMessage(Text.translatable("hotel.dreamrift.porter." + line).formatted(Formatting.GOLD), true);
+            p.sendMessage(Text.translatable("chat.type.text", HotelEntities.PORTER.getName(), Text.translatable("hotel.dreamrift.porter." + line)), false);
         }
 
         public void speak(ServerPlayerEntity p, PorterEntity porter) {
@@ -350,14 +350,14 @@ public final class Anchors {
             say(p, "lift");
             p.playSound(HotelSounds.LIFT_DOORS, SoundCategory.BLOCKS, 0.8F, 1.0F);
             p.playSound(HotelSounds.LIFT_MOVES, SoundCategory.BLOCKS, 0.9F, 0.8F);
-            l.stay.back(l, FloorPlan.back(this.room.number, Hotel.BELL_BACK), HotelNet.DARK, null);
+            l.stay.back(l, FloorPlan.back(this.room.number, Hotel.BELL_BACK), HotelNet.DARK, "lift", null);
         }
 
         @Override
         protected boolean opens(Lodger l, RoomDoor door) {
             if (door == this.room.exit && door.number.isEmpty()) {
                 // the floor above is being made up
-                l.player().sendMessage(Text.translatable("message.dreamrift.hotel.no_floor").formatted(Formatting.GRAY), true);
+                l.player().sendMessage(Text.translatable("message.dreamrift.hotel.no_floor"), true);
             }
             return true;
         }

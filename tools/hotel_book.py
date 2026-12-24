@@ -6,7 +6,7 @@ bcat('hotel', 'hotel_card', 'The Thirteenth Hour', 'Тринадцатый ча�
 BOOK_CATS[-1]['apart'] = True
 
 # ---------------------------------------------------------------- how one comes there
-bch('hotel_door', 'hotel', 'hotel_door_mahogany', 'opens when a door with the number 1 stands near you in your dream', 'открывается, когда в твоём сне рядом окажется дверь с номером 1', title=('The Door with the Number 1', 'Дверь с номером 1'))
+bch('hotel_door', 'hotel', 'hotel_door_mahogany', 'Find the door with the number 1 in your own dream', 'Найдите в своём сне дверь с номером 1', title=('The Door with the Number 1', 'Дверь с номером 1'))
 tx('''After your first walk on the common plane ([[plane]]) a door stands in your own dream, not far from where you come to yourself. It has no wall about it. The number on it is 1, light falls from under it, and now and then somebody knocks on it from the inside.
 
 Nothing comes of it by itself. Walk by, and it will stand there the next night too.
@@ -22,7 +22,7 @@ The door comes back every night until the Porter has given you his card. From th
 
 Дверь возвращается каждую ночь, пока Портье не вручит тебе визитку. С этого дня вход в отель только по визитке ([[hotel_card]]).''')
 
-bch('hotel_card', 'hotel', 'hotel_card', 'opens when the Porter hands you his card', 'открывается, когда Портье вручит тебе визитку', title=('A Card under the Pillow', 'Визитка под подушкой'), items=['hotel_card'])
+bch('hotel_card', 'hotel', 'hotel_card', 'Get a visiting card from the Porter', 'Получите визитку у портье', title=('A Card under the Pillow', 'Визитка под подушкой'), items=['hotel_card'])
 tx('''## Checking in
 Use the card on a bed that has a dreamer's headboard. It goes under the pillow, and 8 dreams are taken out of your vials: that is the deposit. The next sleep in this bed begins in the lobby of the hotel. In the morning the card lies by the bed again.
 
@@ -54,7 +54,7 @@ A guest who has no card for a day finds a new one in a pocket.''',
 ## Если визитка потерялась
 Гость, у которого сутки нет визитки, находит в кармане новую.''')
 
-bch('hotel_lobby', 'hotel', 'hotel_bell', 'opens in the lobby of the hotel', 'открывается в холле отеля', title=('The Lobby and Mr Five-To', 'Холл и господин Без Пяти'),
+bch('hotel_lobby', 'hotel', 'hotel_bell', 'Enter the lobby of the hotel', 'Войдите в холл отеля', title=('The Lobby and Mr Five-To', 'Холл и господин Без Пяти'),
     items=['hotel_booklet', 'hotel_booklets', 'hotel_guest_book'])
 mob('hotel_porter', 'Behind the desk stands the Porter, Mr Five-To. He has a desk bell for a head and never leaves his place.', 'За стойкой стоит Портье, господин Без Пяти. Вместо головы у него звонок, и с места он не сходит.', scale=26)
 tx('''## The bell is rung once
@@ -80,7 +80,7 @@ It is safe in the lobby, and hands stop shaking here ([[hotel_tremble]]). There 
 **Гостевая книга** хранит имена всех, кто здесь останавливался, кто как далеко дошёл, и по строчке от каждого.
 **Правила проживания** сначала пусты. Строка проступает, когда ты столкнулся с правилом, выполнил ты его или нет.''')
 
-bch('hotel_numbers', 'hotel', 'hotel_plate', 'opens behind the door of No. 1', 'открывается за дверью номера 1', title=('Numbers in Order', 'Номера по порядку'), items=['hotel_key'])
+bch('hotel_numbers', 'hotel', 'hotel_plate', 'Enter room 1 of the hotel', 'Войдите в номер 1', title=('Numbers in Order', 'Номера по порядку'), items=['hotel_key'])
 tx('''## Always one more
 Behind the door of every room is the next number. The number of the last door hangs as a brass tag in the corner of your eye. What you have passed is not there any more: the door behind you shuts, and the rooms are cleared.
 
@@ -116,7 +116,7 @@ Drawers, wardrobes and suitcases may hold tips, dreams, brass digits, a robe, a 
 ## Что находят
 В ящиках, шкафах и чемоданах лежат чаевые, грёзы, цифры, халат, [[hotel_plan_walls|чертежи]] или ничего. Найденное вернётся с тобой, если [[hotel_out|выписаться]].''')
 
-bch('hotel_landing', 'hotel', 'hotel_vending', 'opens on the landing after No. 10', 'открывается на площадке после номера 10', title=('The Landing', 'Площадка'))
+bch('hotel_landing', 'hotel', 'hotel_vending', 'Reach the landing after room 10', 'Дойдите до площадки после номера 10', title=('The Landing', 'Площадка'))
 tx('''After every tenth number there is a landing: a desk with the Porter behind it, a lift, a bench and a drinks machine. Nobody comes after you here.
 
 This is the place to decide: on, or home.
@@ -127,7 +127,7 @@ This is the place to decide: on, or home.
 
 **The drinks machine** takes tips: tea for 1, cocoa for 2, a sign for a door for 3 ([[hotel_sign]]).
 
-Behind the landing after No. 20 the door does not open yet: on the next floor the sheets are still drying.''',
+Behind the landing after No. 20 the door does not open yet: the floors above are closed.''',
    '''После каждого десятого номера стоит площадка: стойка с Портье, лифт, скамья и автомат с напитками. Здесь за тобой никто не придёт.
 
 Здесь решают: дальше или домой.
@@ -138,9 +138,9 @@ Behind the landing after No. 20 the door does not open yet: on the next floor th
 
 **Автомат** берёт чаевые: чай за 1, какао за 2, табличка на дверь за 3 ([[hotel_sign]]).
 
-За площадкой после номера 20 дверь пока не открывается: на следующем этаже ещё сохнут простыни.''')
+За площадкой после номера 20 дверь пока не открывается: верхние этажи закрыты.''')
 
-bch('hotel_out', 'hotel', 'hotel_suitcase_medium', 'opens when you have woken from the hotel', 'открывается, когда ты проснёшься из отеля', title=('Checking Out', 'Как выписаться'))
+bch('hotel_out', 'hotel', 'hotel_suitcase_medium', 'Finish a night in the hotel', 'Завершите ночь в отеле', title=('Checking Out', 'Как выписаться'))
 tx('''How a night ends decides what comes home.
 
 **You check out.** On a landing or in the lobby press the button at the desk, or simply wake. Everything you have found comes home, the deposit comes back.
@@ -170,7 +170,7 @@ The others can call them back at the desk for 5 tips. A telephone rings in the h
 ## Если выселили кого-то из компании
 Остальные могут вернуть его у стойки за 5 чаевых. У выселенного в голове зазвонит телефон: пусть уснёт у любого изголовья до рассвета, и он придёт на самую дальнюю площадку компании.''')
 
-bch('hotel_cloakroom', 'hotel', 'hotel_suitcase_large', 'opens at the desk of the hotel', 'открывается у стойки отеля', title=('The Cloakroom', 'Камера хранения'))
+bch('hotel_cloakroom', 'hotel', 'hotel_suitcase_large', 'Open the reception desk of the hotel', 'Откройте стойку отеля', title=('The Cloakroom', 'Камера хранения'))
 tx('''The Porter keeps things at the desk of the lobby and of every landing, and it is one and the same cloakroom everywhere.
 
 **To the bed.** What you put here will lie by your bed when you wake, whatever becomes of you. One place at first, two from the landing after No. 20.
@@ -186,7 +186,7 @@ tx('''The Porter keeps things at the desk of the lobby and of every landing, and
 
 **Бюро находок.** Сюда попадает то, с чем убежал Коридорный, если его не догнали. Выдают за 2 чаевых ([[hotel_bellhop]]).''')
 
-bch('hotel_guest_card', 'hotel', 'hotel_guest_card', 'opens when the Porter hands you a guest card', 'открывается, когда Портье вручит тебе карту гостя', title=('The Guest Card', 'Карта гостя'), items=['hotel_guest_card'])
+bch('hotel_guest_card', 'hotel', 'hotel_guest_card', 'Reach the landing after room 20', 'Дойдите до площадки после номера 20', title=('The Guest Card', 'Карта гостя'), items=['hotel_guest_card'])
 tx('''On the landing after No. 20 the Porter hands you a bronze guest card. It is good in every dream: your own, somebody else's, on the plane.
 
 **Once a night** use it in a dream and choose what is to be brought. The Bellhop comes out from behind your back, lays one whole stack out of your cloakroom at your feet and bows ([[hotel_cloakroom]]). Food, a weapon, a totem: whatever you have left there beforehand. What was found in the hotel comes home with you from that dream too.
@@ -202,7 +202,7 @@ Better cards are given on higher floors. Each comes in place of the one before.'
 
 Карты получше дают на верхних этажах. Каждая приходит на смену прежней.''')
 
-bch('hotel_tips', 'hotel', 'hotel_tip', 'opens when the Bellhop carries something for you', 'открывается, когда Коридорный понесёт что-нибудь за тебя', title=('Tips', 'Чаевые'), items=['hotel_tip'])
+bch('hotel_tips', 'hotel', 'hotel_tip', 'Give a tip to the Bellhop', 'Дайте чаевые коридорному', title=('Tips', 'Чаевые'), items=['hotel_tip'])
 tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitcases, and the Bellhop adds two or three of his own when he has been caught ([[hotel_bellhop]]). They cannot be taken home, but what is left of them waits at the desk for the next night.
 
 **Courtesy pays too.** Once a night the Porter gives a tip to a guest who greets him or rings once and leaves it at that. And in a corridor full of other people's doors try the handle where light shows under the door: whoever is in may push a coin out, to be left in peace. Or knock back.
@@ -222,7 +222,7 @@ tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitca
 **В автомат на площадке**: чай 1, какао 2, табличка на дверь 3.
 **У стойки**: звонок 8 ([[hotel_bell]]), любой из пяти чертежей для верстака 10, ужин в номер 3 ([[hotel_bellhop]]), вещь из бюро находок 2, вернуть товарища 5.''')
 
-bch('hotel_tremble', 'hotel', 'hotel_tea', 'opens when your hands begin to shake', 'открывается, когда у тебя задрожат руки', title=('The Tremble', 'Дрожь'), items=['hotel_tea', 'hotel_cocoa'])
+bch('hotel_tremble', 'hotel', 'hotel_tea', 'Get the Tremble effect in the hotel', 'Получите в отеле эффект «Дрожь»', title=('The Tremble', 'Дрожь'), items=['hotel_tea', 'hotel_cocoa'])
 tx('''Fright gathers in the hands. The more of it there is, the more they shake: aim wanders, steps grow shorter, blows slower, colours fade, and in the end you hear your own heart. There are three degrees of it, and each takes 6 %% of your speed and 10 %% of the speed of your blows.
 
 It passes by itself, but slowly. What helps, from least to most:
@@ -250,7 +250,7 @@ How frightening the hotel is on this server the command /dreamrift hotel will te
 
 Насколько отель страшен на этом сервере, скажет команда /dreamrift hotel; его можно сделать мягче или закрыть совсем. А дрожат ли руки на экране, решает настройка искажений в самой игре.''')
 
-bch('hotel_cozy', 'hotel', 'hotel_armchair', 'opens in a cosy room of the hotel', 'открывается в уютном номере отеля', title=('Cosy Rooms', 'Уютные номера'))
+bch('hotel_cozy', 'hotel', 'hotel_armchair', 'Enter a cosy room of the hotel', 'Войдите в уютный номер отеля', title=('Cosy Rooms', 'Уютные номера'))
 tx('''Among the ten numbers of every floor there is one where nothing will happen. There is a fire, armchairs, tea that does not run out, a wireless that whispers the weather of the waking world, and a cat asleep ([[hotel_cat]]).
 
 One can stay as long as one likes. Only the night goes on.
@@ -267,7 +267,7 @@ One can stay as long as one likes. Only the night goes on.
 **Радио** говорит, сколько минут там, где лежит твоё тело, ещё будет ясно, дождь или гроза.''')
 
 # ---------------------------------------------------------------- who works there
-bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'opens when you meet the Bellhop', 'открывается, когда встретишь Коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
+bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'Meet the Bellhop', 'Встретьте коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
 mob('hotel_bellhop', 'Three suitcases on thin legs, a cap on top, and two eyes in the slit under the lid.', 'Три чемодана на тонких ножках, сверху шапочка, а из щели под крышкой глядят глаза.', scale=34)
 tx('''**What you hear**: pattering feet and the snap of locks, two seconds before he comes in.
 
@@ -298,7 +298,7 @@ The supper fills you almost to the brim, heals a little and takes the whole of t
 
 **Если стук тройной, это не он.** Так бывает почти перед каждым вторым ужином. Не открывай и иди дальше: настоящий придёт позже. Кто откроет, никого не увидит, лампы погаснут одна за другой, а ужина в этот раз не будет.''')
 
-bch('hotel_cart', 'hotel', 'hotel_suitcase_small', 'opens when you hear the Luggage Cart', 'открывается, когда услышишь Багажную тележку', title=('The Luggage Cart', 'Багажная тележка'))
+bch('hotel_cart', 'hotel', 'hotel_suitcase_small', 'Encounter the Luggage Cart', 'Встретьте багажную тележку', title=('The Luggage Cart', 'Багажная тележка'))
 mob('hotel_cart', 'A cart for luggage with a lantern in front. Nobody pushes it.', 'Тележка для багажа с фонарём впереди. Её никто не толкает.', scale=26)
 tx('''**What you hear and see**: the lamps blink one after another, and wheels squeak nearer. From the first blink you have a little over four seconds.
 
@@ -319,7 +319,7 @@ At first it only knocks you aside.''',
 
 В первый раз она только сбивает с ног.''')
 
-bch('hotel_paperer', 'hotel', 'hotel_wallpaper_damask_red', 'opens when the pattern on a wall ripples', 'открывается, когда рисунок на стене пойдёт рябью', title=('The Paperer', 'Обойник'))
+bch('hotel_paperer', 'hotel', 'hotel_wallpaper_damask_red', 'Encounter the Paperer', 'Встретьте обойника', title=('The Paperer', 'Обойник'))
 tx('''He is flat and lives in the wallpaper. What you see of him is the pattern: it ripples and bulges where he slides along the wall.
 
 **What you hear**: a rustle, as if paper were being smoothed.
@@ -347,7 +347,7 @@ The first time he only frightens.''',
 
 В первый раз он только пугает.''')
 
-bch('hotel_liftman', 'hotel', 'minecraft:iron_door', 'opens at the buttons of a lift', 'открывается у кнопок лифта', title=('The Lift and the Liftman', 'Лифт и Лифтёр'))
+bch('hotel_liftman', 'hotel', 'minecraft:iron_door', 'Use the lift of the hotel', 'Воспользуйтесь лифтом отеля', title=('The Lift and the Liftman', 'Лифт и Лифтёр'))
 mob('hotel_liftman', 'A cap and two white gloves, and nobody between them.', 'Фуражка и две белые перчатки, а между ними никого.', scale=30)
 tx('''The lift stands in the lobby and on every landing. It goes to the lobby and to every landing you have been to, on this night or any other.
 
@@ -360,7 +360,7 @@ He never harms anybody. He only has preferences of his own.''',
 
 Он никому не вредит. У него просто есть собственные предпочтения.''')
 
-bch('hotel_cat', 'hotel', 'hotel_cat_spawn_egg', 'opens when you stroke the cat of the hotel', 'открывается, когда погладишь кота в отеле', title=('The Cat without a Number', 'Кот без номера'))
+bch('hotel_cat', 'hotel', 'hotel_cat_spawn_egg', 'Stroke the Cat without a Number', 'Погладьте кота без номера', title=('The Cat without a Number', 'Кот без номера'))
 mob('hotel_cat', 'A black cat with a brass tag on the collar. There is nothing on the tag.', 'Чёрный кот с латунной биркой на ошейнике. На бирке ничего нет.', scale=44)
 tx('''It is on nobody's staff. You find it asleep on landings and in warm rooms.
 
@@ -374,7 +374,7 @@ tx('''It is on nobody's staff. You find it asleep on landings and in warm rooms.
 **Погладь его** (нажми пустой рукой), и он встанет и сядет у настоящей двери. Он не ошибается.''')
 
 # ---------------------------------------------------------------- rooms that cannot be
-_FELT = ('opens when you have been through such a room', 'открывается, когда пройдёшь такой номер')
+_FELT = ('Complete this special room of the hotel', 'Пройдите эту особую комнату отеля')
 bch('hotel_room_long', 'hotel', 'hotel_runner_red', *_FELT, title=('The Long Corridor', 'Длинный коридор'))
 tx('''You run, and the door at the end does not come nearer. The lamps go by, the pictures go by, and it is still as far away as it was.
 
@@ -429,7 +429,7 @@ Falling does no harm. But it does not end by itself either.
 Падать не больно. Но само это не кончится.
 
 **Ухватись за люстру**, пролетая мимо: посмотри на неё и нажми. Она качнёт тебя к двери.''')
-bch('hotel_room_asleep', 'hotel', 'hotel_bed', *_FELT, title=('You, Asleep', 'Ты спишь'))
+bch('hotel_room_asleep', 'hotel', 'hotel_bed', *_FELT, title=('The Sleeper', 'Спящий'))
 mob('hotel_sleeper', 'In the bed lies somebody with your face, and a key in the hand.', 'В кровати лежит кто-то с твоим лицом, а в руке у него ключ.', scale=30)
 tx('''The door is locked, and the key is in the hand of the one who sleeps.
 
@@ -475,7 +475,7 @@ Whoever falls comes back to the door they came in by, with their hands shaking.'
 **Пол есть под тем, кто его не проверяет.** Смотри прямо или вверх, на следующую дверь, и иди: он будет под каждым шагом. Посмотришь вниз, и через мгновение его нет.
 
 Кто упал, возвращается к двери, в которую вошёл, с дрожащими руками.''')
-bch('hotel_room_thirteen', 'hotel', 'hotel_clock', 'opens when you have found what is not there', 'открывается, когда найдёшь то, чего нет', title=('The Room that Is Not There', 'Номер, которого нет'))
+bch('hotel_room_thirteen', 'hotel', 'hotel_clock', 'Find room 13', 'Найдите номер 13', title=('The Room that Is Not There', 'Номер, которого нет'))
 tx('''After No. 12 comes No. 14, and the whole staff knows that there is no thirteenth room.
 
 But if you stand in the corridor after No. 12 and do not stir, not a step, for **thirteen seconds**, a clock begins to tick in the wall, the lamps go down, and a door comes through the wallpaper.
@@ -488,7 +488,7 @@ Inside three things lie on three tables, left behind by three guests ([[hotel_cu
 Внутри на трёх столиках лежат три вещи, забытые тремя гостями ([[hotel_curios]]). Взять можно одну. Остальных уже нет, когда посмотришь снова, но в другие ночи номер будет на месте.''')
 
 # ---------------------------------------------------------------- what comes home
-bch('hotel_curios', 'hotel', 'hotel_umbrella', 'opens when you take something out of the room that is not there', 'открывается, когда возьмёшь что-нибудь из номера, которого нет', title=('Three Forgotten Things', 'Три забытые вещи'),
+bch('hotel_curios', 'hotel', 'hotel_umbrella', 'Take an item from room 13', 'Возьмите предмет из номера 13', title=('Three Forgotten Things', 'Три забытые вещи'),
     items=['hotel_umbrella', 'hotel_lighter', 'hotel_hairpin'])
 spot(['hotel_umbrella'], '''**A forgotten umbrella.** Held in either hand, it lets you down gently from any height; crouch to fall as usual. It works awake too.
 
@@ -506,7 +506,7 @@ spot(['hotel_hairpin'], '''**A hairpin.** It opens iron doors and trapdoors with
 
 **Изъян**: замок поддаётся с треском. Все, кто спит в шестнадцати блоках, просыпаются, а кто умеет слушать, услышит.''')
 
-bch('hotel_bell', 'hotel', 'hotel_bell', 'opens when you hold a desk bell', 'открывается, когда возьмёшь в руки звонок', title=('The Desk Bell', 'Звонок со стойки'), items=['hotel_bell'])
+bch('hotel_bell', 'hotel', 'hotel_bell', 'Obtain a desk bell', 'Получите звонок со стойки', title=('The Desk Bell', 'Звонок со стойки'), items=['hotel_bell'])
 tx('''Set it down and ring it, or let redstone ring it. For four seconds every creature within eight blocks forgets whom it was after and turns to the sound. Those with more than 150 health do not listen.
 
 It also wakes everybody asleep within eight blocks: villagers, animals, players.
@@ -518,7 +518,7 @@ The Porter sells it for 8 tips; with the drawing "Reception" it can be made ([[h
 
 Портье продаёт его за 8 чаевых; по чертежу «стойка и служба» его можно сделать самому ([[hotel_plan_service]]).''')
 
-bch('hotel_sign', 'hotel', 'hotel_sign', 'opens when you hold a sign for a door', 'открывается, когда возьмёшь в руки табличку на дверь', title=('A Sign for the Door', 'Табличка на дверь'), items=['hotel_sign'])
+bch('hotel_sign', 'hotel', 'hotel_sign', 'Obtain a door sign', 'Получите табличку на дверь', title=('A Sign for the Door', 'Табличка на дверь'), items=['hotel_sign'])
 tx('''Hang it on any door, awake or in the hotel. Use it in the air to turn it over; use a hanging one to take it off.
 
 **"Do not disturb"**, the red side. No hostile creature breaks this door down, and none outside looks for whoever is in the room behind it, even if it was already after them.
@@ -538,7 +538,7 @@ In the hotel itself the red side turns the Luggage Cart back ([[hotel_cart]]).''
 
 В самом отеле красная сторона разворачивает Багажную тележку ([[hotel_cart]]).''')
 
-bch('hotel_robe', 'hotel', 'hotel_robe', 'opens when you find a hotel robe', 'открывается, когда найдёшь халат отеля', title=('The Robe and Slippers', 'Халат и тапочки'), items=['hotel_robe', 'hotel_slippers'])
+bch('hotel_robe', 'hotel', 'hotel_robe', 'Obtain a hotel robe or hotel slippers', 'Получите халат или тапочки', title=('The Robe and Slippers', 'Халат и тапочки'), items=['hotel_robe', 'hotel_slippers'])
 tx('''They lie in wardrobes and suitcases and protect from nothing.
 
 **The robe** is worn on the chest. In it you do not grow hungry in any dream and are a quarter braver in the hotel ([[hotel_tremble]]).
@@ -568,7 +568,7 @@ def _family(names, *shown):
 _DY = ('white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black')
 _WD = ('mahogany', 'walnut', 'cream', 'navy')
 
-bch('hotel_plan_doors', 'hotel', 'hotel_plan_doors', 'opens when you hold the drawing "Doors and Numbers"', 'открывается, когда возьмёшь чертёж «двери и номера»', title=('Drawing: Doors and Numbers', 'Чертёж: двери и номера'), items=['hotel_plan_doors', 'hotel_plate', 'hotel_digit'])
+bch('hotel_plan_doors', 'hotel', 'hotel_plan_doors', 'Obtain the drawing "Doors and Numbers"', 'Получите чертёж «двери и номера»', title=('Drawing: Doors and Numbers', 'Чертёж: двери и номера'), items=['hotel_plan_doors', 'hotel_plate', 'hotel_digit'])
 tx(_PL[0] + '''
 
 **Numbered doors** come in four woods. Use brass digits on a door or on a plate and write a number of up to four digits: each digit takes one. The door keeps its number when it is broken and set down again.
@@ -581,7 +581,7 @@ tx(_PL[0] + '''
 craft('hotel_door_mahogany', 'Mangrove planks give mahogany, spruce walnut, birch cream, warped planks midnight blue.', 'Мангровые доски дают красное дерево, еловые орех, берёзовые кремовый цвет, искажённые цвет полуночи.')
 _family([f'hotel_door_{x}' for x in _WD], 'hotel_door_mahogany')
 
-bch('hotel_plan_walls', 'hotel', 'hotel_plan_walls', 'opens when you hold the drawing "Walls and Floors"', 'открывается, когда возьмёшь чертёж «стены и полы»', title=('Drawing: Walls and Floors', 'Чертёж: стены и полы'),
+bch('hotel_plan_walls', 'hotel', 'hotel_plan_walls', 'Obtain the drawing "Walls and Floors"', 'Получите чертёж «стены и полы»', title=('Drawing: Walls and Floors', 'Чертёж: стены и полы'),
     items=['hotel_plan_walls', 'hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet', 'hotel_rain_pane', 'hotel_mantel'])
 tx(_PL[0] + '''
 
@@ -606,7 +606,7 @@ _family([f'hotel_runner_{c}' for c in _DY], 'hotel_runner_red')
 for _k in ('panel', 'skirting', 'cornice'):
     _family([f'hotel_{_k}_{x}' for x in _WD], f'hotel_{_k}_mahogany')
 
-bch('hotel_plan_lights', 'hotel', 'hotel_plan_lights', 'opens when you hold the drawing "Light"', 'открывается, когда возьмёшь чертёж «свет»', title=('Drawing: Light', 'Чертёж: свет'),
+bch('hotel_plan_lights', 'hotel', 'hotel_plan_lights', 'Obtain the drawing "Light"', 'Получите чертёж «свет»', title=('Drawing: Light', 'Чертёж: свет'),
     items=['hotel_plan_lights', 'hotel_door_lamp', 'hotel_sconce', 'hotel_table_lamp', 'hotel_chandelier', 'hotel_hearth'])
 tx(_PL[0] + '''
 
@@ -622,7 +622,7 @@ tx(_PL[0] + '''
 
 **Каминная решётка** горит не угасая и никого не обжигает.''')
 
-bch('hotel_plan_furniture', 'hotel', 'hotel_plan_furniture', 'opens when you hold the drawing "Furniture"', 'открывается, когда возьмёшь чертёж «мебель»', title=('Drawing: Furniture', 'Чертёж: мебель'),
+bch('hotel_plan_furniture', 'hotel', 'hotel_plan_furniture', 'Obtain the drawing "Furniture"', 'Получите чертёж «мебель»', title=('Drawing: Furniture', 'Чертёж: мебель'),
     items=['hotel_plan_furniture', 'hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_nightstand', 'hotel_dresser', 'hotel_wardrobe', 'hotel_table', 'hotel_tea_set', 'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large',
            'hotel_curtain', 'hotel_portiere', 'hotel_radiator', 'hotel_mirror', 'hotel_picture', 'hotel_plant', 'hotel_coat_rack', 'hotel_umbrella_stand', 'hotel_bath', 'hotel_basin', 'hotel_piano'])
 tx(_PL[0] + '''
@@ -643,7 +643,7 @@ The bed, the armchair, the banquette, curtains and the portière take any dye. C
 
 Кровать, кресло, банкетка, шторы и портьера берут любой краситель. Шторы задёргивают рукой, сразу всё окно.''')
 
-bch('hotel_plan_service', 'hotel', 'hotel_plan_service', 'opens when you hold the drawing "Reception"', 'открывается, когда возьмёшь чертёж «стойка и служба»', title=('Drawing: Reception', 'Чертёж: стойка и служба'),
+bch('hotel_plan_service', 'hotel', 'hotel_plan_service', 'Obtain the drawing "Reception"', 'Получите чертёж «стойка и служба»', title=('Drawing: Reception', 'Чертёж: стойка и служба'),
     items=['hotel_plan_service', 'hotel_key_rack', 'hotel_vending', 'hotel_radio', 'hotel_clock'])
 tx(_PL[0] + '''
 

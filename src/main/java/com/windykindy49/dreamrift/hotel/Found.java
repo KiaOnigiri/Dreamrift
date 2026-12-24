@@ -106,14 +106,19 @@ public final class Found {
         EVICTED
     }
 
+    /** What a night has come to: the things that go home, the tips that wait at the desk, and how many things were kept and lost. */
+    record Bill(List<ItemStack> home, int tips, int kept, int lost) {
+    }
+
     /** Takes out of the inventory everything that was found; what goes home by this outcome is returned with its marks off. */
-    static List<ItemStack> settle(PlayerInventory inv, int stay, Outcome outcome, int[] tips) {
+    static Bill settle(PlayerInventory inv, int stay, Outcome outcome) {
         List<ItemStack> home = new ArrayList<>();
+        int tips = 0, kept = 0, lost = 0;
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getStack(i);
             if (stack.isOf(HotelItems.TIP)) {
                 if (outcome == Outcome.CHECKED_OUT || outcome == Outcome.DAWN && leg(stack) == 0) {
-                    tips[0] += stack.getCount();
+                    tips += stack.getCount();
                 }
                 inv.setStack(i, ItemStack.EMPTY);
                 continue;
@@ -125,13 +130,15 @@ public final class Found {
             if (!is(stack)) {
                 continue;
             }
-            boolean kept = stay(stack) < 0 || outcome == Outcome.CHECKED_OUT || outcome == Outcome.DAWN && leg(stack) == 0;
             inv.setStack(i, ItemStack.EMPTY);
-            if (kept) {
+            if (stay(stack) < 0 || outcome == Outcome.CHECKED_OUT || outcome == Outcome.DAWN && leg(stack) == 0) {
+                kept += stack.getCount();
                 home.add(clean(stack));
+            } else {
+                lost += stack.getCount();
             }
         }
-        return home;
+        return new Bill(home, tips, kept, lost);
     }
 
     /** Takes out of the pockets what is its owner's for good, with the marks off. */

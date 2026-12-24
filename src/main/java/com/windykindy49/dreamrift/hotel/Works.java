@@ -50,7 +50,8 @@ public final class Works {
             boolean all = true;
             for (int cx = this.box[0] >> 4; cx <= this.box[3] >> 4; cx++) {
                 for (int cz = this.box[2] >> 4; cz <= this.box[5] >> 4; cz++) {
-                    if (world.getChunkManager().getWorldChunk(cx, cz, false) == null || !this.peopled(world, cx, cz)) {
+                    // (asked for in the way that never waits: a piece of ground that is on its way would hold the whole server up till it has come)
+                    if (world.getChunkManager().getWorldChunk(cx, cz) == null || !this.peopled(world, cx, cz)) {
                         if (this.waited % 40 == 0) {
                             world.getChunkManager().addTicket(AHEAD, new ChunkPos(cx, cz), 1, new ChunkPos(cx, cz));
                         }
@@ -58,17 +59,17 @@ public final class Works {
                     }
                 }
             }
-            // (it does not wait for ever: then the ground is simply taken)
+            // (it does not wait for ever: then the ground is simply taken, and the server waits for it. Whoever needs a room at once has it finished and does not come this way)
             return all || ++this.waited > this.patience();
         }
 
-        /** Whether whoever stands in this part of the ground is there too, if that is of any concern. */
-        boolean peopled(ServerWorld world, int cx, int cz) {
-            return true;
+        /** Whether whoever stands in this part of the ground is there too: they come back from the disk a moment after it, and are waited for, to be swept out. */
+        private boolean peopled(ServerWorld world, int cx, int cz) {
+            return world.isChunkLoaded(ChunkPos.toLong(cx, cz));
         }
 
         int patience() {
-            return 40;
+            return 200;
         }
 
         final void finish(ServerWorld world) {
@@ -84,12 +85,6 @@ public final class Works {
 
         Clear(int[] box) {
             super(box);
-        }
-
-        // what was left here in an empty part of the house comes back from the disk a moment after the ground itself: it is waited for, to be swept out
-        @Override
-        boolean peopled(ServerWorld world, int cx, int cz) {
-            return world.isChunkLoaded(ChunkPos.toLong(cx, cz));
         }
 
         @Override

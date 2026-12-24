@@ -8,7 +8,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -41,7 +40,7 @@ public final class GuestCards {
             p.dropItem(card, false);
         }
         p.playSound(HotelSounds.RIGHT, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.card_earned", Things.GuestCard.of(step).getName()).formatted(Formatting.GOLD), false);
+        p.sendMessage(Text.translatable("message.dreamrift.hotel.card_earned", Things.GuestCard.of(step).getName()), false);
         Hotel.learn(p, "hotel_guest_card");
         Hotel.grant(p, "card_" + step);
     }
@@ -55,19 +54,19 @@ public final class GuestCards {
     static boolean show(ServerPlayerEntity p) {
         HotelGuest g = HotelGuest.of(p);
         if (!SleepManager.isDreaming(p) || !Hotel.enabled(p.getServer())) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_awake").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_awake"), true);
             return false;
         }
         if (g.card() < BRONZE) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_not_yours").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_not_yours"), true);
             return false;
         }
         if (g.served() == night(p)) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_served").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_served"), true);
             return false;
         }
         if (g.store().stream().allMatch(ItemStack::isEmpty)) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_empty").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_empty"), true);
             return false;
         }
         HotelScreens.openCall(p);

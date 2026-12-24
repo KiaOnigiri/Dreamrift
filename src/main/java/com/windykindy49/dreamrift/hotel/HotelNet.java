@@ -137,7 +137,7 @@ public final class HotelNet {
         int cost = number.length() - before.length();
         if (!player.isCreative()) {
             if (cost > held.getCount()) {
-                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.few_digits", number.length()).formatted(net.minecraft.util.Formatting.GRAY), true);
+                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.few_digits", cost), true);
                 return;
             }
             if (cost > 0) {

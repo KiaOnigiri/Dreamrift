@@ -44,7 +44,7 @@ for n, en, ru in [
         ('porter_spawn_egg', 'Porter Spawn Egg', 'Яйцо призыва портье'), ('bellhop_spawn_egg', 'Bellhop Spawn Egg', 'Яйцо призыва коридорного'), ('paperer_spawn_egg', 'Paperer Spawn Egg', 'Яйцо призыва обойника'), ('cat_spawn_egg', 'Numberless Cat Spawn Egg', 'Яйцо призыва кота без номера')]:
     ti('hotel_' + n, en, ru)
 for n, en, ru in [('porter', 'Mr Five-To', 'Господин Без Пяти'), ('bellhop', 'Bellhop', 'Коридорный'), ('cart', 'Luggage Cart', 'Багажная тележка'), ('paperer', 'Paperer', 'Обойник'), ('liftman', 'Liftman', 'Лифтёр'), ('cat', 'Cat without a Number', 'Кот без номера'),
-                  ('dancer', 'Dancing Shadows', 'Танцующие тени'), ('sleeper', 'You', 'Ты'), ('seat', 'Seat', 'Сиденье'), ('sign', 'Door Sign', 'Табличка на двери')]:
+                  ('dancer', 'Dancing Shadows', 'Танцующие тени'), ('sleeper', 'Sleeper', 'Спящий'), ('seat', 'Seat', 'Сиденье'), ('sign', 'Door Sign', 'Табличка на двери')]:
     t(f'entity.{M}.hotel_{n}', en, ru)
 t(f'effect.{M}.hotel_tremble', 'Tremble', 'Дрожь')
 t(f'tooltip.{M}.hotel_key', 'No. %s', '№ %s')
@@ -57,11 +57,11 @@ for k, en, ru in [
         ('block.hotel_suitcase.close', 'Suitcase shuts', 'Чемодан захлопывается'), ('block.hotel_wardrobe.creak', 'Wardrobe creaks', 'Скрипит шкаф'), ('block.hotel_bell.ring', 'Desk bell rings', 'Звонок на стойке'), ('block.hotel_piano.note', 'Piano sounds', 'Звучит пианино'),
         ('block.hotel_radio.whisper', 'Wireless whispers', 'Шепчет радио'), ('block.hotel_phone.ring', 'Telephone rings', 'Звонит телефон'), ('block.hotel_phone.voice', 'Voice in the receiver', 'Голос в трубке'), ('block.hotel_vending.serve', 'Machine pours a drink', 'Автомат наливает напиток'),
         ('block.hotel_key_rack.jingle', 'Keys jingle', 'Звенят ключи'), ('block.hotel_clock.strike', 'Clock strikes', 'Бьют часы'), ('block.hotel_clock.tick', 'Clock ticks in the wall', 'В стене тикают часы'), ('block.hotel_lift.ding', 'Lift arrives', 'Лифт приехал'),
-        ('block.hotel_lift.move', 'Lift hums', 'Гудит лифт'), ('block.hotel_lift.doors', 'Lift doors slide', 'Двери лифта разъезжаются'), ('item.hotel_tip.clink', 'Tips clink', 'Звякают чаевые'), ('item.hotel_found', 'Something found', 'Что-то нашлось'), ('item.hotel_sign.hang', 'Sign swings on a handle', 'Табличка качается на ручке'),
+        ('block.hotel_lift.move', 'Lift hums', 'Гудит лифт'), ('block.hotel_lift.doors', 'Lift doors slide', 'Двери лифта разъезжаются'), ('item.hotel_tip.clink', 'Tips clink', 'Звякают чаевые'), ('item.hotel_found', 'Item found', 'Найден предмет'), ('item.hotel_sign.hang', 'Sign swings on a handle', 'Табличка качается на ручке'),
         ('item.hotel_lighter.flick', 'Lighter flicks', 'Щёлкает зажигалка'), ('item.hotel_hairpin.pick', 'Lock gives way loudly', 'Замок громко поддаётся'), ('item.hotel_umbrella.open', 'Umbrella opens', 'Раскрывается зонт'),
-        ('music.hotel.lobby', 'Musical box plays out of tune', 'Играет расстроенная шкатулка'), ('music.hotel.corridor', 'A piano far off', 'Где-то далеко пианино'), ('ambient.hotel.hum', 'Corridor hums', 'Гудит коридор'), ('ambient.hotel.rain', 'Rain on the window', 'Дождь за окном'), ('ambient.hotel.steps_above', 'Steps on the floor above', 'Шаги этажом выше'),
+        ('music.hotel.lobby', 'Musical box plays out of tune', 'Играет расстроенная шкатулка'), ('music.hotel.corridor', 'Distant piano', 'Пианино вдалеке'), ('ambient.hotel.hum', 'Corridor hums', 'Гудит коридор'), ('ambient.hotel.rain', 'Rain on the window', 'Дождь за окном'), ('ambient.hotel.steps_above', 'Steps on the floor above', 'Шаги этажом выше'),
         ('ambient.hotel.whisper', 'Somebody whispers', 'Кто-то шепчет'), ('ambient.hotel.creak', 'Something creaks', 'Что-то скрипнуло'), ('ambient.hotel.shiver', 'Your hands shake', 'Дрожат руки'), ('ambient.hotel.heart', 'Your heart beats', 'Стучит сердце'), ('ambient.hotel.unfolds', 'Floor appears', 'Проступает пол'),
-        ('ambient.hotel.right', 'That was right', 'Так и надо'), ('ambient.hotel.wrong', 'That was wrong', 'Так не надо'), ('ambient.hotel.whale', 'Something vast calls beyond the rain', 'За дождём зовёт что-то огромное'),
+        ('ambient.hotel.right', 'Correct', 'Верно'), ('ambient.hotel.wrong', 'Incorrect', 'Неверно'), ('ambient.hotel.whale', 'Distant whale call', 'Далёкий зов кита'),
         ('music.hotel.waltz_long', 'Waltz plays', 'Играет вальс'), ('music.hotel.waltz_short', 'Waltz plays', 'Играет вальс'), ('music.hotel.waltz_false', 'Waltz stumbles', 'Вальс сбивается'),
         ('hotel.behind.water', 'Water behind the door', 'За дверью льётся вода'), ('hotel.behind.snore', 'Snoring behind the door', 'За дверью храпят'), ('hotel.behind.music', 'Music behind the door', 'За дверью музыка'), ('hotel.behind.fire', 'Fire crackles behind the door', 'За дверью трещит камин'),
         ('hotel.behind.wind', 'Wind behind the door', 'За дверью ветер'), ('hotel.behind.steps', 'Steps behind the door', 'За дверью шаги'), ('hotel.behind.phone', 'Telephone rings behind the door', 'За дверью звонит телефон'), ('hotel.behind.clock', 'Clock ticks behind the door', 'За дверью тикают часы'),
@@ -71,69 +71,104 @@ for k, en, ru in [
         ('entity.hotel_bellhop.hurt', 'Bellhop creaks', 'Коридорный скрипит'), ('entity.hotel_cart.squeak', 'Wheels squeak nearer', 'Скрип колёс приближается'), ('entity.hotel_cart.roll', 'Luggage cart rolls', 'Катится багажная тележка'), ('entity.hotel_cart.take', 'Luggage cart takes somebody along', 'Тележка кого-то увозит'),
         ('entity.hotel_paperer.ripple', 'Pattern ripples on the wall', 'Рисунок на стене идёт рябью'), ('entity.hotel_paperer.grab', 'Paperer grabs', 'Обойник хватает'), ('entity.hotel_paperer.let_go', 'Paperer lets go', 'Обойник отпускает'), ('entity.hotel_liftman.speak', 'Liftman clears his throat', 'Лифтёр откашливается'),
         ('entity.hotel_cat.purr', 'Cat purrs', 'Кот мурчит'), ('entity.hotel_cat.mew', 'Cat mews', 'Кот мяучит'), ('entity.hotel_cat.hiss', 'Cat hisses', 'Кот шипит'), ('entity.hotel_dancer.swish', 'Skirts swish', 'Шуршат юбки'), ('entity.hotel_dancer.turn', 'Everybody stops', 'Все замирают'),
-        ('entity.hotel_sleeper.snore', 'You snore', 'Ты храпишь'), ('entity.hotel_sleeper.stir', 'You stir in your sleep', 'Ты ворочаешься во сне')]:
+        ('entity.hotel_sleeper.snore', 'Sleeper snores', 'Спящий храпит'), ('entity.hotel_sleeper.stir', 'Sleeper stirs', 'Спящий ворочается')]:
     t(f'subtitles.{M}.{k}', en, ru)
 
 # ---------------------------------------------------------------- what is said
+# By the game itself: what has happened, what is needed, how much of it, and no more (see lang14.py for the rule and for all the rest of the mod).
+_HSAID = '''
+pillow | Card placed under the pillow. Dreams paid: %s | Визитка положена под подушку. Списано грёз: %s
+pillow_back | Card taken back. Dreams returned: %s | Визитка возвращена. Возвращено грёз: %s
+pillow_taken | A card is already under a pillow. Bed: %s, %s, %s | Визитка уже лежит под подушкой. Кровать: %s, %s, %s
+no_headboard | A bed with a dreamer's headboard is required | Нужна кровать с изголовьем сновидца
+no_deposit | Dreams required in a vial: %s | Нужно грёз в фиале: %s
+card_new | Received: a new visiting card | Получена новая визитка
+five_to | Your sleep ends in %s s. Items found after the last landing will be lost | Сон закончится через %s с. Предметы, найденные после последней площадки, будут потеряны
+made_up | You can't go back: the previous room no longer exists | Вернуться нельзя: предыдущего номера больше нет
+locked | Locked. The key is in this room | Заперто. Ключ находится в этой комнате
+wake_here | Items found this night will be lost. Repeat to wake up | Находки этой ночи пропадут. Повторите, чтобы проснуться
+checked_out | You have checked out of the hotel | Вы выписались из отеля
+dawn | Your sleep has ended. The hotel has checked you out | Сон закончился. Отель выписал вас
+evicted | You have been evicted from the hotel | Вас выселили из отеля
+evicted_deposit | You have been evicted from the hotel. The deposit is not returned | Вас выселили из отеля. Задаток не возвращается
+result | Last room: %s. Items kept: %s, lost: %s | Последний номер: %s. Предметов сохранено: %s, потеряно: %s
+back.cart | The Luggage Cart has taken you back to room %s | Багажная тележка увезла вас к номеру %s
+back.liar | Wrong door. You have been returned to room %s | Неверная дверь. Вы возвращены к номеру %s
+back.lift | The lift has taken you back to room %s | Лифт увёз вас к номеру %s
+called_back | Your party has paid for your return. Fall asleep by a dreamer's headboard before dawn | Ваша компания оплатила ваше возвращение в отель. Усните у изголовья сновидца до рассвета
+no_floor | The next floor is not available yet | Следующий этаж пока недоступен
+card_earned | Received: %s | Получено: %s
+card_awake | Can only be used in a dream | Можно использовать только во сне
+card_not_yours | This card belongs to another player | Эта карта принадлежит другому игроку
+card_served | Already used this night | Этой ночью уже использовано
+card_empty | Your cloakroom is empty | Ваша камера хранения пуста
+poor | Tips required: %s | Нужно чаевых: %s
+snatched | The Bellhop has stolen: %s. Hit him to get it back | Коридорный украл: %s. Ударьте его, чтобы вернуть
+in_lost | The stolen item is now in the lost and found at the desk | Украденный предмет находится в бюро находок у стойки
+no_supper | That was not the Bellhop. The supper order is cancelled | Это был не коридорный. Заказ ужина отменён
+supper_back | Supper was not delivered. Tips returned: %s | Ужин не доставлен. Возвращено чаевых: %s
+few_digits | Brass digits required: %s | Нужно латунных цифр: %s
+phone_breath | You hear breathing on the phone | В трубке слышно дыхание
+radio.clear | Forecast: clear for about %s min | Прогноз: ясно, ещё около %s мин
+radio.rain | Forecast: rain for about %s min | Прогноз: дождь, ещё около %s мин
+radio.storm | Forecast: thunderstorm for about %s min | Прогноз: гроза, ещё около %s мин
+'''
+for _l in _HSAID.strip().split('\n'):
+    _k, _e, _r = _l.split(' | ')
+    t(f'message.{M}.hotel.{_k}', _e, _r)
+# By those who speak: a line in the chat under their own name. The Porter, and a voice on the telephone.
 for k, en, ru in [
-        ('pillow', 'The card is under the pillow. Deposit: %s dreams', 'Визитка под подушкой. Задаток: %s грёз'), ('pillow_taken', 'Your card already lies under some pillow', 'Твоя визитка уже лежит под какой-то подушкой'),
-        ('no_headboard', 'The card says: "Beds with a dreamer\'s headboard only"', 'На визитке мелко: «Только кровати с изголовьем»'), ('no_deposit', 'The card says: "Deposit, %s dreams, in a vial"', 'На визитке мелко: «Задаток %s грёз, фиалом»'),
-        ('five_to', 'Somewhere a clock strikes: five to thirteen', 'Где-то бьют часы: без пяти тринадцать'), ('made_up', 'Behind the door somebody is changing the sheets', 'За дверью уже меняют простыни'), ('locked', 'Locked. The key never leaves its room', 'Заперто. Ключ из номера не выносят'),
-        ('wake_here', 'To wake here is to be put out without your finds. Once more, if you mean it', 'Проснуться здесь значит выселиться без находок. Ещё раз, если всерьёз'), ('checked_out', 'You have checked out. Last number: %s', 'Ты выписался. Последний номер: %s'),
-        ('dawn', 'Dawn. The hotel has checked you out itself. Last number: %s', 'Рассвет. Отель выписал тебя сам. Последний номер: %s'), ('evicted', 'You have been put out. What was found tonight stayed there. Last number: %s', 'Тебя выселили. Всё найденное этой ночью осталось там. Последний номер: %s'),
-        ('called_back', 'The telephone in your head rings: your party has paid for you. Fall asleep by a headboard before dawn', 'В голове звонит телефон: твоя компания заплатила за тебя. Усни у изголовья до рассвета'), ('no_floor', 'The sheets on the next floor are still drying', 'На следующем этаже ещё сохнут простыни'),
-        ('card_earned', 'The Porter hands you something: %s', 'Портье вручает тебе: %s'), ('card_awake', 'The card is good in dreams only', 'Карта действует только во сне'), ('card_not_yours', 'This is somebody else\'s card', 'Это чужая карта'),
-        ('card_served', 'The bellhop has been to you tonight', 'Коридорный сегодня уже приходил'), ('card_empty', 'Your cloakroom is empty', 'Твоя камера хранения пуста'), ('poor', 'Too few tips', 'Не хватает чаевых'), ('snatched', 'Snatched from you: %s', 'У тебя выхватили: %s'),
-        ('in_lost', 'It will turn up in the lost and found', 'Найдётся в бюро находок'), ('no_supper', 'Somebody has had your supper', 'Твой ужин кто-то съел'), ('few_digits', 'That takes %s digits', 'На это нужно цифр: %s'),
-        ('radio.clear', '...clear for about %s min...', '...ясно ещё минут %s...'), ('radio.rain', '...rain for about %s min more...', '...дождь ещё минут %s...'), ('radio.storm', '...a storm for about %s min more, stay indoors...', '...гроза ещё минут %s, не выходите...')]:
-    t(f'message.{M}.hotel.{k}', en, ru)
+        ('porter.expected', 'Good evening. Please come to the desk.', 'Добрый вечер. Подойдите, пожалуйста, к стойке.'),
+        ('porter.welcome', 'Here are your visiting card and the house rules. To come back here, put the card under your pillow.', 'Вот ваша визитка и правила проживания. Чтобы вернуться сюда, положите визитку под подушку.'),
+        ('porter.twice', 'Please ring only once.', 'Звоните, пожалуйста, один раз.'),
+        ('porter.shut', 'The desk is closed for one minute.', 'Стойка закрыта на одну минуту.'),
+        ('porter.lift', 'You have rung three times. The lift will take you back.', 'Вы позвонили три раза. Лифт отвезёт вас назад.'),
+        ('porter.polite', 'Thank you for your courtesy. This is for you.', 'Спасибо за вежливость. Это вам.'),
+        ('porter.supper', 'The bellhop will bring supper to one of the next rooms. He always knocks twice.', 'Коридорный принесёт ужин в один из следующих номеров. Он всегда стучит два раза.'),
+        ('porter.supper.coming', 'Your supper has already been ordered.', 'Ваш ужин уже заказан.'),
+        ('phone.voice', '%s (on the phone)', '%s (по телефону)'),
+        ('phone.key.left', 'The key is on the left: %s.', 'Ключ слева: %s.'), ('phone.key.right', 'The key is on the right: %s.', 'Ключ справа: %s.'),
+        ('phone.key.ahead', 'The key is in front of you: %s.', 'Ключ впереди: %s.'), ('phone.key.behind', 'The key is behind you: %s.', 'Ключ сзади: %s.')]:
+    t(f'hotel.{M}.{k}', en, ru)
 for k, en, ru in [
-        ('expected', '— Good evening. You have been expected', '— Добрый вечер. Вас ждали'), ('welcome', '— Your card. Under the pillow, if you please. And do read the rules', '— Ваша визитка. Кладите под подушку. И прочтите, будьте добры, правила'),
-        ('twice', '— Once is quite enough', '— Одного раза достаточно'), ('shut', '— The desk is closed for a minute', '— Стойка закрыта на минуту'), ('lift', '— The lift for the impatient gentleman', '— Лифт для нетерпеливых'),
-        ('polite', '— For your courtesy', '— За вежливость'), ('supper', '— Supper will be brought to your room. He knocks twice. Twice only', '— Ужин принесут в номер. Он стучит дважды. Только дважды'),
-        ('supper.coming', '— Your supper is on its way', '— Ваш ужин уже несут')]:
-    t(f'hotel.{M}.porter.{k}', en, ru)
-for k, en, ru in [
-        ('own', '— "%s", says your own voice', '— «%s», говорит твой собственный голос'), ('breath', '— Somebody breathes in the receiver, in time with you', '— В трубке кто-то дышит, в такт с тобой'),
-        ('key.left', '— "...to the left. In the... %s..."', '— «...слева. Там, где... %s...»'), ('key.right', '— "...to the right. In the... %s..."', '— «...справа. Там, где... %s...»'), ('key.behind', '— "...straight on. In the... %s..."', '— «...прямо. Там, где... %s...»')]:
-    t(f'hotel.{M}.phone.{k}', en, ru)
-for k, en, ru in [
-        ('hotel_desk', 'Reception', 'Стойка'), ('hotel_lift', 'Which floor?', 'Какой этаж?'), ('hotel_call', 'What shall he bring?', 'Что принести?'), ('hotel_bag', "Bellhop's top suitcase", 'Верхний чемодан коридорного'),
-        ('hotel_desk.out', 'Check out', 'Выписаться'), ('hotel_desk.bed', 'To the bed', 'К кровати'), ('hotel_desk.bed.tip', 'Whatever happens, it will be by your bed when you wake', 'Что бы ни случилось, это будет у кровати, когда проснёшься'),
-        ('hotel_desk.store', 'Cloakroom', 'Камера хранения'), ('hotel_desk.lost', 'Lost and found', 'Бюро находок'), ('hotel_desk.back', 'Call back: %s', 'Вернуть: %s'), ('hotel_desk.tips', 'Tips: %s', 'Чаевые: %s'), ('hotel_desk.dawn', 'Till dawn: %s', 'До рассвета: %s'),
-        ('hotel_desk.sold', 'For tips', 'За чаевые'), ('hotel_desk.supper', 'It is brought to one of the next rooms', 'Принесут в один из следующих номеров'), ('hotel_desk.supper.comes', 'It is on its way', 'Уже несут'), ('hotel_desk.out.tip', 'Wake with everything you have found', 'Проснуться со всем, что нашёл'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'), ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'), ('hotel_lift.tip', 'Without a tip he goes where he likes', 'Без чаевых везёт куда захочет сам'),
-        ('hotel_buttons', 'You need No. %s', 'Тебе нужен № %s'), ('hotel_number', 'What number?', 'Какой номер?'), ('hotel_number.done', 'Screw on', 'Привинтить'), ('hotel_number.none', 'Without a number', 'Без номера'),
-        ('hotel_rules', 'House Rules', 'Правила проживания'), ('hotel_rules.none', 'The pages are blank. They are said to fill in when a rule has been met', 'Страницы пусты. Говорят, строка проступает, когда с правилом столкнёшься'),
-        ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.best', 'Farthest: No. %s', 'Дальше всего: № %s'), ('hotel_book.night', 'In one night: %s', 'За одну ночь: %s'), ('hotel_book.nights', 'Nights: %s', 'Ночей: %s'), ('hotel_book.words', 'A word from you', 'Пара слов от тебя'),
-        ('hotel_book.sign', 'Sign', 'Записать'), ('hotel_book.empty', 'Nobody has gone farther than the lobby yet', 'Дальше холла пока никто не заходил'), ('hotel_struggle', 'Duck and strike to tear loose', 'Приседай и бей, чтобы вырваться')]:
+        ('hotel_desk', 'Reception', 'Стойка'), ('hotel_lift', 'Select a floor', 'Выберите этаж'), ('hotel_call', 'Select an item', 'Выберите предмет'), ('hotel_bag', "Bellhop's Suitcase", 'Чемодан коридорного'),
+        ('hotel_desk.out', 'Check out', 'Выписаться'), ('hotel_desk.out.tip', 'Wake up and keep everything you have found', 'Проснуться и сохранить всё найденное'),
+        ('hotel_desk.bed', 'To the bed', 'К кровати'), ('hotel_desk.bed.tip', 'This item will be at your bed when you wake up, even if you are evicted', 'Этот предмет окажется у вашей кровати, даже если вас выселят'),
+        ('hotel_desk.lost', 'Lost and found', 'Бюро находок'), ('hotel_desk.back', 'Bring back: %s', 'Вернуть: %s'), ('hotel_desk.dawn', 'Time left: %s', 'Осталось: %s'),
+        ('hotel_desk.supper', 'Delivered to one of the next rooms', 'Доставка в один из следующих номеров'), ('hotel_desk.supper.comes', 'Already ordered', 'Уже заказан'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'),
+        ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'), ('hotel_lift.tip', 'Without a tip the floor is random', 'Без чаевых этаж случайный'),
+        ('hotel_buttons', 'Room required: %s', 'Нужен номер: %s'), ('hotel_number', 'Enter a number', 'Введите число'), ('hotel_number.done', 'Done', 'Готово'), ('hotel_number.none', 'No number', 'Без номера'),
+        ('hotel_rules', 'House Rules', 'Правила проживания'), ('hotel_rules.none', 'No rules discovered yet', 'Открытых правил пока нет'),
+        ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.night', 'In one night: %s', 'За одну ночь: %s'), ('hotel_book.nights', 'Nights: %s', 'Ночей: %s'), ('hotel_book.words', 'Comment', 'Отзыв'),
+        ('hotel_book.sign', 'Save', 'Сохранить'), ('hotel_book.empty', 'No entries yet', 'Записей пока нет'), ('hotel_struggle', '[%s] or [%s]: break free', '[%s] или [%s]: вырваться')]:
     t(f'screen.{M}.{k}', en, ru)
-for k, en, ru in [('on', 'The hotel is open', 'Отель открыт'), ('gentle', 'The hotel is open and gentle with its guests', 'Отель открыт и бережёт гостей'), ('off', 'The hotel is closed', 'Отель закрыт'),
-                  ('busy', 'Guests: %s, houses: %s, %s ms a tick', 'Гостей: %s, домов: %s, %s мс на тик')]:
+for k, en, ru in [('on', 'The hotel is enabled', 'Отель включён'), ('gentle', 'The hotel is enabled in gentle mode: half the fright, no voices', 'Отель включён в мягком режиме: вдвое меньше страха, без голосов'),
+                  ('off', 'The hotel is disabled', 'Отель отключён'), ('busy', 'Players in the hotel: %s, parties: %s, load: %s ms per tick', 'Игроков в отеле: %s, компаний: %s, нагрузка: %s мс за тик')]:
     t(f'command.{M}.hotel.{k}', en, ru)
 
-# ---------------------------------------------------------------- "House rules": a line for each rule that has been met, in the Porter's manner
+# ---------------------------------------------------------------- the booklet "House rules": a line for each rule that has been met
 for k, en, ru in [
-        ('lobby', 'A card under the pillow is a room for the night. The deposit comes back to those who check out.', 'Визитка под подушкой означает номер на ночь. Задаток возвращается тем, кто выписался.'),
-        ('bell', 'The bell is rung once, and courtesy is rewarded. Twice is impatience. Three times is the lift down.', 'В звонок звонят один раз, и вежливость вознаграждается. Два раза — нетерпение. Три раза — лифт вниз.'),
-        ('key', 'A locked room keeps its key inside. Kindly look in the drawers.', 'Ключ от запертого номера лежит в самом номере. Загляните в ящики.'),
-        ('landing', 'What you have carried to a landing is yours by morning. What you have not is at the hotel\'s disposal.', 'Донесённое до площадки утром будет вашим. Остальным распоряжается отель.'),
-        ('tremble', 'Shaking hands are cured by the fire, a blanket and tea. The management recommends all three.', 'Дрожь в руках лечат камин, плед и чай. Дирекция рекомендует всё сразу.'),
-        ('bellhop', 'The bellhop holds out his hand once. A tip, and he carries. No tip, and he carries off.', 'Коридорный протягивает руку один раз. С чаевыми он несёт. Без чаевых уносит.'),
-        ('supper', 'Supper is brought by the bellhop. He knocks twice. If there are three knocks, it is not he.', 'Ужин приносит коридорный. Он стучит два раза. Если стук тройной, это не он.'),
-        ('cart', 'If the lamps blink one after another, stand against the wall: the cart keeps to the middle.', 'Если лампы мигают по очереди, прижмитесь к стене: тележка держится середины.'),
-        ('paperer', 'If the pattern ripples, keep to the carpet. He does not leave the wallpaper, and does not cross a tear.', 'Если рисунок на стене пошёл рябью, держитесь ковра. С обоев он не сходит, через рваное место не проходит.'),
-        ('liftman', 'Name the floor and tip the Liftman. He has preferences of his own.', 'Назовите этаж и не забудьте лифтёра. У него есть собственные предпочтения.'),
-        ('cat', 'The cat has no number and is not on the staff. Where it sleeps, sleep too.', 'Кот без номера в штате не состоит. Где он спит, спите и вы.'),
-        ('long', 'Guests do not run in the corridors.', 'В коридорах не бегают.'),
-        ('behind', 'The door is behind you. Look away from the wall long enough, and then do not take your eyes off it.', 'Дверь у вас за спиной. Дайте стене побыть одной, а потом не сводите с неё глаз.'),
-        ('dollhouse', 'If the handle is painted on, look for a smaller one.', 'Если ручка нарисована, поищите ручку поменьше.'),
-        ('falling', 'Falling guests are asked to hold on to the chandelier.', 'Падающих гостей просят держаться за люстру.'),
-        ('stairs', 'These stairs are taken backwards.', 'По этой лестнице спускаются спиной вперёд.'),
-        ('two_doors', 'Of two doors with one number, the true one has light under it.', 'Из двух дверей с одним номером свет горит под настоящей.'),
-        ('asleep', 'Do not wake yourself.', 'Не будите себя.'),
-        ('party', 'One dances while the music plays, and stands when it does not.', 'Танцуют, пока играет музыка. Когда не играет, стоят.'),
-        ('wrong_lift', 'There is no thirteenth button. There is a place for it.', 'Тринадцатой кнопки нет. Место для неё есть.'),
-        ('void', 'Kindly do not look down. There is a floor as long as nobody checks.', 'Просьба не смотреть вниз. Пол есть, пока его не проверяют.'),
-        ('phone', 'Telephones are answered. One should listen to oneself now and then.', 'На звонки отвечают. Иногда полезно послушать самого себя.'),
-        ('thirteen', 'There is no thirteenth room. The staff knows nothing about it.', 'Тринадцатого номера нет. Персонал о нём ничего не знает.')]:
+        ('lobby', 'To check in for a night, put the visiting card under your pillow. The deposit is returned when you check out.', 'Чтобы заселиться на ночь, положите визитку под подушку. При выписке задаток возвращают.'),
+        ('bell', 'Ring the bell once. If it is rung three times in a row, the desk closes or the lift takes you back.', 'Звоните в звонок один раз. После трёх звонков подряд стойка закрывается или лифт увозит вас назад.'),
+        ('key', 'The key to a locked room is in the room before its door: in a drawer, a wardrobe, a suitcase or on a hook.', 'Ключ от запертой двери лежит в комнате перед ней: в ящике, шкафу, чемодане или на крючке.'),
+        ('landing', 'If dawn comes, you keep the items carried to a landing and lose those found after it. If you are evicted, you lose all of them.', 'На рассвете предметы, донесённые до площадки, сохраняются, а найденные после неё пропадают. При выселении пропадают все.'),
+        ('tremble', 'A fire, a blanket and tea stop your hands from shaking.', 'Дрожь в руках снимают камин, плед и чай.'),
+        ('bellhop', 'The bellhop asks for a tip once. With a tip he carries your items. Without one he steals an item and runs away.', 'Коридорный просит чаевые один раз. За чаевые он носит ваши вещи. Без чаевых крадёт одну и убегает.'),
+        ('supper', 'Supper is brought by the bellhop. He always knocks twice. After three knocks do not open the door.', 'Ужин приносит коридорный. Он всегда стучит два раза. После трёх ударов дверь не открывайте.'),
+        ('cart', 'If the lamps blink one after another, stand close to a wall: the luggage cart goes down the middle.', 'Если лампы мигают по очереди, встаньте вплотную к стене: багажная тележка едет посередине.'),
+        ('paperer', 'If the pattern on a wall ripples, stay away from the walls. The Paperer can\'t leave the wallpaper or cross torn wallpaper.', 'Если рисунок на стене идёт рябью, держитесь дальше от стен. Обойник не может сойти с обоев и пройти через рваные.'),
+        ('liftman', 'Select a floor and leave a tip. Without a tip the Liftman selects the floor himself.', 'Выберите этаж и оставьте чаевые. Без чаевых этаж выбирает лифтёр.'),
+        ('cat', 'It is safe where the cat sleeps. Stroke it, and it will sit down by the right door.', 'Там, где спит кот, безопасно. Погладьте его, и он сядет у нужной двери.'),
+        ('long', 'Do not run in the long corridor. Its door comes nearer only when you walk.', 'Не бегите по длинному коридору. Его дверь приближается, только если идти шагом.'),
+        ('behind', 'The door appears in a wall that nobody looks at. When it has appeared, keep looking at it.', 'Дверь появляется в стене, на которую никто не смотрит. Когда она появится, не отводите от неё взгляд.'),
+        ('dollhouse', 'If the handle of the door is painted on, open the door of the model on the table.', 'Если ручка двери нарисована, откройте дверь в макете на столе.'),
+        ('falling', 'To stop falling, take hold of the chandelier.', 'Чтобы перестать падать, схватитесь за люстру.'),
+        ('stairs', 'Go down these stairs backwards.', 'По этой лестнице спускайтесь спиной вперёд.'),
+        ('two_doors', 'Of two doors with the same number the right one has light under it.', 'Из двух дверей с одним номером верна та, из-под которой идёт свет.'),
+        ('asleep', 'Approach the sleeper sneaking. If the sleeper wakes up, you start again from the door.', 'Подходите к спящему крадучись. Если он проснётся, вы начнёте снова от двери.'),
+        ('party', 'Move only while the music is playing.', 'Двигайтесь, только пока играет музыка.'),
+        ('wrong_lift', 'Press between the buttons 12 and 14.', 'Нажмите между кнопками 12 и 14.'),
+        ('void', 'Do not look down. The floor disappears when you look at it.', 'Не смотрите вниз. Пол исчезает, если на него посмотреть.'),
+        ('phone', 'Answer the telephone. The voice says where the key is.', 'Ответьте на звонок. Голос скажет, где ключ.'),
+        ('thirteen', 'To find room 13, stand still for thirteen seconds in the corridor after room 12.', 'Чтобы найти номер 13, простойте тринадцать секунд без движения в коридоре после номера 12.')]:
     t(f'hotel.{M}.rule.{k}', en, ru)

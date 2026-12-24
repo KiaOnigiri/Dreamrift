@@ -202,7 +202,7 @@ public class CartEntity extends HotelStaff {
             if (l == null) {
                 continue;
             }
-            l.stay.back(l, FloorPlan.back(l.number, Hotel.CART_BACK), HotelNet.SHEET, () -> {
+            l.stay.back(l, FloorPlan.back(l.number, Hotel.CART_BACK), HotelNet.SHEET, "cart", () -> {
                 l.heldBy = null;
                 Hotel.grant(l.player(), "by_cart");
             });

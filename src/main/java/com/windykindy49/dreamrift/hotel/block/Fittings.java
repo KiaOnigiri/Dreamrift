@@ -46,7 +46,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.DyeColor;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
@@ -899,7 +898,7 @@ public final class Fittings {
                 world.playSound(null, pos, HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.6F, 1.0F);
                 if (on) {
                     world.playSound(null, pos, HotelSounds.RADIO, SoundCategory.RECORDS, 0.7F, 1.0F);
-                    player.sendMessage(forecast(world.getServer().getOverworld()).copy().formatted(Formatting.GRAY, Formatting.ITALIC), true);
+                    player.sendMessage(forecast(world.getServer().getOverworld()), true);
                     world.scheduleBlockTick(pos, this, 160);
                 }
             }

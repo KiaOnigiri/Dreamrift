@@ -18,7 +18,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -305,7 +304,7 @@ public final class Stay {
                 for (Lodger l : this.lodgers.values()) {
                     ServerPlayerEntity p = l.player();
                     p.playSound(HotelSounds.CLOCK_STRIKES, SoundCategory.AMBIENT, 0.8F, 1.0F);
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.five_to").formatted(Formatting.GOLD), true);
+                    p.sendMessage(Text.translatable("message.dreamrift.hotel.five_to", Math.max(1, this.left() / 20)), false);
                 }
             }
         }
@@ -449,13 +448,14 @@ public final class Stay {
     }
 
     /** Takes a guest back to an earlier number: a chain of its own begins there. Whoever goes with them comes to the same one. */
-    public void back(Lodger l, int number, int how, Runnable then) {
+    public void back(Lodger l, int number, int how, String why, Runnable then) {
         Lane lane = this.lane(number, false);
         Room first = lane.rooms.get(0);
         Room.Place in = first.spot("curtain_in");
         this.carry(l, first, Vec3d.ofBottomCenter(in.pos()).add(0.0, 0.0, 1.0), 0.0F, how, () -> {
             l.number = FloorPlan.before(number);
             l.room = null;
+            l.player().sendMessage(Text.translatable("message.dreamrift.hotel.back." + why, number), true);
             if (then != null) {
                 then.run();
             }
@@ -586,7 +586,7 @@ public final class Stay {
         if (r.closed) {
             // nothing is behind it any more: the number has been made up
             d.rattle();
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.made_up").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.made_up"), true);
             return;
         }
         if (d.role == RoomDoor.Role.SHUT || d.number.isEmpty() && d.role == RoomDoor.Role.ON) {
@@ -600,7 +600,7 @@ public final class Stay {
             ItemStack key = key(p.getInventory(), d.number);
             if (key == null) {
                 d.rattle();
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.locked").formatted(Formatting.GRAY), true);
+                p.sendMessage(Text.translatable("message.dreamrift.hotel.locked"), true);
                 return;
             }
             key.decrement(1);

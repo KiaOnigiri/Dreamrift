@@ -62,6 +62,9 @@ public final class HotelBot {
     public final ServerPlayerEntity p;
     /** What the hotel has told this guest's game, by channel, the last word of each last. */
     public final Map<String, List<byte[]>> heard = new HashMap<>();
+    /** What this guest has been told in words: messages of the game and lines of others, the last one last; and what all of them have been told. */
+    public final List<net.minecraft.text.Text> told = new ArrayList<>();
+    static final List<net.minecraft.text.Text> TOLD = new ArrayList<>();
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
@@ -102,6 +105,10 @@ public final class HotelBot {
                     b.getBytes(b.readerIndex(), all);
                     bot.heard.computeIfAbsent(c.getChannel().getPath(), k -> new ArrayList<>()).add(all);
                 }
+                if (msg instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
+                    bot.told.add(m.content());
+                    TOLD.add(m.content());
+                }
                 promise.setSuccess();
             }
         });
@@ -129,6 +136,27 @@ public final class HotelBot {
     public PacketByteBuf word(String channel) {
         List<byte[]> l = this.heard.get(channel);
         return l == null || l.isEmpty() ? null : new PacketByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(l.get(l.size() - 1)));
+    }
+
+    /** The key of a text, or the text itself if it has none. */
+    static String key(Object text) {
+        return text instanceof net.minecraft.text.Text t ? t.getContent() instanceof net.minecraft.text.TranslatableTextContent c ? c.getKey() : t.getString() : String.valueOf(text);
+    }
+
+    /** What stood in the holes of the last message of this name (message.dreamrift.hotel.…), or null if it was never sent. */
+    public List<String> told(String name) {
+        for (int i = this.told.size() - 1; i >= 0; i--) {
+            if (key(this.told.get(i)).equals("message.dreamrift.hotel." + name)) {
+                return java.util.Arrays.stream(((net.minecraft.text.TranslatableTextContent)this.told.get(i).getContent()).getArgs()).map(HotelBot::key).toList();
+            }
+        }
+        return null;
+    }
+
+    /** Whether the Porter has said this line, in the chat and under his own name. */
+    public boolean porterSaid(String line) {
+        return this.told.stream().anyMatch(t -> t.getContent() instanceof net.minecraft.text.TranslatableTextContent c && c.getKey().equals("chat.type.text")
+            && key(c.getArgs()[0]).equals("entity.dreamrift.hotel_porter") && key(c.getArgs()[1]).equals("hotel.dreamrift.porter." + line));
     }
 
     public String tag() {

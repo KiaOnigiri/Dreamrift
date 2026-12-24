@@ -471,7 +471,7 @@ public class BellhopEntity extends HotelStaff {
         this.toLost(List.of(s));
         ServerPlayerEntity p = this.guest();
         if (p != null) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.in_lost").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.in_lost"), true);
         }
         this.vanish();
     }
@@ -572,7 +572,7 @@ public class BellhopEntity extends HotelStaff {
                         Hotel.learn(p, "hotel_tips");
                     } else {
                         this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 0.75F);
-                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor").formatted(Formatting.GRAY), true);
+                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", 1), true);
                     }
                 }
                 case CARRIES, POINTS -> {

@@ -410,7 +410,7 @@ public final class HotelEyes {
                 context.fill(x + i, y, x + i + 1, y + 2 + e - 1, paper);
                 context.fill(x + i, y + 5 + e - 1, x + i + 1, y + 7, paper);
             }
-            Text say = Text.translatable("screen.dreamrift.hotel_struggle");
+            Text say = Text.translatable("screen.dreamrift.hotel_struggle", Text.keybind("key.sneak"), Text.keybind("key.attack"));
             context.drawCenteredTextWithShadow(client.textRenderer, say, w / 2, y - 13, 0xF2E6C0);
         }
     }

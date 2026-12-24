@@ -10,7 +10,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -81,7 +80,7 @@ public final class RoomService {
             l.guest().meet("supper");
             Anchors.Desk.say(p, "supper");
         } else {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor").formatted(Formatting.GRAY), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", HotelScreens.SUPPER_PRICE), true);
         }
     }
 
@@ -102,11 +101,13 @@ public final class RoomService {
     }
 
     /** A supper that never came is not paid for. */
-    static void settle(Lodger l, HotelGuest g) {
-        if (l.supper > 0) {
-            l.supper = 0;
-            g.addTips(HotelScreens.SUPPER_PRICE);
+    static int settle(Lodger l, HotelGuest g) {
+        if (l.supper <= 0) {
+            return 0;
         }
+        l.supper = 0;
+        g.addTips(HotelScreens.SUPPER_PRICE);
+        return HotelScreens.SUPPER_PRICE;
     }
 
     // ------------------------------------------------------------------------------------------------ at the door
@@ -298,7 +299,7 @@ public final class RoomService {
             this.guest.other = false;
             ServerPlayerEntity p = this.guest.player();
             if (p != null) {
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.no_supper").formatted(Formatting.GRAY), true);
+                p.sendMessage(Text.translatable("message.dreamrift.hotel.no_supper"), true);
             }
         }
         if (k > 124 + lamps.size() * 4 && !this.door.open) {

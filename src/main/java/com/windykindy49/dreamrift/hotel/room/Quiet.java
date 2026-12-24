@@ -17,10 +17,11 @@ import java.util.Map;
 import net.minecraft.block.BlockState;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 /** Rooms where nothing is untrue, though in some of them something is going on. */
 public final class Quiet {
@@ -134,19 +135,26 @@ public final class Quiet {
                 return false;
             }
             this.room.sound(pos.toCenterPos(), HotelSounds.PHONE_VOICE, SoundCategory.VOICE, 0.9F, 1.0F);
+            String own = Hotel.gentle() ? null : SAID.get(l.id);
+            Text who = own == null ? HotelBlocks.PHONE.getName() : Text.translatable("hotel.dreamrift.phone.voice", l.player().getDisplayName());
             if (!this.answered) {
                 this.answered = true;
                 l.guest().meet("phone");
                 Tremble.fright(l, 12.0F);
-                String own = SAID.get(l.id);
-                l.player().sendMessage(own == null || Hotel.gentle() ? Text.translatable("hotel.dreamrift.phone.breath").formatted(Formatting.GRAY, Formatting.ITALIC)
-                    : Text.translatable("hotel.dreamrift.phone.own", own).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+                if (own == null) {
+                    l.player().sendMessage(Text.translatable("message.dreamrift.hotel.phone_breath"), false);
+                } else {
+                    // what one has said oneself, in one's own voice
+                    l.player().sendMessage(Text.translatable("chat.type.text", who, own), false);
+                }
             }
             // then it says where to look, by the place's own name and side
             for (Stash s : this.room.stashes.values()) {
                 if (s.hasKey()) {
-                    String side = s.pos.getX() < pos.getX() ? "right" : s.pos.getX() > pos.getX() ? "left" : "behind";
-                    l.player().sendMessage(Text.translatable("hotel.dreamrift.phone.key." + side, this.room.world().getBlockState(s.pos).getBlock().getName()).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+                    Vec3d to = s.pos.toCenterPos().subtract(l.player().getPos());
+                    float turn = MathHelper.wrapDegrees((float)Math.toDegrees(Math.atan2(-to.x, to.z)) - l.player().getYaw());
+                    String side = Math.abs(turn) < 35.0F ? "ahead" : Math.abs(turn) > 145.0F ? "behind" : turn > 0.0F ? "right" : "left";
+                    l.player().sendMessage(Text.translatable("chat.type.text", who, Text.translatable("hotel.dreamrift.phone.key." + side, this.room.world().getBlockState(s.pos).getBlock().getName())), false);
                     this.room.world().spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, s.pos.getX() + 0.5, s.pos.getY() + 0.8, s.pos.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.0);
                     break;
                 }

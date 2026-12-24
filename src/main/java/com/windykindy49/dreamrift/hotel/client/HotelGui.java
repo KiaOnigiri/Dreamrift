@@ -678,7 +678,7 @@ public final class HotelGui {
             List<Line> page = new ArrayList<>();
             int y = 44;
             if (this.rules.isEmpty()) {
-                for (OrderedText l : this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.hotel_rules.none").formatted(Formatting.ITALIC), 112)) {
+                for (OrderedText l : this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.hotel_rules.none"), 112)) {
                     page.add(new Line(l, 8, y + 12, PALE));
                     y += 10;
                 }
@@ -780,7 +780,7 @@ public final class HotelGui {
                 fit(c, this.textRenderer, Text.literal("№"), x + 113, y, 30, 0, RED, false);
             }
             if (page == 0 && this.entries.isEmpty()) {
-                List<OrderedText> lines = this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.hotel_book.empty").formatted(Formatting.ITALIC), 94);
+                List<OrderedText> lines = this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.hotel_book.empty"), 94);
                 for (int i = 0; i < lines.size(); i++) {
                     c.drawText(this.textRenderer, lines.get(i), x + 2, y + 20 + i * 17, PALE, false);
                 }

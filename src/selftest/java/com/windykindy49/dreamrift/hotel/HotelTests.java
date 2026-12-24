@@ -51,6 +51,18 @@ public final class HotelTests {
             ears = true;
             ServerTickEvents.END_SERVER_TICK.register(s -> {
                 double c = Hotel.cost(s);
+                if (Boolean.getBoolean("dreamrift.hotel.profile")) {
+                    profile(s, c);
+                    for (Stay stay : Stay.all()) {
+                        for (Room r : stay.standing()) {
+                            int since = AWAITED.computeIfAbsent(r, k -> s.getTicks());
+                            if (r.ready() && since >= 0) {
+                                AWAITED.put(r, -1);
+                                Dreamrift.LOG.info("SELFTEST note: put up in " + (s.getTicks() - since) + " ticks: " + r.plan.id.getPath());
+                            }
+                        }
+                    }
+                }
                 if (!Stay.all().isEmpty()) {
                     all += c;
                     ticks++;
@@ -69,6 +81,50 @@ public final class HotelTests {
         run(skip, "h8", HotelTest8::script);
     }
 
+    private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static Thread looker;
+    private static final Map<Room, Integer> AWAITED = new java.util.WeakHashMap<>();
+
+    /** With -Ddreamrift.hotel.profile=true: what a dear tick of the hotel was spent on, by looking at the server every few milliseconds. */
+    private static void profile(MinecraftServer server, double c) {
+        if (looker == null) {
+            looker = new Thread(() -> {
+                while (true) {
+                    StackTraceElement[] at = server.getThread().getStackTrace();
+                    StringBuilder b = new StringBuilder();
+                    boolean in = false;
+                    int own = 0;
+                    for (int i = 0; i < at.length && !in; i++) {
+                        in = at[i].getClassName().endsWith(".hotel.Hotel") && at[i].getMethodName().equals("tick");
+                        boolean ours = at[i].getClassName().contains("windykindy49");
+                        if (i < 3 || ours && own++ < 7) {
+                            b.append(at[i].getClassName().substring(at[i].getClassName().lastIndexOf('.') + 1)).append('.').append(at[i].getMethodName()).append(':').append(at[i].getLineNumber()).append(" < ");
+                        }
+                    }
+                    if (in) {
+                        SEEN.add(b.toString());
+                    }
+                    try {
+                        Thread.sleep(3L);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                }
+            }, "hotel profile");
+            looker.setDaemon(true);
+            looker.start();
+        }
+        if (c > 25.0) {
+            Map<String, Integer> n = new HashMap<>();
+            for (String at : SEEN) {
+                n.merge(at, 1, Integer::sum);
+            }
+            Dreamrift.LOG.info("SELFTEST note: a dear tick of the hotel: " + Math.round(c) + " ms");
+            n.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(6).forEach(e -> Dreamrift.LOG.info("SELFTEST note:    " + e.getValue() + " x " + e.getKey()));
+        }
+        SEEN.clear();
+    }
+
     private static void run(Set<String> skip, String name, Runnable script) {
         if (!skip.contains(name)) {
             after(1, () -> {
@@ -77,7 +133,33 @@ public final class HotelTests {
                 ticks = 0;
             });
             script.run();
-            after(1, () -> cost("sitting " + name));
+            after(1, () -> {
+                cost("sitting " + name);
+                plain(name);
+            });
+        }
+    }
+
+    /** The game says what it has to say in white, and in red only what is lost to a thief or with the room; nothing leans. */
+    private static void plain(String name) {
+        java.util.TreeMap<String, Integer> said = new java.util.TreeMap<>();
+        java.util.Set<String> coloured = new java.util.TreeSet<>();
+        for (net.minecraft.text.Text t : HotelBot.TOLD) {
+            String key = HotelBot.key(t);
+            if (!key.startsWith("message.dreamrift.hotel.") && !key.equals("chat.type.text")) {
+                continue;
+            }
+            said.merge(key.replace("message.dreamrift.hotel.", ""), 1, Integer::sum);
+            net.minecraft.text.TextColor c = t.getStyle().getColor();
+            boolean red = key.contains(".evicted") || key.endsWith(".snatched");
+            if (t.getStyle().isItalic() || red != (c != null && c.equals(net.minecraft.text.TextColor.fromFormatting(net.minecraft.util.Formatting.RED))) || !red && c != null) {
+                coloured.add(key);
+            }
+        }
+        HotelBot.TOLD.clear();
+        Dreamrift.LOG.info("SELFTEST note: said in the sitting " + name + ": " + said);
+        if (!said.isEmpty()) {
+            check("what is said is said plainly (" + name + ")" + (coloured.isEmpty() ? "" : ", but for " + coloured), coloured.isEmpty());
         }
     }
 

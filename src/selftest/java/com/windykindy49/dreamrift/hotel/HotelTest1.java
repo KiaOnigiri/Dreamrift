@@ -70,6 +70,7 @@ final class HotelTest1 {
             HotelTests.headboard(HotelTests.foot(anna));
             anna.use(head(anna));
             check("nor without a deposit", !record(anna).pillowed() && anna.count(HotelItems.CARD) == 1);
+            check("and each time one is told what is wanting", anna.told("no_headboard") != null && List.of("" + Hotel.DEPOSIT).equals(anna.told("no_deposit")));
             anna.p.getInventory().insertStack(vial(20));
             anna.use(HotelTests.foot(anna));
             check("with a deposit of eight dreams it lies under the pillow, whichever half of the bed one touched", record(anna).pillowed() && anna.count(HotelItems.CARD) == 0
@@ -78,6 +79,7 @@ final class HotelTest1 {
             anna.p.setSneaking(true);
             anna.use(head(anna));
             anna.p.setSneaking(false);
+            check("both ways the dreams are counted out", List.of("" + Hotel.DEPOSIT).equals(anna.told("pillow")) && List.of("" + Hotel.DEPOSIT).equals(anna.told("pillow_back")));
             check("and can be taken back, and the deposit with it", !record(anna).pillowed() && anna.count(HotelItems.CARD) == 1 && Hotel.inVials(anna.p.getInventory()) == 20 && record(anna).deposit() == 0);
             anna.p.getInventory().clear();
             anna.p.getInventory().insertStack(vial(20));

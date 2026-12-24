@@ -134,6 +134,11 @@ public final class HotelGuest {
         return this.n.contains("pillow") && this.n.getString("pillowWorld").equals(world) ? BlockPos.fromLong(this.n.getLong("pillow")) : null;
     }
 
+    /** Where the card lies, in whatever world that is; only while it lies somewhere. */
+    public BlockPos pillow() {
+        return BlockPos.fromLong(this.n.getLong("pillow"));
+    }
+
     public boolean pillowed() {
         return this.n.contains("pillow");
     }
