@@ -1986,7 +1986,8 @@ def terror_trophy_crown():
     wax = lambda t: mix(OLD_WAX[int(max(0, min(4.99, t * 5)))], OLD_WAX[int(max(0, min(4.99, t * 5))) + 1], max(0, min(4.99, t * 5)) % 1)
     for side in range(2):                                                               # wax from before and from the side: one run from light to dull
         for y in range(6): img.putpixel((8 + side, y), wax(0.86 - y * 0.15 - side * 0.12))
-    img.putpixel((12, 0), wax(0.98)); img.putpixel((12, 2), GLARE[3]); img.putpixel((12, 3), GLARE[7]); img.putpixel((13, 2), GLARE[3])
+    img.putpixel((12, 0), wax(0.98))
+    for (x, y), k in {(14, 0): 9, (15, 0): 8, (14, 1): 6, (15, 1): 5, (14, 2): 7, (15, 2): 7, (14, 3): 7, (15, 3): 6, (12, 2): 3, (12, 3): 6, (13, 2): 2}.items(): img.putpixel((x, y), GLARE[k])   # brightest over the wick, red at the tip
     put(img, g, [(8, 6, 4), (9, 6, 3), (12, 4, 5), (13, 4, 5), (12, 5, 5), (13, 5, 4)])
     return img
 
