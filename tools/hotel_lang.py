@@ -10,7 +10,6 @@ def tb(name, en, ru):
 def ti(name, en, ru):
     t(f'item.{M}.{name}', en, ru)
 t(f'itemGroup.{M}.hotel', 'Dreamrift: The Thirteenth Hour', 'Разлом снов: Тринадцатый час')
-t(f'screen.{M}.book.apart', 'Beside the way', 'В стороне от пути')
 for p, (pe, pr) in _P.items():
     for c, (ce, cr, _) in _C.items():
         tb(f'hotel_wallpaper_{p}_{c}', f'{ce} {pe} Wallpaper', f'{cr} обои {pr}')
@@ -161,6 +160,7 @@ called_back | Your party has paid for your return. Fall asleep by a dreamer's he
 no_floor | The next floor is not available yet | Следующий этаж пока недоступен
 card_earned | Received: %s | Получено: %s
 card_awake | Can only be used in a dream | Можно использовать только во сне
+pillow_asleep | Can only be used while awake | Можно использовать только наяву
 card_not_yours | This card belongs to another player | Эта карта принадлежит другому игроку
 card_served | Already used this night | Этой ночью уже использовано
 card_empty | Your cloakroom is empty | Ваша камера хранения пуста

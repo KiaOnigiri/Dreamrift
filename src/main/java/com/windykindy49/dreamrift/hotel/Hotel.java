@@ -279,6 +279,12 @@ public final class Hotel {
             return false;
         }
         HotelGuest g = HotelGuest.of(p);
+        // in a false morning everything goes as it does awake, and nothing of it is true: the hotel is not to wait by a bed that is none
+        boolean seems = SleepManager.isAsleep(p) && !SleepManager.isDreaming(p);
+        if (SleepManager.isAsleep(p) && !seems) {
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_asleep"), true);
+            return false;
+        }
         if (g.pillowed()) {
             BlockPos at = g.pillow();
             p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_taken", at.getX(), at.getY(), at.getZ()), true);
@@ -304,11 +310,15 @@ public final class Hotel {
                     left -= take;
                 }
             }
-            g.setCredit(g.credit() - (DEPOSIT - need));
+            if (!seems) {
+                g.setCredit(g.credit() - (DEPOSIT - need));
+            }
         }
-        g.setKnown();
-        g.setDeposit(paid);
-        g.setPillow(p.getWorld().getRegistryKey().getValue().toString(), head);
+        if (!seems) {
+            g.setKnown();
+            g.setDeposit(paid);
+            g.setPillow(p.getWorld().getRegistryKey().getValue().toString(), head);
+        }
         card.decrement(1);
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 0.7F, 1.2F);
         p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow", paid), true);
@@ -433,6 +443,7 @@ public final class Hotel {
         s.admit(p, landing);
         g.setStay(s.id);
         g.raw().putInt("startedAt", landing);
+        g.raw().remove("left");
         HotelState.Line line = HotelState.of(p.getServer()).line(p.getUuid());
         line.name = p.getGameProfile().getName();
         line.nights++;

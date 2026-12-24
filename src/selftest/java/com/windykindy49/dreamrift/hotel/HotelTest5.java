@@ -339,6 +339,8 @@ final class HotelTest5 {
         until("in a dream of her own", 300, () -> SleepManager.isDreaming(ida.p) && DreamWorld.isDreamWorld(ida.p.getWorld()));
         after(3, () -> {
             check("the guest card has come along", ida.count(HotelItems.GUEST_CARD) == 1);
+            ItemStack card = new ItemStack(HotelItems.CARD);
+            check("a visiting card goes under no pillow in a dream", !Hotel.underPillow(ida.p, ida.p.getBlockPos(), card) && !card.isEmpty() && !record(ida).pillowed() && ida.told("pillow_asleep") != null);
             check("shown there, it opens the cloakroom", GuestCards.show(ida.p) && ida.p.currentScreenHandler instanceof HotelScreens.Call);
             seen = -1;
             for (int i = 0; i < record(ida).store().size(); i++) {
@@ -381,6 +383,10 @@ final class HotelTest5 {
         });
         after(20, () -> {
             check("the hotel has nothing more to do with her", Stay.byId(stay.id) == null && !ida.p.hasStatusEffect(HotelEffects.TREMBLE));
+            BlockPos bed = BlockPos.streamOutwards(ida.p.getBlockPos(), 6, 3, 6).filter(b -> ida.p.getWorld().getBlockState(b).getBlock() instanceof net.minecraft.block.BedBlock).map(BlockPos::toImmutable).findFirst().orElse(null);
+            ItemStack card = new ItemStack(HotelItems.CARD);
+            ida.p.getInventory().insertStack(vial(20));
+            check("a card laid under a pillow there is gone from the hand as ever, and the hotel knows nothing of it", bed != null && Hotel.underPillow(ida.p, bed, card) && card.isEmpty() && !record(ida).pillowed() && record(ida).deposit() == 0);
             ida.told.clear();
             SleepManager.wake(ida.p, SleepManager.Wake.SELF, 0.0F, null);
         });
