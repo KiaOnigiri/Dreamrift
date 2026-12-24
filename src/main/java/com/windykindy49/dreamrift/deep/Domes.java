@@ -262,7 +262,7 @@ public final class Domes {
         ocean.domes.remove(d);
         Ocean.dirty();
         player.getInventory().offerOrDrop(new ItemStack(DeepThings.DOME));
-        world.playSound(null, d.at, DeepSounds.DOME_DOWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, d.at, DeepSounds.DOME_DOWN, SoundCategory.BLOCKS, 1.2F, 1.0F);
         return true;
     }
 
