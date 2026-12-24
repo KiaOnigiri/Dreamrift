@@ -137,7 +137,7 @@ public final class SleepManager {
             LYING.clear();
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
-            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to)) {
+            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to) && !com.windykindy49.dreamrift.bed.Rooms.is(to)) {
                 finish(player, DreamerState.of(player), Wake.LEFT, false);
             }
         });
@@ -207,7 +207,7 @@ public final class SleepManager {
     }
 
     public static boolean isDreaming(ServerPlayerEntity player) {
-        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld())) && isAsleep(player);
+        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) || com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld())) && isAsleep(player);
     }
 
     public static boolean isAwakened(ServerPlayerEntity player) {
@@ -248,7 +248,8 @@ public final class SleepManager {
             }
             Dreamer d = DreamerState.of(player);
             long slept = server.getOverworld().getTime() - d.sleepStart;
-            if (player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
+            // (out of the room under the bed nobody falls)
+            if (!com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld()) && player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
                 // the mantle of the weaver catches its wearer, on the plane, as often in a sleep as it has it in it
                 if (!Nightmares.onFall(player) && !com.windykindy49.dreamrift.item.EaterItems.caught(player, null)) {
                     wake(player, Wake.FALL, 0.0F, null);
@@ -947,6 +948,7 @@ public final class SleepManager {
         }
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(to, player.getBlockPos());
         to.playSound(null, player.getBlockPos(), reason.own ? ModSounds.WAKE_UP : ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.9F, 1.0F);
+        com.windykindy49.dreamrift.bed.Rooms.afterWake(player, d);
         TimeRules.onWake(server, player, reason, everybody);
     }
 
@@ -954,6 +956,7 @@ public final class SleepManager {
 
     /** Everything about waking except the journey back: inventories, health, the body, the count of sleeps. */
     private static void finish(ServerPlayerEntity player, Dreamer d, Wake reason, boolean willMove) {
+        com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         MinecraftServer server = player.getServer();
         long slept = server.getOverworld().getTime() - d.sleepStart;
         boolean ownDream = d.hostType.isEmpty();

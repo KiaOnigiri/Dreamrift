@@ -1,0 +1,421 @@
+package com.windykindy49.dreamrift.bed.night;
+
+import com.windykindy49.dreamrift.bed.Bed;
+import com.windykindy49.dreamrift.bed.BedNet;
+import com.windykindy49.dreamrift.bed.BedSounds;
+import com.windykindy49.dreamrift.bed.BedState;
+import com.windykindy49.dreamrift.bed.Gifts;
+import com.windykindy49.dreamrift.bed.Rooms;
+import com.windykindy49.dreamrift.bed.room.Room;
+import com.windykindy49.dreamrift.bed.room.Strip;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LightType;
+
+/**
+ * One night in one room, from the moment the door is set ajar till the child wakes of itself, or of fright. The evening is for finding and
+ * building; then the light goes out, what was lost under the furniture gets up, and it all goes to the bed; and then it is morning.
+ *
+ * <p>The room has a clock of its own. A night that was begun is gone on with if one comes back in the same sleep, and a room nobody is in
+ * stands still.
+ */
+public final class NightRun {
+    /** How long the evening lasts, while the door stands ajar, in ticks. */
+    public static int EVENING = 4800;
+    /** How long the dark lasts, in ticks. */
+    public static int DARKNESS = 6000;
+    /** How long the morning takes to come, in ticks. */
+    public static int DAWN = 220;
+    /** How long the light under the ceiling stays on after the child has woken and cried, in ticks. */
+    public static int CRYING = 100;
+    /** How long the door takes to be set ajar when one comes in. */
+    public static final int OPENS = 50;
+    /** The nights that are told so far: the later ones are like the last of them. */
+    public static final int TOLD = 3;
+
+    public enum Phase {
+        EVENING, DARK, DAWN, CRY, OVER
+    }
+
+    public final int plot;
+    public final MinecraftServer server;
+    private final NbtCompound save;
+    private Phase phase = Phase.EVENING;
+    private int ticks, night;
+    private float fear;
+    private int alone;
+    private final Set<UUID> watched = new HashSet<>();
+    private final StripLight strip;
+    public final Finds finds;
+    public final Foes foes;
+    public final Child child;
+    public final Field field;
+
+    private NightRun(MinecraftServer server, int plot) {
+        this.server = server;
+        this.plot = plot;
+        this.save = BedState.of(server).room(plot);
+        this.strip = new StripLight(this);
+        this.finds = new Finds(this);
+        this.foes = new Foes(this);
+        this.child = new Child(this);
+        this.field = new Field(this);
+    }
+
+    /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
+    public static NightRun begin(MinecraftServer server, int plot) {
+        NightRun run = new NightRun(server, plot);
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
+        long sleep = host == null ? 0L : host.getValue().sleepStart;
+        run.night = Math.min(TOLD, (host == null ? 0 : Bed.nights(host.getValue())) + 1);
+        if (run.save.getLong("sleep") == sleep && run.save.contains("phase") && !run.save.getBoolean("over")) {
+            run.phase = Phase.values()[Math.max(0, Math.min(1, run.save.getInt("phase")))];
+            run.ticks = run.save.getInt("ticks");
+            run.fear = run.save.getFloat("fear");
+            run.night = Math.max(1, run.save.getInt("night"));
+            run.strip.from(run.save.getInt("strip"));
+        } else {
+            int strip = run.save.getInt("strip");
+            run.save.putLong("sleep", sleep);
+            run.save.putBoolean("over", false);
+            run.save.putInt("version", Room.VERSION);
+            run.save.putInt("nights", run.save.getInt("nights") + 1);
+            run.strip.from(strip);
+            run.fresh = true;
+        }
+        run.save();
+        return run;
+    }
+
+    private boolean fresh, laid;
+
+    public ServerWorld world() {
+        return Rooms.world(this.server);
+    }
+
+    public Phase phase() {
+        return this.phase;
+    }
+
+    public int ticks() {
+        return this.ticks;
+    }
+
+    /** Which night of the dreamer's this is: 1, 2, 3 and so on. */
+    public int night() {
+        return this.night;
+    }
+
+    /** How many nights have been begun in this room, whatever came of them. */
+    public int count() {
+        return this.save.getInt("nights");
+    }
+
+    public NbtCompound record() {
+        return this.save;
+    }
+
+    public float fear() {
+        return this.fear;
+    }
+
+    /** The child grows more afraid, or, by less than nothing, less. */
+    public void frighten(float by) {
+        if (this.phase == Phase.DARK || by < 0.0F) {
+            this.fear = Math.max(0.0F, Math.min(100.0F, this.fear + by));
+        }
+    }
+
+    /** How far open the door is, 0 to 1. */
+    public double open() {
+        return this.phase != Phase.EVENING ? 0.0 : openAt(this.ticks);
+    }
+
+    /** The same for a time of the evening: it is set ajar first, and then closes. Both sides of the game reckon by this. */
+    public static double openAt(double ticks) {
+        if (ticks < OPENS) {
+            double t = Math.max(0.0, ticks / OPENS);
+            return t * t * (3.0 - 2.0 * t);
+        }
+        return Strip.open((ticks - OPENS) / Math.max(1.0, EVENING - OPENS));
+    }
+
+    public List<ServerPlayerEntity> players() {
+        ServerWorld world = this.world();
+        List<ServerPlayerEntity> in = new ArrayList<>();
+        if (world != null) {
+            for (ServerPlayerEntity p : world.getPlayers()) {
+                if (Rooms.plotAt(p.getX()) == this.plot && p.isAlive()) {
+                    in.add(p);
+                }
+            }
+        }
+        return in;
+    }
+
+    /** Whether nobody has been in the room for a while. */
+    public boolean empty() {
+        return this.alone > 40;
+    }
+
+    public BlockPos pos(int x, int y, int z) {
+        return Rooms.pos(this.plot, x, y, z);
+    }
+
+    public Vec3d at(double x, double y, double z) {
+        return Rooms.at(this.plot, x, y, z);
+    }
+
+    /** Whether light lies on a place: that of the door, or of a lamp near by. What lies in light is a thing; what stands in the dark may be something else. */
+    public boolean lit(Vec3d where) {
+        Vec3d p = Rooms.local(where);
+        if (this.phase == Phase.EVENING && p.y < Strip.HIGH && Strip.in(p.x, p.z, this.open())) {
+            return true;
+        }
+        return this.world().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(where.x, where.y + 0.4, where.z)) >= LIGHT;
+    }
+
+    /** From how bright a lamp what stands in its light is a thing and no more. */
+    public static int LIGHT = 10;
+
+    /** Whether what gets up in the dark may be up now. */
+    public boolean dark() {
+        return this.phase == Phase.DARK;
+    }
+
+    public void join(ServerPlayerEntity player) {
+        this.alone = 0;
+        this.watched.add(player.getUuid());
+        if (!this.laid) {
+            this.laid = true;
+            this.child.lay();
+            this.foes.lay();
+            Gifts.pets(this);
+            if (this.fresh) {
+                com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
+                this.finds.scatter();
+                Gifts.own(this);
+            }
+        }
+        BedNet.night(player, this);
+        BedLearn.entered(player, this);
+    }
+
+    /** One goes out of the room, awake or not. What they put in the shoe box goes with them. */
+    public void part(ServerPlayerEntity player) {
+        Gifts.collect(this, player);
+        this.save();
+    }
+
+    /** One has fallen here: what they found tonight stays lying in a bundle where they fell. */
+    public void fell(ServerPlayerEntity player, Dreamer d) {
+        Gifts.bundle(this, player, d);
+        for (ServerPlayerEntity p : this.players()) {
+            this.play(p, BedSounds.STIR, 0.7F, 1.0F);
+        }
+    }
+
+    public void tick() {
+        List<ServerPlayerEntity> in = this.players();
+        if (in.isEmpty()) {
+            this.alone++;
+            return;
+        }
+        this.alone = 0;
+        this.ticks++;
+        ServerWorld world = this.world();
+        switch (this.phase) {
+            case EVENING -> {
+                this.strip.to(this.open());
+                if (this.ticks == 2) {
+                    this.sound(BedSounds.DOOR_OPENS, this.at(Room.W - 2, 40, 196), 6.0F, 1.0F);
+                }
+                if (this.ticks == EVENING - 600) {
+                    this.sound(BedSounds.DOOR_CREAKS, this.at(Room.W - 2, 40, 196), 5.0F, 0.9F);
+                }
+                if (this.ticks >= EVENING) {
+                    this.phase = Phase.DARK;
+                    this.ticks = 0;
+                    this.sound(BedSounds.DOOR_SHUTS, this.at(Room.W - 2, 40, 196), 6.0F, 1.0F);
+                    this.tell();
+                    this.save();
+                    BedLearn.all(this, "dark");
+                }
+            }
+            case DARK -> {
+                this.strip.to(0.0);
+                this.child.tick();
+                if (this.fear >= 100.0F) {
+                    this.cry();
+                } else if (this.ticks >= DARKNESS) {
+                    this.phase = Phase.DAWN;
+                    this.ticks = 0;
+                    this.sound(BedSounds.DAWN, this.at(100, 40, 125), 8.0F, 1.0F);
+                    this.tell();
+                }
+            }
+            case DAWN -> {
+                this.fear = Math.max(0.0F, this.fear - 1.0F);
+                if (this.ticks >= DAWN) {
+                    this.over(true);
+                    return;
+                }
+            }
+            case CRY -> {
+                if (this.ticks >= CRYING) {
+                    this.over(false);
+                    return;
+                }
+            }
+            default -> {
+            }
+        }
+        this.strip.tick(world);
+        this.field.tick();
+        this.foes.tick();
+        this.finds.tick();
+        this.child.always();
+        if (this.ticks % 10 == 0) {
+            this.tell();
+        }
+        if (this.ticks % 200 == 0) {
+            this.save();
+        }
+    }
+
+    /** The child has woken, and cries; the light goes on under the ceiling, and by it there is nothing there. */
+    private void cry() {
+        this.phase = Phase.CRY;
+        this.ticks = 0;
+        this.sound(BedSounds.CHILD_CRIES, this.at(Room.HEAD[0], Room.HEAD[1], Room.HEAD[2]), 9.0F, 1.0F);
+        this.sound(BedSounds.LAMP_ON, this.at(100, 100, 118), 9.0F, 1.0F);
+        this.child.lamp(true);
+        this.tell();
+        BedLearn.all(this, "fear");
+    }
+
+    /** The night is at its end: all who are here wake. A night watched through till morning counts, and has its gift. */
+    private void over(boolean morning) {
+        this.phase = Phase.OVER;
+        this.save.putBoolean("over", true);
+        if (!morning) {
+            this.child.lamp(false);
+        }
+        List<ServerPlayerEntity> in = this.players();
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(this.server, this.plot);
+        // the host last: with them the dream goes out
+        in.sort((a, b) -> Boolean.compare(host != null && a.getUuid().equals(host.getKey()), host != null && b.getUuid().equals(host.getKey())));
+        for (ServerPlayerEntity player : in) {
+            Dreamer d = DreamerState.of(player);
+            if (morning) {
+                Gifts.lived(this, player, d);
+            } else {
+                Gifts.leaveFound(this, player, d);
+            }
+        }
+        this.save();
+        for (ServerPlayerEntity player : in) {
+            SleepManager.wake(player, morning ? SleepManager.Wake.SELF : SleepManager.Wake.ENDED, 0.0F, null);
+        }
+    }
+
+    public void save() {
+        this.save.putInt("phase", this.phase.ordinal());
+        this.save.putInt("ticks", this.ticks);
+        this.save.putFloat("fear", this.fear);
+        this.save.putInt("night", this.night);
+        this.save.putInt("strip", this.strip.step());
+        this.foes.save(this.save);
+        BedState.of(this.server).markDirty();
+    }
+
+    private final List<net.minecraft.entity.Entity> kept = new ArrayList<>();
+
+    /** This one belongs to the night, and goes with it. */
+    public void keep(net.minecraft.entity.Entity e) {
+        this.kept.add(e);
+    }
+
+    /** Nobody is here any more: what was up lies down, and the room waits. */
+    public void close() {
+        this.save();
+        com.windykindy49.dreamrift.bed.draw.Holes.shutIn(this);
+        this.kept.forEach(net.minecraft.entity.Entity::discard);
+        this.kept.clear();
+        this.foes.clear();
+        this.child.gone();
+    }
+
+    /** Tells everybody here how the night stands. */
+    public void tell() {
+        for (ServerPlayerEntity p : this.players()) {
+            BedNet.night(p, this);
+        }
+    }
+
+    public void sound(SoundEvent what, Vec3d where, float loud, float pitch) {
+        this.world().playSound(null, where.x, where.y, where.z, what, SoundCategory.AMBIENT, loud, pitch);
+    }
+
+    private void play(ServerPlayerEntity to, SoundEvent what, float loud, float pitch) {
+        to.playSound(what, SoundCategory.AMBIENT, loud, pitch);
+    }
+
+    /** One has lain down in the bed of a matchbox. When all who are here have, the evening goes by without their noticing. */
+    public void rest(ServerPlayerEntity player, BlockPos bed) {
+        if (this.phase != Phase.EVENING || this.ticks < OPENS || this.ticks > EVENING - 400) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.no_rest").formatted(net.minecraft.util.Formatting.GRAY), true);
+            return;
+        }
+        this.resting.put(player.getUuid(), this.world().getTime());
+        List<ServerPlayerEntity> in = this.players();
+        int lie = 0;
+        for (ServerPlayerEntity p : in) {
+            lie += this.world().getTime() - this.resting.getOrDefault(p.getUuid(), -1000L) < 200L ? 1 : 0;
+        }
+        if (lie < in.size()) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.rest_waits", lie, in.size()).formatted(net.minecraft.util.Formatting.GRAY), true);
+            return;
+        }
+        this.resting.clear();
+        this.ticks = EVENING - 300;
+        for (ServerPlayerEntity p : in) {
+            BedNet.crawl(p, true);
+            BedNet.crawl(p, false);
+        }
+        this.tell();
+    }
+
+    private final Map<UUID, Long> resting = new java.util.HashMap<>();
+
+    /** For those who stage pictures of a night, and for its tests: the night stands at once where it is told to. */
+    public void set(Phase phase, int ticks, float fear) {
+        this.phase = phase;
+        this.ticks = ticks;
+        this.fear = fear;
+        this.strip.to(this.open());
+        this.tell();
+    }
+
+    public void setNight(int night) {
+        this.night = night;
+        this.foes.clear();
+        this.foes.lay();
+        this.tell();
+    }
+}
