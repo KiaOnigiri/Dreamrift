@@ -40,7 +40,7 @@ public final class DevClientShots {
             // the one who stages the pictures says with a number that the sky of the plane is to be shown
             com.windykindy49.dreamrift.client.DreamSky.preview = client.player.experienceLevel == 77 ? com.windykindy49.dreamrift.client.DreamSky.PLANE : -1;
             // and with other numbers, that the dream book is to lie open at the constellations
-            if (!"screens".equals(System.getProperty("dreamrift.selftest")) && client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
+            if (!List.of("screens", "bed").contains(System.getProperty("dreamrift.selftest", "")) && client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
                 int level = client.player.experienceLevel;
                 if (level >= 80 && level <= 96) {
                     book.showSky(level - 81);

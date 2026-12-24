@@ -47,6 +47,8 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
     private PlayerEntity after;
     /** For the client: how far it has turned into what it is in the dark, 0 to 1. */
     public float up, upWas;
+    /** For a picture of it: when it was drawn last, in milliseconds. */
+    private long drawn;
 
     protected Foe(EntityType<? extends Foe> type, World world) {
         super(type, world);
@@ -122,6 +124,19 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
         }
         // outside the room, where only one who conjures it can bring it, it goes by the light there is
         return this.getWorld().getLightLevel(LightType.BLOCK, this.getBlockPos()) < NightRun.LIGHT && !(this.getWorld().isDay() && this.getWorld().isSkyVisible(this.getBlockPos()));
+    }
+
+    /**
+     * For a picture of it, as in the book, where nothing ticks: it is up, as in the dark, and stirs a little; and as long as something
+     * shines on it, it is the thing it is by light.
+     */
+    public void pictured(boolean lit) {
+        long now = net.minecraft.util.Util.getMeasuringTimeMs();
+        float to = lit ? 0.0F : 1.0F;
+        this.up = this.drawn == 0L ? to : MathHelper.clamp(this.up + MathHelper.clamp(to - this.up, -1.0F, 1.0F) * Math.min(1.0F, (now - this.drawn) / 130.0F), 0.0F, 1.0F);
+        this.upWas = this.up;
+        this.drawn = now;
+        this.age = (int)(now / 50L % 72000L);
     }
 
     @Override

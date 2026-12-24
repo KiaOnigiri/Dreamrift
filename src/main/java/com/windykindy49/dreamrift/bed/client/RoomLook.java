@@ -386,7 +386,10 @@ public final class RoomLook {
         light.getUniformOrDefault("Kind").set(0);
         light.getUniformOrDefault("Place").set((float)at.x, (float)at.y, (float)at.z, (float)(Toys.Torch.REACH * 1.55));
         light.getUniformOrDefault("Way").set((float)way.x, (float)way.y, (float)way.z, (float)Toys.Torch.WIDE);
-        light.getUniformOrDefault("Tint").set(1.0F, 0.86F - 0.10F * weak, 0.58F - 0.22F * weak, flick * (1.0F - weak * 0.45F));
+        // where it is light anyway a torch shows for little
+        boolean room = Night.in(client.world);
+        float dim = room ? 0.38F + 0.62F * Math.max(Night.dark(delta) * (1.0F - Night.dawn(delta)), 0.0F) : client.world.isDay() && client.world.isSkyVisible(p.getBlockPos()) ? 0.38F : 1.0F;
+        light.getUniformOrDefault("Tint").set(1.0F, 0.86F - 0.10F * weak, 0.58F - 0.22F * weak, flick * dim * (1.0F - weak * 0.45F));
         // it is held low: behind whatever it falls on, a shadow stands up the wall, the higher the more afraid the child is
         light.getUniformOrDefault("Frame").set(0.0F, -0.55F - 0.5F * Night.fear(delta), 0.0F, 0.0F);
         light.getUniformOrDefault("Skip").set(Shadows.place(p));

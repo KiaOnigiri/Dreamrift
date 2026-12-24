@@ -198,7 +198,7 @@ What gets up is a thing in the light of a lamp, too. So a lamp is both a comfort
 ## Свет у кровати
 Годится всё, что светит: гирлянда ([[bed_defence]]), жёлтый мелок ([[bed_crayons]]), своя лампа. Стоять свет должен у ножек кровати, вдоль её края или наверху у подушки. Ночник слишком далеко.
 
-А ещё любое чудовище в свете лампы снова становится вещью. Так что лампа и утешает, и не пускает.''')
+А ещё в свете лампы любое чудовище снова вещь.''')
 
 _ch('bed_shoebox', 'bed_paper', 'The shoe box', 'Коробка из-под обуви', *_IN)
 draw('shoebox', 66, 'Whatever I put in here comes back in the morning.', 'Что я сюда положу, утром вернётся.')
@@ -293,19 +293,15 @@ From the second night on, cogwheels, springs, dominoes and bricks lie about the 
 tx('''## The train
 The railway goes round the whole room: past the shelf, under the desk, along the wall by the door, round the town and past the bed. It stops in four places: by the bookshelf, by the desk, at the town and by the bed.
 
-The engine wants a **key**. On your second night the captain has it ([[bed_captain]]). Use the key on the engine: it goes for two minutes and forty seconds, then it has to be wound again. Where it stops, there it stands the next night.
+The engine wants a **key**. On your second night the captain has it ([[bed_captain]]). Use the key on the engine: it goes for two minutes and forty seconds, then wants winding again. Where it stops it stands the next night.
 
-Sit in any of the three wagons, two to each. Use the engine as it goes and it whistles. Whatever gets onto the rails in the dark is thrown off, and hard.
-
-By the bed the whistle frightens the child ([[bed_child]]).''',
+Sit in any of the three wagons, two to each. Use the engine as it goes and it whistles; by the bed that [[bed_child|frightens the child]]. Whatever gets onto the rails in the dark is thrown off, and hard.''',
    '''## Поезд
 Железная дорога идёт вокруг всей комнаты: мимо полки, под столом, вдоль стены с дверью, вокруг города и мимо кровати. Остановок четыре: у книжной полки, у стола, в городе и у кровати.
 
-Паровозу нужен **ключ**. На вторую ночь он есть у капитана ([[bed_captain]]). Используй ключ на паровозе: он будет ехать две минуты сорок секунд, потом его надо завести снова. Где остановился, там и простоит до следующей ночи.
+Паровозу нужен **ключ**. На вторую ночь он есть у капитана ([[bed_captain]]). Используй ключ на паровозе: он будет ехать две минуты сорок секунд, потом заводи его снова. Где остановился, там и простоит до следующей ночи.
 
-Садись в любой из трёх вагонов, по двое в каждый. Используй паровоз на ходу, и он свистнет. Всё, что в темноте вылезет на рельсы, он отбрасывает, и больно.
-
-Возле кровати свисток пугает ребёнка ([[bed_child]]).''')
+Садись в любой из трёх вагонов, по двое в каждый. Используй паровоз на ходу, и он свистнет; у кровати это [[bed_child|пугает ребёнка]]. Всё, что в темноте вылезет на рельсы, он отбрасывает, и больно.''')
 
 _ch('bed_desk', 'bed_clip', 'The desk', 'Стол', 'Come into the room on your third night', 'Попади в комнату на третью ночь')
 draw('desk', 74, 'I draw here. Do not touch the lamp.', 'Тут я рисую. Лампу не трогай.')
@@ -568,22 +564,18 @@ They do not shoot at those who leave people alone, endermen for one, until those
 
 _ch('bed_captain', 'bed_coin', 'The tin captain', 'Оловянный капитан', 'Speak to the captain of the tin soldiers', 'Поговори с капитаном оловянных солдатиков')
 draw('captain', 72, 'He has one leg because there was not enough tin.', 'У него одна нога, потому что олова не хватило.')
-tx('''From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the **key** of the engine ([[bed_town]]). After that he has **one order** each night.
+tx('''From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the **key** of the [[bed_town|engine]]. After that he has **one order** each night.
 
 **To bring:** 4 buttons, 3 cogwheels, 3 springs, 3 coins or 5 cotton wool. Speak to him with them in your pockets.
 **To do:** pull the springs out of 2 broken soldiers, beat 6 dust bunnies, or see to it that the child is never much afraid. The last he counts by himself in the morning: fear must not have gone over 45 all night.
 
-For an order: a soldier (for the first one two), six marbles and a handful of bricks. For a quiet night a soldier and marbles.
-
-He never leaves his post, and nothing can hurt him.''',
-   '''Со второй ночи он стоит в своём лагере, в полосе света между ковром и городом. Сначала он отдаст тебе **ключ** от паровоза ([[bed_town]]). А потом у него каждую ночь **один приказ**.
+For an order: a soldier (for the first one two), six marbles and a handful of bricks; for a quiet night the same without bricks.''',
+   '''Со второй ночи он стоит в своём лагере, в полосе света между ковром и городом. Сначала он отдаст тебе **ключ** от [[bed_town|паровоза]]. А потом у него каждую ночь **один приказ**.
 
 **Принести:** 4 пуговицы, 3 шестерёнки, 3 пружины, 3 монеты или 5 клочков ваты. Поговори с ним, когда они у тебя в карманах.
 **Сделать:** вынуть пружины у 2 сломанных солдатиков, разбить 6 пыльников или последить, чтобы ребёнок сильно не пугался. Последнее он засчитает утром сам: страх за всю ночь не должен подняться выше 45.
 
-За приказ: солдатик (за первый два), шесть шариков и горсть кубиков. За спокойную ночь солдатик и шарики.
-
-С поста он не уходит, и ничто ему не вредит.''')
+За приказ: солдатик (за первый два), шесть шариков и горсть кубиков; за спокойную ночь то же, но без кубиков.''')
 
 # ================================================================ building
 _ch('bed_fort', 'bed_blanket', 'The blanket fort', 'Крепость из одеяла', 'Take a blanket or a clothes-peg in your hands', 'Возьми в руки одеяло или прищепку',
@@ -696,7 +688,7 @@ Draw it on a wall or a floor and go through, up to **five blocks** of whatever i
 
 **Одного мелка хватает на:** жёлтого 48 блоков, коричневого 160, синего 140, зелёного 40, красного 120, чёрного 10 дыр, розового 24 улыбки, белого 220. Сделать их нельзя; в следующие ночи иногда находятся новые.''')
 tx('''## Awake
-The same, only weaker. What is drawn lasts **three minutes**, the red line ten seconds. A black hole goes through **three blocks** for ten seconds, and nothing that is harder than obsidian. It does not go through chests and other things that keep something in them, nor through land that is guarded from you.''',
+The same, only weaker. What is drawn lasts **three minutes**, the red line ten seconds. A black hole goes through **three blocks** for ten seconds, but not through what is harder than obsidian, nor through chests, nor through land that is guarded from you.''',
    '''## В яви
 То же самое, только слабее. Нарисованное держится **три минуты**, красная черта десять секунд. Чёрная дыра проходит **три блока** и держится десять секунд, и ничего твёрже обсидиана она не берёт. Сундуки и всё, в чём что-то лежит, она не прошивает, и чужие защищённые земли тоже.''')
 
@@ -704,27 +696,27 @@ _ch('bed_album', 'bed_album', 'The album', 'Альбом', 'Take an album in you
 spot(['bed_album', 'bed_drawing'], '''## Drawing
 Use the album to open it. It has eight leaves of 32 by 32 dots. On the left are the crayons: you draw only with those you have in your pockets, and drawing in the album does not wear them down. On the right: three widths of line, fill, undo, rub everything out, tear the leaf out.
 
-The right button of the mouse rubs out. The wheel and the arrows turn the leaves. The album keeps what is on them.''',
+The right button of the mouse rubs out; the wheel and the arrows turn the leaves.''',
      '''## Рисование
 Используй альбом, чтобы открыть. В нём восемь листов, 32 на 32 точки. Слева мелки: рисовать можно только теми, что лежат у тебя в карманах, и в альбоме они не стираются. Справа: три толщины линии, заливка, отмена, стереть всё, вырвать лист.
 
-Правая кнопка мыши стирает. Колесо и стрелки листают. Альбом хранит всё, что на листах.''')
+Правая кнопка мыши стирает, колесо и стрелки листают.''')
 tx('''## What a leaf is good for
-A leaf that is torn out is a thing of its own, with your name on it, and another grows in its place.
+A torn-out leaf bears your name, and another grows in its place.
 
 **Use it on a wall:** it hangs there like a picture, two blocks by two, under strips of tape. Strike it to take it down.
 **Use it on the floor:** whoever is drawn on it stands up ([[bed_friend]]).
 
-Both work awake as well as in the room.
+It is the same awake.
 
-**From:** on the desk from the third night, and with the gift for that night.''',
+**From:** on the desk from the third night, and with the gift for it.''',
    '''## Что делать с листом
-Вырванный лист это отдельная вещь, с твоим именем, а в альбоме на его месте вырастает новый.
+На вырванном листе твоё имя, а в альбоме на его месте вырастает новый.
 
 **Используй его на стене:** он повиснет как картина, два на два блока, на полосках скотча. Ударь, чтобы снять.
 **Используй его на полу:** тот, кто на нём нарисован, встанет ([[bed_friend]]).
 
-И то и другое работает и в комнате, и в яви.
+В яви всё так же.
 
 **Откуда:** на столе с третьей ночи и в подарке за неё.''')
 
@@ -794,7 +786,7 @@ It can be beaten, too, and then leaves thread.''',
 
 **Что делать:** каждый вечер где-то на полу лежит **парный носок** сегодняшней змеи. Узоров шесть: поднеси к её носу носок с таким же. Она уснёт, уже навсегда парой, и оставит нитки и вату. От чужого носка ей только грустно.
 
-Можно и победить, тогда останутся нитки.''', 26)
+Можно и победить, тогда останутся нитки.''', 21)
 
 _ch('bed_broken', 'bed_spring', 'Broken soldiers', 'Сломанные солдатики', 'Meet a broken soldier in the dark, or shine at one', 'Встреть сломанного солдатика в темноте или посвети на него')
 draw('broken', 72, 'His key was lost. Now he walks where he likes.', 'У него потерялся ключ. Теперь он ходит, куда хочет.')

@@ -243,10 +243,10 @@ def bed_things():
     def points(back, third, first, size):
         # how a thing that points somewhere lies in the hand: forward. On its picture it points to the left; back: its picture is seen from behind when it is held at one's side
         y = 90 if back else -90
-        r3, r1 = [0, y, third], [0, 90, first]
+        r3, r1 = [0, y, third], [0, -90, first]
         t3, t1 = [0, 3.2, 0.6], [1.13, 3.6, 1.13]
         return {'thirdperson_righthand': {'rotation': r3, 'translation': t3, 'scale': [size] * 3}, 'thirdperson_lefthand': {'rotation': [0, -y, -third], 'translation': t3, 'scale': [size] * 3},
-                'firstperson_righthand': {'rotation': r1, 'translation': t1, 'scale': [0.62] * 3}, 'firstperson_lefthand': {'rotation': [0, -90, -first], 'translation': t1, 'scale': [0.62] * 3}}
+                'firstperson_righthand': {'rotation': r1, 'translation': t1, 'scale': [0.62] * 3}, 'firstperson_lefthand': {'rotation': [0, 90, -first], 'translation': t1, 'scale': [0.62] * 3}}
     LAMP = points(True, -45, 28, 0.62)
     flat('bed_flashlight', 'bed_flashlight', HAND, [{'predicate': {f'{M}:on': 1.0}, 'model': f'{I}bed_flashlight_on'}], display=LAMP); flat('bed_flashlight_on', 'bed_flashlight_on', HAND, display=LAMP)
     flat('bed_yoyo', overrides=[{'predicate': {f'{M}:out': 1.0}, 'model': f'{I}bed_yoyo_out'}]); flat('bed_yoyo_out')
