@@ -335,6 +335,7 @@ public final class DevWakingShots {
         server("tosses it", 9, p -> p.getMainHandStack().use(p.getWorld(), p, Hand.MAIN_HAND));
         shot("coin_flies", 0);
         shot("coin_lies", 40);
+        step("it is back in the hand", c -> { }, () -> player(MinecraftClient.getInstance()).getInventory().count(WakingThings.COIN) > 0, 200, 2, null);
         server("under the pillow", 6, p -> {
             WakingData.coin(d(p), WakingData.UNDER, home.head, "minecraft:overworld");
             p.getInventory().clear();

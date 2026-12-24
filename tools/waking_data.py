@@ -8,8 +8,16 @@ w(f'{D}/{M}/dimension/waking.json', {'type': f'{M}:waking', 'generator': {'type'
 tag('entity_types', M, 'waking_not_held', [f'{M}:night_terror', f'{M}:dream_eater', f'{M}:sky_whale', f'{M}:sleeping_body', f'{M}:waking_coin'])
 
 # ---------------------------------------------------------------- things
-imodel('waking_coin')
-imodel('waking_face')
+def _held(name, first, third, ground):
+    """A flat thing that is held as what it is, by its own size, and shows its face to whoever holds it: a coin is not as large as a shield."""
+    show = lambda turn, move, size: {'rotation': turn, 'translation': move, 'scale': [size] * 3}
+    left = lambda turn, move, size: show([turn[0], -turn[1], -turn[2]], move, size)
+    w(f'{A}/models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{name}'}, 'display': {
+        'firstperson_righthand': show(*first), 'firstperson_lefthand': left(*first), 'thirdperson_righthand': show(*third), 'thirdperson_lefthand': left(*third), 'ground': show(*ground)}})
+
+
+_held('waking_coin', ([0, -28, 8], [-0.5, 3.4, -0.6], 0.32), ([0, 0, 0], [0, 2.4, 0.8], 0.3), ([0, 0, 0], [0, 2, 0], 0.34))
+_held('waking_face', ([0, -24, 6], [-0.8, 3.9, -0.4], 0.56), ([0, 0, 0], [0, 3, 1], 0.5), ([0, 0, 0], [0, 2, 0], 0.5))
 
 # ---------------------------------------------------------------- sounds
 SOUNDS.update({
