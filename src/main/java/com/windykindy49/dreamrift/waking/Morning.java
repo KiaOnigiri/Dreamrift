@@ -370,7 +370,7 @@ public final class Morning {
         into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
         this.later(CROWS, p -> this.crow(p));
         if (System.getProperty("dreamrift.selftest") != null) {
-            Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", laid out in " + this.took + " ms");
+            Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", laid out in " + this.took + " ms, wrong in it " + this.odd.stream().map(o -> o.what.id).toList());
         }
     }
 

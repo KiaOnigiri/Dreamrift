@@ -342,7 +342,7 @@ public final class DevWakingShots {
             p.getInventory().clear();
         });
         see(3.4, 1.6, 3.4, 2.5, 0.6, 2.4, 25, "coin_under_pillow");
-        Morning.forcedOdd = List.of("torch_over", "chest_mirror", "shadow_sun");
+        step("so much is wrong", c -> Morning.forcedOdd = List.of("torch_over", "chest_mirror", "shadow_sun"), null, 0, 1, null);
         sleep();
         ready();
         shot("last_seen_of_the_dream", 1);
@@ -962,7 +962,10 @@ public final class DevWakingShots {
         }
         double want = MathHelper.clamp(1.5 + size * 1.25, o.what.id.equals("item_hangs") || o.what.id.equals("sign_name") ? 1.9 : 2.6, 9.0);
         List<BlockPos> spots = new ArrayList<>(m.home.floor);
-        spots.addAll(m.home.open);
+        if (!o.what.id.startsWith("window_")) {
+            // (another night, or the deep, is seen in a window only from within)
+            spots.addAll(m.home.open);
+        }
         Vec3d best = null;
         double worth = Double.MAX_VALUE;
         for (BlockPos s : spots) {
