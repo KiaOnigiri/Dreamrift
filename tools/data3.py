@@ -106,38 +106,43 @@ def hoop(cx, cy, cz, r, axis, depth, ns, out, ins, tex='#p', thick=1.0):
     return els
 
 
-# spinning wheel: a bench on four legs with a treadle under it; two posts, and between them the wheel, a ring of eight staves with the spokes in it and a heart
-# of a sleep core; to the left the bobbin with the thread of dreams and the distaff with its tuft of cloud
-def spinning_wheel(name, wheel):
+# spinning wheel: a bench on four legs with a treadle under it; two posts, and between them the wheel, a ring of eight staves with eight spokes and a heart
+# of a sleep core; to the left the bobbin with the thread of dreams and the distaff with its tuft of cloud. While it works the wheel and the treadle are drawn
+# by client/render/StationRenderers: they go round and rock; so there is a model of all of it, one without what moves, and one of each thing that does
+def spinning_wheel(name, stands=True, wheel=True, treadle=True):
     c = [10, 10, 8]
-    els = [piece([1, 2, 5], [15, 4, 11], ns=[0, 0, 14, 2], we=[0, 8, 6, 10], up=[0, 2, 14, 8], down=[0, 2, 14, 8])]
-    for x in (1, 13):
-        for z in (5, 9):
-            els.append(piece([x, 0, z], [x + 2, 2, z + 2], ns=[10, 8, 12, 10], we=[10, 8, 12, 10]))
-    els += [piece([4, 0.5, 2.5], [9, 1.5, 6.5], ns=[0, 0, 5, 1], we=[1, 0, 5, 1], up=[10, 12, 15, 16], down=[10, 12, 15, 16]),
-            piece([9, 4, 5], [11, 11, 6], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
-            piece([9, 4, 10], [11, 11, 11], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
-            piece([9.5, 9.5, 4.5], [10.5, 10.5, 11.5], ns=[14, 8, 15, 9], we=[14, 9, 15, 10], up=[14, 8, 15, 9], down=[14, 9, 15, 10]),
-            piece([9, 9, 7], [11, 11, 9], ns=[12, 8, 14, 10], we=[12, 8, 14, 10], up=[12, 8, 14, 10], down=[12, 8, 14, 10], turn=('z', 45, c))]
-    els += hoop(*c, 5.5, 'z', 2, [0, 10, 4.5, 11], [0, 11, 4.5, 13], [0, 13, 4.5, 15])
-    els += [piece([4.5, 4.5, 7.9], [15.5, 15.5, 8.1], north=('#wheel', [11, 0, 0, 11]), south=('#wheel', [0, 0, 11, 11])),
-            piece([2, 4, 5], [3, 10, 6], ns=[9, 8, 10, 14], we=[9, 8, 10, 14], up=[9, 8, 10, 9]),
-            piece([2, 4, 10], [3, 12, 11], ns=[9, 8, 10, 16], we=[9, 8, 10, 16]),
-            piece([1.5, 7.5, 6], [3.5, 9.5, 10], we=[10, 10, 14, 12], up=[10, 10, 14, 12], down=[10, 10, 14, 12]),
-            piece([1, 11, 9], [4, 14, 12], tex='#wool', ns=[0, 0, 3, 3], we=[0, 0, 3, 3], up=[4, 0, 7, 3], down=[4, 4, 7, 7]),
-            piece([1.5, 14, 9.5], [3.5, 15, 11.5], tex='#wool', ns=[0, 4, 2, 5], we=[0, 4, 2, 5], up=[4, 0, 6, 2]),
-            piece([0, 0, 0], [0, 0, 0])]
-    els.pop()
-    for e in els:                                                             # the bobbin lies along the axis: the strip of thread runs round it
-        if e['from'] == [1.5, 7.5, 6]:
-            for d in ('up', 'down'):
-                e['faces'][d]['rotation'] = 90
-    # the thread from the bobbin to the wheel, along the slope of the ring
-    els.append(piece([2.6, 9.6, 7.75], [7.4, 9.85, 8.25], ns=[10, 10, 14, 10.5], up=[10, 10, 14, 10.5], down=[10, 11, 14, 11.5], turn=('z', 45, [2.6, 9.6, 8])))
-    model(name, {'p': f'{M}:block/spinning_wheel_parts', 'wheel': f'{M}:block/{wheel}', 'wool': f'{M}:block/spinning_wheel_wool', 'particle': f'{M}:block/spinning_wheel_parts'}, els,
-          extra={'render_type': 'minecraft:cutout'})
-spinning_wheel('spinning_wheel', 'spinning_wheel_wheel'); spinning_wheel('spinning_wheel_on', 'spinning_wheel_wheel_spin')
-w(f'{A}/textures/block/spinning_wheel_wheel_spin.png.mcmeta', {'animation': {'frametime': 1}})
+    els = []
+    if stands:
+        els.append(piece([1, 2, 5], [15, 4, 11], ns=[0, 0, 14, 2], we=[0, 8, 6, 10], up=[0, 2, 14, 8], down=[0, 2, 14, 8]))
+        for x in (1, 13):
+            for z in (5, 9):
+                els.append(piece([x, 0, z], [x + 2, 2, z + 2], ns=[10, 8, 12, 10], we=[10, 8, 12, 10]))
+        els += [piece([9, 4, 5], [11, 11, 6], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
+                piece([9, 4, 10], [11, 11, 11], ns=[6, 8, 8, 15], we=[8, 8, 9, 15], up=[6, 15, 8, 16]),
+                piece([9.5, 9.5, 4.5], [10.5, 10.5, 11.5], ns=[14, 8, 15, 9], we=[14, 9, 15, 10], up=[14, 8, 15, 9], down=[14, 9, 15, 10]),
+                piece([2, 4, 5], [3, 10, 6], ns=[9, 8, 10, 14], we=[9, 8, 10, 14], up=[9, 8, 10, 9]),
+                piece([2, 4, 10], [3, 12, 11], ns=[9, 8, 10, 16], we=[9, 8, 10, 16]),
+                piece([1.5, 7.5, 6], [3.5, 9.5, 10], we=[10, 10, 14, 12], up=[10, 10, 14, 12], down=[10, 10, 14, 12]),
+                piece([1, 11, 9], [4, 14, 12], tex='#wool', ns=[0, 0, 3, 3], we=[0, 0, 3, 3], up=[4, 0, 7, 3], down=[4, 4, 7, 7]),
+                piece([1.5, 14, 9.5], [3.5, 15, 11.5], tex='#wool', ns=[0, 4, 2, 5], we=[0, 4, 2, 5], up=[4, 0, 6, 2]),
+                # the thread from the bobbin to the wheel, along the slope of the ring
+                piece([2.6, 9.6, 7.75], [7.4, 9.85, 8.25], ns=[10, 10, 14, 10.5], up=[10, 10, 14, 10.5], down=[10, 11, 14, 11.5], turn=('z', 45, [2.6, 9.6, 8]))]
+        for d in ('up', 'down'):                                              # the bobbin lies along the axis: the strip of thread runs round it
+            els[10]['faces'][d]['rotation'] = 90
+    if treadle:
+        els.append(piece([4, 0.5, 2.5], [9, 1.5, 6.5], ns=[2, 0, 7, 1], we=[2, 0, 6, 1], up=[10, 12, 15, 16], down=[10, 12, 15, 16]))
+    if wheel:
+        els += hoop(*c, 5.5, 'z', 2, [0, 10, 4.5, 11], [0, 11, 4.5, 13], [0, 13, 4.5, 15])
+        for turn in (0, 45):
+            t, d = ('z', 45, c) if turn else None, 0.47 if turn else 0.5
+            els += [piece([9.5, 5.5, 8 - d], [10.5, 14.5, 8 + d], ns=[5, 10, 6, 16], we=[5, 10, 6, 16], turn=t),
+                    piece([5.5, 9.5, 8 - d * 0.96], [14.5, 10.5, 8 + d * 0.96], ns=[5, 10, 6, 16], up=[5, 10, 6, 16], down=[5, 10, 6, 16], turn=t)]
+            for f in els[-1]['faces'].values():
+                f['rotation'] = 90
+        els.append(piece([9, 9, 7], [11, 11, 9], ns=[12, 8, 14, 10], we=[12, 8, 14, 10], up=[12, 8, 14, 10], down=[12, 8, 14, 10], turn=('z', 45, c)))
+    model(name, {'p': f'{M}:block/spinning_wheel_parts', 'wool': f'{M}:block/spinning_wheel_wool', 'particle': f'{M}:block/spinning_wheel_parts'}, els)
+spinning_wheel('spinning_wheel'); spinning_wheel('spinning_wheel_on', wheel=False, treadle=False)
+spinning_wheel('spinning_wheel_wheel', stands=False, treadle=False); spinning_wheel('spinning_wheel_treadle', stands=False, wheel=False)
 facing_states('spinning_wheel', {'working=false': 'spinning_wheel', 'working=true': 'spinning_wheel_on'})
 
 # dream still: a hearth of dark brick, on it a round copper pot, a glass bulb under a copper cap, a pipe out of the cap and down into a flask on its own foot
@@ -160,7 +165,7 @@ def dream_still(name, on):
            piece([13, 5, 7.5], [14, 6, 8.5], tex='#glass', ns=[8, 0, 9, 1], we=[8, 0, 9, 1]),
            piece([12.5, 6, 7], [14.5, 7, 9], tex='#glass', ns=[9, 0, 11, 1], we=[9, 0, 11, 1], up=[9, 1, 11, 3])]
     model(name, {'p': f'{M}:block/still_copper', 'top': f'{M}:block/still_copper_top', 'hearth': f'{M}:block/' + ('still_hearth_on' if on else 'still_hearth'), 'glass': f'{M}:block/still_glass',
-                 'brew': f'{M}:block/still_brew', 'particle': f'{M}:block/still_copper'}, els, extra={'render_type': 'minecraft:cutout'})
+                 'brew': f'{M}:block/still_brew', 'particle': f'{M}:block/still_copper'}, els, extra={'render_type': 'minecraft:translucent'})
 dream_still('dream_still', False); dream_still('dream_still_on', True)
 w(f'{A}/textures/block/still_brew.png.mcmeta', {'animation': {'frametime': 5}})
 w(f'{A}/textures/block/still_hearth_on.png.mcmeta', {'animation': {'frametime': 6}})

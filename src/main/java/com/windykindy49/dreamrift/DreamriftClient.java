@@ -28,9 +28,11 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 public final class DreamriftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DREAM_GLAZE, RenderLayer.getTranslucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.DREAM_GLAZE, ModBlocks.DREAM_STILL);
+        com.windykindy49.dreamrift.client.render.StationRenderers.register();
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.windykindy49.dreamrift.registry.ModBlockEntities.STATION, com.windykindy49.dreamrift.client.render.StationRenderers.Moving::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.DREAMER_HEADBOARD, ModBlocks.MOTH_LANTERN, ModBlocks.SLEEP_HOURGLASS,
-            ModBlocks.ALARM_CLOCK, ModBlocks.CLOUD_WOOL, ModBlocks.SPINNING_WHEEL, ModBlocks.DREAM_STILL, ModBlocks.MOON_BASIN, ModBlocks.INTERPRETER_TABLE, ModBlocks.DREAM_MOBILE,
+            ModBlocks.ALARM_CLOCK, ModBlocks.CLOUD_WOOL, ModBlocks.SPINNING_WHEEL, ModBlocks.MOON_BASIN, ModBlocks.INTERPRETER_TABLE, ModBlocks.DREAM_MOBILE,
             ModBlocks.SLEEP_INCENSE, ModBlocks.SLEEP_TRAP, ModBlocks.MUSIC_BOX, ModBlocks.NIGHT_LIGHT, ModBlocks.WIND_CHIMES, ModBlocks.BED_LEASH, ModBlocks.SLEEP_GRASS,
             ModBlocks.NIGHTMARE_TRACE, ModBlocks.DREAM_FLAME);
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(com.windykindy49.dreamrift.registry.ModBlockEntities.STATION_SCREEN, com.windykindy49.dreamrift.client.StationScreen::new);

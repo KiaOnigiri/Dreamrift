@@ -2961,40 +2961,6 @@ def sleep_bed_end():
 STAVE = tones('4a2e16', '6b4522', '8c6032', 'aa7a44', 'c6985e', 'dfb880', n=7)
 
 
-def spokes(turn, spin):
-    """The spokes in the ring of the wheel, eleven by eleven pixels; turn: by how much of the way from one spoke to the next they stand on."""
-    img = blank()
-    for y in range(11):
-        for x in range(11):
-            dx, dy = x - 5, y - 5
-            d = math.hypot(dx, dy)
-            if d > 5.6 or d < 0.5:
-                continue
-            a = ((math.atan2(dy, dx) / (math.pi / 4) - turn) % 1.0)
-            off = min(a, 1 - a) * d * (math.pi / 4)                            # how far from the nearest spoke, in pixels
-            lit = 0.8 if dx + dy < 0 else -0.8
-            if off < 0.5:
-                img.putpixel((x, y), STAVE[max(0, min(6, int(4.0 + lit - d * 0.12 + 0.5)))])
-            elif spin and off < 1.35 and a < 0.5:                              # the trail of a turning spoke
-                c = STAVE[3]
-                if (x + y) % 2 == 0:
-                    img.putpixel((x, y), c)
-    return img
-
-
-@block()
-def spinning_wheel_wheel():
-    return spokes(0, False)
-
-
-@block()
-def spinning_wheel_wheel_spin():
-    out = Image.new('RGBA', (N, N * 4), CLEAR)
-    for k in range(4):
-        out.paste(spokes(k / 4, True), (0, N * k))
-    return out
-
-
 @block()
 def spinning_wheel_parts():
     """Walnut, turned and rubbed: the bench, the posts, the legs, the treadle; the staves of the ring; the bobbin with its thread; the heart of the wheel."""
@@ -3036,6 +3002,8 @@ def spinning_wheel_parts():
         img.putpixel((x, 10), STAVE[5 - n_])
         img.putpixel((x, 11), STAVE[4]); img.putpixel((x, 12), STAVE[3 - n_])
         img.putpixel((x, 13), STAVE[2]); img.putpixel((x, 14), STAVE[1])
+    for y in range(6):                                                         # a spoke
+        img.putpixel((5, 10 + y), STAVE[(4, 3, 3, 4, 3, 2)[y]])
     return img
 
 
@@ -3159,38 +3127,20 @@ def still_hearth_on():
 
 @block()
 def still_glass():
-    """The bulb and the flask: only the edges of the glass and the light on it; between them it is clear."""
+    """The bulb, the flask and its neck: a thin film, thicker at the edges, with the light lying on it."""
     img = blank()
-    g = {str(i): (M['glass'], i) for i in range(9)}
-    stamp(img, 0, 0, """
-76655
-8...4
-7...4
-65443
-""", g)
-    stamp(img, 0, 4, """
-76655
-6...4
-6...4
-5...3
-54433
-""", g)
-    stamp(img, 5, 0, """
-765
-8.4
-7.4
-543
-""", g)
-    stamp(img, 5, 4, """
-765
-6.4
-543
-""", g)
-    stamp(img, 8, 0, "775", g)
-    stamp(img, 9, 1, """
-76
-54
-""", g)
+    g = M['glass']
+    def pane(u, v, rows):
+        for j, row in enumerate(rows.split()):
+            for i, ch in enumerate(row):
+                c = g[6] if ch == '.' else g[int(ch)]
+                img.putpixel((u + i, v + j), (c[0], c[1], c[2], 58 if ch == '.' else 150 if ch in '345' else 205))
+    pane(0, 0, '76655 8...4 7...4 65443')
+    pane(0, 4, '76655 6...4 6...4 5...3 54433')
+    pane(5, 0, '765 8.4 7.4 543')
+    pane(5, 4, '765 6.4 543')
+    pane(8, 0, '775')
+    pane(9, 1, '76 54')
     return img
 
 
