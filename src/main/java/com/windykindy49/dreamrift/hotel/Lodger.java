@@ -39,6 +39,8 @@ public final class Lodger {
     int supper;
     /** Whether somebody else is to knock before it. */
     boolean other;
+    /** Ticks since they were put down somewhere behind a curtain; -1 when that is long ago. */
+    int put = -1;
     /** The Porter has shown his appreciation tonight. */
     public boolean thanked;
 

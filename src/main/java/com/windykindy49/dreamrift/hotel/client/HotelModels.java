@@ -473,14 +473,14 @@ public final class HotelModels {
             this.right.pivotX = MathHelper.lerp(sets, this.right.pivotX, -3.4F);
             this.right.pivotY = MathHelper.lerp(sets, this.right.pivotY, 0.6F);
             this.right.pivotZ = MathHelper.lerp(sets, this.right.pivotZ, -7.4F);
-            to(this.right, sets, -2.70F, 0.0F, -0.25F);
+            to(this.right, sets, 0.44F, 0.0F, PI - 0.25F);
             // for a tip the left one is held out, palm up, and the fingers beckon
             this.left.pivotX = MathHelper.lerp(k, this.left.pivotX, 4.0F);
             this.left.pivotY = MathHelper.lerp(k, this.left.pivotY, 7.5F);
             this.left.pivotZ = MathHelper.lerp(k, this.left.pivotZ, -8.0F);
-            to(this.left, k, -1.50F, PI, 0.0F);
-            this.leftFingers.pitch = -0.18F - 0.25F * (1.0F - k) - k * Math.max(0.0F, MathHelper.sin(age * 0.22F)) * 0.75F;
-            this.rightFingers.pitch = -0.30F - sets * 0.35F;
+            to(this.left, k, -1.50F, 0.0F, PI);
+            this.leftFingers.pitch = 0.18F + 0.25F * (1.0F - k) + k * Math.max(0.0F, MathHelper.sin(age * 0.22F)) * 0.75F;
+            this.rightFingers.pitch = 0.30F + sets * 0.35F;
         }
     }
 

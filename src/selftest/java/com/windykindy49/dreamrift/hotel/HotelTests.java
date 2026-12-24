@@ -253,6 +253,7 @@ public final class HotelTests {
         l.tremble = 0.0F;
         b.stop();
         DevHotelShots.strangers(r);
+        l.put = 0;
         Folds.to(b.p, net.minecraft.util.math.Vec3d.ofBottomCenter(r.entrance()), 0.0F);
         return r;
     }

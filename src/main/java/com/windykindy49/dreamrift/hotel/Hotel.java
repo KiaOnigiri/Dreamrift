@@ -426,6 +426,7 @@ public final class Hotel {
             Folds.to(p, at.floor(), at.facing().asRotation());
         }
         l.was = p.getPos();
+        l.put = 0;
         HotelNet.wipe(p, HotelNet.DARK, false);
         learn(p, "hotel_lobby");
         grant(p, "root");

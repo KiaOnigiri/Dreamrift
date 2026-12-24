@@ -170,10 +170,19 @@ public final class Fittings {
         }
     }
 
-    /** Glass with the rain running down it, wherever it stands and whatever the weather is. */
+    /** Glass with the rain running down it, wherever it stands and whatever the weather is. By night one sees nothing through it but a light or two. */
     public static class RainPane extends PaneBlock implements Connects {
+        public static final BooleanProperty NIGHT = BooleanProperty.of("night");
+
         public RainPane(Settings settings) {
             super(settings);
+            this.setDefaultState(this.getDefaultState().with(NIGHT, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            super.appendProperties(builder);
+            builder.add(NIGHT);
         }
 
         @Override

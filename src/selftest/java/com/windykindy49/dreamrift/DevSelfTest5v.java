@@ -76,9 +76,9 @@ public final class DevSelfTest5v {
                 fileBefore = Files.exists(file("dreamrift-numbers.json")) ? Files.readString(file("dreamrift-numbers.json")) : null;
                 // ---- named and bounded
                 Numbers.Entry spool = Numbers.get("tools.spool_bridge_longest"), asleep = Numbers.get("sleep.falling_asleep"), shadeLife = Numbers.get("creature.shade.life");
-                int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.")).count();
+                int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.")).count(), apart = (int)Numbers.all().stream().filter(e -> e.key.startsWith("hotel.")).count();
                 Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of creatures " + creatures + ", changed before the sitting " + Numbers.changed());
-                check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures == 188 && creatures >= 20
+                check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures - apart == 188 && creatures >= 20
                     && shadeLife != null && shadeLife.made == 24.0 && Numbers.get("creature.shade.blow") != null && Numbers.get("creature.dream_eater.life") == null
                     && Numbers.get("eater.life") != null && Numbers.get("invasion.health") != null);
                 check("each has what the mod was made with and bounds of its own: the spool's bridge 16, from 2 to 64; a time a hundredth to a hundred times", spool != null && spool.made == 16.0

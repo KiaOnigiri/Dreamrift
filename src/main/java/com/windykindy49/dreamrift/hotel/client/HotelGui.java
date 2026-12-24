@@ -322,7 +322,20 @@ public final class HotelGui {
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
             fit(c, this.textRenderer, this.title, this.backgroundWidth / 2.0F, 7, 150, 0, GILT, true);
             for (int i = 0; i < this.handler.offers.size(); i++) {
-                fit(c, this.textRenderer, this.handler.offers.get(i).stack().getName(), 12 + i * 52 + 24, 99, 50, 0, GILT, true);
+                Text name = this.handler.offers.get(i).stack().getName();
+                List<OrderedText> lines = this.textRenderer.wrapLines(name, 62);
+                if (this.textRenderer.getWidth(name) <= 56 || lines.size() != 2) {
+                    fit(c, this.textRenderer, name, 12 + i * 52 + 24, 99, 50, 0, GILT, true);
+                    continue;
+                }
+                // a long name goes on two rows and not smaller than one can read
+                for (int j = 0; j < 2; j++) {
+                    c.getMatrices().push();
+                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * 0.4F, 97.5F + j * 7.5F, 0.0F);
+                    c.getMatrices().scale(0.8F, 0.8F, 1.0F);
+                    c.drawText(this.textRenderer, lines.get(j), 0, 0, GILT, true);
+                    c.getMatrices().pop();
+                }
             }
             this.tips(c, 76, 110, this.handler.tips(), GILT);
         }
@@ -332,6 +345,8 @@ public final class HotelGui {
 
     /** The Liftman asks which floor. The highest is above, the lobby below, as in any lift. */
     public static final class LiftScreen extends Kept<HotelScreens.Lift> {
+        /** So much of the plate is let in over its foot, for what is written there to have room. */
+        private static final int MORE = 6;
         private final int floors, columns, rows;
 
         public LiftScreen(HotelScreens.Lift handler, PlayerInventory inv, Text title) {
@@ -340,7 +355,7 @@ public final class HotelGui {
             this.columns = (this.floors + 5) / 6;
             this.rows = (this.floors + this.columns - 1) / this.columns;
             this.backgroundWidth = 132;
-            this.backgroundHeight = 30 + this.rows * 24 + 38;
+            this.backgroundHeight = 30 + this.rows * 24 + MORE + 38;
         }
 
         @Override
@@ -362,7 +377,8 @@ public final class HotelGui {
             for (int i = 0; i < this.rows; i++) {
                 c.drawTexture(LIFT, this.x, this.y + 30 + i * 24, 0, 30, 132, 24);
             }
-            c.drawTexture(LIFT, this.x, this.y + 30 + this.rows * 24, 0, 54, 132, 38);
+            c.drawTexture(LIFT, this.x, this.y + 30 + this.rows * 24, 0, 36, 132, MORE);
+            c.drawTexture(LIFT, this.x, this.y + 30 + this.rows * 24 + MORE, 0, 54, 132, 38);
         }
 
         @Override
@@ -379,7 +395,7 @@ public final class HotelGui {
             for (int i = 0; i < Math.min(2, lines.size()); i++) {
                 fit(c, this.textRenderer, lines.get(i), 14, y + i * 8, 0.78F, 0x5E3A12);
             }
-            this.tips(c, 56, y + 14, this.handler.tips(), INK);
+            this.tips(c, 56, y + 19, this.handler.tips(), INK);
         }
     }
 

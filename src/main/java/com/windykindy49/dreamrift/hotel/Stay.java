@@ -21,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 
 /** A company that has checked in together, for one night: who they are, the rooms that stand for them, and what goes on between those. */
@@ -317,6 +318,9 @@ public final class Stay {
             l.still = l.step.horizontalLengthSquared() < 1.0E-5 && Math.abs(l.step.y) < 0.01 ? l.still + 1 : 0;
             l.was = p.getPos();
             l.calm++;
+            if (l.put >= 0) {
+                this.lighten(l, p);
+            }
             if (l.crossing != null) {
                 this.cross(l, p);
             } else {
@@ -473,12 +477,41 @@ public final class Stay {
         }
         l.crossing = null;
         l.was = p.getPos();
+        l.put = 0;
         if (c.then != null) {
             c.then.run();
         }
         com.windykindy49.dreamrift.hotel.entity.BellhopEntity.along(l);
         HotelNet.wipe(p, HotelNet.CURTAIN, false);
         this.locate(l, p);
+    }
+
+    /**
+     * A game that is told of a place a moment after its lamps were lit is told of the lamps and not yet of their light, and reckons with the darkness from then on.
+     * So whoever has been put down somewhere is told of the light once more, when it has spread.
+     */
+    private void lighten(Lodger l, ServerPlayerEntity p) {
+        int t = ++l.put;
+        if (t != 8 && t != 30 && t != 80) {
+            return;
+        }
+        if (t == 80) {
+            l.put = -1;
+        }
+        java.util.Set<ChunkPos> all = new java.util.LinkedHashSet<>();
+        for (Room r : l.room == null ? List.<Room>of() : l.room.lane == null ? List.of(l.room) : l.room.lane.all()) {
+            int[] b = r.box();
+            for (int cx = b[0] >> 4; cx <= b[3] >> 4; cx++) {
+                for (int cz = b[2] >> 4; cz <= b[5] >> 4; cz++) {
+                    all.add(new ChunkPos(cx, cz));
+                }
+            }
+        }
+        for (ChunkPos c : all) {
+            if (c.getChebyshevDistance(p.getChunkPos()) <= 6) {
+                p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.LightUpdateS2CPacket(c, this.world.getChunkManager().getLightingProvider(), null, null));
+            }
+        }
     }
 
     private void entered(Lodger l, ServerPlayerEntity p, Room r) {

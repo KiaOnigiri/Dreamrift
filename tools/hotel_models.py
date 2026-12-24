@@ -173,11 +173,19 @@ for c in HD:
 _P = {'pane': _T('rain_pane'), 'edge': _T('rain_pane_top')}
 for k in ('post', 'side', 'side_alt', 'noside', 'noside_alt'):
     hmodel('rain_pane_' + k, {'parent': f'minecraft:block/template_glass_pane_{k}', 'render_type': 'minecraft:translucent', 'textures': _P})
+    # at night, in a wall with another room behind it: glass one does not see through, in four pictures that take turns
+    for n in range(4):
+        hmodel(f'rain_pane_night_{n}_{k}', {'parent': f'minecraft:block/template_glass_pane_{k}', 'textures': {'pane': _T(f'rain_pane_night_{n}'), 'edge': _T('rain_pane_top')}})
 _v = lambda k, y=0: variant('rain_pane_' + k, y)
-hstate('rain_pane', {'multipart': [{'apply': _v('post')}, {'when': {'north': 'true'}, 'apply': _v('side')}, {'when': {'east': 'true'}, 'apply': _v('side', 90)}, {'when': {'south': 'true'}, 'apply': _v('side_alt')},
-    {'when': {'west': 'true'}, 'apply': _v('side_alt', 90)}, {'when': {'north': 'false'}, 'apply': _v('noside')}, {'when': {'east': 'false'}, 'apply': _v('noside_alt')},
-    {'when': {'south': 'false'}, 'apply': _v('noside_alt', 90)}, {'when': {'west': 'false'}, 'apply': _v('noside', 270)}]})
-w(f'{A}/textures/block/hotel_rain_pane.png.mcmeta', {'animation': {'frametime': 2, 'interpolate': False}})
+_n = lambda k, y=0: [variant(f'rain_pane_night_{n}_{k}', y) for n in range(4)]
+_parts = []
+for night, ap in (('false', _v), ('true', _n)):
+    for side, on, part, y in ((None, None, 'post', 0), ('north', 'true', 'side', 0), ('east', 'true', 'side', 90), ('south', 'true', 'side_alt', 0), ('west', 'true', 'side_alt', 90),
+                              ('north', 'false', 'noside', 0), ('east', 'false', 'noside_alt', 0), ('south', 'false', 'noside_alt', 90), ('west', 'false', 'noside', 270)):
+        _parts.append({'when': {'night': night, **({side: on} if side else {})}, 'apply': ap(part, y)})
+hstate('rain_pane', {'multipart': _parts})
+for n in ['rain_pane'] + [f'rain_pane_night_{k}' for k in range(4)]:
+    w(f'{A}/textures/block/hotel_{n}.png.mcmeta', {'animation': {'frametime': 2, 'interpolate': False}})
 hmodel('void_floor', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:translucent', 'textures': {'t': _T('void_floor'), 'particle': _T('void_floor')}, 'elements': [
     {'from': [0, 14, 0], 'to': [16, 16, 16], 'shade': False, 'faces': {'up': {'texture': '#t', 'uv': [0, 0, 16, 16]}, 'down': {'texture': '#t', 'uv': [0, 0, 16, 16]},
      **{d: {'texture': '#t', 'uv': [0, 0, 16, 2], 'cullface': d} for d in ('north', 'south', 'east', 'west')}}}]})

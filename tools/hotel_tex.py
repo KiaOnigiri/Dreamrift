@@ -563,6 +563,32 @@ def rain_pane(frames=8):
                     put(img, (x + 1) % 16, k * 16 + y, (190, 212, 240, 96))
     return img
 
+def rain_pane_night(seed, frames=8):
+    """The same glass where there is nothing to be seen through it: from a lit room it is a dark mirror, and in it, out of focus, a window or two of the house across."""
+    clear = rain_pane(frames)
+    img = new(16, 16 * frames)
+    lights = {0: [], 1: [(9.5, 6.0, 2.6, 0.62, 'fbd38a')], 2: [(3.6, 11.0, 2.0, 0.42, 'f2b46a'), (12.4, 3.2, 1.7, 0.30, '9db4e8')], 3: [(6.0, 4.4, 2.2, 0.34, 'e8a662')]}[seed]
+    for y in range(16):
+        for x in range(16):
+            # the sheen of the room lies aslant on it, and goes on from pane to pane
+            k = 0.36 + (nz(x + y * 0.5, y, 71, 6, 6) - 0.5) * 0.10 + (0.08 if (x + y) % 16 < 3 else 0.03 if (x + y) % 16 in (5, 6) else 0.0)
+            c = lerp3(rgb3('0a0e22'), rgb3('2a3a6c'), max(0.0, min(1.0, k)))
+            for lx, ly, r, how, col in lights:
+                d = math.hypot(x - lx, (y - ly) * 0.85) / r
+                if d < 1.0:
+                    c = lerp3(c, rgb3(col), how * (1.0 - d * d) ** 0.7)
+            for f in range(frames):
+                w = clear.getpixel((x, f * 16 + y))
+                a = (w[3] / 255.0) if w[3] > 90 else 0.0
+                put(img, x, f * 16 + y, tuple(int(round(c[i] + (w[i] - c[i]) * a * 0.72)) for i in range(3)) + (255,))
+    return img
+
+def rgb3(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+def lerp3(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
 def pane_top():
     img = new()
     for y in range(16):
@@ -619,7 +645,7 @@ def carpets():
     for c in DYES:
         r = DYE[c]
         block(runner_field(r), f'runner_{c}'); block(runner_edge(r), f'runner_{c}_edge'); block(runner_in(r), f'runner_{c}_in')
-    block(rain_pane(), 'rain_pane'); block(pane_top(), 'rain_pane_top'); block(void_floor(), 'void_floor'); block(mantel(), 'mantel')
+    block(rain_pane(), 'rain_pane'); [block(rain_pane_night(k), f'rain_pane_night_{k}') for k in range(4)]; block(pane_top(), 'rain_pane_top'); block(void_floor(), 'void_floor'); block(mantel(), 'mantel')
     for n, r in WOOD.items():
         sd = {'mahogany': 3, 'walnut': 14, 'cream': 25, 'navy': 36}[n]
         block(counter_corner(r, sd + 7, True), 'counter_top_outer_' + n); block(counter_corner(r, sd + 7, False), 'counter_top_inner_' + n)

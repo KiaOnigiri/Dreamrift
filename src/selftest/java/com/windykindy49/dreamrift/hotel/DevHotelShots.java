@@ -197,6 +197,10 @@ public final class DevHotelShots {
         Vec3d d = to.subtract(from);
         float yaw = (float)Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength()));
         viewer.teleport(w, from.x, from.y - viewer.getStandingEyeHeight(), from.z, yaw, pitch);
+        Lodger l = Stay.lodger(viewer);
+        if (l != null) {
+            l.put = 0;
+        }
     }
 
     private static void add(String name, int settle, Runnable set) {
@@ -510,6 +514,8 @@ public final class DevHotelShots {
         seen("h_sign", 16, () -> HotelTests.hold(eye, new ItemStack(HotelItems.SIGN)));
         seen("h_card", 16, () -> HotelTests.hold(eye, new ItemStack(HotelItems.CARD)));
         seen("h_key", 16, () -> HotelTests.hold(eye, new ItemStack(HotelItems.KEY)));
+        // (one of the game's own things beside them, for the measure)
+        seen("h_measure", 16, () -> HotelTests.hold(eye, new ItemStack(net.minecraft.item.Items.PAPER)));
         seen("h_tremble", 40, () -> {
             HotelTests.hold(eye, new ItemStack(HotelItems.LIGHTER));
             eye.lodger().tremble = 90.0F;
@@ -538,15 +544,36 @@ public final class DevHotelShots {
                 look(room.world(), e.getPos().add(f.multiply(2.6)).add(0.7, 1.75, 0.0), e.getPos().add(0.0, 1.45, 0.0));
             }
         });
-        add("h_window", 20, () -> {
-            for (BlockPos p : BlockPos.iterate(room.at, room.at.add(room.plan.sx, 5, room.plan.sz))) {
-                if (room.world().getBlockState(p).isOf(HotelBlocks.RAIN_PANE)) {
-                    Vec3d c = p.toCenterPos(), mid = room.space().getCenter();
-                    look(room.world(), c.add(mid.subtract(c).multiply(1.0, 0.0, 1.0).normalize().multiply(2.2)).add(0.0, 0.3, 0.0), c.add(0.0, 0.25, 0.0));
-                    break;
-                }
+        add("h_sleeper_face", 80, () -> {
+            viewer.changeGameMode(GameMode.SPECTATOR);
+            room = HotelTests.put(eye, "asleep");
+            for (SleeperEntity e : room.world().getEntitiesByType(HotelEntities.SLEEPER, e -> room.contains(e.getPos()))) {
+                // from over the blanket, towards the pillow
+                Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
+                look(room.world(), e.getPos().add(f.multiply(1.1)).add(0.35, 1.15, 0.0), e.getPos().add(f.multiply(-0.75)).add(0.0, 0.25, 0.0));
             }
         });
+        for (int k = 0; k < 2; k++) {
+            final String n = k == 0 ? "rain_corridor" : "bathroom";
+            add("h_window_" + k, 90, () -> {
+                viewer.changeGameMode(GameMode.SPECTATOR);
+                room = HotelTests.put(eye, n);
+                double x = 0.0, y = 0.0, z = 0.0;
+                int m = 0;
+                BlockPos first = null;
+                for (BlockPos p : BlockPos.iterate(room.at, room.at.add(room.plan.sx, 5, room.plan.sz))) {
+                    if (room.world().getBlockState(p).isOf(HotelBlocks.RAIN_PANE) && (first == null || Math.abs(p.getZ() - first.getZ()) < 4 && p.getX() == first.getX())) {
+                        first = first == null ? p.toImmutable() : first;
+                        x += p.getX() + 0.5;
+                        y += p.getY() + 0.5;
+                        z += p.getZ() + 0.5;
+                        m++;
+                    }
+                }
+                Vec3d c = new Vec3d(x / m, y / m, z / m), mid = room.space().getCenter();
+                look(room.world(), c.add(Math.signum(mid.x - c.x) * 3.4, 0.1, 1.2), c);
+            });
+        }
     }
 
     private static <T extends Entity> T find(EntityType<T> type) {
@@ -598,6 +625,7 @@ public final class DevHotelShots {
         when("v_supper_bows", 2, false, () -> {
         }, () -> room.service() != null && room.service().openFor() >= 34);
         when("v_supper_side", 6, false, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
             room = HotelTests.put(eye, "bedroom_twin");
             RoomService.expect(eye.lodger(), 2, false);
             stand(Vec3d.ofBottomCenter(room.entrance().add(1, 0, 2)), 160.0F, 8.0F);
@@ -609,6 +637,7 @@ public final class DevHotelShots {
             return s != null && s.openFor() >= 5;
         });
         when("v_three_knocks", 6, false, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
             room = HotelTests.put(eye, "corridor");
             RoomService.expect(eye.lodger(), 2, true);
             stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, 3)), 180.0F, 4.0F);

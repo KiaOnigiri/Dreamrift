@@ -59,7 +59,7 @@
   "u": "dreamrift:hotel_wardrobe[facing=west,half=upper]",
   "v": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
   "w": "dreamrift:hotel_plant[facing=south,half=upper]",
-  "y": "dreamrift:hotel_rain_pane",
+  "y": "dreamrift:hotel_rain_pane[night=true]",
   "z": "dreamrift:hotel_sconce[facing=south,lit=true]",
   "A": "dreamrift:hotel_picture[facing=west,picture=0]",
   "B": "dreamrift:hotel_picture[facing=east,picture=7]",

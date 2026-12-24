@@ -177,7 +177,9 @@ class R:
 
     def window(s, x0, z0, x1, z1, y0=2, y1=4, front=None, drape=True, open=True):
         """Panes in a wall with the night behind them, and curtains on the side of the room."""
-        s.fill(x0, y0, z0, x1, y1, z1, h('rain_pane'))
+        # (in a chain of rooms the next one stands right behind the far wall, and the last behind the near one: there the glass is dark)
+        between = 'numbers' in s.meta and z0 == z1 and z0 in (0, s.sz - 1)
+        s.fill(x0, y0, z0, x1, y1, z1, h('rain_pane', night='true') if between else h('rain_pane'))
         if front and drape:
             dx, dz = STEP[front]
             for x in range(min(x0, x1), max(x0, x1) + 1):

@@ -60,7 +60,7 @@
   "r": "dreamrift:hotel_tea_set[facing=west,full=true]",
   "s": "dreamrift:hotel_table_lamp[facing=south,color={shade},lit=true]",
   "t": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
-  "u": "dreamrift:hotel_rain_pane",
+  "u": "dreamrift:hotel_rain_pane[night=true]",
   "v": "dreamrift:hotel_sconce[facing=south,lit=true]",
   "w": "dreamrift:hotel_picture[facing=east,picture=6]",
   "y": "dreamrift:hotel_picture[facing=west,picture=9]",

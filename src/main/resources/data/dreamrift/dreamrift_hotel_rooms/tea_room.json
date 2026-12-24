@@ -82,7 +82,7 @@
   "v": "dreamrift:hotel_radio[facing=west]",
   "w": "dreamrift:hotel_tea_set[facing=east,full=true]",
   "y": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
-  "z": "dreamrift:hotel_rain_pane",
+  "z": "dreamrift:hotel_rain_pane[night=true]",
   "A": "dreamrift:hotel_sconce[facing=south,lit=true]",
   "B": "dreamrift:hotel_mantel[facing=west]",
   "C": "dreamrift:hotel_picture[facing=east,picture=6]",
