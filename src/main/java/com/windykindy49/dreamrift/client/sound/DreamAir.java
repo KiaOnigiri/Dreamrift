@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
 import com.windykindy49.dreamrift.plane.FirstDream;
 import com.windykindy49.dreamrift.plane.Maze;
 import com.windykindy49.dreamrift.plane.Nest;
+import com.windykindy49.dreamrift.plane.NestRun;
 import com.windykindy49.dreamrift.plane.Nights;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.plane.PlaneField;
@@ -196,18 +197,19 @@ public final class DreamAir {
             }
         }
         int zone = PlaneField.zone(x, z);
+        Nest.Spot nest = zone >= 1 ? Nest.nearest(x, z) : null;
+        if (nest != null) {
+            if (NestRun.about(nest, x, player.getY(), z)) {
+                return Places.DEEP;
+            }
+            offer(Places.NEST, nest.far(x, z) - Nest.RADIUS, 30.0);
+        }
         Place air = zone >= 3 ? Places.SOURCE : zone == 2 ? Places.UPPER : (ClientDream.night & Nights.STORM) != 0 ? Places.PLANE_STORM : Places.PLANE;
         // the streams: loudest over one, and heard some way off
         double off = PlaneField.offCentre(x, z) - PlaneField.width(x, z) * 0.5;
         flow = (float)MathHelper.clamp(1.0 - off / 11.0, 0.0, 1.0) * height(player, PlaneField.level(MathHelper.floor(x), MathHelper.floor(z)));
         if (fair != null) {
             offer(Places.FAIR, Math.sqrt(player.squaredDistanceTo(fair.getX() + 0.5, fair.getY(), fair.getZ() + 0.5)) - fairWide, 34.0);
-        }
-        if (zone >= 1) {
-            Nest.Spot nest = Nest.nearest(x, z);
-            if (nest != null) {
-                offer(Places.NEST, nest.far(x, z) - Nest.RADIUS, 30.0);
-            }
         }
         if (zone >= 2) {
             // (to find it takes long the first time: it is looked for aside)

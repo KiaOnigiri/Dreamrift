@@ -319,9 +319,13 @@ public final class DevGallery {
         upper(server, w);
         if (t == Integer.getInteger("dreamrift.gallery.to", 40640) || t == 18700 && Integer.getInteger("dreamrift.gallery.from", 0) == 17790) {
             Dreamrift.LOG.info("GALLERY DONE");
+            over = true;
             server.stop(false);
         }
     }
+
+    /** The walk is over: the client that showed it may go. */
+    static volatile boolean over;
 
     /** The rest of the third stage: the places of the waking world, the abode, the things, one's own dream with its window and omen, dreams of places and of the great. */
     private static void third(MinecraftServer server, ServerWorld w) {

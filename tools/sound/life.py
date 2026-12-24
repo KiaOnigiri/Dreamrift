@@ -2,6 +2,7 @@
 from .foley import *
 from .speech import *
 from .made import *
+from .kit import _saw
 
 L = lambda *n: [hz(x) for x in n]                                                       # notes by name
 
@@ -172,14 +173,21 @@ def _(n, i): return inside(mix((knock(n, 900, 0.3, 0.03, 'wood', 0.1), 0, 0.5), 
 
 @sound('rag_jingle', 4, SMALL)
 def _(n, i): r = seed(n); return inside(mix(*[(bell(hz(('C7', 'E7', 'D7', 'C7')[i]) * r.uniform(0.99, 1.01), 0.4, 'chime', 0.22, 0.9, name=(n, k)), k * 0.075 * r.uniform(0.8, 1.3), 0.5 - 0.1 * k) for k in range(3)], (cloth(n, 0.25), 0, 0.12)), 'close', 0.35)
-@sound('rag_purr', 2, SMALL - 1)
-def _(n, i): d = 1.8; x = T(d); return inside(mix((throat(noise(d, n, 60, 1800, 0.5) * (0.5 - 0.5 * np.cos(TAU * (23 + 2 * i) * x)) ** 2.0, [(0, 'u'), (d, 'o')], 0.9) * swell(d, 0.3, 0.5) * 1.5, 0), (cloth(n, 0.4), 0.1, 0.10), (bell(hz('C7'), 0.3, 'chime', 0.2, name=n), 1.1, 0.10)), 'close', 0.3)
+@sound('rag_purr', 3, SMALL - 1)
+def _(n, i):
+    """Rags that purr: a slack low rattle, thirty strokes a second, stronger on every breath."""
+    d = 2.1; x = T(d); r = 27.6 + 1.2 * i; e = (0.5 + 0.5 * np.sin(TAU * r * x)) ** 3 * (0.55 + 0.45 * np.sin(TAU * x / (0.86 + 0.1 * i) - 1.2)); y = paint(d, lambda t, f: hum(f, 62, 0.68) + 0.4 * hum(f, 185, 0.68) + 0.10 * hum(f, 620, 0.7), n, 256) * e * swell(d, 0.3, 0.5)
+    return inside(mix((lev(y, -22), 0), (lev(cloth(n, 0.4, 0.8), -36), 0.1), (lev(bell(hz('C7'), 0.3, 'chime', 0.2, name=n), -38), 1.1)), 'close', 0.3)
 @sound('rag_step', 5, STEP)
 def _(n, i): return add(inside(add(puff(n, 0.13, 300, 0.2) * 0.5, cloth(n, 0.16, 0.8) * 0.4), 'close', 0.3), bell(hz('C7'), 0.2, 'chime', 0.12, 0.6, name=n) * (0.05 if i % 2 else 0.02))
+def bleat(name, d=0.8, f=204, trem=11.2, open_=0.9, soft=0.35):
+    """What makes a bleat is not its note but its shiver, and that it goes through the nose: four bright places above a low voice."""
+    x = T(d); t = np.sin(TAU * trem * x + 0.4) * line(d, (0, 0.2), (0.2, 1), (d, 1)); g = f * (1 + 0.045 * t) * line(d, (0, 0.92), (0.12, 1.0), (d, 0.95)) * (1 + 0.012 * wander(d, 0.02, (name, 'v'), -1, 1)); s = _saw(np.cumsum(g) / SR, 28) + 0.16 * noise(d, (name, 'air'), 500, 6000)
+    y = ring(s, 700 * open_, 3.5) + 0.75 * ring(s, 1430 * open_, 9) + 1.7 * ring(s, 2080, 9) + 1.25 * ring(s, 2800, 9) + 0.12 * lp(s, 400, 1); y = lp(y, 4200, 2) * (1 - soft * 0.5 + soft * 0.5 * t) * line(d, (0, 0), (0.05, 0.8), (0.15, 1), (d * 0.75, 0.75), (d, 0)); return y / np.max(np.abs(y))
 @sound('sheep_baa', 4, VOICE - 2)
-def _(n, i): d = 0.75 + 0.08 * i; x = T(d); f = (330, 300, 360, 315)[i] * (1 + 0.05 * np.sin(TAU * (7.5 + i * 0.4) * x)) * line(d, (0, 1.05), (d, 0.90)); y = throat(cords(f, d, 0.02, 0.22, 0, 0.4, n), [(0, 'm'), (0.07, 'e'), (d * 0.7, 'e'), (d, 'm')], 0.85) * swell(d, 0.05, 0.22) * (0.75 + 0.25 * np.sin(TAU * (7.5 + i * 0.4) * x)); return inside(add(lp(y, 3800, 1), puff(n, 0.5, 520, 0.4, 0.1) * 0.12), 'dream', 0.3)
+def _(n, i): d = 0.72 + 0.09 * i; return inside(mix((lev(lp(bleat(n, d, (206, 190, 222, 198)[i], 10.4 + 0.5 * i, 0.88 + 0.04 * i), 3400, 1), -20), 0), (lev(puff(n, 0.5, 420, 0.4, 0.1), -30), 0.02)), 'dream', 0.25)
 @sound('sheep_hurt', 2, HURT - 2)
-def _(n, i): d = 0.42; x = T(d); f = 420 * line(d, (0, 1.1), (d, 0.72)); return inside(add(throat(cords(f, d, 0.05, 0.25, 0, 0.5, n), [(0, 'e'), (d, 'a')], 0.85) * swell(d, 0.01, 0.25), puff(n, 0.3, 480, 0.4) * 0.3), 'close', 0.4)
+def _(n, i): return inside(mix((lev(lp(bleat(n, 0.42, 268 - 20 * i, 12.5, 0.98, 0.25), 3600, 1), -19), 0), (lev(puff(n, 0.3, 420, 0.4), -28), 0)), 'close', 0.35)
 @sound('sheep_shear', 1, THING - 2)
 def _(n, i): return inside(mix(*[(tick((n, k), 2600, 10000, 0.004), 0.13 * k, 0.8) for k in range(4)], *[(tick((n, k, 2), 1800, 7000, 0.005), 0.13 * k + 0.05, 0.6) for k in range(4)], *[(puff((n, k), 0.2, 500, 0.4), 0.13 * k + 0.02, 0.18) for k in range(4)]), 'close', 0.4)
 @sound('nightmareling_chitter', 4, SMALL)
@@ -208,8 +216,11 @@ def _(n, i): return halo(mix(*[(bell(hz(q), 2.6, 'celesta', 2.0, 0.7, name=(n, k
 
 @sound('raft_creak', 4, SMALL - 1)
 def _(n, i): return inside(mix((creak(n, 0.7 + 0.1 * i, 26 + 4 * i, 44 + 3 * i, ((260, 9), (610, 10), (1180, 8))), 0, 0.8), (knock(n, 190, 0.2, 0.12, 'wood', 0.6), 0.35, 0.35), (drop(n, 520, 0.08), 0.6, 0.12)), 'close', 0.4)
-@sound('raft_dip', 4, SMALL - 1)
-def _(n, i): return inside(mix((whoosh(n, 0.55, 420, 900, 0.4, 0.8, 0.4), 0, 0.6), (dust(n, L('E5', 'G5', 'A5', 'B5')[i:i + 1] + L('E6'), 1.2, 0.10, 0.8), 0.1), (bubbles(n, 0.5, 14, 500, 1400), 0.1, 0.10)), 'dream', 0.3)
+@sound('raft_dip', 5, SMALL - 1)
+def _(n, i):
+    """An oar goes into light as into water: the blade pushes, the light closes over it with a hundred bubbles, large before small, and a little of it rings."""
+    d = 0.95; e = lambda t: float(np.interp(t, [0, 0.06, 0.2, 0.45, 0.8], [0.2, 1, 0.8, 0.35, 0])); push = paint(d, lambda t, f: (hum(f, 95 + 9 * i, 0.9) + 0.42 * hum(f, 330, 0.8) + 0.07 * hum(f, 1300, 1.1)) * np.interp(t, [0, 0.09, 0.2, 0.45, d], [0, 1, 0.7, 0.25, 0]), (n, 'push'), 512)
+    return inside(mix((lev(push, -23), 0), (lev(bubbles((n, 'big'), 0.6, 34, 190, 620, e), -23.5), 0.03), (lev(bubbles((n, 'small'), 0.85, 62, 520, 2700, e), -27), 0.07), (lev(dust(n, L('E5', 'G5', 'A5', 'B5', 'D6')[i:i + 1] + L('E6'), 1.0, 0.10, 0.7), -40), 0.15)), 'dream', 0.22)
 def heart(name, t=0.0, f=58, gap=0.26, g=1.0): return mix((thud((name, 'lub'), f, 0.26, 0.7), t, g), (thud((name, 'dub'), f * 0.9, 0.20, 0.7), t + gap, g * 0.62))
 @sound('rift_hum', 2, SMALL)
 def _(n, i): d = 4.4; return mix((wind(n, d, 260, 0.5, 0.35, 0.9, 0.12) * swell(d, 0.9, 1.2), 0, 0.5), *[(heart((n, k)), 0.3 + 0.98 * k, 0.55) for k in range(4)], (inside(choir(hz('D3') * (1 - 0.02 * i), 3.2, 'o', 4, 1.0, 1.4, 0.12, n).mean(axis=0), 'far', 0.6), 0.4, 0.28), d=d)
