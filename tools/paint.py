@@ -9,7 +9,8 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex8 '                                          # creatures, lit (skin.py; as one body in space: form.py)
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
-          'tex14').split()                                 # what one wears, in forms of its own
+          'tex14 '                                         # what one wears, in forms of its own
+          'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs').split()      # the chapter of the hotel
 
 if __name__ == '__main__':
     t = time.time()
