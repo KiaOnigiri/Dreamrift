@@ -99,7 +99,7 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
                     at++;
                 }
                 if (at < said.length()) {
-                    float along = (at - (said.length() - 1) / 2.0F) * 0.50F, up = 1.0F + MathHelper.sin(t * 0.09F + at * 0.8F) * 0.035F;
+                    float along = (at - (said.length() - 1) / 2.0F) * 0.57F, up = 1.0F + MathHelper.sin(t * 0.09F + at * 0.8F) * 0.035F;
                     float shake = threat ? MathHelper.sin(t * 1.9F + at * 2.0F) * 0.012F : 0.0F;
                     x = MathHelper.lerp(formed, sx, rx * along + shake);
                     y = MathHelper.lerp(formed, sy, up);
@@ -126,14 +126,14 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F * swim + MathHelper.sin(t * 0.22F + p) * 9.0F * (0.35F + 0.65F * swim)));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 0.11F + p) * 6.0F));
             matrices.scale(big / 24.0F, big / 24.0F, big / 24.0F);
-            fish(matrices, v, SHAPES.getOrDefault(c, SHAPES.get('?')), (int)(p * 10.0F) & 3, t, p, lit, threat && i < written ? formed : 0.0F);
+            fish(matrices, v, SHAPES.getOrDefault(c, SHAPES.get('?')), (int)(p * 10.0F) & 3, t, p, lit, threat && i < written ? formed : 0.0F, i < written ? formed : 0.0F);
             matrices.pop();
         }
         super.render(school, yaw, delta, matrices, to, light);
     }
 
     /** One of them, ten by ten and two thick, its middle in the middle. */
-    private static void fish(MatrixStack matrices, VertexConsumer v, int[] shape, int kind, float t, float p, int light, float angry) {
+    private static void fish(MatrixStack matrices, VertexConsumer v, int[] shape, int kind, float t, float p, int light, float angry, float read) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
         float u0 = kind * 16.0F, r = 1.0F, g = 1.0F - angry * 0.45F, b = 1.0F - angry * 0.5F;
@@ -173,12 +173,12 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
             face(v, m, n, x0, y1, 1.12F, x0, y1 - 2, 1.12F, x0 + 2, y1 - 2, 1.12F, x0 + 2, y1, 1.12F, e0, 12, e1, 14, 0, 0, 1, 1, 1, 1, 0xF000F0);
             face(v, m, n, x0 + 2, y1, -1.12F, x0 + 2, y1 - 2, -1.12F, x0, y1 - 2, -1.12F, x0, y1, -1.12F, e0, 12, e1, 14, 0, 0, -1, 1, 1, 1, 0xF000F0);
         }
-        float ty = 5 - Math.max(0, tail) * 2 - 1, beat = MathHelper.sin(t * 0.45F + p) * 0.75F, tx = MathHelper.cos(beat) * 6.0F, tz = MathHelper.sin(beat) * 6.0F;
-        // the tail beats at the back, where the letter begins
-        face(v, m, n, -5 - tx, ty + 4, tz, -5 - tx, ty - 4, tz, -5, ty - 4, 0, -5, ty + 4, 0, u0, 16, u0 + 6, 24, 0, 0, 1, r, g, b, light);
-        float fin = MathHelper.sin(t * 0.3F + p * 2.0F) * 1.2F;
-        face(v, m, n, -2, 8, fin, -2, 5, 0, 2, 5, 0, 2, 8, fin, u0 + 7, 16, u0 + 11, 19, 0, 0, 1, r, g, b, light);
-        face(v, m, n, -1, -5, 0, -1, -8, -fin, 2, -8, -fin, 2, -5, 0, u0 + 7, 20, u0 + 10, 23, 0, 0, 1, r, g, b, light);
+        // the tail beats at the back, where the letter begins; in a word it is drawn in, and so are the fins, or no one could read it
+        float ty = 5 - Math.max(0, tail) * 2 - 1, long_ = 6.0F - 4.4F * read, high = 4.0F - 1.8F * read, beat = MathHelper.sin(t * 0.45F + p) * 0.75F, tx = MathHelper.cos(beat) * long_, tz = MathHelper.sin(beat) * long_;
+        face(v, m, n, -5 - tx, ty + high, tz, -5 - tx, ty - high, tz, -5, ty - high, 0, -5, ty + high, 0, u0, 16, u0 + 6, 24, 0, 0, 1, r, g, b, light);
+        float fin = MathHelper.sin(t * 0.3F + p * 2.0F) * 1.2F, up = 3.0F - 1.9F * read;
+        face(v, m, n, -2, 5 + up, fin, -2, 5, 0, 2, 5, 0, 2, 5 + up, fin, u0 + 7, 16, u0 + 11, 19, 0, 0, 1, r, g, b, light);
+        face(v, m, n, -1, -5, 0, -1, -5 - up, -fin, 2, -5 - up, -fin, 2, -5, 0, u0 + 7, 20, u0 + 10, 23, 0, 0, 1, r, g, b, light);
     }
 
     private static void face(VertexConsumer v, Matrix4f m, Matrix3f n, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float u0, float v0, float u1, float v1, float nx, float ny,

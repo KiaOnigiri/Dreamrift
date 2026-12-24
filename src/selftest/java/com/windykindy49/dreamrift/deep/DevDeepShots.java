@@ -282,6 +282,130 @@ public final class DevDeepShots {
                 }
             });
             case "mouse" -> say("no mouse");
+            // home: a cottage in the waking world, and one has lived in it (before the ocean is laid)
+            case "home" -> server(client, (s, p) -> {
+                ServerWorld w = s.getOverworld();
+                BlockPos at = w.getTopPosition(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, new BlockPos(40, 0, 40)).up();
+                net.minecraft.block.BlockState plank = net.minecraft.block.Blocks.OAK_PLANKS.getDefaultState(), log = net.minecraft.block.Blocks.OAK_LOG.getDefaultState(), air = net.minecraft.block.Blocks.AIR.getDefaultState();
+                for (BlockPos b : BlockPos.iterate(at.add(-7, -1, -7), at.add(7, 7, 7))) {
+                    int dx = b.getX() - at.getX(), dy = b.getY() - at.getY(), dz = b.getZ() - at.getZ();
+                    boolean in = Math.abs(dx) <= 4 && Math.abs(dz) <= 3, wall = in && (Math.abs(dx) == 4 || Math.abs(dz) == 3), corner = Math.abs(dx) == 4 && Math.abs(dz) == 3;
+                    w.setBlockState(b, dy == -1 ? in ? plank : net.minecraft.block.Blocks.GRASS_BLOCK.getDefaultState() : dy < 3 && corner ? log : dy < 3 && wall ? dy == 1 && (dx == 0 || dz == 0) ? net.minecraft.block.Blocks.GLASS.getDefaultState() : plank
+                        : dy >= 3 && dy < 7 && Math.abs(dx) <= 5 && Math.abs(dz) == 6 - dy + 1 ? net.minecraft.block.Blocks.SPRUCE_PLANKS.getDefaultState() : dy >= 3 && dy < 6 && Math.abs(dx) == 4 && Math.abs(dz) < 6 - dy + 1 ? plank : air, 2);
+                }
+                w.setBlockState(at.add(0, 0, 3), air, 2);
+                w.setBlockState(at.add(0, 1, 3), air, 2);
+                w.setBlockState(at.add(-3, 0, -2), net.minecraft.block.Blocks.CRAFTING_TABLE.getDefaultState(), 2);
+                w.setBlockState(at.add(-3, 0, -1), net.minecraft.block.Blocks.BOOKSHELF.getDefaultState(), 2);
+                w.setBlockState(at.add(-3, 1, -1), net.minecraft.block.Blocks.BOOKSHELF.getDefaultState(), 2);
+                w.setBlockState(at.add(3, 0, -2), net.minecraft.block.Blocks.RED_BED.getDefaultState().with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD).with(net.minecraft.block.BedBlock.FACING, net.minecraft.util.math.Direction.NORTH), 18);
+                w.setBlockState(at.add(3, 0, -1), net.minecraft.block.Blocks.RED_BED.getDefaultState().with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT).with(net.minecraft.block.BedBlock.FACING, net.minecraft.util.math.Direction.NORTH), 18);
+                w.setBlockState(at.add(0, 2, 0), net.minecraft.block.Blocks.LANTERN.getDefaultState(), 2);
+                w.setBlockState(at.add(-3, 0, 1), net.minecraft.block.Blocks.HAY_BLOCK.getDefaultState(), 2);
+                w.setBlockState(at.add(2, 0, 5), net.minecraft.block.Blocks.POPPY.getDefaultState(), 2);
+                w.setBlockState(at.add(-2, 0, 5), net.minecraft.block.Blocks.DANDELION.getDefaultState(), 2);
+                w.setBlockState(at.add(5, 0, 1), net.minecraft.block.Blocks.OAK_FENCE.getDefaultState(), 2);
+                w.setBlockState(at.add(5, 1, 1), net.minecraft.block.Blocks.TORCH.getDefaultState(), 2);
+                p.teleport(w, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+                p.setOnGround(true);
+                for (int i = 0; i < 80; i++) {
+                    p.setOnGround(true);
+                    com.windykindy49.dreamrift.core.Visits.mark(p, DreamerState.of(p), 0L);
+                }
+                say("lived in: " + com.windykindy49.dreamrift.core.Visits.top(DreamerState.of(p), 3).stream().map(v -> v.x + " " + v.z + " " + (v.snapshot != null)).toList());
+            });
+            // place: where the places of one's own stand in the Street
+            case "places" -> server(client, (s, p) -> ocean(p).pieces().stream().filter(x -> x.name().equals("place") || x.name().equals("wreck") || x.name().equals("find")).forEach(x -> say("piece " + x.name() + " " + x.x0() + ".." + x.x1() + ", " + x.z0() + ".." + x.z1())));
+            case "gui" -> {
+                client.options.getGuiScale().setValue(Integer.parseInt(a[1]));
+                client.onResolutionChanged();
+            }
+            case "inv" -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
+            // things <page>: all that the chapter has, as it lies in a chest
+            case "things" -> server(client, (s, p) -> {
+                net.minecraft.inventory.SimpleInventory chest = new net.minecraft.inventory.SimpleInventory(54);
+                int skip = Integer.parseInt(a[1]) * 54, n = 0;
+                for (net.minecraft.item.Item item : Registries.ITEM) {
+                    if (Registries.ITEM.getId(item).getPath().startsWith("deep_") && Registries.ITEM.getId(item).getNamespace().equals("dreamrift") && n++ >= skip && n - skip <= 54) {
+                        chest.setStack(n - skip - 1, item == DeepThings.PHOTO ? photo(new ItemStack(item), 1) : new ItemStack(item));
+                    }
+                }
+                p.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, pockets, player) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pockets, chest), net.minecraft.text.Text.literal("Deep Sleep")));
+            });
+            case "wear" -> server(client, (s, p) -> {
+                boolean on = a[1].equals("1");
+                p.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, on ? new ItemStack(DeepThings.SUIT_HELMET) : ItemStack.EMPTY);
+                p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, on ? new ItemStack(DeepThings.SUIT_JACKET) : ItemStack.EMPTY);
+                p.equipStack(net.minecraft.entity.EquipmentSlot.LEGS, on ? new ItemStack(DeepThings.SUIT_TROUSERS) : ItemStack.EMPTY);
+                p.equipStack(net.minecraft.entity.EquipmentSlot.FEET, on ? new ItemStack(DeepThings.SUIT_BOOTS) : ItemStack.EMPTY);
+            });
+            case "openhand" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.net.DeepNet.open(p, Integer.parseInt(a[1]), Hand.MAIN_HAND));
+            case "named" -> server(client, (s, p) -> DeepItems.Tag.write(p, Hand.MAIN_HAND, whole.substring(6)));
+            // book <chapter> <spread>
+            case "book" -> server(client, (s, p) -> {
+                for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+                    DreamerState.of(p).known.add("entry." + entry);
+                }
+                com.windykindy49.dreamrift.core.Sonnik.open(p);
+            });
+            case "page" -> {
+                if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                    if (a[1].startsWith("#")) {
+                        b.showSection(a[1].substring(1));
+                    } else {
+                        b.show(a[1], Integer.parseInt(a[2]));
+                    }
+                }
+            }
+            // mob <type> dx y dz yaw [ai]: told from the chain
+            case "mob" -> server(client, (s, p) -> {
+                Entity e = Registries.ENTITY_TYPE.get(new Identifier(a[1].contains(":") ? a[1] : "dreamrift:deep_" + a[1])).create(p.getWorld());
+                e.refreshPositionAndAngles(ocean(p).x() + Double.parseDouble(a[2]), Double.parseDouble(a[3]), ocean(p).z() + Double.parseDouble(a[4]), Float.parseFloat(a[5]), 0.0F);
+                e.setHeadYaw(Float.parseFloat(a[5]));
+                e.setBodyYaw(Float.parseFloat(a[5]));
+                if (e instanceof net.minecraft.entity.mob.MobEntity m && a.length < 7) {
+                    m.setAiDisabled(true);
+                }
+                p.getWorld().spawnEntity(e);
+            });
+            case "gone" -> server(client, (s, p) -> p.getWorld().getOtherEntities(p, new Box(p.getPos(), p.getPos()).expand(120.0), e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath().equals("deep_" + a[1])).forEach(Entity::discard));
+            // face <type> <how far> [from the side, in degrees] [higher by] [turned to look aside by]
+            case "face" -> server(client, (s, p) -> {
+                List<Entity> all = new java.util.ArrayList<>(p.getWorld().getOtherEntities(p, new Box(p.getPos(), p.getPos()).expand(200.0), e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath().equals("deep_" + a[1])));
+                all.sort((x, y) -> Double.compare(x.squaredDistanceTo(p), y.squaredDistanceTo(p)));
+                if (all.isEmpty()) {
+                    say("nobody of that kind: " + a[1]);
+                    return;
+                }
+                Entity e = all.get(0);
+                double far = Double.parseDouble(a[2]), side = a.length > 3 ? Double.parseDouble(a[3]) : 0.0, up = a.length > 4 ? Double.parseDouble(a[4]) : 0.0, r = Math.toRadians(e.getHeadYaw() + side);
+                double x = e.getX() - Math.sin(r) * far, z = e.getZ() + Math.cos(r) * far, y = e.getEyeY() + up;
+                float yaw = (float)(e.getHeadYaw() + side + 180.0), pitch = (float)Math.toDegrees(Math.atan2(up, far));
+                p.stopRiding();
+                p.getAbilities().flying = true;
+                p.sendAbilitiesUpdate();
+                p.teleport((ServerWorld)p.getWorld(), x, y - 1.62, z, yaw, pitch);
+            });
+            case "dome" -> server(client, (s, p) -> {
+                Domes.finish();
+                BlockPos at = BlockPos.ofFloored(ocean(p).x() + Double.parseDouble(a[1]), Double.parseDouble(a[2]), ocean(p).z() + Double.parseDouble(a[3]));
+                say("a dome: " + Domes.raise(p, at));
+                Domes.finish();
+            });
+            case "lead" -> server(client, (s, p) -> {
+                net.minecraft.util.hit.HitResult hit = p.raycast(12.0, 1.0F, false);
+                say("a passage: " + (hit instanceof net.minecraft.util.hit.BlockHitResult b ? Domes.lead(p, b.getBlockPos()) : "nothing there"));
+            });
+            // ground <layer> <dx> <dz> <up> <yaw> <pitch>: to stand over the ground of a layer
+            case "ground" -> server(client, (s, p) -> {
+                int[] g = DeepField.nearGround(ocean(p).seed, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+                p.stopRiding();
+                p.getAbilities().flying = p.getAbilities().allowFlying;
+                p.sendAbilitiesUpdate();
+                p.teleport(Deep.world(s), ocean(p).x() + g[0] + 0.5, g[2] + 1 + Double.parseDouble(a[4]), ocean(p).z() + g[1] + 0.5, Float.parseFloat(a[5]), Float.parseFloat(a[6]));
+                Memory.sync(p);
+                say("the ground there is at " + java.util.Arrays.toString(g));
+            });
             case "cmd" -> server(client, (s, p) -> {
                 String c = whole.substring(4).replace("~X", String.valueOf(ocean(p).x())).replace("~Z", String.valueOf(ocean(p).z()));
                 s.getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(4), c);

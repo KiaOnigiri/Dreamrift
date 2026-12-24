@@ -116,7 +116,7 @@ def tailor_fish():
     cloth = Stuff(('141c34', '22304e', '35496c', '4d668a', '6d88a8', '96aec6'), n=11, round=0.25, contrast=0.6, grain=(3.0, 0.05), rise=0.0, shade=0.22, lift=0.04)
     steel = Stuff(('2c3646', '4c5a6c', '7a8a9a', 'abb9c4', 'd9e2e8', 'ffffff'), n=11, round=0.3, contrast=0.9, grain=None, rise=0.0, shade=0.18, lift=0.10)
     f.lay(['head$', 'mid', 'back', 'tail'], cloth)
-    f.lay('blade', steel); f.lay('bow', Stuff(('3a0f1a', '661c28', '98323a', 'c85650', 'ee8a74', 'ffc4a4'), n=10, round=0.5, contrast=0.9, grain=None, rise=0.0, shade=0.2))
+    f.lay(['blade', 'tip'], steel); f.lay('bow', Stuff(('3a0f1a', '661c28', '98323a', 'c85650', 'ee8a74', 'ffc4a4'), n=10, round=0.5, contrast=0.9, grain=None, rise=0.0, shade=0.2))
     f.lay('screw', BRASS); f.lay('eye', Stuff(('8c7a5e', 'c0ac8a', 'e8d8b8', 'fff8e6'), n=7, round=0.6, contrast=0.8, grain=None, rise=0.0, shade=0.0, lift=0.10))
     f.paint()
     seam, thread, stripe = rgb('0e1426'), rgb('f0e4c4'), rgb('b8455a')
@@ -147,17 +147,14 @@ def tailor_fish():
 
     def blades(t):
         # an edge ground bright, a groove along it, dark toward the bow
-        if t.part.startswith('blade'):
-            if t.face in ('top', 'bottom'):
-                along = t.fy if t.face == 'bottom' else t.fh - 1 - t.fy
-                along = t.fh - 1 - (t.fy if t.face == 'top' else t.fh - 1 - t.fy)
-                tip = t.z < -13.5
-                if tip and t.fx == 0:
-                    return 'clear'
-                return 0.12 if t.fx == 1 else -0.08
-            if t.face == 'front':
-                return 0.1
-    f.over(blades, ['blade'])
+        inner = t.fw - 1
+        if t.face in ('top', 'bottom'):
+            if t.part.startswith('tip'):
+                return 0.16
+            return 0.14 if t.fx == inner else -0.06 if t.fx == 0 else None
+        if t.part.startswith('tip') and t.face == 'front':
+            return 0.2
+    f.over(blades, ['blade', 'tip'])
 
     def bows(t):
         # an oval of red enamel, open in its middle
@@ -242,7 +239,7 @@ def _canvas(f, folds=()):
             return None
         # seams sewn double down the sides, creases where a limb bends
         if t.fx == 0 and t.face in ('left', 'right'):
-            return -0.14 if t.fy % 2 else 0.05
+            return -0.05 if t.fy % 2 else 0.03
         if t.fy % 5 == 3 and 0 < t.fx < t.fw - 1 and _hash(t.fx // 2, t.fy, 5) > 0.35:
             return -0.10
         if t.fy % 5 == 4 and _hash(t.fx // 2, t.fy - 1, 5) > 0.35:

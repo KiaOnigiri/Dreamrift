@@ -220,7 +220,11 @@ public final class PaperScreens {
                         context.drawTexture(SHEET, c % 2 == 0 ? ax - 6 : ax + w - 4, c < 2 ? ay - 6 : ay + h - 4, 0, 300.0F + c % 2 * 10.0F, c / 2 * 10.0F, 10, 10, 512, 256);
                     }
                     int line = ay + h + 9;
-                    for (Text t : about(photo)) {
+                    List<Text> says = new java.util.ArrayList<>(about(photo));
+                    if (!says.isEmpty() && photo.hasNbt() && photo.getNbt().contains("By")) {
+                        says.set(0, Text.translatable("item.dreamrift.deep_photo.by.short", photo.getNbt().getString("By"), photo.getNbt().getInt("Day")));
+                    }
+                    for (Text t : says) {
                         for (OrderedText part : this.textRenderer.wrapLines(Text.literal(t.getString()), PAGE - 8)) {
                             if (line < y + HIGH - 14) {
                                 context.drawText(this.textRenderer, part, px + (PAGE - this.textRenderer.getWidth(part)) / 2, line, 0x4A3A2C, false);

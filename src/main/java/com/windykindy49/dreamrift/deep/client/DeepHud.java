@@ -149,14 +149,19 @@ public final class DeepHud {
             deep = Forgetting.blur(deep, 0.0F, numbers, 3);
             context.drawTextWithShadow(client.textRenderer, deep, x - 16 - client.textRenderer.getWidth(deep), top + Math.round(long_ * at) - 3, (int)(a * (1.0F - numbers) * 255.0F) << 24 | 0xF2E6C0);
         }
-        // for the first while one is told what does what
-        if (rode < 260 && bell.at(0) == client.player) {
+        // for the first while one is told what does what; not over a board or a pocket that is open
+        if (rode < 260 && bell.at(0) == client.player && client.currentScreen == null) {
             float s = MathHelper.clamp(rode / 20.0F, 0.0F, 1.0F) * MathHelper.clamp((260 - rode) / 30.0F, 0.0F, 1.0F);
             int c = (int)(s * 255.0F);
             if (c > 8) {
                 Text text = Text.translatable("hud.dreamrift.deep_bell", client.options.forwardKey.getBoundKeyLocalizedText(), client.options.backKey.getBoundKeyLocalizedText(), client.options.jumpKey.getBoundKeyLocalizedText(),
                     client.options.inventoryKey.getBoundKeyLocalizedText());
-                context.drawCenteredTextWithShadow(client.textRenderer, text, w / 2, h - 74, c << 24 | 0xF2E6C0);
+                java.util.List<net.minecraft.text.OrderedText> lines = client.textRenderer.wrapLines(text, Math.min(220, w - 80));
+                int y0 = h - 64 - lines.size() * 10;
+                for (net.minecraft.text.OrderedText line : lines) {
+                    context.drawTextWithShadow(client.textRenderer, line, (w - client.textRenderer.getWidth(line)) / 2, y0, c << 24 | 0xF2E6C0);
+                    y0 += 10;
+                }
             }
         }
     }

@@ -17,7 +17,7 @@ for _k, _en, _ru in [
         ('umbrella', 'Lost Umbrella', 'Потерянный зонт'), ('her_umbrella', "The Ferrywoman's Umbrella", 'Зонт Паромщицы'), ('letter', 'Unsent Letter', 'Неотправленное письмо'), ('toy', 'Tin Fish', 'Жестяная рыбка'),
         ('scrap', 'Brass Scrap', 'Латунный лом'), ('brass', 'Brass Ingot', 'Латунный слиток'), ('lamp_jelly_spawn_egg', 'Lamplighter Spawn Egg', 'Яйцо призыва светильницы'), ('letters_spawn_egg', 'Letter Fish Spawn Egg', 'Яйцо призыва рыб-букв'),
         ('diver_spawn_egg', 'Nameless Diver Spawn Egg', 'Яйцо призыва водолаза без имени'), ('tailor_fish_spawn_egg', 'Scissorfish Spawn Egg', 'Яйцо призыва рыбы-закройщика'),
-        ('photo.by', 'Taken by %s, day %s', 'Снято: %s, день %s'), ('photo.on', 'In the picture: %s', 'На снимке: %s'), ('photo.keeps', 'Keeps: %s', 'Хранит: %s'), ('photo.faded', '%s%% faded', 'Выцвел на %s%%'),
+        ('photo.by', 'Taken by %s, day %s', 'Снято: %s, день %s'), ('photo.by.short', '%s, day %s', '%s, день %s'), ('photo.on', 'In the picture: %s', 'На снимке: %s'), ('photo.keeps', 'Keeps: %s', 'Хранит: %s'), ('photo.faded', '%s%% faded', 'Выцвел на %s%%'),
         ('photo.white', 'Faded to white', 'Выцвел добела'), ('photo.where.waking', 'In the waking world', 'Наяву'), ('photo.where.dream', 'In a dream', 'Во сне'), ('photo.where.plane', 'On the plane of dreams', 'На плане снов'),
         ('photo.where.pier', "On the ferrywoman's pier", 'На причале Паромщицы'), ('photo.where.layer0', 'In the Twilight', 'В Сумерках'), ('photo.where.layer1', 'On the Street that is on no map', 'На улице, которой нет на карте'),
         ('photo.where.layer2', "In the Whales' Graveyard", 'На Кладбище китов'), ('album.count', '%s of %s photographs', 'Снимков: %s из %s')]:
@@ -34,10 +34,10 @@ for _i, (_en, _ru) in enumerate([('names', 'имена'), ('numbers', 'числ�
 
 # ---- what is said
 for _k, _en, _ru in [
-        ('gone', 'The water took the last of it. Up became down, and you woke. What you had gathered lies in a bundle on the bottom where you let go of it. It will lie there for three nights.',
-         'Вода взяла последнее. Верх стал низом, и ты проснулся. Собранное лежит узлом на дне, там, где ты его выпустил. Пролежит три ночи.'),
+        ('gone', 'The water took the last of it. Up became down, and the dream was over. What you had gathered lies in a bundle on the bottom where you let go of it. It will lie there for three nights.',
+         'Вода взяла последнее. Верх стал низом, и сон кончился. Собранное лежит узлом на дне, там, где его унесло. Пролежит три ночи.'),
         ('gone.way', 'The water took the last of it. But your own bed was in a photograph, and you remembered the way. Everything is with you.',
-         'Вода взяла последнее. Но на снимке была твоя кровать, и ты вспомнил дорогу. Всё собранное при тебе.'),
+         'Вода взяла последнее. Но на снимке была твоя кровать, и дорога вспомнилась. Всё собранное при тебе.'),
         ('way.used', 'The way comes to mind once in a dream, and it already has', 'Дорога вспоминается раз за сон, и в этом сне уже вспомнилась'), ('way.none', 'There is no way out to recall here', 'Отсюда дорогу не вспомнить'),
         ('no_waking', 'Out in the water you do not remember how one wakes. Reach air: the bell, a dome, a house', 'В воде не вспомнить, как просыпаются. Доберись до воздуха: колокол, купол, дом'),
         ('gift.0', 'The gift of the Twilight: in water and in the dark you see twice as far. And ten hundredths more memory.', 'Дар Сумерек: в воде и в темноте ты видишь вдвое дальше. И памяти стало на десятую больше.'),
@@ -63,8 +63,8 @@ t(f'hud.{M}.deep_bell', '%s and %s: where you look and back. Hold %s: up. %s: th
 # ---- screens
 for _k, _en, _ru in [
         ('deep_bell', 'The board of the bell', 'Доска колокола'), ('deep_bell.keeps', 'Will not be forgotten: %s', 'Не забудется: %s'), ('deep_bell.nothing', 'Set photographs here: what is on them the water will not take', 'Поставь сюда снимки: что на них, того вода не возьмёт'),
-        ('deep_bell.from', '%s m', '%s м'), ('deep_bell.none', 'no buoy', 'нет буя'), ('deep_bell.from.tip', 'Begin from the buoy of layer %s', 'Начать от буя %s-го слоя'), ('deep_bell.none.tip', 'There is no buoy in layer %s yet', 'В %s-м слое ещё нет буя'),
-        ('deep_ferry', "The ferrywoman's bench", 'Скамья Паромщицы'), ('deep_ferry.parts', 'To rivet to the bell', 'Приклепать к колоколу'), ('deep_ferry.deals', 'To trade', 'Обменять'), ('deep_ferry.there', 'on the bell', 'на колоколе'),
+        ('deep_bell.from', '%s m', '%s м'), ('deep_bell.none', 'none', 'нет'), ('deep_bell.from.tip', 'Begin from the buoy of layer %s', 'Начать от буя %s-го слоя'), ('deep_bell.none.tip', 'There is no buoy in layer %s yet', 'В %s-м слое ещё нет буя'),
+        ('deep_ferry', "The ferrywoman's bench", 'Скамья Паромщицы'), ('deep_ferry.parts', 'To rivet on', 'Приклепать'), ('deep_ferry.deals', 'To trade', 'Обменять'), ('deep_ferry.there', 'on the bell', 'на колоколе'),
         ('deep_ferry.later', 'not yet', 'ещё рано'), ('deep_ferry.cost', '%s: %s of %s', '%s: %s из %s'), ('deep_ferry.after.0', 'First bring her the umbrella she lost in the Twilight', 'Сначала верни ей зонт, потерянный в Сумерках'),
         ('deep_ferry.after.1', 'First give a name back to a diver on the Street', 'Сначала верни имя водолазу на Улице'), ('deep_ferry.after_hull', 'First the hull', 'Сначала корпус'), ('deep_album.take', 'Take out', 'Вынуть'),
         ('deep_album.empty', 'Nothing here yet. Lay photographs in with the right button, as into a bundle', 'Здесь пока пусто. Вкладывай снимки правой кнопкой, как в мешок'), ('deep_tag', 'Whose name?', 'Чьё имя?')]:
@@ -88,10 +88,18 @@ for _i, (_en, _ru) in enumerate([('GIVE IT', 'ОТДАЙ'), ('WHOSE', 'ЧЬЁ Э
 for _k, _en, _ru in [('street', 'No Map St.', 'Ул. Нигде'), ('tram', 'TRAM 13', 'ТРАМВАЙ 13'), ('tram2', 'to the end', 'до конца'), ('station', 'STATION', 'ВОКЗАЛ'), ('station2', 'all are seen off', 'всех проводили'), ('tickets', 'Tickets', 'Билеты'),
                      ('tickets2', 'one way only', 'только туда')]:
     t(f'sign.{M}.deep.{_k}', _en, _ru)
+t(f'sign.{M}.deep.number', '\u2116 %s', '\u2116 %s'); t(f'sign.{M}.deep.papers', 'Papers', 'Газеты'); t(f'sign.{M}.deep.papers2', "yesterday's", 'вчерашние')
+# the board of the station, and the notices on the pillars: what is read there is something else each time one looks again (client/Shifting.java)
+for _i, (_en, _ru, _ten, _tru) in enumerate([('Childhood', 'Детство', 'left', 'ушёл'), ('The sea', 'К морю', 'not today', 'не сегодня'), ("Grandma's", 'К бабушке', 'waits', 'ждёт'), ('Home', 'Домой', 'yesterday', 'вчера'),
+                                             ('Nowhere', 'Никуда', 'boarding', 'посадка'), ('The old yard', 'Старый двор', 'cancelled', 'отменён'), ('Winter', 'Зима', 'late', 'опоздал'), ('Sunday', 'Воскресенье', 'in a minute', 'через минуту'),
+                                             ('Further', 'Дальше', 'track 0', 'путь 0')]):
+    t(f'sign.{M}.deep.board.{_i}', _en, _ru); t(f'sign.{M}.deep.leaves.{_i}', _ten, _tru)
+for _i, (_en, _ru) in enumerate([('Lost: a name', 'Пропало имя'), ('Grey cat found', 'Найден кот'), ('Room to let', 'Сдам комнату'), ('Concert: ended', 'Концерт: вчера'), ('Come home', 'Вернись домой'), ('Do not wake', 'Не будить'), ('Silence for sale', 'Продам тишину')]):
+    t(f'sign.{M}.deep.notice.{_i}', _en, _ru)
 
 # ---- the ferrywoman
 _FERRY = {
-    'meet': [("So. Here you are. Sit down, only don't knock your boots about: they sleep down there.", 'А, пришёл. Садись, только сапогами не стучи: внизу спят.'),
+    'meet': [("So. Here you are. Sit down, only don't knock your boots about: they sleep down there.", 'А, вот и ты. Садись, только сапогами не стучи: внизу спят.'),
              ("Everything forgotten is here. Names, umbrellas, other people's streets. It ran down from above, and there's a sea of it.", 'Тут всё, что забыли. Имена, зонты, чужие улицы. Текло сверху, текло, вот и натекло.'),
              ("You can breathe in it. Remembering is harder. Names go first, then numbers, colours, faces, and last of all you.", 'Дышать там можно. Помнить трудно. Сперва уйдут имена, потом числа, цвета, лица, а под конец ты сам.'),
              ("Here, take the camera. What's in a photograph the water won't take, until it fades. Three go on the shelf of the bell.", 'На вот фотоаппарат. Что на снимке, того вода не возьмёт, пока он не выцвел. Три снимка на полку в колоколе.'),

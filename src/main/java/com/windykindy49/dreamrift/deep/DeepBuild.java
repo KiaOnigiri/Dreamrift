@@ -579,6 +579,12 @@ public final class DeepBuild {
                         lamppost(p, x, g, mid - 4);
                     }
                 }
+                for (int side = -1; side <= 1; side += 2) {
+                    int x = a + 6 + (side > 0 ? 3 : 0);
+                    if (Math.abs(x) > 26 && Math.abs(x) < 112) {
+                        trifle(p, x, g, DeepField.street(x), side, DeepField.hash(seed + 117, x, side) >>> 9);
+                    }
+                }
             }));
         }
         // houses on both sides, shoulder to shoulder, each a little unlike the next; the third or fourth on a side is a place of the dreamer's own
@@ -676,7 +682,7 @@ public final class DeepBuild {
         door(p, x0 + doorAt, g + 1, front, out, m[7]);
         p.set(x0 + doorAt, g, front - s, slab(Blocks.POLISHED_DEEPSLATE_SLAB, true));
         p.set(x0 + doorAt, g + 3, front - s, DeepThings.LAMP.getDefaultState().with(DeepBlocks.Lamp.SMALL, true));
-        p.sign(x0 + doorAt + 1, g + 2, front - s, out, Text.translatable("sign.dreamrift.deep.street"), Text.literal("№ " + number));
+        p.sign(x0 + doorAt + 1, g + 2, front - s, out, Text.translatable("sign.dreamrift.deep.street"), Text.translatable("sign.dreamrift.deep.number", number));
         for (int f = 0; f < floors; f++) {
             for (int u = 2; u < w - 2; u++) {
                 boolean here = f == 0 ? Math.abs(u - doorAt) >= 2 && (u - doorAt) % 3 != 1 : (u - 2) % 3 != 2;
@@ -739,6 +745,149 @@ public final class DeepBuild {
             }
             p.set(x0 + w - 2, y, front + s, Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, out));
             p.set(x0 + w / 2, y + 3, tz, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
+            upstairs(p, x0, y, front, s, w, d, h >>> f, out, m);
+        }
+        parlour(p, x0, g + 1, front, s, w, d, h, out, doorAt, m);
+    }
+
+    private static final Block[] POTS = {Blocks.POTTED_FERN, Blocks.POTTED_BLUE_ORCHID, Blocks.POTTED_AZALEA_BUSH, Blocks.POTTED_CORNFLOWER, Blocks.POTTED_WHITE_TULIP, Blocks.POTTED_BAMBOO, Blocks.POTTED_LILY_OF_THE_VALLEY, Blocks.POTTED_FLOWERING_AZALEA_BUSH};
+    private static final Block[] CLOTHS = {Blocks.RED_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.WHITE_WOOL};
+
+    private static BlockState pot(long h) {
+        return POTS[(int)Math.floorMod(h, (long)POTS.length)].getDefaultState();
+    }
+
+    /** Whose house it was one sees by what stands along the walls of the room with the table: a tailor's, a scribe's; in one somebody's birthday is not over yet. */
+    private static void parlour(Pen p, int x0, int y, int front, int s, int w, int d, long h, Direction out, int doorAt, Block[] m) {
+        int right = x0 + w - 2, left = x0 + 1, tx = x0 + w / 2, tz = front + s * (d / 2);
+        BlockState barrel = Blocks.BARREL.getDefaultState();
+        // a lamp on a stand in the corner the door does not open into, a mat before the door
+        int corner = doorAt == 2 ? right : left;
+        p.set(corner, y, front + s, Blocks.SPRUCE_FENCE);
+        p.set(corner, y + 1, front + s, Blocks.LANTERN);
+        p.set(x0 + doorAt, y, front + s, Blocks.GRAY_CARPET);
+        // a sideboard under the wall on the left
+        for (int v = 4; v <= 5; v++) {
+            p.set(left, y, front + s * v, barrel.with(Properties.FACING, Direction.EAST));
+        }
+        p.set(left, y + 1, front + s * 4, pot(h >>> 5));
+        p.set(left, y + 1, front + s * 5, (h >>> 51 & 1) == 0 ? Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 2).with(Properties.LIT, true) : DeepThings.SETTING.getDefaultState().with(DeepBlocks.Setting.KIND, 1));
+        // over the stove a shelf
+        p.set(x0 + 2, y + 2, front + s * (d - 2), Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING, out).with(TrapdoorBlock.HALF, BlockHalf.TOP));
+        p.set(x0 + 2, y + 3, front + s * (d - 2), pot(h >>> 11));
+        int a = front + s * 3, b = front + s * 4;
+        switch ((int)(h >>> 53 & 7)) {
+            case 0 -> {
+                p.set(right, y, a, Blocks.LOOM.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
+                p.set(right, y, b, CLOTHS[(int)(h >>> 56) & 3]);
+                p.set(right, y + 1, b, CARPETS[(int)(h >>> 58) & 3]);
+            }
+            case 1 -> {
+                p.set(right, y, a, Blocks.LECTERN.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
+                for (int up = 0; up < 3; up++) {
+                    p.set(right, y + up, b, Blocks.BOOKSHELF);
+                }
+            }
+            case 2 -> {
+                // the candle on the cake has been lit, and there are presents
+                p.set(tx, y + 1, tz, Blocks.CANDLE_CAKE.getDefaultState().with(Properties.LIT, true));
+                p.set(right, y, a, CLOTHS[(int)(h >>> 56) & 3]);
+                p.set(right, y + 1, a, Blocks.WHITE_CARPET);
+                p.set(right, y, b, CLOTHS[4]);
+                p.set(right, y + 1, b, Blocks.YELLOW_CARPET);
+            }
+            case 3 -> {
+                p.set(right, y, a, Blocks.JUKEBOX);
+                p.set(right, y + 1, a, pot(h >>> 17));
+                p.set(right, y, b, Blocks.NOTE_BLOCK);
+            }
+            case 4 -> {
+                p.set(right, y, a, Blocks.COMPOSTER.getDefaultState().with(Properties.LEVEL_8, 5));
+                p.set(right, y, b, slab(Blocks.SPRUCE_SLAB, true));
+                p.set(right, y + 1, b, pot(h >>> 19));
+                p.set(right, y + 1, a, Blocks.FLOWERING_AZALEA);
+            }
+            case 5 -> {
+                p.set(right, y, a, DeepThings.TALL_CLOCK.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
+                p.set(right, y, b, Blocks.SMITHING_TABLE);
+                p.set(right, y + 1, b, Blocks.CANDLE.getDefaultState().with(Properties.LIT, true));
+            }
+            case 6 -> {
+                p.set(right, y, a, barrel.with(Properties.FACING, Direction.UP));
+                p.set(right, y + 1, a, barrel.with(Properties.FACING, Direction.WEST));
+                p.set(right, y, b, Blocks.FLETCHING_TABLE);
+                p.set(right, y + 1, b, pot(h >>> 23));
+            }
+            default -> {
+                // two chairs that were always moved together, and a small table by them
+                p.set(right, y, a, stair(m[6], Direction.EAST, false));
+                p.set(right, y, b, slab(Blocks.DARK_OAK_SLAB, true));
+                p.set(right, y + 1, b, DeepThings.SETTING.getDefaultState());
+                p.set(right, y, b + s, stair(m[6], Direction.EAST, false));
+            }
+        }
+    }
+
+    /** A bedroom: a wardrobe, a rug, and by the window a desk with a candle still alight and something begun on it. */
+    private static void upstairs(Pen p, int x0, int y, int front, int s, int w, int d, long h, Direction out, Block[] m) {
+        int right = x0 + w - 2;
+        for (int v = 3; v <= 4; v++) {
+            for (int up = 0; up < 2; up++) {
+                p.set(right, y + up, front + s * v, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.WEST));
+            }
+        }
+        p.set(right, y + 2, front + s * 3, CLOTHS[(int)(h >>> 9) & 3]);
+        p.set(right, y + 2, front + s * 4, pot(h >>> 13));
+        Block one = CARPETS[(int)(h >>> 15 & 3)], two = CARPETS[((int)(h >>> 15 & 3) + 1 + (int)(h >>> 18 & 1)) % CARPETS.length];
+        for (int u = 2; u <= w - 4; u++) {
+            for (int v = d - 5; v <= d - 4; v++) {
+                p.set(x0 + u, y, front + s * v, u == 2 || u == w - 4 ? two : one);
+            }
+        }
+        int desk = x0 + w / 2;
+        p.set(desk, y, front + s, slab(m[5] == Blocks.OAK_PLANKS ? Blocks.OAK_SLAB : Blocks.SPRUCE_SLAB, true));
+        p.set(desk - 1, y, front + s, slab(m[5] == Blocks.OAK_PLANKS ? Blocks.OAK_SLAB : Blocks.SPRUCE_SLAB, true));
+        p.set(desk, y + 1, front + s, DeepThings.SETTING.getDefaultState().with(DeepBlocks.Setting.KIND, 1));
+        p.set(desk - 1, y + 1, front + s, (h >>> 21 & 1) == 0 ? Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 1 + (int)(h >>> 22 & 1)).with(Properties.LIT, true) : pot(h >>> 24));
+        p.set(desk, y, front + s * 2, stair(m[6], out.getOpposite(), false));
+    }
+
+    /** What stands on the pavement: a bench, a tub with something in flower, crates, a pillar with notices, a pump. */
+    private static void trifle(Pen p, int x, int g, int mid, int side, long h) {
+        int z = mid + side * 5;
+        Direction wall = side > 0 ? Direction.SOUTH : Direction.NORTH;
+        switch ((int)Math.floorMod(h, 6L)) {
+            case 0 -> {
+                for (int i = 0; i < 3; i++) {
+                    p.set(x + i, g + 1, z, stair(Blocks.DARK_OAK_STAIRS, wall, false));
+                }
+            }
+            case 1 -> {
+                p.set(x, g + 1, z, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
+                p.set(x, g + 2, z, (h >>> 7 & 1) == 0 ? Blocks.FLOWERING_AZALEA : Blocks.AZALEA);
+                p.set(x + 1, g + 1, z, pot(h >>> 9));
+            }
+            case 2 -> {
+                p.set(x, g + 1, z, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
+                p.set(x + 1, g + 1, z, Blocks.BARREL.getDefaultState().with(Properties.FACING, wall.getOpposite()));
+                p.set(x, g + 2, z, DeepThings.LAMP);
+            }
+            case 3 -> {
+                p.set(x, g + 1, z, Blocks.POLISHED_DEEPSLATE);
+                p.set(x, g + 2, z, Blocks.WHITE_TERRACOTTA);
+                p.set(x, g + 3, z, Blocks.WHITE_TERRACOTTA);
+                p.set(x, g + 4, z, slab(Blocks.CUT_COPPER_SLAB, false));
+                p.sign(x, g + 3, z - side, wall.getOpposite(), Text.translatable("sign.dreamrift.deep.notice." + (h >>> 5 & 0xFFFF) % 7));
+                p.sign(x, g + 2, z - side, wall.getOpposite(), Text.translatable("sign.dreamrift.deep.notice." + (h >>> 11 & 0xFFFF) % 7));
+            }
+            case 4 -> {
+                p.set(x, g + 1, z, DeepThings.PIPE);
+                p.set(x, g + 2, z, DeepThings.PIPE);
+                p.set(x, g + 3, z, Blocks.LIGHTNING_ROD);
+                p.set(x, g + 1, z - side, Blocks.CAULDRON);
+            }
+            default -> {
+            }
         }
     }
 
@@ -837,6 +986,42 @@ public final class DeepBuild {
         }
         p.chest(x0 + 12, g + 1, z - 2, Direction.WEST, "deep_station", seed + 7);
         p.chest(x0 + 12, g + 1, z + 2, Direction.WEST, "deep_house", seed + 8);
+        // what leaves and when: it says something else each time one looks up
+        for (int dz = -4; dz <= 4; dz++) {
+            if (dz != 0) {
+                p.sign(x0 + 12, g + 5, z + dz, Direction.WEST, Text.translatable("sign.dreamrift.deep.board." + (dz + 4)), Text.translatable("sign.dreamrift.deep.leaves." + (dz + 4) * 2 % 9));
+            }
+        }
+        // luggage that waits, plants that somebody waters, and two clocks that do not agree
+        for (int side : new int[]{-1, 1}) {
+            p.set(x0 + 12, g + 1, z + side * 6, DeepThings.TALL_CLOCK.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
+            p.set(x0 + 12, g + 1, z + side * 8, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
+            p.set(x0 + 12, g + 2, z + side * 8, side > 0 ? Blocks.FLOWERING_AZALEA : Blocks.AZALEA);
+            p.set(x0 + 1, g + 1, z + side * 8, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
+            p.set(x0 + 1, g + 2, z + side * 8, side > 0 ? Blocks.AZALEA : Blocks.FLOWERING_AZALEA);
+            // suitcases: brown ones, one on another, a blanket strapped to the last
+            p.set(x0 + 5, g + 1, z + side * 8, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+            p.set(x0 + 6, g + 1, z + side * 8, Blocks.BROWN_WOOL);
+            p.set(x0 + 6, g + 2, z + side * 8, Blocks.RED_CARPET);
+            p.set(x0 + 5, g + 2, z + side * 8, Blocks.SPRUCE_TRAPDOOR);
+            p.set(x0 + 9, g + 1, z + side * 8, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.SOUTH));
+            p.set(x0 + 9, g + 2, z + side * 8, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z));
+        }
+        // a stall with yesterday's papers in the middle of the hall
+        for (int x = 5; x <= 7; x++) {
+            p.set(x0 + x, g + 1, z + 3, Blocks.DARK_OAK_PLANKS);
+            p.set(x0 + x, g + 2, z + 3, x == 6 ? Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 3).with(Properties.LIT, true) : Blocks.WHITE_CARPET.getDefaultState());
+        }
+        p.set(x0 + 5, g + 1, z + 4, Blocks.BOOKSHELF);
+        p.set(x0 + 7, g + 1, z + 4, Blocks.BOOKSHELF);
+        p.set(x0 + 5, g + 2, z + 4, Blocks.SPRUCE_FENCE);
+        p.set(x0 + 7, g + 2, z + 4, Blocks.SPRUCE_FENCE);
+        for (int x = 4; x <= 8; x++) {
+            for (int dz = 3; dz <= 4; dz++) {
+                p.set(x0 + x, g + 3, z + dz, (x & 1) == 0 ? slab(Blocks.CUT_COPPER_SLAB, false) : slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+            }
+        }
+        p.sign(x0 + 6, g + 1, z + 2, Direction.NORTH, Text.translatable("sign.dreamrift.deep.papers"), Text.translatable("sign.dreamrift.deep.papers2"));
         p.sign(x0 - 1, g + 6, z - 2, Direction.WEST, Text.translatable("sign.dreamrift.deep.station"), Text.translatable("sign.dreamrift.deep.station2"));
         p.sign(x0 + 10, g + 2, z + 1, Direction.WEST, Text.translatable("sign.dreamrift.deep.tickets"), Text.translatable("sign.dreamrift.deep.tickets2"));
     }

@@ -212,7 +212,7 @@ _states('lost', {f'kind={i},facing={d}': dict({'model': _T + 'lost_' + n}, **({'
 for _b in ('photo_table', 'frame'):
     _states(_b, {f'facing={d}': dict({'model': _T + _b}, **({'y': ROT[d]} if ROT[d] else {})) for d in ROT})
 _as_block('photo_table', gui=([30, 45, 0], [0, -0.5, 0], 0.6)); _flat_item('frame')
-for _b, _g in (('figurehead', ([20, 35, 0], [0, -2.5, 0], 0.58)), ('ship_bell', ([20, 35, 0], [0, 0, 0], 0.68)), ('tall_clock', ([20, 35, 0], [0, -3, 0], 0.55)), ('ship_wheel', ([15, 25, 0], [0, -1.8, 0], 0.66))):
+for _b, _g in (('figurehead', ([20, 215, 0], [0, -2.5, 0], 0.58)), ('ship_bell', ([20, 215, 0], [0, 0, 0], 0.68)), ('tall_clock', ([20, 215, 0], [0, -3, 0], 0.55)), ('ship_wheel', ([15, 205, 0], [0, -1.8, 0], 0.66))):
     _states(_b, {f'facing={d},turned={t}': dict({'model': _T + _b + ('_turned' if t == 'true' and _b == 'ship_wheel' else '')}, **({'y': ROT[d]} if ROT[d] else {})) for d in ROT for t in ('false', 'true')})
     _as_block(_b, gui=_g)
 for _i in 'pearl brass scrap umbrella her_umbrella letter toy album dome passage suit_helmet suit_jacket suit_trousers suit_boots tag'.split():

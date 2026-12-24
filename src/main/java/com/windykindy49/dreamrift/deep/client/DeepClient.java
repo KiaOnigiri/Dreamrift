@@ -274,8 +274,15 @@ public final class DeepClient {
             boolean lost = here && allowed(i) && ((pretend >= 0 ? pretend : bits) >> i & 1) != 0;
             GONE[i] = MathHelper.clamp(GONE[i] + (lost ? 0.011F : -0.03F), 0.0F, 1.0F);
         }
+        // the way out can be called to mind in any dream, not only down here
+        while (wayKey.wasPressed()) {
+            if (gift(1)) {
+                ClientPlayNetworking.send(DeepNet.WAY, PacketByteBufs.create());
+            }
+        }
         if (!here) {
             turning = 0;
+            Shifting.forget();
             DeepLoops.stop();
             return;
         }
@@ -288,9 +295,6 @@ public final class DeepClient {
         depth = Math.abs(now - depth) > 24.0F ? now : depth + (now - depth) * 0.2F;
         DeepLoops.tick(client);
         DeepParticles.tick(client);
-        while (wayKey.wasPressed()) {
-            ClientPlayNetworking.send(DeepNet.WAY, PacketByteBufs.create());
-        }
         // in the bell the button that uses things uses what the bell has
         BellEntity bell = bell();
         boolean down = client.options.useKey.isPressed() && client.currentScreen == null;
