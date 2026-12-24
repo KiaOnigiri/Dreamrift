@@ -174,3 +174,11 @@ for _k, _en, _ru in [
 t(f'screen.{M}.book.apart', 'Beside the way', 'В стороне от пути')
 t(f'screen.{M}.book.deep_holes', 'Some words here have been washed away: this was written down when memory was failing. Come upon the same again with a clear head, and the page will be whole.',
   'Часть слов здесь смыло: это записано, когда память уже уходила. Повстречай то же самое с ясной головой, и страница станет целой.')
+
+# ---- in the mods that show recipes
+for _k, _en, _ru in [
+        ('deep_ferry', "The Ferrywoman's bench", 'Скамья Паромщицы'), ('deep_ferry.note', 'She sits on her pier, over the deep.', 'Она сидит на своём причале, над глубиной.'),
+        ('deep_bell', 'Riveted to the diving bell', 'Приклепать к колоколу'),
+        ('deep_photo_table.fresh', 'Lay the photograph in the tray: a pearl brings a faded one out again.', 'Положи снимок в кювету: жемчужина проявит выцветший заново.'),
+        ('deep_photo_table.second', 'Lay the photograph in the tray: paper gives a second one like it.', 'Положи снимок в кювету: бумага даст второй такой же.')]:
+    t(f'viewer.{M}.{_k}', _en, _ru)
