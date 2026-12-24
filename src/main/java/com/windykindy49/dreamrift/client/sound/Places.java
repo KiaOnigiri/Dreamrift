@@ -19,7 +19,7 @@ public final class Places {
     // ---- under the altar
     public static final Place CRYPT = new Place("crypt").air(ModSounds.AIR_CRYPT, 0.75F).far(ModSounds.CRYPT_FAR, 260, 700).farAway(7.0, 15.0, false)
         .music(700, 1900, ModSounds.MUSIC_CRYPT).echo(new Echo(3.8F, 0.48F, 0.45F, 0.55F, 1.00F, 0.025F, 1.0F, 0.0F));
-    public static final Place TERROR = new Place("terror").round(ModSounds.MUSIC_TERROR, 0.75F);
+    public static final Place TERROR = new Place("terror").round(ModSounds.MUSIC_TERROR, 0.60F);
 
     // ---- the common plane
     private static final Echo OPEN = new Echo(4.6F, 0.40F, 0.30F, 0.10F, 0.90F, 0.09F, 0.40F, 0.3F);
@@ -32,10 +32,13 @@ public final class Places {
     public static final Place SOURCE = new Place("source").air(ModSounds.AIR_SOURCE, 0.80F).far(ModSounds.PLANE_FAR, 800, 2200).farAway(14.0, 22.0, false)
         .music(900, 2600, ModSounds.MUSIC_SOURCE).echo(new Echo(6.5F, 0.35F, 0.40F, 0.12F, 1.00F, 0.10F, 0.30F, 0.5F));
     public static final Place BELLY = new Place("belly").air(ModSounds.AIR_BELLY, 0.95F).echo(new Echo(1.3F, 0.20F, 0.60F, 0.80F, 1.00F, 0.008F, 0.30F, 0.1F));
-    public static final Place EATER = new Place("eater").round(ModSounds.MUSIC_EATER, 0.75F);
+    /** Behind the maw: the way through a nest, and the floor at the end of it. */
+    public static final Place DEEP = new Place("deep_nest").air(ModSounds.AIR_NEST, 1.0F).far(ModSounds.NEST_FAR, 200, 560).farAway(8.0, 16.0, false)
+        .music(400, 1200, ModSounds.MUSIC_NEST).echo(new Echo(3.6F, 0.38F, 0.50F, 0.50F, 1.00F, 0.02F, 0.40F, 0.2F));
+    public static final Place EATER = new Place("eater").round(ModSounds.MUSIC_EATER, 0.60F);
 
     // ---- what lies on it: heard over the plane, the nearer the louder
-    public static final Place STREAM = new Place("stream").air(ModSounds.AIR_STREAM, 0.55F);
+    public static final Place STREAM = new Place("stream").air(ModSounds.AIR_STREAM, 0.40F);
     public static final Place GROVE = new Place("grove").air(ModSounds.AIR_GROVE, 0.70F);
     public static final Place RUIN = new Place("ruin").air(ModSounds.AIR_RUIN, 0.75F).echo(new Echo(2.4F, 0.50F, 0.34F, 0.40F, 0.80F, 0.02F, 0.45F, 0.1F));
     public static final Place LAKE = new Place("lake").air(ModSounds.AIR_LAKE, 0.70F).echo(new Echo(3.0F, 0.80F, 0.36F, 0.25F, 0.90F, 0.03F, 0.55F, 0.5F));

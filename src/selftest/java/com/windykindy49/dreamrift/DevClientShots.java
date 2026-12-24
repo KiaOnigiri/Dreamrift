@@ -21,6 +21,10 @@ public final class DevClientShots {
             return;
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (DevGallery.over) {
+                client.scheduleStop();
+                return;
+            }
             if (client.world == null || client.player == null) {
                 // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does
                 if (client.currentScreen instanceof net.minecraft.client.gui.screen.BackupPromptScreen ask) {

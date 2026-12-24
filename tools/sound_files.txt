@@ -526,6 +526,7 @@ rag_jingle3
 rag_jingle4
 rag_purr1
 rag_purr2
+rag_purr3
 rag_step1
 rag_step2
 rag_step3

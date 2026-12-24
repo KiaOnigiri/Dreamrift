@@ -1539,7 +1539,8 @@
     "subtitle": "subtitles.dreamrift.entity.rag_guardian.purr",
     "sounds": [
       "dreamrift:rag_purr1",
-      "dreamrift:rag_purr2"
+      "dreamrift:rag_purr2",
+      "dreamrift:rag_purr3"
     ]
   },
   "entity.rag_guardian.step": {

@@ -44,6 +44,8 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -244,6 +246,13 @@ public final class NestRun {
 
     public static boolean inside(ServerPlayerEntity player) {
         return of(player.getUuid()) != null;
+    }
+
+    /** Whether a point lies in the nest that hangs over this threshold, wherever its way leads: known to both sides. */
+    public static boolean about(Nest.Spot spot, double x, double y, double z) {
+        double dx = x - (spot.middle().getX() + 0.5), dz = z - (spot.middle().getZ() + 0.5), up = y - (spot.middle().getY() + UP);
+        double along = dx * spot.out().getOffsetX() + dz * spot.out().getOffsetZ(), aside = Math.abs(dx * spot.out().getOffsetZ() + dz * spot.out().getOffsetX());
+        return up > -16.0 && up < 40.0 && along > -16.0 && along < FLOOR + FLOOR_R + 16 && aside < 26.0;
     }
 
     // ------------------------------------------------------------------------------------------------ building
@@ -537,8 +546,12 @@ public final class NestRun {
     private void crumble(BlockPos top, int deep) {
         BlockState was = this.world.getBlockState(top);
         if (!was.isAir()) {
-            if ((top.getX() + top.getZ() & 1) == 0) {
+            // (of many blocks that go at once every second is seen to go, and one in eight is heard)
+            int k = Math.floorMod(top.getX() * 3 + top.getZ() * 5, 8);
+            if (k == 0) {
                 this.world.syncWorldEvent(2001, top, Block.getRawIdFromState(was));
+            } else if ((k & 1) == 0) {
+                this.world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, was), top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5, 24, 0.28, 0.28, 0.28, 0.05);
             }
             this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
         }
