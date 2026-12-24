@@ -1992,6 +1992,54 @@ def terror_trophy_crown():
     return img
 
 
+def brazier(lit):
+    img = stone('black', 223, chips=4)
+    b = B['black']
+    for x in range(10):
+        put(img, b, [(x, 0, 6), (x, 1, 4), (x, 4, 1)])
+        img.putpixel((x, 5), b[2])
+    for y in range(6):
+        for x in range(10, N):
+            img.putpixel((x, y), b[1 if (x in (10, 15) or y in (0, 5)) else 2])
+    for x in (1, 4, 7):
+        put(img, 'gold', [(x, 2, 5), (x + 1, 2, 3)])
+        shadow(img, x, 3, 2, 1, 0.3)
+    for y in range(10, 16):
+        put(img, b, [(6, y, 5), (7, y, 2)])
+    for x in range(6):
+        put(img, b, [(x, 14, 5), (x, 15, 2)])
+    if lit:
+        for x in range(10):
+            put(img, M['ember'], [(x, 0, 6 if x % 3 else 7), (x, 1, 2 if x % 2 else 3)])
+    e = M['ember']
+    for y in range(8, N):
+        for x in range(8, N):
+            v = nz(x, y, 227, 2.7, 2.7) * 0.7 + _hash(x, y, 229) * 0.3
+            if lit:
+                img.putpixel((x, y), e[max(1, min(8, int(1.4 + v * 7.4 + 0.5)))])
+            else:
+                img.putpixel((x, y), tones('14121a', '211e28', '322e3a', '48434f', '625c66', n=6)[max(0, min(5, int(v * 6.2 + 0.2)))])
+    return img
+
+
+def brazier_top(lit):
+    img = blank()
+    b, e = B['black'], M['ember']
+    cold = tones('14121a', '211e28', '322e3a', '48434f', '625c66', n=6)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if x in (3, 12) or y in (3, 12):
+                img.putpixel((x, y), b[6 if x + y < 12 else 5 if x + y < 17 else 4])
+                continue
+            v = nz(x, y, 227, 2.7, 2.7) * 0.7 + _hash(x, y, 229) * 0.3
+            c = math.hypot(x - 7.5, y - 7.5) / 5.2
+            img.putpixel((x, y), e[max(1, min(8, int(2.0 + v * 7.2 - c * 1.6 + 0.5)))] if lit else cold[max(0, min(5, int(v * 6.2 + 0.2)))])
+    for x in range(3, 13):                                                   # the inner side over the coals
+        img.putpixel((x, 0), (e[3] if x % 3 else e[2]) if lit else b[2]); img.putpixel((x, 1), (e[5] if x % 4 else e[4]) if lit else b[1])
+        img.putpixel((x, 2), b[1])
+    return img
+
+
 @block()
 def vigil_brazier_top():
     return brazier_top(False)
