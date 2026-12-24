@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift;
 
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.util.ScreenshotRecorder;
 
@@ -116,8 +117,18 @@ public final class DevClientShots {
                     letter.charTyped(c, 0);
                 }
             }
+            // the showroom of single things says when it wants a picture and under what name, and waits until it is taken
+            String want = DevCreatures.want;
+            if (want != null) {
+                client.options.hudHidden = true;
+                if (DevCreatures.patience-- <= 0) {
+                    ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
+                    DevCreatures.want = null;
+                }
+                return;
+            }
             ticks++;
-            if (ticks % 60 == 0 && !"bed".equals(System.getProperty("dreamrift.selftest"))) {
+            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "bed").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d.png", shot++), client.getFramebuffer(), text -> { });

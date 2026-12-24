@@ -4,6 +4,8 @@ import com.windykindy49.dreamrift.core.Loom;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -19,7 +21,7 @@ public final class LoomItems {
     }
 
     /** A thing of the loom that is a block: a trap, a post, or the loom itself. */
-    public static class Woven extends SimpleItems.DescribedBlock {
+    public static class Woven extends BlockItem {
         private final boolean loom;
 
         public Woven(Block block, Settings settings, boolean loom) {
@@ -44,7 +46,7 @@ public final class LoomItems {
     }
 
     /** The chest of a trial: set down by a Weaver on a woven island of their own dream, one to a dream. */
-    public static class TrialChest extends SimpleItems.DescribedBlock {
+    public static class TrialChest extends BlockItem {
         public TrialChest(Block block, Settings settings) {
             super(block, settings);
         }
@@ -66,7 +68,7 @@ public final class LoomItems {
     }
 
     /** A woven island, rolled up: used in one's own dream, it is given to the dream and rises with the next sleep. */
-    public static class Island extends SimpleItems.Described {
+    public static class Island extends Item {
         public Island(Settings settings) {
             super(settings);
         }

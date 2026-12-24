@@ -33,7 +33,7 @@ import net.minecraft.world.WorldView;
 /** A mobile of dreams over the bed. With the essence of some creature's dream set in it, the next dreams of the one who sleeps below get one more island: out of that creature's dream. */
 public class DreamMobileBlock extends BlockWithEntity {
     public static final BooleanProperty FILLED = BooleanProperty.of("filled");
-    private static final VoxelShape SHAPE = Block.createCuboidShape(3.0, 3.0, 3.0, 13.0, 16.0, 13.0);
+    private static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 3.0, 2.0, 14.0, 16.0, 14.0);
 
     public DreamMobileBlock(Settings settings) {
         super(settings);

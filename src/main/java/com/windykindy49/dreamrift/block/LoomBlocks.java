@@ -32,8 +32,25 @@ public final class LoomBlocks {
 
     /** The loom of dreams: a station that stands in its Weaver's own dream and is there again every night. */
     public static class DreamLoom extends StationBlock {
+        /** Low in front, where one sits to it, and high behind, where the beam is; by the way it faces, from the north round by the clock. */
+        private static final VoxelShape[] SHAPES = {
+            VoxelShapes.union(Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 11.0, 16.0), Block.createCuboidShape(0.0, 11.0, 10.0, 16.0, 16.0, 15.0)),
+            VoxelShapes.union(Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 11.0, 16.0), Block.createCuboidShape(1.0, 11.0, 0.0, 6.0, 16.0, 16.0)),
+            VoxelShapes.union(Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 11.0, 16.0), Block.createCuboidShape(0.0, 11.0, 1.0, 16.0, 16.0, 6.0)),
+            VoxelShapes.union(Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 11.0, 16.0), Block.createCuboidShape(10.0, 11.0, 0.0, 15.0, 16.0, 16.0))};
+
         public DreamLoom(Settings settings) {
-            super(settings, StationKind.LOOM, Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 15.0, 16.0));
+            super(settings, StationKind.LOOM, VoxelShapes.fullCube());
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return SHAPES[switch (state.get(FACING)) {
+                case EAST -> 1;
+                case SOUTH -> 2;
+                case WEST -> 3;
+                default -> 0;
+            }];
         }
 
         @Override

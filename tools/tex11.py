@@ -1338,6 +1338,20 @@ def vigil_lantern():
 
 
 @it
+def vigil_lantern_out():
+    # put out: the same frame, the glass dark, a thread of smoke where the flame was
+    img = vigil_lantern()
+    n, i = M['night'], M['iron']
+    for y in range(7, 12):
+        for x in range(5, 11):
+            v = 4.4 - (x - 5) * 0.45 - (y - 7) * 0.35
+            img.putpixel((x, y), n[max(1, min(6, int(v + 0.5)))])
+    for x, y, t in ((8, 11, 4), (8, 10, 3), (7, 9, 5), (8, 8, 6), (8, 7, 4)):
+        img.putpixel((x, y), i[t])
+    return img
+
+
+@it
 def night_candle():
     img = draw({'w': P('wax', both(rod(90), fade(0, 1, 0.7, 0.4)), lo=1, hi=6)}, '''
 ................

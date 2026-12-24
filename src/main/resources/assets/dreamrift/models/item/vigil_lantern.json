@@ -1,6 +1,14 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "dreamrift:item/vigil_lantern"
-  }
+    "layer0": "dreamrift:item/vigil_lantern_out"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:lit": 1
+      },
+      "model": "dreamrift:item/vigil_lantern_lit"
+    }
+  ]
 }

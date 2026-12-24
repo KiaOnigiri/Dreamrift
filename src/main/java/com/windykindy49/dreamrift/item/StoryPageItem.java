@@ -5,8 +5,6 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModSounds;
-import java.util.List;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -81,10 +79,5 @@ public class StoryPageItem extends Item {
             }
         }
         return TypedActionResult.success(stack, world.isClient());
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(Text.translatable("item.dreamrift.story_page.hint").formatted(Formatting.GRAY));
     }
 }

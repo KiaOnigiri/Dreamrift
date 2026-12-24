@@ -4,8 +4,6 @@ item('nightmare_trophy', 'Trophy of Nightmare', 'Трофей кошмара', '
 item('crypt_key', 'Key of the Crypt', 'Ключ от крипты', 'It lay in the dream of the guard. Opens the sealed door of the Black Crypt.', 'Лежал во сне стража. Открывает запечатанную дверь Чёрной усыпальницы.')
 item('midnight_cloak', 'Cloak of Midnight', 'Плащ полуночи', 'In the dark, creatures notice you from %s times less far. Sleepers are not woken by your step.', 'В темноте мобы замечают тебя с расстояния в %s раза меньше. Спящих ты не будишь.')
 item('vigil_lantern', 'Lantern of Vigil', 'Фонарь бдения', 'While it burns in your hand, no one within %s blocks can be put to sleep. Use it to light it or put it out.', 'Пока он горит в руке, в %s блоках никого нельзя усыпить. Используй, чтобы зажечь или погасить.')
-t('item.dreamrift.vigil_lantern.lit', 'Burning', 'Горит')
-t('item.dreamrift.vigil_lantern.out', 'Out', 'Погашен')
 item('nightmare_dagger', 'Dagger of Nightmare', 'Кинжал кошмара', 'A blow on a sleeper gives it a bad dream. In a dream that is not your own it strikes %s harder.', 'Удар по спящему насылает дурной сон. В чужом сне бьёт на %s сильнее.')
 t('item.dreamrift.midnight.level', 'A thing of midnight, level %s', 'Вещь полуночи, уровень %s')
 item('terror_trophy', 'Head of the Night Terror', 'Голова Ночного кошмара', 'A statue for a shelf. Held up and used in the air, it goes into your own dream and stands there for good.', 'Статуя на полку. Если использовать её, держа в руке, она уйдёт в твой сон и останется там навсегда.')

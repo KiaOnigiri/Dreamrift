@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "parts": "dreamrift:block/dream_loom_parts_on",
+    "particle": "dreamrift:block/sleep_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        2,
+        2
+      ],
+      "to": [
+        7,
+        3,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            12,
+            8,
+            15,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            12,
+            8,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#parts",
+          "uv": [
+            12,
+            8,
+            15,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            14,
+            12,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            5,
+            14,
+            12,
+            15
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

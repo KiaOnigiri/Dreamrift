@@ -6,7 +6,7 @@ from PIL import Image
 from px import rgb, save
 from tone import M, Part as P, draw, blend, at, step, tones, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import Skin, _hash, _smooth, cloth, soft
-from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones
+from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones, stamp
 from tex12 import digits, put, blank, over, ring, TEX
 
 MADE = {}
@@ -687,45 +687,6 @@ MADE['entity/chalk_mark'] = lambda: chalk('entity/chalk_mark')
 MADE['entity/chalk_note'] = lambda: chalk('entity/chalk_note')
 
 
-@made('entity/raft')
-def raft():
-    """Logs of sleep wood tied with moonlight thread."""
-    s = Skin(128, 64)
-    bark = B['planks']
-    ends = tones('8a7dba', 'a093cc', 'b8aede', 'd0c7ec', 'e6e0f6', n=6)
-
-    def log(name, u, v, long, seed):
-        s.boxes[name] = (u, v, 4, 4, long, bark, None, seed, 0.0, 1.0, 0.0, False, 255, 0.0, 0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    if face in ('front', 'back'):
-                        r = math.hypot(x - 1.5, y - 1.5)
-                        c = B['gold'][6 if x + y < 3 else 4] if r < 0.8 else ends[4 if x + y < 3 else 2] if r < 1.7 else bark[1]
-                    else:
-                        across, along = (x, y) if face in ('top', 'bottom') else (y, x)
-                        t = {'top': (3.6, 4.8, 4.4, 3.0), 'bottom': (1.0, 1.6, 1.4, 0.8)}.get(face, (3.8, 3.2, 2.2, 1.0))[across]
-                        t += (nz(across + seed, along, seed, 2, 4, 32, 32) - 0.5) * 2.2
-                        if (along + seed) % 9 == 4 and across != 1:
-                            t = 0.4                                            # rings where branches were
-                        elif (along + seed) % 9 == 5 and across != 1:
-                            t += 0.9
-                        c = bark[max(0, min(6, int(t + 0.5)))]
-                    s.set(fx + x, fy + y, c)
-    log('a', 0, 0, 26, 353)
-    log('b', 0, 30, 24, 359)
-    w = M['wax']
-    for name, v in (('t', 0), ('u', 4)):
-        s.boxes[name] = (60, v, 23, 1, 3, w, None, 1, 0.0, 1.0, 0.0, False, 255, 0.0, 0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    k = (x + y) % 4                                            # a rope: strands on the slant
-                    t = (8, 7, 5, 4)[k] - (2 if face in ('back', 'front', 'left', 'right') else 4 if face == 'bottom' else 0) - (1 if y == 2 else 0)
-                    s.set(fx + x, fy + y, w[max(1, min(8, t))])
-    return s.img
-
-
 @made('entity/rift_threads')
 def rift_threads():
     a = old('entity/rift_threads')
@@ -974,22 +935,118 @@ def arrow_on(img, ox, oy, ramp):
     return img
 
 
+# small pictures over the arrow: what the station is, as a thing one could hold
+SIGNS = {
+    'station_spinning_wheel': ({'a': ('walnut', 0), 'b': ('walnut', 1), 'c': ('walnut', 2), 'd': ('walnut', 3), 'e': ('walnut', 5), 'f': ('walnut', 6), 'g': ('gold', 5), 'G': ('gold', 3),
+                                'v': ('violet', 5), 'V': ('violet', 7), 'w': ('violet', 3), 'W': ('cloud', 7), 'q': ('cloud', 5)}, """
+.....effed......
+...ee.d.cee.WW..
+..e..dd.c..cWWq.
+.e.d..d.c.b.cqq.
+.f..d.d.c.b..cb.
+e....ddcb....cb.
+eddddVvvbbbb.b..
+f....vwwb....cVv
+dcccc.wbbbbb.cvw
+d....c.b.b...cb.
+.d..c..b..b.c.b.
+.d.c...b...bc.b.
+..dc...b...cb.b.
+...ccb.bbccb..b.
+.ddccccccccccbba
+..ab........ab..
+"""),
+    'station_dream_still': ({'a': ('copper', 1), 'b': ('copper', 2), 'c': ('copper', 4), 'd': ('copper', 5), 'e': ('copper', 7), 'g': ('glass', 4), 'G': ('glass', 7), 'h': ('glass', 5),
+                             'v': ('violet', 5), 'V': ('violet', 7), 'w': ('violet', 3), 's': ('dusk', 1), 'S': ('dusk', 3), 'o': ('ember', 5), 'O': ('ember', 7), 'y': ('gold', 6)}, """
+....y...........
+...eddccccccb...
+..GGhhg.....cb..
+.GG...hg....cb..
+.G.VV..g....cb..
+.hvVvvwg....cb..
+..hvvwg.....cb..
+...hgg.....GGg..
+...cb.......g...
+.eddcccb...Ghg..
+edcccccbb.G..hg.
+dcccccccbahVvvwg
+dccccccbbahvvwwg
+.bcccbbba.ghwwg.
+.sSOoOoSs..ggg..
+.ssssssss.......
+"""),
+    'station_loom': ({'a': ('dusk', 1), 'b': ('lilac', 2), 'c': ('lilac', 4), 'd': ('lilac', 6), 'e': ('lilac', 7), 'n': ('blue', 1), 'N': ('violet', 2), 'm': ('violet', 3), 'g': ('gold', 6),
+                      'G': ('gold', 4), 't': ('cloud', 7), 'u': ('pale', 4), 'r': ('red', 5), 'R': ('red', 3), 'k': ('walnut', 3)}, """
+.ec..........dc.
+.dcedddrRdddcdb.
+.dcbbbbRRbbbbcb.
+.dc.t.t.t.t.tcb.
+.dc.t.t.t.t.tcb.
+.dcGgGgGgGgGgcb.
+.dc.t.t.t.t.tcb.
+.dc.tktttt.t.cb.
+.dcNNmNNNNmNNcb.
+.dcNgNNNmNNgNcb.
+.dcNNNNgNNNNNcb.
+.dcmNNNNNNmNNcb.
+.dcNNgNNNNNNmcb.
+.dcGgGgGgGgGgcb.
+.dc..........cb.
+ddcb........ccba
+"""),
+}
+
+
+def emboss(img, x, y, rows):
+    """An ornament pressed into the panel: '#' a shade darker than it, and a light edge below and to the right."""
+    dark, light = rgb('bdb1d2'), rgb('ddd5e9')
+    pts = {(x + i, y + j) for j, row in enumerate(rows.strip('\n').split('\n')) for i, ch in enumerate(row) if ch == '#'}
+    for (i, j) in pts:
+        if (i + 1, j + 1) not in pts and img.getpixel((i + 1, j + 1))[:3] == PANEL[:3]:
+            img.putpixel((i + 1, j + 1), light)
+    for (i, j) in pts:
+        if img.getpixel((i, j))[:3] in (PANEL[:3], light[:3]):
+            img.putpixel((i, j), dark)
+
+
+PANEL = rgb('cdc4dc')
+STAR, SPARK, MOON = "..#..\n..#..\n##.##\n..#..\n..#..", ".#.\n#.#\n.#.", "..###.\n.##...\n##....\n##....\n##....\n.##...\n..###."
+
+
 def screen(name, art, ramp='gold'):
+    """The panel of a station: a night pressed into its upper half, gold studs in its corners, the place of what is made set in a gold border."""
     img = old('gui/' + name)
+    g, d = M['gold'], M['violet']
+    W, H = 176, 166
+    for y in range(4, 72):                                                    # what stood over the arrow goes
+        for x in range(4, 172):
+            if 78 <= x < 98 and 12 <= y < 32 and art:
+                img.putpixel((x, y), PANEL)
+    for x, y, what in ((8, 20, SPARK), (24, 22, STAR), (52, 19, SPARK), (62, 56, SPARK), (12, 54, MOON), (34, 58, SPARK), (108, 18, STAR), (160, 20, MOON), (154, 50, SPARK), (163, 58, STAR), (104, 58, SPARK),
+                       (126, 16, SPARK), (146, 21, SPARK)):
+        emboss(img, x, y, what)
+    for x, y in ((5, 5), (W - 7, 5), (5, H - 7), (W - 7, H - 7)):              # studs
+        put(img, g, [(x, y, 7), (x + 1, y, 5), (x, y + 1, 5), (x + 1, y + 1, 3)])
+    sx, sy, s_ = (133, 25, 18) if name == 'oniric_forge' else (121, 30, 26)
+    for i in range(s_ + 2):                                                   # the border: light above and to the left, as a raised thing has it
+        for x, y, t in ((sx - 1 + i, sy - 1, 6), (sx - 1, sy - 1 + i, 6), (sx - 1 + i, sy + s_, 3), (sx + s_, sy - 1 + i, 3)):
+            img.putpixel((x, y), g[t])
+    for x, y in ((sx - 2, sy - 2), (sx + s_ - 1, sy - 2), (sx - 2, sy + s_ - 1), (sx + s_ - 1, sy + s_ - 1)):
+        put(img, g, [(x, y, 7), (x + 1, y, 6), (x, y + 1, 5), (x + 1, y + 1, 3)])
+        put(img, d, [])
     if art:
-        pic = old('block/' + art)
-        pic = pic.crop((0, 0, 16, 16))
-        for y in range(16):
-            for x in range(16):
-                img.putpixel((80 + x, 14 + y), rgb('cdc4dc'))
-        img.alpha_composite(pic, (80, 14))
+        pal, rows = SIGNS.get(name, (None, None))
+        if rows:
+            stamp(img, 80, 13, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
+        else:
+            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (80, 13))
     return arrow_on(img, 176, 0, ramp)
 
 
 MADE['gui/station_loom'] = lambda: screen('station_loom', 'dream_loom_top')
-MADE['gui/station_spinning_wheel'] = lambda: screen('station_spinning_wheel', 'spinning_wheel_wheel')
+MADE['gui/station_spinning_wheel'] = lambda: screen('station_spinning_wheel', 'spinning_wheel')
 MADE['gui/station_workbench'] = lambda: screen('station_workbench', 'workbench_top_on')
-MADE['gui/station_dream_still'] = lambda: screen('station_dream_still', 'still_glass_on')
+MADE['gui/station_dream_still'] = lambda: screen('station_dream_still', 'dream_still')
 MADE['gui/oniric_forge'] = lambda: screen('oniric_forge', None, 'teal')
 
 

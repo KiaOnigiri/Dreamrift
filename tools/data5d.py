@@ -44,7 +44,7 @@ def plate(name, front, back='minecraft:block/gold_block', thick=1.0, cut=False):
     z0 = 16 - thick
     els = [box([2, 1, z0], [14, 16, 16] if not cut else [14, 16, z0 + 0.02],
                {'north': face('#front', [2, 0, 14, 15]), 'south': face('#front' if cut else '#back', [14, 0, 2, 15] if cut else [2, 0, 14, 15]),
-                **({} if cut else {'east': face('#back', [0, 0, 1, 15]), 'west': face('#back', [0, 0, 1, 15]), 'up': face('#back', [2, 0, 14, 1]), 'down': face('#back', [2, 0, 14, 1])})})]
+                **({} if cut else {'east': face('#back', [0, 0, thick, 15]), 'west': face('#back', [0, 0, thick, 15]), 'up': face('#back', [2, 0, 14, thick]), 'down': face('#back', [2, 0, 14, thick])})})]
     w(f'{A}/models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': {'front': f'{M}:block/{front}', 'back': back, 'particle': f'{M}:block/{front}'}, 'elements': els})
 plate('dream_catcher', 'dream_catcher', cut=True)
 plate('dream_catcher_disturbed', 'dream_catcher_disturbed', cut=True)
@@ -56,24 +56,51 @@ w(f'{A}/blockstates/watch_mirror.json', {'variants': {f'facing={d},reflects={r}'
 w(f'{A}/models/item/watch_mirror.json', {'parent': f'{M}:block/watch_mirror', 'display': {'gui': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
     'firstperson_righthand': {'rotation': [0, 180, 0], 'translation': [0, 4, -4], 'scale': [0.5, 0.5, 0.5]}, 'thirdperson_righthand': {'rotation': [75, 180, 0], 'translation': [0, 2, 1], 'scale': [0.375, 0.375, 0.375]},
     'ground': {'translation': [0, 3, 6], 'scale': [0.4, 0.4, 0.4]}}})
-# the rag guardian, sitting: a body, a big head, arms hanging, legs out in front
+# the rag guardian, sitting: every box of its own model, cut from its own sheet, with the legs stretched out before it. Where on the sheet a box lies is read
+# from the model, so that the two never part
 RG = {'t': f'{M}:block/rag_guardian', 'particle': f'{M}:block/rag_guardian'}
-def rg(a, b, u, v):
-    """A box of the doll, all its faces cut from the sheet at (u, v) like the faces of a model cuboid."""
-    wx, hy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
-    return box(a, b, {'up': face('#t', [u + dz, v, u + dz + wx, v + dz]), 'down': face('#t', [u + dz + wx, v, u + dz + 2 * wx, v + dz]),
-                      'west': face('#t', [u + dz + wx, v + dz, u + 2 * dz + wx, v + dz + hy]), 'north': face('#t', [u + dz, v + dz, u + dz + wx, v + dz + hy]),
-                      'east': face('#t', [u, v + dz, u + dz, v + dz + hy]), 'south': face('#t', [u + 2 * dz + wx, v + dz, u + 2 * dz + 2 * wx, v + dz + hy])})
-def half(elements):
-    """The sheet is 32 wide and tall; block models count their texture in sixteenths."""
-    for e in elements:
-        for f in e['faces'].values():
-            f['uv'] = [x / 2.0 for x in f['uv']]
-    return elements
-w(f'{A}/models/block/rag_guardian.json', {'parent': 'minecraft:block/block', 'textures': RG, 'elements': half([
-    rg([5.5, 0, 6.5], [10.5, 6, 9.5], 0, 12), rg([5, 6, 5], [11, 12, 11], 0, 0), rg([10.5, 1, 7], [12.5, 6, 9], 16, 12), rg([3.5, 1, 7], [5.5, 6, 9], 16, 12),
-    rg([6, 0, 2.5], [8, 2, 6.5], 16, 21), rg([8.2, 0, 2.5], [10.2, 2, 6.5], 16, 21)]),
-    'display': {'gui': {'rotation': [30, 200, 0], 'translation': [0, 1.5, 0], 'scale': [0.9, 0.9, 0.9]}}})
+def doll():
+    import re
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'client', 'render', 'DreamersRenderers.java'), encoding='utf-8').read()
+    text = text[text.index('class Doll'):]
+    text = text[:text.index('TexturedModelData.of(') + 60]
+    wide, high = [int(x) for x in re.search(r'TexturedModelData\.of\(data, (\d+), (\d+)\)', text).groups()]
+    where = {}
+    for name, chain in re.findall(r'addChild\("(\w+)", ModelPartBuilder\.create\(\)(.*?), ModelTransform', text, re.S):
+        for k, (u, v, size) in enumerate(re.findall(r'\.uv\((\d+), (\d+)\)(?:\.mirrored\(\))?\.cuboid\(([^)]*)\)', chain)):
+            n = [float(x.strip().rstrip('F')) for x in size.split(',')]
+            where[name if k == 0 else f'{name}.{k}'] = (int(u), int(v), int(n[3]), int(n[4]), int(n[5]))
+    neck, mid = 6.2, 8.6                                                                 # the height of its neck, and the middle of it from north to south
+    def part(name, x, y, z, turn=None, mirrored=False, lying=False):
+        """x, y, z: the least corner of the box as in the model, counted from the neck, y down. It looks north, so its left is to the west."""
+        u, v, wx, hy, dz = where[name]
+        U = lambda *a: [a[0] * 16.0 / wide, a[1] * 16.0 / high, a[2] * 16.0 / wide, a[3] * 16.0 / high]
+        r, f, l, bk = (u, u + dz), (u + dz, u + dz + wx), (u + dz + wx, u + 2 * dz + wx), (u + 2 * dz + wx, u + 2 * dz + 2 * wx)
+        if mirrored:
+            r, l = (l[1], l[0]), (r[1], r[0]); f, bk = (f[1], f[0]), (bk[1], bk[0])
+        top, bot = (u + dz, u + dz + wx), (u + dz + wx, u + dz + 2 * wx)
+        if mirrored:
+            top, bot = top[::-1], bot[::-1]
+        a, b = v + dz, v + dz + hy
+        if not lying:
+            lo, hi = [8 - x - wx, neck - y - hy, mid + z], [8 - x, neck - y, mid + z + dz]
+            faces = {'up': face('#t', U(top[1], a, top[0], v)), 'down': face('#t', U(bot[1], v, bot[0], a)), 'east': face('#t', U(r[0], a, r[1], b)), 'north': face('#t', U(f[0], a, f[1], b)),
+                     'west': face('#t', U(l[0], a, l[1], b)), 'south': face('#t', U(bk[0], a, bk[1], b))}
+        else:                                                                            # what hung down points north: its fore side is up, its sole is before
+            lo, hi = [8 - x - wx, neck - y - dz, mid + z - hy], [8 - x, neck - y, mid + z]
+            faces = {'up': face('#t', U(f[1], b, f[0], a)), 'down': face('#t', U(bk[0], b, bk[1], a)), 'north': face('#t', U(bot[0], v, bot[1], a)), 'south': face('#t', U(top[0], v, top[1], a)),
+                     'east': dict(face('#t', U(r[0], a, r[1], b)), rotation=270), 'west': dict(face('#t', U(l[0], a, l[1], b)), rotation=90)}
+        e = box([round(q, 3) for q in lo], [round(q, 3) for q in hi], faces)
+        if turn:
+            e['rotation'] = {'origin': [round(8 - turn[0], 3), round(neck - turn[1], 3), round(mid + turn[2], 3)], 'axis': 'z', 'angle': turn[3]}
+        return e
+    return [part('root', -2.5, 0, -1.5), part('skirt', -3.5, 3.2, -2.5), part('bell', -1.5, 0.3, -2.8),
+            part('head', -3.5, -6.6, -3), part('head.1', -3, -4.6, -3.6), part('head.2', 1, -4.6, -3.6), part('mop', -4, -7.6, -3.5), part('mop.1', -3.7, -5.2, 0.6),
+            part('bunch_left', 3.3, -5.8, -0.6, (3.8, -4.8, 0.4, -22.5)), part('bunch_left', -5.3, -5.8, -0.6, (-3.8, -4.8, 0.4, 22.5), True),
+            part('arm_left', 2.3, 0.2, -1), part('arm_left', -4.3, 0.2, -1, None, True),
+            part('leg_left', 0.5, 4.0, -1.2, None, False, True), part('leg_left', -2.5, 4.0, -1.2, None, True, True)]
+w(f'{A}/models/block/rag_guardian.json', {'parent': 'minecraft:block/block', 'textures': RG, 'elements': doll(),
+    'display': {'gui': {'rotation': [30, 200, 0], 'translation': [0, 0.6, 0], 'scale': [0.86, 0.86, 0.86]}}})
 w(f'{A}/blockstates/rag_guardian.json', {'variants': {f'facing={d}': {'model': f'{M}:block/rag_guardian', 'y': ROT[d]} for d in ROT}})
 w(f'{A}/models/item/rag_guardian.json', {'parent': f'{M}:block/rag_guardian'})
 # the post: a small barrel on a post, with a slot and a roof of sleep-coloured cloth

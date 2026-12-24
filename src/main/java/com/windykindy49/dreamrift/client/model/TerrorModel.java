@@ -16,62 +16,106 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The Night Terror, and its shadow, which has the same shape: a crowned skull over broad shoulders and a cage of ribs, no legs but the
- * torn tails of a shroud, two long arms with claws and two small ones folded under them. It does not stand on anything.
+ * The Night Terror, and its shadow, which has the same shape: a skull crowned with burning candles over broad mantled shoulders and a cage of ribs
+ * with a coal in it, no legs but a tapering spine and a long torn shroud, two long arms with claws and two small ones folded on its breast. It does
+ * not stand on anything.
  */
 public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("night_terror"), "main");
-    private final ModelPart head, jaw, body, rightArm, leftArm, rightFore, leftFore, rightSmall, leftSmall;
+    private final ModelPart head, jaw, body, spine, spineEnd, shroud, rightArm, leftArm, rightFore, leftFore, rightHand, leftHand, rightSmall, leftSmall, rightSmallFore, leftSmallFore;
+    /** The four tongues of the shroud, and the two bands that hang in front. */
     private final ModelPart[] tails = new ModelPart[6];
-    private final ModelPart[] spikes = new ModelPart[5];
+    private final ModelPart[] candles = new ModelPart[5], flames = new ModelPart[5];
     /** How solid it is drawn: the veiled Terror and the shadow are half there. */
     public float fade = 1.0F;
 
     public TerrorModel(ModelPart root) {
-        this.head = root.getChild("head");
-        this.jaw = this.head.getChild("jaw");
         this.body = root.getChild("body");
+        this.head = this.body.getChild("head");
+        this.jaw = this.head.getChild("jaw");
         for (int i = 0; i < 5; i++) {
-            this.spikes[i] = this.head.getChild("spike" + i);
+            this.candles[i] = this.head.getChild("candle" + i);
+            this.flames[i] = this.candles[i].getChild("flame");
         }
+        this.spine = this.body.getChild("spine");
+        this.spineEnd = this.spine.getChild("spine_end");
+        this.shroud = this.body.getChild("shroud");
         for (int i = 0; i < 6; i++) {
-            this.tails[i] = this.body.getChild("tail" + i);
+            this.tails[i] = (i < 4 ? this.shroud : this.body).getChild("tail" + i);
         }
-        this.rightArm = root.getChild("right_arm");
-        this.leftArm = root.getChild("left_arm");
+        this.rightArm = this.body.getChild("right_arm");
+        this.leftArm = this.body.getChild("left_arm");
         this.rightFore = this.rightArm.getChild("fore");
         this.leftFore = this.leftArm.getChild("fore");
-        this.rightSmall = root.getChild("right_small");
-        this.leftSmall = root.getChild("left_small");
+        this.rightHand = this.rightFore.getChild("hand");
+        this.leftHand = this.leftFore.getChild("hand");
+        this.rightSmall = this.body.getChild("right_small");
+        this.leftSmall = this.body.getChild("left_small");
+        this.rightSmallFore = this.rightSmall.getChild("small_fore");
+        this.leftSmallFore = this.leftSmall.getChild("small_fore");
     }
 
     public static TexturedModelData texturedModelData() {
         ModelData data = new ModelData();
-        ModelPartData root = data.getRoot();
-        ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F), ModelTransform.pivot(0.0F, -18.0F, 0.0F));
-        head.addChild("jaw", ModelPartBuilder.create().uv(32, 0).cuboid(-3.0F, 0.0F, -6.5F, 6.0F, 2.0F, 7.0F), ModelTransform.pivot(0.0F, -1.5F, 2.5F));
-        for (int i = 0; i < 5; i++) {
-            float a = (i - 2) * 0.62F;
-            head.addChild("spike" + i, ModelPartBuilder.create().uv(64, 0).cuboid(-0.5F, -6.0F, -0.5F, 1.0F, 6.0F, 1.0F),
-                ModelTransform.of(MathHelper.sin(a) * 3.4F, -9.5F, 1.0F - MathHelper.cos(a) * 2.6F, -0.28F * MathHelper.cos(a), 0.0F, a * 0.55F));
-        }
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 18).cuboid(-8.0F, 0.0F, -3.0F, 16.0F, 5.0F, 6.0F).uv(0, 29).cuboid(-5.0F, 5.0F, -2.5F, 10.0F, 9.0F, 5.0F)
-            .uv(30, 29).cuboid(-1.5F, 14.0F, -1.5F, 3.0F, 8.0F, 3.0F), ModelTransform.pivot(0.0F, -17.0F, 0.0F));
-        float[] tx = {-6.0F, -2.0F, 2.0F, 6.0F, -3.5F, 3.5F};
-        for (int i = 0; i < 6; i++) {
-            boolean back = i < 4;
-            body.addChild("tail" + i, ModelPartBuilder.create().uv(back ? 44 : 54, 18).cuboid(-2.0F, 0.0F, -0.5F, 4.0F, 16.0F, 1.0F),
-                ModelTransform.of(tx[i], back ? 4.0F : 13.0F, back ? 3.2F : -2.6F, back ? 0.1F : -0.06F, 0.0F, 0.0F));
-        }
-        ModelPartBuilder upper = ModelPartBuilder.create().uv(0, 43).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 14.0F, 3.0F);
-        ModelPartBuilder fore = ModelPartBuilder.create().uv(12, 43).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 13.0F, 2.0F).uv(20, 43).cuboid(-1.5F, 13.0F, -1.5F, 1.0F, 4.0F, 1.0F)
-            .uv(20, 43).cuboid(0.5F, 13.0F, -1.5F, 1.0F, 4.0F, 1.0F).uv(20, 43).cuboid(-0.5F, 13.0F, 0.5F, 1.0F, 4.0F, 1.0F);
-        root.addChild("right_arm", upper, ModelTransform.pivot(-9.5F, -15.0F, 0.0F)).addChild("fore", fore, ModelTransform.pivot(0.0F, 14.0F, 0.0F));
-        root.addChild("left_arm", ModelPartBuilder.create().uv(0, 43).mirrored().cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 14.0F, 3.0F), ModelTransform.pivot(9.5F, -15.0F, 0.0F))
-            .addChild("fore", fore, ModelTransform.pivot(0.0F, 14.0F, 0.0F));
-        root.addChild("right_small", ModelPartBuilder.create().uv(28, 43).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 9.0F, 2.0F), ModelTransform.pivot(-5.5F, -9.0F, -2.0F));
-        root.addChild("left_small", ModelPartBuilder.create().uv(28, 43).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 9.0F, 2.0F), ModelTransform.pivot(5.5F, -9.0F, -2.0F));
-        return TexturedModelData.of(data, 128, 64);
+        ModelPartData top = data.getRoot();
+        ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(2, 17).cuboid(-9.0F, -1.5F, -4.0F, 18.0F, 5.0F, 8.0F)
+            .uv(79, 22).cuboid(-7.5F, 3.0F, -3.5F, 15.0F, 4.0F, 7.0F).uv(32, 0).cuboid(-5.0F, 5.0F, -3.0F, 10.0F, 10.0F, 6.0F)
+            .uv(100, 33).cuboid(-2.0F, 7.0F, -1.5F, 4.0F, 5.0F, 3.0F), ModelTransform.of(0.0F, -14.0F, 0.0F, 0.12F, 0.0F, 0.0F));
+        // a skull with a circlet, and five candles of unlike height set in it
+        ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(84, 33).cuboid(-2.0F, -1.0F, -1.5F, 4.0F, 5.0F, 4.0F)
+            .uv(94, 7).cuboid(-4.0F, -9.0F, -4.5F, 8.0F, 7.0F, 8.0F).uv(60, 30).cuboid(-3.0F, -2.5F, -4.3F, 6.0F, 3.0F, 6.0F)
+            .uv(0, 30).cuboid(-4.5F, -9.6F, -5.0F, 9.0F, 2.0F, 9.0F), ModelTransform.pivot(0.0F, -3.2F, -1.4F));
+        head.addChild("jaw", ModelPartBuilder.create().uv(56, 39).cuboid(-2.5F, 0.0F, -4.2F, 5.0F, 2.0F, 5.0F), ModelTransform.of(0.0F, 0.1F, -0.4F, 0.12F, 0.0F, 0.0F));
+        ModelPartData candle0 = head.addChild("candle0", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
+            ModelTransform.of(-3.84F, -9.0F, -0.48F, -0.017F, 0.0F, -0.224F));
+        candle0.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
+        ModelPartData candle1 = head.addChild("candle1", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
+            ModelTransform.of(-2.51F, -9.0F, -2.86F, -0.076F, 0.0F, -0.112F));
+        candle1.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
+        ModelPartData candle2 = head.addChild("candle2", ModelPartBuilder.create().uv(46, 16).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 7.0F, 2.0F),
+            ModelTransform.of(0.0F, -9.0F, -3.8F, -0.1F, 0.0F, 0.0F));
+        candle2.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -6.0F, 0.0F));
+        ModelPartData candle3 = head.addChild("candle3", ModelPartBuilder.create().uv(114, 33).cuboid(-1.0F, -5.0F, -1.0F, 2.0F, 6.0F, 2.0F),
+            ModelTransform.of(2.51F, -9.0F, -2.86F, -0.076F, 0.0F, 0.112F));
+        candle3.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -5.0F, 0.0F));
+        ModelPartData candle4 = head.addChild("candle4", ModelPartBuilder.create().uv(102, 0).cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F),
+            ModelTransform.of(3.84F, -9.0F, -0.48F, -0.017F, 0.0F, 0.224F));
+        candle4.addChild("flame", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
+        // where legs would be the backbone goes on and tapers
+        ModelPartData spine = body.addChild("spine", ModelPartBuilder.create().uv(36, 30).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F), ModelTransform.pivot(0.0F, 14.4F, 0.4F));
+        spine.addChild("spine_end", ModelPartBuilder.create().uv(52, 28).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F), ModelTransform.of(0.0F, 7.5F, 0.0F, 0.1F, 0.0F, 0.0F));
+        // the shroud: one cloth as wide as the shoulders, torn into four tongues below
+        ModelPartData shroud = body.addChild("shroud", ModelPartBuilder.create().uv(64, 0).cuboid(-9.0F, 0.0F, 0.0F, 18.0F, 14.0F, 1.0F),
+            ModelTransform.of(0.0F, 0.5F, 4.2F, 0.05F, 0.0F, 0.0F));
+        shroud.addChild("tail0", ModelPartBuilder.create().uv(10, 0).cuboid(-2.5F, 0.0F, -0.5F, 5.0F, 16.0F, 1.0F), ModelTransform.of(-6.5F, 13.6F, 0.5F, 0.05F, 0.0F, 0.0F));
+        shroud.addChild("tail1", ModelPartBuilder.create().uv(22, 0).cuboid(-2.0F, 0.0F, -0.5F, 4.0F, 16.0F, 1.0F), ModelTransform.of(-2.0F, 13.6F, 0.5F, 0.05F, 0.0F, 0.0F));
+        shroud.addChild("tail2", ModelPartBuilder.create().uv(22, 0).mirrored().cuboid(-2.0F, 0.0F, -0.5F, 4.0F, 16.0F, 1.0F), ModelTransform.of(2.0F, 13.6F, 0.5F, 0.05F, 0.0F, 0.0F));
+        shroud.addChild("tail3", ModelPartBuilder.create().uv(10, 0).mirrored().cuboid(-2.5F, 0.0F, -0.5F, 5.0F, 16.0F, 1.0F), ModelTransform.of(6.5F, 13.6F, 0.5F, 0.05F, 0.0F, 0.0F));
+        body.addChild("tail4", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, 0.0F, -0.5F, 4.0F, 17.0F, 1.0F), ModelTransform.of(-5.4F, 5.5F, -3.6F, -0.06F, 0.0F, 0.02F));
+        body.addChild("tail5", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-2.0F, 0.0F, -0.5F, 4.0F, 17.0F, 1.0F), ModelTransform.of(5.4F, 5.5F, -3.6F, -0.06F, 0.0F, -0.02F));
+        ModelPartData rightArm = body.addChild("right_arm", ModelPartBuilder.create().uv(59, 15).cuboid(-2.5F, -2.0F, -2.5F, 5.0F, 10.0F, 5.0F)
+            .uv(27, 30).cuboid(-1.0F, 6.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.of(-8.5F, 2.6F, 0.0F, -0.35F, 0.0F, 0.18F));
+        ModelPartData fore = rightArm.addChild("fore", ModelPartBuilder.create().uv(79, 15).cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F)
+            .uv(118, 0).cuboid(-1.5F, 1.5F, -1.0F, 3.0F, 11.0F, 2.0F), ModelTransform.of(0.0F, 12.6F, 0.0F, -0.5F, 0.0F, 0.0F));
+        fore.addChild("hand", ModelPartBuilder.create().uv(116, 22).cuboid(-2.0F, 0.0F, -1.2F, 4.0F, 3.0F, 2.0F).uv(110, 0).cuboid(-2.0F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F)
+            .uv(110, 0).cuboid(-0.5F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F).uv(110, 0).cuboid(1.0F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F).uv(32, 0).cuboid(0.5F, 1.6F, 0.4F, 1.0F, 4.0F, 1.0F),
+            ModelTransform.of(0.0F, 12.0F, 0.0F, 0.1F, 0.0F, 0.0F));
+        ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(59, 15).mirrored().cuboid(-2.5F, -2.0F, -2.5F, 5.0F, 10.0F, 5.0F)
+            .uv(27, 30).cuboid(-1.0F, 6.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.of(8.5F, 2.6F, 0.0F, -0.35F, 0.0F, -0.18F));
+        ModelPartData leftArmFore = leftArm.addChild("fore", ModelPartBuilder.create().uv(79, 15).mirrored().cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F)
+            .uv(118, 0).cuboid(-1.5F, 1.5F, -1.0F, 3.0F, 11.0F, 2.0F), ModelTransform.of(0.0F, 12.6F, 0.0F, -0.5F, 0.0F, 0.0F));
+        leftArmFore.addChild("hand", ModelPartBuilder.create().uv(116, 22).mirrored().cuboid(-2.0F, 0.0F, -1.2F, 4.0F, 3.0F, 2.0F)
+            .uv(110, 0).cuboid(-2.0F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F).uv(110, 0).cuboid(-0.5F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F)
+            .uv(110, 0).cuboid(1.0F, 2.6F, -1.5F, 1.0F, 6.0F, 1.0F).uv(32, 0).cuboid(-1.5F, 1.6F, 0.4F, 1.0F, 4.0F, 1.0F), ModelTransform.of(0.0F, 12.0F, 0.0F, 0.1F, 0.0F, 0.0F));
+        ModelPartData rightSmall = body.addChild("right_small", ModelPartBuilder.create().uv(0, 30).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 7.0F, 2.0F),
+            ModelTransform.of(-4.6F, 6.4F, -2.6F, -0.35F, -0.25F, 0.0F));
+        rightSmall.addChild("small_fore", ModelPartBuilder.create().uv(48, 38).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 6.0F, 2.0F)
+            .uv(58, 0).cuboid(-1.0F, 5.0F, -1.2F, 2.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, 6.0F, 0.0F, -1.5F, -0.55F, 0.0F));
+        ModelPartData leftSmall = body.addChild("left_small", ModelPartBuilder.create().uv(0, 30).mirrored().cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 7.0F, 2.0F),
+            ModelTransform.of(4.6F, 6.4F, -2.6F, -0.35F, 0.25F, 0.0F));
+        leftSmall.addChild("small_fore", ModelPartBuilder.create().uv(48, 38).mirrored().cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 6.0F, 2.0F)
+            .uv(58, 0).cuboid(-1.0F, 5.0F, -1.2F, 2.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, 6.0F, 0.0F, -1.5F, 0.55F, 0.0F));
+        return TexturedModelData.of(data, 128, 128);
     }
 
     @Override
@@ -79,23 +123,14 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
         float t = animationProgress;
         int state = entity instanceof NightTerrorEntity terror ? terror.getState() : NightTerrorEntity.CHASE;
         float breath = MathHelper.sin(t * 0.07F);
-        this.head.yaw = headYaw * 0.017453292F;
-        this.head.pitch = headPitch * 0.017453292F + 0.1F;
-        this.head.roll = MathHelper.sin(t * 0.04F) * 0.12F;
-        this.jaw.pitch = 0.1F + Math.max(0.0F, MathHelper.sin(t * 0.09F)) * 0.3F;
-        this.body.pitch = 0.12F + breath * 0.02F;
-        for (int i = 0; i < 5; i++) {
-            // the crown lies back a little when it is still, and stands up when it is not
-            float a = (i - 2) * 0.62F;
-            float up = state == NightTerrorEntity.STUNNED ? -0.35F : state == NightTerrorEntity.CHASE ? Math.min(1.0F, limbDistance * 2.0F) * 0.12F : 0.2F;
-            this.spikes[i].pitch = -0.28F * MathHelper.cos(a) + up * 0.6F + MathHelper.sin(t * 0.07F + i) * 0.02F;
-        }
-        for (int i = 0; i < 6; i++) {
-            float lean = i < 4 ? 0.1F : -0.06F;
-            this.tails[i].pitch = lean + MathHelper.sin(t * 0.09F + i * 1.3F) * 0.14F + (i < 4 ? 1.0F : -0.4F) * Math.min(1.0F, limbDistance * 2.0F) * 0.5F;
-            this.tails[i].roll = MathHelper.sin(t * 0.06F + i * 2.1F) * 0.07F;
-        }
-        float rp, lp, rr, lr, ry = 0.0F, ly = 0.0F, rf, lf;
+        float going = Math.min(1.0F, limbDistance * 2.0F);
+        // it hangs in the air and turns a little on itself, like a thing on a thread
+        this.body.roll = MathHelper.sin(t * 0.037F) * 0.035F;
+        this.body.yaw = MathHelper.sin(t * 0.029F) * 0.06F;
+        float lean = 0.12F + breath * 0.02F + going * 0.10F;
+        float pitch = headPitch * 0.017453292F + 0.1F, yaw = headYaw * 0.017453292F, roll = MathHelper.sin(t * 0.04F) * 0.12F;
+        float jaw = 0.1F + Math.max(0.0F, MathHelper.sin(t * 0.09F)) * 0.3F;
+        float rp, lp, rr, lr, ry = 0.0F, ly = 0.0F, rf, lf, hand = 0.10F;
         switch (state) {
             case NightTerrorEntity.DIM -> {
                 // both arms thrown up and out: the light is being called to it
@@ -105,60 +140,63 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
                 lr = -2.3F - breath * 0.1F;
                 rf = -0.2F;
                 lf = -0.2F;
-                this.head.pitch = -0.6F;
-                this.jaw.pitch = 0.7F;
+                hand = 0.35F;
+                pitch = -0.6F;
+                jaw = 0.7F;
             }
             case NightTerrorEntity.LULL -> {
                 // one long arm held out at whoever is to sleep, the other across its face
                 rp = -1.5F + breath * 0.03F;
-                lp = -1.9F;
+                lp = -1.75F;
                 rr = 0.0F;
-                lr = 0.0F;
-                ly = 0.7F;
+                lr = 0.25F;
+                ly = 0.45F;
                 rf = -0.05F;
-                lf = -1.4F;
-                this.head.roll = 0.3F;
+                lf = -1.35F;
+                hand = -0.15F;
+                roll = 0.3F;
             }
             case NightTerrorEntity.STUNNED -> {
-                rp = 0.25F;
-                lp = 0.25F;
-                rr = 0.08F;
-                lr = -0.08F;
-                rf = -0.1F;
-                lf = -0.1F;
-                this.head.pitch = 0.95F;
-                this.head.yaw = 0.0F;
-                this.body.pitch = 0.55F;
-                this.jaw.pitch = 0.9F;
+                rp = -0.30F;
+                lp = -0.30F;
+                rr = 0.10F;
+                lr = -0.10F;
+                rf = -0.15F;
+                lf = -0.15F;
+                pitch = 0.95F;
+                yaw = 0.0F;
+                lean = 0.55F;
+                jaw = 0.9F;
             }
             case NightTerrorEntity.FEED -> {
-                rp = 0.4F;
-                lp = 0.4F;
+                rp = 0.3F;
+                lp = 0.3F;
                 rr = 0.9F + breath * 0.08F;
                 lr = -0.9F - breath * 0.08F;
-                rf = -0.5F;
-                lf = -0.5F;
-                this.head.pitch = 0.7F;
+                rf = -0.6F;
+                lf = -0.6F;
+                pitch = 0.7F;
             }
             case NightTerrorEntity.RISE -> {
-                rp = -1.0F;
-                lp = -1.0F;
-                rr = 0.0F;
-                lr = 0.0F;
-                ry = -0.9F;
-                ly = 0.9F;
-                rf = -1.2F;
-                lf = -1.2F;
-                this.head.pitch = 0.6F;
+                // risen with its arms crossed on its breast, as the dead are laid
+                rp = -0.75F;
+                lp = -0.92F;
+                rr = 0.40F;
+                lr = -0.40F;
+                ry = -1.12F;
+                ly = 1.12F;
+                rf = -2.04F;
+                lf = -1.98F;
+                pitch = 0.6F;
             }
             default -> {
                 float reach = Math.min(1.0F, limbDistance * 2.5F);
-                rp = -0.35F - reach * 0.7F + breath * 0.06F;
-                lp = -0.35F - reach * 0.7F - breath * 0.06F;
-                rr = 0.18F;
-                lr = -0.18F;
-                rf = -0.5F;
-                lf = -0.5F;
+                rp = -0.40F - reach * 0.7F + breath * 0.06F;
+                lp = -0.40F - reach * 0.7F - breath * 0.06F;
+                rr = 0.16F;
+                lr = -0.16F;
+                rf = -0.55F;
+                lf = -0.55F;
             }
         }
         float strike = this.handSwingProgress;
@@ -167,55 +205,86 @@ public class TerrorModel<T extends MobEntity> extends EntityModel<T> {
             rp -= s * 1.6F;
             lp -= s * 1.1F;
             rf = -0.2F;
+            hand -= s * 0.4F;
+            lean += s * 0.15F;
         }
-        this.rightArm.pitch = rp;
-        this.leftArm.pitch = lp;
+        this.body.pitch = lean;
+        this.head.pitch = pitch - lean;
+        this.head.yaw = yaw;
+        this.head.roll = roll;
+        this.jaw.pitch = jaw;
+        for (int i = 0; i < 5; i++) {
+            // the candles sway in their sockets; what burns on them shrinks when it is stunned and leaps when it calls the light
+            float a = (i - 2) * 0.70F;
+            this.candles[i].pitch = -0.10F * MathHelper.cos(a) + MathHelper.sin(t * 0.07F + i) * 0.02F;
+            this.candles[i].roll = a * 0.16F + MathHelper.sin(t * 0.06F + i * 1.7F) * 0.02F;
+            float fire = state == NightTerrorEntity.STUNNED ? 0.45F : state == NightTerrorEntity.DIM ? 1.7F : 1.0F;
+            this.flames[i].yScale = fire * (1.0F + MathHelper.sin(t * 0.55F + i * 2.3F) * 0.16F + MathHelper.sin(t * 1.3F + i * 4.1F) * 0.08F);
+            this.flames[i].xScale = Math.min(1.25F, 0.6F + fire * 0.4F);
+            this.flames[i].zScale = this.flames[i].xScale;
+            // a flame stands upright whatever the head does, and streams back when it flies
+            this.flames[i].pitch = -(this.candles[i].pitch + this.head.pitch + lean) - going * 0.5F;
+            this.flames[i].roll = -(this.candles[i].roll + this.head.roll);
+        }
+        // the shroud is one cloth: it hangs from the shoulders and its tongues follow it
+        float drag = going * 0.40F;
+        this.shroud.pitch = 0.04F - lean * 0.5F + MathHelper.sin(t * 0.09F) * 0.03F + drag * 0.7F;
+        for (int i = 0; i < 4; i++) {
+            this.tails[i].pitch = -lean * 0.4F + drag * 0.8F + MathHelper.sin(t * 0.09F - 0.9F + i * 0.5F) * 0.09F;
+            this.tails[i].roll = MathHelper.sin(t * 0.06F + i * 0.9F) * 0.02F;
+        }
+        for (int i = 4; i < 6; i++) {
+            float side = i == 4 ? 1.0F : -1.0F;
+            this.tails[i].pitch = -lean - 0.02F + going * 0.22F + MathHelper.sin(t * 0.08F + i) * 0.06F;
+            this.tails[i].roll = side * 0.03F + MathHelper.sin(t * 0.06F + i * 2.1F) * 0.04F - this.body.roll;
+        }
+        this.spine.pitch = -lean * 0.6F + going * 0.25F + MathHelper.sin(t * 0.08F) * 0.05F;
+        this.spineEnd.pitch = 0.10F + going * 0.30F + MathHelper.sin(t * 0.08F - 0.9F) * 0.12F;
+        this.spineEnd.roll = MathHelper.sin(t * 0.055F) * 0.12F;
+        // the long arms are never quite still: they drift, and the forearms work slowly as if feeling for something
+        this.rightArm.pitch = rp + MathHelper.sin(t * 0.05F) * 0.04F;
+        this.leftArm.pitch = lp + MathHelper.sin(t * 0.05F + 2.0F) * 0.04F;
         this.rightArm.roll = rr;
         this.leftArm.roll = lr;
         this.rightArm.yaw = ry;
         this.leftArm.yaw = ly;
-        this.rightFore.pitch = rf;
-        this.leftFore.pitch = lf;
-        // the long arms are never quite still: they drift, and the forearms work slowly as if feeling for something
-        this.rightArm.pitch += MathHelper.sin(t * 0.05F) * 0.04F;
-        this.leftArm.pitch += MathHelper.sin(t * 0.05F + 2.0F) * 0.04F;
-        this.rightFore.pitch += MathHelper.sin(t * 0.083F) * 0.08F;
-        this.leftFore.pitch += MathHelper.sin(t * 0.083F + 1.1F) * 0.08F;
+        this.rightFore.pitch = rf + MathHelper.sin(t * 0.083F) * 0.08F;
+        this.leftFore.pitch = lf + MathHelper.sin(t * 0.083F + 1.1F) * 0.08F;
         this.rightFore.roll = MathHelper.sin(t * 0.06F) * 0.06F;
         this.leftFore.roll = -MathHelper.sin(t * 0.06F + 0.7F) * 0.06F;
+        this.rightHand.pitch = hand + MathHelper.sin(t * 0.11F) * 0.08F;
+        this.leftHand.pitch = hand + MathHelper.sin(t * 0.11F + 1.7F) * 0.08F;
         // the small arms under them are folded on its breast, and the fingers of them drum
-        float drum = Math.max(0.0F, MathHelper.sin(t * 0.021F)) * MathHelper.sin(t * 0.9F) * 0.07F;
-        if (state == NightTerrorEntity.STUNNED) {
-            this.rightSmall.pitch = 0.2F;
-            this.leftSmall.pitch = 0.2F;
-            this.rightSmall.yaw = 0.0F;
-            this.leftSmall.yaw = 0.0F;
-        } else if (state == NightTerrorEntity.FEED || state == NightTerrorEntity.DIM) {
+        float drum = Math.max(0.0F, MathHelper.sin(t * 0.021F)) * MathHelper.sin(t * 0.9F) * 0.06F;
+        float open = state == NightTerrorEntity.STUNNED ? 2.0F : state == NightTerrorEntity.FEED || state == NightTerrorEntity.DIM ? 1.0F : 0.0F;
+        if (open > 1.5F) {
+            // stunned, they hang
+            this.rightSmall.pitch = this.leftSmall.pitch = 0.05F - lean;
+            this.rightSmall.yaw = this.leftSmall.yaw = 0.0F;
+            this.rightSmallFore.pitch = this.leftSmallFore.pitch = -0.15F;
+            this.rightSmallFore.yaw = this.leftSmallFore.yaw = 0.0F;
+        } else if (open > 0.5F) {
             // feeding, or calling the light to it, they open and reach too
-            this.rightSmall.pitch = -1.5F + breath * 0.1F;
-            this.leftSmall.pitch = -1.5F - breath * 0.1F;
-            this.rightSmall.yaw = 0.25F;
-            this.leftSmall.yaw = -0.25F;
+            this.rightSmall.pitch = -1.1F + breath * 0.1F;
+            this.leftSmall.pitch = -1.1F - breath * 0.1F;
+            this.rightSmall.yaw = 0.35F;
+            this.leftSmall.yaw = -0.35F;
+            this.rightSmallFore.pitch = this.leftSmallFore.pitch = -0.45F;
+            this.rightSmallFore.yaw = this.leftSmallFore.yaw = 0.0F;
         } else {
-            this.rightSmall.pitch = -0.9F + breath * 0.05F + drum;
-            this.leftSmall.pitch = -0.9F - breath * 0.05F - drum;
-            this.rightSmall.yaw = -0.5F;
-            this.leftSmall.yaw = 0.5F;
+            this.rightSmall.pitch = -0.35F + breath * 0.03F;
+            this.leftSmall.pitch = -0.35F - breath * 0.03F;
+            this.rightSmall.yaw = -0.25F;
+            this.leftSmall.yaw = 0.25F;
+            this.rightSmallFore.pitch = -1.5F + drum;
+            this.leftSmallFore.pitch = -1.5F - drum;
+            this.rightSmallFore.yaw = -0.55F;
+            this.leftSmallFore.yaw = 0.55F;
         }
-        // it hangs in the air and turns a little on itself, like a thing on a thread
-        this.body.roll = MathHelper.sin(t * 0.037F) * 0.035F;
-        this.body.yaw = MathHelper.sin(t * 0.029F) * 0.06F;
-        this.head.roll += this.body.roll;
     }
 
     @Override
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        float a = alpha * this.fade;
-        this.head.render(matrices, vertices, light, overlay, red, green, blue, a);
-        this.body.render(matrices, vertices, light, overlay, red, green, blue, a);
-        this.rightArm.render(matrices, vertices, light, overlay, red, green, blue, a);
-        this.leftArm.render(matrices, vertices, light, overlay, red, green, blue, a);
-        this.rightSmall.render(matrices, vertices, light, overlay, red, green, blue, a);
-        this.leftSmall.render(matrices, vertices, light, overlay, red, green, blue, a);
+        this.body.render(matrices, vertices, light, overlay, red, green, blue, alpha * this.fade);
     }
 }

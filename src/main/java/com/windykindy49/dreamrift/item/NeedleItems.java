@@ -55,7 +55,6 @@ public final class NeedleItems {
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
             List<String> kinds = kinds(stack);
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
             tooltip.add(Text.translatable("item.dreamrift.unfinished_needle.count", kinds.size(), KINDS).formatted(Formatting.LIGHT_PURPLE));
             for (String k : kinds) {
                 tooltip.add(Text.literal(" ").append(EntityType.get(k).map(EntityType::getName).orElse(Text.literal(k))).formatted(Formatting.DARK_GRAY));
@@ -116,11 +115,6 @@ public final class NeedleItems {
                 player.sendMessage(Text.translatable("message.dreamrift.needle.failed").formatted(Formatting.GRAY), true);
             }
             return stack;
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.translatable(this.getTranslationKey() + ".hint", Plane.BREACH_TICKS / 20, Plane.BREACH_DREAMS).formatted(Formatting.GRAY));
         }
     }
 

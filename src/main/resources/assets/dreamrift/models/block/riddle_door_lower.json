@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "frame": "dreamrift:block/riddle_frame",
+    "post": "dreamrift:block/riddle_post",
     "particle": "dreamrift:block/riddle_frame"
   },
   "elements": [
@@ -36,20 +37,20 @@
           ]
         },
         "east": {
-          "texture": "#frame",
+          "texture": "#post",
           "uv": [
             0,
             0,
-            2,
+            4,
             16
           ]
         },
         "west": {
-          "texture": "#frame",
+          "texture": "#post",
           "uv": [
             0,
             0,
-            2,
+            4,
             16
           ]
         },
@@ -104,20 +105,20 @@
           ]
         },
         "east": {
-          "texture": "#frame",
+          "texture": "#post",
           "uv": [
-            14,
             0,
-            16,
+            0,
+            4,
             16
           ]
         },
         "west": {
-          "texture": "#frame",
+          "texture": "#post",
           "uv": [
-            14,
             0,
-            16,
+            0,
+            4,
             16
           ]
         },

@@ -13,7 +13,6 @@ t(f'block.{M}.twin_chest.hint', 'Set down in the waking world; its twin stands i
 t(f'block.{M}.dream_globe.hint', 'Use it in your dream to take in the piece of it around you. Set down in the waking world, it shows that piece small.',
   'Примени во сне, и шар запомнит кусок сна вокруг тебя. Поставленный в яви, он показывает этот кусок миниатюрой.')
 t('item.dreamrift.dream_globe.full', 'A dream is kept in it', 'В нём хранится сон')
-t('item.dreamrift.dream_globe.empty', 'Empty', 'Пуст')
 item('dreamstone_pickaxe', 'Dreamstone Pickaxe', 'Кирка из дрёмокамня', 'Made in a dream and stays in dreams. Onirite gives way to it sooner than to bare hands.',
      'Сделана во сне и остаётся во снах. Онирит поддаётся ей быстрее, чем голым рукам.')
 item('dreamer_chalk', "Dreamer's Chalk", 'Мел сновидца', 'Draws an arrow of light on the ground. Only you and those you share dreams with see it. Crouch to rub one out.',

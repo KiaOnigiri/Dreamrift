@@ -48,9 +48,9 @@ public final class ModBlocks {
 
     // ---- the third stage: stations and the small things that are set down
     public static final Block SPINNING_WHEEL = add("spinning_wheel", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(2.0F).sounds(BlockSoundGroup.WOOD).nonOpaque(),
-        StationKind.SPINNING_WHEEL, Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 15.0, 15.0)));
+        StationKind.SPINNING_WHEEL, Block.createCuboidShape(1.0, 0.0, 2.0, 15.0, 15.0, 14.0)));
     public static final Block DREAM_STILL = add("dream_still", new StationBlock(FabricBlockSettings.create().mapColor(MapColor.ORANGE).strength(2.0F).requiresTool().sounds(BlockSoundGroup.COPPER).nonOpaque()
-        .luminance(s -> s.get(StationBlock.WORKING) ? 8 : 0), StationKind.DREAM_STILL, Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 16.0, 14.0)));
+        .luminance(s -> s.get(StationBlock.WORKING) ? 8 : 0), StationKind.DREAM_STILL, Block.createCuboidShape(1.0, 0.0, 2.0, 15.0, 16.0, 14.0)));
     public static final Block MOON_BASIN = add("moon_basin", new MoonBasinBlock(FabricBlockSettings.create().mapColor(MapColor.STONE_GRAY).strength(2.0F).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque()
         .luminance(s -> s.get(MoonBasinBlock.WATER) > 0 ? 5 + s.get(MoonBasinBlock.WATER) : 0)));
     public static final Block INTERPRETER_TABLE = add("interpreter_table", new InterpreterTableBlock(FabricBlockSettings.create().mapColor(MapColor.SPRUCE_BROWN).strength(2.5F).sounds(BlockSoundGroup.WOOD).nonOpaque()));

@@ -64,8 +64,7 @@ public final class EaterItems {
         }
     }
 
-    private static void tip(ItemStack stack, List<Text> tooltip, String key, Object... args) {
-        tooltip.add(Text.translatable(key + ".hint", args).formatted(Formatting.GRAY));
+    private static void tip(ItemStack stack, List<Text> tooltip) {
         tooltip.add(Text.translatable("item.dreamrift.eater.level", stamped(stack)).formatted(Formatting.DARK_RED));
     }
 
@@ -112,7 +111,7 @@ public final class EaterItems {
     };
 
     /** The heart of the Eater. It is what the step of the Weaver is opened with. */
-    public static class Heart extends SimpleItems.Described {
+    public static class Heart extends Item {
         public Heart(Settings settings) {
             super(settings);
         }
@@ -136,8 +135,7 @@ public final class EaterItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            int level = stamped(stack);
-            tip(stack, tooltip, this.getTranslationKey(), level >= 3 ? "×2" : level == 2 ? "×1.5" : "×1");
+            tip(stack, tooltip);
         }
     }
 
@@ -154,7 +152,7 @@ public final class EaterItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            tip(stack, tooltip, this.getTranslationKey(), stamped(stack));
+            tip(stack, tooltip);
         }
     }
 
@@ -216,8 +214,7 @@ public final class EaterItems {
 
         @Override
         public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-            int level = stamped(stack);
-            tip(stack, tooltip, this.getTranslationKey(), level, holds(level), 2 * level);
+            tip(stack, tooltip);
         }
     }
 

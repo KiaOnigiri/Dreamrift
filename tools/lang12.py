@@ -1,12 +1,11 @@
 # The words of 0.29.0: the numbers a server may set (what an operator is told), and where a thing that no recipe makes comes from
-# (a line under its name). Run from gen_data.py after lang11.py. Every "where" line says what the code does: the loot tables, the
+# (said in the book, on the card of the thing). Run from gen_data.py after lang11.py. Every "where" line says what the code does: the loot tables, the
 # chances in them and the places that hand the thing out were read for each.
 t(f'command.{M}.numbers.count', 'Dreamrift keeps %s numbers a server may set; %s of them are set otherwise than the mod was made with. They are in config/dreamrift-numbers.json, and what each is is said in dreamrift-numbers.txt beside it.',
   'В Dreamrift %s чисел, которые сервер может задать сам; иначе, чем в самом моде, заданы %s. Они лежат в config/dreamrift-numbers.json, а что значит каждое, написано рядом, в dreamrift-numbers.txt.')
 t(f'command.{M}.numbers.line', '%s = %s (the mod was made with %s)', '%s = %s (в моде %s)')
 t(f'command.{M}.numbers.reloaded', 'The numbers have been read anew: %s in all, %s set otherwise than the mod was made with. Those who are on the server have been told.',
   'Числа прочитаны заново: всего %s, иначе, чем в моде, заданы %s. Тем, кто сейчас на сервере, они отправлены.')
-t(f'tooltip.{M}.where', 'Where from: %s', 'Откуда: %s')
 # what the mods that show recipes (EMI, REI, JEI) are given to show
 for name, en, ru in [
         ('crafting', 'Dreamrift: crafting', 'Разлом снов: верстак'), ('smithing', 'Oniric setting', 'Онирическая оправа'),
