@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.client.wonder;
 
+import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Wonders.Active;
 import java.util.Random;
 import net.minecraft.client.MinecraftClient;
@@ -79,6 +80,10 @@ abstract class View {
     void close() {
     }
 
+    /** For whoever stages pictures: so many ticks go by for it at once. */
+    void hurry(int ticks) {
+    }
+
     /** It has been noticed. */
     void met() {
     }
@@ -101,7 +106,8 @@ abstract class View {
 
     /** The middle of the dream this wonder is of. */
     protected Vec3d heart() {
-        return new Vec3d(Math.floor(this.a.at.getX() / 1024.0) * 1024.0 + 8.5, com.windykindy49.dreamrift.core.DreamWorld.BASE_Y, 8.5);
+        int plot = Math.floorDiv(this.a.at.getX() - 8 + DreamWorld.PLOT / 2, DreamWorld.PLOT);
+        return Vec3d.ofBottomCenter(DreamWorld.origin(plot));
     }
 
     protected static float smooth(float x) {

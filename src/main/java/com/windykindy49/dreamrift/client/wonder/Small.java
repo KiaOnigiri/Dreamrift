@@ -71,7 +71,7 @@ final class Small {
         return WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at));
     }
 
-    /** At least so much light as lets a thing be made out in the dark of a dream. */
+    /** At least so much light, of fifteen, as lets a thing be made out in the dark of a dream. */
     static int lit(int light, int least) {
         return LightmapTextureManager.pack(Math.max(LightmapTextureManager.getBlockLightCoordinates(light), least), LightmapTextureManager.getSkyLightCoordinates(light));
     }
@@ -139,9 +139,19 @@ final class Small {
             // and whoever bends over it is bent over by themselves
             float in = smooth(MathHelper.lerp(pen.delta(), this.before, this.in));
             if (in > 0.01F) {
-                pen.to(h.x, h.y - (1.0F - in) * 46.0F, h.z);
+                // where one stands by the table, there the great one stands by the dream; but never so near that one is within them
+                double gx = h.x + (p.x - at.x) * K, gz = h.z + (p.z - at.z) * K, dx = gx - p.x, dz = gz - p.z, far = Math.hypot(dx, dz);
+                if (far < 34.0) {
+                    double hx = h.x - p.x, hz = h.z - p.z, l = Math.max(0.01, Math.hypot(hx, hz)), k = smooth((float)((far - 10.0) / 24.0));
+                    dx = MathHelper.lerp(k, hx / l, dx / Math.max(0.01, far));
+                    dz = MathHelper.lerp(k, hz / l, dz / Math.max(0.01, far));
+                    l = Math.max(0.01, Math.hypot(dx, dz));
+                    gx = p.x + dx / l * 34.0;
+                    gz = p.z + dz / l * 34.0;
+                }
+                pen.to(gx, h.y + (p.y - at.y) * K - (1.0F - in) * 46.0F, gz);
                 m.scale(K, K, K);
-                WonderClient.show(player, p.x - at.x, p.y - at.y, p.z - at.z, pen, 1.0F);
+                WonderClient.show(player, 0.0, 0.0, 0.0, pen, 1.0F);
                 m.pop();
             }
         }
@@ -259,10 +269,12 @@ final class Small {
             Light.plain(true, b -> {
                 for (int shell = 0; shell < 4; shell++) {
                     double r = 1.55 - shell * 0.36;
-                    int seg = 20;
+                    int seg = 28;
                     for (int s = 0; s < seg; s++) {
                         double t0 = Math.PI * 2.0 * s / seg + shell * 0.4, t1 = Math.PI * 2.0 * (s + 1) / seg + shell * 0.4;
-                        float g0 = 0.10F + 0.05F * MathHelper.sin((float)t0 * 3.0F + t * 0.03F * (shell % 2 == 0 ? 1 : -1)), g1 = 0.10F + 0.05F * MathHelper.sin((float)t1 * 3.0F + t * 0.03F * (shell % 2 == 0 ? 1 : -1));
+                        double away = Math.max(0.3, Math.hypot(at.x, at.z));
+                        float face0 = (float)Math.pow(Math.abs(Math.cos(t0) * at.x + Math.sin(t0) * at.z) / away, 1.6), face1 = (float)Math.pow(Math.abs(Math.cos(t1) * at.x + Math.sin(t1) * at.z) / away, 1.6);
+                        float g0 = (0.050F + 0.022F * MathHelper.sin((float)t0 * 3.0F + t * 0.03F * (shell % 2 == 0 ? 1 : -1))) * face0, g1 = (0.050F + 0.022F * MathHelper.sin((float)t1 * 3.0F + t * 0.03F * (shell % 2 == 0 ? 1 : -1))) * face1;
                         double[] ys = {0.02, 1.5, up - 2.0, up + 5.0};
                         float[] as = {1.5F, 1.0F, 0.8F, 0.0F};
                         for (int k = 0; k < 3; k++) {
@@ -273,7 +285,7 @@ final class Small {
                         }
                     }
                 }
-                Light.ring(b, f, at.x, at.y + 0.03, at.z, 1.0, 0.0, 1.0, 1.0, 1.1, 1.0F, 0.86F, 0.58F, 0.40F);
+                Light.ring(b, f, at.x, at.y + 0.03, at.z, 1.0, 0.0, 0.7, 0.7, 0.9, 1.0F, 0.86F, 0.58F, 0.22F);
             });
         }
 
@@ -344,7 +356,7 @@ final class Small {
             p.leftArm.setAngles(-0.06F - breath * 0.02F, 0.0F, -0.08F);
             Giants.dress(p);
             // the beds stand with their heads to the north
-            lie(pen, at.add(0.0, 0.5625 + 0.125 + breath * 0.006, 1.42), 180.0F, p, Skins.asleep(player), lit(about(CLIENT.world, at), 60));
+            lie(pen, at.add(0.0, 0.5625 + 0.125 + breath * 0.006, 1.42), 180.0F, p, Skins.asleep(player), lit(about(CLIENT.world, at), 4));
         }
 
         @Override
@@ -542,7 +554,7 @@ final class Small {
                 Vec3d along = b.subtract(a);
                 double l = Math.max(0.001, along.horizontalLength());
                 float sx = (float)(-along.z / l * w), sz = (float)(along.x / l * w);
-                int light = lit(about(CLIENT.world, a.add(0.0, 0.2, 0.0)), 120);
+                int light = lit(about(CLIENT.world, a.add(0.0, 0.2, 0.0)), 8);
                 float ax = (float)(a.x - e.x), ay = (float)(a.y - e.y), az = (float)(a.z - e.z), bx = (float)(b.x - e.x), by = (float)(b.y - e.y), bz = (float)(b.z - e.z), u = (i % 4) * 0.25F;
                 // a thread with some body to it: its top and its two sides
                 strip(buf, f, n, ax - sx, ay, az - sz, bx - sx, by, bz - sz, bx, by + w * 1.5F, bz, ax, ay + w * 1.5F, az, u, light, 0.80F);
@@ -614,7 +626,7 @@ final class Small {
             Giants.dress(p);
             float r = yaw * 0.017453292F;
             Vec3d edge = at.add(-MathHelper.sin(r) * 0.34, -0.62, MathHelper.cos(r) * 0.34);
-            stand(pen, edge, yaw, p, this.skin, lit(about(CLIENT.world, at), 70), 0.92F, 0.90F, 1.0F, this.there);
+            stand(pen, edge, yaw, p, this.skin, lit(about(CLIENT.world, at), 4), 0.92F, 0.90F, 1.0F, this.there);
         }
     }
 
@@ -678,7 +690,7 @@ final class Small {
                 p.head.setAngles((0.42F + 0.04F * MathHelper.sin(t * 0.03F + i)) * (1.0F - turn), side * 0.017453292F, 0.0F);
                 p.rightArm.setAngles(0.0F, 0.0F, 0.06F + 0.02F * MathHelper.sin(t * 0.04F + i * 2));
                 Giants.dress(p);
-                stand(pen, at.add(0.0, -0.02 + 0.015 * MathHelper.sin(t * 0.05F + i * 1.7F), 0.0), yaw, p, SKIN, lit(about(CLIENT.world, at), 90), 0.86F, 0.82F, 1.0F, 0.82F * this.there[i]);
+                stand(pen, at.add(0.0, -0.02 + 0.015 * MathHelper.sin(t * 0.05F + i * 1.7F), 0.0), yaw, p, SKIN, lit(about(CLIENT.world, at), 6), 0.86F, 0.82F, 1.0F, 0.82F * this.there[i]);
             }
         }
 
@@ -759,10 +771,15 @@ final class Small {
                     // where it lies there is light, less with time but never none
                     float left = 0.35F + 0.65F * (float)Math.exp(-(t - 60.0F) / 160.0F);
                     Vec3d at = middle(this.a.at).add(0.0, 0.35, 0.0).subtract(pen.eye());
-                    Light.facing(b, f, at, 2.2 * left + 0.25 * MathHelper.sin(now * 0.09F), 1.0F, 0.86F, 0.56F, left);
-                    Light.facing(b, f, at, 5.5 * left, 1.0F, 0.76F, 0.44F, 0.35F * left);
+                    Light.facing(b, f, at, 1.1 + 0.6 * left + 0.1 * MathHelper.sin(now * 0.09F), 1.0F, 0.86F, 0.56F, left);
                 }
             });
+            if (t >= 60.0F) {
+                // and it lies in a pool of its own light
+                float left = 0.35F + 0.65F * (float)Math.exp(-(t - 60.0F) / 160.0F);
+                Vec3d at = middle(this.a.at).add(0.0, 0.04, 0.0).subtract(pen.eye());
+                Light.plain(true, b -> Light.ring(b, f, at.x, at.y, at.z, 1.0, 0.0, 0.0, 0.0, 1.7 * left, 1.0F, 0.78F, 0.46F, 0.62F * left));
+            }
         }
     }
 

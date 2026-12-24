@@ -24,6 +24,9 @@ public final class DevClientShots {
             DevWakingDoor.shots();
             return;
         }
+        if ("wonders".equals(System.getProperty("dreamrift.selftest"))) {
+            DevWonders.init();
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (DevGallery.over) {
                 client.scheduleStop();

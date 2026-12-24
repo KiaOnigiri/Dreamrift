@@ -167,7 +167,7 @@ final class Airs {
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f.getYaw()));
                 m.scale(size, size, size);
                 CLIENT.getEntityRenderDispatcher().setRenderShadows(false);
-                CLIENT.getEntityRenderDispatcher().render(f, 0.0, 0.0, 0.0, f.getYaw(), pen.delta(), m, pen.buffers(), Small.lit(Small.about(CLIENT.world, at), 130));
+                CLIENT.getEntityRenderDispatcher().render(f, 0.0, 0.0, 0.0, f.getYaw(), pen.delta(), m, pen.buffers(), Small.lit(Small.about(CLIENT.world, at), 8));
                 CLIENT.getEntityRenderDispatcher().setRenderShadows(true);
                 m.pop();
             }
@@ -438,7 +438,7 @@ final class Airs {
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin((this.time() + pen.delta()) * 0.06F + f.turn) * 3.0F));
                 m.scale(size, size, size);
                 m.translate(-0.5F, 0.0F, -0.5F);
-                CLIENT.getBlockRenderManager().renderBlockAsEntity(f.state, m, pen.buffers(), Small.lit(Small.about(CLIENT.world, f.at.add(0.0, 0.3, 0.0)), 110), OverlayTexture.DEFAULT_UV);
+                CLIENT.getBlockRenderManager().renderBlockAsEntity(f.state, m, pen.buffers(), Small.lit(Small.about(CLIENT.world, f.at.add(0.0, 0.3, 0.0)), 7), OverlayTexture.DEFAULT_UV);
                 m.pop();
             }
         }
@@ -643,7 +643,7 @@ final class Airs {
                 double t = this.time() * 0.055 + this.at[i][3] + pen.delta() * 0.055, lean = Math.cos(t * 2.0) * 0.55 * (1.0 - this.stopped[i]) + 0.35, g = this.at[i][3] * 3.0 + t * 0.25 * (1.0 - this.stopped[i]);
                 // its quill along one axis, its breadth along another; it lies on the air
                 double ax = Math.cos(g) * Math.cos(lean), ay = Math.sin(lean), az = Math.sin(g) * Math.cos(lean), bx = -Math.sin(g), bz = Math.cos(g), s = 0.20;
-                int light = Small.lit(Small.about(CLIENT.world, new Vec3d(x, y, z)), 120);
+                int light = Small.lit(Small.about(CLIENT.world, new Vec3d(x, y, z)), 8);
                 double cx = x - e.x, cy = y - e.y, cz = z - e.z;
                 put(buf, f, n, cx + (ax - bx) * s, cy + ay * s, cz + (az - bz) * s, 0.0F, 0.0F, light);
                 put(buf, f, n, cx + (-ax - bx) * s, cy - ay * s, cz + (-az - bz) * s, 0.0F, 1.0F, light);
@@ -870,7 +870,7 @@ final class Airs {
                 m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((1.0F - sits) * MathHelper.clamp((float)-b.go.y * 160.0F, -30.0F, 30.0F)));
                 float size = 0.42F + i % 4 * 0.05F, wing = MathHelper.lerp(sits, MathHelper.sin(b.beat + pen.delta() * 0.5F) * 0.75F + 0.15F, 1.25F);
                 m.scale(size, size, size);
-                crane(m, pen.buffers().getBuffer(RenderLayer.getEntityCutoutNoCull(PAPER)), wing, Small.lit(Small.about(CLIENT.world, at), 140));
+                crane(m, pen.buffers().getBuffer(RenderLayer.getEntityCutoutNoCull(PAPER)), wing, Small.lit(Small.about(CLIENT.world, at), 9));
                 m.pop();
             }
         }
@@ -1029,7 +1029,7 @@ final class Airs {
             Vec3d feet = at.add(-ux * along - uz * side, p.sneaking ? -0.125 : this.lift, -uz * along + ux * side);
             float line = (float)Math.toDegrees(Math.atan2(-ux, uz)), turned = 2.0F * line + 180.0F - yaw;
             m.push();
-            Small.stand(pen, feet, turned, p, player.getSkinTexture(), Small.lit(Small.about(CLIENT.world, at), 200), 1.0F, 1.0F, 1.0F, 1.0F);
+            Small.stand(pen, feet, turned, p, player.getSkinTexture(), Small.lit(Small.about(CLIENT.world, at), 12), 1.0F, 1.0F, 1.0F, 1.0F);
             m.pop();
         }
 

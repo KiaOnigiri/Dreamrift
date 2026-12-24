@@ -1008,6 +1008,9 @@ public final class DevSelfTest {
         if (!skip.contains("7c")) {
             DevSelfTest7c.script(server);
         }
+        if (!skip.contains("8")) {
+            DevSelfTest8.script(server);
+        }
         // ---- hourglass, shrine, book, leaving while asleep
         after(5, () -> {
             night();

@@ -256,6 +256,7 @@ public final class WonderClient {
     public static void skip(int ticks) {
         for (Shown s : SHOWN) {
             s.view.a.data.putLong("t0", s.view.a.data.getLong("t0") - ticks);
+            s.view.hurry(ticks);
         }
     }
 

@@ -152,6 +152,11 @@ public final class Wonders {
         return list == null ? List.of() : list;
     }
 
+    /** The wonders of the dream of this dreamer, as they were laid. */
+    public static List<Active> of(UUID host) {
+        return LIVE.getOrDefault(host, List.of());
+    }
+
     // ------------------------------------------------------------------------------------------------ which a dream has
 
     /** Draws the wonders of a dream that is being built and puts down what of them is built. Returns the angle about the middle that is free after them. */
@@ -337,9 +342,9 @@ public final class Wonders {
         }
     }
 
-    /** How high the mist stands under a dream that has a tide, at a moment of the world of dreams. */
-    public static double tide(long seed, long time) {
-        return WonderWorks.tide(seed, time);
+    /** How high the mist stands under a dream that has a tide, so many ticks after it was built. */
+    public static double tide(long time) {
+        return WonderWorks.tide(time);
     }
 
     /** How many kinds this dreamer has met. */

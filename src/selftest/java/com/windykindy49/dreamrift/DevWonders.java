@@ -104,61 +104,192 @@ final class DevWonders {
         viewer.sendAbilitiesUpdate();
     }
 
+    /** What the client does by itself for as long as the picture is waited for: walk, look up, stand still. */
+    private static volatile java.util.function.Consumer<MinecraftClient> doing;
+
     /** One picture: the wonder, how long it has been there, where the eye is from the bed, and which way it looks aside of what there is to be seen. */
     private static void view(ServerPlayerEntity viewer, String name, Wonder w, int skip, double dx, double dy, double dz, float aside, float up, int settle) {
+        view(viewer, name, w, skip, () -> Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot)).add(dx, dy, dz), null, aside, up, settle, true, null);
+    }
+
+    /** The same from near by: the eye so far from the wonder, towards the bed or round about it, and so much higher; it looks at the wonder, or a little over it. */
+    private static void near(ServerPlayerEntity viewer, String name, Wonder w, int skip, double away, double round, double high, double over, float aside, int settle, java.util.function.Consumer<MinecraftClient> does) {
+        java.util.function.Supplier<Vec3d> at = () -> live(viewer).isEmpty() ? null : Vec3d.ofBottomCenter(live(viewer).get(0).at);
+        view(viewer, name, w, skip, () -> {
+            Vec3d a = at.get(), o = Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot));
+            if (a == null) {
+                return o.add(0, 4, 0);
+            }
+            double t = Math.atan2(o.z - a.z, o.x - a.x) + Math.toRadians(round);
+            return a.add(Math.cos(t) * away, high, Math.sin(t) * away);
+        }, () -> at.get() == null ? null : at.get().add(0, over, 0), aside, 0, settle, does == null, does);
+    }
+
+    private static void view(ServerPlayerEntity viewer, String name, Wonder w, int skip, java.util.function.Supplier<Vec3d> eye, java.util.function.Supplier<Vec3d> look, float aside, float up, int settle, boolean flies,
+                             java.util.function.Consumer<MinecraftClient> does) {
+        Vec3d[] to = {null};
         DevCreatures.add("w_" + w.id + "_" + name, () -> {
             viewer.closeHandledScreen();
+            doing = null;
             if (now != w) {
                 now = w;
                 sleep(viewer, w);
+                // (they are told of the wonders of the dream they are in at the end of the tick)
             }
-            Vec3d o = Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot));
-            viewer.getAbilities().flying = true;
+            viewer.getAbilities().flying = flies;
             viewer.sendAbilitiesUpdate();
-            viewer.teleport(DreamWorld.world(viewer.getServer()), o.x + dx, o.y + dy, o.z + dz, 0.0F, 0.0F);
+            Vec3d e = null;
+            for (Wonders.Active a : live(viewer)) {
+                if (a.wonder == Wonder.STAR_FELL && name.startsWith("2")) {
+                    a.data.putInt("falls", 61);
+                }
+            }
+            e = eye.get();
+            to[0] = look == null ? null : look.get();
+            viewer.teleport(DreamWorld.world(viewer.getServer()), e.x, e.y, e.z, 0.0F, 0.0F);
+            doing = does;
         }, () -> {
             MinecraftClient client = MinecraftClient.getInstance();
             ClientPlayerEntity p = client.player;
             WonderClient.skip(skip);
-            Vec3d at = WonderClient.find(w.id);
+            Vec3d at = to[0] != null ? to[0] : WonderClient.find(w.id);
             Dreamrift.LOG.info("GALLERY " + w.id + " has " + WonderClient.count() + " shown, to be seen at " + at);
-            if (at != null) {
-                Vec3d to = at.subtract(p.getEyePos());
-                float yaw = (float)Math.toDegrees(Math.atan2(-to.x, to.z)) + aside, pitch = (float)-Math.toDegrees(Math.atan2(to.y, to.horizontalLength())) - up;
-                p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), yaw, pitch);
-                p.prevYaw = p.headYaw = p.prevHeadYaw = yaw;
-                p.prevPitch = pitch;
+            if (at != null && (does == null || flies || to[0] != null)) {
+                Vec3d d = at.subtract(p.getEyePos());
+                turn(p, (float)Math.toDegrees(Math.atan2(-d.x, d.z)) + aside, (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())) - up);
             }
         }, settle);
     }
 
+    private static List<Wonders.Active> live(ServerPlayerEntity viewer) {
+        return Wonders.of(viewer.getUuid());
+    }
+
+    private static void turn(ClientPlayerEntity p, float yaw, float pitch) {
+        p.setYaw(yaw);
+        p.setPitch(pitch);
+        p.prevYaw = p.headYaw = p.prevHeadYaw = yaw;
+        p.prevPitch = pitch;
+    }
+
+    static void init() {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            java.util.function.Consumer<MinecraftClient> what = doing;
+            if (client.player != null && client.world != null) {
+                boolean walks = what != null;
+                if (walks) {
+                    what.accept(client);
+                } else {
+                    client.options.forwardKey.setPressed(false);
+                    client.options.jumpKey.setPressed(false);
+                    client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+                    client.options.getFov().setValue(56);
+                }
+            }
+        });
+    }
+
     static void views(ServerPlayerEntity v) {
-        view(v, "1_comes", Wonder.WHALE, 760, 0, 7, 0, 0, 0, 40);
+        view(v, "0_first", Wonder.WHALE, 700, 0, 7, 0, 0, 0, 60);
+        view(v, "1_comes", Wonder.WHALE, 30, 0, 7, 0, 0, 0, 14);
         view(v, "2_under", Wonder.WHALE, 330, 0, 7, 0, 0, 0, 14);
-        view(v, "3_goes", Wonder.WHALE, 400, 0, 7, 0, 0, 0, 14);
+        view(v, "3_goes", Wonder.WHALE, 300, 0, 7, 0, 0, 0, 14);
         view(v, "1_far", Wonder.SLEEPER, 60, 0, 7, 0, 0, 0, 40);
         view(v, "2_side", Wonder.SLEEPER, 80, 16, 8, 0, 14, 0, 14);
-        view(v, "1_brings", Wonder.HAND, 400, 0, 7, 0, 0, 0, 40);
+        far(v, "3_face", Wonder.SLEEPER, 40);
+        view(v, "1_brings", Wonder.HAND, 330, 0, 7, 0, 0, 0, 40);
         view(v, "2_sets", Wonder.HAND, 60, 0, 7, 0, 0, 0, 14);
-        view(v, "3_lives", Wonder.HAND, 420, 0, 7, 0, 0, 0, 14);
+        near(v, "3_lives", Wonder.HAND, 420, 0, 0, 7, 1000, 0, 14, null);
         view(v, "1_ajar", Wonder.DOOR, 60, 0, 7, 0, 0, 0, 40);
+        view(v, "2_opens", Wonder.DOOR, 60, () -> Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(v).plot)).add(0, 7, 0), null, 0, 0, 80, true, c -> com.windykindy49.dreamrift.client.ClientDream.timeOfDay = 20500);
+        view(v, "3_open", Wonder.DOOR, 60, () -> Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(v).plot)).add(0, 7, 0), null, 0, 0, 240, true, c -> com.windykindy49.dreamrift.client.ClientDream.timeOfDay = 22400);
         view(v, "1_line", Wonder.WALK, 60, 0, 7, 0, 0, 0, 40);
         view(v, "2_near", Wonder.WALK, 60, 0, 7, 0, 20, 0, 14);
         view(v, "1_far", Wonder.SHIP, 500, 0, 7, 0, 0, 0, 40);
         view(v, "2_by", Wonder.SHIP, 480, 0, 7, 0, 0, 0, 14);
-        view(v, "3_goes", Wonder.SHIP, 420, 0, 7, 0, 0, 0, 14);
         view(v, "1_tree", Wonder.TREE, 60, 0, 7, 0, 0, 0, 40);
         view(v, "2_low", Wonder.TREE, 60, 0, 7, 0, 10, -14, 14);
         view(v, "1_over", Wonder.OVER, 60, 0, 7, 0, 0, 0, 160);
         view(v, "2_over", Wonder.OVER, 60, 9, 2, 6, 10, -20, 60);
-        view(v, "1_low", Wonder.TIDE, 60, 0, 9, 0, 0, 0, 40);
-        view(v, "1_near", Wonder.MOON, 60, 0, 7, 0, 0, 0, 40);
-        for (Wonder w : Wonder.values()) {
-            if (!w.giant) {
-                view(v, "1", w, 60, 0, 7, 0, 0, 0, 60);
-                view(v, "2", w, 60, 0, 3, 0, 0, 0, 20);
-            }
-        }
+        view(v, "1_high", Wonder.TIDE, 1900, 0, 9, 0, 0, 0, 40);
+        view(v, "2_high", Wonder.TIDE, 60, 14, 3, 4, 40, 0, 14);
+        view(v, "1_near", Wonder.MOON, 260, 0, 7, 0, 0, 0, 40);
+        view(v, "2_near", Wonder.MOON, 400, 0, 7, 0, 0, 0, 14);
+        near(v, "1", Wonder.DOOR_PAIR, 0, 5, 20, 1.2, 1.0, 0, 40, null);
+        near(v, "2", Wonder.DOOR_PAIR, 0, 11, -30, 4, 1.0, 0, 14, null);
+        near(v, "1", Wonder.STAIR_HOME, 0, 18, 40, -5, -5, 0, 40, null);
+        near(v, "2", Wonder.STAIR_HOME, 0, 6, 0, 3, 0, 0, 14, null);
+        near(v, "1", Wonder.SMALL_HOUSE, 0, 2.0, 0, 0.4, 0.8, 0, 90, null);
+        near(v, "2", Wonder.SMALL_HOUSE, 0, 1.5, 180, 0.2, 0.8, 0, 60, null);
+        near(v, "3", Wonder.SMALL_HOUSE, 0, 1.6, 180, 0.4, 14, 0, 60, null);
+        near(v, "1", Wonder.GREAT_TABLE, 0, 24, 30, -5, -2, 0, 40, null);
+        near(v, "2", Wonder.GREAT_TABLE, 0, 9, 120, 3, 0.5, 0, 14, null);
+        near(v, "1", Wonder.AIR_WALK, 0, 3, 0, 1.0, 0.5, 0, 40, null);
+        near(v, "1", Wonder.WATER_BALL, 0, 10, 10, 1.0, 0.5, 0, 40, null);
+        near(v, "2", Wonder.WATER_BALL, 0, 5.5, 40, 0.0, 0.5, 0, 14, null);
+        near(v, "1", Wonder.LIGHT_COLUMN, 0, 17, 20, 4, 8, 0, 40, null);
+        near(v, "2", Wonder.LIGHT_COLUMN, 0, 4, 80, 1, 2.4, 0, 14, null);
+        near(v, "1", Wonder.BED_FIELD, 0, 13, 20, 6, 0, 0, 40, null);
+        near(v, "2", Wonder.BED_FIELD, 0, 7, 70, 2.5, 0, 0, 14, null);
+        near(v, "1", Wonder.PARLOUR, 0, 4.5, 10, 0.4, 1.0, 0, 40, null);
+        near(v, "2", Wonder.PARLOUR, 0, 17, 30, 5, 1.0, 0, 14, null);
+        near(v, "1", Wonder.SWING, 0, 6, 50, 0.8, 1.6, 0, 40, null);
+        near(v, "1", Wonder.MUSIC_FAR, 0, 5, 10, 0.6, 0.2, 0, 40, null);
+        view(v, "0_from", Wonder.RED_THREAD, 0, 3, 3, 4, 0, 0, 40);
+        near(v, "1", Wonder.RED_THREAD, 0, 6, 0, 1.6, 0.0, 0, 14, null);
+        near(v, "1", Wonder.BACK_TURNED, 0, 3.0, 15, 0.4, 0.4, 0, 40, null);
+        near(v, "2", Wonder.BACK_TURNED, 0, 3.6, 110, 0.2, 0.2, 0, 14, null);
+        near(v, "1", Wonder.CROWD, 0, 11, 10, 2.5, 0.8, 0, 40, null);
+        near(v, "2", Wonder.CROWD, 0, 5, 200, 0.6, 0.8, 0, 14, null);
+        near(v, "1", Wonder.STAR_FELL, 0, 9, 0, 2, 3.0, 0, 40, null);
+        near(v, "2_lies", Wonder.STAR_FELL, 0, 7, 0, 2, 0.4, 0, 100, null);
+        near(v, "1", Wonder.SNOW_TREE, 0, 9, 10, 2, 3.2, 0, 60, null);
+        view(v, "1", Wonder.FISH_AIR, 0, 0, 6, 0, 0, 0, 60);
+        view(v, "2", Wonder.FISH_AIR, 100, 8, 8, 8, 0, 0, 30);
+        view(v, "1", Wonder.RAIN_UP, 380, 24, 2, 0, 0, 0, 60);
+        near(v, "1", Wonder.WORDS, 0, 11, 0, 2, 4.6, 0, 130, null);
+        near(v, "2", Wonder.WORDS, 0, 11, 0, 2, 4.6, 0, 60, null);
+        near(v, "1", Wonder.MOTH_SHAPE, 0, 11, 0, 2, 4.6, 0, 130, null);
+        view(v, "1", Wonder.FEATHERS, 60, 6, 3, 6, 0, 0, 90);
+        view(v, "1", Wonder.LANTERNS, 60, 0, 7, 0, 0, 0, 60);
+        view(v, "1", Wonder.PAPER_BIRDS, 60, 0, 4, 0, 0, 0, 60);
+        view(v, "1", Wonder.WAVE_SELF, 60, 0, 6, 0, 0, 0, 60);
+        view(v, "1", Wonder.DAWN_TWICE, 1240, 0, 7, 0, 0, 0, 60);
+        view(v, "1", Wonder.BREATH, 60, 0, 6, 0, 0, 0, 92);
+        // those that something has to be done for: on the ground of the island to the east, walking, jumping, standing still
+        java.util.function.Consumer<MinecraftClient> walk = c -> {
+            c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+            c.options.forwardKey.setPressed(true);
+            c.player.setYaw(c.player.getYaw() + 9.0F);
+            c.player.setPitch(34.0F);
+        }, jump = c -> {
+            c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+            c.options.jumpKey.setPressed(c.player.age % 40 < 3);
+            c.player.setPitch(38.0F);
+        }, stand = c -> {
+            c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+            c.player.setPitch(16.0F);
+        };
+        ground(v, "2_walk", Wonder.PETALS, 150, walk);
+        ground(v, "2_jump", Wonder.RIPPLE, 60, jump);
+        ground(v, "3_walk", Wonder.RIPPLE, 60, walk);
+        ground(v, "2_still", Wonder.PAPER_BIRDS, 330, stand);
+        ground(v, "2_walk", Wonder.LATE_SHADOW, 70, walk);
+        ground(v, "3_still", Wonder.LATE_SHADOW, 60, stand);
         Dreamrift.LOG.info("GALLERY wonders: " + Wonder.values().length + " " + Wonder.WHALE.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** What stands on the horizon, from half the way to it. */
+    private static void far(ServerPlayerEntity viewer, String name, Wonder w, int settle) {
+        view(viewer, name, w, 0, () -> Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(viewer).plot)).add(0, 9, 0), null, 0, 0, settle, true, c -> c.options.getFov().setValue(30));
+    }
+
+    /** On the ground of one of the islands, seen from outside of oneself. */
+    private static void ground(ServerPlayerEntity viewer, String name, Wonder w, int settle, java.util.function.Consumer<MinecraftClient> does) {
+        view(viewer, name, w, 0, () -> {
+            Dreamer d = DreamerState.of(viewer);
+            long[] isle = d.isles.isEmpty() ? null : d.isles.get(0);
+            return isle == null ? Vec3d.ofBottomCenter(DreamWorld.origin(d.plot)).add(0, 4, 0) : new Vec3d(isle[0] + 0.5, isle[1] + 0.5, isle[2] + 0.5);
+        }, null, 0, 0, settle, false, does);
     }
 }

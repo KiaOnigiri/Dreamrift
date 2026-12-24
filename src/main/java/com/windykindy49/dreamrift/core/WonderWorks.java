@@ -135,15 +135,23 @@ final class WonderWorks {
                 data.putLong("b", to.asLong());
             }
             case WATER_BALL -> {
-                BlockPos from = brink(plan, o, random);
-                if (from == null) {
-                    return null;
+                // it hangs over ground, so low that one can walk into it
+                BlockPos under = null;
+                for (int k = 0; k < 40 && under == null; k++) {
+                    BlockPos p = near(plan, plan.spots, o, 9.0, 40.0, random);
+                    if (p == null) {
+                        break;
+                    }
+                    boolean room = true;
+                    for (BlockPos q : BlockPos.iterate(p.add(-4, 1, -4), p.add(4, 8, 4))) {
+                        room &= plan.world.getBlockState(q).isAir();
+                    }
+                    under = room ? p : null;
                 }
-                double a = Math.atan2(from.getZ() - o.getZ(), from.getX() - o.getX());
-                at = from.add((int)Math.round(Math.cos(a) * 4.0), 2, (int)Math.round(Math.sin(a) * 4.0));
-                if (!clear(plan, at, 3)) {
-                    return null;
+                if (under == null) {
+                    under = middle(islet(plan, o, centre, angle, 26, 5, Blocks.MOSS_BLOCK.getDefaultState(), true, random));
                 }
+                at = under.up(4);
                 for (BlockPos p : BlockPos.iterate(at.add(-4, -4, -4), at.add(4, 4, 4))) {
                     if (p.getSquaredDistance(at) <= 11.5 && plan.world.getBlockState(p).isAir()) {
                         plan.set(p.toImmutable(), ModBlocks.WONDER_WATER.getDefaultState());
@@ -222,7 +230,7 @@ final class WonderWorks {
                 List<BlockPos> spots = islet(plan, o, centre, angle, 25, 4, Blocks.MOSS_BLOCK.getDefaultState(), true, random);
                 at = middle(spots);
                 com.windykindy49.dreamrift.entity.SwingEntity swing = com.windykindy49.dreamrift.registry.ModEntities.WONDER_SWING.create(plan.world);
-                swing.hang(Vec3d.ofBottomCenter(at).add(0.0, 0.55, 0.0), (float)Math.toDegrees(Math.atan2(at.getZ() - o.getZ(), at.getX() - o.getX())) - 90.0F);
+                swing.hang(at, (float)Math.toDegrees(Math.atan2(at.getZ() - o.getZ(), at.getX() - o.getX())) - 90.0F);
                 plan.world.spawnEntity(swing);
             }
             case MUSIC_FAR -> {
@@ -293,11 +301,28 @@ final class WonderWorks {
                 List<BlockPos> spots = islet(plan, o, centre, angle, 25, 4, Blocks.SNOW_BLOCK.getDefaultState(), true, random);
                 at = middle(spots);
                 Sketch s = new Sketch();
-                int high = 5;
-                s.post(0, 0, 0, high, Blocks.BIRCH_LOG.getDefaultState());
-                for (int[] p : new int[][]{{1, 3, 0}, {2, 4, 0}, {-1, 4, 0}, {-2, 5, 0}, {0, 4, 1}, {0, 5, 2}, {0, 3, -1}, {0, 4, -2}, {1, 5, -1}, {-1, 6, 1}, {0, 5, 0}, {0, 6, 0}}) {
-                    s.set(p[0], p[1], p[2], Blocks.BIRCH_LEAVES.getDefaultState().with(Properties.PERSISTENT, true));
-                    s.set(p[0], p[1] + 1, p[2], Blocks.SNOW.getDefaultState());
+                s.post(0, 0, 0, 6, Blocks.BIRCH_LOG.getDefaultState());
+                BlockState leaf = Blocks.SPRUCE_LEAVES.getDefaultState().with(Properties.PERSISTENT, true);
+                for (int y = 3; y <= 7; y++) {
+                    double wide = y == 3 || y == 6 ? 2.0 : y == 7 ? 1.1 : 2.7;
+                    for (int dz = -3; dz <= 3; dz++) {
+                        for (int dx = -3; dx <= 3; dx++) {
+                            if (Math.hypot(dx, dz) <= wide && (dx != 0 || dz != 0 || y > 5) && (Math.hypot(dx, dz) < wide - 0.6 || random.nextInt(4) > 0)) {
+                                s.set(dx, y, dz, leaf);
+                            }
+                        }
+                    }
+                }
+                // snow on every leaf that has the sky over it
+                for (int dz = -3; dz <= 3; dz++) {
+                    for (int dx = -3; dx <= 3; dx++) {
+                        for (int y = 8; y >= 3; y--) {
+                            if (s.has(dx, y, dz)) {
+                                s.set(dx, y + 1, dz, Blocks.SNOW.getDefaultState().with(SnowBlock.LAYERS, 1 + random.nextInt(2)));
+                                break;
+                            }
+                        }
+                    }
                 }
                 put(plan, at, s);
                 for (BlockPos p : spots) {
@@ -412,10 +437,11 @@ final class WonderWorks {
             if (l < 3.0 || l > 34.0 || !stands(plan, p)) {
                 continue;
             }
-            boolean open = true;
-            for (int k = 2; k <= 7 && open; k++) {
+            // (nothing before it from the feet up, and a step further out nothing under it either; and it is not in a house)
+            boolean open = plan.world.getBlockState(p.up(2)).isAir() && plan.world.getBlockState(p.up(3)).isAir();
+            for (int k = 1; k <= 7 && open; k++) {
                 BlockPos q = p.add((int)Math.round(dx / l * k), 0, (int)Math.round(dz / l * k));
-                for (int y = -4; y <= 4 && open; y++) {
+                for (int y = k == 1 ? 0 : -4; y <= 4 && open; y++) {
                     open = plan.world.getBlockState(q.up(y)).isAir();
                 }
             }
@@ -503,31 +529,42 @@ final class WonderWorks {
         }
         s.clear(-6, high, 3);
         s.set(-6, high, 3, Blocks.LADDER.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST));
-        // the candle
+        // the candle, burnt down aslant, and its flame
         for (int y = 1; y <= 4; y++) {
             for (int dz = 0; dz < 2; dz++) {
                 for (int dx = 0; dx < 2; dx++) {
-                    if (y < 4 || dx + dz > 0) {
-                        s.set(3 + dx, high + y, -3 + dz, Blocks.CALCITE);
+                    if (y < 4 || dx == 1) {
+                        s.set(3 + dx, high + y, -3 + dz, y == 4 && dz == 1 ? Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false) : Blocks.CALCITE.getDefaultState());
                     }
                 }
             }
         }
-        s.set(3, high + 4, -3, ModBlocks.DREAM_FLAME);
-        // the cup
-        for (int dz = -2; dz <= 2; dz++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                if (Build.rim(dx, dz, 1.6)) {
-                    s.set(-3 + dx, high + 1, -1 + dz, Blocks.WHITE_TERRACOTTA).set(-3 + dx, high + 2, -1 + dz, Blocks.LIGHT_BLUE_TERRACOTTA);
-                } else if (Build.round(dx, dz, 1.6)) {
-                    s.set(-3 + dx, high + 1, -1 + dz, Blocks.BROWN_CONCRETE_POWDER);
+        s.set(3, high + 4, -3, Blocks.BLACKSTONE_WALL).set(3, high + 5, -3, Blocks.OCHRE_FROGLIGHT).set(3, high + 6, -3, ModBlocks.DREAM_FLAME);
+        s.set(5, high + 1, -3, Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false)).set(3, high + 1, -4, Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false)).set(5, high + 1, -2, Blocks.WHITE_CARPET);
+        // the cup, four wide, with a handle, on its saucer; it is still warm
+        for (int dz = -2; dz <= 3; dz++) {
+            for (int dx = -2; dx <= 3; dx++) {
+                boolean corner = (dx == -2 || dx == 3) && (dz == -2 || dz == 3), wall = dx == -1 || dx == 2 || dz == -1 || dz == 2, in = dx >= -1 && dx <= 2 && dz >= -1 && dz <= 2, post = (dx == -1 || dx == 2) && (dz == -1 || dz == 2);
+                if (!corner && !in) {
+                    s.set(-3 + dx, high + 1, -2 + dz, Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
+                } else if (in && !post) {
+                    s.set(-3 + dx, high + 1, -2 + dz, wall ? Blocks.WHITE_CONCRETE : Blocks.BROWN_CONCRETE_POWDER);
+                    if (wall) {
+                        s.set(-3 + dx, high + 2, -2 + dz, Blocks.WHITE_CONCRETE).set(-3 + dx, high + 3, -2 + dz, Blocks.LIGHT_BLUE_CONCRETE);
+                    }
+                } else if (in) {
+                    s.set(-3 + dx, high + 1, -2 + dz, Build.slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
                 }
             }
         }
+        for (int dz = 0; dz <= 1; dz++) {
+            s.set(-3, high + 2, -2 + dz, Blocks.BROWN_CONCRETE_POWDER).set(-2, high + 2, -2 + dz, Blocks.BROWN_CONCRETE_POWDER);
+        }
+        s.set(-5, high + 3, -2, Blocks.WHITE_CONCRETE).set(-6, high + 3, -2, Blocks.QUARTZ_STAIRS.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.EAST)).set(-6, high + 2, -2, Blocks.WHITE_CONCRETE);
         // the book
         for (int dz = 0; dz < 4; dz++) {
             for (int dx = -1; dx <= 3; dx++) {
-                s.set(1 + dx, high + 1, 1 + dz - 1, Build.slab(dx == 1 ? Blocks.CUT_SANDSTONE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB, false));
+                s.set(1 + dx, high + 1, 1 + dz, Build.slab(dx == 1 ? Blocks.CUT_SANDSTONE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB, false));
             }
         }
         // the chair, half pushed away
@@ -774,7 +811,7 @@ final class WonderWorks {
             }
             case TIDE -> {
                 // while the mist stands high it bears whoever falls into it back to its face
-                double level = tide(a.seed, world.getTime());
+                double level = tide(world.getTime() - a.data.getLong("t0"));
                 double deep = level - player.getY();
                 if (level > DreamWorld.BASE_Y - 9 && deep > 0.6 && deep < 26.0 && !player.getAbilities().flying && !player.hasVehicle()) {
                     player.fallDistance = 0.0F;
@@ -791,8 +828,8 @@ final class WonderWorks {
     static final int TIDE = 3600;
 
     /** How high the mist stands under a dream that has a tide: for most of the time where it always lies, then up to the very feet of the islands and down again. */
-    public static double tide(long seed, long time) {
-        double u = Math.floorMod(time + (seed & 2047L), TIDE) / (double)TIDE;
+    static double tide(long time) {
+        double u = Math.floorMod(time, TIDE) / (double)TIDE;
         double rise = u < 0.2 ? 0.0 : u < 0.5 ? (u - 0.2) / 0.3 : u < 0.72 ? 1.0 : 1.0 - (u - 0.72) / 0.28;
         rise = rise * rise * (3.0 - 2.0 * rise);
         double low = DreamWorld.FALL_BELOW + 6.0;

@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.client.DreamSky;
 import com.windykindy49.dreamrift.client.model.SkyWhaleModel;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.TimeRules;
+import com.windykindy49.dreamrift.core.Wonders;
 import com.windykindy49.dreamrift.core.Wonders.Active;
 import com.windykindy49.dreamrift.registry.ModSounds;
 import java.util.ArrayList;
@@ -156,8 +157,8 @@ final class Giants {
                 Light.plain(true, b -> {
                     Matrix4f f = m.peek().getPositionMatrix();
                     double breath = Math.sin((this.time() + pen.delta()) * 0.05);
-                    Light.ring(b, f, at.x - e.x - c * 14.0, MIST + 0.4 - e.y, at.z - e.z - s * 14.0, c, s, 74.0, 26.0, 9.0 + breath, w[0], w[1], w[2], 0.30F * over);
-                    Light.ring(b, f, at.x - e.x - c * 30.0, MIST + 0.3 - e.y, at.z - e.z - s * 30.0, c, s, 100.0, 44.0 + breath * 2.0, 14.0, w[0], w[1], w[2], 0.13F * over);
+                    Light.ring(b, f, at.x - e.x - c * 8.0, MIST + 0.4 - e.y, at.z - e.z - s * 8.0, c, s, 62.0, 26.0 + breath, 8.0, w[0], w[1], w[2], 0.26F * over);
+                    Light.ring(b, f, at.x - e.x - c * 14.0, MIST + 0.3 - e.y, at.z - e.z - s * 14.0, c, s, 80.0, 40.0 + breath * 2.0, 15.0, w[0], w[1], w[2], 0.10F * over);
                 });
             }
         }
@@ -201,6 +202,11 @@ final class Giants {
             DreamSky.near(this.before, this.near);
             float loud = smooth(1.8, 4.0, this.near) * 0.55F;
             this.hum = Hum.keep(this.hum, ModSounds.WONDER_MOON, player.getEyePos().add(to.multiply(6.0)), loud);
+        }
+
+        @Override
+        void hurry(int ticks) {
+            this.near = this.before = MathHelper.clamp(this.near + ticks * GAIN * 1.5F, 1.0F, MOST);
         }
 
         @Override
@@ -289,14 +295,19 @@ final class Giants {
             m.translate(-0.5F, 0.0F, 0.0F);
             CLIENT.getBlockRenderManager().renderBlockAsEntity(bed(this.colour(CLIENT.world)), m, pen.buffers(), FULL, OverlayTexture.DEFAULT_UV);
             m.pop();
+            quilt(m, pen.buffers().getBuffer(RenderLayer.getEntityCutoutNoCull(new Identifier("textures/block/" + this.colour(CLIENT.world).getName() + "_wool.png"))), breath);
+            pen.buffers().draw();
+            // (a face that is turned to the side has little light on it: it is given more)
+            RenderSystem.setShaderColor(1.55F, 1.42F, 1.50F, 1.0F);
             // the figure on its back, its face turned to whoever looks
             PlayerEntityModel<AbstractClientPlayerEntity> p = this.model;
             straight(p);
-            float turn = (this.left ? 1.0F : -1.0F) * 1.12F;
-            p.head.setAngles(-0.04F - breath * 0.02F, turn, (this.left ? 1.0F : -1.0F) * 0.06F);
-            p.rightArm.setAngles(-0.10F - breath * 0.03F, 0.0F, 0.10F);
-            p.leftArm.setAngles(-0.10F - breath * 0.03F, 0.0F, -0.10F);
+            float turn = (this.left ? -1.0F : 1.0F) * 1.34F;
+            p.head.setAngles(-0.05F - breath * 0.02F, turn, 0.0F);
             dress(p);
+            // (all of it that is under the quilt is not there: whoever looks from the side would see it through the folds)
+            p.setVisible(false);
+            p.head.visible = p.hat.visible = true;
             m.push();
             m.translate(0.0F, 0.5625F + 0.13F, -0.93F);
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
@@ -305,7 +316,6 @@ final class Giants {
             m.translate(0.0F, -1.501F, 0.0F);
             p.render(m, pen.buffers().getBuffer(RenderLayer.getEntityTranslucent(Skins.asleep(player))), FULL, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
             m.pop();
-            quilt(m, pen.buffers().getBuffer(RenderLayer.getEntityCutoutNoCull(new Identifier("textures/block/" + this.colour(CLIENT.world).getName() + "_wool.png"))), breath);
             m.pop();
             pen.buffers().draw();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -583,17 +593,26 @@ final class Giants {
             float light = 0.25F + 0.75F * gap;
             Light.plain(true, b -> {
                 Matrix4f f = m.peek().getPositionMatrix();
-                // a way of light over the mist, as wide as the door is open, that runs almost to the dream
-                double from = 1.0 - gap, y = -0.034;
-                for (int k = 0; k < 10; k++) {
-                    double z0 = 0.05 + k * 0.33, z1 = z0 + 0.33, s0 = k * 0.075, s1 = (k + 1) * 0.075;
-                    float a0 = light * 0.62F * (1.0F - k / 10.0F), a1 = light * 0.62F * (1.0F - (k + 1) / 10.0F);
-                    double mid0 = (from + 1.0) / 2.0, half = (1.0 - from) / 2.0;
-                    for (int side = -1; side <= 1; side += 2) {
-                        Light.corner(b, f, mid0, y, z0, 1.0F, 0.84F, 0.55F, a0);
-                        Light.corner(b, f, mid0, y, z1, 1.0F, 0.84F, 0.55F, a1);
-                        Light.corner(b, f, mid0 + side * (half + s1), y, z1, 1.0F, 0.76F, 0.5F, 0.0F);
-                        Light.corner(b, f, mid0 + side * (half + s0), y, z0, 1.0F, 0.76F, 0.5F, 0.0F);
+                // it falls down the steps, and from their foot runs over the mist almost to the dream, wider and fainter
+                double from = 1.0 - gap, mid0 = (from + 1.0) / 2.0, half = (1.0 - from) / 2.0;
+                double[][] way = {{0.03, 0.006, 0.0, 1.0}, {0.25, -0.02, 0.02, 0.95}, {0.52, -0.245, 0.05, 0.85}, {0.78, -0.50, 0.08, 0.75}, {0.80, -0.036, 0.08, 0.72}, {1.3, -0.036, 0.20, 0.52}, {2.0, -0.036, 0.36, 0.30}, {2.8, -0.036, 0.54, 0.12},
+                    {3.4, -0.036, 0.68, 0.0}};
+                for (int k = 0; k + 1 < way.length; k++) {
+                    if (k == 3) {
+                        continue;
+                    }
+                    double[] p = way[k], q = way[k + 1];
+                    float a0 = light * 0.55F * (float)p[3], a1 = light * 0.55F * (float)q[3];
+                    // (evenly bright as wide as the gap, fading beyond it)
+                    double[] xs = {-half - p[2] - 0.02, -half * 0.7, half * 0.7, half + p[2] + 0.02}, xt = {-half - q[2] - 0.02, -half * 0.7 - q[2] * 0.4, half * 0.7 + q[2] * 0.4, half + q[2] + 0.02};
+                    xs[1] -= p[2] * 0.4;
+                    xs[2] += p[2] * 0.4;
+                    float[] thick = {0.0F, 1.0F, 1.0F, 0.0F};
+                    for (int j = 0; j < 3; j++) {
+                        Light.corner(b, f, mid0 + xs[j], p[1], p[0], 1.0F, 0.84F, 0.55F, a0 * thick[j]);
+                        Light.corner(b, f, mid0 + xt[j], q[1], q[0], 1.0F, 0.84F, 0.55F, a1 * thick[j]);
+                        Light.corner(b, f, mid0 + xt[j + 1], q[1], q[0], 1.0F, 0.84F, 0.55F, a1 * thick[j + 1]);
+                        Light.corner(b, f, mid0 + xs[j + 1], p[1], p[0], 1.0F, 0.84F, 0.55F, a0 * thick[j + 1]);
                     }
                 }
                 // and a breath of it in the air before the gap
@@ -631,9 +650,9 @@ final class Giants {
 
     static final class Walk extends View {
         private static final Identifier SKIN = Dreamrift.id("textures/entity/passerby.png");
-        private static final double FAR = 122.0;
-        private static final int MANY = 44;
-        private static final float TALL = 3.4F;
+        private static final double FAR = 108.0;
+        private static final int MANY = 40;
+        private static final float TALL = 4.3F;
         private final double angle = this.chance.nextDouble() * Math.PI * 2.0;
         private final int dir = this.chance.nextBoolean() ? 1 : -1;
         private PlayerEntityModel<AbstractClientPlayerEntity> model;
@@ -648,7 +667,7 @@ final class Giants {
 
         private double place(int n, float delta) {
             // the line is longer than what is seen of it: it has no end
-            double step = 2.7, go = (this.time() + delta) * 0.0135;
+            double step = 3.1, go = (this.time() + delta) * 0.0135;
             return ((n * step - go) % (MANY * step) + MANY * step) % (MANY * step) - MANY * step / 2.0;
         }
 
@@ -691,7 +710,7 @@ final class Giants {
             Vec3d e = pen.eye();
             for (int n = 0; n < MANY; n++) {
                 Vec3d at = this.at(n, pen.delta());
-                double deg = this.place(n, pen.delta()), edge = MANY * 2.7 / 2.0;
+                double deg = this.place(n, pen.delta()), edge = MANY * 3.1 / 2.0;
                 float there = smooth((float)((edge - Math.abs(deg)) / 9.0));
                 float stride = (this.time() + pen.delta()) * 0.105F + n * 1.9F, step = MathHelper.sin(stride), up = this.raised(n, pen.delta());
                 float size = TALL * (n % 7 == 3 ? 0.62F : 0.92F + (n * 37 % 11) * 0.016F);
@@ -731,18 +750,19 @@ final class Giants {
             }
             pen.buffers().draw();
             Matrix4f f = m.peek().getPositionMatrix();
-            Light.glow(Light.GLINT, b -> {
+            Light.glow(Light.HALO, b -> {
                 for (int n = 0; n < lights.size(); n++) {
                     float[] l = lights.get(n);
                     float flicker = 0.85F + 0.15F * MathHelper.sin((this.time() + pen.delta()) * 0.31F + n * 2.1F);
-                    Light.facing(b, f, new Vec3d(l[0], l[1], l[2]), (3.6 + l[5] * 2.4) * flicker, 1.0F, 0.70F, 0.32F, 0.85F * l[3]);
+                    Light.facing(b, f, new Vec3d(l[0], l[1], l[2]), (2.3 + l[5] * 1.6) * flicker, 1.0F, 0.84F, 0.52F, l[3]);
+                    Light.facing(b, f, new Vec3d(l[0], l[1], l[2]), (6.0 + l[5] * 4.0) * flicker, 1.0F, 0.56F, 0.22F, 0.55F * l[3]);
                 }
             });
             Light.plain(true, b -> {
                 // and each lies again on the mist beneath
                 for (int n = 0; n < lights.size(); n++) {
                     float[] l = lights.get(n);
-                    Light.ring(b, f, l[0], MIST + 0.15 - e.y, l[2], 1.0, 0.0, 0.0, 0.0, 3.4, 1.0F, 0.62F, 0.26F, 0.30F * l[3]);
+                    Light.ring(b, f, l[0], MIST + 0.15 - e.y, l[2], 1.0, 0.0, 0.0, 0.0, 5.0, 1.0F, 0.62F, 0.26F, 0.34F * l[3]);
                 }
             });
         }
@@ -834,13 +854,18 @@ final class Giants {
                 // the wake
                 for (int side = -1; side <= 1; side += 2) {
                     for (int k = 0; k < 8; k++) {
-                        double l0 = 24.0 + k * 13.0, l1 = l0 + 13.0, w0 = 7.0 + k * 2.6, w1 = w0 + 2.6;
-                        float a0 = 0.30F * (1.0F - k / 8.0F), a1 = 0.30F * (1.0F - (k + 1) / 8.0F);
+                        double l0 = 20.0 + k * 10.0, l1 = l0 + 10.0, w0 = 6.0 + k * 2.2, w1 = w0 + 2.2;
+                        float q0 = 1.0F - k / 8.0F, q1 = 1.0F - (k + 1) / 8.0F, a0 = 0.17F * q0 * q0, a1 = 0.17F * q1 * q1;
                         double y = MIST + 0.35 - e.y;
+                        // it fades to both sides
                         Light.corner(b, f, o.x - c * l0 - s * side * w0, y, o.z - s * l0 + c * side * w0, w[0], w[1], w[2], a0);
                         Light.corner(b, f, o.x - c * l1 - s * side * w1, y, o.z - s * l1 + c * side * w1, w[0], w[1], w[2], a1);
-                        Light.corner(b, f, o.x - c * l1 - s * side * (w1 + 4.5), y, o.z - s * l1 + c * side * (w1 + 4.5), w[0], w[1], w[2], 0.0F);
-                        Light.corner(b, f, o.x - c * l0 - s * side * (w0 + 4.5), y, o.z - s * l0 + c * side * (w0 + 4.5), w[0], w[1], w[2], 0.0F);
+                        Light.corner(b, f, o.x - c * l1 - s * side * (w1 - 5.0), y, o.z - s * l1 + c * side * (w1 - 5.0), w[0], w[1], w[2], 0.0F);
+                        Light.corner(b, f, o.x - c * l0 - s * side * (w0 - 5.0), y, o.z - s * l0 + c * side * (w0 - 5.0), w[0], w[1], w[2], 0.0F);
+                        Light.corner(b, f, o.x - c * l0 - s * side * w0, y, o.z - s * l0 + c * side * w0, w[0], w[1], w[2], a0);
+                        Light.corner(b, f, o.x - c * l1 - s * side * w1, y, o.z - s * l1 + c * side * w1, w[0], w[1], w[2], a1);
+                        Light.corner(b, f, o.x - c * l1 - s * side * (w1 + 7.0), y, o.z - s * l1 + c * side * (w1 + 7.0), w[0], w[1], w[2], 0.0F);
+                        Light.corner(b, f, o.x - c * l0 - s * side * (w0 + 7.0), y, o.z - s * l0 + c * side * (w0 + 7.0), w[0], w[1], w[2], 0.0F);
                     }
                 }
             });
@@ -922,7 +947,7 @@ final class Giants {
                 for (int i = 0; i < this.offset.length; i++) {
                     float t = Math.floorMod(this.time() + this.offset[i], (long)RIPENS) + now;
                     Vec3d p = o.add(this.tips.get(i).multiply(SIZE));
-                    float ripe = Math.min(1.0F, t / (RIPENS - 70.0F)), size = 1.2F + 4.6F * ripe * ripe, twinkle = 0.75F + 0.25F * MathHelper.sin((this.time() + now) * 0.13F + i * 1.7F);
+                    float ripe = Math.min(1.0F, t / (RIPENS - 70.0F)), size = 2.4F + 6.0F * ripe * ripe, twinkle = 0.75F + 0.25F * MathHelper.sin((this.time() + now) * 0.13F + i * 1.7F);
                     if (t > RIPENS - 70.0F) {
                         // ripe: it lets go and falls into the mist
                         float d = t - (RIPENS - 70.0F);
@@ -961,7 +986,7 @@ final class Giants {
 
     static final class Over extends View {
         /** How high over the ground of the dream the ground of the other lies. */
-        private static final double HIGH = 92.0;
+        private static final double HIGH = 74.0;
         private Miniature now, next;
 
         Over(Active a) {
@@ -1046,8 +1071,8 @@ final class Giants {
         }
 
         private double level(float delta) {
-            long t = CLIENT.world.getTime();
-            double a = com.windykindy49.dreamrift.core.Wonders.tide(this.a.seed, t), b = com.windykindy49.dreamrift.core.Wonders.tide(this.a.seed, t + 1L);
+            long t = this.time();
+            double a = Wonders.tide(t), b = Wonders.tide(t + 1L);
             return a + (b - a) * delta;
         }
 

@@ -108,20 +108,23 @@ final class Light {
 
     /** A flat ring that is brightest along the middle of its width and fades to both sides: what something large leaves about itself where it breaks through the mist. */
     static void ring(BufferBuilder buf, Matrix4f m, double x, double y, double z, double cos, double sin, double a0, double b0, double wide, float r, float g, float b, float a) {
-        int seg = 40;
+        int seg = 48;
+        double[] at = {-wide, -wide * 0.4, 0.0, wide * 0.7, wide * 1.9};
+        float[] thick = {0.0F, 0.55F * a, a, 0.38F * a, 0.0F};
         for (int i = 0; i < seg; i++) {
             double t0 = Math.PI * 2.0 * i / seg, t1 = Math.PI * 2.0 * (i + 1) / seg;
-            for (int k = 0; k < 2; k++) {
-                double w0 = k * wide, w1 = (k + 1) * wide;
-                float f0 = k == 0 ? a : a * 0.35F, f1 = k == 0 ? a * 0.35F : 0.0F;
-                double[] p = {Math.cos(t0) * (a0 + w0), Math.sin(t0) * (b0 + w0), Math.cos(t0) * (a0 + w1), Math.sin(t0) * (b0 + w1), Math.cos(t1) * (a0 + w1), Math.sin(t1) * (b0 + w1),
-                    Math.cos(t1) * (a0 + w0), Math.sin(t1) * (b0 + w0)};
-                float[] f = {f0, f1, f1, f0};
-                for (int q = 0; q < 4; q++) {
-                    double lx = p[q * 2], lz = p[q * 2 + 1];
-                    corner(buf, m, x + lx * cos - lz * sin, y, z + lx * sin + lz * cos, r, g, b, f[q]);
-                }
+            for (int k = 0; k + 1 < at.length; k++) {
+                corner(buf, m, x, y, z, cos, sin, t0, Math.max(0.0, a0 + at[k]), Math.max(0.0, b0 + at[k]), r, g, b, thick[k]);
+                corner(buf, m, x, y, z, cos, sin, t0, Math.max(0.0, a0 + at[k + 1]), Math.max(0.0, b0 + at[k + 1]), r, g, b, thick[k + 1]);
+                corner(buf, m, x, y, z, cos, sin, t1, Math.max(0.0, a0 + at[k + 1]), Math.max(0.0, b0 + at[k + 1]), r, g, b, thick[k + 1]);
+                corner(buf, m, x, y, z, cos, sin, t1, Math.max(0.0, a0 + at[k]), Math.max(0.0, b0 + at[k]), r, g, b, thick[k]);
             }
         }
     }
+
+    private static void corner(BufferBuilder buf, Matrix4f m, double x, double y, double z, double cos, double sin, double t, double a, double b0, float r, float g, float b, float thick) {
+        double lx = Math.cos(t) * a, lz = Math.sin(t) * b0;
+        corner(buf, m, x + lx * cos - lz * sin, y, z + lx * sin + lz * cos, r, g, b, thick);
+    }
+
 }

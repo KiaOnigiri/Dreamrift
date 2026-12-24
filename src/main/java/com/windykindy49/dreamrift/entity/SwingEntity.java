@@ -11,6 +11,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -23,8 +24,10 @@ public class SwingEntity extends Entity {
     /** How long the ropes are as far as the swinging goes. */
     public static final float ROPE = 13.0F;
     private static final float LEAST = 0.05F, MOST = 0.66F;
-    private static final TrackedData<Float> X = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.FLOAT), Y = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.FLOAT),
-        Z = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.FLOAT), TURN = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<java.util.Optional<BlockPos>> OVER = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS);
+    private static final TrackedData<Float> TURN = DataTracker.registerData(SwingEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    /** How high over the ground the seat hangs. */
+    private static final double HIGH = 0.55;
     private float wide = LEAST, prevWide = LEAST, phase, prevPhase;
 
     public SwingEntity(EntityType<? extends SwingEntity> type, World world) {
@@ -33,18 +36,17 @@ public class SwingEntity extends Entity {
         this.setNoGravity(true);
     }
 
-    /** Hangs it so that at rest its seat is at this place and it swings the way of this angle. */
-    public void hang(Vec3d seat, float yaw) {
-        this.refreshPositionAndAngles(seat.x, seat.y, seat.z, yaw, 0.0F);
-        this.dataTracker.set(X, (float)(seat.x - Math.floor(seat.x / 1024.0) * 1024.0));
-        this.dataTracker.set(Y, (float)seat.y);
-        this.dataTracker.set(Z, (float)seat.z);
+    /** Hangs it over the ground of this place; it swings the way of this angle. */
+    public void hang(BlockPos ground, float yaw) {
+        this.dataTracker.set(OVER, java.util.Optional.of(ground.toImmutable()));
         this.dataTracker.set(TURN, yaw);
+        Vec3d seat = this.rest();
+        this.refreshPositionAndAngles(seat.x, seat.y, seat.z, yaw, 0.0F);
     }
 
     /** The place the seat has when it hangs still. */
     public Vec3d rest() {
-        return new Vec3d(Math.floor(this.getX() / 1024.0) * 1024.0 + this.dataTracker.get(X), this.dataTracker.get(Y), this.dataTracker.get(Z));
+        return this.dataTracker.get(OVER).map(p -> Vec3d.ofBottomCenter(p).add(0.0, HIGH, 0.0)).orElse(this.getPos());
     }
 
     public float turn() {
@@ -65,16 +67,14 @@ public class SwingEntity extends Entity {
 
     @Override
     protected void initDataTracker() {
-        this.dataTracker.startTracking(X, 0.0F);
-        this.dataTracker.startTracking(Y, 0.0F);
-        this.dataTracker.startTracking(Z, 0.0F);
+        this.dataTracker.startTracking(OVER, java.util.Optional.empty());
         this.dataTracker.startTracking(TURN, 0.0F);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.dataTracker.get(Y) == 0.0F) {
+        if (this.dataTracker.get(OVER).isEmpty()) {
             return;
         }
         this.prevWide = this.wide;
@@ -117,7 +117,7 @@ public class SwingEntity extends Entity {
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
         Vec3d rest = this.rest();
-        return new Vec3d(rest.x, Math.floor(rest.y) + 0.01, rest.z);
+        return new Vec3d(rest.x, rest.y - HIGH + 0.01, rest.z);
     }
 
     @Override
@@ -132,19 +132,14 @@ public class SwingEntity extends Entity {
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        if (nbt.contains("RestY")) {
-            this.dataTracker.set(X, nbt.getFloat("RestX"));
-            this.dataTracker.set(Y, nbt.getFloat("RestY"));
-            this.dataTracker.set(Z, nbt.getFloat("RestZ"));
-            this.dataTracker.set(TURN, nbt.getFloat("Turn"));
+        if (nbt.contains("Over")) {
+            this.hang(BlockPos.fromLong(nbt.getLong("Over")), nbt.getFloat("Turn"));
         }
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putFloat("RestX", this.dataTracker.get(X));
-        nbt.putFloat("RestY", this.dataTracker.get(Y));
-        nbt.putFloat("RestZ", this.dataTracker.get(Z));
+        this.dataTracker.get(OVER).ifPresent(p -> nbt.putLong("Over", p.asLong()));
         nbt.putFloat("Turn", this.dataTracker.get(TURN));
     }
 }

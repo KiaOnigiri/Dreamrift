@@ -294,15 +294,17 @@ final class Drawn {
                     if (q <= rad + rough * 0.8) {
                         int x = (int)Math.round(at.x) + dx, y = (int)Math.round(at.y) + dy, z = (int)Math.round(at.z) + dz;
                         s.add(x, y, z, r.nextInt(9) == 0 ? other : leaf);
-                        if (q > rad - 1.0 && dy < 2 && r.nextInt(6) == 0) {
-                            rim.add(new Vec3d(x + 0.5 + dx * 0.12, y - 0.4, z + 0.5 + dz * 0.12));
+                        if (q > rad - 1.0 && r.nextInt(6) == 0) {
+                            // before the leaves, not among them
+                            double l = Math.max(0.5, Math.sqrt(dx * dx + dy * dy + dz * dz));
+                            rim.add(new Vec3d(x + 0.5 + dx / l * 1.7, y + 0.5 + dy / l * 1.7, z + 0.5 + dz / l * 1.7));
                         }
                     }
                 }
             }
         }
         java.util.Collections.shuffle(rim, r);
-        tips.addAll(rim.subList(0, Math.min(rim.size(), 5)));
+        tips.addAll(rim.subList(0, Math.min(rim.size(), 6)));
     }
 
     // ------------------------------------------------------------------------------------------------ the frame of a door as high as a hill
@@ -321,6 +323,14 @@ final class Drawn {
             s.set(x, 8, 0, trim).set(x, 8, -1, trim).set(x, 9, 0, x == -2 || x == 5 ? Build.slab(Blocks.DARK_OAK_SLAB, false) : trim);
             if (x > -2 && x < 5) {
                 s.set(x, 10, 0, Build.slab(Blocks.DARK_OAK_SLAB, false));
+            }
+            for (int y = -3; y >= -7; y--) {
+                s.set(x, y, 0, Blocks.STONE_BRICKS).set(x, y, 1, Blocks.STONE_BRICKS).set(x, y, 2, Blocks.STONE_BRICKS);
+                if (y == -3) {
+                    s.set(x, y, 3, Build.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
+                } else {
+                    s.set(x, y, 3, Blocks.STONE_BRICKS);
+                }
             }
             s.set(x, -1, 0, Blocks.CHISELED_STONE_BRICKS).set(x, -1, 1, Build.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false)).set(x, -2, 1, Blocks.STONE_BRICKS)
                 .set(x, -2, 2, Build.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false)).set(x, -2, 0, Blocks.STONE_BRICKS);
