@@ -207,6 +207,9 @@ public final class ModSounds {
     public static final SoundEvent SLEEPLESS_STEP = add("entity.sleepless.step");
     public static final SoundEvent SANDMAN_YES = add("entity.sandman.yes");
     public static final SoundEvent SANDMAN_NO = add("entity.sandman.no");
+    public static final SoundEvent TRADER_AMBIENT = add("entity.lost_trader.ambient");
+    public static final SoundEvent TRADER_YES = add("entity.lost_trader.yes");
+    public static final SoundEvent TRADER_NO = add("entity.lost_trader.no");
     public static final SoundEvent SANDMAN_HURT = add("entity.sandman.hurt");
     public static final SoundEvent SANDMAN_STEP = add("entity.sandman.step");
     public static final SoundEvent PASSERBY_AMBIENT = add("entity.passerby.ambient");

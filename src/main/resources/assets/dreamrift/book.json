@@ -593,6 +593,28 @@
       ]
     },
     {
+      "id": "hearing",
+      "cat": "sleep",
+      "icon": "minecraft:goat_horn",
+      "title": "book.dreamrift.hearing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hearing.3"
+        }
+      ],
+      "items": [],
+      "always": true
+    },
+    {
       "id": "vial",
       "cat": "sleep",
       "icon": "dreamrift:dream_vial",

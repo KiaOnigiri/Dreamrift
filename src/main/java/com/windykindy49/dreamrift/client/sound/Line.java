@@ -46,6 +46,17 @@ final class Line extends MovingSoundInstance {
         }
     }
 
+    /** Where there is nothing to play it on (no sound device, or the game's sound has not started) a line is never begun, and has no sound to ask. */
+    @Override
+    public float getVolume() {
+        return this.sound == null ? 0.0F : super.getVolume();
+    }
+
+    @Override
+    public float getPitch() {
+        return this.sound == null ? 1.0F : super.getPitch();
+    }
+
     /** At first it is all but silent, and the game does not begin what is silent. */
     @Override
     public boolean shouldAlwaysPlay() {
