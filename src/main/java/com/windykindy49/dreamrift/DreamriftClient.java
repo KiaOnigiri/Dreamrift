@@ -30,6 +30,7 @@ public final class DreamriftClient implements ClientModInitializer {
     public void onInitializeClient() {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.DREAM_GLAZE, ModBlocks.DREAM_STILL, ModBlocks.NIGHTMARE_TRACE);
         com.windykindy49.dreamrift.client.render.StationRenderers.register();
+        com.windykindy49.dreamrift.client.model.Worn.register();
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.windykindy49.dreamrift.registry.ModBlockEntities.STATION, com.windykindy49.dreamrift.client.render.StationRenderers.Moving::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.DREAMER_HEADBOARD, ModBlocks.MOTH_LANTERN, ModBlocks.SLEEP_HOURGLASS,
             ModBlocks.ALARM_CLOCK, ModBlocks.CLOUD_WOOL, ModBlocks.SPINNING_WHEEL, ModBlocks.MOON_BASIN, ModBlocks.INTERPRETER_TABLE, ModBlocks.DREAM_MOBILE,
