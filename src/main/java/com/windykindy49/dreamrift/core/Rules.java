@@ -245,7 +245,7 @@ public final class Rules {
         json.addProperty("invasion", Invasion.enabled);
         json.addProperty("_about_seepage", "seepage: whether dreams leave a trace about the headboard they are slept by (moths, sleep grass, the window, the dark stains).");
         json.addProperty("seepage", Seepage.enabled);
-        json.addProperty("_about_false_awakening", "false_awakening: whether the side chapter of false awakenings is there at all. false: no coin on the pillow, nobody with one's own face, nothing taken by him and nothing given.");
+        json.addProperty("_about_false_awakening", "false_awakening: whether the side chapter of false awakenings is enabled. false: no coin after the Night Terror, no Double on the plane or in the fight with the Eater of Dreams, no missing dreams, no rewards.");
         json.addProperty("false_awakening", com.windykindy49.dreamrift.waking.Waking.ON != 0);
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
