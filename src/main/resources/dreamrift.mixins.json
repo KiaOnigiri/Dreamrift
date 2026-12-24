@@ -36,6 +36,7 @@
     "waking.DreamtHonoursMixin"
   ],
   "client": [
+    "client.AnyAngleMixin",
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",

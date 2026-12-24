@@ -27,7 +27,8 @@ to: without the coin under the pillow there are no false mornings, and nothing i
 
 - **Nightmares.** The wandering one is a lean beast on six jointed legs with a fire behind its ribs, and the Great one is the same beast grown old, horned
   and spined. The nightmare of a dream has the skull of a stag. The Sleepless looks out of a deep hood with eyes like lanterns. The Night Terror is a
-  king of bone under a crown of candles, which die down as it is stunned.
+  king of bone with nothing in the sockets of its eyes and nothing behind its teeth, under a crown of thick candles, which die down as it is stunned; two thin
+  small arms are held in prayer before the coal in its ribs.
 - **The Dream Eater** is mostly mouth and belly. In each of its flanks there is a round window, and in it drifts what it has swallowed: a house under a
   moon, a bed under a star.
 - **Those who go on two legs.** The Sandman with his sack, a cap that bends and a beard; the Lost Trader in green copper; the sleepwalker with a candle in
@@ -52,7 +53,7 @@ installed, the mask and the Dreamer's Amulet in its slots are seen on the player
 - The dream still has a hearth that glows, a bulb of real glass and a flask; the dream mobile has a hoop and four charms, wind chimes hang on threads, the
   hourglass has bulbs, the music box opens on a dancer; the bed leash, the incense, the well, the anchor, the trophies, the brazier, the lectern, the alarm
   clock and the riddle door are laid out again so that no side of them is stretched.
-- **The trophies are heads.** The Night Terror's is its crowned skull on a cushion, and the five candles of the crown burn and give light; the Dream Eater's
+- **The trophies are heads.** The Night Terror's is its crowned skull on a cushion, and the five candles of the crown lean and burn and give light; the Dream Eater's
   is its own head with the eyes still shining, and is called what it is, the Head of the Eater of Dreams. A trophy turns to whoever sets it down.
 - **The knot at the heart of another's memory is a ball of thread**, wound three ways with a golden thread in the last, and no longer a stepped tower.
 - The outlines of blocks follow their new forms.

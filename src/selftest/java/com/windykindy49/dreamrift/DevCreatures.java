@@ -192,7 +192,7 @@ public final class DevCreatures {
             {"companion_calf", ModEntities.COMPANION, "KIND=1", 0.9}, {"companion_sheep", ModEntities.COMPANION, "KIND=2", 1.2}, {"companion_nightmare", ModEntities.COMPANION, "KIND=3", 1.2},
             {"companion_firefly", ModEntities.COMPANION, "KIND=0", 1.2}, {"dream_firefly", ModEntities.DREAM_FIREFLY, "", 1.2},
             {"raft", ModEntities.RAFT, "", 1.0}, {"sky_whale", ModEntities.SKY_WHALE, "", 1.1}, {"sleepless", ModEntities.SLEEPLESS, "", 1.0}, {"nightmare", ModEntities.NIGHTMARE, "", 1.0},
-            {"night_terror", ModEntities.NIGHT_TERROR, "VEILED=false", 1.35}, {"night_terror_veiled", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "VEILED=false;STATE=4", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
+            {"night_terror", ModEntities.NIGHT_TERROR, "VEILED=false", 1.35}, {"night_terror_veiled", ModEntities.NIGHT_TERROR, "", 1.35}, {"night_terror_stunned", ModEntities.NIGHT_TERROR, "VEILED=false;STATE=4", 1.35}, {"night_terror_calls", ModEntities.NIGHT_TERROR, "VEILED=false;STATE=2", 1.35}, {"terror_shadow", ModEntities.TERROR_SHADOW, "", 1.35}, {"wandering_nightmare", ModEntities.WANDERING_NIGHTMARE, "", 1.2},
             {"great_nightmare", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 2.2}, {"dream_eater", ModEntities.DREAM_EATER, "STATE=1", 2.3}, {"shade", ModEntities.SHADE, "", 1.0},
             {"rift", ModEntities.RIFT, "", 1.0}};
         for (Object[] c : who) {
