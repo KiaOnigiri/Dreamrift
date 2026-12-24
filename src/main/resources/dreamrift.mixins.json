@@ -38,7 +38,10 @@
     "bed.client.LightmapMixin",
     "bed.client.ShadeMixin",
     "bed.client.VeilMixin",
-    "bed.client.SightMixin"
+    "bed.client.SightMixin",
+    "client.MusicTrackerMixin",
+    "client.SoundEngineMixin",
+    "client.SourceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

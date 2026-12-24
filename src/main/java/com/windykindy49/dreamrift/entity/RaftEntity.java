@@ -43,6 +43,9 @@ public class RaftEntity extends BoatEntity {
         if (!this.getWorld().isClient() && this.getFirstPassenger() instanceof ServerPlayerEntity rider) {
             Rapids.riding(rider, this);
         }
+        if (!this.getWorld().isClient() && this.age % 20 == 0 && this.random.nextInt(this.hasPassengers() ? 5 : 14) == 0) {
+            this.playSound(com.windykindy49.dreamrift.registry.ModSounds.RAFT_CREAK, 0.5F, 0.9F + this.random.nextFloat() * 0.2F);
+        }
     }
 
     /** One sits on it, not in it. */
@@ -65,5 +68,10 @@ public class RaftEntity extends BoatEntity {
     @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
         this.fallDistance = 0.0F;
+    }
+
+    @Override
+    protected net.minecraft.sound.SoundEvent getPaddleSoundEvent() {
+        return com.windykindy49.dreamrift.registry.ModSounds.RAFT_DIP;
     }
 }

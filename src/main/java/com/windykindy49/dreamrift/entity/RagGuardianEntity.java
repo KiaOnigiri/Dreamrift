@@ -138,11 +138,7 @@ public class RagGuardianEntity extends PathAwareEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return null;
+        this.playSound(ModSounds.RAG_STEP, 0.15F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override
@@ -157,5 +153,10 @@ public class RagGuardianEntity extends PathAwareEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 360;
     }
 }

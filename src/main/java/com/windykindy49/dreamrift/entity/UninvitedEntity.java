@@ -454,7 +454,7 @@ public class UninvitedEntity extends PathAwareEntity {
     protected void playStepSound(BlockPos pos, BlockState state) {
         // he goes softly; but not without any sound at all
         if (this.getMode() == WALKER && this.age % 3 == 0) {
-            this.playSound(net.minecraft.sound.SoundEvents.BLOCK_WOOL_STEP, 0.12F, 0.7F);
+            this.playSound(ModSounds.SLEEPLESS_STEP, 0.12F, 0.8F);
         }
     }
 
@@ -465,6 +465,6 @@ public class UninvitedEntity extends PathAwareEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return null;
+        return ModSounds.UNINVITED_HURT;
     }
 }

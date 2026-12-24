@@ -64,4 +64,13 @@ public class FirstDreamerEntity extends Entity {
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
     }
+
+    /** He breathes as sleepers do. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.getWorld().isClient() && this.age % 130 == 60) {
+            this.playSound(com.windykindy49.dreamrift.registry.ModSounds.FIRST_BREATH, 0.5F, 1.0F);
+        }
+    }
 }

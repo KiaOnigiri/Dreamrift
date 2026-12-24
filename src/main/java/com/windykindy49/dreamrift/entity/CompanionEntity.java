@@ -190,7 +190,20 @@ public class CompanionEntity extends Entity {
             }
         }
         this.heading = this.getYaw();
+        if (!this.isSpark() && --this.voiceIn <= 0) {
+            // each has its own voice, and does not wear it out
+            this.voiceIn = 360 + this.random.nextInt(700);
+            net.minecraft.sound.SoundEvent voice = switch (this.getKind()) {
+                case FIREFLY -> com.windykindy49.dreamrift.registry.ModSounds.FIREFLY_CHIME;
+                case CALF -> com.windykindy49.dreamrift.registry.ModSounds.CALF_SONG;
+                case SHEEP -> com.windykindy49.dreamrift.registry.ModSounds.SHEEP_AMBIENT;
+                default -> com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARELING_CHITTER;
+            };
+            server.playSound(null, this.getX(), this.getY(), this.getZ(), voice, net.minecraft.sound.SoundCategory.NEUTRAL, this.getKind() == FIREFLY ? 0.3F : 0.6F, 0.95F + this.random.nextFloat() * 0.1F);
+        }
     }
+
+    private int voiceIn = 160;
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {

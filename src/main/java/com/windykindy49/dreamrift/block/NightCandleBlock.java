@@ -62,6 +62,7 @@ public class NightCandleBlock extends Block {
             if (!world.isClient()) {
                 world.setBlockState(pos, state.with(LIT, true), Block.NOTIFY_ALL);
                 world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, 0.8F);
+                world.playSound(null, pos, com.windykindy49.dreamrift.registry.ModSounds.CANDLE_LIGHT, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 if (held.isOf(Items.FLINT_AND_STEEL)) {
                     held.damage(1, player, p -> p.sendToolBreakStatus(hand));
                 } else if (!player.getAbilities().creativeMode) {
@@ -73,7 +74,7 @@ public class NightCandleBlock extends Block {
         if (state.get(LIT) && held.isEmpty()) {
             if (!world.isClient()) {
                 world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
-                world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 0.8F);
+                world.playSound(null, pos, com.windykindy49.dreamrift.registry.ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
             return ActionResult.success(world.isClient());
         }

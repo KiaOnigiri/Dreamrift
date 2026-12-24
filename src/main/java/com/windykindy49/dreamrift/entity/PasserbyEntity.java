@@ -186,6 +186,16 @@ public class PasserbyEntity extends PathAwareEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return null;
+        return ModSounds.PASSERBY_AMBIENT;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.45F;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 320;
     }
 }

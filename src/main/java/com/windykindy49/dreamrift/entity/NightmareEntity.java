@@ -197,4 +197,9 @@ public class NightmareEntity extends HostileEntity {
     public int getMinAmbientSoundDelay() {
         return 160;
     }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(ModSounds.NIGHTMARE_STEP, 0.3F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
 }

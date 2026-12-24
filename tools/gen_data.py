@@ -282,9 +282,13 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data10.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data11.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data12.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
-w(f'{A}/sounds.json', {k: {'subtitle': f'subtitles.{M}.{k}', 'sounds': [{'name': f'{M}:{f}', 'stream': True} if stream else f'{M}:{f}' for f in files]} for k, (files, stream) in SOUNDS.items()})
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_sounds                                                                       # (brings in every chapter of tools/sound, so that the families are known)
+from sound import events
+_table, _files, _RU, _EN = events.table(SOUNDS, M)
+w(f'{A}/sounds.json', _table)
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sound_files.txt'), 'w') as f:
-    f.write('\n'.join(sorted({x for files, _ in SOUNDS.values() for x in files})) + '\n')
+    f.write('\n'.join(_files) + '\n')
 
 # ---------------------------------------------------------------- lang
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang.py'), encoding='utf-8').read())
@@ -318,11 +322,15 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book.py'
 book_finish()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py'), encoding='utf-8').read())
+RU.update(_RU)
+EN.update(_EN)
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))
 for k in SOUNDS:
-    if f'subtitles.{M}.{k}' not in EN:
+    if k in events.SILENT:
+        EN.pop(f'subtitles.{M}.{k}', None), RU.pop(f'subtitles.{M}.{k}', None)
+    elif f'subtitles.{M}.{k}' not in EN:
         sys.exit('no subtitle for ' + k)
 w(f'{A}/lang/en_us.json', EN)
 w(f'{A}/lang/ru_ru.json', RU)
