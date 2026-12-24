@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
@@ -27,6 +28,9 @@ public final class WakingThings {
 
     public static final EntityType<WakingCoinEntity> COIN_ENTITY = entity("waking_coin",
         FabricEntityTypeBuilder.<WakingCoinEntity>create(SpawnGroup.MISC, WakingCoinEntity::new).dimensions(EntityDimensions.fixed(0.35F, 0.35F)).trackRangeBlocks(32).trackedUpdateRate(2));
+    /** Somebody with one's own face: in a false morning, on one's trail in the upper reaches, beside the Dream Eater; and the copy a thrown mask leaves. */
+    public static final EntityType<WakingDoubleEntity> DOUBLE = entity("waking_double",
+        FabricEntityTypeBuilder.<WakingDoubleEntity>create(SpawnGroup.MISC, WakingDoubleEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.8F)).trackRangeBlocks(96).trackedUpdateRate(1));
 
     public static final SoundEvent STITCH = sound("waking.stitch");
     public static final SoundEvent SEAMS = sound("waking.seams");
@@ -66,5 +70,6 @@ public final class WakingThings {
     }
 
     static void init() {
+        FabricDefaultAttributeRegistry.register(DOUBLE, WakingDoubleEntity.attributes());
     }
 }

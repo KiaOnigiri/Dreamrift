@@ -71,7 +71,7 @@ public final class Hands {
         for (int side = -1; side <= 1; side += 2) {
             matrices.push();
             // up from below, a little turned to one another, palms to the eyes
-            matrices.translate(side * 0.34F, -0.62F - (1.0F - shown) * 0.8F + breath * (side > 0 ? 1.0F : 0.8F), -0.98F);
+            matrices.translate(side * 0.36F, -0.36F - (1.0F - shown) * 0.9F + breath * (side > 0 ? 1.0F : 0.8F), -0.96F);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-34.0F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * -9.0F));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * -5.0F));
@@ -86,7 +86,7 @@ public final class Hands {
         return a.equals(player.getSkinTexture()) ? DefaultSkinHelper.getTexture(new java.util.UUID(1L, 6L)) : a;
     }
 
-    private static final float DOT = 0.058F;
+    private static final float DOT = 0.062F;
 
     /** One hand with the wrist down and the palm to the eyes: the arm, the palm, the thumb on its inner side, and so many fingers. One dot of the skin is one dot of the hand. */
     private static void hand(MatrixStack matrices, VertexConsumer v, int light, int side, int thumb, int fingers) {

@@ -42,6 +42,10 @@ public final class DevWakingDoor {
         Dreamrift.LOG.info("SELFTEST note: " + words);
     }
 
+    static void shots() {
+        com.windykindy49.dreamrift.waking.DevWakingShots.init();
+    }
+
     static void script(MinecraftServer server, java.util.Set<String> skip) {
         com.windykindy49.dreamrift.waking.DevWaking.script(server, skip);
     }

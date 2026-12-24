@@ -18,6 +18,10 @@ public final class DevClientShots {
             DevViewers.init();
             return;
         }
+        if (System.getProperty("dreamrift.waking.shots") != null) {
+            DevWakingDoor.shots();
+            return;
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null || client.player == null) {
                 // the game asks, of a world that has dimensions of a mod's, whether one knows what one is doing: the gallery does

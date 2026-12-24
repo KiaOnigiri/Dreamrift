@@ -136,6 +136,7 @@ public final class WakingClient {
         ParticleFactoryRegistry.getInstance().register(WakingThings.STITCH_PARTICLE, sprites -> new Stitches.Factory(sprites));
         ParticleFactoryRegistry.getInstance().register(WakingThings.LEAF_PARTICLE, sprites -> new RisingLeaf.Factory(sprites));
         EntityRendererRegistry.register(WakingThings.COIN_ENTITY, CoinRenderer::new);
+        EntityRendererRegistry.register(WakingThings.DOUBLE, DoubleRenderer::new);
         HeldFrame.init();
         Decals.init();
         LucidView.init();

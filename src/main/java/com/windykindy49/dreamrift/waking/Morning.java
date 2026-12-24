@@ -71,6 +71,8 @@ public final class Morning {
     /** For checks: which kind of morning comes next, whatever has been seen through; and the number all choices are made by. */
     static int forcedKind;
     static long forcedSeed;
+    /** And what is wrong with a plain morning, by name. */
+    static List<String> forcedOdd = List.of();
 
     public final UUID owner;
     final HomeShot shot;

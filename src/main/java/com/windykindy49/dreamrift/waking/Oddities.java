@@ -1199,7 +1199,8 @@ public final class Oddities {
         });
         shown("sun_west", Oddity.How.SKY, 0, (odd, m, h, r) -> odd);
         shown("moon_day", Oddity.How.SKY, 0, (odd, m, h, r) -> {
-            odd.told.putFloat("yaw", r.nextFloat() * 360.0F);
+            // in the west, over against the morning sun
+            odd.told.putFloat("yaw", 90.0F + (r.nextFloat() - 0.5F) * 130.0F);
             odd.told.putFloat("pitch", 34.0F + r.nextFloat() * 16.0F);
             return odd;
         });

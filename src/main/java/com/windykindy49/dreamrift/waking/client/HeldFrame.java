@@ -267,7 +267,7 @@ public final class HeldFrame {
                 RenderSystem.setShaderTexture(0, CLOTH);
                 b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
                 for (int k = 0; k < 4; k++) {
-                    b.vertex(m, c[0][k], c[1][k], 0.0F).texture(u[k] * w / 16.0F, v[k] * h / 16.0F).color(1.0F, 1.0F, 1.0F, cloth * 0.55F * seen).next();
+                    b.vertex(m, c[0][k], c[1][k], 0.0F).texture(u[k] * w / 16.0F, v[k] * h / 16.0F).color(1.0F, 1.0F, 1.0F, cloth * 0.42F * seen).next();
                 }
                 BufferRenderer.drawWithGlobalProgram(b.end());
                 hem(m, c, seen, cloth);

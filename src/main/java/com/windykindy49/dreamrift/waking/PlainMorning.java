@@ -10,7 +10,15 @@ final class PlainMorning extends Scene {
 
     @Override
     void bake(Morning m) {
-        m.odd.addAll(Oddities.choose(m, m.home, m.seenBefore, m.stage, THREE));
+        for (String id : Morning.forcedOdd) {
+            Odd odd = Oddities.ALL.get(id).make(m, m.home, m.random);
+            if (odd != null) {
+                m.odd.add(odd);
+            }
+        }
+        if (m.odd.isEmpty()) {
+            m.odd.addAll(Oddities.choose(m, m.home, m.seenBefore, m.stage, THREE));
+        }
     }
 
     @Override

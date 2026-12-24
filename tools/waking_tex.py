@@ -67,9 +67,9 @@ def face(motif):
             r = math.hypot(dx, dy)
             light = -(dx * 0.55 + dy * 0.75)
             if x in (6 - half, 5 + half) or y in (0, 11) or r > 0.9:
-                t = 5.1 + light * 2.2                                     # the raised border
+                t = 5.7 + light * 1.9                                     # the raised border
             else:
-                t = 3.9 + light * 0.7                                     # the field, a little sunk
+                t = 4.45 + light * 0.75                                     # the field, a little sunk
             m = rows[y][x]
             img.putpixel((x, y), SILVER[int(m)] if m != '.' and r < 0.9 else SILVER[max(0, min(8, int(round(t))))])
     return img
@@ -105,7 +105,7 @@ def coin_item():
             dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
             light = -(dx * 0.5 + dy * 0.8)
             edge = not on(x, y, 0, -1.05)
-            t = motif.get((x, y), 5.2 + light * 2.3 if edge else 3.8 + light * 0.8)
+            t = motif.get((x, y), 5.7 + light * 2.0 if edge else 4.35 + light * 0.8)
         else:
             t = (4 if y % 2 else 2) - (1 if y > 10 else 0) + (1 if y < 5 else 0)
         img.putpixel((x, y), SILVER[max(0, min(8, int(round(t))))])
