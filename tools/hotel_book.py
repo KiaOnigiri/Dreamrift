@@ -374,22 +374,21 @@ tx('''It is on nobody's staff. You find it asleep on landings and in warm rooms.
 **Погладь его** (нажми пустой рукой), и он встанет и сядет у настоящей двери. Он не ошибается.''')
 
 # ---------------------------------------------------------------- rooms that cannot be
-_FELT = ('Complete this special room of the hotel', 'Пройдите эту особую комнату отеля')
-bch('hotel_room_long', 'hotel', 'hotel_runner_red', *_FELT, title=('The Long Corridor', 'Длинный коридор'))
+bch('hotel_room_long', 'hotel', 'hotel_runner_red', 'Reach the end of the long corridor', 'Дойдите до конца длинного коридора', title=('The Long Corridor', 'Длинный коридор'))
 tx('''You run, and the door at the end does not come nearer. The lamps go by, the pictures go by, and it is still as far away as it was.
 
 **Walk.** The corridor is as long as you are in a hurry. Whoever goes at a walk is at the door in a moment.''',
    '''Бежишь, а дверь в конце не приближается. Лампы проплывают мимо, картины проплывают, а до неё всё так же далеко.
 
 **Иди шагом.** Коридор настолько длинный, насколько ты спешишь. Кто идёт спокойно, через минуту уже у двери.''')
-bch('hotel_room_stairs', 'hotel', 'hotel_banquette', *_FELT, title=('Stairs that Lead Back', 'Лестница, которая возвращает'))
+bch('hotel_room_stairs', 'hotel', 'hotel_banquette', 'Get down the stairs that lead back to the same landing', 'Спуститесь по лестнице, которая ведёт на ту же площадку', title=('Stairs that Lead Back', 'Лестница, которая возвращает'))
 tx('''You go down a flight, turn, go down another, and stand on the landing you set out from.
 
 **Go backwards.** While you look up the stairs you have come down, they stay where they are, and the way goes on.''',
    '''Спускаешься на пролёт, поворачиваешь, спускаешься ещё на один и выходишь на ту же площадку.
 
 **Иди спиной вперёд.** Пока смотришь на ступени, по которым спустился, они остаются на месте, и дорога ведёт дальше.''')
-bch('hotel_room_two_doors', 'hotel', 'hotel_door_navy', *_FELT, title=('Two Doors, One Number', 'Две двери, один номер'))
+bch('hotel_room_two_doors', 'hotel', 'hotel_door_navy', 'Choose the right one of two doors with the same number', 'Выберите верную из двух дверей с одним номером', title=('Two Doors, One Number', 'Две двери, один номер'))
 tx('''Two doors, and the right number is on both. One of them lies, and behind it you are three numbers back.
 
 **Look at the floor.** Light falls from under the true door; under the other there is nothing to give light. The cat knows it too ([[hotel_cat]]).
@@ -400,7 +399,7 @@ There may be more doors than two in a corridor. The rule is the same, but there 
 **Смотри на пол.** Из-под настоящей двери идёт свет; под другой светить нечему. Кот тоже это знает ([[hotel_cat]]).
 
 В некоторых коридорах дверей больше двух. Правило то же, но там помогает и счёт: следующая по порядку только одна.''')
-bch('hotel_room_behind', 'hotel', 'hotel_mirror', *_FELT, title=('The Room behind Your Back', 'Комната за спиной'))
+bch('hotel_room_behind', 'hotel', 'hotel_mirror', 'Get out of the room that has no doors', 'Выйдите из комнаты без дверей', title=('The Room behind Your Back', 'Комната за спиной'))
 tx('''There is no door on any wall. But every time you turn round the furniture stands otherwise.
 
 **The door comes where nobody looks.** Turn your back on a wall and count to three. Then turn to it and do not take your eyes off it until you have your hand on the handle: a door that is not watched goes away again.
@@ -411,14 +410,14 @@ With others in the room somebody always sees something. Agree on a wall that nob
 **Дверь появляется там, куда никто не смотрит.** Повернись к стене спиной и сосчитай до трёх. Потом повернись к ней и не своди глаз, пока не возьмёшься за ручку: без присмотра дверь опять уйдёт.
 
 Когда вас несколько, кто-нибудь да что-нибудь видит. Договоритесь о стене, на которую не смотрит никто.''')
-bch('hotel_room_dollhouse', 'hotel', 'hotel_table', *_FELT, title=('The Doll Room', 'Кукольный номер'))
+bch('hotel_room_dollhouse', 'hotel', 'hotel_table', 'Get out of the room with a model of itself on the table', 'Выйдите из комнаты, макет которой стоит на столе', title=('The Doll Room', 'Кукольный номер'))
 tx('''The handle of the door is painted on. In the middle of the room a model of this same room stands on a table, and somebody very small walks about in it whenever you do.
 
 **Open the little door**: use the model where its door is, and the great one swings open. Mind your fingers: poke about in the model, and something large pokes about in the room.''',
    '''Ручка на двери нарисована. Посреди комнаты на столе стоит макет этой самой комнаты, и в нём ходит кто-то очень маленький, когда ходишь ты.
 
 **Открой маленькую дверь**: нажми на макет там, где в нём дверь, и распахнётся большая. Осторожнее с пальцами: полезешь в макет, и в комнату полезет что-то огромное.''')
-bch('hotel_room_falling', 'hotel', 'hotel_chandelier', *_FELT, title=('The Room One Falls Through', 'Падающий номер'))
+bch('hotel_room_falling', 'hotel', 'hotel_chandelier', 'Get out of the room with a hole in the floor', 'Выйдите из комнаты с дырой в полу', title=('The Room One Falls Through', 'Падающий номер'))
 tx('''There is a hole in the floor, and under it the ceiling of this same room. Step in, and you fall through it again and again: past the pictures, past the chandelier, through the floor, past the pictures.
 
 Falling does no harm. But it does not end by itself either.
@@ -429,7 +428,7 @@ Falling does no harm. But it does not end by itself either.
 Падать не больно. Но само это не кончится.
 
 **Ухватись за люстру**, пролетая мимо: посмотри на неё и нажми. Она качнёт тебя к двери.''')
-bch('hotel_room_asleep', 'hotel', 'hotel_bed', *_FELT, title=('The Sleeper', 'Спящий'))
+bch('hotel_room_asleep', 'hotel', 'hotel_bed', 'Take the key from the hand of the sleeper', 'Возьмите ключ из руки спящего', title=('The Sleeper', 'Спящий'))
 mob('hotel_sleeper', 'In the bed lies somebody with your face, and a key in the hand.', 'В кровати лежит кто-то с твоим лицом, а в руке у него ключ.', scale=30)
 tx('''The door is locked, and the key is in the hand of the one who sleeps.
 
@@ -441,7 +440,7 @@ If you wake, you stand by the door you came in by once more, with your hands sha
 **Возьми его и не разбуди себя.** Подходи крадучись: крадущихся шагов не слышно, как и шагов в тапочках отеля ([[hotel_robe]]). Обычный шаг слышно, бег ещё лучше, а прыжок лучше всего. Если ты во сне заворочался, постой: успокоишься.
 
 Если проснёшься, снова окажешься у двери, в которую вошёл, с дрожащими руками, а ключ вернётся в руку спящего. Во второй раз будет ещё и больно.''')
-bch('hotel_room_party', 'hotel', 'hotel_piano', *_FELT, title=('The Party', 'Вечеринка'))
+bch('hotel_room_party', 'hotel', 'hotel_piano', 'Cross the hall of dancing shadows', 'Пройдите через зал с танцующими тенями', title=('The Party', 'Вечеринка'))
 mob('hotel_dancer', 'Two shadows, waltzing as one. Below they run out into nothing.', 'Две тени в одном вальсе. Книзу они сходят на нет.', scale=26)
 tx('''Shadows dance to a musical box, and the door on is at the other end of the floor.
 
@@ -457,14 +456,14 @@ By the walls, next to the doors, you may do as you like.''',
 На того, кто шагнул в тишине, оборачиваются все, и одна из пар отводит его туда, где он вошёл.
 
 У стен, возле дверей, можно вести себя как угодно.''')
-bch('hotel_room_wrong_lift', 'hotel', 'hotel_radiator', *_FELT, title=('The Wrong Lift', 'Лифт не туда'))
+bch('hotel_room_wrong_lift', 'hotel', 'hotel_radiator', 'Get out of the lift that has no right button', 'Выйдите из лифта, в котором нет нужной кнопки', title=('The Wrong Lift', 'Лифт не туда'))
 tx('''Thirteen buttons, and the number you need is not on any of them. Whatever you press, the doors open on the same corridor, though something in it is not as it was.
 
 **Press between the twelfth and the fourteenth.** There is no button there. There is room for one.''',
    '''Кнопок много, а нужной среди них нет. Что ни нажми, двери откроются в тот же коридор, только что-то в нём не так, как было.
 
 **Нажми между двенадцатой и четырнадцатой.** Кнопки там нет. Место для неё есть.''')
-bch('hotel_room_void', 'hotel', 'hotel_plate', *_FELT, title=('The Corridor over Nothing', 'Коридор над пустотой'))
+bch('hotel_room_void', 'hotel', 'hotel_plate', 'Cross the corridor that has no walls and no floor', 'Пройдите коридор без стен и пола', title=('The Corridor over Nothing', 'Коридор над пустотой'))
 tx('''Doors hang among stars, without walls and without a floor.
 
 **There is a floor under whoever does not check.** Look straight ahead or up, at the next door, and walk: it is there with every step. Look down, and a moment later it is not.

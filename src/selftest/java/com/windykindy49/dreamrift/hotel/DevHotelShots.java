@@ -107,7 +107,7 @@ public final class DevHotelShots {
             if (!lone) {
                 VIEWS.removeIf(v -> v.name.startsWith("l_"));
             }
-            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvl".indexOf(v.name.charAt(0)) >= 0);
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvlm".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -322,6 +322,7 @@ public final class DevHotelShots {
         doors();
         screens();
         eyes();
+        words();
         events();
         // (whoever leaves the hotel for the waking world is a guest no more: these come last)
         staff();
@@ -501,6 +502,87 @@ public final class DevHotelShots {
             HotelNet.openBook(viewer);
         });
         seen("s_buttons", 20, () -> HotelNet.buttons(viewer, "13"));
+    }
+
+    /** What is said: in the chat, over the hotbar, in the corner; and the tab of deeds. */
+    private static void words() {
+        seen("m_porter", 30, () -> {
+            viewer.changeGameMode(GameMode.ADVENTURE);
+            viewer.closeHandledScreen();
+            room = eye.lodger().stay.anchor(0);
+            Room.Place f = room.spot("front");
+            Folds.to(viewer, f == null ? Vec3d.ofBottomCenter(room.entrance()) : f.floor(), 180.0F);
+            for (String line : List.of("expected", "welcome", "twice", "shut", "lift", "polite", "supper", "supper.coming")) {
+                com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(viewer, line);
+            }
+        });
+        seen("m_night", 30, () -> {
+            clear();
+            say(false, "five_to", 60);
+            say(false, "checked_out");
+            say(false, "result", 14, 7, 0);
+            say(false, "dawn");
+            say(false, "result", 17, 5, 3);
+            viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.evicted_deposit").formatted(net.minecraft.util.Formatting.RED), false);
+            say(false, "result", 9, 0, 6);
+            say(false, "supper_back", 3);
+        });
+        seen("m_more", 30, () -> {
+            clear();
+            say(false, "called_back");
+            say(false, "card_earned", new ItemStack(HotelItems.GUEST_CARD).getName());
+            say(false, "phone_breath");
+            net.minecraft.text.Text who = net.minecraft.text.Text.translatable("hotel.dreamrift.phone.voice", viewer.getDisplayName());
+            viewer.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", who, "кто-нибудь здесь есть?"), false);
+            for (String side : List.of("left", "right", "ahead", "behind")) {
+                viewer.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", who, net.minecraft.text.Text.translatable("hotel.dreamrift.phone.key." + side, HotelBlocks.NIGHTSTAND.getName())), false);
+            }
+            for (String how : List.of("", " gentle", " on")) {
+                viewer.getServer().getCommandManager().executeWithPrefix(viewer.getCommandSource().withLevel(2), "dreamrift hotel" + how);
+            }
+        });
+        Object[][] bar = {{"wake_here"}, {"snatched", new ItemStack(net.minecraft.item.Items.DIAMOND_CHESTPLATE).getName()}, {"pillow_taken", -1240, 64, 3075}, {"made_up"}, {"back.cart", 7}, {"back.liar", 9}, {"in_lost"}, {"no_supper"}, {"radio.storm", 12}, {"poor", 3}};
+        for (Object[] b : bar) {
+            seen("m_bar_" + ((String)b[0]).replace('.', '_'), 12, () -> {
+                clear();
+                net.minecraft.text.MutableText say = net.minecraft.text.Text.translatable("message.dreamrift.hotel." + b[0], Arrays.copyOfRange(b, 1, b.length));
+                viewer.sendMessage(b[0].equals("snatched") ? say.formatted(net.minecraft.util.Formatting.RED) : say, true);
+            });
+        }
+        seen("m_toast", 30, () -> {
+            clear();
+            Hotel.grant(viewer, "room_void");
+            Hotel.grant(viewer, "thirteenth");
+        });
+        seen("m_deeds", 30, () -> {
+            for (String d : List.of("carded", "number_1", "landing_10", "checked_out", "number_12", "number_14", "landing_20", "card_1", "tipped", "room_long", "room_stairs", "room_behind")) {
+                Hotel.grant(viewer, d);
+            }
+            deeds();
+        });
+        seen("m_end", 10, () -> onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null)));
+    }
+
+    private static void say(boolean over, String what, Object... holes) {
+        viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel." + what, holes), over);
+    }
+
+    private static void onClient(Runnable what) {
+        net.minecraft.client.MinecraftClient.getInstance().execute(what);
+    }
+
+    private static void clear() {
+        onClient(() -> net.minecraft.client.MinecraftClient.getInstance().inGameHud.getChatHud().clear(false));
+    }
+
+    /** The screen of deeds, open at the tab of the hotel. */
+    private static void deeds() {
+        onClient(() -> {
+            net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
+            net.minecraft.client.network.ClientAdvancementManager all = c.getNetworkHandler().getAdvancementHandler();
+            c.setScreen(new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(all));
+            all.selectTab(all.getManager().get(Dreamrift.id("deeds/hotel/root")), true);
+        });
     }
 
     private static void eyes() {
