@@ -61,8 +61,9 @@ public class PapererEntity extends HotelStaff {
     private Vec3d heldAt;
     private int pulls;
     private boolean sneaked, swung;
-    /** For the eyes: ticks in the present state. */
+    /** For the eyes: ticks in the present state, and how he leans into his way. */
     public int stateAge;
+    public float leans;
     private int stateSeen;
 
     public PapererEntity(EntityType<? extends PapererEntity> type, World world) {

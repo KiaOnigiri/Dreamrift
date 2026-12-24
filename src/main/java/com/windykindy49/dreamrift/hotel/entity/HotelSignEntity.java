@@ -24,6 +24,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** The sign on a door: "Do not disturb" on one side, "Please make up the room" on the other. It hangs on the handle, on the side it was hung from. */
@@ -106,19 +107,40 @@ public class HotelSignEntity extends Entity {
         }
     }
 
-    /** Beside the handle, on its side of the door. */
+    /** Beside the handle, on its side of the door, however the door stands. */
     private void settle() {
-        BlockPos d = this.door();
-        Direction s = this.side();
-        this.setPosition(d.getX() + 0.5 + s.getOffsetX() * 0.5, d.getY() + 0.55, d.getZ() + 0.5 + s.getOffsetZ() * 0.5);
-        this.setYaw(s.asRotation());
+        Vec3d at = place(this.getWorld().getBlockState(this.door()), this.door(), this.side());
+        this.setPosition(at.x, at.y - 0.45, at.z);
+        this.setYaw(this.side().asRotation());
+    }
+
+    /** Where the handle of a door is, on one side of it: the point the cord hangs from. */
+    public static Vec3d place(BlockState st, BlockPos door, Direction side) {
+        if (!(st.getBlock() instanceof DoorBlock)) {
+            return door.toCenterPos();
+        }
+        Direction front = st.get(DoorBlock.FACING);
+        boolean left = st.get(DoorBlock.HINGE) == net.minecraft.block.enums.DoorHinge.LEFT;
+        // reckoned for a door that was set down looking east, and turned about its hinge and with the door
+        double x = side == front ? 0.2375 : -0.05, z = left ? 0.78 : 0.22;
+        if (st.get(DoorBlock.OPEN)) {
+            double hx = 0.09375, hz = left ? 0.09375 : 0.90625, dx = x - hx, dz = z - hz;
+            x = hx + (left ? dz : -dz);
+            z = hz + (left ? -dx : dx);
+        }
+        double a = Math.toRadians(270.0 - front.asRotation()), cx = x - 0.5, cz = z - 0.5;
+        return new Vec3d(door.getX() + 0.5 + cx * Math.cos(a) + cz * Math.sin(a), door.getY() + 0.98, door.getZ() + 0.5 - cx * Math.sin(a) + cz * Math.cos(a));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient() && this.age % 10 == 0 && !(this.getWorld().getBlockState(this.door()).getBlock() instanceof DoorBlock)) {
-            this.take(null);
+        if (!this.getWorld().isClient()) {
+            if (this.age % 10 == 0 && !(this.getWorld().getBlockState(this.door()).getBlock() instanceof DoorBlock)) {
+                this.take(null);
+            } else if (this.age % 5 == 0) {
+                this.settle();
+            }
         }
     }
 

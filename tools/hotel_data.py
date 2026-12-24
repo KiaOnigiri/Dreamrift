@@ -28,7 +28,8 @@ w(f'{D}/{M}/dimension_type/hotel.json', {'ultrawarm': False, 'natural': False, '
     'monster_spawn_light_level': 0, 'monster_spawn_block_light_limit': 0, 'piglin_safe': True, 'bed_works': False, 'respawn_anchor_works': False, 'has_raids': False,
     'logical_height': 256, 'min_y': 0, 'height': 256, 'infiniburn': '#minecraft:infiniburn_overworld', 'effects': f'{M}:hotel'})
 w(f'{D}/{M}/worldgen/biome/hotel.json', {'has_precipitation': False, 'temperature': 0.5, 'downfall': 0.0,
-    'effects': {'sky_color': 0x0A0B18, 'fog_color': 0x0B0A14, 'water_color': 0x4B6B8F, 'water_fog_color': 0x141C2E}, 'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
+    'effects': {'sky_color': 0x0A0B18, 'fog_color': 0x0B0A14, 'water_color': 0x4B6B8F, 'water_fog_color': 0x141C2E, 'ambient_sound': f'{M}:ambient.hotel.hum',
+                'music': {'sound': f'{M}:music.hotel.corridor', 'min_delay': 3000, 'max_delay': 9000, 'replace_current_music': True}}, 'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
 
 # ---------------------------------------------------------------- names used over and over
 WOODS = ['mahogany', 'walnut', 'cream', 'navy']
@@ -194,6 +195,7 @@ for e, f in (('block.hotel_door.open', ('door_open1', 'door_open2')), ('block.ho
              ('entity.hotel_sleeper.snore', ('sleeper_snore1', 'sleeper_snore2')), ('entity.hotel_sleeper.stir', ('sleeper_stir',))):
     _s(e, *f)
 _s('music.hotel.lobby', 'lobby_music', stream=True)
+_s('music.hotel.corridor', 'corridor_music', stream=True)
 
 # ---------------------------------------------------------------- how it all looks: blocks, and things in the hand
 exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_models.py'), encoding='utf-8').read())

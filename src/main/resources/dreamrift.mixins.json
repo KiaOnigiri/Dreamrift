@@ -36,7 +36,8 @@
     "client.OutlineMixin",
     "client.OutlineColorMixin",
     "client.MuffleMixin",
-    "client.WorldWarningMixin"
+    "client.WorldWarningMixin",
+    "hotel.client.HotelHandsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

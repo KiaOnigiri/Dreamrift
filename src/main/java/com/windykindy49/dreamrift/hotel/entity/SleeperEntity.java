@@ -27,6 +27,9 @@ public class SleeperEntity extends Entity {
     private static final TrackedData<Boolean> KEY = DataTracker.registerData(SleeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> STIRS = DataTracker.registerData(SleeperEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
+    /** For the eyes: when it last breathed out a Z. */
+    public int lastZ;
+
     public SleeperEntity(EntityType<? extends SleeperEntity> type, World world) {
         super(type, world);
         this.setNoGravity(true);

@@ -42,7 +42,7 @@ public final class HotelSounds {
     public static final SoundEvent UMBRELLA = add("item.hotel_umbrella.open");
 
     // ---- the place itself
-    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby");
+    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby"), CORRIDOR_MUSIC = add("music.hotel.corridor");
     public static final SoundEvent HUM = add("ambient.hotel.hum");
     public static final SoundEvent RAIN = add("ambient.hotel.rain");
     public static final SoundEvent STEPS_ABOVE = add("ambient.hotel.steps_above");
