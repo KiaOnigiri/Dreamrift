@@ -31,13 +31,13 @@ Use the coin on a bed with a headboard. Its rim shows from under the pillow, and
 
 Changed your mind: **crouch** and use the bed with an **empty hand**, and the coin is back. While nothing lies under the pillow there are no false mornings, and as far as you have got in them you stay.
 
-Lost it: feel in the same way under the pillow of any bed with a headboard. It is there, and the lost one is only a round of metal from then on.''',
+Lost it: feel in the same way under the pillow of any bed with a headboard. It is there, and the lost one does nothing from then on.''',
    '''## Под подушку
 Нажми монетой на кровать с изголовьем. Из-под подушки будет виден её краешек, и теперь каждое **пробуждение по своей воле** в этой кровати сначала приводит в ложное утро.
 
 Раздумал: **присядь** и нажми на кровать **пустой рукой**, монета вернётся. Пока под подушкой пусто, ложных утр нет, а пройденное остаётся за тобой.
 
-Потерял: пошарь так же под подушкой любой кровати с изголовьем. Монета там, а потерянная с этой минуты просто кружок металла.''')
+Потерял: пошарь так же под подушкой любой кровати с изголовьем. Монета там, а потерянная больше не действует.''')
 tx('''## What the morning will be like
 You will stand by your bed, and nobody will tell you that this is still the dream. The house is yours, but **three small things** in it are not as they were. When you find one, **stand still and look at it** until a thread sounds. After the third the morning comes apart at the seams.
 
@@ -59,9 +59,9 @@ It **stays on its edge**: you are asleep, whatever is around you.''',
 
 Она **осталась на ребре**: ты спишь, что бы ни было вокруг.''')
 tx('''## If this is not for you
-Do not lay the coin, and there will never be a false morning. Somebody will still make himself felt, quietly ([[waking_double]]). The keeper of the world can take all of it away: **/dreamrift waking off**.''',
+Do not lay the coin, and there will never be a false morning. The Double still gets in the way a little ([[waking_double]]). An operator can turn all of it off: **/dreamrift waking off**.''',
    '''## Если это не для тебя
-Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Хозяин мира убирает всё целиком: **/dreamrift waking off**.''')
+Не клади монету, и ложных утр не будет. Небольшие помехи от Двойника останутся ([[waking_double]]). Оператор отключает всё целиком: **/dreamrift waking off**.''')
 
 # ================================================================ false mornings
 _wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознайте ложное утро')
@@ -108,10 +108,10 @@ tx('''~ ## What there is yours
 tx('''## Ways out
 **See through it**: the picture comes apart at the seams, and you are one morning further.
 **Lie down** in any bed there.
-**Wait**: after eight minutes the sun goes down in a hurry.
-**Die**: it does not hurt.
+**Wait**: after eight minutes it gets dark, and you wake up.
+**Die**: nothing is lost by it.
 
-After every way but the first the same morning is still before you.
+After every way but the first the same morning comes again.
 
 ## With others
 The others see you asleep, and have mornings of their own. Of strangers' chests only those by your bed or those you have looked into are full, and the ore inside a hill is plain stone.
@@ -121,10 +121,10 @@ The slider Distortion Effects at nought puts out the seams, the eyelids and the 
    '''## Как уйти
 **Распознать**: картинка расходится по швам, и ты на одно утро дальше.
 **Лечь** там в любую кровать.
-**Подождать**: через восемь минут солнце поспешно сядет.
-**Умереть**: это не больно.
+**Подождать**: через восемь минут стемнеет, и ты проснёшься.
+**Умереть**: при этом ничего не теряется.
 
-После всего, кроме первого, то же утро ещё впереди.
+После всего, кроме первого, это утро повторится.
 
 ## Если вы не одни
 Другие видят, что ты спишь, и в твоё утро не попадают: у каждого оно своё. Чужого оно не выдаёт: из чужих сундуков полны в нём только те, что стоят у твоей кровати или которые ты открывал сам, а руда внутри горы там простой камень.
@@ -212,7 +212,7 @@ Now he knows that you know, and he goes away. **Follow him.** If you fall back h
 
 Behind the house he stands with his face to the wall. Go up to him.
 
-In the morning something lies on your bed to remember it by ([[waking_face]]).
+In the morning a mask lies on your bed ([[waking_face]]).
 
 ~ I have been a farmer, a sheep and your cat, a minute on end. You do not know how hard it is to be somebody you never looked at.''',
    '''## За домом
@@ -220,7 +220,7 @@ In the morning something lies on your bed to remember it by ([[waking_face]]).
 
 За домом он стоит лицом к стене. Подойди к нему.
 
-Наутро на твоей кровати лежит кое-что на память ([[waking_face]]).
+Наутро на твоей кровати лежит маска ([[waking_face]]).
 
 ~ Я был крестьянином, овцой и твоей кошкой, по целой минуте подряд. Ты не представляешь, как трудно быть кем-то, на кого ты ни разу толком не посмотрел.''')
 
@@ -301,18 +301,18 @@ Two of one kind, two doors or two windows, hardly ever come together.
 
 # ================================================================ the five checks
 _wch('checks', mc('lever'), 'Five Checks', 'Пять проверок', 'See through a false morning or make one of the checks in it', 'Распознайте ложное утро или сделайте в нём одну из проверок')
-tx('''Five ways to find out that you are asleep, in **every** dream. Awake a thing is just what it is.
+tx('''Five ways to find out that you are asleep, in **every** dream. None of this happens while you are awake.
 
 **Read twice.** Read a sign or a signed book, look away, and read it again: the words are others.
 **Clock twice.** Look at one in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
-**Lever.** Throw it there and back with a flame near by: the light does as it likes.
+**Lever.** Throw it there and back near lights: some of them go out and come on again by themselves.
 **Jump.** Jump on the spot, twice: at the top you hang.
 **Hands.** Crouch with nothing in them and look down: six fingers, or somebody else's hands.''',
-   '''Спишь ты или нет, можно выяснить самому, в **любом** сне. Наяву вещь просто такая, какая есть.
+   '''Спишь ты или нет, можно выяснить самому, в **любом** сне. Наяву ничего из этого не бывает.
 
 **Прочитать дважды.** Прочти табличку или подписанную книгу, отвернись и прочти снова: слова другие.
 **Часы дважды.** Посмотри на часы в рамке, отвернись и посмотри опять, или убери свои и достань: стрелка прыгнула.
-**Рычаг.** Дёрни туда и обратно у огня: свет делает что хочет.
+**Рычаг.** Дёрни туда и обратно рядом с огнями: некоторые сами гаснут и загораются.
 **Прыжок.** Подпрыгни на месте два раза: наверху повисаешь.
 **Руки.** Присядь с пустыми руками и посмотри вниз: пальцев шесть, или руки чужие.''')
 tx('''## How they are learnt
@@ -330,14 +330,14 @@ tx('''Press the **key of the lucid moment** (G unless you have changed it) in an
 
 You have as many moments a night as you have learnt checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
 
-The Night Terror, the Eater of Dreams and the sky whale are too large.
+It has no effect on the Night Terror, the Eater of Dreams and the sky whale.
 
 ~ When you do that I stand still too. I do not mind. It is the only time I do not have to be you.''',
    '''Нажми **клавишу осознанного мига** (G, если ты её не менял) в любом сне, и на **пять секунд** всё в нём замрёт: кто бежал, стоит, стрела висит в воздухе, песок не падает. Двигаются только сновидцы.
 
 Мигов на ночь столько, сколько проверок ты выучил ([[waking_checks]]), самое большее пять. Миг достаёт на сорок восемь блоков вокруг тебя.
 
-Ночной кошмар, Пожиратель снов и небесный кит слишком велики, чтобы их удержал один человек.
+На Ночного кошмара, Пожирателя снов и небесного кита миг не действует.
 
 ~ Когда ты так делаешь, я тоже замираю. Я не против. Это единственное время, когда мне не нужно быть тобой.''')
 tx('''## In a nightmare
@@ -401,21 +401,21 @@ tx('''~ ## When it is settled
 _wch('face', 'waking_face', 'Second Face', 'Второе лицо', 'See through the second false morning', 'Распознайте второе ложное утро', ['waking_face'])
 spot(['waking_face'], '''A mask with your own face on it. It lies on your bed on the morning after [[waking_day_off]]; if you lose it, it lies there again after any false morning you see through.
 
-**Throw** it: use it in your hand. Where it comes down somebody stands up who cannot be told from you, for **ten seconds**, and whoever hunts you within eighteen blocks of him goes for him. He cannot be hurt. Then the mask is in your hand again by itself, and rests for **half a minute**.
+**Throw** it: use it in your hand. Where it comes down a copy of you stands for **ten seconds**, and mobs that hunt you within eighteen blocks of it attack it instead. It cannot be hurt. Then the mask is in your hand again by itself, and can be thrown once in **half a minute**.
 
-The Night Terror and the Eater of Dreams do not look at it. They want you.
+It has no effect on the Night Terror and the Eater of Dreams.
 
 ~ It is too small for me. It will fit you.''',
      '''Маска с твоим лицом. Она лежит на твоей кровати в утро после [[waking_day_off|«Выходного»]]; если потеряешь, снова ляжет туда после любого распознанного ложного утра.
 
-**Брось** её: используй в руке. Там, где она упадёт, на **десять секунд** встанет тот, кого не отличить от тебя, и все, кто охотится на тебя в восемнадцати блоках от него, пойдут к нему. Ранить его нельзя. Потом маска сама вернётся в руку и **полминуты** отдыхает.
+**Брось** её: используй в руке. Там, где она упадёт, на **десять секунд** встанет твоя копия, и мобы, которые охотятся на тебя в восемнадцати блоках от неё, пойдут к ней. Ранить её нельзя. Потом маска сама вернётся в руку. Бросать её можно раз в **полминуты**.
 
-Ночной кошмар и Пожиратель снов на неё не смотрят. Им нужен ты.
+На Ночного кошмара и Пожирателя снов она не действует.
 
 ~ Мне она мала. Тебе будет впору.''')
 
 # ================================================================ what the book notes of its reader
-t(f'sonnik.{M}.waking_mornings.note', 'Completed: %s/4. Seen through in total: %s', 'Пройдено: %s/4. Всего распознано: %s')
+t(f'sonnik.{M}.waking_mornings.note', 'Completed: %s/4. Seen through: %s', 'Пройдено: %s/4. Распознано: %s')
 t(f'sonnik.{M}.waking_oddities.note', '## Found: %s/%s', '## Найдено: %s/%s')
 t(f'sonnik.{M}.waking_checks.note', '## Learned: %s/5', '## Выучено: %s/5')
 t(f'sonnik.{M}.waking_double.note', '~ Dreams of yours that I have: %s. Things of yours: %s. I write everything down.', '~ Твоих грёз у меня: %s. Твоих вещей: %s. Я всё записываю.')
@@ -443,7 +443,7 @@ for _o, _en, _ru in [
         ('flames_lean', 'Slanted flames', 'Пламя наклонено'),
         ('pot_other', 'Different flower in a pot', 'Другой цветок в горшке'),
         ('carpet_shift', 'Carpet moved to the side', 'Ковёр сдвинут в сторону'),
-        ('stair_turned', 'Stairs facing the wrong way', 'Ступени повёрнуты не туда'),
+        ('stair_turned', 'Stairs facing the wrong way', 'Ступеньки повёрнуты не туда'),
         ('ladder_gap', 'Gap in a ladder', 'В лестнице не хватает блока'),
         ('shelf_bare', 'Empty bookshelf', 'Книжная полка без книг'),
         ('grass_indoors', 'Grass growing indoors', 'Трава растёт в доме'),
@@ -465,7 +465,7 @@ for _o, _en, _ru in [
         ('footprints', 'Wet footprints ending at a wall', 'Мокрые следы обрываются у стены'),
         ('well_up', 'Column of water', 'Вода стоит столбом'),
         ('crops_swapped', 'Ripe and unripe crops swapped', 'Спелые и неспелые посевы поменялись местами'),
-        ('gate_gone', 'Missing fence gate', 'В заборе нет калитки'),
+        ('gate_gone', 'Missing fence gate', 'В заборе нет ворот'),
         ('path_shift', 'Path moved to the side', 'Тропинка сдвинута в сторону'),
         ('tree_near', 'Tree closer to the house', 'Дерево стоит ближе к дому'),
         ('leaves_other', 'Flowering leaves on another tree', 'Цветущая листва на другом дереве'),

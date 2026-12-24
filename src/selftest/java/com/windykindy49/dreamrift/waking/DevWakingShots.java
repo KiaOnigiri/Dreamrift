@@ -920,12 +920,28 @@ public final class DevWakingShots {
         turn("words_shut", "#waking", 0);
         for (int k = 1; k <= 10; k++) {
             int row = k;
-            step("over " + k, c -> org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), 590.0, 117.0 + 22.0 * row), null, 0, 5, "words_hint_" + k);
+            step("over " + k, c -> point(c, 590.0, 117.0 + 22.0 * row), null, 0, 5, "words_hint_" + k);
         }
         step("shut", c -> {
-            org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), 4.0, 4.0);
+            point(c, 4.0, 4.0);
             c.setScreen(null);
         }, null, 0, 4, null);
+    }
+
+    /** Puts the pointer there, for the game: a window nobody looks at is not told of it by the system. The first two broad numbers its mouse keeps are where it is. */
+    private static void point(MinecraftClient c, double x, double y) {
+        double[] to = {x, y};
+        int n = 0;
+        for (java.lang.reflect.Field f : net.minecraft.client.Mouse.class.getDeclaredFields()) {
+            if (f.getType() == double.class && n < 2) {
+                try {
+                    f.setAccessible(true);
+                    f.setDouble(c.mouse, to[n++]);
+                } catch (ReflectiveOperationException e) {
+                    say("NOT POINTED " + e);
+                }
+            }
+        }
     }
 
     /** The lucid moment in every kind of nightmare: over what settles it hangs a sign. */

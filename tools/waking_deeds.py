@@ -6,7 +6,7 @@ def waking_deeds():
     for did, parent, icon, frame, en, ru, den, dru in [
             ('root', None, 'waking_coin', 'task', 'A False Awakening', 'Ложное пробуждение', 'Put the Coin on Its Edge under the pillow of a bed with a headboard', 'Положите монету на ребре под подушку кровати с изголовьем'),
             ('seen_through', 'root', mc('spyglass'), 'task', 'Something is not right', 'Что-то не так', 'See through a false morning', 'Распознайте ложное утро'),
-            ('day_off', 'seen_through', mc('egg'), 'task', 'The same minute', 'Одна и та же минута', 'Find the Double among the villagers and animals and follow him behind the house', 'Найдите Двойника среди жителей и животных и дойдите за ним до задней стены дома'),
+            ('day_off', 'seen_through', mc('egg'), 'task', 'The same minute', 'Одна и та же минута', 'Find the Double among the villagers and animals and follow him behind the house', 'Найдите Двойника среди крестьян и животных и дойдите за ним до задней стены дома'),
             ('yesterday', 'day_off', mc('leather_boots'), 'task', 'After you', 'Только после вас', 'Leave the house after the Double without being seen', 'Выйдите из дома вслед за Двойником, не попавшись ему на глаза'),
             ('inside_out', 'yesterday', mc('painting'), 'goal', 'Come home', 'Наконец дома', 'Find your house in the halls and go inside', 'Найдите в залах свой дом и войдите в него'),
             ('twice', 'seen_through', mc('clock'), 'goal', 'And once more', 'И ещё раз', 'See through two false mornings in one night', 'Распознайте два ложных утра за одну ночь'),
