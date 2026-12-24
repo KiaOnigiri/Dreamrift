@@ -149,9 +149,9 @@ final class DevBed6 {
             }
             check("bed: blue on the floor is ice to run on", blue && ice != null && p.hasStatusEffect(StatusEffects.SPEED) && p.getStatusEffect(StatusEffects.SPEED).getAmplifier() == 4);
             p.clearStatusEffects();
-            check("bed: green is drawn on the floor", wax(Wax.GREEN, 180.5, 0.0, 228.5, 0.0F, 89.0F) && state(180, 0, 228).isOf(Scribbles.SCRIBBLE));
+            check("bed: green is drawn on the floor", wax(Wax.GREEN, 134.5, 0.0, 228.5, 0.0F, 89.0F) && state(134, 0, 228).isOf(Scribbles.SCRIBBLE));
             pig = EntityType.PIG.create(rooms());
-            Vec3d at = vec(180.5, 0.6, 228.5);
+            Vec3d at = vec(134.5, 0.6, 228.5);
             pig.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
             pig.setAiDisabled(false);
             rooms().spawnEntity(pig);
@@ -168,11 +168,11 @@ final class DevBed6 {
         after(60, () -> {
             check("bed: and one comes down on it unhurt", pig.isAlive() && pig.getHealth() == health);
             pig.discard();
-            rooms().removeBlock(at(180, 0, 228), false);
+            rooms().removeBlock(at(134, 0, 228), false);
             run().set(NightRun.Phase.DARK, 2000, 0.0F);
             // a red line right across the way of something, and another behind it
             Scribbles.RED_HOLDS = 200;
-            for (int x = 176; x <= 184; x++) {
+            for (int x = 130; x <= 138; x++) {
                 for (int z : new int[]{222, 230}) {
                     if (state(x, 0, z).isAir() && !state(x, -1, z).isAir()) {
                         boolean red = wax(Wax.RED, x + 0.5, 0.0, z + 0.5, 0.0F, 89.0F);
@@ -182,14 +182,14 @@ final class DevBed6 {
                     }
                 }
             }
-            BlockPos line = at(180, 0, 222);
-            dust = DevBed2.dust(180.5, 0.0, 226.5, 1);
+            BlockPos line = at(134, 0, 222);
+            dust = DevBed2.dust(134.5, 0.0, 226.5, 1);
             check("bed: over a red line nothing goes that got up in the dark, and everybody else does", rooms().getBlockState(line).isOf(Scribbles.SCRIBBLE)
                 && !rooms().getBlockState(line).getCollisionShape(rooms(), line, ShapeContext.of(dust)).isEmpty() && rooms().getBlockState(line).getCollisionShape(rooms(), line, ShapeContext.of(p)).isEmpty());
         });
-        after(30, () -> check("bed: it is still there after a while", state(180, 0, 222).isOf(Scribbles.SCRIBBLE)));
+        after(30, () -> check("bed: it is still there after a while", state(134, 0, 222).isOf(Scribbles.SCRIBBLE)));
         after(190, () -> {
-            check("bed: and fades when its time is over", !state(180, 0, 222).isOf(Scribbles.SCRIBBLE));
+            check("bed: and fades when its time is over", !state(134, 0, 222).isOf(Scribbles.SCRIBBLE));
             Scribbles.RED_HOLDS = 600;
             quiet();
             run().set(NightRun.Phase.EVENING, 1000, 0.0F);
@@ -201,25 +201,25 @@ final class DevBed6 {
             }
             check("bed: white rubs out what is drawn", rubs && !rooms().getBlockState(drawn).isOf(Scribbles.SCRIBBLE));
             // ---- black: a hole through a wall
-            wall(rooms(), at(180, 0, 226), 3, RED);
-            put(p, 182.5, 0.0, 228.5, 180.0F, 10.0F);
+            wall(rooms(), at(134, 0, 226), 3, RED);
+            put(p, 136.5, 0.0, 228.5, 180.0F, 10.0F);
             int before = Holes.count(server);
             boolean black = wax(Wax.BLACK);
             boolean open = true;
             for (int k = 0; k < 3; k++) {
                 for (int y = 0; y < 2; y++) {
-                    open &= state(182, y, 226 - k).isOf(Scribbles.HOLE) && state(182, y, 226 - k).getCollisionShape(rooms(), at(182, y, 226 - k)).isEmpty();
+                    open &= state(136, y, 226 - k).isOf(Scribbles.HOLE) && state(136, y, 226 - k).getCollisionShape(rooms(), at(136, y, 226 - k)).isEmpty();
                 }
             }
-            check("bed: black is a hole, as high as one is, right through", black && open && state(182, 2, 226).isOf(RED) && state(181, 0, 226).isOf(RED) && Holes.count(server) == before + 1);
+            check("bed: black is a hole, as high as one is, right through", black && open && state(136, 2, 226).isOf(RED) && state(135, 0, 226).isOf(RED) && Holes.count(server) == before + 1);
             // whoever is still in it when it shuts is put out
-            put(p, 182.5, 0.0, 225.0, 180.0F, 0.0F);
+            put(p, 136.5, 0.0, 225.0, 180.0F, 0.0F);
             check("bed: it does not go through what is too thick, nor out of the room", !blackOutside());
-            put(p, 182.5, 0.0, 225.5, 180.0F, 0.0F);
+            put(p, 136.5, 0.0, 225.5, 180.0F, 0.0F);
         });
         after(30, () -> {
             // no need to wait for it to shut of itself: its hour is put forward
-            check("bed: the hole stands open", state(182, 0, 226).isOf(Scribbles.HOLE));
+            check("bed: the hole stands open", state(136, 0, 226).isOf(Scribbles.HOLE));
             for (net.minecraft.nbt.NbtElement e : BedState.of(server).room(-1).getList("holes", net.minecraft.nbt.NbtElement.COMPOUND_TYPE)) {
                 ((net.minecraft.nbt.NbtCompound)e).putLong("until", server.getOverworld().getTime());
             }
@@ -228,12 +228,12 @@ final class DevBed6 {
             boolean whole = true;
             for (int k = 0; k < 3; k++) {
                 for (int y = 0; y < 4; y++) {
-                    whole &= state(182, y, 226 - k).isOf(RED);
+                    whole &= state(136, y, 226 - k).isOf(RED);
                 }
             }
             Vec3d l = Rooms.local(p.getPos());
             check("bed: when its time is up the wall is whole again, and whoever stood in it is outside", whole && Holes.count(server) == 0 && l.z > 227.0 && rooms().isSpaceEmpty(p, p.getBoundingBox().contract(0.05)));
-            for (BlockPos q : BlockPos.iterate(at(180, 0, 220), at(184, 4, 226))) {
+            for (BlockPos q : BlockPos.iterate(at(134, 0, 220), at(138, 4, 226))) {
                 rooms().setBlockState(q, Blocks.AIR.getDefaultState(), 2);
             }
             wax(Wax.PINK, 3.5, 0.0, 142.5, 90.0F, -20.0F);
@@ -447,13 +447,13 @@ final class DevBed6 {
     private static boolean blackOutside() {
         boolean out = wax(Wax.BLACK, 3.0, 0.0, 142.5, 90.0F, 10.0F) && state(-1, 1, 142).isOf(Scribbles.HOLE);
         List<BlockPos> put = new ArrayList<>();
-        for (BlockPos q : BlockPos.iterate(at(170, 0, 222), at(173, 2, 228))) {
+        for (BlockPos q : BlockPos.iterate(at(124, 0, 222), at(127, 2, 228))) {
             if (rooms().getBlockState(q).isAir()) {
                 rooms().setBlockState(q, RED.getDefaultState());
                 put.add(q.toImmutable());
             }
         }
-        boolean thick = wax(Wax.BLACK, 171.5, 0.0, 230.5, 180.0F, 10.0F) && state(171, 0, 228).isOf(Scribbles.HOLE);
+        boolean thick = wax(Wax.BLACK, 125.5, 0.0, 230.5, 180.0F, 10.0F) && state(125, 0, 228).isOf(Scribbles.HOLE);
         put.forEach(q -> rooms().setBlockState(q, Blocks.AIR.getDefaultState(), 2));
         return out || thick;
     }

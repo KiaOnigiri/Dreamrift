@@ -36,6 +36,8 @@ public class BranchEntity extends Foe {
     private static final TrackedData<Integer> HELD = DataTracker.registerData(BranchEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> BURNT = DataTracker.registerData(BranchEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final double ROUND = 2.0 * (Room.W + Room.L);
+    /** How high the skirting board is. */
+    private static final double SKIRTING = 5.0;
     /** How near a wall one has to stand to throw a shadow on it that can be taken hold of, in blocks. */
     public static double THROWS = 9.0;
     /** How long, in ticks, it has to be shone on before it is gone for the night. */
@@ -114,7 +116,10 @@ public class BranchEntity extends Foe {
 
     private void settle() {
         double[] p = on(this.along);
-        this.setPosition(Rooms.at(Rooms.plotAt(this.getX()), p[0], this.high, p[1]));
+        Direction looks = Direction.fromHorizontal((int)p[2]);
+        // (low down the skirting board stands out before the wall, and the shadow lies on that)
+        double out = this.high < SKIRTING ? 1.0 : 0.0;
+        this.setPosition(Rooms.at(Rooms.plotAt(this.getX()), p[0] + looks.getOffsetX() * out, this.high, p[1] + looks.getOffsetZ() * out));
         this.dataTracker.set(WALL, (byte)(int)p[2]);
         this.setYaw(Direction.fromHorizontal((int)p[2]).asRotation());
     }

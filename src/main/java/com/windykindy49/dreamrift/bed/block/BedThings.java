@@ -71,7 +71,7 @@ public final class BedThings {
     public static final Block DOMINO = BedBlocks.add("bed_domino", new Domino(own(MapColor.BLACK, BlockSoundGroup.WOOD).nonOpaque()));
     public static final Block BOOK_PILE = BedBlocks.add("bed_book_pile", new Block(own(MapColor.RED, BlockSoundGroup.WOOD).nonOpaque()));
     public static final Block CALTROPS = BedBlocks.add("bed_caltrops", new Caltrops(own(MapColor.YELLOW, BlockSoundGroup.SCAFFOLDING).nonOpaque().noCollision()));
-    public static final Block GARLAND = BedBlocks.add("bed_garland", new Garland(own(MapColor.GOLD, BlockSoundGroup.GLASS).nonOpaque().noCollision().luminance(s -> 12)));
+    public static final Block GARLAND = BedBlocks.add("bed_garland", new Garland(own(MapColor.GOLD, BlockSoundGroup.GLASS).nonOpaque().noCollision().luminance(s -> 14)));
     public static final Block SPOOL_TABLE = BedBlocks.add("bed_spool_table", new Holder(own(MapColor.OAK_TAN, BlockSoundGroup.WOOD).nonOpaque()));
     public static final Block MATCHBOX_BED = BedBlocks.add("bed_matchbox_bed", new Matchbox(own(MapColor.YELLOW, BlockSoundGroup.SCAFFOLDING).nonOpaque()));
     public static final Block PENCIL_CASE = BedBlocks.add("bed_pencil_case", new PencilCase(own(MapColor.LIGHT_BLUE, BlockSoundGroup.LANTERN).nonOpaque()));
@@ -229,8 +229,10 @@ public final class BedThings {
     }
 
     public static void give(PlayerEntity player, ItemStack stack) {
-        if (!stack.isEmpty() && !player.getInventory().insertStack(stack)) {
-            player.dropItem(stack, false);
+        // (of a stack that is put into pockets nothing is left; who gives may still want to know what it was)
+        ItemStack s = stack.copy();
+        if (!s.isEmpty() && !player.getInventory().insertStack(s)) {
+            player.dropItem(s, false);
         }
     }
 
@@ -515,7 +517,7 @@ public final class BedThings {
                     sw.spawnParticles(net.minecraft.particle.ParticleTypes.WAX_ON, this.pos.getX() + 0.5, this.pos.getY() + 0.9, this.pos.getZ() + 0.5, 14, 0.4, 0.3, 0.4, 0.0);
                 }
                 if (player instanceof ServerPlayerEntity sp) {
-                    BedLearn.mended(sp, done);
+                    BedLearn.mended(sp, m.result());
                 }
             } else if (used) {
                 this.world.playSound(null, this.pos, BedSounds.MEND, SoundCategory.BLOCKS, 0.9F, 0.9F + this.world.random.nextFloat() * 0.2F);

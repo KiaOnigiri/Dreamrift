@@ -177,12 +177,23 @@ public final class DevBedTest {
             Rooms.keep(server, d().home(), 1200);
         });
         after(100, () -> Rooms.crawl(p, d().home()));
-        // (it is made off the main thread and nobody waits for it; on a machine that has much else to do that is a while at this pace)
-        after(230, () -> {
+        // (it is made off the main thread and nobody waits for it; on a machine that has much else to do that is a while at this pace. So the script waits)
+        after(100, DevBedTest::whole);
+        after(60, () -> {
             if (!inRoom(p)) {
                 note("not in the room: asleep " + SleepManager.isDreaming(p) + " lit " + Rooms.lit(server, d(), d().home()) + " world " + p.getWorld().getRegistryKey().getValue());
             }
         });
+    }
+
+    /** Waits till every piece of the room is there. */
+    static void whole() {
+        BlockPos a = at(-2, 0, -2), b = at(com.windykindy49.dreamrift.bed.room.Room.W + 2, 0, com.windykindy49.dreamrift.bed.room.Room.L + 2);
+        for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) {
+            for (int x = a.getX() >> 4; x <= b.getX() >> 4; x++) {
+                rooms().getChunk(x, z);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ the hands

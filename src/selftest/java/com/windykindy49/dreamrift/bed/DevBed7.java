@@ -121,7 +121,7 @@ final class DevBed7 {
             order(Order.DUST);
             run().set(NightRun.Phase.DARK, 2000, 0.0F);
             for (int i = 0; i < 6; i++) {
-                DustEntity e = DevBed2.dust(170.0, 0.0, 226.0, 1);
+                DustEntity e = DevBed2.dust(124.0, 0.0, 226.0, 1);
                 e.damage(p.getDamageSources().playerAttack(p), 50.0F);
             }
             check("bed: an order to beat dust counts the dust one beats", run().record().getInt("order_done") == 6);
@@ -129,7 +129,7 @@ final class DevBed7 {
             check("bed: and is rewarded", count(BedItems.SOLDIER) == 1 && run().record().getInt("order_state") == 2);
             order(Order.UNSPRUNG);
             BrokenEntity b = new BrokenEntity(com.windykindy49.dreamrift.bed.entity.BedEntities.BROKEN, rooms());
-            Vec3d at = vec(170.0, 0.0, 226.0);
+            Vec3d at = vec(124.0, 0.0, 226.0);
             b.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
             rooms().spawnEntity(b);
             run().foes.add(b);
@@ -183,10 +183,10 @@ final class DevBed7 {
             along = engine.along();
             // ---- the soldiers
             p.getInventory().clear();
-            put(170.0, 0.0, 226.0);
+            put(124.0, 0.0, 226.0);
             int n = 0;
             for (int i = 0; i < 8; i++) {
-                n += soldier(166.0 + i, 229.0) != null ? 1 : 0;
+                n += soldier(120.0 + i, 229.0) != null ? 1 : 0;
             }
             check("bed: six tin soldiers follow one commander in the room, and no more", n == SoldierEntity.SQUAD && SoldierEntity.SQUAD == 6 && !about(SoldierEntity.class).get(0).small());
             about(SoldierEntity.class).stream().skip(2).forEach(Entity::discard);
@@ -225,7 +225,7 @@ final class DevBed7 {
             r.putFloat("worst", 20.0F);
             quietBut();
             p.getInventory().clear();
-            put(170.0, 0.0, 226.0);
+            put(124.0, 0.0, 226.0);
             run().set(NightRun.Phase.DARK, NightRun.DARKNESS - 3, 5.0F);
         });
         after(NightRun.DAWN + 30, () -> {
@@ -274,7 +274,10 @@ final class DevBed7 {
             d().counters.put("bed_nights", 1);
             float worn = blow();
             note("a Shade's blow: " + bare + " without the badge, " + worn + " with it");
-            check("bed: the first badge: the Shades of one's own dream strike a tenth weaker", bare > 0.0F && Math.abs(worn / bare - 0.9F) < 0.03F);
+            // (in an easy world half of every blow and one more is what lands)
+            boolean easy = dreams().getDifficulty() == net.minecraft.world.Difficulty.EASY;
+            float whole = easy ? (bare - 1.0F) * 2.0F * 0.9F / 2.0F + 1.0F : bare * 0.9F;
+            check("bed: the first badge: the Shades of one's own dream strike a tenth weaker", bare > 0.0F && worn < bare && Math.abs(worn - whole) < 0.03F);
             check("bed: and there is no stub of wax yet", count(BedItems.DOOR_WAX) == 0);
             up();
             check("bed: awake it does not help", Badges.shade(p) == 1.0F);

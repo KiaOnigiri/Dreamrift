@@ -195,10 +195,10 @@ final class DevBed4 {
             put(p, Room.SAUCER[0] + 3.4, 0.0, Room.SAUCER[2] + 0.5, 90.0F, 42.0F);
             use();
             check("bed: a water pistol is filled at the saucer in the room", Toys.Pistol.water(held()) == Toys.Pistol.HOLDS);
-            boolean drew = wax(CrayonItem.Wax.RED, 60.5, 0.0, 200.5, -90.0F, 35.0F);
+            boolean drew = wax(CrayonItem.Wax.RED, 68.5, 0.0, 192.5, -90.0F, 35.0F);
             check("bed: a red line is drawn on the floor", drew && about(ShotEntity.class).isEmpty());
             hold(Toys.fresh(BedItems.PISTOL));
-            put(p, 60.5, 0.0, 200.5, -90.0F, 35.0F);
+            put(p, 68.5, 0.0, 192.5, -90.0F, 35.0F);
             dust = lump(70.0, 215.0, 1);
             use();
         });
@@ -208,7 +208,7 @@ final class DevBed4 {
         });
         after(10, () -> {
             int red = 0;
-            for (BlockPos q : BlockPos.iterate(at(60, 0, 198), at(66, 0, 203))) {
+            for (BlockPos q : BlockPos.iterate(at(68, 0, 190), at(74, 0, 195))) {
                 red += rooms().getBlockState(q).isOf(Scribbles.SCRIBBLE) ? 1 : 0;
             }
             check("bed: water washes what is drawn off the floor", red == 0);

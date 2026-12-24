@@ -26,6 +26,8 @@ import net.minecraft.world.World;
 public class BrokenEntity extends Foe {
     /** Marches so long, then stands so long: that is how his works go. */
     private static final int GOES = 9, HALTS = 6;
+    /** How far he turns in a tick when he is after somebody, in degrees. */
+    public static float TURNS = 5.5F;
     private int works, stab;
     /** For the client: the thrust of the bayonet. */
     public float thrust, thrustWas;
@@ -66,7 +68,7 @@ public class BrokenEntity extends Foe {
     @Override
     protected void go(Vec3d to, boolean hunts) {
         this.works = (this.works + 1) % (GOES + HALTS);
-        this.face(to, hunts ? 5.5F : 7.0F);
+        this.face(to, hunts ? TURNS : 7.0F);
         if (this.works >= GOES) {
             this.setVelocity(this.getVelocity().multiply(0.3, 1.0, 0.3));
             return;
@@ -95,12 +97,19 @@ public class BrokenEntity extends Foe {
         return 28;
     }
 
+    /** He goes on turning to whoever is by him, as slowly as he always turns. */
+    @Override
+    protected void beside(LivingEntity target) {
+        this.face(target.getPos(), TURNS);
+    }
+
+    @Override
+    protected boolean ready(LivingEntity target) {
+        return this.before(target.getPos(), 32.0);
+    }
+
     @Override
     protected void bite(LivingEntity target) {
-        this.face(target.getPos(), 5.5F);
-        if (!this.before(target.getPos(), 32.0)) {
-            return;
-        }
         this.stab = 12;
         this.getWorld().sendEntityStatus(this, (byte)60);
         this.playSound(BedSounds.BROKEN_STAB, 0.8F, 1.0F);

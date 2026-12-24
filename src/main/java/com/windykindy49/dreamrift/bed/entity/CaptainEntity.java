@@ -112,7 +112,9 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         if (r.getInt("order_night") != run.count()) {
             r.putInt("order_night", run.count());
             Order[] all = Order.values();
-            int last = r.getInt("order"), n = run.night() <= 2 && !r.getBoolean("order_first") ? Order.BUTTONS.ordinal() : run.world().random.nextInt(all.length);
+            // the very first is for buttons, which lie about everywhere; and none is given twice in a row
+            boolean before = r.getBoolean("order_first");
+            int last = before ? r.getInt("order") : -1, n = !before ? Order.BUTTONS.ordinal() : run.world().random.nextInt(all.length);
             r.putInt("order", n == last ? (n + 1) % all.length : n);
             r.putBoolean("order_first", true);
             r.putInt("order_state", 0);

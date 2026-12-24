@@ -242,7 +242,8 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
             double reach = this.getWidth() * 0.5 + target.getWidth() * 0.5 + this.reach();
             this.getLookControl().lookAt(target, 30.0F, 30.0F);
             if (this.squaredDistanceTo(target) < reach * reach + 0.5 && Math.abs(target.getY() - this.getY()) < 2.5 * this.size()) {
-                if (this.bitten <= 0) {
+                this.beside(target);
+                if (this.bitten <= 0 && this.ready(target)) {
                     this.bitten = this.pause();
                     this.bite(target);
                 }
@@ -318,6 +319,15 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
     protected abstract void go(Vec3d to, boolean hunts);
 
     protected abstract void bite(LivingEntity target);
+
+    /** What it does all the while that somebody is within its reach. */
+    protected void beside(LivingEntity target) {
+    }
+
+    /** Whether it can strike whoever is within its reach just now. */
+    protected boolean ready(LivingEntity target) {
+        return true;
+    }
 
     protected double reach() {
         return 0.6;

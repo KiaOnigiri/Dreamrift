@@ -128,7 +128,7 @@ final class DevBed2 {
             check("bed: with a light by the bed it does not grow at all", has("lamp", -0.13, -0.11) && !why.containsKey("no_light") && run().child.lamped() && run().fear() <= before + 0.5F);
             // ---- something by the bed
             run().set(NightRun.Phase.DARK, 2000, 40.0F);
-            walker = dust(Room.BED_X1 + 9.0, 0.0, 180.0, 2);
+            walker = dust(Room.BED_X1 + 4.5, 0.0, 180.0, 2);
             walker.setAiDisabled(true);
         });
         after(45, () -> {

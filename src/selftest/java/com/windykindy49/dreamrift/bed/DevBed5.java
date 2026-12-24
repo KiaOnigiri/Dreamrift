@@ -151,6 +151,7 @@ final class DevBed5 {
             }
             about(ItemEntity.class).forEach(Entity::discard);
             p.getInventory().clear();
+            rooms().removeBlock(at(66, 0, 162), false);
             // ---- furniture
             hold(new ItemStack(BedItems.SPOOL_TABLE));
             click(at(70, -1, 160), Direction.UP);
@@ -182,25 +183,25 @@ final class DevBed5 {
             check("bed: and what stands in its light is a thing", run().lit(vec(2.5, 1.5, 139.5)) && run().child.lamped());
             // ---- scattered bricks and dominoes, out on the floor by the door
             hold(new ItemStack(BedItems.CALTROPS, 4));
-            put(180.0, 0.0, 226.0);
-            for (int x = 176; x <= 178; x++) {
+            put(134.0, 0.0, 226.0);
+            for (int x = 130; x <= 132; x++) {
                 click(at(x, -1, 229), Direction.UP);
             }
-            check("bed: bricks can be scattered on the floor", state(176, 0, 229).isOf(BedThings.CALTROPS) && held().getCount() == 1);
-            dust = DevBed2.dust(177.5, 0.0, 229.5, 2);
+            check("bed: bricks can be scattered on the floor", state(130, 0, 229).isOf(BedThings.CALTROPS) && held().getCount() == 1);
+            dust = DevBed2.dust(131.5, 0.0, 229.5, 2);
             health = dust.getHealth();
             put(100.0, 0.0, 20.0);
         });
         after(60, () -> {
             check("bed: whoever walks over them in the dark hurts their feet", !dust.isAlive() || dust.getHealth() < health);
             quiet();
-            for (int x = 176; x <= 178; x++) {
+            for (int x = 130; x <= 132; x++) {
                 rooms().removeBlock(at(x, 0, 229), false);
             }
             // a row of six that turns a corner, with something at the end of it
             Direction[] face = {Direction.EAST, Direction.EAST, Direction.EAST, Direction.SOUTH, Direction.SOUTH, Direction.SOUTH};
-            int[][] at = {{170, 226}, {171, 226}, {172, 226}, {173, 227}, {173, 228}, {173, 229}};
-            put(168.5, 0.0, 226.5);
+            int[][] at = {{124, 226}, {125, 226}, {126, 226}, {127, 227}, {127, 228}, {127, 229}};
+            put(122.5, 0.0, 226.5);
             for (int i = 0; i < 6; i++) {
                 hold(new ItemStack(BedItems.DOMINO));
                 turn(p, face[i].asRotation(), 0.0F);
@@ -211,32 +212,32 @@ final class DevBed5 {
                 stand &= state(a[0], 0, a[1]).isOf(BedThings.DOMINO) && !fallen(at(a[0], 0, a[1]));
             }
             check("bed: dominoes stand in a row", stand);
-            dust = DevBed2.dust(173.5, 0.0, 230.6, 3);
+            dust = DevBed2.dust(127.5, 0.0, 230.6, 3);
             dust.setAiDisabled(true);
             health = dust.getHealth();
             hold(ItemStack.EMPTY);
             turn(p, Direction.EAST.asRotation(), 0.0F);
-            click(at(170, 0, 226), Direction.WEST);
+            click(at(124, 0, 226), Direction.WEST);
         });
         after(30, () -> {
             boolean all = true;
-            for (int[] a : new int[][]{{170, 226}, {171, 226}, {172, 226}, {173, 227}, {173, 228}, {173, 229}}) {
+            for (int[] a : new int[][]{{124, 226}, {125, 226}, {126, 226}, {127, 227}, {127, 228}, {127, 229}}) {
                 all &= fallen(at(a[0], 0, a[1]));
             }
             check("bed: the first pushed over they all go, round the corner too", all);
             check("bed: and the last falls on what stands there", dust.getHealth() <= health - BedThings.DOMINO_HURTS + 0.1F);
-            click(at(170, 0, 226), Direction.UP);
-            check("bed: a fallen one is set up again by hand", !fallen(at(170, 0, 226)));
+            click(at(124, 0, 226), Direction.UP);
+            check("bed: a fallen one is set up again by hand", !fallen(at(124, 0, 226)));
             quiet();
-            for (int[] a : new int[][]{{170, 226}, {171, 226}, {172, 226}, {173, 227}, {173, 228}, {173, 229}}) {
+            for (int[] a : new int[][]{{124, 226}, {125, 226}, {126, 226}, {127, 227}, {127, 228}, {127, 229}}) {
                 rooms().removeBlock(at(a[0], 0, a[1]), false);
             }
             about(ItemEntity.class).forEach(Entity::discard);
             // ---- a wall: something shut in on all sides takes it apart
             Block brick = Bricks.BLOCKS[0][DyeColor.RED.getId()];
-            for (int x = 168; x <= 174; x++) {
+            for (int x = 122; x <= 128; x++) {
                 for (int z = 224; z <= 230; z++) {
-                    if (x == 168 || x == 174 || z == 224 || z == 230) {
+                    if (x == 122 || x == 128 || z == 224 || z == 230) {
                         for (int y = 0; y < 3; y++) {
                             rooms().setBlockState(at(x, y, z), brick.getDefaultState());
                         }
@@ -244,24 +245,24 @@ final class DevBed5 {
                 }
             }
             stood = 0;
-            dust = DevBed2.dust(171.5, 0.0, 227.5, 1);
+            dust = DevBed2.dust(125.5, 0.0, 227.5, 1);
         });
         after(130, () -> {
-            for (BlockPos q : BlockPos.iterate(at(168, 0, 224), at(174, 2, 230))) {
+            for (BlockPos q : BlockPos.iterate(at(122, 0, 224), at(128, 2, 230))) {
                 stood += Bricks.BLOCKS[0][DyeColor.RED.getId()] == rooms().getBlockState(q).getBlock() ? 1 : 0;
             }
-            check("bed: a wall of bricks holds up what comes to it", stood == 72 && Math.abs(Rooms.local(dust.getPos()).x - 171.5) < 3.0);
+            check("bed: a wall of bricks holds up what comes to it", stood == 72 && Math.abs(Rooms.local(dust.getPos()).x - 125.5) < 3.0);
         });
         after(500, () -> {
             int now = 0;
-            for (BlockPos q : BlockPos.iterate(at(168, 0, 224), at(174, 2, 230))) {
+            for (BlockPos q : BlockPos.iterate(at(122, 0, 224), at(128, 2, 230))) {
                 now += Bricks.BLOCKS[0][DyeColor.RED.getId()] == rooms().getBlockState(q).getBlock() ? 1 : 0;
             }
             Vec3d l = Rooms.local(dust.getPos());
             note("of the wall " + stood + " bricks stood, now " + now + "; the dust is at " + l);
             check("bed: but where there is no way round it is taken apart piece by piece", now < stood && now >= stood - 12);
             quiet();
-            for (BlockPos q : BlockPos.iterate(at(168, 0, 224), at(174, 2, 230))) {
+            for (BlockPos q : BlockPos.iterate(at(122, 0, 224), at(128, 2, 230))) {
                 if (Bricks.BLOCKS[0][DyeColor.RED.getId()] == rooms().getBlockState(q).getBlock()) {
                     rooms().setBlockState(q, Blocks.AIR.getDefaultState(), 2);
                 }

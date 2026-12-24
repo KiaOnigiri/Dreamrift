@@ -46,6 +46,14 @@ final class DevBed8 {
     private DevBed8() {
     }
 
+    /** A key to the dream of the script's player: whoever has it is a friend there, and does not come unasked. */
+    private static ItemStack key() {
+        ItemStack k = new ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM_KEY);
+        k.getOrCreateNbt().putUuid("Owner", p.getUuid());
+        k.getNbt().putString("OwnerName", p.getGameProfile().getName());
+        return k;
+    }
+
     private static NightRun ours() {
         return Rooms.run(d().home());
     }
@@ -115,6 +123,9 @@ final class DevBed8 {
                 ServerPlayerEntity g = DevBedDoor.fake(server, "Guest" + i);
                 g.teleport(DevBedDoor.overworld(), DreamerState.of(p).bodyX + 1.0, DevBedDoor.ground(), DreamerState.of(p).bodyZ + 1.0, 0.0F, 0.0F);
                 g.getInventory().setStack(3, new ItemStack(Items.BREAD, 2 + i));
+                if (i < 3) {
+                    g.getInventory().setStack(7, key());
+                }
                 GUESTS.add(g);
             }
             boolean all = true;
@@ -127,6 +138,8 @@ final class DevBed8 {
             // the light is there for them too, though none of them has answered a nightmare
             boolean three = Rooms.crawl(GUESTS.get(0), d().home()) && Rooms.crawl(GUESTS.get(1), d().home()) && Rooms.crawl(GUESTS.get(2), d().home());
             check("bed: whoever shares the dream may creep in after its dreamer", three);
+            check("bed: whoever came into the dream unasked may not", DreamerState.of(GUESTS.get(3)).intruder && !Rooms.crawl(GUESTS.get(3), d().home()));
+            DreamerState.of(GUESTS.get(3)).intruder = false;
         });
         after(60, () -> {
             NightRun run = ours();

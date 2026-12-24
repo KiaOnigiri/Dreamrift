@@ -32,6 +32,9 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
     public static int HEAVIEST = 6;
     /** How much life there is in each of them, in half hearts. */
     public static float LIFE = 8.0F;
+    /** How far off others are company for it, in blocks. */
+    private static final double FLOCK = 7.0;
+    private DustEntity mate;
     private int hop, joins = 60;
     private float lost;
     /** For the client: how it is squashed and stretched by its hops. */
@@ -89,15 +92,20 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
                 this.hop--;
             }
             if (--this.joins <= 0) {
-                this.joins = 30 + this.random.nextInt(30);
+                this.joins = 8 + this.random.nextInt(6);
                 this.join();
             }
         }
     }
 
+    /** Of those that are up near by the nearest is its company; and those that touch become one. */
     private void join() {
-        for (DustEntity other : this.getWorld().getEntitiesByClass(DustEntity.class, this.getBoundingBox().expand(1.2), e -> e != this && e.isAlive() && !e.thing())) {
-            if (this.mass() + other.mass() <= HEAVIEST && this.mass() >= other.mass()) {
+        this.mate = null;
+        for (DustEntity other : this.getWorld().getEntitiesByClass(DustEntity.class, this.getBoundingBox().expand(FLOCK), e -> e != this && e.isAlive() && !e.thing())) {
+            if (this.mate == null || other.squaredDistanceTo(this) < this.mate.squaredDistanceTo(this)) {
+                this.mate = other;
+            }
+            if (this.mass() + other.mass() <= HEAVIEST && this.mass() >= other.mass() && other.getBoundingBox().intersects(this.getBoundingBox().expand(0.9))) {
                 float hurt = this.getMaxHealth() - this.getHealth() + other.getMaxHealth() - other.getHealth();
                 this.weigh(this.mass() + other.mass());
                 this.setHealth(Math.max(1.0F, this.getMaxHealth() - hurt));
@@ -127,8 +135,15 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
         if (far < 0.3) {
             return;
         }
+        way = way.multiply(1.0 / far);
+        if (!hunts && this.mate != null && this.mate.isAlive() && this.mate.squaredDistanceTo(this) > 0.8) {
+            // on its way it keeps to the others
+            Vec3d by = this.mate.getPos().subtract(this.getPos()).multiply(1.0, 0.0, 1.0).normalize();
+            Vec3d both = way.add(by.multiply(0.7));
+            way = both.lengthSquared() < 0.05 ? way : both.normalize();
+        }
         // (they do not all hop alike, nor quite straight)
-        way = way.multiply(1.0 / far).rotateY((this.random.nextFloat() - 0.5F) * (hunts ? 0.3F : 0.7F));
+        way = way.rotateY((this.random.nextFloat() - 0.5F) * (hunts ? 0.3F : 0.7F));
         double pace = (hunts ? 0.40 : 0.36) * Math.min(1.0, far / 2.0 + 0.4);
         this.face(this.getPos().add(way), 180.0F);
         this.setVelocity(way.x * pace, 0.30 + (this.horizontalCollision ? 0.14 : 0.0), way.z * pace);
