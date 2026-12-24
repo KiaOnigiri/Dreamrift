@@ -320,7 +320,7 @@ From the edge of the desk a paper plane reaches the bed ([[bed_paper_plane]]).''
 С края стола бумажный самолётик долетает до кровати ([[bed_paper_plane]]).''')
 
 # ================================================================ what one finds
-_ch('bed_finds', 'bed_button', 'What lies about', 'Что валяется на полу', 'Pick up any small item in the room under the bed', 'Подберите любую мелкую вещь в комнате под кроватью',
+_ch('bed_finds', 'bed_button', 'What lies about', 'Что валяется на полу', 'Pick up any small item in the room under the bed', 'Подберите любой мелкий предмет в комнате под кроватью',
     ['bed_button', 'bed_thread', 'bed_spring', 'bed_cog', 'bed_rubber_band', 'bed_cotton', 'bed_bead', 'bed_marble', 'bed_coin', 'bed_clip', 'bed_paper', 'bed_matchbox', 'bed_spool'])
 spot(['bed_button', 'bed_thread', 'bed_spring'], '''## Small things
 Every evening small things are strewn over the floor anew: some thirty on the first night, some fifty on the third. Use one, or strike it, to pick it up. What nobody has taken by the next night is gone. A thing you lay down yourself stays: use it on the floor.
@@ -428,7 +428,7 @@ It holds 380 throws; an enchanting table gives it Unbreaking.
 **From:** a broken one lies on the carpet from the first night ([[bed_mending]]). It works the same awake.''',
    '''Летит на **шесть блоков** и возвращается, и задевает всех на пути оба раза: по 6, то есть по три сердца, а тому, кто стоит на линии, 12. От стены поворачивает раньше. Бросать можно примерно раз в секунду.
 
-Хватает на 380 бросков; на столе зачарований ему дают Прочность.
+Хватает на 380 бросков; на чародейском столе ему дают Прочность.
 
 **Откуда:** сломанное лежит на ковре с первой ночи ([[bed_mending]]). В яви работает так же.''')
 
@@ -591,7 +591,7 @@ Crouch and use it to take the blanket down. If a peg goes, it falls by itself.''
    '''## Как построить
 Поставь **прищепки** вместо столбов, каждая высотой в три блока. Между соседними может быть до шести блоков, а одного одеяла хватает на восемь столбов. Потом используй **одеяло** на любой из них: оно ляжет на все разом, провиснет между ними и свесится до пола. С той стороны, где ты стоишь, останется вход.
 
-**Откуда:** одеяло и четыре прищепки с первой ночи лежат у щели, прищепки попадаются и на полу. Прищепки ещё можно сделать из досок и железного самородка, а одеяло из ваты и ниток, найденных в комнате, или из шерсти и нити.
+**Откуда:** одеяло и четыре прищепки с первой ночи лежат у щели, прищепки попадаются и на полу. Прищепки ещё можно сделать из досок и кусочка железа, а одеяло из ваты и ниток, найденных в комнате, или из шерсти и нити.
 
 Присядь и используй крепость, чтобы снять одеяло. Если убрать прищепку, оно упадёт само.''')
 tx('''## What it is for

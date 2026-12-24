@@ -149,12 +149,12 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return BedSounds.BEAR;
+        return BedSounds.BEAR_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return BedSounds.CLOTH;
+        return BedSounds.BEAR_GONE;
     }
 
     @Override

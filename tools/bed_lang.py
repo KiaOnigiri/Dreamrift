@@ -110,27 +110,91 @@ def bed_words():
                       ('clear', 'Clear the page', 'Очистить лист'), ('tear', 'Tear out the page', 'Вырвать лист')]:
         t(f'screen.{M}.bed_album.{k}', en, ru)
 
-    # ---------------------------------------------------------------- what is heard
-    for k, en, ru in [
-            ('crawl', 'Someone creeps under the bed', 'Кто-то лезет под кровать'), ('stir', 'The child stirs', 'Ребёнок ворочается'), ('dawn', 'Morning comes', 'Наступает утро'), ('lamp_on', 'The ceiling lamp goes on', 'Загорается люстра'),
-            ('child_cries', 'The child cries', 'Ребёнок плачет'), ('door_opens', 'The door opens a little', 'Приоткрывается дверь'), ('door_creaks', 'The door creaks', 'Скрипит дверь'), ('door_shuts', 'The door shuts', 'Закрывается дверь'),
-            ('breath_in', 'The child breathes in', 'Вдох спящего'), ('breath_out', 'The child breathes out', 'Выдох спящего'), ('sigh', 'The child sighs', 'Вздох спящего'), ('floorboard', 'A floorboard creaks behind the door', 'За дверью скрипит половица'),
-            ('car', 'A car goes by outside', 'За окном проезжает машина'), ('clock', 'The clock ticks', 'Тикают часы'), ('air_evening', 'Voices behind the door', 'Голоса за дверью'), ('air_night', 'The dark hums', 'Гудит темнота'),
-            ('lullaby', 'The music box plays', 'Играет шкатулка'), ('lullaby_sour', 'The music box plays out of tune', 'Шкатулка фальшивит'), ('wind_up', 'A key turns', 'Поворачивается ключ'),
-            ('pick', 'Something is picked up', 'Поднята вещь'), ('put', 'Something is laid down', 'Положена вещь'), ('mend', 'A stitch is made', 'Стежок'), ('mended', 'A toy is mended', 'Игрушка починена'),
-            ('brick_on', 'A brick clicks on', 'Щёлкает кубик'), ('brick_off', 'A brick clicks off', 'Кубик отщёлкнут'), ('domino', 'A domino falls', 'Падает домино'), ('paper', 'Paper rustles', 'Шуршит бумага'),
-            ('cloth', 'A blanket rustles', 'Шуршит одеяло'), ('bundle', 'A bundle is untied', 'Развязан узелок'), ('gift', 'A parcel is opened', 'Открыта посылка'), ('badge', 'A badge is earned', 'Получен значок'),
-            ('torch_on', 'A flashlight clicks on', 'Щёлкает фонарик'), ('torch_off', 'A flashlight clicks off', 'Фонарик гаснет'), ('torch_dying', 'A flashlight fails', 'Фонарик садится'), ('yoyo', 'A yo-yo whirrs', 'Жужжит йо-йо'),
-            ('sling_pull', 'A slingshot is drawn', 'Натягивается рогатка'), ('sling_shot', 'A slingshot snaps', 'Щёлкает рогатка'), ('marble', 'A marble knocks', 'Стукает шарик'), ('squirt', 'Water squirts', 'Брызжет вода'),
-            ('splash', 'Water splashes', 'Плещет вода'), ('top_spin', 'A top hums', 'Гудит волчок'), ('top_fall', 'A top falls over', 'Падает волчок'), ('plane', 'A paper plane takes off', 'Взлетает самолётик'),
-            ('car_wind', 'Clockwork is wound', 'Заводится пружина'), ('car_go', 'Clockwork whirrs', 'Стрекочет машинка'), ('bear', 'A bear growls', 'Ворчит медведь'), ('soldier_step', 'Tin steps', 'Шагает солдатик'),
-            ('soldier_shot', 'A toy rifle pops', 'Хлопает ружьецо'), ('soldier_down', 'A tin soldier falls', 'Падает солдатик'), ('captain', 'A tin horn sounds', 'Трубит оловянный рожок'), ('train_go', 'The toy train rattles', 'Стучит игрушечный поезд'),
-            ('train_whistle', 'The toy train whistles', 'Свистит игрушечный поезд'), ('crayon', 'A crayon scratches', 'Скребёт мелок'), ('rub', 'Something is rubbed out', 'Стирается рисунок'), ('giggle', 'Someone giggles', 'Кто-то хихикает'),
-            ('hole_opens', 'A drawn hole opens', 'Открывается нарисованная дыра'), ('hole_shuts', 'A drawn hole shuts', 'Закрывается нарисованная дыра'), ('friend_rises', 'A drawing stands up', 'Рисунок встаёт с листа'),
-            ('friend_wet', 'A drawing is washed away', 'Рисунок размывает вода'), ('dust_hop', 'Dust hops', 'Скачет пыльник'), ('dust_hurt', 'Dust sneezes', 'Чихает пыльник'), ('dust_gone', 'Dust falls apart', 'Пыльник рассыпается'),
-            ('dust_merge', 'Dust rolls together', 'Пыльники слипаются'), ('sock_slide', 'Socks slither', 'Ползёт носочник'), ('sock_bite', 'Socks bite', 'Кусает носочник'), ('sock_sleep', 'A pair of socks falls asleep', 'Пара носков засыпает'),
-            ('sock_hurt', 'Socks whimper', 'Скулит носочник'), ('broken_step', 'Broken clockwork steps', 'Шагает сломанный солдатик'), ('broken_stab', 'A bayonet thrusts', 'Колет штык'), ('broken_falls', 'A soldier falls apart', 'Солдатик разваливается'),
-            ('branch_scratch', 'Branches scratch at the glass', 'Ветки скребут по стеклу'), ('branch_grab', 'A shadow is seized', 'Схвачена тень'), ('branch_burns', 'A shadow shrinks from light', 'Тень съёживается от света')]:
+    # ---------------------------------------------------------------- what is heard: said as the game says it, who and what they do
+    for line in '''
+crawl | Player crawls | Игрок ползёт
+stir | Child stirs | Ребёнок ворочается
+dawn | Morning comes | Утро наступает
+lamp_on | Ceiling lamp turns on | Люстра загорается
+child_cries | Child cries | Ребёнок плачет
+door_opens | Door opens | Дверь открывается
+door_creaks | Door creaks | Дверь скрипит
+door_shuts | Door closes | Дверь закрывается
+breath_in | Child breathes in | Ребёнок вдыхает
+breath_out | Child breathes out | Ребёнок выдыхает
+sigh | Child sighs | Ребёнок вздыхает
+floorboard | Floorboard creaks | Половица скрипит
+car | Car passes by | Машина проезжает
+clock | Clock ticks | Часы тикают
+air_evening | Voices behind the door | Голоса за дверью
+air_night | Low hum | Низкий гул
+lullaby | Music box plays | Шкатулка играет
+lullaby_sour | Music box plays out of tune | Шкатулка фальшивит
+wind_up | Key turns | Ключ поворачивается
+pick | Item picked up | Предмет подобран
+put | Item placed | Предмет положен
+mend | Stitching | Шитьё
+mended | Toy mended | Игрушка починена
+brick_on | Toy brick clicks | Кубик защёлкнут
+brick_off | Toy brick detached | Кубик отсоединён
+domino | Domino falls | Домино падает
+paper | Paper rustles | Бумага шуршит
+cloth | Blanket rustles | Одеяло шуршит
+bundle | Bundle untied | Узелок развязан
+gift | Parcel opened | Посылка открыта
+badge | Badge received | Значок получен
+torch_on | Flashlight turns on | Фонарик включается
+torch_off | Flashlight turns off | Фонарик выключается
+torch_dying | Flashlight runs out | Фонарик разряжается
+yoyo | Yo-yo whirrs | Йо-йо жужжит
+sling_pull | Slingshot stretches | Рогатка натягивается
+sling_shot | Slingshot fires | Выстрел из рогатки
+marble | Marble hits | Удар шарика
+squirt | Water Pistol squirts | Водяной пистолет брызгает
+splash | Splashing | Всплеск
+top_spin | Spinning Top hums | Волчок гудит
+top_fall | Spinning Top falls | Волчок падает
+plane | Paper Plane takes off | Бумажный самолётик взлетает
+car_wind | Spring winds up | Пружина заводится
+car_go | Clockwork Car whirrs | Заводная машинка стрекочет
+bear | Plush Bear growls | Плюшевый медведь рычит
+bear_hurt | Plush Bear hurts | Плюшевый медведь ранен
+bear_gone | Plush Bear dies | Плюшевый медведь погибает
+soldier_step | Tin Soldier steps | Шаги оловянного солдатика
+soldier_shot | Tin Soldier shoots | Оловянный солдатик выстрелил
+soldier_hurt | Tin Soldier hurts | Оловянный солдатик ранен
+soldier_down | Tin Soldier dies | Оловянный солдатик погибает
+captain | Tin horn plays | Оловянный рожок трубит
+train_go | Toy Train rolls | Игрушечный поезд едет
+train_whistle | Toy Train whistles | Игрушечный поезд свистит
+crayon | Crayon scratches | Мелок скребёт
+rub | Drawing erased | Рисунок стёрт
+giggle | Giggling | Хихиканье
+hole_opens | Drawn hole opens | Нарисованная дыра открывается
+hole_shuts | Drawn hole closes | Нарисованная дыра закрывается
+friend_rises | Drawing comes to life | Рисунок оживает
+friend_wet | Drawing washed away | Рисунок размыт
+friend_hurt | Drawn Friend hurts | Нарисованный друг ранен
+friend_gone | Drawn Friend dies | Нарисованный друг погибает
+dust_hop | Dust Bunny hops | Пыльник прыгает
+dust_hurt | Dust Bunny hurts | Пыльник ранен
+dust_gone | Dust Bunny dies | Пыльник погибает
+dust_merge | Dust Bunnies merge | Пыльники слипаются
+sock_slide | Sock Snake slithers | Носочник ползёт
+sock_bite | Sock Snake bites | Носочник кусает
+sock_sleep | Sock Snake falls asleep | Носочник засыпает
+sock_no | Sock Snake whimpers | Носочник скулит
+sock_hurt | Sock Snake hurts | Носочник ранен
+sock_gone | Sock Snake dies | Носочник погибает
+broken_step | Broken Soldier steps | Шаги сломанного солдатика
+broken_stab | Broken Soldier attacks | Сломанный солдатик атакует
+broken_hurt | Broken Soldier hurts | Сломанный солдатик ранен
+broken_falls | Broken Soldier dies | Сломанный солдатик погибает
+branch_scratch | Branches scratch | Ветки скребут
+branch_grab | Shadow of the Branches grabs | Тень веток хватает
+branch_burns | Shadow of the Branches fades | Тень веток тает
+'''.strip().split('\n'):
+        k, en, ru = line.split(' | ')
         t(f'subtitles.{M}.bed.{k}', en, ru)
 
 

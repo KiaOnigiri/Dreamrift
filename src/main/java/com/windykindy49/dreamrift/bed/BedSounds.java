@@ -17,13 +17,14 @@ public final class BedSounds {
         CLOTH = add("cloth"), BUNDLE = add("bundle"), GIFT = add("gift"), BADGE = add("badge");
     // toys
     public static final SoundEvent TORCH_ON = add("torch_on"), TORCH_OFF = add("torch_off"), TORCH_DYING = add("torch_dying"), YOYO = add("yoyo"), SLING_PULL = add("sling_pull"), SLING_SHOT = add("sling_shot"),
-        MARBLE = add("marble"), SQUIRT = add("squirt"), SPLASH = add("splash"), TOP_SPIN = add("top_spin"), TOP_FALL = add("top_fall"), PLANE = add("plane"), CAR_WIND = add("car_wind"), CAR_GO = add("car_go"), BEAR = add("bear"),
-        SOLDIER_STEP = add("soldier_step"), SOLDIER_SHOT = add("soldier_shot"), SOLDIER_DOWN = add("soldier_down"), CAPTAIN = add("captain"), TRAIN_GO = add("train_go"), TRAIN_WHISTLE = add("train_whistle");
+        MARBLE = add("marble"), SQUIRT = add("squirt"), SPLASH = add("splash"), TOP_SPIN = add("top_spin"), TOP_FALL = add("top_fall"), PLANE = add("plane"), CAR_WIND = add("car_wind"), CAR_GO = add("car_go"), BEAR = add("bear"), BEAR_HURT = add("bear_hurt"), BEAR_GONE = add("bear_gone"),
+        SOLDIER_STEP = add("soldier_step"), SOLDIER_SHOT = add("soldier_shot"), SOLDIER_HURT = add("soldier_hurt"), SOLDIER_DOWN = add("soldier_down"), CAPTAIN = add("captain"), TRAIN_GO = add("train_go"), TRAIN_WHISTLE = add("train_whistle");
     // crayons
-    public static final SoundEvent CRAYON = add("crayon"), RUB = add("rub"), GIGGLE = add("giggle"), HOLE_OPENS = add("hole_opens"), HOLE_SHUTS = add("hole_shuts"), FRIEND_RISES = add("friend_rises"), FRIEND_WET = add("friend_wet");
+    public static final SoundEvent CRAYON = add("crayon"), RUB = add("rub"), GIGGLE = add("giggle"), HOLE_OPENS = add("hole_opens"), HOLE_SHUTS = add("hole_shuts"), FRIEND_RISES = add("friend_rises"), FRIEND_WET = add("friend_wet"),
+        FRIEND_HURT = add("friend_hurt"), FRIEND_GONE = add("friend_gone");
     // what gets up in the dark
     public static final SoundEvent DUST_HOP = add("dust_hop"), DUST_HURT = add("dust_hurt"), DUST_GONE = add("dust_gone"), DUST_MERGE = add("dust_merge"), SOCK_SLIDE = add("sock_slide"), SOCK_BITE = add("sock_bite"), SOCK_SLEEP = add("sock_sleep"),
-        SOCK_HURT = add("sock_hurt"), BROKEN_STEP = add("broken_step"), BROKEN_STAB = add("broken_stab"), BROKEN_FALLS = add("broken_falls"), BRANCH_SCRATCH = add("branch_scratch"), BRANCH_GRAB = add("branch_grab"),
+        SOCK_NO = add("sock_no"), SOCK_HURT = add("sock_hurt"), SOCK_GONE = add("sock_gone"), BROKEN_STEP = add("broken_step"), BROKEN_STAB = add("broken_stab"), BROKEN_HURT = add("broken_hurt"), BROKEN_FALLS = add("broken_falls"), BRANCH_SCRATCH = add("branch_scratch"), BRANCH_GRAB = add("branch_grab"),
         BRANCH_BURNS = add("branch_burns");
 
     private BedSounds() {

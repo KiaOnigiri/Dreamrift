@@ -352,12 +352,12 @@ public class FriendEntity extends PathAwareEntity implements Friendly, Foe.Guard
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return BedSounds.PAPER;
+        return BedSounds.FRIEND_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return BedSounds.PAPER;
+        return BedSounds.FRIEND_GONE;
     }
 
     @Override

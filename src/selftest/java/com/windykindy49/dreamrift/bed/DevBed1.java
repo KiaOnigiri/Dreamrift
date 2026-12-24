@@ -127,7 +127,7 @@ final class DevBed1 {
         if (!bare.isEmpty()) {
             note("without: " + bare);
         }
-        check("bed: every item, block, creature and sound of the chapter has its name in both languages, its picture, its file", bare.isEmpty() && heard == 73);
+        check("bed: every item, block, creature and sound of the chapter has its name in both languages, its picture, its file", bare.isEmpty() && heard == 81);
         List<String> odd = new ArrayList<>();
         for (Identifier i : mine(Registries.BLOCK)) {
             for (BlockState s : Registries.BLOCK.get(i).getStateManager().getStates()) {

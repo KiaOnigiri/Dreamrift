@@ -7,6 +7,9 @@ def bed_heard():
               'soldier_down captain train_go train_whistle crayon rub giggle hole_opens hole_shuts friend_rises friend_wet dust_hop dust_hurt dust_gone dust_merge sock_slide sock_bite sock_sleep sock_hurt '
               'broken_step broken_stab broken_falls branch_scratch branch_grab branch_burns').split():
         SOUNDS['bed.' + n] = ([f'bed_{n}{i + 1}' for i in range(many[n])] if n in many else ['bed_' + n], n in ('air_evening', 'air_night', 'lullaby', 'lullaby_sour'))
+    # pain and death have words of their own, though for now they are heard as something else is
+    for n, of in (('bear_hurt', 'bear'), ('bear_gone', 'cloth'), ('soldier_hurt', 'soldier_step'), ('friend_hurt', 'paper'), ('friend_gone', 'paper'), ('sock_no', 'sock_hurt'), ('sock_gone', 'sock_hurt'), ('broken_hurt', 'soldier_step')):
+        SOUNDS['bed.' + n] = SOUNDS['bed.' + of]
 
 
 bed_heard()

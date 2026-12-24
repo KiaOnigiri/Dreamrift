@@ -289,7 +289,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return BedSounds.SOLDIER_STEP;
+        return BedSounds.SOLDIER_HURT;
     }
 
     @Override

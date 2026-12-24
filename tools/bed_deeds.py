@@ -5,7 +5,7 @@ def bed_deeds():
     A_ = f'advancement.{M}.bed.'
     for did, parent, icon, frame, en, ru, den, dru in [
             ('root', None, 'bed_flashlight', 'task', 'Under the bed', 'Под кроватью', 'Crawl under the bed in your dream', 'Пролезьте под кровать в своём сне'),
-            ('finds', 'root', 'bed_button', 'task', 'Lost things', 'Потерянные вещи', 'Pick up any small item in the room under the bed', 'Подберите любую мелкую вещь в комнате под кроватью'),
+            ('finds', 'root', 'bed_button', 'task', 'Lost things', 'Потерянные вещи', 'Pick up any small item in the room under the bed', 'Подберите любой мелкий предмет в комнате под кроватью'),
             ('mending', 'finds', 'bed_thread', 'task', 'It only wants a button', 'Ей просто нужна пуговица', 'Obtain a broken toy or mend one', 'Получите сломанную игрушку или почините её'),
             ('toymaker', 'mending', 'bed_spring', 'goal', 'Toymaker', 'Игрушечный мастер', 'Mend all seven kinds of toys', 'Почините все семь видов игрушек'),
             ('flashlight', 'root', 'bed_flashlight', 'task', 'Stronger than a sword', 'Сильнее меча', 'Obtain a flashlight', 'Получите фонарик'),

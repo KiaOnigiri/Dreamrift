@@ -1874,6 +1874,61 @@
       "dreamrift:bed_branch_burns"
     ]
   },
+  "bed.bear_hurt": {
+    "subtitle": "subtitles.dreamrift.bed.bear_hurt",
+    "sounds": [
+      "dreamrift:bed_bear"
+    ]
+  },
+  "bed.bear_gone": {
+    "subtitle": "subtitles.dreamrift.bed.bear_gone",
+    "sounds": [
+      "dreamrift:bed_cloth1",
+      "dreamrift:bed_cloth2"
+    ]
+  },
+  "bed.soldier_hurt": {
+    "subtitle": "subtitles.dreamrift.bed.soldier_hurt",
+    "sounds": [
+      "dreamrift:bed_soldier_step1",
+      "dreamrift:bed_soldier_step2",
+      "dreamrift:bed_soldier_step3"
+    ]
+  },
+  "bed.friend_hurt": {
+    "subtitle": "subtitles.dreamrift.bed.friend_hurt",
+    "sounds": [
+      "dreamrift:bed_paper1",
+      "dreamrift:bed_paper2"
+    ]
+  },
+  "bed.friend_gone": {
+    "subtitle": "subtitles.dreamrift.bed.friend_gone",
+    "sounds": [
+      "dreamrift:bed_paper1",
+      "dreamrift:bed_paper2"
+    ]
+  },
+  "bed.sock_no": {
+    "subtitle": "subtitles.dreamrift.bed.sock_no",
+    "sounds": [
+      "dreamrift:bed_sock_hurt"
+    ]
+  },
+  "bed.sock_gone": {
+    "subtitle": "subtitles.dreamrift.bed.sock_gone",
+    "sounds": [
+      "dreamrift:bed_sock_hurt"
+    ]
+  },
+  "bed.broken_hurt": {
+    "subtitle": "subtitles.dreamrift.bed.broken_hurt",
+    "sounds": [
+      "dreamrift:bed_soldier_step1",
+      "dreamrift:bed_soldier_step2",
+      "dreamrift:bed_soldier_step3"
+    ]
+  },
   "entity.dream_moth.death": {
     "subtitle": "subtitles.dreamrift.entity.dream_moth.death",
     "sounds": [

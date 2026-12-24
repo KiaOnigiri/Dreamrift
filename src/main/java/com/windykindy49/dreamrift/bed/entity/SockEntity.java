@@ -170,7 +170,7 @@ public class SockEntity extends Foe {
             if (Toys.Sock.pattern(held) != this.pattern()) {
                 if (!this.getWorld().isClient()) {
                     // not that one: it sniffs at it and is sad
-                    this.playSound(BedSounds.SOCK_HURT, 0.5F, 0.7F);
+                    this.playSound(BedSounds.SOCK_NO, 0.5F, 0.7F);
                 }
                 return ActionResult.success(this.getWorld().isClient());
             }
@@ -209,7 +209,7 @@ public class SockEntity extends Foe {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return BedSounds.SOCK_HURT;
+        return BedSounds.SOCK_GONE;
     }
 
     @Override

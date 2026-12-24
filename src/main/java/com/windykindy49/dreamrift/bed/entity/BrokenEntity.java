@@ -157,7 +157,7 @@ public class BrokenEntity extends Foe {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return BedSounds.SOLDIER_STEP;
+        return BedSounds.BROKEN_HURT;
     }
 
     @Override
