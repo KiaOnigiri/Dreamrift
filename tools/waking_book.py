@@ -13,7 +13,7 @@ def _wch(cid, icon, en, ru, hint_en, hint_ru, items=()):
 
 
 # ================================================================ the coin
-_wch('coin', 'waking_coin', 'Coin on Its Edge', 'Монета на ребре', 'Beat the Night Terror and wake in your own bed', 'Победи Ночной кошмар и проснись в своей кровати', ['waking_coin'])
+_wch('coin', 'waking_coin', 'Coin on Its Edge', 'Монета на ребре', 'Defeat the Night Terror and wake up in a bed with a headboard', 'Победите Ночного кошмара и проснитесь в кровати с изголовьем', ['waking_coin'])
 tx('''## Where it comes from
 On the morning after the Night Terror is beaten ([[terror]]) a coin stands on its edge on your pillow. The bed has to have a headboard ([[headboard]]); if you wake somewhere else, the coin waits.
 
@@ -64,7 +64,7 @@ Do not lay the coin, and there will never be a false morning. Somebody will stil
 Не клади монету, и ложных утр не будет. Кое-кто всё равно тихо даст о себе знать ([[waking_double]]). Хозяин мира убирает всё целиком: **/dreamrift waking off**.''')
 
 # ================================================================ false mornings
-_wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознай ложное утро')
+_wch('mornings', mc('clock'), 'False Mornings', 'Ложные утра', 'See through a false morning', 'Распознайте ложное утро')
 tx('''~ You used to wake, and I woke. You went to the chest, and I went. I thought it was I who had decided to. Then one night you did not wake, and I got up all the same.
 
 ## When they come
@@ -133,7 +133,7 @@ The slider Distortion Effects at nought puts out the seams, the eyelids and the 
 Ползунок игры «Эффекты укачивания» на нуле гасит швы, веки и бледность. По отдельности их выключают в файле config/dreamrift-waking.json.''')
 
 # ================================================================ the first
-_wch('plain', mc('oak_door'), 'A Plain Morning', 'Обычное утро', 'Wake with the coin under your pillow', 'Проснись, когда монета под подушкой')
+_wch('plain', mc('oak_door'), 'A Plain Morning', 'Обычное утро', 'Reach the first false morning. Requires the Coin on Its Edge under the pillow', 'Дойдите до первого ложного утра. Нужна монета на ребре под подушкой')
 tx('''~ Get up. Go to the chest. Everything is as always. I took such pains that it should be as always.
 
 ## What to do
@@ -186,7 +186,7 @@ Sometimes what is wrong is **heard**, or is **about you**.
 ~ По утрам вредно торопиться. Половину моих ошибок ты просто пробегаешь.''')
 
 # ================================================================ the second
-_wch('day_off', mc('egg'), 'A Day Off', 'Выходной', 'Come to the second false morning', 'Дойди до второго ложного утра')
+_wch('day_off', mc('egg'), 'A Day Off', 'Выходной', 'Reach the second false morning', 'Дойдите до второго ложного утра')
 tx('''~ A day off. Everybody is at home and nobody is in a hurry. It would be good if it were always so, I thought, and saw to it.
 
 ## What goes on
@@ -225,7 +225,7 @@ In the morning something lies on your bed to remember it by ([[waking_face]]).
 ~ Я был крестьянином, овцой и твоей кошкой, по целой минуте подряд. Ты не представляешь, как трудно быть кем-то, на кого ты ни разу толком не посмотрел.''')
 
 # ================================================================ the third
-_wch('yesterday', mc('leather_boots'), 'Yesterday', 'Вчера', 'Come to the third false morning', 'Дойди до третьего ложного утра')
+_wch('yesterday', mc('leather_boots'), 'Yesterday', 'Вчера', 'Reach the third false morning', 'Дойдите до третьего ложного утра')
 tx('''~ At first I only watched. Then I tried to open the chest as you do. It opened. Since then I do everything myself.
 
 ## What goes on
@@ -260,7 +260,7 @@ tx('''~ By the cat I stand longer than I should. If you have never stroked her, 
    '''~ Возле кошки я стою дольше, чем нужно. Если ты её ни разу не гладил, я тоже не знаю, для чего она.''')
 
 # ================================================================ the fourth
-_wch('inside_out', mc('painting'), 'Inside Out', 'Наизнанку', 'Come to the fourth false morning', 'Дойди до четвёртого ложного утра')
+_wch('inside_out', mc('painting'), 'Inside Out', 'Наизнанку', 'Reach the fourth false morning', 'Дойдите до четвёртого ложного утра')
 tx('''~ You have always come into the house from outside, and I have always been in it already. I do not know what is out there. I made it as I imagined it.
 
 ## What goes on
@@ -287,7 +287,7 @@ In the largest hall the house stands whole, with its roof on. **Go in**, from ou
 ~ Дом на картинах я писал с твоего лица. Такое оно, когда ты возвращаешься.''')
 
 # ================================================================ what can be wrong
-_wch('oddities', mc('spyglass'), 'Small Wrong Things', 'Странности', 'See through a false morning', 'Распознай ложное утро')
+_wch('oddities', mc('spyglass'), 'Oddities', 'Странности', 'See through a false morning', 'Распознайте ложное утро')
 tx('''**Seventy** different things can be wrong with a false morning, but only those come that your house has room for: water stands up in a pillar where there is a pond, a painting is another one where a painting hangs. The more there is in a house, the more there is to get wrong in it.
 
 Two of one kind, two doors or two windows, hardly ever come together.
@@ -300,14 +300,14 @@ Two of one kind, two doors or two windows, hardly ever come together.
 ~ Не всё это сделал я. Посмотри потом наяву: кое-что в твоём доме было таким всегда.''')
 
 # ================================================================ the five checks
-_wch('checks', mc('lever'), 'Five Checks', 'Пять проверок', 'See through a false morning', 'Распознай ложное утро')
+_wch('checks', mc('lever'), 'Five Checks', 'Пять проверок', 'See through a false morning or make one of the checks in it', 'Распознайте ложное утро или сделайте в нём одну из проверок')
 tx('''Five ways to find out that you are asleep, in **every** dream. Awake a thing is just what it is.
 
 **Read twice.** Read a sign or a signed book, look away, and read it again: the words are others.
-**A clock twice.** Look at one in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
-**A lever.** Throw it there and back with a flame near by: the light does as it likes.
-**A leap.** Leap on the spot, twice: at the top you hang.
-**Your hands.** Crouch with nothing in them and look down: six fingers, or somebody else's hands.''',
+**Clock twice.** Look at one in a frame, look away, look again; or put yours away and take it out: the hand has jumped.
+**Lever.** Throw it there and back with a flame near by: the light does as it likes.
+**Jump.** Jump on the spot, twice: at the top you hang.
+**Hands.** Crouch with nothing in them and look down: six fingers, or somebody else's hands.''',
    '''Спишь ты или нет, можно выяснить самому, в **любом** сне. Наяву вещь просто такая, какая есть.
 
 **Прочитать дважды.** Прочти табличку или подписанную книгу, отвернись и прочти снова: слова другие.
@@ -325,12 +325,12 @@ Make a check on purpose in a **false morning**: one is learnt in a morning, no m
 ~ Шестой палец мой. Я им придерживаю страницу.''')
 
 # ================================================================ the lucid moment
-_wch('lucid', mc('ender_eye'), 'The Lucid Moment', 'Осознанный миг', 'Learn a check in a false morning', 'Выучи проверку в ложном утре')
+_wch('lucid', mc('ender_eye'), 'The Lucid Moment', 'Осознанный миг', 'Learn one of the five checks in a false morning', 'Выучите одну из пяти проверок в ложном утре')
 tx('''Press the **key of the lucid moment** (G unless you have changed it) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air, sand does not come down. Only dreamers move.
 
 You have as many moments a night as you have learnt checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
 
-The Night Terror, the Dream Eater and the sky whale are too large.
+The Night Terror, the Eater of Dreams and the sky whale are too large.
 
 ~ When you do that I stand still too. I do not mind. It is the only time I do not have to be you.''',
    '''Нажми **клавишу осознанного мига** (G, если ты её не менял) в любом сне, и на **пять секунд** всё в нём замрёт: кто бежал, стоит, стрела висит в воздухе, песок не падает. Двигаются только сновидцы.
@@ -366,7 +366,7 @@ While it lasts a stitched badge hangs over whatever settles it:
 **без тени**: [[fear_familiar|Знакомое лицо]]''')
 
 # ================================================================ the one who lives instead of you
-_wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'See his face', 'Увидь его лицо')
+_wch('double', mc('player_head'), 'Who Lives Instead of You', 'Кто живёт вместо тебя', 'See through the second false morning, or meet the Double in the arena of the Eater of Dreams', 'Распознайте второе ложное утро или встретьте Двойника на арене Пожирателя снов')
 mob('waking_double', '''~ Good morning. It is me. That is, it is you, but in the morning.''', '''~ Доброе утро. Это я. То есть ты, но утром.''', 36)
 tx('''## Who he is
 While you sleep somebody goes about your house. He has your face, your armour and almost your name: two letters in it have changed places. He is half a second late, and he does not blink. He wishes you no harm. He is only sure that by day it is his house.
@@ -381,7 +381,7 @@ tx('''~ ## Till we have settled it
 
 ~ **Your way.** In the upper reaches ([[plane]]) I go after you, half a minute behind, and pick up what you have let fall. If you turn round and look closely, I am not there. I keep all of it.
 
-~ **The Dream Eater.** When it is at half its life ([[eater]]) I step out onto the round floor in a copy of your armour, with a copy of your weapon. I strike half as hard as you, and at where you were half a second ago: do not stand still, and I miss. However many of you there are, no more than two of my kind come.
+~ **The Eater of Dreams.** When it is at half its life ([[eater]]) I step out onto the round floor in a copy of your armour, with a copy of your weapon. I strike half as hard as you, and at where you were half a second ago: do not stand still, and I miss. However many of you there are, no more than two of my kind come.
 
 All this begins once the Night Terror is beaten, even if the coin still stands on the pillow.''',
    '''~ ## Пока мы не решили
@@ -398,12 +398,12 @@ tx('''~ ## When it is settled
 ~ Тогда все грёзы будут на месте, обронённое во сне утром ляжет у твоей кровати, а перед Пожирателем я встану рядом с тобой. Четырёх утр для этого мало. Мне нужно ещё немного времени, чтобы узнать, что нравится мне, когда это не нравится тебе.''')
 
 # ================================================================ the mask
-_wch('face', 'waking_face', 'Second Face', 'Второе лицо', 'Follow the one who slips behind the house', 'Пойди за дом за тем, кто сбился', ['waking_face'])
+_wch('face', 'waking_face', 'Second Face', 'Второе лицо', 'See through the second false morning', 'Распознайте второе ложное утро', ['waking_face'])
 spot(['waking_face'], '''A mask with your own face on it. It lies on your bed on the morning after [[waking_day_off]]; if you lose it, it lies there again after any false morning you see through.
 
 **Throw** it: use it in your hand. Where it comes down somebody stands up who cannot be told from you, for **ten seconds**, and whoever hunts you within eighteen blocks of him goes for him. He cannot be hurt. Then the mask is in your hand again by itself, and rests for **half a minute**.
 
-The Night Terror and the Dream Eater do not look at it. They want you.
+The Night Terror and the Eater of Dreams do not look at it. They want you.
 
 ~ It is too small for me. It will fit you.''',
      '''Маска с твоим лицом. Она лежит на твоей кровати в утро после [[waking_day_off|«Выходного»]]; если потеряешь, снова ляжет туда после любого распознанного ложного утра.
@@ -415,83 +415,83 @@ The Night Terror and the Dream Eater do not look at it. They want you.
 ~ Мне она мала. Тебе будет впору.''')
 
 # ================================================================ what the book notes of its reader
-t(f'sonnik.{M}.waking_mornings.note', 'Behind you: %s of 4. Seen through in all: %s.', 'Пройдено: %s из 4. Распознано всего: %s.')
-t(f'sonnik.{M}.waking_oddities.note', '## Found by you: %s of %s', '## Найдено тобой: %s из %s')
-t(f'sonnik.{M}.waking_checks.note', '## Learnt by you: %s of 5', '## Выучено тобой: %s из 5')
+t(f'sonnik.{M}.waking_mornings.note', 'Completed: %s/4. Seen through in total: %s', 'Пройдено: %s/4. Всего распознано: %s')
+t(f'sonnik.{M}.waking_oddities.note', '## Found: %s/%s', '## Найдено: %s/%s')
+t(f'sonnik.{M}.waking_checks.note', '## Learned: %s/5', '## Выучено: %s/5')
 t(f'sonnik.{M}.waking_double.note', '~ Dreams of yours that I have: %s. Things of yours: %s. I write everything down.', '~ Твоих грёз у меня: %s. Твоих вещей: %s. Я всё записываю.')
-for _c, _en, _ru in [('read', 'To read twice', 'Прочитать дважды'), ('clock', 'A clock twice', 'Часы дважды'), ('lever', 'The lever', 'Рычаг'), ('jump', 'The leap', 'Прыжок'), ('hands', 'Your hands', 'Руки')]:
+for _c, _en, _ru in [('read', 'Read twice', 'Прочитать дважды'), ('clock', 'Clock twice', 'Часы дважды'), ('lever', 'Lever', 'Рычаг'), ('jump', 'Jump', 'Прыжок'), ('hands', 'Hands', 'Руки')]:
     t(f'check.{M}.{_c}', _en, _ru)
 for _o, _en, _ru in [
-        ('door_extra', 'A door that was not there', 'Дверь, которой не было'),
-        ('door_wood', 'A door of other wood', 'Дверь из другого дерева'),
-        ('door_hinge', 'A door that opens the other way', 'Дверь открывается в другую сторону'),
-        ('door_late', 'Doors heard too late', 'Двери, которые слышно с опозданием'),
-        ('window_blind', 'A wall where a window was', 'Стена вместо окна'),
-        ('window_colour', 'Coloured glass in a window', 'Цветное стекло в окне'),
-        ('window_night', 'Night in one window', 'В одном окне ночь'),
-        ('window_deep', 'Deep water behind a window', 'За окном глубокая вода'),
-        ('face_window', 'Somebody at the window', 'Кто-то за окном'),
-        ('fish_air', 'A fish swimming past the window', 'Рыба, проплывающая мимо окна'),
-        ('chest_mirror', 'A chest in a mirror', 'Сундук, как в зеркале'),
-        ('bed_other', 'Your bed of another colour', 'Твоя кровать другого цвета'),
-        ('bed_second', 'A second bed beside yours', 'Вторая кровать рядом с твоей'),
-        ('bed_outside', 'A bed out of doors', 'Кровать под открытым небом'),
-        ('torch_over', 'A torch on the opposite wall', 'Факел на противоположной стене'),
+        ('door_extra', 'Extra door', 'Лишняя дверь'),
+        ('door_wood', 'Door made of different wood', 'Дверь из другого дерева'),
+        ('door_hinge', 'Door hinged on the other side', 'Дверь открывается в другую сторону'),
+        ('door_late', 'Delayed door sound', 'Звук двери запаздывает'),
+        ('window_blind', 'Wall in place of a window', 'Стена на месте окна'),
+        ('window_colour', 'Stained glass in a window', 'Окрашенное стекло в окне'),
+        ('window_night', 'Night behind one window', 'Ночь за одним из окон'),
+        ('window_deep', 'Deep water behind a window', 'Глубокая вода за окном'),
+        ('face_window', 'Someone behind a window', 'Кто-то стоит за окном'),
+        ('fish_air', 'Fish swimming outside a window', 'Рыба плавает за окном'),
+        ('chest_mirror', 'Mirrored chest contents', 'Вещи в сундуке лежат зеркально'),
+        ('bed_other', 'Bed of a different colour', 'Кровать другого цвета'),
+        ('bed_second', 'Second bed next to yours', 'Вторая кровать рядом с вашей'),
+        ('bed_outside', 'Bed outdoors', 'Кровать на улице'),
+        ('torch_over', 'Torch on the opposite wall', 'Факел на противоположной стене'),
         ('flame_blue', 'Blue fire', 'Синий огонь'),
-        ('furnace_lit', 'A furnace that burns by itself', 'Печь, которая топится сама'),
-        ('smoke_down', 'Smoke that goes down', 'Дым, который идёт вниз'),
-        ('flames_lean', 'Flames that lean without a wind', 'Огонь клонится, а ветра нет'),
-        ('pot_other', 'Another flower in the pot', 'Другой цветок в горшке'),
-        ('carpet_shift', 'A carpet one step aside', 'Ковёр на шаг в сторону'),
-        ('stair_turned', 'A stair turned round', 'Ступенька задом наперёд'),
-        ('ladder_gap', 'A rung missing from the ladder', 'На лестнице не хватает перекладины'),
-        ('shelf_bare', 'A shelf without books', 'Полка без книг'),
-        ('grass_indoors', 'Grass growing through the floor', 'Трава сквозь пол'),
-        ('tree_indoors', 'A tree in the room', 'Дерево в комнате'),
-        ('table_over', 'Table and chairs on the ceiling', 'Стол и стулья на потолке'),
-        ('cake_bitten', 'A cake somebody has begun', 'Торт, который кто-то начал'),
-        ('webs_years', 'Cobwebs of many years', 'Паутина за много лет'),
-        ('walls_mossy', 'Moss on the walls', 'Мох на стенах'),
-        ('sign_name', 'A sign with almost your name', 'Табличка с почти твоим именем'),
-        ('sign_shift', 'A sign that reads otherwise', 'Табличка, которая читается иначе'),
-        ('painting_other', 'Another painting in the same place', 'Другая картина на том же месте'),
-        ('painting_down', 'A painting upside down', 'Картина вверх ногами'),
-        ('frame_turned', 'A thing upside down in its frame', 'Вещь в рамке вверх ногами'),
-        ('frames_clocks', 'Clocks in all the frames', 'Часы во всех рамках'),
-        ('clock_back', 'A clock that runs backwards', 'Часы, которые идут назад'),
-        ('stand_watches', 'An armour stand that turns after you', 'Стойка для брони поворачивается за тобой'),
-        ('item_hangs', 'A thing hanging in the air', 'Вещь висит в воздухе'),
-        ('drop_hangs', 'A drop that does not fall', 'Капля, которая не падает'),
-        ('footprints', 'Wet footprints that end at a wall', 'Мокрые следы до стены'),
-        ('well_up', 'Water standing in a pillar', 'Вода стоит столбом'),
-        ('crops_swapped', 'Ripe is green, and green is ripe', 'Спелое стало зелёным, а зелёное спелым'),
-        ('gate_gone', 'A fence without its gate', 'Забор без калитки'),
-        ('path_shift', 'The path beside the path', 'Тропинка рядом с тропинкой'),
-        ('tree_near', 'A tree that has come nearer', 'Дерево подошло ближе'),
-        ('leaves_other', 'A tree in bloom that does not bloom', 'Цветёт дерево, которое не цветёт'),
+        ('furnace_lit', 'Furnace burning by itself', 'Печь горит сама'),
+        ('smoke_down', 'Smoke going down', 'Дым идёт вниз'),
+        ('flames_lean', 'Slanted flames', 'Пламя наклонено'),
+        ('pot_other', 'Different flower in a pot', 'Другой цветок в горшке'),
+        ('carpet_shift', 'Carpet moved to the side', 'Ковёр сдвинут в сторону'),
+        ('stair_turned', 'Stairs facing the wrong way', 'Ступени повёрнуты не туда'),
+        ('ladder_gap', 'Gap in a ladder', 'В лестнице не хватает блока'),
+        ('shelf_bare', 'Empty bookshelf', 'Книжная полка без книг'),
+        ('grass_indoors', 'Grass growing indoors', 'Трава растёт в доме'),
+        ('tree_indoors', 'Tree growing indoors', 'Дерево растёт в доме'),
+        ('table_over', 'Furniture on the ceiling', 'Мебель на потолке'),
+        ('cake_bitten', 'Partly eaten cake', 'Начатый торт'),
+        ('webs_years', 'Cobwebs in the corners', 'Паутина в углах'),
+        ('walls_mossy', 'Mossy walls', 'Мох на стенах'),
+        ('sign_name', 'Your name misspelled on a sign', 'Ошибка в вашем имени на табличке'),
+        ('sign_shift', 'Sign text that changes', 'Текст на табличке меняется'),
+        ('painting_other', 'Different painting', 'Другая картина'),
+        ('painting_down', 'Painting upside down', 'Картина висит вверх ногами'),
+        ('frame_turned', 'Item upside down in its frame', 'Предмет в рамке вверх ногами'),
+        ('frames_clocks', 'Clocks in all item frames', 'Часы во всех рамках'),
+        ('clock_back', 'Clock running backwards', 'Часы идут назад'),
+        ('stand_watches', 'Armour stand turning towards you', 'Стойка для брони поворачивается к вам'),
+        ('item_hangs', 'Item hanging in the air', 'Предмет висит в воздухе'),
+        ('drop_hangs', 'Drop of water hanging in the air', 'Капля воды висит в воздухе'),
+        ('footprints', 'Wet footprints ending at a wall', 'Мокрые следы обрываются у стены'),
+        ('well_up', 'Column of water', 'Вода стоит столбом'),
+        ('crops_swapped', 'Ripe and unripe crops swapped', 'Спелые и неспелые посевы поменялись местами'),
+        ('gate_gone', 'Missing fence gate', 'В заборе нет калитки'),
+        ('path_shift', 'Path moved to the side', 'Тропинка сдвинута в сторону'),
+        ('tree_near', 'Tree closer to the house', 'Дерево стоит ближе к дому'),
+        ('leaves_other', 'Flowering leaves on another tree', 'Цветущая листва на другом дереве'),
         ('leaves_up', 'Leaves falling upwards', 'Листья падают вверх'),
-        ('roof_snow', 'Snow in the wrong season', 'Снег не вовремя'),
-        ('house_far', 'Your house a second time, far off', 'Твой дом ещё раз, вдалеке'),
-        ('rain_alone', 'Rain in one place only', 'Дождь в одном месте'),
-        ('shadow_sun', 'Shadows pointing at the sun', 'Тени в сторону солнца'),
-        ('sun_west', 'The sun coming up in the west', 'Солнце встаёт на западе'),
-        ('moon_day', 'A moon too many', 'Лишняя луна'),
-        ('sky_seam', 'A seam in the sky', 'Шов на небе'),
-        ('pet_backwards', 'A beast that walks backwards', 'Зверь ходит задом наперёд'),
-        ('cat_shadow', 'Another shadow than its own', 'Чужая тень'),
-        ('voice_other', 'A beast with another voice', 'Зверь говорит не своим голосом'),
-        ('coat_other', 'A beast of another colour', 'Зверь другой масти'),
-        ('all_stare', 'All of them looking at you', 'Все смотрят на тебя'),
-        ('pet_name', 'A name with two letters changed', 'Имя с двумя переставленными буквами'),
-        ('rooster_low', 'A hen that crows', 'Курица кричит петухом'),
-        ('beast_roof', 'A beast on the roof', 'Зверь на крыше'),
-        ('beast_big', 'A beast far too large', 'Слишком большой зверь'),
-        ('beast_small', 'One no larger than a cat', 'Кто-то ростом с кошку'),
-        ('twin', 'Two of one', 'Один и тот же дважды'),
-        ('steps_extra', 'One step too many', 'Лишний шаг'),
-        ('steps_early', 'Steps before your feet', 'Шаги раньше ног'),
-        ('steps_other', 'Steps on another floor', 'Шаги по чужому полу'),
-        ('hand_left', 'Your hand on the wrong side', 'Рука не с той стороны')]:
+        ('roof_snow', 'Snow in a warm biome', 'Снег в тёплом биоме'),
+        ('house_far', 'Copy of your house in the distance', 'Копия вашего дома вдалеке'),
+        ('rain_alone', 'Rain in one spot', 'Дождь в одном месте'),
+        ('shadow_sun', 'Shadows pointing towards the sun', 'Тени направлены к солнцу'),
+        ('sun_west', 'Sunrise in the west', 'Солнце встаёт на западе'),
+        ('moon_day', 'Extra moon', 'Лишняя луна'),
+        ('sky_seam', 'Seam in the sky', 'Шов на небе'),
+        ('pet_backwards', 'Mob walking backwards', 'Моб ходит задом наперёд'),
+        ('cat_shadow', 'Mob with a human shadow', 'У моба тень человека'),
+        ('voice_other', 'Mob making the wrong sounds', 'Моб издаёт чужие звуки'),
+        ('coat_other', 'Mob of a different colour', 'Моб другого окраса'),
+        ('all_stare', 'All mobs looking at you', 'Все мобы смотрят на вас'),
+        ('pet_name', 'Misspelled mob name', 'Ошибка в имени моба'),
+        ('rooster_low', 'Chicken crowing like a rooster', 'Курица кричит петухом'),
+        ('beast_roof', 'Mob on the roof', 'Моб на крыше'),
+        ('beast_big', 'Oversized mob', 'Слишком большой моб'),
+        ('beast_small', 'Undersized mob', 'Слишком маленький моб'),
+        ('twin', 'Two identical mobs', 'Два одинаковых моба'),
+        ('steps_extra', 'Extra footstep', 'Лишний звук шага'),
+        ('steps_early', 'Footsteps heard too early', 'Звук шагов раньше шагов'),
+        ('steps_other', 'Footsteps of another block', 'Звук шагов по другому блоку'),
+        ('hand_left', 'Hand on the other side', 'Рука с другой стороны')]:
     t(f'oddity.{M}.{_o}', _en, _ru)
 # every wrong thing there is has a name, and there is a name for nothing else
 _there = set(_re.findall(r'(?:made\(|shown\(|new Oddity\()"([a-z_]+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift',

@@ -74,8 +74,7 @@ public final class WakingBook {
             MutableText all = Text.translatable("sonnik.dreamrift.waking_oddities.note", found.size(), Oddities.ALL.size());
             for (String id : Oddities.ALL.keySet()) {
                 if (found.contains(id)) {
-                    // (each is a mistake of his, and he has put them down himself)
-                    all.append("\n~ ").append(Text.translatable("oddity.dreamrift." + id));
+                    all.append("\n").append(Text.translatable("oddity.dreamrift." + id));
                 }
             }
             notes.put("waking_oddities", all);

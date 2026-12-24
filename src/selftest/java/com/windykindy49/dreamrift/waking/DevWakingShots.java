@@ -278,6 +278,7 @@ public final class DevWakingShots {
                 case "eater" -> eater();
                 case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
                 case "deeds" -> deeds();
+                case "words" -> words();
                 default -> say("no such pictures: " + g);
             }
         }
@@ -879,6 +880,52 @@ public final class DevWakingShots {
         step("further on", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, 60.0), null, 0, 6, "deeds_tab_above");
         step("and below", c -> ((net.minecraft.client.gui.screen.advancement.AdvancementsScreen)c.currentScreen).mouseDragged(c.getWindow().getScaledWidth() / 2.0, c.getWindow().getScaledHeight() / 2.0, 0, 0.0, -120.0), null, 0, 6, "deeds_tab_below");
         step("shut", c -> c.setScreen(null), null, 0, 4, null);
+    }
+
+    /** What the game says of the chapter by itself: in the chat, under its sounds, over the chapters of the book that are still shut. */
+    private static void words() {
+        step("hear", c -> noisy = true, null, 0, 1, null);
+        server("asks for it", 6, p -> {
+            for (String w : List.of("waking", "waking off", "waking", "waking on")) {
+                p.getServer().getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(4), "dreamrift " + w);
+            }
+        });
+        shot("words_commands", 6);
+        step("under every sound", c -> {
+            c.options.getShowSubtitles().setValue(true);
+            for (java.lang.reflect.Field f : net.minecraft.client.gui.hud.InGameHud.class.getDeclaredFields()) {
+                if (f.getType() != net.minecraft.client.gui.hud.SubtitlesHud.class) {
+                    continue;
+                }
+                try {
+                    f.setAccessible(true);
+                    var hud = (net.minecraft.client.gui.hud.SubtitlesHud)f.get(c.inGameHud);
+                    for (net.minecraft.util.Identifier id : net.minecraft.registry.Registries.SOUND_EVENT.getIds()) {
+                        if (id.getNamespace().equals("dreamrift") && id.getPath().contains("waking")) {
+                            hud.onSoundPlayed(new net.minecraft.client.sound.PositionedSoundInstance(net.minecraft.registry.Registries.SOUND_EVENT.get(id), net.minecraft.sound.SoundCategory.PLAYERS, 1.0F, 1.0F, c.player.getRandom(),
+                                c.player.getX(), c.player.getEyeY(), c.player.getZ()), c.getSoundManager().get(id));
+                        }
+                    }
+                } catch (ReflectiveOperationException e) {
+                    say("NOT HEARD " + e);
+                }
+            }
+        }, null, 0, 6, "words_subtitles");
+        step("and no more of them", c -> c.options.getShowSubtitles().setValue(false), null, 0, 1, null);
+        step("hush", c -> noisy = false, null, 0, 1, null);
+        server("only the coin is known", 2, p -> {
+            d(p).known.removeIf(e -> e.startsWith("entry.waking_"));
+            d(p).known.add("entry.waking_coin");
+        });
+        turn("words_shut", "#waking", 0);
+        for (int k = 1; k <= 10; k++) {
+            int row = k;
+            step("over " + k, c -> org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), 590.0, 117.0 + 22.0 * row), null, 0, 5, "words_hint_" + k);
+        }
+        step("shut", c -> {
+            org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(), 4.0, 4.0);
+            c.setScreen(null);
+        }, null, 0, 4, null);
     }
 
     /** The lucid moment in every kind of nightmare: over what settles it hangs a sign. */
