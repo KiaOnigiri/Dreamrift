@@ -36,7 +36,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -343,7 +342,7 @@ public final class Deep {
         if (!is(player.getWorld()) || Memory.sheltered(player)) {
             return true;
         }
-        player.sendMessage(Text.translatable("message.dreamrift.deep.no_waking").formatted(Formatting.BLUE), true);
+        player.sendMessage(Text.translatable("message.dreamrift.deep.no_waking"), true);
         return false;
     }
 
@@ -359,7 +358,7 @@ public final class Deep {
         }
         player.stopRiding();
         if (reason == SleepManager.Wake.DEATH || reason == SleepManager.Wake.FALL) {
-            Lost.sink(player);
+            Lost.tell(player, Lost.sink(player));
         }
         Memory.left(player);
         if (diver != null) {

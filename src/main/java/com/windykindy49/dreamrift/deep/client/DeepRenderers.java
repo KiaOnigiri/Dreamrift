@@ -159,7 +159,7 @@ final class DeepRenderers {
             TextRenderer font = this.getTextRenderer();
             String all = Ferry.line(her.topic(), her.line()).getString();
             // what she says to somebody stands out; what she mumbles over her net does not
-            int ink = her.speaking() ? 0xFFF4EAD0 : 0xB8C4CCC8, back = her.speaking() ? 0x70081018 : 0x38081018;
+            int ink = her.speaking() ? 0xFFFFFFFF : 0xB8C8C8C8, back = her.speaking() ? 0x70081018 : 0x38081018;
             int said = MathHelper.clamp((int)((her.age - her.since + delta) * 1.7F), 0, all.length());
             // laid out whole, so that words do not leap from line to line while they come
             List<OrderedText> lines = font.wrapLines(Text.literal(all), WIDE);

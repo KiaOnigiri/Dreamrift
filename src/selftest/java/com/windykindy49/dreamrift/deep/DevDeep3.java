@@ -897,5 +897,19 @@ public final class DevDeep3 {
             sleep(p);
             check("what was gathered before the wire broke is in the pockets of the dream", () -> count(p, DeepThings.PEARL) == 4);
         });
+        after(5, () -> {
+            // ---- a nightmare, and the water
+            SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
+            DreamerState.of(p).badDream = true;
+            DreamerState.of(p).badRule = "darkness";
+        });
+        after(45, () -> {
+            sleep(p);
+            check("one's own dream may be a nightmare", () -> com.windykindy49.dreamrift.core.Nightmares.of(p.getUuid()) != null);
+            DeepCommands.set(p, 0);
+            check("but none follows anybody under the water: it waits for another night", () -> com.windykindy49.dreamrift.core.Nightmares.of(p.getUuid()) == null && DreamerState.of(p).badDream && Deep.is(p.getWorld()));
+            DreamerState.of(p).badDream = false;
+            DreamerState.of(p).badRule = "";
+        });
     }
 }

@@ -20,7 +20,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -74,12 +73,12 @@ public final class Gifts {
             return false;
         }
         if (diver.wayUsed) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.way.used").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.deep.way.used"), true);
             return false;
         }
         Vec3d to = out(player);
         if (to == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.way.none").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.deep.way.none"), true);
             return false;
         }
         diver.wayUsed = true;

@@ -15,7 +15,7 @@ def _log(cid, icon, en, ru, hint_en, hint_ru, items=''):
 
 # ================================================================ the way there
 _log('deep_stream', 'dream_glaze', 'The stream that runs down', 'Рукав, что течёт вниз',
-     'Beat the Eater of Dreams, then walk the streams near the middle of the plane', 'Одолей Пожирателя снов и пройдись по потокам у середины плана')
+     'Defeat the Eater of Dreams, then visit the streams near the middle of the plane', 'Победите Пожирателя снов, затем пройдите вдоль потоков у середины плана снов')
 tx('''## Lower reaches of the plane
 A stream has turned off to the west and runs down, step after step. It was not there before. From below comes warm water, and something else that was once known by name.
 
@@ -61,7 +61,7 @@ What you have gathered comes with you.''',
 
 Всё собранное уходит с тобой.''')
 
-_log('deep_ferry', 'deep_her_umbrella', 'The Ferrywoman', 'Паромщица', 'Go up to the one who sits on the pier, and hear her out', 'Подойди к той, что сидит на причале, и дослушай её', 'net')
+_log('deep_ferry', 'deep_her_umbrella', 'The Ferrywoman', 'Паромщица', 'Talk to the Ferrywoman on the pier and let her finish', 'Поговорите с Паромщицей на причале и дослушайте её', 'net')
 mob('deep_ferrywoman', '''## Pier
 A yellow oilskin, though it never rains here. She knits a net and talks to it, and picks out of it names that got caught.''',
     '''## Причал
@@ -104,7 +104,7 @@ tx('''## What she trades
 - 4 жемчужины и 2 письма: **фотоаппарат**, если твой пропал''')
 
 # ================================================================ the bell
-_log('deep_bell', 'deep_porthole', 'The diving bell', 'Водолазный колокол', 'Sit down in the bell that hangs at the end of the pier', 'Сядь в колокол, который висит на краю причала', 'buoy')
+_log('deep_bell', 'deep_porthole', 'The diving bell', 'Водолазный колокол', 'Sit down in the diving bell at the pier', 'Сядьте в водолазный колокол у причала', 'buoy')
 tx('''## 12 m
 The chain creaks. The last light of the pier has gone up out of the porthole, and what lies below can be seen in it already. We go slowly. There is nowhere to hurry to here.
 
@@ -115,7 +115,7 @@ Whoever sits down first has the levers. There are four seats.
 
 **Hold the jump**, and it goes home by itself: from any depth, in less than a minute, with all you have gathered.
 
-**Crouch** to get out, at any depth. **The key of your pockets** opens the board of the bell: the shelf with photographs, and the buoys.
+**Crouch** to get out, at any depth. **The key of your pockets** opens the panel of the bell: the shelf with photographs, and the buoys.
 
 In the bell it is dry, memory comes back, and nobody who lives down there comes in.''',
    '''## 12 м
@@ -128,15 +128,15 @@ In the bell it is dry, memory comes back, and nobody who lives down there comes 
 
 **Держи прыжок**, и он сам пойдёт домой: с любой глубины, меньше чем за минуту, со всем собранным.
 
-**Присядь**, чтобы выйти, на любой глубине. **Клавиша карманов** открывает доску колокола: полку со снимками и буи.
+**Присядь**, чтобы выйти, на любой глубине. **Клавиша карманов** открывает панель колокола: полку со снимками и буи.
 
 В колоколе сухо, память возвращается, и никто из тех, кто живёт внизу, внутрь не заходит.''')
 tx('''## What can be riveted to it
 As it was made it bears 150 blocks. The rest is up to the ferrywoman ([[deep_ferry]]).
 
-**Thicker hull**: 6 ingots, 3 pearls. The bell goes to 300. She takes it on when she has her umbrella back ([[deep_twilight]]).
+**Hull for 300 m**: 6 ingots, 3 pearls. The bell goes to 300. She takes it on when she has her umbrella back ([[deep_twilight]]).
 
-**Ribbed hull**: 12 ingots, 6 pearls, 4 anchor chains. The bell goes to 450. After a diver has been given back a name ([[deep_street]]).
+**Hull for 450 m**: 12 ingots, 6 pearls, 4 anchor chains. The bell goes to 450. After a diver has been given back a name ([[deep_street]]).
 
 **Lantern**: 3 ingots, 2 pearls. Shines 24 blocks to where the one sitting on the right of the levers looks, or, if that seat is empty, the one at the levers. Scissorfish are afraid of it. The use key puts it out and lights it.
 
@@ -150,9 +150,9 @@ These are yours and not the bell's: sit down in the bell of a friend, and it has
    '''## Что к нему можно приклепать
 Таким, какой он есть, он выдерживает 150 блоков. Остальное за Паромщицей ([[deep_ferry]]).
 
-**Корпус потолще**: 6 слитков, 3 жемчужины. Колокол пойдёт до 300. Она возьмётся за него, когда получит назад свой зонт ([[deep_twilight]]).
+**Корпус на 300 м**: 6 слитков, 3 жемчужины. Колокол пойдёт до 300. Она возьмётся за него, когда получит назад свой зонт ([[deep_twilight]]).
 
-**Корпус с рёбрами**: 12 слитков, 6 жемчужин, 4 якорные цепи. Колокол пойдёт до 450. После того, как водолазу вернули имя ([[deep_street]]).
+**Корпус на 450 м**: 12 слитков, 6 жемчужин, 4 якорные цепи. Колокол пойдёт до 450. После того, как водолазу вернули имя ([[deep_street]]).
 
 **Фонарь**: 3 слитка, 2 жемчужины. Светит на 24 блока туда, куда смотрит сидящий справа от рычагов, а если там никого, то тот, кто у рычагов. Рыбы-закройщики его боятся. Клавиша использования гасит и зажигает его.
 
@@ -181,7 +181,7 @@ At 450 the hull bears no more, whatever has been riveted to it. The chain goes o
 На 450 корпус больше не держит, что к нему ни приклепай. Цепь идёт дальше вниз. Спроси об этом у неё.''')
 
 # ================================================================ memory
-_log('deep_memory', 'deep_pearl', 'The water takes memory', 'Вода берёт память', 'Forget something in the open water, or find a pearl', 'Забудь что-нибудь в открытой воде или найди жемчужину', 'pearl clam')
+_log('deep_memory', 'deep_pearl', 'The water takes memory', 'Вода берёт память', 'Forget something in the water or take a pearl out of a memory clam', 'Забудьте что-нибудь в воде или достаньте жемчужину из моллюска памяти', 'pearl clam')
 tx('''## 84 m
 The label on the chest cannot be read. The letters are there, the word is not. How many are there in this heap? Several.
 
@@ -260,7 +260,7 @@ Whatever forgetting does to the screen can be left out, one thing at a time: nam
 Всё, что забывание делает с экраном, можно отключить по отдельности: имена, числа, цвета, лица, тебя самого, переворот вида, дымку и пузыри. Файл **config/dreamrift-deep.json**, у каждого игрока свой. Память кончается всё равно.''')
 
 # ================================================================ photographs
-_log('deep_photos', 'deep_camera', 'Photographs', 'Снимки', 'Hear the ferrywoman out', 'Дослушай Паромщицу', 'camera photo album frame photo_table')
+_log('deep_photos', 'deep_camera', 'Photographs', 'Снимки', 'Let the Ferrywoman finish, or take a photograph', 'Дослушайте Паромщицу или сделайте снимок', 'camera photo album frame photo_table')
 spot(['deep_camera'], '''## Pier
 She said: take what you would be sorry to forget. Taken: the dog by the gate. That is one thing the water will not get.
 
@@ -311,7 +311,7 @@ On a photograph taken in a dream there is sometimes somebody who was not there. 
 На снимке, сделанном во сне, иногда стоит кто-то, кого там не было. Примерно на каждом шестом. Стоит поодаль и смотрит в объектив. Ничего от этого не случается. Место проверено: никого.''')
 
 # ================================================================ gifts
-_log('deep_gifts', 'deep_whale_shell', 'Gifts of the deep', 'Дары глубины', 'Do what there is to do in one of the layers', 'Сделай то, что нужно сделать в одном из слоёв', 'whale_shell')
+_log('deep_gifts', 'deep_whale_shell', 'Gifts of the deep', 'Дары глубины', 'Receive the gift of any layer', 'Получите дар любого слоя', 'whale_shell')
 tx('''## In the margin
 Up there it is as dark as ever, and yet one sees further.
 
@@ -342,7 +342,7 @@ The camera and the album work awake. So does the diving suit ([[deep_street]]), 
 Фотоаппарат и альбом работают наяву. Костюм водолаза ([[deep_street]]) тоже, а зонт со дна мягко спустит с любой крыши ([[deep_twilight]]).''')
 
 # ================================================================ the first layer
-_log('deep_twilight', 'deep_grass', '0-150: the Twilight', '0-150: Сумерки', 'Get out of the bell somewhere above 150 blocks', 'Выйди из колокола где-нибудь выше 150 блоков',
+_log('deep_twilight', 'deep_grass', '0-150: the Twilight', '0-150: Сумерки', 'Leave the bell at a depth of up to 150 blocks', 'Выйдите из колокола на глубине до 150 блоков',
      'grass umbrella her_umbrella letter toy ribbon')
 tx('''## 40 m
 It is light and warm, as under a blanket in the morning. The streams of the plane burn overhead now, on the other side of the water. The meadows go in waves, though there is no current.
@@ -390,7 +390,7 @@ spot(['deep_grass', 'deep_umbrella', 'deep_letter'], '''**Deep grass** glows whe
 **Письма** можно прочесть. Их шестнадцать. Некоторые, если хочешь, тебе.''')
 
 # ================================================================ the second layer
-_log('deep_street', 'deep_window', '150-300: the Street that is on no map', '150-300: Улица, которой нет на карте', 'Get out of the bell between 150 and 300 blocks', 'Выйди из колокола между 150 и 300 блоками',
+_log('deep_street', 'deep_window', '150-300: the Street that is on no map', '150-300: Улица, которой нет на карте', 'Leave the bell at a depth of 150 to 300 blocks', 'Выйдите из колокола на глубине от 150 до 300 блоков',
      'tag suit_helmet suit_jacket suit_trousers suit_boots piano')
 tx('''## 284 m
 Windows alight. Tables laid, the tea still warm. Nobody at home. The door was open.
@@ -450,7 +450,7 @@ It never wears out, and it does not hold a diver who jumps: in the boots you sin
 Он не изнашивается. В ботинках тонешь, но выплыть можно. В чём заснёшь, то будет на тебе и во сне.''')
 
 # ================================================================ the third layer
-_log('deep_whales', mc('bone_block'), "300-450: the Whales' Graveyard", '300-450: Кладбище китов', 'Get out of the bell below 300 blocks', 'Выйди из колокола глубже 300 блоков', 'scrap')
+_log('deep_whales', mc('bone_block'), "300-450: the Whales' Graveyard", '300-450: Кладбище китов', 'Leave the bell at a depth of more than 300 blocks', 'Выйдите из колокола на глубине больше 300 блоков', 'scrap')
 tx('''## 436 m
 Pale sand, black water. The ribs stand like the arches of a hall, and gardens have grown over them. Somebody sighs, a long way off. It takes a while to understand that it is one of them.
 
@@ -487,7 +487,7 @@ Further down the hull does not go. I put the lantern out and looked. The chain g
 Дальше корпус не идёт. Фонарь погашен, чтобы посмотреть. Цепь уходит в темноту. Она чуть шевельнулась, хотя колокол висел неподвижно.''')
 
 # ================================================================ the dome, and what one builds with
-_log('deep_dome', 'deep_dome', 'A dome on the bottom', 'Купол на дне', 'Set down a folded dome', 'Поставь сложенный купол', 'dome passage')
+_log('deep_dome', 'deep_dome', 'A dome on the bottom', 'Купол на дне', 'Place a folded dome on the bottom', 'Поставьте сложенный купол на дне', 'dome passage')
 tx('''## 130 m
 The first dome is up. It is quiet in it and smells of home. Somebody's word swims past the glass.
 
@@ -521,7 +521,7 @@ Scissorfish cut panes out of passages, and the water comes in. One more passage 
 
 Рыбы-закройщики вырезают из переходов стёкла, и внутрь натекает вода. Ещё один переход, приставленный к тому же стеклу, его починит. Свет их отгоняет ([[deep_whales]]).''')
 
-_log('deep_blocks', 'deep_brass', 'Brass and shellstone', 'Латунь и ракушечник', 'Find brass scrap', 'Найди латунный лом',
+_log('deep_blocks', 'deep_brass', 'Brass and shellstone', 'Латунь и ракушечник', 'Find brass scrap on the bottom', 'Найдите на дне латунный лом',
      'brass silt pale_silt sod shellstone shellstone_bricks shellstone_brick_stairs shellstone_brick_slab shellstone_brick_wall pearl_tile brass_plating copper_plating porthole window glass pipe chain hatch lamp table_setting figurehead '
      'ship_bell tall_clock ship_wheel')
 tx('''## Bill of lading

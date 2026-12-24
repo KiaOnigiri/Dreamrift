@@ -21,7 +21,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -96,7 +95,7 @@ public class FallenWhaleEntity extends Entity {
         if (!stack.isOf(DeepThings.GRASS_ITEM)) {
             if (player instanceof ServerPlayerEntity sp && hand == Hand.MAIN_HAND) {
                 Diver.log(sp, "deep_whales");
-                sp.sendMessage(Text.translatable(this.sings() ? "message.dreamrift.deep.whale.sings" : "message.dreamrift.deep.whale.bare", RIBS - Integer.bitCount(this.tufts())).formatted(Formatting.BLUE), true);
+                sp.sendMessage(Text.translatable(this.sings() ? "message.dreamrift.deep.whale.sings" : "message.dreamrift.deep.whale.bare", RIBS - Integer.bitCount(this.tufts())), true);
             }
             return ActionResult.success(this.getWorld().isClient());
         }

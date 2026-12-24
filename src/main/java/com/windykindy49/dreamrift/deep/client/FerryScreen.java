@@ -140,7 +140,7 @@ public final class FerryScreen extends Screen {
                     tip.add(Text.literal(line.getString()).formatted(Formatting.GRAY));
                 }
                 if (s == 3) {
-                    tip.add(Text.translatable(p.bit() == Diver.HULL_2 && DeepClient.gift(1) ? "screen.dreamrift.deep_ferry.after_hull" : "screen.dreamrift.deep_ferry.after." + p.after()).formatted(Formatting.DARK_AQUA));
+                    tip.add(Text.translatable(p.bit() == Diver.HULL_2 && DeepClient.gift(1) ? "screen.dreamrift.deep_ferry.after_hull" : "screen.dreamrift.deep_ferry.after." + p.after()).formatted(Formatting.RED));
                 } else if (s != 0) {
                     this.costs(tip, p.cost());
                 }
@@ -180,7 +180,7 @@ public final class FerryScreen extends Screen {
     private void costs(List<Text> tip, ItemStack[] cost) {
         for (ItemStack c : cost) {
             int has = this.has(c);
-            tip.add(Text.translatable("screen.dreamrift.deep_ferry.cost", c.getName(), Math.min(has, c.getCount()), c.getCount()).formatted(has >= c.getCount() ? Formatting.GREEN : Formatting.RED));
+            tip.add(Text.translatable("screen.dreamrift.deep_ferry.cost", c.getName(), Math.min(has, c.getCount()), c.getCount()).formatted(has >= c.getCount() ? Formatting.GRAY : Formatting.RED));
         }
     }
 

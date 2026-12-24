@@ -36,7 +36,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -405,7 +404,7 @@ public class BellEntity extends Entity implements RideableInventory {
         }
         if (left < 0.5 && this.at(0) instanceof ServerPlayerEntity pilot && pilot.forwardSpeed > 0.0F && this.age % 40 == 0) {
             boolean last = this.has(Diver.HULL_2);
-            pilot.sendMessage(Text.translatable(last ? "message.dreamrift.deep.hull.dark" : "message.dreamrift.deep.hull", this.limit()).formatted(Formatting.BLUE), true);
+            pilot.sendMessage(Text.translatable(last ? "message.dreamrift.deep.hull.dark" : "message.dreamrift.deep.hull", this.limit()), true);
             Diver diver = Diver.of(pilot);
             if (last && (diver.talk & 64) == 0) {
                 diver.talk |= 64;

@@ -81,7 +81,7 @@ public final class Memory {
                 }
             }
         }
-        if (ocean != null && ocean.sang && player.squaredDistanceTo(ocean.x() + DeepBuild.WHALE_X, DeepField.GROUND[2] + 3, ocean.z() + DeepBuild.WHALE_Z) < 56 * 56) {
+        if (ocean != null && ocean.sings() && player.squaredDistanceTo(ocean.x() + DeepBuild.WHALE_X, DeepField.GROUND[2] + 3, ocean.z() + DeepBuild.WHALE_Z) < 56 * 56) {
             diver.memory += SONG_GIVES * minute;
         }
         diver.memory = Math.max(0.0F, Math.min(diver.most(), diver.memory));
@@ -94,6 +94,9 @@ public final class Memory {
             player.playSound(lost ? DeepSounds.MEMORY_FADE : DeepSounds.MEMORY_BACK, SoundCategory.PLAYERS, 0.7F, 1.0F);
             diver.bits = bits;
             diver.shown = -1;
+            if (lost) {
+                Diver.log(player, "deep_memory");
+            }
         }
         int now = Math.round(diver.memory);
         if (now != diver.shown || player.getServer().getTicks() % 100 == 0) {
@@ -121,13 +124,12 @@ public final class Memory {
         }
         diver.losing = 0;
         boolean way = diver.turnsWith != 0;
-        if (!way) {
-            Lost.sink(player);
-        }
+        com.windykindy49.dreamrift.deep.entity.BundleEntity left = way ? null : Lost.sink(player);
         Diver.log(player, "deep_memory");
         DeepDeeds.give(player, "forgot");
         SleepManager.wake(player, SleepManager.Wake.ENDED, 0.0F, null);
-        player.sendMessage(net.minecraft.text.Text.translatable(way ? "message.dreamrift.deep.gone.way" : "message.dreamrift.deep.gone").formatted(net.minecraft.util.Formatting.BLUE), false);
+        player.sendMessage(net.minecraft.text.Text.translatable(way ? "message.dreamrift.deep.gone.way" : "message.dreamrift.deep.gone"), false);
+        Lost.tell(player, left);
     }
 
     /** What the photographs on the shelf that have not faded keep. */

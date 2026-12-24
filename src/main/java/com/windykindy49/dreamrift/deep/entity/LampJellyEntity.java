@@ -142,7 +142,7 @@ public class LampJellyEntity extends Drifter {
 
     @Override
     public int getMinAmbientSoundDelay() {
-        return 200;
+        return 320;
     }
 
     @Override

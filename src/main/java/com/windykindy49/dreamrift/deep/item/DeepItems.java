@@ -102,7 +102,7 @@ public final class DeepItems {
         }
         tooltip.add(Text.translatable("item.dreamrift.deep_photo.by", n.getString("By"), n.getInt("Day")).formatted(Formatting.GRAY));
         if (n.contains("Where")) {
-            tooltip.add(Text.translatable("item.dreamrift.deep_photo.where." + n.getString("Where")).formatted(Formatting.DARK_GRAY));
+            tooltip.add(Text.translatable("item.dreamrift.deep_photo.where." + n.getString("Where")).formatted(Formatting.GRAY));
         }
         NbtList on = n.getList("On", NbtElement.STRING_TYPE);
         if (!on.isEmpty()) {
@@ -115,11 +115,11 @@ public final class DeepItems {
         }
         Text keeps = keeps(n.getInt("Holds"));
         if (keeps != null) {
-            tooltip.add(Text.translatable("item.dreamrift.deep_photo.keeps", keeps).formatted(Formatting.AQUA));
+            tooltip.add(Text.translatable("item.dreamrift.deep_photo.keeps", keeps).formatted(Formatting.GRAY));
         }
         if (n.getInt("Faded") > 0) {
             int percent = Math.min(100, Math.round(n.getInt("Faded") * 100.0F / Diver.PHOTO_HOLDS));
-            tooltip.add(Text.translatable(percent >= 100 ? "item.dreamrift.deep_photo.white" : "item.dreamrift.deep_photo.faded", percent).formatted(Formatting.DARK_AQUA));
+            tooltip.add(Text.translatable(percent >= 100 ? "item.dreamrift.deep_photo.white" : "item.dreamrift.deep_photo.faded", percent).formatted(Formatting.GRAY));
         }
     }
 
@@ -288,7 +288,7 @@ public final class DeepItems {
 
     private static ActionResult told(ServerPlayerEntity player, String no, ItemStack stack) {
         if (no != null) {
-            player.sendMessage(Text.translatable(no).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable(no, no.endsWith(".dome.many") ? Domes.MOST : Domes.PASSAGE_REACHES), true);
             return ActionResult.FAIL;
         }
         if (!player.isCreative()) {
@@ -550,7 +550,7 @@ public final class DeepItems {
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
             if (user instanceof ServerPlayerEntity player && !player.isCreative() && Diver.of(player).shellDay == day(player)) {
-                player.sendMessage(Text.translatable("message.dreamrift.deep.shell.silent").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.deep.shell.silent"), true);
                 return TypedActionResult.fail(stack);
             }
             user.setCurrentHand(hand);

@@ -18,7 +18,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -234,16 +233,16 @@ public final class Domes {
             return false;
         }
         if (!d.owner.equals(player.getUuid())) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.not_yours").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.not_yours"), true);
             return true;
         }
         if (!player.isSneaking()) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.crouch").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.crouch"), true);
             return true;
         }
         for (BlockPos p : BlockPos.iterate(d.at.add(-R, 0, -R), d.at.add(R, R, R))) {
             if (d.part(p) == 2 && !world.getBlockState(p).isAir() && !world.getBlockState(p).isOf(DeepThings.DOME_HEART)) {
-                player.sendMessage(Text.translatable("message.dreamrift.deep.dome.empty").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.deep.dome.empty"), true);
                 return true;
             }
         }

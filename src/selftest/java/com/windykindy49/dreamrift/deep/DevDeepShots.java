@@ -38,6 +38,8 @@ public final class DevDeepShots {
     private static int line, wait, inWorld, held;
     private static boolean ended, listening;
     private static String air = "";
+    private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "buoy", "find", "hull", "hull.dark", "dome.where", "dome.near", "dome.many", "dome.room", "dome.floor", "dome.not_yours", "dome.crouch", "dome.empty",
+        "passage.where", "passage.none", "passage.blocked", "passage.whole", "diver.blank", "diver.asks", "whale.sings", "whale.bare", "name_gone", "name_back", "shell.silent");
     private static final java.util.Map<net.minecraft.client.option.KeyBinding, Integer> PRESSED = new java.util.HashMap<>();
 
     private DevDeepShots() {
@@ -399,6 +401,81 @@ public final class DevDeepShots {
                     m.setAiDisabled(true);
                 }
                 p.getWorld().spawnEntity(e);
+            });
+            // adv: the tab of the deep's own advancements
+            case "adv" -> {
+                net.minecraft.client.network.ClientAdvancementManager all = client.player.networkHandler.getAdvancementHandler();
+                net.minecraft.advancement.Advancement root = all.getManager().get(Dreamrift.id("deep/root"));
+                client.setScreen(new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(all));
+                all.selectTab(root, true);
+                say("the root of the deep: " + root);
+            }
+            // bars: how wide each thing said over the hotbar is, in the language that is on; bar <key> [...]: one of them; chat: what is said in the chat, all of it
+            case "bars" -> {
+                int widest = 0;
+                for (String key : BARS) {
+                    int wide = client.textRenderer.getWidth(net.minecraft.text.Text.translatable("message.dreamrift.deep." + key, "450", "3"));
+                    widest = Math.max(widest, wide);
+                    if (wide > 310) {
+                        say("TOO WIDE for a window of 320: " + key + " " + wide);
+                    }
+                }
+                say("the widest over the hotbar: " + widest);
+            }
+            case "bar" -> server(client, (s, p) -> p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep." + a[1], (Object[])java.util.Arrays.copyOfRange(a, 2, a.length)), true));
+            case "chat" -> server(client, (s, p) -> {
+                Diver d = Diver.of(p);
+                int had = d.deeds;
+                d.deeds = 0;
+                for (int i = 0; i < 3; i++) {
+                    d.done(p, i);
+                }
+                d.deeds = had;
+                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.diver.named", "Mira", new ItemStack(DeepThings.SUIT_BOOTS).getName()), false);
+                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.gone"), false);
+                Lost.tell(p, Lost.sink(p));
+                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.gone.way"), false);
+            });
+            // inside <name of a piece> <which> [yaw] [pitch]: in the air under the roof of a house of the Street, as near to its middle as one can stand
+            case "inside" -> server(client, (s, p) -> {
+                Ocean o = ocean(p);
+                List<DeepBuild.Piece> all = o.pieces().stream().filter(x -> x.name().equals(a[1])).toList();
+                DeepBuild.Piece in = all.get(Math.min(all.size() - 1, Integer.parseInt(a[2])));
+                ServerWorld deep = Deep.world(s);
+                BlockPos mid = new BlockPos(o.x() + (in.x0() + in.x1()) / 2, DeepField.GROUND[Math.max(0, in.layer())], o.z() + (in.z0() + in.z1()) / 2), best = null;
+                for (int y = -4; y <= 9; y++) {
+                    for (int x = in.x0(); x <= in.x1(); x++) {
+                        for (int z = in.z0(); z <= in.z1(); z++) {
+                            BlockPos b = new BlockPos(o.x() + x, mid.getY() + y, o.z() + z);
+                            deep.getChunk(b);
+                            if (deep.getBlockState(b).isOf(net.minecraft.block.Blocks.CAVE_AIR) && deep.getBlockState(b.up()).isOf(net.minecraft.block.Blocks.CAVE_AIR) && deep.getBlockState(b.down()).isSolidBlock(deep, b.down())
+                                && (best == null || b.getSquaredDistance(mid) < best.getSquaredDistance(mid))) {
+                                best = b;
+                            }
+                        }
+                    }
+                }
+                if (best == null) {
+                    say("no air in " + in.name() + " " + a[2]);
+                    return;
+                }
+                p.stopRiding();
+                p.getAbilities().flying = false;
+                p.sendAbilitiesUpdate();
+                p.teleport(deep, best.getX() + 0.5, best.getY(), best.getZ() + 0.5, a.length > 3 ? Float.parseFloat(a[3]) : 0.0F, a.length > 4 ? Float.parseFloat(a[4]) : 0.0F);
+                say("in " + in.name() + " " + a[2] + " at " + best.toShortString());
+            });
+            // raise <dx> <y> <dz>: a dome begins to unfold, and is left to it; touch <block>: a hand is laid on the nearest of that kind
+            case "raise" -> server(client, (s, p) -> say("a dome begins: " + Domes.raise(p, BlockPos.ofFloored(ocean(p).x() + Double.parseDouble(a[1]), Double.parseDouble(a[2]), ocean(p).z() + Double.parseDouble(a[3])))));
+            case "touch" -> server(client, (s, p) -> {
+                BlockPos best = null;
+                for (BlockPos b : BlockPos.iterate(p.getBlockPos().add(-28, -14, -28), p.getBlockPos().add(28, 14, 28))) {
+                    if (Registries.BLOCK.getId(p.getWorld().getBlockState(b).getBlock()).getPath().equals(a[1]) && (best == null || b.getSquaredDistance(p.getPos()) < best.getSquaredDistance(p.getPos()))) {
+                        best = b.toImmutable();
+                    }
+                }
+                say(best == null ? "no " + a[1] + " about" : a[1] + " at " + best.toShortString() + " answers " + p.getWorld().getBlockState(best).onUse(p.getWorld(), p, Hand.MAIN_HAND,
+                    new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(best), net.minecraft.util.math.Direction.UP, best, false)));
             });
             case "gone" -> server(client, (s, p) -> p.getWorld().getOtherEntities(p, new Box(p.getPos(), p.getPos()).expand(120.0), e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath().equals("deep_" + a[1])).forEach(Entity::discard));
             // face <type> <how far> [from the side, in degrees] [higher by] [turned to look aside by]

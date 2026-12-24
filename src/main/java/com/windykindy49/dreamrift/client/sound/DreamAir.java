@@ -176,6 +176,9 @@ public final class DreamAir {
         ground = now;
         if (now != was) {
             farIn = 200 + player.getRandom().nextInt(400);
+            if (now != null && was != null && now.air != null && now.air == was.air && LINES.containsKey(was) && !LINES.containsKey(now)) {
+                LINES.put(now, LINES.remove(was));               // the same air in another place goes on as it went
+            }
         }
         threat = 0.0F;
         if (now != null) {

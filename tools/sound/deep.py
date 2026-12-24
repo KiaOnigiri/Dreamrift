@@ -309,7 +309,7 @@ def _(n, i):
     """It has kept the time of a house that is not there, and strikes four."""
     return inside(mix((lev(ratchet(n, 0.6, 24, 1500, False), -33), 0), *[(lev(add(bell(hz(q) * 0.999 ** k, 4.2, 'church', 3.4, 0.7, 0.0016, 0.001, (n, k)), bell(hz(q) * 2.68, 2.0, 'chime', 1.2, 0.7, 0.002, 0.001, (n, k, 2)) * 0.35, knock((n, k), 260, 0.4, 0.09, 'wood', 0.8) * 0.25), -22), 0.85 + 1.18 * k) for k, q in enumerate(('E4', 'C4', 'D4', 'G3'))]), 'hall', 0.24, 1.2)
 def _(n, i): return inside(mix((lev(ratchet(n, 0.6, 24, 1500), -31), 0), *[(lev(bell(hz(q), 3.0, 'church', 2.4, 0.7, 0.002, 0.001, (n, k)), -22), 0.85 + 0.66 * k) for k, q in enumerate(('E4', 'C4', 'D4', 'G3'))], *[(lev(knock((n, k), 260, 0.4, 0.09, 'wood', 0.8), -31), 0.85 + 0.66 * k) for k in range(4)]), 'wood', 0.5, 0.5)
-@sound('deep_piano_note', 1, THING + 1, fade=0.3)
+@sound('deep_piano_note', 1, THING - 2, fade=0.3)
 def _(n, i): return inside(piano(hz('D4'), 4.6, 0.55, 5.2, 0.55, n), 'room', 0.28)                                                       # (one take, at the pitch the keys are reckoned from: DeepBlocks.Piano)
 @sound('deep_piano_strings', 2, THING - 2, fade=0.6)
 def _(n, i): q = ('E2', 'A2', 'C3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5'); q = q if i == 0 else q[::-1]; return inside(mix(*[(lev(piano(hz(a), 3.2, 0.3, None, 0.9, (n, k)), -27), 0.055 * k) for k, a in enumerate(q)], (lev(cloth(n, 0.6, 0.6), -39), 0)), 'wood', 0.5, 0.6)

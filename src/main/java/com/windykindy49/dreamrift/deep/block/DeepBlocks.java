@@ -40,7 +40,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -181,7 +180,7 @@ public final class DeepBlocks {
             }
             if (state.get(SUNK) && Deep.is(world)) {
                 if (!world.isClient()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.deep.find").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.deep.find"), true);
                 }
                 return ActionResult.success(world.isClient());
             }
@@ -656,7 +655,7 @@ public final class DeepBlocks {
                     Diver diver = Diver.of(player);
                     diver.buoys[layer] = pos.getY();
                     diver.save();
-                    player.sendMessage(Text.translatable("message.dreamrift.deep.buoy", Deep.depth(pos.getY())).formatted(Formatting.AQUA), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.deep.buoy", Deep.depth(pos.getY())), true);
                     world.playSound(null, pos, DeepSounds.BUOY, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     Diver.log(player, "deep_bell");
                 }

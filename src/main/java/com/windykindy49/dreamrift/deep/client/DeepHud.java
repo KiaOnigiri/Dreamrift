@@ -159,14 +159,14 @@ public final class DeepHud {
                 java.util.List<net.minecraft.text.OrderedText> lines = client.textRenderer.wrapLines(text, Math.min(220, w - 80));
                 int y0 = h - 64 - lines.size() * 10;
                 for (net.minecraft.text.OrderedText line : lines) {
-                    context.drawTextWithShadow(client.textRenderer, line, (w - client.textRenderer.getWidth(line)) / 2, y0, c << 24 | 0xF2E6C0);
+                    context.drawTextWithShadow(client.textRenderer, line, (w - client.textRenderer.getWidth(line)) / 2, y0, c << 24 | 0xFFFFFF);
                     y0 += 10;
                 }
             }
         }
     }
 
-    /** What has just gone is named once more, and goes as it is named. */
+    /** What has just been forgotten is named, long enough to be read, and then the name goes too. */
     private static void word(DrawContext context, MinecraftClient client, int w, int h, float delta) {
         if (wordFor <= 0 || word < 0) {
             return;
@@ -177,11 +177,11 @@ public final class DeepHud {
             return;
         }
         String name = Text.translatable("memory.dreamrift.deep." + word).getString();
-        MutableText text = Text.literal(Forgetting.blur(name, MathHelper.clamp(t * 1.5F - 0.2F, 0.0F, 1.0F), 0.0F, 91));
+        MutableText text = Text.translatable("hud.dreamrift.deep_forgot", Forgetting.blur(name, MathHelper.clamp((t - 0.42F) * 2.2F, 0.0F, 1.0F), 0.0F, 91));
         context.getMatrices().push();
         context.getMatrices().translate(w / 2.0F, h * 0.36F - t * 10.0F, 0.0F);
         context.getMatrices().scale(1.6F, 1.6F, 1.0F);
-        context.drawCenteredTextWithShadow(client.textRenderer, text, 0, 0, alpha << 24 | 0xCFE6EC);
+        context.drawCenteredTextWithShadow(client.textRenderer, text, 0, 0, alpha << 24 | 0xFFFFFF);
         context.getMatrices().pop();
     }
 

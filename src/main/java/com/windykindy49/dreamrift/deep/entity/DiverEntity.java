@@ -34,7 +34,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -118,7 +117,7 @@ public class DiverEntity extends Drifter {
         }
         if (name.isEmpty()) {
             if (!this.getWorld().isClient()) {
-                player.sendMessage(Text.translatable(stack.isOf(DeepThings.TAG) ? "message.dreamrift.deep.diver.blank" : "message.dreamrift.deep.diver.asks").formatted(Formatting.BLUE), true);
+                player.sendMessage(Text.translatable(stack.isOf(DeepThings.TAG) ? "message.dreamrift.deep.diver.blank" : "message.dreamrift.deep.diver.asks"), true);
                 this.playSound(DeepSounds.DIVER_BREATH, 1.0F, 0.9F);
             }
             return ActionResult.success(this.getWorld().isClient());
@@ -145,7 +144,7 @@ public class DiverEntity extends Drifter {
         this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.DIVER_NAMED, SoundCategory.NEUTRAL, 1.2F, 1.0F);
         ((ServerWorld)this.getWorld()).spawnParticles(DeepThings.MOTE, this.getX(), this.getY() + 1.6, this.getZ(), 30, 0.5, 0.6, 0.5, 0.02);
         player.getInventory().offerOrDrop(new ItemStack(piece(this.which())));
-        player.sendMessage(Text.translatable("message.dreamrift.deep.diver.named", name).formatted(Formatting.AQUA), false);
+        player.sendMessage(Text.translatable("message.dreamrift.deep.diver.named", name, piece(this.which()).getName()), false);
         Diver.log(player, "deep_street");
         if (ocean != null && java.util.Arrays.stream(ocean.named).allMatch(java.util.Objects::nonNull)) {
             DeepDeeds.give(player, "named");

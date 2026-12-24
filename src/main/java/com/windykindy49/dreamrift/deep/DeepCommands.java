@@ -21,14 +21,20 @@ public final class DeepCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(CommandManager.literal("dreamrift").then(CommandManager.literal("deep").requires(s -> s.hasPermissionLevel(2))
             .then(CommandManager.literal("where").executes(c -> {
                 net.minecraft.util.math.BlockPos at = Downflow.common();
-                c.getSource().sendFeedback(() -> at == null ? Text.literal("-") : Text.translatable("command.dreamrift.deep.where", at.getX(), at.getY(), at.getZ()), false);
-                return at == null ? 0 : 1;
+                if (at == null) {
+                    c.getSource().sendError(Text.translatable("command.dreamrift.deep.where.none"));
+                    return 0;
+                }
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.deep.where", at.getX(), at.getY(), at.getZ()), false);
+                return 1;
             }))
             .then(CommandManager.literal("open").executes(c -> {
                 Dreamer d = DreamerState.of(c.getSource().getPlayerOrThrow());
                 if (d.count(Nest.WINS) == 0) {
                     d.bump(Nest.WINS, 1);
                 }
+                ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.deep.open", p.getDisplayName()), true);
                 return 1;
             }))
             .then(CommandManager.literal("pier").executes(c -> go(c.getSource(), -1)))
@@ -37,6 +43,7 @@ public final class DeepCommands {
                 ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
                 Diver.of(p).memory = IntegerArgumentType.getInteger(c, "n");
                 Memory.sync(p);
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.deep.memory", p.getDisplayName(), Math.round(Diver.of(p).memory), Math.round(Diver.of(p).most())), true);
                 return 1;
             }))))));
     }
@@ -47,6 +54,7 @@ public final class DeepCommands {
             return 0;
         }
         set(player, layer);
+        source.sendFeedback(() -> layer < 0 ? Text.translatable("command.dreamrift.deep.pier", player.getDisplayName()) : Text.translatable("command.dreamrift.deep.layer", player.getDisplayName(), layer + 1), true);
         return 1;
     }
 

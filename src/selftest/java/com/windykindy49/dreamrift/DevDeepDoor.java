@@ -64,11 +64,19 @@ public final class DevDeepDoor {
         return "deep".equals(System.getProperty("dreamrift.selftest"));
     }
 
+    private static boolean quiet;
     private static net.minecraft.nbt.NbtList pockets;
     private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
 
     static void script(MinecraftServer server, Set<String> skip) {
         boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4").anyMatch(s -> !skip.contains(s));
+        if (any) {
+            // no nightmare comes of itself into what is watched here
+            after(1, () -> {
+                quiet = com.windykindy49.dreamrift.core.Nightmares.quiet;
+                com.windykindy49.dreamrift.core.Nightmares.quiet = true;
+            });
+        }
         if (any && !only()) {
             // among the sittings of the mod itself these leave everything of the player's as they found it
             after(5, () -> {
@@ -91,6 +99,9 @@ public final class DevDeepDoor {
         }
         if (only() && !skip.contains("d5")) {
             com.windykindy49.dreamrift.deep.DevDeep5.script(server);
+        }
+        if (any) {
+            after(1, () -> com.windykindy49.dreamrift.core.Nightmares.quiet = quiet);
         }
         if (any && !only()) {
             after(5, () -> {
