@@ -47,7 +47,7 @@ public final class Child {
     private ChildEntity sleeper;
     private int breath;
     private float worst;
-    private int nextCar = 900;
+    private int nextCar = CAR_EVERY * 9 / 13;
     private float noise;
 
     Child(NightRun run) {

@@ -22,8 +22,8 @@ import org.joml.Matrix4f;
 
 /**
  * What there is outside the window: the evening going out behind the roofs on the other side of the street, the moon with the face it has
- * tonight in the waking world, stars, and a tree, quite near, that moves. The room itself has no sky; where its walls are not drawn yet
- * there is the colour of its air.
+ * tonight in the waking world, stars, and a tree, quite near, that moves. The room itself has no sky: before all this stand its painted
+ * walls (see {@link Shell}).
  */
 final class RoomSky {
     private static final Identifier MOON = new Identifier("textures/environment/moon_phases.png"), STREET = Dreamrift.id("textures/environment/bed_street.png"), TREE = Dreamrift.id("textures/environment/bed_tree.png"),
@@ -163,6 +163,8 @@ final class RoomSky {
         b.vertex(t, 0.0F, 104.0F, 0.0F).texture(1.0F, 0.0F).color(g, g, g, 255).next();
         BufferRenderer.drawWithGlobalProgram(b.end());
         m.pop();
+        // and before it all the bare room, with a hole where the window is
+        Shell.draw(p, eye, delta);
         m.pop();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();

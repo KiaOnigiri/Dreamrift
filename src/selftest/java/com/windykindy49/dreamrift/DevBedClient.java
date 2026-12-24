@@ -60,6 +60,20 @@ final class DevBedClient {
         }
     }
 
+    private static boolean open(net.minecraft.item.ItemGroup group) {
+        for (java.lang.reflect.Field f : net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen.class.getDeclaredFields()) {
+            if (f.getType() == net.minecraft.item.ItemGroup.class && java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                try {
+                    f.setAccessible(true);
+                    return f.get(null) == group;
+                } catch (ReflectiveOperationException e) {
+                    return true;
+                }
+            }
+        }
+        return true;
+    }
+
     private static void does(MinecraftClient client, String[] w) {
         switch (w[0]) {
             case "first" -> client.options.setPerspective(Perspective.FIRST_PERSON);
@@ -101,7 +115,17 @@ final class DevBedClient {
             case "creative" -> {
                 client.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(client.player, client.player.networkHandler.getEnabledFeatures(), true));
                 if (client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen c) {
-                    tab(c, com.windykindy49.dreamrift.bed.item.BedItems.GROUP);
+                    // (the tabs of mods lie on further pages, and a tab that is not on the page that shows cannot be opened)
+                    for (int page = 0; page < 9 && !open(com.windykindy49.dreamrift.bed.item.BedItems.GROUP); page++) {
+                        tab(c, com.windykindy49.dreamrift.bed.item.BedItems.GROUP);
+                        if (!open(com.windykindy49.dreamrift.bed.item.BedItems.GROUP)) {
+                            try {
+                                c.getClass().getMethod("fabric_nextPage").invoke(c);
+                            } catch (ReflectiveOperationException e) {
+                                Dreamrift.LOG.error("GALLERY no further page", e);
+                            }
+                        }
+                    }
                 }
             }
             // the tab of the chapter, rolled down so far, 0 to 1

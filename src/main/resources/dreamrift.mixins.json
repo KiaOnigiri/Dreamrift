@@ -34,6 +34,7 @@
     "client.OutlineColorMixin",
     "client.MuffleMixin",
     "client.WorldWarningMixin",
+    "bed.client.HazeMixin",
     "bed.client.LightmapMixin",
     "bed.client.ShadeMixin",
     "bed.client.VeilMixin",
