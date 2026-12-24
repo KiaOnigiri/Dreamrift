@@ -639,7 +639,7 @@ def held(name, thirdr, first, **kw):
 @prop
 def camera_held():
     # a box of dark wood bound in brass, its lens in a heavy ring, a finder on top, a shutter one presses with a finger
-    p = held('camera_held', ([10, 0, 0], [0, 3, 0], 0.62), ([0, -12, 0], [0, 3.5, 0], 0.62))
+    p = held('camera_held', ([75, 0, 0], [0, 2, 1.5], 0.5), ([0, 8, 0], [-1.2, 4.2, 0], 0.55))
     p.box('body', (2, 3, 6), (14, 11, 12), WOOD)
     p.box('lid', (2, 11, 6), (14, 12, 12), BRASS)
     p.box('floor', (2, 2, 6), (14, 3, 12), BRASS)
@@ -668,7 +668,7 @@ def camera_held():
 
 
 def _shut(name, cloth, hook, dots=False):
-    p = held(name, ([0, 0, 0], [0, 4, 0.5], 0.85), ([0, 0, 12], [1.13, 3.2, 1.13], 0.68))
+    p = held(name, ([-80, 0, 0], [0, 1.5, -4.0], 0.8), ([-52, 0, 0], [0.4, 3.4, -1.6], 0.6))
     p.box('stick', (7.5, 1, 7.5), (8.5, 9, 8.5), hook)
     p.box('crook', (7.5, 0, 5.5), (8.5, 1, 8.5), hook)
     p.box('crook2', (7.5, 1, 5.5), (8.5, 3, 6.5), hook)
@@ -689,7 +689,7 @@ def _shut(name, cloth, hook, dots=False):
 
 def _open(name, cloth, hook, dots=False):
     """Open over one's head: four steps of cloth on a stick, points at its rim, ribs underneath."""
-    p = held(name, ([0, 0, 0], [0, 6, 0.5], 1.0), ([0, 0, 6], [2.2, 4.0, 0.6], 0.8))
+    p = held(name, ([80, 0, 0], [0, 1.0, 6.0], 1.0), ([-6, 0, 8], [1.6, 7.5, 0.5], 0.9))
     p.box('stick', (7.5, 1, 7.5), (8.5, 21, 8.5), hook)
     p.box('crook', (7.5, 0, 5.5), (8.5, 1, 8.5), hook)
     p.box('crook2', (7.5, 1, 5.5), (8.5, 3, 6.5), hook)

@@ -390,7 +390,7 @@ rr....rr
     glow = Skin(f.w, f.h); glow.boxes = f.boxes
     glow.glow_where(f, lambda c: tuple(c) in [tuple(v) for v in lit_])
     f.over(lambda t: 0.12 if (t.fx + t.fy * 2) % 4 == 0 else -0.10 if (t.fx + t.fy * 2) % 4 == 2 else None, ['ball'])
-    f.save('entity/deep/ferrywoman.png'); glow.save('entity/deep/ferrywoman_glow.png')
+    f.save('entity/deep/ferrywoman.png')
 
 
 @skin
@@ -711,9 +711,9 @@ def bell():
     # ---- the board of the one who takes it down
     f.over(lambda t: (-0.12 if t.fx % 5 == 0 else None) if t.face in ('front', 'back') else None, ['board'])
     fx, fy, fw, fh = f.faces('board.1')['top']
-    for x in (2, 3, 12, 13):
+    for x in (1, 2, 13, 14):
         for y in range(1, 5):
-            f.px[fx + x, fy + y] = rgb('140c0c') if x in (2, 13) else rgb('241410')
+            f.px[fx + x, fy + y] = rgb('140c0c') if x in (1, 14) else rgb('241410')
     for x, y, c in ((7, 1, 'e4c981'), (8, 1, 'c6a354'), (7, 4, '3a6a8a'), (8, 4, 'c0392b')):
         f.px[fx + x, fy + y] = rgb(c)
     f.over(lambda t: 'clear' if t.face in ('top', 'bottom') and (t.fx in (0, 5) and t.fy in (0, 5) or t.fx in (1, 4) and t.fy in (2, 3) or t.fx in (2, 3) and t.fy in (1, 4)) and False else None, ['valve'])
@@ -763,6 +763,91 @@ def bell():
         return rgb('8cc8d4')[:3] + (70 if edge == 0 else 34 if edge == 1 else 18,)
     f.over(glass, P('glass'))
     f.save('entity/deep/bell.png'); glow.save('entity/deep/bell_glow.png')
+
+
+# ------------------------------------------------------------------ letter fish: four of them, cut out of scales
+@skin
+def letters():
+    s = Skin(64, 32)
+    kinds = (('4a3a2a', '7d6748', 'b39a6c', 'dcc794', 'f4e8c0', 'fffbe6'), ('123a44', '1f6068', '3c9290', '74c2b2', 'b4e6d2', 'ecfff4'), ('3c1a16', '6f3024', 'a8553a', 'd88a5a', 'f4c08a', 'ffeccc'), ('26304e', '445682', '6f88b2', 'a3b8d6', 'd4e2f2', 'ffffff'))
+    for k, ramp in enumerate(kinds):
+        c = tones(*ramp, n=9)
+        u = k * 16
+        for y in range(10):
+            for x in range(10):
+                # rows of scales, each lit at its upper edge; the back darker than the belly
+                sx, sy = (x + (2 if (y // 3) % 2 else 0)) % 4, y % 3
+                v = 6.2 + (1.4 if sy == 0 else 0.0 if sy == 1 else -1.4) - (1.3 if sx == 0 else 0) - (0.9 if y < 2 else 0) + (0.6 if y > 7 else 0)
+                s.px[u + x, y] = c[max(1, min(8, int(round(v))))]
+            for x in range(2):
+                s.px[u + 12 + x, y] = c[max(0, min(8, (5 if y < 2 else 2) - x))]
+        ink, white = rgb('10131c'), rgb('ffffff')
+        for (x, y), q in {(0, 0): white, (1, 0): ink, (0, 1): ink, (1, 1): ink}.items():
+            s.px[u + 12 + x, 12 + y] = q
+        for (x, y), q in {(0, 0): rgb('ffd0b0'), (1, 0): rgb('e0301e'), (0, 1): rgb('a01414'), (1, 1): ink}.items():
+            s.px[u + 14 + x, 12 + y] = q
+        # a forked tail with rays in it, and two fins
+        for y in range(8):
+            for x in range(6):
+                far = 5 - x
+                on = abs(y - 3.5) <= 0.9 + far * 0.62 and not (far > 3 and abs(y - 3.5) < (far - 3) * 1.1)
+                if on:
+                    s.px[u + x, 16 + y] = c[max(1, min(8, 6 - (y % 2) * 2 + (1 if far > 3 else 0)))]
+        for y in range(3):
+            for x in range(4):
+                if x >= 2 - y or x == 3:
+                    s.px[u + 7 + x, 16 + y] = c[max(1, 6 - (x % 2) * 2 - (y == 2))]
+            for x in range(3):
+                if x <= 2 - y + 0 or y == 0:
+                    s.px[u + 7 + x, 20 + y] = c[max(1, 5 - (x % 2) * 2 + (y == 0))]
+    s.save('entity/deep/letters.png')
+
+
+# ------------------------------------------------------------------ somebody who was not there
+@skin
+def stranger():
+    s = Skin(64, 64)
+    coat = tones('0c1014', '161d24', '232e37', '34424c', '4a5a64', '667780', n=11)
+    skin_ = tones('8a7a70', 'b0a094', 'cfc2b4', 'e4dacc', 'f2ebe0', n=8)
+    hair = tones('0e0c0e', '1c181a', '2e282a', '423a3a', n=7)
+    scarf = tones('4a1a1e', '7a2a2a', 'a84a3e', 'c87860', n=7)
+    boot = tones('0a0a0c', '16161a', '26262c', '3a3a42', n=7)
+
+    def box(u, v, w, h, d, ramp, shade=lambda f, x, y, fw, fh: 0.0, only=None):
+        for f, (x0, y0, fw, fh, base) in {'top': (u + d, v, w, d, 0.80), 'bottom': (u + d + w, v, w, d, 0.10), 'right': (u, v + d, d, h, 0.42), 'front': (u + d, v + d, w, h, 0.60), 'left': (u + d + w, v + d, d, h, 0.46), 'back': (u + 2 * d + w, v + d, w, h, 0.34)}.items():
+            if only and f not in only:
+                continue
+            for y in range(fh):
+                for x in range(fw):
+                    k = base + (0.10 - 0.20 * y / max(1, fh - 1) if f not in ('top', 'bottom') else 0) + (0.05 if x == 0 and f == 'front' else -0.05 if x == fw - 1 else 0) + shade(f, x, y, fw, fh) + (_hash(x0 + x, y0 + y, 5) - 0.5) * 0.07
+                    if k > -1:
+                        s.px[x0 + x, y0 + y] = ramp[max(0, min(len(ramp) - 1, int(round(k * (len(ramp) - 1)))))]
+    # a face with nothing on it, only what light does to something round
+    box(0, 0, 8, 8, 8, skin_, lambda f, x, y, w, h: 0.16 - 0.10 * abs(x - 3.5) / 3.5 - (0.05 if y in (2, 3) and f == 'front' else 0) if f == 'front' else 0.04)
+    box(32, 0, 8, 8, 8, hair, lambda f, x, y, w, h: 0.10 if f == 'top' else (0.0 if f == 'front' and y < (2 if 1 < x < 6 else 3) else -9 if f in ('front', 'bottom') else 0.05 if y < 6 else -9))
+    # a long coat with its collar up, a scarf in the collar
+    seam = lambda f, x, y, w, h: -0.22 if f == 'front' and x == 4 else 0.12 if f == 'front' and x == 2 and y in (4, 7, 10) else 0.0
+    box(16, 16, 8, 12, 4, coat, seam)
+    box(16, 32, 8, 12, 4, coat, lambda f, x, y, w, h: 0.10 if f in ('front', 'back', 'left', 'right') and y < 2 else -9)
+    for x in range(20, 28):
+        for y in (20, 21):
+            if x in (22, 23, 24, 25):
+                s.px[x, y] = scarf[5 - (y - 20) * 2 - (x == 25)]
+    s.px[23, 22] = scarf[3]; s.px[24, 22] = scarf[4]; s.px[23, 23] = scarf[2]
+    for u, v in ((40, 16), (32, 48)):
+        box(u, v, 4, 12, 4, coat, lambda f, x, y, w, h: 0.14 if y == 8 and f not in ('top', 'bottom') else 0.0)
+        for f in range(16):
+            for y in range(10, 12):
+                s.px[u + f, v + 4 + y] = skin_[max(1, 5 - (f // 4 == 3) * 2 - (y == 11))]
+    for u, v in ((0, 16), (16, 48)):
+        box(u, v, 4, 12, 4, coat, lambda f, x, y, w, h: -0.12)
+        for f in range(16):
+            for y in range(8, 12):
+                s.px[u + f, v + 4 + y] = boot[max(0, 4 - (f // 4 == 3) * 1 - (y == 11) * 2 + (y == 8))]
+    # the skirts of the coat over the legs
+    for u, v in ((0, 32), (0, 48)):
+        box(u, v, 4, 12, 4, coat, lambda f, x, y, w, h: -9 if y > 6 or f in ('top', 'bottom') else 0.02 if y < 6 else -0.12)
+    s.save('entity/deep/stranger.png')
 
 
 if __name__ == '__main__':

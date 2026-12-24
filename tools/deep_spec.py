@@ -7,7 +7,7 @@ SPEC = {
               (5.7, 0.4, 40, -20, 0, 'false', 0, 'false', 'false', 'false'), (9.4, 0.4, 60, 0, 0, 'false', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 10, 'true', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 0, 'false', 0.4, 'false', 'false', 'false'),
               (0, 0, 30, 30, 0, 'false', 0, 'false', 'true', 'false'), (0, 0, 30, 0, -10, 'false', 0, 'false', 'true', 'true'))]),
     'diver_named': (M + 'DiverModel', '-', ['deep/diver_named', 'deep/diver_named_glow'], ['walk:0,0,30,30,0,false,0,false,true,false']),
-    'ferrywoman': (M + 'FerrywomanModel', '-', ['deep/ferrywoman', 'deep/ferrywoman_glow'], ['knit:%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 24, 'false', 'false', 'false'), (4, 0, 24, 'false', 'false', 'false'), (8, 30, 10, 'true', 'false', 'false'), (13, -50, 0, 'true', 'false', 'false'),
+    'ferrywoman': (M + 'FerrywomanModel', '-', ['deep/ferrywoman'], ['knit:%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 24, 'false', 'false', 'false'), (4, 0, 24, 'false', 'false', 'false'), (8, 30, 10, 'true', 'false', 'false'), (13, -50, 0, 'true', 'false', 'false'),
               (20, 20, 5, 'true', 'true', 'false'), (30, 0, 20, 'false', 'false', 'true'), (34, 0, 20, 'false', 'false', 'true'))]),
     'fallen_whale': (M + 'FallenWhaleModel', '-', ['deep/fallen_whale', 'deep/fallen_whale_glow'], ['pose:0,0,0', 'pose:20,7,0', 'pose:40,31,1']),
     'bell': (M + 'BellModel', '-', ['deep/bell', 'deep/bell_glow'], ['pose:0,0,0,0,0', 'pose:-1,1,0.3,0.6,0.5']),

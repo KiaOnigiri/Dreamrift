@@ -23,7 +23,7 @@ _ids = lambda names: [P_ + n for n in names.split()]
 tag('blocks', M, 'deep_gather', _ids('grass ribbon clam lost buoy'))
 tag('blocks', M, 'deep_sets', _ids('buoy grass'))
 tag('blocks', M, 'deep_grass_bed', _ids('silt pale_silt sod') + ['minecraft:mud', 'minecraft:clay', 'minecraft:sand', '#minecraft:dirt', f'{M}:garden_bed'])
-tag('items', M, 'deep_found', _ids('pearl grass scrap brass letter toy umbrella her_umbrella tag chain ribbon silt pale_silt sod shellstone clam figurehead ship_bell tall_clock ship_wheel suit_helmet suit_jacket suit_trousers suit_boots'))
+tag('items', M, 'deep_found', _ids('pearl grass scrap brass letter toy umbrella her_umbrella tag chain ribbon silt pale_silt sod shellstone clam figurehead ship_bell tall_clock ship_wheel'))
 # what a sleeper has about them on both sides of sleep; what comes along only into the waking world
 also('items', M, 'crosses_layers', _ids('camera photo album suit_helmet suit_jacket suit_trousers suit_boots whale_shell'))
 also('items', M, 'passes_to_waking', _ids('frame photo_table brass umbrella letter toy silt pale_silt sod shellstone grass ribbon shellstone_bricks shellstone_brick_stairs shellstone_brick_slab '
@@ -214,8 +214,13 @@ _as_block('photo_table', gui=([30, 45, 0], [0, -0.5, 0], 0.6)); _flat_item('fram
 for _b, _g in (('figurehead', ([20, 35, 0], [0, -2.5, 0], 0.58)), ('ship_bell', ([20, 35, 0], [0, 0, 0], 0.68)), ('tall_clock', ([20, 35, 0], [0, -3, 0], 0.55)), ('ship_wheel', ([15, 25, 0], [0, -1.8, 0], 0.66))):
     _states(_b, {f'facing={d},turned={t}': dict({'model': _T + _b + ('_turned' if t == 'true' and _b == 'ship_wheel' else '')}, **({'y': ROT[d]} if ROT[d] else {})) for d in ROT for t in ('false', 'true')})
     _as_block(_b, gui=_g)
-for _i in 'pearl brass scrap umbrella her_umbrella letter toy photo album dome passage suit_helmet suit_jacket suit_trousers suit_boots tag'.split():
+for _i in 'pearl brass scrap umbrella her_umbrella letter toy album dome passage suit_helmet suit_jacket suit_trousers suit_boots tag'.split():
     _flat_item(_i)
+_at = lambda r, t, k: {'rotation': r, 'translation': t, 'scale': [k] * 3}
+# a photograph is drawn by the game itself, with its own picture on it
+_it('photo', {'parent': 'builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'{M}:item/deep_photo'}, 'display': {
+    'gui': _at([0, 0, 0], [0, 0, 0], 1.08), 'ground': _at([0, 0, 0], [0, 2, 0], 0.5), 'fixed': _at([0, 180, 0], [0, 0, 0], 1.0), 'head': _at([0, 180, 0], [0, 13, 7], 1.0),
+    'thirdperson_righthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'thirdperson_lefthand': _at([0, 0, 0], [0, 3, 1], 0.55), 'firstperson_righthand': _at([0, 8, 0], [-1.0, 4.0, 0.0], 0.62), 'firstperson_lefthand': _at([0, 8, 0], [-1.0, 4.0, 0.0], 0.62)}})
 _flat_item('camera', f'{M}:item/deep_camera_icon'); _flat_item('net', parent='minecraft:item/handheld'); _flat_item('whale_shell')
 for _e in ('lamp_jelly', 'letters', 'diver', 'tailor_fish'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})

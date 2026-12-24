@@ -138,6 +138,7 @@ public final class Deep {
         DeepCommands.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             CROSSED.clear();
+            BEHIND.clear();
             lastDown = null;
             Diver.forget();
         });
@@ -161,12 +162,13 @@ public final class Deep {
             }
             return !player.isCreative() && sets && !Domes.mine(player, hit.getBlockPos().offset(hit.getSide())) ? ActionResult.FAIL : ActionResult.PASS;
         });
-        // one does not fall in water, nor choke in it, nor burn
+        // one does not fall in water, nor choke in it, nor burn; and dreamers do each other no harm there
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !is(entity.getWorld())
-            || !(source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE)));
+            || !(entity instanceof ServerPlayerEntity && source.getAttacker() instanceof ServerPlayerEntity && source.getAttacker() != entity) && !(source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE)));
     }
 
     private static void tick(MinecraftServer server) {
+        behind(server);
         ServerWorld deep = world(server);
         if (deep == null) {
             return;
@@ -181,7 +183,7 @@ public final class Deep {
             }
             // up the stair one came down by, back onto the plane
             if (player.getY() > DeepField.STAIR_TOP - 1.5 && player.getX() - ocean.x() > DeepField.STAIR_FAR + 1.0 && may(player, server)) {
-                Downflow.back(player);
+                behindVeil(player, () -> Downflow.back(player));
                 continue;
             }
             // out over the edge of one's own ocean there is nothing at all: the water turns one round
@@ -247,6 +249,45 @@ public final class Deep {
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
         Memory.sync(player);
+    }
+
+    private record Behind(ServerPlayerEntity player, long at, World from, Runnable then) {
+    }
+
+    /** How long the haze takes to close. */
+    public static final int VEIL_CLOSES = 15;
+    private static final Map<UUID, Behind> BEHIND = new java.util.LinkedHashMap<>();
+
+    /** Does it once the haze has closed over them; what is asked while it is closing already is not done twice. */
+    public static void behindVeil(ServerPlayerEntity player, Runnable then) {
+        if (!BEHIND.containsKey(player.getUuid())) {
+            DeepNet.veil(player, true);
+            BEHIND.put(player.getUuid(), new Behind(player, player.getServer().getTicks() + VEIL_CLOSES, player.getWorld(), then));
+            if (!player.hasVehicle()) {
+                // in the meantime one hangs where one is, and falls past nothing
+                player.setNoGravity(true);
+            }
+        }
+    }
+
+    private static void behind(MinecraftServer server) {
+        if (BEHIND.isEmpty()) {
+            return;
+        }
+        for (Behind b : new ArrayList<>(BEHIND.values())) {
+            if (b.at > server.getTicks()) {
+                if (!b.player.hasVehicle()) {
+                    b.player.setVelocity(b.player.getVelocity().multiply(0.7, 0.3, 0.7));
+                    b.player.velocityModified = true;
+                }
+            } else {
+                BEHIND.remove(b.player.getUuid());
+                b.player.setNoGravity(false);
+                if (!b.player.isDisconnected() && b.player.isAlive() && b.player.getWorld() == b.from) {
+                    b.then.run();
+                }
+            }
+        }
     }
 
     public static void crossed(ServerPlayerEntity player) {

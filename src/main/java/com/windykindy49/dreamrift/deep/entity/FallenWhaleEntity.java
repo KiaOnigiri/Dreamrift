@@ -24,6 +24,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -37,6 +38,8 @@ public class FallenWhaleEntity extends Entity {
     private static final TrackedData<Integer> TUFTS = DataTracker.registerData(FallenWhaleEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> SINGS = DataTracker.registerData(FallenWhaleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private int next = 60;
+    /** On the game of whoever looks: how far it has come into its song. */
+    public float song, prevSong;
 
     public FallenWhaleEntity(EntityType<? extends FallenWhaleEntity> type, World world) {
         super(type, world);
@@ -63,6 +66,8 @@ public class FallenWhaleEntity extends Entity {
     public void tick() {
         super.tick();
         if (this.getWorld().isClient()) {
+            this.prevSong = this.song;
+            this.song = MathHelper.clamp(this.song + (this.sings() ? 0.012F : -0.02F), 0.0F, 1.0F);
             if (this.sings() && this.random.nextInt(3) == 0) {
                 double a = this.random.nextDouble() * Math.PI * 2.0, r = 4.0 + this.random.nextDouble() * 6.0;
                 this.getWorld().addParticle(DeepThings.SONG, this.getX() + Math.cos(a) * r, this.getY() + 3.0 + this.random.nextDouble() * 5.0, this.getZ() + Math.sin(a) * r, Math.cos(a) * 0.05, 0.05, Math.sin(a) * 0.05);

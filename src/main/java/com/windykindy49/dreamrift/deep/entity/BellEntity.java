@@ -64,6 +64,8 @@ public class BellEntity extends Entity implements RideableInventory {
     private static final TrackedData<Boolean> LIT = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> ARM = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<BlockPos> ARM_AT = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
+    /** The photographs on the shelves of those in it, for whoever looks: their numbers, and how much of each has faded, in hundredths. */
+    private static final TrackedData<NbtCompound> PHOTOS = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
     /** How long the arm takes there and back. */
     public static final int ARM_TAKES = 28;
     private Vec3d going = Vec3d.ZERO;
@@ -73,7 +75,7 @@ public class BellEntity extends Entity implements RideableInventory {
     // on the game of whoever looks: where it is on its way to, how it leans, how far the lever is over
     private int steps;
     private double toX, toY, toZ;
-    public float lever, prevLever, sway, prevSway, screw, prevScrew;
+    public float lever, prevLever, sway, prevSway, screw, prevScrew, arming, prevArming, run, prevRun;
 
     public BellEntity(EntityType<? extends BellEntity> type, World world) {
         super(type, world);
@@ -88,6 +90,7 @@ public class BellEntity extends Entity implements RideableInventory {
         this.dataTracker.startTracking(LIT, true);
         this.dataTracker.startTracking(ARM, 0);
         this.dataTracker.startTracking(ARM_AT, BlockPos.ORIGIN);
+        this.dataTracker.startTracking(PHOTOS, new NbtCompound());
     }
 
     // ---- what it is made of
@@ -204,6 +207,37 @@ public class BellEntity extends Entity implements RideableInventory {
         if (n > 0 && parts != this.parts()) {
             this.dataTracker.set(PARTS, parts);
         }
+        List<Integer> photos = new ArrayList<>(), faded = new ArrayList<>();
+        for (Entity e : this.getPassengerList()) {
+            if (e instanceof ServerPlayerEntity p) {
+                Diver diver = Diver.of(p);
+                for (int i = 0; i < diver.slots() && photos.size() < Diver.SLOTS; i++) {
+                    if (!diver.shelf[i].isEmpty() && diver.shelf[i].hasNbt()) {
+                        photos.add(diver.shelf[i].getNbt().getInt("Photo"));
+                        faded.add(diver.faded[i] * 20 / Math.max(1, Diver.PHOTO_HOLDS) * 5);
+                    }
+                }
+            }
+        }
+        this.show(photos, faded);
+    }
+
+    /** Sets these photographs on its shelves. */
+    public void show(List<Integer> photos, List<Integer> faded) {
+        NbtCompound n = new NbtCompound();
+        n.putIntArray("Photos", photos);
+        n.putIntArray("Faded", faded);
+        if (!n.equals(this.dataTracker.get(PHOTOS))) {
+            this.dataTracker.set(PHOTOS, n);
+        }
+    }
+
+    public int[] photos() {
+        return this.dataTracker.get(PHOTOS).getIntArray("Photos");
+    }
+
+    public int[] faded() {
+        return this.dataTracker.get(PHOTOS).getIntArray("Faded");
     }
 
     @Override
@@ -430,10 +464,15 @@ public class BellEntity extends Entity implements RideableInventory {
         if (on == null) {
             return false;
         }
+        this.reachFor(on);
+        return true;
+    }
+
+    /** The arm goes out for what is there. */
+    public void reachFor(BlockPos on) {
         this.dataTracker.set(ARM_AT, on);
         this.dataTracker.set(ARM, 1);
         this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.BELL_ARM, SoundCategory.NEUTRAL, 1.0F, 1.0F);
-        return true;
     }
 
     /** What the arm takes: whatever may be gathered, things too big for hands, and chests that nobody has made. */
@@ -523,15 +562,23 @@ public class BellEntity extends Entity implements RideableInventory {
         }
         for (Entity e : this.getPassengerList()) {
             if (e instanceof ServerPlayerEntity p) {
-                DeepNet.veil(p, true);
                 p.closeHandledScreen();
+                if (p != player) {
+                    DeepNet.veil(p, true);
+                }
             }
         }
+        double down = Math.min(Deep.SURFACE - 6.0, diver.buoys[layer] + 1.0);
+        Deep.behindVeil(player, () -> this.hangAt(down));
+        return true;
+    }
+
+    /** Hangs by the chain at this height at once. */
+    public void hangAt(double y) {
         this.going = Vec3d.ZERO;
-        this.setPosition(this.getX(), Math.min(Deep.SURFACE - 6.0, diver.buoys[layer] + 1.0), this.getZ());
+        this.setPosition(this.getX(), y, this.getZ());
         this.getPassengerList().forEach(this::updatePassengerPosition);
         this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.BUOY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
-        return true;
     }
 
     // ---- on the game of whoever looks
@@ -546,6 +593,10 @@ public class BellEntity extends Entity implements RideableInventory {
         this.lever += ((float)MathHelper.clamp(vy * 4.0, -1.0, 1.0) - this.lever) * 0.15F;
         this.prevSway = this.sway;
         this.sway += ((float)MathHelper.clamp(side * 5.0 + Math.abs(vy) * 1.5, 0.0, 1.0) - this.sway) * 0.05F;
+        this.prevArming = this.arm() == 0 ? 0.0F : this.arming;
+        this.arming = this.arm();
+        this.prevRun = this.run;
+        this.run += (float)vy;
         this.prevScrew = this.screw;
         this.screw += (float)Math.min(0.9, side * 7.0);
         if (this.getY() < Deep.SURFACE - 1 && this.random.nextInt(vy > 0.1 || vy < -0.05 ? 2 : 9) == 0) {

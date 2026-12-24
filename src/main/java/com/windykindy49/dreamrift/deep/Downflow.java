@@ -133,7 +133,7 @@ public final class Downflow {
                 double along = at.getX() - player.getX();
                 if (along > LONG - 3.5 && along < LONG + 3.0 && Math.abs(dz) < 3.0 && player.getY() < at.getY() - DOWN + 4 && Deep.mayCross(player)) {
                     CAME.put(player.getUuid(), at);
-                    Deep.arrive(player);
+                    Deep.behindVeil(player, () -> Deep.arrive(player));
                     break;
                 }
             }

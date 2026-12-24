@@ -475,6 +475,25 @@ public final class DeepItems {
             super(COPPER, type, settings);
         }
 
+        /** Worn in one layer of sleep, it is worn in the next: a piece that has passed from waking into a dream or back lies in the pockets, and is put on again from there. */
+        private void keepOn(ItemStack stack, ServerPlayerEntity player) {
+            String here = player.getWorld().getRegistryKey().getValue().toString(), on = stack.hasNbt() ? stack.getNbt().getString("On") : "";
+            if (player.getEquippedStack(this.getSlotType()) == stack) {
+                if (!here.equals(on)) {
+                    stack.getOrCreateNbt().putString("On", here);
+                }
+            } else if (!on.isEmpty()) {
+                if (!on.equals(here) && player.getEquippedStack(this.getSlotType()).isEmpty() && player.getInventory().main.contains(stack)) {
+                    ItemStack piece = stack.copy();
+                    stack.setCount(0);
+                    piece.getNbt().putString("On", here);
+                    player.equipStack(this.getSlotType(), piece);
+                } else {
+                    stack.removeSubNbt("On");
+                }
+            }
+        }
+
         /** How many pieces of a suit are on this one. */
         public static int worn(LivingEntity who) {
             int n = 0;
@@ -495,8 +514,11 @@ public final class DeepItems {
                 && !player.isOnGround() && !player.getAbilities().flying && player.getVelocity().y < 0.02 && player.getVelocity().y > -0.28) {
                 player.addVelocity(0.0, -0.022, 0.0);
             }
-            if (entity instanceof ServerPlayerEntity player && player.age % 40 == 0 && worn(player) == 4) {
-                DeepDeeds.give(player, "suit");
+            if (entity instanceof ServerPlayerEntity player) {
+                this.keepOn(stack, player);
+                if (player.age % 40 == 0 && worn(player) == 4) {
+                    DeepDeeds.give(player, "suit");
+                }
             }
         }
     }

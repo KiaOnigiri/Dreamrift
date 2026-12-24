@@ -20,7 +20,7 @@ public class LampJellyModel extends SinglePartEntityModel<LampJellyEntity> {
     private final ModelPart[] arms = new ModelPart[6], ends = new ModelPart[6];
 
     public LampJellyModel(ModelPart part) {
-        super(RenderLayer::getEntityTranslucent);
+        super(RenderLayer::getEntityTranslucentCull);
         this.root = part;
         this.shade = part.getChild("shade");
         this.bulb = part.getChild("bulb");

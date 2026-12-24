@@ -83,7 +83,7 @@ public final class DreamLife {
 
     /** A block was placed by hand. Enough of them in a day make it a day of building, and the place is remembered as it stands. */
     public static void onPlaced(ServerPlayerEntity player, BlockPos pos) {
-        if (DreamWorld.isDreamWorld(player.getWorld()) || !SleepManager.isAwakened(player)) {
+        if (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) || !SleepManager.isAwakened(player)) {
             return;
         }
         int[] n = PLACED.computeIfAbsent(player.getUuid(), k -> new int[1]);

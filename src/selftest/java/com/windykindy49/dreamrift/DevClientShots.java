@@ -14,6 +14,10 @@ public final class DevClientShots {
     }
 
     public static void init() {
+        if (System.getProperty("dreamrift.deep.shots") != null) {
+            com.windykindy49.dreamrift.deep.DevDeepShots.init();
+            return;
+        }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
             DevViewers.init();
             return;

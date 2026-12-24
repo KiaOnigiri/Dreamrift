@@ -237,6 +237,57 @@ public final class DeepBuild {
     }
 
     public static final int WHALE_X = -52, WHALE_Z = 44;
+    /** How many things too big for hands lie in each layer. */
+    public static final int FINDS = 3;
+
+    /** Where one of them lies: a third of the way round from the last, some way off from the chain; {dx, dz, top of the ground}. On the Street behind the houses. */
+    public static int[] find(long seed, int layer, int i) {
+        for (int turn = 0; ; turn++) {
+            long s = seed + 811 + layer * 97 + turn * 13;
+            double a = (i + 0.15 + DeepField.chance(s, i, 1) * 0.7) * Math.PI * 2.0 / FINDS + layer, far = 40.0 + DeepField.chance(s, i, 2) * 48.0;
+            int dx = (int)(Math.cos(a) * far), dz = (int)(Math.sin(a) * far);
+            if (layer == 1) {
+                int mid = DeepField.street(dx);
+                dz = mid + (dz >= mid ? 1 : -1) * (32 + (int)(DeepField.chance(s, i, 3) * 26.0));
+            }
+            boolean taken = layer == 2 && (Math.hypot(dx - WHALE_X, dz - WHALE_Z) < 22.0 || Math.hypot(dx - 58, dz + 46) < 22.0 || Math.hypot(dx - 64, dz - 62) < 20.0) || layer == 0 && Math.hypot(dx - 58, dz + 64) < 16.0;
+            int[] at = DeepField.nearGround(seed, layer, dx, dz);
+            int[] g = DeepField.ground(seed, layer, at[0] + 2, at[1]), h = DeepField.ground(seed, layer, at[0] - 2, at[1]);
+            if (turn > 12 || !taken && g != null && h != null && Math.abs(g[0] - at[2]) < 3 && Math.abs(h[0] - at[2]) < 3) {
+                return at;
+            }
+        }
+    }
+
+    /** A thing that went down with its ship, or with somebody's house, and what lay by it. */
+    static void sunk(Pen p, long seed, int layer, int i, int[] at) {
+        Block[] kinds = {DeepThings.SHIP_BELL, DeepThings.FIGUREHEAD, DeepThings.SHIP_WHEEL, DeepThings.TALL_CLOCK};
+        Block what = kinds[layer == 1 ? 3 - i % 2 * (int)(1 + DeepField.chance(seed + 821, i, 1) * 2.0) : (int)(DeepField.chance(seed + 822 + layer, i, 1) * 3.0 + i) % 3];
+        BlockState bed = (layer == 2 ? DeepThings.PALE_SILT : layer == 1 ? DeepThings.SILT : DeepThings.SOD).getDefaultState();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int[] g = DeepField.ground(seed, layer, at[0] + dx, at[1] + dz);
+                double r = Math.hypot(dx, dz), c = DeepField.chance(seed + 823 + i, dx, dz);
+                if (g == null || r > 3.3) {
+                    continue;
+                }
+                // a hollow it has made for itself, planks about it
+                for (int y = Math.min(g[0], at[2]) + 1; y <= at[2] + 3; y++) {
+                    p.set(at[0] + dx, y, at[1] + dz, WATER);
+                }
+                for (int y = g[0] + 1; y <= at[2]; y++) {
+                    p.set(at[0] + dx, y, at[1] + dz, bed);
+                }
+                if (r < 1.2) {
+                    p.set(at[0] + dx, at[2], at[1] + dz, layer == 1 ? DeepThings.SHELLSTONE_BRICKS.getDefaultState() : Blocks.SPRUCE_PLANKS.getDefaultState());
+                } else if (r > 1.6 && c < 0.26) {
+                    p.set(at[0] + dx, at[2] + 1, at[1] + dz, c < 0.07 ? Blocks.BARREL.getDefaultState() : c < 0.17 ? slab(Blocks.DARK_OAK_SLAB, false) : slab(Blocks.SPRUCE_SLAB, false));
+                }
+            }
+        }
+        p.set(at[0], at[2] + 1, at[1], what.getDefaultState().with(Properties.HORIZONTAL_FACING, facing(seed + i, at[0], at[1])).with(DeepBlocks.Find.SUNK, true));
+        p.set(at[0], at[2] + 2, at[1], WATER);
+    }
 
     static List<Piece> plan(Ocean ocean) {
         long seed = ocean.seed;
@@ -263,6 +314,13 @@ public final class DeepBuild {
                 }
             }
         }));
+        for (int layer = 0; layer < Deep.LAYERS; layer++) {
+            for (int i = 0; i < FINDS; i++) {
+                int l = layer, n = i;
+                int[] at = find(seed, layer, i);
+                all.add(new Piece("find", at[0] - 4, at[1] - 4, at[0] + 4, at[1] + 4, p -> sunk(p, seed, l, n, at)));
+            }
+        }
         square(all, seed);
         street(all, ocean);
         bones(all, seed);
