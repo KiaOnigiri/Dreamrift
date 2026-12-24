@@ -58,6 +58,16 @@
             4.35
           ],
           "cullface": "down"
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            4.5,
+            0.0,
+            8.5,
+            4.0
+          ],
+          "cullface": "south"
         }
       }
     },

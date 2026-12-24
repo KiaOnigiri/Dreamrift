@@ -69,6 +69,7 @@ final class HotelTest3 {
                         bad.add(why.toString());
                     }
                 }
+                bad.addAll(HotelTests.apart(r));
                 bad.forEach(t -> Dreamrift.LOG.error("SELFTEST note: " + name + ": " + t));
                 check(name + ": the doors hang, and everything with a drawer can be come to", bad.isEmpty());
                 vera.solve(r);

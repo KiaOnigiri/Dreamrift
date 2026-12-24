@@ -94,7 +94,7 @@ _h = PIECES['hearth_lit']
 def flame(a, b, sides):
     return {'from': a, 'to': b, 'shade': False, 'faces': {s: {'texture': '#fire', 'uv': [0, 0, 16, 16] if i == 0 else [16, 0, 0, 16]} for i, s in enumerate(sides)}}
 hmodel('hearth_lit', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'t': _T('hearth_lit'), 'particle': _T('hearth_lit'), 'fire': 'minecraft:block/campfire_fire'},
-    'elements': _h.els + [flame([0.5, 5, 7.5], [15.5, 20, 7.5], ('north', 'south')), flame([0.5, 5, 11], [15.5, 20, 11], ('north', 'south')), flame([8, 5, 2.5], [8, 20, 15.5], ('west', 'east'))]})
+    'elements': _h.els + [flame([0.5, 5, 7.5], [15.5, 20, 7.5], ('north', 'south')), flame([0.5, 5, 11.4], [15.5, 20, 11.4], ('north', 'south')), flame([8, 5, 2.5], [8, 20, 15.5], ('west', 'east'))]})
 hstate('hearth', lit('hearth'))
 # ---- on and by the walls
 for n in ('radiator', 'mirror', 'umbrella_stand'):
@@ -142,6 +142,12 @@ _RUN = {
     'middle': ([4, 0, 4], [12, 1, 12], 'f', ()), 'side_open': ([4, 0, 0], [12, 1, 4], 'e', ('north',)), 'side_joined': ([4, 0, 0], [12, 1, 4], 'f', ()),
     'corner_out': ([0, 0, 0], [4, 1, 4], 'e', ('north', 'west')), 'corner_along': ([0, 0, 0], [4, 1, 4], 'along', ('north',)), 'corner_down': ([0, 0, 0], [4, 1, 4], 'down', ('west',)),
     'corner_in': ([0, 0, 0], [4, 1, 4], 'i', ()), 'corner_joined': ([0, 0, 0], [4, 1, 4], 'f', ())}
+def _raised(n, a, b, up, open_):
+    """The same piece of carpet, over the floor block that carries it (its open sides a hair inside, for there the light is taken from the block itself)."""
+    lo, hi = [a[0], 16, a[2]], [b[0], 17, b[2]]
+    for s_ in open_:
+        lo[2 if s_ == 'north' else 0] = 0.02
+    return {'from': lo, 'to': hi, 'faces': {'up': up, **{s_: {'texture': '#e', 'uv': [4, 0, 4 + (b[0] - a[0] if s_ == 'north' else b[2] - a[2]), 1]} for s_ in open_}}}
 for n, (a, b, k, open_) in _RUN.items():
     tex = {'f': '#f', 'e': '#e', 'i': '#i', 'along': '#e', 'down': '#e'}[k]
     uv = [a[0], a[2], b[0], b[2]]
@@ -153,19 +159,25 @@ for n, (a, b, k, open_) in _RUN.items():
     for s_ in open_:
         f[s_] = {'texture': '#e', 'uv': [4, 0, 4 + (b[0] - a[0] if s_ == 'north' else b[2] - a[2]), 1]}
     hmodel('runner_' + n, {'parent': 'minecraft:block/thin_block', 'elements': [{'from': a, 'to': b, 'faces': f}]})
+    hmodel('laid_' + n, {'parent': 'minecraft:block/block', 'elements': [_raised(n, a, b, f['up'], open_)]})
     for c in HD:
-        hmodel(f'runner_{n}_{c}', {'parent': _T('runner_' + n), 'textures': {'particle': _T('runner_' + c), 'f': _T('runner_' + c), 'e': _T(f'runner_{c}_edge'), 'i': _T(f'runner_{c}_in')}})
+        for kind in ('runner', 'laid'):
+            hmodel(f'{kind}_{n}_{c}', {'parent': _T(f'{kind}_{n}'), 'textures': {'particle': _T('runner_' + c), 'f': _T('runner_' + c), 'e': _T(f'runner_{c}_edge'), 'i': _T(f'runner_{c}_in')}})
 _D, _C = ['north', 'east', 'south', 'west'], ['nw', 'ne', 'se', 'sw']
-for c in HD:
-    parts = [{'apply': variant('runner_middle_' + c)}]
+# (the floor that goes under a thing on a carpet: its boards, seen from the side at most; what is on top of it is the carpet)
+hmodel('laid', {'parent': 'minecraft:block/block', 'textures': {'t': _T('parquet_dark'), 'particle': _T('parquet_dark')},
+                'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {d: {'texture': '#t', 'uv': [0, 0, 16, 16], 'cullface': d} for d in ('down', 'north', 'south', 'east', 'west')}}]})
+for kind, c in [(k, c) for k in ('runner', 'laid') for c in HD]:
+    parts = [{'apply': variant(f'{kind}_middle_{c}')}] + ([{'apply': variant('laid')}] if kind == 'laid' else [])
     for r in range(4):
         n, w_, nw = _D[r], _D[(r + 3) % 4], _C[r]
         kw = {'uvlock': True} if r else {}
-        ap = lambda m: variant(f'runner_{m}_{c}', r * 90, **kw)
+        ap = lambda m: variant(f'{kind}_{m}_{c}', r * 90, **kw)
         parts += [{'when': {n: 'false'}, 'apply': ap('side_open')}, {'when': {n: 'true'}, 'apply': ap('side_joined')},
                   {'when': {n: 'false', w_: 'false'}, 'apply': ap('corner_out')}, {'when': {n: 'false', w_: 'true'}, 'apply': ap('corner_along')}, {'when': {n: 'true', w_: 'false'}, 'apply': ap('corner_down')},
                   {'when': {n: 'true', w_: 'true', nw: 'false'}, 'apply': ap('corner_in')}, {'when': {n: 'true', w_: 'true', nw: 'true'}, 'apply': ap('corner_joined')}]
-    hstate('runner_' + c, {'multipart': parts})
+    hstate(f'{kind}_{c}', {'multipart': parts})
+for c in HD:
     # a piece of it to hold: the whole tile with its border
     hmodel(f'runner_{c}', {'parent': 'minecraft:block/carpet', 'textures': {'wool': _T(f'runner_{c}_edge')}})
 
@@ -192,9 +204,10 @@ hmodel('void_floor', {'parent': 'minecraft:block/block', 'render_type': 'minecra
 one('void_floor')
 
 # ---- mouldings along the foot and the head of a wall, and the mantelpiece. A profile is a stack of strips: (from, to, how deep, its row on the picture)
-def strip(side, y0, y1, deep, v, lo, hi, tex='#t', plain=6):
-    """One strip along a wall; side: where the wall is."""
+def strip(side, y0, y1, deep, v, lo, hi, tex='#t', plain=6, flat=None):
+    """One strip along a wall; side: where the wall is. What is seen of it from above and from below is taken from the plain rows of its picture, or from one of its own (flat)."""
     h_ = y1 - y0
+    plain = 0 if flat else plain
     end = lambda: {'texture': tex, 'uv': [0, v, deep, v + h_]}
     if side == 'south':
         a, b = [lo, y0, 16 - deep], [hi, y1, 16]
@@ -205,6 +218,9 @@ def strip(side, y0, y1, deep, v, lo, hi, tex='#t', plain=6):
     else:
         a, b = [0, y0, lo], [deep, y1, hi]
         f = {'east': {'texture': tex, 'uv': [16 - hi, v, 16 - lo, v + h_]}, 'up': {'texture': tex, 'uv': [lo, plain, hi, plain + deep], 'rotation': 90}, 'down': {'texture': tex, 'uv': [lo, plain, hi, plain + deep], 'rotation': 90}, 'north': end(), 'south': end()}
+    f[side] = {'texture': tex, 'uv': [lo, v, hi, v + h_], 'cullface': side}                       # (its back, for when there is no wall)
+    if flat:
+        f['up']['texture'] = f['down']['texture'] = flat
     if y0 == 0:
         f['down']['cullface'] = 'down'
     if y1 == 16:
@@ -213,27 +229,31 @@ def strip(side, y0, y1, deep, v, lo, hi, tex='#t', plain=6):
 PROFILE = {
     'skirting': [(0, 3, 2, 13), (3, 4, 1, 12)],
     'cornice': [(14, 16, 4, 0), (12, 14, 3, 2), (11, 12, 2, 4)],
-    'mantel': [(12, 14, 7, 0), (10, 12, 5, 2), (8, 10, 3, 4)],
+    'mantel': [(14, 16, 13, 0), (12, 14, 11, 2), (10, 12, 9, 4), (8, 10, 7, 6)],          # (as deep as a lamp is wide, and as high as the block: things stand on it)
 }
-def trims(name, tex):
+def trims(name, tex, flat=None):
     prof = PROFILE[name]
+    more = {'p': _T(flat)} if flat else {}
+    def run(side, lo, hi):                                               # (from where to where along the wall; it may hang on how deep the step is)
+        return [strip(side, a, b, d, v, lo(d), hi(d), flat='#p' if flat else None) for a, b, d, v in prof]
+    none, whole, short, deep = (lambda d: 0), (lambda d: 16), (lambda d: 16 - d), (lambda d: d)
     shapes = {
-        'straight': [strip('south', a, b, d, v, 0, 16) for a, b, d, v in prof],
-        'inner_left': [strip('south', a, b, d, v, 0, 16) for a, b, d, v in prof] + [strip('east', a, b, d, v, 0, 16 - d) for a, b, d, v in prof],
-        'inner_right': [strip('south', a, b, d, v, 0, 16) for a, b, d, v in prof] + [strip('west', a, b, d, v, 0, 16 - d) for a, b, d, v in prof],
-        'outer_left': [strip('south', a, b, d, v, 16 - d, 16) for a, b, d, v in prof],
-        'outer_right': [strip('south', a, b, d, v, 0, d) for a, b, d, v in prof],
+        'straight': run('south', none, whole),
+        'inner_left': run('south', none, whole) + run('east', none, short),
+        'inner_right': run('south', none, whole) + run('west', none, short),
+        'outer_left': run('south', short, whole),
+        'outer_right': run('south', none, deep),
     }
     for k, els in shapes.items():
         hmodel(f'{name}_{k}', {'parent': 'minecraft:block/block', 'elements': els})
     for t, label in tex:
         for k in shapes:
             hmodel(f'{name}{label}_{k}', {'parent': _T(f'{name}_{k}'), 'textures': {'t': _T(t), 'particle': _T(t)}}) if label else \
-                hmodel(f'{name}_{k}', {'parent': 'minecraft:block/block', 'elements': shapes[k], 'textures': {'t': _T(t), 'particle': _T(t)}})
+                hmodel(f'{name}_{k}', {'parent': 'minecraft:block/block', 'elements': shapes[k], 'textures': {'t': _T(t), 'particle': _T(t), **more}})
         hstate(name + label, facings([(f'shape={k}', f'{name}{label}_{k}') for k in shapes]))
 trims('skirting', [(f'trim_{x}', f'_{x}') for x in WOODS_])
 trims('cornice', [(f'trim_{x}', f'_{x}') for x in WOODS_])
-trims('mantel', [('mantel', '')])
+trims('mantel', [('mantel', '')], flat='mantel_top')
 
 # ---- the desk
 def _f(tex, uv, cull=None, rot=None):

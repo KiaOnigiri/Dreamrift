@@ -22,6 +22,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.DyeItem;
@@ -125,14 +126,19 @@ public final class Fittings {
 
         @Override
         public BlockState connected(BlockState state, BlockView world, BlockPos pos) {
-            boolean n = this.kin(world, pos.north()), e = this.kin(world, pos.east()), s = this.kin(world, pos.south()), w = this.kin(world, pos.west());
-            // (a corner is only of interest where both sides beside it are joined: there the border turns inwards)
-            return state.with(N, n).with(E, e).with(S, s).with(W, w).with(NE, n && e && this.kin(world, pos.north().east())).with(SE, s && e && this.kin(world, pos.south().east()))
-                .with(SW, s && w && this.kin(world, pos.south().west())).with(NW, n && w && this.kin(world, pos.north().west()));
+            return bordered(state, world, pos);
         }
 
-        private boolean kin(BlockView world, BlockPos pos) {
-            return world.getBlockState(pos).getBlock() instanceof Runner;
+        /** A piece of carpet with its border where no more of it follows; {@code pos}: the cell the carpet is seen in. */
+        static BlockState bordered(BlockState state, BlockView world, BlockPos pos) {
+            boolean n = goesOn(world, pos.north()), e = goesOn(world, pos.east()), s = goesOn(world, pos.south()), w = goesOn(world, pos.west());
+            // (a corner is only of interest where both sides beside it are joined: there the border turns inwards)
+            return state.with(N, n).with(E, e).with(S, s).with(W, w).with(NE, n && e && goesOn(world, pos.north().east())).with(SE, s && e && goesOn(world, pos.south().east()))
+                .with(SW, s && w && goesOn(world, pos.south().west())).with(NW, n && w && goesOn(world, pos.north().west()));
+        }
+
+        private static boolean goesOn(BlockView world, BlockPos pos) {
+            return world.getBlockState(pos).getBlock() instanceof Runner || world.getBlockState(pos.down()).getBlock() instanceof Laid;
         }
 
         @Override
@@ -166,6 +172,56 @@ public final class Fittings {
         @Override
         public BlockState rotate(BlockState state, BlockRotation rotation) {
             return state;
+        }
+    }
+
+    /**
+     * The floor under a thing that stands on a carpet. Two blocks cannot be in one place, so an armchair would cut a hole in the carpet, with a border round it;
+     * this floor carries the carpet on through the cell above it, under the legs of whatever is there. The house lays it by itself, see {@code hotel_rooms.py}.
+     */
+    public static class Laid extends Block implements Connects {
+        private static final VoxelShape HIGH = VoxelShapes.union(VoxelShapes.fullCube(), Block.createCuboidShape(0.0, 16.0, 0.0, 16.0, 17.0, 16.0));
+        private final DyeColor color;
+
+        public Laid(DyeColor color, Settings settings) {
+            super(settings);
+            this.color = color;
+            BlockState st = this.stateManager.getDefaultState();
+            for (BooleanProperty p : List.of(Runner.N, Runner.E, Runner.S, Runner.W, Runner.NE, Runner.SE, Runner.SW, Runner.NW)) {
+                st = st.with(p, false);
+            }
+            this.setDefaultState(st);
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(Runner.N, Runner.E, Runner.S, Runner.W, Runner.NE, Runner.SE, Runner.SW, Runner.NW);
+        }
+
+        @Override
+        public BlockState connected(BlockState state, BlockView world, BlockPos pos) {
+            return Runner.bordered(state, world, pos.up());
+        }
+
+        // (as high as the carpet beside it; and no full cube for whoever reckons the light, or the edge of the carpet would be black)
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return HIGH;
+        }
+
+        @Override
+        public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
+            return false;
+        }
+
+        @Override
+        public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+            return new ItemStack(HotelBlocks.RUNNERS.get(this.color));
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return HotelBlocks.RUNNERS.get(this.color).getTranslationKey();
         }
     }
 

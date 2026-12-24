@@ -21,7 +21,7 @@ def piece(name, dyed=False, **states):
 
 def make(name, dye=None):
     f, kw, dyed = ALL[name]
-    return f(name, dye, **kw) if dyed else f(name, **kw)
+    return (f(name, dye, **kw) if dyed else f(name, **kw)).sealed()
 
 # ---- small things that come again and again
 def knob(p, x, y, z, w=1, h=1):
@@ -56,11 +56,11 @@ def hole(r=None, t=1.0):
 def open_drawer(p, x0, y0, x1, y1, out, r, w):
     """A drawer pulled out by so much: its front, its sides, its bottom."""
     z = 3 - out
-    p.box((x0, y0, z - 1), (x1, y1, z), w, over={'north': drawer_face(r), 'south': None} if False else {'north': drawer_face(r)})
+    p.box((x0, y0, z - 1), (x1, y1, z), w, over={'north': drawer_face(r)})
     p.box((x0 + 1, y0 + 1, z), (x0 + 2, y1 - 1, 3), w, skip=('north', 'south', 'down'))
     p.box((x1 - 2, y0 + 1, z), (x1 - 1, y1 - 1, 3), w, skip=('north', 'south', 'down'))
     p.box((x0 + 2, y0 + 1, z), (x1 - 2, y0 + 2, 3), wood('mahogany', 3.0), skip=('north', 'south', 'east', 'west'))
-    p.box((x0 + 1, y0 + 0.5, z), (x1 - 1, y0 + 1, 3), wood('mahogany', 3.0), only=('down',))
+    p.box((x0 + 1, y0 + 0.5, z), (x1 - 1, y0 + 1, 3), wood('mahogany', 3.0), skip=('up', 'north', 'south'))
 
 # ================================================================================================ bedroom
 @piece('nightstand', closed={'o': False}, open={'o': True})
@@ -302,6 +302,7 @@ LIN = m_cloth(LINEN, 6.5, 0.7, 'linen')
 def bed(name, d, part, slept=False):
     """The foot of the bed stands south, its pillow lies north."""
     p = Piece(name, 128, 23)
+    p.backs = False
     w = wood()
     if part == 'head':
         # the headboard: a panel between posts with brass on them
@@ -413,8 +414,8 @@ def curtain(name, d, kind, hem=False):
             k = x0 + 0.5 if kind == 'left' else x1 - 1.5
             p.box((k, 5, 11.8), (k + 1, 9, 12.6), m_brass(5.0), skip=('south',))
     else:
-        # the pelmet: a board with brass along it and swags under it
-        p.box((0, 15, 11.5), (16, 16, 15.5), brass)
+        # the pelmet: a board with brass along it and swags under it (a hair wider than the cloth it hangs over)
+        p.box((-0.04, 15, 11.5), (16.04, 16, 15.5), brass)
         def swag(img, x, y, w, h):
             for i in range(w):
                 deep = 4 + int(round(math.sin((i + 0.5) / 8 * math.pi) * 2.2)) if (i % 16) < 16 else 4
@@ -429,7 +430,7 @@ def curtain(name, d, kind, hem=False):
                         put(img, x + i, y + j, tone(r, round((6.4 - j * 0.35 - abs(u - 0.4) * 3.2 + (0.6 if j == 0 else 0.0)) * 2) / 2))
         p.cutout = True
         p.sheet((0, 8, 12), (16, 15, 12), swag, ('north', 'south'))
-        p.sheet((0, 8, 11.6), (0, 15, 15.5), lambda img, x, y, w, h: swag(img, x, y, w, h), ('west', 'east')); p.sheet((16, 8, 11.6), (16, 15, 15.5), lambda img, x, y, w, h: swag(img, x, y, w, h), ('east', 'west'))
+        p.sheet((-0.04, 8, 11.6), (-0.04, 15, 15.5), lambda img, x, y, w, h: swag(img, x, y, w, h), ('west', 'east')); p.sheet((16.04, 8, 11.6), (16.04, 15, 15.5), lambda img, x, y, w, h: swag(img, x, y, w, h), ('east', 'west'))
     return p
 
 @piece('portiere', True, lower={'low': True}, upper={'low': False})
@@ -807,7 +808,7 @@ def piano(name, left):
         k = [1, 3, 7, 9, 11, 15] if left else [1, 5, 7, 9, 13, 15]
         for i in k:
             for j in range(3):
-                put(img, x + i, y + (h - 1 - j if False else j), tone(IRON, 1.5 if j else 2.5))
+                put(img, x + i, y + (j), tone(IRON, 1.5 if j else 2.5))
     p.box((0 if left else 1, 9.5, 3), (15 if left else 16, 10.3, 9), LIN, skip=gone + ('down', 'south'), over={'up': (lambda img, x, y, ww, h: keys(img, x, y, ww, h))})
     e = (15, 16) if left else (0, 1)
     p.box((e[0], 9.5, 2.5), (e[1], 11.5, 9.5), w, skip=('down', 'south'))
@@ -824,7 +825,7 @@ def piano(name, left):
                 for i in range(ww):
                     if i not in (0, ww // 2, ww - 1) and (i * 7 + j * 3) % 5 < 3:
                         put(img, x + i, y + j, tone(PAPER, 4.0))
-        p.box((2.5, 11.6, 8.8), (9.5, 17.6, 9.2), m_smooth(PAPER, 8, name='sheet'), over={'north': score}, turn=((6, 11.6, 9), 'x', 22.5) if False else None)
+        p.box((2.5, 11.6, 8.8), (9.5, 17.6, 9.2), m_smooth(PAPER, 8, name='sheet'), over={'north': score}, turn=None)
     else:
         p.box((9, 12, 8), (10, 13, 9.5), brass); p.box((8.5, 13, 7), (10.5, 13.6, 9), brass); p.box((9, 13.6, 7.5), (10, 16, 8.5), LIN, skip=('down',))
     return p
@@ -958,7 +959,28 @@ def booklets(name):
 def vending(name, low, l):
     """The machine on the landing: red enamel, a lit pane with cups behind it, a slot for tips, a tray."""
     p = Piece(name, 128, 137)
-    red = m_smooth(DYE['red'], 5.0, 0.8, 0.0, 'enamel'); cream = m_smooth(MARBLE, 7.5, 0.6, 1.0, 'cream')
+    red = m_smooth(DYE['red'], 5.0, 0.8, 0.0, 'enamel')
+    def side(img, x, y, w, h):
+        """A sheet of the case that runs over both blocks: pressed in along its rim, with a screw in each corner, and the brass of the front carried round it."""
+        r, a, b = DYE['red'], x + 1, x + w - 2
+        for j in range(h):
+            for i in range(w):
+                put(img, x + i, y + j, tone(r, round((6.0 - (j + (15 if low else 0)) / 30 * 1.8 + (0.5 - (i + 0.5) / w) * 0.8) * 2) / 2))
+        y0, y1 = (y + 2 if not low else y - 9), (y + h + 9 if not low else y + h - 5)
+        for yy in range(max(y, y0), min(y + h, y1 + 1)):
+            for xx, t in ((a, 3.0), (a + 1, 6.6), (b - 1, 3.2), (b, 6.8)):
+                put(img, xx, yy, tone(r, t))
+        for xx in range(a, b + 1):
+            for yy, t in ((y0, 3.0), (y0 + 1, 6.8), (y1 - 1, 3.0), (y1, 6.8)):
+                if y <= yy < y + h and not (yy in (y0 + 1, y1 - 1) and xx in (a, b)):
+                    put(img, xx, yy, tone(r, t))
+        for xx in (a + 3, b - 3):
+            yy = y0 + 3 if not low else y1 - 3
+            put(img, xx, yy, tone(BRASS, 7.5)); put(img, xx + 1, yy, tone(r, 2.5)); put(img, xx, yy + 1, tone(r, 2.5))
+        if low:
+            for xx in range(x, x + w):
+                put(img, xx, y + h - 1, tone(IRON, 2)); put(img, xx, y + h - 2, tone(BRASS, 6.5 if (xx - x) % 4 else 8))
+    round_ = {'east': side, 'west': side, 'south': side}
     if low:
         def f(img, x, y, w, h):
             for i in range(w):
@@ -971,7 +993,7 @@ def vending(name, low, l):
             for j in range(3, 11):
                 put(img, x + 2, y + j, tone(BRASS, 7)); put(img, x + 10, y + j, tone(BRASS, 5))
             rows(img, x + 11, y + 3, ".bb.\nbkkb\nbkkb\n.bb.\n.dd.\n.dd.", {'b': (BRASS, 7), 'k': (IRON, 2), 'd': (BRASS, 5)})
-        p.box((0, 0, 2), (16, 16, 16), red, skip=('up',), over={'north': f}); p.box((0, 0, 1), (16, 2, 2), m_smooth(IRON, 4, name='foot'), skip=('south',)); p.box((3, 4, 1), (10, 5, 2), brass, skip=('south',))
+        p.box((0, 0, 2), (16, 16, 16), red, skip=('up',), over={'north': f, **round_}); p.box((0, 0, 1), (16, 2, 2), m_smooth(IRON, 4, name='foot'), skip=('south',)); p.box((3, 4, 1), (10, 5, 2), brass, skip=('south',))
     else:
         def f(img, x, y, w, h):
             for i in range(w):
@@ -987,9 +1009,7 @@ def vending(name, low, l):
             for k, (i, j, c) in enumerate(((2, 5, 'white'), (7, 5, 'pink'), (11, 5, 'white'), (2, 10, 'white'), (7, 10, 'brown'), (11, 10, 'white'))):
                 rows(img, x + i, y + j, "wwww\nwwwv\n.wv." if c != 'brown' else ".pp.\npwwp\npwwp", {'w': (DYE[c] if c != 'brown' else PAPER, 9 if l else 5), 'v': (DYE[c], 7 if l else 4), 'p': (DYE['red'], 7 if l else 4)})
             rows(img, x + 2, y + 1, "b.bbb.bb.b.b", {'b': (BRASS, 8)})
-        p.box((0, 0, 2), (16, 15, 16), red, skip=('down',), over={'north': f}, shade=True); p.box((0, 13.5, 1.4), (16, 15, 2), brass, skip=('south',)); p.box((2, 15, 3), (14, 16, 15), red, skip=('down',))
-        if l:
-            p.box((1, 3, 1.98), (15, 12, 2), Mat(lambda *q: None, None), only=('north',), over={'north': lambda img, x, y, w, h: None}) if False else None
+        p.box((0, 0, 2), (16, 15, 16), red, skip=('down',), over={'north': f, **round_}); p.box((0, 13.5, 1.4), (16, 15, 2), brass, skip=('south',)); p.box((2, 15, 3), (14, 16, 15), red, skip=('down',))
     return p
 
 @piece('radio', lit={'l': True}, unlit={'l': False})
@@ -1036,6 +1056,8 @@ def clock(name):
     p.cutout = True
     none = Mat(lambda *q: None, None)
     p.box((1, 1, 14.4), (15, 15, 16), none, only=('north',), over={'north': dial})
+    p.box((1, 1, 15.9), (15, 15, 15.98), none, only=('south',), over={'south': lambda img, x, y, w, h: [put(img, x + i, y + j, tone(MAH, 3.0 - (0.8 if math.hypot(i - 6.5, j - 6.5) > 6.2 else 0.0)))
+        for i in range(w) for j in range(h) if math.hypot(i - 6.5, j - 6.5) <= 7.3]})
     for a, b in (((4, 0.8, 14.6), (12, 2, 16)), ((4, 14, 14.6), (12, 15.2, 16)), ((0.8, 4, 14.6), (2, 12, 16)), ((14, 4, 14.6), (15.2, 12, 16)), ((2, 2, 14.8), (4, 4, 16)), ((12, 2, 14.8), (14, 4, 16)), ((2, 12, 14.8), (4, 14, 16)), ((12, 12, 14.8), (14, 14, 16))):
         p.box(a, b, m_brass(5.5), skip=('south',))
     p.box((7, 15.2, 14.4), (9, 16, 15.6), brass)
@@ -1265,7 +1287,7 @@ def _picture(n):
         c = canvas(n)
         gilt = n % 3 != 1
         m = m_brass(6.0) if gilt else wood('mahogany', 4.5)
-        p.box((1, 2, 15.4), (15, 14, 16), m, only=('north',), over={'north': lambda img, x, y, w, h: img.paste(c, (x, y))})
+        p.box((1, 2, 15.4), (15, 14, 16), wood('mahogany', 3.0), skip=('south', 'east', 'west', 'up', 'down'), over={'north': lambda img, x, y, w, h: img.paste(c, (x, y))})
         p.box((0, 1, 15), (16, 2, 16), m, skip=('south',)); p.box((0, 14, 15), (16, 15, 16), m, skip=('south',)); p.box((0, 2, 15), (1, 14, 16), m, skip=('south', 'up', 'down')); p.box((15, 2, 15), (16, 14, 16), m, skip=('south', 'up', 'down'))
         return p
     return f

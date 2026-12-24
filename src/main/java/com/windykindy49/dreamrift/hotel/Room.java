@@ -10,6 +10,10 @@ import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.FenceBlock;
+import net.minecraft.block.PaneBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registries;
@@ -189,7 +193,7 @@ public final class Room {
                     }
                 }
                 world.setBlockState(p, st, Works.FLAGS);
-                if (st.getBlock() instanceof Connects) {
+                if (joins(st)) {
                     this.room.joints.add(p.toImmutable());
                 }
                 if (Stash.holds(st)) {
@@ -218,16 +222,24 @@ public final class Room {
             if (st.getBlock() instanceof HotelLamp) {
                 lamps.add(p);
             }
-            if (st.getBlock() instanceof Connects) {
+            if (joins(st)) {
                 joints.add(p);
             }
         }
         for (BlockPos p : joints) {
-            BlockState st = world.getBlockState(p);
-            if (st.getBlock() instanceof Connects c) {
-                world.setBlockState(p, c.connected(st, world, p), Works.FLAGS);
-            }
+            world.setBlockState(p, joined(world, p), Works.FLAGS);
         }
+    }
+
+    /** Whether how a block looks hangs on what stands beside it: the house's own that run along a wall, and the game's fences, panes and stairs. */
+    static boolean joins(BlockState st) {
+        return st.getBlock() instanceof Connects || st.getBlock() instanceof FenceBlock || st.getBlock() instanceof PaneBlock || st.getBlock() instanceof WallBlock || st.getBlock() instanceof StairsBlock;
+    }
+
+    /** The block that stands here, as it is beside its neighbours (nothing that is laid in the hotel tells them of itself). */
+    static BlockState joined(ServerWorld world, BlockPos p) {
+        BlockState st = world.getBlockState(p);
+        return st.getBlock() instanceof Connects c ? c.connected(st, world, p) : joins(st) ? Block.postProcessState(st, world, p) : st;
     }
 
     /** Has the builders put the room up; with {@code now}, at once. */
@@ -264,12 +276,9 @@ public final class Room {
 
     private void finish() {
         for (BlockPos p : this.joints) {
-            BlockState st = this.world().getBlockState(p);
-            if (st.getBlock() instanceof Connects c) {
-                BlockState to = c.connected(st, this.world(), p);
-                if (to != st) {
-                    this.world().setBlockState(p, to, Works.FLAGS);
-                }
+            BlockState to = joined(this.world(), p);
+            if (to != this.world().getBlockState(p)) {
+                this.world().setBlockState(p, to, Works.FLAGS);
             }
         }
         this.joints.clear();

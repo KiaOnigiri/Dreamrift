@@ -73,7 +73,7 @@ public final class HotelBlocks {
         }
     }
     public static final Block RAIN_PANE = held("hotel_rain_pane", new Fittings.RainPane(FabricBlockSettings.create().strength(0.3F).sounds(BlockSoundGroup.GLASS).nonOpaque()));
-    public static final Block MANTEL = held("hotel_mantel", new Furniture.Trim(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(1.8F, 5.0F).sounds(BlockSoundGroup.CALCITE).nonOpaque(), 8.0, 14.0, 7.0));
+    public static final Block MANTEL = held("hotel_mantel", new Furniture.Trim(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(1.8F, 5.0F).sounds(BlockSoundGroup.CALCITE).nonOpaque(), 8.0, 10.0, 7.0, 10.0, 12.0, 9.0, 12.0, 14.0, 11.0, 14.0, 16.0, 13.0));
 
     // ---- light
     public static final Block SCONCE = held("hotel_sconce", new Fittings.Sconce(brass().luminance(s -> s.get(HotelLamp.LIT) ? 12 : 0), 5.0, 3.0, 9.0, 11.0, 14.0, 16.0));
@@ -131,6 +131,11 @@ public final class HotelBlocks {
     // ---- what only the hotel has
     public static final Block PHONE = add("hotel_phone", new Furniture(still().sounds(BlockSoundGroup.METAL), 3.0, 0.0, 4.0, 13.0, 8.0, 12.0));
     public static final Block DOLLHOUSE = add("hotel_dollhouse", new Fittings.Shown(still().sounds(BlockSoundGroup.WOOD).luminance(s -> 9), 0.0, 0.0, 0.0, 16.0, 2.0, 16.0));
+    static {
+        for (DyeColor c : DyeColor.values()) {
+            add("hotel_laid_" + c.asString(), new Fittings.Laid(c, still().mapColor(c.getMapColor()).sounds(BlockSoundGroup.WOOL)));
+        }
+    }
     public static final Block VOID_FLOOR = add("hotel_void_floor", new Fittings.VoidFloor(still().sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 7)));
     public static final Block LIFT_DOOR = add("hotel_lift_door", new Fittings.LiftDoor(still().sounds(BlockSoundGroup.METAL)));
     public static final Block LIFT_PANEL = add("hotel_lift_panel", new Furniture.Hung(still().sounds(BlockSoundGroup.METAL).luminance(s -> 5), 3.0, 0.0, 15.0, 13.0, 16.0, 16.0));

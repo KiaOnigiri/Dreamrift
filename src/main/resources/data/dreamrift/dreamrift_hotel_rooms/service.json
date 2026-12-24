@@ -20,45 +20,46 @@
  ],
  "palette": {
   "#": "{floor}",
-  ".": "dreamrift:hotel_panel_{wood}",
-  "o": "dreamrift:hotel_portiere[facing=north,half=lower,color=red]",
-  "x": "dreamrift:hotel_runner_red",
-  "a": "dreamrift:hotel_wallpaper_{paper}",
-  "b": "dreamrift:hotel_portiere[facing=north,half=upper,color=red]",
-  "c": "dreamrift:hotel_sconce[facing=east,lit=true]",
-  "d": "dreamrift:hotel_sconce[facing=west,lit=true]",
-  "e": "{ceiling}"
+  ".": "dreamrift:hotel_laid_red",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_portiere[facing=north,half=lower,color=red]",
+  "a": "dreamrift:hotel_runner_red",
+  "b": "dreamrift:hotel_wallpaper_{paper}",
+  "c": "dreamrift:hotel_portiere[facing=north,half=upper,color=red]",
+  "d": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "e": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "f": "{ceiling}"
  },
  "layers": [
   [
-   "#####",
+   "##.##",
    "#####",
    "#####",
    "#####"
   ],
   [
-   "..o..",
-   ". x .",
-   ". x .",
-   ". x ."
+   "ooxoo",
+   "o a o",
+   "o a o",
+   "o a o"
   ],
   [
-   "aabaa",
-   "ac da",
-   "a   a",
-   "a   a"
+   "bbcbb",
+   "bd eb",
+   "b   b",
+   "b   b"
   ],
   [
-   "aaaaa",
-   "a   a",
-   "a   a",
-   "a   a"
+   "bbbbb",
+   "b   b",
+   "b   b",
+   "b   b"
   ],
   [
-   "eeeee",
-   "eeeee",
-   "eeeee",
-   "eeeee"
+   "fffff",
+   "fffff",
+   "fffff",
+   "fffff"
   ]
  ]
 }

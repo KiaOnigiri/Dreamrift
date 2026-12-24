@@ -521,7 +521,7 @@ def border(d, r, along):
         return tone(BRASS, 6.5 if along % 4 < 2 else 5.5)
     if d == 2:
         return tone(r, 2.8)
-    return tone(BRASS, 4.6 if along % 2 else 3.8) if False else tone(r, 6.0)
+    return tone(r, 6.0)
 
 def runner_edge(r):
     img = runner_field(r)
@@ -613,14 +613,27 @@ def void_floor():
         put(img, x, y, (c[0], c[1], c[2], 255))
     return img
 
+def vein(x, y, seed):
+    """Where the veins run through marble, aslant and on into the next block: 0 beside them, up to 1 in the middle of the thick one."""
+    thick = (x + y) / 16 + (nz(x, y, seed, 4, 4) - 0.5) * 0.7
+    thin = (2 * x - y) / 16 + (nz(x, y, seed + 1, 4, 4) - 0.5) * 0.9
+    at = lambda t, wide: max(0.0, 1.0 - abs(t % 1.0 - 0.5) * 11.0 / wide)
+    return max(at(thick, 1.3), 0.55 * at(thin, 1.0) * (nz(x, y, seed + 2, 5, 5) > 0.45))
 def mantel():
-    """Marble mouldings, one under another: the shelf, a hollow, a bead."""
+    """Marble mouldings, two rows each, one under another: the edge of the shelf, a hollow in its shade, a row of teeth, a bead."""
     img = new()
     for y in range(16):
         for x in range(16):
-            base = (9.5, 7.0, 4.5, 6.5, 7.5, 5.0)[y] if y < 6 else 8.0
-            k = nz(x + y * 0.6, y, 93, 5, 5)
-            put(img, x, y, tone(MARBLE, base - (1.4 if abs(k - 0.5) < 0.05 else 0.0)))
+            tooth = x % 4 in (1, 2)
+            base = (9.6, 8.0, 5.0, 6.6, 8.4 if tooth else 4.6, 7.4 if tooth else 4.0, 7.8, 5.6)[y] if y < 8 else 7.6
+            put(img, x, y, tone(MARBLE, base - 0.9 * vein(x, y, 93)))
+    return img
+def mantel_top():
+    """The marble of the shelf, as one sees it from above and from below."""
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(MARBLE, 8.0 + (nz(x, y, 94, 4, 4) - 0.5) * 1.2 - 1.8 * vein(x, y, 95)))
     return img
 
 def counter_corner(r, seed, outer):
@@ -645,7 +658,7 @@ def carpets():
     for c in DYES:
         r = DYE[c]
         block(runner_field(r), f'runner_{c}'); block(runner_edge(r), f'runner_{c}_edge'); block(runner_in(r), f'runner_{c}_in')
-    block(rain_pane(), 'rain_pane'); [block(rain_pane_night(k), f'rain_pane_night_{k}') for k in range(4)]; block(pane_top(), 'rain_pane_top'); block(void_floor(), 'void_floor'); block(mantel(), 'mantel')
+    block(rain_pane(), 'rain_pane'); [block(rain_pane_night(k), f'rain_pane_night_{k}') for k in range(4)]; block(pane_top(), 'rain_pane_top'); block(void_floor(), 'void_floor'); block(mantel(), 'mantel'); block(mantel_top(), 'mantel_top')
     for n, r in WOOD.items():
         sd = {'mahogany': 3, 'walnut': 14, 'cream': 25, 'navy': 36}[n]
         block(counter_corner(r, sd + 7, True), 'counter_top_outer_' + n); block(counter_corner(r, sd + 7, False), 'counter_top_inner_' + n)

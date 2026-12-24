@@ -373,16 +373,15 @@ public class Furniture extends Block {
 
     /** A strip along the foot or the head of a wall. It lies against its back and turns corners by itself, as stairs do. */
     public static class Trim extends Furniture implements Connects {
-        private final double low, high, deep;
+        private final double[] steps;
         private final Map<Direction, VoxelShape> straight, outer;
 
-        public Trim(Settings settings, double low, double high, double deep) {
-            super(settings, 0.0, low, 16.0 - deep, 16.0, high, 16.0);
-            this.low = low;
-            this.high = high;
-            this.deep = deep;
+        /** Its profile by steps of three numbers each: from what height, to what height, how far out of the wall. */
+        public Trim(Settings settings, double... steps) {
+            super(settings, boxes(steps, false));
+            this.steps = steps;
             this.straight = this.shapes;
-            this.outer = Shapes.of(0.0, low, 16.0 - deep, deep, high, 16.0);
+            this.outer = Shapes.of(boxes(steps, true));
             this.setDefaultState(this.getDefaultState().with(SHAPE, StairShape.STRAIGHT));
         }
 
@@ -404,8 +403,17 @@ public class Furniture extends Block {
             };
         }
 
+        private static double[] boxes(double[] steps, boolean corner) {
+            double[] out = new double[steps.length * 2];
+            for (int i = 0; i < steps.length / 3; i++) {
+                double low = steps[i * 3], high = steps[i * 3 + 1], deep = steps[i * 3 + 2];
+                System.arraycopy(new double[]{0.0, low, 16.0 - deep, corner ? deep : 16.0, high, 16.0}, 0, out, i * 6, 6);
+            }
+            return out;
+        }
+
         private boolean kin(BlockState st) {
-            return st.getBlock() instanceof Trim t && t.low == this.low && t.high == this.high;
+            return st.getBlock() instanceof Trim t && java.util.Arrays.equals(t.steps, this.steps);
         }
 
         private boolean turns(BlockState state, BlockView world, BlockPos pos, Direction dir) {

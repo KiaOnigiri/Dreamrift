@@ -1,6 +1,6 @@
 """What the hotel is made of: its colours, and how its woods, cloths, brass and paper are laid on a picture of 16 by 16. Used by hotel_tex.py and the
 others that draw for the hotel. Light falls from the upper left; steps of tone are even (tone.py); nothing is noise."""
-import math
+import json, math
 from PIL import Image
 from px import rgb, save, sprite
 from tone import tones, blend, step, at, lab, unlab, draw, Part, ball, rod, sheet, facets, fade, puff, glow, level, both, grain, M
@@ -119,8 +119,9 @@ class Piece:
     def __init__(s, name, size=64, seed=1, cutout=False):
         s.name, s.size, s.seed, s.cutout = name, size, seed, cutout
         s.img = new(size, size)
-        s.els, s.shelves, s.known, s.k = [], [], {}, 0
+        s.els, s.shelves, s.known, s.out = [], [], {}, []
         s.shift = (0, 0, 0)
+        s.backs = True                                                    # whether its side to the south, where it was left out, is the back of a thing that hangs on a wall
 
     def place(s, w, h):
         """Finds room for w by h pixels: on the lowest shelf it fits, or on a new one."""
@@ -156,24 +157,27 @@ class Piece:
         return [r(x), r(y), r(x + w), r(y + h)]
 
     def box(s, a, b, mat, skip=(), over=None, turn=None, only=None, shade=True, seed=None, mats=None):
-        """a, b: corners. skip: faces nobody sees. over: side -> a painter that goes over the face. turn: (origin, axis, angle)."""
+        """a, b: corners. skip: faces nobody sees (sealed() puts back what is seen of them after all). over: side -> a painter that goes over the face.
+        turn: (origin, axis, angle). only: nothing but these faces, for what is as thin as a picture."""
         over, mats = over or {}, mats or {}
         a = [a[i] + s.shift[i] for i in range(3)]; b = [b[i] + s.shift[i] for i in range(3)]
         dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
         sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
-        faces = {}
+        faces, left = {}, []
         for side in (only or ('north', 'south', 'east', 'west', 'up', 'down')):
             w, h = sizes[side]
-            if side in skip or w <= 0 or h <= 0:
+            if w <= 0 or h <= 0:
                 continue
-            m = mats.get(side, mat)
-            f = {'texture': '#t', 'uv': s.face(w, h, side, m, over.get(side), s.seed if seed is None else seed)}
+            what = (w, h, side, mats.get(side, mat), over.get(side), s.seed if seed is None else seed)
+            if side in skip:
+                left.append(what)
+                continue
+            f = {'texture': '#t', 'uv': s.face(*what)}
             if side == 'down' and a[1] == 0:
                 f['cullface'] = 'down'
-            if side == 'up' and b[1] == 16 and False:
-                f['cullface'] = 'up'
             faces[side] = f
         el = {'from': [round(v, 4) for v in a], 'to': [round(v, 4) for v in b], 'faces': faces}
+        s.out += [(len(s.els), q) for q in left]
         if turn:
             o = [turn[0][i] + s.shift[i] for i in range(3)]
             el['rotation'] = {'origin': o, 'axis': turn[1], 'angle': turn[2]}
@@ -205,6 +209,121 @@ class Piece:
     def at(s, x, y, z):
         s.shift = (x, y, z)
         return s
+
+    def sealed(s):
+        """Goes over the finished piece: a face that was left out but can be looked at is drawn, and of two faces in one plane one is put a hair before the other."""
+        shape = [(el['from'], el['to'], sorted(el['faces']), el.get('rotation')) for el in s.els]
+        out = [(k, q[2]) for k, q in s.out]
+        key = json.dumps([shape, out])
+        if key not in _SEALED:
+            open_ = _open_faces(s.els, [(s.els[k], side) for k, side in out], s.backs)
+            for i in open_:
+                s.els[out[i][0]]['faces'][out[i][1]] = None               # (they are there when it is looked for what lies in one plane)
+            _SEALED[key] = (open_, _one_over_another(s.els))
+        open_, moved = _SEALED[key]
+        for i in open_:
+            k, q = s.out[i]
+            s.els[k]['faces'][q[2]] = {'texture': '#t', 'uv': s.face(*q)}
+            if q[2] == 'south' and s.els[k]['to'][2] == 16:
+                s.els[k]['faces'][q[2]]['cullface'] = 'south'
+        for i, end, axis, v in moved:
+            s.els[i][end][axis] = v
+        return s
+
+
+# ---- what is seen of a piece
+_SEALED = {}
+_ENDS = {'west': (0, 'from'), 'east': (0, 'to'), 'down': (1, 'from'), 'up': (1, 'to'), 'north': (2, 'from'), 'south': (2, 'to')}
+_WAYS = [(x, y, z) for x in range(-2, 3) for y in range(-2, 3) for z in range(-2, 3) if max(abs(x), abs(y), abs(z)) == 2]
+
+def _turned(el, q, back=False):
+    """A point of a turned box as it stands in the block; back: the other way."""
+    r = el.get('rotation')
+    if not r:
+        return q
+    a, (i, j) = math.radians(-r['angle'] if back else r['angle']), {'x': (1, 2), 'y': (2, 0), 'z': (0, 1)}[r['axis']]
+    q, o = list(q), r['origin']
+    u, v = q[i] - o[i], q[j] - o[j]
+    q[i], q[j] = o[i] + u * math.cos(a) - v * math.sin(a), o[j] + u * math.sin(a) + v * math.cos(a)
+    return q
+
+def _solid(el):
+    return all(el['to'][k] - el['from'][k] > 0.05 for k in range(3))
+
+def _in_way(el, q, d):
+    """Whether a line from q along d goes through a box."""
+    a, b = _turned(el, q, True), _turned(el, [q[k] + d[k] for k in range(3)], True)
+    lo, hi = 0.0, 1e9
+    for k in range(3):
+        v = b[k] - a[k]
+        if abs(v) < 1e-9:
+            if not el['from'][k] <= a[k] <= el['to'][k]:
+                return False
+            continue
+        t = sorted(((el['from'][k] - a[k]) / v, (el['to'][k] - a[k]) / v))
+        lo, hi = max(lo, t[0]), min(hi, t[1])
+    return lo <= hi
+
+def _open_faces(els, out, backs=True):
+    """Which of the faces left out somebody can look at. Nobody looks through the wall a thing hangs on or through its other half in the next block; but its back is seen
+    when it lies on the ground or is held, and so is what it has underneath."""
+    solid = [el for el in els if _solid(el)]
+    flush = lambda el, side: not el.get('rotation') and el[_ENDS[side][1]][_ENDS[side][0]] == (16 if _ENDS[side][1] == 'to' else 0)
+    shut = {_ENDS[side] for el, side in out if flush(el, side)}
+    found = []
+    for n, (el, side) in enumerate(out):
+        if flush(el, side):
+            if side == 'south' and backs:
+                found.append(n)
+            continue
+        axis, end = _ENDS[side]
+        s = 1 if end == 'to' else -1
+        u, v = [k for k in range(3) if k != axis]
+        step = [max(2, round((el['to'][k] - el['from'][k]) * 2)) for k in (u, v)]
+        def seen(i, j):
+            q = [0, 0, 0]
+            q[axis] = el[end][axis] + 0.02 * s
+            q[u], q[v] = (el['from'][k] + (c + 0.5) * (el['to'][k] - el['from'][k]) / m for k, c, m in zip((u, v), (i, j), step))
+            for o in els:                                                 # a picture laid right over it
+                if o is not el and side in o['faces'] and o.get('rotation') == el.get('rotation') and abs(o[end][axis] - el[end][axis]) < 0.03 and all(o['from'][k] <= q[k] <= o['to'][k] for k in (u, v)):
+                    return False
+            to = list(q)
+            to[axis] += s
+            q, to = _turned(el, q), _turned(el, to)
+            near = [o for o in solid if o is not el]
+            if any(all(o['from'][k] <= c <= o['to'][k] for k, c in enumerate(_turned(o, q, True))) for o in near):
+                return False
+            for d in _WAYS:
+                if sum((to[k] - q[k]) * d[k] for k in range(3)) <= 0.3:
+                    continue
+                gone = False
+                for k, e in shut:
+                    if (d[k] > 0) == (e == 'to') and d[k]:
+                        t = ((16 if e == 'to' else 0) - q[k]) / d[k]
+                        gone = gone or t >= 0 and all(-16 < q[c] + d[c] * t < 32 for c in range(3) if c != k)
+                if not gone and not any(_in_way(o, q, d) for o in near):
+                    return True
+            return False
+        if any(seen(i, j) for i in range(step[0]) for j in range(step[1])):
+            found.append(n)
+    return found
+
+def _one_over_another(els):
+    """Faces that lie in one plane and over one another would flicker: the later one is put forward by the breadth of a hair."""
+    moved, at = [], [{side: el[_ENDS[side][1]][_ENDS[side][0]] for side in el['faces']} for el in els]
+    for j, b in enumerate(els):
+        for side in at[j]:
+            axis, end = _ENDS[side]
+            if side == 'down' and at[j][side] == 0:
+                continue
+            s, was = 1 if end == 'to' else -1, at[j][side]
+            over = [i for i in range(j) if side in at[i] and els[i].get('rotation') == b.get('rotation')
+                    and math.prod(max(0.0, min(els[i]['to'][k], b['to'][k]) - max(els[i]['from'][k], b['from'][k])) for k in range(3) if k != axis) > 0.02]
+            while any(abs(at[i][side] - at[j][side]) < 0.02 for i in over):
+                at[j][side] = round(at[j][side] + 0.03 * s, 4)
+            if at[j][side] != was:
+                moved.append((j, end, axis, at[j][side]))
+    return moved
 
 
 class Mat:

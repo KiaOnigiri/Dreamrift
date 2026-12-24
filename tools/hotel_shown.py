@@ -113,7 +113,7 @@ for _fam in ('skirting', 'cornice'):
     _els = [strip('south', a, b, d, v, 0, 16) for a, b, d, v in PROFILE[_fam]]
     for x in WOODS_:
         as_block(f'{_fam}_{x}', f'{_fam}_{x}_straight', _els, most=1.0, view=(20, 210, 0))
-as_block('mantel', 'mantel_straight', [strip('south', a, b, d, v, 0, 16) for a, b, d, v in PROFILE['mantel']], most=1.0, view=(20, 210, 0))
+as_block('mantel', 'mantel_straight', [strip('south', a, b, d, v, 0, 16, flat='#p') for a, b, d, v in PROFILE['mantel']], most=1.0, view=(20, 210, 0))
 for x in WOODS_:
     as_block(f'counter_{x}', f'counter_{x}_straight', counter('straight'), most=0.64)
 

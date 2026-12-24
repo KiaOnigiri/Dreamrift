@@ -93,6 +93,9 @@ final class HotelTest1 {
             check("the lobby has its Porter, its cat and its bell", !here(PorterEntity.class).isEmpty() && !here(com.windykindy49.dreamrift.hotel.entity.HotelCatEntity.class).isEmpty() && find(r, HotelBlocks.BELL) != null);
             check("behind the desk hang the keys, on it lies the book, and a fire burns", find(r, HotelBlocks.KEY_RACK) != null && find(r, HotelBlocks.GUEST_BOOK) != null && find(r, HotelBlocks.HEARTH) != null && find(r, HotelBlocks.PIANO) != null);
             check("the way on bears the number 1", r.exit != null && r.exit.number.equals("1"));
+            List<String> loose = HotelTests.apart(r);
+            loose.forEach(t -> Dreamrift.LOG.error("SELFTEST note: " + t));
+            check("the rails of its gallery run from post to post", loose.isEmpty());
             check("it rains behind the panes, and the tag in the corner is bare", word("hotel_sky") == HotelNet.RAIN && "".equals(anna.tag()));
             check("the book of dreams knows of the hotel now", Sonnik.knows(d(anna), "hotel_card") && Sonnik.knows(d(anna), "hotel_lobby"));
         });

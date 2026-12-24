@@ -28,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -170,6 +171,28 @@ public final class HotelTests {
         if (ticks > 1000) {
             check("a hotel with guests in it takes less than three milliseconds of a tick (" + when + ")", mean < 3.0);
         }
+    }
+
+    /** What stands in a room and does not join with its neighbours as it should: a fence without its rails, a stair without its corner. */
+    static java.util.List<String> apart(Room r) {
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.iterate(r.at, r.at.add(r.plan.sx - 1, r.plan.sy - 1, r.plan.sz - 1))) {
+            net.minecraft.block.BlockState st = r.world().getBlockState(p), to = Room.joined(r.world(), p);
+            for (Direction d : Direction.Type.HORIZONTAL) {
+                // (what is put up behind a window later is no business of its panes)
+                net.minecraft.state.property.BooleanProperty side = net.minecraft.block.ConnectingBlock.FACING_PROPERTIES.get(d);
+                if (st.contains(side) && !BlockBox.create(r.at, r.at.add(r.plan.sx - 1, r.plan.sy - 1, r.plan.sz - 1)).contains(p.offset(d))) {
+                    to = to.with(side, st.get(side));
+                }
+            }
+            if (st.getBlock() instanceof com.windykindy49.dreamrift.hotel.block.Fittings.Laid && r.world().isAir(p.up())) {
+                bad.add("the floor that carries a carpet on under furniture has none on it at " + p.subtract(r.at).toShortString());
+            }
+            if (Room.joins(st) && to != st) {
+                bad.add(st.getBlock().getTranslationKey() + " does not join with what stands beside it at " + p.subtract(r.at).toShortString());
+            }
+        }
+        return bad;
     }
 
     // ------------------------------------------------------------------------------------------------ beds and pockets

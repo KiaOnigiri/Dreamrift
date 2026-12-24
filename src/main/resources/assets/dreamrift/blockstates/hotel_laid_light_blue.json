@@ -1,0 +1,308 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_middle_light_blue"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_laid"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_open_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_joined_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_out_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_along_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_down_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "nw": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_in_light_blue"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "true",
+        "nw": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_joined_light_blue"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_open_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_joined_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_out_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_along_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_down_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "true",
+        "ne": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_in_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "true",
+        "ne": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_joined_light_blue",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_open_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_joined_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_out_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_along_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_down_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "se": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_in_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "true",
+        "se": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_joined_light_blue",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_open_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_side_joined_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_out_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_along_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_down_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "true",
+        "sw": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_in_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "true",
+        "sw": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_laid_corner_joined_light_blue",
+        "y": 270,
+        "uvlock": true
+      }
+    }
+  ]
+}

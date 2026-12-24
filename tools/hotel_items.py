@@ -90,7 +90,6 @@ def card():
     img.putpixel((2, 6), tone(BRASS, 5)); img.putpixel((10, 6), tone(BRASS, 5)); img.putpixel((2, 11), tone(BRASS, 4)); img.putpixel((10, 11), tone(BRASS, 4))
     dots(img, WINE, [(6, 7, 5), (5, 8, 5), (6, 8, 6), (7, 8, 4), (4, 9, 5), (5, 9, 6), (6, 9, 5), (7, 9, 4), (8, 9, 3)])
     dots(img, WINE, [(4, 10, 3), (5, 10, 3), (6, 10, 3), (7, 10, 2), (8, 10, 2)])
-    dots(img, BRASS, [(10, 4, 0)]) if False else None
     return img
 
 def guest_card(r, sign, step):
@@ -115,7 +114,7 @@ def guest_card(r, sign, step):
                     img.putpixel((3 + i, 5 + j), sign[0] if sign else dark)
         img.putpixel((5, 6), sign[1] if sign else tone(r, 3.5)); img.putpixel((5, 7), sign[1] if sign else tone(r, 3.0))
         for k in range(step):                                                 # as many studs as the card has steps
-            img.putpixel((12 - k * 2, 10), light); img.putpixel((12 - k * 2, 11), dark) if False else None
+            img.putpixel((12 - k * 2, 10), light)
         for x in range(8, 13):
             img.putpixel((x, 7), sign[0] if sign and x % 2 else dark) if x in (11, 12) else None
         return img
@@ -151,7 +150,7 @@ def booklet():
         img.putpixel((x, 3), tone(BRASS, 6.5)); img.putpixel((x, 11), tone(BRASS, 4.5))
     for y in range(4, 11):
         img.putpixel((5, y), tone(BRASS, 6)); img.putpixel((11, y), tone(BRASS, 4.5))
-    dots(img, BRASS, [(8, 5, 8), (7, 6, 8), (8, 6, 7), (9, 6, 5), (7, 7, 7), (8, 7, 6), (9, 7, 5), (6, 8, 6), (7, 8, 6), (8, 8, 5), (9, 8, 4), (10, 8, 4) if False else (9, 8, 4)])
+    dots(img, BRASS, [(8, 5, 8), (7, 6, 8), (8, 6, 7), (9, 6, 5), (7, 7, 7), (8, 7, 6), (9, 7, 5), (6, 8, 6), (7, 8, 6), (8, 8, 5), (9, 8, 4), (9, 8, 4)])
     dots(img, PAPER, [(7, 10, 8), (8, 10, 8), (9, 10, 7)])
     return img
 
@@ -288,7 +287,7 @@ def slippers():
 ..####....####..
 ................
 ''')
-    dots(img, BRASS, [(3, 4, 8), (3, 5, 6), (11, 4, 8), (11, 5, 6), (2, 5, 7) if False else (4, 5, 5), (12, 5, 5)])
+    dots(img, BRASS, [(3, 4, 8), (3, 5, 6), (11, 4, 8), (11, 5, 6), (4, 5, 5), (12, 5, 5)])
     return img
 
 @it
@@ -312,7 +311,7 @@ def tea():
 ................
 ''')
     dots(img, BRASS, [(3, 7, 7), (4, 7, 7), (5, 7, 6), (6, 7, 6), (7, 7, 5), (8, 7, 5), (9, 7, 4)])          # a gilt line round the cup
-    dots(img, WINE, [(5, 9, 6), (6, 9, 6), (6, 8, 7), (5, 8, 5) if False else (7, 9, 4), (6, 10, 4)])
+    dots(img, WINE, [(5, 9, 6), (6, 9, 6), (6, 8, 7), (7, 9, 4), (6, 10, 4)])
     dots(img, BRASS, [(1, 13, 7), (13, 13, 4)])
     for x, y, a in ((5, 3, 150), (6, 2, 130), (5, 1, 90), (8, 3, 140), (9, 2, 120), (8, 1, 80), (8, 0, 40), (5, 0, 40)):          # it is hot
         img.putpixel((x, y), (244, 240, 236, a))
@@ -420,7 +419,7 @@ def lighter():
 ....#######.....
 ''')
     dots(img, EMBER, [(6, 5, 10), (6, 4, 10), (5, 5, 9), (6, 6, 6)])
-    dots(img, BRASS, [(7, 11, 2), (6, 12, 2), (7, 12, 8), (8, 12, 2), (6, 13, 2), (7, 13, 5), (8, 13, 2), (5, 14, 2), (6, 14, 2), (7, 14, 2), (8, 14, 2), (9, 14, 2)] if False else [(6, 12, 2.5), (7, 11, 2.5), (8, 12, 2.5), (7, 13, 2.5), (7, 12, 9)])
+    dots(img, BRASS, [(6, 12, 2.5), (7, 11, 2.5), (8, 12, 2.5), (7, 13, 2.5), (7, 12, 9)])
     return img
 
 @it
@@ -554,7 +553,7 @@ def digit():
 ..####..####....
 ................
 ''')
-    dots(img, BRASS, [(3, 13, 2), (11, 4, 2) if False else (8, 3, 9), (3, 3, 10)])
+    dots(img, BRASS, [(3, 13, 2), (8, 3, 9), (3, 3, 10)])
     return img
 
 def door_icon(wood):

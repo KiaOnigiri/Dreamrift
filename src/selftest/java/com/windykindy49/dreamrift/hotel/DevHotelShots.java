@@ -560,29 +560,44 @@ public final class DevHotelShots {
             }
             deeds();
         });
-        seen("m_end", 10, () -> onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null)));
+        seen("m_end", 10, Seen::shut);
     }
 
     private static void say(boolean over, String what, Object... holes) {
         viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel." + what, holes), over);
     }
 
-    private static void onClient(Runnable what) {
-        net.minecraft.client.MinecraftClient.getInstance().execute(what);
-    }
-
     private static void clear() {
-        onClient(() -> net.minecraft.client.MinecraftClient.getInstance().inGameHud.getChatHud().clear(false));
+        Seen.clear();
     }
 
-    /** The screen of deeds, open at the tab of the hotel. */
     private static void deeds() {
-        onClient(() -> {
-            net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
-            net.minecraft.client.network.ClientAdvancementManager all = c.getNetworkHandler().getAdvancementHandler();
-            c.setScreen(new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(all));
-            all.selectTab(all.getManager().get(Dreamrift.id("deeds/hotel/root")), true);
-        });
+        Seen.deeds();
+    }
+
+    /** What only a game with a window has: apart, for the server of the tests reads this class too. */
+    private static final class Seen {
+        static void onClient(Runnable what) {
+            net.minecraft.client.MinecraftClient.getInstance().execute(what);
+        }
+
+        static void clear() {
+            onClient(() -> net.minecraft.client.MinecraftClient.getInstance().inGameHud.getChatHud().clear(false));
+        }
+
+        static void shut() {
+            onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null));
+        }
+
+        /** The screen of deeds, open at the tab of the hotel. */
+        static void deeds() {
+            onClient(() -> {
+                net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
+                net.minecraft.client.network.ClientAdvancementManager all = c.getNetworkHandler().getAdvancementHandler();
+                c.setScreen(new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(all));
+                all.selectTab(all.getManager().get(Dreamrift.id("deeds/hotel/root")), true);
+            });
+        }
     }
 
     private static void eyes() {
@@ -895,6 +910,66 @@ public final class DevHotelShots {
                 look(w, new Vec3d(0.5, Y + 2.0, -21.9), new Vec3d(0.5, Y + 2.0, -17.0));
             });
         }
+        // every piece of furniture from its four sides, by daylight
+        for (String n : new String[]{"nightstand", "nightstand!open", "dresser", "dresser!open", "wardrobe", "wardrobe!open", "table", "tea_set", "suitcase_small", "suitcase_small!open", "suitcase_medium", "suitcase_medium!open",
+            "suitcase_large", "suitcase_large!open", "armchair", "armchair!plaid", "banquette", "bed", "bath", "piano", "basin", "umbrella_stand", "plant", "coat_rack", "counter_mahogany", "bell", "guest_book", "booklets", "vending", "radio",
+            "phone", "hearth", "table_lamp", "chandelier", "dollhouse", "mantel", "portiere", "curtain"}) {
+            turned(n);
+        }
+        for (int side = 0; side < 3; side++) {
+            int k = side;
+            add("t_wall_" + side, 30, () -> {
+                ServerWorld w = daylight();
+                String[] hung = {"sconce", "door_lamp", "mirror", "picture", "plate", "key_rack", "radiator", "clock"};
+                for (int i = 0; i < 16; i++) {
+                    for (int y = 0; y < 3; y++) {
+                        set(w, i, Y + y, 1, Blocks.LIGHT_GRAY_CONCRETE.getDefaultState());
+                    }
+                }
+                for (int i = 0; i < hung.length; i++) {
+                    set(w, i * 2, Y + 1, 0, b(hung[i]).getDefaultState());
+                }
+                look(w, k == 0 ? new Vec3d(8.0, Y + 1.6, -5.4) : new Vec3d(k == 1 ? -1.5 : 17.0, Y + 2.6, -2.6), new Vec3d(k == 0 ? 8.0 : k == 1 ? 5.0 : 11.0, Y + 1.5, 0.6));
+            });
+        }
+    }
+
+    private static ServerWorld daylight() {
+        ServerWorld w = viewer.getServer().getOverworld();
+        viewer.changeGameMode(GameMode.SPECTATOR);
+        w.setTimeOfDay(5000L);
+        clear(w);
+        for (BlockPos p : BlockPos.iterate(-6, Y, -8, 18, Y + 4, 8)) {
+            w.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        return w;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void turned(String name) {
+        add("t_" + name.replace('!', '_'), 30, () -> {
+            ServerWorld w = daylight();
+            String id = name.split("!")[0];
+            boolean wide = id.equals("bed") || id.equals("bath") || id.equals("piano");
+            int step = wide ? 4 : 2, n = 0;
+            for (Direction d : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+                BlockState st = b(id).getDefaultState();
+                for (net.minecraft.state.property.Property q : st.getProperties()) {
+                    if (q.getName().equals("facing")) {
+                        st = (BlockState)st.with(q, d);
+                    } else if (name.endsWith("!" + q.getName())) {
+                        st = (BlockState)st.with(q, true);
+                    }
+                }
+                BlockPos p = new BlockPos(n++ * step, id.equals("chandelier") ? Y + 1 : Y, 0);
+                set(w, p.getX(), p.getY(), p.getZ(), st);
+                if (w.getBlockState(p).isOf(st.getBlock())) {
+                    st.getBlock().onPlaced(w, p, st, viewer, ItemStack.EMPTY);
+                }
+            }
+            double mid = step * 1.5 + 0.5;
+            look(w, wide ? new Vec3d(mid, Y + 4.4, -5.6) : new Vec3d(mid, Y + 2.7, -3.1), new Vec3d(mid, Y + 0.5, 0.5));
+        });
     }
 
     static Block b(String name) {
