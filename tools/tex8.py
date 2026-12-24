@@ -942,13 +942,20 @@ kkk.kkk
                 for i in range(fw):
                     s.put(part, face, col(i), y, TOOTH[max(2, row[(4, 3, 4, 3, 4, 3)[i]] - (i + 1) // 2)])
     s.put('cheeks', 'front', 2, 0, rgb('0a0612'))                                        # the nose goes on down
-    s.rect('cheeks', 'bottom', 0, 0, 5, 6, GUM, push=-0.05)
-    for z in range(5):
-        for x in range(5):
-            s.put('jaw', 'top', x, z, TOOTH[11 - z // 2] if (x in (0, 4) or z == 4) and (x + z) % 2 == 0 else s.shade(GUM, 0.15 + z * 0.06, x, z))
+    # the mouth from within: the same teeth, in the same places and of the same lightness as they are seen from before and from the sides, and between them nothing at all
+    for part, face, row, deep in (('cheeks', 'bottom', TEETH[1], 6), ('jaw', 'top', TEETH[2], 5)):
+        for z in range(deep):
+            for x in range(5):
+                i = deep - 1 - z; edge = [row[x]] if i == 0 else []
+                if x in (0, 4): edge.append(max(2, row[(4, 3, 4, 3, 4, 3)[i]] - (i + 1) // 2))
+                s.put(part, face, x, z, TOOTH[max(edge)] if edge else rgb('0a0612' if i == 1 else '020104'))
     s.box('neck', *W['neck'], old, plain, seed=9, light=-0.14, contrast=0.8, edges=0)
     for y in range(5):
         s.band('neck', y, 1, old, push=0.08 if y % 2 else -0.24)
+    for y in range(3):                                                                   # what of the neck is seen through the open mouth is as black as the rest of it
+        for x in range(4): s.put('neck', 'front', x, y, rgb('020104' if y < 2 else '0a0612'))
+        for face, col, fw in flanks(s, 'neck'):
+            for i in range(2 if y < 2 else 1): s.put('neck', face, col(i), y, rgb('0a0612'))
     # the crown: a circlet of old gold, and in it five candles that have burned down unevenly
     s.box('circlet', *W['circlet'], gold, plain, seed=11, light=0.0, edges=0.4)
     s.clear('circlet', 'top'); s.clear('circlet', 'bottom')
