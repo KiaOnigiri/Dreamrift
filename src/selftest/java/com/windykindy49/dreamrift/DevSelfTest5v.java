@@ -16,11 +16,14 @@ import com.windykindy49.dreamrift.item.PlaneTools;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -45,8 +48,24 @@ public final class DevSelfTest5v {
     private static String fileBefore;
     private static final List<Entity> MADE = new ArrayList<>();
     private static Difficulty difficultyBefore;
+    /** The constants of the mod itself that are numbers; and of every chapter beside the way, which are kept under its own name and counted by themselves. */
+    private static final int OWN = 188;
+    private static final Map<String, Integer> CHAPTERS = Map.of("waking", 22);
 
     private DevSelfTest5v() {
+    }
+
+    /** The chapter whose constant this is: chapters live in packages of their own. Null for what is of the mod itself. */
+    private static String chapterOf(Numbers.Entry e) throws ReflectiveOperationException {
+        Field constant = Numbers.Entry.class.getDeclaredField("field");
+        constant.setAccessible(true);
+        Field f = (Field)constant.get(e);
+        if (f == null) {
+            // the life and the blow of a creature: creature.<name>.life, and the creatures of a chapter bear its name before their own
+            return CHAPTERS.keySet().stream().filter(c -> e.key.startsWith("creature." + c + "_")).findFirst().orElse(null);
+        }
+        String in = f.getDeclaringClass().getPackageName().substring(Dreamrift.class.getPackageName().length()).replaceFirst("^\\.", "").split("\\.")[0];
+        return CHAPTERS.containsKey(in) ? in : null;
     }
 
     private static Path file(String name) {
@@ -76,11 +95,27 @@ public final class DevSelfTest5v {
                 fileBefore = Files.exists(file("dreamrift-numbers.json")) ? Files.readString(file("dreamrift-numbers.json")) : null;
                 // ---- named and bounded
                 Numbers.Entry spool = Numbers.get("tools.spool_bridge_longest"), asleep = Numbers.get("sleep.falling_asleep"), shadeLife = Numbers.get("creature.shade.life");
-                int creatures = (int)Numbers.all().stream().filter(e -> e.key.startsWith("creature.")).count();
-                Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of creatures " + creatures + ", changed before the sitting " + Numbers.changed());
-                check("188 constants of the mod are numbers a server may set, and the life and the blow of its creatures beside them", Numbers.all().size() - creatures == 188 && creatures >= 20
+                int own = 0, creatures = 0;
+                Map<String, Integer> beside = new TreeMap<>();
+                boolean named = true;
+                for (Numbers.Entry e : Numbers.all()) {
+                    String chapter = chapterOf(e), group = e.key.substring(0, e.key.indexOf('.'));
+                    boolean creature = group.equals("creature");
+                    // (what is a chapter's says so by its name, and nothing else does)
+                    named &= creature || (chapter == null ? !CHAPTERS.containsKey(group) : chapter.equals(group));
+                    if (chapter == null) {
+                        own += creature ? 0 : 1;
+                        creatures += creature ? 1 : 0;
+                    } else if (!creature) {
+                        beside.merge(chapter, 1, Integer::sum);
+                    }
+                }
+                Dreamrift.LOG.info("SELFTEST note: numbers: " + Numbers.all().size() + " in all, of the mod itself " + own + ", of its creatures " + creatures + ", of chapters beside the way " + beside
+                    + ", changed before the sitting " + Numbers.changed());
+                check(OWN + " constants of the mod itself are numbers a server may set, and the life and the blow of its creatures beside them", own == OWN && creatures >= 20
                     && shadeLife != null && shadeLife.made == 24.0 && Numbers.get("creature.shade.blow") != null && Numbers.get("creature.dream_eater.life") == null
                     && Numbers.get("eater.life") != null && Numbers.get("invasion.health") != null);
+                check("the numbers of a chapter beside the way are kept apart, under its own name: " + CHAPTERS, named && beside.equals(CHAPTERS));
                 check("each has what the mod was made with and bounds of its own: the spool's bridge 16, from 2 to 64; a time a hundredth to a hundred times", spool != null && spool.made == 16.0
                     && spool.least == 2.0 && spool.most == 64.0 && spool.whole && asleep != null && asleep.made == 60.0 && asleep.least == 1.0 && asleep.most == 6000.0);
                 boolean everyOneInBounds = true;
