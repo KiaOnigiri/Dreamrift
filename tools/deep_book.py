@@ -195,7 +195,7 @@ Every minute in the open water takes **8%** in the Twilight, **13%** on the Stre
 **Below 60%, numbers**: how many there are of a thing, and how worn it is.
 **Below 45%, colours**: the world turns grey and blue.
 **Below 30%, faces**.
-**Below 15%, you yourself**: no hearts, no hunger, in your hand only the outline of a thing.
+**Below 15%, you yourself**: no hearts, no hunger, in your hand only the outline of a thing, and in the pane of the bell somebody else.
 **With the last of it, the way**: up and down change places, and you wake.
 
 **Nothing happens to your things.** It only looks like that, and it passes with the water.''',
@@ -212,7 +212,7 @@ Every minute in the open water takes **8%** in the Twilight, **13%** on the Stre
 **Ниже 60% числа**: сколько в стопке и насколько вещь изношена.
 **Ниже 45% цвета**: мир сереет и синеет.
 **Ниже 30% лица**.
-**Ниже 15% ты сам**: ни сердец, ни голода, в руке только очертание вещи.
+**Ниже 15% ты сам**: ни сердец, ни голода, в руке только очертание вещи, а в стекле колокола кто-то чужой.
 **С последней каплей дорога**: верх и низ меняются местами, и ты просыпаешься.
 
 **С вещами ничего не происходит.** Это только так видится, и проходит вместе с водой.''')
@@ -222,6 +222,7 @@ tx('''## How it comes back
 - a look at a photograph in the open water: **10%**
 - near the whale that sings: **40%** in a minute ([[deep_whales]])
 - a whale shell blown nearby: **40%** ([[deep_gifts]])
+- the last note of the tune on the Street: **25%** ([[deep_street]])
 
 In a house of the Street the water takes nothing, but nothing comes back there either.
 
@@ -237,6 +238,7 @@ If the water takes the last of it, or you are killed there, all that was gathere
 - взгляд на снимок в открытой воде: **10%**
 - рядом с китом, который поёт: **40%** в минуту ([[deep_whales]])
 - раковина кита, в которую подули рядом: **40%** ([[deep_gifts]])
+- последняя нота той мелодии, что играют на Улице: **25%** ([[deep_street]])
 
 В доме на Улице вода ничего не берёт, но и вернуть там нечему.
 

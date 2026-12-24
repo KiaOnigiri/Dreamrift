@@ -453,9 +453,22 @@ public final class DevDeep2 {
             check("a passage set against the glass leads to the other one", () -> glass != null && Domes.lead(p, glass) == null);
             BlockPos mid = new BlockPos((dome.getX() + other.getX()) / 2, Math.round((dome.getY() + other.getY()) / 2.0F) + 1, (dome.getZ() + other.getZ()) / 2);
             check("one goes through it dry-shod, and memory comes back in it too", () -> {
-                p.setPosition(mid.getX() + 0.5, mid.getY() - 0.6, mid.getZ() + 0.5);
-                note("in the middle of it is " + deep.getBlockState(mid) + ", inside " + Domes.inside(p));
-                return deep.getBlockState(mid).isOf(Blocks.CAVE_AIR) && Domes.inside(p) && Memory.restores(p);
+                // all along it, on whatever step of it one stands
+                int steps = 0;
+                for (double t = 0.0; t <= 1.0; t += 0.02) {
+                    Vec3d at = Vec3d.of(dome).add(way.multiply(t));
+                    BlockPos floor = BlockPos.ofFloored(at.x + 0.5, Math.min(dome.getY(), other.getY()) - 1, at.z + 0.5);
+                    while (!deep.getBlockState(floor).isOf(Blocks.CAVE_AIR) && floor.getY() < Math.max(dome.getY(), other.getY()) + 4) {
+                        floor = floor.up();
+                    }
+                    p.setPosition(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+                    if (!deep.getBlockState(floor.up()).isOf(Blocks.CAVE_AIR) && !deep.getBlockState(floor.up()).isOf(DeepThings.DOME_HEART) || !Domes.inside(p) || !Memory.restores(p)) {
+                        note("at " + t + " of the way one stands in " + deep.getBlockState(floor) + " under " + deep.getBlockState(floor.up()) + ", inside " + Domes.inside(p));
+                        return false;
+                    }
+                    steps++;
+                }
+                return steps > 40 && deep.getBlockState(mid).isOf(Blocks.CAVE_AIR);
             });
             BlockPos before0 = p.getBlockPos();
             p.refreshPositionAndAngles(dome.getX() + 0.5, dome.getY(), dome.getZ() + 0.5, (float)(Math.toDegrees(Math.atan2(-way.x, way.z))), 0.0F);
