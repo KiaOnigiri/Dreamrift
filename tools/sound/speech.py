@@ -1,11 +1,11 @@
 """Voices that say something in no language. The throat is Piper, a small synthesizer of speech (pip install piper-tts), with two voices taught on readings that belong to
 everyone (LibriVox, public domain: en_US-norman-medium and en_US-kristin-medium, from huggingface.co/rhasspy/piper-voices). What they say is made up here, sound by sound;
-how old, how large, how near and how awake the speaker is, is made here as well. The folder with the two voices is named in VOICES."""
+how old, how large, how near and how awake the speaker is, is made here as well. The folder with the two voices is named in VOICES; it is tools/sound/voices if nothing else is said."""
 import json, os
 import numpy as np
 from .kit import *
 
-VOICES = os.environ.get('VOICES', 'voices')
+VOICES = os.environ.get('VOICES', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voices'))
 _V = {}
 
 def _voice(who):
