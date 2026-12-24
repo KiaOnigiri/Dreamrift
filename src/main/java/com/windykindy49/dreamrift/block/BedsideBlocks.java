@@ -34,7 +34,6 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
@@ -227,7 +226,7 @@ public final class BedsideBlocks {
                 mirrors.remove(0);
             }
             d.memory.put("mirrors", mirrors);
-            player.sendMessage(Text.translatable("message.dreamrift.mirror.hung", mirrors.size(), MOST).formatted(Formatting.LIGHT_PURPLE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.mirror.hung", mirrors.size(), MOST), true);
             Sonnik.learn(player, "watch_mirror");
         }
 
@@ -259,13 +258,13 @@ public final class BedsideBlocks {
             ServerPlayerEntity sp = (ServerPlayerEntity)player;
             int which = state.get(REFLECTS);
             if (which == 0 || !SleepManager.isDreaming(sp)) {
-                sp.sendMessage(Text.translatable("message.dreamrift.mirror.waking").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.mirror.waking"), true);
                 return ActionResult.SUCCESS;
             }
             Dreamer d = DreamerState.of(sp);
             NbtList mirrors = mirrors(d);
             if (which > mirrors.size()) {
-                sp.sendMessage(Text.translatable("message.dreamrift.mirror.gone").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.mirror.gone"), true);
                 return ActionResult.SUCCESS;
             }
             NbtCompound m = mirrors.getCompound(which - 1);
@@ -277,11 +276,11 @@ public final class BedsideBlocks {
             there.getChunk(at);
             BlockState real = there.getBlockState(at);
             if (!(real.getBlock() instanceof WatchMirror)) {
-                sp.sendMessage(Text.translatable("message.dreamrift.mirror.gone").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.mirror.gone"), true);
                 return ActionResult.SUCCESS;
             }
             if (Gaze.resting(sp) > 0) {
-                sp.sendMessage(Text.translatable("message.dreamrift.gaze.rest", (Gaze.resting(sp) + 19) / 20).formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.gaze.rest", (Gaze.resting(sp) + 19) / 20), true);
                 return ActionResult.SUCCESS;
             }
             Direction out = real.get(FACING);
@@ -333,7 +332,7 @@ public final class BedsideBlocks {
             ItemStack held = sp.getMainHandStack();
             Sonnik.learn(sp, "mail");
             if (!held.isOf(Items.WRITTEN_BOOK) || !held.hasNbt()) {
-                sp.sendMessage(Text.translatable("message.dreamrift.mail.how").formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.mail.how"), true);
                 return ActionResult.SUCCESS;
             }
             String to = held.getNbt().getString("title").trim();
@@ -346,14 +345,14 @@ public final class BedsideBlocks {
             }
             ItemStack letter = held.copyWithCount(1);
             if (id == null || !PlayerDreams.post(sp.getServer(), id, letter)) {
-                sp.sendMessage(Text.translatable("message.dreamrift.mail.unknown", to).formatted(Formatting.GRAY), true);
+                sp.sendMessage(Text.translatable("message.dreamrift.mail.unknown", to), true);
                 return ActionResult.SUCCESS;
             }
             held.decrement(1);
             com.windykindy49.dreamrift.core.Figures.remember(DreamerState.peek(sp.getServer(), id), sp, com.windykindy49.dreamrift.core.Figures.WROTE);
             world.playSound(null, pos, ModSounds.MAIL_DROP, SoundCategory.BLOCKS, 1.0F, 1.0F);
             ((ServerWorld)world).spawnParticles(ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 10, 0.2, 0.2, 0.2, 0.01);
-            sp.sendMessage(Text.translatable("message.dreamrift.mail.sent", to).formatted(Formatting.LIGHT_PURPLE), true);
+            sp.sendMessage(Text.translatable("message.dreamrift.mail.sent", to), true);
             return ActionResult.SUCCESS;
         }
     }

@@ -30,7 +30,6 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.BlockPos;
@@ -306,7 +305,7 @@ public final class DiaryEvents {
             DreamWorld.mote(plan, Vec3d.ofBottomCenter(s).add(0.0, 0.9 + plan.random.nextDouble() * 0.8, 0.0));
         }
         if (player != null && !e.line().isEmpty()) {
-            player.sendMessage(Text.translatable(e.line()).formatted(Formatting.GRAY, Formatting.ITALIC), false);
+            player.sendMessage(Text.translatable(e.line()), false);
         }
         return 0.9;
     }

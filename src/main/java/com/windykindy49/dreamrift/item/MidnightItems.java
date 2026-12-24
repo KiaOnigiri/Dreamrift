@@ -299,11 +299,11 @@ public final class MidnightItems {
             }
             Dreamer d = DreamerState.of((ServerPlayerEntity)user);
             if (!d.known.add("trophy." + this.of)) {
-                user.sendMessage(Text.translatable("message.dreamrift.trophy.already").formatted(Formatting.GRAY), true);
+                user.sendMessage(Text.translatable("message.dreamrift.trophy.already"), true);
                 return TypedActionResult.fail(stack);
             }
             stack.decrement(1);
-            user.sendMessage(Text.translatable("message.dreamrift.trophy.kept").formatted(Formatting.LIGHT_PURPLE), true);
+            user.sendMessage(Text.translatable("message.dreamrift.trophy.kept"), true);
             world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 0.6F);
             return TypedActionResult.success(stack);
         }

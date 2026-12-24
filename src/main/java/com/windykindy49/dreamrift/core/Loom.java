@@ -107,13 +107,13 @@ public final class Loom {
     /** A woven island is given to the dream: it is there from the next sleep on. Returns false if the dream holds no more, or this is not the place. */
     public static boolean weave(ServerPlayerEntity player) {
         if (!inOwnDream(player)) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.own_dream").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.loom.own_dream"), true);
             return false;
         }
         Dreamer d = DreamerState.of(player);
         NbtList isles = isles(d);
         if (isles.size() >= ISLES) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.isles_full", ISLES).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.loom.isles_full", ISLES), true);
             return false;
         }
         NbtCompound isle = new NbtCompound();
@@ -123,7 +123,7 @@ public final class Loom {
         d.bump("isles_woven", 1);
         player.getWorld().playSound(null, player.getBlockPos(), ModSounds.ISLE_WOVEN, SoundCategory.PLAYERS, 1.0F, 1.0F);
         ((ServerWorld)player.getWorld()).spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.6, 0.6, 0.6, 0.03);
-        player.sendMessage(Text.translatable("message.dreamrift.loom.isle_woven", isles.size(), ISLES).formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable("message.dreamrift.loom.isle_woven", isles.size(), ISLES), false);
         Sonnik.learn(player, "woven_island");
         return true;
     }
@@ -360,7 +360,7 @@ public final class Loom {
         d.memory.put(ISLES_KEY, isles);
         d.wovenAt.clear();
         if (unravelled > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.unravelled", unravelled).formatted(Formatting.GRAY), false);
+            player.sendMessage(Text.translatable("message.dreamrift.loom.unravelled", unravelled), false);
         }
         // the woven things about the bed
         NbtList home = new NbtList();
@@ -423,7 +423,7 @@ public final class Loom {
         d.loomAt = pos.toImmutable();
         d.wove = true;
         player.getWorld().playSound(null, pos, ModSounds.LOOM_SET, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        player.sendMessage(Text.translatable("message.dreamrift.loom.set").formatted(Formatting.LIGHT_PURPLE), false);
+        player.sendMessage(Text.translatable("message.dreamrift.loom.set"), false);
         Sonnik.learn(player, "loom");
     }
 
@@ -435,7 +435,7 @@ public final class Loom {
                 d.loomAt = null;
                 d.memory.remove(LOOM_KEY);
                 d.memory.remove(LOOM_ITEMS);
-                player.sendMessage(Text.translatable("message.dreamrift.loom.raised").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("message.dreamrift.loom.raised"), true);
             }
         }
     }
@@ -470,7 +470,7 @@ public final class Loom {
         }
         ServerPlayerEntity player = host(world, host);
         if (player != null) {
-            player.sendMessage(Text.translatable(key).formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable(key), true);
             player.playSound(ModSounds.SNARE_SNAPS, SoundCategory.PLAYERS, 0.6F, 1.3F);
             Sonnik.learn(player, "traps");
         }
@@ -584,7 +584,7 @@ public final class Loom {
         DreamerState.of(player).wove = true;
         Sonnik.learn(player, "guardians");
         if (guardians(world, player.getUuid(), pos).size() >= GUARDIANS) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.guardians_full", GUARDIANS).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.loom.guardians_full", GUARDIANS), true);
             return;
         }
         guardian(world, player.getUuid(), pos);
@@ -606,7 +606,7 @@ public final class Loom {
         ServerWorld world = (ServerWorld)guard.getWorld();
         ServerPlayerEntity player = guard.getOwner() == null ? null : host(world, guard.getOwner());
         if (player != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.guardian_seized").formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("message.dreamrift.loom.guardian_seized"), true);
             Sonnik.learn(player, "guardians");
         }
     }

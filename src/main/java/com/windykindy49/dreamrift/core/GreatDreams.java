@@ -11,7 +11,6 @@ import net.minecraft.entity.mob.ElderGuardianEntity;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -49,7 +48,7 @@ public final class GreatDreams {
             lying.setPickupDelay(10);
             plan.world.spawnEntity(lying);
         }
-        player.sendMessage(Text.translatable("message.dreamrift.great." + d.great).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
+        player.sendMessage(Text.translatable("message.dreamrift.great." + d.great), false);
         Sonnik.learn(player, "great");
     }
 

@@ -27,7 +27,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -153,7 +152,7 @@ public final class Bottles {
         bottle.carry(id, -1, text, player.getGameProfile().getName(), player.getUuid());
         world.playSound(null, on, ModSounds.BOTTLE_CAST, SoundCategory.PLAYERS, 0.8F, 1.0F);
         world.spawnParticles(ModParticles.DREAM_DUST, on.getX() + 0.5, on.getY() + 1.2, on.getZ() + 0.5, 10, 0.25, 0.1, 0.25, 0.02);
-        player.sendMessage(Text.translatable("message.dreamrift.bottle.cast").formatted(Formatting.AQUA), true);
+        player.sendMessage(Text.translatable("message.dreamrift.bottle.cast"), true);
         DreamerState.of(player).bump("bottles_sent", 1);
         Sonnik.learn(player, "bottles");
         // a server keeps its own house: what its players send down the streams is in its log
@@ -286,7 +285,7 @@ public final class Bottles {
             ItemStack back = new ItemStack(ModItems.LETTER_BOTTLE);
             back.getOrCreateNbt().putString(TEXT, bottle.text());
             give(player, back);
-            player.sendMessage(Text.translatable("message.dreamrift.bottle.own").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bottle.own"), true);
             bottle.discard();
             return;
         }
@@ -315,10 +314,10 @@ public final class Bottles {
                 // the one who read it remembers the one who wrote it, by the letter
                 Figures.remember(d, author, Figures.WROTE);
                 DreamerState.of(author).bump("letters_read", 1);
-                author.sendMessage(Text.translatable("message.dreamrift.bottle.was_read", player.getGameProfile().getName()).formatted(Formatting.AQUA), false);
+                author.sendMessage(Text.translatable("message.dreamrift.bottle.was_read", player.getGameProfile().getName()), false);
             }
         }
-        player.sendMessage(words.copy().formatted(Formatting.AQUA), false);
+        player.sendMessage(words, false);
         if (first) {
             give(player, new ItemStack(ModItems.DREAM, DREAMS_MIN + player.getRandom().nextInt(DREAMS_SPAN)));
             d.bump("bottles_read", 1);

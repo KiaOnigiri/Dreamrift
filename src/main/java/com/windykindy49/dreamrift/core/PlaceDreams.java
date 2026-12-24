@@ -272,7 +272,7 @@ public final class PlaceDreams {
             default -> {
             }
         }
-        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene" + n).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
+        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene" + n), false);
         world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0F, 0.6F + n * 0.15F);
     }
 
@@ -298,7 +298,7 @@ public final class PlaceDreams {
                     }
                 }
             } else if (t[0] == 20) {
-                player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene1").formatted(Formatting.DARK_RED, Formatting.ITALIC), false);
+                player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene1").formatted(Formatting.RED), false);
             }
             Nightmares.Session s = Nightmares.of(player.getUuid());
             boolean ready = heavy ? s != null && s.solved : t[0] == 20 + 3 * scene;
@@ -309,7 +309,7 @@ public final class PlaceDreams {
                 memory.setKind(NightmarePropEntity.MEMORY);
                 memory.setPosition(at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5);
                 player.getServerWorld().spawnEntity(memory);
-                player.sendMessage(Text.translatable("message.dreamrift.place.memory").formatted(Formatting.GOLD), false);
+                player.sendMessage(Text.translatable("message.dreamrift.place.memory"), false);
             }
         }
     }
@@ -356,7 +356,7 @@ public final class PlaceDreams {
         }
         world.spawnParticles(ModParticles.DREAM_DUST, prop.getX(), prop.getY() + 0.3, prop.getZ(), 50, 0.5, 0.6, 0.5, 0.05);
         world.playSound(null, prop.getBlockPos(), com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARE_SOLVED, SoundCategory.PLAYERS, 0.9F, 1.1F);
-        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".reward").formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".reward"), false);
         prop.discard();
         Sonnik.learn(player, "place_dreams");
     }
@@ -397,7 +397,7 @@ public final class PlaceDreams {
                             Highlights.add(player, world, p, tillNoon, false);
                         }
                     }
-                    player.sendMessage(Text.translatable("message.dreamrift.place.vein", world.getBlockState(best).getBlock().getName(), Places.whereabouts(body, best), best.getY()).formatted(Formatting.GOLD), false);
+                    player.sendMessage(Text.translatable("message.dreamrift.place.vein", world.getBlockState(best).getBlock().getName(), Places.whereabouts(body, best), best.getY()), false);
                 }
             }
             case "ship" -> {
@@ -410,7 +410,7 @@ public final class PlaceDreams {
                     if (!player.getInventory().insertStack(map)) {
                         player.dropItem(map, false);
                     }
-                    player.sendMessage(Text.translatable("message.dreamrift.place.treasure", Places.whereabouts(body, at)).formatted(Formatting.GOLD), false);
+                    player.sendMessage(Text.translatable("message.dreamrift.place.treasure", Places.whereabouts(body, at)), false);
                 }
             }
             case "temple" -> {
@@ -426,7 +426,7 @@ public final class PlaceDreams {
                         Highlights.add(player, world, q, tillNoon, trap);
                     }
                 }
-                player.sendMessage(Text.translatable("message.dreamrift.place.traps").formatted(Formatting.GOLD), false);
+                player.sendMessage(Text.translatable("message.dreamrift.place.traps"), false);
             }
             case "stronghold" -> {
                 BlockPos frame = null;
@@ -440,7 +440,7 @@ public final class PlaceDreams {
                 }
                 if (frame != null) {
                     Highlights.add(player, world, frame, tillNoon, false);
-                    player.sendMessage(Text.translatable("message.dreamrift.place.portal", Places.whereabouts(body, frame), frame.getY()).formatted(Formatting.GOLD), false);
+                    player.sendMessage(Text.translatable("message.dreamrift.place.portal", Places.whereabouts(body, frame), frame.getY()), false);
                 }
             }
             default -> {

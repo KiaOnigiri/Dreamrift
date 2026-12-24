@@ -26,7 +26,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -125,7 +124,7 @@ public final class Source {
             int reaches = Math.min(STARS, depth / REACH);
             for (int k = 1; k <= reaches; k++) {
                 if (d.known.add("starred.source." + k)) {
-                    player.sendMessage(Text.translatable("message.dreamrift.source.deeper", k * REACH).formatted(Formatting.AQUA), false);
+                    player.sendMessage(Text.translatable("message.dreamrift.source.deeper", k * REACH), false);
                     player.playSound(ModSounds.SOURCE_DEEPER, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     Stars.earn(player, "source");
                 }
@@ -138,7 +137,7 @@ public final class Source {
         Integer last = TOLD.get(player.getUuid());
         if (last == null || now - last > 100) {
             TOLD.put(player.getUuid(), now);
-            player.sendMessage(Text.translatable(key).formatted(Formatting.AQUA), true);
+            player.sendMessage(Text.translatable(key), true);
         }
     }
 
@@ -182,7 +181,7 @@ public final class Source {
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
         plane.playSound(null, player.getBlockPos(), ModSounds.SOURCE_VEIL, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        player.sendMessage(Text.translatable("message.dreamrift.source.turned_back").formatted(Formatting.AQUA), false);
+        player.sendMessage(Text.translatable("message.dreamrift.source.turned_back"), false);
     }
 
     // ------------------------------------------------------------------------------------------------ its beasts

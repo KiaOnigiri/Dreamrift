@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
@@ -34,7 +33,7 @@ public final class LoomItems {
             if (context.getPlayer() instanceof ServerPlayerEntity player) {
                 String why = Loom.cannotSet(player, context.getBlockPos(), this.loom);
                 if (why != null) {
-                    player.sendMessage(Text.translatable("message.dreamrift.loom." + why, Loom.HOME_R).formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.loom." + why, Loom.HOME_R), true);
                     player.currentScreenHandler.syncState();
                     return ActionResult.FAIL;
                 }
@@ -56,7 +55,7 @@ public final class LoomItems {
             if (context.getPlayer() instanceof ServerPlayerEntity player) {
                 String why = com.windykindy49.dreamrift.core.Trials.cannotSet(player, context.getBlockPos());
                 if (why != null) {
-                    player.sendMessage(Text.translatable(why.equals("own_dream") ? "message.dreamrift.loom.own_dream" : "message.dreamrift.trial." + why).formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable(why.equals("own_dream") ? "message.dreamrift.loom.own_dream" : "message.dreamrift.trial." + why), true);
                     player.currentScreenHandler.syncState();
                     return ActionResult.FAIL;
                 }

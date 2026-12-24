@@ -11,7 +11,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 /**
  * The dream book that fills itself in. Each entry is learnt by meeting the thing it is about: holding it, doing it, or reading a loose page.
@@ -168,7 +167,7 @@ public final class Sonnik {
         d.known.add("entry." + entry);
         Deeds.learned(player, entry);
         if (carries(player)) {
-            player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")).formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
         }
         return true;
     }
@@ -187,7 +186,7 @@ public final class Sonnik {
         }
         String entry = unknown.get(player.getRandom().nextInt(unknown.size()));
         d.known.add("entry." + entry);
-        player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")).formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
         return entry;
     }
 
@@ -226,6 +225,11 @@ public final class Sonnik {
     }
 
     public static void open(ServerPlayerEntity player) {
+        open(player, "");
+    }
+
+    /** The book opens at this chapter, if its reader has it; at its first page, if no chapter is named. */
+    public static void open(ServerPlayerEntity player, String at) {
         Dreamer d = DreamerState.of(player);
         Stars.sync(player);
         List<String> known = new ArrayList<>();
@@ -332,6 +336,6 @@ public final class Sonnik {
         for (net.minecraft.nbt.NbtElement e : d.memory.getList("bookmarks", net.minecraft.nbt.NbtElement.STRING_TYPE)) {
             marks.add(e.asString());
         }
-        Net.sonnik(player, d.rank, d.fullSleeps, d.count("dreams_gathered"), known, notes, read, marks);
+        Net.sonnik(player, d.rank, d.fullSleeps, d.count("dreams_gathered"), known, notes, read, marks, at);
     }
 }

@@ -23,7 +23,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
@@ -112,7 +111,7 @@ public final class Nights {
         }
         for (int i = 0; i < NAMES.length; i++) {
             if ((fresh & 1 << i) != 0) {
-                player.sendMessage(Text.translatable("message.dreamrift.night." + NAMES[i]).formatted(Formatting.LIGHT_PURPLE), false);
+                player.sendMessage(Text.translatable("message.dreamrift.night." + NAMES[i]), false);
                 Sonnik.learn(player, NAMES[i]);
             }
         }

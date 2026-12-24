@@ -27,7 +27,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -458,17 +457,17 @@ public final class PlaneLife {
             return false;
         }
         if (d.memory.getLong("whale_called") == d.sleepStart + 1) {
-            player.sendMessage(Text.translatable("message.dreamrift.whale.called_already").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.whale.called_already"), true);
             return false;
         }
         SkyWhaleEntity whale = ferry(plane, player, player.getHorizontalFacing());
         if (whale == null) {
-            player.sendMessage(Text.translatable("message.dreamrift.whale.nowhere").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.whale.nowhere"), true);
             return false;
         }
         d.memory.putLong("whale_called", d.sleepStart + 1);
         d.bump("whales_called", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.whale.called").formatted(Formatting.AQUA), true);
+        player.sendMessage(Text.translatable("message.dreamrift.whale.called"), true);
         return true;
     }
 }

@@ -39,6 +39,11 @@ public final class DevClientShots {
                 }
                 return;
             }
+            // every line the mod says, in the chat and over the hotbar, instead of the walk
+            if (Boolean.getBoolean("dreamrift.words")) {
+                DevWords.tick(client);
+                return;
+            }
             // (a walk begun in the middle may drop its viewer into the void: up again, for the next scene)
             if (client.currentScreen instanceof net.minecraft.client.gui.screen.DeathScreen) {
                 client.player.requestRespawn();

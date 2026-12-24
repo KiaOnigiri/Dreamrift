@@ -34,7 +34,7 @@ public final class Weaver {
             return;
         }
         d.rank = Dreamer.RANK_WEAVER;
-        player.sendMessage(Text.translatable("message.dreamrift.rank.weaver").formatted(Formatting.GOLD), false);
+        player.sendMessage(Text.translatable("message.dreamrift.rank.weaver"), false);
         player.playSound(ModSounds.WEAVER, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "weaver");
         Sonnik.learn(player, "source");
@@ -69,7 +69,7 @@ public final class Weaver {
         }
         List<Fear> rules = rules(d);
         if (rules.isEmpty()) {
-            player.sendMessage(Text.translatable("message.dreamrift.seed.no_rules").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.seed.no_rules"), true);
             return true;
         }
         Fear now = ruleOf(seed);
@@ -86,11 +86,11 @@ public final class Weaver {
                     one.setNbt(null);
                 }
             }
-            player.sendMessage(Text.translatable("message.dreamrift.seed.rule_none").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.seed.rule_none"), true);
         } else {
             Fear next = rules.get(at + 1);
             one.getOrCreateNbt().putString("Rule", next.id);
-            player.sendMessage(Text.translatable("message.dreamrift.seed.rule", Text.translatable("fear.dreamrift." + next.id)).formatted(Formatting.DARK_RED), true);
+            player.sendMessage(Text.translatable("message.dreamrift.seed.rule", Text.translatable("fear.dreamrift." + next.id)).formatted(Formatting.RED), true);
         }
         if (one != seed && !player.getInventory().insertStack(one)) {
             player.dropItem(one, false);

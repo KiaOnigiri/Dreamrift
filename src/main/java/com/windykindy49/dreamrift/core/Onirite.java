@@ -34,7 +34,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -124,7 +123,7 @@ public final class Onirite {
                     if (!player.getInventory().insertStack(stack)) {
                         player.dropItem(stack, false);
                     }
-                    player.sendMessage(Text.translatable("message.dreamrift.twin.refused").formatted(Formatting.GRAY), true);
+                    player.sendMessage(Text.translatable("message.dreamrift.twin.refused"), true);
                 }
             }
             Integer before = this.guests.remove(player.getUuid());
@@ -219,7 +218,7 @@ public final class Onirite {
     public static boolean openTwin(ServerPlayerEntity player, UUID owner, BlockPos pos) {
         String no = cannotOpen(player, owner);
         if (no != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.twin." + no).formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.twin." + no), true);
             return false;
         }
         Twin twin = twin(player.getServer(), owner);
@@ -350,7 +349,7 @@ public final class Onirite {
             ItemEntity item = new ItemEntity(player.getServerWorld(), pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, new ItemStack(ModItems.MEMORY_FASTENER));
             item.setPickupDelay(0);
             player.getServerWorld().spawnEntity(item);
-            player.sendMessage(Text.translatable("message.dreamrift.fastener.out").formatted(Formatting.GRAY), true);
+            player.sendMessage(Text.translatable("message.dreamrift.fastener.out"), true);
         }
     }
 
