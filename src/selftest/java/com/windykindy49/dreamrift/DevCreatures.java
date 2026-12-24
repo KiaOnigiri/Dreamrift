@@ -374,6 +374,31 @@ public final class DevCreatures {
         }
     }
 
+    /** The viewer seen from without, with the mask and the amulet in the slots of Trinkets. */
+    private static void slots(ServerWorld w) {
+        for (boolean front : new boolean[]{true, false}) {
+            VIEWS.add(new View("t_slots_" + (front ? "front" : "back"), () -> {
+                viewer.closeHandledScreen();
+                viewer.changeGameMode(GameMode.CREATIVE);
+                for (Entity e : w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> !(e instanceof PlayerEntity))) {
+                    e.discard();
+                }
+                viewer.teleport(w, 0.5, Y, 0.5, 160.0F, 5.0F);
+                try {
+                    Object found = Class.forName("dev.emi.trinkets.api.TrinketsApi").getMethod("getTrinketComponent", net.minecraft.entity.LivingEntity.class).invoke(null, viewer);
+                    Object worn = ((java.util.Optional<?>)found).get();
+                    java.util.Map<?, ?> places = (java.util.Map<?, ?>)Class.forName("dev.emi.trinkets.api.TrinketComponent").getMethod("getInventory").invoke(worn);
+                    ((net.minecraft.inventory.Inventory)((java.util.Map<?, ?>)places.get("head")).get("face")).setStack(0, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.SLEEPWALKER_MASK));
+                    ((net.minecraft.inventory.Inventory)((java.util.Map<?, ?>)places.get("chest")).get("necklace")).setStack(0, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAMER_AMULET));
+                } catch (ReflectiveOperationException | RuntimeException wrong) {
+                    Dreamrift.LOG.error("GALLERY could not put things into the slots", wrong);
+                }
+                clientDo = () -> net.minecraft.client.MinecraftClient.getInstance().options.setPerspective(front ? net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT
+                    : net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+            }, 24));
+        }
+    }
+
     private static void screens(ServerWorld w) {
         net.minecraft.item.Item dream = com.windykindy49.dreamrift.registry.ModItems.DREAM;
         station(w, "wheel", ModBlocks.SPINNING_WHEEL, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.TANGLED_THREAD, 3), new net.minecraft.item.ItemStack(dream, 12));
@@ -389,6 +414,9 @@ public final class DevCreatures {
         client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
         client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
         things(w);
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("trinkets")) {
+            slots(w);
+        }
         // where the short notes on things stand: the last leaves of the chapters that have them, and the longest chapters
         for (String c : System.getProperty("dreamrift.gallery.chapters", "moth,vials,thread,essence,mobile,bedside,nightmare,terror,loom,forge,plane,eater,companions").split(",")) {
             for (int k = 0; k < 3; k++) {

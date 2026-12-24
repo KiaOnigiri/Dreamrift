@@ -21,7 +21,12 @@ What changed from version to version, the newest first. The in-game book says ho
 - **Beasts of cloud and sky.** The Drowser is a cloud with a sleeping face; the cloud sheep, the dream moth, the sky whale with its island sunk into its
   back, its calf, and the withered whale with bare ribs; the rag guardian, whose legs were never drawn before; the raft of logs. Fireflies have wings and
   a soft light about them.
-- Whoever is half gone (the Passerby, the shadows of the Terror, the Figure) is drawn as one figure of smoke, and no longer shows its insides.
+- Whoever is half gone (the Passerby, the shadows of the Terror, the Figure) is drawn as one figure of smoke, and no longer shows its insides. A shade is
+  dark violet, and one can make out whose it is.
+
+**What one wears has a form of its own** and is no longer a picture laid over the chest. The Cloak of Midnight is a cape with the crescent of the Terror's
+shroud; it flies out as its wearer runs and falls. The Weaver's Mantle is woven aslant and closed with a fang, and three threads with needles swing from it.
+The Sleepwalker's Mask is a face with shut eyes tied on with a cord; the Cloud Boots have a rolled edge and a soft sole.
 
 **Blocks.**
 
@@ -38,6 +43,10 @@ What changed from version to version, the newest first. The in-game book says ho
 - The coals of the Brazier of Vigil lie where they can be seen: they were under the plate of its bowl.
 - The screens of the stations have pictures of their own, a night sky pressed into the panel, and gold about the place of what is made. A line that was
   longer than its panel goes on to a second one, and so does a long title in the book.
+- In a pocket or a chest small blocks (the music box, the leash, the wheel, the trophies and a dozen more) are as large as the slot allows, and turned so that
+  one sees what they are.
+- **The pages of the book are set closer.** Recipes, things and creatures stand one under another where there is room, each kept together with its words, so
+  a chapter takes fewer turns of the page; a heading is never left alone at the foot of one. The line to look a chapter up on is ink on paper.
 
 **Every picture of the mod is painted anew.** The things are the same and easy to know again; the way they are lit is the game's own.
 

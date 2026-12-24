@@ -1,19 +1,33 @@
 package com.windykindy49.dreamrift.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -148,7 +162,7 @@ public final class Worn {
             // the face, the brow and the nose that stand out of it, what goes round to the temples, the cord and its knot
             top.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.5F, -8.6F, -5.4F, 9.0F, 9.0F, 1.0F).uv(30, 9).cuboid(-0.5F, -4.6F, -6.2F, 1.0F, 2.0F, 1.0F)
                 .uv(52, 0).cuboid(-4.5F, -7.6F, -4.4F, 1.0F, 7.0F, 2.0F).uv(58, 0).mirrored().cuboid(3.5F, -7.6F, -4.4F, 1.0F, 7.0F, 2.0F)
-                .uv(20, 0).cuboid(-4.0F, -5.0F, -4.0F, 8.0F, 1.0F, 8.0F, new net.minecraft.client.model.Dilation(0.35F)).uv(24, 9).cuboid(-1.0F, -5.5F, 4.2F, 2.0F, 2.0F, 1.0F)
+                .uv(20, 0).cuboid(-4.0F, -5.0F, -4.0F, 8.0F, 1.0F, 8.0F, new Dilation(0.35F)).uv(24, 9).cuboid(-1.0F, -5.5F, 4.2F, 2.0F, 2.0F, 1.0F)
                 .uv(20, 9).cuboid(-1.5F, -4.0F, 4.4F, 1.0F, 5.0F, 0.0F).uv(22, 9).cuboid(0.5F, -4.0F, 4.4F, 1.0F, 4.0F, 0.0F), ModelTransform.NONE);
             top.addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
             top.addChild("body", ModelPartBuilder.create(), ModelTransform.NONE);
@@ -188,6 +202,72 @@ public final class Worn {
         }
     }
 
+    /** The dreamer's amulet, where a mod gives a place for it about the neck: a cord that comes down to an eye in gold. */
+    public static class Amulet extends Piece {
+        public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("worn_amulet"), "main");
+        private final ModelPart eye;
+
+        public Amulet(ModelPart root) {
+            super(root);
+            this.body.visible = true;
+            this.eye = this.body.getChild("eye");
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            ModelPartData top = data.getRoot();
+            top.addChild("head", ModelPartBuilder.create(), ModelTransform.NONE);
+            top.addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
+            ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 5).cuboid(-3.5F, -0.1F, -2.3F, 7.0F, 4.0F, 0.0F).uv(0, 0).cuboid(-3.5F, -0.1F, -2.3F, 7.0F, 0.0F, 5.0F), ModelTransform.NONE);
+            body.addChild("eye", ModelPartBuilder.create().uv(24, 0).cuboid(-1.5F, 0.0F, -0.6F, 3.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 3.6F, -2.3F));
+            top.addChild("right_arm", ModelPartBuilder.create(), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+            top.addChild("left_arm", ModelPartBuilder.create(), ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+            top.addChild("right_leg", ModelPartBuilder.create(), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            top.addChild("left_leg", ModelPartBuilder.create(), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 16);
+        }
+
+        @Override
+        protected void hang(LivingEntity entity, float delta) {
+            this.eye.roll = MathHelper.sin(entity.limbAnimator.getPos(delta) * 0.6662F) * 0.16F * Math.min(1.0F, entity.limbAnimator.getSpeed(delta));
+            this.eye.pitch = this.sneaking ? -0.35F : -0.04F;
+        }
+    }
+
+    /** What is worn in the slots of Trinkets, on players. */
+    private static final class Slots extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+        private static final Identifier MASK = Dreamrift.id("textures/entity/worn_mask.png"), AMULET = Dreamrift.id("textures/entity/worn_amulet.png");
+        private final Piece mask, amulet;
+
+        private Slots(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context, EntityModelLoader forms) {
+            super(context);
+            this.mask = new Mask(forms.getModelPart(Mask.LAYER));
+            this.amulet = new Amulet(forms.getModelPart(Amulet.LAYER));
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float age, float headYaw,
+            float headPitch) {
+            if (player.isInvisible()) {
+                return;
+            }
+            if (Compat.wears(player, ModItems.SLEEPWALKER_MASK) && !player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItems.SLEEPWALKER_MASK)) {
+                this.draw(this.mask, MASK, matrices, consumers, light, player, tickDelta);
+            }
+            // (under a cloak or a breastplate it is not to be seen)
+            if (player.getEquippedStack(EquipmentSlot.CHEST).isEmpty() && Compat.wears(player, ModItems.DREAMER_AMULET)) {
+                this.draw(this.amulet, AMULET, matrices, consumers, light, player, tickDelta);
+            }
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private void draw(Piece piece, Identifier skin, MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float delta) {
+            ((BipedEntityModel)this.getContextModel()).copyBipedStateTo(piece);
+            piece.hang(player, delta);
+            piece.render(matrices, consumers.getBuffer(RenderLayer.getArmorCutoutNoCull(skin)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ putting them on
 
     private static void wear(EntityModelLayer layer, EntityModelLayerRegistry.TexturedModelDataProvider form, Function<ModelPart, Piece> made, EquipmentSlot at, Item item) {
@@ -212,5 +292,13 @@ public final class Worn {
         wear(Mantle.LAYER, Mantle::texturedModelData, Mantle::new, EquipmentSlot.CHEST, ModItems.WEAVER_MANTLE);
         wear(Mask.LAYER, Mask::texturedModelData, Mask::new, EquipmentSlot.HEAD, ModItems.SLEEPWALKER_MASK);
         wear(Boots.LAYER, Boots::texturedModelData, Boots::new, EquipmentSlot.FEET, ModItems.CLOUD_BOOTS);
+        EntityModelLayerRegistry.registerModelLayer(Amulet.LAYER, Amulet::texturedModelData);
+        if (FabricLoader.getInstance().isModLoaded("trinkets")) {
+            LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, features, context) -> {
+                if (renderer instanceof PlayerEntityRenderer players) {
+                    features.register(new Slots(players, context.getModelLoader()));
+                }
+            });
+        }
     }
 }
