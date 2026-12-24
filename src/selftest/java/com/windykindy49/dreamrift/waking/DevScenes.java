@@ -357,7 +357,7 @@ final class DevScenes {
         sleep();
         // (the largest of them is left to be settled as it is in the game: by other hands, and nobody waits)
         after(1, () -> Morning.waits = false);
-        after(170, () -> Morning.waits = true);
+        after(170, () -> Morning.waits = !DevWaking.LIVE);
         after(3, () -> {
             Morning m = m();
             check("what it is like has been settled aside from the server's own thread", () -> m != null && !m.by.isEmpty() && !m.by.startsWith("Server thread"));

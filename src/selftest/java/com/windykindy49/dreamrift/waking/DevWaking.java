@@ -132,6 +132,8 @@ public final class DevWaking {
     private static int second = 2;
     private static final java.util.UUID[] extra = new java.util.UUID[2];
 
+    static final boolean LIVE = Boolean.getBoolean("dreamrift.waking.live");
+
     static void begin() {
         p = DevWakingDoor.player();
         ow = DevWakingDoor.overworld();
@@ -143,7 +145,8 @@ public final class DevWaking {
         }
         before = p.getInventory().writeNbt(new NbtList());
         // a morning is settled aside from the game's thread; here the game waits for it, so that it is always there at the same step
-        Morning.waits = true;
+        // (with -Ddreamrift.waking.live=true it does not, and what a tick costs here is what it costs in the game)
+        Morning.waits = !LIVE;
         Morning.spent = Morning.longest = Morning.counted = 0L;
         // whether a second morning follows is left to chance in the game, and to nobody here
         second = Morning.SECOND_ONE_IN;
