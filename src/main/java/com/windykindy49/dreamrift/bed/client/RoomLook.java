@@ -106,17 +106,18 @@ public final class RoomLook {
         VertexConsumer c = to.getBuffer(RenderLayer.getEntitySolid(DOOR));
         MatrixStack.Entry e = m.peek();
         float w = -39.95F, h = 99.95F, t = 1.1F;
-        int body = 0xFFF2F2F2, sunk = 0xFFD8D8D8;
+        int body = 0xFFF2F2F2, sunk = 0xFFD6D3CE, lit = 0xFFFFFFFF, shade = 0xFFBDB8B0, side = 0xFFE2DED8;
         Look.box(c, e, -t, 0.12F, w, 0.0F, h, 0.0F, 0.0F, body, full);
         float[][] panels = {{8.0F, 40.0F}, {50.0F, 92.0F}};
         for (float[] p : panels) {
-            // a frame of a moulding round a flat field
-            float a = -5.0F, b = w + 5.0F, y0 = p[0], y1 = p[1];
-            Look.box(c, e, -t - 0.35F, y0, b, -t, y0 + 1.0F, a, 0.0F, body, full);
-            Look.box(c, e, -t - 0.35F, y1 - 1.0F, b, -t, y1, a, 0.0F, sunk, full);
-            Look.box(c, e, -t - 0.35F, y0 + 1.0F, a - 1.0F, -t, y1 - 1.0F, a, 0.0F, sunk, full);
-            Look.box(c, e, -t - 0.35F, y0 + 1.0F, b, -t, y1 - 1.0F, b + 1.0F, 0.0F, body, full);
-            Look.box(c, e, -t - 0.16F, y0 + 4.0F, b + 4.0F, -t, y1 - 4.0F, a - 4.0F, 0.0F, 0xFFFFFFFF, full);
+            // a moulding two wide round a sunk field, broad enough to be seen across the whole room; within it the field stands up again
+            float a = -5.0F, b = w + 5.0F, y0 = p[0], y1 = p[1], g = 2.0F, up = -t - 0.6F;
+            Look.box(c, e, -t - 0.05F, y0 + g, b + g, -t, y1 - g, a - g, 0.0F, sunk, full);
+            Look.box(c, e, up, y0, b, -t, y0 + g, a, 0.0F, lit, full);
+            Look.box(c, e, up, y1 - g, b, -t, y1, a, 0.0F, shade, full);
+            Look.box(c, e, up, y0 + g, a - g, -t, y1 - g, a, 0.0F, side, full);
+            Look.box(c, e, up, y0 + g, b, -t, y1 - g, b + g, 0.0F, shade, full);
+            Look.box(c, e, -t - 0.35F, y0 + 5.0F, b + 5.0F, -t - 0.05F, y1 - 5.0F, a - 5.0F, 0.0F, lit, full);
         }
         // the knob, and the plate with the keyhole under it
         VertexConsumer brass = to.getBuffer(RenderLayer.getEntitySolid(BRASS));
