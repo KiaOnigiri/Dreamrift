@@ -777,6 +777,7 @@ public final class SleepManager {
         player.extinguish();
         Net.dreamState(player, true, built.stormy(), Wake.SELF);
         Invasion.onSleep(player);
+        com.windykindy49.dreamrift.waking.Morning.onSleep(player, d);
         com.windykindy49.dreamrift.plane.Doubles.onSleep(player, d);
         Nightmares.Session nightmare = Nightmares.of(player.getUuid());
         if (nightmare != null) {
@@ -880,6 +881,12 @@ public final class SleepManager {
         if (!d.asleep) {
             return;
         }
+        // out of the room under the bed first, with one's own pockets again: whatever one wakes into, nothing of the room goes along
+        com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
+        // with the coin under the pillow one may come to somewhere that is not the waking world, though it looks like it
+        if (com.windykindy49.dreamrift.waking.Morning.instead(player, d, reason)) {
+            return;
+        }
         Gaze.abort(player);
         MinecraftServer server = player.getServer();
         com.windykindy49.dreamrift.Dreamrift.LOG.debug("{} wakes: {}", player.getGameProfile().getName(), reason);
@@ -950,14 +957,17 @@ public final class SleepManager {
         to.playSound(null, player.getBlockPos(), reason.own ? ModSounds.WAKE_UP : ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.9F, 1.0F);
         com.windykindy49.dreamrift.bed.Rooms.afterWake(player, d);
         TimeRules.onWake(server, player, reason, everybody);
+        com.windykindy49.dreamrift.waking.Morning.onWake(player, d, reason);
     }
 
     private static final List<ItemStack> PENDING_DROPS = new ArrayList<>();
 
     /** Everything about waking except the journey back: inventories, health, the body, the count of sleeps. */
     private static void finish(ServerPlayerEntity player, Dreamer d, Wake reason, boolean willMove) {
-        com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         MinecraftServer server = player.getServer();
+        com.windykindy49.dreamrift.waking.Morning.onFinish(player, d);
+        // (for those who do not come here by way of wake: who leave the game, or are taken elsewhere)
+        com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         long slept = server.getOverworld().getTime() - d.sleepStart;
         boolean ownDream = d.hostType.isEmpty();
         boolean wasNightmare = !d.nightmare.isEmpty();
@@ -1002,6 +1012,7 @@ public final class SleepManager {
         boolean lost = (reason == Wake.DEATH || reason == Wake.FALL) && !trialRun;
         // one who has the third star of the Guardian loses half of what the sleep gathered, not all of it
         boolean half = lost && Stars.has(d, "guardian", 3);
+        com.windykindy49.dreamrift.waking.Hindrance.tithe(player, d, lost);
         int melted = 0, washed = 0;
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getStack(i);

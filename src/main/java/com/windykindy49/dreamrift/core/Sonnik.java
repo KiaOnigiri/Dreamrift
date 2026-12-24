@@ -35,6 +35,7 @@ public final class Sonnik {
         "forgotten_dreams", "riddles", "garden", "pair_orders",
         "constellations", "companions", "uninvited", "dream_of_you", "invasion", "bottles", "double", "inner_dream", "eater_trail", "offerings", "nest", "eater", "eater_things", "weaver", "anchor", "source", "loom", "woven_island", "traps", "guardians", "trials", "alien_memory", "page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9", "page_10", "page_11", "page_12",
         "last_pier", "first_island",
+        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face",
         "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
         "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door");
@@ -42,7 +43,7 @@ public final class Sonnik {
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("bed_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("waking_") || e.startsWith("bed_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -331,6 +332,7 @@ public final class Sonnik {
         if (d.count("first_visits") > 0) {
             notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
         }
+        com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

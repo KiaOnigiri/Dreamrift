@@ -8,6 +8,21 @@ What changed from version to version, the newest first. The in-game book says ho
 **A crash mended.** In every version before this one the server could stop when Vigour was taken away before its time: by milk, by a totem, by
 `/effect clear`. It does not any more, and the drowsiness that follows Vigour comes all the same.
 
+**A chapter beside the way: A False Awakening.** On the morning after the Night Terror is beaten a coin stands on its edge on your pillow. Lay it under
+the pillow of a bed with a headboard, and when you next wake by your own will you wake in your own house, and something in it is not right. Nobody has
+to: without the coin under the pillow there are no false mornings, and nothing in the rest of the mod asks for them.
+
+- Four mornings, each with its own way out: three small wrong things out of seventy that fit your house; a day off that goes round in a minute, and one
+  who slips; yesterday, with yourself in it; and the house turned inside out. Whatever happens there, everything you own is given back as it was.
+- Five ways to find out whether you are asleep, true in every dream of the mod. Each that you have learnt is worth one lucid moment a night: for five
+  seconds the dream stands still (the key is G), and in a nightmare the thing that settles it is marked.
+- Somebody with your face. In the upper reaches of the plane he goes your way half a minute after you and picks up what you let fall; of the dreams
+  gathered on the plane a tenth is not there in the morning; and when the Dream Eater is at half its life he steps out onto the floor.
+- The Second Face, a mask that stands in for you for ten seconds. The coin, tossed, tells whether you are awake.
+- A section of the book, half of it in another hand, and a tab of deeds. `/dreamrift waking off` or `false_awakening` in the settings takes all of it away.
+
+**A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
+
 **Every creature of the mod is built anew**, not only painted: joints where a body bends, faces one can read, no plain boxes.
 
 - **Nightmares.** The wandering one is a lean beast on six jointed legs with a fire behind its ribs, and the Great one is the same beast grown old, horned

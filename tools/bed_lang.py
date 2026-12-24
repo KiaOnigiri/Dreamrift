@@ -2,7 +2,6 @@
 import re as _bed_re
 def bed_words():
     I, B, E, S = f'item.{M}.bed_', f'block.{M}.bed_', f'entity.{M}.bed_', f'message.{M}.bed.'
-    t(f'screen.{M}.book.apart', 'Additional chapters', 'Дополнительные главы')
     t(f'itemGroup.{M}.bed', 'Dreamrift: Under the Bed', 'Разлом снов: под кроватью')
     t(f'tag.item.{M}.bed_bricks', 'Toy bricks', 'Кубики конструктора')
     t(f'viewer.{M}.bed_pincushion', 'Place the toy on the pincushion and add the parts. An empty hand adds them all at once',

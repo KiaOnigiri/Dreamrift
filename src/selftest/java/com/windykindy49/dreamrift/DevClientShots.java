@@ -23,6 +23,10 @@ public final class DevClientShots {
         if ("bed".equals(System.getProperty("dreamrift.selftest"))) {
             DevBedClient.init();
         }
+        if (System.getProperty("dreamrift.waking.shots") != null) {
+            DevWakingDoor.shots();
+            return;
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (DevGallery.over) {
                 client.scheduleStop();

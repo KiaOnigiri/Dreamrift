@@ -641,7 +641,6 @@ final class DevSelfTest5k {
             rise();
             // ---- put back
             Uninvited.reset();
-            Nightmares.quiet = false;
             Dreamer d = d();
             d.memory = new NbtCompound();
             d.fullSleeps = fullBefore;

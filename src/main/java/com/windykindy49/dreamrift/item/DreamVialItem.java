@@ -89,7 +89,7 @@ public class DreamVialItem extends Item {
             return TypedActionResult.success(vial);
         }
         PlayerInventory inv = user.getInventory();
-        if (DreamWorld.isDreamWorld(world)) {
+        if (DreamWorld.isDreamWorld(world) || com.windykindy49.dreamrift.plane.Plane.is(world)) {
             int taken = 0;
             // in the hands of one who has the second star of the Interpreter a vial grows deep, and stays so
             if (!deep(vial) && com.windykindy49.dreamrift.core.Stars.has(user, "interpreter", 2)) {
