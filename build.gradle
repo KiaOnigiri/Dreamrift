@@ -46,5 +46,10 @@ loom {
 }
 processResources {
     inputs.property "version", project.mod_version
-    filesMatching(["fabric.mod.json"]) { expand "version": project.mod_version }
+    filesMatching(["fabric.mod.json"]) {
+        expand "version": project.mod_version
+        // the self-test has one mixin of its own: it sets the pace of the server
+        if (project.hasProperty('selftest')) { filter { it.replace('"dreamrift.mixins.json"', '"dreamrift.mixins.json", "dreamrift.dev.mixins.json"') } }
+    }
+    inputs.property "selftest", project.hasProperty('selftest')
 }
