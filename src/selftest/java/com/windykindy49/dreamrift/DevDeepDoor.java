@@ -26,6 +26,12 @@ public final class DevDeepDoor {
         return DevSelfTest.p;
     }
 
+    /** The player of the checks has left the game, and comes in again. */
+    public static ServerPlayerEntity again(MinecraftServer server) {
+        DevSelfTest.p = DevSelfTest.fake(server, "Dreamer");
+        return DevSelfTest.p;
+    }
+
     public static ServerPlayerEntity fake(MinecraftServer server, String name) {
         return DevSelfTest.fake(server, name);
     }
@@ -64,6 +70,12 @@ public final class DevDeepDoor {
         }
         if (!skip.contains("d2")) {
             com.windykindy49.dreamrift.deep.DevDeep2.script(server);
+        }
+        if (!skip.contains("d3")) {
+            com.windykindy49.dreamrift.deep.DevDeep3.script(server);
+        }
+        if (!skip.contains("d4")) {
+            com.windykindy49.dreamrift.deep.DevDeep4.script(server);
         }
     }
 

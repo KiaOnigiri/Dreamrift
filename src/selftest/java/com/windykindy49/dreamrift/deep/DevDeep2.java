@@ -451,7 +451,7 @@ public final class DevDeep2 {
             BlockPos pane = Domes.glassNear(deep, mid, 30);
             check("scissors get at its glass, and water comes in", () -> pane != null && Domes.snip(deep, pane) && Deep.wet(deep, pane));
             p.refreshPositionAndAngles(dome.getX() + 0.5, dome.getY(), dome.getZ() + 0.5, (float)(Math.toDegrees(Math.atan2(-way.x, way.z))), 0.0F);
-            check("another passage mends it", () -> Domes.lead(p, glass) == null && !Deep.wet(deep, pane));
+            check("another passage mends it", () -> Domes.lead(p, glass) == null && deep.getBlockState(pane).isOf(DeepThings.GLASS) && deep.getBlockState(mid).isOf(Blocks.CAVE_AIR));
             check("an ocean is written down with its domes and passages, and read again", () -> ocean.domes.size() == 2 && ocean.domes.get(0).ways.size() == 1 && ocean.domes.get(1).ways.size() == 1);
             p.setSneaking(true);
             p.getInventory().clear();

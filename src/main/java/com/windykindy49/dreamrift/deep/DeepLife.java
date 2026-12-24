@@ -18,6 +18,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 
 /** Who lives in the deep: those who are always there (the ferrywoman, her bell, four divers, the whale) and those who come by. Only about those who are there to see them. */
@@ -68,7 +69,20 @@ public final class DeepLife {
     }
 
     private static boolean seen(ServerWorld deep, BlockPos at, int r) {
-        return deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && deep.getClosestPlayer(at.getX(), at.getY(), at.getZ(), r, false) != null;
+        return there(deep, at) && deep.getClosestPlayer(at.getX(), at.getY(), at.getZ(), r, false) != null;
+    }
+
+    /** Whether the place is awake, and those who were left there with it: they are read a moment after the ground is, and must not be taken for gone till then. */
+    private static boolean there(ServerWorld deep, BlockPos at) {
+        return deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && deep.isChunkLoaded(ChunkPos.toLong(at));
+    }
+
+    /** One of these and no more. False if there is none. */
+    private static <T extends Entity> boolean one(List<T> all) {
+        for (int i = 1; i < all.size(); i++) {
+            all.get(i).discard();
+        }
+        return !all.isEmpty();
     }
 
     private static <T extends Entity> T spawn(ServerWorld deep, EntityType<T> type, double x, double y, double z, float yaw) {
@@ -81,7 +95,7 @@ public final class DeepLife {
     /** Those who belong to the place. */
     public static void settled(ServerWorld deep, Ocean ocean) {
         BlockPos her = new BlockPos(ocean.x() + 33, Deep.SURFACE + 2, ocean.z() - 2);
-        if (seen(deep, her, 80) && near(deep, FerrywomanEntity.class, Vec3d.ofCenter(her), 12.0).isEmpty()) {
+        if (seen(deep, her, 80) && !one(near(deep, FerrywomanEntity.class, Vec3d.ofCenter(her), 12.0))) {
             spawn(deep, DeepThings.FERRYWOMAN, her.getX() + 1.0, her.getY() + 0.5, her.getZ() + 0.55, 0.0F).home(her);
         }
         bell(deep, ocean);
@@ -89,15 +103,39 @@ public final class DeepLife {
         for (int i = 0; i < at.length; i++) {
             BlockPos p = new BlockPos(ocean.x() + at[i][0], DeepField.GROUND[1] + 1, ocean.z() + at[i][1]);
             int which = i;
-            if (ocean.named[i] == null && seen(deep, p, 64) && deep.getEntitiesByClass(DiverEntity.class, new Box(p).expand(40.0), d -> d.which() == which).isEmpty()) {
+            if (ocean.named[i] != null) {
+                friend(deep, ocean, i);
+            } else if (seen(deep, p, 64) && !one(deep.getEntitiesByClass(DiverEntity.class, new Box(p).expand(40.0), d -> d.which() == which && !d.isRemoved()))) {
                 DiverEntity d = spawn(deep, DeepThings.DIVER, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, deep.getRandom().nextFloat() * 360.0F);
                 d.stand(i, p);
             }
         }
         BlockPos whale = new BlockPos(ocean.x() + DeepBuild.WHALE_X, DeepField.GROUND[2], ocean.z() + DeepBuild.WHALE_Z);
-        if (seen(deep, whale, 140) && near(deep, FallenWhaleEntity.class, Vec3d.ofCenter(whale), 40.0).isEmpty()) {
+        if (seen(deep, whale, 140) && !one(near(deep, FallenWhaleEntity.class, Vec3d.ofCenter(whale), 40.0))) {
             int[] g = DeepField.nearGround(ocean.seed, 2, DeepBuild.WHALE_X, DeepBuild.WHALE_Z);
             spawn(deep, DeepThings.WHALE, whale.getX() + 0.5, g[2] + 0.6, whale.getZ() + 0.5, 24.0F);
+        }
+    }
+
+    /** One who has a name goes with whoever gave it. Left behind where nobody is, he is there again as soon as they swim; and there is only one of each. */
+    private static void friend(ServerWorld deep, Ocean ocean, int which) {
+        ServerPlayerEntity p = deep.getServer().getPlayerManager().getPlayer(ocean.named[which].getUuid("owner"));
+        if (p == null || p.getWorld() != deep || Ocean.at(p.getX()) != ocean || p.hasVehicle() || p.isSpectator() || p.getY() > Deep.SURFACE - 3) {
+            return;
+        }
+        DiverEntity nearest = null;
+        for (DiverEntity d : deep.getEntitiesByType(DeepThings.DIVER, d -> d.which() == which && !d.isRemoved() && Ocean.at(d.getX()) == ocean)) {
+            if (nearest != null) {
+                boolean closer = d.squaredDistanceTo(p) < nearest.squaredDistanceTo(p);
+                (closer ? nearest : d).discard();
+                nearest = closer ? d : nearest;
+            } else {
+                nearest = d;
+            }
+        }
+        BlockPos at = nearest != null ? null : about(deep, p, 5, 12, 4);
+        if (at != null) {
+            spawn(deep, DeepThings.DIVER, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYaw()).remember(which, ocean.named[which]);
         }
     }
 
@@ -105,15 +143,19 @@ public final class DeepLife {
     public static BellEntity bell(ServerWorld deep, Ocean ocean) {
         List<BellEntity> all = deep.getEntitiesByClass(BellEntity.class, new Box(ocean.x() - 260, -20, ocean.z() - 260, ocean.x() + 260, 520, ocean.z() + 260), b -> !b.isRemoved());
         if (!all.isEmpty()) {
-            for (int i = 1; i < all.size(); i++) {
-                if (!all.get(i).hasPassengers()) {
-                    all.get(i).discard();
+            BellEntity best = all.get(0);
+            for (BellEntity b : all) {
+                best = b.hasPassengers() && !best.hasPassengers() ? b : best;
+            }
+            for (BellEntity b : all) {
+                if (b != best && !b.hasPassengers()) {
+                    b.discard();
                 }
             }
-            return all.get(0);
+            return best;
         }
         BlockPos dock = new BlockPos(ocean.x(), Deep.SURFACE, ocean.z());
-        if (!deep.isChunkLoaded(dock.getX() >> 4, dock.getZ() >> 4)) {
+        if (!there(deep, dock)) {
             return null;
         }
         BellEntity bell = DeepThings.BELL.create(deep);

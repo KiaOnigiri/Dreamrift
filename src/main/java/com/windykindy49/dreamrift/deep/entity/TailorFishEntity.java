@@ -71,6 +71,11 @@ public class TailorFishEntity extends Drifter {
         this.rest = 60 + this.random.nextInt(60);
     }
 
+    /** How light it is about it. */
+    public int light() {
+        return this.light(this.getPos());
+    }
+
     private int light(Vec3d at) {
         return this.getWorld().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(at));
     }
