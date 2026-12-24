@@ -633,10 +633,15 @@ public final class DevDeep2 {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
             SleepManager.fallAsleep(p, false);
             p.setPosition(p.getX(), p.getY() + 40.0, p.getZ());
+            p.setOnGround(false);                                              // (the checks before these may have left them standing)
             p.fallDistance = 6.0F;
             p.setVelocity(0.0, -1.4, 0.0);
         });
-        after(12, () -> {
+        for (int i = 0; i < 12; i++) {
+            after(1, () -> p.fallDistance += 1.4F);
+        }
+        after(0, () -> {
+            note("falling in a dream: dreaming " + SleepManager.isDreaming(p) + ", on the ground " + p.isOnGround() + ", has fallen " + p.fallDistance + ", at " + p.getY() + ", " + p.getStatusEffects());
             check("with the gift of the whales one falls slowly in every dream", () -> p.hasStatusEffect(StatusEffects.SLOW_FALLING) && !Deep.is(p.getWorld()));
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
             p.clearStatusEffects();
