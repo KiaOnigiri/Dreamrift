@@ -11,6 +11,7 @@ import com.windykindy49.dreamrift.bed.room.Strip;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.waking.Lucid;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -245,6 +246,18 @@ public final class NightRun {
         }
     }
 
+    /** Whether somebody here stands still in the middle of the dream and knows it for one. For so long the night stands still with them: it gets no later, and the child is not frightened. */
+    private boolean stands(List<ServerPlayerEntity> in) {
+        for (ServerPlayerEntity p : in) {
+            if (Lucid.active(p)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int stood;
+
     public void tick() {
         List<ServerPlayerEntity> in = this.players();
         if (in.isEmpty()) {
@@ -252,6 +265,13 @@ public final class NightRun {
             return;
         }
         this.alone = 0;
+        if (this.stands(in)) {
+            // (what they see goes by itself between two words of the server, so it is told all the same)
+            if (++this.stood % 10 == 0) {
+                this.tell();
+            }
+            return;
+        }
         this.ticks++;
         ServerWorld world = this.world();
         switch (this.phase) {

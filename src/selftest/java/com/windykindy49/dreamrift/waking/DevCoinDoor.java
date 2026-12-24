@@ -40,6 +40,12 @@ public final class DevCoinDoor {
         return Morning.in(p) != null;
     }
 
+    /** Their dream stands still from now on, for as long as a lucid moment lasts; so many ticks is that. */
+    public static int still(ServerPlayerEntity p) {
+        Lucid.begin(p);
+        return Lucid.LASTS;
+    }
+
     /** They give it up, and wake for true. */
     public static void leave(ServerPlayerEntity p) {
         Morning.in(p).leave(p);

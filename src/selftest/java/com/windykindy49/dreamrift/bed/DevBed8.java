@@ -44,6 +44,10 @@ final class DevBed8 {
     private static int alone, had;
     private static long world, worlds, from, runs, runTicks;
     private static boolean timed;
+    private static com.windykindy49.dreamrift.bed.entity.DustEntity goer;
+    private static Vec3d stood;
+    private static int late;
+    private static float feared;
 
     private DevBed8() {
     }
@@ -352,7 +356,23 @@ final class DevBed8 {
             hold(new ItemStack(BedItems.BUTTON, 1));
             click(nest, Direction.UP);
             check("bed: something lies in the shoe box", rooms().getBlockEntity(nest) instanceof BedThings.HolderEntity h && p.getUuid().equals(h.by) && count(BedItems.BUTTON) == 0);
-            run.set(NightRun.Phase.DARK, NightRun.DARKNESS - 2, 5.0F);
+            // ---- a lucid moment in the middle of the dark
+            put(70.0, 0.0, 100.0);
+            run.set(NightRun.Phase.DARK, 2000, 40.0F);
+            goer = DevBed2.dust(70.0, 0.0, 120.0, 1);
+        });
+        after(60, () -> {
+            stood = goer.getPos();
+            late = ours().ticks();
+            feared = ours().fear();
+            check("bed: something is up and on its way", !goer.thing() && goer.isAlive());
+            DevCoinDoor.still(p);
+        });
+        after(70, () -> check("bed: in a lucid moment it stands where it stood, the night gets no later, and the child is not frightened", goer.getPos().distanceTo(stood) < 0.01 && ours().ticks() - late <= 1 && Math.abs(ours().fear() - feared) < 0.01F));
+        after(90, () -> {
+            check("bed: when it is over all of it goes on", goer.getPos().distanceTo(stood) > 1.0 && ours().ticks() - late > 30 && Math.abs(ours().fear() - feared) > 0.01F);
+            quiet();
+            ours().set(NightRun.Phase.DARK, NightRun.DARKNESS - 2, 5.0F);
         });
         after(NightRun.DAWN + 20, () -> {
             check("bed: the morning after the room is a false one, and the room is behind one", DevCoinDoor.in(p) && SleepManager.isAsleep(p) && !Pockets.aside(d()) && Rooms.runs().stream().noneMatch(r -> !r.players().isEmpty()));

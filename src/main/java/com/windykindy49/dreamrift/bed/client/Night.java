@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.bed.item.Toys;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.RoomLight;
 import com.windykindy49.dreamrift.bed.room.Strip;
+import com.windykindy49.dreamrift.waking.client.LucidView;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.network.PacketByteBuf;
@@ -63,13 +64,15 @@ public final class Night {
             }
             return;
         }
-        if (known) {
+        // (in a lucid moment nothing moves but the dreamers: not the hands of the clock, nor the blanket over the sleeper)
+        boolean still = LucidView.still();
+        if (known && !still) {
             ticks++;
         }
         fearWas = fearShown;
         fearShown += (fear - fearShown) * 0.06F;
         breathWas = breath;
-        breath += 1.0F / (88.0F - 46.0F * fearShown / 100.0F);
+        breath += still ? 0.0F : 1.0F / (88.0F - 46.0F * fearShown / 100.0F);
         torchWas = torch;
         torch += ((client.player != null && Toys.Torch.shines(client.player) ? 1.0F : 0.0F) - torch) * 0.35F;
         if (car >= 0 && ++car > 130) {
