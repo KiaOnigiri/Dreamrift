@@ -44,6 +44,8 @@ public final class DevBedShots {
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
     private static int wait = 40, t;
     static final List<Entity> MADE = new ArrayList<>();
+    /** The time of the night at which everything stands still for the camera, or null. */
+    private static String[] frozen;
 
     private DevBedShots() {
     }
@@ -77,6 +79,9 @@ public final class DevBedShots {
             }
         }
         t++;
+        if (frozen != null && t % 5 == 0 && night() != null) {
+            night().set(NightRun.Phase.valueOf(frozen[1]), Integer.parseInt(frozen[2]), Float.parseFloat(frozen[3]));
+        }
         if (want != null || asked != null) {
             if (t > 1200) {
                 Dreamrift.LOG.warn("GALLERY the client did not answer: " + want);
@@ -171,6 +176,11 @@ public final class DevBedShots {
             }
             case "phase" -> {
                 night().set(NightRun.Phase.valueOf(w[1]), Integer.parseInt(w[2]), Float.parseFloat(w[3]));
+                return w.length > 4 ? Integer.parseInt(w[4]) : 40;
+            }
+            // the same, and it stays so
+            case "freeze" -> {
+                frozen = w.length > 3 ? w : null;
                 return w.length > 4 ? Integer.parseInt(w[4]) : 40;
             }
             case "night" -> {

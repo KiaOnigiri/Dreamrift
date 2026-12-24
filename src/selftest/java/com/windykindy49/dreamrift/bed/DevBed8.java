@@ -14,6 +14,7 @@ import com.windykindy49.dreamrift.bed.entity.SoldierEntity;
 import com.windykindy49.dreamrift.bed.block.BedThings;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -222,6 +223,33 @@ final class DevBed8 {
             near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 16.0).forEach(Entity::discard);
             p.setInvulnerable(false);
             GUESTS.forEach(g -> g.setInvulnerable(false));
+        });
+        // ---- what a room costs that nobody has been in yet
+        after(20, () -> {
+            try {
+                java.lang.reflect.Field made = Room.class.getDeclaredField("made");
+                made.setAccessible(true);
+                made.set(null, new java.lang.ref.SoftReference<>(null));
+            } catch (ReflectiveOperationException e) {
+                com.windykindy49.dreamrift.Dreamrift.LOG.error("no drawing", e);
+            }
+            long t = System.nanoTime();
+            Room.sheet();
+            double drawn = (System.nanoTime() - t) / 1.0e6;
+            BlockPos a = Rooms.pos(60, -2, 0, -2), b = Rooms.pos(60, Room.W + 2, 0, Room.L + 2);
+            int n = 0;
+            t = System.nanoTime();
+            for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) {
+                for (int x = a.getX() >> 4; x <= b.getX() >> 4; x++) {
+                    rooms().getChunk(x, z);
+                    n++;
+                }
+            }
+            double laid = (System.nanoTime() - t) / 1.0e6;
+            note(String.format(java.util.Locale.ROOT, "a room nobody has been in: %.0f ms for its drawing (once for the whole server, off the main thread), %.0f ms for its %d chunks, %.1f ms each (light and all, off the main thread too)",
+                drawn, laid, n, laid / n));
+            check("bed: a room nobody has been in is what was drawn, to its last corner", rooms().getBlockState(Rooms.pos(60, Room.PINCUSHION[0], Room.PINCUSHION[1], Room.PINCUSHION[2])).isOf(BedThings.PINCUSHION)
+                && rooms().getBlockState(Rooms.pos(60, Room.W - 1, -1, Room.L - 1)) == RoomChunkGenerator.drawn(Room.W - 1, -1, Room.L - 1) && !rooms().getBlockState(Rooms.pos(60, Room.W - 1, -1, Room.L - 1)).isAir());
         });
         // ---- the dreamer wakes with guests in the room
         after(40, () -> {

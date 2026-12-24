@@ -35,7 +35,8 @@ final class DevBedClient {
                 return;
             }
             // when there is nothing left to be laid out, and it has been so for a few ticks
-            ready = client.worldRenderer.isTerrainRenderComplete() ? ready + 1 : Math.max(0, ready - 1);
+            // (a screen is looked at for itself: what lies behind it need not be done)
+            ready = client.worldRenderer.isTerrainRenderComplete() || client.currentScreen != null ? ready + 1 : Math.max(0, ready - 1);
             if (ready >= 8 || ++drawn % 900 == 0) {
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
                 Dreamrift.LOG.info("GALLERY shot " + want + " fps " + client.getCurrentFps());
@@ -101,6 +102,12 @@ final class DevBedClient {
                 client.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(client.player, client.player.networkHandler.getEnabledFeatures(), true));
                 if (client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen c) {
                     tab(c, com.windykindy49.dreamrift.bed.item.BedItems.GROUP);
+                }
+            }
+            // the tab of the chapter, rolled down so far, 0 to 1
+            case "scroll" -> {
+                if (client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen c) {
+                    c.getScreenHandler().scrollItems(Float.parseFloat(w[1]));
                 }
             }
             case "gamma" -> client.options.getGamma().setValue(Double.parseDouble(w[1]));

@@ -39,6 +39,7 @@ public final class DevBedTest {
     static MinecraftServer server;
     private static NbtList before;
     private static boolean quietWas;
+    private static int carsWere;
 
     private DevBedTest() {
     }
@@ -102,6 +103,9 @@ public final class DevBedTest {
         before = p.getInventory().writeNbt(new NbtList());
         quietWas = com.windykindy49.dreamrift.core.Nightmares.quiet;
         com.windykindy49.dreamrift.core.Nightmares.quiet = true;
+        // (no car happens by: in its light everything is a thing for a while, and what is being looked at would not be there. The one that is looked at is called)
+        carsWere = com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY;
+        com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY = 1000000;
         p.getInventory().clear();
         p.clearStatusEffects();
         p.setHealth(20.0F);
@@ -113,6 +117,7 @@ public final class DevBedTest {
         LIVE.clear();
         up();
         com.windykindy49.dreamrift.core.Nightmares.quiet = quietWas;
+        com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY = carsWere;
         p.getInventory().clear();
         p.getInventory().readNbt(before);
         p.clearStatusEffects();
