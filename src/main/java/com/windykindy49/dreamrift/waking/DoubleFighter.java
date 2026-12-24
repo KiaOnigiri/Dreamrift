@@ -48,7 +48,7 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
     private final boolean friend, shields, shoots;
     private final ArrayDeque<Vec3d> was = new ArrayDeque<>();
     private LivingEntity foe;
-    private int age, rest, guard, broken, draws, side = 1, sideFor, bowRest = 40, farewell;
+    private int age, rest, blows, guard, broken, draws, side = 1, sideFor, bowRest = 40, farewell;
     private final float blow;
     private final int every;
     private final ItemStack bow;
@@ -133,6 +133,11 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
         return this.shields;
     }
 
+    /** For checks. */
+    String state() {
+        return "age " + this.age + " foe " + (this.foe == null ? null : this.foe.getName().getString()) + " rest " + this.rest + " guard " + this.guard + " draws " + this.draws + " blows " + this.blows;
+    }
+
     // ------------------------------------------------------------------------------------------------
 
     @Override
@@ -209,6 +214,7 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
         }
         if (far <= reach && this.rest == 0 && this.guard == 0) {
             this.rest = this.every;
+            this.blows++;
             self.swing();
             Vec3d real = at.getPos().subtract(self.getPos());
             // he struck where one was; if one is still there one is struck

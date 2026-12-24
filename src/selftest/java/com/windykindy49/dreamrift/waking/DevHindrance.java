@@ -122,6 +122,7 @@ final class DevHindrance {
             Plane.enter(p, d());
             p.teleport(plane, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0F, 0.0F);
             plane.getChunkManager().updatePosition(p);
+            DevWaking.awake(plane, from.add(-8, 0, -8), from.add(8, 0, 96));
         });
         after(40, () -> {
             for (BlockPos q : BlockPos.iterate(from.add(-4, -1, -4), from.add(4, -1, 90))) {
@@ -231,6 +232,8 @@ final class DevHindrance {
                 NestRun.enter(p, Nest.spot(0));
                 run[0] = NestRun.of(p.getUuid());
                 check((friend ? "friend: " : "foe: ") + "in the nest", () -> run[0] != null);
+                BlockPos mid = BlockPos.ofFloored(run[0].middle());
+                DevWaking.awake(plane, mid.add(-20, 0, -20), mid.add(20, 0, 20));
                 p.getInventory().clear();
                 p.getInventory().selectedSlot = 0;
                 p.getInventory().setStack(0, new ItemStack(Items.IRON_SWORD));
@@ -265,7 +268,8 @@ final class DevHindrance {
                 });
             }
             after(1, () -> {
-                note((friend ? "friend: " : "foe: ") + "I had " + life[0] + " and have " + p.getHealth() + "; the Eater had " + life[1] + " and has " + run[0].eater().getHealth() + "; he is at " + (he[0] == null ? null : he[0].getPos().subtract(run[0].middle())) + ", alive " + (he[0] != null && !he[0].isRemoved()));
+                note((friend ? "friend: " : "foe: ") + "I had " + life[0] + " and have " + p.getHealth() + "; the Eater had " + life[1] + " and has " + run[0].eater().getHealth() + "; he is at " + (he[0] == null ? null : he[0].getPos().subtract(run[0].middle())) + ", alive " + (he[0] != null && !he[0].isRemoved())
+                    + ", I am at " + p.getPos().subtract(run[0].middle()) + ", the Eater at " + run[0].eater().getPos().subtract(run[0].middle()) + ", prey " + run[0].prey().size() + ", difficulty " + plane.getDifficulty() + ", on ground " + (he[0] != null && he[0].isOnGround()) + ", " + (he[0] != null && he[0].mind instanceof DoubleFighter f ? f.state() : ""));
                 if (friend) {
                     check("friend: he strikes the Eater and not one", () -> run[0].eater().getHealth() < life[1] && p.getHealth() >= life[0]);
                     check("friend: one cannot hurt him", () -> !he[0].damage(plane.getDamageSources().playerAttack(p), 5.0F) && he[0].getHealth() == he[0].getMaxHealth());

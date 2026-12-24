@@ -91,6 +91,8 @@ public final class DevWaking {
 
     /** Gives the player of the script back what the other sittings count on. */
     static void end() {
+        AWAKE.forEach((world, all) -> all.forEach(c -> world.setChunkForced(c.x, c.z, false)));
+        AWAKE.clear();
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
@@ -122,6 +124,25 @@ public final class DevWaking {
         p.setHealth(20.0F);
         if (home == null) {
             home = DevHome.build(ow, new BlockPos(-32, DevWakingDoor.ground(), -34));
+        }
+    }
+
+    private static final java.util.Map<ServerWorld, java.util.Set<net.minecraft.util.math.ChunkPos>> AWAKE = new java.util.HashMap<>();
+
+    /** Keeps this piece of a world awake till the sitting is over, and waits for it: a server that is hurried on makes its ticks faster than its land. */
+    static void awake(ServerWorld world, BlockPos from, BlockPos to) {
+        int x0 = Math.min(from.getX(), to.getX()) >> 4, x1 = Math.max(from.getX(), to.getX()) >> 4, z0 = Math.min(from.getZ(), to.getZ()) >> 4, z1 = Math.max(from.getZ(), to.getZ()) >> 4;
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (world.setChunkForced(x, z, true)) {
+                    AWAKE.computeIfAbsent(world, w -> new java.util.HashSet<>()).add(new net.minecraft.util.math.ChunkPos(x, z));
+                }
+            }
+        }
+        for (int x = x0 - 2; x <= x1 + 2; x++) {
+            for (int z = z0 - 2; z <= z1 + 2; z++) {
+                world.getChunk(x, z);
+            }
         }
     }
 

@@ -159,13 +159,19 @@ final class DevScenes {
             p.setNoGravity(true);
         });
         int[] was = new int[2];
+        boolean[] falls = new boolean[1];
         after(Yesterday.STANDS + 40, () -> {
             Yesterday y = (Yesterday)m().scene;
             Vec3d at = y.he().getPos().add(-m().shot.shift, 0.0, 0.0);
             check("it goes the way one went", () -> walk.stream().anyMatch(w -> w.distanceTo(at) < 0.35));
-            check("what a neighbour has opened falls to again", () -> !Doings.isOpen(ww(), m().shot.dreamt(y.door().at())));
+            // (somebody who lives there may open it once more in this very moment)
+            falls[0] = false;
         });
-        after(30, () -> {
+        for (int i = 0; i < 6; i++) {
+            after(1, () -> falls[0] |= !Doings.isOpen(ww(), m().shot.dreamt(((Yesterday)m().scene).door().at())));
+        }
+        after(1, () -> check("what a neighbour has opened falls to again", () -> falls[0]));
+        after(23, () -> {
             // it is let come to the block it sets; how long the way there is depends on the house
             Yesterday y = (Yesterday)m().scene;
             int sets = y.track().acts.entrySet().stream().filter(e -> e.getValue().stream().anyMatch(a -> a.kind() == Track.Kind.PLACE)).mapToInt(Map.Entry::getKey).min().orElse(-1);
