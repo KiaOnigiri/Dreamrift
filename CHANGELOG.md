@@ -17,9 +17,9 @@ What changed from version to version, the newest first. The in-game book says ho
 - **For the bell**: hulls for 600 and 900, a harpoon and a sounder. **To take home**: a harpoon with a line, a hand sounder, a bottle of silence that sculk does not hear through, a goldfish in a bowl; and two
   more gifts of the deep.
 - The Fallen Whale is carved anew, as fine as the blocks it lies on, with what is left of the sieve it sang through; an ember is still there in its eye.
-- **The deep says less.** Nothing in it is announced any more, neither in the chat nor over the hotbar: when memory runs out, when a layer gives its gift, when letters eat a name, one hears it and sees it, and the
-  dream book knows the rest. The Ferrywoman keeps to what is on her mind. A diver without a name holds out his tag when he is touched, and there is nothing on it; a thing that could remember something stirs in the
-  hand; and what one had to leave on the bottom burns there like a spark for whoever left it.
+- **What is no longer said is seen.** A diver without a name holds out his tag when he is touched, and there is nothing on it. A name that letters have eaten runs about over the hotbar. A gift of the deep is a bubble more
+  in the row, and one sees it come up. Touched, the Fallen Whale sighs, and lights rise from the ribs that are still bare. What one had to leave on the bottom burns there like a spark for whoever left it, and a woken
+  thing that got lost stands in the dream book. The Ferrywoman keeps to what is on her mind, in half as many words.
 
 ## 1.2.1
 
