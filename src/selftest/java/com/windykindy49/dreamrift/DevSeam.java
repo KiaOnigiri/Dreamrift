@@ -46,6 +46,9 @@ final class DevSeam {
     static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevSeam::tick);
         WorldRenderEvents.END.register(c -> frames++);
+        if (Boolean.getBoolean("dreamrift.seam.frames")) {
+            WorldRenderEvents.START.register(c -> frame(c.tickDelta()));
+        }
         if (System.getProperty("dreamrift.seam.bed") != null) {
             DevBedSeam.scenes();
             film();
@@ -79,6 +82,19 @@ final class DevSeam {
     }
 
     private static int drops;
+    /** The name of the picture that is being drawn, if it is wanted. */
+    private static String drawn;
+
+    /** Every picture that is drawn of what is looked at, with the moment it is of in its name, in thousandths of a tick: -Ddreamrift.seam.frames=true. */
+    private static void frame(float delta) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (drawn != null) {
+            // (what stands there now is the picture before this one, whole, with all that lies over the world)
+            number++;
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, drawn + ".png", client.getFramebuffer(), text -> { });
+        }
+        drawn = at >= 0 && at < SCENES.size() && SCENES.get(at).shot && done ? String.format(java.util.Locale.ROOT, "f_%s_%07d", SCENES.get(at).name, Math.round((ticks + delta) * 1000.0F)) : null;
+    }
 
     /** Slowly, a picture for every tick, so that they can be put together into a film: -Ddreamrift.seam.film=<ms for a tick>, and the same for the pace of the server. What is not looked at goes by as fast as ever. */
     private static void film() {
@@ -278,7 +294,7 @@ final class DevSeam {
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
             Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d %s", name, Seam.state() + (com.windykindy49.dreamrift.bed.client.Crawl.hides() ? " under the edge" : "") + " in " + client.world.getRegistryKey().getValue().getPath(),
                 client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames, client.getSoundManager().getDebugString()));
-            if (ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
+            if (!Boolean.getBoolean("dreamrift.seam.frames") && ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
                 shotAt = ticks;
                 number++;
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
