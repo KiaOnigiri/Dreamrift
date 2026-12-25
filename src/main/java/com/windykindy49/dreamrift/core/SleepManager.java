@@ -436,14 +436,14 @@ public final class SleepManager {
             AGREED_UNTIL.put(to.getUuid(), now + AGREEMENT);
             ASKED.remove(to.getUuid());
             for (ServerPlayerEntity p : new ServerPlayerEntity[]{from, to}) {
-                p.sendMessage(Text.translatable("message.dreamrift.together.agreed", (p == from ? to : from).getDisplayName()), false);
+                p.sendMessage(Text.translatable("message.dreamrift.together.agreed", (p == from ? to : from).getDisplayName()), true);
                 Sonnik.learn(p, "together");
             }
         } else {
             ASKED.put(from.getUuid(), new long[]{now + AGREEMENT});
             ASKED_WHOM.put(from.getUuid(), to.getUuid());
             from.sendMessage(Text.translatable("message.dreamrift.together.offered", to.getDisplayName()), true);
-            to.sendMessage(Text.translatable("message.dreamrift.together.asked", from.getDisplayName()), false);
+            to.sendMessage(Text.translatable("message.dreamrift.together.asked", from.getDisplayName()), true);
         }
     }
 

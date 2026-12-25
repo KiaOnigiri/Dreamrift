@@ -655,7 +655,6 @@ public final class DeepBlocks {
                     Diver diver = Diver.of(player);
                     diver.buoys[layer] = pos.getY();
                     diver.save();
-                    player.sendMessage(Text.translatable("message.dreamrift.deep.buoy", Deep.depth(pos.getY())), true);
                     world.playSound(null, pos, DeepSounds.BUOY, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     Diver.log(player, "deep_bell");
                 }

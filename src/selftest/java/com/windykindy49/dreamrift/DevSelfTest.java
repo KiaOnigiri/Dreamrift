@@ -176,6 +176,14 @@ public final class DevSelfTest {
         done = true;
     }
 
+    private static final java.util.Map<Boolean, java.util.TreeMap<String, Integer>> SAID = java.util.Map.of(false, new java.util.TreeMap<>(), true, new java.util.TreeMap<>());
+
+    /** What was said to a player, by its key. */
+    public static void said(net.minecraft.text.Text message, boolean overlay) {
+        String key = message.getContent() instanceof net.minecraft.text.TranslatableTextContent words ? words.getKey().replace("message.dreamrift.", "") : message.getString();
+        SAID.get(overlay).merge(key, 1, Integer::sum);
+    }
+
     public static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
@@ -1243,6 +1251,8 @@ public final class DevSelfTest {
             }
         }
         if (done) {
+            // (nothing of the mod's goes to the chat but what somebody has said, what is asked before a loss, and what a command answers)
+            Dreamrift.LOG.info("SELFTEST said in the chat: " + SAID.get(false) + "; over the hotbar: " + SAID.get(true));
             Dreamrift.LOG.info("SELFTEST DONE pass=" + pass + " fail=" + fail);
             server.stop(false);
         }

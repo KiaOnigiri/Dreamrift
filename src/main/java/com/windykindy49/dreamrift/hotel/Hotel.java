@@ -40,9 +40,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtElement;
+
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -54,7 +52,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -233,25 +230,27 @@ public final class Hotel {
         if (server.getTicks() % 100 == 11) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 keepCard(p);
-                tell(p);
             }
         }
     }
 
-    /** How a night ended that was cut short by leaving the game. */
-    private static void tell(ServerPlayerEntity p) {
-        Dreamer d = DreamerState.peek(p.getServer(), p.getUuid());
-        if (d == null || !d.memory.contains("hotel") || !HotelGuest.of(d).raw().contains("untold")) {
+    /** How the last night in the hotel ended, as the dream book words it: the bill is written there, and nowhere else. */
+    public static void notes(Dreamer d, Map<String, Text> notes) {
+        if (!d.memory.contains("hotel") || !HotelGuest.of(d).raw().contains("bill")) {
             return;
         }
-        for (NbtElement t : HotelGuest.of(d).raw().getList("untold", NbtElement.STRING_TYPE)) {
-            Text said = Text.Serializer.fromJson(t.asString());
-            if (said != null) {
-                p.sendMessage(said, false);
-            }
+        NbtCompound bill = HotelGuest.of(d).raw().getCompound("bill");
+        MutableText note = Text.translatable("sonnik.dreamrift.hotel_out.note." + bill.getString("how"));
+        if (bill.contains("number")) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.bill", bill.getInt("number"), bill.getInt("kept"), bill.getInt("lost")));
         }
-        HotelGuest.of(d).raw().remove("untold");
-        DreamerState.of(p.getServer()).markDirty();
+        if (bill.getInt("tips") > 0) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.supper", bill.getInt("tips")));
+        }
+        if (bill.getBoolean("called")) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.called"));
+        }
+        notes.put("hotel_out", note);
     }
 
     /** A guest who has lost the card finds another in the pocket after a day. */
@@ -271,7 +270,6 @@ public final class Hotel {
             g.setCardSeen(now);
             p.getInventory().insertStack(new ItemStack(HotelItems.CARD));
             p.playSound(HotelSounds.BELL, SoundCategory.PLAYERS, 0.4F, 1.0F);
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_new"), true);
             DreamerState.of(p.getServer()).markDirty();
         }
     }
@@ -326,7 +324,6 @@ public final class Hotel {
         }
         card.decrement(1);
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 0.7F, 1.2F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow", paid), true);
         learn(p, "hotel_card");
         return true;
     }
@@ -371,7 +368,6 @@ public final class Hotel {
         }
         g.clearPillow();
         refund(p.getInventory(), g, g.deposit());
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_back", g.deposit()), true);
         g.setDeposit(0);
         p.getInventory().offerOrDrop(new ItemStack(HotelItems.CARD));
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_BREAK, SoundCategory.BLOCKS, 0.7F, 1.2F);
@@ -772,24 +768,17 @@ public final class Hotel {
         }
         // (what was said over the hotbar last was said in the hotel, and is not to hang before one's own bedroom)
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket(Text.empty()));
-        List<Text> said = new ArrayList<>();
-        MutableText end = Text.translatable("message.dreamrift.hotel." + key);
-        said.add(o == Found.Outcome.EVICTED ? end.formatted(Formatting.RED) : end);
+        NbtCompound written = new NbtCompound();
+        written.putString("how", key);
         int number = l == null ? g.landing() : l.number;
         if (number > 0 || bill.kept() + bill.lost() > 0) {
-            said.add(Text.translatable("message.dreamrift.hotel.result", number, bill.kept(), bill.lost()));
+            written.putInt("number", number);
+            written.putInt("kept", bill.kept());
+            written.putInt("lost", bill.lost());
         }
-        if (uneaten > 0) {
-            said.add(Text.translatable("message.dreamrift.hotel.supper_back", uneaten));
-        }
-        if (reason == SleepManager.Wake.LEFT) {
-            // whoever has gone out of the game hears it when they are back
-            NbtList untold = new NbtList();
-            said.forEach(t -> untold.add(NbtString.of(Text.Serializer.toJson(t))));
-            g.raw().put("untold", untold);
-        } else {
-            said.forEach(t -> p.sendMessage(t, false));
-        }
+        written.putInt("tips", uneaten);
+        g.raw().put("bill", written);
+        Sonnik.call(p, "hotel_out");
         if (s != null) {
             if (o == Found.Outcome.EVICTED && s.lodgers.size() > 1) {
                 s.evicted.add(p.getUuid());
@@ -803,7 +792,8 @@ public final class Hotel {
         HotelGuest.of(p).setRecalled(s.id);
         p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         p.playSound(HotelSounds.PHONE_RINGS, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.called_back"), false);
+        HotelGuest.of(p).raw().getCompound("bill").putBoolean("called", true);
+        Sonnik.call(p, "hotel_out");
     }
 
     // ------------------------------------------------------------------------------------------------ progress

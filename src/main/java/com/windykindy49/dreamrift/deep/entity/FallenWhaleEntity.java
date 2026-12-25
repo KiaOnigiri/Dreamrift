@@ -95,7 +95,6 @@ public class FallenWhaleEntity extends Entity {
         if (!stack.isOf(DeepThings.GRASS_ITEM)) {
             if (player instanceof ServerPlayerEntity sp && hand == Hand.MAIN_HAND) {
                 Diver.log(sp, "deep_whales");
-                sp.sendMessage(Text.translatable(this.sings() ? "message.dreamrift.deep.whale.sings" : "message.dreamrift.deep.whale.bare", RIBS - Integer.bitCount(this.tufts())), true);
             }
             return ActionResult.success(this.getWorld().isClient());
         }
