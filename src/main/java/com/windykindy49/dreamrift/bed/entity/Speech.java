@@ -28,7 +28,7 @@ public final class Speech {
     void say(Text what) {
         this.who.getDataTracker().set(this.words, Optional.empty());
         this.who.getDataTracker().set(this.words, Optional.of(what));
-        this.left = MathHelper.clamp(44 + (int)(what.getString().length() * 1.5), 80, 200);
+        this.left = MathHelper.clamp(60 + (int)(what.getString().length() * 1.8), 100, 220);
     }
 
     /** What they are saying just now, or null. */
