@@ -99,7 +99,8 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
         if (e != null && e.kind == ENTRY) {
             BlockPos low = lower(state, pos);
             if (Math.abs(p.getX() - low.getX() - 0.5) < 0.42 && Math.abs(p.getZ() - low.getZ() - 0.5) < 0.42 && Math.abs(p.getY() - low.getY()) < 1.0) {
-                Hotel.throughEntry(p, low);
+                // (when the tick is over: the server is in the middle of the step they are making, and whoever is elsewhere at its end is put back to where it began)
+                com.windykindy49.dreamrift.core.Slumber.later(() -> Hotel.throughEntry(p, low));
             }
         }
     }

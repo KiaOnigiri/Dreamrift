@@ -11,14 +11,14 @@ tx('''After your first walk on the common plane ([[plane]]) a door stands in you
 
 Nothing comes of it by itself. Walk by, and it will stand there the next night too.
 
-Open it and go through, and you are in the lobby of a hotel ([[hotel_lobby]]). The rest of the night is spent there; your own dream is over. The first visit is free of charge.
+Lay a hand on it: a key turns on the other side, and a moment later it opens. Go through, and you are in the lobby of a hotel ([[hotel_lobby]]). The rest of the night is spent there; your own dream is over. The first visit is free of charge.
 
 The door comes back every night until the Porter has given you his card. From then on the way in is the card ([[hotel_card]]).''',
    '''После первого выхода на общий план ([[plane]]) в твоём собственном сне появляется дверь, недалеко от места, где ты приходишь в себя. Стен вокруг неё нет. На ней номер 1, из-под неё идёт свет, и время от времени в неё стучат изнутри.
 
 Сама она ничего не делает. Пройди мимо, и следующей ночью она будет стоять снова.
 
-Открой её и войди: за ней холл отеля ([[hotel_lobby]]). Остаток ночи пройдёт там, а твой сон на этом кончится. Первый визит бесплатный.
+Дотронься до неё: с той стороны повернётся ключ, и через миг она откроется. Войди: за ней холл отеля ([[hotel_lobby]]). Остаток ночи пройдёт там, а твой сон на этом кончится. Первый визит бесплатный.
 
 Дверь возвращается каждую ночь, пока Портье не вручит тебе визитку. С этого дня вход в отель только по визитке ([[hotel_card]]).''')
 
@@ -34,7 +34,7 @@ Without the card under the pillow every sleep is as it always was.
 The hotel wakes its guests a little before dawn; a minute earlier a clock strikes. A sleep begun by day lasts 8 minutes.
 
 ## Together
-Up to four guests with cards share one stay if their beds stand within 8 blocks of one another. Whoever falls asleep later comes to the same lobby.
+Up to four guests, each with a card or a door of their own, share one stay if their beds stand within 8 blocks of one another. Whoever falls asleep later comes to the same lobby.
 
 ## If the card is lost
 A guest who has no card for a day finds a new one in a pocket.''',
@@ -49,7 +49,7 @@ A guest who has no card for a day finds a new one in a pocket.''',
 Отель будит гостей незадолго до рассвета. За минуту до этого бьют часы. Сон, начатый днём, длится 8 минут.
 
 ## Компанией
-До четырёх гостей селятся вместе, если их кровати стоят не дальше 8 блоков друг от друга. Визитка нужна каждому; кто уснёт позже, придёт в тот же холл.
+До четырёх гостей селятся вместе, если их кровати стоят не дальше 8 блоков друг от друга. Каждому нужна визитка или своя дверь с номером 1; кто уснёт позже, придёт в тот же холл.
 
 ## Если визитка потерялась
 Гость, у которого сутки нет визитки, находит в кармане новую.''')

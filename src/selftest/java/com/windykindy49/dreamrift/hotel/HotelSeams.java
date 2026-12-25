@@ -65,7 +65,7 @@ public final class HotelSeams {
             // (only the one cell before it is sure to have ground)
             v.teleport(v.getServerWorld(), d.getX() + 0.5 - way.getOffsetX() * 1.25, d.getY(), d.getZ() + 0.5 - way.getOffsetZ() * 1.25, way.asRotation(), 2.0F);
             Hotel.touchEntry(v, d, (HotelDoorBlock.Entity)v.getServerWorld().getBlockEntity(d));
-        }, at);
+        }, v -> v.getWorld().getBlockState(Hotel.entry(v.getUuid())).get(DoorBlock.OPEN));
         stage.add("h1_door", 70, true, v -> walk(true), at);
         // the bill is asked for at once, in the lobby
         stage.add("h1_wait", 30, false, nothing, inside);
