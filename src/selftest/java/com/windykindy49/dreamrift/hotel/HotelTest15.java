@@ -176,6 +176,8 @@ final class HotelTest15 {
             for (int i = 0; i < (at.length > 1 ? Integer.parseInt(at[1]) : 1); i++) {
                 long k = i * 7919L;
                 after(2, () -> {
+                    // (it does not dawn on them)
+                    viggo.lodger().stay.lose(-6000);
                     enter(at[0], HotelTests.floor(at[0]), c -> c.seed += k);
                     Dreamrift.LOG.info("SELFTEST note: " + room + ", seed " + room.seed);
                 });

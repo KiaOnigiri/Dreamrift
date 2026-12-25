@@ -279,10 +279,7 @@ final class HotelTest16 {
         });
         change("TURNED", 0, () -> fight.isTurned(), () -> {
             check("what was the ceiling is the floor", xaver.p.getY() < hall.room.spot("hall").floor().y - 6.0 && he().getY() < hall.room.spot("hall").floor().y - 6.0);
-            xaver.p.fallDistance = 15.0F;
-        });
-        after(1, () -> {
-            check("and whoever falls from what was the floor falls softly", xaver.p.fallDistance < 1.0F);
+            check("and whoever fell from what was the floor fell softly (" + was + ")", was == 0);
             xaver.moveTo(new Vec3d(xaver.p.getX(), floor(), xaver.p.getZ()), 0.0F, 0.0F);
         });
         until("and the ceiling again a round later", 700, () -> {
@@ -493,8 +490,13 @@ final class HotelTest16 {
             heal(xaver);
             if (!fight.isTurned()) {
                 before(xaver, 7.0);
+                was = -1;
+            } else {
+                // (as far as they have fallen by now, two ticks after they have begun to)
+                was = was < 0 ? 100 : (int)xaver.p.fallDistance;
+                xaver.p.fallDistance = 15.0F;
             }
-            return so.getAsBoolean();
+            return so.getAsBoolean() && was < 100;
         });
         after(24, then);
     }

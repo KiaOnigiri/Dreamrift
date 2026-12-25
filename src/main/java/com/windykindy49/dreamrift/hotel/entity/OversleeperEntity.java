@@ -121,6 +121,12 @@ public class OversleeperEntity extends HotelStaff {
 
     // ------------------------------------------------------------------------------------------------ what he does
 
+    /** Whoever sleeps as they do floats in what they lie in. */
+    @Override
+    protected boolean shouldSwimInFluids() {
+        return true;
+    }
+
     @Override
     public void tick() {
         super.tick();

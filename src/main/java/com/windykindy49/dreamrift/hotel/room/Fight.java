@@ -757,7 +757,8 @@ public final class Fight {
         this.steps = 0;
         if (d < REACH + 0.4 && k < 58) {
             this.act(ManagerEntity.SWEEPS, 0);
-        } else if (k < 76 || d < 4.0) {
+        } else if (k < 76 || d < 4.0 || this.guards > GUARDS) {
+            // (among several he does not take his hand off the door for a bill till he has had time to take out his watch)
             this.act(ManagerEntity.STAMPS, 0);
         } else {
             this.act(ManagerEntity.BILLS, 0);

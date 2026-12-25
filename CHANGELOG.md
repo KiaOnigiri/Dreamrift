@@ -22,8 +22,10 @@ What changed from version to version, the newest first. The in-game book says ho
 - **What comes home.** His watch, which puts you back five seconds. A key to another's number: whoever is struck with it is checked in for thirteen seconds, and a player finds themselves in a corridor with thirteen doors.
   A luggage cart that holds as much as a double chest, goes before you when you take it by the handle, and gives a ride to whatever stands in its way when you run into it. Trousers and shoes to the livery: in all four pieces the staff takes
   you for one of its own. The black card for No. 80, which calls the staff's own door into any dream, and the card of a permanent guest for whoever has stopped the clock.
-- Marble, columns, crystal, balustrades, leather in five colours, suitcases to stack, shelves, latches, a clock as tall as a man, a row of coats and a cord to pull: all of it can be made at home.
+- Marble, columns, crystal, balustrades, leather in five colours, quilted cloth in sixteen, brass, suitcases to stack, shelves, latches, a clock as tall as a man and a row of coats: all of it can be made at home.
+  A cord to pull, too, and wire that goes from it along the walls and round the corners: however long it is, the lamp and the bells at its other end answer.
 - In the cosy rooms up there a card lies on the table, in the Porter's own hand.
+- The door out of your own bedroom, in the hotel, could hang on the other side of a wall. It is always somewhere you can walk to now.
 - 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
 
 ## 1.3.0
