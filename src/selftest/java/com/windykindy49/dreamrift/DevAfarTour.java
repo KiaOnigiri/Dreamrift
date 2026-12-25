@@ -211,28 +211,48 @@ final class DevAfarTour {
         }
     }
 
+    /** In four parts, each as long as a game may run where time is short: down to the Forest; the rest of the way, and the plain; she on his lid; and she wherever she goes after that. */
     private static void deep() {
-        each("deep_sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
-        each("deep_pier", 200, p -> DeepCommands.set(p, -1), null);
-        for (int n = 0; n < Deep.LAYERS; n++) {
-            int layer = n;
-            each("deep_layer" + (n + 1), 260, p -> DeepCommands.set(p, layer), null);
+        for (int part = 0; part < 4; part++) {
+            if (!mine(part, 4)) {
+                continue;
+            }
+            String k = "deep" + (part + 1) + "_";
+            each(k + "sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
+            if (part == 0) {
+                each(k + "pier", 200, p -> DeepCommands.set(p, -1), null);
+            }
+            for (int n = part == 0 ? 0 : 4; part < 2 && n < (part == 0 ? 4 : Deep.LAYERS); n++) {
+                int layer = n;
+                each(k + "layer" + (n + 1), 250, p -> DeepCommands.set(p, layer), null);
+            }
+            if (part == 1) {
+                each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
+                each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
+            }
+            if (part >= 2) {
+                each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
+                each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
+            }
+            if (part == 2) {
+                for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
+                    each(k + "she_" + state, 120, p -> DevDeepAfar.attack(p, state), null);
+                }
+            }
+            if (part >= 2) {
+                each(k + "wall", 700, p -> DevDeepAfar.eyes(p, Vigil.TURNS_AT), p -> DevDeepAfar.frame(p, Frame.WALL));
+            }
+            if (part == 2) {
+                each(k + "wall_dust", 160, p -> DevDeepAfar.attack(p, Rig.DUST), null);
+            }
+            if (part == 3) {
+                each(k + "within", 700, p -> DevDeepAfar.eyes(p, Vigil.ENTERS_AT), p -> DevDeepAfar.frame(p, Frame.WITHIN));
+                each(k + "within_gaze", 160, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
+                each(k + "she_folds", 700, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
+                each(k + "words", 160, DevDeepAfar::words, null);
+            }
+            each(k + "out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
         }
-        // the plain and those who wait there, and the sleepless one from the first of her places to the last
-        each("deep_halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
-        each("deep_letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
-        each("deep_face", 300, DevDeepAfar::face, DevDeepAfar::there);
-        each("deep_she_begins", 120, DevDeepAfar::begins, null);
-        for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
-            each("deep_she_" + state, 160, p -> DevDeepAfar.attack(p, state), null);
-        }
-        each("deep_wall", 900, p -> DevDeepAfar.eyes(p, Vigil.TURNS_AT), p -> DevDeepAfar.frame(p, Frame.WALL));
-        each("deep_wall_dust", 200, p -> DevDeepAfar.attack(p, Rig.DUST), null);
-        each("deep_within", 900, p -> DevDeepAfar.eyes(p, Vigil.ENTERS_AT), p -> DevDeepAfar.frame(p, Frame.WITHIN));
-        each("deep_within_gaze", 200, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
-        each("deep_she_folds", 900, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
-        each("deep_words", 200, DevDeepAfar::words, null);
-        each("deep_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
     private static void nest() {
