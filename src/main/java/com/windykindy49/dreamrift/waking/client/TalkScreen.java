@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.waking.client;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.waking.WakingNet;
+import com.windykindy49.dreamrift.waking.WakingSeatEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -177,6 +178,10 @@ public final class TalkScreen extends Screen {
     @Override
     public void tick() {
         this.ticks++;
+        if (this.client.player != null && this.client.player.getVehicle() instanceof WakingSeatEntity) {
+            // how one gets up from a chair is said over the hotbar, and that shines through between the cup and the linen
+            this.client.inGameHud.setOverlayMessage(Text.empty(), false);
+        }
         // without a voice there is nothing to wait for: it stands there at once
         this.shown = this.voice ? Math.min(this.letters, this.ticks * 2) : this.letters;
     }
