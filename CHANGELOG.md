@@ -38,6 +38,18 @@ to: without the coin under the pillow there are no false mornings, and nothing i
 - The Second Face, a mask that stands in for you for ten seconds. The coin, tossed, tells whether you are awake.
 - A section of the book, half of it in another hand, and a tab of deeds. `/dreamrift waking off` or `false_awakening` in the settings takes all of it away.
 
+**A chapter beside the way: Deep Sleep.** Once the Dream Eater has been beaten, one of the streams in the lower reaches of the plane begins to run down. It ends
+at a pier on the edge of an ocean, where a ferrywoman keeps a diving bell on a chain. Nobody has to go there, and nothing in the rest of the mod asks for it.
+
+- One can breathe down there. What runs out is memory: first the names of things are gone from one's screen, then the numbers, the colours, the faces, and at last oneself.
+- Three layers of a hundred and fifty metres each: the Twilight, where what has been lost lies in the grass; a street that is on no map, with lamps in its windows and
+  tables laid; the graveyard of the sky whales, with gardens grown on their ribs. Below that the bell does not go yet.
+- A camera that takes real pictures, to be hung in frames and kept in an album. What is on a picture is not forgotten while one has it along.
+- The bell grows from what is brought up: hulls for greater depths, a lamp, a screw, an arm, a shelf. Glass domes with air in them stand on the bed of the ocean, up to three for
+  each dreamer, joined by passages.
+- A diving suit, the shell of a whale, blocks of brass and copper to build with, and for each layer a gift that holds in every dream. Up to four go down together.
+- `/dreamrift deep off` or `deep_sleep` in the settings takes all of it away.
+
 **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 
 ## 1.1.0

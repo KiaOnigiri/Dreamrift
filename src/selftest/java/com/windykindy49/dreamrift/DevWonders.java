@@ -206,7 +206,7 @@ final class DevWonders {
     }
 
     static void views(ServerPlayerEntity v) {
-        view(v, "0_first", Wonder.WHALE, 700, 0, 7, 0, 0, 0, 60);
+        view(v, "0_first", Wonder.WHALE, 700, 0, 7, 0, 0, 0, 190);
         view(v, "1_comes", Wonder.WHALE, 30, 0, 7, 0, 0, 0, 14);
         view(v, "2_under", Wonder.WHALE, 330, 0, 7, 0, 0, 0, 14);
         view(v, "3_goes", Wonder.WHALE, 300, 0, 7, 0, 0, 0, 14);
@@ -235,7 +235,7 @@ final class DevWonders {
         java.util.function.Supplier<Vec3d> second = () -> live(v).isEmpty() ? null : Vec3d.ofBottomCenter(BlockPos.fromLong(live(v).get(0).data.getLong("b")));
         view(v, "2", Wonder.DOOR_PAIR, 0, () -> {
             Vec3d b = second.get(), o = Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(v).plot));
-            double turn = b == null ? 0.0 : Math.atan2(o.z - b.z, o.x - b.x) + 0.5;
+            double turn = b == null ? 0.0 : Math.atan2(o.z - b.z, o.x - b.x) + 1.7;
             return b == null ? o.add(0, 5, 0) : b.add(Math.cos(turn) * 6.0, 2.0, Math.sin(turn) * 6.0);
         }, () -> second.get() == null ? null : second.get().add(0, 1.0, 0), 0, 0, 14, true, null);
         near(v, "1", Wonder.STAIR_HOME, 0, 18, 40, -5, -5, 0, 40, null);

@@ -215,9 +215,11 @@ public final class Seam {
         there++;
         // (whoever is being struck does not wait for the view)
         int most = stage == Stage.UNDER && way == Passage.START ? 0 : 12;
+        double turn = Math.toRadians(CLIENT.gameRenderer.getCamera().getYaw()), lx = -Math.sin(turn), lz = Math.cos(turn);
         for (int dx = -1; dx <= 1 && there <= most; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                if (!CLIENT.worldRenderer.isRenderingReady(at.add(dx * 16, 0, dz * 16))) {
+                // (what is behind one is not laid out before one turns round)
+                if (dx * lx + dz * lz > 0.5 && !CLIENT.worldRenderer.isRenderingReady(at.add(dx * 16, 0, dz * 16))) {
                     return false;
                 }
             }
