@@ -44,7 +44,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -437,14 +436,14 @@ public final class SleepManager {
             AGREED_UNTIL.put(to.getUuid(), now + AGREEMENT);
             ASKED.remove(to.getUuid());
             for (ServerPlayerEntity p : new ServerPlayerEntity[]{from, to}) {
-                p.sendMessage(Text.translatable("message.dreamrift.together.agreed", (p == from ? to : from).getDisplayName()), false);
+                p.sendMessage(Text.translatable("message.dreamrift.together.agreed", (p == from ? to : from).getDisplayName()), true);
                 Sonnik.learn(p, "together");
             }
         } else {
             ASKED.put(from.getUuid(), new long[]{now + AGREEMENT});
             ASKED_WHOM.put(from.getUuid(), to.getUuid());
             from.sendMessage(Text.translatable("message.dreamrift.together.offered", to.getDisplayName()), true);
-            to.sendMessage(Text.translatable("message.dreamrift.together.asked", from.getDisplayName()), false);
+            to.sendMessage(Text.translatable("message.dreamrift.together.asked", from.getDisplayName()), true);
         }
     }
 
@@ -836,7 +835,6 @@ public final class SleepManager {
         if (terror != null) {
             // it is a nightmare, and it looks like one
             Net.nightmare(player, true);
-            player.sendMessage(Text.translatable("message.dreamrift.terror.nightmare").formatted(Formatting.RED), false);
         }
         Sonnik.learn(player, terror != null ? "terror" : sharedWith != null ? "together" : trial != null ? "trials" : host == null ? "first_dream" : "mob_dreams");
         if (built.events() > 0) {
@@ -1004,7 +1002,6 @@ public final class SleepManager {
             if (nightmare && !dashed) {
                 player.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.JUMP_BOOST, stun, 128, true, false, false));
                 player.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE, stun, 4, true, false, false));
-                player.sendMessage(Text.translatable("message.dreamrift.paralysis").formatted(Formatting.RED), true);
             }
         }
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(to, player.getBlockPos());
@@ -1140,7 +1137,6 @@ public final class SleepManager {
                     }
                 }
                 if (ripe) {
-                    player.sendMessage(Text.translatable("message.dreamrift.onirite.ripe"), false);
                     Sonnik.learn(player, "onirite");
                 }
             }
@@ -1171,9 +1167,6 @@ public final class SleepManager {
             player.addStatusEffect(new StatusEffectInstance(ModEffects.WEARINESS, Stars.has(d, "guardian", 5) ? 1800 : 3600, 0, false, false, true));
         } else if (reason == Wake.FALL) {
             player.addStatusEffect(new StatusEffectInstance(ModEffects.WEARINESS, Stars.has(d, "guardian", 5) ? 900 : 1800, 0, false, false, true));
-        }
-        if (melted > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.melted", melted), true);
         }
         Net.dreamState(player, false, false, reason);
         Uninvited.onWake(player, d);

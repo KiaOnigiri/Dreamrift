@@ -102,11 +102,6 @@ public class FerrywomanEntity extends MobEntity {
         // read aloud without hurry: so long for a breath, and so long for each letter
         this.left = MathHelper.clamp(34 + (int)(said.length() * 1.25), 50, 190);
         this.getWorld().playSound(null, this.getX(), this.getEyeY(), this.getZ(), DeepSounds.FERRY_TALK, SoundCategory.NEUTRAL, 0.8F, 0.94F + this.random.nextFloat() * 0.12F);
-        if (this.speaking() && this.getWorld() instanceof ServerWorld world) {
-            // what she tells somebody can be read again in the chat; what she mumbles to herself is only over her head
-            Text spoken = Text.translatable("chat.type.text", this.getDisplayName(), Ferry.line(this.topic(), line));
-            world.getPlayers(p -> p.squaredDistanceTo(this) < HEARS * HEARS).forEach(p -> p.sendMessage(spoken, false));
-        }
     }
 
     /** Somebody has spoken over her. She loses the thread, says so once, and begins again; false if she is cross already. */

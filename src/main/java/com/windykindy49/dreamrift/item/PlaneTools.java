@@ -6,7 +6,6 @@ import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.ChalkMarkEntity;
 import com.windykindy49.dreamrift.entity.DreamBobberEntity;
 import com.windykindy49.dreamrift.entity.RaftEntity;
-import com.windykindy49.dreamrift.entity.RiftEntity;
 import com.windykindy49.dreamrift.plane.Hidden;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -245,12 +244,10 @@ public final class PlaneTools {
                 player.sendMessage(Text.translatable("message.dreamrift.monocle.nothing"), true);
                 return TypedActionResult.success(stack, false);
             }
-            int look = Plane.lookOf(player.getServer(), owner);
             Text whose = Plane.nameOf(player.getServer(), owner);
             BlockPos at = Plane.sleepers().containsKey(owner) ? Plane.sleepers().get(owner) : Plane.own().get(owner);
             int far = (int)Math.sqrt(at.getSquaredDistance(player.getBlockPos()));
-            player.sendMessage(Text.translatable("message.dreamrift.monocle.rift", whose, far), false);
-            player.sendMessage(Text.translatable("message.dreamrift.monocle.look." + (look == RiftEntity.SEALED ? "sealed" : look == RiftEntity.RAGGED ? "ragged" : look == RiftEntity.QUIET ? "quiet" : "fading")), false);
+            player.sendMessage(Text.translatable("message.dreamrift.monocle.rift", whose, far), true);
             player.getItemCooldownManager().set(this, 20);
             Sonnik.learn(player, "monocle");
             return TypedActionResult.success(stack, false);
@@ -455,9 +452,7 @@ public final class PlaneTools {
             DreamBobberEntity out = floatOf(player);
             if (out != null) {
                 List<ItemStack> got = out.reel(player);
-                if (got.isEmpty()) {
-                    player.sendMessage(Text.translatable("message.dreamrift.rod.nothing"), true);
-                } else {
+                if (!got.isEmpty()) {
                     stack.damage(1, player, p -> p.sendToolBreakStatus(hand));
                 }
                 return TypedActionResult.success(stack, false);
@@ -509,7 +504,6 @@ public final class PlaneTools {
             String why = com.windykindy49.dreamrift.plane.PlanePlaces.fireFails(holder, stack);
             if (why != null) {
                 stack.decrement(1);
-                holder.sendMessage(Text.translatable("message.dreamrift.fire.gone." + why), false);
                 holder.playSound(net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.6F, 1.2F);
             } else if (world instanceof ServerWorld sw) {
                 sw.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, holder.getX(), holder.getY() + 1.2, holder.getZ(), 2, 0.3, 0.3, 0.3, 0.01);

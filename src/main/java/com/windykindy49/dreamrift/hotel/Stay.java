@@ -308,7 +308,6 @@ public final class Stay {
                 for (Lodger l : this.lodgers.values()) {
                     ServerPlayerEntity p = l.player();
                     p.playSound(HotelSounds.CLOCK_STRIKES, SoundCategory.AMBIENT, 0.8F, 1.0F);
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.five_to", Math.max(1, this.left() / 20)), false);
                 }
             }
         }
@@ -459,7 +458,6 @@ public final class Stay {
         this.carry(l, first, Vec3d.ofBottomCenter(in.pos()).add(0.0, 0.0, 1.0), 0.0F, how, () -> {
             l.number = FloorPlan.before(number);
             l.room = null;
-            l.player().sendMessage(Text.translatable("message.dreamrift.hotel.back." + why, number), true);
             if (then != null) {
                 then.run();
             }

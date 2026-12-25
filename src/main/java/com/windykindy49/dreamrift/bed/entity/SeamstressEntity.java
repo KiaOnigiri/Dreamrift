@@ -41,10 +41,12 @@ import net.minecraft.world.World;
  * The same doll with both her eyes. She sits at her machine on the second floor and sews; a toy that has worn thin she makes as good as new, and for
  * buttons she parts with whatever has gathered in her drawers. As long as she is there her lamps burn all night.
  */
-public class SeamstressEntity extends PathAwareEntity implements Friendly, Merchant {
+public class SeamstressEntity extends PathAwareEntity implements Friendly, Merchant, Speech.Speaks {
     private static final TrackedData<Boolean> SITS = DataTracker.registerData(SeamstressEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<java.util.Optional<Text>> SAYS = DataTracker.registerData(SeamstressEntity.class, TrackedDataHandlerRegistry.OPTIONAL_TEXT_COMPONENT);
     /** How many buttons she takes for making a worn toy as good as new. */
     public static int MENDS = 3;
+    private final Speech speech = new Speech(this, SAYS);
     private PlayerEntity customer;
     private TradeOfferList offers;
     private int offered = -1, late;
@@ -63,6 +65,21 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.startTracking(SITS, false);
+        this.dataTracker.startTracking(SAYS, java.util.Optional.empty());
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        // (the first of these come before she is quite there)
+        if (this.speech != null) {
+            this.speech.heard(data);
+        }
+    }
+
+    @Override
+    public Speech speech() {
+        return this.speech;
     }
 
     /** Whether she is at her machine. */
@@ -89,6 +106,7 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
     @Override
     protected void mobTick() {
         super.mobTick();
+        this.speech.tick();
         NightRun run = Rooms.run(this);
         if (run == null) {
             return;
@@ -125,8 +143,8 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
         }
     }
 
-    public void say(PlayerEntity to, Text what) {
-        to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), what), false);
+    public void say(Text what) {
+        this.speech.say(what);
         this.playSound(BedSounds.SEAMSTRESS, 0.8F, 1.0F);
     }
 

@@ -293,6 +293,10 @@ public final class ClientDream {
                 }
             });
         });
+        ClientPlayNetworking.registerGlobalReceiver(Net.SHEET, (client, handler, buf, sender) -> {
+            java.util.List<net.minecraft.text.Text> lines = buf.readList(net.minecraft.network.PacketByteBuf::readText);
+            client.execute(() -> Sheet.lay(lines));
+        });
         ClientPlayNetworking.registerGlobalReceiver(Net.WINDOW, (client, handler, buf, sender) -> {
             boolean night = buf.readBoolean();
             int[] grid = null;

@@ -148,7 +148,7 @@ public final class DollHouse {
         Vec3d at = this.seamstress.getEyePos();
         world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, 10, 0.35, 0.25, 0.35, 0.0);
         world.playSound(null, at.x, at.y, at.z, BedSounds.MENDED, net.minecraft.sound.SoundCategory.NEUTRAL, 1.0F, 0.9F);
-        this.seamstress.say(by, Text.translatable("message.dreamrift.bed.seamstress.sees"));
+        this.seamstress.say(Text.translatable("message.dreamrift.bed.seamstress.sees"));
         this.run.frighten(-12.0F);
         for (ServerPlayerEntity p : this.run.players()) {
             BedLearn.learn(p, "bed_seamstress");

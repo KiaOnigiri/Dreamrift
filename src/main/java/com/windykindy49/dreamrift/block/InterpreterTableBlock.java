@@ -111,11 +111,15 @@ public class InterpreterTableBlock extends HorizontalFacingBlock {
         }
         Dreamer d = DreamerState.of(sp);
         if (fear) {
-            Text hint = Interpreter.hint(sp, d);
+            java.util.List<Text> hint = Interpreter.hint(sp, d);
             if (!player.getAbilities().creativeMode) {
                 held.decrement(1);
             }
-            sp.sendMessage(hint, false);
+            if (hint == null) {
+                sp.sendMessage(Text.translatable("message.dreamrift.hint.none"), true);
+            } else {
+                com.windykindy49.dreamrift.net.Net.sheet(sp, hint);
+            }
         } else {
             int need = Interpreter.need(d);
             if (held.getCount() < need || DreamFragmentItem.mob(held) == null) {

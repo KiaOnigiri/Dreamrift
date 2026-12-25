@@ -88,6 +88,8 @@ public final class DreamriftClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.render.ToolRenderers.Raft.MODEL, com.windykindy49.dreamrift.client.render.ToolRenderers.Raft::texturedModelData);
         EntityRendererRegistry.register(ModEntities.CHALK_MARK, com.windykindy49.dreamrift.client.render.ToolRenderers.Chalk::new);
         EntityRendererRegistry.register(ModEntities.BOTTLE, com.windykindy49.dreamrift.client.render.ToolRenderers.Bottle::new);
+        ModelPredicateProviderRegistry.register(ModItems.SONNIK, Dreamrift.id("ribbon"), (stack, world, entity, seed) -> stack.hasNbt() && stack.getNbt().getBoolean(com.windykindy49.dreamrift.core.Sonnik.RIBBON) ? 1.0F : 0.0F);
+        com.windykindy49.dreamrift.client.Sheet.init();
         ModelPredicateProviderRegistry.register(ModItems.DREAM_FLASK, Dreamrift.id("full"),
             (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.DreamFlaskItem.trial(stack) != null ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(ModItems.VIGIL_LANTERN, Dreamrift.id("lit"),

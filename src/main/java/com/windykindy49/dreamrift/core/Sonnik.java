@@ -159,6 +159,10 @@ public final class Sonnik {
                         learn(player, entry);
                     }
                 }
+                Dreamer d = DreamerState.peek(server, player.getUuid());
+                if (d != null) {
+                    ribbons(player, d.memory.getBoolean(CALLS));
+                }
             }
         });
     }
@@ -178,11 +182,27 @@ public final class Sonnik {
         }
         Dreamer d = DreamerState.of(player);
         d.known.add("entry." + entry);
-        // (what the game has told of by an advancement of the same name is not told twice)
-        if (!Deeds.learned(player, entry) && !com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, entry) && carries(player)) {
-            player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
-        }
+        Deeds.learned(player, entry);
+        com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, entry);
+        rustle(player);
         return true;
+    }
+
+    /** Something has been written under a chapter that was there already: it is as new to its reader as it was at first. */
+    public static void call(ServerPlayerEntity player, String entry) {
+        DreamerState.of(player).known.remove("read." + entry);
+        rustle(player);
+    }
+
+    /** The book in the pocket has written something down by itself. Nothing is said of it: its pages rustle, and a ribbon hangs out of it until it is opened. */
+    private static void rustle(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.of(player);
+        d.memory.putBoolean(CALLS, true);
+        long now = player.getServer().getTicks();
+        if (carries(player) && Math.abs(now - RUSTLED.getOrDefault(player.getUuid(), -100L)) >= 40L) {
+            RUSTLED.put(player.getUuid(), now);
+            player.playSound(com.windykindy49.dreamrift.registry.ModSounds.PAGE_TURN, net.minecraft.sound.SoundCategory.PLAYERS, 0.45F, 1.25F);
+        }
     }
 
     /** Learns one entry not yet known, as a loose page does; null when the book is already full. */
@@ -199,7 +219,7 @@ public final class Sonnik {
         }
         String entry = unknown.get(player.getRandom().nextInt(unknown.size()));
         d.known.add("entry." + entry);
-        player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
+        d.memory.putBoolean(CALLS, true);
         return entry;
     }
 
@@ -233,6 +253,24 @@ public final class Sonnik {
         }
     }
 
+    /** Whether a ribbon hangs out of a book: written on the book itself, so that its picture shows it. */
+    public static final String RIBBON = "Ribbon";
+    private static final String CALLS = "book_calls";
+    private static final java.util.Map<java.util.UUID, Long> RUSTLED = new java.util.HashMap<>();
+
+    private static void ribbons(ServerPlayerEntity player, boolean out) {
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack stack = player.getInventory().getStack(i);
+            if (stack.isOf(ModItems.SONNIK) && (stack.hasNbt() && stack.getNbt().getBoolean(RIBBON)) != out) {
+                if (out) {
+                    stack.getOrCreateNbt().putBoolean(RIBBON, true);
+                } else {
+                    stack.removeSubNbt(RIBBON);
+                }
+            }
+        }
+    }
+
     private static boolean carries(ServerPlayerEntity player) {
         return player.getInventory().containsAny(s -> s.isOf(ModItems.SONNIK));
     }
@@ -244,6 +282,8 @@ public final class Sonnik {
     /** The book opens at this chapter, if its reader has it; at its first page, if no chapter is named. */
     public static void open(ServerPlayerEntity player, String at) {
         Dreamer d = DreamerState.of(player);
+        d.memory.remove(CALLS);
+        ribbons(player, false);
         Stars.sync(player);
         List<String> known = new ArrayList<>();
         for (String e : ENTRIES) {
@@ -282,6 +322,10 @@ public final class Sonnik {
         }
         if (d.count("stars_earned") > 0) {
             notes.put("constellations", Text.translatable("sonnik.dreamrift.constellations.note", d.count("stars_earned"), Integer.bitCount(Stars.mask(d))));
+        }
+        Text night = PlayerDreams.lastNight(d);
+        if (night != null) {
+            notes.put("guests", night);
         }
         if (Companions.kind(d) >= 0) {
             notes.put("companions", Text.translatable("sonnik.dreamrift.companions.note", Companions.name(Companions.kind(d))));
@@ -343,6 +387,8 @@ public final class Sonnik {
             notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
         }
         com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
+        com.windykindy49.dreamrift.hotel.Hotel.notes(d, notes);
+        com.windykindy49.dreamrift.deep.Lost.notes(d, notes);
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

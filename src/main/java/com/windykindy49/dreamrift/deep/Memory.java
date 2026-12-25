@@ -128,7 +128,6 @@ public final class Memory {
         Diver.log(player, "deep_memory");
         DeepDeeds.give(player, "forgot");
         SleepManager.wake(player, SleepManager.Wake.ENDED, 0.0F, null);
-        player.sendMessage(net.minecraft.text.Text.translatable(way ? "message.dreamrift.deep.gone.way" : "message.dreamrift.deep.gone"), false);
         Lost.tell(player, left);
     }
 

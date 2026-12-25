@@ -154,13 +154,11 @@ public final class Companions {
         }
         Sonnik.learn(player, "companions");
         if (tamed(d, kind)) {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.knows", name(kind)), true);
             return 0;
         }
         NbtCompound t = d.memory.getCompound("tame." + KINDS[kind]);
         long now = sleepNo(d);
         if (t.getInt("n") > 0 && t.getLong("sleep") == now) {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.fed_tonight", name(kind)), true);
             return 0;
         }
         ItemStack held = player.getMainHandStack();
@@ -178,7 +176,6 @@ public final class Companions {
         world.spawnParticles(ParticleTypes.HEART, fed.getX(), fed.getY() + fed.getHeight() + 0.2, fed.getZ(), 3, 0.2, 0.15, 0.2, 0.0);
         world.playSound(null, fed.getBlockPos(), ModSounds.COMPANION_FED, SoundCategory.NEUTRAL, 0.9F, 0.9F + 0.1F * n);
         if (n < FEEDS) {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.fed", name(kind), n, FEEDS), true);
             return n;
         }
         // it is bound
@@ -192,9 +189,6 @@ public final class Companions {
             d.memory.putBoolean("companion_collared", false);
             d.memory.putBoolean("companion_away", false);
             fed.discard();
-            player.sendMessage(Text.translatable("message.dreamrift.companion.bound", name(kind)), false);
-        } else {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.bound_second", name(kind), name(kind(d))), false);
         }
         return n;
     }
@@ -230,7 +224,6 @@ public final class Companions {
         ServerWorld world = player.getServerWorld();
         world.playSound(null, on.getBlockPos(), ModSounds.COLLAR_ON, SoundCategory.NEUTRAL, 1.0F, 1.0F);
         world.spawnParticles(ModParticles.DREAM_DUST, on.getX(), on.getY() + 0.4, on.getZ(), 24, 0.3, 0.3, 0.3, 0.03);
-        player.sendMessage((old >= 0 && old != kind ? Text.translatable("message.dreamrift.collar.replaced", name(kind), name(old)) : Text.translatable("message.dreamrift.collar.on", name(kind))), false);
         if (on.isWild() || old != kind) {
             // the one that wore no collar goes its way; the one that wears it now is put by its owner's side
             on.discard();
@@ -267,7 +260,6 @@ public final class Companions {
                 return feed(player, kind, e) > 0;
             }
             Sonnik.learn(player, "companions");
-            player.sendMessage(Text.translatable(tamed(d, kind) ? "message.dreamrift.companion.knows" : "message.dreamrift.companion.wild", name(kind)), true);
             return true;
         }
         if (!player.getUuid().equals(e.getOwner())) {
@@ -290,7 +282,6 @@ public final class Companions {
     public static boolean shear(ServerPlayerEntity player, CompanionEntity sheep, ItemStack shears) {
         Dreamer d = DreamerState.of(player);
         if (d.memory.getBoolean("sheep_shorn")) {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.shorn"), true);
             return false;
         }
         d.memory.putBoolean("sheep_shorn", true);
@@ -319,7 +310,6 @@ public final class Companions {
         }
         d.memory.putLong("calf_ferry", plane.getTime());
         d.bump("calf_ferries", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.companion.calf_grows"), true);
         return true;
     }
 
@@ -345,9 +335,6 @@ public final class Companions {
 
     /** A full sleep is slept: a scattered companion is back, a shorn sheep has its wool again. */
     public static void onFullSleep(ServerPlayerEntity player, Dreamer d) {
-        if (away(d) && kind(d) >= 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.companion.back", name(kind(d))), false);
-        }
         d.memory.putBoolean("companion_away", false);
         d.memory.remove("sheep_shorn");
     }
@@ -499,7 +486,7 @@ public final class Companions {
                     for (Fear f : s.rules) {
                         if (!s.done.contains(f)) {
                             d.memory.putLong("nightmareling_hint", d.sleepStart + 1);
-                            player.sendMessage(Text.translatable("message.dreamrift.companion.hint", Text.translatable("fear.dreamrift." + f.id + ".hint")), false);
+                            player.sendMessage(Text.translatable("chat.type.text", with.getDisplayName(), Text.translatable("fear.dreamrift." + f.id + ".hint")), false);
                             world.playSound(null, with.getBlockPos(), ModSounds.NIGHTMARELING_CHITTER, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                             break;
                         }
@@ -558,7 +545,6 @@ public final class Companions {
                     with.setPosition(player.getX(), player.getY() - 0.8, player.getZ());
                     world.playSound(null, player.getBlockPos(), ModSounds.CALF_CATCH, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                     world.spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getY() - 0.3, player.getZ(), 24, 0.6, 0.2, 0.6, 0.03);
-                    player.sendMessage(Text.translatable("message.dreamrift.companion.calf_caught"), true);
                 }
             }
             case CompanionEntity.NIGHTMARELING -> {

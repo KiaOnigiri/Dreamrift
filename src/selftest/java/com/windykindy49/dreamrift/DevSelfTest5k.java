@@ -638,7 +638,25 @@ final class DevSelfTest5k {
         });
         after(20, () -> {
             check("and then no one stands in the dream", DevSelfTest.inPlot(FigureEntity.class).isEmpty());
+            // ---- the morning after a night with a stranger in it: nothing is said, the book has it
+            NbtList notes = new NbtList();
+            for (String what : new String[]{"guest", "taken.visit", "seed", "uninvited_rung", "guest"}) {
+                notes.add(net.minecraft.nbt.NbtString.of(what));
+            }
+            d().memory.put("notes", notes);
+            d().known.add("read.guests");
             rise();
+            p.getInventory().clear();
+            p.getInventory().insertStack(new ItemStack(ModItems.SONNIK));
+            check("what went on in the night is written in the dream book, each thing once", com.windykindy49.dreamrift.core.PlayerDreams.lastNight(d()) != null
+                && d().memory.getList("last_night", NbtElement.STRING_TYPE).size() == (com.windykindy49.dreamrift.core.Rules.get(com.windykindy49.dreamrift.core.Rules.Row.NOTICE).equals("guest") ? 4 : 3)
+                && !d().memory.contains("notes"));
+            check("and its chapter is as new to its reader as it was at first", !d().known.contains("read.guests") && Sonnik.knows(d(), "guests"));
+        });
+        after(45, () -> {
+            check("a ribbon hangs out of the book in the pocket", p.getInventory().containsAny(s -> s.isOf(ModItems.SONNIK) && s.hasNbt() && s.getNbt().getBoolean(Sonnik.RIBBON)));
+            Sonnik.open(p);
+            check("and is gone once the book is opened", p.getInventory().containsAny(s -> s.isOf(ModItems.SONNIK) && !s.hasNbt()));
             // ---- put back
             Uninvited.reset();
             Dreamer d = d();

@@ -17,7 +17,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -176,7 +175,6 @@ public final class Stars {
         Dreamer d = DreamerState.of(player);
         d.bump("stars", 1);
         d.bump("stars_earned", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.star." + why), false);
         player.playSound(ModSounds.STAR_EARNED, SoundCategory.PLAYERS, 0.9F, 1.0F);
         Sonnik.learn(player, "constellations");
         sync(player);
@@ -195,8 +193,6 @@ public final class Stars {
         d.counters.put("stars", stars(d) - cost(next));
         d.known.add("star." + CONSTELLATIONS[constellation] + "." + next);
         player.playSound(ModSounds.STAR_LIT, SoundCategory.PLAYERS, 1.0F, 0.85F + 0.07F * next);
-        player.sendMessage(Text.translatable("message.dreamrift.star.lit", Text.translatable("star.dreamrift." + CONSTELLATIONS[constellation] + "." + next),
-            Text.translatable("constellation.dreamrift." + CONSTELLATIONS[constellation])), true);
         sync(player);
         return next;
     }
