@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.core;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -41,7 +42,12 @@ public final class Leaving {
             return;
         }
         for (BiConsumer<ServerPlayerEntity, MinecraftServer> what : ALL) {
-            what.accept(handler.player, server);
+            try {
+                what.accept(handler.player, server);
+            } catch (RuntimeException e) {
+                // (whatever went wrong with one of these, the others are told, and the game goes on to put the player away)
+                Dreamrift.LOG.error("Something was left undone as {} left the game", handler.player.getEntityName(), e);
+            }
         }
     }
 }
