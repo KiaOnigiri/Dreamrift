@@ -315,21 +315,21 @@ There is somebody in the hotel who has worn a blank one all his life ([[hotel_ca
 
 bch('wing_cat', 'own', 'hotel_cat_spawn_egg', 'Give the tag to the Cat without a Number', 'Отдайте бирку коту без номера', title=('Cat Thirteen', 'Кот Тринадцатый'))
 mob('wing_cat', 'He has a number now, and he goes home with whoever has given it to him.', 'Теперь у него есть номер, и домой он идёт с тем, кто его дал.', scale=46)
-tx('''The next morning he sits beside you. If he gets lost, or falls out of the world, he is back the morning after. Nothing can hurt him.
+tx('''The next morning he sits beside you. Lost, or fallen out of the world, he is back the morning after. Nothing can hurt him.
 
-**He follows you.** Use him, and he stays, and falls asleep after a while; use him again, and he comes along.
+**He follows you.** Use him, and he stays and falls asleep; use him again, and he comes along.
 
 **Where he sleeps, nothing hostile comes out of the dark** within 24 blocks of him.
 
-**When you lie down, he sleeps on your feet** for as long as you dream: nothing appears near your body. If something comes within 12 blocks, he hisses, and you hear it in your dream.
+**When you lie down, he sleeps on your feet** for as long as you dream: nothing appears near your body. He hisses at what comes within 12 blocks, and you hear it in your dream.
 
 **He hisses at whatever is behind your back,** within 12 blocks. A creeper close to him forgets what it came for.''',
-   '''Наутро он сидит рядом. Если он потеряется или упадёт за край мира, следующим утром он снова здесь. Навредить ему ничто не может.
+   '''Наутро он сидит рядом. Потерялся или упал за край мира, и следующим утром снова здесь. Навредить ему нельзя.
 
-**Он ходит за тобой.** Дотронься, и он останется и немного погодя уснёт; дотронься ещё раз, и он пойдёт с тобой.
+**Он ходит за тобой.** Дотронься, и он останется и уснёт; дотронься ещё раз, и пойдёт дальше.
 
 **Там, где он спит, из темноты не появляются враги** в 24 блоках вокруг.
 
-**Когда ты ложишься, он спит у тебя в ногах,** пока ты видишь сон: рядом с телом никто не появится. Если кто-то подойдёт ближе 12 блоков, кот зашипит, и во сне это слышно.
+**Когда ты ложишься, он спит у тебя в ногах,** пока ты видишь сон: рядом с телом никто не появится. На тех, кто подойдёт ближе 12 блоков, шипит, и во сне это слышно.
 
 **Он шипит на тех, кто у тебя за спиной,** в 12 блоках. Крипер рядом с ним забывает, зачем пришёл.''')
