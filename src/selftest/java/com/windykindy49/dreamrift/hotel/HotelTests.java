@@ -80,6 +80,10 @@ public final class HotelTests {
         run(skip, "h6", HotelTest6::script);
         run(skip, "h7", HotelTest7::script);
         run(skip, "h8", HotelTest8::script);
+        run(skip, "h9", HotelTest9::script);
+        run(skip, "h10", HotelTest10::script);
+        run(skip, "h11", HotelTest11::script);
+        run(skip, "h12", HotelTest12::script);
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();

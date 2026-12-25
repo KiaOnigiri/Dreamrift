@@ -49,6 +49,8 @@ public class MatronEntity extends HotelStaff {
     private Lodger one;
     private int since, stuck, here;
     private float heard;
+    /** Whether she has made sure that somebody only pretends: it is no use to lie there any more. */
+    private boolean sure;
     /** For the eyes: ticks in the present state. */
     public int stateAge;
     private int stateSeen;
@@ -271,6 +273,7 @@ public class MatronEntity extends HotelStaff {
         }
         this.look(l);
         if (!l.lies() || l.turned > this.heard + WAKES) {
+            this.sure = l.lies();
             this.found(l);
         } else if (this.since > 46) {
             l.turned = 0.0F;
@@ -292,13 +295,14 @@ public class MatronEntity extends HotelStaff {
     private void find() {
         Lodger l = this.one;
         if (l == null || l.player() == null || l.room != this.room || own(l)) {
+            this.sure = false;
             this.whom(null);
             this.state(this.next() == null ? GOES : WALKS);
             return;
         }
         ServerPlayerEntity p = l.player();
         this.look(l);
-        if (l.lies()) {
+        if (l.lies() && !this.sure) {
             // under the blanket in time, and she is not quite sure any more
             this.heard = l.turned = 0.0F;
             this.state(LISTENS);
@@ -312,7 +316,8 @@ public class MatronEntity extends HotelStaff {
         }
         if (p.squaredDistanceTo(this) < 3.6) {
             this.getNavigation().stop();
-            if (l.hidden) {
+            this.sure = false;
+            if (l.hidden || l.lies()) {
                 p.stopRiding();
             }
             l.heldBy = this;
@@ -321,6 +326,7 @@ public class MatronEntity extends HotelStaff {
             Tremble.fright(l, 20.0F);
             this.state(TUCKS);
         } else if (this.since > 300) {
+            this.sure = false;
             this.state(GOES);
         }
     }

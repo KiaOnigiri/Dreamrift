@@ -46,6 +46,11 @@ public final class Staff {
         }
     }
 
+    /** Who is on the way into a room, "" if nobody is. */
+    public static String coming(Room r) {
+        return r.run == null || r.run.over ? "" : r.run.who;
+    }
+
     /** One of the staff has been met: a line in the booklet, a chapter in the book. */
     public static void met(ServerPlayerEntity p, String who) {
         if (HotelGuest.of(p).meet(who)) {

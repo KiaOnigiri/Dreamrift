@@ -439,25 +439,25 @@ bch('hotel_matron', 'hotel', 'hotel_matron_spawn_egg', 'Meet the Matron', 'Вс�
 mob('hotel_matron', 'Almost three blocks of wet sheets, a pillowcase drawn smooth where a face would be, and at her belt the keys of the whole house.', 'Почти три блока мокрых простыней, гладкая наволочка на месте лица и связка ключей от всего дома.', scale=22)
 tx('''**What you hear**: keys. First two rooms ahead, then one, then at the door.
 
-After lights out everybody sleeps. She goes from one guest to the next and bends over each of them to see whether it is so.
+After lights out everybody sleeps. She goes from one guest to the next and bends over them to see whether it is so.
 
-**What to do**: lie down in a bed or a bath (use it with an empty hand) and do not stir until she has gone. You may turn your head a little. If you have turned it too far she straightens up and listens: keep quite still for three seconds, and she is satisfied.
+**What to do**: lie down in a bed or a bath (use it with an empty hand) and do not stir until she has gone. You may turn your head a little. If it was too much she straightens up and listens: keep still for three seconds. Move once more, and she knows.
 
 **Whoever sleeps well** finds a mint on the pillow. It steadies the hands, and awake it heals a little.
 
-**Whoever is up** has not quite two seconds to lie down after all. Then she comes, wraps them in a sheet and tucks them in so tightly that they wake, and that is the same as being put out ([[hotel_out]]). A wardrobe is no help: she looks into wardrobes.
+**Whoever is up** has not quite two seconds to lie down after all. Then she tucks them in so tightly that they wake, and that is the same as being put out ([[hotel_out]]). She looks into wardrobes too.
 
-**In the livery coat** you can also stand still: she takes you for one of the staff ([[hotel_livery]]).
+**In the livery coat** it is enough to stand still ([[hotel_livery]]).
 
 At first she only wags a finger.
 
 ## The ward
-There is a room on her floor with a row of beds. Somebody sleeps in almost all of them; only as many are free as there are guests in your party. When you come in the lights go out, and the door on stays locked until she has made her round.''',
+On her floor there is a room with a row of beds, and only as many are free as there are guests in your party. The lights go out when you come in, and the door on stays locked until she has made her round.''',
    '''**Что слышно**: ключи. Сначала за две комнаты, потом за одну, потом у самой двери.
 
 После отбоя все спят. Она обходит постояльцев одного за другим и наклоняется над каждым: проверяет.
 
-**Что делать**: ляг в кровать или в ванну (нажми пустой рукой) и не шевелись, пока она не уйдёт. Чуть повернуть голову можно. Если повернул слишком сильно, она выпрямится и прислушается: замри на три секунды, и она успокоится.
+**Что делать**: ляг в кровать или в ванну (нажми пустой рукой) и не шевелись, пока она не уйдёт. Чуть повернуть голову можно. Если повернул слишком сильно, она выпрямится и прислушается. Тогда замри на три секунды, и она успокоится; шевельнёшься ещё раз, и она всё поймёт.
 
 **Кто спит хорошо**, находит на подушке конфету. Она унимает дрожь, а наяву немного лечит.
 
@@ -504,10 +504,10 @@ tx('''Nobody has seen him. He lives behind the wall, whichever wall it is, and l
 
 **If it is right**, he tears a hole in the paper and holds something out to you. Take it out of his hand.
 
-**If it is wrong**, he knocks again, harder, and another number. Wrong once more, and the wall gives way. Whoever stands before it loses three hearts, and an arm feels about in the room, three blocks from the hole. Then he calms down.
+**If it is wrong**, he knocks again, harder, and another number. Wrong once more, and the wall gives way. Whoever stands before it loses three hearts, and an arm feels about in the room for three blocks.
 
 ## The room without a second door
-On his floor there is a room with one door only, the one you have come in by. Answer him rightly three times, and he breaks a way out through the wall from his side.''',
+On his floor there is a room with one door only. Answer him rightly three times, and he breaks a way out through the wall.''',
    '''Его никто не видел. Он живёт за стеной, за какой именно, неважно, и любит, чтобы ему отвечали.
 
 **Что слышно и видно**: стена скрипит, обои вздуваются, и он стучит, от одного до пяти раз.
@@ -639,9 +639,9 @@ Inside three things lie on three tables, left behind by three guests ([[hotel_cu
 Внутри на трёх столиках лежат три вещи, забытые тремя гостями ([[hotel_curios]]). Взять можно одну. Остальных уже нет, когда посмотришь снова, но в другие ночи номер будет на месте.''')
 
 bch('hotel_room_breathing', 'hotel', 'hotel_wallpaper_fan_red', 'Cross the room whose walls breathe', 'Пройдите комнату, стены которой дышат', title=('The Breathing Room', 'Дышащая комната'))
-tx('''The walls are not quite still. The room draws in its breath, and they come together until there is no space left between them. It breathes out, and they stand where they stood.
+tx('''The walls are not quite still. The room breathes in, and they come together until nothing is left between them. It breathes out, and they stand where they stood.
 
-**Go while it is quiet, wait in a niche while it breathes.** One hears the breath before the walls move. From the end of one to the beginning of the next you have two and a half seconds.
+**Go while it is quiet, wait in a niche while it breathes.** You hear the breath before the walls move. Between two breaths there are two and a half seconds.
 
 Whoever is caught between the walls is breathed out at the door they came in by, two hearts poorer.''',
    '''Стены здесь не совсем неподвижны. Комната вдыхает, и они сходятся, пока между ними не останется места. Выдыхает, и они снова там, где были.
@@ -650,26 +650,26 @@ Whoever is caught between the walls is breathed out at the door they came in by,
 
 Кого зажало, того комната выдыхает к двери, в которую он вошёл, без двух сердец.''')
 bch('hotel_room_mirror', 'hotel', 'hotel_mirror', 'Get the key that only your reflection can reach', 'Получите ключ, до которого достаёт только ваше отражение', title=('The Mirror Room', 'Зеркальный номер'))
-tx('''Behind the glass is the same room the other way round, and in it somebody with your face. Your door is locked. Theirs is open, and the key is on their table.
+tx('''Behind the glass is the same room the other way round, and in it somebody with your face. The key to your door is on their table.
 
-**While you look at them they do as you do**, step for step, their left for your right. Lead them to the table without taking your eyes off them; mind the furniture, theirs stands as yours does. They pick the key up by themselves, come to the glass and hand it through to you.
+**While you look at them they do as you do**, left for right. Lead them to the table without taking your eyes off them. Some of the furniture stands on one side only. They take the key and hand it to you through the glass.
 
-**If you look away** for longer than a second, they go back to what they were doing.
+**If you look away** for more than a second, they go back to what they were doing.
 
-**Do not lead them to their own door**: they will leave by it. They are back in six seconds, but the way to the table begins anew.''',
-   '''За стеклом та же комната наоборот, а в ней кто-то с твоим лицом. Твоя дверь заперта. Дверь отражения открыта, и ключ лежит у него на столе.
+**Keep them from their own door**, or they leave by it.''',
+   '''За стеклом та же комната наоборот, а в ней кто-то с твоим лицом. Ключ от твоей двери лежит на столе у отражения.
 
-**Пока ты на него смотришь, оно повторяет за тобой** шаг за шагом, только вправо вместо влево. Подведи его к столу, не отводя глаз; помни о мебели, она у него стоит так же, как у тебя. Ключ оно возьмёт само, подойдёт к стеклу и отдаст тебе.
+**Пока ты на него смотришь, оно повторяет за тобой**, только наоборот. Подведи его к столу, не отводя глаз. Кое-что из мебели стоит только с одной стороны. Ключ оно возьмёт само и отдаст через стекло.
 
 **Если отвернуться** больше чем на секунду, оно вернётся к своим делам.
 
-**К его двери не подводи**: оно выйдет в неё. Через шесть секунд вернётся, но вести к столу придётся сначала.''')
+**К его двери не подводи**: уйдёт.''')
 bch('hotel_room_downpour', 'hotel', 'hotel_clock', 'Cross the yard over raindrops that hang still', 'Перейдите двор по застывшим каплям', title=('The Rain that Has Stopped', 'Застывший ливень'))
 tx('''It was raining in the yard when the clock stopped, and the rain stopped with it. Every drop hangs where it was.
 
-**The large drops bear your weight.** Step from one to another. Below is water: falling into it does no harm, and there is a ladder by the door you came in by.
+**The large drops bear your weight.** Step from one to another. Below is water: falling into it does no harm, and a ladder leads back up.
 
-**The drops lead to the clock, and there they end.** Wind it: use it with your hand. For five seconds it rains in earnest, and then the drops hang otherwise, and lead to the door.''',
+**The drops lead to the clock, and there they end.** Wind it with your hand. For five seconds it rains in earnest, and then the drops hang otherwise, and lead to the door.''',
    '''Во дворе шёл дождь, когда остановились часы, и дождь остановился вместе с ними. Каждая капля висит там, где была.
 
 **Крупные капли держат.** Переступай с одной на другую. Внизу вода: падать в неё не больно, а у двери, в которую ты вошёл, есть лестница.
@@ -698,50 +698,50 @@ The gentlemen without faces were painted too. When nobody looks, they are a litt
 
 Господа без лиц тоже нарисованы. Когда на них не смотрят, они оказываются чуть ближе. Больше они ничего не делают.''')
 bch('hotel_room_door_tree', 'hotel', 'hotel_watering_can', 'Grow a door and hang it in the doorway', 'Вырастите дверь и повесьте её в проём', title=('A Door of One\'s Own Growing', 'Дверь с дерева'))
-tx('''The doorway is there and the number over it, but no door. The doors grow on the tree, still green, and the numbers on them are too low.
+tx('''The doorway is there and the number over it, but no door. The doors grow on the tree, and the numbers on them are still too low.
 
-**Water them.** The can lies by the water; it holds enough for three. A door that has been watered grows, and so does its number, on every door by a step of its own, from one to four.
+**Water them.** The can lies by the water. With every watering the number grows, on each door by a step of its own, from one to four.
 
-**You need the one that comes out at the number over the doorway.** It falls down ripe. Pick it up and hang it: use it on the empty doorway. A door that has grown past its number falls to pieces, and another starts in its place.
+**You need the one that comes out at the number over the doorway.** It falls down ripe. Pick it up and use it on the doorway. One that has grown past the number bursts, and starts anew.
 
-Water each of them once, look by how much it has grown, and count.''',
-   '''Проём есть, номер над ним есть, а двери нет. Двери растут на дереве, ещё зелёные, и числа на них слишком маленькие.
+Water each of them once, and count.''',
+   '''Проём есть, номер над ним есть, а двери нет. Двери растут на дереве, и числа на них пока слишком маленькие.
 
-**Поливай их.** Лейка лежит у воды, её хватает на три раза. Политая дверь растёт, и число на ней тоже, у каждой на своё: от одного до четырёх.
+**Поливай их.** Лейка лежит у воды. От каждого полива число растёт, у каждой двери на своё: от одного до четырёх.
 
-**Нужна та, что придёт ровно к номеру над проёмом.** Созрев, она упадёт. Подними её и повесь: нажми ею на пустой проём. Та, что проскочила номер, рассыплется, а на её месте начнёт расти новая.
+**Нужна та, что придёт ровно к номеру над проёмом.** Созрев, она упадёт. Подними её и нажми ею на проём. Та, что проскочила номер, рассыплется и начнёт расти заново.
 
-Полей каждую по разу, посмотри, на сколько она выросла, и сосчитай.''')
+Полей каждую по разу и сосчитай.''')
 bch('hotel_room_giant', 'hotel', 'hotel_slippers', 'Cross the room of the sleeping giant', 'Пройдите через комнату спящего великана', title=('The Giant\'s Room', 'Номер великана'))
 tx('''The bed is as high as a house, somebody sleeps in it, and the door on is behind it.
 
-**Go under the bed, and go crouching.** Crouching steps are not heard, nor are those in the slippers of the hotel ([[hotel_robe]]). Walking is heard a little, running far more, a jump most of all.
+**Go under the bed, crouching** or in the slippers of the hotel ([[hotel_robe]]). Walking is heard a little, running far more, a jump most of all.
 
-**Mind the light boards**: they creak under anybody. Go round them.
+**Go round the light boards**: they creak under anybody.
 
-If he turns over and dust falls from above, stand still until he is quiet. If he wakes, a hand as large as a cupboard puts you out at the door you came in by, and it is not gentle.''',
+If he turns over and dust falls, stand still until he is quiet. If he wakes, a hand as large as a cupboard puts you back at the entrance.''',
    '''Кровать высотой с дом, в ней кто-то спит, а дверь дальше за ней.
 
-**Иди под кроватью, и крадучись.** Крадущихся шагов не слышно, как и шагов в тапочках отеля ([[hotel_robe]]). Обычный шаг слышно немного, бег куда сильнее, а прыжок сильнее всего.
+**Иди под кроватью, крадучись** или в тапочках отеля ([[hotel_robe]]). Обычный шаг слышно немного, бег куда сильнее, а прыжок сильнее всего.
 
-**Смотри на светлые доски**: они скрипят под кем угодно. Обходи их.
+**Обходи светлые доски**: они скрипят под кем угодно.
 
-Если он повернулся и сверху посыпалась пыль, постой, пока он не затихнет. Если проснулся, рука размером со шкаф выставит тебя к двери, в которую ты вошёл, и сделает это неласково.''')
+Если он повернулся и посыпалась пыль, постой, пока он не затихнет. Если проснулся, рука размером со шкаф вернёт тебя ко входу, и не ласково.''')
 bch('hotel_room_own', 'hotel', 'minecraft:red_bed', 'Find what is wrong in your own bedroom', 'Найдите, что не так в вашей спальне', title=('Just Like Home', 'Совсем как дома'))
-tx('''Behind the curtain is your own bedroom as it is tonight, for nine blocks to every side of the bed, and you are asleep in it. The house has copied it well. It has only left out the door, and one thing is not as it is at home: it has another colour, is made of another wood, has been put in the place of something else, or looks the other way.
+tx('''Behind the curtain is your own bedroom as it is tonight, and you are asleep in it. The house has copied it for nine blocks around. It has left out the door, and one thing is wrong: it is of another colour or wood, stands in the place of something else, or looks the other way.
 
-**Find it and lay a hand on it.** It turns into what it was, and a door appears.
+**Find it and lay a hand on it**, and there is a door.
 
-After four wrong guesses the thing begins to creak.
+After four wrong guesses it begins to creak.
 
-The hotel does not look into your chests, and nothing changes at home.''',
-   '''За занавесом твоя собственная спальня, какая она сегодня, на девять блоков вокруг кровати, и в кровати спишь ты. Дом скопировал её хорошо. Забыл только дверь, и одна вещь здесь не такая, как дома: другого цвета, из другого дерева, стоит вместо чего-то или повёрнута не туда.
+Nobody looks into your chests, and nothing changes at home.''',
+   '''За занавесом твоя собственная спальня, какая она сегодня, и в кровати спишь ты. Дом скопировал её на девять блоков вокруг. Двери он не сделал, и одна вещь здесь не такая, как дома: другого цвета или дерева, стоит вместо чего-то или повёрнута не туда.
 
-**Найди её и дотронься.** Она станет прежней, и появится дверь.
+**Найди её и дотронься**, и появится дверь.
 
-После четырёх ошибок эта вещь начнёт поскрипывать.
+После четырёх ошибок она начнёт поскрипывать.
 
-В сундуки отель не заглядывает, и дома от этого ничего не меняется.''')
+В сундуки отель не заглядывает, и дома ничего не меняется.''')
 
 # ---------------------------------------------------------------- what comes home
 bch('hotel_curios', 'hotel', 'hotel_umbrella', 'Take an item from room 13', 'Возьмите предмет из номера 13', title=('Three Forgotten Things', 'Три забытые вещи'),
@@ -811,13 +811,13 @@ Both can be enchanted, and wool mends them.''',
 И то и другое можно зачаровать, а чинят их шерстью.''')
 
 bch('hotel_livery', 'hotel', 'hotel_livery_cap', 'Obtain a livery cap or a livery coat', 'Получите фуражку или китель ливреи', title=('The Livery', 'Ливрея'), items=['hotel_livery_cap', 'hotel_livery_coat'])
-tx('''What the staff wears. It is forgotten in wardrobes: the cap on the floor from No. 21 to No. 30, the coat on the floor from No. 41 to No. 50. In a piece of it you pass for one of them.
+tx('''What the staff wears. It is forgotten in wardrobes: the cap between No. 21 and No. 30, the coat between No. 41 and No. 50. In it you pass for one of them.
 
 **The cap.** The Liftman takes no tips from his own people: he goes where he is told for nothing ([[hotel_liftman]]).
 
 **The coat.** The Matron does not mind whoever stands still in it ([[hotel_matron]]).
 
-It protects from nothing, but it can be enchanted.''',
+It protects from nothing. It can be enchanted.''',
    '''То, что носит персонал. Её забывают в шкафах: фуражку на этаже с номерами от 21 до 30, китель на этаже с номерами от 41 до 50. В ней тебя принимают за своего.
 
 **Фуражка.** Со своих Лифтёр чаевых не берёт: везёт, куда сказано, даром ([[hotel_liftman]]).

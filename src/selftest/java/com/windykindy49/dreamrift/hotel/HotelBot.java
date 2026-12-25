@@ -70,6 +70,12 @@ public final class HotelBot {
     private List<Vec3d> path;
     private int at;
     private Vec3d put;
+    /** Whether it minds who looks in on it, and what it has to do for that: the bed it goes to, for how many ticks it has been about it. */
+    public boolean minds = true;
+    HotelWays.Bed bed;
+    int minded;
+    /** Cells it does not set foot in. */
+    Set<BlockPos> avoid = Set.of();
     public double speed = WALK;
     public boolean backwards;
     /** What went wrong on the way, in words. */
@@ -203,6 +209,10 @@ public final class HotelBot {
         if (s == null) {
             return;
         }
+        if (this.minds && HotelWays.minds(this)) {
+            this.path = null;
+            return;
+        }
         this.inStep++;
         boolean done;
         try {
@@ -314,7 +324,7 @@ public final class HotelBot {
             this.path = null;
         }
         if (this.path == null) {
-            this.path = path(this.p.getServerWorld(), this.p.getPos(), to);
+            this.path = path(this.p.getServerWorld(), this.p.getPos(), to, this.avoid);
             this.at = 0;
             if (this.path == null) {
                 return -1;
@@ -399,6 +409,10 @@ public final class HotelBot {
 
     /** The way from one point to another on foot, over what one can step on and jump on to; null if there is none. */
     public static List<Vec3d> path(ServerWorld w, Vec3d from, Vec3d to) {
+        return path(w, from, to, Set.of());
+    }
+
+    private static List<Vec3d> path(ServerWorld w, Vec3d from, Vec3d to, Set<BlockPos> avoid) {
         BlockPos a = BlockPos.ofFloored(from.x, from.y + 0.01, from.z), b = BlockPos.ofFloored(to.x, to.y + 0.01, to.z);
         // (what is not loaded has no shape: a player's own game has it all, a server in a hurry may not have it yet)
         for (int cx = Math.min(a.getX(), b.getX()) - 20 >> 4; cx <= Math.max(a.getX(), b.getX()) + 20 >> 4; cx++) {
@@ -431,7 +445,7 @@ public final class HotelBot {
                 for (int dy = 1; dy >= -3; dy--) {
                     BlockPos c = n.cell.offset(d).up(dy);
                     double y = heights.computeIfAbsent(c, k -> stand(w, k));
-                    if (Double.isNaN(y)) {
+                    if (Double.isNaN(y) || avoid.contains(c)) {
                         continue;
                     }
                     double up = y - n.y;
@@ -453,7 +467,7 @@ public final class HotelBot {
                 for (int dy = 1; dy >= -1; dy--) {
                     BlockPos c = n.cell.offset(d, 2).up(dy);
                     double y = heights.computeIfAbsent(c, k -> stand(w, k));
-                    if (Double.isNaN(y) || y - n.y > 0.9) {
+                    if (Double.isNaN(y) || y - n.y > 0.9 || avoid.contains(c)) {
                         continue;
                     }
                     boolean ok = clear(w, n.cell.equals(a) ? from : n.cell.toCenterPos(), c, Math.max(y, n.y) + 0.25);
@@ -597,6 +611,10 @@ public final class HotelBot {
         this.p.setSneaking(false);
         this.p.setSprinting(false);
         this.p.setPitch(0.0F);
+        if (HotelWays.solve(this, r)) {
+            this.now("walks as usual", this::plainly);
+            return;
+        }
         switch (r.plan.kind) {
             case "stairs" -> {
                 // down the stairs backwards, all the way
@@ -619,15 +637,23 @@ public final class HotelBot {
                 this.door(r, r.exit);
             }
         }
-        this.now("walks as usual", () -> {
-            this.speed = WALK;
-            this.backwards = false;
-            this.p.setSneaking(false);
-        });
+        this.now("walks as usual", this::plainly);
+    }
+
+    private void plainly() {
+        this.speed = WALK;
+        this.backwards = false;
+        this.p.setSneaking(false);
+        this.avoid = Set.of();
+    }
+
+    /** For how many ticks it has been about the step it is about. */
+    int ticks() {
+        return this.inStep;
     }
 
     /** If the way on is locked: finds the key and takes it. */
-    private void key(Room r) {
+    void key(Room r) {
         if (r.exit == null || !r.exit.locked) {
             return;
         }
@@ -641,10 +667,39 @@ public final class HotelBot {
 
     /** Looks through a drawer. */
     public HotelBot look(Room r, Stash s) {
-        this.go("to " + s.pos + " " + this.p.getWorld().getBlockState(s.pos).getBlock().getTranslationKey(), 900, () -> beside(this.p.getServerWorld(), this.p.getPos(), s.pos));
-        this.now("opens " + s.pos, () -> this.use(s.pos));
+        String what = s.pos.subtract(r.at).toShortString() + " " + this.p.getWorld().getBlockState(s.pos).getBlock().getTranslationKey();
+        Vec3d[][] dive = new Vec3d[1][];
+        this.go("to " + what, 900, () -> {
+            Vec3d v = beside(this.p.getServerWorld(), this.p.getPos(), s.pos);
+            if (v != null) {
+                return v;
+            }
+            dive[0] = HotelWays.dive(this, s.pos);
+            if (dive[0] == null) {
+                this.trouble.add("there is no way to " + what);
+                return this.p.getPos();
+            }
+            return dive[0][0];
+        });
+        this.then("up through the water to " + what, 200, () -> {
+            if (dive[0] == null) {
+                return true;
+            }
+            Vec3d d = dive[0][1].subtract(this.p.getPos());
+            this.moveTo(this.p.getPos().add(d.length() < 0.14 ? d : d.normalize().multiply(0.14)), this.p.getYaw(), 0.0F);
+            return d.length() < 0.14;
+        });
+        this.now("opens " + what, () -> this.use(s.pos));
         this.rest(9);
-        return this.now("takes what was in " + s.pos, this::gather);
+        this.now("takes what was in " + what, this::gather);
+        return this.then("down again", 200, () -> {
+            if (dive[0] == null) {
+                return true;
+            }
+            Vec3d d = dive[0][0].subtract(this.p.getPos());
+            this.moveTo(this.p.getPos().add(d.length() < 0.2 ? d : d.normalize().multiply(0.2)), this.p.getYaw(), 0.0F);
+            return d.length() < 0.2;
+        });
     }
 
     /** Up to a door, opens it, and through it to the other side. */

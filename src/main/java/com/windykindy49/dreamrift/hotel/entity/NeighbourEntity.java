@@ -84,6 +84,11 @@ public class NeighbourEntity extends Entity {
         return Direction.fromHorizontal(this.dataTracker.get(FACE));
     }
 
+    /** How often he has been answered. For checks. */
+    public int answers() {
+        return this.answers;
+    }
+
     /** What he holds out. */
     public ItemStack gift() {
         return this.dataTracker.get(GIFT);
