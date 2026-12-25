@@ -92,6 +92,32 @@ public final class DevDeep6 {
         return all;
     }
 
+    /** Where the water stands that one comes to first from here, and what stands beside it: told from a spot. */
+    private static String leak(BlockPos from, int dx, int y, int dz) {
+        Set<BlockPos> all = new HashSet<>();
+        ArrayDeque<BlockPos[]> next = new ArrayDeque<>();
+        next.add(new BlockPos[]{from, from});
+        while (!next.isEmpty() && all.size() < 4000) {
+            BlockPos[] b = next.poll();
+            if (!all.add(b[0])) {
+                continue;
+            }
+            BlockState is = deep.getBlockState(b[0]);
+            if (is.isOf(Blocks.AIR)) {
+                BlockPos was = b[1].subtract(at(dx, y, dz));
+                return ": the sea comes in from " + b[0].subtract(at(dx, y, dz)).toShortString() + " to " + was.toShortString() + " " + deep.getBlockState(b[1]).getBlock();
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = b[0].offset(d);
+                BlockState s = deep.getBlockState(n);
+                if (!s.isOf(DeepThings.FILM) && !s.isFullCube(deep, n) && !s.isOf(DeepThings.WINDOW) && !s.isOf(DeepThings.GLASS)) {
+                    next.add(new BlockPos[]{n, b[0]});
+                }
+            }
+        }
+        return ": no sea found";
+    }
+
     private static boolean dry(Set<BlockPos> room) {
         return room != null && room.stream().noneMatch(b -> deep.getBlockState(b).isOf(Blocks.AIR));
     }
@@ -209,7 +235,7 @@ public final class DevDeep6 {
                 return all;
             });
             Set<BlockPos> hold = room(at(Anchorage.SHIP_X - 3, Anchorage.keel(-3) + 3, Anchorage.SHIP_Z), 2000);
-            note("the hold of the ship is " + (hold == null ? "open to the sea" : hold.size() + " blocks"));
+            note("the hold of the ship is " + (hold == null ? "open to the sea" + leak(at(Anchorage.SHIP_X - 3, Anchorage.keel(-3) + 3, Anchorage.SHIP_Z), Anchorage.SHIP_X, Anchorage.keel(0), Anchorage.SHIP_Z) : hold.size() + " blocks"));
             check("her hold is shut and has air in it, and the hatch is a skin of water", () -> dry(hold) && hold.size() > 120 && look(Anchorage.SHIP_X + 3, Anchorage.keel(3) + 5, Anchorage.SHIP_Z).isOf(DeepThings.FILM));
             check("there is a chest in it that nobody has opened", () -> hold != null && hold.stream().anyMatch(b -> deep.getBlockEntity(b) instanceof LootableContainerBlockEntity));
             int[] l = Anchorage.ledger(ocean.seed);

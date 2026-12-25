@@ -1,0 +1,146 @@
+package com.windykindy49.dreamrift.deep.wakeful;
+
+import com.windykindy49.dreamrift.deep.Deep;
+import com.windykindy49.dreamrift.deep.DeepDeeds;
+import com.windykindy49.dreamrift.deep.DeepField;
+import com.windykindy49.dreamrift.deep.DeepSounds;
+import com.windykindy49.dreamrift.deep.DeepThings;
+import com.windykindy49.dreamrift.deep.Diver;
+import com.windykindy49.dreamrift.deep.Ocean;
+import com.windykindy49.dreamrift.deep.entity.SparkEntity;
+import java.util.UUID;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+
+/**
+ * A woken thing cannot be lost. Whatever becomes of it, fire, the void, or that it breaks, it lies on the ground of the Twilight near the chain and waits for whoever woke it. And if one leaves it in the
+ * water of a deep layer over night, that washes out of it what it remembers.
+ */
+public final class Waits {
+    /** From which layer down the water washes. */
+    public static final int WASHES = 3;
+    /** How much of its strength a thing that broke has when it is found again, in hundredths. */
+    public static int WHOLE = 25;
+
+    private Waits() {
+    }
+
+    /** It is gone from where it was: it is somewhere else now. */
+    public static void lost(MinecraftServer server, ItemStack stack) {
+        UUID owner = Wake.owner(stack);
+        Things all = owner == null || server == null ? null : Things.peek(server, owner);
+        if (all == null || all.get(stack) == null || all.waits.stream().anyMatch(s -> Wake.id(stack).equals(Wake.id(s)))) {
+            return;
+        }
+        ItemStack kept = stack.copyWithCount(1);
+        Wake.dries(kept);
+        all.waits.add(kept);
+        all.save();
+        ServerPlayerEntity player = server.getPlayerManager().getPlayer(owner);
+        if (player != null) {
+            player.sendMessage(Text.translatable("message.dreamrift.deep.thing.waits", kept.getName()), false);
+        }
+    }
+
+    /** It has broken in somebody's hand. */
+    public static void broke(MinecraftServer server, ItemStack stack) {
+        if (Wake.awake(stack)) {
+            ItemStack kept = stack.copyWithCount(1);
+            kept.setDamage(kept.getMaxDamage() * (100 - WHOLE) / 100);
+            lost(server, kept);
+        }
+    }
+
+    /** A thing lying about has gone from the world, and nobody has picked it up. */
+    public static void vanished(ItemEntity item) {
+        if (!item.getWorld().isClient() && !item.getStack().isEmpty() && Wake.awake(item.getStack())) {
+            lost(item.getServer(), item.getStack());
+            item.setStack(ItemStack.EMPTY);
+        }
+    }
+
+    /** One that lies in the water of the deep: it does not go away, and it is written on it in which night it was left there. */
+    public static void lies(ItemEntity item) {
+        if (item.getWorld() instanceof ServerWorld world && Deep.is(world) && item.age % 20 == 0 && Wake.awake(item.getStack())) {
+            item.setNeverDespawn();
+            if (Deep.layer(item.getY()) >= WASHES && Deep.wet(world, item.getBlockPos()) && Wake.soaks(item.getStack()) < 0) {
+                ServerPlayerEntity owner = world.getServer().getPlayerManager().getPlayer(Wake.owner(item.getStack()));
+                if (owner != null) {
+                    Wake.soaks(item.getStack(), Diver.of(owner).nights);
+                }
+            }
+        }
+    }
+
+    /** Somebody is about to pick it up: if a night has gone over it in the water, it has forgotten. */
+    public static void picked(ItemEntity item, ServerPlayerEntity by) {
+        ItemStack stack = item.getStack();
+        int night = Wake.soaks(stack);
+        if (night < 0) {
+            return;
+        }
+        if (!Wake.owns(by, stack) || Diver.of(by).nights <= night) {
+            Wake.dries(stack);
+            return;
+        }
+        boolean had = !Wake.memories(stack).isEmpty();
+        Things.of(by).washed(stack);
+        if (had) {
+            by.sendMessage(Text.translatable("message.dreamrift.deep.thing.washed", stack.getName()), false);
+            DeepDeeds.give(by, "washed");
+        }
+    }
+
+    // ---- on the ground of the Twilight
+    /** Where the thing of this number waits. */
+    static BlockPos spot(Ocean ocean, int i) {
+        double a = 0.7 + i * 2.1;
+        int[] g = DeepField.nearGround(ocean.seed, 0, (int)Math.round(Math.cos(a) * (DeepField.SHAFT[0] + 9.0)), (int)Math.round(Math.sin(a) * (DeepField.SHAFT[0] + 9.0)));
+        return new BlockPos(ocean.x() + g[0], g[2] + 1, ocean.z() + g[1]);
+    }
+
+    /** Seconds in the deep: what waits is there for whoever it waits for, as a spark one can see from a long way off. */
+    static void tick(ServerWorld deep) {
+        for (ServerPlayerEntity player : deep.getPlayers()) {
+            Things all = Things.of(player);
+            Ocean ocean = all.waits.isEmpty() ? null : Ocean.at(player.getX());
+            if (ocean == null) {
+                continue;
+            }
+            for (int i = 0; i < all.waits.size(); i++) {
+                BlockPos at = spot(ocean, i);
+                ItemStack thing = all.waits.get(i);
+                if (!at.isWithinDistance(player.getPos(), 110.0) || !deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)) {
+                    continue;
+                }
+                UUID id = Wake.id(thing);
+                if (deep.getEntitiesByClass(SparkEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), s -> !s.isRemoved() && id != null && id.equals(Wake.id(s.what()))).isEmpty()) {
+                    SparkEntity spark = DeepThings.SPARK.create(deep);
+                    spark.waits(player, thing.copy());
+                    spark.setPosition(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);
+                    deep.spawnEntity(spark);
+                }
+            }
+        }
+    }
+
+    /** Whoever it waited for has come for it. False if it was not waiting for them. */
+    public static boolean found(ServerPlayerEntity player, ItemStack thing) {
+        Things all = Things.of(player);
+        UUID id = Wake.id(thing);
+        if (id == null || !all.waits.removeIf(s -> id.equals(Wake.id(s)))) {
+            return false;
+        }
+        all.save();
+        player.getInventory().offerOrDrop(thing);
+        player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.THING_WAKES, SoundCategory.PLAYERS, 0.7F, 1.15F);
+        DeepDeeds.give(player, "found_again");
+        return true;
+    }
+}

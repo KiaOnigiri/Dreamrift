@@ -61,6 +61,20 @@ public class SparkEntity extends Entity {
         return this.dataTracker.get(BY) >= 0;
     }
 
+    /** Whom it waits for, if it is something of somebody's that was lost. */
+    private java.util.UUID waitsFor;
+
+    /** Whether it is somebody's own thing that waits: those can be seen from afar in any water. */
+    public boolean waits() {
+        return this.dataTracker.get(BY) == -2;
+    }
+
+    public void waits(ServerPlayerEntity whom, ItemStack what) {
+        this.waitsFor = whom.getUuid();
+        this.dataTracker.set(BY, -2);
+        this.dataTracker.set(WHAT, what);
+    }
+
     public void real(int which, ItemStack what) {
         this.which = which;
         this.dataTracker.set(WHAT, what);
@@ -93,7 +107,7 @@ public class SparkEntity extends Entity {
             return;                                                          // it goes where the Angler holds it
         }
         for (PlayerEntity p : this.getWorld().getPlayers()) {
-            if (p instanceof ServerPlayerEntity player && !p.isSpectator() && !p.hasVehicle() && p.getBoundingBox().expand(0.5, 0.4, 0.5).intersects(this.getBoundingBox())) {
+            if (p instanceof ServerPlayerEntity player && (this.waitsFor == null || this.waitsFor.equals(p.getUuid())) && !p.isSpectator() && !p.hasVehicle() && p.getBoundingBox().expand(0.5, 0.4, 0.5).intersects(this.getBoundingBox())) {
                 this.taken(player);
                 return;
             }
@@ -101,6 +115,11 @@ public class SparkEntity extends Entity {
     }
 
     private void taken(ServerPlayerEntity player) {
+        if (this.waitsFor != null) {
+            com.windykindy49.dreamrift.deep.wakeful.Waits.found(player, this.what().copy());
+            this.discard();
+            return;
+        }
         Ocean ocean = Ocean.at(this.getX());
         if (ocean != null && this.which >= 0 && Deep.is(this.getWorld())) {
             ocean.things |= 1 << this.which;

@@ -156,6 +156,7 @@ public final class Deep {
         Stillness.init();
         Quiet.init();
         Sounding.init();
+        com.windykindy49.dreamrift.deep.wakeful.Wakeful.init();
         Photos.init();
         DeepCommands.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

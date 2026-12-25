@@ -276,6 +276,12 @@ deep_anchors_far6
 deep_anchors_far7
 deep_anchors_far8
 deep_anchors_far9
+deep_angler_death
+deep_angler_hurt1
+deep_angler_hurt2
+deep_angler_hurt3
+deep_angler_snap1
+deep_angler_snap2
 deep_bell_arm1
 deep_bell_arm2
 deep_bell_clang1
@@ -293,6 +299,9 @@ deep_bell_lever2
 deep_bell_lever3
 deep_bell_move
 deep_bell_sonar
+deep_bowl_put1
+deep_bowl_put2
+deep_bowl_take
 deep_breath1
 deep_breath2
 deep_breath3
@@ -363,6 +372,8 @@ deep_dream_tree
 deep_ferry_cross1
 deep_ferry_cross2
 deep_ferry_cross3
+deep_ferry_doze1
+deep_ferry_doze2
 deep_ferry_hum1
 deep_ferry_hum2
 deep_ferry_hum3
@@ -385,6 +396,10 @@ deep_flaps1
 deep_flaps2
 deep_flaps3
 deep_gift
+deep_goldfish_talk1
+deep_goldfish_talk2
+deep_goldfish_talk3
+deep_goldfish_talk4
 deep_grass1
 deep_grass2
 deep_grass3
@@ -411,6 +426,9 @@ deep_hatch_open1
 deep_hatch_open2
 deep_hatch_shut1
 deep_hatch_shut2
+deep_heart1
+deep_heart2
+deep_heart3
 deep_hook_catch1
 deep_hook_catch2
 deep_hook_clang1
@@ -534,6 +552,10 @@ deep_ship_bell1
 deep_ship_bell2
 deep_shutter1
 deep_shutter2
+deep_silence_break1
+deep_silence_break2
+deep_silence_fill1
+deep_silence_fill2
 deep_silt_dig1
 deep_silt_dig2
 deep_silt_dig3
@@ -554,6 +576,8 @@ deep_sod_step3
 deep_sod_step4
 deep_sod_step5
 deep_sod_step6
+deep_sounder1
+deep_sounder2
 deep_stream_fall
 deep_street_far1
 deep_street_far10

@@ -93,11 +93,21 @@ public final class Sparks {
     // ---- what others hand in while they are drawn: told as it lies before the eye
     /** A light that no darkness swallows: where it is before the eye, half its size in blocks, its colour, how strong, and from how far off it is seen. */
     static void light(float x, float y, float z, float half, int colour, float strong, float reach, boolean grows) {
-        float far = MathHelper.sqrt(x * x + y * y + z * z), hush = DeepSky.hush();
+        light(x, y, z, half, colour, strong, reach, grows, DeepSky.hush());
+    }
+
+    private static void light(float x, float y, float z, float half, int colour, float strong, float reach, boolean grows, float hush) {
+        float far = MathHelper.sqrt(x * x + y * y + z * z);
         float a = strong * hush * MathHelper.clamp((reach - far) / (reach * 0.35F), 0.0F, 1.0F);
         if (a > 0.01F && DeepClient.here()) {
             DOTS.add(new Dot(x, y, z, grows ? Math.max(half, far * 0.0085F) : Math.max(half, far * 0.004F), (colour >> 16 & 255) / 255.0F, (colour >> 8 & 255) / 255.0F, (colour & 255) / 255.0F, Math.min(1.0F, a)));
         }
+    }
+
+    /** What is one's own, and waits for one: that is seen in whatever water it lies. */
+    static void own(float x, float y, float z, float phase) {
+        float far = MathHelper.sqrt(x * x + y * y + z * z), near = MathHelper.lerp(MathHelper.clamp((far - 2.5F) / (TURNS - 2.5F), 0.0F, 1.0F), 0.30F, 1.0F);
+        light(x, y, z, 0.13F + 0.22F * (1.0F - near), 0xFFF2D8, near * (0.80F + 0.20F * MathHelper.sin(phase)), 96.0F, true, 1.0F);
     }
 
     /** One spark of the many. */
@@ -272,9 +282,17 @@ public final class Sparks {
     /** After all else: the steps on the ground, the eyes that shine, and the sparks. */
     static void render(WorldRenderContext context) {
         float hush = DeepSky.hush();
-        if (!Deep.is(context.world()) || hush <= 0.0F) {
+        if (!Deep.is(context.world()) || hush <= 0.0F && DOTS.isEmpty()) {
             DOTS.clear();
             SHEETS.clear();
+            return;
+        }
+        if (hush <= 0.0F) {
+            SHEETS.clear();
+            begin();
+            RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+            dots();
+            end();
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
@@ -293,18 +311,26 @@ public final class Sparks {
             Vector4f v = m.transform(new Vector4f((float)p.x, (float)p.y, (float)p.z, 1.0F));
             far(v.x, v.y, v.z, t * 0.11F, 1.0F);
         }
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        begin();
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
         prints(m, cam, hush);
         RenderSystem.defaultBlendFunc();
         sheets();
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
         dots();
+        end();
+    }
+
+    private static void begin() {
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static void end() {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();

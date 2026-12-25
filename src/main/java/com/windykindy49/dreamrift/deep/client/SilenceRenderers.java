@@ -179,7 +179,11 @@ final class SilenceRenderers {
             MinecraftClient client = MinecraftClient.getInstance();
             float far = (float)Math.sqrt(this.dispatcher.getSquaredDistanceToCamera(spark)), age = spark.age + delta;
             Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, spark.getHeight() / 2.0F, 0.0F, 1.0F));
-            Sparks.far(p.x, p.y, p.z, spark.getId() * 0.7F + age * 0.11F, 1.0F);
+            if (spark.waits()) {
+                Sparks.own(p.x, p.y, p.z, age * 0.09F);
+            } else {
+                Sparks.far(p.x, p.y, p.z, spark.getId() * 0.7F + age * 0.11F, 1.0F);
+            }
             float there = MathHelper.clamp((Sparks.TURNS + 1.5F - far) / 3.0F, 0.0F, 1.0F);
             if (there <= 0.0F || spark.what().isEmpty()) {
                 return;

@@ -152,6 +152,9 @@ public final class DeepThings {
     public static final Block TETHER = block("tether", new AnchorBlocks.Tether(of(MapColor.IRON_GRAY, 1.5F, DeepSounds.LINKS).requiresTool().nonOpaque()));
     public static final Block DREAM = block("dream", new AnchorBlocks.Dream(clear(of(MapColor.LIGHT_BLUE_GRAY, 0.6F, ModSoundGroups.CRYSTAL)).luminance(s -> 10).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block ANCHOR = block("anchor", new AnchorBlocks.Anchor(of(MapColor.IRON_GRAY, 3.0F, DeepSounds.LINKS).requiresTool().nonOpaque().luminance(s -> s.get(AnchorBlocks.Anchor.FREE) ? 5 : 0)));
+    public static final Block PEARL_TABLE = block("pearl_table", new com.windykindy49.dreamrift.deep.block.PearlTable(clear(of(MapColor.OFF_WHITE, 2.5F, DeepSounds.SHELLS)).luminance(s -> 6)));
+    public static final BlockEntityType<com.windykindy49.dreamrift.deep.block.PearlTable.Shell> SHELL_ON_FOOT = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("deep_pearl_table"),
+        FabricBlockEntityTypeBuilder.create(com.windykindy49.dreamrift.deep.block.PearlTable.Shell::new, PEARL_TABLE).build());
     public static final Block LEDGER = block("ledger", new AnchorBlocks.Ledger(clear(of(MapColor.SPRUCE_BROWN, 1.5F, ModSoundGroups.DREAMWOOD))));
     public static final Block PHONE = block("phone", new AnchorBlocks.Phone(clear(of(MapColor.BLACK, 1.5F, ModSoundGroups.DREAMWOOD)).pistonBehavior(PistonBehavior.BLOCK)));
 
@@ -201,6 +204,7 @@ public final class DeepThings {
     public static final Item ALBUM = item("album", new DeepItems.Album(one()));
     public static final Item FRAME_ITEM = of("frame", FRAME);
     public static final Item PHOTO_TABLE_ITEM = of("photo_table", PHOTO_TABLE);
+    public static final Item PEARL_TABLE_ITEM = of("pearl_table", PEARL_TABLE);
     public static final Item PEARL = item("pearl", new DeepItems.Pearl(new FabricItemSettings().maxCount(16).rarity(Rarity.UNCOMMON)));
     public static final Item GRASS_ITEM = item("grass", new net.minecraft.item.AliasedBlockItem(GRASS, new FabricItemSettings()));
     public static final Item BUOY_ITEM = of("buoy", BUOY);

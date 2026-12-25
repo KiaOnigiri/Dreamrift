@@ -5357,6 +5357,84 @@
       "dreamrift:deep_harpoon_back2"
     ]
   },
+  "entity.deep_ferrywoman.doze": {
+    "subtitle": "subtitles.dreamrift.entity.deep_ferrywoman.doze",
+    "sounds": [
+      "dreamrift:deep_ferry_doze1",
+      "dreamrift:deep_ferry_doze2"
+    ]
+  },
+  "deep.heart": {
+    "sounds": [
+      "dreamrift:deep_heart1",
+      "dreamrift:deep_heart2",
+      "dreamrift:deep_heart3"
+    ]
+  },
+  "item.deep_silence_bottle.fill": {
+    "subtitle": "subtitles.dreamrift.item.deep_silence_bottle.fill",
+    "sounds": [
+      "dreamrift:deep_silence_fill1",
+      "dreamrift:deep_silence_fill2"
+    ]
+  },
+  "item.deep_silence_bottle.break": {
+    "subtitle": "subtitles.dreamrift.item.deep_silence_bottle.break",
+    "sounds": [
+      "dreamrift:deep_silence_break1",
+      "dreamrift:deep_silence_break2"
+    ]
+  },
+  "item.deep_sounder.call": {
+    "subtitle": "subtitles.dreamrift.item.deep_sounder.call",
+    "sounds": [
+      "dreamrift:deep_sounder1",
+      "dreamrift:deep_sounder2"
+    ]
+  },
+  "entity.deep_goldfish.talk": {
+    "subtitle": "subtitles.dreamrift.entity.deep_goldfish.talk",
+    "sounds": [
+      "dreamrift:deep_goldfish_talk1",
+      "dreamrift:deep_goldfish_talk2",
+      "dreamrift:deep_goldfish_talk3",
+      "dreamrift:deep_goldfish_talk4"
+    ]
+  },
+  "entity.deep_goldfish.put": {
+    "subtitle": "subtitles.dreamrift.entity.deep_goldfish.put",
+    "sounds": [
+      "dreamrift:deep_bowl_put1",
+      "dreamrift:deep_bowl_put2"
+    ]
+  },
+  "entity.deep_goldfish.take": {
+    "subtitle": "subtitles.dreamrift.entity.deep_goldfish.take",
+    "sounds": [
+      "dreamrift:deep_bowl_take"
+    ]
+  },
+  "entity.deep_angler.snap": {
+    "subtitle": "subtitles.dreamrift.entity.deep_angler.snap",
+    "sounds": [
+      "dreamrift:deep_angler_snap1",
+      "dreamrift:deep_angler_snap2"
+    ]
+  },
+  "entity.deep_angler.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.deep_angler.hurt",
+    "sounds": [
+      "dreamrift:deep_angler_hurt1",
+      "dreamrift:deep_angler_hurt2",
+      "dreamrift:deep_angler_hurt3"
+    ]
+  },
+  "entity.deep_angler.death": {
+    "subtitle": "subtitles.dreamrift.entity.deep_angler.death",
+    "sounds": [
+      "dreamrift:deep_angler_death"
+    ]
+  },
   "entity.deep_bell.sonar": {
     "subtitle": "subtitles.dreamrift.entity.deep_bell.sonar",
     "sounds": [

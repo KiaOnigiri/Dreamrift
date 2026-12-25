@@ -176,6 +176,8 @@ public final class DeepClient {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.GRASS, DeepThings.RIBBON, DeepThings.CLAM, DeepThings.LOST, DeepThings.PIPE, DeepThings.CHAIN, DeepThings.HATCH, DeepThings.LAMP, DeepThings.SETTING,
             DeepThings.BUOY, DeepThings.DOME_HEART, DeepThings.PHOTO_TABLE, DeepThings.FRAME, DeepThings.FIGUREHEAD, DeepThings.SHIP_BELL, DeepThings.TALL_CLOCK, DeepThings.SHIP_WHEEL, DeepThings.PIANO);
         HandledScreens.register(BellPanel.TYPE, BellScreen::new);
+        HandledScreens.register(com.windykindy49.dreamrift.deep.wakeful.PearlPanel.TYPE, PearlScreen::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(DeepThings.SHELL_ON_FOOT, PearlOnTable::new);
         DeepSky.init();
         DeepParticles.init();
         DeepHud.init();
@@ -227,6 +229,7 @@ public final class DeepClient {
             boolean moored = buf.readBoolean();
             client.execute(() -> client.setScreen(new LedgerScreen(owner, moored)));
         });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.THINGS, (client, handler, buf, sender) -> PearlScreen.told(buf));
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.HUSH, (client, handler, buf, sender) -> {
             Vec3d at = new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble());
             int reach = buf.readVarInt(), ticks = buf.readVarInt();
@@ -298,7 +301,7 @@ public final class DeepClient {
         ClientPlayNetworking.send(DeepNet.BELL, buf);
     }
 
-    private static boolean pressed, fired;
+    private static boolean pressed, fired, leapt;
 
     private static void tick(MinecraftClient client) {
         PhotoLab.tick(client);
@@ -328,6 +331,13 @@ public final class DeepClient {
             boolean lost = here && allowed(i) && ((pretend >= 0 ? pretend : bits) >> i & 1) != 0;
             GONE[i] = MathHelper.clamp(GONE[i] + (lost ? 0.011F : -0.03F), 0.0F, 1.0F);
         }
+        // whoever flies on wings that remember beats them with the key one jumps with
+        boolean leaps = client.options.jumpKey.isPressed() && client.currentScreen == null;
+        if (leaps && !leapt && client.player != null && client.player.isFallFlying()
+            && com.windykindy49.dreamrift.deep.wakeful.Wake.has(client.player, client.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), "wingbeat")) {
+            ClientPlayNetworking.send(DeepNet.WINGS, PacketByteBufs.create());
+        }
+        leapt = leaps;
         // the way out can be called to mind in any dream, not only down here
         while (wayKey.wasPressed()) {
             if (gift(1)) {
