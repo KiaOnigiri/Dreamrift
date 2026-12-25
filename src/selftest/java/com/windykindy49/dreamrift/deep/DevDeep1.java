@@ -159,6 +159,15 @@ public final class DevDeep1 {
         return met.isEmpty();
     }
 
+    private static int jellies;
+
+    /** Nothing that lives is about the sleeper any more. */
+    private static void alone(ServerWorld deep) {
+        for (net.minecraft.entity.Entity e : deep.getOtherEntities(p, new net.minecraft.util.math.Box(p.getPos(), p.getPos()).expand(140.0), e -> e instanceof net.minecraft.entity.mob.MobEntity && !(e instanceof com.windykindy49.dreamrift.deep.entity.FerrywomanEntity))) {
+            e.discard();
+        }
+    }
+
     public static void script(MinecraftServer server) {
         after(5, () -> {
             p = DevDeepDoor.player();
@@ -341,6 +350,10 @@ public final class DevDeep1 {
             put(p, 40.5, 400, 60.5, 0.0F);
             Diver.of(p).memory = 100.0F;
             p.tick();
+            // whoever hangs quite still there for a minute is drifted against by a lamp jelly sooner or later, and it stings: this minute there are none
+            jellies = DeepLife.JELLIES;
+            DeepLife.JELLIES = 0;
+            alone(deep);
         });
         after(1, () -> {
             p.baseTick();
@@ -351,6 +364,7 @@ public final class DevDeep1 {
             note("a minute in the Twilight leaves " + left);
             check("a minute in the water of the Twilight takes eight hundredths", () -> Math.abs(left - 92.0F) < 0.6F);
             check("and no breath, no health", () -> p.getHealth() == p.getMaxHealth() && p.getAir() == p.getMaxAir());
+            DeepLife.JELLIES = jellies;
             Diver.of(p).memory = 61.0F;
         });
         after(20, () -> {
