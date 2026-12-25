@@ -167,7 +167,11 @@ public final class DevDeepDoor {
             com.windykindy49.dreamrift.deep.DevDeep5.script(server);
         }
         if (any) {
-            after(1, () -> com.windykindy49.dreamrift.core.Nightmares.quiet = quiet);
+            after(1, () -> {
+                com.windykindy49.dreamrift.core.Nightmares.quiet = quiet;
+                // what was kept awake for these is let go of: else all of it would be fetched at once whenever this world is opened again
+                free(com.windykindy49.dreamrift.deep.Deep.world(server));
+            });
         }
         if (any && !only()) {
             after(5, () -> {
@@ -179,6 +183,12 @@ public final class DevDeepDoor {
                 places.clear();
                 places.putAll(lived);
             });
+        }
+    }
+
+    private static void free(ServerWorld world) {
+        for (long c : world.getForcedChunks().toLongArray()) {
+            world.setChunkForced(net.minecraft.util.math.ChunkPos.getPackedX(c), net.minecraft.util.math.ChunkPos.getPackedZ(c), false);
         }
     }
 
@@ -225,6 +235,9 @@ public final class DevDeepDoor {
             DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
-        after(5, DevSelfTest::finish);
+        after(5, () -> {
+            server.getWorlds().forEach(DevDeepDoor::free);
+            DevSelfTest.finish();
+        });
     }
 }

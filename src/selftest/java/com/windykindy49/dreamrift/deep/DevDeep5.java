@@ -27,6 +27,36 @@ public final class DevDeep5 {
     private DevDeep5() {
     }
 
+    private static long heap;
+    private static int held;
+
+    /** What is really in use of the memory just now. */
+    private static long heap() {
+        for (int i = 0; i < 3; i++) {
+            System.gc();
+        }
+        return Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+    }
+
+    /** How the ground of the loaded chunks is kept: how many of the slices of a chunk have anything in them at all, and how many kilobytes that comes to. */
+    private static String weigh(ServerWorld deep) {
+        long slices = 0L, full = 0L, bytes = 0L;
+        int n = 0;
+        for (long at : deep.getForcedChunks().toLongArray()) {
+            net.minecraft.world.chunk.WorldChunk c = deep.getChunkManager().getWorldChunk(net.minecraft.util.math.ChunkPos.getPackedX(at), net.minecraft.util.math.ChunkPos.getPackedZ(at));
+            if (c == null) {
+                continue;
+            }
+            n++;
+            for (net.minecraft.world.chunk.ChunkSection s : c.getSectionArray()) {
+                slices++;
+                full += s.isEmpty() ? 0 : 1;
+                bytes += s.getBlockStateContainer().getPacketSize() + s.getBiomeContainer().getPacketSize();
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "%d chunks of %d slices, %.1f of them not empty, %.0f KB of blocks a chunk", n, slices / Math.max(1, n), full / (double)Math.max(1, n), bytes / 1024.0 / Math.max(1, n));
+    }
+
     private static long[] lay(Ocean o, int x0, int z0, int x1, int z1) {
         long[] all = new long[(x1 - x0) * (z1 - z0)];
         int n = 0;
@@ -98,7 +128,8 @@ public final class DevDeep5 {
             DevDeep3.deep = Deep.world(server);
             DevDeep3.ocean = Ocean.at(who[0].getX());
         });
-        Object[][] places = {{"the pier", 30.5, Deep.SURFACE + 2.0, 0.5}, {"the meadows", 50.5, 368.0, 40.5}, {"the Street", 40.5, 200.0, 9.5}, {"the Graveyard", -30.5, 60.0, 44.5}};
+        Object[][] places = {{"the pier", 30.5, Deep.SURFACE + 2.0, 0.5}, {"the meadows", 50.5, 368.0, 40.5}, {"the Street", 40.5, 200.0, 9.5}, {"the Graveyard", -30.5, 60.0, 44.5},
+            {"the Forest of Anchors", 34.5, Anchorage.Y + 12.0, 30.5}, {"the Silence", -60.5, Stillness.FLOOR + 1.0, 50.5}};
         for (Object[] place : places) {
             after(20, () -> {
                 // awake about one as it would be about a player: ten chunks each way with entities ticking in nine
@@ -135,6 +166,9 @@ public final class DevDeep5 {
             });
         }
         after(5, () -> {
+            held = DevDeep3.deep.getChunkManager().getLoadedChunkCount();
+            heap = heap();
+            note("pieces of the ground, as they are kept: " + weigh(DevDeep3.deep));
             who[0].setNoGravity(false);
             SleepManager.wake(who[0], SleepManager.Wake.WOKEN, 0.0F, null);
             for (long c : DevDeep3.deep.getForcedChunks().toLongArray()) {
@@ -143,7 +177,9 @@ public final class DevDeep5 {
         });
         // (what was awake is put away and saved first: that is the price of leaving, not of an empty world)
         after(700, () -> {
-            note("with nobody in it " + DevDeep3.deep.getChunkManager().getLoadedChunkCount() + " chunks of the deep are loaded");
+            int left = DevDeep3.deep.getChunkManager().getLoadedChunkCount();
+            note("with nobody in it " + left + " chunks of the deep are loaded");
+            note(String.format(java.util.Locale.ROOT, "a loaded chunk of the deep takes %.0f KB of memory with all that goes with it (%d of them gave back %.0f MB)", (heap - heap()) / 1024.0 / Math.max(1, held - left), held - left, (heap - heap()) / 1048576.0));
             world = 0L;
             whole = 0L;
             ticks = 0;
