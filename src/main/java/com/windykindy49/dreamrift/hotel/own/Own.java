@@ -89,7 +89,7 @@ public final class Own {
     private static final Map<String, OwnPlateEntity> PLATES = new HashMap<>();
     /** The doors of those who dream of a bedroom that has one, by dreamer. */
     private static final Map<UUID, List<Place>> DREAMT = new HashMap<>();
-    private static final Map<Integer, Fitters> FITTING = new HashMap<>();
+    static final Map<Integer, Fitters> FITTING = new HashMap<>();
     /** When somebody was last struck, or struck somebody, by the ticks of the server. */
     private static final Map<UUID, Integer> BLOWS = new HashMap<>();
     /** Who has knocked, and when. */

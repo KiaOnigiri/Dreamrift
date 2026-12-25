@@ -46,6 +46,19 @@ public final class OwnOpen {
         p.interactionManager.interactBlock(p, p.getServerWorld(), key, Hand.MAIN_HAND, new BlockHitResult(door.toCenterPos(), side, door, false));
     }
 
+    /** The door is tried from within: it leads to where they came from. */
+    public static void within(ServerPlayerEntity p, Suite s) {
+        Suite.Visit v = Own.visit(p, s);
+        Gate.ask(Own.byVisit(p.getServer(), s, v), v.in, p, true, false);
+    }
+
+    /** Its first door is nobody's any more. */
+    public static void unhang(ServerPlayerEntity p, Suite s) {
+        if (!s.doors.isEmpty()) {
+            Own.unhang(p.getServer(), s, s.doors.get(0), p);
+        }
+    }
+
     public static boolean open(Suite s) {
         return Gate.of(s) != null && Gate.of(s).open;
     }
@@ -60,6 +73,10 @@ public final class OwnOpen {
     public static void size(Suite s, int size, String decor) {
         if (decor != null) {
             s.decor = decor;
+            if (s.laid < 0) {
+                // (they have only just begun, and in other colours)
+                Own.FITTING.remove(s.slot);
+            }
         }
         s.size = size;
         Own.fit(s);

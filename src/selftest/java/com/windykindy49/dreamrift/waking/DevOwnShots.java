@@ -45,7 +45,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
-/** One's own number behind the front door of the house, and what there is beyond the hundredth number, as the game draws them. Groups: own:door+cross+room+suite+penthouse+desk, wing:hotel+screens+things+plane. */
+/** One's own number behind the front door of the house, and what there is beyond the hundredth number, as the game draws them. Groups: own:door+cross+film+light+room+suite+penthouse+desk (and navy, garnet, moss or cream), wing:hotel+screens+things+plane. */
 final class DevOwnShots {
     private static Suite suite;
     private static HotelBot eye;
@@ -55,20 +55,27 @@ final class DevOwnShots {
     }
 
     static void own(List<String> what) {
+        String colours = what.stream().filter(w -> List.of("navy", "garnet", "moss", "cream").contains(w)).findFirst().orElse("navy");
         server("a number of one's own", 20, p -> {
             HotelOpen.serve(p.getServer());
+            // (nobody is to walk into the picture)
+            p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(120.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
             suite = OwnOpen.give(p, 417);
-            OwnOpen.size(suite, 0, "own_navy");
+            OwnOpen.size(suite, 0, "own_" + colours);
         });
         step("it is put up", c -> { }, () -> OwnOpen.fitted(suite), 1200, 5, null);
         for (String w : what) {
             switch (w) {
                 case "door" -> door();
                 case "cross" -> cross();
-                case "room" -> room(0, "own_navy", "room");
-                case "suite" -> room(1, "own_garnet", "suite");
-                case "penthouse" -> room(2, "own_navy", "penthouse");
+                case "film" -> film();
+                case "light" -> light();
+                case "room" -> room(0, "room");
+                case "suite" -> room(1, "suite");
+                case "penthouse" -> room(2, "penthouse");
                 case "desk" -> desk();
+                case "navy", "garnet", "moss", "cream" -> {
+                }
                 default -> throw new IllegalArgumentException(w);
             }
         }
@@ -192,8 +199,7 @@ final class DevOwnShots {
         }
         step("stands", c -> c.options.forwardKey.setPressed(false), null, 0, 6, "cross_in");
         step("is in", c -> { }, () -> Own.is(MinecraftClient.getInstance().world), 200, 20, "cross_after");
-        in(0.0, 1.62, 3.2, 0.0, 1.3, -2.0, 6, "back_open");
-        in(1.6, 1.7, 2.6, -0.4, 1.2, -1.0, 6, "back_aslant");
+        back();
         server("shut", 20, p -> OwnOpen.shut(suite));
         in(1.4, 1.7, 3.0, 0.0, 1.2, 0.0, 10, "back_shut");
         server("out", 20, p -> {
@@ -202,15 +208,88 @@ final class DevOwnShots {
         });
     }
 
+    /** From within, the door is tried: there is the yard one came from. */
+    private static void back() {
+        in(0.0, 1.62, 3.2, 0.0, 1.3, -2.0, 6, null);
+        server("the door is tried", 1, p -> OwnOpen.within(p, suite));
+        step("the door gives", c -> { }, () -> OwnOpen.open(suite), 300, 8, "back_open");
+        in(0.9, 1.7, 2.0, -0.6, 1.2, -1.0, 6, "back_aslant");
+        in(0.0, 1.62, 1.3, 0.3, 1.3, -4.0, 6, "back_near");
+    }
+
+    /** Over the threshold and out again, every picture there is: slowly, or there would be too few of them. */
+    private static void film() {
+        night(false);
+        server("on foot", 10, p -> {
+            if (suite.doors.isEmpty()) {
+                OwnOpen.hang(p, suite, home.door, Direction.SOUTH, true);
+            }
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.035);
+        });
+        from(9.5, 1.62, 11.2, 9.5, 1.55, 5.0, 10, null);
+        server("on one's feet, the key is turned", 1, p -> {
+            p.getAbilities().flying = false;
+            p.sendAbilitiesUpdate();
+            OwnOpen.turn(p, suite, home.door, Direction.SOUTH);
+        });
+        step("the door gives", c -> { }, () -> OwnOpen.open(suite), 300, 10, null);
+        DevWakingShots.film("in", 90, c -> c.options.forwardKey.setPressed(true));
+        step("stands", c -> c.options.forwardKey.setPressed(false), null, 0, 30, null);
+        step("is in", c -> { }, () -> Own.is(MinecraftClient.getInstance().world), 200, 20, "in_after");
+        in(0.0, 1.62, 2.2, 0.0, 1.55, -5.0, 10, null);
+        server("on one's feet, the door is tried", 1, p -> {
+            p.getAbilities().flying = false;
+            p.sendAbilitiesUpdate();
+            OwnOpen.within(p, suite);
+        });
+        step("the door gives", c -> { }, () -> OwnOpen.open(suite), 300, 10, null);
+        DevWakingShots.film("out", 90, c -> c.options.forwardKey.setPressed(true));
+        step("stands", c -> c.options.forwardKey.setPressed(false), null, 0, 30, null);
+        step("is out", c -> { }, () -> !Own.is(MinecraftClient.getInstance().world), 200, 20, "out_after");
+        server("at one's own pace", 4, p -> {
+            p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.1);
+            p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+        });
+    }
+
+    private static Suite other;
+
+    /** Somebody else's door, to which one has no key: one sees that there is light behind it, and not what. */
+    private static void light() {
+        night(false);
+        server("somebody else's plate", 10, p -> {
+            OwnOpen.unhang(p, suite);
+            HotelBot b = OwnOpen.guest("Gleb");
+            Vec3d at = Vec3d.ofBottomCenter(home.door.south(2));
+            b.stand(at, 180.0F);
+            other = OwnOpen.give(b.p, 12);
+            OwnOpen.hang(b.p, other, home.door, Direction.SOUTH, true);
+            eye = b;
+        });
+        step("his is put up", c -> { }, () -> OwnOpen.fitted(other), 1200, 5, null);
+        from(11.8, 1.8, 13.4, 9.5, 1.0, 9.4, 4, null);
+        server("he turns his key", 1, p -> OwnOpen.turn(eye.p, other, home.door, Direction.SOUTH));
+        step("the door gives", c -> { }, () -> OwnOpen.open(other), 300, 16, "light");
+        from(14.0, 3.0, 17.0, 9.0, 1.0, 10.0, 8, "light_far");
+        server("he is gone again", 10, p -> {
+            OwnOpen.shut(other);
+            OwnOpen.unhang(eye.p, other);
+            eye.leaveGame();
+            p.getServer().getPlayerManager().remove(eye.p);
+            eye = null;
+        });
+    }
+
     // ------------------------------------------------------------------------------------------------ the rooms
 
-    private static void room(int size, String decor, String name) {
+    private static void room(int size, String name) {
         night(false);
         server("made larger", 10, p -> {
             if (suite.doors.isEmpty()) {
                 OwnOpen.hang(p, suite, home.door, Direction.SOUTH, true);
             }
-            OwnOpen.size(suite, size, decor);
+            OwnOpen.size(suite, size, null);
         });
         step("it is put up", c -> { }, () -> OwnOpen.fitted(suite), 2400, 5, null);
         server("goes in", 20, p -> {

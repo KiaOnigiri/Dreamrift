@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
@@ -46,6 +48,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.seam.Seam;
 import com.windykindy49.dreamrift.hotel.own.Own;
 import com.windykindy49.dreamrift.hotel.own.OwnNet;
+import com.windykindy49.dreamrift.hotel.own.OwnPlateEntity;
 
 /**
  * An open door that leads into another world, for whoever stands before it. What is behind it is drawn as it would be seen from where one stands, and laid into the doorway;
@@ -135,6 +138,7 @@ public final class Beyond {
 
     static void init() {
         CoreShaderRegistrationCallback.EVENT.register(ctx -> ctx.register(Dreamrift.id("own_gate"), VertexFormats.POSITION_COLOR, p -> gate = p));
+        WorldRenderEvents.AFTER_ENTITIES.register(Beyond::slits);
         WorldRenderEvents.AFTER_ENTITIES.register(Beyond::doorways);
         WorldRenderEvents.LAST.register(Beyond::around);
         Seam.covers(Beyond::passing);
@@ -494,6 +498,24 @@ public final class Beyond {
         main.beginWrite(true);
     }
 
+    /** Light from under the doors that somebody is behind, on whatever lies before them. */
+    private static void slits(WorldRenderContext ctx) {
+        if (OwnClient.foreign()) {
+            return;
+        }
+        Vec3d eye = ctx.camera().getPos();
+        for (OwnPlateEntity e : ctx.world().getEntitiesByClass(OwnPlateEntity.class, net.minecraft.util.math.Box.of(eye, 72.0, 48.0, 72.0), e -> e.glow > 0.02F || e.glowBefore > 0.02F)) {
+            BlockState st = ctx.world().getBlockState(e.door());
+            if (!(st.getBlock() instanceof DoorBlock) || st.get(DoorBlock.OPEN) || !ctx.frustum().isVisible(new net.minecraft.util.math.Box(e.door()).expand(2.0))) {
+                continue;
+            }
+            float t = e.age + ctx.tickDelta(), l = MathHelper.lerp(ctx.tickDelta(), e.glowBefore, e.glow) * (0.93F + 0.05F * MathHelper.sin(t * 0.09F) + 0.02F * MathHelper.sin(t * 0.37F));
+            Direction front = st.get(DoorBlock.FACING);
+            Spill.slit(ctx, e.door(), front, 13.0 / 16.0, 0.8F * l);
+            Spill.slit(ctx, e.door(), front.getOpposite(), 0.0, 0.8F * l);
+        }
+    }
+
     private static void doorways(WorldRenderContext ctx) {
         if (DOORS.isEmpty() || passing != null) {
             return;
@@ -506,7 +528,14 @@ public final class Beyond {
                 continue;
             }
             double[] at = seen(d, end, eye);
-            if (at[0] > 0.48 || at[0] < -64.0 || Math.abs(at[1]) > 64.0 || !ctx.frustum().isVisible(new net.minecraft.util.math.Box(d.here(end)).stretch(0.0, 1.0, 0.0).expand(0.5))) {
+            if (at[0] > 0.48 || at[0] < -64.0 || Math.abs(at[1]) > 64.0) {
+                continue;
+            }
+            net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(d.here(end)).stretch(0.0, 1.0, 0.0);
+            if (end > 0 && !foreign && ctx.frustum().isVisible(box.stretch(d.in.getOffsetX() * -5.0, -2.0, d.in.getOffsetZ() * -5.0).expand(2.0, 0.0, 2.0))) {
+                Spill.draw(ctx, d.door, d.in.getOpposite(), 0.62F * MathHelper.lerp(ctx.tickDelta(), d.glowBefore, d.glow));
+            }
+            if (!ctx.frustum().isVisible(box.expand(0.5))) {
                 continue;
             }
             Scene s = d.scene(end);
@@ -515,9 +544,6 @@ public final class Beyond {
                 paint(ctx, s, over(d, end, eye), d.turn(end), false);
             }
             opening(ctx, d, end, eye, clear);
-            if (end > 0) {
-                spill(ctx, d, eye);
-            }
         }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
@@ -573,49 +599,6 @@ public final class Beyond {
     private static void lit(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y, float l) {
         float far = MathHelper.clamp((float)(Math.sqrt(x * x * 3.0 + (y - 1.05) * (y - 1.05) * 0.8)), 0.0F, 1.0F), k = 1.0F - far * far * 0.55F;
         corner(buf, p, m, r, x, y, l * MathHelper.lerp(far, 1.0F, 0.96F) * k, l * MathHelper.lerp(far, 0.93F, 0.66F) * k, l * MathHelper.lerp(far, 0.76F, 0.34F) * k, 1.0F);
-    }
-
-    /** What the light of the room throws on the ground before the door. */
-    private static void spill(WorldRenderContext ctx, Door d, Vec3d eye) {
-        Direction out = d.in.getOpposite(), r = out.rotateYClockwise();
-        BlockPos before = d.door.offset(out);
-        World world = ctx.world();
-        double floor = world.getBlockState(before).getCollisionShape(world, before).getMax(Direction.Axis.Y), y = floor > 0.0 && floor < 0.2 ? floor : 0.0;
-        if (!(floor > 0.0 && floor < 0.2) && !world.getBlockState(before.down()).isSideSolidFullSquare(world, before.down(), Direction.UP)) {
-            return;
-        }
-        Vec3d m = middle(d.door).subtract(eye).add(out.getOffsetX() * 0.5, y + 0.015, out.getOffsetZ() * 0.5);
-        Matrix4f p = ctx.matrixStack().peek().getPositionMatrix();
-        float l = 0.42F * MathHelper.lerp(ctx.tickDelta(), d.glowBefore, d.glow);
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(770, 1, 1, 0);
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        BufferBuilder buf = Tessellator.getInstance().getBuffer();
-        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        int n = 6, k = 8;
-        double far = 3.4;
-        for (int i = 0; i < k; i++) {
-            for (int j = 0; j < n; j++) {
-                double z0 = far * j / n, z1 = far * (j + 1) / n, u0 = -1.0 + 2.0 * i / k, u1 = -1.0 + 2.0 * (i + 1) / k;
-                ray(buf, p, m, out, r, u0, z0, far, l);
-                ray(buf, p, m, out, r, u1, z0, far, l);
-                ray(buf, p, m, out, r, u1, z1, far, l);
-                ray(buf, p, m, out, r, u0, z1, far, l);
-            }
-        }
-        BufferRenderer.drawWithGlobalProgram(buf.end());
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-    }
-
-    private static void ray(BufferBuilder buf, Matrix4f p, Vec3d m, Direction out, Direction r, double u, double z, double far, float l) {
-        double x = u * (0.5 + z * 0.42);
-        float a = l * (float)(Math.pow(1.0 - z / far, 1.6) * (1.0 - Math.pow(Math.abs(u), 3.0)));
-        buf.vertex(p, (float)(m.x + out.getOffsetX() * z + r.getOffsetX() * x), (float)m.y, (float)(m.z + out.getOffsetZ() * z + r.getOffsetZ() * x)).color(1.0F, 0.74F, 0.40F, a).next();
     }
 
     /** On the way: the other world all round, till it is there itself. */

@@ -116,6 +116,13 @@ final class Scene implements BlockRenderView {
             this.states[i] = k < palette.length ? palette[k] : Blocks.AIR.getDefaultState();
         }
         this.light = Sight.opened(buf.readByteArray(), all);
+        // (when it was looked at the door was shut yet, and no light fell on its threshold)
+        for (BlockPos p : new BlockPos[]{this.door, this.door.up()}) {
+            int in = this.cell(p), by = this.cell(p.offset(this.way));
+            if (in >= 0 && by >= 0 && (this.light[in] & 15) < (this.light[by] & 15)) {
+                this.light[in] = (byte)(this.light[in] & 240 | this.light[by] & 15);
+            }
+        }
         this.effects = buf.readIdentifier();
         this.ambient = buf.readFloat();
         this.timeOfDay = buf.readLong();

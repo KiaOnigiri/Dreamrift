@@ -151,7 +151,8 @@ final class OwnRenderers {
             BlockPos before = door.offset(out);
             double floor = world.getBlockState(before).getCollisionShape(world, before).getMax(Direction.Axis.Y);
             float y = floor > 0.0 && floor < 0.2 ? (float)floor + 0.012F : 0.012F;
-            boolean falls = floor > 0.0 && floor < 0.2 || world.getBlockState(before.down()).isSideSolidFullSquare(world, before.down(), Direction.UP);
+            // (what it throws on the ground is drawn with the ground itself, see Spill; a shader pack draws all of that its own way, and has a picture of it instead)
+            boolean falls = OwnClient.foreign() && (floor > 0.0 && floor < 0.2 || world.getBlockState(before.down()).isSideSolidFullSquare(world, before.down(), Direction.UP));
             m.push();
             m.translate(0.5F, 0.0F, 0.5F);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-out.asRotation()));

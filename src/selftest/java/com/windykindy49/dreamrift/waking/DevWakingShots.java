@@ -53,7 +53,37 @@ public final class DevWakingShots {
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevWakingShots::tick);
         ClientTickEvents.END_CLIENT_TICK.register(DevWakingEars::tick);
-        WorldRenderEvents.END.register(c -> frames++);
+        WorldRenderEvents.END.register(c -> {
+            frames++;
+            if (filming > 0) {
+                filming--;
+                MinecraftClient client = MinecraftClient.getInstance();
+                net.minecraft.client.texture.NativeImage img = ScreenshotRecorder.takeScreenshot(client.getFramebuffer());
+                java.io.File to = new java.io.File(client.runDirectory, "screenshots/" + String.format("%03d_%s.png", number++, film));
+                String where = String.format(java.util.Locale.ROOT, "%.2f, %.2f, %.2f", client.player.getX(), client.player.getY(), client.player.getZ());
+                say(to.getName() + " at " + where + " in " + client.world.getRegistryKey().getValue().getPath() + (client.currentScreen == null ? "" : ", behind " + client.currentScreen.getClass().getSimpleName()));
+                net.minecraft.util.Util.getIoWorkerExecutor().execute(() -> {
+                    try (img) {
+                        to.getParentFile().mkdirs();
+                        img.writeTo(to);
+                    } catch (java.io.IOException e) {
+                        Dreamrift.LOG.error("WAKINGSHOT " + to + " threw", e);
+                    }
+                });
+            }
+        });
+    }
+
+    private static int filming;
+    private static String film;
+
+    /** Every picture the game draws, one after another, so many of them: whether there is a seam in what goes on just now. */
+    static void film(String name, int many, Consumer<MinecraftClient> act) {
+        step("film " + name, c -> {
+            film = name;
+            filming = many;
+            act.accept(c);
+        }, () -> filming <= 0, 4000, 0, null);
     }
 
     private static void say(String words) {
