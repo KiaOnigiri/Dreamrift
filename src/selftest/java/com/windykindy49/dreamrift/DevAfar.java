@@ -40,6 +40,8 @@ public final class DevAfar {
             one.teleport(one.getServerWorld(), o.getX() + 13.5, 76.0, o.getZ() + 11.5, -35.0F, 24.0F);
         }),
         new Scene("5_sleep", 240, (one, two) -> DevHome.sleep(one)),
+        // (who tears at the edge does so for half a minute, and meanwhile the ground is laid)
+        new Scene("5_tears", 180, (one, two) -> com.windykindy49.dreamrift.plane.Plane.ahead(one, DreamerState.of(one), false)),
         new Scene("6_rift", 170, (one, two) -> com.windykindy49.dreamrift.plane.Plane.enter(one, DreamerState.of(one))),
         // Two strikes the body that lies in the bed, as any onlooker might
         new Scene("7_struck", 120, (one, two) -> {

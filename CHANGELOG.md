@@ -25,6 +25,9 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
 **Mended.** Whoever steps onto the plane for the first time finds it there: the ground they will come out on is laid while they still tear at the edge, walk up to their rift or lie down to sleep by an
 anchor. It used to be laid at the last moment, all at once, and a server stood still meanwhile.
 
+**What one hears does not break off either.** The game cuts every sound short when one goes from one world into another. Falling asleep, waking and going through a rift, what sounded goes on now, and sinks
+under the lids until the other world is heard.
+
 ## 1.2.0
 
 **There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.

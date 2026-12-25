@@ -293,7 +293,7 @@ public final class DevSelfTest {
     }
 
     public static void init() {
-        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null) {
+        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null || "stage".equals(System.getProperty("dreamrift.selftest"))) {
             // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;
         }
@@ -313,7 +313,7 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens", "wonders").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
