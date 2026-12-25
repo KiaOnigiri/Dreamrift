@@ -9,13 +9,39 @@ import net.minecraft.util.Hand;
 
 /** The client's part of {@link DevBedShots}: takes the pictures it is asked for, once all that is to be seen has been laid. Never shipped. */
 final class DevBedClient {
-    private static int ready;
-    private static long drawn;
+    private static int ready, since;
+    private static long drawn, frames, counted;
 
     private DevBedClient() {
     }
 
+    /** Whether the one who looks is where they were put, and all that is to be seen from there has come over. */
+    private static boolean there(MinecraftClient client) {
+        net.minecraft.util.math.Vec3d at = DevBedShots.stands;
+        if (at == null || !client.player.isSpectator()) {
+            return true;
+        }
+        if (client.player.squaredDistanceTo(at) > 4.0) {
+            return false;
+        }
+        net.minecraft.util.math.ChunkPos c = client.player.getChunkPos();
+        int r = Math.min(8, client.options.getClampedViewDistance() - 1);
+        net.minecraft.util.math.BlockPos a = com.windykindy49.dreamrift.bed.Rooms.pos(0, 0, 0, 0), b = com.windykindy49.dreamrift.bed.Rooms.pos(0, com.windykindy49.dreamrift.bed.room.Room.W, 0, com.windykindy49.dreamrift.bed.room.Room.L);
+        if (!com.windykindy49.dreamrift.bed.Rooms.is(client.world)) {
+            return true;
+        }
+        for (int x = Math.max(c.x - r, a.getX() >> 4); x <= Math.min(c.x + r, b.getX() >> 4); x++) {
+            for (int z = Math.max(c.z - r, a.getZ() >> 4); z <= Math.min(c.z + r, b.getZ() >> 4); z++) {
+                if (client.world.getChunkManager().getChunk(x, z, net.minecraft.world.chunk.ChunkStatus.FULL, false) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     static void init() {
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.END.register(c -> frames++);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) {
                 return;
@@ -32,15 +58,29 @@ final class DevBedClient {
             String want = DevBedShots.want;
             if (want == null) {
                 ready = 0;
+                since = 0;
                 return;
             }
-            // when there is nothing left to be laid out, and it has been so for a few ticks
+            // when there is nothing left to be laid out, and it has been so for a few frames (a machine that is slow has many ticks in one)
             // (a screen is looked at for itself: what lies behind it need not be done)
+            if (frames == counted) {
+                return;
+            }
+            counted = frames;
+            if (!there(client) && drawn % 900 != 899) {
+                ready = 0;
+                since = 0;
+                drawn++;
+                return;
+            }
+            since++;
             ready = client.worldRenderer.isTerrainRenderComplete() || client.currentScreen != null ? ready + 1 : Math.max(0, ready - 1);
-            if (ready >= 8 || ++drawn % 900 == 0) {
+            // (where something changes all the time it never quite is; then so many frames have to do)
+            if (ready >= 6 || since >= 30 || ++drawn % 900 == 0) {
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
                 Dreamrift.LOG.info("GALLERY shot " + want + " fps " + client.getCurrentFps());
                 ready = 0;
+                since = 0;
                 DevBedShots.want = null;
             }
         });
@@ -100,6 +140,7 @@ final class DevBedClient {
             }
             case "inventory" -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
             case "close" -> client.setScreen(null);
+            case "chat" -> client.setScreen(new net.minecraft.client.gui.screen.ChatScreen(""));
             case "quiet" -> client.inGameHud.getChatHud().clear(false);
             // the book, which the server has opened: a chapter and which two pages of it; or the list of a section
             case "page" -> {

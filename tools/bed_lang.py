@@ -82,7 +82,7 @@ def bed_words():
     # what the captain says: what he asks for, and nothing else
     for k, en, ru in [
             ('buttons', 'Bring me %s buttons.', 'Принеси %s пуговицы.'), ('cogs', 'Bring me %s cogwheels.', 'Принеси %s шестерёнки.'), ('springs', 'Bring me %s springs.', 'Принеси %s пружины.'), ('coins', 'Bring me %s coins.', 'Принеси %s монеты.'),
-            ('cotton', 'Bring me %s cotton wool.', 'Принеси %s клочков ваты.'), ('unsprung', 'Pull the springs out of %s broken soldiers.', 'Вынь пружины у %s сломанных солдатиков.'), ('dust', 'Destroy %s dust bunnies.', 'Разбей %s пыльников.'),
+            ('cotton', 'Bring me %s wads of cotton wool.', 'Принеси %s клочков ваты.'), ('unsprung', 'Pull the springs out of %s broken soldiers.', 'Вынь пружины у %s сломанных солдатиков.'), ('dust', 'Destroy %s dust bunnies.', 'Разбей %s пыльников.'),
             ('calm', 'Let nobody frighten the child before morning.', 'Пусть никто не напугает ребёнка до утра.'), ('cups', 'Bring me %s china cups.', 'Принеси %s фарфоровые чашки.'), ('fur', 'Bring me %s tufts of fur.', 'Принеси %s клока меха.'),
             ('moths', 'Destroy %s moths.', 'Сбей %s моли.'), ('basket', 'Put %s pieces of clothing off the chair into the basket.', 'Убери в корзину %s вещи со стула.')]:
         t(S + 'captain.' + k, en, ru)

@@ -158,7 +158,8 @@ public final class Rooms {
                 if (player != null) {
                     BedNet.out(player);
                 }
-            } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200)) {
+            } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200 && now() - e.getValue()[2] > 240)) {
+                // (a machine that lags behind goes through its ticks in no time: so it is the clock that says how long they have waited)
                 it.remove();
                 enter(player, e.getValue()[0]);
             }
@@ -302,13 +303,23 @@ public final class Rooms {
             player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.full"), true);
             return false;
         }
-        CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL});
+        CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL, now()});
         BedNet.crawl(player, BedNet.IN);
         player.getServerWorld().playSound(null, player.getBlockPos(), BedSounds.CRAWL, SoundCategory.PLAYERS, 0.8F, 1.0F);
         return true;
     }
 
-    private static void enter(ServerPlayerEntity player, int plot) {
+    /** Whether somebody is under the edge already, and the room is not quite there. */
+    static boolean waited() {
+        return CRAWLING.values().stream().anyMatch(c -> c[1] <= 0);
+    }
+
+    /** The clock on the wall, in twentieths of a second. */
+    private static int now() {
+        return (int)(net.minecraft.util.Util.getMeasuringTimeMs() / 50L);
+    }
+
+    static void enter(ServerPlayerEntity player, int plot) {
         MinecraftServer server = player.getServer();
         Dreamer d = DreamerState.of(player);
         NbtCompound back = new NbtCompound();
@@ -326,6 +337,9 @@ public final class Rooms {
             run = null;
         }
         if (run == null) {
+            // (what this night has open is open by now, unless the machine has had too much else to do: then it is done at once)
+            OPENING.remove(plot);
+            Openings.finish(server, plot);
             run = NightRun.begin(server, plot);
             RUNS.put(plot, run);
         }

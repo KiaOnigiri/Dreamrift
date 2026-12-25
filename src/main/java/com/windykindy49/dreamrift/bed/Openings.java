@@ -150,6 +150,14 @@ public final class Openings {
         return this.todo.isEmpty();
     }
 
+    /** What of this room should be open by now and is not is laid open at once: nobody goes into a night that lacks a part of it. */
+    static void finish(MinecraftServer server, int plot) {
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
+        if (host != null) {
+            now(server, plot, Opened.by(Bed.story(host.getValue()) + 1));
+        }
+    }
+
     /** For whoever stages a picture of a later night, and for the tests: all that a night has open is laid at once. */
     public static void now(MinecraftServer server, int plot, int places) {
         int lacks = places & ~open(server, plot);

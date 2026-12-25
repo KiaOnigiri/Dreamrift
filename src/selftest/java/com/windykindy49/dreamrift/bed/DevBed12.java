@@ -364,6 +364,35 @@ final class DevBed12 {
             up();
             d().memory.remove("bogey");
         });
+        // ---- on a machine that has much else to do one may be under the bed before all of the night has been laid open
+        after(120, () -> {
+            up();
+            d().counters.put("bed_nights", 6);
+            d().memory.putInt("bed_story", 6);
+            sleep(p);
+            int plot = d().home();
+            BedState.of(server()).room(plot).putInt("opened", 0);
+            for (int[] k : Bogeyman.switches()) {
+                rooms().setBlockState(Rooms.pos(plot, k[0], k[1], k[2]), Blocks.AIR.getDefaultState());
+            }
+            for (BlockPos q : BlockPos.iterate(Rooms.pos(plot, 36, 0, 206), Rooms.pos(plot, 40, 4, 214))) {
+                rooms().setBlockState(q, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+            }
+            Rooms.enter(p, plot);
+        });
+        after(2, () -> {
+            boolean all = inRoom(p) && run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW);
+            for (int i = 0; i < Bogeyman.LAMPS && all; i++) {
+                all = rooms().getBlockState(knob(i)).isOf(Switches.SWITCH) && man().on(i);
+            }
+            int there = 0;
+            for (BlockPos q : BlockPos.iterate(at(36, 0, 206), at(40, 4, 214))) {
+                there += rooms().getBlockState(q).isAir() ? 0 : 1;
+            }
+            note("of a brick under the bed " + there + " blocks");
+            check("bed: whoever is in before all of the night has been laid open finds it open", all && there >= 32);
+            up();
+        });
     }
 
     private static net.minecraft.server.MinecraftServer server() {

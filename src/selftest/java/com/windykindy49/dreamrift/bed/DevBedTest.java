@@ -48,6 +48,10 @@ public final class DevBedTest {
     static final Set<ServerPlayerEntity> LIVE = new java.util.LinkedHashSet<>();
 
     private static void live() {
+        if (Rooms.waited() && DevBedDoor.goes()) {
+            // (how long a room takes is a matter of the machine, and at this pace that is many ticks)
+            DevBedDoor.hold(() -> !Rooms.waited());
+        }
         for (ServerPlayerEntity who : List.copyOf(LIVE)) {
             Vec3d at = who.getPos();
             float yaw = who.getYaw(), pitch = who.getPitch();

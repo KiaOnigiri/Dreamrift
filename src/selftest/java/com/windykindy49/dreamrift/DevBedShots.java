@@ -39,6 +39,8 @@ public final class DevBedShots {
     static ServerPlayerEntity viewer;
     /** The name of the picture the client is asked for; it answers by setting this to null. */
     public static volatile String want;
+    /** Where the one who looks has been put, or null: no picture before they are there on their own game. */
+    public static volatile Vec3d stands;
     /** What the client is asked to do besides: a perspective, a screen, a key held down. */
     public static volatile String[] asked;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
@@ -47,6 +49,7 @@ public final class DevBedShots {
     static final List<Entity> MADE = new ArrayList<>();
     /** The time of the night at which everything stands still for the camera, or null. */
     private static String[] frozen;
+    private static boolean enters;
 
     private DevBedShots() {
     }
@@ -94,6 +97,16 @@ public final class DevBedShots {
             return;
         }
         if (--wait > 0 || System.nanoTime() < clock) {
+            return;
+        }
+        if (enters && night() == null && t < 3000) {
+            // (one is still under the edge of the bed: on a machine that has much else to do that is a while)
+            return;
+        }
+        if (enters) {
+            enters = false;
+            Dreamrift.LOG.info("GALLERY is in the room: " + (night() != null));
+            wait = 20;
             return;
         }
         String line = LINES.poll();
@@ -169,7 +182,10 @@ public final class DevBedShots {
                 return 30;
             }
             case "crawl" -> {
-                Dreamrift.LOG.info("GALLERY crawls: " + Rooms.crawl(viewer, SleepManager.plotOf(DreamerState.of(viewer))));
+                // crawl [ticks] [free]: the next line waits till one is in the room; with "free" it does not
+                boolean goes = Rooms.crawl(viewer, SleepManager.plotOf(DreamerState.of(viewer)));
+                Dreamrift.LOG.info("GALLERY crawls: " + goes);
+                enters = goes && w.length < 3;
                 return w.length > 1 ? Integer.parseInt(w[1]) : 160;
             }
             case "wake" -> {
@@ -248,6 +264,7 @@ public final class DevBedShots {
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 viewer.teleport(world, p.x, p.y - viewer.getStandingEyeHeight(), p.z, Float.parseFloat(w[4]), Float.parseFloat(w[5]));
                 viewer.setNoGravity(true);
+                stands = viewer.getPos();
                 return w.length > 6 ? Integer.parseInt(w[6]) : 30;
             }
             case "stand" -> {
@@ -260,6 +277,13 @@ public final class DevBedShots {
             case "mode" -> {
                 viewer.changeGameMode(GameMode.byName(w[1]));
                 return 5;
+            }
+            case "touch" -> {
+                // the one who looks touches the nearest of a kind, with what they hold, as a player does
+                net.minecraft.entity.EntityType<?> kind = net.minecraft.registry.Registries.ENTITY_TYPE.get(com.windykindy49.dreamrift.Dreamrift.id(w[1]));
+                net.minecraft.entity.Entity near = world.getEntitiesByType(kind, e -> true).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(viewer))).orElse(null);
+                Dreamrift.LOG.info("GALLERY touches " + near + ": " + (near == null ? null : viewer.interact(near, Hand.MAIN_HAND)));
+                return 3;
             }
             case "shot" -> {
                 want = w[1];
