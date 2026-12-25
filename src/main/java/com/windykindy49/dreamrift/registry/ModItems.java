@@ -94,6 +94,10 @@ public final class ModItems {
     public static final Item VIGIL_LANTERN = add("vigil_lantern", new com.windykindy49.dreamrift.item.MidnightItems.Lantern(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
     public static final Item NIGHTMARE_DAGGER = add("nightmare_dagger", new com.windykindy49.dreamrift.item.MidnightItems.Dagger(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
     public static final Item GNAWED_DREAMSTONE = block("gnawed_dreamstone", ModBlocks.GNAWED_DREAMSTONE);
+    public static final Item NEST_WATTLE = block("nest_wattle", ModBlocks.NEST_WATTLE);
+    public static final Item NEST_TWIGS = block("nest_twigs", ModBlocks.NEST_TWIGS);
+    public static final Item MATTED_DREAM = block("matted_dream", ModBlocks.MATTED_DREAM);
+    public static final Item NEST_FANG = block("nest_fang", ModBlocks.NEST_FANG);
     public static final Item OFFERING_BOWL = block("offering_bowl", ModBlocks.OFFERING_BOWL);
     public static final Item EATER_HEART = add("eater_heart", new com.windykindy49.dreamrift.item.EaterItems.Heart(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
     public static final Item SLEEPWALKER_MASK = add("sleepwalker_mask", new com.windykindy49.dreamrift.item.EaterItems.Mask(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));

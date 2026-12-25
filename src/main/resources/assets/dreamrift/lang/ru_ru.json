@@ -4015,5 +4015,9 @@
   "subtitles.dreamrift.ambient.deep.pier.far": "Звуки над водой",
   "subtitles.dreamrift.ambient.deep.twilight.far": "Звуки вдалеке",
   "subtitles.dreamrift.ambient.deep.street.far": "Звуки из домов",
-  "subtitles.dreamrift.ambient.deep.graves.far": "Звуки снизу"
+  "subtitles.dreamrift.ambient.deep.graves.far": "Звуки снизу",
+  "block.dreamrift.nest_wattle": "Плетень гнезда",
+  "block.dreamrift.nest_twigs": "Прутья гнезда",
+  "block.dreamrift.matted_dream": "Лежалый сон",
+  "block.dreamrift.nest_fang": "Зуб гнезда"
 }

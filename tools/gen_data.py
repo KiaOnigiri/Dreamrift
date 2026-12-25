@@ -287,6 +287,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_data.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data16.py'), encoding='utf-8').read())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_sounds                                                                       # (brings in every chapter of tools/sound, so that the families are known)
 from sound import events
@@ -343,6 +344,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py
 RU.update(_RU)
 EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
+for _b, (_en, _ru) in _NEST_NAMES.items():
+    EN[f'block.{M}.{_b}'], RU[f'block.{M}.{_b}'] = _en, _ru
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

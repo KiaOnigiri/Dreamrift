@@ -4015,5 +4015,9 @@
   "subtitles.dreamrift.ambient.deep.pier.far": "Sounds over the water",
   "subtitles.dreamrift.ambient.deep.twilight.far": "Distant sounds",
   "subtitles.dreamrift.ambient.deep.street.far": "Sounds from the houses",
-  "subtitles.dreamrift.ambient.deep.graves.far": "Sounds from below"
+  "subtitles.dreamrift.ambient.deep.graves.far": "Sounds from below",
+  "block.dreamrift.nest_wattle": "Nest Wattle",
+  "block.dreamrift.nest_twigs": "Nest Twigs",
+  "block.dreamrift.matted_dream": "Matted Dream",
+  "block.dreamrift.nest_fang": "Nest Fang"
 }

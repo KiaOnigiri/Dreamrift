@@ -12,6 +12,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
           'tex14 '                                         # what one wears, in forms of its own
           'tex15 '                                         # the streams, which run
+          'tex18 '                                         # the nest of the Eater
           'wonder_tex '                                    # the wonders of a dream
           'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs '     # the chapter of the hotel
           'waking_tex '                                    # the chapter «A false awakening»

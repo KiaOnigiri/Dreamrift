@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/matted_dream"
+      },
+      {
+        "model": "dreamrift:block/matted_dream_1"
+      },
+      {
+        "model": "dreamrift:block/matted_dream_2"
+      },
+      {
+        "model": "dreamrift:block/matted_dream_3"
+      }
+    ]
+  }
+}

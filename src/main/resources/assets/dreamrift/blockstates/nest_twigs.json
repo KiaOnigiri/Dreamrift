@@ -1,0 +1,175 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "dreamrift:block/nest_twigs"
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1"
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2"
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "y": 270
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "dreamrift:block/nest_twigs",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/nest_twigs_2",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}
