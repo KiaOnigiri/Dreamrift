@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GIG",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_latch",
+    "count": 2
+  }
+}

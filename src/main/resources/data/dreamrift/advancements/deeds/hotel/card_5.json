@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_guest_card"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.card_5.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.card_5.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/stopped"
+}

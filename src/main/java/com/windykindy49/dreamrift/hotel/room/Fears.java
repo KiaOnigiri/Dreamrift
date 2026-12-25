@@ -109,6 +109,7 @@ public final class Fears {
                 return;
             }
             rule.begins();
+            r.here().forEach(l -> Hotel.learn(l.player(), "hotel_fears"));
         }
         rule.age++;
         rule.tick();

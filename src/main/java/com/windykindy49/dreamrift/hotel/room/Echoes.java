@@ -28,7 +28,7 @@ public final class Echoes {
     public static double REACH = 0.8;
     public static int STANDS = 24;
     /** The least and the most a blow of its does, in halves of a heart, whatever it holds. */
-    public static float LEAST = 2.0F, MOST = 9.0F;
+    public static float SOFTEST = 2.0F, HARDEST = 9.0F;
 
     private Echoes() {
     }
@@ -169,7 +169,7 @@ public final class Echoes {
             return;
         }
         if (!light) {
-            float by = MathHelper.clamp(weight(with), LEAST, MOST);
+            float by = MathHelper.clamp(weight(with), SOFTEST, HARDEST);
             p.damage(p.getDamageSources().mobAttack(null), Hotel.gentle() ? by / 3.0F : by);
         }
         Vec3d d = p.getPos().subtract(from).multiply(1.0, 0.0, 1.0);

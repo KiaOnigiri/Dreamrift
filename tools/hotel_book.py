@@ -127,9 +127,7 @@ This is the place to decide: on, or home.
 
 **The drinks machine** takes tips: tea for 1, cocoa for 2, a sign for a door for 3 ([[hotel_sign]]).
 
-The musical box on a landing runs down a little more on every floor.
-
-Behind the landing after No. 60 the door does not open yet: the floors above are closed.''',
+The musical box on a landing runs down a little more on every floor.''',
    '''После каждого десятого номера стоит площадка: стойка с Портье, лифт, скамья и автомат с напитками. Здесь за тобой никто не придёт.
 
 Здесь решают: дальше или домой.
@@ -140,9 +138,7 @@ Behind the landing after No. 60 the door does not open yet: the floors above are
 
 **Автомат** берёт чаевые: чай за 1, какао за 2, табличка на дверь за 3 ([[hotel_sign]]).
 
-Чем выше площадка, тем медленнее играет на ней шкатулка.
-
-За площадкой после номера 60 дверь пока не открывается: верхние этажи закрыты.''')
+Чем выше площадка, тем медленнее играет на ней шкатулка.''')
 
 bch('hotel_out', 'hotel', 'hotel_suitcase_medium', 'Finish a night in the hotel', 'Завершите ночь в отеле', title=('Checking Out', 'Как выписаться'))
 tx('''How a night ends decides what comes home.
@@ -199,7 +195,11 @@ Every card adds nine places to the cloakroom, and each comes in place of the one
 
 **Silver**, on the landing after No. 40. At dawn the hotel lets you stay a minute longer than other guests.
 
-**Gold**, on the landing after No. 60. While you dream, wherever that is, the house looks after the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, you hear a desk bell. Look at the card: the name is on it.''',
+**Gold**, on the landing after No. 60. While you dream, wherever that is, the house looks after the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, you hear a desk bell. Look at the card: the name is on it.
+
+**Black**, on the landing after No. 80. The staff has doors of its own everywhere. Once a night crouch in any dream but the hotel and use the card: such a door stands before you. Behind it is the highest landing you have reached, and what you have gathered in that dream goes along. Out of a fight with one of the great ones no door leads.
+
+**The card of a permanent guest** is for whoever has stopped the Manager ([[hotel_manager]]).''',
    '''На площадке после номера 20 Портье вручает бронзовую карту гостя. Она действует в любом сне: в своём, в чужом, на плане.
 
 **Раз за ночь** используй её во сне и выбери, что принести. Коридорный выйдет у тебя из-за спины, отдаст целую стопку из твоей камеры хранения и поклонится ([[hotel_cloakroom]]). Еда, оружие, тотем: всё, что ты заранее туда положил. Найденное в отеле вернётся с тобой домой и из этого сна.
@@ -208,7 +208,11 @@ Every card adds nine places to the cloakroom, and each comes in place of the one
 
 **Серебряная**, на площадке после номера 40. На рассвете отель даёт тебе на минуту больше, чем другим гостям.
 
-**Золотая**, на площадке после номера 60. Пока ты видишь сон, где бы то ни было, отель присматривает за кроватью, в которой ты лежишь. Если к твоему телу подойдёт игрок ближе шестнадцати блоков или монстр ближе восьми, услышишь звонок. Наведи курсор на карту: на ней имя.''')
+**Золотая**, на площадке после номера 60. Пока ты видишь сон, где бы то ни было, отель присматривает за кроватью, в которой ты лежишь. Если к твоему телу подойдёт игрок ближе шестнадцати блоков или монстр ближе восьми, услышишь звонок. Наведи курсор на карту: на ней имя.
+
+**Чёрная**, на площадке после номера 80. У персонала везде есть свои двери. Раз за ночь присядь в любом сне, кроме самого отеля, и используй карту: такая дверь встанет перед тобой. За ней самая дальняя площадка, где ты был, и всё, что ты собрал в этом сне, уйдёт с тобой. Из боя с одним из великих не уводит никакая дверь.
+
+**Карта постоянного гостя** достаётся тому, кто остановил Управляющего ([[hotel_manager]]).''')
 
 bch('hotel_tips', 'hotel', 'hotel_tip', 'Give a tip to the Bellhop', 'Дайте чаевые коридорному', title=('Tips', 'Чаевые'), items=['hotel_tip'])
 tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitcases, and the Bellhop adds two or three of his own when he has been caught ([[hotel_bellhop]]). They cannot be taken home, but what is left of them waits at the desk for the next night.
@@ -328,6 +332,9 @@ Doors grow in this garden, but not all of them are ripe ([[hotel_room_door_tree]
 Здесь может встретиться каждый, кого ты знаешь по нижним этажам, один за другим. У двери прислушайся дважды.
 
 В этом саду растут двери, но зрелые не все ([[hotel_room_door_tree]]).''')
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_book3.py'), encoding='utf-8').read())
+late_floors()
 
 # ---------------------------------------------------------------- who works there
 bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'Meet the Bellhop', 'Встретьте коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
@@ -521,6 +528,8 @@ On his floor there is a room with one door only. Answer him rightly three times,
 
 ## Комната без второй двери
 На его этаже есть комната, где дверь одна, та, через которую ты вошёл. Ответь ему верно три раза, и он проломит выход со своей стороны.''')
+
+late_staff()
 
 # ---------------------------------------------------------------- rooms that cannot be
 bch('hotel_room_long', 'hotel', 'hotel_runner_red', 'Reach the end of the long corridor', 'Дойдите до конца длинного коридора', title=('The Long Corridor', 'Длинный коридор'))
@@ -744,6 +753,8 @@ Nobody looks into your chests, and nothing changes at home.''',
 
 В сундуки отель не заглядывает, и дома ничего не меняется.''')
 
+late_rooms()
+
 # ---------------------------------------------------------------- what comes home
 bch('hotel_curios', 'hotel', 'hotel_umbrella', 'Take an item from room 13', 'Возьмите предмет из номера 13', title=('Three Forgotten Things', 'Три забытые вещи'),
     items=['hotel_umbrella', 'hotel_lighter', 'hotel_hairpin'])
@@ -811,19 +822,23 @@ Both can be enchanted, and wool mends them.''',
 
 И то и другое можно зачаровать, а чинят их шерстью.''')
 
-bch('hotel_livery', 'hotel', 'hotel_livery_cap', 'Obtain a livery cap or a livery coat', 'Получите фуражку или китель ливреи', title=('The Livery', 'Ливрея'), items=['hotel_livery_cap', 'hotel_livery_coat'])
-tx('''What the staff wears. It is forgotten in wardrobes: the cap between No. 21 and No. 30, the coat between No. 41 and No. 50. In it you pass for one of them.
+bch('hotel_livery', 'hotel', 'hotel_livery_cap', 'Obtain a piece of the livery', 'Получите любую часть ливреи', title=('The Livery', 'Ливрея'), items=['hotel_livery_cap', 'hotel_livery_coat', 'hotel_livery_trousers', 'hotel_livery_shoes'])
+tx('''What the staff wears. Its four pieces are forgotten in wardrobes, each on a floor of its own: the cap from No. 21, the coat from No. 41, the trousers from No. 61, the shoes from No. 81.
 
 **The cap.** The Liftman takes no tips from his own people: he goes where he is told for nothing ([[hotel_liftman]]).
 
 **The coat.** The Matron does not mind whoever stands still in it ([[hotel_matron]]).
 
+**All four together**, and you are one of them. The Matron walks past you even when you walk. The Bellhop asks for nothing and carries your things as he would after a tip ([[hotel_bellhop]]). Doors open before you without a sound, at home too: nobody hears whether you come or go.
+
 It protects from nothing. It can be enchanted.''',
-   '''То, что носит персонал. Её забывают в шкафах: фуражку на этаже с номерами от 21 до 30, китель на этаже с номерами от 41 до 50. В ней тебя принимают за своего.
+   '''То, что носит персонал. Четыре её части забывают в шкафах, каждую на своём этаже: фуражку с номера 21, китель с номера 41, брюки с номера 61, ботинки с номера 81.
 
 **Фуражка.** Со своих Лифтёр чаевых не берёт: везёт, куда сказано, даром ([[hotel_liftman]]).
 
 **Китель.** Кастелянша не обращает внимания на того, кто стоит в нём смирно ([[hotel_matron]]).
+
+**Все четыре сразу**, и ты свой. Кастелянша проходит мимо, даже если ты идёшь. Коридорный ничего не просит и носит твои вещи, как после чаевых ([[hotel_bellhop]]). Двери открываются перед тобой беззвучно, и дома тоже: никто не услышит, как ты входишь и выходишь.
 
 Ни от чего не защищает, но зачаровать её можно.''')
 
@@ -878,6 +893,8 @@ While a set rings it gives a redstone signal.''',
 Пока аппарат звонит, он даёт сигнал редстоуна.''')
 craft('hotel_phone')
 
+late_things()
+
 # ---------------------------------------------------------------- the six drawings: how the hotel is built at home
 _PL = ('A drawing lies in the grid of the workbench in the place shown and is not used up. It is found in suitcases, wardrobes and drawers, or bought from the Porter for 10 tips.',
        'Чертёж кладут в сетку верстака на показанное место, и он не расходуется. Чертежи находят в чемоданах, шкафах и ящиках или покупают у Портье за 10 чаевых.')
@@ -906,7 +923,8 @@ craft('hotel_door_mahogany', 'Mangrove planks give mahogany, spruce walnut, birc
 _family([f'hotel_door_{x}' for x in _WD], 'hotel_door_mahogany')
 
 bch('hotel_plan_walls', 'hotel', 'hotel_plan_walls', 'Obtain the drawing "Walls and Floors"', 'Получите чертёж «стены и полы»', title=('Drawing: Walls and Floors', 'Чертёж: стены и полы'),
-    items=['hotel_plan_walls', 'hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet', 'hotel_rain_pane', 'hotel_mantel'])
+    items=['hotel_plan_walls', 'hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet', 'hotel_rain_pane', 'hotel_mantel',
+           'hotel_lining', 'hotel_boards', 'hotel_rubble', 'hotel_marble', 'hotel_marble_dark', 'hotel_marble_column', 'hotel_balustrade'])
 tx(_PL[0] + '''
 
 **Wallpaper** comes in six patterns and sixteen colours. The dye gives the colour, the thing in the lowest row the pattern: a gold nugget damask, string stripes, a small flower sprigs, flint diamonds, a feather fans, dream pollen moths. Shears tear it, and a sheet of paper mends it.
@@ -929,9 +947,11 @@ _family([f'hotel_wallpaper_{p}_{c}' for p in ('damask', 'stripe', 'sprig', 'loze
 _family([f'hotel_runner_{c}' for c in _DY], 'hotel_runner_red')
 for _k in ('panel', 'skirting', 'cornice'):
     _family([f'hotel_{_k}_{x}' for x in _WD], f'hotel_{_k}_mahogany')
+craft('hotel_leather_tan', 'Straps and brass corners come by themselves wherever the leather has an edge. Brown, red, green, blue and black dye.', 'Ремни и латунные уголки появляются сами там, где у кожи край. Красители: коричневый, красный, зелёный, синий и чёрный.')
+_family([f'hotel_leather_{x}' for x in ('tan', 'oxblood', 'green', 'navy', 'black')], 'hotel_leather_tan')
 
 bch('hotel_plan_lights', 'hotel', 'hotel_plan_lights', 'Obtain the drawing "Light"', 'Получите чертёж «свет»', title=('Drawing: Light', 'Чертёж: свет'),
-    items=['hotel_plan_lights', 'hotel_door_lamp', 'hotel_sconce', 'hotel_table_lamp', 'hotel_chandelier', 'hotel_hearth'])
+    items=['hotel_plan_lights', 'hotel_door_lamp', 'hotel_sconce', 'hotel_table_lamp', 'hotel_chandelier', 'hotel_hearth', 'hotel_crystal'])
 tx(_PL[0] + '''
 
 **Sconces and table lamps** are turned on and off by hand, and the shade of a table lamp takes any dye.
@@ -948,40 +968,45 @@ tx(_PL[0] + '''
 
 bch('hotel_plan_furniture', 'hotel', 'hotel_plan_furniture', 'Obtain the drawing "Furniture"', 'Получите чертёж «мебель»', title=('Drawing: Furniture', 'Чертёж: мебель'),
     items=['hotel_plan_furniture', 'hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_nightstand', 'hotel_dresser', 'hotel_wardrobe', 'hotel_table', 'hotel_tea_set', 'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large',
-           'hotel_curtain', 'hotel_portiere', 'hotel_radiator', 'hotel_mirror', 'hotel_picture', 'hotel_plant', 'hotel_coat_rack', 'hotel_umbrella_stand', 'hotel_bath', 'hotel_basin', 'hotel_piano'])
+           'hotel_curtain', 'hotel_portiere', 'hotel_radiator', 'hotel_mirror', 'hotel_picture', 'hotel_plant', 'hotel_coat_rack', 'hotel_umbrella_stand', 'hotel_bath', 'hotel_basin', 'hotel_piano',
+           'hotel_luggage', 'hotel_coats', 'hotel_latch', 'hotel_shelf'])
 tx(_PL[0] + '''
 
 **To sit**: armchairs and banquettes. A red carpet laid over an armchair is a blanket; shears take it off again.
-**To keep things**: a nightstand and a small suitcase hold 9 stacks, a chest of drawers and a suitcase 18, a wardrobe and a large suitcase 27. Hoppers find their way into all of them.
-**To hide**: crouch and use a wardrobe with an empty hand. From inside you see through the slit, and nothing sees you.
+**To keep things**: a nightstand and a small suitcase hold 9 stacks, a chest of drawers and a suitcase 18, a wardrobe, a large suitcase and a stack of suitcases 27. Hoppers find their way into all of them.
+**To hide**: crouch and use a wardrobe with an empty hand. From inside you see through the slit, and nothing sees you. Through hanging coats one simply walks.
 **To play**: the piano has twenty-four keys; it matters where you touch it.
 **To drink**: the tea service fills itself again after a while.
 
 The bed, the armchair, the banquette, curtains and the portière take any dye. Curtains are drawn by hand, and all of a window at once.''', _PL[1] + '''
 
 **Сидеть**: кресла и банкетки. Красный ковёр на кресле становится пледом, ножницы снимают его обратно.
-**Хранить**: в тумбе и маленьком чемодане 9 мест, в комоде и чемодане 18, в шкафу и большом чемодане 27. Воронки работают со всеми.
-**Прятаться**: присядь и нажми на шкаф пустой рукой. Изнутри видно в щель, а тебя не видит никто.
+**Хранить**: в тумбе и маленьком чемодане 9 мест, в комоде и чемодане 18, в шкафу, большом чемодане и стопке чемоданов 27. Воронки работают со всеми.
+**Прятаться**: присядь и нажми на шкаф пустой рукой. Изнутри видно в щель, а тебя не видит никто. Сквозь пальто на вешалках можно просто пройти.
 **Играть**: у пианино двадцать четыре клавиши, и важно, куда нажимаешь.
 **Пить**: чайный сервиз со временем наполняется снова.
 
 Кровать, кресло, банкетка, шторы и портьера берут любой краситель. Шторы задёргивают рукой, сразу всё окно.''')
 
 bch('hotel_plan_service', 'hotel', 'hotel_plan_service', 'Obtain the drawing "Reception"', 'Получите чертёж «стойка и служба»', title=('Drawing: Reception', 'Чертёж: стойка и служба'),
-    items=['hotel_plan_service', 'hotel_key_rack', 'hotel_vending', 'hotel_radio', 'hotel_clock'])
+    items=['hotel_plan_service', 'hotel_key_rack', 'hotel_vending', 'hotel_radio', 'hotel_clock', 'hotel_grand_clock', 'hotel_cord'])
 tx(_PL[0] + '''
 
 **The key rack** has nine hooks for keys and other small things, one on each; all of it is there to be seen.
 **The drinks machine** pours a cup for a gold nugget: tea or cocoa, whichever it likes.
 **The wireless** tells how many minutes of clear sky, rain or storm are left.
 **The clock** has thirteen hours on it and shows the true time all the same.
-**The guest book** and **the house rules** can be read at home too.''', _PL[1] + '''
+**The guest book** and **the house rules** can be read at home too.
+**The grandfather clock** goes right as well, and strikes when it is touched.
+**The bell cord** is a button: when pulled it gives a redstone signal and rings the desk bells within sixteen blocks.''', _PL[1] + '''
 
 **На ключнице** девять крючков для ключей и мелких вещей, по одной на крючок; всё висит на виду.
 **Автомат с напитками** наливает чашку за кусочек золота: чай или какао, как ему вздумается.
 **Радио** говорит, сколько минут ещё будет ясно, дождь или гроза.
 **На часах** тринадцать делений, но время они показывают верно.
-**Гостевую книгу** и **правила проживания** можно читать и дома.''')
+**Гостевую книгу** и **правила проживания** можно читать и дома.
+**Напольные часы** тоже идут верно и бьют, если до них дотронуться.
+**Шнур звонка** это кнопка: дёрни, и он даст сигнал редстоуна, а звонки на стойках в шестнадцати блоках прозвенят.''')
 craft('hotel_counter_mahogany', 'A desk in one of four woods; it turns corners.', 'Стойка одной из четырёх пород; умеет поворачивать за угол.')
 _family([f'hotel_counter_{x}' for x in _WD], 'hotel_counter_mahogany')
 

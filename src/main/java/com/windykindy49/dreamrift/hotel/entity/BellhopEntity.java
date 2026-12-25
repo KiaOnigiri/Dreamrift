@@ -310,6 +310,7 @@ public class BellhopEntity extends HotelStaff {
                     com.windykindy49.dreamrift.hotel.room.Staff.met(p, "bellhop");
                     if (com.windykindy49.dreamrift.hotel.waking.Livery.whole(p)) {
                         // of one of the house's own nothing is asked: he takes orders
+                        Hotel.grant(p, "one_of_us");
                         this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
                         this.shownIn = null;
                         this.state(CARRIES);

@@ -303,7 +303,10 @@ public final class Late {
         @Override
         public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
             if (player instanceof ServerPlayerEntity p) {
-                HotelNet.note(p, state.get(WORDS));
+                // (there are three of them for every such table, and which of them lies there tonight is up to the room)
+                int words = state.get(WORDS);
+                com.windykindy49.dreamrift.hotel.Lodger l = com.windykindy49.dreamrift.hotel.Stay.lodger(p);
+                HotelNet.note(p, l == null || l.room == null ? words : words / 3 * 3 + Math.floorMod((int)(l.room.seed >> 9), 3));
                 Tremble.soothe(p, 6.0F);
                 world.playSound(null, pos, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 0.6F, 1.1F);
             }

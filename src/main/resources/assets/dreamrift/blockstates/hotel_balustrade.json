@@ -2,7 +2,8 @@
   "multipart": [
     {
       "when": {
-        "north": "true"
+        "north": "true",
+        "over": "false"
       },
       "apply": {
         "model": "dreamrift:block/hotel_balustrade_side"
@@ -10,7 +11,8 @@
     },
     {
       "when": {
-        "east": "true"
+        "east": "true",
+        "over": "false"
       },
       "apply": {
         "model": "dreamrift:block/hotel_balustrade_side",
@@ -19,7 +21,8 @@
     },
     {
       "when": {
-        "south": "true"
+        "south": "true",
+        "over": "false"
       },
       "apply": {
         "model": "dreamrift:block/hotel_balustrade_side",
@@ -28,7 +31,8 @@
     },
     {
       "when": {
-        "west": "true"
+        "west": "true",
+        "over": "false"
       },
       "apply": {
         "model": "dreamrift:block/hotel_balustrade_side",
@@ -37,49 +41,159 @@
     },
     {
       "when": {
+        "north": "true",
+        "over": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "over": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "over": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "x": 180,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "over": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "OR": [
           {
             "north": "true",
-            "east": "true"
+            "east": "true",
+            "over": "false"
           },
           {
             "east": "true",
-            "south": "true"
+            "south": "true",
+            "over": "false"
           },
           {
             "south": "true",
-            "west": "true"
+            "west": "true",
+            "over": "false"
           },
           {
             "west": "true",
-            "north": "true"
+            "north": "true",
+            "over": "false"
           },
           {
             "north": "true",
-            "south": "false"
+            "south": "false",
+            "over": "false"
           },
           {
             "south": "true",
-            "north": "false"
+            "north": "false",
+            "over": "false"
           },
           {
             "east": "true",
-            "west": "false"
+            "west": "false",
+            "over": "false"
           },
           {
             "west": "true",
-            "east": "false"
+            "east": "false",
+            "over": "false"
           },
           {
             "north": "false",
             "east": "false",
             "south": "false",
-            "west": "false"
+            "west": "false",
+            "over": "false"
           }
         ]
       },
       "apply": {
         "model": "dreamrift:block/hotel_balustrade_post"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true",
+            "over": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "over": "true"
+          },
+          {
+            "south": "true",
+            "west": "true",
+            "over": "true"
+          },
+          {
+            "west": "true",
+            "north": "true",
+            "over": "true"
+          },
+          {
+            "north": "true",
+            "south": "false",
+            "over": "true"
+          },
+          {
+            "south": "true",
+            "north": "false",
+            "over": "true"
+          },
+          {
+            "east": "true",
+            "west": "false",
+            "over": "true"
+          },
+          {
+            "west": "true",
+            "east": "false",
+            "over": "true"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "over": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_post",
+        "x": 180
       }
     }
   ]
