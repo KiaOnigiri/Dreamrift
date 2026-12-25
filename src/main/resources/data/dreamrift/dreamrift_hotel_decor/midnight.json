@@ -11,7 +11,7 @@
   "shade": "white",
   "ceiling": "dreamrift:hotel_plaster",
   "tile": "dreamrift:hotel_tiles",
-  "linen": "minecraft:white_wool",
+  "linen": "blue",
   "stairs": "minecraft:mangrove_stairs",
   "fence": "minecraft:mangrove_fence",
   "ballroom": "dreamrift:hotel_parquet_star",

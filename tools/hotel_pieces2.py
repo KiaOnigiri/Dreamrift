@@ -52,6 +52,53 @@ def sheet_line(name):
         p.box((x - 0.1, 14.0, 6.8), (x + 1.1, 14.4, 9.2), m_brass(5.0), skip=('up',))
     return p
 
+# ================================================================================================ linen that has been folded
+def folded(r, base, border=None, seed_=0, key=None):
+    """One folded sheet of a pile. To the north lies the fold itself, round and whole; to the other sides the layers are open; on top a crease goes across. border: a ramp and a tone for the stripe woven into a towel."""
+    def f(img, x, y, w, h, side='north', seed=0):
+        for j in range(h):
+            for i in range(w):
+                q, t = r, base
+                if side == 'up':
+                    t += 0.9 if j == h - 1 else -1.1 if i == w // 2 else 0.5 if i == w // 2 + 1 else 0.0         # (the picture of a top has its north at its foot)
+                    t += 0.6 if i == 0 else -0.9 if i == w - 1 else 0.0
+                    t += -0.6 if j == 1 and i % 2 else 0.0
+                elif side == 'down':
+                    t -= 3.0
+                elif side == 'north':
+                    v = (j + 0.5) / h
+                    t += 1.4 - 1.0 * v - (3.4 if j == h - 1 else 0.0) - (0.8 if i in (0, w - 1) else 0.0)
+                    t -= 0.6 if _hash(i + seed_ * 3, 5, 907) > 0.84 and 0 < j < h - 1 else 0.0
+                else:
+                    t += 0.8 if j == 0 else -4.2 if j == h - 1 else -2.0 if j % 2 else 0.3
+                    t -= 0.5 if _hash(i // 3, j + seed_ * 5, 911) > 0.7 else 0.0
+                if border and side in ('north', 'up') and i in (w - 4, w - 3, w - 1 - 5):
+                    q, t = border[0], border[1] + t - base - (0.0 if i != w - 3 else 0.8)
+                put(img, x + i, y + j, tone(q, round(max(0.0, min(10.0, t)) * 2) / 2))
+    return Mat(f, key)
+
+@piece('linen', True, a={'n': 0}, b={'n': 1}, c={'n': 2})
+def linen_pile(name, d, n):
+    """A block of folded linen: two piles as the laundress has laid them, no fold quite over the other; some white, some in the colour of the house."""
+    p = Piece(name, 64, 351 + n)
+    own, b = (DYE[d], _base(d)) if d != 'white' else (tones('9a8668', 'b8a484', 'd4c3a4', 'e8dabe', 'f4ead4', 'fcf6e8', n=11), 7.6)
+    white = (LINEN, 7.6)
+    # each pile from the floor up: how thick a fold is, whose colour it has, how far it is off to the side and to the back
+    piles = (
+        ((0.3, 7.7, ((4, 0, 0.2, 0.0), (3, 1, -0.2, 0.4), (3, 0, 0.1, 0.1), (3, 2, -0.1, 0.5), (3, 0, 0.2, 0.2))), (8.2, 15.7, ((3, 0, 0.0, 0.3), (3, 2, 0.2, 0.0), (4, 1, -0.2, 0.4), (3, 0, 0.1, 0.1), (3, 1, 0.0, 0.5)))),
+        ((0.3, 7.7, ((3, 1, 0.0, 0.3), (4, 0, 0.2, 0.0), (3, 2, -0.2, 0.4), (3, 1, 0.1, 0.1), (3, 0, -0.1, 0.4))), (8.2, 15.7, ((4, 0, -0.1, 0.2), (3, 0, 0.2, 0.5), (3, 1, 0.0, 0.0), (3, 0, -0.2, 0.4), (3, 2, 0.1, 0.2)))),
+        ((0.4, 15.6, ((5, 1, 0.0, 0.2), (4, 0, 0.2, 0.0), (4, 1, -0.2, 0.4), (3, 0, 0.0, 0.1))),),
+    )[n]
+    for k, (x0, x1, folds_) in enumerate(piles):
+        y = 0
+        for q, (h, whose, dx, dz) in enumerate(folds_):
+            r, base = (own, b) if whose == 1 else white
+            last = q == len(folds_) - 1                                   # (of those beneath it one sees no more than a lip, and one picture does for all of them)
+            p.box((x0 + dx, y, 0.6 + dz), (x1 + dx, y + h, 15.2 + dz), folded(r, base, (own, max(1.5, b - 1.0)) if whose == 2 else None, q + k * 7 + n * 13), skip=() if q == 0 else ('down',),
+                  mats={} if last else {'up': folded(r, base - 0.8, key=f'lip{whose == 1}')})
+            y += h
+    return p
+
 # ================================================================================================ doors that are not ripe
 UNRIPE = (tones('10260c', '1e4014', '34601e', '55842c', '80a844', 'b0ca70', 'dce8a8', n=11), tones('281e08', '44380e', '6c6018', '988a2a', 'beb04a', 'dcd07c', 'f2ecb4', n=11), WOOD['walnut'])
 

@@ -37,7 +37,7 @@ DYES = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'g
 DOORS = [f'hotel_door_{x}' for x in WOODS]
 PAPERS = [f'hotel_wallpaper_{p}_{c}' for p in PATTERNS for c in DYES]
 RUNNERS = [f'hotel_runner_{c}' for c in DYES]
-COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp', 'hotel_sheet']
+COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp', 'hotel_sheet', 'hotel_linen']
 TALL = ['hotel_wardrobe', 'hotel_plant', 'hotel_coat_rack', 'hotel_vending', 'hotel_lift_door']
 WIDE = ['hotel_bath', 'hotel_piano']
 WOODEN = [f'hotel_{k}_{x}' for k in ('panel', 'skirting', 'cornice', 'counter') for x in WOODS] + ['hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_nightstand', 'hotel_dresser',
@@ -79,7 +79,7 @@ for b in HELD:
     fn, cond = None, [{'condition': 'minecraft:survives_explosion'}]
     if b in COLOURED:
         # a thing in the colour it is made in keeps no mark of it, and so lies in one heap with new ones
-        fn = [_state_copy(b, 'color') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, color='white' if b in ('hotel_table_lamp', 'hotel_sheet') else 'red')}]}]
+        fn = [_state_copy(b, 'color') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, color='white' if b in ('hotel_table_lamp', 'hotel_sheet', 'hotel_linen') else 'red')}]}]
     if b in DOORS:
         fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}]}]
     if b == 'hotel_through_door':
@@ -206,6 +206,7 @@ shapeless('hotel_clock', ['minecraft:clock', G, G, _plan('service')], 'hotel_clo
 
 # ---- and what is of the floors above the twentieth
 shaped('hotel_sheet', ['SDS', 'WWW', 'WWW'], {'S': 'minecraft:string', 'W': '#minecraft:wool', 'D': _plan('furniture')}, 'hotel_sheet', 8)
+shaped('hotel_linen', ['WWW', 'WDW', 'WWW'], {'W': '#minecraft:wool', 'D': _plan('furniture')}, 'hotel_linen', 8)
 shaped('hotel_garden_glass', ['GBG', 'BDB', 'GBG'], {'G': 'minecraft:glass', 'B': 'minecraft:iron_bars', 'D': _plan('walls')}, 'hotel_garden_glass', 8)
 shaped('hotel_ivy', ['V', 'D', 'V'], {'V': 'minecraft:vine', 'D': _plan('walls')}, 'hotel_ivy', 4)
 shaped('hotel_gilt', ['GGG', 'PDP', 'GGG'], {'G': G, 'P': '#minecraft:planks', 'D': _plan('walls')}, 'hotel_gilt', 4)

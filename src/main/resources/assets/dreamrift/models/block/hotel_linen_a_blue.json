@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_linen_a",
+  "textures": {
+    "t": "dreamrift:block/hotel_linen_a_blue",
+    "particle": "dreamrift:block/hotel_linen_a_blue"
+  }
+}

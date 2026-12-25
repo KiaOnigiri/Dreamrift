@@ -133,6 +133,7 @@ public final class HotelBlocks {
 
     // ---- from the floors above the twentieth number
     public static final Block SHEET = held("hotel_sheet", new Upper.Sheet(FabricBlockSettings.create().mapColor(MapColor.WHITE).strength(0.3F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
+    public static final Block LINEN = held("hotel_linen", new Upper.Linen(FabricBlockSettings.create().mapColor(MapColor.WHITE).strength(0.5F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
     public static final Block GARDEN_GLASS = held("hotel_garden_glass", new Upper.Pane(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.4F).sounds(BlockSoundGroup.GLASS).nonOpaque()
         .allowsSpawning((s, w, p, t) -> false).solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)));
     public static final Block IVY = held("hotel_ivy", new Upper.Ivy(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.2F).sounds(BlockSoundGroup.AZALEA_LEAVES).nonOpaque().burnable()));

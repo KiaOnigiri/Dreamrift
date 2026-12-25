@@ -6066,6 +6066,44 @@
             "item": "dreamrift:hotel_sheet",
             "count": 8
           }
+        },
+        {
+          "k": "book.dreamrift.hotel_linen.3",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_linen",
+            "count": 8
+          }
         }
       ],
       "items": [

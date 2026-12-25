@@ -291,6 +291,7 @@ In the beds of this floor one had better be asleep when keys are heard ([[hotel_
 
 Когда на этом этаже звенят ключи, лучше лежать в кровати и спать ([[hotel_matron]]).''')
 craft('hotel_sheet', 'Any dye colours it. Awake it parts for whoever walks through, too.', 'Берёт любой краситель. Наяву она тоже расступается перед тем, кто идёт.')
+craft('hotel_linen', 'The same sheets, folded. A dye takes on some of them, and the white ones stay white.', 'Те же простыни, сложенные стопкой. Краситель ложится не на все: белые остаются белыми.')
 
 bch('hotel_flood', 'hotel', 'hotel_bath', 'Enter room 31 of the hotel', 'Войдите в номер 31', title=('The Flooded Floor', 'Затопленный этаж'))
 tx('''Numbers 31 to 40. The water stands under the ceiling, with nothing beneath to hold it, and its drops fall upwards.

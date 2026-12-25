@@ -135,6 +135,10 @@ class R:
         s.put(x, 1, z, h('bed', facing=to, part='foot', color=colour)); s.put(x + dx, 1, z + dz, h('bed', facing=to, part='head', color=colour))
         return s
 
+    def linen(s, x, y, z, front, own=False):
+        """A block of folded linen; own: with sheets in the colour of the house among the white ones."""
+        return s.put(x, y, z, h('linen', facing=front, color='{linen}' if own else 'white'))
+
     def nightstand(s, x, z, front, lamp=True, y=1):
         s.put(x, y, z, h('nightstand', facing=front))
         if lamp:
@@ -387,9 +391,9 @@ for z, x0, x1 in ((3, 1, 4), (6, 4, 7), (9, 1, 5), (12, 3, 7)):                 
         for y in (2, 3, 4):
             r.put(x, y, z, h('curtain', facing='north', color='white', open='false'))
 for z in (1, 2, 4):
-    r.put(7, 1, z, 'minecraft:barrel[facing=west]'); r.put(7, 2, z, 'minecraft:white_wool'); r.put(7, 3, z, '{linen}')
+    r.put(7, 1, z, 'minecraft:barrel[facing=west]'); r.linen(7, 2, z, 'west'); r.linen(7, 3, z, 'west', own=True)
 r.dresser(1, 7, 'east'); r.dresser(1, 8, 'east', h('table_lamp', facing='east', color='{shade}', lit='true')); r.nightstand(7, 10, 'west'); r.wardrobe(1, 13, 'east'); r.put(3, 1, 14, h('basin', facing='north'))
-r.put(7, 1, 7, h('radiator', facing='west')); r.put(7, 1, 8, h('radiator', facing='west')); r.put(1, 1, 11, 'minecraft:white_wool'); r.put(1, 1, 10, '{linen}'); r.put(1, 2, 10, 'minecraft:white_wool')
+r.put(7, 1, 7, h('radiator', facing='west')); r.put(7, 1, 8, h('radiator', facing='west')); r.linen(1, 1, 11, 'east'); r.linen(1, 1, 10, 'east', own=True); r.linen(1, 2, 10, 'east')
 r.sconce(4, 1, 'south'); r.sconce(1, 5, 'east'); r.sconce(7, 11, 'west'); r.chandelier(4, 7); r.sconce(4, 14, 'north')
 r.trims(skirt=False)
 
@@ -805,8 +809,8 @@ r.sconce(6, 5, 'south'); r.sconce(10, 5, 'south'); r.sconce(6, 20, 'north'); r.s
 # ================================================================================================ decors: what a room is dressed in
 STAIRS = {'mahogany': 'minecraft:mangrove_stairs', 'walnut': 'minecraft:spruce_stairs', 'cream': 'minecraft:birch_stairs', 'navy': 'minecraft:dark_oak_stairs'}
 FENCE = {'mahogany': 'minecraft:mangrove_fence', 'walnut': 'minecraft:spruce_fence', 'cream': 'minecraft:birch_fence', 'navy': 'minecraft:dark_oak_fence'}
-def decor(paper, paper2, wood, door, floor, runner, cloth, drape, shade='white', ceiling=H + 'plaster', tile=H + 'tiles', numbers=None, linen='minecraft:white_wool', ballroom=H + 'parquet_star'):
-    d = {'values': {'paper': paper, 'paper2': paper2, 'wood': wood, 'door': door, 'floor': H + floor, 'runner': runner, 'cloth': cloth, 'drape': drape, 'shade': shade, 'ceiling': ceiling, 'tile': tile, 'linen': linen,
+def decor(paper, paper2, wood, door, floor, runner, cloth, drape, shade='white', ceiling=H + 'plaster', tile=H + 'tiles', numbers=None, linen=None, ballroom=H + 'parquet_star'):
+    d = {'values': {'paper': paper, 'paper2': paper2, 'wood': wood, 'door': door, 'floor': H + floor, 'runner': runner, 'cloth': cloth, 'drape': drape, 'shade': shade, 'ceiling': ceiling, 'tile': tile, 'linen': linen or cloth,
                     'stairs': STAIRS[wood], 'fence': FENCE[wood], 'ballroom': ballroom, 'liftfloor': H + 'parquet_star'}}
     if numbers:
         d['numbers'] = list(numbers)

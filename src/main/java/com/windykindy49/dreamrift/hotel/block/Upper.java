@@ -159,6 +159,14 @@ public final class Upper {
         }
     }
 
+    /** Folded linen, as high as a block: white sheets, and between them others in a colour one can choose. */
+    public static class Linen extends Furniture.Coloured {
+        public Linen(Settings settings) {
+            super(settings, 0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+            this.setDefaultState(this.getDefaultState().with(COLOR, net.minecraft.util.DyeColor.WHITE));
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ the flooded floor
 
     /**

@@ -151,6 +151,7 @@ shows('piano', [('piano_left', (8, 0, 0), None), ('piano_right', (-8, 0, 0), Non
 as_block('garden_glass'); as_block('gilt')
 hitem('ivy', {'parent': 'minecraft:item/generated', 'textures': {'layer0': _T('ivy_bloom')}})
 dyed('sheet', lambda n, d: shows(n, [('sheet_hem', (0, -8, 0), d), ('sheet_whole', (0, 8, 0), d), ('sheet_line', (0, 8, 0), None)], wall=True))
+dyed('linen', lambda n, d: as_block(n, f'linen_a_{d}', PIECES['linen_a'].els))
 as_block('phone', 'phone', PIECES['phone'].els); as_block('lift_panel', 'lift_panel', PIECES['lift_panel'].els, wall=True)
 shows('lift_door', [('lift_door_lower_left', (0, -8, 0), None), ('lift_door_upper_left', (0, 8, 0), None)], wall=True)
 shows('lift_dial', [('lift_dial', (0, 0, 0), None), ('hand_lift', (0, 0, 0), None)], wall=True)

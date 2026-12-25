@@ -5,7 +5,7 @@ for c, (ce, _, cr) in _C.items():
     tb(f'hotel_turned_runner_{c}', f'{ce} Carpet Runner on the Ceiling', f'{cr} ковровая дорожка на потолке')
     tb(f'hotel_turned_laid_{c}', f'{ce} Carpet Runner on the Ceiling', f'{cr} ковровая дорожка на потолке')
 for n, en, ru in [
-        ('sheet', 'Hanging Sheet', 'Простыня на верёвке'), ('garden_glass', 'Winter Garden Glass', 'Стекло зимнего сада'), ('ivy', 'Ivy', 'Плющ'), ('gilt', 'Gilt Moulding', 'Золочёная лепнина'), ('through_door', 'Linked Door', 'Сквозная дверь'),
+        ('sheet', 'Hanging Sheet', 'Простыня на верёвке'), ('linen', 'Folded Linen', 'Сложенное бельё'), ('garden_glass', 'Winter Garden Glass', 'Стекло зимнего сада'), ('ivy', 'Ivy', 'Плющ'), ('gilt', 'Gilt Moulding', 'Золочёная лепнина'), ('through_door', 'Linked Door', 'Сквозная дверь'),
         ('high_water', 'Standing Water', 'Стоячая вода'), ('drop', 'Still Raindrop', 'Застывшая капля'), ('drizzle', 'Still Drizzle', 'Застывшая морось'), ('canvas', 'Painted Canvas', 'Холст картины'), ('flat', 'Painted Figure', 'Нарисованная фигура'),
         ('bud', 'Door Bud', 'Бутон двери')]:
     tb('hotel_' + n, en, ru)

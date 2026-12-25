@@ -135,6 +135,7 @@ hstate('through_door', {'variants': _leaves})
 # ================================================================================================ sheets, water, drops
 multi('sheet', [({'height': 'top|single'}, 'sheet_line')] + [(dict(color=c, **q), f'sheet_{k}_{c}') for c in HD for q, k in (
     ({'parted': 'false', 'height': 'top|middle'}, 'whole'), ({'parted': 'false', 'height': 'bottom|single'}, 'hem'), ({'parted': 'true', 'height': 'top|middle'}, 'apart'), ({'parted': 'true', 'height': 'bottom|single'}, 'apart_hem'))])
+hstate('linen', {'variants': {f'facing={d},color={c}': [variant(f'linen_{k}_{c}', y) for k in 'abc'] for c in HD for d, y in HROT.items()}})
 hmodel('high_water', {'textures': {'particle': 'minecraft:block/water_still'}}); one('high_water')
 one('drop')
 hstate('drizzle', {'variants': {'': [variant(f'drizzle_{k}', y) for k in 'abc' for y in (0, 90, 180, 270)]}})
