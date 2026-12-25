@@ -69,7 +69,7 @@ def bed_others():
     for n in STICKERS:
         flat('sticker_' + n)
     flat('sticker', tex='sticker_' + STICKERS[0], overrides=[{'predicate': {f'{M}:sticker': round(i / 100, 2)}, 'model': f'{I}bed_sticker_{n}'} for i, n in enumerate(STICKERS) if i])
-    # the shield: a sheet of cardboard with its lower corners cut round, and a loop of the same to hold it by. It is held as the game holds its own
+    # the shield: a sheet of cardboard with its lower corners cut round, and a loop of the same to hold it by. It is held as the game holds its own; to one's own eyes a little lower, for it is wider, and one wants to look over it
     els = []
     rows = [(0, 16, 0, 16), (16, 18, 1, 15), (18, 20, 2, 14), (20, 21, 3, 13), (21, 22, 4, 12), (22, 23, 5, 11), (23, 24, 6, 10)]
     q = lambda *v: [x / 2 for x in v]
@@ -87,8 +87,8 @@ def bed_others():
         els.append({'from': a_, 'to': b_, 'faces': {s_: {'texture': '#s', 'uv': q(17, 20, 17 + (b_[0] - a_[0] if s_ in ('north', 'south', 'up', 'down') else b_[2] - a_[2]), 20 + (b_[1] - a_[1] if s_ in F4 else b_[2] - a_[2]))} for s_ in F4 + ('up', 'down')}})
     turn = lambda r, t_, s_: {'rotation': r, 'translation': t_, 'scale': [s_] * 3}
     show = {'gui': turn([15, -25, -5], [1.4, 0.6, 0], 0.6), 'fixed': turn([0, 180, 0], [0, 0, -1], 0.55), 'ground': turn([0, 0, 0], [0, 4, 0], 0.3), 'head': turn([0, 180, 0], [0, 0, 0], 0.6)}
-    held = {'thirdperson_righthand': turn([0, 90, 0], [10, 6, -4], 1), 'thirdperson_lefthand': turn([0, 90, 0], [10, 6, 12], 1), 'firstperson_righthand': turn([0, 180, 5], [-10, 2, -10], 1.25), 'firstperson_lefthand': turn([0, 180, 5], [10, 0, -10], 1.25)}
-    up = {'thirdperson_righthand': turn([45, 135, 0], [3.51, 11, -2], 1), 'thirdperson_lefthand': turn([45, 135, 0], [13.51, 3, 5], 1), 'firstperson_righthand': turn([0, 180, -5], [-15, 5, -11], 1.25), 'firstperson_lefthand': turn([0, 180, -5], [5, 5, -11], 1.25)}
+    held = {'thirdperson_righthand': turn([0, 90, 0], [10, 6, -4], 1), 'thirdperson_lefthand': turn([0, 90, 0], [10, 6, 12], 1), 'firstperson_righthand': turn([0, 180, 5], [-6.4, 0.6, -10], 1.0), 'firstperson_lefthand': turn([0, 180, 5], [9.6, 0.6, -10], 1.0)}
+    up = {'thirdperson_righthand': turn([45, 135, 0], [3.51, 11, -2], 1), 'thirdperson_lefthand': turn([45, 135, 0], [13.51, 3, 5], 1), 'firstperson_righthand': turn([0, 180, -5], [-13.8, 2.2, -11], 1.1), 'firstperson_lefthand': turn([0, 180, -5], [3.8, 2.2, -11], 1.1)}
     tex = {'s': f'{I}bed_shield', 'particle': f'{I}bed_shield'}
     w(f'{A}/models/item/bed_shield.json', {'gui_light': 'front', 'textures': tex, 'elements': els, 'display': {**show, **held}, 'overrides': [{'predicate': {'blocking': 1}, 'model': f'{I}bed_shield_blocking'}]})
     w(f'{A}/models/item/bed_shield_blocking.json', {'gui_light': 'front', 'textures': tex, 'elements': els, 'display': {**show, **up}})

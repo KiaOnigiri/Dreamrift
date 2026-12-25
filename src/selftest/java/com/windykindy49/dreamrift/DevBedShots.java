@@ -89,6 +89,9 @@ public final class DevBedShots {
             }
         }
         t++;
+        if (com.windykindy49.dreamrift.bed.other.DevShots5.holds != null) {
+            com.windykindy49.dreamrift.bed.other.DevShots5.holds.run();
+        }
         if (frozen != null && t % 5 == 0 && night() != null) {
             night().set(NightRun.Phase.valueOf(frozen[1]), Integer.parseInt(frozen[2]), Float.parseFloat(frozen[3]));
         }

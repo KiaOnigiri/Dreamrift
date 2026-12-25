@@ -136,7 +136,7 @@ public final class DevBed10 {
     static void script() {
         into(5);
         after(20, () -> {
-            check("bed: in the fifth night the house and the wardrobe with its wood stand open", inRoom(p) && run().night() == 5 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD));
+            check("bed: in the fifth night the house and the wardrobe with its wood stand open", inRoom(p) && run().night() == 5 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD));
             int wrong = 0;
             String first = "";
             for (int place : new int[]{Opened.WARDROBE, Opened.WOOD}) {

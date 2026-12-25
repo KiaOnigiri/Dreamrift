@@ -9,7 +9,9 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -108,6 +110,18 @@ public class DreadEntity extends Entity {
         };
     }
 
+    /** The water goes aside along his back, if there is only a little of it above him. */
+    private void parts() {
+        double along = (this.random.nextDouble() - 0.3) * 15.0, side = (this.random.nextBoolean() ? 1.0 : -1.0) * (0.5 + this.random.nextDouble());
+        Vec3d on = Vec3d.fromPolar(0.0F, this.getYaw());
+        BlockPos at = BlockPos.ofFloored(this.getX() + on.x * along - on.z * side, this.getY() + 1.4, this.getZ() + on.z * along + on.x * side);
+        for (int i = 0; i < 2; i++, at = at.up()) {
+            if (!this.getWorld().getFluidState(at).isEmpty() && this.getWorld().getFluidState(at.up()).isEmpty()) {
+                this.getWorld().addParticle(ParticleTypes.SPLASH, this.getX() + on.x * along - on.z * side, at.getY() + 0.95, this.getZ() + on.z * along + on.x * side, -on.z * side * 0.1, 0.0, on.x * side * 0.1);
+            }
+        }
+    }
+
     @Override
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int steps, boolean interpolate) {
         this.toX = x;
@@ -137,6 +151,9 @@ public class DreadEntity extends Entity {
         this.gone += (float)Math.min(2.0, by);
         this.swingWas = this.swing;
         this.swing += (float)(0.10 + Math.min(0.9, by) * 0.7);
+        if (this.kind() == Dread.WATER && this.state() != 4 && by > 0.05) {
+            this.parts();
+        }
     }
 
     @Override

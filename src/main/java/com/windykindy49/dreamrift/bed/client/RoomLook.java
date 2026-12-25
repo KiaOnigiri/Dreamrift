@@ -69,6 +69,7 @@ public final class RoomLook {
     static void init() {
         CoreShaderRegistrationCallback.EVENT.register(ctx -> ctx.register(Dreamrift.id("bed_light"), VertexFormats.POSITION_TEXTURE, p -> light = p));
         WorldRenderEvents.AFTER_ENTITIES.register(RoomLook::things);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(Dreads::shadow);
         WorldRenderEvents.LAST.register(RoomLook::lights);
     }
 

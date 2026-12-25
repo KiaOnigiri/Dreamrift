@@ -120,7 +120,7 @@ final class DevBed12 {
         });
         into(7);
         after(100, () -> {
-            check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
+            check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
             Set<BlockPos> ways = DevBed10.reach(at((int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
             int there = 0, lost = 0, hands = 0;
             for (int[] h : Below.HIDES) {
@@ -411,7 +411,7 @@ final class DevBed12 {
             Rooms.enter(p, plot);
         });
         after(2, () -> {
-            boolean all = inRoom(p) && run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW);
+            boolean all = inRoom(p) && run().night() == 7 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW);
             for (int i = 0; i < Bogeyman.LAMPS && all; i++) {
                 all = rooms().getBlockState(knob(i)).isOf(Switches.SWITCH) && man().on(i);
             }

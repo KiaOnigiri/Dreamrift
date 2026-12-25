@@ -1,18 +1,31 @@
 package com.windykindy49.dreamrift.bed.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.bed.entity.DreadEntity;
+import com.windykindy49.dreamrift.bed.room.Dread;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.Entity;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
 
 /** What other children are afraid of, as one sees it: she who stands in the dark under the floor, he who swims, he who is there in the flash only, and she who is soft and says nothing. */
 final class Dreads extends EntityRenderer<DreadEntity> {
@@ -137,6 +150,79 @@ final class Dreads extends EntityRenderer<DreadEntity> {
         return new float[]{(0.34F + 2.1F * body) * flat, 0.30F + 1.42F * body};
     }
 
+    /** How far to the side he is just there, as he swims. */
+    private static float bent(float t, float swing) {
+        return MathHelper.sin(swing * 0.55F - t * 5.2F) * (0.1F + t * t * 1.9F);
+    }
+
+    /** Seen from above he is a shadow as long as the carpet: through the water one would hardly make him out, so it is laid on the water once that has been drawn. */
+    static void shadow(WorldRenderContext ctx) {
+        if (Abroad.dread() != Dread.WATER) {
+            return;
+        }
+        Vec3d eye = ctx.camera().getPos();
+        float delta = ctx.tickDelta();
+        for (Entity of : ctx.world().getEntities()) {
+            if (!(of instanceof DreadEntity e) || e.kind() != Dread.WATER) {
+                continue;
+            }
+            float since = Math.max(0.0F, e.age + delta - e.since), there = e.state() == 4 ? MathHelper.clamp(1.0F - since / 60.0F, 0.0F, 1.0F) : 1.0F, dark = (e.state() == 1 ? 0.60F : 0.76F) * there;
+            if (dark < 0.02F) {
+                continue;
+            }
+            float yaw = MathHelper.lerpAngleDegrees(delta, e.prevYaw, e.getYaw()) * 0.017453292F, sin = MathHelper.sin(yaw), cos = MathHelper.cos(yaw), swing = MathHelper.lerp(delta, e.swingWas, e.swing);
+            Vec3d at = e.getLerpedPos(delta);
+            BufferBuilder b = Tessellator.getInstance().getBuffer();
+            Matrix4f p = ctx.matrixStack().peek().getPositionMatrix();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.depthMask(false);
+            RenderSystem.disableCull();
+            RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+            b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+            float[] was = null;
+            for (int i = 0; i <= SLICES + 2; i++) {
+                // (the last two are his tail fin)
+                float t = i / (float)SLICES, wide = i > SLICES ? 0.5F + (i - SLICES) * 0.3F : girth(t)[1] * 1.1F, z = LONG * 0.42F - t * LONG, x = bent(t, swing);
+                double wx = at.x + x * cos - z * sin, wz = at.z + x * sin + z * cos;
+                float y = surface(ctx.world(), wx, at.y, wz);
+                float[] now = Float.isNaN(y) ? null : new float[]{(float)(wx - eye.x), (float)(y - eye.y) + 0.03F, (float)(wz - eye.z), wide, i == 0 || i == SLICES + 2 ? 0.0F : dark};
+                if (now != null && was != null && now[1] < 0.0F) {
+                    // three strips side by side: dark along the middle, and nothing at the edges
+                    float[] across = {-1.7F, -0.62F, 0.62F, 1.7F};
+                    for (int k = 0; k < 3; k++) {
+                        float a0 = k == 0 ? 0.0F : 1.0F, a1 = k == 2 ? 0.0F : 1.0F, l = across[k], r = across[k + 1];
+                        b.vertex(p, was[0] + l * was[3] * cos, was[1], was[2] + l * was[3] * sin).color(0.004F, 0.016F, 0.035F, was[4] * a0).next();
+                        b.vertex(p, was[0] + r * was[3] * cos, was[1], was[2] + r * was[3] * sin).color(0.004F, 0.016F, 0.035F, was[4] * a1).next();
+                        b.vertex(p, now[0] + r * now[3] * cos, now[1], now[2] + r * now[3] * sin).color(0.004F, 0.016F, 0.035F, now[4] * a1).next();
+                        b.vertex(p, now[0] + l * now[3] * cos, now[1], now[2] + l * now[3] * sin).color(0.004F, 0.016F, 0.035F, now[4] * a0).next();
+                    }
+                }
+                was = now;
+            }
+            Tessellator.getInstance().draw();
+            RenderSystem.enableCull();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+        }
+    }
+
+    /** How high the water stands over a spot, or nothing where there is none. */
+    private static float surface(ClientWorld world, double x, double y, double z) {
+        BlockPos at = BlockPos.ofFloored(x, y + 0.5, z);
+        float top = Float.NaN;
+        for (int i = 0; i < 5; i++) {
+            FluidState f = world.getFluidState(at);
+            if (!f.isEmpty()) {
+                top = at.getY() + f.getHeight(world, at);
+            } else if (i > 0) {
+                break;
+            }
+            at = at.up();
+        }
+        return top;
+    }
+
     static void pike(MatrixStack m, VertexConsumerProvider to, int light, int state, float since, float age, float swing) {
         float gape = state == 3 && since < 16.0F ? MathHelper.sin(Math.min(1.0F, since / 8.0F) * 3.14F) : state == 2 ? 0.30F : 0.06F + 0.04F * MathHelper.sin(age * 0.1F), gone = state == 4 ? MathHelper.clamp(1.0F - since / 60.0F, 0.0F, 1.0F) : 1.0F;
         if (gone <= 0.01F) {
@@ -152,7 +238,7 @@ final class Dreads extends EntityRenderer<DreadEntity> {
         for (int i = 0; i <= SLICES; i++) {
             float t = i / (float)SLICES, z = -t * LONG;
             float[] g = girth(t);
-            float side = MathHelper.sin(swing * 0.55F - t * 5.2F) * (0.1F + t * t * 1.9F), up = 0.0F;
+            float side = bent(t, swing), up = 0.0F;
             // back, shoulder, side, flank, belly: the same on both sides
             ring[i] = new float[][]{{side, g[0] * 0.52F + up, z}, {g[1] * 0.66F, g[0] * 0.38F, 0}, {g[1], 0.0F, 0}, {g[1] * 0.74F, -g[0] * 0.36F, 0}, {side, -g[0] * 0.50F, z}};
         }

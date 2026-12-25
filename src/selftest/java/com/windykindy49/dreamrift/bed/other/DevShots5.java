@@ -17,6 +17,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /** For the pictures of other children's rooms and of the books: sets going what is to be seen there. Gives what is to be waited for, or null. */
 public final class DevShots5 {
+    /** What is done each tick while a picture is waited for. */
+    public static Runnable holds;
+
     private DevShots5() {
     }
 
@@ -102,6 +105,19 @@ public final class DevShots5 {
                 }
                 Dreamrift.LOG.info("GALLERY things " + b);
             }
+            // away hold: whoever has come stays where they are just now, as if it were one moment; away go
+            case "hold" -> {
+                com.windykindy49.dreamrift.bed.entity.DreadEntity e = a.world().getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.DreadEntity.class, a.box(), x -> true).get(0);
+                net.minecraft.util.math.Vec3d at = e.getPos();
+                float yaw = e.getYaw();
+                holds = () -> {
+                    if (!e.isRemoved()) {
+                        e.setPosition(at);
+                        e.setYaw(yaw);
+                    }
+                };
+            }
+            case "go" -> holds = null;
             // away face <blocks off> <blocks up> [turn]: before whoever has come in the dark, seen from the middle of the room (or so many degrees round)
             case "face" -> {
                 com.windykindy49.dreamrift.bed.entity.DreadEntity e = a.world().getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.DreadEntity.class, a.box(), x -> true).get(0);
@@ -112,7 +128,9 @@ public final class DevShots5 {
                     case SILENCE -> e.getPos().add(0.0, 4.0, 0.0);
                 };
                 net.minecraft.util.math.Vec3d to = a.at(80.0, 0.0, 184.0).subtract(at).multiply(1.0, 0.0, 1.0);
-                to = (to.length() < 4.0 ? new net.minecraft.util.math.Vec3d(0.8, 0.0, -0.6) : to.normalize()).rotateY(w.length > 4 ? Float.parseFloat(w[4]) * 0.017453292F : 0.0F);
+                // ("own": counted from where it looks)
+                to = w.length > 5 ? net.minecraft.util.math.Vec3d.fromPolar(0.0F, e.getYaw()) : to;
+                to = (w.length <= 5 && to.length() < 4.0 ? new net.minecraft.util.math.Vec3d(0.8, 0.0, -0.6) : to.normalize()).rotateY(w.length > 4 ? Float.parseFloat(w[4]) * 0.017453292F : 0.0F);
                 com.windykindy49.dreamrift.DevBedDoor.looks(p, at.add(to.multiply(Double.parseDouble(w[2]))).add(0.0, Double.parseDouble(w[3]), 0.0), at);
             }
             // away tab <0|1>, away flap <n>|all, away colour <name>|all

@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.bed.block.BedThings;
 import com.windykindy49.dreamrift.bed.block.Mats;
 import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.BundleEntity;
+import com.windykindy49.dreamrift.bed.entity.FoundEntity;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.core.Snapshot;
@@ -23,6 +24,8 @@ import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.RespawnAnchorBlock;
 import net.minecraft.block.enums.BedPart;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -30,6 +33,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -83,6 +87,7 @@ public final class LittleHouse {
         if (about == null) {
             if (stands(world, mid) < SOME) {
                 toy(world, mid);
+                aside(world, mid);
             }
             return;
         }
@@ -96,6 +101,16 @@ public final class LittleHouse {
         if (stands(world, mid) < SOME) {
             clear(world, mid, whose);
             toy(world, mid);
+        }
+        aside(world, mid);
+    }
+
+    /** What lay on the glade and would now lie in a wall is moved to its edge. */
+    private static void aside(ServerWorld world, BlockPos mid) {
+        for (Entity e : world.getOtherEntities(null, new Box(mid.add(-REACH, 0, -REACH), mid.add(REACH + 1, HIGH, REACH + 1)), e -> e instanceof FoundEntity || e instanceof ItemEntity || e instanceof BundleEntity)) {
+            if (!world.isSpaceEmpty(e, e.getBoundingBox().contract(0.06))) {
+                e.refreshPositionAndAngles(mid.getX() + 0.5 + (e.getX() < mid.getX() + 0.5 ? -REACH - 1.5 : REACH + 1.5), mid.getY() + 0.02, e.getZ(), e.getYaw(), 0.0F);
+            }
         }
     }
 

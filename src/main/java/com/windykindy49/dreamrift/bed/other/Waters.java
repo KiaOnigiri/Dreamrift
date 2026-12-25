@@ -253,7 +253,9 @@ public final class Waters extends Fright {
             nx = at.x + Math.cos(best) * pace;
             nz = at.z + Math.sin(best) * pace;
         }
-        Vec3d to = this.v.at(MathHelper.clamp(nx, 4.0, W - 4.0), Math.max(0.1, depth - 2.2), MathHelper.clamp(nz, Nursery.Z0 + 4.0, Nursery.Z1 - 4.0));
+        // there is not water enough for one like him: his back stands out of it. Only beneath what floats he goes down
+        double low = depth >= 3 && !this.v.world().getEntitiesByClass(FloatEntity.class, this.pike.getBoundingBox().expand(12.0, 4.0, 12.0), f -> true).isEmpty() ? 2.7 : 1.4;
+        Vec3d to = this.v.at(MathHelper.clamp(nx, 4.0, W - 4.0), Math.max(0.1, depth - low), MathHelper.clamp(nz, Nursery.Z0 + 4.0, Nursery.Z1 - 4.0));
         this.pike.setPosition(to.x, MathHelper.lerp(0.06, this.pike.getY(), to.y), to.z);
         this.pike.setYaw((float)(this.way * 57.29577951308232) - 90.0F);
     }
