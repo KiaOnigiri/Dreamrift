@@ -139,8 +139,12 @@ public final class Stay {
         Room r = this.anchors.get(number);
         if (r == null) {
             RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : RoomPlans.plan("landing_" + number);
+            // (a hotel that somebody has built higher than its landings go: the last one that there is stands there too)
+            for (int n = number / 10 * 10; plan == null && n > 0; n -= 10) {
+                plan = RoomPlans.plan("landing_" + n);
+            }
             if (plan == null) {
-                plan = RoomPlans.plan("landing");
+                plan = RoomPlans.plan("lobby");
             }
             int i = number / 10;
             BlockPos at = new BlockPos(this.x(i % LANES) - plan.sx / 2, FLOOR - 1 - JsonY.of(plan), -192 - i / LANES * 192);
