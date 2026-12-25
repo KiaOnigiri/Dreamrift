@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.PillarBlock;
@@ -236,8 +237,8 @@ public final class HotelBlocks {
     }
 
     /** As the thing is that is turned over, but part of the house. */
-    private static FabricBlockSettings turned(Block of) {
-        return FabricBlockSettings.copyOf(of).strength(-1.0F, 3600000.0F).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK);
+    private static AbstractBlock.Settings turned(Block of) {
+        return AbstractBlock.Settings.copy(of).strength(-1.0F, 3600000.0F).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK);
     }
 
     private static Block door(String wood, MapColor color) {
