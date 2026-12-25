@@ -1123,7 +1123,15 @@ public final class DevSelfTest {
             Dreamrift.LOG.info("SELFTEST note: after leaving asleep=" + d.asleep + " diamonds=" + p.getInventory().count(Items.DIAMOND) + " world=" + p.getWorld().getRegistryKey().getValue());
             check("leaving the game wakes: nothing is left in the dream", !d.asleep && p.getInventory().count(Items.DIAMOND) == 3);
         });
-        after(10, () -> done = true);
+        after(10, () -> {
+            // what was kept awake for the sittings is let go of: a world that is opened again fetches all of that in one tick, and a thousand chunks at once are more than the memory of a small server holds
+            for (ServerWorld world : server.getWorlds()) {
+                for (long at : world.getForcedChunks().toLongArray()) {
+                    world.setChunkForced(net.minecraft.util.math.ChunkPos.getPackedX(at), net.minecraft.util.math.ChunkPos.getPackedZ(at), false);
+                }
+            }
+            done = true;
+        });
     }
 
     private static void tick(MinecraftServer server) {
