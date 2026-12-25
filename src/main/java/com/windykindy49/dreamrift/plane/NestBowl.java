@@ -31,6 +31,7 @@ public final class NestBowl {
     private final Put out;
     private final Random random;
     private final Map<Long, String> laid = new HashMap<>();
+    private final java.util.Set<Long> kept = new java.util.HashSet<>();
 
     private NestBowl(long seed, Put out) {
         this.seed = seed;
@@ -38,8 +39,24 @@ public final class NestBowl {
         this.random = new Random(seed * 31L + 7L);
     }
 
-    public static void build(long seed, Put out) {
-        new NestBowl(seed, out).all();
+    /** Lays it, and gives back the keys of what no bite takes: the long teeth, and what hangs from them. */
+    public static java.util.Set<Long> build(long seed, Put out) {
+        NestBowl all = new NestBowl(seed, out);
+        all.all();
+        return all.kept;
+    }
+
+    /** Where a key is: along, across, up. */
+    public static int along(long key) {
+        return (int)(key >> 40) - 64;
+    }
+
+    public static int across(long key) {
+        return (int)(key >> 20 & 0xFFFFF) - 64;
+    }
+
+    public static int up(long key) {
+        return (int)(key & 0xFFFFF) - 64;
     }
 
     // ------------------------------------------------------------------------------------------------ numbers
@@ -168,7 +185,6 @@ public final class NestBowl {
     // ------------------------------------------------------------------------------------------------ the whole of it
 
     private void all() {
-        int r = REACH;
         for (int a = -FLOOR_R; a <= FLOOR_R; a++) {
             for (int c = -FLOOR_R; c <= FLOOR_R; c++) {
                 if (a * a + c * c <= FLOOR_R * FLOOR_R + 3) {
@@ -268,6 +284,7 @@ public final class NestBowl {
                             double da = la + i - x, dc = lc + j - z, du = (lu + h + 0.5 - up) * 0.9;
                             if (da * da + dc * dc + du * du <= wide * wide || i == 0 && j == 0 && h == 0) {
                                 this.set(la + i, lc + j, lu + h, fang("up", 9));
+                                this.kept.add(key(la + i, lc + j, lu + h));
                             }
                         }
                     }
@@ -276,6 +293,7 @@ public final class NestBowl {
             // its point
             for (int k = 1; k <= 3; k++) {
                 this.set(la + in.x * k, lc + in.z * k, lu, fang(in.toString(), 3 - k));
+                this.kept.add(key(la + in.x * k, lc + in.z * k, lu));
             }
             this.hang(la, lc, lu, n);
         }
@@ -316,8 +334,11 @@ public final class NestBowl {
             under--;
         }
         int links = 2 + (int)(hash(this.seed, n, 8, 9) * 4.0);
-        for (int k = 0; k < links; k++) {
-            this.add(a, c, under - k, "minecraft:chain");
+        for (int k = 0; k <= links; k++) {
+            this.kept.add(key(a, c, under - k));
+            if (k < links) {
+                this.add(a, c, under - k, "minecraft:chain");
+            }
         }
         this.add(a, c, under - links, n % 3 == 1 ? "dreamrift:dream_mobile" : n % 3 == 2 ? "minecraft:lantern[hanging=true]"
             : "dreamrift:moth_lantern[hanging=true]");
@@ -605,7 +626,7 @@ public final class NestBowl {
     private void ends() {
         for (Map.Entry<Long, String> e : new ArrayList<>(this.laid.entrySet())) {
             long k = e.getKey();
-            int a = (int)(k >> 40) - 64, c = (int)(k >> 20 & 0xFFFFF) - 64, u = (int)(k & 0xFFFFF) - 64;
+            int a = along(k), c = across(k), u = up(k);
             if (!e.getValue().equals(WATTLE) && !e.getValue().startsWith("dreamrift:sleep_log") || Math.hypot(a, c) < FLOOR_R + 0.5 && u > -2) {
                 continue;
             }
