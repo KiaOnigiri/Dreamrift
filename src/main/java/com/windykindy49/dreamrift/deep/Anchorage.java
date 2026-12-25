@@ -46,7 +46,7 @@ public final class Anchorage {
 
     /** Whether something large stands here, or within so many blocks, or it is a clearing. */
     static boolean taken(int dx, int dz, int room) {
-        return in(dx, dz, SHIP_X, SHIP_Z, 20 + room, 9 + room) || in(dx, dz, HOME_X, HOME_Z, 10 + room, 10 + room) || in(dx, dz, OFFICE_X, OFFICE_Z, 10 + room, 10 + room) || in(dx, dz, LONE_X, LONE_Z, 9 + room, 9 + room)
+        return in(dx, dz, SHIP_X, SHIP_Z, 20 + room, 9 + room) || in(dx, dz, HOME_X, HOME_Z, 10 + room, 10 + room) || in(dx, dz, OFFICE_X, OFFICE_Z, 10 + room, 10 + room) || in(dx, dz, LONE_X, LONE_Z, 13 + room, 13 + room)
             || DeepField.glade(dx, dz) < DeepField.GLADE + room;
     }
 

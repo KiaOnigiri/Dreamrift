@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import static com.windykindy49.dreamrift.DevDeepDoor.after;
 import static com.windykindy49.dreamrift.DevDeepDoor.check;
 import static com.windykindy49.dreamrift.DevDeepDoor.note;
+import static com.windykindy49.dreamrift.DevDeepDoor.until;
 
 import com.windykindy49.dreamrift.DevDeepDoor;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -128,6 +129,8 @@ public final class DevDeep1 {
     }
 
     /** Lays out many oceans on paper: the umbrella under a wreck, or a clock in the ribs of a whale, would be found by nobody. Roads run up to doors, and houses stand shoulder to shoulder. */
+    private static final java.util.Set<String> HANGS = java.util.Set.of("great_anchor", "ship", "home");
+
     private static boolean apart() {
         java.util.List<net.minecraft.nbt.NbtCompound> places = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) {
@@ -146,6 +149,10 @@ public final class DevDeep1 {
                         DeepBuild.Piece bones = a.name().equals("bones") ? a : b, other = bones == a ? b : a;
                         double far = Math.hypot((a.x0() + a.x1() - b.x0() - b.x1()) / 2.0, (a.z0() + a.z1() - b.z0() - b.z1()) / 2.0);
                         over = other.name().equals("bones") ? 0 : (int)((bones.x1() - bones.x0()) / 2.0 - 14.0 + (other.x1() - other.x0()) / 2.0 - far);
+                    }
+                    // (what hangs on a great anchor hangs over it, and the ship has three of them in a row)
+                    if (HANGS.contains(a.name()) && HANGS.contains(b.name())) {
+                        continue;
                     }
                     if (a.layer() == b.layer() && over > (a.layer() == 1 ? 2 : 0)) {
                         met.merge(a.layer() + " " + a.name() + " and " + b.name(), 1, Integer::sum);
@@ -314,14 +321,17 @@ public final class DevDeep1 {
             note("the bell with one hull is at " + bell.getY());
             check("with a second hull it goes to three hundred, past the hole in the meadows", () -> Deep.depth(bell.getY()) == 300);
             Diver.of(p).parts |= Diver.HULL_2;
-            bell.setPosition(bell.getX(), Deep.SURFACE - 575, bell.getZ());
         });
+        // (what the bell is made of it is told a little later; and most of the way is left out)
+        until("the bell has its third hull", 60, () -> bell.limit() == 600);
+        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 575, bell.getZ()));
         after(260, () -> {
             note("the bell with two hulls is at " + bell.getY());
             check("with a third to six hundred, among the anchors", () -> Deep.depth(bell.getY()) == 600 && bell.limit() == 600);
             Diver.of(p).parts |= Diver.HULL_3;
-            bell.setPosition(bell.getX(), Deep.SURFACE - 725, bell.getZ());
         });
+        until("the bell has the last of its hulls", 60, () -> bell.limit() == 900);
+        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 725, bell.getZ()));
         after(260, () -> {
             check("with the last of them to the bottom of the Silence, and no further, though it would bear more", () -> Deep.depth(bell.getY()) == Deep.END && bell.limit() == 900);
             check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), Deep.LOW + 5, ocean.z())).isOf(DeepThings.CHAIN));

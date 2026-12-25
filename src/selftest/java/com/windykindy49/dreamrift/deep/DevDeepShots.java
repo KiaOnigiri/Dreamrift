@@ -600,6 +600,37 @@ public final class DevDeepShots {
                 say("a passage: " + (hit instanceof net.minecraft.util.hit.BlockHitResult b ? Domes.lead(p, b.getBlockPos()) : "nothing there"));
             });
             // ground <layer> <dx> <dz> <up> <yaw> <pitch>: to stand over the ground of a layer
+            // dream <kind> <far> <side> <up>: before one of the dreams of the Forest, so far off, turned so much round it, and so much over it
+            case "dream" -> server(client, (s, p) -> {
+                Ocean o = ocean(p);
+                ServerWorld deep = Deep.world(s);
+                int kind = Integer.parseInt(a[1]);
+                for (int r = 4; r < 24; r++) {
+                    for (int cx = -r; cx <= r; cx++) {
+                        for (int cz = -r; cz <= r; cz++) {
+                            Anchorage.Chain c = Math.max(Math.abs(cx), Math.abs(cz)) == r ? Anchorage.chain(o.seed, cx, cz) : null;
+                            if (c == null || c.kind() != kind || c.tall() < 40) {
+                                continue;
+                            }
+                            BlockPos b = new BlockPos(o.x() + c.dx(), Anchorage.Y + c.tall() + 12, o.z() + c.dz());
+                            deep.getChunk(b);
+                            while (b.getY() > Anchorage.Y && !deep.getBlockState(b).isOf(DeepThings.DREAM)) {
+                                b = b.down();
+                            }
+                            double far = Double.parseDouble(a[2]), turn = Math.toRadians(Double.parseDouble(a[3])), up = Double.parseDouble(a[4]);
+                            double x = b.getX() + 0.5 - Math.sin(turn) * far, z = b.getZ() + 0.5 + Math.cos(turn) * far;
+                            p.stopRiding();
+                            p.getAbilities().flying = true;
+                            p.sendAbilitiesUpdate();
+                            p.teleport(deep, x, b.getY() + 0.5 + up - 1.62, z, (float)Math.toDegrees(turn) + 180.0F, (float)Math.toDegrees(Math.atan2(up, far)));
+                            Memory.sync(p);
+                            say("a dream of kind " + kind + " at " + (b.getX() - o.x()) + " " + b.getY() + " " + (b.getZ() - o.z()));
+                            return;
+                        }
+                    }
+                }
+                say("no dream of that kind");
+            });
             case "ground" -> server(client, (s, p) -> {
                 int[] g = DeepField.nearGround(ocean(p).seed, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
                 p.stopRiding();
