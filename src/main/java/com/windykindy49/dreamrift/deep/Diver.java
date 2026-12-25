@@ -37,6 +37,8 @@ public final class Diver {
     public long murmured = -1L;
     /** What they have still to choose among, of what they would have lost: see Kept. Null if nothing. */
     public NbtCompound kept;
+    /** Whether they have been asked for it since they came. */
+    public transient boolean asked;
     /** Which chapters of the log were written with holes in them, and how big the holes are, in tenths. */
     public final Map<String, Integer> holes = new HashMap<>();
     // for as long as one is there

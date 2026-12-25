@@ -284,7 +284,7 @@ public final class DeepBuild {
     /** The skeletons of the Graveyard: dx, dz, how they are turned, how long and how thick they are. */
     private static final double[][] SKELETONS = {{58, -46, 0.5, 40, 8.5}, {64, 62, 2.4, 34, 7.0}, {-86, -58, 3.7, 46, 9.5}, {-14, -104, 1.7, 28, 6.0}, {118, 6, 1.2, 30, 6.5}};
     /** How many things too big for hands lie in each layer. */
-    public static final int FINDS = 3;
+    public static final int FINDS = 3, FIND_LAYERS = 4;
 
     /** Where one of them lies: a third of the way round from the last, some way off from the chain; {dx, dz, top of the ground}. On the Street behind the houses. */
     public static int[] find(long seed, int layer, int i) {
@@ -385,7 +385,7 @@ public final class DeepBuild {
                 }
             }
         }));
-        for (int layer = 0; layer <= 3; layer++) {
+        for (int layer = 0; layer < FIND_LAYERS; layer++) {
             for (int i = 0; i < FINDS; i++) {
                 int l = layer, n = i;
                 int[] at = find(seed, layer, i);

@@ -79,7 +79,8 @@ public final class Deep {
 
     /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the Forest of Anchors, 4 the Silence, 5 the sea under the sea, 6 the one who sleeps; -1 above the water. */
     public static int layer(double y) {
-        return y >= SURFACE ? -1 : Math.min(LAYERS - 1, (int)((SURFACE - y) / LAYER));
+        // (the second sea is his who lies in it, from its skin down)
+        return y >= SURFACE ? -1 : White.golden(y) ? LAYERS - 1 : Math.min(LAYERS - 2, (int)((SURFACE - y) / LAYER));
     }
 
     /**

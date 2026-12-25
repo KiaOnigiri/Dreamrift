@@ -6,6 +6,8 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepConfig;
 import com.windykindy49.dreamrift.deep.DeepField;
+import com.windykindy49.dreamrift.deep.White;
+import com.windykindy49.dreamrift.deep.vigil.Frame;
 import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -30,13 +32,17 @@ public final class DeepSky {
     private static final Identifier SKIN = Dreamrift.id("textures/environment/deep_skin.png"), STREAM = Dreamrift.id("textures/environment/deep_stream.png"), WHALE = Dreamrift.id("textures/environment/far_whale.png"),
         MOTE = Dreamrift.id("textures/environment/star_glint.png");
     /** At these depths the water has these colours: seen level, looking up, looking down; and this much light falls there on everything. */
-    private static final float[] AT = {0.0F, 45.0F, 110.0F, 160.0F, 230.0F, 300.0F, 380.0F, 440.0F, 482.0F, 545.0F, 588.0F, 624.0F, 900.0F};
-    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x334350, 0x44545F, 0x26313B, 0x000000, 0x000000};
-    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x22323F, 0x5E707C, 0x404E58, 0x000000, 0x000000};
-    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0C1824, 0x50616C, 0x2E3A44, 0x0C1116, 0x000000, 0x000000};
-    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x2C4060, 0x6E7E8A, 0x7A8A94, 0x64707C, 0x7C868E, 0x7C868E};
+    private static final float[] AT = {0.0F, 45.0F, 110.0F, 160.0F, 230.0F, 300.0F, 380.0F, 440.0F, 482.0F, 545.0F, 588.0F, 624.0F, 754.0F, 776.0F, 1000.0F};
+    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x334350, 0x44545F, 0x26313B, 0x000000, 0x000000, 0x39444D, 0x39444D};
+    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x22323F, 0x5E707C, 0x404E58, 0x000000, 0x000000, 0x0B1015, 0x0B1015};
+    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0C1824, 0x50616C, 0x2E3A44, 0x0C1116, 0x000000, 0x000000, 0xA6B0B8, 0xA6B0B8};
+    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x2C4060, 0x6E7E8A, 0x7A8A94, 0x64707C, 0x7C868E, 0x7C868E, 0xA4ACB2, 0xA4ACB2};
     /** The air over the water: the same three, and the light there. */
     private static final int[] OVER = {0x24505E, 0x0A0E28, 0x0C2C36, 0x5C7090};
+    /** The air over the white plain; the second sea under it; the inside of his eye: level, up, down, and the light. */
+    private static final int[] PLAIN = {0xC6CBD1, 0x3E4852, 0xE6E4DE, 0xE4E6EA}, GOLD = {0x8A5A2C, 0xDCB474, 0x553016, 0xE6BE8A}, EYE = {0x3A1D0C, 0x4A2810, 0x1C0D07, 0xC79A66};
+    /** How far the eye has come into each of the three: it takes a moment, as when one opens one's eyes under water. */
+    private static final float[] IN = new float[3], WAS = new float[3];
     private static final float R = 100.0F;
     /** How far one sees in the Silence, in blocks. */
     static final float DARK_AT = 7.5F;
@@ -69,6 +75,50 @@ public final class DeepSky {
         return MinecraftClient.getInstance().gameRenderer.getCamera().getPos().y >= Deep.SURFACE - 0.02;
     }
 
+    /** Told once a tick where the eye is. */
+    static void tick(MinecraftClient client, boolean here) {
+        Vec3d eye = client.gameRenderer.getCamera().getPos();
+        boolean within = here && within(eye);
+        for (int i = 0; i < 3; i++) {
+            boolean is = here && (i == 2 ? within : !within && (i == 0 ? White.airy(eye.y) : White.golden(eye.y)));
+            WAS[i] = IN[i];
+            IN[i] = MathHelper.clamp(IN[i] + (is ? 0.17F : -0.17F), 0.0F, 1.0F);
+        }
+    }
+
+    /** Whether a spot is inside of his eye. */
+    static boolean within(Vec3d at) {
+        double dx = at.x - DeepClient.oceanX - Frame.EYE_X, dy = at.y - Frame.EYE_Y, dz = at.z - 8 - Frame.EYE_Z;
+        return DeepClient.here() && dx * dx + dy * dy + dz * dz < 34.0 * 34.0;
+    }
+
+    private static float in(int i) {
+        return MathHelper.lerp(DeepClient.delta(), WAS[i], IN[i]);
+    }
+
+    /** How far one is in the air over the white plain, 0 to 1. */
+    static float plain() {
+        return in(0);
+    }
+
+    static float gold() {
+        return in(1);
+    }
+
+    /** What lies about one where one looks, whether that is water or air. */
+    private static float[] about(float depth, float up) {
+        float[] c = water(depth, up);
+        for (int i = 0; i < 3; i++) {
+            float t = in(i);
+            if (t > 0.0F) {
+                int[] p = i == 0 ? PLAIN : i == 1 ? GOLD : EYE;
+                // (over the plain the dark of the water hangs, and one sees it only when one looks right up)
+                c = mix(c, up >= 0.0F ? mix(rgb(p[0]), rgb(p[1]), (float)Math.pow(up, i == 0 ? 1.9 : 1.2)) : mix(rgb(p[0]), rgb(p[2]), (float)Math.pow(-up, 0.8)), t);
+            }
+        }
+        return c;
+    }
+
     /** The colour of the water where one looks, at this depth; up is 1 for straight up, -1 for straight down. */
     public static float[] water(float depth, float up) {
         float[] level = at(LEVEL, depth);
@@ -78,7 +128,7 @@ public final class DeepSky {
     /** What everything far off sinks into: the colour that lies behind the middle of the screen. */
     public static float[] fog() {
         float up = -MathHelper.sin(MinecraftClient.getInstance().gameRenderer.getCamera().getPitch() * 0.017453292F);
-        float[] c = over() ? mix(rgb(OVER[0]), rgb(up > 0.0F ? OVER[1] : OVER[2]), Math.min(1.0F, Math.abs(up) * 1.3F)) : water(Math.max(0.0F, DeepClient.depth), up * 0.8F);
+        float[] c = over() ? mix(rgb(OVER[0]), rgb(up > 0.0F ? OVER[1] : OVER[2]), Math.min(1.0F, Math.abs(up) * 1.3F)) : about(Math.max(0.0F, DeepClient.depth), up * 0.8F);
         float veil = DeepClient.turned(DeepClient.delta()) / 180.0F;
         return veil > 0.0F ? mix(c, rgb(0x0A1830), veil) : c;
     }
@@ -96,18 +146,27 @@ public final class DeepSky {
         if (hush > 0.0F) {
             far = MathHelper.lerp((float)Math.sqrt(hush), far, DeepClient.inWater() ? DARK_AT : DARK_AT * 3.0F);
         }
+        // over the white plain as far as the snow lets one, in the second sea as far as a face goes; in the eye there is a wall soon enough
+        float keen = DeepClient.gift(0) ? 1.35F : 1.0F;
+        far = MathHelper.lerp(plain(), far, 112.0F * keen);
+        far = MathHelper.lerp(gold(), far, 142.0F * keen);
+        far = MathHelper.lerp(in(2), far, 96.0F);
         float turned = DeepClient.turned(DeepClient.delta()) / 180.0F;
         return MathHelper.lerp(turned, far, 9.0F);
     }
 
     /** How far into the Silence the eye is: 0 above it, 1 where there is nothing left but it. */
     public static float hush() {
-        return over() ? 0.0F : MathHelper.clamp((DeepClient.depth - 588.0F) / 34.0F, 0.0F, 1.0F);
+        // (and near the lowest skin of the water it thins again: there is something white under one)
+        return over() ? 0.0F : MathHelper.clamp((DeepClient.depth - 588.0F) / 34.0F, 0.0F, 1.0F) * (1.0F - 0.75F * MathHelper.clamp((DeepClient.depth - 756.0F) / 18.0F, 0.0F, 1.0F)) * (1.0F - plain()) * (1.0F - gold()) * (1.0F - in(2));
     }
 
     /** The light that is everywhere at this depth without coming from anything. */
     public static float[] light() {
         float[] c = over() ? rgb(OVER[3]) : at(LIGHT, Math.max(0.0F, DeepClient.depth));
+        for (int i = 0; i < 3; i++) {
+            c = in(i) > 0.0F ? mix(c, rgb((i == 0 ? PLAIN : i == 1 ? GOLD : EYE)[3]), in(i)) : c;
+        }
         return DeepClient.gift(0) ? mix(c, new float[]{0.62F, 0.74F, 0.84F}, 0.22F) : c;
     }
 
@@ -177,7 +236,7 @@ public final class DeepSky {
             if (over) {
                 c[i] = up >= 0.0F ? mix(rgb(OVER[0]), rgb(OVER[1]), (float)Math.pow(up, 0.55)) : mix(rgb(OVER[0]), rgb(OVER[2]), (float)Math.pow(-up, 0.6));
             } else {
-                c[i] = water(depth, up);
+                c[i] = about(depth, up);
                 // overhead the light of the streams stands in the water as a round of brightness
                 float near = MathHelper.clamp(1.0F - depth / 170.0F, 0.0F, 1.0F);
                 if (up > 0.0F && near > 0.0F) {
@@ -267,7 +326,7 @@ public final class DeepSky {
 
     /** Far off, at the very edge of what the water lets one see, somebody huge goes by. */
     private static void whales(Matrix4f m, float depth, float ticks) {
-        float seen = MathHelper.clamp((depth - 25.0F) / 60.0F, 0.0F, 1.0F);
+        float seen = MathHelper.clamp((depth - 25.0F) / 60.0F, 0.0F, 1.0F) * (depth > 740.0F ? 0.0F : 1.0F);
         if (seen <= 0.0F) {
             return;
         }

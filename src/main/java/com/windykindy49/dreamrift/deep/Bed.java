@@ -18,7 +18,7 @@ public final class Bed {
         return MathHelper.clamp((int)Math.floor(light + (DeepField.noise(701L, u / 2.6, v / 2.6) - 0.5) * 0.9 + 0.5), 0, most);
     }
 
-    static BlockState skin(double light, double rosy, double dusky, int u, int v) {
+    public static BlockState skin(double light, double rosy, double dusky, int u, int v) {
         double n = (DeepField.noise(703L, u / 3.4, v / 3.4) - 0.5) * 0.5;
         return DeepThings.SKIN.getDefaultState().with(BottomBlocks.Skin.TONE, tone(light, u, v, 7)).with(BottomBlocks.Skin.HUE, rosy > 0.38 + n ? 1 : dusky > 0.42 + n ? 2 : 0);
     }

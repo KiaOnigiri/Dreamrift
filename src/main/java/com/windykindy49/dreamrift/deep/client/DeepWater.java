@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepField;
+import com.windykindy49.dreamrift.deep.White;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
@@ -23,41 +24,71 @@ final class DeepWater {
     private DeepWater() {
     }
 
+    /** A skin of the water: how high it lies; what it looks like from below: its body, how much of that one sees, the light that goes over it, how much of that; the same from above; and how far off one sees it from either side. */
+    private record Sheet(double y, float[] below, float belowBody, float[] belowLight, float belowShine, float[] above, float aboveBody, float[] aboveLight, float aboveShine, float reachBelow, float reachAbove) {
+    }
+
+    /** The uppermost, which the streams of the plane shine on (its colours are reckoned apart); the lowest skin of the first water, dark to look up at and pale to look down on; and that of the second sea, in the holes of the plain. */
+    private static final Sheet TOP = new Sheet(Deep.SURFACE, null, 0.0F, null, 0.0F, null, 0.0F, null, 0.0F, 156.0F, 156.0F),
+        LOWEST = new Sheet(White.SKIN, new float[]{0.045F, 0.06F, 0.08F}, 0.80F, new float[]{0.62F, 0.70F, 0.76F}, 0.30F, new float[]{0.72F, 0.77F, 0.81F}, 0.42F, new float[]{0.80F, 0.86F, 0.90F}, 0.34F, 156.0F, 40.0F),
+        SECOND = new Sheet(White.WATER + 0.9, new float[]{0.92F, 0.66F, 0.32F}, 0.34F, new float[]{1.0F, 0.90F, 0.62F}, 0.42F, new float[]{0.44F, 0.25F, 0.09F}, 0.55F, new float[]{1.0F, 0.80F, 0.46F}, 0.55F, 140.0F, 120.0F);
+
     static void render(WorldRenderContext context) {
         Vec3d cam = context.camera().getPos();
         BellRenderer.beams(context.matrixStack(), cam);
         double up = Deep.SURFACE - cam.y;
-        if (up > 150.0) {
-            return;
-        }
         float ticks = context.world().getTime() % 720000L + context.tickDelta();
         MatrixStack matrices = context.matrixStack();
-        matrices.push();
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        if (up <= 150.0) {
+            begin();
+            if (up > 0.02) {
+                shafts(m, cam, ticks, (float)up);
+            }
+            skin(m, cam, ticks, (float)up, TOP);
+            end();
+            return;
+        }
+        double low = White.SKIN - cam.y, second = SECOND.y - cam.y;
+        boolean inside = DeepSky.within(cam);
+        if (!inside && (low < 0.0 ? -low < LOWEST.reachAbove : low < 96.0)) {
+            begin();
+            skin(m, cam, ticks, (float)low, LOWEST);
+            end();
+        }
+        if (!inside && low > 0.0) {
+            begin();
+            if (second > 0.02) {
+                shafts(m, cam, ticks, (float)second);
+            }
+            skin(m, cam, ticks, (float)second, SECOND);
+            end();
+        }
+    }
+
+    private static void begin() {
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
-        Matrix4f m = matrices.peek().getPositionMatrix();
-        if (up > 0.02) {
-            shafts(m, cam, ticks, (float)up);
-        }
-        skin(m, cam, ticks, (float)up);
+    }
+
+    private static void end() {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
-        matrices.pop();
     }
 
     private static float wave(double x, double z, float t) {
         return DeepSky.swaying() ? 0.05F * MathHelper.sin((float)(x * 0.42) + t * 0.05F) + 0.05F * MathHelper.sin((float)(z * 0.37 + x * 0.13) - t * 0.041F) : 0.0F;
     }
 
-    private static void skin(Matrix4f m, Vec3d cam, float ticks, float up) {
+    private static void skin(Matrix4f m, Vec3d cam, float ticks, float up, Sheet of) {
         boolean under = up > 0.0F;
         double bx = Math.floor(cam.x / CELL) * CELL, bz = Math.floor(cam.z / CELL) * CELL;
-        float reach = CELL * CELLS, sees = Math.min(reach, under ? Math.max(40.0F, DeepSky.sees() * 0.98F) : reach);
+        float reach = CELL * CELLS, sees = Math.min(under ? of.reachBelow : of.reachAbove, under ? Math.max(40.0F, DeepSky.sees() * 0.98F) : reach);
         // first the body of it: from above a dark mirror one looks a little way into, from below a bright ceiling
         RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
         RenderSystem.setShaderTexture(0, DeepSky.skin());
@@ -77,24 +108,31 @@ final class DeepWater {
                     if (mx * mx + mz * mz + up * up > (sees + CELL) * (sees + CELL)) {
                         continue;
                     }
-                    corner(buf, m, x0, z0, cam, ticks, up, sees, pass, scale, su, sv);
-                    corner(buf, m, x0, z0 + CELL, cam, ticks, up, sees, pass, scale, su, sv);
-                    corner(buf, m, x0 + CELL, z0 + CELL, cam, ticks, up, sees, pass, scale, su, sv);
-                    corner(buf, m, x0 + CELL, z0, cam, ticks, up, sees, pass, scale, su, sv);
+                    corner(buf, m, x0, z0, cam, ticks, up, sees, pass, scale, su, sv, of);
+                    corner(buf, m, x0, z0 + CELL, cam, ticks, up, sees, pass, scale, su, sv, of);
+                    corner(buf, m, x0 + CELL, z0 + CELL, cam, ticks, up, sees, pass, scale, su, sv, of);
+                    corner(buf, m, x0 + CELL, z0, cam, ticks, up, sees, pass, scale, su, sv, of);
                 }
             }
             BufferRenderer.drawWithGlobalProgram(buf.end());
         }
     }
 
-    private static void corner(BufferBuilder buf, Matrix4f m, double x, double z, Vec3d cam, float ticks, float up, float sees, int pass, float scale, float su, float sv) {
+    private static void corner(BufferBuilder buf, Matrix4f m, double x, double z, Vec3d cam, float ticks, float up, float sees, int pass, float scale, float su, float sv, Sheet of) {
         float px = (float)(x - cam.x), pz = (float)(z - cam.z), py = up + wave(x, z, ticks) - 0.02F;
         float far = MathHelper.sqrt(px * px + py * py + pz * pz), fade = MathHelper.clamp(1.0F - far / sees, 0.0F, 1.0F);
         fade = MathHelper.sqrt(fade);
         // how steeply one looks at it here: 1 straight on, 0 along it
         float steep = Math.min(1.0F, Math.abs(py) / Math.max(0.5F, far));
         float r, g, b, a;
-        if (up > 0.0F) {
+        if (of.below != null) {
+            boolean under = up > 0.0F;
+            float[] c = under ? pass == 0 ? of.below : of.belowLight : pass == 0 ? of.above : of.aboveLight;
+            r = c[0];
+            g = c[1];
+            b = c[2];
+            a = pass == 0 ? fade * (under ? of.belowBody : of.aboveBody) * (0.55F + 0.45F * steep) : fade * (under ? of.belowShine : of.aboveShine) * (pass == 1 ? 1.0F : 0.7F) * (0.40F + 0.60F * steep);
+        } else if (up > 0.0F) {
             if (pass == 0) {
                 float lit = 0.35F + 0.65F * steep;
                 r = 0.30F * lit + 0.20F * steep;

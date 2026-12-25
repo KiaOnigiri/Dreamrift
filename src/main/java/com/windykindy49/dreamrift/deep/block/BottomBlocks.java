@@ -263,7 +263,7 @@ public final class BottomBlocks {
     /** One of seven: each has the sign of a layer on it and a note of its own. Whoever strikes it, with a hand or with anything that flies, makes it sound. */
     public static class LullabyBell extends Block implements BlockEntityProvider {
         public static final IntProperty SIGN = IntProperty.of("sign", 0, 6);
-        private static final VoxelShape SHAPE = VoxelShapes.union(Block.createCuboidShape(1.0, 0.0, 6.0, 15.0, 2.0, 10.0), Block.createCuboidShape(2.0, 2.0, 2.0, 14.0, 16.0, 14.0));
+        private static final VoxelShape SHAPE = VoxelShapes.union(Block.createCuboidShape(0.0, 0.0, 6.0, 16.0, 1.0, 10.0), Block.createCuboidShape(2.0, 2.0, 2.0, 14.0, 17.0, 14.0), Block.createCuboidShape(0.0, 1.0, 7.0, 16.0, 19.0, 9.0));
 
         public LullabyBell(Settings settings) {
             super(settings);
@@ -278,11 +278,6 @@ public final class BottomBlocks {
         @Override
         public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
             return new Rung(pos, state);
-        }
-
-        @Override
-        public BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.ENTITYBLOCK_ANIMATED;
         }
 
         @Override

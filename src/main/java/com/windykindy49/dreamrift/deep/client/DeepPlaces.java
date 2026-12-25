@@ -5,6 +5,9 @@ import com.windykindy49.dreamrift.client.sound.Place.Echo;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
+import com.windykindy49.dreamrift.deep.Sleeper;
+import com.windykindy49.dreamrift.deep.Stillness;
+import com.windykindy49.dreamrift.deep.White;
 import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -19,10 +22,12 @@ import net.minecraft.util.math.Vec3d;
  * nor anything far off (what is left of any sound there see {@link Hush}).
  */
 public final class DeepPlaces {
-    private static final SoundEvent[] AIRS = {DeepSounds.AIR_TWILIGHT, DeepSounds.AIR_STREET, DeepSounds.AIR_GRAVES, DeepSounds.AIR_ANCHORS, null},
-        FARS = {DeepSounds.FAR_TWILIGHT, DeepSounds.FAR_STREET, DeepSounds.FAR_GRAVES, DeepSounds.FAR_ANCHORS, null}, TUNES = {DeepSounds.MUSIC_TWILIGHT, DeepSounds.MUSIC_STREET, DeepSounds.MUSIC_GRAVES, DeepSounds.MUSIC_ANCHORS, null};
+    private static final SoundEvent[] AIRS = {DeepSounds.AIR_TWILIGHT, DeepSounds.AIR_STREET, DeepSounds.AIR_GRAVES, DeepSounds.AIR_ANCHORS, null, DeepSounds.AIR_WHITE, DeepSounds.AIR_BED},
+        FARS = {DeepSounds.FAR_TWILIGHT, DeepSounds.FAR_STREET, DeepSounds.FAR_GRAVES, DeepSounds.FAR_ANCHORS, null, DeepSounds.FAR_WHITE, DeepSounds.FAR_BED}, TUNES = {DeepSounds.MUSIC_TWILIGHT, DeepSounds.MUSIC_STREET, DeepSounds.MUSIC_GRAVES, DeepSounds.MUSIC_ANCHORS, null, DeepSounds.MUSIC_WHITE, DeepSounds.MUSIC_BED};
     private static final Echo[] ECHOES = {new Echo(4.5F, 0.25F, 0.46F, 0.10F, 1.00F, 0.06F, 0.36F, 0.6F), new Echo(3.2F, 0.30F, 0.46F, 0.45F, 0.90F, 0.03F, 0.32F, 0.5F), new Echo(7.0F, 0.20F, 0.56F, 0.10F, 1.10F, 0.10F, 0.26F, 0.7F),
-        new Echo(5.2F, 0.42F, 0.44F, 0.12F, 1.00F, 0.08F, 0.40F, 0.9F), new Echo(0.2F, 0.10F, 0.0F, 0.0F, 0.0F, 0.005F, 0.20F, 0.0F)};
+        new Echo(5.2F, 0.42F, 0.44F, 0.12F, 1.00F, 0.08F, 0.40F, 0.9F), new Echo(0.2F, 0.10F, 0.0F, 0.0F, 0.0F, 0.005F, 0.20F, 0.0F),
+        // over snow every sound is short; and by one who sleeps it is as in a very large room with curtains
+        new Echo(0.9F, 0.20F, 0.14F, 0.10F, 0.60F, 0.03F, 0.92F, 0.2F), new Echo(8.5F, 0.30F, 0.50F, 0.10F, 1.20F, 0.09F, 0.34F, 0.5F)};
     private static final Echo BRASS = new Echo(1.1F, 0.50F, 0.42F, 0.80F, 0.70F, 0.006F, 0.82F, 0.0F), DOME = new Echo(1.7F, 0.75F, 0.36F, 0.50F, 0.80F, 0.014F, 0.92F, 0.0F), WALLS = new Echo(0.6F, 0.45F, 0.28F, 0.55F, 0.50F, 0.005F, 0.88F, 0.0F);
     private static final int[] REST = {900, 2600};
 
@@ -35,7 +40,7 @@ public final class DeepPlaces {
     private static final Place[] HUSHED = new Place[Deep.LAYERS];
 
     static {
-        String[] names = {"twilight", "street", "graves", "anchors", "silence"};
+        String[] names = {"twilight", "street", "graves", "anchors", "silence", "white", "bed"};
         BELLS[0] = new Place("deep_bell_pier").air(DeepSounds.AIR_BELL, 0.45F).far(DeepSounds.FAR_PIER, 700, 1900).farAway(16.0, 24.0, false).music(REST[0], REST[1], DeepSounds.MUSIC_PIER).echo(BRASS);
         for (int i = 0; i < Deep.LAYERS; i++) {
             if (AIRS[i] == null) {
@@ -75,8 +80,17 @@ public final class DeepPlaces {
             layer = -1;
             return sits ? BELLS[0] : PIER;
         }
+        if (White.airy(eye.y) || White.golden(eye.y)) {
+            // under the last skin of the first water there is no between: air is air, and the second sea is another one
+            layer = White.airy(eye.y) ? White.LAYER : Sleeper.LAYER;
+            hush = false;
+            return sits ? BELLS[layer + 1] : roof(client, BlockPos.ofFloored(eye)) ? ROOMS[layer] : WATERS[layer];
+        }
         int now = Math.min(Deep.LAYERS - 1, Deep.layer(eye.y));
-        if (layer < 0 || Math.min(Deep.LAYERS - 1, Deep.layer(eye.y - 4.0)) != layer && Math.min(Deep.LAYERS - 1, Deep.layer(Math.min(Deep.SURFACE - 0.1, eye.y + 4.0))) != layer) {
+        if (now == White.LAYER) {
+            now = Stillness.LAYER;                                           // (the last of the dark water is as still as the Silence)
+        }
+        if (layer < 0 || Math.min(Stillness.LAYER, Deep.layer(eye.y - 4.0)) != layer && Math.min(Deep.LAYERS - 1, Deep.layer(Math.min(Deep.SURFACE - 0.1, eye.y + 4.0))) != layer) {
             layer = now;
         }
         if (sits) {
@@ -89,6 +103,16 @@ public final class DeepPlaces {
         double reach = hush ? 46.0 : 36.0;
         hush = Shifting.pianoIs(eye) < reach || layer == 2 && !client.world.getEntitiesByClass(FallenWhaleEntity.class, client.player.getBoundingBox().expand(reach + 20.0), FallenWhaleEntity::sings).isEmpty();
         return hush ? HUSHED[layer] : WATERS[layer];
+    }
+
+    /** Whether somebody has built something over one's head: the house at the halt. */
+    private static boolean roof(MinecraftClient client, BlockPos at) {
+        for (int i = 1; i <= 7; i++) {
+            if (client.world.getBlockState(at.up(i)).isOpaqueFullCube(client.world, at.up(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The air of the layer outside, for one who sits in the dry and hears it through the wall; null over the water. */

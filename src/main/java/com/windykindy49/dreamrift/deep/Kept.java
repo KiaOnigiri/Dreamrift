@@ -25,10 +25,25 @@ public final class Kept {
     static void init() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             Diver diver = Diver.peek(handler.player);
-            if (diver != null && diver.kept != null) {
-                ask(handler.player, diver);
+            if (diver != null) {
+                diver.asked = false;
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Kept::tick);
+    }
+
+    /** Asked is whoever is awake again and has something to say yet: once, a moment after they have come to. */
+    private static void tick(net.minecraft.server.MinecraftServer server) {
+        if (server.getTicks() % 20 != 7) {
+            return;
+        }
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            Diver diver = Diver.peek(player);
+            if (diver != null && diver.kept != null && !diver.asked && player.isAlive() && !com.windykindy49.dreamrift.core.SleepManager.isAsleep(player)) {
+                diver.asked = true;
+                ask(player, diver);
+            }
+        }
     }
 
     private static boolean has(ServerPlayerEntity player) {
@@ -86,6 +101,7 @@ public final class Kept {
             choose(player, 0);
         }
         diver.kept = n;
+        diver.asked = false;
         diver.save();
         return List.of();
     }

@@ -109,16 +109,16 @@ public final class DeepHud {
 
     /** At the side, while one sits in the bell: the chain with its layers, how far the hull bears, where there is a buoy, and where one hangs. */
     private static void gauge(DrawContext context, MinecraftClient client, BellEntity bell, int w, int h, float delta) {
-        int x = w - 20, top = h / 2 - 62, long_ = 124, deepest = Deep.LAYER * Deep.LAYERS;
+        int x = w - 20, top = h / 2 - 62, long_ = 124, deepest = Deep.END, layers = Deep.END / Deep.LAYER;
         float a = MathHelper.clamp(rode / 20.0F, 0.0F, 1.0F);
         int alpha = (int)(a * 255.0F);
         if (alpha < 8) {
             return;
         }
-        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C, 0x7D8E9A, 0x07080C};
+        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C, 0x7D8E9A, 0x07080C, 0xDCDFDE};
         context.fill(x - 3, top - 2, x + 4, top + long_ + 2, (int)(a * 120.0F) << 24 | 0x0A0F1C);
-        for (int i = 0; i < Deep.LAYERS; i++) {
-            int y0 = top + long_ * i / Deep.LAYERS, y1 = top + long_ * (i + 1) / Deep.LAYERS;
+        for (int i = 0; i < layers; i++) {
+            int y0 = top + long_ * i / layers, y1 = top + long_ * (i + 1) / layers;
             context.fill(x - 1, y0, x + 2, y1, alpha << 24 | tones[i]);
             context.fill(x - 3, y1 - 1, x + 4, y1, alpha << 24 | 0xC6A354);
         }
