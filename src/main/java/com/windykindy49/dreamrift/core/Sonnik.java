@@ -42,6 +42,8 @@ public final class Sonnik {
         "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
         "hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_matron", "hotel_oversleeper", "hotel_neighbour", "hotel_room_breathing", "hotel_room_mirror", "hotel_room_downpour",
         "hotel_room_flip", "hotel_room_painting", "hotel_room_door_tree", "hotel_room_giant", "hotel_room_own", "hotel_through_door", "hotel_livery", "hotel_watering_can", "hotel_phone", "hotel_plan_lift",
+        "own_key", "own_door", "own_room", "own_second", "wing_postcards", "wing_door", "wing_beyond", "wing_two", "wing_waltz", "wing_steps", "wing_clock", "wing_dark", "wing_feather", "wing_liar",
+        "wing_gifts", "wing_staff", "wing_thirteen", "wing_tag", "wing_cat",
         "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table",
         "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_guard", "waking_errands", "waking_together", "waking_face",
         "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_things", "deep_memories", "deep_dome", "deep_blocks",
@@ -53,7 +55,7 @@ public final class Sonnik {
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {

@@ -79,6 +79,11 @@
       "apart": true
     },
     {
+      "id": "own",
+      "icon": "dreamrift:own_key",
+      "apart": true
+    },
+    {
       "id": "deep",
       "icon": "dreamrift:deep_buoy",
       "apart": true
@@ -9294,6 +9299,348 @@
       "items": [
         "dreamrift:waking_face"
       ]
+    },
+    {
+      "id": "wing_postcards",
+      "cat": "hotel",
+      "icon": "dreamrift:wing_postcard",
+      "title": "book.dreamrift.wing_postcards.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_postcards.1"
+        }
+      ],
+      "items": [
+        "dreamrift:wing_postcard"
+      ]
+    },
+    {
+      "id": "wing_door",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_door_lamp",
+      "title": "book.dreamrift.wing_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_door.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "own_key",
+      "cat": "own",
+      "icon": "dreamrift:own_key",
+      "title": "book.dreamrift.own_key.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_key.1"
+        }
+      ],
+      "items": [
+        "dreamrift:own_key"
+      ]
+    },
+    {
+      "id": "own_door",
+      "cat": "own",
+      "icon": "dreamrift:own_plate",
+      "title": "book.dreamrift.own_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_door.1"
+        }
+      ],
+      "items": [
+        "dreamrift:own_plate"
+      ]
+    },
+    {
+      "id": "own_room",
+      "cat": "own",
+      "icon": "dreamrift:own_window",
+      "title": "book.dreamrift.own_room.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_room.1"
+        },
+        {
+          "k": "book.dreamrift.own_room.2",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glass"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:own_window",
+            "count": 16
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:own_window"
+      ]
+    },
+    {
+      "id": "own_second",
+      "cat": "own",
+      "icon": "dreamrift:own_key_second",
+      "title": "book.dreamrift.own_second.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_second.1"
+        }
+      ],
+      "items": [
+        "dreamrift:own_key_second"
+      ]
+    },
+    {
+      "id": "wing_beyond",
+      "cat": "own",
+      "icon": "dreamrift:hotel_door_navy",
+      "title": "book.dreamrift.wing_beyond.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_beyond.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_two",
+      "cat": "own",
+      "icon": "dreamrift:hotel_door_walnut",
+      "title": "book.dreamrift.wing_two.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_two.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_waltz",
+      "cat": "own",
+      "icon": "dreamrift:hotel_piano",
+      "title": "book.dreamrift.wing_waltz.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_dancer",
+          "s": 26,
+          "k": "book.dreamrift.wing_waltz.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_waltz.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_steps",
+      "cat": "own",
+      "icon": "dreamrift:hotel_slippers",
+      "title": "book.dreamrift.wing_steps.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_steps.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_clock",
+      "cat": "own",
+      "icon": "dreamrift:hotel_clock",
+      "title": "book.dreamrift.wing_clock.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_clock.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_dark",
+      "cat": "own",
+      "icon": "dreamrift:hotel_sconce",
+      "title": "book.dreamrift.wing_dark.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_dark.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_feather",
+      "cat": "own",
+      "icon": "minecraft:feather",
+      "title": "book.dreamrift.wing_feather.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_feather.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_liar",
+      "cat": "own",
+      "icon": "dreamrift:hotel_door_cream",
+      "title": "book.dreamrift.wing_liar.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_liar.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_gifts",
+      "cat": "own",
+      "icon": "dreamrift:wing_case",
+      "title": "book.dreamrift.wing_gifts.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_gifts.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:wing_case"
+          ],
+          "k": "book.dreamrift.wing_gifts.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:wing_view"
+          ],
+          "k": "book.dreamrift.wing_gifts.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:wing_chain"
+          ],
+          "k": "book.dreamrift.wing_gifts.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:wing_exit"
+          ],
+          "k": "book.dreamrift.wing_gifts.5"
+        }
+      ],
+      "items": [
+        "dreamrift:wing_case",
+        "dreamrift:wing_view",
+        "dreamrift:wing_chain",
+        "dreamrift:wing_exit"
+      ]
+    },
+    {
+      "id": "wing_staff",
+      "cat": "own",
+      "icon": "dreamrift:wing_exit",
+      "title": "book.dreamrift.wing_staff.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_staff.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_thirteen",
+      "cat": "own",
+      "icon": "dreamrift:hotel_plate",
+      "title": "book.dreamrift.wing_thirteen.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_thirteen.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "wing_tag",
+      "cat": "own",
+      "icon": "dreamrift:wing_tag",
+      "title": "book.dreamrift.wing_tag.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_tag.1"
+        }
+      ],
+      "items": [
+        "dreamrift:wing_tag"
+      ]
+    },
+    {
+      "id": "wing_cat",
+      "cat": "own",
+      "icon": "dreamrift:hotel_cat_spawn_egg",
+      "title": "book.dreamrift.wing_cat.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:wing_cat",
+          "s": 46,
+          "k": "book.dreamrift.wing_cat.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_cat.2"
+        }
+      ],
+      "items": []
     },
     {
       "id": "deep_stream",
