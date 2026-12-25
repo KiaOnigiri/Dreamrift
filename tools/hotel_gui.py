@@ -416,15 +416,13 @@ def digits():
                     put(img, x0 + i, j, tone(BRASS, round(t * 2) / 2))
                     put(img, x0 + i, 10 + j, tone(BRASS, 1.0 if not on(i, j - 1) else 2.0))
                     put(img, x0 + i, 20 + j, (255, 255, 255, 255))
-        for j in range(8):                                                     # the light catches the lower lip of what is struck in
+        for j in range(8):                                                     # the light catches the lower lip of what is struck in (within a digit hardly at all, or it is what one reads)
             for i in range(5):
-                if not on(i, j) and on(i, j - 1) and j < 9:
-                    put(img, x0 + i, 10 + j, tone(BRASS, 10))
-            if on(j % 5, 7):
-                pass
+                if not on(i, j) and on(i, j - 1):
+                    put(img, x0 + i, 10 + j, tone(BRASS, 7))
         for i in range(5):
             if on(i, 7):
-                put(img, x0 + i, 18, tone(BRASS, 10))
+                put(img, x0 + i, 18, tone(BRASS, 8.5))
     return img
 
 # ================================================================================================ what closes over the eyes

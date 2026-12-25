@@ -1,6 +1,6 @@
 """Pictures of the floors above the sixtieth number that are not pieces of furniture: leather and its lining, the marble of the ballroom, the dial in its floor. Read by hotel_tex.py
 at its end, in its names."""
-from hotel_pieces import HIDE, STRAP, THREAD, BALL, NIGHT, hide_at
+from hotel_pieces import DYES, HIDE, STRAP, SEAM, BALL, NIGHT, hide_at
 
 def leather(c, seed):
     """One hide of a large suitcase. Three of each take turns, so that a wall of it does not repeat; here and there a crease runs out, or a label has been and gone."""
@@ -130,7 +130,51 @@ def hour(kind, lit, numeral=None):
             x0 += len(_LETTER[c][0]) + 1
     return img
 
+def quilted(r, seed):
+    """Cloth sewn down over wadding in lozenges, eight pixels to one: each is a small cushion with the light on its upper left, and where the seams cross there is a covered button."""
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            u, v = (x + y) % 8, (x - y) % 8
+            puff = math.sin(math.pi * u / 8) * math.sin(math.pi * v / 8)
+            down, right = ((u - 4) - (v - 4)) / 2, ((u - 4) + (v - 4)) / 2
+            t = 4.2 + puff * 1.9 - down * 0.42 - right * 0.2
+            if u == 0 and v == 0:
+                t = 7.0
+            elif u == 0 or v == 0:
+                t = 2.2 if (x + (0 if u == 0 else 1)) % 2 else 3.2                 # the seam, stitch by stitch
+            elif (x - 1) % 8 == (y - 1) % 8 == 0:
+                t -= 1.2                                                           # what the button throws its shade on
+            t += (_hash(x, y, seed + 31) - 0.5) * 0.5
+            put(img, x, y, tone(r, max(0.0, min(10.0, round(t * 2) / 2))))
+    return img
+
+def brass_side():
+    """Brass, turned and polished: the light runs down it in two lines, and what is round it lies in it as a dim band."""
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            u = (x + 0.5) / 16
+            t = 5.6 + 2.6 * math.exp(-((u - 0.3) / 0.13) ** 2) + 1.1 * math.exp(-((u - 0.74) / 0.07) ** 2) - 1.5 * math.exp(-((u - 0.54) / 0.1) ** 2) - max(0.0, u - 0.84) * 9.0 - max(0.0, 0.08 - u) * 10.0
+            t += (nz(x, y, 751, 2, 9) - 0.5) * 0.9 + (0.35 if y % 8 == 0 else -0.35 if y % 8 == 7 else 0.0)
+            put(img, x, y, tone(BRASS, max(0.0, min(10.0, round(t * 2) / 2))))
+    return img
+
+def brass_end():
+    """The end of it: turned in rings about the middle, a glint across them."""
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            a, d = math.atan2(dy, dx), max(abs(dx), abs(dy)) * 0.5 + math.hypot(dx, dy) * 0.5
+            t = 5.8 + 1.9 * math.cos(2 * (a + 2.36)) * min(1.0, d / 3) + (0.35 if int(d) % 2 else -0.35) + (1.2 if x == 0 or y == 0 else -1.6 if x == 15 or y == 15 else 0.0)
+            put(img, x, y, tone(BRASS, max(0.0, min(10.0, round(t * 2) / 2))))
+    return img
+
 def late():
+    for n, c in enumerate(DYES):
+        block(quilted(DYE[c], n), f'quilted_{c}')
+    block(brass_side(), 'brass'); block(brass_end(), 'brass_end')
     for c in HIDE:
         for n, k in enumerate('abc'):
             block(leather(c, n), f'leather_{c}_{k}')

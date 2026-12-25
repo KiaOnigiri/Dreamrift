@@ -146,7 +146,7 @@ The first time it only frightens.
 
 **Three knocks within a second open it.** One hand is too slow: the case minds each hand twice a second. Friends can knock with you. If you are alone, he helps you to a partner himself.
 
-**He winds his watch**, and the last five seconds go by once more. Everybody stands where they stood, your health is what it was, and so is his. He does again exactly what he did. In your place stands your echo and knocks when you knocked.
+**He winds his watch**, and the last five seconds go by once more. Everybody stands where they stood, your health is what it was, and so is his. He does again exactly what he did. In your place stands your echo and knocks when you knocked. If he has been opened in the middle of winding, he does it the next time **with his back to whoever is nearest**.
 
 **So knock, and when time has been put back, knock at the same moment as your echo.**
 
@@ -157,7 +157,7 @@ He has 240 health, and 288 more for each further guest.''',
 
 **Она распахивается от трёх ударов за одну секунду.** Одной рукой не успеть: удары одной руки засчитываются два раза в секунду. Вместе с тобой могут стучать друзья. А если ты один, напарника он даст тебе сам.
 
-**Он заводит карманные часы**, и последние пять секунд проходят ещё раз. Все стоят, где стояли, здоровье у тебя прежнее, у него тоже. Он в точности повторяет то, что делал. А на твоём месте стоит твоё эхо и бьёт тогда, когда бил ты.
+**Он заводит карманные часы**, и последние пять секунд проходят ещё раз. Все стоят, где стояли, здоровье у тебя прежнее, у него тоже. Он в точности повторяет то, что делал. А на твоём месте стоит твоё эхо и бьёт тогда, когда бил ты. Если дверцу открыли, пока он заводил часы, в следующий раз он отвернётся от того, кто ближе, **спиной**.
 
 **Поэтому бей, а когда время вернётся, бей одновременно с эхом.**
 

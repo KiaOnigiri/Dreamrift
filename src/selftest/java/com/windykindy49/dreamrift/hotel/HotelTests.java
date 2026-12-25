@@ -356,6 +356,12 @@ public final class HotelTests {
         return put(b, plan, 1, c -> c.visitor = visitor);
     }
 
+    /** The number after which a plan is at home: a room of the upper floors is what it is only there. */
+    static int floor(String plan) {
+        RoomPlan p = RoomPlans.plan(plan);
+        return p != null && p.from > 20 ? FloorPlan.first(p.from) : 1;
+    }
+
     /** The same on another floor: the plan stands behind the number after this one. */
     static Room put(HotelBot b, String plan, int from, java.util.function.Consumer<FloorPlan.Choice> how) {
         Lodger l = b.lodger();

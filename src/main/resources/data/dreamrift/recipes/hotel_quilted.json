@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "SDS",
+    "WSW"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_quilted",
+    "count": 4
+  }
+}

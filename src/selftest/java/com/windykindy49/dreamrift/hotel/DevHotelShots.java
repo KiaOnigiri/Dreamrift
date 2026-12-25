@@ -203,6 +203,7 @@ public final class DevHotelShots {
         hud = v.hud || Boolean.getBoolean("dreamrift.gallery.hud");
         settle = 2;
         patience = v.settle;
+        Dreamrift.LOG.info("GALLERY taken from {} {} of {}", viewer.getPos(), viewer.getYaw(), viewer.interactionManager.getGameMode());
         want = v.name;
     }
 
@@ -275,7 +276,7 @@ public final class DevHotelShots {
             add(kind + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 // (on its own floor, and dressed as it is there)
-                room = HotelTests.put(eye, n, plan.from > 20 ? FloorPlan.first(plan.from) : 1, c -> {
+                room = HotelTests.put(eye, n, HotelTests.floor(n), c -> {
                 });
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));

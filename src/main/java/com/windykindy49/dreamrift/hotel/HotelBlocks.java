@@ -160,6 +160,10 @@ public final class HotelBlocks {
     public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().noCollision(), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
     public static final Block BOARDS = held("hotel_boards", new Late.Boards(wood("walnut").nonOpaque()));
     public static final Block RUBBLE = held("hotel_rubble", new Late.Rubble(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.6F).sounds(BlockSoundGroup.GRAVEL).nonOpaque(), 1.0, 0.0, 1.0, 15.0, 4.0, 15.0));
+    public static final Block WIRE = held("hotel_wire", new Late.Wire(brass().noCollision(), 5.0, 5.0, 14.0, 11.0, 11.0, 16.0));
+    /** What everything soft here is covered with, and what a knob or the foot of a lamp is cast of, by the block. */
+    public static final Block QUILTED = held("hotel_quilted", new Late.Quilted(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.8F).sounds(BlockSoundGroup.WOOL).burnable()));
+    public static final Block BRASS = held("hotel_brass", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(2.0F, 6.0F).sounds(BlockSoundGroup.LANTERN)));
     public static final Block GRAND_CLOCK = held("hotel_grand_clock", new Late.GrandClock(wood("mahogany").nonOpaque()));
     public static final Block MARBLE = held("hotel_marble", new Block(marble(MapColor.OFF_WHITE))), MARBLE_DARK = held("hotel_marble_dark", new Block(marble(MapColor.PURPLE))),
         MARBLE_COLUMN = held("hotel_marble_column", new PillarBlock(marble(MapColor.OFF_WHITE)));
@@ -169,7 +173,7 @@ public final class HotelBlocks {
     // ---- what only the hotel has
     public static final Block SMALL_DOOR = add("hotel_small_door", new Late.SmallDoor(still().sounds(BlockSoundGroup.WOOD)));
     public static final Block NOTE = add("hotel_note", new Late.Note(still().noCollision().sounds(BlockSoundGroup.CHISELED_BOOKSHELF), 4.0, 0.0, 4.0, 12.0, 3.0, 12.0));
-    public static final Block HOUR = add("hotel_hour", new Late.Hour(still().mapColor(MapColor.GOLD).sounds(BlockSoundGroup.WOOD).solid().luminance(s -> s.get(Late.Hour.LIT) ? 8 : 0)));
+    public static final Block HOUR = add("hotel_hour", new Late.Hour(still().mapColor(MapColor.GOLD).sounds(BlockSoundGroup.WOOD).solid().luminance(s -> s.get(Late.Hour.LIT) ? 12 : 0)));
     public static final Block GREAT_CLOCK = add("hotel_great_clock", new Late.GreatClock(still().sounds(BlockSoundGroup.METAL).luminance(s -> 12)));
     public static final Block PHONE = held("hotel_phone", new Fittings.Phone(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(0.8F).sounds(BlockSoundGroup.METAL).nonOpaque(), 3.0, 0.0, 4.0, 13.0, 8.0, 12.0));
     public static final Block DOLLHOUSE = add("hotel_dollhouse", new Fittings.Shown(still().sounds(BlockSoundGroup.WOOD).luminance(s -> 9), 0.0, 0.0, 0.0, 16.0, 2.0, 16.0));

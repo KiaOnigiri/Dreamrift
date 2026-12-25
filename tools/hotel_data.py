@@ -37,14 +37,14 @@ DYES = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'g
 DOORS = [f'hotel_door_{x}' for x in WOODS]
 PAPERS = [f'hotel_wallpaper_{p}_{c}' for p in PATTERNS for c in DYES]
 RUNNERS = [f'hotel_runner_{c}' for c in DYES]
-COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp', 'hotel_sheet', 'hotel_linen']
+COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp', 'hotel_sheet', 'hotel_linen', 'hotel_quilted']
 TALL = ['hotel_wardrobe', 'hotel_plant', 'hotel_coat_rack', 'hotel_vending', 'hotel_lift_door', 'hotel_coats', 'hotel_boards', 'hotel_grand_clock']
 HIDES = [f'hotel_leather_{c}' for c in ('tan', 'oxblood', 'green', 'navy', 'black')]
 WIDE = ['hotel_bath', 'hotel_piano']
 WOODEN = [f'hotel_{k}_{x}' for k in ('panel', 'skirting', 'cornice', 'counter') for x in WOODS] + ['hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_nightstand', 'hotel_dresser',
     'hotel_wardrobe', 'hotel_table', 'hotel_coat_rack', 'hotel_piano', 'hotel_key_rack', 'hotel_radio', 'hotel_bed', *HIDES, 'hotel_luggage', 'hotel_shelf', 'hotel_boards', 'hotel_grand_clock']
 STONE = ['hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_mantel', 'hotel_basin', 'hotel_bath', 'hotel_radiator', 'hotel_hearth', 'hotel_vending',
-         'hotel_gilt', 'hotel_phone', 'hotel_lift_door', 'hotel_lift_panel', 'hotel_lift_dial', 'hotel_marble', 'hotel_marble_dark', 'hotel_marble_column', 'hotel_balustrade', 'hotel_rubble', 'hotel_latch']
+         'hotel_gilt', 'hotel_phone', 'hotel_lift_door', 'hotel_lift_panel', 'hotel_lift_dial', 'hotel_marble', 'hotel_marble_dark', 'hotel_marble_column', 'hotel_balustrade', 'hotel_rubble', 'hotel_latch', 'hotel_wire', 'hotel_brass']
 SMALL = ['hotel_plate', 'hotel_door_lamp', 'hotel_sconce', 'hotel_chandelier', 'hotel_bell', 'hotel_mirror', 'hotel_picture', 'hotel_clock', 'hotel_umbrella_stand', 'hotel_tea_set', 'hotel_guest_book', 'hotel_booklets',
          'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large', 'hotel_velvet', 'hotel_rain_pane', 'hotel_garden_glass', 'hotel_ivy', 'hotel_through_door', 'hotel_lining', 'hotel_coats', 'hotel_cord', 'hotel_crystal']
 HELD = DOORS + PAPERS + RUNNERS + COLOURED + TALL + WIDE + WOODEN + STONE + SMALL
@@ -89,6 +89,8 @@ for b in HELD:
     if b == 'hotel_luggage':
         # (the stack as it stood there; the commonest of them keeps no mark of it)
         fn = [_state_copy(b, 'look') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, look='0')}]}]
+    if b == 'hotel_rubble':
+        fn = [count(2, 2) | {'conditions': [_when(b, heap='true')]}]
     if b == 'hotel_phone':
         fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}]}]
     if b in DOORS + TALL + ['hotel_portiere', 'hotel_through_door']:
@@ -239,6 +241,9 @@ shaped('hotel_coats', ['SSS', 'WLW', 'WDW'], {'S': 'minecraft:stick', 'W': '#min
 shaped('hotel_latch', ['GIG', ' D '], {'G': G, 'I': 'minecraft:iron_ingot', 'D': _plan('furniture')}, 'hotel_latch', 2)
 shaped('hotel_shelf', ['PPP', 'SDS'], {'P': '#minecraft:wooden_slabs', 'S': 'minecraft:stick', 'D': _plan('furniture')}, 'hotel_shelf', 3)
 shaped('hotel_cord', ['S', 'W', 'D'], {'S': 'minecraft:string', 'W': 'minecraft:red_wool', 'D': _plan('service')}, 'hotel_cord', 2)
+shaped('hotel_wire', ['CCC', ' D '], {'C': 'minecraft:copper_ingot', 'D': _plan('service')}, 'hotel_wire', 12)
+shaped('hotel_quilted', ['WSW', 'SDS', 'WSW'], {'W': '#minecraft:wool', 'S': 'minecraft:string', 'D': _plan('furniture')}, 'hotel_quilted', 4)
+shaped('hotel_brass', ['CGC', 'GDG', 'CGC'], {'C': 'minecraft:copper_ingot', 'G': G, 'D': _plan('walls')}, 'hotel_brass', 4)
 shaped('hotel_grand_clock', ['PCP', 'PDP', 'PGP'], {'P': 'minecraft:mangrove_planks', 'C': 'minecraft:clock', 'G': GI, 'D': _plan('service')}, 'hotel_grand_clock')
 shaped('hotel_boards', ['PNP', ' D ', 'PNP'], {'P': '#minecraft:planks', 'N': 'minecraft:iron_nugget', 'D': _plan('walls')}, 'hotel_boards', 4)
 shapeless('hotel_rubble', [f'{M}:hotel_plaster', 'minecraft:gravel', _plan('walls')], 'hotel_rubble', 4)

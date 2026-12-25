@@ -19,12 +19,14 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -106,9 +108,9 @@ public final class Late {
 
     /** Suitcases put one upon another. Whoever looks into it looks into the uppermost. */
     public static class Stack extends Furniture.Holder {
-        /** Which they are, from below: large, medium and small; large and medium; medium and small; two large ones and a medium; large and small; two large ones. */
+        /** Which they are, from below: large, medium and small; large and medium; medium and small; a large one and two medium ones; large and small; two large ones. */
         public static final IntProperty LOOK = IntProperty.of("look", 0, 5);
-        private static final int[] HIGH = {23, 18, 12, 29, 16, 22};
+        private static final int[] HIGH = {23, 18, 12, 25, 16, 22};
         private final java.util.List<java.util.Map<Direction, VoxelShape>> looks = new java.util.ArrayList<>();
 
         public Stack(Settings settings) {
@@ -276,10 +278,114 @@ public final class Late {
         }
     }
 
-    /** What has come down from the ceiling. */
+    /** What has come down from the ceiling: a few pieces of it, or, where more has come down on them, so much that it bars the way. */
     public static class Rubble extends Furniture {
+        public static final BooleanProperty HEAP = BooleanProperty.of("heap");
+
         public Rubble(Settings settings, double... boxes) {
             super(settings, boxes);
+            this.setDefaultState(this.getDefaultState().with(HEAP, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING, HEAP);
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return state.get(HEAP) ? VoxelShapes.fullCube() : super.getOutlineShape(state, world, pos, context);
+        }
+
+        @Override
+        public boolean canReplace(BlockState state, ItemPlacementContext ctx) {
+            return !ctx.shouldCancelInteraction() && ctx.getStack().isOf(this.asItem()) && !state.get(HEAP) || super.canReplace(state, ctx);
+        }
+
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            BlockState there = ctx.getWorld().getBlockState(ctx.getBlockPos());
+            return there.isOf(this) ? there.with(HEAP, true) : super.getPlacementState(ctx);
+        }
+    }
+
+    /** Cloth sewn down over wadding in lozenges. The chairs here are covered with it, and so is what lies on the beds. */
+    public static class Quilted extends Furniture.Coloured {
+        public Quilted(Settings settings) {
+            super(settings, 0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+        }
+    }
+
+    /** The wire of a bell-pull, along a wall: it goes on into the next one, round the corners of a room, and down to the cord it is pulled by and to the lamp it lights. */
+    public static class Wire extends Furniture.Hung {
+        /** How far it reaches to a side: not at all, to the edge of its block, or further: round a corner, and down to a lamp. */
+        public enum Reach implements StringIdentifiable {
+            NONE("none"), EDGE("edge"), FURTHER("further");
+
+            private final String name;
+
+            Reach(String name) {
+                this.name = name;
+            }
+
+            @Override
+            public String asString() {
+                return this.name;
+            }
+        }
+
+        public static final BooleanProperty UP = Properties.UP;
+        /** The sides as they are to whoever looks at the wall. */
+        public static final EnumProperty<Reach> DOWN = EnumProperty.of("down", Reach.class), LEFT = EnumProperty.of("left", Reach.class), RIGHT = EnumProperty.of("right", Reach.class);
+
+        public Wire(Settings settings, double... boxes) {
+            super(settings, boxes);
+            this.setDefaultState(this.getDefaultState().with(UP, false).with(DOWN, Reach.NONE).with(LEFT, Reach.NONE).with(RIGHT, Reach.NONE));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING, UP, DOWN, LEFT, RIGHT);
+        }
+
+        private static boolean wire(BlockView world, BlockPos pos, Direction facing) {
+            BlockState st = world.getBlockState(pos);
+            return st.getBlock() instanceof Wire && st.get(FACING) == facing;
+        }
+
+        private static Reach aside(BlockView world, BlockPos pos, Direction facing, Direction to) {
+            // into the next one on this wall, or into the one in the corner, which hangs on the other wall
+            if (wire(world, pos.offset(to), facing) || wire(world, pos.offset(to), to.getOpposite())) {
+                return Reach.EDGE;
+            }
+            // in the corner: the way goes on along the other wall
+            return wire(world, pos.offset(facing), to.getOpposite()) ? Reach.FURTHER : Reach.NONE;
+        }
+
+        private static BlockState joined(BlockState st, BlockView world, BlockPos pos) {
+            Direction f = st.get(FACING);
+            BlockState below = world.getBlockState(pos.down());
+            boolean hangs = below.getBlock() instanceof Furniture && below.contains(FACING) && below.get(FACING) == f;
+            return st.with(UP, wire(world, pos.up(), f)).with(LEFT, aside(world, pos, f, f.rotateYClockwise())).with(RIGHT, aside(world, pos, f, f.rotateYCounterclockwise()))
+                .with(DOWN, hangs && (below.getBlock() instanceof Wire || below.getBlock() instanceof Cord) ? Reach.EDGE : hangs && below.getBlock() instanceof Fittings.DoorLamp ? Reach.FURTHER : Reach.NONE);
+        }
+
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            BlockState st = super.getPlacementState(ctx);
+            return st == null ? null : joined(st, ctx.getWorld(), ctx.getBlockPos());
+        }
+
+        @Override
+        public BlockState getStateForNeighborUpdate(BlockState state, Direction dir, BlockState other, WorldAccess world, BlockPos pos, BlockPos from) {
+            BlockState st = super.getStateForNeighborUpdate(state, dir, other, world, pos, from);
+            return st.isOf(this) ? joined(st, world, pos) : st;
+        }
+
+        @Override
+        public BlockState mirror(BlockState state, BlockMirror mirror) {
+            BlockState st = super.mirror(state, mirror);
+            return mirror == BlockMirror.NONE ? st : st.with(LEFT, state.get(RIGHT)).with(RIGHT, state.get(LEFT));
         }
     }
 

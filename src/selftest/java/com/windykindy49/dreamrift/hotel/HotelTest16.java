@@ -234,13 +234,35 @@ final class HotelTest16 {
         });
         after(1, () -> check("it stays shut", fight.openings() == at && !he().open()));
         after(1, () -> check("after five seconds or so, and nothing more can be done to him", server.getTicks() - at + was >= Fight.OPENS[0] - 4 && fight.stage() == 0));
+        until("he takes his watch out again", 900, () -> {
+            heal(xaver);
+            before(xaver, 7.0);
+            return he().act() == ManagerEntity.WINDS && he().since() > 4;
+        });
+        after(1, () -> {
+            check("so far he has never turned his back", !fight.shy());
+            for (int i = 0; i < 3; i++) {
+                fight.knocked(new Object());
+            }
+            check("three hands at once break in on him at it", he().open() && fight.shy());
+        });
+        until("the next time", 1400, () -> {
+            heal(xaver);
+            if (he().act() != ManagerEntity.WINDS) {
+                before(xaver, 5.0);
+            }
+            return he().act() == ManagerEntity.WINDS && he().since() > Fight.TELL - 8;
+        });
+        after(1, () -> check("he turns his back on the one who is nearest", Vec3d.fromPolar(0.0F, he().getYaw()).dotProduct(xaver.p.getPos().subtract(he().getPos()).multiply(1.0, 0.0, 1.0).normalize()) < -0.5));
+        until("and time is put back all the same", Fight.TELL + 10, () -> fight.repeats());
+        after(1, () -> check("and he is not shy any more", !fight.shy()));
 
         // ------------------------------------------------------------------------------------------------ what the clock does to the hall
         change("WET", 2, () -> fight.isWet(), () -> check("the floor is under water", hotel().getBlockState(BlockPos.ofFloored(xaver.p.getX(), floor(), xaver.p.getZ())).isOf(HotelBlocks.HIGH_WATER)));
         change("DARK", 1, () -> fight.isDark(), () -> {
         });
         after(40, () -> {
-            long burn = hall.room.lamps.stream().filter(p -> HotelWays3.burns(hall.room, p) && Math.abs(p.getY() - floor()) < 20 && p.toCenterPos().subtract(hall.room.spot("hall").floor()).horizontalLength() < 21.5).count();
+            long burn = hall.room.lamps.stream().filter(p -> HotelWays3.burns(hall.room, p) && p.getY() > floor() - 2.0 && p.getY() < floor() + 20.0 && p.toCenterPos().subtract(hall.room.spot("hall").floor()).horizontalLength() < 21.5).count();
             check("no lamp burns in it (" + burn + ")", burn == 0);
         });
         change("GLASS", 3, () -> fight.mirrored(), () -> {
@@ -257,6 +279,10 @@ final class HotelTest16 {
         });
         change("TURNED", 0, () -> fight.isTurned(), () -> {
             check("what was the ceiling is the floor", xaver.p.getY() < hall.room.spot("hall").floor().y - 6.0 && he().getY() < hall.room.spot("hall").floor().y - 6.0);
+            xaver.p.fallDistance = 15.0F;
+        });
+        after(1, () -> {
+            check("and whoever falls from what was the floor falls softly", xaver.p.fallDistance < 1.0F);
             xaver.moveTo(new Vec3d(xaver.p.getX(), floor(), xaver.p.getZ()), 0.0F, 0.0F);
         });
         until("and the ceiling again a round later", 700, () -> {
@@ -293,6 +319,9 @@ final class HotelTest16 {
         after(1, () -> xaver.p.stopRiding());
         staff("bellhop", () -> {
             BellhopEntity b = all(BellhopEntity.class).stream().findFirst().orElse(null);
+            if (server.getTicks() % 40 == 0) {
+                Dreamrift.LOG.info("SELFTEST note: he rings at " + fight.clock() + ", he is at " + he().act() + "/" + he().since() + ", the bellhop " + (b == null ? "not there" : b.state() + " at " + b.distanceTo(xaver.p) + " from the guest and " + b.distanceTo(he()) + " from him"));
+            }
             if (b != null && b.state() == BellhopEntity.ASKS) {
                 if (xaver.count(HotelItems.TIP) == 0) {
                     xaver.p.getInventory().insertStack(Found.mark(new ItemStack(HotelItems.TIP, 2), xaver.lodger().stay));

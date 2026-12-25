@@ -245,6 +245,11 @@ public final class Fight {
         return this.replay != null;
     }
 
+    /** Whether somebody falls for nothing just now. For checks. */
+    public boolean softly(UUID who) {
+        return this.soft.containsKey(who);
+    }
+
     public int echoes() {
         return this.ghosts.size();
     }
@@ -372,6 +377,7 @@ public final class Fight {
     // ------------------------------------------------------------------------------------------------ the tick
 
     void tick() {
+        this.soften();
         if (this.boss == null || this.boss.isRemoved()) {
             if (this.state < 2) {
                 this.reset();
@@ -432,6 +438,22 @@ public final class Fight {
     }
 
     private final Set<UUID> hurtNow = new HashSet<>();
+    /** Who is falling from what was the floor, and for how many ticks. It is as high as a house, but it is a dream, and he has not meant it so. */
+    private final Map<UUID, Integer> soft = new HashMap<>();
+
+    private void soften() {
+        for (var it = this.soft.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<UUID, Integer> e = it.next();
+            Lodger l = this.room.stay.lodgers.get(e.getKey());
+            ServerPlayerEntity p = l == null ? null : l.player();
+            if (p == null || e.getValue() > 8 && p.isOnGround() || e.getValue() > 120) {
+                it.remove();
+                continue;
+            }
+            e.setValue(e.getValue() + 1);
+            p.fallDistance = 0.0F;
+        }
+    }
 
     /** Whoever is not in it any more is let go of. */
     private void gather() {
@@ -495,6 +517,15 @@ public final class Fight {
         }
         Vec3d d = l.player().getPos().subtract(this.where());
         if (d.horizontalLengthSquared() > 0.01) {
+            float to = (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F;
+            this.yaw += MathHelper.clamp(MathHelper.wrapDegrees(to - this.yaw), -most, most);
+        }
+    }
+
+    /** Shows whoever is nearest his back. */
+    private void turnFrom(Lodger l, float most) {
+        if (l != null) {
+            Vec3d d = this.where().subtract(l.player().getPos());
             float to = (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F;
             this.yaw += MathHelper.clamp(MathHelper.wrapDegrees(to - this.yaw), -most, most);
         }
@@ -567,7 +598,14 @@ public final class Fight {
                     }
                 }
             }
-            case ManagerEntity.WINDS -> this.turnTo(l, 5.0F);
+            case ManagerEntity.WINDS -> {
+                // (whoever has broken in on him at it once finds only oak the next time, unless another stands on his other side)
+                if (this.shy) {
+                    this.turnFrom(l, 11.0F);
+                } else {
+                    this.turnTo(l, 5.0F);
+                }
+            }
             case ManagerEntity.FALLS -> {
                 double was = this.h;
                 this.h = Math.max(0.0, this.h - Math.min(1.6, 0.045 * t));
@@ -727,6 +765,13 @@ public final class Fight {
     }
 
     private int steps, wound = -1, rang = -1;
+    /** Whether he was opened the last time he was at his watch, and has not had it wound since. */
+    private boolean shy;
+
+    /** For checks: whether he will turn his back when he winds his watch. */
+    public boolean shy() {
+        return this.shy;
+    }
 
     // ------------------------------------------------------------------------------------------------ time put back
 
@@ -762,6 +807,7 @@ public final class Fight {
             return;
         }
         this.backs++;
+        this.shy = false;
         List<Frame> all = new ArrayList<>(this.tape);
         Frame was = all.get(0);
         this.sound(this.middle().add(0.0, 3.0, 0.0), HotelSounds.MANAGER_TURNS_BACK, 3.0F, 1.0F);
@@ -950,6 +996,7 @@ public final class Fight {
             return;
         }
         this.replay = null;
+        this.shy |= this.boss.act() == ManagerEntity.WINDS;
         this.boss.back(false);
         this.knocks.clear();
         this.hands.clear();
@@ -1286,7 +1333,7 @@ public final class Fight {
             Folds.by(p, to.x - p.getX(), to.y - p.getY(), to.z - p.getZ());
             l.was = p.getPos();
             l.moved();
-            p.fallDistance = 0.0F;
+            this.soft.put(l.id, 0);
         }
         for (Ghost g : this.ghosts) {
             if (g.e != null) {

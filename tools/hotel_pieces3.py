@@ -11,7 +11,7 @@ HIDE = {
     'black': tones('08060a', '141116', '221e26', '322e38', '464250', '625e6e', '8a8694', n=11),
 }
 STRAP = {'tan': HIDE['oxblood'], 'oxblood': HIDE['tan'], 'green': HIDE['tan'], 'navy': HIDE['tan'], 'black': HIDE['oxblood']}
-THREAD = tones('6a5638', '8c7650', 'b09a70', 'd0bc92', 'e8d8b4', 'f8eed4', n=11)
+SEAM = tones('6a5638', '8c7650', 'b09a70', 'd0bc92', 'e8d8b4', 'f8eed4', n=11)
 
 def binding(c, along):
     """A strap sewn on along an edge: rounded, with a seam near both of its rims. along: which way it runs on the picture."""
@@ -24,7 +24,7 @@ def binding(c, along):
                 v = (b + 0.5) / n
                 t = 6.2 - abs(v - 0.36) * 5.0 + (0.6 if side == 'up' else -0.8 if side == 'down' else 0.0)
                 if n >= 3 and b == n // 2 and a % 4 in (1, 2):            # the thread: two stitches out of four pixels lie on top
-                    put(img, x + i, y + j, tone(THREAD, 7.0 if a % 4 == 1 else 5.0)); continue
+                    put(img, x + i, y + j, tone(SEAM, 7.0 if a % 4 == 1 else 5.0)); continue
                 if n >= 3 and b == n // 2:
                     t -= 1.6
                 t += -0.5 if _hash(a // 3, b, seed + 7) > 0.8 else 0.0
@@ -155,7 +155,7 @@ def _hasp(img, x, y, w, h):
 # the stacks: which cases they are of, from below, with the hide of each and how far it is off to the right and to the front
 STACKS = (
     (('large', 'tan', 0, 0), ('medium', 'navy', 0.6, -0.4), ('small', 'oxblood', -0.8, 0.3)), (('large', 'oxblood', 0, 0), ('medium', 'green', -0.6, 0.4)), (('medium', 'green', 0, 0), ('small', 'tan', 0.8, -0.4)),
-    (('large', 'navy', 0, 0), ('large', 'tan', 0, 0.4), ('medium', 'oxblood', 0.6, -0.3)), (('large', 'black', 0, 0), ('small', 'oxblood', -1.2, 0.4)), (('large', 'green', 0, 0), ('large', 'oxblood', 0, -0.4)),
+    (('large', 'navy', 0, 0), ('medium', 'tan', -0.4, 0.4), ('medium', 'oxblood', 0.6, -0.3)), (('large', 'black', 0, 0), ('small', 'oxblood', -1.2, 0.4)), (('large', 'green', 0, 0), ('large', 'oxblood', 0, -0.4)),
 )
 _CASE = {'large': (0, 2, 16, 11, 14), 'medium': (1, 3, 15, 7, 13), 'small': (3, 4, 13, 5, 12)}
 def _stack(name, n, o):
@@ -315,6 +315,29 @@ def cord(name, down):
     p.box((6.2, max(-1.0, 0.4 + by), 13.7), (9.8, 4 + by, 16), Mat(tassel, ('tassel',)), skip=('up',) if not down else ('up', 'down'))
     return p
 
+@piece('wire', hold={'part': 'hold'}, crank={'part': 'crank'}, up={'part': 'up'}, down={'part': 'down'}, lamp={'part': 'lamp'}, east={'part': 'east'}, west={'part': 'west'}, round_east={'part': 'round_east'}, round_west={'part': 'round_west'})
+def wire(name, part):
+    """The wire it pulls, for a wall to the south: a staple holds it in the middle of every block, and where it turns there is a crank."""
+    p = Piece(name, 32, 556)
+    w, (a, b), (n, f) = m_brass(6.5), (7.6, 8.4), (14.7, 15.5)
+    if part == 'hold':
+        p.box((7.2, 7.0, 14.4), (8.8, 9.0, 16), m_brass(5.0), skip=('south',))
+    elif part == 'crank':
+        p.box((6.2, 6.2, 14.2), (9.8, 9.8, 14.7), m_brass(5.5), turn=((8, 8, 14.5), 'z', 45)); p.box((7.0, 7.0, 13.7), (9.0, 9.0, 16), m_brass(8.0), skip=('south',))
+    elif part == 'up':
+        p.box((a, 8, n), (b, 16, f), w, skip=('down', 'up'))
+    elif part in ('down', 'lamp'):
+        p.box((a, 0 if part == 'down' else -4.2, n), (b, 8, f), w, skip=('down', 'up'))
+    elif part == 'east':
+        p.box((8, a, n), (16, b, f), w, skip=('west', 'east'))
+    elif part == 'west':
+        p.box((0, a, n), (8, b, f), w, skip=('west', 'east'))
+    elif part == 'round_east':                                                    # along this wall as far as the corner, and along the other one out of the block
+        p.box((8, a, n), (15.5, b, f), w, skip=('west',)); p.box((14.7, a, 0), (15.5, b, n), w, skip=('north', 'south')); p.box((14.4, 7.2, 14.4), (15.8, 8.8, 15.8), m_brass(8.0))
+    else:
+        p.box((0.5, a, n), (8, b, f), w, skip=('east',)); p.box((0.5, a, 0), (1.3, b, n), w, skip=('north', 'south')); p.box((0.2, 7.2, 14.4), (1.6, 8.8, 15.8), m_brass(8.0))
+    return p
+
 # ================================================================================================ a way that is boarded up, and what lies before it
 def plank(seed, r=None, base=5.0):
     """A rough board: long grain, a knot, dark ends, two nails."""
@@ -367,6 +390,51 @@ def rubble(name, n):
         p.box((x, 0.3, z), (x + ln, 1.1, z + 1.3), plank(8 + n, base=5.4), turn=((x + ln / 2, 0, z), 'y', a) if a else None)
     br = m_smooth(tones('2c0e0a', '4a1c14', '6c2e20', '8c4632', 'aa664c', 'c88e72', n=11), 5.0, 1.0, 1.0, 'brick')
     p.box((12, 0, 11.6), (15, 2, 13.4), br, turn=((13.5, 0, 12.5), 'y', (22.5, -22.5, 45)[n]), skip=('down',))
+    return p
+
+def fallen(seed, base=6.0):
+    """A slab of the ceiling: painted on its one side, with a crack across it and a corner knocked off; where it broke one sees the lime and the sand."""
+    def f(img, x, y, w, h, side, s):
+        big = min(w, h) > 3
+        for j in range(h):
+            for i in range(w):
+                if big:
+                    t = base + 1.0 - (i / w + j / h - 1.0) * 1.6 + (nz(x + i, y + j, seed + 11, 4, 5) - 0.5) * 1.6
+                    k = abs((i - w * 0.3) * 0.8 - (j - h * 0.5) + (_hash(i // 2, 3, seed) - 0.5) * 3.0)
+                    t += -3.0 if k < 0.6 else 1.0 if k < 1.6 and i > w * 0.3 - j else 0.0
+                    t += 0.8 if j == 0 or i == 0 else -1.2 if j == h - 1 or i == w - 1 else 0.0
+                    if _hash(i // 2, j // 2, seed + 5) > 0.93:
+                        t -= 1.6
+                else:
+                    t = base - 0.6 + (_hash(i, j, seed + 9) - 0.5) * 3.0 + (0.7 if side == 'up' else -1.4 if side == 'down' else 0.0)
+                put(img, x + i, y + j, tone(PLASTER, max(0.0, min(10.0, round(t * 2) / 2))))
+    return Mat(f, ('fallen', seed, base))
+
+@piece('rubble_heap', a={'n': 0}, b={'n': 1}, c={'n': 2})
+def rubble_heap(name, n):
+    """So much of it that nobody gets by: slabs on end and across one another, a beam that came down with them, laths, and grit in between."""
+    p = Piece(name, 128, 591 + n)
+    p.backs = False
+    dark = m_smooth(PLASTER, 2.6, 1.0, 0.4, 'heap')
+    beam = m_wood(WOOD['mahogany'], 4.0, 1.0)
+    p.box((1.2, 0, 1.2), (14.8, 9.5, 14.8), dark, skip=('down',))                 # what is seen between them
+    slabs = (
+        (((-0.6, -0.4, 1.0), (10.0, 10.6, 3.0), ('x', -22.5), 1), ((6.4, 0, 0.2), (16.2, 13.0, 2.2), ('z', 22.5), 2), ((0.4, 5, 4), (13, 7.4, 15.4), ('z', -22.5), 3), ((8, 7.4, 3), (15.8, 9.6, 13), ('x', 22.5), 4),
+         ((0.2, 0, 12.8), (11.6, 12.0, 15.0), ('x', 22.5), 5), ((13.4, 0, 3), (15.8, 11, 13.8), ('z', 22.5), 6), ((1, 0, 4), (3, 10.8, 13), ('z', -22.5), 7), ((3.4, 10.6, 4.6), (12, 12.4, 12), ('z', 22.5), 8)),
+        (((1.4, -0.4, 0.4), (14.6, 9.0, 2.6), ('z', -22.5), 1), ((7.4, 2, 2.4), (15.6, 14.6, 4.4), ('x', -22.5), 2), ((0.6, 6.4, 3), (11, 8.6, 14.6), ('x', -22.5), 3), ((5, 8.8, 5), (15.6, 10.8, 15), ('z', 22.5), 4),
+         ((3.6, 0, 13.2), (16, 11.6, 15.2), ('z', 22.5), 5), ((13.6, 0, 1.6), (15.6, 12.6, 11), ('x', 22.5), 6), ((0.6, 0, 3.6), (2.8, 9.6, 14.6), ('x', -22.5), 7), ((2, 9.6, 2.4), (9.4, 11.4, 9), ('z', -22.5), 8)),
+        (((-0.4, 0, 0.6), (8.4, 13.4, 2.6), ('z', 22.5), 1), ((5.8, -0.4, 1.6), (16.4, 9.4, 3.8), ('x', -22.5), 2), ((2.4, 7, 2), (15.4, 9, 12), ('z', 22.5), 3), ((0.4, 9, 5), (9.6, 11, 15.4), ('x', 22.5), 4),
+         ((1, 0, 13.0), (13, 10.4, 15.2), ('z', -22.5), 5), ((13.2, 0, 4), (15.4, 10, 15.6), ('x', 22.5), 6), ((0.8, 0, 2), (3, 12.0, 11), ('z', -22.5), 7), ((6, 11, 4), (13.6, 12.8, 11.6), ('x', -22.5), 8)),
+    )[n]
+    for a, b, (axis, by), k in slabs:
+        p.box(a, b, fallen(601 + n * 10 + k, 4.4 + (k * 7 + n) % 4 * 0.6), turn=(tuple((a[i] + b[i]) / 2 for i in range(3)), axis, by))
+    for a, b, axis, by in ((((-3, 9.4, 5.4), (17.6, 12.0, 8.0), 'z', 22.5), ((9.6, 3, -2.6), (11.6, 5, 12), 'x', -22.5)), (((4.4, 8.4, -3.4), (7.0, 11.0, 17), 'x', 22.5), ((-2, 3.4, 9.6), (13, 5.4, 11.6), 'z', -22.5)),
+                           (((-13, 8.0, 7.6), (25, 11.4, 11.0), 'z', -22.5), ((3, 6, -14), (6, 9, 15), 'x', 22.5)))[n]:
+        p.box(a, b, beam, turn=(tuple((a[i] + b[i]) / 2 for i in range(3)), axis, by))
+    for a, b, axis, by in ((((1, 12.4, 2.6), (15, 13.1, 4.0), 'z', -22.5), ((6, 12.0, 9.6), (17, 12.7, 11), 'z', 45), ((2, 6, -1.6), (3.3, 6.7, 11), 'x', 45)),
+                           (((0, 12.6, 11), (13.6, 13.3, 12.4), 'z', 22.5), ((9, 11.4, 0), (10.3, 12.1, 14), 'x', -22.5), ((12, 5, -2), (13.3, 5.7, 10), 'x', 45)),
+                           (((2, 12.8, 5), (17, 13.5, 6.3), 'z', 22.5), ((5, 11.8, 2), (6.3, 12.5, 16), 'x', 22.5), ((10.6, 4.6, -2), (11.9, 5.3, 10), 'x', 45)))[n]:
+        p.box(a, b, plank(8 + n, base=5.4), turn=(tuple((a[i] + b[i]) / 2 for i in range(3)), axis, by))
     return p
 
 # ================================================================================================ a card from the Porter

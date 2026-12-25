@@ -366,7 +366,7 @@ for x in (9, 13):
 r.fill(10, 1, 14, 17, 1, 14, 'minecraft:orange_terracotta')
 for x in range(10, 18, 2):
     r.fill(x, 1, 15, x, 1, 17, 'minecraft:orange_terracotta')
-r.fill(2, 1, 17, 4, 1, 19, 'minecraft:gold_block'); r.put(3, 1, 18, 'minecraft:raw_gold_block'); r.fill(2, 1, 21, 2, 4, 22, 'minecraft:light_blue_stained_glass'); r.fill(3, 1, 21, 3, 4, 22, 'minecraft:light_blue_stained_glass'); r.fill(2, 5, 21, 3, 5, 22, 'minecraft:gold_block')
+r.fill(2, 1, 17, 4, 1, 19, h('brass', axis='y')); r.put(3, 1, 18, H + 'gilt'); r.fill(2, 1, 21, 2, 4, 22, 'minecraft:light_blue_stained_glass'); r.fill(3, 1, 21, 3, 4, 22, 'minecraft:light_blue_stained_glass'); r.fill(2, 5, 21, 3, 5, 22, h('brass', axis='y'))
 r.fill(7, 1, 19, 9, 1, 21, H + 'gilt'); r.put(8, 1, 20, 'minecraft:light_blue_concrete')
 # straps across, and what somebody has set up here to live by
 r.fill(1, 9, 8, 17, 9, 8, hide('oxblood')); r.fill(1, 9, 17, 17, 9, 17, hide('oxblood')); r.put(9, 8, 8, h('chandelier', lit='true')); r.put(5, 8, 17, h('chandelier', lit='true')); r.put(13, 8, 17, h('chandelier', lit='true')); r.put(13, 8, 8, h('chandelier', lit='true')); r.put(4, 8, 8, h('chandelier', lit='true'))
@@ -408,6 +408,7 @@ r.sconce(7, 1, 'south', y=4); r.sconce(16, 1, 'south', y=4); r.sconce(1, 6, 'eas
 # ---- the way on is a door for a mouse. In the suitcase there is the same room twice as large, and in the suitcase of that one the same again
 r = R('nested', 30, 18, 57, kind='nested', mood='uneasy', part='odd', numbers=F8, behind='hotel.behind.clock', weight=13, decor='nested', mirror=False, air='luggage')
 WOODS_K = 'minecraft:mangrove_planks'
+SOFT_, WHITE_, BRASS_ = h('quilted', facing='north', color='{cloth}'), h('quilted', facing='north', color='white'), h('brass', axis='y')
 def cell_room(r, k, X, Z, first=False):
     """The room at k times its size: walls, a bed, a table by it with a lamp, a carpet, a picture, a chair, and a suitcase that stands open. X, Z: the corner of its floor."""
     n, hh = 7 * k, 4 * k
@@ -437,47 +438,47 @@ def big_bed(r, x0, z0, k):
     b = max(1, k // 4)
     r.fill(x0, 1, z0, x0 + l - 1, k // 4 if k > 2 else 1, z0 + w - 1, WOODS_K)
     top = (k // 4 if k > 2 else 0) + 1
-    r.fill(x0 + (1 if k > 2 else 0), top, z0, x0 + l - 1, top + b - 1, z0 + w - 1, 'minecraft:{cloth}_wool'); r.fill(x0 + l - k + b, top, z0, x0 + l - 1, top + b - 1, z0 + w - 1, 'minecraft:white_wool')
-    r.fill(x0 + l - 1 - b, top + b, z0 + (1 if k > 2 else 0), x0 + l - 2 if k > 2 else x0 + l - 1, top + b, z0 + w - 1 - (1 if k > 2 else 0), 'minecraft:white_wool')
+    r.fill(x0 + (1 if k > 2 else 0), top, z0, x0 + l - 1, top + b - 1, z0 + w - 1, SOFT_); r.fill(x0 + l - k + b, top, z0, x0 + l - 1, top + b - 1, z0 + w - 1, 'minecraft:white_wool')
+    r.fill(x0 + l - 1 - b, top + b, z0 + (1 if k > 2 else 0), x0 + l - 2 if k > 2 else x0 + l - 1, top + b, z0 + w - 1 - (1 if k > 2 else 0), WHITE_)
     if k > 2:
         r.fill(x0 + l, 1, z0, x0 + l, k, z0 + w - 1, WOODS_K) if x0 + l < r.sx - 1 else None
         r.fill(x0, 1, z0, x0, top + 1, z0 + w - 1, WOODS_K)
         for z in (z0, z0 + w - 1):
-            r.put(x0, top + 2, z, 'minecraft:gold_block')
+            r.put(x0, top + 2, z, BRASS_)
     return r
 def big_stand(r, x0, z0, k):
     """A bedside table and the lamp on it."""
     r.fill(x0, 1, z0, x0 + k - 1, k - 1, z0 + k - 1, WOODS_K); r.fill(x0, k, z0, x0 + k - 1, k, z0 + k - 1, 'minecraft:stripped_mangrove_wood')
     c = k // 2
-    r.put(x0 - 1, max(1, k // 2), z0 + c, 'minecraft:gold_block') if k > 2 and r.free(x0 - 1, max(1, k // 2), z0 + c) else None
+    r.put(x0 - 1, max(1, k // 2), z0 + c, BRASS_) if k > 2 and r.free(x0 - 1, max(1, k // 2), z0 + c) else None
     if k > 2:
-        r.fill(x0 + 1, k + 1, z0 + 1, x0 + 2, k + 2, z0 + 2, 'minecraft:gold_block'); r.fill(x0, k + 3, z0, x0 + 3, k + 4, z0 + 3, 'minecraft:ochre_froglight[axis=y]')
+        r.fill(x0 + 1, k + 1, z0 + 1, x0 + 2, k + 2, z0 + 2, BRASS_); r.fill(x0, k + 3, z0, x0 + 3, k + 4, z0 + 3, 'minecraft:ochre_froglight[axis=y]')
     else:
-        r.put(x0, k + 1, z0, 'minecraft:gold_block'); r.put(x0, k + 2, z0, 'minecraft:ochre_froglight[axis=y]')
+        r.put(x0, k + 1, z0, BRASS_); r.put(x0, k + 2, z0, 'minecraft:ochre_froglight[axis=y]')
     return r
 # twice as large
 X2, Z2 = 2, 10
 n, hh = cell_room(r, 2, X2, Z2)
 big_bed(r, X2 + 10, Z2 + 8, 2); big_stand(r, X2 + 12, Z2 + 5, 2); r.rug(X2 + 4, Z2 + 4, X2 + 9, Z2 + 11)
-r.fill(X2, 1, Z2 + 4, X2 + 1, 1, Z2 + 5, 'minecraft:{cloth}_wool'); r.fill(X2, 2, Z2 + 4, X2, 2, Z2 + 5, 'minecraft:{cloth}_wool'); r.put(X2 + 1, 2, Z2 + 6, 'minecraft:{cloth}_wool') if False else None; r.fill(X2, 1, Z2 + 3, X2 + 1, 2, Z2 + 3, 'minecraft:{cloth}_wool'); r.fill(X2, 1, Z2 + 6, X2 + 1, 2, Z2 + 6, 'minecraft:{cloth}_wool'); r.put(X2, 3, Z2 + 4, 'minecraft:{cloth}_wool'); r.put(X2, 3, Z2 + 5, 'minecraft:{cloth}_wool')
+r.fill(X2, 1, Z2 + 4, X2 + 1, 1, Z2 + 5, SOFT_); r.fill(X2, 2, Z2 + 4, X2, 2, Z2 + 5, SOFT_); r.put(X2 + 1, 2, Z2 + 6, SOFT_) if False else None; r.fill(X2, 1, Z2 + 3, X2 + 1, 2, Z2 + 3, SOFT_); r.fill(X2, 1, Z2 + 6, X2 + 1, 2, Z2 + 6, SOFT_); r.put(X2, 3, Z2 + 4, SOFT_); r.put(X2, 3, Z2 + 5, SOFT_)
 r.fill(X2, 2, Z2 + 10, X2 + 1, 2, Z2 + 11, 'minecraft:mangrove_slab[type=top]'); r.put(X2, 1, Z2 + 10, 'minecraft:mangrove_fence'); r.put(X2 + 1, 1, Z2 + 11, 'minecraft:mangrove_fence'); r.put(X2, 1, Z2 + 11, 'minecraft:mangrove_fence'); r.put(X2 + 1, 1, Z2 + 10, 'minecraft:mangrove_fence'); r.put(X2, 3, Z2 + 10, 'minecraft:quartz_block'); r.put(X2 + 1, 3, Z2 + 11, 'minecraft:quartz_slab[type=bottom]')
 big_case(r, X2 + 5, Z2 + 7, 4, 3, 2); r.spot('open_case', X2 + 5, 1, Z2 + 7, 'north', f'1,{X2 + 8},2,{Z2 + 10}')
 r.put(X2 + 4, 1, Z2 + 13, h('small_door', facing='north', half_size='true')); r.spot('small_door', X2 + 4, 1, Z2 + 13, 'north'); r.spot('into', X2 + 4, 1, Z2 + 1, 'south', '0')
 hung_low_ = lambda x, y, z, top: (r.fill(x, y + 1, z, x, top, z, 'minecraft:chain[axis=y]'), r.put(x, y, z, h('chandelier', lit='true')))
 for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1)):
-    r.put(X2 + 6 + dx, 6, Z2 + 6 + dz, 'minecraft:gold_block' if False else 'minecraft:ochre_froglight[axis=y]')
+    r.put(X2 + 6 + dx, 6, Z2 + 6 + dz, BRASS_ if False else 'minecraft:ochre_froglight[axis=y]')
 r.fill(X2 + 6, 7, Z2 + 6, X2 + 7, 7, Z2 + 7, H + 'gilt')
 r.dresser(X2 + 13, Z2 + 1, 'west'); r.nightstand(X2, Z2 + 1, 'east')
 # four times as large: here the door is as high as a door
 X3, Z3 = 1, 28
 n, hh = cell_room(r, 4, X3, Z3)
 big_bed(r, X3 + 19, Z3 + 16, 4); big_stand(r, X3 + 24, Z3 + 10, 4); r.rug(X3 + 8, Z3 + 8, X3 + 18, Z3 + 23)
-r.fill(X3, 1, Z3 + 8, X3 + 4, 2, Z3 + 12, 'minecraft:{cloth}_wool'); r.fill(X3, 3, Z3 + 8, X3, 6, Z3 + 12, 'minecraft:{cloth}_wool'); r.fill(X3, 3, Z3 + 7, X3 + 4, 4, Z3 + 7, 'minecraft:{cloth}_wool'); r.fill(X3, 1, Z3 + 7, X3 + 4, 2, Z3 + 7, 'minecraft:{cloth}_wool'); r.fill(X3, 1, Z3 + 13, X3 + 4, 4, Z3 + 13, 'minecraft:{cloth}_wool')
+r.fill(X3, 1, Z3 + 8, X3 + 4, 2, Z3 + 12, SOFT_); r.fill(X3, 3, Z3 + 8, X3, 6, Z3 + 12, SOFT_); r.fill(X3, 3, Z3 + 7, X3 + 4, 4, Z3 + 7, SOFT_); r.fill(X3, 1, Z3 + 7, X3 + 4, 2, Z3 + 7, SOFT_); r.fill(X3, 1, Z3 + 13, X3 + 4, 4, Z3 + 13, SOFT_)
 for x, z in ((X3, Z3 + 20), (X3 + 4, Z3 + 20), (X3, Z3 + 24), (X3 + 4, Z3 + 24)):                               # the table, and on it a cup
     r.fill(x, 1, z, x, 4, z, 'minecraft:stripped_mangrove_log[axis=y]')
 r.fill(X3, 5, Z3 + 20, X3 + 4, 5, Z3 + 24, WOODS_K); r.fill(X3 + 1, 6, Z3 + 21, X3 + 3, 7, Z3 + 23, 'minecraft:quartz_block'); r.put(X3 + 2, 7, Z3 + 22, 'minecraft:brown_terracotta'); r.put(X3 + 4, 7, Z3 + 22, 'minecraft:quartz_stairs[facing=west]')
 big_case(r, X3 + 11, Z3 + 14, 7, 5, 4)
-r.fill(X3 + 12, 1, Z3 + 15, X3 + 16, 1, Z3 + 17, 'minecraft:white_wool'); r.fill(X3 + 12, 1, Z3 + 16, X3 + 16, 1, Z3 + 16, 'minecraft:{cloth}_wool')
+r.fill(X3 + 12, 1, Z3 + 15, X3 + 16, 1, Z3 + 17, 'minecraft:white_wool'); r.fill(X3 + 12, 1, Z3 + 16, X3 + 16, 1, Z3 + 16, SOFT_)
 r.spot('into', X3 + 8, 1, Z3 + 2, 'south', '1'); r.way_out(X3 + 8)
 for dx in range(4):                                                              # the lamp under the ceiling
     for dz in range(4):
@@ -487,7 +488,7 @@ for x in range(7):                                                              
     for y in range(6):
         r.put(X3 + 27, 7 + y, Z3 + 1 + x, h('gilt', axis='y' if x in (0, 6) else 'z')) if x in (0, 6) or y in (0, 5) else r.put(X3 + 27, 7 + y, Z3 + 1 + x, 'minecraft:' + ('yellow' if (x + y) % 3 == 0 else 'orange' if y < 3 else 'light_blue') + '_terracotta')
 r.fill(X3 + 20, 1, Z3 + 4, X3 + 22, 1, Z3 + 5, 'minecraft:red_wool'); r.fill(X3 + 20, 1, Z3 + 6, X3 + 20, 1, Z3 + 8, 'minecraft:red_wool'); r.put(X3 + 20, 2, Z3 + 8, 'minecraft:white_wool')              # a sock
-r.fill(X3 + 2, 1, Z3 + 2, X3 + 4, 1, Z3 + 2, 'minecraft:gold_block'); r.put(X3 + 2, 1, Z3 + 3, 'minecraft:gold_block'); r.put(X3 + 4, 1, Z3 + 3, 'minecraft:gold_block'); r.fill(X3 + 2, 1, Z3 + 4, X3 + 4, 1, Z3 + 4, 'minecraft:gold_block'); r.fill(X3 + 5, 1, Z3 + 3, X3 + 10, 1, Z3 + 3, 'minecraft:gold_block') if False else None
+r.fill(X3 + 2, 1, Z3 + 2, X3 + 4, 1, Z3 + 2, BRASS_); r.put(X3 + 2, 1, Z3 + 3, BRASS_); r.put(X3 + 4, 1, Z3 + 3, BRASS_); r.fill(X3 + 2, 1, Z3 + 4, X3 + 4, 1, Z3 + 4, BRASS_); r.fill(X3 + 5, 1, Z3 + 3, X3 + 10, 1, Z3 + 3, BRASS_) if False else None
 r.nightstand(X3 + 27, Z3 + 26, 'west', lamp=False); r.dresser(X3, Z3 + 27, 'north', h('table_lamp', facing='north', color='{shade}', lit='true')); r.runner([(X3 + 8, Z3 + z) for z in range(24, 28)])
 r.sconce(X3 + 7, Z3 + 27, 'north', y=3); r.sconce(X3 + 9, Z3 + 27, 'north', y=3)
 
@@ -602,9 +603,11 @@ furnish(0, False); furnish(12, True)
 for x in (4, 5, 6):
     r.put(x, 1, 8, h('boards', facing='north', half='lower')); r.put(x, 2, 8, h('boards', facing='north', half='upper')); r.put(x, 3, 8, h('boards', facing='north', half='lower')) if False else r.put(x, 3, 8, PAPER)
 r.fill(4, 1, 15, 7, 4, 15, None); r.put(7, 1, 15, h('rubble', facing='north')); r.put(4, 1, 16, h('rubble', facing='east')); r.put(7, 1, 14, h('rubble', facing='south')); r.put(6, 1, 17, h('rubble', facing='west')); r.put(3, 1, 14, 'minecraft:cobweb') if False else None
-for x, y, z in ((4, 1, 22), (5, 1, 22), (6, 1, 22), (4, 2, 22), (5, 2, 22), (6, 2, 22), (5, 1, 21), (4, 1, 23), (5, 1, 23), (6, 1, 23), (4, 2, 23), (5, 2, 23), (6, 2, 23), (4, 3, 23), (5, 3, 23), (6, 3, 23)):
-    r.put(x, y, z, 'minecraft:calcite' if _h(x, y, z, 821) > 0.45 else 'minecraft:mangrove_planks' if _h(x, y, z, 823) > 0.6 else H + 'plaster')
-for x, z, f in ((3, 21, 'north'), (7, 21, 'west'), (4, 20, 'east'), (6, 20, 'south'), (7, 22, 'north'), (3, 22, 'south')):
+for x, y, z in ((3, 1, 22), (4, 1, 22), (5, 1, 22), (6, 1, 22), (7, 1, 22), (4, 2, 22), (5, 2, 22), (6, 2, 22), (5, 1, 21), (6, 1, 21), (4, 1, 23), (5, 1, 23), (6, 1, 23), (4, 2, 23), (5, 2, 23), (6, 2, 23), (4, 3, 23), (5, 3, 23), (6, 3, 23)):
+    r.put(x, y, z, h('rubble', facing=('north', 'east', 'south', 'west')[int(_h(x, y, z, 821) * 3.99)], heap='true'))
+for x, y, z, f in ((5, 3, 22, 'west'), (6, 2, 21, 'south'), (3, 2, 22, 'east')):
+    r.put(x, y, z, h('rubble', facing=f))
+for x, z, f in ((3, 21, 'north'), (7, 21, 'west'), (4, 20, 'east'), (6, 20, 'south'), (8, 22, 'north'), (2, 22, 'south'), (4, 21, 'west')):
     r.put(x, 1, z, h('rubble', facing=f))
 r.put(4, 6, 21, 'minecraft:black_concrete'); r.put(5, 6, 21, 'minecraft:black_concrete'); r.put(5, 6, 22, 'minecraft:black_concrete'); r.put(6, 6, 22, 'minecraft:black_concrete'); r.put(5, 5, 19, None)
 for x, y, z, f in ((2, 5, 2, 0), (8, 5, 9, 0), (2, 5, 17, 0), (8, 5, 28, 0), (3, 5, 24, 0)):
@@ -618,13 +621,26 @@ for x in (16, 17, 18):
 case_heap(r, 15, 14, 'large', 'medium', 'small', front='north'); case_heap(r, 19, 14, 'large', 'medium', front='north'); case_heap(r, 15, 16, 'large', 'large', front='south'); r.picture(17, 29, 'north', 10); r.table(17, 28, h('plant', facing='south', half='lower') if False else h('table_lamp', facing='north', color='{shade}', lit='true'))
 r.fill(4, 1, 9, 6, 1, 9, None); r.runner([(x, 9) for x in (4, 5, 6)]); r.trims(x1=9, corn=True); r.trims(x0=13, x1=21, corn=True)
 
+_CLOCKWISE = {'north': ('east', (1, 0)), 'east': ('south', (0, 1)), 'south': ('west', (-1, 0)), 'west': ('north', (0, -1))}
+def wires(r, cells_, cords=(), lamps_=()):
+    """Bell wire along the walls, joined as Late.Wire joins it: cells_ of (x, y, z, the side its front looks to), what cords hang on it and what lamps."""
+    at = {(x, y, z): f for x, y, z, f in cells_}
+    back_ = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+    for (x, y, z), f in at.items():
+        def side(to, dx, dz):
+            if at.get((x + dx, y, z + dz)) in (f, back_[to]):
+                return 'edge'
+            fx, fz = _CLOCKWISE[{'north': 'west', 'west': 'south', 'south': 'east', 'east': 'north'}[f]][1]
+            return 'further' if at.get((x + fx, y, z + fz)) == back_[to] else 'none'
+        to, (dx, dz) = _CLOCKWISE[f]
+        r.put(x, y, z, h('wire', facing=f, up=str(at.get((x, y + 1, z)) == f).lower(), left=side(to, dx, dz), right=side(back_[to], -dx, -dz),
+                         down='edge' if at.get((x, y - 1, z)) == f or (x, y - 1, z) in cords else 'further' if (x, y - 1, z) in lamps_ else 'none'))
 # ---- a door with two bells, and a cord for each at either end of the hall: they have to be pulled at once
 r = near('cords', 25, 7, 15, 12, 12, kind='cords', mood='uneasy', part='odd', numbers=(81, 99), behind='hotel.behind.lift', weight=14, air='yesterday')
 for x, f, hx in ((1, 'east', 10), (23, 'west', 14)):
     r.put(x, 2, 7, h('cord', facing=f)); r.spot('cord', x, 2, 7, f); r.put(hx, 3, 13, h('door_lamp', facing='north', lit='false')); r.spot('bell', hx, 3, 13, 'north')
-    for z in range(7, 14):                                                       # a wire goes from each of them to its bell, under the ceiling
-        r.put(x, 5, z, 'minecraft:chain[axis=z]')
-    r.fill(min(x, hx), 5, 13, max(x, hx), 5, 13, 'minecraft:chain[axis=x]'); r.fill(x, 3, 7, x, 4, 7, 'minecraft:chain[axis=y]'); r.fill(hx, 4, 13, hx, 4, 13, 'minecraft:chain[axis=y]')
+    # a wire goes from each of them to its bell, under the ceiling
+    wires(r, [(x, y, 7, f) for y in (3, 4)] + [(x, 5, z, f) for z in range(7, 14)] + [(k, 5, 13, 'north') for k in range(min(x + 1, hx), max(x - 1, hx) + 1)] + [(hx, 4, 13, 'north')], [(x, 2, 7)], [(hx, 3, 13)])
 r.runner(cells((12, 1, 12, 13), (2, 7, 22, 7))); r.rug(3, 6, 5, 8); r.rug(19, 6, 21, 8)
 r.chair(1, 5, 'east'); r.chair(23, 9, 'west'); r.dresser(1, 10, 'east'); r.nightstand(23, 4, 'west'); r.bench(6, 1, 9, 1, 'south'); r.bench(15, 1, 18, 1, 'south'); r.tall('grand_clock', 7, 13, 'north'); r.wardrobe(17, 13, 'north'); r.plant(1, 1); r.plant(23, 1); r.plant(20, 13); r.plant(4, 13)
 lamps(r, (5, 4), (12, 4), (19, 4), (5, 10), (19, 10), (12, 10)); r.sconce(4, 1, 'south', y=4); r.sconce(20, 1, 'south', y=4); r.picture(8, 1, 'south', 8, y=4); r.picture(16, 1, 'south', 2, y=4); r.picture(1, 9, 'east', 4); r.picture(23, 6, 'west', 11); r.trims(corn=False)
@@ -1019,12 +1035,14 @@ r.put(26, FA + 1, 32, h('table')); r.put(26, FA + 2, 32, h('bell')); r.put(20, F
 # the way on, at six
 r.fill(25, FA, 74, 31, FA + 6, 77, h('velvet')); r.fill(26, FA, 73, 30, FA + 5, 73, h('velvet')) if False else None
 r.fill(28, FA + 1, 73, 28, FA + 2, 73, None); velvet(r, 28, 74, FA + 1); r.spot('exit_door', 28, FA + 1, 73); r.spot('curtain_out', 28, FA + 1, 75); r.fill(28, FA + 1, 77, 28, FA + 2, 77, None); r.spot('out', 28, FA + 1, 77); r.runner([(28, 77)], y=FA + 1, colour='red')
-for x in (27, 29):
-    r.fill(x, FA + 1, 73, x, FA + 3, 73, H + 'marble_column[axis=y]')
-r.put(28, FA + 3, 73, gilt('x')); r.put(28, FA + 4, 73, PAPER)
-for x in (27, 29):
-    if r.free(x, FA + 3, 72):
-        r.put(x, FA + 3, 72, h('sconce', facing='north', lit='true'))
+# (the wall of a round hall goes in steps: the door stands in a portal of its own, a step out from the wall and as wide on either side)
+r.fill(27, FA + 1, 73, 27, FA + 3, 73, PAPER); r.fill(29, FA + 1, 73, 29, FA + 3, 73, PAPER); r.fill(28, FA + 3, 73, 28, FA + 4, 73, PAPER)
+r.fill(26, FA + 1, 72, 30, FA + 6, 72, PAPER); r.fill(26, FA + 1, 72, 30, FA + 1, 72, h('marble_dark')); r.fill(28, FA + 1, 72, 28, FA + 2, 72, None); r.put(28, FA + 3, 72, gilt('x'))
+for x in (26, 30):
+    r.fill(x, FA + 1, 71, x, FA + 4, 71, H + 'marble_column[axis=y]'); r.put(x, FA + 5, 71, gilt())
+r.fill(27, FA + 5, 71, 29, FA + 5, 71, gilt('x')); r.fill(26, FA + 6, 71, 30, FA + 6, 71, gilt('x'))
+r.put(27, FA + 3, 71, h('sconce', facing='north', lit='true')); r.put(29, FA + 3, 71, h('sconce', facing='north', lit='true')); r.put(28, FA + 4, 71, h('clock', facing='north'))
+r.runner([(28, z) for z in (70, 71, 72)], y=FA + 1, colour='red')
 # whoever has ever overslept here is dancing on the gallery
 r.spot('dance', CX, FA + 9, CZ, 'south', '19.9,19.9,9')
 

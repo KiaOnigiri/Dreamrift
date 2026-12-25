@@ -327,12 +327,8 @@ public final class OwnRoom extends RoomKind {
 
     /** Everything that can be laid a hand on from where one can walk to. */
     private Set<BlockPos> about(BlockPos from) {
-        Set<BlockPos> walked = new LinkedHashSet<>(), seen = new LinkedHashSet<>();
-        Deque<BlockPos> open = new ArrayDeque<>();
-        open.add(from);
-        walked.add(from);
-        while (!open.isEmpty() && walked.size() < 260) {
-            BlockPos p = open.poll();
+        Set<BlockPos> seen = new LinkedHashSet<>();
+        for (BlockPos p : this.walk(from)) {
             for (int y = 0; y < 3; y++) {
                 for (Direction d : Direction.values()) {
                     BlockPos q = p.up(y).offset(d);
@@ -341,6 +337,18 @@ public final class OwnRoom extends RoomKind {
                     }
                 }
             }
+        }
+        return seen;
+    }
+
+    /** Wherever one can walk to from there, the nearest first; through no wall and no door. */
+    private Set<BlockPos> walk(BlockPos from) {
+        Set<BlockPos> walked = new LinkedHashSet<>();
+        Deque<BlockPos> open = new ArrayDeque<>();
+        open.add(from);
+        walked.add(from);
+        while (!open.isEmpty() && walked.size() < 260) {
+            BlockPos p = open.poll();
             for (Direction d : Direction.Type.HORIZONTAL) {
                 for (int y = -1; y <= 1; y++) {
                     BlockPos q = p.offset(d).up(y);
@@ -352,7 +360,7 @@ public final class OwnRoom extends RoomKind {
                 }
             }
         }
-        return seen;
+        return walked;
     }
 
     // ------------------------------------------------------------------------------------------------ at home
@@ -411,16 +419,16 @@ public final class OwnRoom extends RoomKind {
         }
     }
 
-    /** The way out stands in the middle of the room, by itself, as doors do in dreams. */
+    /** The way out stands in the middle of the room, by itself, as doors do in dreams: a step or two from the bed, and never on the other side of a wall. */
     private void hang() {
         BlockPos at = this.stand;
         double best = 1.0E9;
-        for (BlockPos p : BlockPos.iterate(this.stand.add(-4, -1, -4), this.stand.add(4, 1, 4))) {
+        for (BlockPos p : this.walk(this.stand)) {
             double d = Math.abs(Math.sqrt(p.getSquaredDistance(this.stand)) - 2.4);
             boolean somebody = this.room.here().stream().anyMatch(l -> l.player().squaredDistanceTo(Vec3d.ofBottomCenter(p)) < 1.6);
-            if (this.within(p) && this.free(p) && !somebody && d < best && this.room.world().getBlockState(p).isAir() && this.room.world().getBlockState(p.up()).isAir()) {
+            if (!somebody && d < best && this.room.world().getBlockState(p).isAir() && this.room.world().getBlockState(p.up()).isAir()) {
                 best = d;
-                at = p.toImmutable();
+                at = p;
             }
         }
         this.way = this.room.door(at, Direction.fromRotation(face(this.stand, Vec3d.ofBottomCenter(at))), RoomDoor.Role.SIDE, this.room.exit.number);

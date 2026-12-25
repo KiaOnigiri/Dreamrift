@@ -3,7 +3,7 @@ for n, en, ru in [
         ('leather_tan', 'Tan Suitcase Leather', 'Рыжая чемоданная кожа'), ('leather_oxblood', 'Oxblood Suitcase Leather', 'Бордовая чемоданная кожа'), ('leather_green', 'Green Suitcase Leather', 'Зелёная чемоданная кожа'),
         ('leather_navy', 'Navy Suitcase Leather', 'Синяя чемоданная кожа'), ('leather_black', 'Black Suitcase Leather', 'Чёрная чемоданная кожа'), ('lining', 'Suitcase Lining', 'Чемоданная подкладка'),
         ('luggage', 'Stack of Suitcases', 'Стопка чемоданов'), ('coats', 'Hanging Coats', 'Пальто на вешалках'), ('latch', 'Suitcase Lock', 'Чемоданный замок'), ('shelf', 'Luggage Shelf', 'Багажная полка'),
-        ('cord', 'Bell Cord', 'Шнур звонка'), ('boards', 'Nailed Boards', 'Прибитые доски'), ('rubble', 'Fallen Plaster', 'Обвалившаяся штукатурка'), ('grand_clock', 'Grandfather Clock', 'Напольные часы'),
+        ('cord', 'Bell Cord', 'Шнур звонка'), ('wire', 'Bell Wire', 'Проволока звонка'), ('quilted', 'Quilted Cloth', 'Стёганая ткань'), ('brass', 'Brass', 'Латунь'), ('boards', 'Nailed Boards', 'Прибитые доски'), ('rubble', 'Fallen Plaster', 'Обвалившаяся штукатурка'), ('grand_clock', 'Grandfather Clock', 'Напольные часы'),
         ('marble', 'Marble', 'Мрамор'), ('marble_dark', 'Dark Marble', 'Тёмный мрамор'), ('marble_column', 'Marble Column', 'Мраморная колонна'), ('balustrade', 'Balustrade', 'Балюстрада'), ('crystal', 'Crystal Drops', 'Хрустальные подвески'),
         ('small_door', 'Small Door', 'Маленькая дверь'), ('note', 'Note from the Porter', 'Записка от портье'), ('hour', 'Hour of the Floor', 'Деление пола-циферблата'), ('great_clock', 'Great Clock', 'Большие часы')]:
     tb('hotel_' + n, en, ru)

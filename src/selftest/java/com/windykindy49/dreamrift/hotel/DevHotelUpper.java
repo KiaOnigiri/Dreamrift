@@ -117,17 +117,17 @@ final class DevHotelUpper {
             ghost();
             MatronEntity m = ((Night.LightsOut)room.kind).matron();
             Vec3d f = Vec3d.fromPolar(0.0F, m.getYaw());
-            look(room.world(), m.getPos().add(f.multiply(4.0)).add(1.2, 1.7, 0.0), m.getPos().add(0.0, 1.6, 0.0));
+            look(room.world(), m.getPos().add(f.multiply(2.5)).add(f.z * 0.6, 1.8, -f.x * 0.6), m.getPos().add(0.0, 1.7, 0.0));
         }, () -> true);
         when("yu_maze", 8, false, () -> {
             guest();
             put("lamp_maze", 61);
-            stand(Vec3d.ofBottomCenter(room.entrance()), 0.0F, 4.0F);
-        }, () -> room.age > 40);
-        when("yu_maze_above", 8, false, () -> {
-            ghost();
-            look(room.world(), in(room.plan.sx - 2.0, room.plan.sy - 1.4, 2.0), in(room.plan.sx / 2.0, 1.0, room.plan.sz / 2.0));
-        }, () -> true);
+            stand(in(22.5, 1.0, 18.5), room.flip ? -90.0F : 90.0F, 4.0F);
+        }, () -> room.age > 60);
+        when("yu_maze_on", 8, false, () -> {
+            stand(in(14.5, 1.0, 18.5), room.flip ? -90.0F : 90.0F, 4.0F);
+            n = room.age;
+        }, () -> room.age > n + 40);
 
         // ---- luggage
         when("yu_cases", 8, false, () -> {
@@ -227,7 +227,10 @@ final class DevHotelUpper {
             put("cords", 81);
             stand(in(12.5, 1.0, 1.6), 0.0F, -4.0F);
         }, () -> room.age > 40);
-        when("yu_cords_cord", 8, false, () -> stand(in(3.6, 1.0, 6.4), room.flip ? -80.0F : 80.0F, -6.0F), () -> true);
+        when("yu_cords_cord", 8, false, () -> {
+            ghost();
+            look(room.world(), in(4.2, 2.6, 4.4), in(1.2, 3.6, 8.4));
+        }, () -> true);
         when("yu_echo_hall", 4, false, () -> {
             guest();
             put("echo_hall", 81);
@@ -235,7 +238,7 @@ final class DevHotelUpper {
         }, () -> room.age > 90);
         when("yu_echo_hall_above", 4, false, () -> {
             ghost();
-            look(room.world(), in(2.0, 6.6, 1.6), in(13.0, 0.5, 14.0));
+            look(room.world(), in(12.5, 6.7, 1.3), in(12.5, 0.5, 13.0));
         }, () -> true);
         when("yu_ghost", 2, false, () -> {
             guest();
@@ -254,7 +257,7 @@ final class DevHotelUpper {
             ghost();
             EchoEntity e = ((Yours.Selves)room.kind).odd();
             Vec3d f = Vec3d.fromPolar(0.0F, e.getYaw());
-            look(room.world(), e.getPos().add(f.multiply(2.2)).add(0.8, 1.7, 0.0), e.getPos().add(0.0, 0.9, 0.0));
+            look(room.world(), e.getPos().add(f.multiply(2.7)).add(f.z * 0.9, 1.9, -f.x * 0.9), e.getPos().add(0.0, 1.0, 0.0));
         }, () -> true);
         when("yu_odd", 8, false, () -> {
             ghost();
@@ -280,7 +283,7 @@ final class DevHotelUpper {
                 first.exit.fear = f.id;
                 first.exit.show();
                 Vec3d c = first.exit.middle();
-                look(room.world(), c.add(0.25, 0.45, -1.1), c.add(0.1, 0.4, 0.0));
+                look(room.world(), c.add(-0.15, 0.1, -1.35), c.add(-0.32, -0.12, 0.0));
             }, () -> true);
         }
         when("yu_shade", 3, false, () -> {
@@ -352,7 +355,12 @@ final class DevHotelUpper {
             }
             if (b.act() != act || b.since() < 2) {
                 near(far, aside, up, at);
+                n = 0;
                 return false;
+            }
+            // (once he is about it one can step back, and see all of him)
+            if (n++ == 0) {
+                near(Math.max(far, 7.4), aside * 2.0, up + 0.6, at + 0.3);
             }
             return b.since() >= from;
         });
@@ -374,14 +382,14 @@ final class DevHotelUpper {
             ghost();
             room = eye.lodger().stay.anchor(100);
             Room.Place g = room.spot("gate");
-            look(room.world(), Vec3d.of(room.at).add(17.0, g.pos().getY() - room.at.getY() + 1.7, 6.0), g.pos().toCenterPos().add(2.0, 1.0, 0.0));
+            look(room.world(), Vec3d.of(room.at).add(23.5, g.pos().getY() - room.at.getY() + 1.7, 5.0), g.pos().toCenterPos().add(2.0, 1.4, 0.0));
         });
         add("yh_arch", 20, () -> {
             Room.Place g = room.spot("gate");
             look(room.world(), g.pos().toCenterPos().add(1.5, 1.4, -5.0), mid().add(0.0, 4.0, 0.0));
         });
         add("yh_hall", 30, () -> look(room.world(), mid().add(0.0, 1.7, -19.0), mid().add(0.0, 5.0, 4.0)));
-        add("yh_hall_above", 20, () -> look(room.world(), mid().add(-13.0, 13.0, -13.0), mid().add(3.0, 0.0, 3.0)));
+        add("yh_hall_above", 20, () -> look(room.world(), mid().add(-9.0, 13.0, -9.0), mid().add(3.0, 0.0, 3.0)));
         add("yh_hall_floor", 20, () -> look(room.world(), mid().add(0.0, 17.0, -1.0), mid()));
         add("yh_hall_dome", 20, () -> look(room.world(), mid().add(2.0, 1.2, -6.0), mid().add(0.0, 16.0, 3.0)));
         add("yh_hall_gallery", 20, () -> look(room.world(), mid().add(17.5, 9.0, 0.0), mid().add(-8.0, 3.0, 3.0)));
@@ -394,8 +402,8 @@ final class DevHotelUpper {
             stand(mid().add(0.6, 0.0, -5.0), 0.0F, 0.0F);
             f().asked(viewer);
             ghost();
-            near(5.2, 0.8, 1.7, 1.9);
-        }, () -> f().boss().act() == ManagerEntity.BOWS && f().boss().since() > 30);
+            near(7.6, 1.4, 2.0, 2.2);
+        }, () -> f().boss().act() == ManagerEntity.BOWS && f().boss().since() > 34);
         act("stands", ManagerEntity.STANDS, 6, 4.6, 0.5, 1.7, 2.1);
         act("steps", ManagerEntity.STEPS, 3, 8.0, 1.0, 1.7, 2.0);
         act("raises", ManagerEntity.SWEEPS, 12, 4.4, 0.4, 1.7, 2.2);
@@ -409,7 +417,7 @@ final class DevHotelUpper {
         when("yh_back_echo", 14, true, () -> near(6.5, 1.5, 1.7, 1.8), () -> true);
         when("yh_open", 14, true, () -> {
             f().felled();
-            near(3.6, 0.5, 1.7, 1.7);
+            near(6.4, 1.0, 2.0, 1.9);
         }, () -> true);
         when("yh_open_near", 10, true, () -> {
             Vec3d d = Vec3d.fromPolar(0.0F, f().boss().getYaw()), c = f().boss().getPos().add(d.multiply(2.3)).add(d.z * 0.5, 1.7, -d.x * 0.5);
@@ -430,7 +438,7 @@ final class DevHotelUpper {
                 Entity e = f().staffed();
                 if (n == 1 && e != null) {
                     Vec3d m = mid();
-                    look(room.world(), m.add(4.0, 3.4, -11.0), e.getPos().lerp(f().boss().getPos(), 0.4).add(0.0, 1.2, 0.0));
+                    look(room.world(), m.add(3.0, 7.4, -14.0), e.getPos().lerp(f().boss().getPos(), 0.55).add(0.0, 0.6, 0.0));
                     return true;
                 }
                 return !f().on();
@@ -503,7 +511,7 @@ final class DevHotelUpper {
         add("zu_cart_rides", 6, () -> {
             ServerWorld w = DevHotelShots.daylight();
             LuggageCartEntity a = LuggageCartEntity.still(w, new Vec3d(-1.0, Y, 1.0), -90.0F);
-            for (EntityType<? extends MobEntity> t : List.of(EntityType.ZOMBIE, EntityType.PIG)) {
+            for (EntityType<? extends MobEntity> t : List.of(EntityType.VILLAGER, EntityType.PIG)) {
                 MobEntity m = t.create(w);
                 m.setAiDisabled(true);
                 m.refreshPositionAndAngles(-1.0, Y, 1.0, 0.0F, 0.0F);
@@ -513,8 +521,9 @@ final class DevHotelUpper {
             look(w, new Vec3d(0.4, Y + 1.9, -3.2), new Vec3d(-0.8, Y + 0.9, 1.0));
         });
         seen("zu_livery", 30, () -> {
-            guest();
             ServerWorld w = DevHotelShots.daylight();
+            guest();
+            w.setTimeOfDay(5000L);
             viewer.equipStack(EquipmentSlot.HEAD, new ItemStack(HotelItems.LIVERY_CAP));
             viewer.equipStack(EquipmentSlot.CHEST, new ItemStack(HotelItems.LIVERY_COAT));
             viewer.equipStack(EquipmentSlot.LEGS, new ItemStack(HotelItems.LIVERY_TROUSERS));

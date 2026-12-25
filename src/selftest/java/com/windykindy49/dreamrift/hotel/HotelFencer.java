@@ -98,6 +98,10 @@ final class HotelFencer {
         } else if (act == ManagerEntity.SWEEPS && t >= LATE && t < 18 && this.heeds) {
             goal = m.add(dir.multiply(6.0));
             pace = HotelBot.RUN;
+        } else if (act == ManagerEntity.WINDS && t > LATE && this.heeds) {
+            // round to where his door is
+            goal = m.add(face.multiply(2.6));
+            pace = HotelBot.RUN;
         } else if (act == ManagerEntity.BILLS && this.heeds || !this.w().getEntitiesByClass(BillEntity.class, new Box(at, at).expand(4.0), e -> true).isEmpty()) {
             goal = at.add(across.multiply(this.side * 3.0));
             pace = HotelBot.RUN;

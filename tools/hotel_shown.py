@@ -162,6 +162,8 @@ as_block('lining'); as_block('marble', 'marble_a'); as_block('marble_dark', 'mar
 as_block('luggage', 'luggage_0', PIECES['luggage_0'].els)
 shows('coats', [('coats_lower_a', (0, -8, 0), None), ('coats_upper_a', (0, 8, 0), None)])
 as_block('latch', 'latch', PIECES['latch'].els, wall=True); as_block('shelf', 'shelf', PIECES['shelf'].els); as_block('cord', 'cord_up', PIECES['cord_up'].els, wall=True); as_block('rubble', 'rubble_a', PIECES['rubble_a'].els)
+dyed('quilted', lambda n, d: as_block(n, f'quilted_{d}')); as_block('brass')
+shows('wire', [('wire_west', (0, 0, 0), None), ('wire_hold', (0, 0, 0), None), ('wire_crank', (0, 0, 0), None), ('wire_down', (0, 0, 0), None)], wall=True)
 shows('boards', [('boards_lower', (0, -8, 0), None), ('boards_upper', (0, 8, 0), None)], wall=True)
 shows('grand_clock', [('grand_clock_lower', (0, -8, 0), None), ('grand_clock_upper', (0, 8, 0), None), ('pendulum', (0, 0, 0), None)])
 _bel, _btx = whole([('balustrade_side', (0, 0, 0), None)])

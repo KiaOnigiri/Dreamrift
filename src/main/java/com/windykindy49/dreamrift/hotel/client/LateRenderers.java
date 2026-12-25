@@ -230,6 +230,12 @@ public final class LateRenderers {
                 return false;
             }
 
+            /** (of whoever only looks on by now nothing but the head is drawn; what they were ten seconds ago had a body) */
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
             void parts(PlayerEntity of) {
                 this.dataTracker.set(PLAYER_MODEL_PARTS, of.getDataTracker().get(PLAYER_MODEL_PARTS));
             }
@@ -286,7 +292,8 @@ public final class LateRenderers {
             float[] c = MANNER[MathHelper.clamp(e.style(), 0, 3)];
             float there = MathHelper.lerp(delta, e.shownBefore, e.shown);
             // an echo is never quite even: it thins and thickens as breath does on a pane
-            float a = c[3] * there * (e.style() == EchoEntity.ECHO || e.style() == EchoEntity.PAST ? 0.88F + 0.12F * MathHelper.sin((e.age + delta) * 0.23F) : 1.0F);
+            float a = c[3] * there * (e.style() == EchoEntity.ECHO || e.style() == EchoEntity.PAST ? 0.88F + 0.12F * MathHelper.sin((e.age + delta) * 0.23F) : 1.0F)
+                * (e.style() == EchoEntity.SELF ? 1.0F : this.apart(e, delta));
             if (a <= 0.01F) {
                 return;
             }
@@ -306,6 +313,13 @@ public final class LateRenderers {
                 eyes(p, l, delta, m, consumers, there);
             }
             m.pop();
+        }
+
+        /** Put back in time one stands in the very place where one's echo sets out: whose eyes are inside its head does not see it from within. 0 there, 1 a step away. */
+        private float apart(EchoEntity e, float delta) {
+            net.minecraft.util.math.Vec3d eye = this.dispatcher.camera.getPos(), at = e.getLerpedPos(delta);
+            double up = eye.y - at.y;
+            return up < -0.4 || up > 2.4 ? 1.0F : MathHelper.clamp((float)(Math.hypot(eye.x - at.x, eye.z - at.z) - 0.55) / 0.65F, 0.0F, 1.0F);
         }
 
         /** A shade has nothing but two eyes. */
@@ -348,6 +362,13 @@ public final class LateRenderers {
         @Override
         public Identifier getTexture(ManagerEntity e) {
             return SKIN;
+        }
+
+        /** There is a small lamp in his case, as there is in every good clock; in the dark it is all there is of him. */
+        @Override
+        protected int getBlockLight(ManagerEntity e, net.minecraft.util.math.BlockPos pos) {
+            int light = super.getBlockLight(e, pos);
+            return Math.max(light, light > 3 ? 12 : 7);
         }
 
         /** In a clock's house nobody writes a name over a clock. */

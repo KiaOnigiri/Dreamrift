@@ -33,7 +33,22 @@ hstate('small_door', facings([('half_size=false', 'small_door_mouse'), ('half_si
 # ================================================================================================ yesterday, and everywhere
 hstate('cord', facings([('pulled=false', 'cord_up'), ('pulled=true', 'cord_down')]))
 hstate('boards', facings([('half=lower', 'boards_lower'), ('half=upper', 'boards_upper')]))
-hstate('rubble', {'variants': {f'facing={d}': [variant(f'rubble_{k}', y) for k in 'abc'] for d, y in HROT.items()}})
+hstate('rubble', {'variants': {f'facing={d},heap={h}': [variant(f'rubble_{"heap_" if h == "true" else ""}{k}', y) for k in 'abc'] for d, y in HROT.items() for h in ('false', 'true')}})
+_wire = []
+for d, y in HROT.items():
+    _wire.append({'when': {'facing': d}, 'apply': variant('wire_hold', y)})
+    # (to whoever looks at the wall its left is where the front, turned clockwise, looks to: for a front to the north, the east)
+    for _k, _v, _p in (('up', 'true', 'up'), ('down', 'edge', 'down'), ('down', 'further', 'lamp'), ('left', 'edge', 'east'), ('left', 'further', 'round_east'), ('right', 'edge', 'west'), ('right', 'further', 'round_west')):
+        _wire.append({'when': {'facing': d, _k: _v}, 'apply': variant(f'wire_{_p}', y)})
+    _wire.append({'when': {'AND': [{'facing': d}, {'OR': [{'up': 'true'}, {'down': 'edge|further'}]}, {'OR': [{'left': 'edge|further'}, {'right': 'edge|further'}]}]}, 'apply': variant('wire_crank', y)})
+hstate('wire', {'multipart': _wire})
+# cloth sewn down in lozenges, and plain brass
+for c in HD:
+    cube(f'quilted_{c}')
+hstate('quilted', facings([(f'color={c}', f'quilted_{c}') for c in HD]))
+hmodel('brass', {'parent': 'minecraft:block/cube_column', 'textures': {'side': _T('brass'), 'end': _T('brass_end')}})
+hmodel('brass_flat', {'parent': 'minecraft:block/cube_column_horizontal', 'textures': {'side': _T('brass'), 'end': _T('brass_end')}})
+hstate('brass', {'variants': {'axis=y': variant('brass'), 'axis=z': {'model': _T('brass_flat'), 'x': 90}, 'axis=x': {'model': _T('brass_flat'), 'x': 90, 'y': 90}}})
 hstate('note', facings([(f'words={n}', 'note') for n in range(12)]))
 hstate('grand_clock', facings([('half=lower', 'grand_clock_lower'), ('half=upper', 'grand_clock_upper')]))
 

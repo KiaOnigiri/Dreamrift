@@ -53,12 +53,14 @@ public final class DevHotelTour {
             p.stopRiding();
             p.setHealth(p.getMaxHealth());
         }
-        Room r = HotelTests.put(HotelBot.of(one), plan);
+        int from = HotelTests.floor(plan);
+        Room r = HotelTests.put(HotelBot.of(one), plan, from, c -> {
+        });
         if (one != two && together(one, two)) {
             Lodger l = Stay.lodger(two);
             l.room = null;
             l.crossing = null;
-            l.number = 1;
+            l.number = from;
             l.tremble = 0.0F;
             l.put = 0;
             Folds.to(two, Vec3d.ofBottomCenter(r.entrance()), 0.0F);

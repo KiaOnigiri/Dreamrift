@@ -1,6 +1,6 @@
 {
   "variants": {
-    "facing=north": [
+    "facing=north,heap=false": [
       {
         "model": "dreamrift:block/hotel_rubble_a"
       },
@@ -11,7 +11,18 @@
         "model": "dreamrift:block/hotel_rubble_c"
       }
     ],
-    "facing=east": [
+    "facing=north,heap=true": [
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_c"
+      }
+    ],
+    "facing=east,heap=false": [
       {
         "model": "dreamrift:block/hotel_rubble_a",
         "y": 90
@@ -25,7 +36,21 @@
         "y": 90
       }
     ],
-    "facing=south": [
+    "facing=east,heap=true": [
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_c",
+        "y": 90
+      }
+    ],
+    "facing=south,heap=false": [
       {
         "model": "dreamrift:block/hotel_rubble_a",
         "y": 180
@@ -39,7 +64,21 @@
         "y": 180
       }
     ],
-    "facing=west": [
+    "facing=south,heap=true": [
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_c",
+        "y": 180
+      }
+    ],
+    "facing=west,heap=false": [
       {
         "model": "dreamrift:block/hotel_rubble_a",
         "y": 270
@@ -50,6 +89,20 @@
       },
       {
         "model": "dreamrift:block/hotel_rubble_c",
+        "y": 270
+      }
+    ],
+    "facing=west,heap=true": [
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_heap_c",
         "y": 270
       }
     ]
