@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.advancement.Advancement;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -141,12 +143,19 @@ final class Questions {
             if (!had.contains("tamed")) {
                 for (NbtCompound e : d.diary) {
                     if (e.getString("type").equals(com.windykindy49.dreamrift.core.DayDiary.TAMED) && !e.getString("data").isEmpty()) {
-                        life(d).putString("tamed", e.getString("data"));
+                        life(d).putString("tamed", first(p) ? e.getString("data") : "");
                         break;
                     }
                 }
             }
         }
+    }
+
+    /** Whether nobody was tamed before the one who has just been: the game itself writes down when that was done for the first time. Where there was somebody of whom nothing is known here, it is not asked. */
+    private static boolean first(ServerPlayerEntity p) {
+        Advancement a = p.getServer().getAdvancementLoader().get(new Identifier("husbandry/tame_an_animal"));
+        Date when = a == null ? null : p.getAdvancementTracker().getProgress(a).getEarliestProgressObtainDate();
+        return when == null || System.currentTimeMillis() - when.getTime() < 120000L;
     }
 
     /** What one died of, in one of a few plain words. */

@@ -372,7 +372,7 @@ Each **right** answer takes something of yours away from him, in this order: hel
 Each **wrong** one gives him something of yours till the dream is over: a heart, some of your speed, your luck.
 
 ~ ## Then
-~ With what I have left I fight you for the morning. Armour is armour. With my weapon I strike about two thirds as hard as you. The shield I hide behind. While I have your **voice** I cry out, and it throws you back: a shield stops it. While I have your **name** a quarter of every blow you give me falls on you. While I have your **face** there may be two of me.
+~ With what I have left I fight you for the morning. I am just as strong as you are, and a better sword will not end it sooner. Each piece of your armour I still wear is one blow more. With your weapon I strike harder than with a bare hand. The shield I hide behind. While I have your **voice** I cry out, and it throws you back: a shield stops it. While I have your **name** a part of every blow you give me falls on you. While I have your **face** there may be two of me.
 
 Whoever has answered all nine has nobody to fight.''',
    '''## Верно и неверно
@@ -381,7 +381,7 @@ Whoever has answered all nine has nobody to fight.''',
 Каждый **неверный** отдаёт ему что-то твоё до конца сна: сердце, часть скорости, удачу.
 
 ~ ## Потом
-~ С тем, что у меня осталось, я дерусь с тобой за утро. Броня есть броня. Оружием бью примерно в две трети твоей силы. За щитом прячусь. Пока у меня твой **голос**, я кричу, и тебя отбрасывает: щит от этого спасает. Пока у меня твоё **имя**, четверть каждого твоего удара достаётся тебе. Пока у меня твоё **лицо**, меня может стать двое.
+~ С тем, что у меня осталось, я дерусь с тобой за утро. Я силён ровно настолько, насколько силён ты, и хороший меч дела не ускорит. Каждая часть твоей брони на мне это ещё один удар. Твоим оружием я бью больнее, чем голой рукой. За щитом прячусь. Пока у меня твой **голос**, я кричу, и тебя отбрасывает: щит от этого спасает. Пока у меня твоё **имя**, часть каждого твоего удара достаётся тебе. Пока у меня твоё **лицо**, меня может стать двое.
 
 Кто ответил на все девять, тому драться не с кем.''')
 tx('''## The end of it

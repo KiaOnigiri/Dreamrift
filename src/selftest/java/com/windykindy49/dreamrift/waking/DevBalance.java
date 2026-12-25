@@ -68,6 +68,7 @@ final class DevBalance {
         Vec3d mid = Vec3d.ofBottomCenter(m().shot.dreamt(t.arena()));
         p.setPosition(mid.x - 4.5, mid.y, mid.z);
         p.setHealth(p.getMaxHealth());
+        p.timeUntilRegen = 0;
         p.getHungerManager().setFoodLevel(20);
         p.getHungerManager().setSaturationLevel(5.0F);
         p.setVelocity(Vec3d.ZERO);
@@ -81,6 +82,8 @@ final class DevBalance {
                 one.tick();
             }
             p.age++;
+            // (what guards one for a moment after every blow runs out in the tick of the world, not in one's own)
+            p.timeUntilRegen = Math.max(0, p.timeUntilRegen - 1);
             p.playerTick();
             if (p.velocityModified) {
                 kick = p.getVelocity().multiply(1.0, 0.0, 1.0);

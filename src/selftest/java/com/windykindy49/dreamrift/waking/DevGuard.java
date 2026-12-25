@@ -352,6 +352,32 @@ final class DevGuard {
             wake("broken off");
             check("whatever one wakes him from, nothing is lost and nothing doubled", () -> count(Items.RAW_COPPER) + count(Items.COPPER_INGOT) == was[0]);
         });
+        // he is gone with his hands full, as when the land he stood on was let go of: whoever comes in his place has it
+        after(130, () -> {
+            for (BlockPos at : new BlockPos[]{home.chest, home.o.add(LARGE), home.o.add(BARREL)}) {
+                Errand.inside(ow, at).clear();
+            }
+            Errand.inside(ow, home.chest).setStack(0, new ItemStack(Items.COBBLESTONE, 20));
+            Errand.inside(ow, home.o.add(LARGE)).setStack(3, new ItemStack(Items.COBBLESTONE, 64));
+            was[3] = 0;
+            ask(new ItemStack(Items.CHEST));
+        });
+        sleep();
+        for (int i = 0; i < 260; i++) {
+            after(1, () -> {
+                if (was[3] == 0 && he() != null && guard().errand != null && !guard().errand.bag.isEmpty()) {
+                    was[3] = guard().errand.bag.count(Items.COBBLESTONE);
+                    was[4] = he().getId();
+                    he().discard();
+                }
+            });
+        }
+        after(30, () -> {
+            note("gone with " + was[3] + " in his hands; in his place " + (he() == null ? null : guard().state()));
+            check("gone with his hands full, he is followed by one who has it", () -> was[3] > 0 && he() != null && he().getId() != was[4] && count(Items.COBBLESTONE) == 84);
+            wake("in his place");
+            check("and nothing is lost of it", () -> count(Items.COBBLESTONE) == 84);
+        });
         after(130, () -> {
             for (int i = 0; i < 2; i++) {
                 who[i] = bring(EntityType.COW, 20.5, 2.5 + i * 2);

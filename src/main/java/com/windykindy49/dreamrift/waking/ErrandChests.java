@@ -56,8 +56,11 @@ final class ErrandChests extends Errand.Work {
         return true;
     }
 
-    private boolean stray(BlockPos at, ItemStack stack) {
-        return !stack.isEmpty() && !at.equals(this.home.getOrDefault(stack.getItem(), at));
+    /** Whether this lies apart from the rest of its kind, and there is room for it where that is. */
+    private boolean stray(ServerWorld world, BlockPos at, ItemStack stack) {
+        BlockPos home = stack.isEmpty() ? null : this.home.get(stack.getItem());
+        Inventory there = home == null || home.equals(at) ? null : Errand.inside(world, home);
+        return there != null && Errand.room(there, stack);
     }
 
     /** Somewhere for each thing in his hands, as long as there is room there. */
@@ -94,7 +97,7 @@ final class ErrandChests extends Errand.Work {
             Inventory box = Errand.inside(world, at);
             boolean any = false;
             for (int i = 0; box != null && i < box.size(); i++) {
-                any |= this.stray(at, box.getStack(i)) && Errand.inside(world, this.home.get(box.getStack(i).getItem())) != null && Errand.room(Errand.inside(world, this.home.get(box.getStack(i).getItem())), box.getStack(i));
+                any |= this.stray(world, at, box.getStack(i));
             }
             if (!any) {
                 this.toGather.remove(0);
@@ -125,7 +128,7 @@ final class ErrandChests extends Errand.Work {
             room += this.e.bag.getStack(i).isEmpty() ? 1 : 0;
         }
         for (int i = 0; i < box.size() && room > 7; i++) {
-            if (this.stray(at, box.getStack(i))) {
+            if (this.stray(world, at, box.getStack(i))) {
                 this.e.pocket(self, world, box.removeStack(i));
                 room--;
             }

@@ -351,6 +351,9 @@ public final class Errand {
             case HERD -> new ErrandHerd(this);
             case ROD -> new ErrandRod(this);
         };
+        // whoever stood here before him tonight and is no more had something in his hands: he has it now
+        this.bag.readNbtList(WakingData.peek(d).getList("hands", NbtElement.COMPOUND_TYPE));
+        this.bag.addListener(bag -> this.remember());
     }
 
     /** What is asked of him tonight, if it lies under the pillow one sleeps on. */
@@ -437,9 +440,6 @@ public final class Errand {
         if (this.over || this.done || this.since++ < 50) {
             return false;
         }
-        if (this.since % 20 == 0) {
-            this.remember();
-        }
         if (this.pause > 0) {
             if (--this.pause == 0) {
                 this.shut(world);
@@ -511,7 +511,7 @@ public final class Errand {
         return true;
     }
 
-    /** What he has on him is written down with everything else of the dreamer's: if the game breaks off in the middle of a night, it is not lost with him. */
+    /** Whatever goes into his pockets or out of them is written down at once with everything else of the dreamer's: if the game breaks off in the middle of a night, it is not lost with him. */
     private void remember() {
         NbtCompound n = WakingData.of(this.d);
         if (this.bag.isEmpty()) {
@@ -800,7 +800,7 @@ public final class Errand {
             ItemStack stack = this.bag.getStack(i);
             for (BlockPos at : this.boxes(world, stack)) {
                 if (room(inside(world, at), stack)) {
-                    return this.into(at);
+                    return this.into(world, at);
                 }
             }
         }
@@ -824,11 +824,11 @@ public final class Errand {
         };
     }
 
-    private Step into(BlockPos at) {
+    private Step into(ServerWorld world, BlockPos at) {
         return new Step(2.4, 14) {
             @Override
             Vec3d at() {
-                return Vec3d.ofCenter(at);
+                return inside(world, at) == null ? null : Vec3d.ofCenter(at);
             }
 
             @Override
@@ -838,7 +838,7 @@ public final class Errand {
                 for (int i = 0; i < Errand.this.bag.size(); i++) {
                     ItemStack stack = Errand.this.bag.getStack(i);
                     List<BlockPos> goes = Errand.this.boxes(world, stack);
-                    if (!stack.isEmpty() && (goes.get(0).equals(at) || !room(inside(world, goes.get(0)), stack))) {
+                    if (!goes.isEmpty() && (goes.get(0).equals(at) || !room(inside(world, goes.get(0)), stack))) {
                         Errand.this.bag.setStack(i, Errand.this.put(world, at, stack));
                     }
                 }

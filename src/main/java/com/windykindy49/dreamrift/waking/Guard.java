@@ -288,7 +288,8 @@ public final class Guard implements WakingDoubleEntity.Mind {
                 this.lay = body.getPos();
             }
         }
-        self.fallDistance = Math.min(self.fallDistance, 1.0F);
+        // (he comes down as lightly as one does who knows what is sown there: from no higher is a field trodden down)
+        self.fallDistance = Math.min(self.fallDistance, 0.5F);
         if (this.foe == null && this.age % 60 == 0 && self.getHealth() < self.getMaxHealth()) {
             self.heal(1.0F);
         }

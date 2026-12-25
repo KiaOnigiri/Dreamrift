@@ -272,9 +272,10 @@ final class NumbersTable {
         Numbers.expose("waking.nobody_enough", com.windykindy49.dreamrift.waking.Nobody.class, "ENOUGH", "Part of the house that has to be looked at before the bed can be, 0 to 1.");
         Numbers.expose("waking.eyes_sight", com.windykindy49.dreamrift.waking.OtherEyes.class, "SIGHT", "How far the Double sees in the sixth false morning, in blocks.");
         Numbers.expose("waking.eyes_feels", com.windykindy49.dreamrift.waking.OtherEyes.class, "FEELS", "How long it takes the Double to notice that the key is gone, in ticks.");
-        Numbers.expose("waking.duel_life", com.windykindy49.dreamrift.waking.Duel.class, "LIFE", "Health of the Double in the duel of the seventh false morning.");
-        Numbers.expose("waking.duel_blow", com.windykindy49.dreamrift.waking.Duel.class, "SHARE", "Part of the player's own damage the Double deals in the duel.");
-        Numbers.expose("waking.duel_back", com.windykindy49.dreamrift.waking.Duel.class, "BACK", "Part of the damage dealt to the Double that the player takes while he has the player's name.");
+        Numbers.expose("waking.duel_holds", com.windykindy49.dreamrift.waking.Duel.class, "HOLDS", "How many blows of the player's best weapon the Double withstands in the duel of the seventh false morning, without armour.");
+        Numbers.expose("waking.duel_blow", com.windykindy49.dreamrift.waking.Duel.class, "TAKES", "How much health a blow of the Double takes in the duel through any armour, with the player's weapon. At Normal difficulty.");
+        Numbers.expose("waking.duel_bare", com.windykindy49.dreamrift.waking.Duel.class, "BARE", "How much health a blow of the Double takes with a bare hand.");
+        Numbers.expose("waking.duel_back", com.windykindy49.dreamrift.waking.Duel.class, "BACK", "How much health each blow dealt to the Double costs the player while he has the player's name.");
         Numbers.expose("waking.guard_blow", com.windykindy49.dreamrift.waking.Guard.class, "SHARE", "Part of the player's own damage the Guard deals.");
         Numbers.expose("waking.guard_back", com.windykindy49.dreamrift.waking.Guard.class, "BACK", "How long the Guard is gone after he has been struck down, in ticks.");
         Numbers.expose("waking.guard_reach", com.windykindy49.dreamrift.waking.Guard.class, "REACH", "How far from the sleeping body the Guard meets monsters, in blocks.");

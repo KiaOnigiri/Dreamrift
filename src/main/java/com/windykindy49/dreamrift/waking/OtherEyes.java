@@ -202,6 +202,9 @@ public final class OtherEyes extends Scene {
         WakingData.of(p).putString("beast", this.kind.name());
         this.knowsPets = WakingData.has(DreamerState.of(p), "deeds", "pet") || p.getAdvancementTracker() != null && Yesterday.tamed(p);
         if (this.stops.isEmpty()) {
+            // there is nowhere for him to stand, and so he is not there: the key is between one's teeth from the first
+            this.key = false;
+            Beast.turn(p, new Beast.Shape(this.kind, this.looks, true));
             return;
         }
         // as far off as there is anything to do
@@ -310,10 +313,11 @@ public final class OtherEyes extends Scene {
 
     @Override
     void tick(Morning m, ServerPlayerEntity p) {
+        ServerWorld w = p.getServerWorld();
         if (this.he == null || this.he.isRemoved()) {
+            this.lock(m, p, w);
             return;
         }
-        ServerWorld w = p.getServerWorld();
         this.since++;
         switch (this.does) {
             case GOES -> {

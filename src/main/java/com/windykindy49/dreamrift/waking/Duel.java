@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.waking;
 
 import java.util.ArrayDeque;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -11,6 +12,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ShieldItem;
@@ -21,15 +23,19 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 
 /**
- * How he fights for the morning, with whatever of one he has been left. In one's armour he is as hard to hurt as oneself; with one's weapon he strikes nearly as hard. While he has one's
+ * How he fights for the morning, with whatever of one he has been left. He is as strong as one is oneself, whatever one has on and in one's hand: he falls to so many blows of one's best
+ * weapon, more of them for each piece of one's armour he still wears, and a blow of his takes so much of one through any armour; a better sword does not end it sooner. While he has one's
  * shield he hides behind it; while he has one's voice he cries out, and it throws one back; while he has one's name a part of every blow one gives him falls on oneself; and while he has
  * one's face there may of a sudden be two of him. What he has been told wrong makes him more: a heart, a quicker foot, a luckier hand.
  */
 public final class Duel implements WakingDoubleEntity.Mind {
-    /** His life; how hard he strikes, of what one strikes oneself; what part of a blow falls back on whoever gave it. */
-    static float LIFE = 24.0F, SHARE = 0.65F, BACK = 0.25F;
+    /** To how many blows of one's best weapon he falls: with nothing on; for each piece of one's armour; for each heart of one's own. */
+    static float HOLDS = 10.0F, PIECE = 1.0F, HEART = 0.7F;
+    /** What a blow of his takes of one, through whatever one wears: with one's weapon (one as quick as a sword), and with his bare hand; and what falls back on whoever strikes their own name. */
+    static float TAKES = 1.4F, BARE = 1.15F, BACK = 0.6F;
     /** How fast he goes, in blocks a tick; how near he has to be to strike; how late he sees where one is. */
     private static final double PACE = 0.215, REACH = 2.8;
     /** How often he cries out, how long before it one sees it coming, how far it carries. */
@@ -40,7 +46,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
     private final Morning m;
     private final ArrayDeque<Vec3d> was = new ArrayDeque<>();
     private ItemStack weapon = ItemStack.EMPTY, shield = ItemStack.EMPTY;
-    private float blow = 1.5F;
+    private float takes = BARE, own = 1.0F;
     private int every = 18, age = -1, rest = 24, guard, broken, side = 1, sideFor, cry = CRIES, breath, blows, cries, leaps;
     private boolean twice;
     /** The other of the two, while there are two: thread, and nothing in it. */
@@ -60,6 +66,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
             if (s > most) {
                 most = s;
                 this.weapon = WakingDoubleEntity.copy(real.getStack(i));
+                this.own = (float)s;
             }
         }
         for (int i = -1; i < 9 && this.shield.isEmpty(); i++) {
@@ -68,6 +75,42 @@ public final class Duel implements WakingDoubleEntity.Mind {
                 this.shield = WakingDoubleEntity.copy(s);
             }
         }
+    }
+
+    /** What is left of a blow behind this armour, enchanted as it is. */
+    static float through(Iterable<ItemStack> worn, DamageSource source, float blow) {
+        double armour = 0.0, tough = 0.0;
+        for (ItemStack stack : worn) {
+            if (stack.getItem() instanceof ArmorItem a) {
+                for (EntityAttributeModifier m : stack.getAttributeModifiers(a.getSlotType()).get(EntityAttributes.GENERIC_ARMOR)) {
+                    armour += m.getValue();
+                }
+                for (EntityAttributeModifier m : stack.getAttributeModifiers(a.getSlotType()).get(EntityAttributes.GENERIC_ARMOR_TOUGHNESS)) {
+                    tough += m.getValue();
+                }
+            }
+        }
+        return DamageUtil.getInflictedDamage(DamageUtil.getDamageLeft(blow, (float)armour, (float)tough), EnchantmentHelper.getProtectionAmount(worn, source));
+    }
+
+    /** How hard a blow has to be to take just so much of whoever wears this. */
+    static float blow(Iterable<ItemStack> worn, DamageSource source, float takes, Difficulty hard) {
+        takes *= hard == Difficulty.HARD ? 1.25F : hard == Difficulty.EASY ? 0.8F : 1.0F;
+        float lo = takes, hi = takes * 64.0F;
+        for (int i = 0; i < 14; i++) {
+            float mid = (lo + hi) * 0.5F;
+            if (through(worn, source, mid) < takes) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        // what the game makes of it by itself, by how hard the world is set, is reckoned back
+        return hard == Difficulty.HARD ? hi / 1.5F : hard == Difficulty.EASY && hi > 2.0F ? (hi - 1.0F) * 2.0F : hi;
+    }
+
+    private static void hurts(ServerPlayerEntity p, DamageSource source, float takes) {
+        p.damage(source, blow(p.getArmorItems(), source, takes, p.getWorld().getDifficulty()));
     }
 
     static double strength(ItemStack stack) {
@@ -93,15 +136,20 @@ public final class Duel implements WakingDoubleEntity.Mind {
         he.equipStack(EquipmentSlot.MAINHAND, this.weapon.copy());
         he.equipStack(EquipmentSlot.OFFHAND, this.shield.copy());
         he.alive();
-        float life = LIFE + 4.0F * this.table.taken[0];
+        int pieces = 0;
+        for (ItemStack stack : he.getArmorItems()) {
+            pieces += stack.isEmpty() ? 0 : 1;
+        }
+        float life = (HOLDS + PIECE * pieces + HEART * this.table.taken[0]) * through(he.getArmorItems(), he.getDamageSources().generic(), this.own);
         he.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(life);
         he.setHealth(life);
         double speed = 4.0;
         for (EntityAttributeModifier a : this.weapon.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_SPEED)) {
             speed += a.getValue();
         }
-        this.blow = MathHelper.clamp((float)strength(this.weapon) * SHARE, 1.5F, 11.0F);
-        this.every = MathHelper.clamp((int)Math.ceil(20.0 / Math.max(0.5, speed) * 1.2), 13, 34);
+        // what is slow is heavy
+        this.every = this.weapon.isEmpty() ? 18 : MathHelper.clamp((int)Math.ceil(38.0 / Math.max(0.5, speed)), 18, 40);
+        this.takes = this.weapon.isEmpty() ? BARE : TAKES * this.every / 24.0F;
         this.age = 0;
     }
 
@@ -184,7 +232,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
             boolean lucky = self.getRandom().nextFloat() < 0.08F + 0.12F * this.table.taken[2];
             Vec3d real = p.getPos().subtract(self.getPos());
             if (real.multiply(1.0, 0.0, 1.0).length() <= REACH + 0.25 && Math.abs(real.y) < 2.2 && p.getPos().distanceTo(there) < 1.45) {
-                p.damage(world.getDamageSources().mobAttack(self), this.blow * (lucky ? 1.5F : 1.0F));
+                hurts(p, world.getDamageSources().mobAttack(self), this.takes * (lucky ? 1.5F : 1.0F));
                 world.playSound(null, self.getX(), self.getY(), self.getZ(), lucky ? SoundEvents.ENTITY_PLAYER_ATTACK_CRIT : SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.PLAYERS, 0.8F, Morning.LOWER);
                 if (lucky) {
                     world.spawnParticles(net.minecraft.particle.ParticleTypes.CRIT, p.getX(), p.getBodyY(0.6), p.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
@@ -296,7 +344,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
         }
         if (this.has(self, Table.Part.NAME) && by.hurtTime == 0 && amount > 2.0F) {
             // whoever strikes one who is called as they are strikes themselves
-            by.damage(by.getDamageSources().thorns(self), Math.min(5.0F, amount * BACK));
+            hurts(by, by.getDamageSources().thorns(self), BACK);
         }
         if (!this.shield.isEmpty() && this.broken == 0 && this.guard == 0 && this.breath == 0 && self.getRandom().nextInt(3) == 0) {
             this.guard = 28;
@@ -317,10 +365,6 @@ public final class Duel implements WakingDoubleEntity.Mind {
     }
 
     // ------------------------------------------------------------------------------------------------ for checks
-
-    float blow() {
-        return this.blow;
-    }
 
     int blows() {
         return this.blows;
