@@ -50,7 +50,7 @@ public final class Lane {
         return this.rooms.get(this.rooms.size() - 1);
     }
 
-    /** The room behind this one's door, laid if need be. */
+    /** The room behind this one's door, finished at once if need be: the server waits for it. */
     public Room next(Room r) {
         Room n = this.after(r);
         if (n != null && !n.ready) {
@@ -64,8 +64,8 @@ public final class Lane {
         return order >= 0 && order < this.rooms.size() ? this.rooms.get(order) : null;
     }
 
-    /** The room behind this one's door; it is laid if it is not there yet. Null if this is the end of the chain. */
-    Room after(Room r) {
+    /** The room behind this one's door; it is laid if it is not there yet, and may still be being put up. Null if this is the end of the chain. */
+    public Room after(Room r) {
         if (r.order + 1 < this.rooms.size()) {
             return this.rooms.get(r.order + 1);
         }

@@ -37,6 +37,9 @@ public final class RoomDoor {
     /** What hangs on its handle: "" for nothing, "quiet" for Do not disturb, "tidy" for Please make up the room. */
     public String sign = "";
     boolean gone;
+    /** Who has a hand on its handle while the room behind it is being finished, and for how long already. */
+    Lodger asked;
+    int askedFor;
 
     RoomDoor(Room room, BlockPos pos, Direction facing, Role role, String number) {
         this.room = room;

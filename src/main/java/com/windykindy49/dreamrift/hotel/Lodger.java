@@ -54,6 +54,8 @@ public final class Lodger {
         boolean set;
         float yaw;
         Runnable then;
+        /** Where they stood when their eyes were covered, if they have to wait for the room they are taken to. */
+        Vec3d from;
     }
 
     Lodger(Stay stay, UUID id) {

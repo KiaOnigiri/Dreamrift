@@ -162,7 +162,7 @@ public class BehindRoom extends RoomKind {
             ServerPlayerEntity p = l.player();
             Vec3d d = p.getPos().subtract(Vec3d.ofBottomCenter(w.door.pos));
             if (!l.crossing() && Math.abs(d.x) < 0.75 && Math.abs(d.z) < 0.75 && d.x * w.door.facing.getOffsetX() + d.z * w.door.facing.getOffsetZ() > 0.1) {
-                Room next = this.room.lane.next(this.room);
+                Room next = this.room.lane.after(this.room);
                 if (next == null) {
                     return;
                 }

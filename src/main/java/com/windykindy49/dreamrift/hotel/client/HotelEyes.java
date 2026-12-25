@@ -33,7 +33,7 @@ public final class HotelEyes {
     private static final Identifier CURTAIN = Dreamrift.id("textures/gui/hotel_curtain.png"), SHEET = Dreamrift.id("textures/gui/hotel_sheet.png"), TAG = Dreamrift.id("textures/gui/hotel_tag.png"),
         DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), HELD = Dreamrift.id("textures/gui/hotel_held.png"), VIGNETTE = Dreamrift.id("textures/gui/drowsy_vignette.png");
     /** For how long a cloth waits for the word to open before it opens by itself, in ticks. */
-    private static final int LONGEST = 160;
+    private static final int LONGEST = 600;
 
     // ---- the cloth
     private static int cloth = -1, clothFor;

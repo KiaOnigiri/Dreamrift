@@ -50,6 +50,10 @@ final class HotelTest4 {
         return all.isEmpty() ? null : all.get(0);
     }
 
+    private static boolean in(Room r, EntityType<?> type) {
+        return !HotelTests.hotel().getEntitiesByType(type, e -> e.isAlive() && r.space().expand(3.0).contains(e.getPos())).isEmpty();
+    }
+
     private static int now() {
         return HotelTests.server.getTicks();
     }
@@ -355,11 +359,11 @@ final class HotelTest4 {
                 Anchors.ride(greta.p, 20, true);
             }
         });
-        until("up again", 300, () -> greta.room() != null && greta.room().number == 20 && greta.lodger().crossing == null);
+        // (whoever belongs to a room that was only just put up is there some ticks after its walls)
+        until("up again, and the Porter stands here too", 300, () -> greta.room() != null && greta.room().number == 20 && greta.lodger().crossing == null && in(greta.room(), HotelEntities.PORTER));
         after(4, () -> {
             room = greta.room();
             PorterEntity porter = find(HotelEntities.PORTER);
-            check("the Porter stands here too", porter != null);
             Anchors.Desk desk = (Anchors.Desk)room.kind;
             desk.rung(greta.lodger());
             desk.rung(greta.lodger());

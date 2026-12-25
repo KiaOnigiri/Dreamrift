@@ -29,6 +29,8 @@ public final class Stay {
     public static final int FLOOR = 128, STRIP = 2048, LANE = 256, LANES = 8;
     /** Ticks a curtain takes to close over the eyes before anything moves behind it. */
     static final int CLOSING = 5;
+    /** The longest a guest waits behind a curtain, or at a door, for a room that is not up yet, in ticks. After that it is finished at once, and the server waits for its ground. */
+    private static final int WAITS = 140;
     private static final List<Stay> ALL = new ArrayList<>();
 
     public final ServerWorld world;
@@ -468,10 +470,18 @@ public final class Stay {
             return;
         }
         if (c.to != null && !c.to.ready) {
+            // (with the eyes covered a guest can wait a moment, and the server need not: ground that is on its way would hold up everybody on it)
+            if (c.in > -WAITS) {
+                c.from = c.from == null ? p.getPos() : c.from;
+                return;
+            }
             c.to.build(true);
         }
         if (c.set) {
             Folds.to(p, c.by, c.yaw);
+        } else if (c.from != null) {
+            // (wherever they have strayed to in the meantime)
+            Folds.to(p, c.from.add(c.by), p.getYaw());
         } else {
             Folds.by(p, c.by.x, c.by.y, c.by.z);
         }
@@ -583,6 +593,9 @@ public final class Stay {
             }
             return;
         }
+        if (d.asked != null) {
+            return;
+        }
         if (r.closed) {
             // nothing is behind it any more: the number has been made up
             d.rattle();
@@ -610,15 +623,25 @@ public final class Stay {
         if (!r.kind.opens(l, d)) {
             return;
         }
-        if (d.role == RoomDoor.Role.ON && r.lane != null) {
-            Room next = r.lane.after(r);
-            if (next != null && !next.ready) {
-                next.build(true);
-            }
+        if (this.leadsNowhere(d)) {
+            // the handle is held down, and the door gives way as soon as there is something behind it
+            d.asked = l;
+            d.askedFor = 0;
+            return;
         }
+        this.open(l, d);
+    }
+
+    /** Whether the room behind a door is not up yet. */
+    private boolean leadsNowhere(RoomDoor d) {
+        Room next = d.role == RoomDoor.Role.ON && d.room.lane != null ? d.room.lane.after(d.room) : null;
+        return next != null && !next.ready;
+    }
+
+    private void open(Lodger l, RoomDoor d) {
         d.open();
         if (d.role != RoomDoor.Role.ON) {
-            r.kind.opened(l, d);
+            d.room.kind.opened(l, d);
         }
     }
 
@@ -646,6 +669,17 @@ public final class Stay {
 
     private void doors(Room r) {
         for (RoomDoor d : r.doors) {
+            if (d.asked != null) {
+                if (this.leadsNowhere(d)) {
+                    if (++d.askedFor < WAITS) {
+                        continue;
+                    }
+                    r.lane.next(r);
+                }
+                Lodger by = d.asked;
+                d.asked = null;
+                this.open(by, d);
+            }
             if (!d.open) {
                 continue;
             }
