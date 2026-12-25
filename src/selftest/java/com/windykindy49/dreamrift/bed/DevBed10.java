@@ -326,6 +326,14 @@ final class DevBed10 {
             check("bed: what is small comes to one on it", about(DustEntity.class).stream().anyMatch(d -> d.distanceTo(p) < 5.0F));
             quiet();
             LIVE.clear();
+        });
+        // ---- where the thread takes one: over the edge of a wall, from a little below it and from a good way; onto a floor beyond a gap; and up a wall that has no edge
+        swing("over an edge the pin holds close under", 14, 0, -46.4F, 14.0, 132.0);
+        swing("and over one it holds two blocks under", 14, 0, -43.0F, 14.0, 132.0);
+        swing("onto a wall no thicker than a block", -14, 0, -44.5F, 14.0, 132.0);
+        swing("onto a floor on the other side", 6, 6, 9.5F, 6.0, 132.0);
+        swing("on a wall that goes on one hangs", 40, 0, -30.0F, 6.5, 131.0);
+        after(1, () -> {
             check("bed: it is made of a bent pin, a spool and thread", com.windykindy49.dreamrift.bed.item.Mending.ALL.stream().anyMatch(q -> q.broken() == BedItems.HOOK && q.result().isOf(BedItems.GRAPPLE)));
             // ---- the handkerchief
             hold(new ItemStack(BedItems.PARACHUTE));
@@ -358,6 +366,56 @@ final class DevBed10 {
             HamsterEntity h = run().closet.hamster();
             check("bed: in the nights after the hamster is where it was left, one's own, with what it had in its cheeks", h != null && h.tame() && Rooms.local(h.getPos()).distanceTo(new Vec3d(150.5, 0.0, 150.5)) < 14.0 && h.cheeks().getStack(3).isOf(BedItems.MARBLE)
                 && h.cheeks().getStack(3).getCount() == 7 && h.full() == 1);
+        });
+    }
+
+    /**
+     * A wall of planks so high stands twelve blocks off, a thin one if that is less than nothing (with a stand of its own height before one, if one is to begin up there), one throws the pin at it, looking up so far, and goes where the thread takes one, as a
+     * player's own game has them do. In the end one is so high, and at least so far.
+     */
+    private static void swing(String what, int tall, int from, float pitch, double ends, double beyond) {
+        int high = Math.abs(tall), back = tall < 0 ? 132 : 135;
+        after(1, () -> {
+            for (int y = 0; y < high; y++) {
+                for (int x = 98; x <= 102; x++) {
+                    for (int z = 132; z <= back; z++) {
+                        rooms().setBlockState(at(x, y, z), Blocks.OAK_PLANKS.getDefaultState());
+                    }
+                }
+            }
+            for (int y = 0; y < from; y++) {
+                rooms().setBlockState(at(100, y, 120), Blocks.OAK_PLANKS.getDefaultState());
+            }
+            p.getItemCooldownManager().remove(BedItems.GRAPPLE);
+            hold(new ItemStack(BedItems.GRAPPLE));
+            put(p, 100.5, from, 120.5, 0.0F, pitch);
+            use();
+            hook = HookEntity.of(p);
+        });
+        for (int i = 0; i < 90; i++) {
+            after(1, () -> {
+                Vec3d v = !hook.isRemoved() && hook.holds() ? hook.pulls(p) : p.getVelocity();
+                p.setVelocity(v);
+                p.move(net.minecraft.entity.MovementType.SELF, v);
+                p.setVelocity(v.x * 0.91, p.isOnGround() ? -0.0784 : (v.y - 0.08) * 0.98, v.z * 0.91);
+            });
+        }
+        after(1, () -> {
+            Vec3d l = Rooms.local(p.getPos());
+            note(what + ": at " + l + ", the pin " + (hook.isRemoved() ? "is back" : "still holds"));
+            check("bed: the pin on its thread, " + what, Math.abs(l.y - ends) < 1.6 && l.z > beyond - 1.6 && (high > 20 ? !hook.isRemoved() : hook.isRemoved() && p.isOnGround() && Math.abs(l.y - ends) < 0.01 && l.z > beyond - 0.3));
+            hook.back();
+            for (int y = 0; y < high; y++) {
+                for (int x = 98; x <= 102; x++) {
+                    for (int z = 132; z <= back; z++) {
+                        rooms().setBlockState(at(x, y, z), Blocks.AIR.getDefaultState());
+                    }
+                }
+            }
+            for (int y = 0; y < from; y++) {
+                rooms().setBlockState(at(100, y, 120), Blocks.AIR.getDefaultState());
+            }
+            p.setVelocity(Vec3d.ZERO);
         });
     }
 }

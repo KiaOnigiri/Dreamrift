@@ -9,7 +9,7 @@ import net.minecraft.util.Hand;
 
 /** The client's part of {@link DevBedShots}: takes the pictures it is asked for, once all that is to be seen has been laid. Never shipped. */
 final class DevBedClient {
-    private static int ready, since;
+    private static int ready, since, trace;
     private static long drawn, frames, counted;
 
     private DevBedClient() {
@@ -49,6 +49,11 @@ final class DevBedClient {
             }
             net.minecraft.util.math.Vec3d l = com.windykindy49.dreamrift.bed.Rooms.is(client.world) ? com.windykindy49.dreamrift.bed.Rooms.local(client.player.getPos()) : client.player.getPos();
             DevBedShots.seen = String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f high %.2f rides %s climbs %s fps %d", l.x, l.y, l.z, client.player.getHeight(), client.player.getVehicle() != null, client.player.isClimbing(), client.getCurrentFps());
+            if (trace > 0 && --trace % 2 == 0) {
+                net.minecraft.util.math.Vec3d v = client.player.getVelocity();
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "TRACE %s v %.2f %.2f %.2f ground %s wall %s key %s input %.2f screen %s", DevBedShots.seen, v.x, v.y, v.z, client.player.isOnGround(), client.player.horizontalCollision, client.options.forwardKey.isPressed(),
+                    client.player.input.movementForward, client.currentScreen));
+            }
             String[] ask = DevBedShots.asked;
             if (ask != null) {
                 try {
@@ -131,6 +136,7 @@ final class DevBedClient {
             case "left" -> client.options.leftKey.setPressed(Boolean.parseBoolean(w[1]));
             // one click, as a finger makes it
             case "click" -> net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.util.InputUtil.fromTranslationKey(client.options.useKey.getBoundKeyTranslationKey()));
+            case "trace" -> trace = Integer.parseInt(w[1]);
             case "look" -> {
                 client.player.setYaw(Float.parseFloat(w[1]));
                 client.player.setPitch(Float.parseFloat(w[2]));

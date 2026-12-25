@@ -44,6 +44,7 @@ public class HookEntity extends Entity {
     private Vec3d from;
     private Vec3d in = Vec3d.ZERO;
     private int near;
+    private boolean over;
 
     /** Whoever can be climbed on: the pin holds in their fur, and they do not come to the one who has thrown it. */
     public interface Climbed {
@@ -236,26 +237,55 @@ public class HookEntity extends Entity {
         this.setPosition(what.getPos().add(this.in));
     }
 
-    /** Whether one who hangs here could stand above where it holds. */
-    private boolean ledge() {
+    /** How high the edge is over which one who hangs here could climb and stand there: at the most three blocks above where it holds. NaN if there is none. */
+    private double ledge() {
         Direction side = this.side();
         if (side == null || side.getAxis().isVertical()) {
-            return false;
+            return Double.NaN;
         }
         BlockPos on = BlockPos.ofFloored(this.getPos().subtract(Vec3d.of(side.getVector()).multiply(0.1)));
-        for (int up = 1; up <= 2; up++) {
+        for (int up = 1; up <= 3; up++) {
             BlockPos p = on.up(up);
             if (this.getWorld().getBlockState(p).getCollisionShape(this.getWorld(), p).isEmpty() && this.getWorld().getBlockState(p.up()).getCollisionShape(this.getWorld(), p.up()).isEmpty()) {
-                return true;
+                net.minecraft.util.shape.VoxelShape top = this.getWorld().getBlockState(p.down()).getCollisionShape(this.getWorld(), p.down());
+                return top.isEmpty() ? p.getY() : p.getY() - 1 + top.getMax(Direction.Axis.Y);
             }
         }
-        return false;
+        return Double.NaN;
+    }
+
+    /** Where the breast of one who hangs on it is drawn to: before the wall it holds in, or under the ceiling; and so high over a floor that their feet come down on it. */
+    private Vec3d there(LivingEntity owner) {
+        Direction side = this.side();
+        return side == null ? this.getPos() : side == Direction.UP ? this.getPos().add(0.0, owner.getHeight() * 0.8 + 0.2, 0.0) : this.getPos().add(Vec3d.of(side.getVector()).multiply(owner.getWidth() * 0.5 + 0.05));
+    }
+
+    private Vec3d way(LivingEntity owner) {
+        return this.there(owner).subtract(owner.getPos().add(0.0, owner.getHeight() * 0.8, 0.0));
+    }
+
+    /** How fast whoever hangs on it goes in the next tick. */
+    public Vec3d pulls(LivingEntity who) {
+        Direction side = this.side();
+        Vec3d way = this.way(who), v = who.getVelocity();
+        double far = way.length(), top = this.ledge();
+        if (!Double.isNaN(top) && (this.over || far < 1.3)) {
+            // up the last bit of the wall, and over the edge of it
+            this.over = true;
+            Vec3d in = Vec3d.of(side.getVector()).multiply(-1.0);
+            double lacks = top + 0.05 - who.getY(), beyond = who.getPos().subtract(this.getPos()).dotProduct(in);
+            // (and no farther than that: the wall may be a thin one)
+            return lacks > 0.0 ? in.multiply(0.05).add(0.0, Math.min(0.42, lacks + 0.12), 0.0) : who.isOnGround() || beyond > 0.35 ? new Vec3d(0.0, Math.min(0.0, v.y), 0.0) : in.multiply(0.2).add(0.0, 0.03, 0.0);
+        }
+        if (far > 1.0) {
+            return v.multiply(0.80).add(way.multiply(DRAWS * 0.20 * Math.min(1.0, 0.45 + far / 6.0) / far)).add(0.0, 0.07, 0.0);
+        }
+        return way.multiply(0.25).add(0.0, 0.078, 0.0);
     }
 
     private void draws(LivingEntity owner, boolean server) {
         Direction side = this.side();
-        Vec3d to = this.getPos().add(side == null ? Vec3d.ZERO : Vec3d.of(side.getVector()).multiply(owner.getWidth() * 0.5 + 0.05)), chest = owner.getPos().add(0.0, owner.getHeight() * 0.8, 0.0), way = to.subtract(chest);
-        double far = way.length();
+        double far = this.way(owner).length();
         if (server) {
             owner.fallDistance = 0.0F;
             if (owner instanceof ServerPlayerEntity sp) {
@@ -269,9 +299,11 @@ public class HookEntity extends Entity {
             if (this.age % 7 == 0 && far > 1.6) {
                 this.getWorld().playSound(null, owner.getX(), owner.getY(), owner.getZ(), BedSounds.REEL, SoundCategory.PLAYERS, 0.35F, 1.1F);
             }
-            // at an edge it has done what it was thrown for; under a ceiling one hangs as long as one likes
-            this.near = far < 1.3 ? this.near + 1 : 0;
-            if (this.near > 7 && (this.ledge() || side == Direction.UP) || owner.isOnGround() && far < 1.3 && this.near > 2) {
+            // when they stand over the edge, or where it lies, it has done what it was thrown for; under a ceiling, and on a wall that goes on, one hangs as long as one likes
+            double top = this.ledge();
+            this.near = far < 1.3 || this.near > 0 && !Double.isNaN(top) ? this.near + 1 : 0;
+            boolean up = !Double.isNaN(top) && owner.isOnGround() && owner.getY() > top - 0.1 && owner.getY() < top + 1.2 && owner.getPos().subtract(this.getPos()).horizontalLength() < 3.0;
+            if (up || this.near > 60 && !Double.isNaN(top) || this.near > 7 && side == Direction.UP || owner.isOnGround() && far < 1.3 && this.near > 2) {
                 this.back();
             }
             return;
@@ -280,16 +312,7 @@ public class HookEntity extends Entity {
             return;
         }
         p.fallDistance = 0.0F;
-        Vec3d v = p.getVelocity();
-        if (far > 1.0) {
-            Vec3d on = way.multiply(1.0 / far);
-            v = v.multiply(0.80).add(on.multiply(DRAWS * 0.20 * Math.min(1.0, 0.45 + far / 6.0))).add(0.0, 0.07, 0.0);
-        } else if (side != null && side.getAxis().isHorizontal() && this.ledge()) {
-            v = new Vec3d(-side.getOffsetX() * 0.16, 0.46, -side.getOffsetZ() * 0.16);
-        } else {
-            v = way.multiply(0.25).add(0.0, 0.078, 0.0);
-        }
-        p.setVelocity(v);
+        p.setVelocity(this.pulls(p));
     }
 
     @Override
