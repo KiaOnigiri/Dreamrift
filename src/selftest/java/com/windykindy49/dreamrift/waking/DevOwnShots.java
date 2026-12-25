@@ -225,7 +225,7 @@ final class DevOwnShots {
                 OwnOpen.hang(p, suite, home.door, Direction.SOUTH, true);
             }
             p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
-            p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.035);
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 100000, 4, true, false, false));
         });
         from(9.5, 1.62, 11.2, 9.5, 1.55, 5.0, 10, null);
         server("on one's feet, the key is turned", 1, p -> {
@@ -234,7 +234,7 @@ final class DevOwnShots {
             OwnOpen.turn(p, suite, home.door, Direction.SOUTH);
         });
         step("the door gives", c -> { }, () -> OwnOpen.open(suite), 300, 10, null);
-        DevWakingShots.film("in", 90, c -> c.options.forwardKey.setPressed(true));
+        DevWakingShots.film("in", 70, c -> c.options.forwardKey.setPressed(true));
         step("stands", c -> c.options.forwardKey.setPressed(false), null, 0, 30, null);
         step("is in", c -> { }, () -> Own.is(MinecraftClient.getInstance().world), 200, 20, "in_after");
         in(0.0, 1.62, 2.2, 0.0, 1.55, -5.0, 10, null);
@@ -244,11 +244,11 @@ final class DevOwnShots {
             OwnOpen.within(p, suite);
         });
         step("the door gives", c -> { }, () -> OwnOpen.open(suite), 300, 10, null);
-        DevWakingShots.film("out", 90, c -> c.options.forwardKey.setPressed(true));
+        DevWakingShots.film("out", 70, c -> c.options.forwardKey.setPressed(true));
         step("stands", c -> c.options.forwardKey.setPressed(false), null, 0, 30, null);
         step("is out", c -> { }, () -> !Own.is(MinecraftClient.getInstance().world), 200, 20, "out_after");
         server("at one's own pace", 4, p -> {
-            p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.1);
+            p.clearStatusEffects();
             p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
         });
     }

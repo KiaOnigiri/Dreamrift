@@ -111,6 +111,8 @@ public final class Beyond {
         final int end;
         final Door door;
         int ticks, there;
+        /** How many pictures have been drawn since the ground under one is there, how much of what is before one's eyes is drawn up, and since when that has been so. */
+        int drawn, up, since;
         boolean told, landed, placed;
         float shown = 1.0F, shownBefore = 1.0F;
         boolean fading;
@@ -354,25 +356,34 @@ public final class Beyond {
             }
             return;
         }
-        boolean near = Seam.ready();
-        g.there = near ? g.there + 1 : 0;
-        boolean all = near && sections(client, g.scene);
-        if (all && g.there > 1 || g.there > 14 || g.ticks > 160) {
+        if (!Seam.ready()) {
+            g.there = g.drawn = g.up = g.since = 0;
+        } else {
+            int[] up = sections(client, g.scene);
+            g.since = up[0] == g.up ? g.since + 1 : 0;
+            g.up = up[0];
+            // (not all of it is ever drawn up: what lies behind a wall is left out. So it is enough if there is nothing more to come)
+            boolean all = up[0] == up[1] || client.worldRenderer.isTerrainRenderComplete() || g.since > 24 && g.drawn > 12;
+            g.there = all ? g.there + 1 : 0;
+        }
+        if (g.there > 2 && g.drawn > 3 || g.ticks > 240) {
             g.fading = true;
         }
     }
 
-    /** Whether so much of the ground as is before one's eyes has been drawn up. */
-    private static boolean sections(MinecraftClient client, Scene s) {
+    /** How much of the ground before one's eyes has been drawn up, and how much there is. */
+    private static int[] sections(MinecraftClient client, Scene s) {
         Vec3d eye = client.gameRenderer.getCamera().getPos();
         double turn = Math.toRadians(client.gameRenderer.getCamera().getYaw()), lx = -Math.sin(turn), lz = Math.cos(turn);
+        int up = 0, all = 0;
         for (BlockPos p : s.sections(eye, s.size < 0 ? 30.0 : 60.0)) {
             Vec3d to = p.toCenterPos().subtract(eye);
-            if (to.x * lx + to.z * lz > -4.0 && !client.worldRenderer.isRenderingReady(p)) {
-                return false;
+            if (to.x * lx + to.z * lz > -4.0) {
+                all++;
+                up += client.worldRenderer.isRenderingReady(p) ? 1 : 0;
             }
         }
-        return true;
+        return new int[]{up, all};
     }
 
     /** Whoever steps over a threshold is over it at once, whatever the server says a moment later. */
@@ -481,10 +492,11 @@ public final class Beyond {
         m.peek().getNormalMatrix().set(new Matrix3f(view));
         Outlook.sky(ctx, s, m, eye, turn, projection);
         target.run();
-        RenderSystem.setShaderFogShape(FogShape.CYLINDER);
+        // (the piece is drawn from its corner, and only as the crow flies the shaders can tell from there how far a thing is)
+        RenderSystem.setShaderFogShape(FogShape.SPHERE);
         if (s.size < 0) {
-            RenderSystem.setShaderFogStart(far ? 14.0F : 9.0F);
-            RenderSystem.setShaderFogEnd(far ? 30.0F : 26.0F);
+            RenderSystem.setShaderFogStart(far ? 16.0F : 14.0F);
+            RenderSystem.setShaderFogEnd(far ? 30.0F : 27.0F);
             RenderSystem.setShaderFogColor(rim[0], rim[1], rim[2], 1.0F);
         } else {
             RenderSystem.setShaderFogStart(Float.MAX_VALUE);
@@ -590,12 +602,19 @@ public final class Beyond {
             corner(buf, p, m, r, 0.5, 2.0, 1.0F, 1.0F, 1.0F, 1.0F);
             corner(buf, p, m, r, -0.5, 2.0, 1.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            // it is brightest where one would look into the room, and warm at the edges
+            // it is brightest where one would look into the room, and warm at the edges; from within there is nothing but the night
             float t = Math.floorMod(Util.getMeasuringTimeMs(), 100000L) / 1000.0F, l = MathHelper.lerp(ctx.tickDelta(), d.glowBefore, d.glow) * (0.94F + 0.04F * MathHelper.sin(t * 2.3F) + 0.02F * MathHelper.sin(t * 7.1F));
             int n = 8;
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n * 2; j++) {
                     double x0 = -0.5 + i / (double)n, x1 = x0 + 1.0 / n, y0 = j / (double)n, y1 = y0 + 1.0 / n;
+                    if (end < 0) {
+                        dark(buf, p, m, r, x0, y0);
+                        dark(buf, p, m, r, x1, y0);
+                        dark(buf, p, m, r, x1, y1);
+                        dark(buf, p, m, r, x0, y1);
+                        continue;
+                    }
                     lit(buf, p, m, r, x0, y0, l);
                     lit(buf, p, m, r, x1, y0, l);
                     lit(buf, p, m, r, x1, y1, l);
@@ -609,6 +628,11 @@ public final class Beyond {
 
     private static void corner(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y, float red, float green, float blue, float a) {
         buf.vertex(p, (float)(m.x + r.getOffsetX() * x), (float)(m.y + y), (float)(m.z + r.getOffsetZ() * x)).color(red, green, blue, a).next();
+    }
+
+    private static void dark(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y) {
+        float k = (float)MathHelper.clamp(y / 2.0, 0.0, 1.0);
+        corner(buf, p, m, r, x, y, MathHelper.lerp(k, 0.035F, 0.055F), MathHelper.lerp(k, 0.040F, 0.065F), MathHelper.lerp(k, 0.055F, 0.120F), 1.0F);
     }
 
     private static void lit(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y, float l) {
@@ -627,6 +651,7 @@ public final class Beyond {
         if (!there && g.door.end(ctx.world()) != g.end) {
             return;
         }
+        g.drawn++;
         float shown = MathHelper.lerp(ctx.tickDelta(), g.shownBefore, g.shown);
         if (shown <= 0.0F) {
             return;

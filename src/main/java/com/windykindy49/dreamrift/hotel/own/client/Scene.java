@@ -119,6 +119,9 @@ final class Scene implements BlockRenderView {
         // (when it was looked at the door was shut yet, and no light fell on its threshold)
         for (BlockPos p : new BlockPos[]{this.door, this.door.up()}) {
             int in = this.cell(p), by = this.cell(p.offset(this.way));
+            if (in >= 0 && this.states[in].getBlock() instanceof net.minecraft.block.DoorBlock) {
+                this.states[in] = this.states[in].with(net.minecraft.block.DoorBlock.OPEN, true);
+            }
             if (in >= 0 && by >= 0 && (this.light[in] & 15) < (this.light[by] & 15)) {
                 this.light[in] = (byte)(this.light[in] & 240 | this.light[by] & 15);
             }
