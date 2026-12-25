@@ -40,7 +40,6 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -866,9 +865,9 @@ public final class HotelGui {
                 int row = y + 20 + i * 34;
                 this.name(c, Text.literal(e.name()), e.marks(), x + 2, row, 94);
                 fit(c, this.textRenderer, Text.literal(e.best() > 0 ? Integer.toString(e.best()) : "–"), x + 113, row, 26, 0, INK, false);
-                List<OrderedText> lines = this.textRenderer.wrapLines(Text.literal(e.words()).setStyle(Style.EMPTY.withItalic(true)), 142);
+                List<OrderedText> lines = this.textRenderer.wrapLines(Text.literal(e.words()), 142);
                 for (int j = 0; j < Math.min(3, lines.size()); j++) {
-                    fit(c, this.textRenderer, lines.get(j), x + 4, row + 11 + j * 7, 0.6667F, PALE);
+                    fit(c, this.textRenderer, lines.get(j), x + 4, row + 12 + j * 7, 0.6667F, 0x6E4C36);
                 }
                 fit(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_book.day", e.day()), x + 113, row + 16, 24, 0, PALE, false);
             }

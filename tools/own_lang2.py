@@ -26,7 +26,7 @@ entity.wing_door.sink | Revolving door sinks | Вращающаяся дверь
     t(f'subtitles.{M}.{_k}', _e, _r)
 
 # ---------------------------------------------------------------- the guest book
-for k, en, ru in [('ever', 'All time', 'За всё время'), ('night', 'One night', 'За одну ночь'), ('rooms', 'Rooms', 'Номеров'), ('said', 'Comments', 'Отзывы'), ('day', 'Day %s', 'День %s')]:
+for k, en, ru in [('ever', 'All time', 'За всё время'), ('night', 'One night', 'За одну ночь'), ('rooms', 'Total', 'Всего'), ('said', 'Comments', 'Отзывы'), ('day', 'Day %s', 'День %s')]:
     t(f'screen.{M}.hotel_book.{k}', en, ru)
 t(f'command.{M}.guestbook.erased', "%s's comment has been erased from the guest book", 'Отзыв игрока %s удалён из гостевой книги')
 t(f'command.{M}.guestbook.nothing', '%s has no comment in the guest book', 'В гостевой книге нет отзыва игрока %s')
