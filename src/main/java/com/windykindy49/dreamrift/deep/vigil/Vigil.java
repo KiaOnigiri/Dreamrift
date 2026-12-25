@@ -61,16 +61,16 @@ import org.joml.Vector3f;
  */
 public final class Vigil {
     /** How much the lid goes up while she holds it, in hundredths of a hundredth a second, and with each beat of her wings; and how much it sinks when nobody holds it. */
-    public static int LIFTS = 90, BEAT_LIFTS = 120, SINKS = 30;
+    public static int LIFTS = 130, BEAT_LIFTS = 170, SINKS = 30;
     /** For how long a light must rest on an eye to shut it, in ticks; from how far off, in blocks. How hard a blow drives her off the lid. And how many blows, in all their weight, shut an eye without any light. */
-    public static int SHUTS = 14, REACHES = 18, SHAKES = 8, BLOWS_SHUT = 12;
+    public static int SHUTS = 18, REACHES = 18, SHAKES = 14, BLOWS_SHUT = 12;
     /** How many eyes a photograph shuts at the least, and how many more for each thing it holds. */
     public static int PHOTO_SHUTS = 4, PHOTO_MORE = 2;
     /** How far a right bell brings the lid down, how far a wrong one sends it up, and the whole lullaby down, in hundredths; and how long she sleeps for it, in ticks. */
     public static int BELL_LOWERS = 3, BELL_LIFTS = 3, SONG_LOWERS = 35, SONG_LASTS = 160;
     /** How many eyes are open yet when he turns his head, and when she goes into the eye. */
     public static int TURNS_AT = 65, ENTERS_AT = 30;
-    public static int GUST_HURTS = 4, DUST_HURTS = 1, GAZE_HURTS = 7, THOUGHT_HURTS = 2;
+    public static int GUST_HURTS = 3, DUST_HURTS = 1, GAZE_HURTS = 6, THOUGHT_HURTS = 2;
     /** For how long all lights must be out and everybody still for her to fold her wings, in ticks; and how often a tear runs down in the second place. */
     public static int STILL = 60, TEARS = 500;
     private static final int STARTLED_LASTS = 78, CARRIES_AT = 60;
@@ -422,7 +422,7 @@ public final class Vigil {
     /** Whether the light this one holds falls on a spot of that size: it goes where they look, and widens. */
     private static boolean falls(ServerWorld deep, ServerPlayerEntity p, Vec3d spot, double size) {
         Vec3d eye = p.getEyePos(), to = spot.subtract(eye), look = p.getRotationVec(1.0F);
-        double along = to.dotProduct(look), wide = size + 0.42 + along * 0.032;
+        double along = to.dotProduct(look), wide = size + 0.34 + along * 0.024;
         if (along < 0.3 || along > REACHES || to.lengthSquared() - along * along > wide * wide) {
             return false;
         }
@@ -458,7 +458,7 @@ public final class Vigil {
         this.low = b[0];
         this.high = b[1];
         this.lit[i] = 0;
-        this.open = Math.max(0.0F, this.open - 0.4F);
+        this.open = Math.max(0.0F, this.open - 0.25F);
         this.she.shut(this.low, this.high);
         deep.playSound(null, where.x, where.y, where.z, DeepSounds.INSOMNIA_SHUT, SoundCategory.HOSTILE, 1.3F, 0.85F + (100 - this.awake()) * 0.004F + deep.getRandom().nextFloat() * 0.06F);
         deep.spawnParticles(DeepThings.MOTH, where.x, where.y, where.z, 3, 0.3, 0.3, 0.3, 0.02);
@@ -856,7 +856,7 @@ public final class Vigil {
 
     /** The eyes of one wing look at one spot, all at once. One sees whither; and then it is hot there. */
     private void gaze(ServerWorld deep, List<ServerPlayerEntity> here, ServerPlayerEntity target) {
-        if (this.t < Rig.STRIKES - 11 && target != null) {
+        if (this.t < Rig.STRIKES - 18 && target != null) {
             this.mark = this.mark.lerp(target.getPos().add(0.0, 0.9, 0.0), 0.16);
         }
         this.she.mark(this.mark);
@@ -1160,6 +1160,9 @@ public final class Vigil {
 
     /** Shuts so many of them at once. */
     public void shuts(ServerWorld deep, int many) {
+        if (this.she == null) {
+            return;
+        }
         Vec3d[] eyes = eyes(this.she);
         for (int i = 0; i < Rig.EYES_ALL && many > 0; i++) {
             if (!this.isShut(i)) {

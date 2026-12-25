@@ -38,6 +38,8 @@ public final class DevDeep12 {
     private static int ticks, won, lost;
     private static float worst;
     private static final StringBuilder TOLD = new StringBuilder();
+    /** What took how much of their blood. */
+    private static final java.util.Map<String, Float> BY = new java.util.TreeMap<>();
 
     private DevDeep12() {
     }
@@ -80,6 +82,8 @@ public final class DevDeep12 {
             float now = this.p.getHealth();
             if (now < this.health) {
                 this.down += this.health - now;
+                net.minecraft.entity.damage.DamageSource by = this.p.getRecentDamageSource();
+                BY.merge(by == null ? "?" : by.getSource() instanceof InsomniaEntity ? "her state " + v.state() : by.getName() + (by.getSource() == null ? "" : " " + by.getSource().getType().getUntranslatedName()), this.health - now, Float::sum);
             }
             if (now <= 5.0F) {
                 // anybody would have eaten something, or gone aside; here it is only counted
@@ -99,8 +103,14 @@ public final class DevDeep12 {
                 }
                 double far = m.distanceTo(eyeAt);
                 boolean strikes = v.state() == Rig.HOLDS && far < 26.0;
+                com.windykindy49.dreamrift.deep.entity.ThoughtEntity near = deep.getEntitiesByClass(com.windykindy49.dreamrift.deep.entity.ThoughtEntity.class, this.p.getBoundingBox().expand(7.0), t -> !t.isRemoved() && !t.sleeps()).stream()
+                    .min(java.util.Comparator.comparingDouble(t -> t.squaredDistanceTo(this.p))).orElse(null);
                 if (this.slow > 0) {
                     this.slow--;
+                } else if (near != null) {
+                    // what buzzes about one's ear comes first: a light in its eye, and back a little
+                    this.turns(near.getPos().add(0.0, 0.35, 0.0));
+                    want = this.p.getPos().subtract(near.getPos()).normalize().multiply(0.5);
                 } else if (strikes && v.open() > 24.0F || strikes && far < 7.0) {
                     // on her lid she can be reached: there and strike
                     this.turns(m);
@@ -187,6 +197,7 @@ public final class DevDeep12 {
         }
         after(1, () -> {
             note("the fights: " + TOLD);
+            note("what it was that hurt: " + BY);
             check("somebody alone, neither quick nor clever, wins most of them", () -> won * 2 > many);
         });
     }
@@ -199,6 +210,14 @@ public final class DevDeep12 {
                 DevDeep6.sleep(p);
             }
             deep = Deep.world(server);
+            // (whoever is asleep on a plain at night is woken by what walks there; here it is about her)
+            server.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_SPAWNING).set(false, server);
+            server.getGameRules().get(net.minecraft.world.GameRules.DO_INSOMNIA).set(false, server);
+            server.getOverworld().iterateEntities().forEach(e -> {
+                if (e instanceof net.minecraft.entity.mob.MobEntity) {
+                    e.discard();
+                }
+            });
             ocean = Ocean.of(p);
             ocean.calm = false;
             Diver.of(p).deeds &= ~(1 << Sleeper.LAYER);

@@ -240,13 +240,13 @@ final class DevAfarTour {
                 }
             }
             if (part >= 2) {
-                each(k + "wall", 700, p -> DevDeepAfar.eyes(p, Vigil.TURNS_AT), p -> DevDeepAfar.frame(p, Frame.WALL));
+                each(k + "wall", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.TURNS_AT, Frame.WALL));
             }
             if (part == 2) {
                 each(k + "wall_dust", 160, p -> DevDeepAfar.attack(p, Rig.DUST), null);
             }
             if (part == 3) {
-                each(k + "within", 700, p -> DevDeepAfar.eyes(p, Vigil.ENTERS_AT), p -> DevDeepAfar.frame(p, Frame.WITHIN));
+                each(k + "within", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.ENTERS_AT, Frame.WITHIN));
                 each(k + "within_gaze", 160, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
                 each(k + "she_folds", 700, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
                 each(k + "words", 160, DevDeepAfar::words, null);

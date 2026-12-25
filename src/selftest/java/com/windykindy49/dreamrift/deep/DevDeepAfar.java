@@ -87,13 +87,14 @@ public final class DevDeepAfar {
         say(p);
     }
 
-    /** So many of the hundred are open yet. */
-    public static void eyes(ServerPlayerEntity p, int open) {
+    /** As soon as she is there, so many of the hundred are open yet; true when it goes on in that place. */
+    public static boolean goes(ServerPlayerEntity p, int open, int frame) {
         Vigil v = Vigil.of(Ocean.of(p));
-        if (v != null) {
+        if (v != null && v.she() != null && v.frame() < frame && v.awake() > open) {
             v.shuts(p.getServerWorld(), v.awake() - open);
+            say(p);
         }
-        say(p);
+        return frame(p, frame);
     }
 
     /** She does what she would only do if one had come so far. */
