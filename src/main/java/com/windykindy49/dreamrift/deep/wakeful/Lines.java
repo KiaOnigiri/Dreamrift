@@ -65,6 +65,17 @@ public final class Lines {
                 out.add(s);
             }
         }
+        if (Named.is(p, rod, Kind.ROD)) {
+            // every seventh catch of such a rod is none of what one has in mind when one goes fishing
+            Things.lived(p, rod, "catches", 1, 0);
+            Things.Thing t = Things.of(p).get(rod);
+            if (t != null && t.count("catches") % Math.max(1, Named.SEVENTH) == 0) {
+                out.clear();
+                out.addAll(world.getServer().getLootManager().getLootTable(LootTables.FISHING_TREASURE_GAMEPLAY).generateLoot(new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, bobber.getPos())
+                    .add(LootContextParameters.TOOL, rod).add(LootContextParameters.THIS_ENTITY, bobber).build(LootContextTypes.FISHING)));
+                world.playSound(null, p.getBlockPos(), com.windykindy49.dreamrift.deep.DeepSounds.PICK, net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 0.9F);
+            }
+        }
         Things.lived(p, rod, "moonlit", world.isNight() ? 1 : 0, 250);
         Things.lived(p, rod, "rained", world.hasRain(bobber.getBlockPos().up()) ? 1 : 0, 0);
         return out;
@@ -79,7 +90,7 @@ public final class Lines {
         Kind kind = Kind.of(stack);
         if (kind == Kind.DEVICE) {
             Things.lived(p, stack, "used", 1, 250);
-            return Wake.has(p, stack, "hand") && random.nextBoolean();
+            return Named.lasts(p, stack, amount) || Wake.has(p, stack, "hand") && random.nextBoolean();
         }
         return kind == Kind.ELYTRA && Wake.has(p, stack, "wind") && random.nextBoolean();
     }

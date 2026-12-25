@@ -105,6 +105,7 @@ public final class Vigil {
         Lullaby.init();
         Dawns.init();
         Smile.init();
+        Names.init();
     }
 
     private static void tick(MinecraftServer server) {
@@ -1085,6 +1086,7 @@ public final class Vigil {
         for (ServerPlayerEntity p : new ArrayList<>(here)) {
             Diver.log(p, "deep_insomnia");
             DeepDeeds.give(p, "wide_awake");
+            Diver.of(p).talk |= com.windykindy49.dreamrift.deep.Ferry.WOKE;
             if (SleepManager.isAsleep(p)) {
                 Lost.tell(p, Lost.sink(p));
                 p.stopRiding();

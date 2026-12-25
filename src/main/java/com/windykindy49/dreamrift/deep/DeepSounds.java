@@ -132,6 +132,8 @@ public final class DeepSounds {
     public static final SoundEvent LULLABY_BELL = add("block.deep_lullaby_bell.ring"), LULLABY_RIGHT = add("block.deep_lullaby_bell.right"), LULLABY_WRONG = add("block.deep_lullaby_bell.wrong"), LULLABY_WHOLE = add("block.deep_lullaby_bell.whole");
     public static final SoundEvent FIGHT_LID = add("music.deep.insomnia.lid"), FIGHT_LASHES = add("music.deep.insomnia.lashes"), FIGHT_WITHIN = add("music.deep.insomnia.within");
     public static final SoundEvent WARM_WIND = add("deep.warm_wind"), TIN_SPEAK = add("item.deep_tin.speak"), TIN_ANSWER = add("item.deep_tin.answer"), THING_NAMED = add("deep.thing_named");
+    /** What a thing with a name does is heard: a bolt that holds, a shield that gives back, a breastplate that does not let one go, a leap in the air. */
+    public static final SoundEvent NAMED_HOLDS = add("deep.named_holds"), NAMED_SHOVES = add("deep.named_shoves"), NAMED_SAVES = add("deep.named_saves"), NAMED_LEAPS = add("deep.named_leaps");
 
     // ---- what things say that remember
     public static final SoundEvent THING_WAKES = add("deep.thing_wakes"), THING_REMEMBERS = add("deep.thing_remembers"), THING_SLEEPS = add("deep.thing_sleeps"), THING_READY = add("deep.thing_ready"), THING_LOST = add("deep.thing_lost"), THING_WASHED = add("deep.thing_washed"), WHISPER = add("deep.whisper"), ARROW_BACK = add("deep.arrow_back"),

@@ -28,6 +28,8 @@ import com.windykindy49.dreamrift.deep.client.model.TrainModel;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
+import com.windykindy49.dreamrift.deep.wakeful.Named;
+import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
@@ -39,6 +41,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
@@ -366,7 +369,7 @@ public final class DeepClient {
         ClientPlayNetworking.send(DeepNet.BELL, buf);
     }
 
-    private static boolean pressed, fired, leapt;
+    private static boolean pressed, fired, leapt, again, wasGround;
 
     private static void tick(MinecraftClient client) {
         PhotoLab.tick(client);
@@ -389,6 +392,7 @@ public final class DeepClient {
             DeepSky.tick(client, here);
             Hush.tick(client);
             Warm.tick(client);
+            Sight.tick(client);
         }
         // the haze waits for the world on the other side of it: it does not open on a place that is not there yet
         if (veil > 0) {
@@ -405,6 +409,23 @@ public final class DeepClient {
         if (leaps && !leapt && client.player != null && client.player.isFallFlying()
             && com.windykindy49.dreamrift.deep.wakeful.Wake.has(client.player, client.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), "wingbeat")) {
             ClientPlayNetworking.send(DeepNet.WINGS, PacketByteBufs.create());
+        }
+        if (client.player != null && client.world != null) {
+            ClientPlayerEntity p = client.player;
+            boolean ground = p.isOnGround() || p.isTouchingWater() || p.isInLava() || p.isClimbing() || p.hasVehicle();
+            if (leaps && !leapt && p.isOnGround() && p.isSneaking() && Named.is(p, p.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), Wake.Kind.ELYTRA)) {
+                ClientPlayNetworking.send(DeepNet.WINGS, PacketByteBufs.create());
+            } else if (leaps && !leapt && !ground && !again && !wasGround && !p.isFallFlying() && !p.getAbilities().allowFlying && !p.isSpectator() && Named.is(p, p.getEquippedStack(net.minecraft.entity.EquipmentSlot.LEGS), Wake.Kind.LEGS)) {
+                // once more, from nothing: as high as from the ground, and a little farther the way one goes
+                again = true;
+                Vec3d v = p.getVelocity(), look = Vec3d.fromPolar(0.0F, p.getYaw());
+                double on = p.isSprinting() ? 0.16 : 0.0;
+                p.setVelocity(v.x + look.x * on, 0.46 + p.getJumpBoostVelocityModifier(), v.z + look.z * on);
+                p.fallDistance = 0.0F;
+                ClientPlayNetworking.send(DeepNet.LEAP, PacketByteBufs.create());
+            }
+            again &= !ground;
+            wasGround = ground;
         }
         leapt = leaps;
         // the way out can be called to mind in any dream, not only down here

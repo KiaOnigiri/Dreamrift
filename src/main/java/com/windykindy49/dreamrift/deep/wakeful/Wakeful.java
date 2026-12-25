@@ -17,6 +17,7 @@ public final class Wakeful {
         Blows.init();
         Shots.init();
         Works.init();
+        Named.init();
         PearlPanel.init();
         ServerTickEvents.END_SERVER_TICK.register(Wakeful::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -26,6 +27,7 @@ public final class Wakeful {
             Works.leave();
             Ways.leave();
             Whispers.leave();
+            Named.leave();
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             if (Things.peek(server, handler.player.getUuid()) != null) {
@@ -45,6 +47,7 @@ public final class Wakeful {
         Works.tick(server);
         Shots.tick(server);
         Whispers.tick(server);
+        Named.tick(server);
         if (server.getTicks() % 20 == 0) {
             ServerWorld deep = Deep.world(server);
             if (deep != null && !deep.getPlayers().isEmpty()) {

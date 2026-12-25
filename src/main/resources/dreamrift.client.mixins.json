@@ -62,6 +62,8 @@
     "deep.client.LoadingMixin",
     "deep.client.OverlayMixin",
     "deep.client.ReachMixin",
+    "deep.client.SightColourMixin",
+    "deep.client.SightMixin",
     "deep.client.SignMixin",
     "deep.client.SilenceMixin",
     "deep.client.SkinMixin",

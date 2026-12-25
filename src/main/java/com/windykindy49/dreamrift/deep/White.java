@@ -148,6 +148,11 @@ public final class White {
         }
     }
 
+    /** Where the lamp is that nobody has lit. */
+    public static net.minecraft.util.math.BlockPos dark(Ocean ocean) {
+        return new net.minecraft.util.math.BlockPos(ocean.x() - 34, TOP + 5, ocean.z() + RAILS + 5);
+    }
+
     /** The platform, a house with one room and a clock over its door, two lamps and a box for letters. */
     private static void halt(Pen p, long seed) {
         int z0 = RAILS + 3, z1 = RAILS + 7, y = TOP + 1;

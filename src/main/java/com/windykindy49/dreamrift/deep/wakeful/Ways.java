@@ -271,6 +271,9 @@ public final class Ways {
 
     /** One beats one's wings: once in a while that carries one on as a rocket would. */
     public static boolean beats(ServerPlayerEntity p) {
+        if (p.isOnGround()) {
+            return p.isSneaking() && Named.soars(p);
+        }
         Trace t = ALL.computeIfAbsent(p.getUuid(), k -> new Trace());
         if (!p.isFallFlying() || t.beat > 0 || !Wake.has(p, worn(p, EquipmentSlot.CHEST), "wingbeat")) {
             return false;

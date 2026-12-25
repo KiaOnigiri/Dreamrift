@@ -101,7 +101,6 @@ _FERRY = {
     'slept': [('I slept last night. Not for long, but I slept.', 'Я сегодня спала. Недолго, но спала.'), ('I dreamt of the boat. There were two in it, under an umbrella.', 'Снилась лодка. В ней двое под зонтом.')],
     'silence': [("Below the forest it's quiet. You will hear nothing but your heart.", 'Ниже леса тихо. Услышишь только своё сердце.'), ('Answer the telephone there. I never get round to it.', 'Подойди там к телефону. Мне всё некогда.')],
     'called': [('Well, who was it?', 'Ну, кто звонил?'), ("He breathed? Then he's still asleep.", 'Дышал? Значит, ещё спит.')],
-    'hull': [("I won't let you go deeper. There is no water there.", 'Глубже не пущу. Там нет воды.'), ("The chain goes on down. I didn't hang it.", 'Цепь идёт дальше вниз. Вешала её не я.')],
     'doze': [('Hm? No, I am not asleep.', 'М? Нет, я не сплю.')],
     'idle0': [('Fourteen, fifteen... a knot.', 'Четырнадцать, пятнадцать... узел.'), ("Somebody's name got caught again.", 'Опять чьё-то имя застряло.')],
     'idle1': [('There used to be a boat here.', 'Раньше тут была лодка.'), ("Now it's down there.", 'Теперь она внизу.')],

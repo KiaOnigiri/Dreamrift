@@ -42,6 +42,7 @@ public final class Guard {
         if (s.isEmpty()) {
             return;
         }
+        Named.caught(p, s, amount);
         if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
             Things.lived(p, s, "blasts", 1, 300);
             if (Wake.has(p, s, "blast")) {

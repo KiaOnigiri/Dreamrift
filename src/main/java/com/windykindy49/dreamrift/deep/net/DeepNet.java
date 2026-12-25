@@ -30,7 +30,7 @@ public final class DeepNet {
         SLEEPERS = Dreamrift.id("deep_sleepers"), WARM = Dreamrift.id("deep_warm"), MOON = Dreamrift.id("deep_moon"), TIN = Dreamrift.id("deep_tin"), KEPT = Dreamrift.id("deep_kept");
     // from the diver
     public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page"), WINGS = Dreamrift.id("deep_wings"),
-        SAY = Dreamrift.id("deep_say"), KEEP = Dreamrift.id("deep_keep");
+        SAY = Dreamrift.id("deep_say"), KEEP = Dreamrift.id("deep_keep"), LEAP = Dreamrift.id("deep_leap");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
     public static final int USE = 0, FROM = 1, FIRE = 100, LISTEN = 101;
     /** No more pictures than this are sent to one player in a second. */
@@ -64,6 +64,7 @@ public final class DeepNet {
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(WINGS, (server, player, handler, buf, sender) -> server.execute(() -> com.windykindy49.dreamrift.deep.wakeful.Ways.beats(player)));
+        ServerPlayNetworking.registerGlobalReceiver(LEAP, (server, player, handler, buf, sender) -> server.execute(() -> com.windykindy49.dreamrift.deep.wakeful.Named.leaps(player)));
         ServerPlayNetworking.registerGlobalReceiver(SAY, (server, player, handler, buf, sender) -> {
             int what = buf.readVarInt();
             server.execute(() -> {
