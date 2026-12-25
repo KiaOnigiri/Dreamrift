@@ -40,7 +40,6 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -87,6 +86,8 @@ public final class Hotel {
     public static int REMEMBERS = 16;
     /** How many numbers back the cart takes, a third ring of the bell, and a door that lies. */
     public static int CART_BACK = 5, BELL_BACK = 5, LIAR_BACK = 3;
+    /** How many numbers back whoever has been put to sleep in the middle of the dream wakes up, and what it takes off the night, in ticks. */
+    public static int OVERSLEPT_BACK = 3, OVERSLEPT = 1200;
     /** How long a card is missed before the Porter sends a new one, in ticks of the waking world. */
     public static int NEW_CARD = 24000;
 
@@ -227,6 +228,17 @@ public final class Hotel {
         Stay.tickAll();
         entries(server);
         asked(server);
+        if (server.getTicks() % 40 == 7) {
+            // a thing in the pocket opens the chapter about it
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                for (int i = 0; i < p.getInventory().size(); i++) {
+                    String entry = HotelItems.TEACH.get(p.getInventory().getStack(i).getItem());
+                    if (entry != null) {
+                        teach(p, entry);
+                    }
+                }
+            }
+        }
         if (server.getTicks() % 100 == 11) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 keepCard(p);
@@ -289,8 +301,7 @@ public final class Hotel {
             return false;
         }
         if (g.pillowed()) {
-            BlockPos at = g.pillow();
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_taken", at.getX(), at.getY(), at.getZ()), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_taken"), true);
             return false;
         }
         if (!SleepManager.headboardNear(p.getWorld(), head)) {
@@ -299,7 +310,7 @@ public final class Hotel {
         }
         int need = Math.max(0, DEPOSIT - g.credit());
         if (!p.isCreative() && inVials(p.getInventory()) < need) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_deposit", need), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_deposit"), true);
             return false;
         }
         int paid = p.isCreative() ? 0 : DEPOSIT;
@@ -324,6 +335,8 @@ public final class Hotel {
         }
         card.decrement(1);
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 0.7F, 1.2F);
+        // what has been paid goes in after the card
+        ((net.minecraft.server.world.ServerWorld)p.getWorld()).spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, head.getX() + 0.5, head.getY() + 0.7, head.getZ() + 0.5, 12, 0.25, 0.1, 0.25, 0.0);
         learn(p, "hotel_card");
         return true;
     }
@@ -574,7 +587,7 @@ public final class Hotel {
                     lobby(p);
                 }
             } else if (server.getTicks() / 20 % 9 == Math.floorMod(at.hashCode(), 9)) {
-                dreams.playSound(null, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, HotelSounds.KNOCK, SoundCategory.BLOCKS, 1.4F, 0.95F);
+                dreams.playSound(null, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, HotelSounds.KNOCKS, SoundCategory.BLOCKS, 1.4F, 0.95F);
                 dreams.addSyncedBlockEvent(at, dreams.getBlockState(at).getBlock(), HotelDoorBlock.SHAKE, 2);
             }
         }
@@ -754,22 +767,22 @@ public final class Hotel {
         g.setDeposit(0);
         g.setStay(0);
         g.setCardSeen(p.getServer().getOverworld().getTime());
-        HotelNet.tag(p, "");
         HotelNet.tremble(p, 0);
         p.removeStatusEffect(HotelEffects.TREMBLE);
         learn(p, "hotel_out");
-        String key = switch (o) {
-            case CHECKED_OUT -> "checked_out";
-            case DAWN -> "dawn";
-            default -> forfeit ? "evicted_deposit" : "evicted";
-        };
         if (o == Found.Outcome.CHECKED_OUT) {
             grant(p, "checked_out");
         }
         // (what was said over the hotbar last was said in the hotel, and is not to hang before one's own bedroom)
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket(Text.empty()));
+        // how it ended is heard: the bell of the desk, the hour, or a door that is shut behind one
+        p.playSound(o == Found.Outcome.CHECKED_OUT ? HotelSounds.BELL : o == Found.Outcome.DAWN ? HotelSounds.CLOCK_STRIKES : HotelSounds.DOOR_CLOSES, SoundCategory.PLAYERS, 0.8F, o == Found.Outcome.EVICTED ? 0.8F : 1.0F);
         NbtCompound written = new NbtCompound();
-        written.putString("how", key);
+        written.putString("how", switch (o) {
+            case CHECKED_OUT -> "checked_out";
+            case DAWN -> "dawn";
+            default -> forfeit ? "evicted_deposit" : "evicted";
+        });
         int number = l == null ? g.landing() : l.number;
         if (number > 0 || bill.kept() + bill.lost() > 0) {
             written.putInt("number", number);
@@ -798,8 +811,14 @@ public final class Hotel {
 
     // ------------------------------------------------------------------------------------------------ progress
 
+    /** The chapters about the floors above the twentieth number, each opened by the first door of its floor. */
+    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden"};
+
     static void reached(ServerPlayerEntity p, int number) {
         learn(p, "hotel_numbers");
+        if (number > 20 && (number - 21) / 10 < FLOORS.length) {
+            learn(p, FLOORS[(number - 21) / 10]);
+        }
         if (number == 1 || number == 12 || number == 14 || number == 20) {
             grant(p, "number_" + number);
         }
@@ -809,6 +828,13 @@ public final class Hotel {
         p.playSound(HotelSounds.LIFT_DING, SoundCategory.AMBIENT, 0.6F, 1.0F);
         learn(p, "hotel_landing");
         grant(p, "landing_" + landing);
+    }
+
+    private static void teach(ServerPlayerEntity p, String entry) {
+        Dreamer d = DreamerState.peek(p.getServer(), p.getUuid());
+        if (d == null || !Sonnik.knows(d, entry)) {
+            learn(p, entry);
+        }
     }
 
     /** A chapter about the hotel is learnt. There are none before its door has stood in one's dream. */
@@ -850,7 +876,8 @@ public final class Hotel {
         return b instanceof HotelDoorBlock || b instanceof Furniture.Holder || b instanceof Furniture.Wardrobe || b instanceof Furniture.Seat || b instanceof Furniture.Curtain
             || b instanceof com.windykindy49.dreamrift.hotel.block.HotelLamp && !(b instanceof Fittings.Chandelier || b instanceof Fittings.Hearth || b instanceof Fittings.DoorLamp)
             || b instanceof Fittings.DeskBell || b instanceof Fittings.Piano || b instanceof Fittings.TeaSet || b instanceof Fittings.GuestBook || b instanceof Fittings.Booklets
-            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK;
+            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK || b == HotelBlocks.BATH || b == HotelBlocks.CLOCK || b == HotelBlocks.BUD
+            || Stash.holds(st);
     }
 
     private static ActionResult use(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
@@ -889,7 +916,7 @@ public final class Hotel {
                 if (r.kind.used(l, pos, st, hit, hand)) {
                     return ActionResult.SUCCESS;
                 }
-                BlockPos base = st.getBlock() instanceof Furniture.Tall ? Furniture.Tall.base(st, pos) : pos;
+                BlockPos base = Stash.base(st, pos);
                 Stash stash = r.stashes.get(base);
                 if (stash != null) {
                     // crouching one means to hide in a wardrobe at once, and not to look what is in it first
@@ -953,6 +980,10 @@ public final class Hotel {
         if (l.room != null && l.room.kind.struck(l, pos, st)) {
             return;
         }
+        if (st.isFullCube(p.getWorld(), pos) && com.windykindy49.dreamrift.hotel.entity.NeighbourEntity.heard(l, pos)) {
+            return;
+        }
+        com.windykindy49.dreamrift.hotel.entity.OversleeperEntity.disturb(p.getWorld(), pos.toCenterPos(), 16.0F);
         if (st.getBlock() instanceof Fittings.Wallpaper && !st.get(Fittings.Wallpaper.TORN)) {
             int[] n = STRUCK.computeIfAbsent(pos.toImmutable(), k -> new int[2]);
             n[0] = l.stay.ticks - n[1] > 100 ? 1 : n[0] + 1;

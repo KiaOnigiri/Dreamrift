@@ -12,7 +12,8 @@ public final class HotelSounds {
     public static final SoundEvent DOOR_CLOSES = add("block.hotel_door.close");
     public static final SoundEvent DOOR_LOCKED = add("block.hotel_door.locked");
     public static final SoundEvent KEY_TURNS = add("block.hotel_door.key");
-    public static final SoundEvent KNOCK = add("block.hotel_door.knock");
+    /** One rap, for whoever counts them; and somebody who asks to be let in. */
+    public static final SoundEvent KNOCK = add("block.hotel_door.knock"), KNOCKS = add("block.hotel_door.knocks");
     public static final SoundEvent CURTAIN = add("block.hotel_curtain.rustle");
     public static final SoundEvent PAPER_TEARS = add("block.hotel_wallpaper.tear");
     public static final SoundEvent LAMP_CLICK = add("block.hotel_lamp.click");
@@ -22,6 +23,7 @@ public final class HotelSounds {
     public static final SoundEvent SUITCASE_OPENS = add("block.hotel_suitcase.open");
     public static final SoundEvent SUITCASE_CLOSES = add("block.hotel_suitcase.close");
     public static final SoundEvent WARDROBE = add("block.hotel_wardrobe.creak");
+    public static final SoundEvent RADIATOR = add("block.hotel_radiator.knock");
     public static final SoundEvent BELL = add("block.hotel_bell.ring");
     public static final SoundEvent PIANO = add("block.hotel_piano.note");
     public static final SoundEvent RADIO = add("block.hotel_radio.whisper");
@@ -42,8 +44,12 @@ public final class HotelSounds {
     public static final SoundEvent UMBRELLA = add("item.hotel_umbrella.open");
 
     // ---- the place itself
-    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby"), CORRIDOR_MUSIC = add("music.hotel.corridor");
-    public static final SoundEvent HUM = add("ambient.hotel.hum");
+    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby"), MUSIC_RUNNER = add("music.hotel.runner"), MUSIC_THIRTEEN = add("music.hotel.thirteen"), MUSIC_WALL = add("music.hotel.wall"),
+        MUSIC_TEA = add("music.hotel.tea"), MUSIC_CAT = add("music.hotel.cat");
+    public static final SoundEvent AIR_LOBBY = add("ambient.hotel.air.lobby"), AIR_CORRIDOR = add("ambient.hotel.air.corridor"), AIR_ROOM = add("ambient.hotel.air.room"), AIR_DREAD = add("ambient.hotel.air.dread"),
+        AIR_COSY = add("ambient.hotel.air.cosy"), AIR_VOID = add("ambient.hotel.air.void"), AIR_TILES = add("ambient.hotel.air.tiles");
+    /** What others do in a house so large, now and then; and what it does itself, behind one's back. */
+    public static final SoundEvent FAR = add("ambient.hotel.far"), FAR_DREAD = add("ambient.hotel.far_dread");
     public static final SoundEvent RAIN = add("ambient.hotel.rain");
     public static final SoundEvent STEPS_ABOVE = add("ambient.hotel.steps_above");
     public static final SoundEvent WHISPER = add("ambient.hotel.whisper");
@@ -92,6 +98,33 @@ public final class HotelSounds {
     public static final SoundEvent DANCERS_TURN = add("entity.hotel_dancer.turn");
     public static final SoundEvent SLEEPER_SNORES = add("entity.hotel_sleeper.snore");
     public static final SoundEvent SLEEPER_STIRS = add("entity.hotel_sleeper.stir");
+
+    // ---- the floors above the twentieth number
+    public static final SoundEvent SHEET = add("block.hotel_sheet.part");
+    public static final SoundEvent PASSES = add("block.hotel_through_door.pass");
+    public static final SoundEvent PHONE_PICKED = add("block.hotel_phone.pick"), PHONE_DIALS = add("block.hotel_phone.dial");
+    /** What a handset says for itself: that it rings at the other end, that one is not to be spoken with, that there is no such number. */
+    public static final SoundEvent PHONE_TONE = add("block.hotel_phone.tone"), PHONE_ENGAGED = add("block.hotel_phone.engaged"), PHONE_DEAD = add("block.hotel_phone.dead");
+    public static final SoundEvent CLOCK_WOUND = add("block.hotel_clock.wind");
+    public static final SoundEvent WATERS = add("item.hotel_watering_can.pour"), DOOR_GROWS = add("block.hotel_bud.grow"), DOOR_FALLS = add("block.hotel_bud.fall");
+    /** Five seconds of a downpour, and how it stops in the air. */
+    public static final SoundEvent RAIN_RUNS = add("ambient.hotel.rain_runs"), RAIN_STOPS = add("ambient.hotel.rain_stops");
+    public static final SoundEvent PAINT = add("ambient.hotel.paint"), INTO_PICTURE = add("ambient.hotel.into_picture");
+    public static final SoundEvent WALLS_IN = add("ambient.hotel.walls_in"), WALLS_OUT = add("ambient.hotel.walls_out");
+    public static final SoundEvent TURNS_OVER = add("ambient.hotel.turns_over");
+    public static final SoundEvent MIRROR = add("ambient.hotel.mirror");
+    public static final SoundEvent GIANT_SNORES = add("ambient.hotel.giant.snore"), GIANT_STIRS = add("ambient.hotel.giant.stir"), GIANT_WAKES = add("ambient.hotel.giant.wake");
+    public static final SoundEvent SITS_DOWN = add("ambient.hotel.sits_down"), BLINKS = add("ambient.hotel.blinks");
+    public static final SoundEvent AIR_LINEN = add("ambient.hotel.air.linen"), AIR_FLOOD = add("ambient.hotel.air.flood"), AIR_UPSIDE = add("ambient.hotel.air.upside"), AIR_GARDEN = add("ambient.hotel.air.garden");
+    public static final SoundEvent BEHIND_LINEN = add("hotel.behind.linen"), BEHIND_DRIPS = add("hotel.behind.drips"), BEHIND_BREATH = add("hotel.behind.breath"), BEHIND_GARDEN = add("hotel.behind.garden"),
+        BEHIND_GIANT = add("hotel.behind.giant");
+    public static final SoundEvent MATRON_KEYS_FAR = add("entity.hotel_matron.keys_far"), MATRON_KEYS = add("entity.hotel_matron.keys"), MATRON_STEPS = add("entity.hotel_matron.step"), MATRON_HUMS = add("entity.hotel_matron.hum"),
+        MATRON_FINDS = add("entity.hotel_matron.find"), MATRON_TUCKS = add("entity.hotel_matron.tuck");
+    public static final SoundEvent NEIGHBOUR_KNOCKS = add("entity.hotel_neighbour.knock"), NEIGHBOUR_PRESSES = add("entity.hotel_neighbour.press"), NEIGHBOUR_BREAKS = add("entity.hotel_neighbour.break"),
+        NEIGHBOUR_REACHES = add("entity.hotel_neighbour.reach"), NEIGHBOUR_PLEASED = add("entity.hotel_neighbour.pleased");
+    public static final SoundEvent OVERSLEEPER_SNORES = add("entity.hotel_oversleeper.snore"), OVERSLEEPER_WAKES = add("entity.hotel_oversleeper.wake"), OVERSLEEPER_STEPS = add("entity.hotel_oversleeper.step"),
+        OVERSLEEPER_MUTTERS = add("entity.hotel_oversleeper.mutter"), OVERSLEEPER_TOUCHES = add("entity.hotel_oversleeper.touch"), OVERSLEEPER_YAWNS = add("entity.hotel_oversleeper.yawn"),
+        OVERSLEEPER_HURT = add("entity.hotel_oversleeper.hurt"), OVERSLEEPER_DIES = add("entity.hotel_oversleeper.death");
 
     private HotelSounds() {
     }

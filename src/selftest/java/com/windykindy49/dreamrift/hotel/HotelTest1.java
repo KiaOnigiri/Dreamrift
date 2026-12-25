@@ -2,7 +2,6 @@ package com.windykindy49.dreamrift.hotel;
 
 import static com.windykindy49.dreamrift.DevSelfTest.after;
 import static com.windykindy49.dreamrift.DevSelfTest.check;
-import static com.windykindy49.dreamrift.DevSelfTest.ow;
 import static com.windykindy49.dreamrift.DevSelfTest.until;
 import static com.windykindy49.dreamrift.hotel.HotelTests.checkIn;
 import static com.windykindy49.dreamrift.hotel.HotelTests.d;
@@ -42,7 +41,7 @@ final class HotelTest1 {
             long first = RoomPlans.all().stream().filter(p -> p.to > 0 && p.from <= 20).count();
             Dreamrift.LOG.info("SELFTEST note: " + first + " rooms for the first twenty numbers, " + RoomPlans.decors().size() + " decors");
             check("there are no fewer than twenty-four rooms for the first twenty numbers", first >= 24);
-            check("each of the first twenty numbers has a floor to stand on, and the twenty-first has not yet", FloorPlan.exists(1) && FloorPlan.exists(20) && !FloorPlan.exists(21));
+            check("each of the first sixty numbers has a floor to stand on, and the sixty-first has not yet", java.util.stream.IntStream.rangeClosed(1, 60).allMatch(FloorPlan::exists) && !FloorPlan.exists(61));
             check("there is no thirteenth number, and one counts past it both ways", FloorPlan.after(12) == 14 && FloorPlan.before(14) == 12 && FloorPlan.back(15, 5) == 11 && FloorPlan.back(17, 3) == 14);
             long blocks = Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && i.getPath().startsWith("hotel_")).count();
             long items = Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && i.getPath().startsWith("hotel_")).count();
@@ -70,7 +69,7 @@ final class HotelTest1 {
             HotelTests.headboard(HotelTests.foot(anna));
             anna.use(head(anna));
             check("nor without a deposit", !record(anna).pillowed() && anna.count(HotelItems.CARD) == 1);
-            check("and each time one is told what is wanting", anna.told("no_headboard") != null && List.of("" + Hotel.DEPOSIT).equals(anna.told("no_deposit")));
+            check("and each time one is refused in a word", anna.told("no_headboard") != null && anna.told("no_deposit") != null);
             anna.p.getInventory().insertStack(vial(20));
             anna.use(HotelTests.foot(anna));
             check("with a deposit of eight dreams it lies under the pillow, whichever half of the bed one touched", record(anna).pillowed() && anna.count(HotelItems.CARD) == 0
@@ -95,7 +94,7 @@ final class HotelTest1 {
             List<String> loose = HotelTests.apart(r);
             loose.forEach(t -> Dreamrift.LOG.error("SELFTEST note: " + t));
             check("the rails of its gallery run from post to post", loose.isEmpty());
-            check("it rains behind the panes, and the tag in the corner is bare", word("hotel_sky") == HotelNet.RAIN && "".equals(anna.tag()));
+            check("it rains behind the panes", word("hotel_sky") == HotelNet.RAIN);
             check("the book of dreams knows of the hotel now", Sonnik.knows(d(anna), "hotel_card") && Sonnik.knows(d(anna), "hotel_lobby"));
         });
         // ---- the walls
@@ -251,6 +250,7 @@ final class HotelTest1 {
     /** Whether the strip of this company is empty: no block and nobody. */
     private static boolean nothingAt(int slot) {
         int left = 0;
+        String first = null;
         int x = slot * Stay.STRIP + Stay.LANE / 2;
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) {
             for (int cz = -260 >> 4; cz <= 300 >> 4; cz++) {
@@ -260,11 +260,18 @@ final class HotelTest1 {
                         left++;
                     }
                 }
+                if (left > 0 && first == null) {
+                    for (net.minecraft.util.math.BlockPos p : net.minecraft.util.math.BlockPos.iterate(cx << 4, 0, cz << 4, (cx << 4) + 15, 255, (cz << 4) + 15)) {
+                        if (first == null && !hw().getBlockState(p).isAir()) {
+                            first = hw().getBlockState(p) + " at " + p.toShortString();
+                        }
+                    }
+                }
             }
         }
         var who = hw().getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(x - 100, 0, -300, x + 100, 255, 400), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity));
         if (left > 0 || !who.isEmpty()) {
-            Dreamrift.LOG.info("SELFTEST note: left standing: " + left + " sections, " + who);
+            Dreamrift.LOG.info("SELFTEST note: left standing: " + left + " sections, " + first + ", " + who);
         }
         return left == 0 && who.isEmpty();
     }

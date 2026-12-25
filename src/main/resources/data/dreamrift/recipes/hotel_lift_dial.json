@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_lift"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_lift_dial",
+    "count": 2
+  }
+}

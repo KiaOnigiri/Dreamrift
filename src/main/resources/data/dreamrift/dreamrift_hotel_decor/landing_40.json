@@ -1,0 +1,21 @@
+{
+ "values": {
+  "paper": "fan_light_blue",
+  "paper2": "lozenge_blue",
+  "wood": "navy",
+  "door": "navy",
+  "floor": "dreamrift:hotel_parquet_dark",
+  "runner": "blue",
+  "cloth": "blue",
+  "drape": "light_blue",
+  "shade": "white",
+  "ceiling": "dreamrift:hotel_ceiling",
+  "tile": "dreamrift:hotel_tiles",
+  "linen": "blue",
+  "stairs": "minecraft:dark_oak_stairs",
+  "fence": "minecraft:dark_oak_fence",
+  "ballroom": "dreamrift:hotel_parquet_star",
+  "liftfloor": "dreamrift:hotel_parquet_star",
+  "sheet": "white"
+ }
+}

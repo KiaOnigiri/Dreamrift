@@ -33,12 +33,36 @@ _HD = [
     ('room_party', 'number_1', 'music_box', 'goal', 'The last waltz', 'Последний вальс', 'Cross the hall of dancing shadows', 'Пройдите через зал с танцующими тенями'),
     ('behind_side', 'room_behind', 'hotel_portiere', 'task', 'By the side door', 'Через боковую дверь', 'Get out of the room that has no doors through one of its side walls', 'Выйдите из комнаты без дверей через боковую стену'),
     ('all_rooms', 'landing_20', 'hotel_plan_walls', 'challenge', 'Nothing is as it should be', 'Всё не как у людей', 'Complete all ten special rooms of the first two floors', 'Пройдите все десять особых комнат двух первых этажей'),
+    ('landing_30', 'landing_20', 'hotel_sheet', 'goal', 'Third landing', 'Третья площадка', 'Reach the landing after room 30', 'Дойдите до площадки после номера 30'),
+    ('landing_40', 'landing_30', 'hotel_vending', 'goal', 'Fourth landing', 'Четвёртая площадка', 'Reach the landing after room 40', 'Дойдите до площадки после номера 40'),
+    ('landing_50', 'landing_40', 'hotel_chandelier', 'goal', 'Fifth landing', 'Пятая площадка', 'Reach the landing after room 50', 'Дойдите до площадки после номера 50'),
+    ('landing_60', 'landing_50', 'hotel_ivy', 'challenge', 'Sixth landing', 'Шестая площадка', 'Reach the landing after room 60', 'Дойдите до площадки после номера 60'),
+    ('slept_well', 'landing_20', 'hotel_mint', 'task', 'Good night, Matron', 'Спокойной ночи', 'Lie still until the Matron leaves', 'Пролежите неподвижно, пока кастелянша не уйдёт'),
+    ('let_them_sleep', 'landing_30', 'hotel_armchair', 'task', 'Let them sleep', 'Не будите', 'Get past sleeping Oversleepers without waking anyone', 'Пройдите мимо спящих заспавшихся, никого не разбудив'),
+    ('put_to_rest', 'landing_30', 'minecraft:clock', 'task', 'High time', 'Пора и честь знать', 'Defeat an Oversleeper', 'Победите заспавшегося'),
+    ('neighbour', 'landing_40', 'hotel_wallpaper_stripe_blue', 'task', 'Through the wall', 'Через стенку', 'Answer the Neighbour with the right number of knocks', 'Ответьте соседу верным числом стуков'),
+    ('good_neighbour', 'neighbour', 'hotel_cocoa', 'goal', 'On knocking terms', 'Добрые соседи', 'Get through the room where the Neighbour holds the door', 'Пройдите комнату, в которой дверь держит сосед'),
+    ('ward', 'slept_well', 'hotel_bed', 'task', 'Lights out', 'Отбой', 'Get out of the ward after the Matron has made her round', 'Выйдите из палаты после обхода кастелянши'),
+    ('room_breathing', 'landing_20', 'hotel_wallpaper_fan_red', 'task', 'In and out', 'Вдох и выдох', 'Cross the room whose walls breathe', 'Пройдите комнату, стены которой дышат'),
+    ('room_mirror', 'landing_20', 'hotel_mirror', 'task', 'After you', 'Только после вас', 'Get the key that only your reflection can reach', 'Получите ключ, до которого достаёт только отражение'),
+    ('room_downpour', 'landing_30', 'hotel_umbrella', 'task', 'It rained in 1913', 'Дождь прошлого века', 'Cross the yard over raindrops that hang still', 'Перейдите двор по застывшим каплям дождя'),
+    ('room_flip', 'landing_40', 'hotel_runner_blue', 'task', 'This way up', 'Верх дном', 'Leave the room by its ceiling', 'Выйдите из комнаты по потолку'),
+    ('room_painting', 'landing_40', 'hotel_picture', 'task', 'Oil on canvas', 'Холст, масло', 'Walk into a picture and out of it again', 'Войдите в картину и выйдите из неё'),
+    ('room_door_tree', 'landing_50', 'hotel_watering_can', 'task', 'Home-grown', 'Своя, с дерева', 'Grow a door and hang it in the doorway', 'Вырастите дверь и повесьте её в проём'),
+    ('room_giant', 'landing_50', 'hotel_slippers', 'goal', 'On tiptoe', 'На цыпочках', 'Cross the room of the sleeping giant', 'Пройдите через комнату спящего великана'),
+    ('room_own', 'landing_50', 'minecraft:red_bed', 'goal', 'Just like home', 'Совсем как дома', 'Find what is wrong in your own bedroom', 'Найдите, что не так в вашей спальне'),
+    ('card_2', 'landing_40', 'hotel_guest_card', 'goal', 'A guest of note', 'Почётный гость', 'Obtain a Silver Guest Card', 'Получите серебряную карту гостя'),
+    ('card_3', 'landing_60', 'hotel_guest_card', 'challenge', 'A guest of honour', 'Дорогой гость', 'Obtain a Gold Guest Card', 'Получите золотую карту гостя'),
+    ('through_door', 'root', 'hotel_through_door', 'goal', 'Next door', 'По соседству', 'Walk through a pair of Linked Doors', 'Пройдите через пару сквозных дверей'),
+    ('own_lift', 'root', 'hotel_lift_panel', 'goal', 'Going up', 'Едем наверх', 'Ride in a lift you have built', 'Прокатитесь на лифте, который построили сами'),
+    ('phone', 'root', 'hotel_phone', 'task', 'Hello, who is it?', 'Алло, кто это?', 'Get an answer to a phone call', 'Дозвонитесь кому-нибудь по телефону'),
+    ('all_rooms_60', 'landing_60', 'hotel_plan_lift', 'challenge', 'One might get used to it', 'Можно и привыкнуть', 'Complete all eight special rooms of floors 21 to 60', 'Пройдите все восемь особых комнат с 21-го по 60-й номер'),
 ]
 for did, parent, icon, frame, te, tr, de, dr in _HD:
     t(f'advancement.{M}.hotel.{did}.title', te, tr)
     t(f'advancement.{M}.hotel.{did}.desc', de, dr)
     d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': f'advancement.{M}.hotel.{did}.title'}, 'description': {'translate': f'advancement.{M}.hotel.{did}.desc'},
-                     'frame': frame, 'show_toast': did != 'root', 'announce_to_chat': frame == 'challenge', 'hidden': False}, 'criteria': {'done': {'trigger': 'minecraft:impossible'}}}
+                     'frame': frame, 'show_toast': did != 'root', 'announce_to_chat': False, 'hidden': False}, 'criteria': {'done': {'trigger': 'minecraft:impossible'}}}
     if parent:
         d['parent'] = f'{M}:deeds/hotel/{parent}'
     else:

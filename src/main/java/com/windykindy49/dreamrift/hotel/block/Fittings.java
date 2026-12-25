@@ -138,7 +138,7 @@ public final class Fittings {
         }
 
         private static boolean goesOn(BlockView world, BlockPos pos) {
-            return world.getBlockState(pos).getBlock() instanceof Runner || world.getBlockState(pos.down()).getBlock() instanceof Laid;
+            return world.getBlockState(pos).getBlock() instanceof Runner || world.getBlockState(pos).getBlock() instanceof Upper.Climbing || world.getBlockState(pos.down()).getBlock() instanceof Laid;
         }
 
         @Override
@@ -277,6 +277,7 @@ public final class Fittings {
         if (!world.isClient()) {
             boolean on = !state.get(HotelLamp.LIT);
             world.setBlockState(pos, state.with(HotelLamp.LIT, on), Block.NOTIFY_ALL);
+            com.windykindy49.dreamrift.hotel.entity.OversleeperEntity.lit(world, pos, world.getBlockState(pos));
             world.playSound(null, pos, HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.5F, on ? 1.1F : 0.9F);
         }
         return ActionResult.success(world.isClient());
@@ -760,7 +761,17 @@ public final class Fittings {
         @Override
         public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
             if (Hotel.is(world)) {
-                return ActionResult.PASS;
+                // one does not fall asleep here, being asleep already; but one can lie down
+                if (player.hasVehicle() || hand == Hand.OFF_HAND) {
+                    return ActionResult.PASS;
+                }
+                if (!world.isClient()) {
+                    BlockPos head = state.get(PART) == BedPart.HEAD ? pos : pos.offset(state.get(FACING));
+                    if (com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity.lie(player, head, 0.5625, state.get(FACING))) {
+                        world.playSound(null, head, HotelSounds.SHEET, SoundCategory.BLOCKS, 0.7F, 0.9F);
+                    }
+                }
+                return ActionResult.success(world.isClient());
             }
             ItemStack held = player.getStackInHand(hand);
             if (held.getItem() instanceof DyeItem dye && dye.getColor() != state.get(COLOR) && player.getAbilities().allowModifyWorld) {
@@ -812,6 +823,20 @@ public final class Fittings {
         @Override
         public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
             return (state.get(PART) == Part.LEFT ? this.shapes : this.right).get(state.get(FACING));
+        }
+
+        /** In the hotel one can lie down in a bath, and be taken for one who sleeps. */
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (!state.isOf(HotelBlocks.BATH) || !Hotel.is(world) || player.hasVehicle() || hand == Hand.OFF_HAND) {
+                return ActionResult.PASS;
+            }
+            if (!world.isClient()) {
+                BlockPos left = state.get(PART) == Part.LEFT ? pos : pos.offset(other(state));
+                Direction to = world.getBlockState(left).isOf(this) ? other(world.getBlockState(left)).getOpposite() : other(state);
+                com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity.lie(player, left, 0.28, to);
+            }
+            return ActionResult.success(world.isClient());
         }
 
         /** Where the other piece is. Seen from the front, right is where the front turned counterclockwise looks. */
@@ -1042,7 +1067,83 @@ public final class Fittings {
         }
     }
 
-    /** Doors, panel and dial of the lift. The leaves slide into the wall. */
+    /** The house telephone. In the hotel it rings when the house likes; in the waking world every set has a number, and rings when that is dialled. */
+    public static class Phone extends Furniture implements BlockEntityProvider {
+        public static final BooleanProperty RINGS = Properties.POWERED;
+
+        public Phone(Settings settings, double... boxes) {
+            super(settings, boxes);
+            this.setDefaultState(this.getDefaultState().with(RINGS, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING, RINGS);
+        }
+
+        @Override
+        public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+            return new Numbered(pos, state);
+        }
+
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (Hotel.is(world) || hand == Hand.OFF_HAND) {
+                return ActionResult.PASS;
+            }
+            if (player instanceof ServerPlayerEntity p) {
+                if (player.getStackInHand(hand).isOf(HotelItems.DIGIT) && player.getAbilities().allowModifyWorld) {
+                    HotelNet.askNumber(p, pos, world.getBlockEntity(pos) instanceof Numbered n ? n.number : "");
+                } else {
+                    com.windykindy49.dreamrift.hotel.waking.Phones.touch(p, pos);
+                }
+            }
+            return ActionResult.success(world.isClient());
+        }
+
+        @Override
+        public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+            if (!newState.isOf(this) && world instanceof ServerWorld w && !Hotel.is(world)) {
+                com.windykindy49.dreamrift.hotel.waking.Phones.gone(w, pos);
+            }
+            super.onStateReplaced(state, world, pos, newState, moved);
+        }
+
+        @Override
+        public boolean emitsRedstonePower(BlockState state) {
+            return true;
+        }
+
+        @Override
+        public int getWeakRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+            return state.get(RINGS) ? 15 : 0;
+        }
+
+        @Override
+        public int getStrongRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+            return state.get(RINGS) && direction == Direction.UP ? 15 : 0;
+        }
+    }
+
+    /** The panel of the lift. */
+    public static class LiftPanel extends Furniture.Hung {
+        public LiftPanel(Settings settings, double... boxes) {
+            super(settings, boxes);
+        }
+
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (Hotel.is(world) || hand == Hand.OFF_HAND) {
+                return ActionResult.PASS;
+            }
+            if (player instanceof ServerPlayerEntity p) {
+                com.windykindy49.dreamrift.hotel.waking.Lifts.ask(p, pos);
+            }
+            return ActionResult.success(world.isClient());
+        }
+    }
+
+    /** The leaves of the lift slide into the wall. One stands alone, or two side by side. */
     public static class LiftDoor extends Furniture.Tall {
         public LiftDoor(Settings settings) {
             super(settings, new double[]{0.0, 0.0, 6.0, 16.0, 16.0, 10.0}, new double[]{0.0, 0.0, 6.0, 16.0, 16.0, 10.0});
@@ -1064,9 +1165,61 @@ public final class Fittings {
             return super.mirror(state, mirror).with(PART, mirror == BlockMirror.NONE ? state.get(PART) : state.get(PART).turned());
         }
 
+        /** The two leaves of one door face the same way and meet in the middle: the one on the left of whoever looks at them slides to the left. */
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            BlockState st = super.getPlacementState(ctx);
+            if (st == null) {
+                return null;
+            }
+            BlockState left = ctx.getWorld().getBlockState(ctx.getBlockPos().offset(st.get(FACING).rotateYClockwise()));
+            boolean joins = left.isOf(this) && left.get(FACING) == st.get(FACING) && left.get(PART) == Part.LEFT;
+            return st.with(PART, joins ? Part.RIGHT : Part.LEFT).with(OPEN, joins && left.get(OPEN));
+        }
+
         @Override
         public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
             super.onPlaced(world, pos, state, placer, stack);
+            // (set down to the left of one that stood alone: that one is the right leaf now)
+            BlockPos right = pos.offset(state.get(FACING).rotateYCounterclockwise());
+            BlockState st = world.getBlockState(right);
+            if (state.get(PART) == Part.LEFT && st.isOf(this) && st.get(FACING) == state.get(FACING) && st.get(PART) == Part.LEFT) {
+                for (BlockPos p : new BlockPos[]{base(st, right), base(st, right).up()}) {
+                    if (world.getBlockState(p).isOf(this)) {
+                        world.setBlockState(p, world.getBlockState(p).with(PART, Part.RIGHT), Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+        }
+
+        /** From without a shut door is a call for the lift. Where there is no lift it is a door like any other, that slides. */
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (Hotel.is(world) || hand == Hand.OFF_HAND) {
+                return ActionResult.PASS;
+            }
+            if (player instanceof ServerPlayerEntity p) {
+                BlockPos low = base(state, pos);
+                if (!com.windykindy49.dreamrift.hotel.waking.Lifts.call(p, low)) {
+                    slide(world, low, !state.get(OPEN));
+                }
+            }
+            return ActionResult.success(world.isClient());
+        }
+
+        /** Opens or shuts a leaf and the one that belongs to it. */
+        private static void slide(World world, BlockPos low, boolean open) {
+            BlockState st = world.getBlockState(low);
+            Direction to = st.get(PART) == Part.RIGHT ? st.get(FACING).rotateYClockwise() : st.get(FACING).rotateYCounterclockwise();
+            for (BlockPos p : new BlockPos[]{low, low.offset(to)}) {
+                for (BlockPos q : new BlockPos[]{p, p.up()}) {
+                    BlockState s = world.getBlockState(q);
+                    if (s.getBlock() instanceof LiftDoor && s.get(FACING) == st.get(FACING) && (p.equals(low) || s.get(PART) != st.get(PART))) {
+                        world.setBlockState(q, s.with(OPEN, open), Block.NOTIFY_ALL);
+                    }
+                }
+            }
+            world.playSound(null, low, HotelSounds.LIFT_DOORS, SoundCategory.BLOCKS, 0.6F, 1.1F);
         }
 
         @Override

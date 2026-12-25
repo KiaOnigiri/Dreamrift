@@ -181,8 +181,8 @@ public final class Anchors {
         // ---- the Porter
 
         /** The Porter says something to a guest: a line in the chat, as anybody's. */
-        public static void say(ServerPlayerEntity p, String line) {
-            p.sendMessage(Text.translatable("chat.type.text", HotelEntities.PORTER.getName(), Text.translatable("hotel.dreamrift.porter." + line)), false);
+        public static void say(ServerPlayerEntity p, String line, Object... of) {
+            p.sendMessage(Text.translatable("chat.type.text", HotelEntities.PORTER.getName(), Text.translatable("hotel.dreamrift.porter." + line, of)), false);
         }
 
         public void speak(ServerPlayerEntity p, PorterEntity porter) {
@@ -265,6 +265,32 @@ public final class Anchors {
 
     // ------------------------------------------------------------------------------------------------ the lobby
 
+    /** The musical box on the desk. Each hears its tune from the beginning, from where it stands. On the landings above the second it runs down: slower and lower from one to the next. */
+    static final class MusicBox {
+        private MusicBox() {
+        }
+
+        static void play(Room room, Map<UUID, Integer> hears, float pitch) {
+            Room.Place box = room.spot("music");
+            Vec3d at = box == null ? room.space().getCenter() : box.pos().toCenterPos();
+            int whole = Math.round(Lobby.TUNE / pitch);
+            for (Lodger l : room.here()) {
+                if (hears.merge(l.id, 1, Integer::sum) % whole == 30) {
+                    l.player().networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.Registries.SOUND_EVENT.getEntry(HotelSounds.LOBBY_MUSIC),
+                        SoundCategory.RECORDS, at.x, at.y, at.z, 2.2F, pitch, 0L));
+                }
+            }
+        }
+
+        static void stop(Lodger l, Map<UUID, Integer> hears) {
+            hears.remove(l.id);
+            ServerPlayerEntity p = l.player();
+            if (p != null) {
+                p.networkHandler.sendPacket(new StopSoundS2CPacket(HotelSounds.LOBBY_MUSIC.getId(), SoundCategory.RECORDS));
+            }
+        }
+    }
+
     public static final class Lobby extends Desk {
         /** How long the lobby's tune lasts, in ticks. */
         public static final int TUNE = 1920;
@@ -288,26 +314,16 @@ public final class Anchors {
 
         @Override
         protected void left(Lodger l) {
-            this.hears.remove(l.id);
-            ServerPlayerEntity p = l.player();
-            if (p != null) {
-                p.networkHandler.sendPacket(new StopSoundS2CPacket(HotelSounds.LOBBY_MUSIC.getId(), SoundCategory.RECORDS));
-            }
+            MusicBox.stop(l, this.hears);
         }
 
         @Override
         protected void tick() {
             super.tick();
             // each hears the tune from its beginning, from where the box stands
-            Room.Place box = this.room.spot("music");
-            Vec3d at = box == null ? this.room.space().getCenter() : box.pos().toCenterPos();
+            MusicBox.play(this.room, this.hears, 1.0F);
             for (Lodger l : this.room.here()) {
-                int t = this.hears.merge(l.id, 1, Integer::sum);
-                if (t % TUNE == 30) {
-                    l.player().networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.Registries.SOUND_EVENT.getEntry(HotelSounds.LOBBY_MUSIC),
-                        SoundCategory.RECORDS, at.x, at.y, at.z, 2.2F, 1.0F, 0L));
-                }
-                if (t == 60 && !l.guest().known()) {
+                if (this.hears.get(l.id) == 60 && !l.guest().known()) {
                     say(l.player(), "expected");
                     if (this.porter() != null) {
                         this.porter().mood(PorterEntity.BOWS, 60);
@@ -337,10 +353,33 @@ public final class Anchors {
     // ------------------------------------------------------------------------------------------------ a landing
 
     public static final class Landing extends Desk {
+        /** How much slower the box runs for every ten numbers. */
+        public static final float SLOWS = 0.045F;
+        private final Map<UUID, Integer> hears = new HashMap<>();
+
         @Override
         protected void entered(Lodger l, boolean first) {
             super.entered(l, first);
             l.guest().meet("landing");
+            this.hears.put(l.id, 0);
+        }
+
+        @Override
+        protected void left(Lodger l) {
+            MusicBox.stop(l, this.hears);
+        }
+
+        @Override
+        protected void tick() {
+            super.tick();
+            if (this.room.spot("music") != null) {
+                MusicBox.play(this.room, this.hears, this.pitch());
+            }
+        }
+
+        /** How fast the box runs here, of its whole speed. */
+        public float pitch() {
+            return Math.max(0.5F, 1.0F - SLOWS * this.room.number / 10.0F);
         }
 
         @Override
@@ -350,16 +389,8 @@ public final class Anchors {
             say(p, "lift");
             p.playSound(HotelSounds.LIFT_DOORS, SoundCategory.BLOCKS, 0.8F, 1.0F);
             p.playSound(HotelSounds.LIFT_MOVES, SoundCategory.BLOCKS, 0.9F, 0.8F);
-            l.stay.back(l, FloorPlan.back(this.room.number, Hotel.BELL_BACK), HotelNet.DARK, "lift", null);
+            l.stay.back(l, FloorPlan.back(this.room.number, Hotel.BELL_BACK), HotelNet.DARK, null);
         }
 
-        @Override
-        protected boolean opens(Lodger l, RoomDoor door) {
-            if (door == this.room.exit && door.number.isEmpty()) {
-                // the floor above is being made up
-                l.player().sendMessage(Text.translatable("message.dreamrift.hotel.no_floor"), true);
-            }
-            return true;
-        }
     }
 }

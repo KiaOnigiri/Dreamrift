@@ -43,12 +43,21 @@ public final class Untrue {
         if (!kind.equals("thirteen")) {
             Hotel.grant(l.player(), "room_" + kind);
         }
-        for (String all : new String[]{"long", "stairs", "two_doors", "behind", "dollhouse", "falling", "wrong_lift", "void", "asleep", "party"}) {
-            if (!l.guest().met(all)) {
-                return;
+        if (all(l, "long", "stairs", "two_doors", "behind", "dollhouse", "falling", "wrong_lift", "void", "asleep", "party")) {
+            Hotel.grant(l.player(), "all_rooms");
+        }
+        if (all(l, "breathing", "mirror", "downpour", "flip", "painting", "door_tree", "giant", "own")) {
+            Hotel.grant(l.player(), "all_rooms_60");
+        }
+    }
+
+    private static boolean all(Lodger l, String... kinds) {
+        for (String kind : kinds) {
+            if (!l.guest().met(kind)) {
+                return false;
             }
         }
-        Hotel.grant(l.player(), "all_rooms");
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the long corridor
@@ -274,7 +283,7 @@ public final class Untrue {
                     Tremble.fright(l, 14.0F);
                     l.guest().meet("two_doors");
                     Hotel.learn(p, "hotel_room_two_doors");
-                    l.stay.back(l, FloorPlan.back(this.room.number, Hotel.LIAR_BACK), HotelNet.CURTAIN, "liar", null);
+                    l.stay.back(l, FloorPlan.back(this.room.number, Hotel.LIAR_BACK), HotelNet.CURTAIN, null);
                 }
             }
         }

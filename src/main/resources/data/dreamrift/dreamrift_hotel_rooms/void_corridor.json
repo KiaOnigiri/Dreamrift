@@ -15,7 +15,8 @@
   26
  ],
  "args": {
-  "part": "odd"
+  "part": "odd",
+  "air": "void"
  },
  "spots": [
   [

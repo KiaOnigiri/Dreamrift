@@ -43,6 +43,25 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
 - **The room keeps silent too.** Nothing of it is written in the chat. What the captain asks for stands over his head while he says it.
 - **Mended.** From the third night on the tailor's tape hangs down from the desk to the floor, as the dream book has always said: without it there was no way up but by paper plane.
 
+**The Thirteenth Hour goes on.** Behind the landing after No. 20 the door opens now, and there are four floors more, up to the landing after No. 60. The higher one gets, the less of a hotel it is.
+
+- **Linen, No. 21 to 30.** Sheets hang where there were walls, and now and then somebody goes by behind them. When keys are heard, everybody had better be in bed.
+- **Water, No. 31 to 40.** It stands under the ceiling with nothing beneath to hold it, and one swims up into it. Beds and suitcases float there, and some of the guests have overslept.
+- **Head down, No. 41 to 50.** The furniture stands on the ceiling, drawers and all. Somebody behind the wallpaper knocks, and wants to be answered.
+- **The winter garden, No. 51 to 60.** Ivy has the walls and moss has the floor, and over the roof of glass stands the night of the plane.
+- **Eight more rooms that cannot be:** walls that breathe, a mirror with the key on its other side, rain that has stopped halfway down, a carpet that goes on up the wall, a picture one walks into, a tree
+  doors grow on, the bed of a giant, and your own bedroom as it is tonight, but for one thing.
+- **Three more who live there.** The Matron, who sees to it that everybody sleeps; those who have overslept, the only ones in the house one can fight; the Neighbour, whom nobody has seen.
+- **What comes home.** Two doors that are one, for whoever and whatever goes through; lifts of as many floors as you build; telephones that ring each other in any world, and only the two who talk hear it;
+  sheets on a line and sheets in a pile, ivy, glass for a roof, a watering can; a cap and a coat in which the house takes you for one of its own; a mint from the pillow. After No. 40 the guest card is a silver one, after No. 60
+  a golden one, and the house looks after the bed you lie in.
+- **The staff has been made anew.** The Porter's head is a round bell, and something looks out from under it. The Bellhop has a mouth. Of the Liftman there is the uniform and nobody in it. The trunk on the cart
+  snaps. And when the Paperer tears himself out of the wall, he has a body, papered like it.
+- **Every sound of the hotel is new**, and there are three hundred and seventy of them. Each kind of room has an air and an echo of its own, and there are six pieces of music about one lullaby.
+- **Less is said.** No label hangs under a door one looks at, no strip shows how to get loose from the Paperer (any key does), the screens bear the name of the thing and no advice. Something from the hotel in the
+  pocket opens its own chapter of the book.
+- 24 deeds, 20 chapters, 29 numbers for a server to set.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.

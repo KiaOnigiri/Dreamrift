@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_phone"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.phone.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.phone.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/root"
+}

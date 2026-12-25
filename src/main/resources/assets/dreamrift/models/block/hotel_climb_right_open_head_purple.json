@@ -1,0 +1,8 @@
+{
+  "parent": "dreamrift:block/hotel_climb_right_open_head",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_purple",
+    "f": "dreamrift:block/hotel_runner_purple",
+    "e": "dreamrift:block/hotel_runner_purple_edge"
+  }
+}

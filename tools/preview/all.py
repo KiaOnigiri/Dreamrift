@@ -42,13 +42,19 @@ SPEC = {
 # ---- the hotel
 H, HE = P + 'hotel.client.HotelModels$', P + 'hotel.entity.'
 SPEC.update({
-    'hotel_porter': (H + 'Porter', HE + 'PorterEntity', ['hotel_porter'], ['0,0,0,20,0,0', '0,0,190,0,0,0', '0,0,10,0,0,0;MOOD~1;moodAge:=20', '0,0,10,0,0,0;MOOD~2;moodAge:=20', '0,0,30,0,0,0;MOOD~3;moodAge:=30', '0,0,10,0,0,0;MOOD~4;moodAge:=20', '0.6,0.7,10,0,0,0;MOOD~0', '3.7,0.7,14,-20,0,0']),
+    'hotel_porter': (H + 'Porter', HE + 'PorterEntity', ['hotel_porter', 'hotel_porter_eyes'], ['0,0,0,20,0,0', '0,0,190,0,0,0', '0,0,10,0,0,0;MOOD~1;moodAge:=20', '0,0,10,0,0,0;MOOD~2;moodAge:=20', '0,0,30,0,0,0;MOOD~3;moodAge:=30', '0,0,10,0,0,0;MOOD~4;moodAge:=20', '0.6,0.7,10,0,0,0;MOOD~0', '3.7,0.7,14,-20,0,0']),
     'hotel_bellhop': (H + 'Bellhop', HE + 'BellhopEntity', ['hotel_bellhop', 'hotel_bellhop_eyes'], ['0,0,10,0,0,0', '0,0,40,25,0,0'] + ['%.2f,0.9,%d,0,0,0;STATE~1' % (i * 1.5, 200 + i * 5) for i in range(4)] + ['0,0,20,0,0,0;STATE~2;stateAge:=30', '0,0,20,0,0,0;STATE~3',
                       '0,0,20,0,0,0;STATE~4;stateAge:=20', '1.0,0.9,20,0,0,0;STATE~5;stateAge:=20', '0,0,20,0,0,0;STATE~6;stateAge:=18', '0,0,20,0,0,0;STATE~7;stateAge:=18']),
     'hotel_cart': (H + 'Cart', HE + 'CartEntity', ['hotel_cart', 'hotel_cart_light'], ['0,0,0,0,0,0', '0,0,10,0,0,0;roll:=1.5;rollBefore:=0', '0,0,15,0,0,0;roll:=3;rollBefore:=1.5', '0,0,20,0,0,0;roll:=3;rollBefore:=4.5']),
     'hotel_liftman': (H + 'Liftman', HE + 'LiftmanEntity', ['hotel_liftman'], ['0,0,10,0,0,0', '0,0,40,20,0,0', '0,0,270,0,0,0', '0,0,10,0,0,0;asked:=1;askedBefore:=1', '0,0,17,0,0,0']),
     'hotel_cat': (H + 'Cat', HE + 'HotelCatEntity', ['hotel_cat', 'hotel_cat_eyes'], ['0,0,10,0,0,0;STATE~2'] + ['%.2f,0.6,%d,0,0,0' % (i * 1.6, 200 + i * 5) for i in range(4)] + ['0,0,10,0,0,0;STATE~0', '0,0,40,30,0,0', '0,0,10,0,0,0;STATE~1', '0,0,60,0,0,0', '0,0,10,0,0,0;STATE~3;stateAge:=10']),
     'hotel_dancer': (H + 'Dancers', HE + 'DancerEntity', ['hotel_dancer_0', 'hotel_dancer_eyes'], ['0,0,0,0,0,0', '0,0,10,0,0,0;spin:=40;spinBefore:=40', '0,0,20,0,0,0;spin:=90;spinBefore:=90', '0,0,20,0,0,0;STATE~1', '0,0,20,0,0,0;STATE~2']),
+    'hotel_paperer': (H + 'Paperer', HE + 'PapererEntity', ['hotel_paperer', 'hotel_paperer_eyes'], ['0,0,10,0,0,0', '0,0.5,14,0,0,0', '0,1,20,0,0,0', '0,1,27,0,0,0', '1,1,30,0,0,0', '1,1,33,0,0,0']),
+    'hotel_matron': (P + 'hotel.client.UpperModels$Matron', HE + 'MatronEntity', ['hotel_matron'], ['0,0,10,0,0,0;STATE~0', '2.0,0.5,30,20,0,0;STATE~0', '0,0,20,0,0,0;STATE~1;stateAge:=30', '0,0,20,0,0,0;STATE~2;stateAge:=20', '0,0,20,0,0,0;STATE~3;stateAge:=20', '0,0,20,0,0,0;STATE~4;stateAge:=12',
+                     '0,0,20,0,0,0;STATE~5;stateAge:=22', '4.0,0.6,50,-20,0,0;STATE~6']),
+    'hotel_oversleeper': (P + 'hotel.client.UpperModels$Oversleeper', HE + 'OversleeperEntity', ['hotel_oversleeper_0'], ['0,0,10,0,0,0;STATE~3', '1.5,0.7,20,0,0,0;STATE~3', '4.0,0.7,30,0,0,0;STATE~3', '0,0,20,0,0,0;STATE~0;PLACE~0', '0,0,20,0,0,0;STATE~0;PLACE~3', '0,0,20,0,0,0;STATE~0;PLACE~2',
+                          '0,0,20,0,0,0;STATE~2;PLACE~3;stateAge:=12', '0,0,20,0,0,0;STATE~4;PLACE~3;stateAge:=11', '0,0,20,0,0,0;STATE~5;PLACE~3;stateAge:=14']),
+    'hotel_neighbour': (P + 'hotel.client.UpperModels$Arm', '-', ['hotel_neighbour'], []),
     'hotel_robe': (P + 'hotel.client.HotelWorn$Robe', '-', ['hotel_robe'], []),
     'hotel_cover': (H + 'Cover', '-', ['hotel_cover'], []),
     'hotel_slippers': (P + 'hotel.client.HotelWorn$Slippers', '-', ['hotel_slippers'], []),

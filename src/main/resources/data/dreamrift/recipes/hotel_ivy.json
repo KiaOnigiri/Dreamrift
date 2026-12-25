@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "V",
+    "D",
+    "V"
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:vine"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_ivy",
+    "count": 4
+  }
+}

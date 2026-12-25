@@ -17,7 +17,8 @@
   "part": "plain,key",
   "staff": [
    "bellhop"
-  ]
+  ],
+  "air": "tiles"
  },
  "spots": [
   [

@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/hotel_umbrella_stand",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/hotel_umbrella_stand",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/hotel_umbrella_stand",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "dreamrift:block/hotel_umbrella_stand",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

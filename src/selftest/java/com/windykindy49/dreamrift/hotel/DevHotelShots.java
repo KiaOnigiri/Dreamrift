@@ -16,6 +16,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -51,11 +52,13 @@ public final class DevHotelShots {
     public static volatile String want;
     public static volatile int patience;
     public static volatile boolean hud, back;
-    private static final int Y = 150;
+    /** What whoever lies or sits is to look at; nobody can be told so by a teleport without getting up. */
+    public static volatile Vec3d aim;
+    static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
-    private static ServerPlayerEntity viewer;
-    private static HotelBot eye;
-    private static Room room;
+    static ServerPlayerEntity viewer;
+    static HotelBot eye;
+    static Room room;
     private static int t = -1, at, settle, stage;
     private static boolean lone;
 
@@ -107,7 +110,7 @@ public final class DevHotelShots {
             if (!lone) {
                 VIEWS.removeIf(v -> v.name.startsWith("l_"));
             }
-            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvlm".indexOf(v.name.charAt(0)) >= 0);
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvlmuoyn".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -170,6 +173,12 @@ public final class DevHotelShots {
         }
         View v = VIEWS.get(at);
         Dreamrift.LOG.info("GALLERY view " + at + " " + v.name);
+        Lodger guest = Stay.lodger(viewer);
+        if (guest != null && guest.stay.left() < 6000L) {
+            // (over a showroom it does not dawn)
+            guest.stay.lose(-6000);
+        }
+        aim = null;
         try {
             v.set.run();
         } catch (RuntimeException e) {
@@ -185,7 +194,8 @@ public final class DevHotelShots {
     }
 
     private static void take(View v) {
-        hud = v.hud;
+        // (with the pocket and the chat over everything, to see that nothing is written there)
+        hud = v.hud || Boolean.getBoolean("dreamrift.gallery.hud");
         settle = 2;
         patience = v.settle;
         want = v.name;
@@ -203,16 +213,16 @@ public final class DevHotelShots {
         }
     }
 
-    private static void add(String name, int settle, Runnable set) {
+    static void add(String name, int settle, Runnable set) {
         VIEWS.add(new View(name, set, settle, false, null));
     }
 
     /** One that is taken when something has come about. */
-    private static void when(String name, int settle, boolean hud, Runnable set, java.util.function.BooleanSupplier ready) {
+    static void when(String name, int settle, boolean hud, Runnable set, java.util.function.BooleanSupplier ready) {
         VIEWS.add(new View(name, set, settle, hud, ready));
     }
 
-    private static void seen(String name, int settle, Runnable set) {
+    static void seen(String name, int settle, Runnable set) {
         VIEWS.add(new View(name, set, settle, true, null));
     }
 
@@ -230,14 +240,15 @@ public final class DevHotelShots {
                 some.append(' ').append(st.getBlock().getTranslationKey()).append(p.toShortString());
             }
         }
-        if (n > 0) {
+        // (a downpour hangs its own drops, a tree its own doors, and a copy of somebody's bedroom is in no plan)
+        if (n > 0 && !Set.of("downpour", "door_tree", "own").contains(r.plan.kind)) {
             Dreamrift.LOG.error("GALLERY " + r + " at " + r.at.toShortString() + " in lane " + r.lane.index + ": " + n + " strange blocks:" + some);
         }
         return n;
     }
 
     /** Puts the one who looks on their feet somewhere, with the eyes on something. */
-    private static void stand(Vec3d at, float yaw, float pitch) {
+    static void stand(Vec3d at, float yaw, float pitch) {
         Folds.to(viewer, at, yaw);
         viewer.networkHandler.requestTeleport(at.x, at.y, at.z, yaw, pitch);
     }
@@ -252,20 +263,21 @@ public final class DevHotelShots {
         // the rooms: from the way in, and from the far corner under the ceiling
         for (RoomPlan plan : RoomPlans.all()) {
             String n = plan.id.getPath();
-            if (plan.to <= 0 || plan.from > 20) {
+            if (plan.to <= 0) {
                 continue;
             }
-            add("r_" + n + "_1", 120, () -> {
+            String kind = plan.from > 20 ? "u_" : "r_";
+            add(kind + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 room = HotelTests.put(eye, n);
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
-            add("r_" + n + "_2", 14, () -> {
+            add(kind + n + "_2", 14, () -> {
                 strangers(room);
                 corner(false);
             });
-            add("r_" + n + "_3", 14, () -> corner(true));
+            add(kind + n + "_3", 14, () -> corner(true));
         }
         anchor("a_lobby", 0, 13.5, 2.7, 1.6, 13.5, 2.6, 30.0);
         anchor("a_lobby_desk", 0, 14.4, 2.75, 16.2, 20.5, 1.9, 21.0);
@@ -277,6 +289,11 @@ public final class DevHotelShots {
             anchor("a_landing_" + landing, landing, 8.5, 2.7, 5.2, 8.5, 1.9, 20.0);
             anchor("a_landing_" + landing + "_desk", landing, 7.2, 2.7, 18.6, 14.5, 1.8, 11.5);
             anchor("a_landing_" + landing + "_lift", landing, 10.6, 2.7, 17.2, 1.5, 1.7, 13.0);
+        }
+        for (int landing : new int[]{30, 40, 50, 60}) {
+            anchor("o_" + landing, landing, 8.5, 2.7, 5.2, 8.5, 1.9, 20.0);
+            anchor("o_" + landing + "_desk", landing, 7.2, 2.7, 18.6, 14.5, 1.8, 11.5);
+            anchor("o_" + landing + "_lift", landing, 10.6, 2.7, 17.2, 1.5, 1.7, 13.0);
         }
         // the model of the room in the doll room, near by; and the corridor over nothing from its middle
         add("x_dollhouse", 100, () -> {
@@ -324,8 +341,11 @@ public final class DevHotelShots {
         eyes();
         words();
         events();
+        DevHotelHigh.happens();
         // (whoever leaves the hotel for the waking world is a guest no more: these come last)
         staff();
+        DevHotelHigh.people();
+        DevHotelHigh.home();
         waking();
     }
 
@@ -381,8 +401,8 @@ public final class DevHotelShots {
     }
 
     /** One of the staff on the stage of the waking world: round is the angle from the front, up how high over the middle. */
-    private static void one(String name, EntityType<?> type, String states, double round, double up, double near) {
-        add("c_" + name, 14, () -> {
+    static void one(String name, EntityType<?> type, String states, double round, double up, double near) {
+        add(name.contains("_") && name.charAt(1) == '_' ? name : "c_" + name, 14, () -> {
             ServerWorld w = viewer.getServer().getOverworld();
             viewer.changeGameMode(GameMode.SPECTATOR);
             w.setTimeOfDay(4500L);
@@ -504,7 +524,7 @@ public final class DevHotelShots {
         seen("s_buttons", 20, () -> HotelNet.buttons(viewer, "13"));
     }
 
-    /** What is said: in the chat, over the hotbar, in the corner; and the tab of deeds. */
+    /** What is said: in the chat and over the hotbar; and the tab of deeds. */
     private static void words() {
         seen("m_porter", 30, () -> {
             viewer.changeGameMode(GameMode.ADVENTURE);
@@ -523,16 +543,16 @@ public final class DevHotelShots {
             for (String side : List.of("left", "right", "ahead", "behind")) {
                 viewer.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", who, net.minecraft.text.Text.translatable("hotel.dreamrift.phone.key." + side, HotelBlocks.NIGHTSTAND.getName())), false);
             }
+            viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.phone_line", "207", viewer.getDisplayName(), "кто-нибудь здесь есть?"), false);
             for (String how : List.of("", " gentle", " on")) {
                 viewer.getServer().getCommandManager().executeWithPrefix(viewer.getCommandSource().withLevel(2), "dreamrift hotel" + how);
             }
         });
-        Object[][] bar = {{"wake_here"}, {"pillow_taken", -1240, 64, 3075}, {"made_up"}, {"radio.storm", 12}, {"poor", 3}};
+        Object[][] bar = {{"wake_here"}, {"pillow_taken"}, {"locked"}, {"no_headboard"}, {"radio.storm", 12}, {"poor"}, {"card_served"}, {"lift_still"}};
         for (Object[] b : bar) {
             seen("m_bar_" + ((String)b[0]).replace('.', '_'), 12, () -> {
                 clear();
-                net.minecraft.text.MutableText say = net.minecraft.text.Text.translatable("message.dreamrift.hotel." + b[0], Arrays.copyOfRange(b, 1, b.length));
-                viewer.sendMessage(say, true);
+                viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel." + b[0], Arrays.copyOfRange(b, 1, b.length)), true);
             });
         }
         seen("m_toast", 30, () -> {
@@ -549,10 +569,6 @@ public final class DevHotelShots {
         seen("m_end", 10, Seen::shut);
     }
 
-    private static void say(boolean over, String what, Object... holes) {
-        viewer.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel." + what, holes), over);
-    }
-
     private static void clear() {
         Seen.clear();
     }
@@ -562,7 +578,7 @@ public final class DevHotelShots {
     }
 
     /** What only a game with a window has: apart, for the server of the tests reads this class too. */
-    private static final class Seen {
+    static final class Seen {
         static void onClient(Runnable what) {
             net.minecraft.client.MinecraftClient.getInstance().execute(what);
         }
@@ -573,6 +589,18 @@ public final class DevHotelShots {
 
         static void shut() {
             onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null));
+        }
+
+        /** The book, with everything in it told, open at a chapter. */
+        static void book(String chapter, int spread) {
+            onClient(() -> {
+                net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
+                if (!(c.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen)) {
+                    c.setScreen(new com.windykindy49.dreamrift.client.book.BookScreen(4, 40, 900, new ArrayList<>(com.windykindy49.dreamrift.client.book.BookData.load().chapters.keySet()), new java.util.HashMap<>(),
+                        new ArrayList<>(), new ArrayList<>()));
+                }
+                ((com.windykindy49.dreamrift.client.book.BookScreen)c.currentScreen).show(chapter, spread);
+            });
         }
 
         /** The screen of deeds, open at the tab of the hotel. */
@@ -920,7 +948,7 @@ public final class DevHotelShots {
         }
     }
 
-    private static ServerWorld daylight() {
+    static ServerWorld daylight() {
         ServerWorld w = viewer.getServer().getOverworld();
         viewer.changeGameMode(GameMode.SPECTATOR);
         w.setTimeOfDay(5000L);

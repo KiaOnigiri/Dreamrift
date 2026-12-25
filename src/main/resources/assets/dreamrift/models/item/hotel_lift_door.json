@@ -1,0 +1,266 @@
+{
+  "gui_light": "side",
+  "textures": {
+    "a": "dreamrift:block/hotel_lift_door_lower_left",
+    "b": "dreamrift:block/hotel_lift_door_upper_left",
+    "particle": "dreamrift:block/hotel_lift_door_lower_left"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        205,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        0
+      ],
+      "scale": [
+        0.4534,
+        0.4534,
+        0.4534
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.6,
+        0
+      ],
+      "scale": [
+        0.1625,
+        0.1625,
+        0.1625
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -12,
+        25,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.0,
+        -2.656
+      ],
+      "scale": [
+        0.3718,
+        0.3718,
+        0.3718
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2156,
+        0.2156,
+        0.2156
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2156,
+        0.2156,
+        0.2156
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        1.76,
+        0
+      ],
+      "scale": [
+        0.22,
+        0.22,
+        0.22
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        1.76,
+        0
+      ],
+      "scale": [
+        0.22,
+        0.22,
+        0.22
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        -8,
+        7
+      ],
+      "to": [
+        16,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#a",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#a",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#a",
+          "uv": [
+            8.0,
+            0.0,
+            8.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#a",
+          "uv": [
+            8.0,
+            0.0,
+            8.5,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#a",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        7
+      ],
+      "to": [
+        16,
+        24,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#b",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#b",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            8.0,
+            0.0,
+            8.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            8.0,
+            0.0,
+            8.5,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            4.5
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "odd",
-  "period": 9
+  "period": 9,
+  "air": "stairs"
  },
  "spots": [
   [

@@ -19,10 +19,20 @@ public final class DevHotelCamera {
             stuck = 0;
             return;
         }
-        // not before all of it is there and drawn, however slow the machine is
+        // not before the one who looks is where the stage has put them, and all of it is there and drawn, however slow the machine is
+        net.minecraft.server.network.ServerPlayerEntity put = DevHotelShots.viewer;
+        if (put != null && client.player.squaredDistanceTo(put.getX(), put.getY(), put.getZ()) > 4.0 && ++stuck < 300) {
+            return;
+        }
         int cx = client.player.getBlockX() >> 4, cz = client.player.getBlockZ() >> 4;
         if ((!client.world.getChunkManager().isChunkLoaded(cx, cz) || !client.world.getChunkManager().isChunkLoaded(cx, cz + 1) || !client.worldRenderer.isTerrainRenderComplete()) && ++stuck < 500) {
             return;
+        }
+        net.minecraft.util.math.Vec3d aim = DevHotelShots.aim;
+        if (aim != null) {
+            net.minecraft.util.math.Vec3d d = aim.subtract(client.player.getEyePos());
+            client.player.setYaw((float)Math.toDegrees(Math.atan2(-d.x, d.z)));
+            client.player.setPitch((float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
         }
         client.options.hudHidden = !DevHotelShots.hud;
         client.options.setPerspective(DevHotelShots.back ? Perspective.THIRD_PERSON_FRONT : Perspective.FIRST_PERSON);
