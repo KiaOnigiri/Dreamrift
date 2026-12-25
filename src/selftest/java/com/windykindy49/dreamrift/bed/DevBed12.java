@@ -286,9 +286,10 @@ final class DevBed12 {
             check("bed: its gift is the night light, and with it lies what one had lost", parcels.stream().anyMatch(b -> b.in().stream().anyMatch(s -> s.isOf(BedItems.STAR_LAMP)) && b.in().stream().anyMatch(s -> s.isOf(BedItems.BADGES[6]))
                 && b.in().stream().anyMatch(s -> s.isOf(Items.IRON_SWORD) && s.hasEnchantments())));
             parcels.forEach(net.minecraft.entity.Entity::discard);
-            // ---- awake, by night
+            // ---- awake, by night, on a level place of its own: what counts is what they do, and not what stands about where one has slept
             DevBedDoor.overworld().setTimeOfDay(18000L);
             d().memory.remove("bogey_grew");
+            level(true);
             LIVE.add(p);
         });
         after(20, () -> {
@@ -298,11 +299,18 @@ final class DevBed12 {
             java.util.ArrayList<ZombieEntity> all = new java.util.ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 ZombieEntity z = new ZombieEntity(w);
-                z.refreshPositionAndAngles(p.getX() + 5.0 + i * 0.6, p.getY(), p.getZ() + i - 1.5, 90.0F, 0.0F);
+                z.refreshPositionAndAngles(p.getX() + 5.0 + i * 0.6, p.getY(), p.getZ() + i * 3.0 - 6.0, 90.0F, 0.0F);
                 z.setPersistent();
                 w.spawnEntity(z);
                 z.setTarget(p);
                 all.add(z);
+            }
+            // (one of them has a wall behind it and on both sides: there is no straight way off for it)
+            BlockPos nook = BlockPos.ofFloored(all.get(0).getPos());
+            for (BlockPos q : BlockPos.iterate(nook.add(-1, 0, -1), nook.add(1, 2, 1))) {
+                if (q.getZ() != nook.getZ() || q.getX() > nook.getX()) {
+                    w.setBlockState(q, Blocks.STONE.getDefaultState());
+                }
             }
             foes = all;
         });
@@ -349,6 +357,7 @@ final class DevBed12 {
             check("bed: whoever has watched five nights is in the dark for half as long", half == 100 && whole == 200 && Badges.noticed(p) < 1.0 && !Badges.bold(p));
             d().memory.putInt("bed_story", 7);
             check("bed: and whoever has watched six is not slow with fright", Badges.bold(p));
+            level(false);
         });
         // ---- he can be left there after all
         into(8);
@@ -393,6 +402,27 @@ final class DevBed12 {
             check("bed: whoever is in before all of the night has been laid open finds it open", all && there >= 32);
             up();
         });
+    }
+
+    /** Where the level place is, and where one stood before. */
+    private static BlockPos floor;
+    private static Vec3d slept;
+
+    /** A floor of stone under the open sky, high over whatever land there is, and the player on it; or it is taken away again, and they are where they were. */
+    private static void level(boolean there) {
+        ServerWorld w = DevBedDoor.overworld();
+        if (there) {
+            slept = p.getPos();
+            floor = new BlockPos(p.getBlockX(), 220, p.getBlockZ());
+        }
+        for (BlockPos q : BlockPos.iterate(floor.add(-10, -1, -24), floor.add(44, -1, 24))) {
+            w.setBlockState(q, (there ? Blocks.STONE : Blocks.AIR).getDefaultState());
+        }
+        if (there) {
+            stand(p, w, floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, -90.0F, 0.0F);
+        } else {
+            stand(p, w, slept.x, slept.y, slept.z, 0.0F, 0.0F);
+        }
     }
 
     private static net.minecraft.server.MinecraftServer server() {

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.WardenEntity;
@@ -105,8 +106,8 @@ public final class Bogle {
                         m.setTarget(null);
                     }
                     m.setAttacker(null);
-                    if (since % 20 == 0 || m.getNavigation().isIdle()) {
-                        com.windykindy49.dreamrift.core.Companions.shy(m, player);
+                    if (since % 20 == 0 || m.getNavigation().isIdle() && (since + m.getId()) % 5 == 0) {
+                        runs(m, player);
                     }
                 }
             }
@@ -121,6 +122,17 @@ public final class Bogle {
             return;
         }
         grows(player, d, with, ticks, after);
+    }
+
+    /** Off with it: straight away from him; and where walls are in the way of that, by any way that leads farther. */
+    private static void runs(HostileEntity m, ServerPlayerEntity player) {
+        com.windykindy49.dreamrift.core.Companions.shy(m, player);
+        if (m.getNavigation().isIdle()) {
+            Vec3d to = NoPenaltyTargeting.findFrom(m, 14, 7, player.getPos());
+            if (to != null && to.squaredDistanceTo(player.getPos()) > m.squaredDistanceTo(player)) {
+                m.getNavigation().startMovingTo(to.x, to.y, to.z, 1.25);
+            }
+        }
     }
 
     /** He gets between them and his dreamer, and grows. */

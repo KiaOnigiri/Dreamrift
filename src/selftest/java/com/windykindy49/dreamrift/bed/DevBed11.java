@@ -154,6 +154,7 @@ final class DevBed11 {
             pull(1.0, needs());
             check("bed: when there is nothing left on the hangers there is nobody", sitter.isRemoved() && deed(p, "undressed"));
             // ---- the hand
+            bare(Room.BED_X1 + 1, 0, 140, Room.BED_X1 + 20, 3, 246);
             p.setHealth(20.0F);
             health = 20.0F;
             double[] at = {Room.BED_X1 + 14.0, 190.0};

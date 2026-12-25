@@ -178,9 +178,10 @@ final class DevBed10 {
             note("seeds " + lying(BedItems.SEED) + ", fur " + lying(BedItems.FUR) + ", silk " + lying(BedItems.SILK) + ", pins " + lying(BedItems.HOOK) + ", lavender " + lying(BedItems.LAVENDER) + ", candles " + lying(BedItems.CANDLE));
             check("bed: there are seeds enough in it, and fur, silk and bent pins", lying(BedItems.SEED) >= 3 && lying(BedItems.FUR) > 0 && lying(BedItems.SILK) > 0 && lying(BedItems.HOOK) > 0);
             check("bed: the page of the wardrobe is open to whoever comes in this night", knows("bed_wardrobe"));
+            // (where the wood has not come up yet on a slow machine, there one of them is not seen; but the night knows of all)
             List<MothEntity> all = about(MothEntity.class);
             all.forEach(m -> note("a moth at " + Rooms.local(m.getPos()) + ", " + (m.thing() ? "a thing" : "up") + ", " + m.size()));
-            check("bed: by light the moths are small, and sit", all.size() == com.windykindy49.dreamrift.bed.night.Foes.MOTHS && all.stream().allMatch(m -> m.thing() && m.size() < 0.5F));
+            check("bed: by light the moths are small, and sit", !all.isEmpty() && all.stream().allMatch(m -> m.thing() && m.size() < 0.5F) && run().foes.all().stream().filter(e -> e instanceof MothEntity).count() == com.windykindy49.dreamrift.bed.night.Foes.MOTHS);
             hamster = run().closet.hamster();
             check("bed: whoever scratches there has a hole to sit in", hamster != null && !hamster.tame() && Rooms.local(hamster.getPos()).x > Wardrobe.X0);
             run().foes.all().stream().filter(e -> e instanceof com.windykindy49.dreamrift.bed.entity.Foe).toList().forEach(net.minecraft.entity.Entity::discard);
