@@ -157,8 +157,9 @@ final class DevAfarClient {
 
     /** On a tour one walks about: on and on, turning, with a jump now and then; clicks on what is before one, strikes at it, and shuts what opens. */
     private static void about(net.minecraft.client.MinecraftClient client) {
-        // (the way into the nest is narrow, and whoever falls from it wakes: there one stands where one was put)
-        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer"), stands = scene.startsWith("t_nest");
+        // (the way into the nest is narrow, and whoever falls from it wakes: there one stands where one was put; and so in one's own dream, which has an edge too)
+        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer");
+        boolean stands = scene.startsWith("t_nest") || client.world.getRegistryKey().getValue().getPath().equals("dreams");
         int t = ticks + (one ? 0 : 37);
         boolean walks = !stands && t % 50 > 8;
         client.options.forwardKey.setPressed(walks);

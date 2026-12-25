@@ -16,6 +16,10 @@ public final class DevClientShots {
     }
 
     public static void init() {
+        if (System.getProperty("dreamrift.leave") != null) {
+            DevLeave.init();
+            return;
+        }
         if (System.getProperty("dreamrift.deep.shots") != null) {
             com.windykindy49.dreamrift.deep.DevDeepShots.init();
             return;

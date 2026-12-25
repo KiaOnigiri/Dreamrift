@@ -1237,14 +1237,14 @@ public final class Own {
                 }
             });
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            if (is(handler.player.getWorld())) {
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
+            if (is(player.getWorld())) {
                 // (where somebody is, and what has been laid by for them, is written down in the same breath as what they have on them)
                 server.getOverworld().getPersistentStateManager().save();
             }
             com.windykindy49.dreamrift.core.Slumber.later(() -> {
                 for (Suite s : OwnState.of(server).all()) {
-                    if (s.awake.containsKey(handler.player.getUuid())) {
+                    if (s.awake.containsKey(player.getUuid())) {
                         lodged(s);
                     }
                 }

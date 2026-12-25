@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
 import net.minecraft.entity.Entity;
@@ -86,7 +85,7 @@ public final class Companions {
             LEAD.clear();
             LIGHTS.clear();
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> dismiss(handler.player));
+        Leaving.tell((player, server) -> dismiss(player));
     }
 
     // ------------------------------------------------------------------------------------------------ what is remembered

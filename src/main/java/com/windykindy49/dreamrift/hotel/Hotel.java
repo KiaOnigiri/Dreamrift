@@ -27,7 +27,6 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -154,7 +153,7 @@ public final class Hotel {
                 prepare(player, pos);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Unseen.forget(handler.player.getUuid()));
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> Unseen.forget(player.getUuid()));
         com.windykindy49.dreamrift.waking.LucidCallback.EVENT.register((player, ticks, signs) -> onLucidMoment(player, ticks));
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative());

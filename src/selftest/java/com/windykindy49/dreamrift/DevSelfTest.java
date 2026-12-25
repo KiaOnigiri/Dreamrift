@@ -1115,6 +1115,10 @@ public final class DevSelfTest {
         if (!skip.contains("5w")) {
             DevSelfTest5w.script(server);
         }
+        // (a long one, and by itself: only where it is asked for by name)
+        if (System.getProperty("dreamrift.trial") != null) {
+            DevSelfTest5x.script(server);
+        }
         DevWakingDoor.script(server, skip);
         DevDeepDoor.script(server, skip);
         if (!skip.contains("6")) {

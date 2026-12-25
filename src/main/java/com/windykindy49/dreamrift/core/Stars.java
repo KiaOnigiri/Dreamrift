@@ -69,7 +69,7 @@ public final class Stars {
             }
             return net.minecraft.util.ActionResult.PASS;
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ORES_TOLD.remove(handler.player.getUuid()));
+        Leaving.tell((player, server) -> ORES_TOLD.remove(player.getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ServerWorld plane = Plane.world(server);
             if (plane == null || server.getTicks() % 20 != 0) {
