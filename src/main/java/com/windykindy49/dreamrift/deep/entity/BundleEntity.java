@@ -101,6 +101,9 @@ public class BundleEntity extends Entity {
             }
             this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.PICK, SoundCategory.PLAYERS, 1.0F, 0.8F);
             DeepDeeds.give(sp, "bundle");
+            if (sp.getUuid().equals(this.owner)) {
+                com.windykindy49.dreamrift.deep.Lost.found(DreamerState.of(sp));
+            }
         }
         return ActionResult.success(this.getWorld().isClient());
     }

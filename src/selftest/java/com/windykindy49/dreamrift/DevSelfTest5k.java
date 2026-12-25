@@ -645,9 +645,9 @@ final class DevSelfTest5k {
             }
             d().memory.put("notes", notes);
             d().known.add("read.guests");
+            rise();
             p.getInventory().clear();
             p.getInventory().insertStack(new ItemStack(ModItems.SONNIK));
-            rise();
             check("what went on in the night is written in the dream book, each thing once", com.windykindy49.dreamrift.core.PlayerDreams.lastNight(d()) != null
                 && d().memory.getList("last_night", NbtElement.STRING_TYPE).size() == (com.windykindy49.dreamrift.core.Rules.get(com.windykindy49.dreamrift.core.Rules.Row.NOTICE).equals("guest") ? 4 : 3)
                 && !d().memory.contains("notes"));

@@ -44,6 +44,7 @@ public final class Waits {
         ServerPlayerEntity player = server.getPlayerManager().getPlayer(owner);
         if (player != null) {
             player.playSound(DeepSounds.THING_LOST, SoundCategory.PLAYERS, 0.9F, 1.0F);
+            com.windykindy49.dreamrift.core.Sonnik.call(player, "deep_things");
         }
     }
 

@@ -492,7 +492,9 @@ public final class DevDeepShots {
             // sunk: what was gathered is left on the ground here
             case "sunk" -> server(client, (s, p) -> {
                 p.getInventory().offerOrDrop(new ItemStack(DeepThings.UMBRELLA));
-                say("a bundle: " + Lost.sink(p));
+                com.windykindy49.dreamrift.deep.entity.BundleEntity b = Lost.sink(p);
+                Lost.tell(p, b);
+                say("a bundle: " + b);
             });
             // inside <name of a piece> <which> [yaw] [pitch]: in the air under the roof of a house of the Street, as near to its middle as one can stand
             case "inside" -> server(client, (s, p) -> {

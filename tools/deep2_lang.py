@@ -140,6 +140,7 @@ for _k, _lines in {
         'fell': [('This is where we fell', 'Вот тут мы упали'), ("Careful, it's high here", 'Осторожно, тут высоко'), ('It was a long way down', 'Долго же мы летели')]}.items():
     for _i, (_en, _ru) in enumerate(_lines):
         t(f'whisper.{M}.deep.{_k}.{_i}', _en, _ru)
+t(f'sonnik.{M}.deep_things.note', 'Waiting for you on the floor of the Twilight, by the chain: %s', 'На дне Сумерек, у цепи, тебя ждёт: %s')
 # ---- in the mods that show recipes
 for _k, _en, _ru in [
         ('deep_goldfish', 'Goldfish', 'Золотая рыбка'), ('deep_goldfish.note', 'In the Silence of the Deep Sleep, at depths from %s to %s', 'В Безмолвии Глубокого сна, на глубине от %s до %s'),

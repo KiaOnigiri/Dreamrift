@@ -170,6 +170,7 @@ public final class Diver {
             player.getServerWorld().spawnParticles(DeepThings.TRAIL, player.getX() + Math.cos(a) * far, player.getY() + 0.1 + i * 5 % 7 * 0.22, player.getZ() + Math.sin(a) * far, 0, -Math.sin(a), 1.3, Math.cos(a), 0.022);
         }
         Sonnik.learn(player, "deep_gifts");
+        Sonnik.call(player, "deep_gifts");
         DeepDeeds.give(player, "gift_" + layer);
         DeepNet.state(player, this);
         return true;

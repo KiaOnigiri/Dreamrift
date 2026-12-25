@@ -17,6 +17,43 @@ public final class Lost {
     private Lost() {
     }
 
+    private static final String LEFT = "deep_left";
+
+    /** Where what was gathered has been left, and for how long, is written into the dream book; nothing if nothing was. */
+    public static void tell(ServerPlayerEntity player, BundleEntity left) {
+        if (left != null) {
+            net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+            n.putInt("depth", Deep.depth(left.getY()));
+            n.putInt("until", Diver.of(player).nights + WAITS);
+            com.windykindy49.dreamrift.core.DreamerState.of(player).memory.put(LEFT, n);
+            com.windykindy49.dreamrift.core.Sonnik.learn(player, "deep_memory");
+            com.windykindy49.dreamrift.core.Sonnik.call(player, "deep_memory");
+        }
+    }
+
+    /** Somebody has picked their bundle up. */
+    public static void found(com.windykindy49.dreamrift.core.Dreamer d) {
+        d.memory.remove(LEFT);
+    }
+
+    /** What still waits on the bottom, as the dream book words it. */
+    public static void notes(com.windykindy49.dreamrift.core.Dreamer d, java.util.Map<String, net.minecraft.text.Text> notes) {
+        if (d.memory.contains(LEFT)) {
+            net.minecraft.nbt.NbtCompound n = d.memory.getCompound(LEFT);
+            int more = n.getInt("until") - d.memory.getCompound("deep").getInt("nights");
+            if (more > 0) {
+                notes.put("deep_memory", net.minecraft.text.Text.translatable("sonnik.dreamrift.deep_memory.note", n.getInt("depth"), more));
+            }
+        }
+        // and what had been woken and got lost: which it is, and where it waits
+        net.minecraft.nbt.NbtList wait = d.memory.getCompound("deep_things").getList("waits", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+        if (!wait.isEmpty()) {
+            List<net.minecraft.text.Text> names = new ArrayList<>();
+            wait.forEach(e -> names.add(ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e).getName()));
+            notes.put("deep_things", net.minecraft.text.Text.translatable("sonnik.dreamrift.deep_things.note", net.minecraft.text.Texts.join(names, net.minecraft.text.Text.literal(", "))));
+        }
+    }
+
     public static BundleEntity sink(ServerPlayerEntity player) {
         Ocean ocean = Ocean.at(player.getX());
         if (!Deep.is(player.getWorld()) || ocean == null) {

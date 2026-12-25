@@ -1068,6 +1068,13 @@ public final class DevDeep8 {
         });
     }
 
+    /** What the dream book has written under the chapter about things. */
+    private static String written() {
+        java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
+        com.windykindy49.dreamrift.deep.Lost.notes(com.windykindy49.dreamrift.core.DreamerState.of(p), notes);
+        return notes.containsKey("deep_things") ? notes.get("deep_things").getString() : "";
+    }
+
     // ---- washed, and lost
     private static void lost(MinecraftServer server) {
         after(5, () -> {
@@ -1085,6 +1092,7 @@ public final class DevDeep8 {
             List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
             DevDeepDoor.sent(p, said, heard);
             check("burnt, it waits somewhere else: one hears it go down, and nobody says where", () -> e.isRemoved() && mine.waits.size() == 1 && Wake.id(mine.waits.get(0)).equals(Wake.id(lies)) && said.isEmpty() && heard.contains("dreamrift:deep.thing_lost"));
+            check("but the dream book says which it is and where it waits", () -> written().contains(lies.getName().getString()));
             mine.waits.clear();
             ItemEntity v = new ItemEntity(ow, 6.5, ow.getBottomY() - 70.0, 6.5, lies.copy());
             v.tick();
@@ -1115,7 +1123,7 @@ public final class DevDeep8 {
         after(1, () -> p.teleport((ServerWorld)p.getWorld(), spot.getX() + 0.5, spot.getY() + 0.2, spot.getZ() + 0.5, 0.0F, 0.0F));
         until("and is taken up", 40, () -> has(Items.IRON_SWORD));
         after(1, () -> {
-            check("it waits no longer", () -> mine.waits.isEmpty());
+            check("it waits no longer, and the book says nothing of it", () -> mine.waits.isEmpty() && written().isEmpty());
             // left over night in the water of the fourth layer
             ItemStack s = ItemStack.EMPTY;
             for (int i = 0; i < p.getInventory().size(); i++) {

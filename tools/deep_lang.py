@@ -33,10 +33,11 @@ t(f'key.{M}.deep_way', 'Show the way out (Deep Sleep)', 'Показать дор
 for _i, (_en, _ru) in enumerate([('names', 'имена'), ('numbers', 'числа'), ('colours', 'цвета'), ('faces', 'лица'), ('own appearance', 'свой облик'), ('way home', 'дорога домой')]):
     t(f'memory.{M}.deep.{_i}', _en, _ru)
 
+t(f'sonnik.{M}.deep_memory.note', 'Your bundle lies on the bottom, at %s. Descents it will still wait: %s', 'Твой узел лежит на дне, на глубине %s. Спусков он ещё подождёт: %s')
 # ---- what the game says: over the hotbar, when somebody has just tried what cannot be done, and one phrase of it; what to do about it is found out, or read in the book. Into the chat it says nothing at all
 for _k, _en, _ru in [
         ('way.used', 'The way has been shown already', 'Дорога уже показана'), ('way.none', "The way can't be shown here", 'Здесь нельзя показать дорогу'), ('no_waking', "You can't wake up in water", 'В воде проснуться нельзя'),
-        ('find', 'Too heavy', 'Слишком тяжело'), ('hull', "The bell can't go deeper", 'Глубже колокол не идёт'), ('dome.where', "A dome can't stand here", 'Купол здесь не встанет'),
+        ('find', 'Too heavy to carry', 'Слишком тяжело'), ('hull', 'Hull limit: %s', 'Предел корпуса: %s'), ('dome.where', "A dome can't stand here", 'Купол здесь не встанет'),
         ('dome.near', 'Too close to another dome', 'Слишком близко к другому куполу'), ('dome.many', 'Too many domes', 'Слишком много куполов'), ('dome.room', 'Not enough space', 'Недостаточно места'),
         ('dome.not_yours', 'This dome belongs to another player', 'Это купол другого игрока'), ('dome.empty', 'The dome is not empty', 'Купол не пуст'),
         ('passage.where', "A passage can't start here", 'Отсюда переход не построить'), ('passage.none', 'No other dome ahead', 'Впереди нет другого купола'),

@@ -380,7 +380,7 @@ public final class Deep {
         }
         player.stopRiding();
         if (reason == SleepManager.Wake.DEATH || reason == SleepManager.Wake.FALL) {
-            Lost.sink(player);
+            Lost.tell(player, Lost.sink(player));
         }
         Memory.left(player);
         if (diver != null) {

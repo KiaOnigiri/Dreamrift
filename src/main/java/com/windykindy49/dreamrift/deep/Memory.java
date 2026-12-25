@@ -129,12 +129,11 @@ public final class Memory {
             return;
         }
         diver.losing = 0;
-        if (diver.turnsWith == 0) {
-            Lost.sink(player);
-        }
+        com.windykindy49.dreamrift.deep.entity.BundleEntity left = diver.turnsWith != 0 ? null : Lost.sink(player);
         Diver.log(player, "deep_memory");
         DeepDeeds.give(player, "forgot");
         SleepManager.wake(player, SleepManager.Wake.ENDED, 0.0F, null);
+        Lost.tell(player, left);
     }
 
     /** What the photographs on the shelf that have not faded keep. */

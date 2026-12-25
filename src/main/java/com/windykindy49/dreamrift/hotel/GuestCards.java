@@ -40,7 +40,6 @@ public final class GuestCards {
             p.dropItem(card, false);
         }
         p.playSound(HotelSounds.RIGHT, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.card_earned", Things.GuestCard.of(step).getName()), false);
         Hotel.learn(p, "hotel_guest_card");
         Hotel.grant(p, "card_" + step);
     }
