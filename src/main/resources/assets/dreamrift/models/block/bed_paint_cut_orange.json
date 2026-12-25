@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "dreamrift:block/bed_paint_cut_orange",
+    "south": "dreamrift:block/bed_paint_cut_orange",
+    "east": "dreamrift:block/bed_paint_cut_orange",
+    "west": "dreamrift:block/bed_paint_cut_orange",
+    "up": "dreamrift:block/bed_paint_orange",
+    "down": "dreamrift:block/bed_paint_orange",
+    "particle": "dreamrift:block/bed_paint_orange"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "dreamrift:block/bed_cube_7_3",
+    "south": "dreamrift:block/bed_cube_7_2",
+    "west": "dreamrift:block/bed_cube_0_2",
+    "east": "dreamrift:block/bed_cube_0_3",
+    "up": "dreamrift:block/bed_cube_2_0",
+    "down": "dreamrift:block/bed_cube_2_2",
+    "particle": "dreamrift:block/bed_cube_2_0"
+  }
+}

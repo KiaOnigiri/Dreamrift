@@ -43,7 +43,9 @@ public class DreamriftRei implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         for (Views.Kind kind : Views.Kind.values()) {
             registry.add(new Category(kind));
-            registry.addWorkstations(id(kind), EntryStacks.of(kind.icon()));
+            if (!kind.station().isEmpty()) {
+                registry.addWorkstations(id(kind), EntryStacks.of(kind.station()));
+            }
         }
     }
 

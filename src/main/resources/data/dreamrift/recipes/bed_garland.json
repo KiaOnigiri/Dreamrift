@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_thread"
+    },
+    {
+      "item": "dreamrift:bed_bead"
+    },
+    {
+      "item": "dreamrift:bed_bead"
+    },
+    {
+      "item": "dreamrift:bed_bead"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_garland",
+    "count": 3
+  }
+}

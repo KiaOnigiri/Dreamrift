@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "dreamrift:block/bed_wood_walnut",
+    "e": "dreamrift:block/bed_wood_walnut_end",
+    "particle": "dreamrift:block/bed_wood_walnut"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#s",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#s",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#s",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#e",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#e",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

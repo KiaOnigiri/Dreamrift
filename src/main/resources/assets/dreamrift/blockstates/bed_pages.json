@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "dreamrift:block/bed_pages_y"
+    },
+    "axis=x": {
+      "model": "dreamrift:block/bed_pages_x"
+    },
+    "axis=z": {
+      "model": "dreamrift:block/bed_pages_x",
+      "y": 90
+    }
+  }
+}

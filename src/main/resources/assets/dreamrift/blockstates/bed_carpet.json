@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "color=burgundy,lit=false": {
+      "model": "dreamrift:block/bed_carpet_burgundy"
+    },
+    "color=burgundy,lit=true": {
+      "model": "dreamrift:block/bed_carpet_burgundy_lit"
+    },
+    "color=cream,lit=false": {
+      "model": "dreamrift:block/bed_carpet_cream"
+    },
+    "color=cream,lit=true": {
+      "model": "dreamrift:block/bed_carpet_cream_lit"
+    },
+    "color=navy,lit=false": {
+      "model": "dreamrift:block/bed_carpet_navy"
+    },
+    "color=navy,lit=true": {
+      "model": "dreamrift:block/bed_carpet_navy_lit"
+    },
+    "color=gold,lit=false": {
+      "model": "dreamrift:block/bed_carpet_gold"
+    },
+    "color=gold,lit=true": {
+      "model": "dreamrift:block/bed_carpet_gold_lit"
+    },
+    "color=teal,lit=false": {
+      "model": "dreamrift:block/bed_carpet_teal"
+    },
+    "color=teal,lit=true": {
+      "model": "dreamrift:block/bed_carpet_teal_lit"
+    }
+  }
+}
