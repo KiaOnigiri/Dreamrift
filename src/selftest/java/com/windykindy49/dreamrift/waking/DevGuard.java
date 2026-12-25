@@ -216,6 +216,7 @@ final class DevGuard {
         for (int i = 0; i < 60; i++) {
             Errand.Step step = guard().errand.work().next(he(), ow);
             if (step == null) {
+                note("he turned to " + i + " others and to none of these: " + guard().errand.thing() + " at hand, " + java.util.Arrays.stream(to).map(m -> m.getPos() + (m.isAlive() ? "" : " gone")).toList());
                 return false;
             }
             if (java.util.Arrays.stream(to).anyMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(step.at()) < 0.01)) {
