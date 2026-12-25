@@ -312,6 +312,10 @@ final class HotelTest4 {
         // ---- the cat
         after(2, () -> enter("tea_room"));
         inside("a room with a cat in it", () -> {
+        });
+        // (what has been put into a room is there when the game has read the entities of its chunks, and that is done beside the server)
+        until("which lies there", 60, () -> find(HotelEntities.CAT) != null);
+        after(1, () -> {
             HotelCatEntity cat = find(HotelEntities.CAT);
             check("it sleeps, and the book has a chapter about such rooms", cat != null && cat.state() == HotelCatEntity.SLEEPS && Sonnik.knows(d(greta), "hotel_cozy"));
             greta.lodger().tremble = 40.0F;
