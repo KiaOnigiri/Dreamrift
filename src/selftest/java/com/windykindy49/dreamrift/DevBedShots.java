@@ -83,7 +83,8 @@ public final class DevBedShots {
             night().set(NightRun.Phase.valueOf(frozen[1]), Integer.parseInt(frozen[2]), Float.parseFloat(frozen[3]));
         }
         if (want != null || asked != null) {
-            if (t > 1200) {
+            // (how long a client is waited for, in ticks: more where the machine has much else to do)
+            if (t > Integer.getInteger("dreamrift.bed.patience", 1200)) {
                 Dreamrift.LOG.warn("GALLERY the client did not answer: " + want);
                 want = null;
                 asked = null;
