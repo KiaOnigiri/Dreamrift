@@ -28,7 +28,8 @@ What changed from version to version, the newest first. The in-game book says ho
   of a dream falls into their own bed. Whoever is struck is up at once.
 - Going through a rift one does not stop walking: the sight folds to a crack of light, and what is behind it is there when it opens.
 - Everyone who sleeps has their eyes closed, in a bed of the game's own as well. The bodies of dreamers lie
-  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall.
+  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall. And whoever
+  goes from their bed into a dream is seen lying there to the last, not standing on the pillow while the dream is laid out.
 - `lids` in `dreamrift-waking.json`, or the game's slider for distortion effects at zero, changes the lids for a plain fading out and in.
 
 **The wonders of a dream.** A dream of one's own has things in it that no dream needs, and that nobody says a word about. There are forty: ten great ones, seen
