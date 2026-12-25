@@ -1,18 +1,26 @@
 package com.windykindy49.dreamrift.waking.client;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.waking.WakingDoubleEntity;
+import com.windykindy49.dreamrift.waking.WakingThings;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.CrossbowItem;
@@ -21,6 +29,8 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 /** Somebody with one's own face, drawn as a player is drawn and as nothing else is: the skin of the one whose face it is, what they wear over it, what they hold, their name over the head. */
@@ -28,13 +38,83 @@ public final class DoubleRenderer extends LivingEntityRenderer<WakingDoubleEntit
     private final PlayerEntityModel<WakingDoubleEntity> wide, slim;
 
     public DoubleRenderer(EntityRendererFactory.Context context) {
-        super(context, new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER), false), 0.5F);
+        super(context, new Figure(context.getPart(EntityModelLayers.PLAYER), false), 0.5F);
         this.wide = this.model;
-        this.slim = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
+        this.slim = new Figure(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
+        this.addFeature(new Unpicked(this));
         this.addFeature(new ArmorFeatureRenderer<>(this, new BipedEntityModel<>(context.getPart(EntityModelLayers.PLAYER_INNER_ARMOR)), new BipedEntityModel<>(context.getPart(EntityModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
         this.addFeature(new HeldItemFeatureRenderer<>(this, context.getHeldItemRenderer()));
         this.addFeature(new HeadFeatureRenderer<>(this, context.getModelLoader(), context.getHeldItemRenderer()));
         this.addFeature(new ElytraFeatureRenderer<>(this, context.getModelLoader()));
+        this.addFeature(new Belt(this));
+    }
+
+    /** A man's figure; and one that can hold out its hand. */
+    private static final class Figure extends PlayerEntityModel<WakingDoubleEntity> {
+        Figure(ModelPart root, boolean slim) {
+            super(root, slim);
+        }
+
+        @Override
+        public void setAngles(WakingDoubleEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
+            super.setAngles(e, limbAngle, limbDistance, age, headYaw, headPitch);
+            if (e.holdsOut()) {
+                ModelPart arm = e.getMainArm() == Arm.RIGHT ? this.leftArm : this.rightArm, sleeve = arm == this.leftArm ? this.leftSleeve : this.rightSleeve;
+                arm.pitch = -1.32F + MathHelper.sin(age * 0.06F) * 0.03F;
+                arm.yaw = arm == this.leftArm ? 0.12F : -0.12F;
+                arm.roll = arm == this.leftArm ? -0.22F : 0.22F;
+                sleeve.copyTransform(arm);
+            }
+        }
+    }
+
+    /** What he has given back of oneself: there is linen in its place, and the thread it was sewn on with. */
+    private static final class Unpicked extends FeatureRenderer<WakingDoubleEntity, PlayerEntityModel<WakingDoubleEntity>> {
+        private static final String[] WHAT = {"head", "chest", "legs", "feet", "", "", "mouth", "", "face"};
+
+        Unpicked(DoubleRenderer of) {
+            super(of);
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, WakingDoubleEntity e, float limbAngle, float limbDistance, float delta, float age, float headYaw, float headPitch) {
+            if (e.isInvisible()) {
+                return;
+            }
+            for (int i = 0; i < WHAT.length; i++) {
+                // (without a face there is no mouth to be sewn up)
+                if (!e.lost(i) || i == 6 && e.lost(8) || i == 7) {
+                    continue;
+                }
+                // the weapon goes with the hand that held it, and that is the other than one's own
+                String what = i == 4 ? e.getMainArm() == Arm.RIGHT ? "arm_right" : "arm_left" : i == 5 ? e.getMainArm() == Arm.RIGHT ? "arm_left" : "arm_right" : WHAT[i];
+                VertexConsumer v = consumers.getBuffer(RenderLayer.getArmorCutoutNoCull(Dreamrift.id("textures/entity/waking_unpicked/" + what + ".png")));
+                this.getContextModel().render(matrices, v, light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+            }
+        }
+    }
+
+    /** The key he has at his belt this morning: it hangs from it by its ring, behind his right hand, and swings as he goes. */
+    private static final class Belt extends FeatureRenderer<WakingDoubleEntity, PlayerEntityModel<WakingDoubleEntity>> {
+        Belt(DoubleRenderer of) {
+            super(of);
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, WakingDoubleEntity e, float limbAngle, float limbDistance, float delta, float age, float headYaw, float headPitch) {
+            if (!e.hasKey() || e.isInvisible()) {
+                return;
+            }
+            matrices.push();
+            this.getContextModel().body.rotate(matrices);
+            matrices.translate(-0.27F, 0.70F, 0.10F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-78.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(limbAngle * 0.6662F) * 24.0F * limbDistance));
+            matrices.translate(0.0F, 0.14F, 0.0F);
+            matrices.scale(0.42F, -0.42F, 0.42F);
+            MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(WakingThings.KEY), ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), 0);
+            matrices.pop();
+        }
     }
 
     /** Whose face it is. One that is nobody's in particular, as on a page of the book, has the face of whoever looks at it. */
@@ -61,12 +141,14 @@ public final class DoubleRenderer extends LivingEntityRenderer<WakingDoubleEntit
         this.model = kind.equals("slim") ? this.slim : this.wide;
         PlayerEntityModel<WakingDoubleEntity> m = this.model;
         m.setVisible(true);
-        m.jacket.visible = e.part(2);
-        m.leftSleeve.visible = e.part(4);
-        m.rightSleeve.visible = e.part(8);
-        m.leftPants.visible = e.part(16);
-        m.rightPants.visible = e.part(32);
-        m.hat.visible = e.part(64);
+        // (what lies over the skin goes first with whatever of it he has given back)
+        boolean mainRight = e.getMainArm() == Arm.RIGHT;
+        m.jacket.visible = e.part(2) && !e.lost(1);
+        m.leftSleeve.visible = e.part(4) && !e.lost(mainRight ? 5 : 4);
+        m.rightSleeve.visible = e.part(8) && !e.lost(mainRight ? 4 : 5);
+        m.leftPants.visible = e.part(16) && !e.lost(2) && !e.lost(3);
+        m.rightPants.visible = e.part(32) && !e.lost(2) && !e.lost(3);
+        m.hat.visible = e.part(64) && !e.lost(0) && !e.lost(8);
         m.sneaking = e.isInSneakingPose();
         BipedEntityModel.ArmPose main = pose(e, Hand.MAIN_HAND), other = pose(e, Hand.OFF_HAND);
         if (main.isTwoHanded()) {

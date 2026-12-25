@@ -39,7 +39,7 @@ public final class Waking {
     /** Whether there is such a chapter on this server at all: 1 or 0. Without it there is no coin, nobody with one's face, and nothing to gain. */
     public static int ON = 1;
     /** How many of the seven false mornings there are to go through so far. */
-    static final int MORNINGS = 4;
+    static final int MORNINGS = 7;
 
     /** On the side of the one who plays: the doors that do not open this morning. */
     public static volatile java.util.Set<BlockPos> held = java.util.Set.of();
@@ -67,6 +67,7 @@ public final class Waking {
         DayLog.init();
         Hindrance.init();
         SecondFace.init();
+        Questions.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
             CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("waking").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.waking.on" : "command.dreamrift.waking.off"), false);
@@ -115,6 +116,12 @@ public final class Waking {
                 }
                 return ActionResult.SUCCESS;
             }
+            if (state.getBlock() instanceof WakingTableBlock || state.getBlock() instanceof WakingTableBlock.Chair) {
+                if (!world.isClient() && player instanceof ServerPlayerEntity sp && Morning.in(sp) != null && Morning.in(sp).scene instanceof Table t) {
+                    t.sit(Morning.in(sp), sp);
+                }
+                return ActionResult.SUCCESS;
+            }
             // yesterday nobody else opened this door
             if (state.getBlock() instanceof DoorBlock && (world.isClient() ? held.contains(hit.getBlockPos()) : player instanceof ServerPlayerEntity p && Morning.in(p) != null && Morning.in(p).scene.holds(Morning.in(p), hit.getBlockPos()))) {
                 if (!world.isClient()) {
@@ -128,6 +135,15 @@ public final class Waking {
             }
             ItemStack held = player.getStackInHand(hand);
             return held.getItem() instanceof FilledMapItem || own(held) && !allowed(held) ? ActionResult.FAIL : ActionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!WakingWorld.is(world) || !(entity instanceof WakingDoubleEntity he) || player.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp && Morning.in(sp) != null) {
+                Morning.in(sp).scene.touched(Morning.in(sp), sp, he);
+            }
+            return ActionResult.SUCCESS;
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
@@ -173,6 +189,8 @@ public final class Waking {
         Lucid.tick(server);
         Hindrance.tick(server);
         SecondFace.tick(server);
+        Beast.tick(server);
+        Questions.tick(server);
         WakingBook.tick(server);
         t = (System.nanoTime() - t) / 1000L;
         Morning.spent += t;

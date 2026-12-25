@@ -103,6 +103,18 @@ public final class DevWaking {
             DevApart.nights(server);
             done("w12");
         }
+        if (!skip.contains("w13")) {
+            DevLate.nobody(server);
+            done("w13");
+        }
+        if (!skip.contains("w14")) {
+            DevLate.eyes(server);
+            done("w14");
+        }
+        if (!skip.contains("w15")) {
+            DevLate.table(server);
+            done("w15");
+        }
     }
 
     static Dreamer d() {

@@ -8,6 +8,26 @@ abstract class Scene {
     void bake(Morning m) {
     }
 
+    /** Where the dreamer is when they come to, in the coordinates of the home; null: by the bed, as on any morning. */
+    net.minecraft.util.math.Vec3d wakes(Morning m) {
+        return null;
+    }
+
+    /** Whether this one of those who live by the house, or of the things that hang and stand there, is there from the beginning. */
+    boolean brings(Morning m, java.util.UUID id, net.minecraft.nbt.NbtCompound one) {
+        return true;
+    }
+
+    /** Whether the dreamer has copies of their things on them. */
+    boolean pockets() {
+        return true;
+    }
+
+    /** The rooster is about to crow. */
+    void crows(Morning m, ServerPlayerEntity p) {
+        m.crow(p);
+    }
+
     /** The dreamer stands by the bed. Also called when everything begins anew within the same morning. */
     void begin(Morning m, ServerPlayerEntity p) {
     }
@@ -24,6 +44,10 @@ abstract class Scene {
     /** Whether the dreamer may not open this door now. */
     boolean holds(Morning m, net.minecraft.util.math.BlockPos at) {
         return false;
+    }
+
+    /** The dreamer has laid a hand on somebody with their own face. */
+    void touched(Morning m, ServerPlayerEntity p, WakingDoubleEntity whom) {
     }
 
     /** The dreamer has seen something that is wrong. */

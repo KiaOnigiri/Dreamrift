@@ -233,6 +233,9 @@ public final class Morning {
             case 2 -> new DayOff();
             case 3 -> new Yesterday();
             case 4 -> new InsideOut();
+            case 5 -> new Nobody();
+            case 6 -> new OtherEyes();
+            case 7 -> new Table();
             default -> new PlainMorning();
         };
         this.scene.bake(this);
@@ -348,11 +351,15 @@ public final class Morning {
             Nightmares.end(player, d);
             d.nightmare = nightmare;
         }
+        Beast.back(player);
         BlockPos bed = this.shot.dreamt(this.shot.bed);
         into.getChunk(bed.getX() >> 4, bed.getZ() >> 4);
         BlockState lies = into.getBlockState(bed);
         Vec3d at = Vec3d.ofBottomCenter(bed).add(0.0, 0.5625, 0.0);
-        if (lies.getBlock() instanceof BedBlock) {
+        Vec3d own = this.scene.wakes(this);
+        if (own != null) {
+            at = own.add(this.shot.shift, 0.0, 0.0);
+        } else if (lies.getBlock() instanceof BedBlock) {
             at = BedBlock.findWakeUpPosition(EntityType.PLAYER, into, bed, lies.get(BedBlock.FACING), d.bodyYaw).orElse(at);
         }
         this.state = RISEN;
@@ -370,7 +377,11 @@ public final class Morning {
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
-        pockets(player, d, data.getCompound("stash"));
+        if (this.scene.pockets()) {
+            pockets(player, d, data.getCompound("stash"));
+        } else {
+            player.getInventory().clear();
+        }
         player.setHealth(Math.max(1.0F, Math.min(d.realHealth, player.getMaxHealth())));
         player.getHungerManager().setFoodLevel(d.realFood);
         player.getHungerManager().setSaturationLevel(d.realSaturation);
@@ -378,7 +389,11 @@ public final class Morning {
         this.time(player);
         player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(into.getWorldBorder()));
         this.folk.clear();
-        this.shot.folk().forEach((id, n) -> this.come(into, id, n));
+        this.shot.folk().forEach((id, n) -> {
+            if (this.scene.brings(this, id, n)) {
+                this.come(into, id, n);
+            }
+        });
         for (Odd o : this.odd) {
             for (UUID id : o.home) {
                 if (this.folk.containsKey(id)) {
@@ -398,7 +413,7 @@ public final class Morning {
         Coin.put(into, bed, player.getUuid(), true);
         SleepBlocks.WindChimes.heard(into, player.getBlockPos());
         into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        this.later(CROWS, p -> this.crow(p));
+        this.later(CROWS, p -> this.scene.crows(this, p));
         came = (System.nanoTime() - t) / 1000L;
         if (System.getProperty("dreamrift.selftest") != null) {
             Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", settled in " + this.took + " ms by " + this.by + ", come to in " + came / 1000L + " ms, wrong in it "
@@ -657,6 +672,8 @@ public final class Morning {
     /** The first thing in every true waking: what was put by is given back, and the false morning, if there was one, is taken down. */
     public static void onFinish(ServerPlayerEntity player, Dreamer d) {
         Lucid.over(player);
+        Beast.back(player);
+        Table.back(player);
         NbtCompound data = WakingData.peek(d);
         if (data.contains("stash", NbtElement.COMPOUND_TYPE)) {
             player.closeHandledScreen();
@@ -719,6 +736,7 @@ public final class Morning {
     }
 
     static void stop() {
+        Beast.forget();
         ALL.clear();
         TRUE.clear();
         HomeShot.forget();

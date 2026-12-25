@@ -1,0 +1,6 @@
+{
+  "parent": "dreamrift:block/waking_chair",
+  "textures": {
+    "wood": "minecraft:block/crimson_planks"
+  }
+}

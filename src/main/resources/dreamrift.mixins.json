@@ -33,7 +33,9 @@
     "waking.OwnTimeMixin",
     "waking.NoWayOutMixin",
     "waking.DreamtDeedsMixin",
-    "waking.DreamtHonoursMixin"
+    "waking.DreamtHonoursMixin",
+    "waking.BeastMixin",
+    "waking.BeastLeapMixin"
   ],
   "client": [
     "client.AnyAngleMixin",
@@ -52,6 +54,9 @@
     "waking.client.MotesMixin",
     "waking.client.StillFolkMixin",
     "waking.client.OwnHandsMixin",
+    "waking.client.OwnSightMixin",
+    "waking.client.BeastFaceMixin",
+    "waking.client.BeastHandsMixin",
     "waking.client.OwnStepsMixin",
     "waking.client.LateDoorMixin",
     "waking.client.SecondReadingMixin",
