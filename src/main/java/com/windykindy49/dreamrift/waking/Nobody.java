@@ -50,7 +50,7 @@ import net.minecraft.world.chunk.Chunk;
  * But one is not to blink. Now and then somebody is heard behind one's back, and comes nearer. Whoever goes on looking at what they were looking at keeps all of it at once. Whoever
  * turns round finds one's own face there, and has to shut one's eyes; and when they open, much of what was there is gone.
  */
-final class Nobody extends Scene implements HomeShot.Ground {
+public final class Nobody extends Scene implements HomeShot.Ground {
     /** For how long one must look at a spot of the house for it to stay, in ticks, with the middle of one's eye; with the corner of it, twice as long. */
     static int KEEP = 30;
     /** What part of the house must have stayed before the bed can be looked at. */
@@ -270,7 +270,7 @@ final class Nobody extends Scene implements HomeShot.Ground {
         }
         List<Eye> eyes = new ArrayList<>();
         boolean loud = this.noise != null && m.ticks - this.since > HEED;
-        for (ServerPlayerEntity one : List.of(p)) {
+        for (ServerPlayerEntity one : m.all(p.getServer())) {
             if (!one.isSpectator()) {
                 eyes.add(new Eye(one, one.getEyePos().add(-m.shot.shift, 0.0, 0.0), one.getRotationVec(1.0F), Math.cos(Math.toRadians(loud ? NARROW : WIDE)), Math.cos(Math.toRadians(CLEAR))));
             }

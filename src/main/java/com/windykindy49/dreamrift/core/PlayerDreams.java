@@ -111,8 +111,15 @@ public final class PlayerDreams {
                 guest.sendMessage(Text.translatable("message.dreamrift.enter." + refuse), true);
                 return ActionResult.FAIL;
             }
+            // one who is not in a dream but in a false morning is come to there
+            ActionResult morning = com.windykindy49.dreamrift.waking.Waking.joins(guest, host);
+            if (morning == ActionResult.FAIL) {
+                return ActionResult.FAIL;
+            }
             player.getMainHandStack().damage(1, player, p -> p.sendToolBreakStatus(hand));
-            SleepManager.fallAsleepBeside(guest, host);
+            if (morning == ActionResult.PASS) {
+                SleepManager.fallAsleepBeside(guest, host);
+            }
             return ActionResult.SUCCESS;
         });
         ServerTickEvents.END_SERVER_TICK.register(PlayerDreams::tick);

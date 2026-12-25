@@ -43,6 +43,8 @@ public final class Waking {
 
     /** On the side of the one who plays: the doors that do not open this morning. */
     public static volatile java.util.Set<BlockPos> held = java.util.Set.of();
+    /** On the same side: whether somebody stands by this one while they sleep, and may be asked for something. */
+    public static volatile boolean stands;
 
     private Waking() {
     }
@@ -68,6 +70,9 @@ public final class Waking {
         Hindrance.init();
         SecondFace.init();
         Questions.init();
+        Errand.init();
+        Note.init();
+        Guest.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
             CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("waking").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.waking.on" : "command.dreamrift.waking.off"), false);
@@ -151,6 +156,11 @@ public final class Waking {
         });
     }
 
+    /** Somebody comes with a spindle to one who may be in a false morning. */
+    public static ActionResult joins(ServerPlayerEntity guest, ServerPlayerEntity host) {
+        return ON == 0 ? ActionResult.PASS : Guest.joins(guest, host);
+    }
+
     /** Whoever keeps the server switches the whole chapter on or off. Off, whoever is in a false morning wakes from it, and what is made ready is taken down. */
     public static void turn(MinecraftServer server, boolean on) {
         ON = on ? 1 : 0;
@@ -191,6 +201,9 @@ public final class Waking {
         SecondFace.tick(server);
         Beast.tick(server);
         Questions.tick(server);
+        Guard.tick(server);
+        Errand.tick(server);
+        Note.tick(server);
         WakingBook.tick(server);
         t = (System.nanoTime() - t) / 1000L;
         Morning.spent += t;

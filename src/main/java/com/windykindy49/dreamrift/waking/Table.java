@@ -551,6 +551,27 @@ final class Table extends Scene {
 
     // ------------------------------------------------------------------------------------------------ for checks
 
+    /** All has been said, and so many of the nine were so; now it comes to blows. */
+    void staged(Morning m, ServerPlayerEntity p, int right) {
+        ServerWorld w = p.getServerWorld();
+        this.end(m);
+        java.util.Arrays.fill(this.taken, 0);
+        this.begin(m, p);
+        this.he.stopRiding();
+        this.right = 0;
+        for (int i = 0; i < NINE; i++) {
+            if (i < right) {
+                this.gives(m, p);
+            } else {
+                this.takes(m, p);
+            }
+        }
+        this.white = true;
+        this.phase = Phase.FIGHTS;
+        this.since = 100;
+        this.duel.begins(this.he, Vec3d.ofBottomCenter(m.shot.dreamt(this.arena)).add(4.5, 0.0, 0.0));
+    }
+
     Phase phase() {
         return this.phase;
     }

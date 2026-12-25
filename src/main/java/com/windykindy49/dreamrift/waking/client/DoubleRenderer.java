@@ -158,6 +158,48 @@ public final class DoubleRenderer extends LivingEntityRenderer<WakingDoubleEntit
         m.rightArmPose = right ? main : other;
         m.leftArmPose = right ? other : main;
         super.render(e, yaw, delta, matrices, consumers, light);
+        if (e.casting() != null) {
+            this.line(e, delta, matrices, consumers, light);
+        }
+    }
+
+    private static final Identifier FLOAT = new Identifier("textures/entity/fishing_hook.png");
+
+    /** The float of his rod, where he has cast it, and the line to it, as anybody's is drawn. */
+    private void line(WakingDoubleEntity e, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        Vec3d at = Vec3d.ofBottomCenter(e.casting()).add(0.0, 0.86 + MathHelper.sin((e.age + delta) * 0.09F) * 0.03, 0.0), here = e.getLerpedPos(delta), to = at.subtract(here);
+        matrices.push();
+        matrices.translate(to.x, to.y, to.z);
+        matrices.push();
+        matrices.scale(0.5F, 0.5F, 0.5F);
+        matrices.multiply(this.dispatcher.getRotation());
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        org.joml.Matrix4f p = matrices.peek().getPositionMatrix();
+        org.joml.Matrix3f n = matrices.peek().getNormalMatrix();
+        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityCutout(FLOAT));
+        for (int k = 0; k < 4; k++) {
+            float x = k == 1 || k == 2 ? 1.0F : 0.0F, y = k > 1 ? 1.0F : 0.0F;
+            v.vertex(p, x - 0.5F, y - 0.5F, 0.0F).color(255, 255, 255, 255).texture(x, 1.0F - y).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+        }
+        matrices.pop();
+        // the tip of the rod, before the hand he holds it in
+        float turn = MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw) * 0.017453292F;
+        double sin = MathHelper.sin(turn), cos = MathHelper.cos(turn), side = e.getMainArm() == Arm.RIGHT ? 0.35 : -0.35;
+        float dx = (float)(here.x - cos * side - sin * 0.8 - at.x), dy = (float)(here.y + e.getStandingEyeHeight() - 0.45 - at.y) + 0.25F, dz = (float)(here.z - sin * side + cos * 0.8 - at.z);
+        VertexConsumer thread = consumers.getBuffer(RenderLayer.getLineStrip());
+        MatrixStack.Entry now = matrices.peek();
+        for (int k = 0; k <= 16; k++) {
+            float a = k / 16.0F, b = (k + 1) / 16.0F;
+            float x = dx * a, y = dy * (a * a + a) * 0.5F + 0.12F, z = dz * a, nx = dx * b - x, ny = dy * (b * b + b) * 0.5F + 0.12F - y, nz = dz * b - z, l = MathHelper.sqrt(nx * nx + ny * ny + nz * nz);
+            thread.vertex(now.getPositionMatrix(), x, y, z).color(0, 0, 0, 255).normal(now.getNormalMatrix(), nx / l, ny / l, nz / l).next();
+        }
+        matrices.pop();
+    }
+
+    /** While his line is out, what is at the end of it is to be seen as long as he is, or the other way about. */
+    @Override
+    public boolean shouldRender(WakingDoubleEntity e, net.minecraft.client.render.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender(e, frustum, x, y, z) || e.casting() != null && frustum.isVisible(new net.minecraft.util.math.Box(e.casting()).expand(0.5));
     }
 
     private static BipedEntityModel.ArmPose pose(WakingDoubleEntity e, Hand hand) {

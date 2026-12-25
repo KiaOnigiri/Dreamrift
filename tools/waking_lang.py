@@ -13,6 +13,29 @@ t('block.dreamrift.waking_blank', 'Bare Canvas', 'Голая канва')
 t('block.dreamrift.waking_blank_bed', 'Bed on the Canvas', 'Кровать на канве')
 t('block.dreamrift.waking_table', 'Kitchen Table', 'Кухонный стол')
 t('block.dreamrift.waking_chair', 'Chair', 'Стул')
+t('message.dreamrift.waking.guard_fights', 'Fight at your body: %s', 'У тела идёт бой: %s')
+t('message.dreamrift.waking.guard_fell', 'The Guard has been dispelled. Returns in one day', 'Сторож развеян. Вернётся через сутки')
+t('message.dreamrift.waking.alone', 'No one else can enter this false morning', 'В это ложное утро войти нельзя')
+t('message.dreamrift.waking.wrong_one', 'That was your friend. %s wakes up', 'Это был друг. %s просыпается')
+t('message.dreamrift.waking.errand', 'Errand for the night: %s', 'Поручение на ночь: %s')
+for k, en, ru in [('field', 'harvest and replant the field', 'убрать и засеять поле'), ('chests', 'sort the chests', 'разложить сундуки'), ('ore', 'smelt ore', 'переплавить руду'),
+                  ('herd', 'feed the animals', 'накормить животных'), ('rod', 'sit with a fishing rod', 'посидеть с удочкой')]:
+    t('errand.dreamrift.' + k, en, ru)
+# what is written on the sheet in the morning: short, in figures, as one writes to oneself
+for k, en, ru in [
+    ('title', 'Note', 'Записка'),
+    ('field.cut', 'Harvested: %s', 'Убрано: %s'), ('field.sown', 'Replanted: %s', 'Посеяно: %s'), ('field.left', 'Ripe, not harvested: %s', 'Спелого осталось: %s'),
+    ('field.bare', 'Empty plots left: %s', 'Пустых грядок осталось: %s'), ('field.none', 'No crops nearby', 'Грядок рядом нет'), ('field.others', "Other people's crops, not touched", 'Грядки рядом чужие, их не трогаю'),
+    ('chests.done', 'Chests sorted: %s, items moved: %s', 'Разложено сундуков: %s, переложено вещей: %s'), ('chests.as_it_was', 'Chests: %s, all in order already', 'Сундуков: %s, всё и так на месте'),
+    ('chests.left', 'Chests not reached: %s', 'Не дошли руки до сундуков: %s'), ('chests.none', 'No chests nearby', 'Сундуков рядом нет'),
+    ('ore.done', 'Smelted: %s', 'Переплавлено: %s'), ('ore.left', 'Still in the furnace: %s', 'Ещё в печи: %s'), ('ore.none', 'No ore in the chests', 'Руды в сундуках нет'),
+    ('ore.no_fire', 'No free furnace nearby', 'Свободной печи рядом нет'), ('ore.no_coal', 'Out of fuel', 'Уголь кончился'),
+    ('herd.fed', 'Fed: %s', 'Накормлено: %s'), ('herd.not_hungry', 'No one was hungry', 'Никто не голоден'), ('herd.crowded', '%s: %s or more, not bred', '%s: уже не меньше %s, больше не надо'),
+    ('herd.none', 'No animals to feed', 'Кормить некого'), ('herd.no_feed', 'Out of feed', 'Корм кончился'), ('left_over', 'Left under the pillow: %s %s', 'Под подушкой осталось: %s %s'),
+    ('rod.caught', 'Caught: %s', 'Поймано: %s'), ('rod.nothing', 'Nothing bit', 'Не клевало'), ('rod.none', 'No water nearby', 'Воды рядом нет'),
+    ('where.chest', 'All of it is in the chests', 'Всё лежит в сундуках'), ('where.bed', 'The chests are full, the rest is by the bed', 'Сундуки полны, остальное у кровати'),
+    ('night.came', 'Came to the bed: %s. Will not come again', 'Подходили к кровати: %s. Больше не подойдут'), ('night.quiet', 'A quiet night, no one came', 'Ночь тихая, никто не приходил')]:
+    t('note.dreamrift.' + k, en, ru)
 t('command.dreamrift.waking.on', 'False awakenings are now enabled', 'Ложные пробуждения включены')
 t('command.dreamrift.waking.off', 'False awakenings are now disabled', 'Ложные пробуждения отключены')
 t('key.dreamrift.lucid', 'Lucid moment', 'Осознанный миг')

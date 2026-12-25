@@ -277,6 +277,11 @@ public final class DevWakingShots {
                 case "nobody" -> nobody();
                 case "eyes" -> eyes(g.endsWith("mouse"));
                 case "table" -> table();
+                case "guard" -> guard();
+                case "errands" -> errands();
+                case "pillow" -> pillow();
+                case "note" -> sheet();
+                case "guest" -> guest();
                 case "mask" -> mask();
                 case "trail" -> trail();
                 case "eater" -> eater();
@@ -707,6 +712,245 @@ public final class DevWakingShots {
         if (c.currentScreen instanceof com.windykindy49.dreamrift.waking.client.TalkScreen talk) {
             talk.hurry();
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ afterwards
+
+    private static ServerPlayerEntity owl;
+
+    private static WakingDoubleEntity hers() {
+        return owl == null ? null : Guard.by(owl.getUuid());
+    }
+
+    /** Somebody else sleeps in that bed, who has come to terms with their double; the camera is awake. */
+    private static void owl(ItemStack asks) {
+        server("somebody else sleeps there", 2, p -> {
+            ServerWorld w = p.getServer().getOverworld();
+            p.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+            if (owl == null) {
+                owl = com.windykindy49.dreamrift.DevWakingDoor.fake(p.getServer(), "Nightowl");
+            }
+            if (SleepManager.isAsleep(owl)) {
+                SleepManager.wake(owl, SleepManager.Wake.SELF, 0.0F, null);
+            }
+            Dreamer d = DreamerState.of(owl);
+            d.awakened = true;
+            if (d.count(MidnightItems.WINS) < 1) {
+                d.bump(MidnightItems.WINS, 1);
+            }
+            WakingData.of(d).putBoolean("passed", true);
+            WakingData.of(d).remove("guardBack");
+            WakingData.of(d).remove("note");
+            WakingData.of(d).remove("errand");
+            WakingData.stage(d, Waking.MORNINGS);
+            WakingData.coin(d, WakingData.TAKEN, null, null);
+            owl.clearStatusEffects();
+            owl.getInventory().clear();
+            owl.getInventory().setStack(3, new ItemStack(Items.IRON_SWORD));
+            owl.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            owl.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            owl.equipStack(net.minecraft.entity.EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+            owl.equipStack(net.minecraft.entity.EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+            if (!asks.isEmpty()) {
+                net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+                n.putLong("bed", home.head.asLong());
+                n.putString("world", "minecraft:overworld");
+                n.put("thing", asks.writeNbt(new net.minecraft.nbt.NbtCompound()));
+                WakingData.of(d).put("errand", n);
+            }
+            w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 14000L);
+        });
+        server("to bed", 1, p -> {
+            owl.teleport(p.getServer().getOverworld(), home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
+            owl.trySleep(home.head);
+        });
+        step("he has come", c -> { }, () -> hers() != null, 900, 20, null);
+    }
+
+    private static Entity him(ServerPlayerEntity p) {
+        return hers();
+    }
+
+    /** He stands by somebody who sleeps, and fights for them; and then as one sees him oneself, waking. */
+    private static void guard() {
+        hold(true);
+        owl(ItemStack.EMPTY);
+        see(5.3, 2.3, 7.6, 2.4, 0.8, 2.8, 20, "guard_stands");
+        by("guard_near", DevWakingShots::him, 2.4, 1.7, 30.0F, 20);
+        server("somebody comes", 1, p -> {
+            net.minecraft.entity.mob.ZombieEntity z = net.minecraft.entity.EntityType.ZOMBIE.create(p.getServerWorld());
+            z.refreshPositionAndAngles(home.o.getX() + 4.5, home.o.getY(), home.o.getZ() + 7.5, 180.0F, 0.0F);
+            z.setPersistent();
+            p.getServerWorld().spawnEntity(z);
+        });
+        see(5.4, 2.4, 3.0, 3.4, 0.9, 5.4, 26, "guard_fights_1");
+        see(1.4, 2.4, 7.6, 3.2, 0.9, 4.6, 14, "guard_fights_2");
+        server("nobody any more", 5, p -> {
+            p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, p.getBoundingBox().expand(30.0), e -> true).forEach(Entity::discard);
+            SleepManager.wake(owl, SleepManager.Wake.SELF, 0.0F, null);
+        });
+        // and now it is oneself who sleeps there
+        server("oneself", 140, p -> {
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            if (d(p).count(MidnightItems.WINS) < 1) {
+                d(p).bump(MidnightItems.WINS, 1);
+            }
+            WakingData.of(p).putBoolean("passed", true);
+            WakingData.coin(d(p), WakingData.TAKEN, null, null);
+            p.getInventory().clear();
+            p.getInventory().setStack(0, new ItemStack(Items.IRON_SWORD));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            owl.teleport(p.getServerWorld(), home.o.getX() + 9.5, home.o.getY(), home.o.getZ() + 30.0, 0.0F, 0.0F);
+        });
+        sleep();
+        step("he has come", c -> { }, () -> Guard.by(MinecraftClient.getInstance().player.getUuid()) != null, 400, 30, null);
+        wake();
+        for (int i = 0; i < 9; i++) {
+            shot("guard_waking_" + i, 14);
+        }
+        hold(false);
+    }
+
+    /** What he does while somebody sleeps. */
+    private static void errands() {
+        hold(true);
+        server("so much is to be done", 5, p -> {
+            ServerWorld w = p.getServerWorld();
+            for (BlockPos q : BlockPos.iterate(home.o.add(15, -4, -14), home.o.add(24, -1, -6))) {
+                w.setBlockState(q, q.getY() == home.o.getY() - 4 ? net.minecraft.block.Blocks.DIRT.getDefaultState() : net.minecraft.block.Blocks.WATER.getDefaultState());
+            }
+            Errand.inside(w, home.chest).setStack(7, new ItemStack(Items.RAW_IRON, 9));
+            for (int i = 0; i < 2; i++) {
+                net.minecraft.entity.passive.SheepEntity sheep = net.minecraft.entity.EntityType.SHEEP.create(w);
+                sheep.refreshPositionAndAngles(home.o.getX() + 13.5 + i * 2, home.o.getY(), home.o.getZ() + 2.5, 40.0F, 0.0F);
+                w.spawnEntity(sheep);
+            }
+        });
+        owl(new ItemStack(Items.IRON_HOE));
+        step("at the field", c -> { }, () -> hers() != null && hers().getX() > home.o.getX() + 14.0, 700, 30, null);
+        by("errand_field_1", DevWakingShots::him, 3.4, 2.0, 40.0F, 6);
+        by("errand_field_2", DevWakingShots::him, 3.6, 2.4, 150.0F, 40);
+        owl(new ItemStack(Items.CHEST));
+        step("at the chests", c -> { }, () -> ((Guard)hers().mind).errand.state().contains("pause 1"), 600, 0, null);
+        by("errand_chests", DevWakingShots::him, 2.8, 2.0, 150.0F, 0);
+        owl(new ItemStack(Items.COAL, 8));
+        step("at the furnace", c -> { }, () -> MinecraftClient.getInstance().getServer().getOverworld().getBlockState(home.o.add(11, 0, 1)).get(net.minecraft.block.FurnaceBlock.LIT), 900, 0, null);
+        by("errand_furnace", DevWakingShots::him, 2.8, 2.0, 150.0F, 0);
+        owl(new ItemStack(Items.WHEAT, 16));
+        step("with the animals", c -> { }, () -> ((Guard)hers().mind).errand.work() instanceof ErrandHerd h && h.fed() > 0, 900, 2, null);
+        by("errand_herd", DevWakingShots::him, 3.2, 2.0, 40.0F, 0);
+        owl(new ItemStack(Items.FISHING_ROD));
+        step("at the water", c -> { }, () -> hers().casting() != null, 900, 30, null);
+        by("errand_rod_1", DevWakingShots::him, 4.4, 2.2, 120.0F, 6);
+        by("errand_rod_2", DevWakingShots::him, 3.2, 2.6, 165.0F, 6);
+        server("wakes", 5, p -> SleepManager.wake(owl, SleepManager.Wake.SELF, 0.0F, null));
+        hold(false);
+    }
+
+    /** What lies under the pillow by day. */
+    private static void pillow() {
+        server("one may be asked", 2, p -> {
+            WakingData.of(p).putBoolean("passed", true);
+            if (d(p).count(MidnightItems.WINS) < 1) {
+                d(p).bump(MidnightItems.WINS, 1);
+            }
+            WakingData.coin(d(p), WakingData.UNDER, home.head, "minecraft:overworld");
+            p.getServerWorld().setTimeOfDay(p.getServerWorld().getTimeOfDay() / 24000L * 24000L + 3000L);
+        });
+        for (net.minecraft.item.Item item : new net.minecraft.item.Item[]{Items.IRON_HOE, Items.FISHING_ROD, Items.CHEST, Items.BARREL, Items.COAL, Items.WHEAT}) {
+            server("lays it there", 24, p -> {
+                net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+                n.putLong("bed", home.head.asLong());
+                n.putString("world", "minecraft:overworld");
+                n.put("thing", new ItemStack(item).writeNbt(new net.minecraft.nbt.NbtCompound()));
+                WakingData.of(p).put("errand", n);
+                p.getServerWorld().getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.THING).forEach(Entity::discard);
+            });
+            see(4.2, 1.9, 3.9, 2.5, 0.55, 2.4, 6, "pillow_" + net.minecraft.registry.Registries.ITEM.getId(item).getPath());
+        }
+        server("it is taken out", 2, p -> WakingData.of(p).remove("errand"));
+    }
+
+    /** The sheet on the table, and what stands on it. */
+    private static void sheet() {
+        server("a table by the bed", 5, p -> {
+            ServerWorld w = p.getServerWorld();
+            w.setBlockState(home.o.add(4, 0, 4), net.minecraft.block.Blocks.CRAFTING_TABLE.getDefaultState());
+            WakingData.of(p).putBoolean("passed", true);
+            Vec3d at = Note.place(w, home.head, p);
+            say("the note lies at " + (at == null ? null : at.subtract(Vec3d.of(home.o))));
+            net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+            n.putDouble("x", at.x);
+            n.putDouble("y", at.y);
+            n.putDouble("z", at.z);
+            n.putFloat("yaw", 24.0F);
+            n.putString("world", "minecraft:overworld");
+            net.minecraft.nbt.NbtList lines = new net.minecraft.nbt.NbtList();
+            java.util.Map<Object, Integer> crop = new java.util.LinkedHashMap<>(), came = new java.util.LinkedHashMap<>();
+            crop.put(Items.WHEAT, 43);
+            crop.put(Items.WHEAT_SEEDS, 31);
+            crop.put(Items.CARROT, 12);
+            came.put(com.windykindy49.dreamrift.registry.ModEntities.SLEEPLESS, 2);
+            came.put(net.minecraft.entity.EntityType.ZOMBIE, 1);
+            for (net.minecraft.text.Text t : new net.minecraft.text.Text[]{net.minecraft.text.Text.translatable("note.dreamrift.field.cut", Errand.list(crop)), net.minecraft.text.Text.translatable("note.dreamrift.field.sown", 55),
+                net.minecraft.text.Text.translatable("note.dreamrift.where.chest"), net.minecraft.text.Text.translatable("note.dreamrift.night.came", Errand.list(came))}) {
+                lines.add(net.minecraft.nbt.NbtString.of(net.minecraft.text.Text.Serializer.toJson(t)));
+            }
+            n.put("lines", lines);
+            WakingData.of(p).put("note", n);
+        });
+        see(3.0, 2.0, 5.6, 4.5, 1.0, 4.5, 40, "note_on_the_table");
+        server("reads it", 12, p -> p.getServerWorld().getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.NOTE).forEach(e -> Note.read(p, e)));
+        shot("note_read", 4);
+        step("puts it down", c -> c.setScreen(null), null, 0, 3, null);
+        server("the table is gone", 5, p -> p.getServerWorld().setBlockState(home.o.add(4, 0, 4), net.minecraft.block.Blocks.AIR.getDefaultState()));
+        server("then it lies on the bed", 30, p -> {
+            Vec3d at = Note.place(p.getServerWorld(), home.head, p);
+            net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+            n.putDouble("x", at.x);
+            n.putDouble("y", at.y);
+            n.putDouble("z", at.z);
+            n.putFloat("yaw", 10.0F);
+            n.putString("world", "minecraft:overworld");
+            n.put("lines", new net.minecraft.nbt.NbtList());
+            WakingData.of(p).put("note", n);
+        });
+        see(4.0, 2.0, 5.0, 2.5, 0.6, 3.3, 20, "note_on_the_bed");
+        server("crumpled", 2, p -> WakingData.of(p).remove("note"));
+    }
+
+    /** A friend has come into one's morning, and there are two of the friend. */
+    private static void guest() {
+        ServerPlayerEntity[] friend = new ServerPlayerEntity[1];
+        stage(0);
+        server("a friend comes", 40, p -> {
+            friend[0] = com.windykindy49.dreamrift.DevWakingDoor.fake(p.getServer(), "Companion");
+            DreamerState.of(friend[0]).awakened = true;
+            Guest.ONE_IN = 1;
+            ServerWorld ow = p.getServer().getOverworld();
+            friend[0].teleport(ow, home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 1.5, 90.0F, 0.0F);
+            friend[0].equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+            SleepManager.offer(friend[0], p);
+            SleepManager.offer(p, friend[0]);
+            say("comes: " + Guest.joins(friend[0], p));
+            Guest.ONE_IN = 2;
+        });
+        server("both before one", 1, p -> {
+            Guest g = m(p).guest(friend[0].getUuid());
+            Vec3d at = Vec3d.ofBottomCenter(m(p).shot.dreamt(home.o.add(8, 0, 13)));
+            friend[0].networkHandler.requestTeleport(at.x, at.y, at.z, 0.0F, 0.0F);
+            friend[0].setPosition(at);
+            if (g != null && g.other != null) {
+                g.other.refreshPositionAndAngles(at.x + 2.2, at.y, at.z, 0.0F, 0.0F);
+            }
+        });
+        see(9.6, 1.8, 16.5, 9.4, 1.2, 13.0, 30, "guest_two_of_them");
+        shot("guest_two_of_them_later", 40);
+        server("wakes", 5, p -> {
+            m(p).leave(p);
+            p.getServer().getPlayerManager().remove(friend[0]);
+        });
+        settled(10);
     }
 
     /** The fifth morning: bare canvas, and on it only what one looks at. */

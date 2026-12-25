@@ -70,6 +70,8 @@ public class WakingDoubleEntity extends PathAwareEntity {
     /** What he has had to give back, a bit for each {@link Table.Part}; and whether he holds out his hand. */
     private static final TrackedData<Integer> LOST = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> HOLDS_OUT = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** Where the float of his rod lies, while he has cast it. */
+    private static final TrackedData<Optional<BlockPos>> LINE = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS);
     Mind mind;
     /** Whether it can be walked into, as a person can. */
     private boolean body;
@@ -94,6 +96,7 @@ public class WakingDoubleEntity extends PathAwareEntity {
         this.dataTracker.startTracking(KEY, false);
         this.dataTracker.startTracking(LOST, 0);
         this.dataTracker.startTracking(HOLDS_OUT, false);
+        this.dataTracker.startTracking(LINE, Optional.empty());
     }
 
     // ------------------------------------------------------------------------------------------------ whose face it is
@@ -117,9 +120,23 @@ public class WakingDoubleEntity extends PathAwareEntity {
 
     private static final TrackedData<Byte> PARTS_OF_PLAYER = PlayerParts.key();
 
-    /** What he is called: always the same for the same player, so that one can come to know it. */
+    /**
+     * What he is called: one's own name with two letters changed about, always the same two, so that one can come to know it. But he learns, and by the sixth morning he has it right.
+     * Whoever stands by one when all is settled is called as he was at first: other people have to tell the two apart.
+     */
     static String called(ServerPlayerEntity player) {
-        return Oddities.swapped(player.getGameProfile().getName(), new java.util.Random(player.getUuid().getLeastSignificantBits()));
+        com.windykindy49.dreamrift.core.Dreamer d = Waking.dreamer(player);
+        String name = player.getGameProfile().getName();
+        return d != null && !WakingData.passed(d) && WakingData.stage(d) >= LEARNT ? name : Oddities.swapped(name, new java.util.Random(player.getUuid().getLeastSignificantBits()));
+    }
+
+    /** After so many mornings he has one's name right. */
+    static final int LEARNT = 5;
+
+    /** By how much he is late in all he does, in ticks: half a second at first, and less with every morning he has had to learn in. */
+    static int late(ServerPlayerEntity player) {
+        com.windykindy49.dreamrift.core.Dreamer d = Waking.dreamer(player);
+        return MathHelper.clamp(12 - (d == null ? 0 : WakingData.stage(d)), 6, 10);
     }
 
     /** Puts on copies of what the player wears and holds now: the look of it, not the thing. */
@@ -259,6 +276,24 @@ public class WakingDoubleEntity extends PathAwareEntity {
         this.setInvulnerable(false);
         this.setNoGravity(false);
         this.body = true;
+    }
+
+    /** He goes about a house as whoever lives in it does: through its doors, and shuts them behind him. */
+    void goesIndoors() {
+        if (this.getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation ways) {
+            ways.setCanPathThroughDoors(true);
+            ways.setCanEnterOpenDoors(true);
+            this.goalSelector.add(1, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
+        }
+    }
+
+    /** He casts his rod out there, or, with null, has drawn it in. */
+    void casts(BlockPos into) {
+        this.dataTracker.set(LINE, Optional.ofNullable(into));
+    }
+
+    public BlockPos casting() {
+        return this.dataTracker.get(LINE).orElse(null);
     }
 
     // ------------------------------------------------------------------------------------------------ what he does

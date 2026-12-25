@@ -29,7 +29,8 @@ import org.lwjgl.glfw.GLFW;
 public final class TalkScreen extends Screen {
     private static final Identifier LINEN = Dreamrift.id("textures/gui/waking_talk.png");
     private static final Matrix4f LEANS = new Matrix4f().m10(0.2F);
-    private static final int HIS = 0x74293B, OWN = 0x3B2A4A, PALE = 0x8C7A6A;
+    static final int HIS = 0x74293B;
+    private static final int OWN = 0x3B2A4A, PALE = 0x8C7A6A;
     private static final int LINE = 10, WIDE = 316;
 
     private Text says;
@@ -127,12 +128,12 @@ public final class TalkScreen extends Screen {
         }
     }
 
-    private static List<String> wrapped(TextRenderer tr, Text text, int width) {
+    static List<String> wrapped(TextRenderer tr, Text text, int width) {
         return tr.getTextHandler().wrapLines(text, width, Style.EMPTY).stream().map(v -> v.getString()).toList();
     }
 
     /** In his hand, which leans the other way; so many letters of it as he has said by now. */
-    private static void his(DrawContext context, TextRenderer tr, List<String> lines, int x, int y, int letters, int ink) {
+    static void his(DrawContext context, TextRenderer tr, List<String> lines, int x, int y, int letters, int ink) {
         for (String l : lines) {
             if (letters <= 0) {
                 return;

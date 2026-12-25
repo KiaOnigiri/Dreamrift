@@ -830,21 +830,21 @@ def key_item():
     """The key of an old lock: a ring worn bright where the thumb takes it, a shank, and a bit with one tooth broken out."""
     rows = """
 ................
-...3443.........
-..4666653.......
-.46732365.......
-.367..256.......
-.366..256.......
-.35622563.......
+..3443..........
+.4666653........
+.6732365........
+.67..256........
+.66..256........
+.5622563........
 ..3556654.......
 ...3346654......
 ......36654.....
 .......36654....
-........36654...
-.......5536654..
-......654.36654.
-.......4.55.3664
-........654..34."""
+......5536654...
+.....654.36654..
+......4.55.3664.
+.......654..34..
+................"""
     brass = tones('2a1a0c', '5a3a16', '8d6224', 'bd8c38', 'dfb55a', 'f6dc93', 'fff6cf', n=8)
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     grid = rows.strip('\n').split('\n')
@@ -979,6 +979,86 @@ def talk():
                 elif rim == 2 and ((x if y in (2, 15) else y) % 4 < 2 or k and (x if y in (2, 15) else y) % 4 == 2):
                     c = thread[2] if k else blend(c, LINEN[1], 0.75)
                 img.putpixel((k * 24 + x, 48 + y), c)
+    return img
+
+
+PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
+
+
+def sheet(x, y, seed=11):
+    """A spot of cheap paper: nearly even, with a fibre here and there, slantwise, and a cloudy place."""
+    c = blend(PAPER[7], PAPER[6], 0.18 + (_hash(x // 9, y // 7, seed + 3) % 5) * 0.05)
+    cx, cy = x // 8, y // 6
+    ox, oy, way = _hash(cx, cy, seed) % 5, _hash(cx, cy, seed + 1) % 4, 1 if _hash(cx, cy, seed + 2) % 2 else -1
+    dx, dy = x % 8 - ox, y % 6 - oy
+    if 0 <= dx < 4 and dy == (dx // 2) * way and _hash(cx, cy, seed + 5) % 3:
+        c = blend(c, PAPER[5] if _hash(cx, cy, seed + 6) % 4 else PAPER[4], 0.55)
+    return c
+
+
+@pic('gui/waking_note')
+def note():
+    """0,0: a sheet of paper torn out of a book, 64 by 64, an edge of twenty: torn along the left side, one corner turned down, creased where it was folded."""
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    side = 64
+    # (the edge that is drawn out over and over, from 20 to 43, has to end as it begins)
+    torn = [2, 1, 2, 3, 2, 1, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 3, 2, 1, 2] + [2, 3, 2, 1, 1, 0, 1, 2, 3, 2, 2, 1, 2, 3, 3, 2, 1, 1, 0, 1, 2, 3, 2, 2] + [2, 1, 1, 2, 3, 2, 1, 0, 1, 2, 2, 3, 2, 1, 1, 2, 3, 2, 1, 2]
+    for y in range(side):
+        for x in range(side):
+            left = torn[y]
+            if x < left or y == 0 or y == side - 1 or x == side - 1:
+                continue
+            # the corner that is turned down
+            if x - (side - 1) + 11 > y + 0:
+                continue
+            c = sheet(x, y)
+            if x == left:
+                c = PAPER[7]
+            elif x == left + 1:
+                c = blend(c, PAPER[4], 0.5)
+            if y == 1:
+                c = blend(c, PAPER[8], 0.7)
+            if y == side - 2 or x == side - 2:
+                c = blend(c, PAPER[2], 0.75)
+            elif y == side - 3 or x == side - 3:
+                c = blend(c, PAPER[4], 0.45)
+            img.putpixel((x, y), c)
+    # the shade under the sheet, and its outline
+    solid = img.copy()
+    for y in range(side):
+        for x in range(side):
+            if solid.getpixel((x, y))[3]:
+                continue
+            by = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < side and 0 <= y + dy < side]
+            if any(solid.getpixel(q)[3] for q in by):
+                img.putpixel((x, y), blend(PAPER[0], PAPER[1], 0.35))
+    # what is turned down: the back of the sheet, darker, with its own edge
+    for y in range(1, 11):
+        for x in range(side - 11, side - 1):
+            if x - (side - 1) + 11 <= y and x - (side - 12) <= 10 and y <= 10 and x - (side - 1) + 11 > y - 11 and x <= side - 2:
+                d = y - (x - (side - 1) + 11)
+                if x >= side - 11 and d >= 0 and x - (side - 11) >= 0 and y <= 10:
+                    c = PAPER[3] if d > 1 else PAPER[6]
+                    if y == 10 or x == side - 11:
+                        c = PAPER[1]
+                    img.putpixel((x, y), c)
+    return img
+
+
+@pic('entity/waking_note')
+def note_small():
+    """The same as it lies on a table: twelve by sixteen, written over, the rest of the picture empty."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    ink = tones('4a1826', '74293b', '9c5a62', n=4)
+    rows = ['.PPPPPPPPP..', '.PPPPPPPPPd.', 'PPPPPPPPPPdd', '.PIiIPIiPPPP', 'PPPPPPPPPPPP', '.PPIiIiPiIPP', '.PPPPPPPPPPP', 'PPIiPIiIPPPP', '.PPPPPPPPPPP', '.PPIPIiIiPPP', 'PPPPPPPPPPPP', '.PIiIPiPPPPP', '.PPPPPPPPPPP', 'PPPIiIPPPPPP', '.PPPPPPPPPPP', '.EEEEEEEEEEE']
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch == '.':
+                continue
+            c = sheet(x * 3, y * 3) if ch == 'P' else PAPER[3] if ch == 'd' else PAPER[2] if ch == 'E' else blend(ink[1 if ch == 'I' else 2], PAPER[6], 0.12)
+            if ch == 'P' and x == 11:
+                c = blend(c, PAPER[2], 0.5)
+            img.putpixel((x, y), c)
     return img
 
 

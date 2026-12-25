@@ -40,7 +40,7 @@ import net.minecraft.world.RaycastContext;
  * It can be taken from him while he does not see it: while he has his head in a chest, or from behind. Whoever calls him is looked at, and stroked if that is what one does, and then
  * he turns his back. A moment after it is gone he feels for it, and then he comes. Whoever has it between their teeth goes to the door, and it opens; and outside one is awake.
  */
-final class OtherEyes extends Scene {
+public final class OtherEyes extends Scene {
     /** How far he sees, and how wide: the cosine of half his sight. */
     static double SIGHT = 9.0;
     private static final double WIDE = Math.cos(Math.toRadians(62.0));

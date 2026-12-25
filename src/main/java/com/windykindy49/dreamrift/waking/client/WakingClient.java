@@ -124,7 +124,9 @@ public final class WakingClient {
             boolean o = buf.readBoolean(), a = buf.readBoolean();
             Set<String> known = new HashSet<>(buf.readCollection(ArrayList::new, PacketByteBuf::readString));
             int l = buf.readVarInt();
+            boolean s = buf.readBoolean();
             client.execute(() -> {
+                com.windykindy49.dreamrift.waking.Waking.stands = s;
                 open = o;
                 asleep = a;
                 learnt = known;
@@ -134,6 +136,7 @@ public final class WakingClient {
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.LUCID, LucidView::receive);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             over();
+            com.windykindy49.dreamrift.waking.Waking.stands = false;
             open = false;
             asleep = false;
             HeldFrame.drop();
@@ -153,6 +156,7 @@ public final class WakingClient {
         EntityRendererRegistry.register(WakingThings.FACE_ENTITY, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(com.windykindy49.dreamrift.Dreamrift.id("waking"), new WakingEffects());
         BeastView.init();
+        NoteScreen.listen();
         TalkScreen.listen();
         Blink.init();
         Decals.init();

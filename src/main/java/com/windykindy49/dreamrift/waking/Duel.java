@@ -27,12 +27,11 @@ import net.minecraft.util.math.Vec3d;
  * shield he hides behind it; while he has one's voice he cries out, and it throws one back; while he has one's name a part of every blow one gives him falls on oneself; and while he has
  * one's face there may of a sudden be two of him. What he has been told wrong makes him more: a heart, a quicker foot, a luckier hand.
  */
-final class Duel implements WakingDoubleEntity.Mind {
+public final class Duel implements WakingDoubleEntity.Mind {
     /** His life; how hard he strikes, of what one strikes oneself; what part of a blow falls back on whoever gave it. */
     static float LIFE = 24.0F, SHARE = 0.65F, BACK = 0.25F;
     /** How fast he goes, in blocks a tick; how near he has to be to strike; how late he sees where one is. */
     private static final double PACE = 0.215, REACH = 2.8;
-    private static final int LATE = 6;
     /** How often he cries out, how long before it one sees it coming, how far it carries. */
     static final int CRIES = 170, DRAWS_BREATH = 18;
     private static final double CARRIES = 7.0;
@@ -71,7 +70,7 @@ final class Duel implements WakingDoubleEntity.Mind {
         }
     }
 
-    private static double strength(ItemStack stack) {
+    static double strength(ItemStack stack) {
         double s = 1.0;
         for (EntityAttributeModifier a : stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)) {
             s += a.getValue();
@@ -128,7 +127,7 @@ final class Duel implements WakingDoubleEntity.Mind {
         }
         this.age++;
         this.was.add(p.getPos());
-        while (this.was.size() > LATE + 1) {
+        while (this.was.size() > WakingDoubleEntity.late(p) + 1) {
             this.was.poll();
         }
         Vec3d there = this.was.peek(), to = there.subtract(self.getPos()).multiply(1.0, 0.0, 1.0);

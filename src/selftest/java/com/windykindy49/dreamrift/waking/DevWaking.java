@@ -55,6 +55,10 @@ public final class DevWaking {
     }
 
     public static void script(MinecraftServer server, Set<String> skip) {
+        if (Boolean.getBoolean("dreamrift.waking.balance")) {
+            DevBalance.run(server);
+            return;
+        }
         if (!skip.contains("w1")) {
             first(server);
             done("w1");
@@ -114,6 +118,18 @@ public final class DevWaking {
         if (!skip.contains("w15")) {
             DevLate.table(server);
             done("w15");
+        }
+        if (!skip.contains("w16")) {
+            DevGuard.guard(server);
+            done("w16");
+        }
+        if (!skip.contains("w17")) {
+            DevGuard.errands(server);
+            done("w17");
+        }
+        if (!skip.contains("w18")) {
+            DevGuest.together(server);
+            done("w18");
         }
     }
 
