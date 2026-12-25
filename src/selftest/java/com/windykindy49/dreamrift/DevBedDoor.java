@@ -59,8 +59,9 @@ public final class DevBedDoor {
         DevSelfTest.night();
     }
 
-    /** Lies down in the bed of the script. */
+    /** Lies down in the bed of the script, rested: whoever went through a bad dream in a sitting before cannot sleep yet. */
     public static void lieDown() {
+        DevSelfTest.p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         DevSelfTest.bedSleep();
     }
 
