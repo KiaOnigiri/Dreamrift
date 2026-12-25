@@ -39,7 +39,7 @@ public final class DevBedTest {
     public static MinecraftServer server;
     private static NbtList before;
     private static boolean quietWas;
-    private static int carsWere;
+    private static int carsWere, sleeplessWere;
 
     private DevBedTest() {
     }
@@ -140,6 +140,10 @@ public final class DevBedTest {
         // (no car happens by: in its light everything is a thing for a while, and what is being looked at would not be there. The one that is looked at is called)
         carsWere = com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY;
         com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY = 1000000;
+        // (nor does anybody who cannot sleep come to where the script's player lies: a sitting is longer than a night)
+        sleeplessWere = com.windykindy49.dreamrift.core.TimeRules.SLEEPLESS_EVERY;
+        com.windykindy49.dreamrift.core.TimeRules.SLEEPLESS_EVERY = 100000000;
+        DevBedDoor.overworld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, p.getBoundingBox().expand(64.0), e -> true).forEach(Entity::discard);
         p.getInventory().clear();
         p.clearStatusEffects();
         p.setHealth(20.0F);
@@ -152,6 +156,7 @@ public final class DevBedTest {
         up();
         com.windykindy49.dreamrift.core.Nightmares.quiet = quietWas;
         com.windykindy49.dreamrift.bed.night.Child.CAR_EVERY = carsWere;
+        com.windykindy49.dreamrift.core.TimeRules.SLEEPLESS_EVERY = sleeplessWere;
         p.getInventory().clear();
         p.getInventory().readNbt(before);
         p.clearStatusEffects();

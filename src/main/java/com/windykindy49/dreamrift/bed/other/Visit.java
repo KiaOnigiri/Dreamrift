@@ -37,7 +37,7 @@ public final class Visit extends Away {
     /** How often whoever lives there helps, when they have been helped, in ticks. */
     public static int HELPS = 700;
     /** Where whoever lives there waits. */
-    static final double[] HOST = {91.0, 0.0, 141.0, -121.0};
+    static final double[] HOST = {Nursery.HOST_X, 0.0, Nursery.HOST_Z, -121.0};
 
     public final Theme theme;
     public final Dread dread;

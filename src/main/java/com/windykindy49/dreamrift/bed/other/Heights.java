@@ -45,6 +45,8 @@ public final class Heights extends Fright {
     private DreadEntity heron;
     private UUID watched;
     private int[] hole;
+    /** The tile she is after just now. */
+    private int prey = -1;
     private final Map<UUID, Integer> looks = new HashMap<>();
 
     Heights(Visit v) {
@@ -104,7 +106,7 @@ public final class Heights extends Fright {
         // from the wardrobe there stays a way to the bed, to whoever lives here, and to each of the places something lies in: narrow, and not straight
         int from = tile(Nursery.ENTRY[0], Nursery.ENTRY[2]);
         List<Integer> to = new ArrayList<>(List.of(tile(62, 157), tile(56, 205), tile(Visit.HOST[0], Visit.HOST[2])));
-        for (List<int[]> some : List.of(this.v.spots, this.v.feet)) {
+        for (List<int[]> some : List.of(this.v.taken, this.v.feet)) {
             for (int[] s : some) {
                 to.add(tile(s[0], s[1]));
             }
@@ -180,11 +182,26 @@ public final class Heights extends Fright {
     private boolean trodden(int t, List<ServerPlayerEntity> in) {
         for (ServerPlayerEntity p : in) {
             Vec3d l = this.v.local(p);
-            if (tile(l.x, l.z) == t && l.y < 3.0) {
+            if (this.holds(l) == t && l.y < 3.0) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static final double[][] HEELS = {{0.3, 0.0}, {-0.3, 0.0}, {0.0, 0.3}, {0.0, -0.3}, {0.3, 0.3}, {-0.3, 0.3}, {0.3, -0.3}, {-0.3, -0.3}};
+
+    /** The tile that holds whoever stands there: the one under them, or, if they lean out over the edge, the one their heels are on. */
+    private int holds(Vec3d l) {
+        int t = tile(l.x, l.z);
+        for (double[] h : HEELS) {
+            if (t >= 0 && !this.gone[t]) {
+                break;
+            }
+            int o = tile(l.x + h[0], l.z + h[1]);
+            t = o >= 0 && !this.gone[o] ? o : t;
+        }
+        return t;
     }
 
     @Override
@@ -302,7 +319,7 @@ public final class Heights extends Fright {
                     int n = down ? this.looks.getOrDefault(p.getUuid(), 0) + 1 : 0;
                     this.looks.put(p.getUuid(), n);
                     if (n > 8) {
-                        this.snaps(this.v.local(p));
+                        this.snaps(this.v.local(p), this.holds(this.v.local(p)));
                         this.watched = p.getUuid();
                         return;
                     }
@@ -311,7 +328,7 @@ public final class Heights extends Fright {
                     int t = tile(this.hole[0] + this.v.world().random.nextInt(17) - 8, this.hole[1] + this.v.world().random.nextInt(17) - 8);
                     this.watched = null;
                     if (t >= 0 && this.free[t] && !this.gone[t] && !this.kept[t] && !this.trodden(t, in)) {
-                        this.snaps(new Vec3d(midX(t), 0, midZ(t)));
+                        this.snaps(new Vec3d(midX(t), 0, midZ(t)), t);
                     } else {
                         h.state(4);
                         this.at = 0;
@@ -321,8 +338,7 @@ public final class Heights extends Fright {
             case 3 -> {
                 if (this.at == 9) {
                     Vec3d head = new Vec3d(at.x + h.aim().x, 0.0, at.z + h.aim().z);
-                    int t = tile(head.x, head.z);
-                    this.takes(t);
+                    this.takes(this.prey);
                     this.v.sound(BedSounds.HERON_SNAPS, this.v.at(head.x, 1, head.z), 3.0F, 1.0F);
                 } else if (this.at > 26) {
                     h.state(4);
@@ -343,8 +359,9 @@ public final class Heights extends Fright {
         }
     }
 
-    private void snaps(Vec3d where) {
+    private void snaps(Vec3d where, int tile) {
         Vec3d at = this.v.local(this.heron);
+        this.prey = tile;
         this.heron.state(3);
         this.heron.aim(where.x - at.x, 14.6, where.z - at.z);
         this.at = 0;

@@ -233,8 +233,9 @@ final class Things5 {
             float full = sails ? 0.16F + 0.03F * MathHelper.sin(age * 0.08F) : 0.04F;
             k.box("wood_honey", -0.06, 0.0, 0.34, 0.06, 2.9, 0.46).box("wood_honey", -0.80, 2.42, 0.36, 0.80, 2.50, 0.44).box("wood_honey", -0.74, 1.08, 0.36, 0.74, 1.15, 0.44);
             for (int i = 0; i < 5; i++) {
-                double y0 = 1.15 + i * 0.254, z = 0.46 + full * Math.sin((i + 0.5) / 5.0 * Math.PI) * 2.0;
-                k.box(i % 2 == 0 ? "cloth_white" : "cloth_red", -0.68, y0, z, 0.68, y0 + 0.256, z + 0.04);
+                // (each strip of it leans to where the next one begins)
+                double y0 = 1.15 + i * 0.254, z0 = 0.45 + full * Math.sin(i / 5.0 * Math.PI) * 2.0, z1 = 0.45 + full * Math.sin((i + 1) / 5.0 * Math.PI) * 2.0;
+                k.push().move(0.0, y0, z0).turn('x', (float)Math.toDegrees(Math.atan2(z1 - z0, 0.254))).box(i % 2 == 0 ? "cloth_white" : "cloth_red", -0.68, -0.004, 0.0, 0.68, Math.hypot(z1 - z0, 0.254) + 0.004, 0.04).pop();
             }
             k.push().move(0.0, 2.9, 0.40).turn('y', MathHelper.sin(age * 0.09F) * 12.0F).box("cloth_red", -0.02, -0.26, -0.44, 0.02, 0.0, 0.0).pop();
             // her hold: a hatch before the mast

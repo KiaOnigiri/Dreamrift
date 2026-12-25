@@ -73,7 +73,15 @@ final class DevOther {
     /** Waits till one is there, and all of it is. */
     static void comes() {
         after(1, () -> DevBedDoor.hold(() -> Elsewhere.at(p) != null));
-        after(1, () -> note("on the way for " + (System.nanoTime() - went) / 1000000L + " ms, " + (server.getTicks() - began) + " ticks"));
+        after(1, () -> {
+            note("on the way for " + (System.nanoTime() - went) / 1000000L + " ms, " + (server.getTicks() - began) + " ticks");
+            // (a player with a game of their own tells the world where they are with every step; this one has to be told where it has got to)
+            Away a = Elsewhere.at(p);
+            if (a != null) {
+                double[] in = a.entry();
+                there(in[0], in[1], in[2], (float)in[3], 0.0F);
+            }
+        });
         after(20, () -> {
         });
     }

@@ -15,6 +15,8 @@ public final class Nursery extends Brush {
     public static final int X1 = 119, Z0 = 122, Z1 = 249, H = 76;
     /** Where one comes out of its wardrobe, and which way one looks then. */
     public static final double[] ENTRY = {98.5, 0.0, 136.5, 108.0};
+    /** Where whoever lives here waits. */
+    public static final double HOST_X = 91.0, HOST_Z = 141.0;
     /** The dark in its wardrobe, by which one goes back: two corners. */
     public static final int[] BACK = {109, 1, 132, 109, 34, 141};
     /** The window: its sides, its sill and its lintel. */
@@ -28,7 +30,7 @@ public final class Nursery extends Brush {
     public final Dread dread;
     public final long seed;
     private final Random dice;
-    /** Free places of the floor for whatever the night brings, in no order: x, z. */
+    /** Free places of the floor for whatever the night brings, in no order, the better ones first: x, z. */
     public final List<int[]> spots = new ArrayList<>();
     /** Where on the furniture something may lie: x, y, z. One gets to each of them on foot, by whatever hangs down there. The last of them is the best to look for something on. */
     public final List<int[]> ledges = new ArrayList<>();
@@ -778,6 +780,34 @@ public final class Nursery extends Brush {
             }
             this.feet.add(new int[]{at % W, Z0 + at / W % L});
         }
+        this.between(back);
+    }
+
+    /** More places of the floor, between the others, for a night that brings much: after those, for they are not so good. One gets to each of them. */
+    private void between(int[] back) {
+        List<int[]> all = new ArrayList<>();
+        for (int z = 142; z <= 238; z += 3) {
+            for (int x = 58; x <= 108; x += 3) {
+                boolean bare = Math.hypot(x - ENTRY[0], z - ENTRY[2]) > 11.0 && Math.hypot(x - HOST_X, z - HOST_Z) > 8.0;
+                for (int k = 0; k < 25 && bare; k++) {
+                    bare = this.bare(x + k % 5 - 2, z + k / 5 - 2);
+                }
+                for (int[] s : SPOTS) {
+                    bare &= Math.hypot(x - s[0], z - s[1]) > 7.0;
+                }
+                if (bare && back[(z - Z0) * W + x] != -2) {
+                    all.add(new int[]{x, z});
+                }
+            }
+        }
+        Collections.shuffle(all, this.dice);
+        List<int[]> more = new ArrayList<>();
+        for (int[] one : all) {
+            if (more.stream().allMatch(o -> Math.hypot(o[0] - one[0], o[1] - one[1]) > 9.0)) {
+                more.add(one);
+            }
+        }
+        this.spots.addAll(more);
     }
 
     /** Out from there to the edge, and from the edge down to the floor. */

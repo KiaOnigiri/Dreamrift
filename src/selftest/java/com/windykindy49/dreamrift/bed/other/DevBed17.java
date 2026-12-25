@@ -54,7 +54,10 @@ public final class DevBed17 {
             BlockPos chest = new BlockPos(20, y, 23);
             ow().setBlockState(chest, Blocks.CHEST.getDefaultState());
             hold(Stickers.stack(14));
+            // (whoever does not crouch opens it)
+            p.setSneaking(true);
             boolean on = click(chest, Direction.NORTH).isAccepted();
+            p.setSneaking(false);
             List<StickerEntity> there = near(ow(), StickerEntity.class, Vec3d.ofCenter(chest), 2.0);
             good("a sticker goes on a chest, on the side one means", on && there.size() == 1 && there.get(0).which() == 14 && there.get(0).side() == Direction.NORTH && held().isEmpty());
             hold(ItemStack.EMPTY);
@@ -62,7 +65,9 @@ public final class DevBed17 {
                 p.attack(there.get(0));
             }
             good("a touch takes it off again", !there.isEmpty() && there.get(0).isRemoved() && Stickers.which(held()) == 14 && held().isOf(BedItems.STICKER));
+            p.setSneaking(true);
             click(chest, Direction.UP);
+            p.setSneaking(false);
             ow().setBlockState(chest, Blocks.AIR.getDefaultState());
         });
         after(60, () -> {
@@ -81,10 +86,10 @@ public final class DevBed17 {
                     good("a sticker goes on a helmet in the inventory", screen.getCursorStack().isEmpty());
                 }
             }
-            ItemStack now = p.getInventory().getStack(9);
-            note("on the helmet " + java.util.Arrays.toString(Stickers.on(now)) + ", the cursor holds " + screen.getCursorStack());
-            good("three of them, and no more", now.isOf(Items.IRON_HELMET) && java.util.Arrays.equals(Stickers.on(now), new int[]{3, 7, 21}));
             // (the fourth has changed places with the helmet, as things do that do not go together)
+            ItemStack now = screen.getCursorStack().copy();
+            note("on the helmet " + java.util.Arrays.toString(Stickers.on(now)) + ", in its place lies " + p.getInventory().getStack(9));
+            good("three of them, and no more", now.isOf(Items.IRON_HELMET) && java.util.Arrays.equals(Stickers.on(now), new int[]{3, 7, 21}) && Stickers.which(p.getInventory().getStack(9)) == 9);
             screen.setCursorStack(ItemStack.EMPTY);
             p.getInventory().clear();
             p.getInventory().setStack(9, now.copy());

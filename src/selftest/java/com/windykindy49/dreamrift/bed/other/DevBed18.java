@@ -63,7 +63,7 @@ public final class DevBed18 {
             NightRun theirs = Rooms.run(f().home());
             var l = Rooms.local(p.getPos());
             note("at the friend's at " + l);
-            good("one comes out of the friend's wardrobe, and they are two there", theirs != null && theirs.players().size() == 2 && l.x > Wardrobe.X1 - 6.0 && run().players().isEmpty());
+            good("one comes out of the friend's wardrobe, and they are two there", theirs != null && theirs.players().size() == 2 && l.x > Wardrobe.X1 - 6.0 && (run() == null || run().players().isEmpty()));
             WayEntity home = theirs.ways.friends().get(p.getUuid());
             good("and one of the doors there leads home", home != null && home.kind() == WayEntity.HOME && home.plot == d().home());
             if (home != null) {
