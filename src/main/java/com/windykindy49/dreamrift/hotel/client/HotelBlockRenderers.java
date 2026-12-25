@@ -218,9 +218,28 @@ public final class HotelBlockRenderers {
             if (e.number.isEmpty()) {
                 return;
             }
+            net.minecraft.block.BlockState st = e.getCachedState();
+            if (st.getBlock() instanceof com.windykindy49.dreamrift.hotel.block.Upper.Bud) {
+                // on a door that is still growing the number stands on both sides, and grows with it
+                int size = st.get(com.windykindy49.dreamrift.hotel.block.Upper.Bud.SIZE);
+                for (int i = 0; i < 2; i++) {
+                    m.push();
+                    face(m, i == 0 ? st.get(Furniture.FACING) : st.get(Furniture.FACING).getOpposite());
+                    number(e.number, 0.5F, (new float[]{11.2F, 9.6F, 9.5F})[size] * P, (7.0F - size * 0.5F) * P - 0.012F, (new float[]{5.4F, 7.6F, 9.0F})[size] * P, m, consumers, polished(light), overlay);
+                    m.pop();
+                }
+                return;
+            }
             m.push();
-            face(m, e.getCachedState().get(Furniture.FACING));
-            number(e.number, 0.5F, 0.5F, 15.2F * P - 0.01F, 7.4F * P, m, consumers, polished(light), overlay);
+            face(m, st.get(Furniture.FACING));
+            if (st.isOf(HotelBlocks.PHONE)) {
+                // in the middle of the dial
+                m.translate(0.5F, 3.2F * P, 4.0F * P);
+                m.scale(0.36F, 0.36F, 0.36F);
+                number(e.number, 0.0F, 0.0F, -0.03F, 9.0F * P, m, consumers, polished(light), overlay);
+            } else {
+                number(e.number, 0.5F, 0.5F, 15.2F * P - 0.01F, 7.4F * P, m, consumers, polished(light), overlay);
+            }
             m.pop();
         }
     }
@@ -289,6 +308,9 @@ public final class HotelBlockRenderers {
             float t = Math.floorMod(world.getTime(), 72000L) + delta;
             if (st.isOf(HotelBlocks.CLOCK)) {
                 clock(st, world, t, m, consumers, light, overlay);
+            } else if (st.isOf(HotelBlocks.LIFT_DIAL) && !Hotel.is(world)) {
+                // over a lift that somebody has built it shows where the cabin is
+                hand(st, LIFT, 4.0F, -80.0F + 160.0F * (e.data.length == 1 ? MathHelper.clamp(e.data[0] / 1000.0F, 0.0F, 1.0F) : 0.0F), m, consumers, light, overlay);
             } else if (st.isOf(HotelBlocks.LIFT_DIAL)) {
                 // the lift is always on its way somewhere: it goes from floor to floor and stands a while on each
                 float leg = t / 170.0F + (e.getPos().asLong() & 31L);

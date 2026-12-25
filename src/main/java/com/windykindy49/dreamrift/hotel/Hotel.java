@@ -90,6 +90,8 @@ public final class Hotel {
     public static int REMEMBERS = 16;
     /** How many numbers back the cart takes, a third ring of the bell, and a door that lies. */
     public static int CART_BACK = 5, BELL_BACK = 5, LIAR_BACK = 3;
+    /** How many numbers back whoever has been put to sleep in the middle of the dream wakes up, and what it takes off the night, in ticks. */
+    public static int OVERSLEPT_BACK = 3, OVERSLEPT = 1200;
     /** How long a card is missed before the Porter sends a new one, in ticks of the waking world. */
     public static int NEW_CARD = 24000;
 
@@ -860,7 +862,8 @@ public final class Hotel {
         return b instanceof HotelDoorBlock || b instanceof Furniture.Holder || b instanceof Furniture.Wardrobe || b instanceof Furniture.Seat || b instanceof Furniture.Curtain
             || b instanceof com.windykindy49.dreamrift.hotel.block.HotelLamp && !(b instanceof Fittings.Chandelier || b instanceof Fittings.Hearth || b instanceof Fittings.DoorLamp)
             || b instanceof Fittings.DeskBell || b instanceof Fittings.Piano || b instanceof Fittings.TeaSet || b instanceof Fittings.GuestBook || b instanceof Fittings.Booklets
-            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK;
+            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK || b == HotelBlocks.BATH || b == HotelBlocks.CLOCK || b == HotelBlocks.BUD
+            || Stash.holds(st);
     }
 
     private static ActionResult use(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
@@ -899,7 +902,7 @@ public final class Hotel {
                 if (r.kind.used(l, pos, st, hit, hand)) {
                     return ActionResult.SUCCESS;
                 }
-                BlockPos base = st.getBlock() instanceof Furniture.Tall ? Furniture.Tall.base(st, pos) : pos;
+                BlockPos base = Stash.base(st, pos);
                 Stash stash = r.stashes.get(base);
                 if (stash != null) {
                     // crouching one means to hide in a wardrobe at once, and not to look what is in it first
@@ -963,6 +966,10 @@ public final class Hotel {
         if (l.room != null && l.room.kind.struck(l, pos, st)) {
             return;
         }
+        if (st.isFullCube(p.getWorld(), pos) && com.windykindy49.dreamrift.hotel.entity.NeighbourEntity.heard(l, pos)) {
+            return;
+        }
+        com.windykindy49.dreamrift.hotel.entity.OversleeperEntity.disturb(p.getWorld(), pos.toCenterPos(), 16.0F);
         if (st.getBlock() instanceof Fittings.Wallpaper && !st.get(Fittings.Wallpaper.TORN)) {
             int[] n = STRUCK.computeIfAbsent(pos.toImmutable(), k -> new int[2]);
             n[0] = l.stay.ticks - n[1] > 100 ? 1 : n[0] + 1;

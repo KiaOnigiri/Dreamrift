@@ -46,6 +46,12 @@ public final class Lane {
         this.after(first);
     }
 
+    /** Who of the staff is to come behind this number, "" for nobody. */
+    public String expects(int number) {
+        FloorPlan.Choice c = this.floor.choices.get(number);
+        return c == null ? "" : c.plan.kind.equals("lesson_matron") || c.plan.kind.equals("ward") ? "matron" : c.visitor;
+    }
+
     Room last() {
         return this.rooms.get(this.rooms.size() - 1);
     }

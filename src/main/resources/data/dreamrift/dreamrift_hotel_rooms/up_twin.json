@@ -1,0 +1,169 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 9,
+ "mirror": true,
+ "numbers": [
+  41,
+  50
+ ],
+ "behind": "hotel.behind.steps",
+ "size": [
+  11,
+  6,
+  11
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "neighbour"
+  ],
+  "air": "upside",
+  "sky": "rising"
+ },
+ "spots": [
+  [
+   "in",
+   5,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   7,
+   1,
+   10,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{ceiling}",
+  ".": "dreamrift:hotel_wallpaper_{paper}",
+  "o": "dreamrift:hotel_turned_cornice_{wood}[facing=south,shape=inner_left]",
+  "x": "dreamrift:hotel_turned_cornice_{wood}[facing=south,shape=straight]",
+  "a": "dreamrift:hotel_turned_cornice_{wood}[facing=south,shape=inner_right]",
+  "b": "dreamrift:hotel_turned_cornice_{wood}[facing=east,shape=straight]",
+  "c": "dreamrift:hotel_turned_cornice_{wood}[facing=west,shape=straight]",
+  "d": "dreamrift:hotel_turned_cornice_{wood}[facing=north,shape=inner_right]",
+  "e": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=left,height=top]",
+  "f": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=right,height=top]",
+  "g": "dreamrift:hotel_turned_cornice_{wood}[facing=north,shape=straight]",
+  "h": "dreamrift:hotel_turned_cornice_{wood}[facing=north,shape=inner_left]",
+  "i": "dreamrift:hotel_rain_pane[night=true]",
+  "j": "dreamrift:hotel_turned_sconce[facing=south,lit=true]",
+  "k": "dreamrift:hotel_turned_picture[facing=east,picture=2]",
+  "l": "dreamrift:hotel_turned_mirror[facing=west]",
+  "m": "dreamrift:hotel_turned_picture[facing=east,picture=7]",
+  "n": "dreamrift:hotel_turned_sconce[facing=west,lit=true]",
+  "p": "dreamrift:hotel_turned_sconce[facing=east,lit=true]",
+  "q": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=left,height=middle]",
+  "r": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=right,height=middle]",
+  "s": "dreamrift:hotel_turned_door_{door}[facing=south,half=upper,hinge=left,open=false,powered=false]",
+  "t": "dreamrift:hotel_turned_table_lamp[facing=west,color={shade},lit=true]",
+  "u": "dreamrift:hotel_turned_table_lamp[facing=east,color={shade},lit=true]",
+  "v": "dreamrift:hotel_turned_wardrobe[facing=west,half=upper]",
+  "w": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=left,height=bottom]",
+  "y": "dreamrift:hotel_turned_curtain[facing=north,color={drape},open=true,part=right,height=bottom]",
+  "z": "dreamrift:hotel_panel_{wood}",
+  "A": "dreamrift:hotel_turned_door_{door}[facing=south,half=lower,hinge=left,open=false,powered=false]",
+  "B": "dreamrift:hotel_turned_suitcase_large[facing=south]",
+  "C": "dreamrift:hotel_turned_skirting_{wood}[facing=south,shape=straight]",
+  "D": "dreamrift:hotel_turned_runner_{runner}",
+  "E": "dreamrift:hotel_turned_table",
+  "F": "dreamrift:hotel_turned_skirting_{wood}[facing=east,shape=straight]",
+  "G": "dreamrift:hotel_turned_armchair[facing=west,color={cloth},plaid=true]",
+  "H": "dreamrift:hotel_turned_bed[facing=west,part=head,color={cloth}]",
+  "I": "dreamrift:hotel_turned_bed[facing=west,part=foot,color={cloth}]",
+  "J": "dreamrift:hotel_turned_skirting_{wood}[facing=west,shape=straight]",
+  "K": "dreamrift:hotel_turned_dresser[facing=west]",
+  "L": "dreamrift:hotel_turned_nightstand[facing=east]",
+  "M": "dreamrift:hotel_turned_wardrobe[facing=west,half=lower]",
+  "N": "dreamrift:hotel_turned_skirting_{wood}[facing=north,shape=inner_right]",
+  "O": "dreamrift:hotel_turned_skirting_{wood}[facing=north,shape=straight]",
+  "P": "dreamrift:hotel_turned_radiator[facing=north]",
+  "Q": "dreamrift:hotel_turned_suitcase_small[facing=north]",
+  "R": "dreamrift:hotel_turned_skirting_{wood}[facing=north,shape=inner_left]",
+  "S": "{floor}"
+ },
+ "layers": [
+  [
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########",
+   "###########"
+  ],
+  [
+   "..... .....",
+   ".oxxx xxxa.",
+   ".b       c.",
+   ".b       c.",
+   ".b       c.",
+   ".b       c.",
+   ".b       c.",
+   ".b       c.",
+   ".b       c.",
+   ".defggg gh.",
+   "..ii......."
+  ],
+  [
+   "..... .....",
+   ".      j  .",
+   ".         .",
+   ".k        .",
+   ".        l.",
+   ".         .",
+   ".         .",
+   ".m        .",
+   ".        n.",
+   ".pqr      .",
+   "..ii......."
+  ],
+  [
+   ".....s.....",
+   ".         .",
+   ".         .",
+   ".         .",
+   ".        t.",
+   ".u        .",
+   ".        v.",
+   ".         .",
+   ".         .",
+   ". wy      .",
+   "..ii...s..."
+  ],
+  [
+   "zzzzzAzzzzz",
+   "zBCCCDCCECz",
+   "zF   D   Gz",
+   "zHI  D   Jz",
+   "zF   D   Kz",
+   "zL   DDD Jz",
+   "zF     D Mz",
+   "zHI    D Jz",
+   "zF     D Jz",
+   "zNOPQOODORz",
+   "zzzzzzzAzzz"
+  ],
+  [
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS",
+   "SSSSSSSSSSS"
+  ]
+ ]
+}

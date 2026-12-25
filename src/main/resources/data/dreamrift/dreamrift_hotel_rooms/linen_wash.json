@@ -1,0 +1,184 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 11,
+ "mirror": true,
+ "numbers": [
+  21,
+  30
+ ],
+ "behind": "hotel.behind.water",
+ "size": [
+  14,
+  6,
+  15
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "bellhop",
+   "matron"
+  ],
+  "air": "tiles"
+ },
+ "spots": [
+  [
+   "in",
+   4,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   10,
+   1,
+   14,
+   "south"
+  ],
+  [
+   "in",
+   4,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "shade",
+   3,
+   1,
+   10,
+   "south",
+   "8,1,10"
+  ]
+ ],
+ "palette": {
+  "#": "{tile}",
+  ".": "minecraft:barrel[facing=up]",
+  "o": "dreamrift:hotel_basin[facing=east]",
+  "x": "dreamrift:hotel_bath[facing=west,part=left]",
+  "a": "dreamrift:hotel_bath[facing=west,part=right]",
+  "b": "dreamrift:hotel_sheet[facing=north,color={sheet}]",
+  "c": "{linen}",
+  "d": "minecraft:white_wool",
+  "e": "dreamrift:hotel_dresser[facing=east]",
+  "f": "dreamrift:hotel_nightstand[facing=north]",
+  "g": "dreamrift:hotel_radiator[facing=north]",
+  "h": "dreamrift:hotel_wallpaper_{paper2}",
+  "i": "dreamrift:hotel_rain_pane",
+  "j": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "k": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "l": "dreamrift:hotel_mirror[facing=east]",
+  "m": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "n": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "p": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "q": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "r": "dreamrift:hotel_chandelier[lit=true]",
+  "s": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "t": "{ceiling}"
+ },
+ "layers": [
+  [
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############"
+  ],
+  [
+   "#### #########",
+   "#       ..   #",
+   "#            #",
+   "#o          x#",
+   "#           a#",
+   "#o       bbbb#",
+   "#            #",
+   "#o          x#",
+   "#           a#",
+   "# bbbbbbbb   #",
+   "#c           #",
+   "#dc  bbbbbbbb#",
+   "#           d#",
+   "#e  f gg   dc#",
+   "##############"
+  ],
+  [
+   "hhhh hhhhhhhhh",
+   "h       c    h",
+   "h            h",
+   "h            h",
+   "h            h",
+   "h        bbbbh",
+   "h            h",
+   "h            h",
+   "h            h",
+   "i bbbbbbbb   h",
+   "i            h",
+   "hc   bbbbbbbbh",
+   "h            h",
+   "hj           h",
+   "hhhhhhhhhhhhhh"
+  ],
+  [
+   "hhhhhhhhhhhhhh",
+   "h     k      h",
+   "h            h",
+   "hl           h",
+   "h            h",
+   "hl       bbbbh",
+   "h            h",
+   "hl           h",
+   "h            h",
+   "i bbbbbbbb   h",
+   "i            h",
+   "h    bbbbbbbbh",
+   "h            h",
+   "h   m        h",
+   "hhhhhhhhhhhhhh"
+  ],
+  [
+   "hhhhhhhhhhhhhh",
+   "hnnnnnnnnnnnnh",
+   "hp          qh",
+   "hp          qh",
+   "hp   r   r  qh",
+   "hp          qh",
+   "hp          qh",
+   "hp          qh",
+   "hp          qh",
+   "ip        r qh",
+   "ip          qh",
+   "hp   r      qh",
+   "hp          qh",
+   "hssssssssssssh",
+   "hhhhhhhhhhhhhh"
+  ],
+  [
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt",
+   "tttttttttttttt"
+  ]
+ ]
+}

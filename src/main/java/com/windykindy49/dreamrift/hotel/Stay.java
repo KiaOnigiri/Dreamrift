@@ -47,6 +47,8 @@ public final class Stay {
     /** How many chains have been laid. */
     int laid;
     private boolean warned, met;
+    /** What has been slept away of the night, in ticks. */
+    private int lost;
     /** For how long it has been waiting for its first guest. */
     int idle;
     /** Till when nothing in the hotel moves: somebody of the company has come to themselves in the middle of the dream. */
@@ -274,7 +276,12 @@ public final class Stay {
 
     /** Ticks till dawn. */
     public long left() {
-        return this.lasts - (this.world.getServer().getOverworld().getTime() - this.began);
+        return this.lasts - (this.world.getServer().getOverworld().getTime() - this.began) - this.lost;
+    }
+
+    /** Takes so many ticks off what is left of the night. Dawn itself comes when it does. */
+    public void lose(int ticks) {
+        this.lost += ticks;
     }
 
     // ------------------------------------------------------------------------------------------------ the tick
@@ -321,6 +328,7 @@ public final class Stay {
             l.still = l.step.horizontalLengthSquared() < 1.0E-5 && Math.abs(l.step.y) < 0.01 ? l.still + 1 : 0;
             l.was = p.getPos();
             l.calm++;
+            l.looks(p);
             if (l.put >= 0) {
                 this.lighten(l, p);
             }
@@ -337,6 +345,7 @@ public final class Stay {
                 continue;
             }
             r.stands();
+            r.kind.stands();
             for (Unseen.Watch w : r.watches) {
                 w.tick();
             }
@@ -561,6 +570,10 @@ public final class Stay {
         HotelNet.tag(p, from && r.number == 0 ? "" : from ? "*" : Integer.toString(r.number));
         String air = r.plan.air();
         HotelNet.place(p, air.equals("dread") && Hotel.gentle() ? "corridor" : air);
+        if (r.lane != null) {
+            com.windykindy49.dreamrift.hotel.room.Quiet.sky(r, l);
+            com.windykindy49.dreamrift.hotel.room.Staff.ahead(r);
+        }
         r.kind.entered(l, first);
     }
 

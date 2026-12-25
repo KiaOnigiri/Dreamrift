@@ -159,6 +159,8 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
         public String number = "";
         public int kind;
         public boolean glow, feet;
+        /** Till when an eye looks through the spy hole, by the time of the world. */
+        public long eye;
         /** For the eyes only: how far the leaf has swung, now and a tick ago, and how long it still shakes. */
         public float swung, swungBefore;
         public int shaking, strength;
@@ -173,6 +175,15 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             this.kind = kind;
             this.glow = glow;
             this.feet = feet;
+            this.markDirty();
+            if (this.world instanceof ServerWorld w) {
+                w.getChunkManager().markForUpdate(this.pos);
+            }
+        }
+
+        /** Somebody puts an eye to the spy hole, from the other side, for so many ticks; 0 takes it away. */
+        public void eye(int ticks) {
+            this.eye = ticks <= 0 || this.world == null ? 0L : this.world.getTime() + ticks;
             this.markDirty();
             if (this.world instanceof ServerWorld w) {
                 w.getChunkManager().markForUpdate(this.pos);
@@ -213,6 +224,9 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             n.putByte("Kind", (byte)this.kind);
             n.putBoolean("Glow", this.glow);
             n.putBoolean("Feet", this.feet);
+            if (this.eye > 0L) {
+                n.putLong("Eye", this.eye);
+            }
         }
 
         @Override
@@ -222,6 +236,7 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             this.kind = n.getByte("Kind");
             this.glow = n.getBoolean("Glow");
             this.feet = n.getBoolean("Feet");
+            this.eye = n.getLong("Eye");
         }
 
         @Override

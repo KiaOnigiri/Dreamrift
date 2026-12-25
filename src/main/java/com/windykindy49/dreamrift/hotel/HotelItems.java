@@ -44,15 +44,21 @@ public final class HotelItems {
     public static final Item LIGHTER = add("hotel_lighter", new Things.Lighter(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
     public static final Item HAIRPIN = add("hotel_hairpin", new Things.Hairpin(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
 
+    // ---- from the floors above the twentieth number
+    public static final Item MINT = add("hotel_mint", new Things.Sweet(new FabricItemSettings().food(new FoodComponent.Builder().hunger(1).saturationModifier(0.2F).alwaysEdible().snack().build()), 20.0F));
+    public static final Item LIVERY_CAP = add("hotel_livery_cap", new Things.Worn(ArmorItem.Type.HELMET, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON))),
+        LIVERY_COAT = add("hotel_livery_coat", new Things.Worn(ArmorItem.Type.CHESTPLATE, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item CAN = add("hotel_watering_can", new Things.Can(new FabricItemSettings().maxCount(1)));
+
     // ---- for builders
     public static final Item PLAN_DOORS = add("hotel_plan_doors", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_WALLS = add("hotel_plan_walls", new Things.Plan(new FabricItemSettings().maxCount(1))),
         PLAN_LIGHTS = add("hotel_plan_lights", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_FURNITURE = add("hotel_plan_furniture", new Things.Plan(new FabricItemSettings().maxCount(1))),
-        PLAN_SERVICE = add("hotel_plan_service", new Things.Plan(new FabricItemSettings().maxCount(1)));
+        PLAN_SERVICE = add("hotel_plan_service", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_LIFT = add("hotel_plan_lift", new Things.Plan(new FabricItemSettings().maxCount(1)));
     public static final Item DIGIT = add("hotel_digit", new Item(new FabricItemSettings()));
 
     static {
         HotelBlocks.HELD.forEach((name, block) -> {
-            Item i = add(name, block == HotelBlocks.BED ? new BedItem(block, new FabricItemSettings().maxCount(1)) : block instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock
+            Item i = add(name, block == HotelBlocks.THROUGH_DOOR ? new Things.PairedDoor(block, new FabricItemSettings().maxCount(2).rarity(Rarity.RARE)) : block == HotelBlocks.BED ? new BedItem(block, new FabricItemSettings().maxCount(1)) : block instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock
                 ? new Things.NumberedDoor(block, new FabricItemSettings()) : new BlockItem(block, new FabricItemSettings()));
             BLOCKS.put(block, i);
         });
@@ -61,6 +67,8 @@ public final class HotelItems {
     public static final Item PORTER_EGG = add("hotel_porter_spawn_egg", new SpawnEggItem(HotelEntities.PORTER, 0x1B2340, 0xE0B34C, new FabricItemSettings()));
     public static final Item BELLHOP_EGG = add("hotel_bellhop_spawn_egg", new SpawnEggItem(HotelEntities.BELLHOP, 0x7A4A2C, 0xA32634, new FabricItemSettings()));
     public static final Item PAPERER_EGG = add("hotel_paperer_spawn_egg", new SpawnEggItem(HotelEntities.PAPERER, 0x7B2230, 0xE7C98A, new FabricItemSettings()));
+    public static final Item MATRON_EGG = add("hotel_matron_spawn_egg", new SpawnEggItem(HotelEntities.MATRON, 0xD9D6DE, 0x6E7FA8, new FabricItemSettings()));
+    public static final Item OVERSLEEPER_EGG = add("hotel_oversleeper_spawn_egg", new SpawnEggItem(HotelEntities.OVERSLEEPER, 0x7D93B8, 0x5A2430, new FabricItemSettings()));
     public static final Item CAT_EGG = add("hotel_cat_spawn_egg", new SpawnEggItem(HotelEntities.CAT, 0x17151C, 0xD9A441, new FabricItemSettings()));
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("hotel"), FabricItemGroup.builder()

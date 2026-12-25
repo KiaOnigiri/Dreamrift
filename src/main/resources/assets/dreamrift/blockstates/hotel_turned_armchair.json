@@ -1,0 +1,612 @@
+{
+  "variants": {
+    "facing=north,color=white,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_white",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=white,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_white",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=white,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_white",
+      "x": 180
+    },
+    "facing=east,color=white,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_white",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=white,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_white",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=white,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_white",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=white,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_white",
+      "x": 180
+    },
+    "facing=east,color=white,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_white",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=orange,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_orange",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=orange,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_orange",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=orange,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_orange",
+      "x": 180
+    },
+    "facing=east,color=orange,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_orange",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=orange,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_orange",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=orange,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_orange",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=orange,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_orange",
+      "x": 180
+    },
+    "facing=east,color=orange,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_orange",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=magenta,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_magenta",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=magenta,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_magenta",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=magenta,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_magenta",
+      "x": 180
+    },
+    "facing=east,color=magenta,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_magenta",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=magenta,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_magenta",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=magenta,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_magenta",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=magenta,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_magenta",
+      "x": 180
+    },
+    "facing=east,color=magenta,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_magenta",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=light_blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_blue",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=light_blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_blue",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=light_blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_blue",
+      "x": 180
+    },
+    "facing=east,color=light_blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_blue",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=light_blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_blue",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=light_blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_blue",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=light_blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_blue",
+      "x": 180
+    },
+    "facing=east,color=light_blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_blue",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=yellow,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_yellow",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=yellow,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_yellow",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=yellow,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_yellow",
+      "x": 180
+    },
+    "facing=east,color=yellow,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_yellow",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=yellow,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_yellow",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=yellow,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_yellow",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=yellow,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_yellow",
+      "x": 180
+    },
+    "facing=east,color=yellow,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_yellow",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=lime,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_lime",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=lime,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_lime",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=lime,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_lime",
+      "x": 180
+    },
+    "facing=east,color=lime,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_lime",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=lime,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_lime",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=lime,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_lime",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=lime,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_lime",
+      "x": 180
+    },
+    "facing=east,color=lime,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_lime",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=pink,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_pink",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=pink,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_pink",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=pink,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_pink",
+      "x": 180
+    },
+    "facing=east,color=pink,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_pink",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=pink,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_pink",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=pink,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_pink",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=pink,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_pink",
+      "x": 180
+    },
+    "facing=east,color=pink,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_pink",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_gray",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_gray",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_gray",
+      "x": 180
+    },
+    "facing=east,color=gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_gray",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_gray",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_gray",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_gray",
+      "x": 180
+    },
+    "facing=east,color=gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_gray",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=light_gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_gray",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=light_gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_gray",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=light_gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_gray",
+      "x": 180
+    },
+    "facing=east,color=light_gray,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_light_gray",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=light_gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_gray",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=light_gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_gray",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=light_gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_gray",
+      "x": 180
+    },
+    "facing=east,color=light_gray,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_light_gray",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=cyan,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_cyan",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=cyan,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_cyan",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=cyan,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_cyan",
+      "x": 180
+    },
+    "facing=east,color=cyan,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_cyan",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=cyan,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_cyan",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=cyan,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_cyan",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=cyan,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_cyan",
+      "x": 180
+    },
+    "facing=east,color=cyan,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_cyan",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=purple,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_purple",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=purple,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_purple",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=purple,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_purple",
+      "x": 180
+    },
+    "facing=east,color=purple,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_purple",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=purple,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_purple",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=purple,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_purple",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=purple,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_purple",
+      "x": 180
+    },
+    "facing=east,color=purple,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_purple",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_blue",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_blue",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_blue",
+      "x": 180
+    },
+    "facing=east,color=blue,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_blue",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_blue",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_blue",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_blue",
+      "x": 180
+    },
+    "facing=east,color=blue,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_blue",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=brown,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_brown",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=brown,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_brown",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=brown,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_brown",
+      "x": 180
+    },
+    "facing=east,color=brown,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_brown",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=brown,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_brown",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=brown,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_brown",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=brown,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_brown",
+      "x": 180
+    },
+    "facing=east,color=brown,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_brown",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=green,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_green",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=green,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_green",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=green,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_green",
+      "x": 180
+    },
+    "facing=east,color=green,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_green",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=green,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_green",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=green,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_green",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=green,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_green",
+      "x": 180
+    },
+    "facing=east,color=green,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_green",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=red,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_red",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=red,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_red",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=red,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_red",
+      "x": 180
+    },
+    "facing=east,color=red,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_red",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=red,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_red",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=red,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_red",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=red,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_red",
+      "x": 180
+    },
+    "facing=east,color=red,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_red",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=black,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_black",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=black,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_black",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=black,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_black",
+      "x": 180
+    },
+    "facing=east,color=black,plaid=true": {
+      "model": "dreamrift:block/hotel_armchair_plaid_black",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,color=black,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_black",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,color=black,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_black",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,color=black,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_black",
+      "x": 180
+    },
+    "facing=east,color=black,plaid=false": {
+      "model": "dreamrift:block/hotel_armchair_plain_black",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

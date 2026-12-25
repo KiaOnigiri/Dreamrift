@@ -1,0 +1,182 @@
+{
+ "kind": "knocking",
+ "mood": "scary",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  41,
+  50
+ ],
+ "behind": "hotel.behind.steps",
+ "size": [
+  13,
+  6,
+  14
+ ],
+ "args": {
+  "part": "dread",
+  "air": "dread",
+  "sky": "rising"
+ },
+ "spots": [
+  [
+   "in",
+   3,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   9,
+   1,
+   13,
+   "south"
+  ],
+  [
+   "neighbour",
+   0,
+   1,
+   7,
+   "east"
+  ],
+  [
+   "neighbour",
+   12,
+   1,
+   7,
+   "west"
+  ],
+  [
+   "neighbour",
+   6,
+   1,
+   13,
+   "north"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_laid_{runner}",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_runner_{runner}",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "c": "dreamrift:hotel_dresser[facing=west]",
+  "d": "dreamrift:hotel_nightstand[facing=east]",
+  "e": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "f": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=false]",
+  "g": "dreamrift:hotel_table",
+  "h": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "i": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "j": "dreamrift:hotel_wallpaper_{paper}",
+  "k": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "l": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "m": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "n": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "p": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "q": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "r": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "s": "dreamrift:hotel_chandelier[lit=true]",
+  "t": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "u": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "######.#.####",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "ooo ooooooooo",
+   "oxxaxxxxxxxxo",
+   "ob a       co",
+   "od a       eo",
+   "ob a       eo",
+   "ob aaaaaa  eo",
+   "ob aaaaaa  eo",
+   "ob  aafag  eo",
+   "ob  aaaaa  eo",
+   "ob  aaaaa  eo",
+   "ob         eo",
+   "oh         eo",
+   "oiiiiiiii iio",
+   "ooooooooooooo"
+  ],
+  [
+   "jjj jjjjjjjjj",
+   "j           j",
+   "j           j",
+   "j           j",
+   "j           j",
+   "j           j",
+   "j           j",
+   "j       k   j",
+   "j           j",
+   "j           j",
+   "j           j",
+   "jl          j",
+   "j           j",
+   "jjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjj",
+   "j           j",
+   "j           j",
+   "j           j",
+   "j           j",
+   "jm         nj",
+   "j           j",
+   "j           j",
+   "j           j",
+   "jm          j",
+   "j          nj",
+   "j           j",
+   "j           j",
+   "jjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjj",
+   "jpppppppppppj",
+   "jq         rj",
+   "jq         rj",
+   "jq    s    rj",
+   "jq         rj",
+   "jq         rj",
+   "jq         rj",
+   "jq         rj",
+   "jq         rj",
+   "jq         rj",
+   "jq         rj",
+   "jtttttttttttj",
+   "jjjjjjjjjjjjj"
+  ],
+  [
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu",
+   "uuuuuuuuuuuuu"
+  ]
+ ]
+}

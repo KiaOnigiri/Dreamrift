@@ -298,6 +298,7 @@ public final class Room {
         if (this.wantsKey && this.exit != null) {
             Stash.hideKey(this);
         }
+        com.windykindy49.dreamrift.hotel.room.Staff.settle(this);
         for (RoomDoor d : this.doors) {
             d.show();
         }

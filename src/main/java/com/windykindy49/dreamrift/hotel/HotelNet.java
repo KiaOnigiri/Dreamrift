@@ -23,9 +23,11 @@ public final class HotelNet {
     /** To the guest: a cloth closes over the eyes, or opens; the number on the tag; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
     public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TAG = Dreamrift.id("hotel_tag"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
         RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons"),
-        PLACE = Dreamrift.id("hotel_place");
+        PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"),
+        FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom");
     /** From the guest: how wide they look; the number they made up; what they wrote in the book. */
-    public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press");
+    public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press"),
+        RIDE = Dreamrift.id("hotel_ride"), DIAL = Dreamrift.id("hotel_dial");
     /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart. */
     public static final int CURTAIN = 0, DARK = 1, SHEET = 2;
     /** What hangs outside of the windows and beyond the walls of a room: nothing, rain, stars, rain that falls upwards, the great moon. */
@@ -53,6 +55,16 @@ public final class HotelNet {
                     lift.press(l, button);
                 }
             });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(RIDE, (server, player, handler, buf, sender) -> {
+            BlockPos panel = buf.readBlockPos();
+            int floor = buf.readVarInt();
+            server.execute(() -> com.windykindy49.dreamrift.hotel.waking.Lifts.press(player, panel, floor));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(DIAL, (server, player, handler, buf, sender) -> {
+            BlockPos set = buf.readBlockPos();
+            String number = buf.readString(8);
+            server.execute(() -> com.windykindy49.dreamrift.hotel.waking.Phones.dial(player, set, HotelDoorBlock.clean(number)));
         });
         ServerPlayNetworking.registerGlobalReceiver(WORDS, (server, player, handler, buf, sender) -> {
             String words = buf.readString(256);
@@ -106,6 +118,19 @@ public final class HotelNet {
         send(player, PLACE, buf);
     }
 
+    /**
+     * The guest has gone over from the floor to the ceiling. Their eyes set out where they were, head down, and come after them.
+     *
+     * @param east which wall they went up: the one to the east, or the one to the west
+     * @param rise how much higher their eyes were than they are now
+     */
+    public static void flip(ServerPlayerEntity player, boolean east, float rise) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(east);
+        buf.writeFloat(rise);
+        send(player, FLIP, buf);
+    }
+
     /** Somebody holds the guest: how much of the way to freedom is done, 0 to 100; -1 when they are free. */
     public static void struggle(ServerPlayerEntity player, int done) {
         PacketByteBuf buf = PacketByteBufs.create();
@@ -118,6 +143,22 @@ public final class HotelNet {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeString(wanted);
         send(player, BUTTONS, buf);
+    }
+
+    /** The floors of a lift somebody has built, by name, from the lowest up; and which of them this is. */
+    public static void floors(ServerPlayerEntity player, BlockPos panel, List<String> names, int here) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBlockPos(panel);
+        buf.writeCollection(names, PacketByteBuf::writeString);
+        buf.writeVarInt(here);
+        send(player, FLOORS, buf);
+    }
+
+    /** The handset is off its hook: what number is it to be? */
+    public static void askWhom(ServerPlayerEntity player, BlockPos set) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBlockPos(set);
+        send(player, WHOM, buf);
     }
 
     // ------------------------------------------------------------------------------------------------ numbers out of brass
@@ -139,6 +180,10 @@ public final class HotelNet {
         net.minecraft.block.entity.BlockEntity be = player.getWorld().getBlockEntity(pos);
         String before = be instanceof HotelDoorBlock.Entity e ? e.number : be instanceof Fittings.Numbered n ? n.number : null;
         if (before == null || before.equals(number) || !held.isOf(HotelItems.DIGIT)) {
+            return;
+        }
+        if (player.getWorld().getBlockState(pos).isOf(HotelBlocks.PHONE) && !com.windykindy49.dreamrift.hotel.waking.Phones.of(player.getServer()).assign(player.getServerWorld(), pos, number)) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.phone_taken", number), true);
             return;
         }
         // the digits that were there come off and can be used again

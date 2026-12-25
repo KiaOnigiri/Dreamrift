@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Lodger;
 import com.windykindy49.dreamrift.hotel.Stay;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
+import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -24,11 +25,12 @@ import net.minecraft.world.World;
 
 /** Where somebody sits, or stands hidden among the coats. It is not seen, and goes when they get up. */
 public class HotelSeatEntity extends Entity {
-    public static final int CHAIR = 0, WARDROBE = 1, CART = 2;
+    public static final int CHAIR = 0, WARDROBE = 1, CART = 2, BED = 3;
     private static final TrackedData<Integer> KIND = DataTracker.registerData(HotelSeatEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> FRONT = DataTracker.registerData(HotelSeatEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private BlockPos block = BlockPos.ORIGIN;
     private boolean sat;
+    private int sinks;
     /** Whoever got in here with the key for crouching held down still holds it: to get out it has to be pressed anew. */
     private boolean held;
 
@@ -90,10 +92,54 @@ public class HotelSeatEntity extends Entity {
         return on;
     }
 
+    /** Lies somebody down in a bed of the hotel, or in a bath. Two can lie in one bed. head: where the pillow is, and which way it lies from the feet. */
+    public static boolean lie(LivingEntity who, BlockPos head, double height, Direction to) {
+        World world = who.getWorld();
+        List<HotelSeatEntity> there = world.getEntitiesByClass(HotelSeatEntity.class, new Box(head), e -> e.kind() == BED && e.hasPassengers());
+        if (there.size() > 1) {
+            return false;
+        }
+        HotelSeatEntity seat = HotelEntities.SEAT.create(world);
+        if (seat == null) {
+            return false;
+        }
+        Direction aside = to.rotateYClockwise();
+        double by = there.isEmpty() ? 0.0 : 0.27;
+        if (!there.isEmpty()) {
+            HotelSeatEntity first = there.get(0);
+            first.setPosition(head.getX() + 0.5 - to.getOffsetX() * 0.1 - aside.getOffsetX() * by, first.getY(), head.getZ() + 0.5 - to.getOffsetZ() * 0.1 - aside.getOffsetZ() * by);
+        }
+        seat.block = head.toImmutable();
+        seat.dataTracker.set(KIND, BED);
+        seat.dataTracker.set(FRONT, to.getHorizontal());
+        seat.refreshPositionAndAngles(head.getX() + 0.5 - to.getOffsetX() * 0.1 + aside.getOffsetX() * by, head.getY() + height, head.getZ() + 0.5 - to.getOffsetZ() * 0.1 + aside.getOffsetZ() * by, to.getOpposite().asRotation(), 0.0F);
+        world.spawnEntity(seat);
+        seat.held = who.isSneaking();
+        boolean on = who.startRiding(seat, true);
+        if (on && who instanceof net.minecraft.server.network.ServerPlayerEntity p) {
+            p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), to.getOpposite().asRotation(), -30.0F);
+            Lodger l = Stay.lodger(who);
+            if (l != null) {
+                l.turned = 0.0F;
+            }
+        }
+        return on;
+    }
+
+    /** Which way the feet of the one who lies here point; null if nobody lies. */
+    public static Direction feet(Entity who) {
+        return who != null && who.getVehicle() instanceof HotelSeatEntity seat && seat.kind() == BED ? seat.front().getOpposite() : null;
+    }
+
     /** Whether the one who sits here sits under a blanket. */
     public boolean blanket() {
         BlockState st = this.getWorld().getBlockState(this.block);
         return st.isOf(HotelBlocks.ARMCHAIR) && this.kind() == CHAIR && this.getWorld().getBlockState(this.block).getBlock() instanceof Furniture.Armchair && st.get(Furniture.Armchair.PLAID);
+    }
+
+    /** The mattress goes down a little on one side: somebody else has sat on the edge. */
+    public void sink() {
+        this.sinks = 60;
     }
 
     public BlockPos block() {
@@ -113,6 +159,10 @@ public class HotelSeatEntity extends Entity {
             return;
         }
         this.sat |= this.hasPassengers();
+        if (this.sinks > 0) {
+            this.sinks--;
+            this.setPosition(this.getX(), this.getY() + (this.sinks >= 56 ? -0.018 : this.sinks < 4 ? 0.018 : 0.0), this.getZ());
+        }
         if (this.sat && !this.hasPassengers() || this.age > 40 && !this.hasPassengers() || this.kind() != CART && this.age % 10 == 0 && this.getWorld().getBlockState(this.block).isAir()) {
             this.discard();
         }

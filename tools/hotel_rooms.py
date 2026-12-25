@@ -9,6 +9,9 @@ OPP = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
 STEP = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
 RIGHT = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}      # turned clockwise
 ROOMS = {}
+WALLS = ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane', 'garden_glass', 'gilt', 'moss_block', 'paint_', 'canvas', 'minecraft:glass')
+SOFT = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'sconce', 'plate', 'door_lamp', 'lift_door', 'torch', 'carpet', 'sheet', 'high_water', 'climb_', 'ivy', 'cave_vines', 'fern', 'grass', 'bluet', 'lily', 'allium',
+        'daisy', 'light[', 'drizzle')                                            # what one walks through
 
 def h(name, **props):
     return H + name + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else '')
@@ -49,7 +52,7 @@ class R:
     def wall(s, x, y, z):
         """Whether something that fills its block stands there: a wall, not a piece of furniture."""
         v = s.g.get((x, y, z), '')
-        return any(k in v for k in ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane'))
+        return any(k in v for k in WALLS) and 'turned_' not in v
 
     def shell(s, paper=PAPER, panel=PANEL, floor=FLOOR, ceil=CEIL, x0=0, z0=0, x1=None, z1=None, y0=0, y1=None):
         """A box: floor, ceiling, walls papered over a panel."""
@@ -246,8 +249,7 @@ class R:
         """Every cell one can walk to from the way in, by steps of at most one block up or down; for checking that the way out is among them."""
         def solid(x, y, z):
             v = s.g.get((x, y, z), '')
-            soft = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'sconce', 'plate', 'door_lamp', 'lift_door', 'torch', 'carpet')
-            return v != '' and not any(k in v for k in soft)
+            return v != '' and not any(k in v for k in SOFT)
         i = next(a for a in s.spots if a[0] == 'in')
         o = next(a for a in s.spots if a[0] == 'out')
         start, goal = (i[1], i[2], i[3]), (o[1], o[2], o[3] - 1)
@@ -842,14 +844,17 @@ FLOORS = {
                  'places': [['lesson_paperer|plain'], ['=twelve'], ['plain'], ['odd'], ['key'], ['dread'], ['plain'], ['cozy'], ['odd'], ['odd']], 'shuffle': [[4, 5, 6], [7, 8], [9, 10]]},
 }
 
-AIRS = ('lobby', 'landing', 'corridor', 'room', 'tiles', 'stairs', 'dread', 'cosy', 'void', 'party', 'still')                    # what a room may sound of: hotel/client/HotelPlaces.java
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'tools') if os.path.isdir('tools') else os.getcwd(), 'hotel_rooms2.py'), encoding='utf-8') as _f:
+    exec(compile(_f.read(), 'hotel_rooms2.py', 'exec'))                          # the floors from the twenty-first number on
+
+AIRS = ('lobby', 'landing', 'corridor', 'room', 'tiles', 'stairs', 'dread', 'cosy', 'void', 'party', 'still', 'linen', 'flood', 'upside', 'garden')                    # what a room may sound of: hotel/client/HotelPlaces.java
 
 def problems():
     out = [f'{name}: nobody knows what "{r.args["air"]}" sounds of' for name, r in ROOMS.items() if r.args.get('air', 'room') not in AIRS]
     for name, r in ROOMS.items():
         r.data()
         ids = [a[0] for a in r.spots]
-        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party'):
+        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party', 'flip', 'downpour', 'painting', 'door_tree') and 'flood' not in name:
             ok, seen = r.walk()
             if not ok:
                 out.append(f'{name}: the way out cannot be walked to ({len(seen)} cells can)')

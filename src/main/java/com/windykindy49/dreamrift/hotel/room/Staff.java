@@ -11,6 +11,8 @@ import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.entity.BellhopEntity;
 import com.windykindy49.dreamrift.hotel.entity.CartEntity;
 import com.windykindy49.dreamrift.hotel.entity.HotelCatEntity;
+import com.windykindy49.dreamrift.hotel.entity.MatronEntity;
+import com.windykindy49.dreamrift.hotel.entity.NeighbourEntity;
 import com.windykindy49.dreamrift.hotel.entity.PapererEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,6 +27,8 @@ import net.minecraft.util.math.Vec3d;
 public final class Staff {
     /** How long the cart is heard before it comes, in ticks. */
     public static int CART_WARNS = 86;
+    /** The same for the keys of the Matron before she is at the door. */
+    public static int MATRON_WARNS = 118;
 
     private Staff() {
     }
@@ -77,6 +81,8 @@ public final class Staff {
                 case "bellhop" -> bellhop(r, r.run);
                 case "cart" -> cart(r, r.run);
                 case "paperer" -> paperer(r, r.run);
+                case "matron" -> matron(r, r.run);
+                case "neighbour" -> neighbour(r, r.run);
                 default -> r.run.over = true;
             }
             r.run.t++;
@@ -222,6 +228,119 @@ public final class Staff {
         return r.world().getBlockState(wall.up()).getBlock() instanceof Fittings.Wallpaper && r.world().getBlockState(wall.offset(face)).isAir() && r.world().getBlockState(wall.offset(face).up()).isAir();
     }
 
+    // ------------------------------------------------------------------------------------------------ the Matron: keys two rooms off, one room off, at the door; then she
+
+    /** Whom the company will meet in the next rooms is known, so it can be heard from afar. Called when somebody comes into a room. */
+    public static void ahead(Room r) {
+        int n = r.number;
+        for (int far = 1; far <= 2; far++) {
+            n = com.windykindy49.dreamrift.hotel.FloorPlan.after(n);
+            if ("matron".equals(r.lane.expects(n)) && r.exit != null) {
+                r.sound(r.exit.middle().add(0.0, 0.0, 2.0 + far * 3.0), HotelSounds.MATRON_KEYS_FAR, SoundCategory.HOSTILE, far == 1 ? 1.5F : 0.8F, far == 1 ? 1.0F : 0.94F);
+                return;
+            }
+        }
+    }
+
+    private static void matron(Room r, Run run) {
+        Vec3d at = door(r);
+        if (run.t % 26 == 0 && run.t < MATRON_WARNS) {
+            float k = run.t / (float)MATRON_WARNS;
+            r.sound(at.add(0.0, 1.0, -8.0 + k * 7.0), HotelSounds.MATRON_KEYS, SoundCategory.HOSTILE, 0.5F + k * 1.1F, 0.96F + k * 0.06F);
+        }
+        if (run.t == MATRON_WARNS - 16) {
+            r.sound(at.add(0.0, 1.0, -1.0), HotelSounds.KEY_TURNS, SoundCategory.HOSTILE, 1.2F, 0.8F);
+        }
+        if (run.t >= MATRON_WARNS) {
+            run.over = true;
+            matron(r, run.lesson);
+        }
+    }
+
+    /** Lets her in. */
+    public static MatronEntity matron(Room r, boolean lesson) {
+        Vec3d at = door(r);
+        r.sound(at.add(0.0, 1.0, -0.6), HotelSounds.DOOR_OPENS, SoundCategory.BLOCKS, 1.0F, 0.85F);
+        MatronEntity m = r.spawn(HotelEntities.MATRON, at, 0.0F);
+        m.round(r, lesson);
+        r.here().forEach(l -> met(l.player(), "matron"));
+        return m;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Neighbour: so many knocks on the wall
+
+    private static void neighbour(Room r, Run run) {
+        run.over = true;
+        BlockPos best = null;
+        Direction face = Direction.SOUTH;
+        double d = 1.0E9;
+        List<Room.Place> given = r.spots("neighbour");
+        if (!given.isEmpty() && NeighbourEntity.fits(r.world(), given.get(0).pos().up(), given.get(0).facing())) {
+            best = given.get(0).pos().up();
+            face = given.get(0).facing();
+        } else {
+            Lodger l = one(r);
+            if (l == null) {
+                return;
+            }
+            // the paper nearest to somebody, but not quite beside them
+            for (int x = 0; x < r.plan.sx; x++) {
+                for (int z = 0; z < r.plan.sz; z++) {
+                    BlockPos p = r.at.add(x, 2, z);
+                    for (Direction f : Direction.Type.HORIZONTAL) {
+                        if (NeighbourEntity.fits(r.world(), p, f)) {
+                            double q = Math.abs(Math.sqrt(l.player().squaredDistanceTo(p.offset(f).toCenterPos())) - 3.0) + r.random.nextDouble();
+                            if (q < d) {
+                                d = q;
+                                best = p;
+                                face = f;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (best != null) {
+            neighbour(r, best, face, 1 + r.random.nextInt(run.lesson ? 3 : 5), run.lesson, null);
+        }
+    }
+
+    /** Has him knock on one particular wall. then: told whether he was answered rightly. */
+    public static NeighbourEntity neighbour(Room r, BlockPos wall, Direction face, int count, boolean lesson, java.util.function.Consumer<Boolean> then) {
+        NeighbourEntity n = HotelEntities.NEIGHBOUR.create(r.world());
+        r.world().spawnEntity(n.come(r, wall, face, count, lesson, then));
+        r.here().forEach(l -> met(l.player(), "neighbour"));
+        return n;
+    }
+
+    // ------------------------------------------------------------------------------------------------ whoever was there before the guests
+
+    /** The room has just been laid: one who has overslept is not sent into it, he has been sitting there all the time. */
+    public static void settle(Room r) {
+        if (!r.visitor.equals("oversleeper")) {
+            return;
+        }
+        r.visitor = "";
+        if (!Flooded.afloat(r, 55, false).isEmpty()) {
+            return;
+        }
+        List<Room.Place> chairs = new ArrayList<>();
+        for (int x = 1; x < r.plan.sx - 1; x++) {
+            for (int z = 1; z < r.plan.sz - 1; z++) {
+                for (int y = 1; y < Math.min(3, r.plan.sy); y++) {
+                    BlockPos p = r.at.add(x, y, z);
+                    net.minecraft.block.BlockState st = r.world().getBlockState(p);
+                    if (st.isOf(com.windykindy49.dreamrift.hotel.HotelBlocks.ARMCHAIR)) {
+                        chairs.add(new Room.Place(p, st.get(com.windykindy49.dreamrift.hotel.block.Furniture.FACING), ""));
+                    }
+                }
+            }
+        }
+        if (!chairs.isEmpty()) {
+            Flooded.seat(r, chairs.get(r.random.nextInt(chairs.size())), false);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ first meetings
 
     /** A room where one of the staff is met for the first time, and a mistake costs a fright and nothing else. */
@@ -234,7 +353,18 @@ public final class Staff {
         }
 
         @Override
+        protected void built() {
+            if (this.who.equals("oversleeper")) {
+                Flooded.seat(this.room, this.room.spot("oversleeper"), true);
+            }
+        }
+
+        @Override
         protected void tick() {
+            if (this.who.equals("oversleeper")) {
+                // (he is there, and that is all; what one learns one learns by going by)
+                return;
+            }
             if (this.at < 0) {
                 // it begins when somebody is well inside
                 for (Lodger l : this.room.here()) {

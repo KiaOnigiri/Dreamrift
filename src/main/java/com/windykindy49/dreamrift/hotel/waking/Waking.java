@@ -21,6 +21,11 @@ public final class Waking {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Bell.tick();
             QuietRooms.tick(server);
+            Lifts.tick();
+            Phones.tick(server);
+            if (server.getTicks() % 20 == 9) {
+                Watch.tick(server);
+            }
             if (server.getTicks() % 10 == 5) {
                 for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                     // in the robe one does not grow hungry in a dream
@@ -30,7 +35,14 @@ public final class Waking {
                 }
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietRooms.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            QuietRooms.clear();
+            Lifts.clear();
+            Phones.clear();
+            Watch.clear();
+        });
+        // whoever has a handset at their ear is heard at the other end and by nobody else
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> !Phones.said(sender, message.getContent().getString()));
         // one's own voice in the telephone says again what one said last
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> Quiet.Phone.said(sender.getUuid(), message.getContent().getString()));
     }

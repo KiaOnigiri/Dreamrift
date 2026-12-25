@@ -1,0 +1,163 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 9,
+ "mirror": true,
+ "numbers": [
+  51,
+  60
+ ],
+ "behind": "hotel.behind.garden",
+ "size": [
+  9,
+  6,
+  10
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "oversleeper",
+   "matron"
+  ],
+  "air": "garden",
+  "sky": "stars"
+ },
+ "spots": [
+  [
+   "in",
+   4,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   4,
+   1,
+   9,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "minecraft:moss_block",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_ivy[facing=south,bloom=false]",
+  "a": "dreamrift:hotel_runner_{runner}",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "c": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "d": "minecraft:moss_carpet",
+  "e": "minecraft:fern",
+  "f": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "g": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "h": "minecraft:grass",
+  "i": "dreamrift:hotel_nightstand[facing=west]",
+  "j": "minecraft:oxeye_daisy",
+  "k": "dreamrift:hotel_bed[facing=east,part=foot,color={cloth}]",
+  "l": "dreamrift:hotel_bed[facing=east,part=head,color={cloth}]",
+  "m": "dreamrift:hotel_dresser[facing=east]",
+  "n": "dreamrift:hotel_ivy[facing=east,bloom=false]",
+  "p": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=false]",
+  "q": "minecraft:azure_bluet",
+  "r": "dreamrift:hotel_suitcase_medium[facing=west]",
+  "s": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "t": "dreamrift:hotel_radiator[facing=north]",
+  "u": "dreamrift:hotel_wallpaper_{paper}",
+  "v": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "w": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "y": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "z": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
+  "A": "dreamrift:hotel_ivy[facing=north,bloom=true]",
+  "B": "dreamrift:hotel_rain_pane[night=true]",
+  "C": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "D": "dreamrift:hotel_ivy[facing=east,bloom=true]",
+  "E": "dreamrift:hotel_ivy[facing=west,bloom=false]",
+  "F": "dreamrift:hotel_picture[facing=west,picture=1]",
+  "G": "dreamrift:hotel_ivy[facing=west,bloom=true]",
+  "H": "dreamrift:hotel_picture[facing=east,picture=4]",
+  "I": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "J": "dreamrift:hotel_ivy[facing=south,bloom=true]",
+  "K": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "L": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "M": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "N": "minecraft:cave_vines_plant[berries=false]",
+  "O": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "P": "dreamrift:hotel_ivy[facing=north,bloom=false]",
+  "Q": "{ceiling}",
+  "R": "dreamrift:hotel_garden_glass"
+ },
+ "layers": [
+  [
+   "#########",
+   "##..#...#",
+   "#...#...#",
+   "#...#...#",
+   "#...#...#",
+   "######.##",
+   "######.##",
+   "######.##",
+   "#########",
+   "#########"
+  ],
+  [
+   "oooo oooo",
+   "oxxxabbbo",
+   "ocd aedfo",
+   "oghda eio",
+   "ocj a klo",
+   "om  a  io",
+   "on  a  fo",
+   "op  a qro",
+   "ostsassso",
+   "ooooooooo"
+  ],
+  [
+   "uuuu uuuu",
+   "uxxx x  u",
+   "u       u",
+   "uv     wu",
+   "u       u",
+   "uy      u",
+   "un      u",
+   "un      u",
+   "u zA    u",
+   "uuBuuuuuu"
+  ],
+  [
+   "uuuuuuuuu",
+   "uCxx x  u",
+   "uD     Eu",
+   "u      Eu",
+   "u      Fu",
+   "u      Eu",
+   "un     Gu",
+   "uH     Gu",
+   "u z    Iu",
+   "uuBuuuuuu"
+  ],
+  [
+   "uuuuuuuuu",
+   "uJxxxKKKu",
+   "uD     Lu",
+   "uM     Eu",
+   "uM     Eu",
+   "uM     Gu",
+   "uM   N Eu",
+   "uM     Eu",
+   "uOzOPPPPu",
+   "uuBuuuuuu"
+  ],
+  [
+   "QQQQQQQQQ",
+   "QQQQQQQQQ",
+   "QQRRRRRQQ",
+   "QQRRRRRQQ",
+   "QQRRRRRQQ",
+   "QQRRRRRQQ",
+   "QQRRRRRQQ",
+   "QQRRRRRQQ",
+   "QQQQQQQQQ",
+   "QQQQQQQQQ"
+  ]
+ ]
+}

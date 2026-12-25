@@ -202,4 +202,5 @@ for _a in ('runner', 'thirteen', 'wall', 'tea', 'cat'):
 
 # ---------------------------------------------------------------- how it all looks: blocks, and things in the hand
 exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_models.py'), encoding='utf-8').read())
+exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_models2.py'), encoding='utf-8').read())                 # (the floors from the twenty-first number on)
 exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_shown.py'), encoding='utf-8').read())

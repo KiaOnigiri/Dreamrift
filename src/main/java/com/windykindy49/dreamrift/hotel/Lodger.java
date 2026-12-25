@@ -32,6 +32,11 @@ public final class Lodger {
     int lastBlow = -100;
     /** Who holds them, if they are held: they can go nowhere until let go. */
     public net.minecraft.entity.Entity heldBy;
+    /** By how many degrees they have turned their head of late, lying down; it is forgotten again. */
+    public float turned;
+    private float yaw, pitch;
+    /** How many times one of those who have overslept has laid a hand on them, and when last. */
+    public int touches, touchedAt = -10000;
     /** They sit in a wardrobe, a niche or under a blanket. */
     public boolean hidden;
     int shownTremble = -1;
@@ -69,6 +74,20 @@ public final class Lodger {
 
     public HotelGuest guest() {
         return HotelGuest.of(this.player());
+    }
+
+    /** Whether they lie in a bed. */
+    public boolean lies() {
+        ServerPlayerEntity p = this.player();
+        return p != null && p.getVehicle() instanceof com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity seat && seat.kind() == com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity.BED;
+    }
+
+    /** Takes note of how they turn their head. Called once a tick. */
+    void looks(ServerPlayerEntity p) {
+        float by = Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw() - this.yaw)) + Math.abs(p.getPitch() - this.pitch);
+        this.yaw = p.getYaw();
+        this.pitch = p.getPitch();
+        this.turned = Math.max(0.0F, this.turned + (by > 0.4F ? by : 0.0F) - 0.6F);
     }
 
     /** Whether they are being taken from one place to another behind a curtain. */

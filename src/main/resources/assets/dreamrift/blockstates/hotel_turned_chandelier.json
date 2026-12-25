@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "dreamrift:block/hotel_chandelier_lit",
+      "x": 180,
+      "y": 180
+    },
+    "lit=false": {
+      "model": "dreamrift:block/hotel_chandelier_unlit",
+      "x": 180,
+      "y": 180
+    }
+  }
+}
