@@ -21,6 +21,8 @@ import org.joml.Matrix4f;
 final class Look {
     private static final Map<String, EntityModelLayer> LAYERS = new HashMap<>();
     static final int BRIGHT = 0xF000F0;
+    /** The one white spot of the pin's picture, for the thread that is drawn with it. */
+    static final float PIN_U = 47.5F / 48.0F, PIN_V = 31.5F / 32.0F;
 
     private Look() {
     }
@@ -40,6 +42,16 @@ final class Look {
         layer("parcel", BedForms::parcel);
         layer("musicbox", BedForms::musicbox);
         layer("branch", BedForms::branch);
+        layer("doll", BedForms::doll);
+        layer("moth", BedForms::moth);
+        layer("hamster", BedForms::hamster);
+        layer("pin", BedForms::pin);
+        layer("slipper", BedForms::slipper);
+        layer("kerchief", BedForms::kerchief);
+        layer("sitter", BedForms::sitter);
+        layer("hand", BedForms::hand);
+        layer("bogey", BedForms::bogey);
+        layer("bogle", BedForms::bogle);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {
@@ -80,12 +92,14 @@ final class Look {
             this.root.traverse().forEach(p -> {
                 p.resetTransform();
                 p.visible = true;
+                p.hidden = false;
             });
             return this;
         }
 
         void draw(MatrixStack m, VertexConsumerProvider to, Identifier skin, int light, int overlay) {
-            this.root.render(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(skin)), light, overlay);
+            // (what has no thickness has two sides in one place: only the one that is towards us is drawn, or the two fight for it)
+            this.root.render(m, to.getBuffer(RenderLayer.getEntityCutout(skin)), light, overlay);
         }
 
         void draw(MatrixStack m, VertexConsumer to, int light, int overlay, float r, float g, float b, float a) {

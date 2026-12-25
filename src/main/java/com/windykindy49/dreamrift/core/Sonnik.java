@@ -42,11 +42,13 @@ public final class Sonnik {
         "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
         "hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_matron", "hotel_oversleeper", "hotel_neighbour", "hotel_room_breathing", "hotel_room_mirror", "hotel_room_downpour",
         "hotel_room_flip", "hotel_room_painting", "hotel_room_door_tree", "hotel_room_giant", "hotel_room_own", "hotel_through_door", "hotel_livery", "hotel_watering_can", "hotel_phone", "hotel_plan_lift",
-        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face",
-        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_dome", "deep_blocks",
+        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table",
+        "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_guard", "waking_errands", "waking_together", "waking_face",
+        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_things", "deep_memories", "deep_dome", "deep_blocks",
         "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
         "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
-        "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door");
+        "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door", "bed_doll_house", "bed_doll", "bed_seamstress", "bed_rapier", "bed_wardrobe", "bed_moth", "bed_hamster",
+        "bed_grapple", "bed_sitter", "bed_hand", "bed_vial", "bed_below", "bed_bogey", "bed_bogey_after", "bed_star_lamp");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");

@@ -37,6 +37,12 @@ public final class Ocean {
     /** How many tufts have been planted on the fallen whale, one bit for each of its ribs, and whether it has sung. */
     public int tufts;
     public boolean sang;
+    /** Where the anchor lies that a crab of the Forest carried off, once it has been let go of; and where the ferrywoman's dream is tied up again. Null as long as neither has happened. */
+    public net.minecraft.util.math.BlockPos anchor, moored;
+    /** Which of the real things that lie in the Silence have been taken, a bit for each. */
+    public int things;
+    /** Till when no crab comes. */
+    public transient long crabsRest;
     private volatile List<DeepBuild.Piece> pieces;
 
     private Ocean(int index, UUID owner, String name, long seed, List<NbtCompound> places) {
@@ -144,6 +150,7 @@ public final class Ocean {
                 state = world.getPersistentStateManager().getOrCreate(State::read, State::new, "dreamrift_deep");
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(DeepChunkGenerator::deepen);
     }
 
     private NbtCompound write() {
@@ -167,6 +174,13 @@ public final class Ocean {
         }
         n.putInt("tufts", this.tufts);
         n.putBoolean("sang", this.sang);
+        n.putInt("things", this.things);
+        if (this.anchor != null) {
+            n.putLong("anchor", this.anchor.asLong());
+        }
+        if (this.moored != null) {
+            n.putLong("moored", this.moored.asLong());
+        }
         return n;
     }
 
@@ -184,6 +198,9 @@ public final class Ocean {
         }
         o.tufts = n.getInt("tufts");
         o.sang = n.getBoolean("sang");
+        o.things = n.getInt("things");
+        o.anchor = n.contains("anchor") ? net.minecraft.util.math.BlockPos.fromLong(n.getLong("anchor")) : null;
+        o.moored = n.contains("moored") ? net.minecraft.util.math.BlockPos.fromLong(n.getLong("moored")) : null;
         return o;
     }
 

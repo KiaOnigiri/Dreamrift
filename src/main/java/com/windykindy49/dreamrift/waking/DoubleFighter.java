@@ -36,8 +36,6 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
     /** His life; how hard he strikes, of what one strikes oneself; how much longer he takes from one blow to the next. */
     public static float LIFE = 40.0F, SHARE = 0.5F;
     static final float SLOWER = 1.3F;
-    /** Half a second. */
-    static final int LATE = 10;
     /** How fast he goes, in blocks a tick, and how near he has to be to strike. */
     static final double PACE = 0.22, REACH = 2.7;
     /** How long he stands there before he does anything. */
@@ -52,11 +50,14 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
     private final float blow;
     private final int every;
     private final ItemStack bow;
+    /** By how much he is late. */
+    final int late;
 
     private DoubleFighter(NestRun run, ServerPlayerEntity p, boolean friend) {
         this.run = run;
         this.owner = p.getUuid();
         this.friend = friend;
+        this.late = WakingDoubleEntity.late(p);
         ItemStack weapon = weapon(p);
         double hit = 1.0, speed = 4.0;
         for (EntityAttributeModifier m : weapon.getAttributeModifiers(EquipmentSlot.MAINHAND).get(EntityAttributes.GENERIC_ATTACK_DAMAGE)) {
@@ -167,7 +168,7 @@ public final class DoubleFighter implements WakingDoubleEntity.Mind {
             return;
         }
         this.was.add(at.getPos());
-        while (this.was.size() > LATE + 1) {
+        while (this.was.size() > this.late + 1) {
             this.was.poll();
         }
         // he sees one where one was

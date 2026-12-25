@@ -20,6 +20,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HudMixin {
     @Shadow
     private ItemStack currentStack;
+    @Shadow
+    private int heldItemTooltipFade;
+
+    /** Letters have eaten the name of what one holds, or it has come back: it is shown once more, as when a thing is taken in hand. */
+    @Inject(method = "tick()V", at = @At("TAIL"))
+    private void dreamrift$nameShown(CallbackInfo ci) {
+        if (DeepClient.renamed) {
+            DeepClient.renamed = false;
+            this.heldItemTooltipFade = 70;
+        }
+    }
 
     @ModifyExpressionValue(method = "renderStatusBars", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;isSubmergedIn(Lnet/minecraft/registry/tag/TagKey;)Z"))
     private boolean dreamrift$noBreath(boolean under) {

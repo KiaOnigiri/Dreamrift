@@ -64,6 +64,9 @@ final class Creatures {
             m.pop();
             this.shadowRadius = this.shadow * this.large(e);
             super.render(e, yaw, delta, m, to, light);
+            if (e instanceof com.windykindy49.dreamrift.bed.entity.Speech.Speaks) {
+                Bubble.draw(e, delta, m, to, this.dispatcher, this.getTextRenderer());
+            }
         }
 
         /** How far its head is turned from its body, in degrees. */

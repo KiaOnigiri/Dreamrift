@@ -1,0 +1,94 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "c": "dreamrift:block/deep_tether",
+    "particle": "dreamrift:block/deep_anchor_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        8
+      ],
+      "to": [
+        9.5,
+        16,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            5.333333333333333
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            5.333333333333333
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        6.5
+      ],
+      "to": [
+        8,
+        16,
+        9.5
+      ],
+      "shade": false,
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "west": {
+          "texture": "#c",
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            5.333333333333333
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            5.333333333333333
+          ]
+        }
+      }
+    }
+  ]
+}

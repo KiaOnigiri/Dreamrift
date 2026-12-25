@@ -711,6 +711,407 @@ def mask():
     return img
 
 
+# ------------------------------------------------------------------ bare canvas: what is there where nobody looks
+# (the colour of it is the colour of the distance as well: WakingEffects.WHITE. Whatever is drawn here has to come out as this on the whole, or its edges show from afar)
+CANVAS = (244, 240, 232)
+WEAVE = ((2, 3, 2, -2), (3, 2, 3, -1), (2, 3, 2, -2), (-2, -1, -2, -10))
+
+
+def canvas_with(over):
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            d = WEAVE[y % 4][x % 4]
+            c = tuple(max(0, min(255, v + d)) for v in CANVAS) + (255,)
+            o = over(x, y)
+            img.putpixel((x, y), blend(c, o[0], o[1]) if o else c)
+    return img
+
+
+@pic('block/waking_blank')
+def canvas():
+    return canvas_with(lambda x, y: None)
+
+
+THREAD, DEEP = rgb('b9a988'), rgb('8d7a58')
+
+
+@pic('block/waking_blank_drawn')
+def canvas_drawn():
+    """The outline of what is to come, in long running stitches, two of its corners tacked with a cross, and one thread laid across to be followed later."""
+    def over(x, y):
+        if (x, y) in ((1, 1), (2, 2), (1, 2), (2, 1)):
+            return (DEEP, 0.85 if x == y else 0.55)
+        if y == 0 and x % 5 not in (0,):
+            return (THREAD, 0.9 if x % 5 != 4 else 0.55)
+        if x == 0 and y % 5 not in (0,):
+            return (THREAD, 0.9 if y % 5 != 4 else 0.55)
+        if x + y == 17 and x % 3 != 0:
+            return (THREAD, 0.35)
+        return None
+    return canvas_with(over)
+
+
+@pic('block/waking_blank_bed')
+def canvas_bed():
+    """Hemmed all round, so that close by one can tell that something stands there."""
+    def over(x, y):
+        rim = min(x, y, 15 - x, 15 - y)
+        return (THREAD, 0.5 if (x + y) % 4 < 3 else 0.2) if rim == 0 else (THREAD, 0.10) if rim == 1 else None
+    return canvas_with(over)
+
+
+# ------------------------------------------------------------------ the mouse of the house, and the key
+@pic('entity/waking_mouse')
+def mouse():
+    from form import Form, Stuff, moved
+    f = Form.read('waking/client/MouseModel.java')
+    fur = Stuff(('3a2c2a', '5b4740', '7f6656', 'a08772', 'c0a88e', 'd8c6ac'), n=10, round=0.75, contrast=0.95, grain=(1.5, 0.11), rise=0.10, shade=0.32, lift=0.02)
+    f.lay('body', fur)
+    f.lay('head', fur.but(lift=0.04))
+    skin = Stuff(('8a4f4c', 'b87870', 'd9a096', 'edc4b8'), n=8, round=0.5, grain=(1.2, 0.05), rise=0.0, shade=0.2)
+    f.lay('ear', fur.but(round=0.3))
+    f.lay('fore', skin)
+    f.lay('hind', skin)
+    f.lay('tail', skin.but(lift=-0.05, grain=(0.8, 0.10)))
+    f.lay('whiskers', fur)
+    f.paint()
+    pale = tones('8d7a68', 'c9b9a2', 'ece2d0', n=6)
+    # the belly and the chin are pale, and pass into the back without an edge
+    def under(t):
+        if t.part in ('body', 'body.1', 'head', 'head.1') and t.ny > 0.75:
+            return pale[4]
+        if t.part in ('body', 'body.1') and abs(t.nx) > 0.6 and t.fy >= t.fh - 2:
+            return pale[3 if t.fy == t.fh - 1 else 2]
+        if t.part in ('head', 'head.1') and t.fy == t.fh - 1 and abs(t.ny) < 0.5:
+            return pale[3]
+    f.over(under)
+    # within the ears it is pink, and one sees the light through them
+    fx, fy, fw, fh = f.faces('ear_right')['front']
+    ear = tones('9c5c58', 'd39a8e', 'f0cbbd', n=6)
+    for y in range(fh):
+        for x in range(fw):
+            r = math.hypot((x - 2) / 2.6, (y - 1.8) / 2.6)
+            if r < 0.86:
+                f.set(fx + x, fy + y, ear[4 if r < 0.35 else 3 if y < 3 else 2])
+    for name in ('front', 'back'):                                                          # rounded: the two upper corners are not there
+        fx, fy, fw, fh = f.faces('ear_right')[name]
+        for x in (0, fw - 1):
+            f.px[fx + x, fy] = (0, 0, 0, 0)
+    # eyes like two drops of ink, set wide; a nose; a mouth one hardly sees
+    ink, shine = rgb('120c12'), rgb('f4efe8')
+    f.put('head', 'right', 0, 1, ink); f.put('head', 'right', 1, 1, ink); f.put('head', 'right', 0, 2, ink); f.put('head', 'right', 1, 2, ink); f.put('head', 'right', 0, 1, shine)
+    f.put('head', 'left', 2, 1, ink); f.put('head', 'left', 3, 1, ink); f.put('head', 'left', 2, 2, ink); f.put('head', 'left', 3, 2, ink); f.put('head', 'left', 3, 1, shine)
+    f.put('head', 'front', 0, 1, ink); f.put('head', 'front', 0, 2, ink); f.put('head', 'front', 4, 1, ink); f.put('head', 'front', 4, 2, ink)
+    f.put('head.1', 'front', 1, 0, rgb('e79a94')); f.put('head.1', 'front', 0, 0, moved(rgb('d9a096'), -0.05)); f.put('head.1', 'front', 2, 0, moved(rgb('d9a096'), -0.05)); f.put('head.1', 'front', 1, 1, rgb('7c4a48'))
+    f.put('head.1', 'top', 1, 2, rgb('e79a94'))
+    # whiskers: three hairs a side, and the rest of the sheet they are on is clear
+    hair = rgb('efe6d8')
+    for name in ('front', 'back'):
+        fx, fy, fw, fh = f.faces('whiskers')[name]
+        for y in range(fh):
+            for x in range(fw):
+                f.px[fx + x, fy + y] = (0, 0, 0, 0)
+        for x in range(fw):
+            d = min(x, fw - 1 - x)                                                          # 0 at the tip
+            if d < 4:
+                f.set(fx + x, fy + (0 if d < 2 else 1), hair if d else (239, 230, 216, 150))
+                f.set(fx + x, fy + (3 if d < 2 else 2), hair if d else (239, 230, 216, 150))
+    # claws
+    for name in ('fore_right', 'hind_right'):
+        fx, fy, fw, fh = f.faces(name)['front']
+        for x in range(fw):
+            f.set(fx + x, fy + fh - 1, rgb('f2dcd0'))
+    return f.img
+
+
+@pic('item/waking_key')
+def key_item():
+    """The key of an old lock: a ring worn bright where the thumb takes it, a shank, and a bit with one tooth broken out."""
+    rows = """
+................
+..3443..........
+.4666653........
+.6732365........
+.67..256........
+.66..256........
+.5622563........
+..3556654.......
+...3346654......
+......36654.....
+.......36654....
+......5536654...
+.....654.36654..
+......4.55.3664.
+.......654..34..
+................"""
+    brass = tones('2a1a0c', '5a3a16', '8d6224', 'bd8c38', 'dfb55a', 'f6dc93', 'fff6cf', n=8)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    grid = rows.strip('\n').split('\n')
+    for y, r in enumerate(grid):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                img.putpixel((x, y), brass[int(ch)])
+    line = {}
+    for y, r in enumerate(grid):
+        for x, ch in enumerate(r):
+            if ch == '.':
+                near = [grid[y + b][x + a] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + a < 16 and 0 <= y + b < 16]
+                if any(c != '.' for c in near):
+                    line[x, y] = brass[0]
+    for at_, c in line.items():
+        img.putpixel(at_, c)
+    return img
+
+
+# ------------------------------------------------------------------ the kitchen table
+@pic('block/waking_cup')
+def cup():
+    """The sheet two cups are cut from: the glaze (0,0 8x5), the saucer (8,0 6x6), the cup from above with the tea in it (0,8 4x4), a little of the handle (4,8)."""
+    glaze = tones('5c5a78', '8a8aa6', 'b8bccf', 'dde0e8', 'f4f3ee', 'fffdf6')
+    red = tones('5c1a28', '8f2f3c', 'b9484c', n=4)
+    tea = tones('3a1a10', '6b3218', '9a5424', 'c67f3a', n=5)
+    img = Image.new('RGBA', (16, 16), glaze[5])
+    for y in range(5):
+        for x in range(8):
+            light = 6.4 - abs((x % 4) - 1.2) * 1.0 - y * 0.55
+            img.putpixel((x, y), glaze[max(0, min(8, int(round(light))))])
+    for x in range(8):                                                                      # a red thread round it, crossed like a stitch
+        img.putpixel((x, 1), red[2] if x % 2 else red[1])
+        if x % 4 == 1:
+            img.putpixel((x, 2), red[3])
+    for y in range(6):
+        for x in range(6):
+            rim = min(x, y, 5 - x, 5 - y)
+            img.putpixel((8 + x, y), red[2 if (x + y) % 2 else 1] if rim == 0 and (x + y) % 3 == 0 else glaze[8 if rim == 0 else 6 if x + y < 5 else 5])
+    for y in range(4):
+        for x in range(4):
+            inner = 0 < x < 3 and 0 < y < 3
+            img.putpixel((x, 8 + y), tea[3 if (x, y) == (1, 1) else 2 if y == 1 else 1] if inner else glaze[8 if x + y < 3 else 6])
+    for y in range(4):
+        for x in range(4):
+            img.putpixel((4 + x, 8 + y), glaze[5 if x < 2 else 4])
+    return img
+
+
+LINEN = tones('6b5c4a', 'a8977c', 'd2c3a6', 'e8dcc4', 'f3ead8', 'fbf5e8')
+
+
+def linen(x, y, seed=3):
+    """A spot of plain weave: threads over and under, and here and there one that is thicker."""
+    over = (x + y) % 2
+    t = 5.6 + (0.5 if over else -0.3) + (_hash(x // 3, y, seed) % 5 - 2) * 0.14 + (_hash(x, y // 4, seed + 7) % 5 - 2) * 0.12
+    return LINEN[max(0, min(8, int(round(t))))]
+
+
+@pic('gui/waking_talk')
+def talk():
+    """0,0: the strip of linen he speaks on, 48 by 48, a hem of twelve; 48,0: three stitches of nine by nine, none, gold, torn; 0,48 and 24,48: the tag of an answer and the same under one's hand."""
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    thread = tones('3f1220', '74293b', '9c4454', n=4)
+    for y in range(48):
+        for x in range(48):
+            rim = min(x, y, 47 - x, 47 - y)
+            if (x in (0, 47)) and (y in (0, 47)):
+                continue
+            c = linen(x, y)
+            if rim == 0:
+                c = LINEN[2] if y < 47 and x < 47 else LINEN[1]
+            elif rim == 1:
+                c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
+            elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
+                c = blend(c, LINEN[8], 0.45)
+            elif rim == 6:
+                c = blend(c, LINEN[1], 0.38)
+            elif rim == 7:
+                c = blend(c, LINEN[2], 0.16)
+            img.putpixel((x, y), c)
+    # the running stitch that holds the hem
+    for k in range(6, 42):
+        if (k - 6) % 6 < 4:
+            for (x, y) in ((k, 4), (k, 43), (4, k), (43, k)):
+                img.putpixel((x, y), thread[2] if (k - 6) % 6 in (1, 2) else thread[1])
+    signs = ('''
+.........
+..#...#..
+.........
+.........
+....#....
+.........
+.........
+..#...#..
+.........''', '''
+.........
+.ab...ba.
+.bcb.bcb.
+..bcbcb..
+...bdb...
+..bcbcb..
+.bcb.bcb.
+.ab...ba.
+.........''', '''
+.........
+.rr...r..
+..rr.....
+...r..r..
+....t.rr.
+..r....r.
+.rr.r....
+.r...rr..
+.........''')
+    pal = {'#': LINEN[1], 'a': GOLD[3], 'b': GOLD[5], 'c': GOLD[7], 'd': GOLD[4], 'r': thread[1], 't': thread[0]}
+    for k, rows in enumerate(signs):
+        for y, r in enumerate(rows.strip('\n').split('\n')):
+            for x, ch in enumerate(r):
+                if ch != '.':
+                    img.putpixel((48 + k * 9 + x, y), pal[ch])
+    for k in range(2):
+        for y in range(18):
+            for x in range(24):
+                rim = min(x, y, 23 - x, 17 - y)
+                if (x in (0, 23)) and (y in (0, 17)):
+                    continue
+                c = blend(linen(x + 5, y + 9, 5), LINEN[8] if k else LINEN[4], 0.55 if k else 0.30)
+                if rim == 0:
+                    c = blend(LINEN[1], thread[1], 0.35 if k else 0.0)
+                elif rim == 1:
+                    c = blend(c, LINEN[8], 0.5) if y == 1 or x == 1 else blend(c, LINEN[2], 0.35)
+                elif rim == 2 and ((x if y in (2, 15) else y) % 4 < 2 or k and (x if y in (2, 15) else y) % 4 == 2):
+                    c = thread[2] if k else blend(c, LINEN[1], 0.75)
+                img.putpixel((k * 24 + x, 48 + y), c)
+    return img
+
+
+PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
+
+
+def sheet(x, y, seed=11):
+    """A spot of cheap paper: nearly even, with a fibre here and there, slantwise, and a cloudy place."""
+    c = blend(PAPER[7], PAPER[6], 0.18 + (_hash(x // 9, y // 7, seed + 3) % 5) * 0.05)
+    cx, cy = x // 8, y // 6
+    ox, oy, way = _hash(cx, cy, seed) % 5, _hash(cx, cy, seed + 1) % 4, 1 if _hash(cx, cy, seed + 2) % 2 else -1
+    dx, dy = x % 8 - ox, y % 6 - oy
+    if 0 <= dx < 4 and dy == (dx // 2) * way and _hash(cx, cy, seed + 5) % 3:
+        c = blend(c, PAPER[5] if _hash(cx, cy, seed + 6) % 4 else PAPER[4], 0.55)
+    return c
+
+
+@pic('gui/waking_note')
+def note():
+    """0,0: a sheet of paper torn out of a book, 64 by 64, an edge of twenty: torn along the left side, one corner turned down, creased where it was folded."""
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    side = 64
+    # (the edge that is drawn out over and over, from 20 to 43, has to end as it begins)
+    torn = [2, 1, 2, 3, 2, 1, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 3, 2, 1, 2] + [2, 3, 2, 1, 1, 0, 1, 2, 3, 2, 2, 1, 2, 3, 3, 2, 1, 1, 0, 1, 2, 3, 2, 2] + [2, 1, 1, 2, 3, 2, 1, 0, 1, 2, 2, 3, 2, 1, 1, 2, 3, 2, 1, 2]
+    for y in range(side):
+        for x in range(side):
+            left = torn[y]
+            if x < left or y == 0 or y == side - 1 or x == side - 1:
+                continue
+            # the corner that is turned down
+            if x - (side - 1) + 11 > y + 0:
+                continue
+            c = sheet(x, y)
+            if x == left:
+                c = PAPER[7]
+            elif x == left + 1:
+                c = blend(c, PAPER[4], 0.5)
+            if y == 1:
+                c = blend(c, PAPER[8], 0.7)
+            if y == side - 2 or x == side - 2:
+                c = blend(c, PAPER[2], 0.75)
+            elif y == side - 3 or x == side - 3:
+                c = blend(c, PAPER[4], 0.45)
+            img.putpixel((x, y), c)
+    # the shade under the sheet, and its outline
+    solid = img.copy()
+    for y in range(side):
+        for x in range(side):
+            if solid.getpixel((x, y))[3]:
+                continue
+            by = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < side and 0 <= y + dy < side]
+            if any(solid.getpixel(q)[3] for q in by):
+                img.putpixel((x, y), blend(PAPER[0], PAPER[1], 0.35))
+    # what is turned down: the back of the sheet, darker, with its own edge
+    for y in range(1, 11):
+        for x in range(side - 11, side - 1):
+            if x - (side - 1) + 11 <= y and x - (side - 12) <= 10 and y <= 10 and x - (side - 1) + 11 > y - 11 and x <= side - 2:
+                d = y - (x - (side - 1) + 11)
+                if x >= side - 11 and d >= 0 and x - (side - 11) >= 0 and y <= 10:
+                    c = PAPER[3] if d > 1 else PAPER[6]
+                    if y == 10 or x == side - 11:
+                        c = PAPER[1]
+                    img.putpixel((x, y), c)
+    return img
+
+
+@pic('entity/waking_note')
+def note_small():
+    """The same as it lies on a table: twelve by sixteen, written over, the rest of the picture empty."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    ink = tones('4a1826', '74293b', '9c5a62', n=4)
+    rows = ['.PPPPPPPPP..', '.PPPPPPPPPd.', 'PPPPPPPPPPdd', '.PIiIPIiPPPP', 'PPPPPPPPPPPP', '.PPIiIiPiIPP', '.PPPPPPPPPPP', 'PPIiPIiIPPPP', '.PPPPPPPPPPP', '.PPIPIiIiPPP', 'PPPPPPPPPPPP', '.PIiIPiPPPPP', '.PPPPPPPPPPP', 'PPPIiIPPPPPP', '.PPPPPPPPPPP', '.EEEEEEEEEEE']
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch == '.':
+                continue
+            c = sheet(x * 3, y * 3) if ch == 'P' else PAPER[3] if ch == 'd' else PAPER[2] if ch == 'E' else blend(ink[1 if ch == 'I' else 2], PAPER[6], 0.12)
+            if ch == 'P' and x == 11:
+                c = blend(c, PAPER[2], 0.5)
+            img.putpixel((x, y), c)
+    return img
+
+
+# what he is under what he has of one: linen, a seam along its edges, and here and there a stitch that has been left in
+def unpicked(regions, art=None):
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    seam = tones('74293b', 'a34e5c', n=3)
+    for n, (u, v, w, h, y0, y1) in enumerate(regions):
+        for y in range(y0, y1):
+            for x in range(w):
+                c = linen(u + x, v + y, 11 + n)
+                c = blend(c, LINEN[1], 0.10 + 0.16 * (y / max(1, h - 1)))
+                if x in (0, w - 1) and w > 2:
+                    c = blend(c, LINEN[1], 0.42)
+                    if (y + n) % 3 == 1:
+                        c = seam[1]
+                if (y == y0 and y0 > 0) or (y == y1 - 1 and y1 < h):
+                    c = blend(c, LINEN[0], 0.45) if (x + n) % 2 else seam[0]
+                img.putpixel((u + x, v + y), c)
+    if art:
+        for (x, y), c in art(seam).items():
+            img.putpixel((x, y), c)
+    return img
+
+
+def _limb(u, v, y0, y1, ends):
+    """An arm or a leg of a skin, from this row of it to that: the four long sides, and the end that goes with them."""
+    out = [(u + k * 4, v + 4, 4, 12, y0, y1) for k in range(4)]
+    if 'top' in ends:
+        out.append((u + 4, v, 4, 4, 0, 4))
+    if 'end' in ends:
+        out.append((u + 8, v, 4, 4, 0, 4))
+    return out
+
+
+UNPICKED = {
+    # the hair and the crown of the head; the face is still there
+    'head': lambda: unpicked([(8, 0, 8, 8, 0, 8), (0, 8, 8, 8, 0, 8), (16, 8, 8, 8, 0, 8), (24, 8, 8, 8, 0, 8), (8, 8, 8, 8, 0, 2)]),
+    'chest': lambda: unpicked([(20, 16, 8, 4, 0, 4), (16, 20, 4, 12, 0, 12), (20, 20, 8, 12, 0, 12), (28, 20, 4, 12, 0, 12), (32, 20, 8, 12, 0, 12)] + _limb(40, 16, 0, 4, 'top') + _limb(32, 48, 0, 4, 'top'),
+        lambda t: {(23 + (k % 2), 22 + k): t[1] for k in range(0, 9, 2)}),
+    'legs': lambda: unpicked([(28, 16, 8, 4, 0, 4)] + _limb(0, 16, 0, 8, 'top') + _limb(16, 48, 0, 8, 'top')),
+    'feet': lambda: unpicked(_limb(0, 16, 8, 12, 'end') + _limb(16, 48, 8, 12, 'end')),
+    'arm_right': lambda: unpicked(_limb(40, 16, 4, 12, 'end')),
+    'arm_left': lambda: unpicked(_limb(32, 48, 4, 12, 'end')),
+    # three crosses over the lips
+    'mouth': lambda: unpicked([], lambda t: dict([((x, 14), t[0]) for x in range(10, 14)] + [((x, y), t[1]) for x in (10, 12) for y in (13, 15)] + [((x, y), t[2]) for x in (11, 13) for y in (13, 15)])),
+    # nothing: the weave, and one long seam from the brow to the chin
+    'face': lambda: unpicked([(8, 8, 8, 8, 0, 8), (16, 0, 8, 8, 0, 8), (0, 8, 8, 8, 0, 8), (16, 8, 8, 8, 0, 8)], lambda t: {(11 + (1 if y % 3 == 1 else 0), 8 + y): t[1 if y % 2 else 0] for y in range(1, 8)}),
+}
+for _name, _f in UNPICKED.items():
+    pic('entity/waking_unpicked/' + _name)(_f)
+
+
 # ------------------------------------------------------------------ in the air
 def small(rows, pal):
     rows = rows.strip('\n').split('\n')
@@ -791,6 +1192,41 @@ dcccbbbb
 .bbbbcc.
 ..bbcc..
 ........""", LEAF)
+
+
+def wisp(rows):
+    img = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
+    for y, r in enumerate(rows.strip('\n').split('\n')):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                img.putpixel((x, y), (255, 252, 246, {'a': 70, 'b': 130, 'c': 190}[ch]))
+    return img
+
+
+@pic('particle/waking_steam_0')
+def steam0():
+    return wisp("""
+...a....
+..ab....
+..bca...
+...bca..
+...abb..
+..abca..
+..bca...
+...a....""")
+
+
+@pic('particle/waking_steam_1')
+def steam1():
+    return wisp("""
+....a...
+...bba..
+...cba..
+..abb...
+..bca...
+...bba..
+....ba..
+........""")
 
 
 if __name__ == '__main__':

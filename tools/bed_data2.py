@@ -288,7 +288,7 @@ def bed_place():
     w(f'{D}/{M}/worldgen/biome/bed_room.json', {'has_precipitation': False, 'temperature': 0.7, 'downfall': 0.0, 'effects': {'fog_color': 0x1c1a2c, 'sky_color': 0x141830, 'water_color': 0x7fc8e0, 'water_fog_color': 0x16344a},
         'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
     # what one climbs by
-    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung')])
+    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung', 'bed_doll_ladder')])
     tag('blocks', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
     tag('items', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
 
@@ -310,6 +310,7 @@ def bed_recipes():
     # what one has used up or lost can be had again, in the room and out of it
     shaped('bed_peg', ['P', 'N', 'P'], {'P': '#minecraft:planks', 'N': 'minecraft:iron_nugget'}, 'bed_peg', 4)
     shapeless('bed_blanket', [P('cotton')] * 4 + [P('thread')] * 4, 'bed_blanket')
+    shapeless('bed_blanket_scraps', [P('scrap')] * 6 + [P('thread')] * 2, 'bed_blanket')
     shaped('bed_blanket_awake', ['WWW', 'SSS'], {'W': '#minecraft:wool', 'S': 'minecraft:string'}, 'bed_blanket')
     shapeless('bed_travel_fort', [P('blanket'), P('peg'), P('peg'), P('peg'), P('peg')], 'bed_travel_fort')
     for c in EN_DYES:

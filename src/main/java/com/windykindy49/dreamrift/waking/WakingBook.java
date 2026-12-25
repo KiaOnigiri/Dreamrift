@@ -24,7 +24,7 @@ import net.minecraft.text.Text;
  */
 public final class WakingBook {
     /** The chapters of the mornings, by their number. */
-    private static final String[] MORNINGS = {"", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out"};
+    private static final String[] MORNINGS = {"", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table"};
     /** The mark of one who has felt something of what the Double does: dreams are missing, he has been seen in the upper reaches, or has picked up what was let fall there. */
     static final String HINDERED = "hindered";
     /** So many different oddities found are a deed. */
@@ -64,6 +64,13 @@ public final class WakingBook {
         if (WakingData.stage(d) >= 2 || WakingData.has(d, "marks", "met") || WakingData.has(d, "marks", HINDERED)) {
             Sonnik.learn(player, "waking_double");
         }
+        if (Waking.passed(d)) {
+            Sonnik.learn(player, "waking_guard");
+            Sonnik.learn(player, "waking_errands");
+        }
+        if (WakingData.has(d, "marks", "together")) {
+            Sonnik.learn(player, "waking_together");
+        }
         level(player, d);
     }
 
@@ -94,6 +101,12 @@ public final class WakingBook {
                 }
             }
             notes.put("waking_checks", all);
+        }
+        if (n.contains("best")) {
+            notes.put("waking_table", Text.translatable("sonnik.dreamrift.waking_table.note", n.getInt("best")));
+        }
+        if (n.getInt("beaten") > 0) {
+            notes.put("waking_guard", Text.translatable("sonnik.dreamrift.waking_guard.note", n.getInt("beaten")));
         }
         int things = 0;
         NbtList kept = n.getList("kept", NbtElement.COMPOUND_TYPE);
@@ -135,6 +148,17 @@ public final class WakingBook {
         grant(player, "day_off", stage >= 2);
         grant(player, "yesterday", stage >= 3);
         grant(player, "inside_out", stage >= 4);
+        grant(player, "nobody", stage >= 5);
+        grant(player, "eyes", stage >= 6);
+        grant(player, "table", WakingData.passed(d));
+        grant(player, "all_nine", WakingData.peek(d).getInt("best") >= Table.NINE);
+        grant(player, "guard", WakingData.peek(d).getInt("beaten") > 0);
+        boolean all = true;
+        for (Errand.Kind kind : Errand.Kind.values()) {
+            all &= WakingData.has(d, "marks", "errand_" + kind.id);
+        }
+        grant(player, "errands", all);
+        grant(player, "not_the_one", WakingData.has(d, "marks", "not_the_one"));
         grant(player, "twice", WakingData.has(d, "marks", "twice"));
         grant(player, "check", checks >= 1);
         grant(player, "all_checks", checks >= Checks.FIVE.size());

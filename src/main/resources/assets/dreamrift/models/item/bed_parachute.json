@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/bed_parachute"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:open": 1
+      },
+      "model": "dreamrift:item/bed_parachute_open"
+    }
+  ]
+}

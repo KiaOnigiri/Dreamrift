@@ -72,7 +72,7 @@ final class DevBedSeam {
     private static Runnable then;
 
     /** To the foot of the bed of the dream, looking at it: there is light under it. */
-    private static void before(ServerPlayerEntity v) {
+    static void before(ServerPlayerEntity v) {
         Dreamer d = DreamerState.of(v);
         if (d.count("nightmares_solved") == 0) {
             d.bump("nightmares_solved", 1);
@@ -88,7 +88,7 @@ final class DevBedSeam {
         Dreamrift.LOG.info("SEAM bed: open " + Bed.open(d) + ", asleep " + SleepManager.isDreaming(v));
     }
 
-    private static void crawl(ServerPlayerEntity v) {
+    static void crawl(ServerPlayerEntity v) {
         Dreamer d = DreamerState.of(v);
         if (!DreamWorld.isDreamWorld(v.getWorld()) || v.getServerWorld().getEntitiesByClass(UnderlightEntity.class, v.getBoundingBox().expand(12.0), e -> true).isEmpty()) {
             before(v);

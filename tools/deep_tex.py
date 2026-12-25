@@ -964,6 +964,9 @@ def camera_icon():
     return spots(img, BR, [(2, 4, 7), (13, 4, 5), (2, 13, 5), (13, 13, 2)])
 
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep2_tex.py'), encoding='utf-8').read())      # the fourth and the fifth layer
+
+
 if __name__ == '__main__':
     want = sys.argv[1:]
     n = 0

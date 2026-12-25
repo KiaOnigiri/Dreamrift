@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dreamrift:item/bed_grapple"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:out": 1
+      },
+      "model": "dreamrift:item/bed_grapple_out"
+    }
+  ]
+}

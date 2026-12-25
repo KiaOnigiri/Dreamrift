@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "d": "dreamrift:block/bed_wire_white",
+    "particle": "dreamrift:block/bed_wire_white"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        13
+      ],
+      "to": [
+        9,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        13
+      ],
+      "to": [
+        7,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            7,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            7,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#d",
+          "uv": [
+            0,
+            5,
+            7,
+            7
+          ]
+        }
+      }
+    }
+  ]
+}

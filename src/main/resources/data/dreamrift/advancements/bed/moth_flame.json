@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_candle"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.moth_flame.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.moth_flame.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/night_4"
+}

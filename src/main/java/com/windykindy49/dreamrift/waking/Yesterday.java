@@ -360,6 +360,11 @@ public final class Yesterday extends Scene {
             }
             return;
         }
+        boolean open = m.open(p) >= 0;
+        if (!open) {
+            // it begins its day before one's eyes, and not while they are on their way there
+            this.begunAt = m.ticks;
+        }
         ServerWorld world = p.getServerWorld();
         if (!this.passed && m.ticks % 3 == 0) {
             this.shut(m, world);
@@ -406,7 +411,7 @@ public final class Yesterday extends Scene {
             return;
         }
         if (this.at < 0) {
-            if (++this.at == 0) {
+            if (open && ++this.at == 0) {
                 this.at = this.from;
             }
             return;

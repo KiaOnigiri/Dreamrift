@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "dreamrift:block/bed_doll_paper_stripes_top",
+    "south": "dreamrift:block/bed_paint_pink",
+    "east": "dreamrift:block/bed_paint_pink",
+    "west": "dreamrift:block/bed_paint_pink",
+    "up": "dreamrift:block/bed_paint_pink",
+    "down": "dreamrift:block/bed_paint_pink",
+    "particle": "dreamrift:block/bed_doll_paper_stripes_mid"
+  }
+}

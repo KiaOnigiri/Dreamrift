@@ -146,7 +146,7 @@ public class RiftEntity extends Entity {
                     // the dark still runs out of it, and it runs the way the Eater went home
                     float yaw = this.getKind() == REMAINS ? this.getBearing() : this.random.nextFloat() * 360.0F;
                     double vx = -Math.sin(yaw * Math.PI / 180.0), vz = Math.cos(yaw * Math.PI / 180.0);
-                    world.addParticle(ModParticles.NIGHTMARE_DUST, this.getX() + (this.random.nextDouble() - 0.5) * 0.8, this.getY() + 0.4 + this.random.nextDouble() * 2.0,
+                    world.addParticle(ModParticles.NIGHT_DUST, this.getX() + (this.random.nextDouble() - 0.5) * 0.8, this.getY() + 0.4 + this.random.nextDouble() * 2.0,
                         this.getZ() + (this.random.nextDouble() - 0.5) * 0.8, vx * 0.09, 0.005, vz * 0.09);
                 }
                 return;

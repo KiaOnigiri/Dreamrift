@@ -6,8 +6,12 @@ import com.windykindy49.dreamrift.bed.draw.CrayonItem;
 import com.windykindy49.dreamrift.bed.entity.BranchEntity;
 import com.windykindy49.dreamrift.bed.entity.BrokenEntity;
 import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
+import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.entity.MothEntity;
+import com.windykindy49.dreamrift.bed.entity.HandEntity;
+import com.windykindy49.dreamrift.bed.entity.SitterEntity;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -38,6 +42,22 @@ public final class BedLearn {
                 m.put(i, "bed_mending");
             }
             m.put(BedItems.TORCH, "bed_flashlight");
+            for (Item i : new Item[]{BedItems.CUP, BedItems.COCOA, BedItems.NEEDLE, BedItems.SCRAP}) {
+                m.put(i, "bed_doll_house");
+            }
+            m.put(BedItems.BLACK_BUTTON, "bed_doll");
+            m.put(BedItems.RAPIER, "bed_rapier");
+            for (Item i : new Item[]{BedItems.FUR, BedItems.SILK, BedItems.HOOK, BedItems.SLIPPERS, BedItems.PARACHUTE}) {
+                m.put(i, "bed_wardrobe");
+            }
+            for (Item i : BedItems.WEAR) {
+                m.put(i, "bed_sitter");
+            }
+            m.put(BedItems.VIAL, "bed_vial");
+            m.put(BedItems.LAVENDER, "bed_moth");
+            m.put(BedItems.CANDLE, "bed_moth");
+            m.put(BedItems.SEED, "bed_hamster");
+            m.put(BedItems.GRAPPLE, "bed_grapple");
             m.put(BedItems.YOYO, "bed_yoyo");
             m.put(BedItems.SLINGSHOT, "bed_slingshot");
             m.put(BedItems.PISTOL, "bed_water_pistol");
@@ -99,6 +119,15 @@ public final class BedLearn {
         if (run.night() >= 3) {
             learn(player, "bed_desk");
         }
+        if (run.night() >= 4) {
+            learn(player, "bed_doll_house");
+        }
+        if (run.night() >= 5) {
+            learn(player, "bed_wardrobe");
+        }
+        if (run.night() >= 7) {
+            learn(player, "bed_below");
+        }
         DreamerState.of(player).bump("bed_visits", 1);
     }
 
@@ -133,13 +162,16 @@ public final class BedLearn {
         if (e != null) {
             learn(player, e);
         }
-        if (DreamerState.of(player).known.add("bed.mended." + net.minecraft.registry.Registries.ITEM.getId(toy.getItem()).getPath()) && DreamerState.of(player).bump("bed_mended", 1) >= com.windykindy49.dreamrift.bed.item.Mending.ALL.size()) {
+        if (!com.windykindy49.dreamrift.bed.item.Mending.toy(toy)) {
+            return;
+        }
+        if (DreamerState.of(player).known.add("bed.mended." + net.minecraft.registry.Registries.ITEM.getId(toy.getItem()).getPath()) && DreamerState.of(player).bump("bed_mended", 1) >= com.windykindy49.dreamrift.bed.item.Mending.toys()) {
             grant(player, "bed_toymaker");
         }
     }
 
     private static String entry(Foe foe) {
-        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : null;
+        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : foe instanceof DollEntity ? "bed_doll" : foe instanceof MothEntity ? "bed_moth" : foe instanceof SitterEntity ? "bed_sitter" : foe instanceof HandEntity ? "bed_hand" : null;
     }
 
     public static void met(ServerPlayerEntity player, Foe foe) {
@@ -157,6 +189,8 @@ public final class BedLearn {
             run.foes.down(foe);
             if (foe instanceof DustEntity) {
                 CaptainEntity.did(run, CaptainEntity.Order.DUST);
+            } else if (foe instanceof MothEntity) {
+                CaptainEntity.did(run, CaptainEntity.Order.MOTHS);
             }
         }
     }

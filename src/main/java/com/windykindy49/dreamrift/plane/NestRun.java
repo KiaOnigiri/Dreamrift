@@ -34,8 +34,6 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PointedDripstoneBlock;
-import net.minecraft.block.enums.Thickness;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
@@ -92,6 +90,9 @@ public final class NestRun {
     public static final int[] SWALLOWS_EVERY = {520, 440, 360};
     public static int SEAMS = 3, DIGESTS_AFTER = 200, STUN_BURST = 100, STUN_SEED = 160, SEED_AGAIN = 100;
     public static float BURST_HURTS = 60.0F;
+    /** What hangs from the long teeth can be shot down. A lamp that falls on it hurts it so much and stuns it so long; a mobile rings as it breaks, and it listens so long, wherever it is. */
+    public static float LAMP_HURTS = 20.0F;
+    public static int LAMP_STUNS = 60, MOBILE_STUNS = 60;
     public static final Identifier LOOT = Dreamrift.id("bosses/dream_eater");
     /** For the tests: the Eater does nothing of itself. */
     public static boolean still;
@@ -108,9 +109,17 @@ public final class NestRun {
     /** The columns of the way, nearest the start first: where each is and how far along. */
     private final List<int[]> columns = new ArrayList<>();
     private final Set<BlockPos> floor = new HashSet<>();
+    /** What it is woven of about the floor, by the block of each column that lies level with the floor: it can be bitten away as the floor can. And what no bite takes: the long teeth, and what hangs from them. */
+    private final Set<BlockPos> brim = new HashSet<>(), kept = new HashSet<>();
+    private final Map<BlockPos, Integer> hung = new HashMap<>();
+    private final Map<net.minecraft.entity.FallingBlockEntity, UUID> falling = new HashMap<>();
+    private final long seed;
     private final Map<UUID, Belly> bellies = new HashMap<>();
     private final List<BlockPos> bitten = new ArrayList<>();
     private int phase = WAY, fallen, front, began, biteAt = -1, nextBite, nextSip, nextSwallow, empty, level = 1;
+    private final List<Woven> before = new ArrayList<>();
+    private int swept;
+    private long took;
     private UUID swallowing;
     private int swallowAt = -1;
     private DreamEaterEntity eater;
@@ -125,6 +134,7 @@ public final class NestRun {
         this.origin = spot.middle().up(UP);
         this.out = spot.out();
         this.side = spot.out().rotateYClockwise();
+        this.seed = PlaneField.salt ^ spot.index() * 7919L ^ world.getTime();
     }
 
     public static void init() {
@@ -238,20 +248,38 @@ public final class NestRun {
         return RUNS.get(spot.index());
     }
 
-    /** Whether a block lies in what this nest is built of, the small dreams inside the Eater among it. */
+    /** How far it all reaches: behind the start and beyond the round floor, to the sides, under it and over it. What the Eater has inside it is at the top. */
+    private static final int BACK = 10, AHEAD = FLOOR + FLOOR_R + 34, ASIDE = 28, BELOW = NestBowl.DEEP + 14, ABOVE = 46;
+
+    private BlockPos low() {
+        return this.at(-BACK, -ASIDE, -BELOW);
+    }
+
+    private BlockPos high() {
+        return this.at(AHEAD, ASIDE, ABOVE);
+    }
+
+    /** Whether a block lies in what this nest is built of, the small dreams inside the Eater among it. Once the Eater is beaten nobody minds what is taken from it. */
     public boolean holds(BlockPos pos) {
-        return new Box(this.at(-6, -FLOOR_R - 4, -8), this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46)).expand(1.0).contains(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        return this.phase != OVER && new Box(this.low(), this.high()).expand(1.0).contains(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
     public static boolean inside(ServerPlayerEntity player) {
         return of(player.getUuid()) != null;
     }
 
+    /** Whether something that reaches so far to the sides, up and down from a spot of the plane would be in the air this nest is hung in. */
+    public static boolean air(Nest.Spot spot, double x, double y, double z, double reach, double up, double down) {
+        double dx = x - (spot.middle().getX() + 0.5), dz = z - (spot.middle().getZ() + 0.5), over = y - (spot.middle().getY() + UP);
+        double along = dx * spot.out().getOffsetX() + dz * spot.out().getOffsetZ(), aside = Math.abs(dx * spot.out().getOffsetZ() + dz * spot.out().getOffsetX());
+        return over + up > -BELOW - 2 && over - down < ABOVE + 2 && along + reach > -BACK - 2 && along - reach < AHEAD + 2 && aside - reach < ASIDE + 2;
+    }
+
     /** Whether a point lies in the nest that hangs over this threshold, wherever its way leads: known to both sides. */
     public static boolean about(Nest.Spot spot, double x, double y, double z) {
         double dx = x - (spot.middle().getX() + 0.5), dz = z - (spot.middle().getZ() + 0.5), up = y - (spot.middle().getY() + UP);
         double along = dx * spot.out().getOffsetX() + dz * spot.out().getOffsetZ(), aside = Math.abs(dx * spot.out().getOffsetZ() + dz * spot.out().getOffsetX());
-        return up > -16.0 && up < 40.0 && along > -16.0 && along < FLOOR + FLOOR_R + 16 && aside < 26.0;
+        return up > -30.0 && up < 48.0 && along > -16.0 && along < AHEAD && aside < ASIDE;
     }
 
     // ------------------------------------------------------------------------------------------------ building
@@ -269,11 +297,46 @@ public final class NestRun {
         this.columns.add(new int[]{along, across, deep});
     }
 
-    private void tooth(BlockPos foot, int height) {
-        for (int y = 0; y < height; y++) {
-            this.put(foot.up(y), Blocks.BONE_BLOCK.getDefaultState());
-        }
-        this.put(foot.up(height), Blocks.POINTED_DRIPSTONE.getDefaultState().with(PointedDripstoneBlock.VERTICAL_DIRECTION, Direction.UP).with(PointedDripstoneBlock.THICKNESS, Thickness.TIP));
+    /** The words the nest is told in, as blocks. */
+    private static final Map<String, BlockState> WORDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static BlockState word(String state) {
+        return WORDS.computeIfAbsent(state, text -> {
+            try {
+                return net.minecraft.command.argument.BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), text, false).blockState();
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                throw new IllegalArgumentException("the nest: " + text, e);
+            }
+        });
+    }
+
+    /** The turn that makes a way that runs east run the way this one does. */
+    static net.minecraft.util.BlockRotation turn(Direction out) {
+        return switch (out) {
+            case SOUTH -> net.minecraft.util.BlockRotation.CLOCKWISE_90;
+            case WEST -> net.minecraft.util.BlockRotation.CLOCKWISE_180;
+            case NORTH -> net.minecraft.util.BlockRotation.COUNTERCLOCKWISE_90;
+            default -> net.minecraft.util.BlockRotation.NONE;
+        };
+    }
+
+    private BlockState turned(String state) {
+        return word(state).rotate(turn(this.out));
+    }
+
+    /** What is told about a spot of the way: set down there, and falling with it if it is told to. */
+    private NestWay.Put about(int along, int across, int up) {
+        return new NestWay.Put() {
+            @Override
+            public void put(int a, int c, int u, String state) {
+                NestRun.this.put(NestRun.this.at(along + a, across + c, up + u), NestRun.this.turned(state));
+            }
+
+            @Override
+            public void column(int a, int c, String ground, String under, int deep) {
+                NestRun.this.column(along + a, across + c, NestRun.this.turned(ground), NestRun.this.turned(under), deep);
+            }
+        };
     }
 
     /**
@@ -289,38 +352,32 @@ public final class NestRun {
         this.world.getChunkManager().addTicket(com.windykindy49.dreamrift.entity.SleepingBodyEntity.TICKET, end, 3, end);
     }
 
+    /** A block without the water that is in it; none if it is water, or grows in it. (A dream that has been bitten open would run out.) */
+    private static BlockState dry(BlockState state) {
+        BlockState out = state.contains(net.minecraft.state.property.Properties.WATERLOGGED) ? state.with(net.minecraft.state.property.Properties.WATERLOGGED, false) : state;
+        return out.getFluidState().isEmpty() ? out : null;
+    }
+
     private void build() {
-        java.util.Random random = new java.util.Random(PlaneField.salt ^ this.spot.index() * 7919L ^ this.world.getTime());
+        java.util.Random random = new java.util.Random(this.seed);
         this.hold();
         // a server that fell over in the middle of a fight left its nest standing: nothing of that is left in the way of this one
-        BlockPos low = this.at(-6, -FLOOR_R - 4, -8), high = this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46);
-        for (BlockPos p : BlockPos.iterate(low, high)) {
-            if (!this.world.getBlockState(p).isAir()) {
-                this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-            }
-        }
-        for (net.minecraft.entity.Entity e : this.world.getOtherEntities(null, new Box(low, high), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
-            e.discard();
-        }
+        this.sweep();
         BlockState gnawed = ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), stone = ModBlocks.DREAMSTONE.getDefaultState();
-        // where one comes in
-        for (int a = -2; a <= 2; a++) {
-            for (int c = -2; c <= 2; c++) {
-                this.column(a, c, gnawed, stone, 2);
-            }
-        }
+        // where one comes in: over the lip of the maw
+        NestWay.start(this.seed, this.about(0, 0, 0));
         // the rooms: each a piece of some creature's dream, with bites out of it; the way through the middle of each is whole
         int from = 3;
+        int[] kinds = java.util.stream.IntStream.range(0, NestWay.KINDS).toArray();
+        for (int n = kinds.length - 1; n > 0; n--) {
+            int o = random.nextInt(n + 1), was = kinds[n];
+            kinds[n] = kinds[o];
+            kinds[o] = was;
+        }
         for (int k = 0; k < ROOMS; k++) {
             int mid = FIRST_ROOM + k * ROOM_STEP;
-            for (int a = from; a < mid - ROOM_R; a++) {
-                // one step is missing from every way but the first: it is jumped
-                if (k > 0 && a == mid - ROOM_R - 4) {
-                    continue;
-                }
-                this.column(a, 0, gnawed, stone, 1);
-                this.column(a, -1, gnawed, stone, 1);
-            }
+            // between one dream and the next a piece of somebody's way; one step is missing from every one but the first: it is jumped
+            NestWay.path(this.seed, kinds[k], from, mid - ROOM_R, k > 0 ? mid - ROOM_R - 4 : Integer.MIN_VALUE, this.about(0, 0, 0));
             MobDreams.Template t = MobDreams.any(random);
             List<int[]> bites = new ArrayList<>();
             for (int n = 0; n < 3; n++) {
@@ -334,18 +391,20 @@ public final class NestRun {
                         continue;
                     }
                     boolean way = c >= -1 && c <= 0;
-                    boolean bit = false;
+                    double least = 9.0;
                     for (int[] b : bites) {
-                        bit |= (a - b[0]) * (a - b[0]) + (c - b[1]) * (c - b[1]) <= b[2] * b[2];
+                        least = Math.min(least, Math.hypot(a - b[0], c - b[1]) - b[2]);
                     }
-                    if (bit && !way) {
+                    if (least <= 0.0 && !way) {
                         continue;
                     }
-                    this.column(mid + a, c, t.ground(), far > ROOM_R - 1.4 ? ModBlocks.CLOUD_WOOL.getDefaultState() : t.soil(), 2 + (int)Math.round((ROOM_R - far) * 0.4));
+                    // (where it has been bitten the marks of teeth are still in it)
+                    boolean marks = least < 1.0 && !way;
+                    this.column(mid + a, c, marks || dry(t.ground()) == null ? gnawed : dry(t.ground()), marks ? gnawed : far > ROOM_R - 1.4 ? ModBlocks.CLOUD_WOOL.getDefaultState() : t.soil(), 2 + (int)Math.round((ROOM_R - far) * 0.55 + random.nextDouble() * 0.9));
                     if (!way && Math.abs(c) >= 2 && far < ROOM_R - 0.6) {
                         for (MobDreams.Scatter sc : t.scatter()) {
-                            if (random.nextFloat() < sc.chance() * 1.5F) {
-                                this.put(this.at(mid + a, c, 1), sc.block());
+                            if (random.nextFloat() < sc.chance() * 1.5F && dry(sc.block()) != null) {
+                                this.put(this.at(mid + a, c, 1), dry(sc.block()));
                                 break;
                             }
                         }
@@ -384,49 +443,21 @@ public final class NestRun {
             }
             from = mid + ROOM_R + 1;
         }
-        for (int a = from; a < HALL - HALL_R; a++) {
-            this.column(a, 0, gnawed, stone, 1);
-            this.column(a, -1, gnawed, stone, 1);
-        }
+        NestWay.path(this.seed, kinds[ROOMS], from, HALL - HALL_R, Integer.MIN_VALUE, this.about(0, 0, 0));
         java.util.Collections.sort(this.columns, Comparator.comparingInt(c -> c[0]));
         // the hall: nothing falls here, and here one leaves what the Eater would feed on
-        for (int a = -HALL_R; a <= HALL_R; a++) {
-            for (int c = -HALL_R; c <= HALL_R; c++) {
-                if (a * a + c * c <= HALL_R * HALL_R + 2) {
-                    this.put(this.at(HALL + a, c, 0), gnawed);
-                    this.put(this.at(HALL + a, c, -1), stone);
-                }
-            }
-        }
-        this.put(this.at(HALL, 3, 1), Blocks.BARREL.getDefaultState().with(net.minecraft.block.BarrelBlock.FACING, Direction.UP));
-        this.tooth(this.at(HALL + HALL_R - 1, 3, 1), 4);
-        this.tooth(this.at(HALL + HALL_R - 1, -3, 1), 4);
+        NestWay.hall(this.seed, this.about(HALL, 0, 0));
+        // the nest itself, and the tongue that leads onto its floor
+        this.nest();
         for (int a = HALL + HALL_R + 1; a < FLOOR - FLOOR_R; a++) {
-            for (int c = -1; c <= 1; c++) {
-                this.put(this.at(a, c, 0), gnawed);
-            }
+            NestWay.tongue(this.seed, a, this.about(0, 0, 0));
         }
-        // the round floor
-        for (int a = -FLOOR_R; a <= FLOOR_R; a++) {
-            for (int c = -FLOOR_R; c <= FLOOR_R; c++) {
-                if (a * a + c * c <= FLOOR_R * FLOOR_R + 3) {
-                    BlockPos top = this.at(FLOOR + a, c, 0);
-                    this.put(top, gnawed);
-                    this.put(top.down(), stone);
-                    this.floor.add(top);
-                }
-            }
-        }
-        for (int n = 0; n < 18; n++) {
-            double ang = n * Math.PI * 2.0 / 18.0;
-            int a = (int)Math.round(Math.cos(ang) * (FLOOR_R - 0.6)), c = (int)Math.round(Math.sin(ang) * (FLOOR_R - 0.6));
-            if (a < -FLOOR_R + 3 && Math.abs(c) <= 2) {
-                continue;
-            }
-            BlockPos foot = this.at(FLOOR + a, c, 1);
-            if (this.floor.contains(foot.down())) {
-                this.tooth(foot, 2 + random.nextInt(3));
-            }
+        // what has fallen out of its mouth hangs about on both sides of the way, and beyond the nest
+        int first = random.nextInt(NestWay.LOST);
+        for (int n = 0; n < 12; n++) {
+            int side = (n & 1) == 0 ? 1 : -1, a = n < 8 ? 6 + n * 12 + random.nextInt(5) : FLOOR + FLOOR_R + 10 + (n - 8) / 2 * 6 + random.nextInt(3);
+            int c = n < 8 ? 14 + random.nextInt(7) : 6 + (n - 8) * 4 + random.nextInt(4), u = n < 8 ? random.nextInt(15) - 7 : random.nextInt(9) - 3;
+            NestWay.lost(this.seed, first + n, this.about(a, c * side, u));
         }
         // the way back out, for one who thinks better of it
         this.wayOut = this.rift(this.at(HALL, -3, 1));
@@ -438,6 +469,107 @@ public final class NestRun {
         this.eater.setHeadYaw(this.out.getOpposite().asRotation());
         this.eater.bind(this);
         this.world.spawnEntity(this.eater);
+    }
+
+    /** The round floor and all that is woven about it. */
+    private void nest() {
+        NestBowl.Laid laid = NestBowl.build(this.seed, (a, c, u, state) -> {
+            BlockPos at = this.at(FLOOR + a, c, u);
+            boolean floor = a * a + c * c <= FLOOR_R * FLOOR_R + 3;
+            if (floor && u >= -1 && u <= 0) {
+                this.put(at, this.turned(state));
+            } else {
+                // (nobody is near it for a while yet: it is woven over the next few ticks, so that no server stands still for it)
+                this.unwoven.add(new Woven(at.toImmutable(), this.turned(state)));
+            }
+            if (floor) {
+                if (u == 0) {
+                    this.floor.add(at.toImmutable());
+                }
+            } else if (u >= -2) {
+                this.brim.add(this.at(FLOOR + a, c, 0).toImmutable());
+            }
+        });
+        for (long k : laid.kept()) {
+            this.kept.add(this.at(FLOOR + NestBowl.along(k), NestBowl.across(k), NestBowl.up(k)).toImmutable());
+        }
+        laid.hung().forEach((k, links) -> this.hung.put(this.at(FLOOR + NestBowl.along(k), NestBowl.across(k), NestBowl.up(k)).toImmutable(), links));
+    }
+
+    private record Woven(BlockPos at, BlockState state) {
+    }
+
+    /** What of the nest is told already and not there yet; and how much of it is laid in a tick. */
+    private final java.util.ArrayDeque<Woven> unwoven = new java.util.ArrayDeque<>();
+    private static final int WEAVES = 2500;
+
+    private void weave(int most) {
+        for (int n = 0; n < most && !this.unwoven.isEmpty(); n++) {
+            Woven w = this.unwoven.poll();
+            this.put(w.at, w.state);
+        }
+    }
+
+    /** All of it is there at once: for those who cannot wait. */
+    public void finish() {
+        this.weave(Integer.MAX_VALUE);
+    }
+
+    /**
+     * Whatever is in the air the nest is to hang in is gone, and whoever is in it but the players. What was there comes back when the nest goes, unless it was a nest itself, that a server left
+     * standing when it fell over.
+     */
+    private void sweep() {
+        com.windykindy49.dreamrift.core.DreamerState all = com.windykindy49.dreamrift.core.DreamerState.of(this.world.getServer());
+        int bit = 1 << this.spot.index();
+        boolean ruin = (all.nests & bit) != 0;
+        all.nests |= bit;
+        all.markDirty();
+        BlockPos a = this.low(), b = this.high();
+        int x0 = Math.min(a.getX(), b.getX()), x1 = Math.max(a.getX(), b.getX()), z0 = Math.min(a.getZ(), b.getZ()), z1 = Math.max(a.getZ(), b.getZ()), y0 = a.getY(), y1 = b.getY();
+        BlockPos.Mutable p = new BlockPos.Mutable();
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                net.minecraft.world.chunk.WorldChunk chunk = this.world.getChunk(cx, cz);
+                for (int cy = y0 >> 4; cy <= y1 >> 4; cy++) {
+                    int section = this.world.sectionCoordToIndex(cy);
+                    // (it hangs in the air, and nearly all of this is empty: only what is not is looked through)
+                    if (section < 0 || section >= chunk.getSectionArray().length || chunk.getSection(section).isEmpty()) {
+                        continue;
+                    }
+                    for (int x = Math.max(x0, cx << 4); x <= Math.min(x1, (cx << 4) + 15); x++) {
+                        for (int z = Math.max(z0, cz << 4); z <= Math.min(z1, (cz << 4) + 15); z++) {
+                            for (int y = Math.max(y0, cy << 4); y <= Math.min(y1, (cy << 4) + 15); y++) {
+                                BlockState was = chunk.getBlockState(p.set(x, y, z));
+                                if (!was.isAir()) {
+                                    if (!ruin) {
+                                        this.before.add(new Woven(p.toImmutable(), was));
+                                    }
+                                    this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                                    this.swept++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (net.minecraft.entity.Entity e : this.world.getOtherEntities(null, new Box(a, b), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
+            e.discard();
+        }
+    }
+
+    /** For checks: how many blocks were in the way of it when it was built, how many it is built of, and how long that took, in milliseconds. */
+    public int swept() {
+        return this.swept;
+    }
+
+    public int size() {
+        return this.placed.size() + this.unwoven.size();
+    }
+
+    public long took() {
+        return this.took;
     }
 
     private RiftEntity rift(BlockPos at) {
@@ -461,7 +593,9 @@ public final class NestRun {
         if (run == null) {
             run = new NestRun(spot, world);
             RUNS.put(spot.index(), run);
+            long from = System.nanoTime();
             run.build();
+            run.took = (System.nanoTime() - from) / 1000000L;
         }
         Vec3d to = run.start();
         // one who comes after others comes out beside the foremost of them: the way behind is gone
@@ -472,7 +606,7 @@ public final class NestRun {
             }
         }
         run.party.add(player.getUuid());
-        world.spawnParticles(ModParticles.NIGHTMARE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.04);
+        world.spawnParticles(ModParticles.NIGHT_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.04);
         player.teleport(world, to.x, to.y, to.z, spot.out().asRotation(), 0.0F);
         player.fallDistance = 0.0F;
         world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 0.6F);
@@ -541,18 +675,19 @@ public final class NestRun {
 
     // ------------------------------------------------------------------------------------------------ every tick
 
-    private void crumble(BlockPos top, int deep) {
-        BlockState was = this.world.getBlockState(top);
-        if (!was.isAir()) {
-            // (of many blocks that go at once every second is seen to go, and one in eight is heard)
-            int k = Math.floorMod(top.getX() * 3 + top.getZ() * 5, 8);
-            if (k == 0) {
-                this.world.syncWorldEvent(2001, top, Block.getRawIdFromState(was));
-            } else if ((k & 1) == 0) {
-                this.world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, was), top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5, 24, 0.28, 0.28, 0.28, 0.05);
+    /** A column of the nest, floor or brim, goes with everything on it and under it, but not the long teeth. */
+    private void gnaw(BlockPos top) {
+        this.crumbs(top, this.world.getBlockState(top));
+        for (int y = 13; y > -BELOW; y--) {
+            BlockPos p = top.up(y);
+            if (!this.world.getBlockState(p).isAir() && !this.kept.contains(p)) {
+                this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
-            this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
         }
+    }
+
+    private void crumble(BlockPos top, int deep) {
+        this.crumbs(top, this.world.getBlockState(top));
         for (int y = 6; y > -deep; y--) {
             BlockPos p = top.up(y);
             if (!this.world.getBlockState(p).isAir()) {
@@ -561,13 +696,43 @@ public final class NestRun {
         }
     }
 
+    private void crumbs(BlockPos top, BlockState was) {
+        if (!was.isAir()) {
+            // (of many blocks that go at once every second is seen to go, and one in eight is heard)
+            int k = Math.floorMod(top.getX() * 3 + top.getZ() * 5, 8);
+            if (k == 0) {
+                this.world.syncWorldEvent(2001, top, Block.getRawIdFromState(was));
+            } else if ((k & 1) == 0) {
+                this.world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, was), top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5, 24, 0.28, 0.28, 0.28, 0.05);
+            }
+            this.world.spawnParticles(ModParticles.NIGHT_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
+        }
+    }
+
+    /** Whoever has come down inside the basket does not stay there: it gives way under them. */
+    private void givesWay(ServerPlayerEntity p) {
+        int under = MathHelper.floor(p.getY() - 0.2) - this.origin.getY();
+        if (under > -2 || under <= -BELOW || !p.isOnGround() || this.along(p.getX(), p.getZ()) < HALL + HALL_R) {
+            return;
+        }
+        for (BlockPos b : BlockPos.iterate(p.getBlockPos().add(-1, 0, -1), p.getBlockPos().add(1, 0, 1))) {
+            this.gnaw(new BlockPos(b.getX(), this.origin.getY(), b.getZ()));
+            this.floor.remove(new BlockPos(b.getX(), this.origin.getY(), b.getZ()));
+        }
+        this.world.playSound(null, p.getBlockPos(), ModSounds.NEST_CRUMBLES, SoundCategory.BLOCKS, 1.0F, 1.0F);
+    }
+
     private void tick(MinecraftServer server) {
+        this.weave(WEAVES);
         if (server.getTicks() % 20 == 0) {
             this.hold();
         }
         List<ServerPlayerEntity> here = this.here();
         // one who has dropped out of the nest is out of sleep, as off any edge; the mantle brings its wearer back to the threshold instead
         for (ServerPlayerEntity p : here) {
+            if (this.phase != WAY) {
+                this.givesWay(p);
+            }
             if (p.getY() < this.origin.getY() - 14 && !this.bellies.containsKey(p.getUuid())) {
                 if (EaterItems.caught(p, this.spot.back())) {
                     this.party.remove(p.getUuid());
@@ -616,14 +781,15 @@ public final class NestRun {
         if (now == SHUTS_AFTER) {
             // the way back is gone, and with it the pale rift in the hall
             for (int a = HALL + HALL_R + 1; a < FLOOR - FLOOR_R; a++) {
-                for (int c = -1; c <= 1; c++) {
-                    this.crumble(this.at(a, c, 0), 1);
+                for (int c = -2; c <= 2; c++) {
+                    this.crumble(this.at(a, c, 0), 2);
                 }
             }
             this.world.playSound(null, this.at(FLOOR - FLOOR_R, 0, 0), ModSounds.NEST_CRUMBLES, SoundCategory.BLOCKS, 1.2F, 0.7F);
         }
         List<ServerPlayerEntity> prey = this.prey();
         com.windykindy49.dreamrift.waking.Hindrance.fight(this, prey);
+        this.lamps(server);
         // those inside it
         for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Belly> e = it.next();
@@ -641,8 +807,9 @@ public final class NestRun {
         if (this.biteAt >= 0 && now >= this.biteAt) {
             this.biteAt = -1;
             for (BlockPos top : this.bitten) {
-                this.crumble(top, 2);
+                this.gnaw(top);
                 this.floor.remove(top);
+                this.brim.remove(top);
             }
             if (!this.bitten.isEmpty()) {
                 this.world.playSound(null, this.bitten.get(0), ModSounds.EATER_BITES, SoundCategory.HOSTILE, 1.6F, 1.0F);
@@ -651,7 +818,10 @@ public final class NestRun {
             this.eater.jaw(0.0F);
         } else if (this.biteAt >= 0 && server.getTicks() % 4 == 0) {
             for (BlockPos top : this.bitten) {
-                this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 1.05, top.getZ() + 0.5, 1, 0.3, 0.02, 0.3, 0.0);
+                BlockPos.Mutable up = top.mutableCopy();
+                while (!this.world.getBlockState(up.setY(up.getY() + 1)).isAir() && up.getY() < top.getY() + 12) {
+                }
+                this.world.spawnParticles(ModParticles.NIGHT_DUST, up.getX() + 0.5, up.getY() + 0.05, up.getZ() + 0.5, 1, 0.3, 0.02, 0.3, 0.0);
             }
         } else if (!idle && this.biteAt < 0 && now >= this.nextBite && !prey.isEmpty() && this.swallowAt < 0) {
             ServerPlayerEntity at = prey.get(this.world.random.nextInt(prey.size()));
@@ -703,16 +873,84 @@ public final class NestRun {
         }
     }
 
+    /** For checks: what hangs from the teeth still. */
+    public Set<BlockPos> hung() {
+        return this.hung.keySet();
+    }
+
+    /** Whether something shot goes through what hangs on a chain; and what comes of it. */
+    private void lamps(MinecraftServer server) {
+        for (Iterator<Map.Entry<net.minecraft.entity.FallingBlockEntity, UUID>> it = this.falling.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<net.minecraft.entity.FallingBlockEntity, UUID> e = it.next();
+            net.minecraft.entity.FallingBlockEntity lamp = e.getKey();
+            boolean on = this.eater.isAlive() && lamp.getBoundingBox().expand(0.6, 0.3, 0.6).intersects(this.eater.getBoundingBox());
+            if (on || lamp.isRemoved() || lamp.getY() < this.origin.getY() - 20) {
+                Vec3d at = lamp.getPos();
+                this.world.playSound(null, at.x, at.y, at.z, net.minecraft.sound.SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.BLOCKS, 1.6F, 0.7F);
+                this.world.spawnParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 24, 0.5, 0.3, 0.5, 0.05);
+                this.world.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y + 0.4, at.z, 40, 0.7, 0.4, 0.7, 0.05);
+                lamp.discard();
+                it.remove();
+                ServerPlayerEntity by = server.getPlayerManager().getPlayer(e.getValue());
+                if (on && by != null) {
+                    this.eater.torn(LAMP_HURTS, by);
+                    this.eater.stun(LAMP_STUNS);
+                }
+            }
+        }
+        if (this.hung.isEmpty()) {
+            return;
+        }
+        for (net.minecraft.entity.projectile.ProjectileEntity shot : this.world.getEntitiesByClass(net.minecraft.entity.projectile.ProjectileEntity.class,
+            new Box(this.at(FLOOR, 0, 0)).expand(FLOOR_R, 0.0, FLOOR_R).stretch(0.0, 24.0, 0.0), s -> s.getOwner() instanceof ServerPlayerEntity by && this.party.contains(by.getUuid()))) {
+            Vec3d from = new Vec3d(shot.prevX, shot.prevY, shot.prevZ), to = shot.getPos().add(shot.getVelocity().multiply(0.25));
+            for (Map.Entry<BlockPos, Integer> e : this.hung.entrySet()) {
+                BlockPos p = e.getKey();
+                // how near its way in this tick comes to the chain, as one sees both from above
+                double x = p.getX() + 0.5, z = p.getZ() + 0.5, dx = to.x - from.x, dz = to.z - from.z, d = dx * dx + dz * dz;
+                double k = d < 1.0E-6 ? 0.0 : MathHelper.clamp(((x - from.x) * dx + (z - from.z) * dz) / d, 0.0, 1.0), y = MathHelper.lerp(k, from.y, to.y);
+                if (Math.hypot(from.x + dx * k - x, from.z + dz * k - z) < 0.5 && y > p.getY() - 0.3 && y < p.getY() + e.getValue() + 1.0) {
+                    this.cut(p, e.getValue(), (ServerPlayerEntity)shot.getOwner());
+                    this.hung.remove(p);
+                    return;
+                }
+            }
+        }
+    }
+
+    /** The chain is cut: a lamp falls, a mobile rings once more and breaks. */
+    private void cut(BlockPos at, int links, ServerPlayerEntity by) {
+        BlockState lamp = this.world.getBlockState(at);
+        for (int n = 1; n <= links; n++) {
+            this.world.setBlockState(at.up(n), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.world.playSound(null, at, net.minecraft.sound.SoundEvents.BLOCK_CHAIN_BREAK, SoundCategory.BLOCKS, 1.4F, 0.8F);
+        if (lamp.isOf(ModBlocks.DREAM_MOBILE)) {
+            this.world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            this.world.playSound(null, at, ModSounds.MOBILE_RING, SoundCategory.BLOCKS, 3.0F, 0.9F);
+            this.world.syncWorldEvent(2001, at, Block.getRawIdFromState(lamp));
+            this.eater.stun(MOBILE_STUNS);
+            this.fighters.add(by.getUuid());
+        } else if (!lamp.isAir()) {
+            net.minecraft.entity.FallingBlockEntity fall = net.minecraft.entity.FallingBlockEntity.spawnFromBlock(this.world, at, lamp);
+            fall.dropItem = false;
+            fall.setDestroyedOnLanding();
+            this.falling.put(fall, by.getUuid());
+        }
+    }
+
     /** The Eater marks a piece of the floor about a spot; in a moment it is gone. */
     public void bite(double x, double z) {
         int now = this.world.getServer().getTicks() - this.began;
         this.nextBite = now + BITES_EVERY[this.level - 1];
         this.bitten.clear();
         BlockPos mid = this.at(FLOOR, 0, 0);
-        for (BlockPos top : this.floor) {
-            double dx = top.getX() + 0.5 - x, dz = top.getZ() + 0.5 - z;
-            if (dx * dx + dz * dz <= BITE_R * BITE_R && top.getSquaredDistance(mid) > CORE * CORE) {
-                this.bitten.add(top);
+        for (Set<BlockPos> of : List.of(this.floor, this.brim)) {
+            for (BlockPos top : of) {
+                double dx = top.getX() + 0.5 - x, dz = top.getZ() + 0.5 - z;
+                if (dx * dx + dz * dz <= BITE_R * BITE_R && top.getSquaredDistance(mid) > CORE * CORE) {
+                    this.bitten.add(top);
+                }
             }
         }
         if (this.bitten.isEmpty()) {
@@ -828,6 +1066,20 @@ public final class NestRun {
                 }
             }
         }
+        // some of a dream it has swallowed before; no seam is behind any of it
+        NestWay.inside(this.world.random.nextInt(NestWay.INSIDES), new NestWay.Put() {
+            @Override
+            public void put(int x, int z, int y, String state) {
+                BlockPos p = corner.add(x, y, z);
+                NestRun.this.world.setBlockState(p, word(state), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                blocks.add(p);
+                walls.removeIf(w -> w.getManhattanDistance(p) <= 1);
+            }
+
+            @Override
+            public void column(int x, int z, String ground, String under, int deep) {
+            }
+        });
         int[] seams = {SEAMS};
         for (int k = 0; k < SEAMS && !walls.isEmpty(); k++) {
             BlockPos seam = walls.remove(this.world.random.nextInt(walls.size()));
@@ -962,15 +1214,17 @@ public final class NestRun {
         for (int a = -CORE - 2; a <= CORE + 2; a++) {
             for (int c = -CORE - 2; c <= CORE + 2; c++) {
                 if (a * a + c * c <= (CORE + 2) * (CORE + 2)) {
-                    this.world.setBlockState(mid.offset(this.out, a).offset(this.side, c), ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    this.mend(a, c);
                 }
             }
         }
         // and the way back to the hall, where what was left in the barrel is waiting
-        for (int a = HALL + HALL_R + 1; a <= FLOOR; a++) {
+        for (int a = HALL + HALL_R + 1; a < FLOOR - FLOOR_R; a++) {
+            NestWay.tongue(this.seed, a, this.about(0, 0, 0));
+        }
+        for (int a = -FLOOR_R; a <= 0; a++) {
             for (int c = -1; c <= 1; c++) {
-                this.world.setBlockState(this.at(a, c, 0), ModBlocks.GNAWED_DREAMSTONE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-                this.placed.add(this.at(a, c, 0));
+                this.mend(a, c);
             }
         }
         for (UUID id : this.fighters) {
@@ -1002,6 +1256,13 @@ public final class NestRun {
         this.world.playSound(null, mid, ModSounds.EATER_DIES, SoundCategory.HOSTILE, 3.0F, 1.0F);
     }
 
+    /** A spot of the round floor is there again. */
+    private void mend(int a, int c) {
+        this.put(this.at(FLOOR + a, c, 0), this.turned(NestBowl.floor(this.seed, a, c)));
+        this.put(this.at(FLOOR + a, c, -1), ModBlocks.NEST_WATTLE.getDefaultState());
+        this.floor.add(this.at(FLOOR + a, c, 0).toImmutable());
+    }
+
     /** The nest is as it was before anyone came: what was built for this run is gone. */
     public void close() {
         RUNS.remove(this.spot.index());
@@ -1015,16 +1276,27 @@ public final class NestRun {
             this.clear(belly);
         }
         this.bellies.clear();
+        this.unwoven.clear();
+        this.hung.clear();
+        this.falling.keySet().forEach(net.minecraft.entity.Entity::discard);
+        this.falling.clear();
         for (BlockPos p : this.placed) {
             if (!this.world.getBlockState(p).isAir()) {
                 this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
         }
-        BlockPos a = this.at(-6, -FLOOR_R - 4, -8), b = this.at(FLOOR + FLOOR_R + 6, FLOOR_R + 4, 46);
+        BlockPos a = this.low(), b = this.high();
         for (net.minecraft.entity.Entity e : this.world.getOtherEntities(null, new Box(a, b), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity))) {
             e.discard();
         }
         this.placed.clear();
+        for (Woven w : this.before) {
+            this.world.setBlockState(w.at, w.state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.before.clear();
+        com.windykindy49.dreamrift.core.DreamerState all = com.windykindy49.dreamrift.core.DreamerState.of(this.world.getServer());
+        all.nests &= ~(1 << this.spot.index());
+        all.markDirty();
         this.party.clear();
     }
 

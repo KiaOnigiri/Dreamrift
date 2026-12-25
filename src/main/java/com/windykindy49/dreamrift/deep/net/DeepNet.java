@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
@@ -25,11 +26,11 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepNet {
     // to the diver
     public static final Identifier VEIL = Dreamrift.id("deep_veil"), STATE = Dreamrift.id("deep_state"), TURN = Dreamrift.id("deep_turn"), FERRY = Dreamrift.id("deep_ferry"), EXPOSE = Dreamrift.id("deep_expose"),
-        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open");
+        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish"), THINGS = Dreamrift.id("deep_things"), STIR = Dreamrift.id("deep_stir");
     // from the diver
-    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), PAGE = Dreamrift.id("deep_page");
+    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page"), WINGS = Dreamrift.id("deep_wings");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
-    public static final int USE = 0, FROM = 1;
+    public static final int USE = 0, FROM = 1, FIRE = 100, LISTEN = 101;
     /** No more pictures than this are sent to one player in a second. */
     private static final int PICTURES = 12;
     private static final Map<UUID, int[]> SENT = new HashMap<>();
@@ -60,12 +61,27 @@ public final class DeepNet {
                 }
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(WINGS, (server, player, handler, buf, sender) -> server.execute(() -> com.windykindy49.dreamrift.deep.wakeful.Ways.beats(player)));
+        ServerPlayNetworking.registerGlobalReceiver(ASK_FISH, (server, player, handler, buf, sender) -> {
+            int id = buf.readVarInt(), index = buf.readVarInt();
+            server.execute(() -> {
+                if (player.isAlive()) {
+                    com.windykindy49.dreamrift.deep.entity.GoldfishEntity.deal(player, id, index);
+                }
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(BELL, (server, player, handler, buf, sender) -> {
             int what = buf.readVarInt();
             server.execute(() -> {
                 if (player.getVehicle() instanceof BellEntity bell) {
                     if (what == USE) {
                         bell.use(player);
+                    } else if (what == FIRE) {
+                        bell.fire(player);
+                    } else if (what == LISTEN) {
+                        if (bell.has(com.windykindy49.dreamrift.deep.Diver.SONAR)) {
+                            bell.listen(!bell.listens());
+                        }
                     } else {
                         bell.from(player, what - FROM);
                     }
@@ -87,6 +103,8 @@ public final class DeepNet {
             Diver diver = Diver.peek(handler.player);
             if (diver != null) {
                 state(handler.player, diver);
+                com.windykindy49.dreamrift.deep.wakeful.Things all = com.windykindy49.dreamrift.deep.wakeful.Things.of(handler.player);
+                things(handler.player, all, null, java.util.List.of(), false);
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SENT.remove(handler.player.getUuid()));
@@ -137,6 +155,70 @@ public final class DeepNet {
         buf.writeVarInt(what);
         buf.writeBoolean(hand == net.minecraft.util.Hand.MAIN_HAND);
         send(player, OPEN, buf);
+    }
+
+    /** The book of the office lies open. */
+    public static void ledger(ServerPlayerEntity player, com.windykindy49.dreamrift.deep.Anchorage.Kept kept) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeString(kept.owner());
+        buf.writeBoolean(kept.moored());
+        send(player, LEDGER, buf);
+    }
+
+    /**
+     * What a dreamer's own game knows of their woken things: what lies on their table; of that, how much it has lived through, how much the next memory asks for and which there are to choose among, each
+     * with how much there is of what it comes of; and in short of all those that are awake.
+     */
+    public static void things(ServerPlayerEntity player, com.windykindy49.dreamrift.deep.wakeful.Things all, com.windykindy49.dreamrift.deep.wakeful.Things.Thing t, java.util.List<com.windykindy49.dreamrift.deep.wakeful.Memories> offers,
+        boolean works) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeItemStack(all.lies);
+        buf.writeBoolean(works);
+        buf.writeBoolean(t != null);
+        if (t != null) {
+            buf.writeVarInt(t.deeds());
+            buf.writeVarInt(t.next());
+            buf.writeVarInt(offers.size());
+            for (com.windykindy49.dreamrift.deep.wakeful.Memories m : offers) {
+                buf.writeVarInt(m.ordinal());
+                buf.writeVarInt(t.count(m.counts));
+            }
+        }
+        buf.writeVarInt(all.all.size());
+        for (com.windykindy49.dreamrift.deep.wakeful.Things.Thing one : all.all) {
+            buf.writeString(one.what);
+            buf.writeVarInt(one.deeds());
+            buf.writeVarInt(one.memories.size());
+        }
+        send(player, THINGS, buf);
+    }
+
+    /** What they hold in this hand gives a start. */
+    public static void stir(ServerPlayerEntity player, Hand hand) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(hand == Hand.MAIN_HAND);
+        send(player, STIR, buf);
+    }
+
+    /** A bottle of silence has been broken there. */
+    public static void hush(net.minecraft.server.world.ServerWorld world, Vec3d at, int reach, int ticks) {
+        for (ServerPlayerEntity player : world.getPlayers(p -> p.squaredDistanceTo(at) < 96.0 * 96.0)) {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeDouble(at.x);
+            buf.writeDouble(at.y);
+            buf.writeDouble(at.z);
+            buf.writeVarInt(reach);
+            buf.writeVarInt(ticks);
+            send(player, HUSH, buf);
+        }
+    }
+
+    /** The goldfish shows what it has, for as long as it knows whom it shows it to. */
+    public static void goldfish(ServerPlayerEntity player, com.windykindy49.dreamrift.deep.entity.GoldfishEntity fish) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(fish.getId());
+        buf.writeVarInt(fish.left(player));
+        send(player, GOLDFISH, buf);
     }
 
     /** The last of it is gone. */

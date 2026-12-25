@@ -27,11 +27,12 @@ public final class Noticing {
     private Noticing() {
     }
 
-    static void tick(Morning m, ServerPlayerEntity p) {
+    /** {@code gaze} is for how long this one has looked at each of them; null for the one whose morning it is, whose looks are kept with the things themselves. */
+    static void tick(Morning m, ServerPlayerEntity p, int still, java.util.Map<Odd, Float> gaze) {
         if (m.odd.isEmpty() || p.isSpectator()) {
             return;
         }
-        boolean stands = m.still >= STILL;
+        boolean stands = still >= STILL;
         Vec3d eye = p.getEyePos(), way = p.getRotationVec(1.0F);
         double seen = -1.0, through = -1.0;
         for (Odd o : List.copyOf(m.odd)) {
@@ -53,8 +54,13 @@ public final class Noticing {
                     looks = looks(m, o, p, eye, way, seen, Math.max(seen, through));
                 }
             }
-            o.gaze = looks ? o.gaze + 1.0F : Math.max(0.0F, o.gaze - 0.5F);
-            if (o.gaze >= LOOK) {
+            float before = gaze == null ? o.gaze : gaze.getOrDefault(o, 0.0F), now = looks ? before + 1.0F : Math.max(0.0F, before - 0.5F);
+            if (gaze == null) {
+                o.gaze = now;
+            } else {
+                gaze.put(o, now);
+            }
+            if (now >= LOOK) {
                 m.notice(o, p);
             }
         }

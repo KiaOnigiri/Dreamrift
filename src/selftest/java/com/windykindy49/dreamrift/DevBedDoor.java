@@ -27,6 +27,11 @@ public final class DevBedDoor {
         DevSelfTest.still(till);
     }
 
+    /** Whether it goes on just now. */
+    public static boolean goes() {
+        return DevSelfTest.hold == null;
+    }
+
     public static void check(String name, boolean ok) {
         DevSelfTest.check(name, ok);
     }

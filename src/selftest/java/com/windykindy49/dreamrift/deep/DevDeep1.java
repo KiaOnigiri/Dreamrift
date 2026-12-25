@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import static com.windykindy49.dreamrift.DevDeepDoor.after;
 import static com.windykindy49.dreamrift.DevDeepDoor.check;
 import static com.windykindy49.dreamrift.DevDeepDoor.note;
+import static com.windykindy49.dreamrift.DevDeepDoor.until;
 
 import com.windykindy49.dreamrift.DevDeepDoor;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -128,6 +129,8 @@ public final class DevDeep1 {
     }
 
     /** Lays out many oceans on paper: the umbrella under a wreck, or a clock in the ribs of a whale, would be found by nobody. Roads run up to doors, and houses stand shoulder to shoulder. */
+    private static final java.util.Set<String> HANGS = java.util.Set.of("great_anchor", "ship", "home");
+
     private static boolean apart() {
         java.util.List<net.minecraft.nbt.NbtCompound> places = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) {
@@ -147,6 +150,10 @@ public final class DevDeep1 {
                         double far = Math.hypot((a.x0() + a.x1() - b.x0() - b.x1()) / 2.0, (a.z0() + a.z1() - b.z0() - b.z1()) / 2.0);
                         over = other.name().equals("bones") ? 0 : (int)((bones.x1() - bones.x0()) / 2.0 - 14.0 + (other.x1() - other.x0()) / 2.0 - far);
                     }
+                    // (what hangs on a great anchor hangs over it, and the ship has three of them in a row)
+                    if (HANGS.contains(a.name()) && HANGS.contains(b.name())) {
+                        continue;
+                    }
                     if (a.layer() == b.layer() && over > (a.layer() == 1 ? 2 : 0)) {
                         met.merge(a.layer() + " " + a.name() + " and " + b.name(), 1, Integer::sum);
                     }
@@ -159,11 +166,38 @@ public final class DevDeep1 {
         return met.isEmpty();
     }
 
+    private static int jellies;
+
+    /** Nothing that lives is about the sleeper any more. */
+    private static void alone(ServerWorld deep) {
+        for (net.minecraft.entity.Entity e : deep.getOtherEntities(p, new net.minecraft.util.math.Box(p.getPos(), p.getPos()).expand(140.0), e -> e instanceof net.minecraft.entity.mob.MobEntity && !(e instanceof com.windykindy49.dreamrift.deep.entity.FerrywomanEntity))) {
+            e.discard();
+        }
+    }
+
+    /** Open water nearest to this place, a cube of three blocks: in the oceans of some worlds an island hangs just there. Null if there is none about, which would be wrong too. */
+    private static BlockPos open(BlockPos at) {
+        for (int far = 0; far <= 32; far += 8) {
+            for (int[] way : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
+                BlockPos w = at.add(way[0] * far, 0, way[1] * far);
+                deep.getChunk(w);
+                boolean clear = true;
+                for (BlockPos b : BlockPos.iterate(w.add(-1, -1, -1), w.add(1, 1, 1))) {
+                    clear &= deep.getBlockState(b).isAir();
+                }
+                if (clear) {
+                    return w;
+                }
+            }
+        }
+        return null;
+    }
+
     public static void script(MinecraftServer server) {
         after(5, () -> {
             p = DevDeepDoor.player();
             deep = Deep.world(server);
-            check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == 0);
+            check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == Deep.LOW);
             check("every line of both languages is one the game can read, and both have the same lines", DevDeep1::words);
             check("no block of the deep sounds of the game's own", DevDeep1::voiced);
             check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
@@ -268,7 +302,7 @@ public final class DevDeep1 {
             DevDeepDoor.told(p);
             Ferry.speak(p, her);
             Ferry.speak(p, her);
-            check("and says so once, however often one goes on", () -> DevDeepDoor.told(p).isEmpty());
+            check("and says so once, however often one goes on", () -> her.topic().equals("cross") && DevDeepDoor.heard(p).stream().noneMatch(h -> h.contains("ferrywoman.cross")));
         });
         after(70, () -> {
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);
@@ -306,9 +340,19 @@ public final class DevDeep1 {
             check("with a second hull it goes to three hundred, past the hole in the meadows", () -> Deep.depth(bell.getY()) == 300);
             Diver.of(p).parts |= Diver.HULL_2;
         });
-        after(1100, () -> {
-            check("with a third to four hundred and fifty, and no further", () -> Deep.depth(bell.getY()) == 450 && bell.limit() == 450);
-            check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), 5, ocean.z())).isOf(DeepThings.CHAIN));
+        // (what the bell is made of it is told a little later; and most of the way is left out)
+        until("the bell has its third hull", 60, () -> bell.limit() == 600);
+        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 575, bell.getZ()));
+        after(260, () -> {
+            note("the bell with two hulls is at " + bell.getY());
+            check("with a third to six hundred, among the anchors", () -> Deep.depth(bell.getY()) == 600 && bell.limit() == 600);
+            Diver.of(p).parts |= Diver.HULL_3;
+        });
+        until("the bell has the last of its hulls", 60, () -> bell.limit() == 900);
+        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 725, bell.getZ()));
+        after(260, () -> {
+            check("with the last of them to the bottom of the Silence, and no further, though it would bear more", () -> Deep.depth(bell.getY()) == Deep.END && bell.limit() == 900);
+            check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), Deep.LOW + 5, ocean.z())).isOf(DeepThings.CHAIN));
         });
         after(100, () -> {
             check("what the end of the chain is said to be is said, and the ferrywoman has a word about it", () -> (Diver.of(p).talk & 64) != 0);
@@ -324,9 +368,8 @@ public final class DevDeep1 {
         after(20, () -> {
             check("getting out at the pier one stands on its boards", () -> p.getY() > Deep.SURFACE && p.getX() - ocean.x() > 3.0);
             // ---- the water
-            BlockPos w = new BlockPos(ocean.x() + 40, 440, ocean.z() + 60);
-            deep.getChunk(w);
-            check("under the surface it is water to whoever is in it, with no block of water there", () -> deep.getBlockState(w).isOf(Blocks.AIR) && deep.getFluidState(w).isOf(Fluids.WATER) && deep.getFluidState(w).isStill());
+            BlockPos w = open(new BlockPos(ocean.x() + 40, 440, ocean.z() + 60));
+            check("under the surface it is water to whoever is in it, with no block of water there", () -> w != null && deep.getBlockState(w).isOf(Blocks.AIR) && deep.getFluidState(w).isOf(Fluids.WATER) && deep.getFluidState(w).isStill());
             check("over it there is none", () -> deep.getFluidState(w.withY(490)).isEmpty());
             deep.setBlockState(w, Blocks.STONE.getDefaultState());
             deep.breakBlock(w, false);
@@ -334,6 +377,10 @@ public final class DevDeep1 {
             put(p, 40.5, 400, 60.5, 0.0F);
             Diver.of(p).memory = 100.0F;
             p.tick();
+            // whoever hangs quite still there for a minute is drifted against by a lamp jelly sooner or later, and it stings: this minute there are none
+            jellies = DeepLife.JELLIES;
+            DeepLife.JELLIES = 0;
+            alone(deep);
         });
         after(1, () -> {
             p.baseTick();
@@ -344,6 +391,7 @@ public final class DevDeep1 {
             note("a minute in the Twilight leaves " + left);
             check("a minute in the water of the Twilight takes eight hundredths", () -> Math.abs(left - 92.0F) < 0.6F);
             check("and no breath, no health", () -> p.getHealth() == p.getMaxHealth() && p.getAir() == p.getMaxAir());
+            DeepLife.JELLIES = jellies;
             Diver.of(p).memory = 61.0F;
         });
         after(20, () -> {

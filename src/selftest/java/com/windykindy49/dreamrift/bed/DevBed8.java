@@ -118,7 +118,8 @@ final class DevBed8 {
                 .allMatch(k -> !k.icon().isEmpty() && !k.title().getString().equals(air)));
             long shown = com.windykindy49.dreamrift.compat.Views.all(server.getRecipeManager()).stream().filter(v -> v.kind() == com.windykindy49.dreamrift.compat.Views.Kind.BED_PINCUSHION
                 && v.in().stream().noneMatch(i -> i.isEmpty() || i.get(0).isEmpty()) && !v.out().get(0).isEmpty()).count();
-            check("bed: and each of the toys that can be mended is shown there with its parts", shown == com.windykindy49.dreamrift.bed.item.Mending.ALL.size() && shown == 7);
+            check("bed: and each of the toys that can be mended is shown there with its parts", shown == com.windykindy49.dreamrift.bed.item.Mending.ALL.size() && shown == 9);
+            check("bed: and so is what the seamstress sews", com.windykindy49.dreamrift.compat.Views.all(server.getRecipeManager()).stream().filter(v -> v.kind() == com.windykindy49.dreamrift.compat.Views.Kind.BED_SEAMSTRESS && v.in().size() == 2).count() == 3);
             // a pet by the bed
             up();
             d().memory.remove("bed_pets");

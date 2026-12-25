@@ -351,6 +351,11 @@ public class FriendEntity extends PathAwareEntity implements Friendly, Foe.Guard
     }
 
     @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(BedSounds.FRIEND_STEP, 0.5F, 0.95F + this.random.nextFloat() * 0.15F);
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return BedSounds.FRIEND_HURT;
     }

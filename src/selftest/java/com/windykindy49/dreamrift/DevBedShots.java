@@ -39,6 +39,10 @@ public final class DevBedShots {
     static ServerPlayerEntity viewer;
     /** The name of the picture the client is asked for; it answers by setting this to null. */
     public static volatile String want;
+    /** Where the one who looks has been put, or null: no picture before they are there on their own game. */
+    public static volatile Vec3d stands;
+    /** What the client says of its player, each tick. */
+    public static volatile String seen = "";
     /** What the client is asked to do besides: a perspective, a screen, a key held down. */
     public static volatile String[] asked;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
@@ -47,6 +51,9 @@ public final class DevBedShots {
     static final List<Entity> MADE = new ArrayList<>();
     /** The time of the night at which everything stands still for the camera, or null. */
     private static String[] frozen;
+    private static boolean enters;
+    /** Whoever is spoken to again and again while a picture is waited for, or null. */
+    private static Entity talker;
 
     private DevBedShots() {
     }
@@ -83,6 +90,10 @@ public final class DevBedShots {
         if (frozen != null && t % 5 == 0 && night() != null) {
             night().set(NightRun.Phase.valueOf(frozen[1]), Integer.parseInt(frozen[2]), Float.parseFloat(frozen[3]));
         }
+        if (want != null && talker != null && t % 90 == 1) {
+            // (a client that is slow has not taken its picture yet when he has done speaking)
+            viewer.interact(talker, Hand.MAIN_HAND);
+        }
         if (want != null || asked != null) {
             // (how long a client is waited for, in ticks: more where the machine has much else to do)
             if (t > Integer.getInteger("dreamrift.bed.patience", 1200)) {
@@ -94,6 +105,16 @@ public final class DevBedShots {
             return;
         }
         if (--wait > 0 || System.nanoTime() < clock) {
+            return;
+        }
+        if (enters && night() == null && t < 3000) {
+            // (one is still under the edge of the bed: on a machine that has much else to do that is a while)
+            return;
+        }
+        if (enters) {
+            enters = false;
+            Dreamrift.LOG.info("GALLERY is in the room: " + (night() != null));
+            wait = 20;
             return;
         }
         String line = LINES.poll();
@@ -169,7 +190,10 @@ public final class DevBedShots {
                 return 30;
             }
             case "crawl" -> {
-                Dreamrift.LOG.info("GALLERY crawls: " + Rooms.crawl(viewer, SleepManager.plotOf(DreamerState.of(viewer))));
+                // crawl [ticks] [free]: the next line waits till one is in the room; with "free" it does not
+                boolean goes = Rooms.crawl(viewer, SleepManager.plotOf(DreamerState.of(viewer)));
+                Dreamrift.LOG.info("GALLERY crawls: " + goes);
+                enters = goes && w.length < 3;
                 return w.length > 1 ? Integer.parseInt(w[1]) : 160;
             }
             case "wake" -> {
@@ -189,12 +213,66 @@ public final class DevBedShots {
                 night().setNight(Integer.parseInt(w[1]));
                 return 10;
             }
+            // before one goes in: how many nights have been watched through already
+            case "story" -> {
+                int n = Integer.parseInt(w[1]);
+                DreamerState.of(viewer).counters.put("bed_nights", n);
+                DreamerState.of(viewer).memory.putInt("bed_story", Math.min(NightRun.TOLD, n));
+                DreamerState.of(viewer).memory.remove("bogey");
+                return 2;
+            }
+            // lamps 1 0 1 1: which of the four lights of the seventh night burn
+            case "lamps" -> {
+                DreamerState.of(viewer).memory.putString("bogey", "with");
+                for (int i = 0; i < com.windykindy49.dreamrift.bed.night.Bogeyman.LAMPS; i++) {
+                    night().bogeyman.set(i, w[1 + i].equals("1"), null);
+                }
+                return 30;
+            }
+            // bogey <stage 0-3> x y z yaw <does 0-5> <drawn 0-7>: he, standing where he is put, and doing one thing as long as he is there
+            case "bogey" -> {
+                Vec3d p = at(w, 2);
+                // (he of the night itself is not to come as well)
+                DreamerState.of(viewer).memory.putString("bogey", "with");
+                if (night().bogeyman.him() != null) {
+                    night().bogeyman.him().discard();
+                }
+                com.windykindy49.dreamrift.bed.entity.BogeyEntity b = new com.windykindy49.dreamrift.bed.entity.BogeyEntity(BedEntities.BOGEY, world);
+                float yaw = Float.parseFloat(w[5]);
+                b.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
+                b.bodyYaw = b.headYaw = yaw;
+                b.at(Integer.parseInt(w[1]));
+                b.poses(w.length > 6 ? Integer.parseInt(w[6]) : 0, w.length > 7 ? Integer.parseInt(w[7]) : 0);
+                b.setAiDisabled(true);
+                world.spawnEntity(b);
+                MADE.add(b);
+                return 5;
+            }
+            // sitter <how 0 sits, 1 is up, 2 lies> x y z yaw [what he wears, as bits]
+            case "sitter" -> {
+                Vec3d p = at(w, 2);
+                com.windykindy49.dreamrift.bed.entity.SitterEntity b = new com.windykindy49.dreamrift.bed.entity.SitterEntity(BedEntities.SITTER, world);
+                float yaw = Float.parseFloat(w[5]);
+                b.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
+                b.bodyYaw = b.headYaw = yaw;
+                b.wear(w.length > 6 ? Integer.parseInt(w[6]) : com.windykindy49.dreamrift.bed.entity.SitterEntity.ALL);
+                b.poses(Integer.parseInt(w[1]));
+                b.setAiDisabled(true);
+                world.spawnEntity(b);
+                MADE.add(b);
+                return 5;
+            }
+            case "choice" -> {
+                com.windykindy49.dreamrift.bed.BedNet.choice(viewer, Integer.parseInt(w[1]));
+                return 20;
+            }
             case "to" -> {
                 Vec3d p = at(w, 1);
                 viewer.stopRiding();
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 viewer.teleport(world, p.x, p.y - viewer.getStandingEyeHeight(), p.z, Float.parseFloat(w[4]), Float.parseFloat(w[5]));
                 viewer.setNoGravity(true);
+                stands = viewer.getPos();
                 return w.length > 6 ? Integer.parseInt(w[6]) : 30;
             }
             case "stand" -> {
@@ -206,6 +284,41 @@ public final class DevBedShots {
             }
             case "mode" -> {
                 viewer.changeGameMode(GameMode.byName(w[1]));
+                return 5;
+            }
+            // talks <id>: from now on the nearest of a kind is spoken to while a picture is taken; "talks" alone: no more
+            case "talks" -> {
+                talker = w.length < 2 ? null : world.getEntitiesByType(net.minecraft.registry.Registries.ENTITY_TYPE.get(com.windykindy49.dreamrift.Dreamrift.id(w[1])), e -> true).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(viewer))).orElse(null);
+                return 2;
+            }
+            case "touch" -> {
+                // the one who looks touches the nearest of a kind, with what they hold, as a player does
+                net.minecraft.entity.EntityType<?> kind = net.minecraft.registry.Registries.ENTITY_TYPE.get(com.windykindy49.dreamrift.Dreamrift.id(w[1]));
+                net.minecraft.entity.Entity near = world.getEntitiesByType(kind, e -> true).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(viewer))).orElse(null);
+                Dreamrift.LOG.info("GALLERY touches " + near + ": " + (near == null ? null : viewer.interact(near, Hand.MAIN_HAND)));
+                return 3;
+            }
+            // where <what it is about>: where the one who looks is, by the server and by their own game, for the ways one gets about by
+            case "where" -> {
+                Vec3d l = Rooms.is(world) ? Rooms.local(viewer.getPos()) : viewer.getPos();
+                com.windykindy49.dreamrift.bed.entity.BogeyEntity b = com.windykindy49.dreamrift.bed.entity.BogeyEntity.here(world);
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "GALLERY where %s: %.2f %.2f %.2f high %.2f on the ground %s rides %s climbs %s pin %s drawn %s health %.1f; the client: %s", w[1], l.x, l.y, l.z, viewer.getHeight(), viewer.isOnGround(),
+                    viewer.getVehicle() == null ? "nothing" : viewer.getVehicle().getType().getUntranslatedName(), viewer.isClimbing(), com.windykindy49.dreamrift.bed.entity.HookEntity.of(viewer) != null, b == null ? "-" : b.drawn(), viewer.getHealth(), seen));
+                return 1;
+            }
+            // a hamster that lets itself be ridden, with something in its cheeks
+            case "tame" -> {
+                Vec3d p = at(w, 1);
+                com.windykindy49.dreamrift.bed.entity.HamsterEntity h = new com.windykindy49.dreamrift.bed.entity.HamsterEntity(BedEntities.HAMSTER, world);
+                h.refreshPositionAndAngles(p.x, p.y, p.z, Float.parseFloat(w[4]), 0.0F);
+                h.bodyYaw = h.headYaw = h.getYaw();
+                h.trust(com.windykindy49.dreamrift.bed.entity.HamsterEntity.SEEDS);
+                h.cheeks().setStack(0, stack("bed_button*7"));
+                h.cheeks().setStack(1, stack("bed_marble*3"));
+                h.cheeks().setStack(4, stack("bed_flashlight"));
+                h.setPersistent();
+                world.spawnEntity(h);
+                MADE.add(h);
                 return 5;
             }
             case "shot" -> {

@@ -104,12 +104,13 @@ final class DevBed7 {
             p.getInventory().clear();
             touch(captain);
             check("bed: then he has an order, and the first is for buttons", CaptainEntity.order(run()) == Order.BUTTONS && run().record().getInt("order_state") == 1);
+            check("bed: he says it over his head", captain.speech().now() != null && captain.speech().now().getContent() instanceof net.minecraft.text.TranslatableTextContent t && t.getKey().equals(Order.BUTTONS.key()));
             touch(captain);
             p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 3));
             hold(ItemStack.EMPTY);
             touch(captain);
-            check("bed: he takes what one has and waits for the rest", count(BedItems.BUTTON) == 0 && run().record().getInt("order_done") == 3 && run().record().getInt("order_state") == 1);
-            p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 3));
+            check("bed: of too few he takes none, and asks again", count(BedItems.BUTTON) == 3 && run().record().getInt("order_done") == 0 && run().record().getInt("order_state") == 1);
+            p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 6));
             touch(captain);
             check("bed: when he has them all he gives soldiers, marbles and bricks, and takes no more than he asked for", count(BedItems.BUTTON) == 2 && count(BedItems.SOLDIER) == 2 && count(BedItems.MARBLE) == 6
                 && bricks() >= 12 && deed(p, "order") && d().count("bed_orders") >= 1);
@@ -162,6 +163,7 @@ final class DevBed7 {
         after(200, () -> {
             double gone = (engine.along() - along + Track.LONG) % Track.LONG;
             Vec3d l = Rooms.local(p.getPos());
+            check("bed: and when he has said it, it is gone", captain.speech().now() == null);
             note("the train has gone " + gone + " blocks in ten seconds, at " + engine.pace() + " a tick; whoever rides is at " + l);
             check("bed: it goes round the room and takes along who sits in it", gone > 30.0 && p.getVehicle() == wagon && Track.nearest(l.x, l.z)[1] < 1.6);
             check("bed: the cars keep behind the engine", about(TrainEntity.class).stream().allMatch(t -> t.car() == 0 || Math.abs(Rooms.local(t.getPos()).distanceTo(Rooms.local(engine.getPos())) - t.car() * TrainEntity.GAP) < TrainEntity.GAP * 0.6 * t.car()));

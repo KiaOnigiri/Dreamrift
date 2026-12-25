@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bed_wood_cherry": "dreamrift:block/bed_wood_cherry",
+    "pendulum": "dreamrift:block/bed_doll_pendulum",
+    "particle": "dreamrift:block/bed_wood_cherry"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        3,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            12,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            12,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            10.5,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            10.5,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            12,
+            10.5
+          ]
+        },
+        "down": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            12,
+            10.5
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        6
+      ],
+      "to": [
+        13,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pendulum",
+          "uv": [
+            3,
+            0,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            10,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            9,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            9,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            10,
+            9
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            10,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

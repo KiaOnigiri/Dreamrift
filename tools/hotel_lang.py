@@ -9,7 +9,7 @@ def tb(name, en, ru):
     t(f'block.{M}.{name}', en, ru)
 def ti(name, en, ru):
     t(f'item.{M}.{name}', en, ru)
-t(f'itemGroup.{M}.hotel', 'Dreamrift: The Thirteenth Hour', 'Разлом снов: Тринадцатый час')
+t(f'itemGroup.{M}.hotel', 'The Thirteenth Hour', 'Тринадцатый час')
 for p, (pe, pr) in _P.items():
     for c, (ce, cr, _) in _C.items():
         tb(f'hotel_wallpaper_{p}_{c}', f'{ce} {pe} Wallpaper', f'{cr} обои {pr}')

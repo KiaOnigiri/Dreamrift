@@ -80,6 +80,7 @@ public class WanderingNightmareEntity extends HostileEntity {
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, e -> e instanceof ServerPlayerEntity p && SleepManager.isDreaming(p)
             && PlaneField.backwaterNear(p.getX(), p.getZ(), 2.0) == null
             // one who has the fourth star of the Guardian is noticed from half as far
+            && this.distanceTo(p) <= this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE) * com.windykindy49.dreamrift.bed.Badges.noticed(p)
             && (!com.windykindy49.dreamrift.core.Stars.has(p, "guardian", 4) || this.squaredDistanceTo(p) <= this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)
                 * this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE) * 0.25)));
     }
@@ -190,7 +191,7 @@ public class WanderingNightmareEntity extends HostileEntity {
         // the great one smokes: the dark comes off it as it stands, and falls behind it as it walks
         if (this.getWorld().isClient() && this.isGreat() && this.isAlive()) {
             for (int n = 0; n < 2; n++) {
-                this.getWorld().addParticle(com.windykindy49.dreamrift.registry.ModParticles.NIGHTMARE_DUST, this.getParticleX(0.6), this.getY() + this.random.nextDouble() * this.getHeight(),
+                this.getWorld().addParticle(com.windykindy49.dreamrift.registry.ModParticles.NIGHT_DUST, this.getParticleX(0.6), this.getY() + this.random.nextDouble() * this.getHeight(),
                     this.getParticleZ(0.6), 0.0, 0.02 + this.random.nextDouble() * 0.03, 0.0);
             }
         }

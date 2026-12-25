@@ -146,7 +146,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             Morning m = m();
             check("the third morning is made ready: yesterday, and it is a day that was", () -> m != null && m.state == Morning.READY && m.kind == 3 && m.scene instanceof Yesterday y && y.remembered && y.door() != null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -248,6 +248,18 @@ final class DevScenes {
 
     // ------------------------------------------------------------------------------------------------ the day off
 
+    /** A free place so far from somebody, from which one sees them; null if there is none. */
+    private static Vec3d seen(Entity whom, double far) {
+        for (int i = 0; i < 16; i++) {
+            Vec3d at = whom.getPos().add(new Vec3d(far, 0.0, 0.0).rotateY((float)(Math.PI / 8.0 * i)));
+            if (ww().isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(at)) && !ww().getBlockState(BlockPos.ofFloored(at).down()).isAir()
+                && Yesterday.clear(ww(), at.add(0.0, 1.62, 0.0), whom.getBoundingBox().getCenter(), p)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
     static void dayOff(MinecraftServer server) {
         Map<UUID, Vec3d> first = new HashMap<>();
         after(5, () -> {
@@ -256,7 +268,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             Morning m = m();
             check("the second morning is made ready: a day off", () -> m != null && m.state == Morning.READY && m.kind == 2 && m.scene instanceof DayOff);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -298,16 +310,8 @@ final class DevScenes {
             Entity e = ww().getEntity(o.odd.here);
             p.setNoGravity(false);
             // three steps off, where nothing is between
-            Vec3d by = new Vec3d(3.0, 0.0, 0.0), eyes = e.getBoundingBox().getCenter();
-            for (int i = 0; i < 16; i++) {
-                Vec3d to = new Vec3d(3.0, 0.0, 0.0).rotateY((float)(Math.PI / 8.0 * i));
-                Vec3d stand = e.getPos().add(to);
-                if (ww().isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(stand)) && !ww().getBlockState(BlockPos.ofFloored(stand).down()).isAir() && Yesterday.clear(ww(), stand.add(0.0, 1.62, 0.0), eyes, p)) {
-                    by = to;
-                    break;
-                }
-            }
-            to(e.getPos().add(by));
+            Vec3d by = seen(e, 3.0);
+            to(by == null ? e.getPos().add(3.0, 0.0, 0.0) : by);
             o.slipNow();
         });
         for (int i = 0; i < 60; i++) {
@@ -331,6 +335,14 @@ final class DevScenes {
                     if (e != null && p.squaredDistanceTo(e) > 4.0 * 4.0) {
                         Vec3d by = p.getPos().subtract(e.getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(o.he() != null ? 3.4 : 3.9);
                         p.setPosition(e.getX() + by.x, e.getY(), e.getZ() + by.z);
+                    }
+                    if (o.he() != null && !Yesterday.clear(ww(), p.getEyePos(), e.getBoundingBox().getCenter(), p)) {
+                        // there is a corner of the house between them: whoever comes after him on foot comes round it too
+                        Vec3d at = seen(e, 3.0);
+                        at = at == null ? seen(e, 2.0) : at;
+                        if (at != null) {
+                            p.setPosition(at);
+                        }
                     }
                     if (e != null) {
                         if (o.he() == null) {
@@ -364,7 +376,7 @@ final class DevScenes {
         sleep();
         // (the largest of them is left to be settled as it is in the game: by other hands, and nobody waits)
         after(1, () -> Morning.waits = false);
-        after(170, () -> Morning.waits = !DevWaking.LIVE);
+        DevWaking.laidOut(170, () -> Morning.waits = !DevWaking.LIVE);
         after(3, () -> {
             Morning m = m();
             check("what it is like has been settled aside from the server's own thread", () -> m != null && !m.by.isEmpty() && !m.by.startsWith("Server thread"));
@@ -464,7 +476,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         Morning[] one = new Morning[1];
         after(160, () -> {
             Morning m = one[0] = m();
@@ -513,7 +525,7 @@ final class DevScenes {
             d().known.removeIf(k -> k.startsWith("entry.waking_"));
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         // (whoever has only just come is found when the land they stand on is there, and a server that is hurried on makes its ticks faster than its land: here it is waited for)
         after(20, () -> {
             BlockPos from = m().shot.dreamt(home.o.add(-14, 0, -14)), to = m().shot.dreamt(home.o.add(28, 0, 24));
@@ -533,7 +545,7 @@ final class DevScenes {
             check("one that was not seen through has its page all the same, and of the rest nothing is said yet", () -> knows("waking_plain") && !knows("waking_mornings") && !knows("waking_oddities") && !knows("waking_checks") && !knows("waking_day_off"));
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(60, () -> {
             Checks.made(p, "lever");
             Checks.made(p, "jump");

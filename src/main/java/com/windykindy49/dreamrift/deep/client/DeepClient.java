@@ -7,14 +7,20 @@ import com.windykindy49.dreamrift.deep.DeepConfig;
 import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Memory;
+import com.windykindy49.dreamrift.deep.client.model.AnchormanModel;
+import com.windykindy49.dreamrift.deep.client.model.AnglerModel;
 import com.windykindy49.dreamrift.deep.client.model.BellModel;
 import com.windykindy49.dreamrift.deep.client.model.BundleModel;
 import com.windykindy49.dreamrift.deep.client.model.DiverModel;
 import com.windykindy49.dreamrift.deep.client.model.FallenWhaleModel;
 import com.windykindy49.dreamrift.deep.client.model.FerrywomanModel;
+import com.windykindy49.dreamrift.deep.client.model.GoldfishModel;
 import com.windykindy49.dreamrift.deep.client.model.LampJellyModel;
+import com.windykindy49.dreamrift.deep.client.model.PassingModel;
 import com.windykindy49.dreamrift.deep.client.model.SuitModel;
+import com.windykindy49.dreamrift.deep.client.model.SwingModel;
 import com.windykindy49.dreamrift.deep.client.model.TailorFishModel;
+import com.windykindy49.dreamrift.deep.client.model.ThrownModels;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -45,6 +51,8 @@ import org.lwjgl.glfw.GLFW;
 /** What the game of a diver knows of the deep, as its server last told: how much is remembered, what has been forgotten, whose ocean it is. All that is shown of it goes by this. */
 public final class DeepClient {
     public static int memory = 100, most = 100, bits, deeds, parts, stolen = -1, oceanX;
+    /** The name of what one holds has just gone, or come back. */
+    public static boolean renamed;
     public static boolean wayUsed;
     public static long seed;
     public static final int[] BUOYS = new int[Deep.LAYERS];
@@ -138,6 +146,22 @@ public final class DeepClient {
         EntityModelLayerRegistry.registerModelLayer(BundleModel.LAYER, BundleModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SuitModel.LAYER, SuitModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(FallenWhaleModel.LAYER, FallenWhaleModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(AnchormanModel.LAYER, AnchormanModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ThrownModels.HOOK, ThrownModels.Hook::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ThrownModels.HARPOON, ThrownModels.Harpoon::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(AnglerModel.LAYER, AnglerModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(PassingModel.LAYER, PassingModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(GoldfishModel.LAYER, GoldfishModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(SwingModel.LAYER, SwingModel::texturedModelData);
+        EntityRendererRegistry.register(DeepThings.ANGLER, SilenceRenderers.Angler::new);
+        EntityRendererRegistry.register(DeepThings.PASSING, SilenceRenderers.Passing::new);
+        EntityRendererRegistry.register(DeepThings.SPARK, SilenceRenderers.Spark::new);
+        EntityRendererRegistry.register(DeepThings.GOLDFISH, SilenceRenderers.Goldfish::new);
+        EntityRendererRegistry.register(DeepThings.SILENCE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
+        EntityRendererRegistry.register(DeepThings.ANCHORMAN, AnchorRenderers.Crab::new);
+        EntityRendererRegistry.register(DeepThings.HOOK, AnchorRenderers::hook);
+        EntityRendererRegistry.register(DeepThings.HARPOON, AnchorRenderers::harpoon);
+        EntityRendererRegistry.register(DeepThings.LOOSE_DREAM, AnchorRenderers.Loose::new);
         EntityRendererRegistry.register(DeepThings.BELL, BellRenderer::new);
         EntityRendererRegistry.register(DeepThings.FERRYWOMAN, DeepRenderers.Ferrywoman::new);
         EntityRendererRegistry.register(DeepThings.LAMP_JELLY, DeepRenderers.Jelly::new);
@@ -149,14 +173,18 @@ public final class DeepClient {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(DeepThings.HOLDER, PhotoRenderers.Held::new);
         PhotoRenderers.init();
         DeepRenderers.suit();
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), DeepThings.FILM, DeepThings.GLASS, DeepThings.PORTHOLE, DeepThings.WINDOW);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), DeepThings.FILM, DeepThings.GLASS, DeepThings.PORTHOLE, DeepThings.WINDOW, DeepThings.DREAM);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.TETHER, DeepThings.ANCHOR, DeepThings.LEDGER, DeepThings.PHONE);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.GRASS, DeepThings.RIBBON, DeepThings.CLAM, DeepThings.LOST, DeepThings.PIPE, DeepThings.CHAIN, DeepThings.HATCH, DeepThings.LAMP, DeepThings.SETTING,
             DeepThings.BUOY, DeepThings.DOME_HEART, DeepThings.PHOTO_TABLE, DeepThings.FRAME, DeepThings.FIGUREHEAD, DeepThings.SHIP_BELL, DeepThings.TALL_CLOCK, DeepThings.SHIP_WHEEL, DeepThings.PIANO);
         HandledScreens.register(BellPanel.TYPE, BellScreen::new);
+        HandledScreens.register(com.windykindy49.dreamrift.deep.wakeful.PearlPanel.TYPE, PearlScreen::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(DeepThings.SHELL_ON_FOOT, PearlOnTable::new);
         DeepSky.init();
         DeepParticles.init();
         DeepHud.init();
         HeldModels.init();
+        PearlScreen.register();
         Forgetting.init();
         com.windykindy49.dreamrift.deep.block.DeepBlocks.Piano.near = Shifting::piano;
         com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(DeepPlaces::here);
@@ -190,6 +218,7 @@ public final class DeepClient {
                 bits = b;
                 deeds = d;
                 parts = p;
+                renamed |= s != stolen && client.player != null && (s < 0 ? stolen : s) == client.player.getInventory().selectedSlot;
                 stolen = s;
                 wayUsed = used;
                 System.arraycopy(at, 0, BUOYS, 0, at.length);
@@ -198,6 +227,29 @@ public final class DeepClient {
                 oceanX = x;
                 seed = from;
             });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.LEDGER, (client, handler, buf, sender) -> {
+            String owner = buf.readString();
+            boolean moored = buf.readBoolean();
+            client.execute(() -> client.setScreen(new LedgerScreen(owner, moored)));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.THINGS, (client, handler, buf, sender) -> PearlScreen.told(buf));
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.STIR, (client, handler, buf, sender) -> {
+            Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
+            client.execute(() -> {
+                // as if it had just been taken in hand: it dips, comes up again, and says what it is called
+                client.gameRenderer.firstPersonRenderer.resetEquipProgress(hand);
+                renamed |= hand == Hand.MAIN_HAND;
+            });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.HUSH, (client, handler, buf, sender) -> {
+            Vec3d at = new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble());
+            int reach = buf.readVarInt(), ticks = buf.readVarInt();
+            client.execute(() -> Hush.broken(at, reach, ticks));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.GOLDFISH, (client, handler, buf, sender) -> {
+            int id = buf.readVarInt(), left = buf.readVarInt();
+            client.execute(() -> client.setScreen(new GoldfishScreen(id, left)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.TURN, (client, handler, buf, sender) -> client.execute(() -> turning = 1));
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.FERRY, (client, handler, buf, sender) -> {
@@ -252,12 +304,16 @@ public final class DeepClient {
 
     /** One press of what is at hand in the bell. */
     public static void use() {
+        inBell(DeepNet.USE);
+    }
+
+    static void inBell(int what) {
         PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(DeepNet.USE);
+        buf.writeVarInt(what);
         ClientPlayNetworking.send(DeepNet.BELL, buf);
     }
 
-    private static boolean pressed;
+    private static boolean pressed, fired, leapt;
 
     private static void tick(MinecraftClient client) {
         PhotoLab.tick(client);
@@ -268,11 +324,15 @@ public final class DeepClient {
             turning = 0;
             bits = 0;
             stolen = -1;
+            Hush.leave();
         }
         if (client.isPaused()) {
             return;
         }
         age++;
+        if (client.player != null && client.world != null) {
+            Hush.tick(client);
+        }
         // the haze waits for the world on the other side of it: it does not open on a place that is not there yet
         if (veil > 0) {
             boolean loading = client.currentScreen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen;
@@ -283,6 +343,13 @@ public final class DeepClient {
             boolean lost = here && allowed(i) && ((pretend >= 0 ? pretend : bits) >> i & 1) != 0;
             GONE[i] = MathHelper.clamp(GONE[i] + (lost ? 0.011F : -0.03F), 0.0F, 1.0F);
         }
+        // whoever flies on wings that remember beats them with the key one jumps with
+        boolean leaps = client.options.jumpKey.isPressed() && client.currentScreen == null;
+        if (leaps && !leapt && client.player != null && client.player.isFallFlying()
+            && com.windykindy49.dreamrift.deep.wakeful.Wake.has(client.player, client.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST), "wingbeat")) {
+            ClientPlayNetworking.send(DeepNet.WINGS, PacketByteBufs.create());
+        }
+        leapt = leaps;
         // the way out can be called to mind in any dream, not only down here
         while (wayKey.wasPressed()) {
             if (gift(1)) {
@@ -292,6 +359,8 @@ public final class DeepClient {
         if (!here) {
             turning = 0;
             Shifting.forget();
+            Sparks.leave();
+            Glows.leave();
             DeepLoops.stop();
             return;
         }
@@ -304,6 +373,8 @@ public final class DeepClient {
         depth = Math.abs(now - depth) > 24.0F ? now : depth + (now - depth) * 0.2F;
         DeepLoops.tick(client);
         Shifting.tick(client);
+        Sparks.tick(client);
+        Glows.tick(client);
         DeepParticles.tick(client);
         // in the bell the button that uses things uses what the bell has
         BellEntity bell = bell();
@@ -317,6 +388,12 @@ public final class DeepClient {
             }
         }
         pressed = down;
+        boolean fires = client.options.attackKey.isPressed() && client.currentScreen == null;
+        if (bell != null && fires && !fired && bell.has(com.windykindy49.dreamrift.deep.Diver.HARPOON)) {
+            inBell(DeepNet.FIRE);
+            client.player.swingHand(Hand.MAIN_HAND);
+        }
+        fired = fires;
     }
 
     /** How the haze stands: 0 open, 1 shut. */

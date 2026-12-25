@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.waking.client;
 
 import com.windykindy49.dreamrift.waking.Noticing;
+import com.windykindy49.dreamrift.waking.WakingNet;
 import com.windykindy49.dreamrift.waking.WakingThings;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
@@ -69,9 +70,9 @@ public final class Stitches extends SpriteBillboardParticle {
         if (client.world == null || client.player == null) {
             return;
         }
-        // three notes of one chord, one for each
-        float[] chord = {1.0F, 1.1892F, 1.4983F, 1.7818F};
-        WakingClient.sound(WakingThings.STITCH, 0.8F, chord[Math.max(0, Math.min(chord.length - 1, n - 1))]);
+        // three notes of one chord, one for each; or eight steps up, where a whole house is looked through
+        float[] notes = n > WakingNet.OF_EIGHT ? new float[]{0.7492F, 0.8909F, 1.0F, 1.1892F, 1.3348F, 1.4983F, 1.7818F, 2.0F} : new float[]{1.0F, 1.1892F, 1.4983F, 1.7818F};
+        WakingClient.sound(WakingThings.STITCH, 0.8F, notes[Math.max(0, Math.min(notes.length - 1, (n > WakingNet.OF_EIGHT ? n - WakingNet.OF_EIGHT : n) - 1))]);
         for (Box b : boxes) {
             about(client.world, b.expand(0.02), client.player.getEyePos());
         }

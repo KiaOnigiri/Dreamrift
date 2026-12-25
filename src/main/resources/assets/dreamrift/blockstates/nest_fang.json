@@ -1,0 +1,183 @@
+{
+  "variants": {
+    "facing=up,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root"
+      }
+    ],
+    "facing=down,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root",
+        "x": 180
+      }
+    ],
+    "facing=north,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root",
+        "x": 90
+      }
+    ],
+    "facing=south,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west,thick=root": [
+      {
+        "model": "dreamrift:block/nest_fang_root",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "facing=up,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base"
+      }
+    ],
+    "facing=down,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base",
+        "x": 180
+      }
+    ],
+    "facing=north,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base",
+        "x": 90
+      }
+    ],
+    "facing=south,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west,thick=base": [
+      {
+        "model": "dreamrift:block/nest_fang_base",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "facing=up,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle"
+      }
+    ],
+    "facing=down,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle",
+        "x": 180
+      }
+    ],
+    "facing=north,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle",
+        "x": 90
+      }
+    ],
+    "facing=south,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west,thick=middle": [
+      {
+        "model": "dreamrift:block/nest_fang_middle",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "facing=up,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip"
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "y": 270
+      }
+    ],
+    "facing=down,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 90
+      }
+    ],
+    "facing=south,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west,thick=tip": [
+      {
+        "model": "dreamrift:block/nest_fang_tip",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}

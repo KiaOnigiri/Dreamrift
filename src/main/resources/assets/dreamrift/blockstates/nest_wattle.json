@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/nest_wattle",
+        "weight": 6
+      },
+      {
+        "model": "dreamrift:block/nest_wattle_1"
+      },
+      {
+        "model": "dreamrift:block/nest_wattle_2",
+        "weight": 5
+      }
+    ]
+  }
+}

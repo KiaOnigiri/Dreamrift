@@ -1,12 +1,18 @@
 package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.deep.entity.AnchormanEntity;
+import com.windykindy49.dreamrift.deep.entity.AnglerEntity;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.entity.DiverEntity;
 import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
 import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
+import com.windykindy49.dreamrift.deep.entity.GoldfishEntity;
 import com.windykindy49.dreamrift.deep.entity.LampJellyEntity;
 import com.windykindy49.dreamrift.deep.entity.LettersEntity;
+import com.windykindy49.dreamrift.deep.entity.LooseDreamEntity;
+import com.windykindy49.dreamrift.deep.entity.PassingEntity;
+import com.windykindy49.dreamrift.deep.entity.SparkEntity;
 import com.windykindy49.dreamrift.deep.entity.TailorFishEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +31,13 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepLife {
     /** How many jellyfish and how many scissor-fish there are about one diver at most. */
     public static int JELLIES = 4, TAILORS = 4;
+    /** How many crabs walk about one diver in the Forest of Anchors at most, and how long none comes after one has been beaten, in ticks. */
+    public static int CRABS = 2, CRABS_REST = 6000;
+
+    /** How many Anglers lie in wait about one diver in the Silence at most; and after how many ticks the one who goes by comes by, at least and at most. */
+    public static int ANGLERS = 2, PASSES_LEAST = 3600, PASSES_MOST = 7200;
+    /** For each diver in the Silence, how long it is yet till that one comes. */
+    private static final java.util.Map<java.util.UUID, Integer> COMES = new java.util.HashMap<>();
 
     private DeepLife() {
     }
@@ -32,6 +45,9 @@ public final class DeepLife {
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(DeepLife::tick);
     }
+
+    /** The chapters of the log about the layers, from the uppermost down. */
+    public static final String[] LOG = {"deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence"};
 
     private static void tick(MinecraftServer server) {
         ServerWorld deep = Deep.world(server);
@@ -58,8 +74,9 @@ public final class DeepLife {
         if (player.getServer().getTicks() % 100 == 0 && !(player.getVehicle() instanceof BellEntity)) {
             int layer = Deep.layer(player.getY());
             if (layer >= 0) {
-                Diver.log(player, layer == 0 ? "deep_twilight" : layer == 1 ? "deep_street" : "deep_whales");
-                DeepDeeds.give(player, "layer_" + Math.min(2, layer));
+                int known = Math.min(Deep.LAYERS - 1, layer);
+                Diver.log(player, LOG[known]);
+                DeepDeeds.give(player, "layer_" + known);
             }
         }
     }
@@ -141,7 +158,7 @@ public final class DeepLife {
 
     /** One bell to an ocean. If it was left where nobody is, the ferrywoman has another up from somewhere. */
     public static BellEntity bell(ServerWorld deep, Ocean ocean) {
-        List<BellEntity> all = deep.getEntitiesByClass(BellEntity.class, new Box(ocean.x() - 260, -20, ocean.z() - 260, ocean.x() + 260, 520, ocean.z() + 260), b -> !b.isRemoved());
+        List<BellEntity> all = deep.getEntitiesByClass(BellEntity.class, new Box(ocean.x() - 260, Deep.LOW, ocean.z() - 260, ocean.x() + 260, Deep.TOP + 12, ocean.z() + 260), b -> !b.isRemoved());
         if (!all.isEmpty()) {
             BellEntity best = all.get(0);
             for (BellEntity b : all) {
@@ -164,9 +181,71 @@ public final class DeepLife {
         return bell;
     }
 
+    /** In the Forest: a crab or two on the ground, and as long as it is loose, the ferrywoman's dream over the tops of the chains. */
+    private static void anchors(ServerWorld deep, Ocean ocean, ServerPlayerEntity player) {
+        Vec3d at = player.getPos();
+        List<LooseDreamEntity> loose = near(deep, LooseDreamEntity.class, at, 220.0);
+        if (ocean.moored == null && !one(loose)) {
+            double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = 58.0;
+            BlockPos p = BlockPos.ofFloored(ocean.x() + Math.cos(a) * r, Anchorage.Y + LooseDreamEntity.FLOATS, ocean.z() + Math.sin(a) * r);
+            if (there(deep, p)) {
+                spawn(deep, DeepThings.LOOSE_DREAM, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0.0F);
+            }
+        }
+        if (deep.getTime() >= ocean.crabsRest && near(deep, AnchormanEntity.class, at, 90.0).size() < CRABS && deep.getRandom().nextInt(6) == 0) {
+            double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = 26.0 + deep.getRandom().nextDouble() * 24.0;
+            int[] g = DeepField.nearGround(ocean.seed, Anchorage.LAYER, (int)(at.x + Math.cos(a) * r) - ocean.x(), (int)(at.z + Math.sin(a) * r) - ocean.z());
+            BlockPos p = new BlockPos(ocean.x() + g[0], g[2] + 1, ocean.z() + g[1]);
+            if (there(deep, p) && !Anchorage.taken(g[0], g[1], 3) && p.getSquaredDistance(at) > 20.0 * 20.0 && deep.getBlockState(p).isOf(net.minecraft.block.Blocks.AIR) && deep.isSpaceEmpty(DeepThings.ANCHORMAN.getDimensions().getBoxAt(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) {
+                spawn(deep, DeepThings.ANCHORMAN, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, deep.getRandom().nextFloat() * 360.0F);
+            }
+        }
+    }
+
+    /** In the Silence: the goldfish in its bowl, the things somebody has lost, those who hold out things that nobody has, and the one who goes by. */
+    private static void silence(ServerWorld deep, Ocean ocean, ServerPlayerEntity player) {
+        BlockPos bowl = new BlockPos(ocean.x() + Stillness.BOWL_X, Stillness.FLOOR, ocean.z() + Stillness.BOWL_Z);
+        if (seen(deep, bowl, 120) && !one(near(deep, GoldfishEntity.class, Vec3d.ofCenter(bowl), 5.0))) {
+            spawn(deep, DeepThings.GOLDFISH, bowl.getX() + 0.5, bowl.getY(), bowl.getZ() + 0.5, 0.0F);
+        }
+        for (int i = 0; i < Stillness.THINGS; i++) {
+            int[] at = Stillness.thing(ocean.seed, i);
+            BlockPos p = new BlockPos(ocean.x() + at[0], Stillness.FLOOR + 1, ocean.z() + at[1]);
+            if ((ocean.things >> i & 1) == 0 && seen(deep, p, 120) && !one(near(deep, SparkEntity.class, Vec3d.ofCenter(p), 2.0))) {
+                spawn(deep, DeepThings.SPARK, p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5, 0.0F).real(i, Stillness.loss(ocean.seed, i));
+            }
+        }
+        Vec3d at = player.getPos();
+        boolean out = !Memory.sheltered(player);
+        if (out && player.getY() < Stillness.FLOOR + 40 && near(deep, AnglerEntity.class, at, 90.0).size() < ANGLERS && deep.getRandom().nextInt(8) == 0) {
+            double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = 34.0 + deep.getRandom().nextDouble() * 26.0;
+            BlockPos p = BlockPos.ofFloored(at.x + Math.cos(a) * r, Stillness.FLOOR, at.z + Math.sin(a) * r);
+            if (there(deep, p) && Stillness.free(ocean, p.getX() - ocean.x(), p.getZ() - ocean.z())) {
+                AnglerEntity angler = spawn(deep, DeepThings.ANGLER, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, (float)Math.toDegrees(Math.atan2(at.z - p.getZ(), at.x - p.getX())) - 90.0F);
+                angler.bodyYaw = angler.headYaw = angler.getYaw();
+            }
+        }
+        if (out || player.getVehicle() instanceof BellEntity) {
+            int left = COMES.merge(player.getUuid(), -20, (was, less) -> was + less);
+            if (left == -20) {
+                COMES.put(player.getUuid(), PASSES_LEAST / 3 + deep.getRandom().nextInt(PASSES_LEAST / 2));
+            } else if (left <= 0) {
+                COMES.put(player.getUuid(), PASSES_LEAST + deep.getRandom().nextInt(Math.max(1, PASSES_MOST - PASSES_LEAST)));
+                if (near(deep, PassingEntity.class, at, 160.0).isEmpty()) {
+                    PassingEntity.send(deep, player);
+                }
+            }
+        }
+    }
+
     /** Those who come by. */
     private static void passing(ServerWorld deep, Ocean ocean, ServerPlayerEntity player) {
         int layer = Deep.layer(player.getY());
+        if (layer == Anchorage.LAYER) {
+            anchors(deep, ocean, player);
+        } else if (layer == Stillness.LAYER) {
+            silence(deep, ocean, player);
+        }
         if (layer < 0 || layer > 2 || deep.getRandom().nextInt(4) != 0) {
             return;
         }

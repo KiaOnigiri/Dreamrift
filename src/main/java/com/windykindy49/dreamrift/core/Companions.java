@@ -52,7 +52,7 @@ import net.minecraft.world.World;
  * night and is a spark at the shoulder by day. A dreamer has one companion: a collar put on a second creature frees the first.
  */
 public final class Companions {
-    public static final String[] KINDS = {"firefly", "calf", "sheep", "nightmareling"};
+    public static final String[] KINDS = {"firefly", "calf", "sheep", "nightmareling", "bogey"};
     /** How many sleeps running a creature is fed before it binds itself; how long a calf rests after carrying its owner over; how near weak foes are kept off. */
     public static int FEEDS = 3, FERRY_REST = 2400;
     public static double MOB_FEAR = 6.0;
@@ -211,6 +211,9 @@ public final class Companions {
             return false;
         }
         int old = kind(d);
+        if (old == CompanionEntity.BOGEY) {
+            com.windykindy49.dreamrift.bed.Bogle.returns(d);
+        }
         d.memory.putString("companion", KINDS[kind]);
         d.memory.putBoolean("companion_collared", true);
         d.memory.putBoolean("companion_away", false);
@@ -229,6 +232,16 @@ public final class Companions {
             on.setCollared(true);
         }
         return true;
+    }
+
+    /** Somebody who is not tamed with dreams goes with this dreamer of their own will, and is their companion from now on. */
+    public static void joins(ServerPlayerEntity player, Dreamer d, String which) {
+        if (which.equals(KINDS[CompanionEntity.BOGEY])) {
+            com.windykindy49.dreamrift.bed.Bogle.joins(player, d);
+        }
+        if (player != null) {
+            dismiss(player);
+        }
     }
 
     /** A companion is touched. Returns whether anything came of it. */
@@ -251,6 +264,9 @@ public final class Companions {
         }
         if (!player.getUuid().equals(e.getOwner())) {
             return false;
+        }
+        if (kind == CompanionEntity.BOGEY && com.windykindy49.dreamrift.bed.night.Bogeyman.asked(player)) {
+            return true;
         }
         if (kind == CompanionEntity.SHEEP && held.isOf(Items.SHEARS)) {
             return shear(player, e, held);
@@ -374,8 +390,14 @@ public final class Companions {
             }
             with.setSpark(spark);
             with.setCollared(collared(d));
-            with.setShorn(d.memory.getBoolean("sheep_shorn"));
+            with.setShorn(kind != CompanionEntity.BOGEY && d.memory.getBoolean("sheep_shorn"));
             with.setGoal(place(player, with, dreaming, spark));
+            if (kind == CompanionEntity.BOGEY) {
+                with.setLarge(spark ? 0.0F : com.windykindy49.dreamrift.bed.Bogle.size(player));
+                if (!spark) {
+                    com.windykindy49.dreamrift.bed.Bogle.tends(player, d, with, ticks);
+                }
+            }
             if (spark) {
                 dim(player);
                 LEAD.remove(player.getUuid());
@@ -421,6 +443,9 @@ public final class Companions {
             // each keeps where its owner can see it without its being in the way: a little ahead, and off to one side or overhead
             case CompanionEntity.CALF -> new Vec3d(player.getX() + fx * 2.2 + rx * 0.9, player.getY() + 2.7 + bob * 2.0, player.getZ() + fz * 2.2 + rz * 0.9);
             case CompanionEntity.SHEEP -> new Vec3d(player.getX() + rx * 1.7 + fx * 2.2, player.getY() + 0.35 + bob, player.getZ() + rz * 1.7 + fz * 2.2);
+            // (he goes on the floor, and where he stands while he is large he stands)
+            case CompanionEntity.BOGEY -> com.windykindy49.dreamrift.bed.Bogle.stands(player) != null ? com.windykindy49.dreamrift.bed.Bogle.stands(player)
+                : new Vec3d(player.getX() - rx * 1.5 + fx * 1.8, player.getY() + Math.abs(Math.sin((player.age + with.getId() * 7) * 0.13)) * 0.06, player.getZ() - rz * 1.5 + fz * 1.8);
             case CompanionEntity.NIGHTMARELING -> new Vec3d(player.getX() - rx * 1.6 + fx * 2.1, player.getY() + 0.25 + bob, player.getZ() - rz * 1.6 + fz * 2.1);
             default -> new Vec3d(player.getX() + rx * 1.2 + fx * 1.9, player.getY() + 1.35 + bob, player.getZ() + rz * 1.2 + fz * 1.9);
         };
@@ -541,7 +566,7 @@ public final class Companions {
     }
 
     /** A foe goes off from this player: straight away, and where a wall or a drop is in the way, slantwise. */
-    private static void shy(HostileEntity mob, ServerPlayerEntity player) {
+    public static void shy(HostileEntity mob, ServerPlayerEntity player) {
         double x = mob.getX() - player.getX(), z = mob.getZ() - player.getZ(), far = Math.max(0.1, Math.sqrt(x * x + z * z));
         for (float turn : new float[]{0.0F, 0.8F, -0.8F, 1.5F, -1.5F}) {
             double c = Math.cos(turn), s = Math.sin(turn);

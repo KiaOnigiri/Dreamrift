@@ -273,6 +273,10 @@ public final class Onirite {
      * one loses it here, where it would have mattered.
      */
     public static boolean carries(PlayerEntity player, ItemStack stack) {
+        // (a thing that has been woken in deep sleep goes with whoever woke it)
+        if (com.windykindy49.dreamrift.deep.wakeful.Wake.goes(player, stack)) {
+            return true;
+        }
         if (!isSet(stack)) {
             return false;
         }

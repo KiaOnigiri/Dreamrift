@@ -142,6 +142,7 @@ public final class DreamriftClient implements ClientModInitializer {
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.DREAM_DUST, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.DREAM));
         ParticleFactoryRegistry.getInstance().register(ModParticles.NIGHTMARE_DUST, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.NIGHTMARE));
+        ParticleFactoryRegistry.getInstance().register(ModParticles.NIGHT_DUST, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.NIGHT));
         ParticleFactoryRegistry.getInstance().register(ModParticles.SAND_CLOUD, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.SAND));
         ParticleFactoryRegistry.getInstance().register(ModParticles.ZZZ, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.ZZZ));
         ParticleFactoryRegistry.getInstance().register(ModParticles.RISING_RAIN, sprites -> new GlowParticle.Factory(sprites, GlowParticle.Kind.RAIN));

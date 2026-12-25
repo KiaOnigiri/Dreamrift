@@ -24,12 +24,13 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
     private static final Identifier CRACK = Dreamrift.id("textures/entity/rift.png");
     private static final Identifier GLOW = Dreamrift.id("textures/entity/rift_glow.png");
     private static final Identifier THREADS = Dreamrift.id("textures/entity/rift_threads.png");
-    /** What is left of a rift the Eater bit through; and, drawn large, the maw of its nest. */
+    /** What is left of a rift the Eater bit through. */
     private static final Identifier BITTEN = Dreamrift.id("textures/entity/rift_bitten.png");
-    private static final Identifier MAW = Dreamrift.id("textures/entity/rift_maw.png");
+    private final net.minecraft.client.render.block.BlockRenderManager blocks;
 
     public RiftRenderer(EntityRendererFactory.Context context) {
         super(context);
+        this.blocks = context.getBlockRenderManager();
     }
 
     @Override
@@ -37,7 +38,14 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
         float t = entity.age + tickDelta;
         int look = entity.getLook();
         boolean back = entity.getKind() == RiftEntity.RETURN || entity.getKind() == RiftEntity.SHALLOWER || entity.getKind() == RiftEntity.WAY_OUT;
-        boolean maw = entity.getKind() == RiftEntity.MAW;
+        if (entity.getKind() == RiftEntity.MAW) {
+            matrices.push();
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-entity.getBearing()));
+            MawMesh.draw(matrices, vertexConsumers, this.blocks, t, light);
+            matrices.pop();
+            super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+            return;
+        }
         boolean deeper = entity.getKind() == RiftEntity.DEEPER;
         float r = 1.0F, g = 0.86F, b = 0.6F, a = 1.0F, wide = 1.0F, tall = 1.0F, jerk = 0.0F;
         if (back) {
@@ -52,16 +60,12 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
             b = 0.82F;
         }
         if (look == RiftEntity.BITTEN) {
-            // a dull red that does not burn so much as smoulder
-            r = 0.8F;
-            g = 0.12F;
-            b = 0.18F;
-            a = maw ? 1.0F : 0.85F;
-            jerk = maw ? 0.03F : 0.05F;
-            if (maw) {
-                wide = 2.3F;
-                tall = 1.45F;
-            }
+            // what light is left in it has gone the colour of the night that ate the rest
+            r = 0.46F;
+            g = 0.22F;
+            b = 0.78F;
+            a = 0.85F;
+            jerk = 0.05F;
         }
         if (look == RiftEntity.RAGGED) {
             g = 0.3F;
@@ -90,18 +94,8 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
         if (look == RiftEntity.BITTEN) {
             // no glow behind it: what there was to shine has been eaten. The crack is drawn twice, a little apart, and it shudders
             float bx = jerk * MathHelper.sin(t * 1.9F) + jerk * 0.5F * MathHelper.sin(t * 4.3F), by = jerk * MathHelper.cos(t * 2.9F);
-            if (maw) {
-                // not a crack but a mouth held open: its own picture, in its own colours, and it breathes
-                matrices.translate(0.0F, 0.55F, 0.0F);
-                float gape = 1.0F + MathHelper.sin(t * 0.07F) * 0.06F;
-                quad(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(GLOW)), w * 1.5F, h * 1.2F, 0.03F, 0.25F, 0.0F, 0.03F, 0.9F, 0.0F, 0.0F);
-                quad(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(MAW)), w * 1.2F * gape, h, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, bx, by);
-                matrices.pop();
-                super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
-                return;
-            }
             quad(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(BITTEN)), w * 1.25F, h, 0.0F, r, g, b, a, bx, by);
-            quad(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(BITTEN)), w * 1.25F, h, -0.01F, 0.35F, 0.02F, 0.1F, a * 0.7F, -bx * 1.6F, -by);
+            quad(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(BITTEN)), w * 1.25F, h, -0.01F, 0.12F, 0.05F, 0.30F, a * 0.7F, -bx * 1.6F, -by);
             matrices.pop();
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
             return;

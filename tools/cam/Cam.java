@@ -13,7 +13,10 @@ import javax.imageio.ImageIO;
  * Many pictures at once: a file of such lines, given as @file. yaw as in the game: 0 looks south, 90 west, 180 north, -90 east.
  */
 public final class Cam {
-    static final int X = Sheet.X, Y = Sheet.Y, Z = Sheet.Z, P = Sheet.PAD, B = Sheet.BELOW;
+    /** (the picture reaches farther east than the room does: some of what comes open lies beyond its wall) */
+    static final int X = Sheet.X + Integer.getInteger("beyond", 0), Y = Sheet.Y, Z = Sheet.Z, P = Sheet.PAD, B = Sheet.BELOW;
+    /** Which places of the room stand open (see Opened): -Dopened=1. */
+    static final int OPENED = Integer.getInteger("opened", 0);
     static short[] id = new short[X * Y * Z];
     static byte[] sky = new byte[X * Y * Z], lamp = new byte[X * Y * Z];
     static List<String> names;
@@ -720,8 +723,9 @@ public final class Cam {
         for (int y = -1; y < 6; y++) {
             for (int z = 0; z < Room.L; z++) {
                 for (int x = 0; x < Room.W; x++) {
-                    int i = s.get(x, y, z);
-                    String n = s.names().get(i);
+                    int i = id[spot(x, y, z)] & 0xFFFF;
+                    String n = s.names().get(i).replace("lit=true", "lit=false");
+                    i = s.of(n);
                     if (Room.takesLight(n)) {
                         boolean on = Strip.in(x + 0.5, z + 0.5, open);
                         if (on) {
@@ -803,7 +807,6 @@ public final class Cam {
         vanilla = new File(a[1]);
         Sheet s = Room.sheet();
         names = s.names();
-        long t1 = System.currentTimeMillis();
         int full = 0;
         for (int y = -B; y < Y - B; y++) {
             for (int z = -P; z < Z - P; z++) {
@@ -813,6 +816,25 @@ public final class Cam {
                 }
             }
         }
+        for (int place : Opened.ALL) {
+            if ((OPENED & place) != 0) {
+                Sheet o = Opened.sheet(place);
+                int laid = 0;
+                for (int y = o.y0; y <= o.y1; y++) {
+                    for (int z = o.z0; z <= o.z1; z++) {
+                        for (int x = o.x0; x <= o.x1; x++) {
+                            if (in(x, y, z)) {
+                                int n = s.of(o.name(x, y, z));
+                                laid += (id[spot(x, y, z)] & 0xFFFF) != n ? 1 : 0;
+                                id[spot(x, y, z)] = (short)n;
+                            }
+                        }
+                    }
+                }
+                System.out.println("place " + place + ": " + laid + " blocks to lay");
+            }
+        }
+        long t1 = System.currentTimeMillis();
         kindsAgain();
         System.out.println("the room: " + (t1 - t0) + " ms, " + names.size() + " kinds, " + full + " blocks");
         List<String[]> all = new ArrayList<>();

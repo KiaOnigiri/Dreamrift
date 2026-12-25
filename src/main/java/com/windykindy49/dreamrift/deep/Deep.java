@@ -50,7 +50,11 @@ import net.minecraft.world.World;
 public final class Deep {
     public static final RegistryKey<World> WORLD = RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id("deep"));
     /** The skin of the water lies here; a depth of one is a block under it. The ocean of each dreamer has a stretch of the world to itself. */
-    public static final int SURFACE = 480, HEIGHT = 512, PLOT = 4096, LAYER = 150, LAYERS = 3;
+    public static final int SURFACE = 480, PLOT = 4096, LAYER = 150, LAYERS = 5;
+    /** The lowest and the highest there is a block, and how many that makes. All seven layers find room in it, one under another. */
+    public static final int LOW = -480, TOP = 511, HEIGHT = TOP - LOW + 1;
+    /** How deep there is anything as yet: under that the chain goes on into the dark. */
+    public static final int END = LAYER * LAYERS;
     /** Whose pier one comes out on: who followed whom down the stream within this many ticks goes with them; and how many go together. */
     public static int FOLLOWS = 200, TOGETHER = 4;
     private static final Map<UUID, Integer> CROSSED = new HashMap<>();
@@ -73,7 +77,7 @@ public final class Deep {
         return (int)Math.round(SURFACE - y);
     }
 
-    /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the dark under them; -1 above the water. */
+    /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the Forest of Anchors, 4 the Silence, 5 the dark under them; -1 above the water. */
     public static int layer(double y) {
         return y >= SURFACE ? -1 : Math.min(LAYERS, (int)((SURFACE - y) / LAYER));
     }
@@ -149,6 +153,10 @@ public final class Deep {
         Downflow.init();
         Domes.init();
         DeepLife.init();
+        Stillness.init();
+        Quiet.init();
+        Sounding.init();
+        com.windykindy49.dreamrift.deep.wakeful.Wakeful.init();
         Photos.init();
         DeepCommands.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -218,7 +226,7 @@ public final class Deep {
                 player.velocityModified = true;
             }
             // and one who sinks past the last of the light is borne up again
-            if (player.getY() < 8.0) {
+            if (player.getY() < SURFACE - END - 24) {
                 player.setVelocity(player.getVelocity().multiply(0.6, 0.0, 0.6).add(0.0, 0.5, 0.0));
                 player.velocityModified = true;
             }
@@ -365,6 +373,7 @@ public final class Deep {
         if (diver != null) {
             diver.wayUsed = false;
             diver.tuneEnded = false;
+            diver.heard = 0;
         }
         if (!is(player.getWorld())) {
             return;

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "deep=1": {
+      "model": "dreamrift:block/bed_camphor_snow_1"
+    },
+    "deep=2": {
+      "model": "dreamrift:block/bed_camphor_snow_2"
+    },
+    "deep=3": {
+      "model": "dreamrift:block/bed_camphor_snow_3"
+    }
+  }
+}

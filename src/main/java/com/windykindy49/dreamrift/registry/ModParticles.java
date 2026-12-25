@@ -11,6 +11,8 @@ public final class ModParticles {
     public static final DefaultParticleType DREAM_DUST = add("dream_dust");
     /** Dark red dust that hangs about nightmares and shades. */
     public static final DefaultParticleType NIGHTMARE_DUST = add("nightmare_dust");
+    /** Dark violet dust with a spark in it: the Eater's, its nest's, and the Great Nightmare's. */
+    public static final DefaultParticleType NIGHT_DUST = add("night_dust");
     /** The pale cloud of sleepy sand. */
     public static final DefaultParticleType SAND_CLOUD = add("sand_cloud");
     /** The little z that rises over a sleeper. */

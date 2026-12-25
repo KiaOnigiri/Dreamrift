@@ -55,6 +55,14 @@ public final class DevWaking {
     }
 
     public static void script(MinecraftServer server, Set<String> skip) {
+        if (Boolean.getBoolean("dreamrift.waking.fish")) {
+            DevLate.fish(server);
+            return;
+        }
+        if (Boolean.getBoolean("dreamrift.waking.balance")) {
+            DevBalance.run(server);
+            return;
+        }
         if (!skip.contains("w1")) {
             first(server);
             done("w1");
@@ -103,6 +111,30 @@ public final class DevWaking {
             DevApart.nights(server);
             done("w12");
         }
+        if (!skip.contains("w13")) {
+            DevLate.nobody(server);
+            done("w13");
+        }
+        if (!skip.contains("w14")) {
+            DevLate.eyes(server);
+            done("w14");
+        }
+        if (!skip.contains("w15")) {
+            DevLate.table(server);
+            done("w15");
+        }
+        if (!skip.contains("w16")) {
+            DevGuard.guard(server);
+            done("w16");
+        }
+        if (!skip.contains("w17")) {
+            DevGuard.errands(server);
+            done("w17");
+        }
+        if (!skip.contains("w18")) {
+            DevGuest.together(server);
+            done("w18");
+        }
     }
 
     static Dreamer d() {
@@ -114,7 +146,10 @@ public final class DevWaking {
     /** Gives the player of the script back what the other sittings count on. */
     static void end() {
         long mean = Morning.spent / Math.max(1L, Morning.counted);
-        note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most (" + Morning.longestAt + "), over " + Morning.counted + " ticks; to come to a morning " + Morning.came);
+        note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most (" + Morning.longestAt + "), over " + Morning.counted + " ticks; to come to a morning " + Morning.came + ", to go out of one " + Morning.left);
+        if (Morning.slow != null && !Morning.slow.isEmpty()) {
+            note("the ticks of more than four thousandths: " + Morning.slow);
+        }
         AWAKE.forEach((world, all) -> all.forEach(c -> world.setChunkForced(c.x, c.z, false)));
         AWAKE.clear();
         if (SleepManager.isAsleep(p)) {
@@ -122,6 +157,7 @@ public final class DevWaking {
         }
         p.getInventory().clear();
         p.getInventory().readNbt(before);
+        before = null;
         Morning.SECOND_ONE_IN = second;
         p.setExperienceLevel(0);
         p.clearStatusEffects();
@@ -143,13 +179,22 @@ public final class DevWaking {
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
-        before = p.getInventory().writeNbt(new NbtList());
+        // (a sitting may begin more than once: what was there before the first time is what is to be there after it)
+        boolean first = before == null;
+        if (first) {
+            before = p.getInventory().writeNbt(new NbtList());
+        }
         // a morning is settled aside from the game's thread; here the game waits for it, so that it is always there at the same step
         // (with -Ddreamrift.waking.live=true it does not, and what a tick costs here is what it costs in the game)
         Morning.waits = !LIVE;
-        Morning.spent = Morning.longest = Morning.counted = 0L;
+        Morning.spent = Morning.longest = Morning.counted = Morning.left = 0L;
+        Morning.slow = LIVE ? new java.util.ArrayList<>() : null;
+        java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (threads.isCurrentThreadCpuTimeSupported()) {
+            Morning.clock = threads::getCurrentThreadCpuTime;
+        }
         // whether a second morning follows is left to chance in the game, and to nobody here
-        second = Morning.SECOND_ONE_IN;
+        second = first ? Morning.SECOND_ONE_IN : second;
         Morning.SECOND_ONE_IN = 0;
         p.clearStatusEffects();
         p.setHealth(20.0F);
@@ -181,6 +226,26 @@ public final class DevWaking {
     static void sleep() {
         after(3, DevWakingDoor::night);
         after(3, DevWaking::lieDown);
+    }
+
+    /**
+     * So many ticks after one has lain down, and not before the morning that is being made ready is ready. A server that has stood still for a while makes the ticks it owes one after another, and the
+     * land of the dream is not laid out any faster for that: here it is waited for by the clock. In the game nobody waits, and one wakes in earnest.
+     */
+    static void laidOut(int ticks, Runnable run) {
+        after(ticks, () -> {
+            MinecraftServer server = ow.getServer();
+            long till = System.nanoTime() + 30_000_000_000L;
+            for (Morning m = Morning.of(p.getUuid()); m != null && (m.state == Morning.LOOKING || m.state == Morning.SETTLING) && System.nanoTime() < till; m = Morning.of(p.getUuid())) {
+                for (ServerWorld w : server.getWorlds()) {
+                    for (int i = 0; i < 64 && w.getChunkManager().executeQueuedTasks(); i++) {
+                    }
+                }
+                Morning.tick(server);
+                java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+            }
+            run.run();
+        });
     }
 
     static void lieDown() {
@@ -231,7 +296,7 @@ public final class DevWaking {
             check("the world of false mornings is there and empty", () -> WakingWorld.world(server) != null && WakingWorld.world(server).getPlayers().isEmpty() && Waking.open(d()) && WakingData.coin(d()) == WakingData.NONE);
         });
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             check("asleep by the headboard", () -> SleepManager.isDreaming(p));
             check("with no coin nothing is made ready", () -> Morning.of(p.getUuid()) == null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -239,7 +304,7 @@ public final class DevWaking {
             check("and a coin stands on the pillow", () -> WakingData.coin(d()) == WakingData.ON_PILLOW && home.head.equals(WakingData.coinBed(d())) && !ow.getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.PILLOW).isEmpty());
         });
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             check("while it stands there and is not touched every waking is a true one", () -> SleepManager.isDreaming(p) && Morning.of(p.getUuid()) == null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             check("the second too", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow);
@@ -260,7 +325,7 @@ public final class DevWaking {
         });
         after(5, () -> print = home.print());
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             Morning m = Morning.of(p.getUuid());
             check("with the coin under the pillow the home is looked over while one dreams", () -> m != null && m.state == Morning.READY && m.home.housed() && m.home.doors.size() == 2 && m.home.windows.size() >= 6);
             if (m != null && m.home != null) {
@@ -347,7 +412,7 @@ public final class DevWaking {
         // ---- each way a sleep can end in earnest while one is in a false morning
         for (String way : new String[]{"struck", "died", "woken", "left", "broken off"}) {
             sleep();
-            after(125, () -> {
+            laidOut(125, () -> {
                 level = p.experienceLevel;
                 SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
                 check(way + ": in a false morning again", () -> WakingWorld.is(p.getWorld()) && Morning.of(p.getUuid()).state == Morning.RISEN);
