@@ -86,8 +86,8 @@ final class PhotoRenderers {
                 PhotoLab.lay(matrices, to, holder.photo, WorldRenderer.getLightmapCoordinates(holder.getWorld(), front), 2.0F * px, 3.5F * px, 14.0F * px, 12.5F * px, 15.26F * px);
             } else {
                 matrices.translate(5.5F * px, 13.05F * px, 9.0F * px);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                // on its back, its top away from whoever stands before the table
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
                 PhotoLab.lay(matrices, to, holder.photo, light, -4.0F * px, -3.0F * px, 4.0F * px, 3.0F * px, 0.0F);
             }
             matrices.pop();
