@@ -119,8 +119,8 @@ public class AnchormanModel extends SinglePartEntityModel<AnchormanEntity> {
         bigHand.addChild("horn0", ModelPartBuilder.create().uv(120, 30).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, 0.4F, -10.4F, 0.15F, 0.0F, 0.0F));
         bigHand.addChild("horn1", ModelPartBuilder.create().uv(120, 35).cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, 0.4F, -12.8F, 0.15F, 0.0F, 0.0F));
         bigHand.addChild("horn2", ModelPartBuilder.create().uv(14, 99).cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 0.4F, -15.0F, 0.15F, 0.0F, 0.0F));
-        bigJaw.addChild("hornb0", ModelPartBuilder.create().uv(120, 100).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 1.0F, -4.4F, -0.15F, 0.0F, 0.0F));
-        bigJaw.addChild("hornb1", ModelPartBuilder.create().uv(120, 104).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 1.0F, -7.0F, -0.15F, 0.0F, 0.0F));
+        bigJaw.addChild("hornb0", ModelPartBuilder.create().uv(120, 100).cuboid(-0.9F, -0.5F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 1.0F, -4.4F, -0.15F, 0.0F, 0.0F));
+        bigJaw.addChild("hornb1", ModelPartBuilder.create().uv(120, 104).cuboid(-0.9F, -0.5F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 1.0F, -7.0F, -0.15F, 0.0F, 0.0F));
         smallHand.addChild("hornc0", ModelPartBuilder.create().uv(0, 39).cuboid(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.6F, -8.6F));
         smallHand.addChild("hornc1", ModelPartBuilder.create().uv(4, 39).cuboid(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.6F, -10.6F));
         // chain wound about the shank, and the end of it that hangs loose
