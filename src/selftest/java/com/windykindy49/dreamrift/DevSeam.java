@@ -62,8 +62,7 @@ final class DevSeam {
         // rain about the one who sleeps, with every pitch in it, to hear by what is left of it how far the hearing has sunk: -Ddreamrift.seam.hear=true
         if (Boolean.getBoolean("dreamrift.seam.hear")) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                if (client.player != null && client.world != null && ticks % 6 == 0) {
-                    Dreamrift.LOG.info("SEAM rain at " + ticks);
+                if (client.player != null && client.world != null && ++drops % 8 == 0) {
                     client.world.playSound(client.player.getX(), client.player.getY() + 1.0, client.player.getZ() + 1.0, net.minecraft.sound.SoundEvents.WEATHER_RAIN, net.minecraft.sound.SoundCategory.WEATHER, 0.5F, 1.0F, false);
                 }
             });
@@ -74,6 +73,7 @@ final class DevSeam {
     }
 
     private static boolean slowed;
+    private static int drops;
 
     private static void slow(MinecraftClient client, int ms) {
         if (slowed) {
