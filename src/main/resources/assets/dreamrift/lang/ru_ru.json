@@ -2569,7 +2569,7 @@
   "screen.dreamrift.deep_pearl.pearls": "Нужны жемчужины памяти: %s",
   "screen.dreamrift.deep_pearl.ready": "Вещь можно разбудить",
   "screen.dreamrift.deep_pearl.awake": "Разбужено: %s/%s",
-  "screen.dreamrift.deep_pearl.one": "Прожито %s, воспоминаний: %s",
+  "screen.dreamrift.deep_pearl.one": "Прожито %s, помнит: %s",
   "screen.dreamrift.deep_pearl.nothing": "Прожитого хватает, но выбирать пока не из чего",
   "screen.dreamrift.deep_pearl.lives": "Первое воспоминание: когда прожито %s",
   "memory.dreamrift.deep.undead": "О мёртвых",

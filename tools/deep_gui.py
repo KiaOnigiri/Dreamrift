@@ -797,7 +797,7 @@ def goldfish():
 def pearl_table():
     """The pearl table: a sheet of nacre in a rim of shell; on its left a niche for the thing with three dents for pearls under it, on the right room for what it tells; below, one's pockets in a tray."""
     s = Sheet(512, 512)
-    w, h = 264, 218
+    w, h = 286, 218
     nacre = tones('9a94b4', 'bcb4cc', 'd8cfe0', 'ece4ec', 'f8f2f2', 'ffffff', n=16)
     valve = tones('3e3246', '5e4c5e', '86707a', 'b0938a', 'd4b8a2', 'f0dcc4', n=12)
     dark = tones('2c2838', '443e54', '625a74', '8a82a0', n=9)
@@ -835,9 +835,9 @@ def pearl_table():
         s.rect(x - 1, y - 1, 18, 18, dark[5]); s.rect(x, y, 17, 17, nacre[15]); s.rect(x, y, 16, 16, nacre[4])
         s.rect(x, y, 16, 1, nacre[2]); s.rect(x, y, 1, 16, nacre[2])
     # the shell the thing lies in: a fan of ribs spread out behind its place
-    cx, cy = 36, 50
+    cx, cy = 51, 50
     for y in range(18, 54):
-        for x in range(9, 64):
+        for x in range(24, 79):
             dx, dy = x - cx + 0.5, cy - y + 0.5
             r = math.hypot(dx, dy * 1.05)
             if dy < 0 or r > 27.5:
@@ -850,15 +850,15 @@ def pearl_table():
             t = 0.66 + 0.16 * rib - 0.16 * (1 - r / 27.0) + (0.10 if r > edge - 2.0 else 0.0) - 0.08 * abs(ang)
             ramp = valve if r > edge - 2.6 else nacre
             s.put(x, y, ramp[int(np.clip(t if ramp is valve else t + 0.02, 0, 1) * (len(ramp) - 1))])
-    s.rect(26, 50, 21, 4, valve[6]); s.rect(26, 50, 21, 1, valve[9]); s.rect(26, 53, 21, 1, valve[2])
-    slot(28, 32); slot(28, 63)
+    s.rect(41, 50, 21, 4, valve[6]); s.rect(41, 50, 21, 1, valve[9]); s.rect(41, 53, 21, 1, valve[2])
+    slot(43, 32); slot(43, 63)
     # room for what it tells
-    tray(74, 10, 184, 120, 0.24)
+    tray(98, 10, 180, 120, 0.24)
     for r in range(3):
         for c in range(9):
-            slot(51 + c * 18, 136 + r * 18)
+            slot(62 + c * 18, 136 + r * 18)
     for c in range(9):
-        slot(51 + c * 18, 194)
+        slot(62 + c * 18, 194)
     # a dent, empty and with its pearl
     for k in (0, 1):
         for y in range(8):
@@ -870,25 +870,25 @@ def pearl_table():
     for k in range(3):
         y0 = 230 + k * 16
         ramp = tones(*(('8c86a0', 'aaa4ba', 'c4bece', 'd8d2de'), ('5a9a94', '84bcb0', 'aedacb', 'd6f2e4'), ('c49a4a', 'e0bc6c', 'f4da98', 'fff2cc'))[k], n=9)
-        nn = tile_noise(58, 15, 12, 5, 60 + k)
-        s.paint(0, y0, 58, 15, ramp, np.clip(0.62 + (nn - 0.5) * 0.14 - np.mgrid[0:15, 0:58][0] / 15.0 * 0.22, 0, 1))
-        s.rect(0, y0, 58, 1, ramp[8]); s.rect(0, y0, 1, 15, ramp[7]); s.rect(0, y0 + 14, 58, 1, ramp[0]); s.rect(57, y0, 1, 15, ramp[1])
-        for qx, qy in ((0, 0), (57, 0), (0, 14), (57, 14)):
+        nn = tile_noise(74, 15, 12, 5, 60 + k)
+        s.paint(0, y0, 74, 15, ramp, np.clip(0.62 + (nn - 0.5) * 0.14 - np.mgrid[0:15, 0:74][0] / 15.0 * 0.22, 0, 1))
+        s.rect(0, y0, 74, 1, ramp[8]); s.rect(0, y0, 1, 15, ramp[7]); s.rect(0, y0 + 14, 74, 1, ramp[0]); s.rect(73, y0, 1, 15, ramp[1])
+        for qx, qy in ((0, 0), (73, 0), (0, 14), (73, 14)):
             s.put(qx, y0 + qy, (0, 0, 0, 0))
     # how much it has lived through: a groove, and what fills it
-    s.rect(0, 280, 176, 5, dark[6]); s.rect(1, 281, 174, 3, dark[3]); s.rect(0, 284, 176, 1, nacre[14])
+    s.rect(0, 280, 172, 5, dark[6]); s.rect(1, 281, 170, 3, dark[3]); s.rect(0, 284, 172, 1, nacre[14])
     sea = tones('2a6a72', '4a9a96', '86cab4', 'd2f0d8', n=9)
-    s.rect(0, 286, 176, 5, sea[1]); s.rect(0, 287, 176, 1, sea[7]); s.rect(0, 288, 176, 2, sea[5])
-    for x in range(0, 176, 16):
+    s.rect(0, 286, 172, 5, sea[1]); s.rect(0, 287, 172, 1, sea[7]); s.rect(0, 288, 172, 2, sea[5])
+    for x in range(0, 172, 16):
         s.rect(x, 286, 1, 5, sea[2])
     # a memory to be chosen: a strip of paper laid on the nacre
     for k in range(2):
         y0 = 292 + k * 32
         pap = tones(*(('c8c0b4', 'ded6c6', 'eee8d8', 'fbf8ec'), ('d8b878', 'f0d89a', 'fcebbc', 'fffbe6'))[k], n=9)
-        nn = tile_noise(176, 31, 20, 6, 70 + k)
-        s.paint(0, y0, 176, 31, pap, np.clip(0.66 + (nn - 0.5) * 0.18, 0, 1))
-        s.rect(0, y0, 176, 1, pap[8]); s.rect(0, y0 + 30, 176, 1, pap[0]); s.rect(0, y0, 1, 31, pap[7]); s.rect(175, y0, 1, 31, pap[1])
-        for qx, qy in ((0, 0), (175, 0), (0, 30), (175, 30)):
+        nn = tile_noise(172, 31, 20, 6, 70 + k)
+        s.paint(0, y0, 172, 31, pap, np.clip(0.66 + (nn - 0.5) * 0.18, 0, 1))
+        s.rect(0, y0, 172, 1, pap[8]); s.rect(0, y0 + 30, 172, 1, pap[0]); s.rect(0, y0, 1, 31, pap[7]); s.rect(171, y0, 1, 31, pap[1])
+        for qx, qy in ((0, 0), (171, 0), (0, 30), (171, 30)):
             s.put(qx, y0 + qy, (0, 0, 0, 0))
     s.save('gui/deep_pearl_table.png')
 

@@ -29,7 +29,7 @@ import net.minecraft.util.math.BlockPos;
  */
 public class PearlPanel extends ScreenHandler {
     public static final ScreenHandlerType<PearlPanel> TYPE = Registry.register(Registries.SCREEN_HANDLER, Dreamrift.id("deep_pearl_table"), new ScreenHandlerType<>(PearlPanel::new, FeatureFlags.VANILLA_FEATURES));
-    public static final int THING_X = 28, THING_Y = 32, PEARLS_X = 28, PEARLS_Y = 63, POCKETS_X = 51, POCKETS_Y = 136;
+    public static final int THING_X = 43, THING_Y = 32, PEARLS_X = 43, PEARLS_Y = 63, POCKETS_X = 62, POCKETS_Y = 136;
     /** What a button of the panel asks for: to wake it, to let it sleep again; from CHOOSE on, a memory by its number. */
     public static final int WAKE = 0, SLEEP = 1, CHOOSE = 10;
     private final Inventory table;

@@ -2561,7 +2561,7 @@
   "block.dreamrift.deep_pearl_table": "Pearl Table",
   "screen.dreamrift.deep_pearl.wake": "Wake",
   "screen.dreamrift.deep_pearl.sleep": "Put to sleep",
-  "screen.dreamrift.deep_pearl.sure": "Are you sure?",
+  "screen.dreamrift.deep_pearl.sure": "Sure?",
   "screen.dreamrift.deep_pearl.empty": "Place an item and %s memory pearls",
   "screen.dreamrift.deep_pearl.strange": "You did not wake this item",
   "screen.dreamrift.deep_pearl.most": "%s items are already awake. Put one of them to sleep",

@@ -58,7 +58,7 @@ for _k, _en, _ru in [
 # ================================================================ what things remember
 t(f'block.{M}.deep_pearl_table', 'Pearl Table', 'Жемчужный стол')
 for _k, _en, _ru in [
-        ('wake', 'Wake', 'Разбудить'), ('sleep', 'Put to sleep', 'Усыпить'), ('sure', 'Are you sure?', 'Точно?'),
+        ('wake', 'Wake', 'Разбудить'), ('sleep', 'Put to sleep', 'Усыпить'), ('sure', 'Sure?', 'Точно?'),
         ('empty', 'Place an item and %s memory pearls', 'Положите вещь и %s жемчужины памяти'),
         ('strange', 'You did not wake this item', 'Эту вещь разбудили не вы'),
         ('most', '%s items are already awake. Put one of them to sleep', 'Разбужено уже %s вещи. Усыпите одну из них'),
@@ -66,7 +66,7 @@ for _k, _en, _ru in [
         ('pearls', '%s memory pearls are needed', 'Нужны жемчужины памяти: %s'),
         ('ready', 'The item can be woken', 'Вещь можно разбудить'),
         ('awake', 'Awake: %s/%s', 'Разбужено: %s/%s'),
-        ('one', 'Lived %s, memories: %s', 'Прожито %s, воспоминаний: %s'),
+        ('one', 'Lived %s, memories: %s', 'Прожито %s, помнит: %s'),
         ('nothing', 'It has lived enough, but there is nothing to choose from yet', 'Прожитого хватает, но выбирать пока не из чего'),
         ('lives', 'The first memory comes at %s', 'Первое воспоминание: когда прожито %s')]:
     t(f'screen.{M}.deep_pearl.{_k}', _en, _ru)

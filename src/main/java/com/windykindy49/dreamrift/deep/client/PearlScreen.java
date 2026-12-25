@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 /** The pearl table: on the left the shell with the thing in it and the pearls beside it; on the right what it has lived through, what it remembers, and what it may remember next. */
 final class PearlScreen extends HandledScreen<PearlPanel> {
     static final Identifier SHEET = DeepClient.picture("gui/deep_pearl_table");
-    private static final int WIDE = 264, HIGH = 218, SIDE = 78, RIGHT = 176, CARD = 32, CARDS = 33, BUTTON_X = 8, BUTTON_Y = 92, BUTTON_W = 58, BUTTON_H = 15;
+    private static final int WIDE = 286, HIGH = 218, SIDE = 102, RIGHT = 172, CARD = 32, CARDS = 33, BUTTON_X = 14, BUTTON_Y = 94, BUTTON_W = 74, BUTTON_H = 15;
 
     /** What the server last told of one's things. */
     static ItemStack lies = ItemStack.EMPTY;
@@ -83,7 +83,7 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
         context.drawTexture(SHEET, this.x, this.y, 0, 0.0F, 0.0F, WIDE, HIGH, 512, 512);
         for (int i = 0; i < Wake.PEARLS; i++) {
             // a dent for each pearl it takes, filled as they lie there
-            context.drawTexture(SHEET, this.x + 21 + i * 11, this.y + 82, 0, this.handler.pearls() > i ? 9.0F : 0.0F, 220.0F, 8, 8, 512, 512);
+            context.drawTexture(SHEET, this.x + 36 + i * 11, this.y + 82, 0, this.handler.pearls() > i ? 9.0F : 0.0F, 220.0F, 8, 8, 512, 512);
         }
         int asks = this.asks();
         boolean hot = asks != 0 && this.overButton(mouseX, mouseY);
@@ -120,7 +120,7 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
     @Override
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
         ItemStack thing = this.handler.thing();
-        context.drawText(this.textRenderer, this.fit(this.title, 66), this.titleX, this.titleY, 0x3A4A56, false);
+        context.drawText(this.textRenderer, this.fit(this.title, 88), this.titleX, this.titleY, 0x3A4A56, false);
         int asks = this.asks();
         Text button = asks == 2 ? say(this.sure > 0 ? "sure" : "sleep") : say("wake");
         context.drawText(this.textRenderer, this.fit(button, BUTTON_W - 4), BUTTON_X + (BUTTON_W - Math.min(BUTTON_W - 4, this.textRenderer.getWidth(button))) / 2, BUTTON_Y + 4, asks == 0 ? 0x8A969A : asks == 2 ? 0x7A2E34 : 0x1E4A46, false);
