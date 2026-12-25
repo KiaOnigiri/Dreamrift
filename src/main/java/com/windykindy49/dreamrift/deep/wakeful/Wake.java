@@ -234,8 +234,8 @@ public final class Wake {
         stack.removeSubNbt(TAG);
     }
 
-    /** Whether this is one of what can be woken at all. */
+    /** Whether this is one of what can be woken at all. What never leaves dreams is not: the table is the same one at home, and would carry it out. */
     public static boolean can(ItemStack stack) {
-        return Kind.of(stack) != null && !(stack.getItem() instanceof DeepItems.Camera);
+        return Kind.of(stack) != null && !(stack.getItem() instanceof DeepItems.Camera) && !com.windykindy49.dreamrift.core.Onirite.refused(stack);
     }
 }

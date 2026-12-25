@@ -51,6 +51,16 @@ final class DevHotelHigh {
     }
 
     private static int bent;
+    private static boolean sent;
+
+    /** Has somebody come in as soon as the one who looks has their eyes open; true from then on. */
+    private static boolean calls(Runnable who) {
+        if (!sent && DevHotelShots.open && room.age > 6) {
+            who.run();
+            sent = true;
+        }
+        return sent;
+    }
 
     private static void ghost() {
         viewer.stopRiding();
@@ -90,9 +100,6 @@ final class DevHotelHigh {
         }
         DevHotelShots.one("n_oversleeper_back", HotelEntities.OVERSLEEPER, "STATE=3;PLACE=3;LOOK=1", 205.0, 12.0, 1.35);
         DevHotelShots.one("n_oversleeper_touches", HotelEntities.OVERSLEEPER, "STATE=4;PLACE=3;LOOK=0", 40.0, 6.0, 1.35);
-        for (int k = 0; k < 3; k++) {
-            DevHotelShots.one("n_shade_" + k, HotelEntities.SHADE, "LOOK=" + k, 20.0, 6.0, 1.1);
-        }
         DevHotelShots.one("n_paperer", HotelEntities.PAPERER, "STATE=1", 30.0, 6.0, 1.2);
     }
 
@@ -105,34 +112,40 @@ final class DevHotelHigh {
             room = HotelTests.put(eye, "linen_night");
             stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, 4)), 0.0F, 4.0F);
         }, () -> room.age > 90);
-        when("y_matron_ward", 6, false, () -> {
+        when("y_matron_ward", 2, false, () -> {
             ghost();
+            sent = false;
             Vec3d c = room.space().getCenter();
-            look(room.world(), new Vec3d(c.x + 1.5, room.at.getY() + 3.0, room.at.getZ() + room.plan.sz - 3.0), new Vec3d(c.x, room.at.getY() + 1.4, room.at.getZ() + 2.0));
-            Staff.matron(room, false);
-        }, () -> find(HotelEntities.MATRON) != null && find(HotelEntities.MATRON).age > 24);
-        when("y_matron_bends", 10, false, () -> {
+            look(room.world(), new Vec3d(c.x + 1.0, room.at.getY() + 2.7, room.at.getZ() + 10.0), new Vec3d(c.x, room.at.getY() + 1.7, room.at.getZ() + 3.0));
+        }, () -> calls(() -> Staff.matron(room, false)) && find(HotelEntities.MATRON) != null && find(HotelEntities.MATRON).age > 24);
+        when("y_matron_bends", 1, false, () -> {
             guest();
+            sent = false;
             room = HotelTests.put(eye, "linen_bedroom");
             lie();
-            Staff.matron(room, false);
         }, () -> {
-            MatronEntity m = find(HotelEntities.MATRON);
+            MatronEntity m = calls(() -> Staff.matron(room, false)) ? find(HotelEntities.MATRON) : null;
             if (m == null || m.state() != MatronEntity.BENDS) {
                 bent = 0;
                 return false;
             }
             Vec3d to = m.getPos().subtract(viewer.getPos()).withAxis(Direction.Axis.Y, 0.0).normalize();
-            DevHotelShots.aim = viewer.getEyePos().add(to.multiply(0.30)).add(0.0, 0.40, 0.0);
-            return ++bent > 18;
+            DevHotelShots.aim = viewer.getEyePos().add(to.multiply(0.42)).add(0.0, 0.36, 0.0);
+            return ++bent > 16;
         });
-        when("y_matron_finds", 14, false, () -> {
+        when("y_matron_finds", 1, false, () -> {
             guest();
+            sent = false;
+            bent = 0;
             room = HotelTests.put(eye, "linen_twin");
-            Vec3d c = room.space().getCenter();
-            stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, room.plan.sz / 2)), 180.0F, 2.0F);
-            Staff.matron(room, false);
-        }, () -> find(HotelEntities.MATRON) != null && find(HotelEntities.MATRON).state() == MatronEntity.FINDS);
+            stand(Vec3d.ofBottomCenter(room.entrance().add(0, 0, room.plan.sz / 2)), 180.0F, -8.0F);
+        }, () -> {
+            MatronEntity m = calls(() -> Staff.matron(room, false)) ? find(HotelEntities.MATRON) : null;
+            if (m != null) {
+                DevHotelShots.aim = m.getPos().add(0.0, 2.3, 0.0);
+            }
+            return m != null && m.state() == MatronEntity.FINDS && ++bent > 9;
+        });
 
         // ---- those who have overslept
         when("y_sleepers", 6, false, () -> {
@@ -285,6 +298,16 @@ final class DevHotelHigh {
             GiantEntity g = ((Garden.Giant)room.kind).giant();
             look(room.world(), g.getPos().add(7.0, 9.0, -13.0), g.getPos().add(0.0, 1.0, 0.0));
         }, () -> true);
+        when("y_giant_wakes", 1, false, () -> {
+            GiantEntity g = ((Garden.Giant)room.kind).giant();
+            Vec3d on = Vec3d.of(Direction.fromRotation(g.getYaw()).getVector());
+            look(room.world(), g.getPos().add(on.multiply(-6.0)).add(room.flip ? 5.0 : -5.0, 7.5, 0.0), g.getPos().add(on.multiply(1.0)).add(0.0, 2.0, 0.0));
+            since = 0;
+        }, () -> {
+            // (he would go on sleeping, for there is nobody he could hear)
+            ((Garden.Giant)room.kind).giant().setState(GiantEntity.REACHES);
+            return DevHotelShots.open && ++since > 26;
+        });
         when("y_giant_under", 8, false, () -> {
             Vec3d c = room.space().getCenter();
             look(room.world(), new Vec3d(c.x, room.at.getY() + 2.2, room.at.getZ() + 9.0), new Vec3d(c.x + 2.0, room.at.getY() + 1.8, room.at.getZ() + 30.0));

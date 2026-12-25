@@ -50,8 +50,12 @@ import net.minecraft.world.World;
 public final class DevHotelShots {
     /** What the camera is asked to take; it sets this back to null when it has. */
     public static volatile String want;
+    /** The view that is being set or taken. */
+    public static volatile String now = "-";
     public static volatile int patience;
     public static volatile boolean hud, back;
+    /** The one who looks is where they have been put, and nothing is before their eyes any more. */
+    public static volatile boolean open;
     /** What whoever lies or sits is to look at; nobody can be told so by a teleport without getting up. */
     public static volatile Vec3d aim;
     static final int Y = 150;
@@ -173,6 +177,7 @@ public final class DevHotelShots {
         }
         View v = VIEWS.get(at);
         Dreamrift.LOG.info("GALLERY view " + at + " " + v.name);
+        now = v.name;
         Lodger guest = Stay.lodger(viewer);
         if (guest != null && guest.stay.left() < 6000L) {
             // (over a showroom it does not dawn)
@@ -803,6 +808,12 @@ public final class DevHotelShots {
         }, () -> eye.lodger().heldBy != null);
         when("v_paperer_holds", 8, false, () -> back = true, () -> true);
         when("v_paperer_after", 3, false, () -> back = false, () -> true);
+        when("v_paperer_lets_go", 3, true, () -> {
+            PapererEntity e = find(HotelEntities.PAPERER);
+            if (e != null) {
+                e.discard();
+            }
+        }, () -> eye.lodger().heldBy == null);
         when("v_party", 6, false, () -> {
             back = false;
             viewer.changeGameMode(GameMode.SPECTATOR);

@@ -140,7 +140,7 @@ public final class Stay {
         if (r == null) {
             RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : Further.landing(number);
             if (plan == null) {
-                plan = RoomPlans.plan("landing");
+                plan = RoomPlans.plan("lobby");
             }
             int i = number / 10;
             BlockPos at = new BlockPos(this.x(i % LANES) - plan.sx / 2, FLOOR - 1 - JsonY.of(plan), -192 - i / LANES * 192);
@@ -335,6 +335,11 @@ public final class Stay {
                 this.cross(l, p);
             } else {
                 this.locate(l, p);
+                if (l.heldBy != null && (l.heldBy.isRemoved() || l.heldBy.getWorld() != p.getWorld() || l.heldBy.squaredDistanceTo(p) > 144.0)) {
+                    // (whoever held them is gone, or they are; nobody is held by one who is not there)
+                    l.heldBy = null;
+                    HotelNet.struggle(p, -1);
+                }
             }
             Tremble.tick(l, p);
         }

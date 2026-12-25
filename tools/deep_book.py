@@ -452,11 +452,11 @@ mob('deep_diver', '''**A diver without a name.** An empty suit, water in it, and
 spot(['deep_tag'], '''## What there is to do
 Give him a tag with a name on it. **Take a brass tag in your hand, use it and scratch a name in**, any name, up to 24 letters. An ordinary name tag with a name will do as well. The ferrywoman trades tags for letters, letter fish leave them in the net.
 
-He nods, gives you a piece of his suit, and from then on he is your helper: carries a light, brings what lies about, takes pearls out of open clams, and drives scissorfish off. He does not get lost: wherever you left him, he is by you again when you swim out. The first name you give back brings the gift of the Street ([[deep_gifts]]).''',
+He nods, gives you a piece of his suit, and from then on he is your helper: carries a light, brings what lies about unless you have put it down yourself, takes pearls out of open clams, and drives scissorfish off. He does not get lost: wherever you left him, he is by you again when you swim out. The first name you give back brings the gift of the Street ([[deep_gifts]]).''',
      '''## Дело этого слоя
 Дай ему бирку с именем. **Возьми латунную бирку в руку, используй её и нацарапай имя**, любое, до 24 букв. Подойдёт и обычная именная бирка. Паромщица меняет бирки на письма, рыбы-буквы оставляют их в сачке.
 
-Он кивнёт, отдаст часть своего костюма и с тех пор будет твоим помощником: носит свет, приносит, что лежит вокруг, достаёт жемчужины из открытых моллюсков и гонит рыб-закройщиков. Потеряться он не может: где бы ты его ни оставил, выплывешь, и он снова рядом. За первое возвращённое имя ты получишь дар Улицы ([[deep_gifts]]).''')
+Он кивнёт, отдаст часть своего костюма и с тех пор будет твоим помощником: носит свет, приносит, что лежит вокруг, если это бросил не ты, достаёт жемчужины из открытых моллюсков и гонит рыб-закройщиков. Потеряться он не может: где бы ты его ни оставил, выплывешь, и он снова рядом. За первое возвращённое имя ты получишь дар Улицы ([[deep_gifts]]).''')
 spot(['deep_suit_helmet', 'deep_suit_jacket', 'deep_suit_trousers', 'deep_suit_boots'], '''## The suit
 Four divers, four pieces. In the deep each of them saves an eighth of the memory the water takes. In any other water, awake as well:
 
@@ -678,7 +678,7 @@ I laid the pick in the shell, and three pearls beside it. It drew a breath.
 
 **The pearl table** has one place for you, on whichever table you look. What you lay on a table at home lies on the one under the dome as well. That is how your own sword gets down here.
 
-**To wake a thing** put it there with three memory pearls: a weapon, a tool, armour, a shield, elytra, a rod, or an instrument of dreams. That is done only down here, in the dry ([[deep_dome]]). You may have three awake. Put one to sleep again, and there is room for another, but its memories are gone for good.
+**To wake a thing** put it there with three memory pearls: a weapon, a tool, armour, a shield, elytra, a rod, or an instrument of dreams. What never leaves dreams does not go there. That is done only down here, in the dry ([[deep_dome]]). You may have three awake. Put one to sleep again, and there is room for another, but its memories are gone for good. That can be done from afar as well: with nothing on the table all three stand in a list.
 
 **It goes with you**, into sleep and out of it.''',
    '''## В куполе
@@ -686,7 +686,7 @@ I laid the pick in the shell, and three pearls beside it. It drew a breath.
 
 **На жемчужном столе** у тебя одно место, на какой бы стол ты ни смотрел. Что положишь на стол дома, лежит и на столе под куполом. Так сюда попадает твой собственный меч.
 
-**Чтобы разбудить вещь**, положи её туда с тремя жемчужинами памяти: оружие, инструмент, броню, щит, элитры, удочку или прибор для снов. Это делают только здесь, внизу, в сухом месте ([[deep_dome]]). Разбуженных может быть три. Усыпишь одну, и освободится место, но её воспоминания пропадут насовсем.
+**Чтобы разбудить вещь**, положи её туда с тремя жемчужинами памяти: оружие, инструмент, броню, щит, элитры, удочку или прибор для снов. То, что не выходит из снов, туда не ляжет. Это делают только здесь, внизу, в сухом месте ([[deep_dome]]). Разбуженных может быть три. Усыпишь одну, и освободится место, но её воспоминания пропадут насовсем. Усыпить можно и ту, которой здесь нет: пока стол пуст, на нём виден список всех трёх.
 
 **Она ходит с тобой**, в сон и из сна.''')
 tx('''## It lives

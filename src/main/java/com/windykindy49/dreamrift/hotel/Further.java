@@ -128,7 +128,14 @@ public final class Further {
     /** The plan of a landing: where one has none of its own, and beyond the hundredth number none has, it is like all the others. */
     static RoomPlan landing(int number) {
         RoomPlan own = RoomPlans.plan("landing_" + number);
-        return own != null ? own : RoomPlans.plan("landing_beyond");
+        if (own == null) {
+            own = RoomPlans.plan("landing_beyond");
+        }
+        // (somebody's data pack may have taken even that away: the last one that there is stands there too)
+        for (int n = number / 10 * 10; own == null && n > 0; n -= 10) {
+            own = RoomPlans.plan("landing_" + n);
+        }
+        return own;
     }
 
     /** The decor a room is dressed in here: one of those it is dressed in where it comes from. */

@@ -21,12 +21,10 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 import org.joml.Matrix4f;
 
 /** The bell: its hull, then its panes; what stands on its shelf; its arm as far out as it reaches; and the beam of its lantern, which is laid over the water last of all. */
@@ -97,10 +95,9 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
             double a = Math.toRadians(turn), x = MathHelper.lerp(delta, bell.prevX, bell.getX()) - Math.sin(a) * 2.06 + beam.x * 0.44, y = MathHelper.lerp(delta, bell.prevY, bell.getY()) + 4.06 + beam.y * 0.44,
                 z = MathHelper.lerp(delta, bell.prevZ, bell.getZ()) + Math.cos(a) * 2.06 + beam.z * 0.44;
             Vec3d from = new Vec3d(x, y, z);
-            HitResult hit = bell.getWorld().raycast(new RaycastContext(from, from.add(beam.multiply(BellEntity.LIGHTS)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, bell));
             // (in the Silence it gives out a few steps away, as all light does)
             double far = MathHelper.lerp(DeepSky.hush(), BellEntity.LIGHTS, DeepSky.DARK_AT - 1.0);
-            BEAMS.add(new double[]{x, y, z, beam.x, beam.y, beam.z, hit.getType() == HitResult.Type.MISS ? far : Math.min(far, hit.getPos().distanceTo(from))});
+            BEAMS.add(new double[]{x, y, z, beam.x, beam.y, beam.z, Math.min(far, BellEntity.reaches(bell.getWorld(), from, beam, 0.0, BellEntity.LIGHTS))});
         }
         super.render(bell, yaw, delta, matrices, to, light);
     }

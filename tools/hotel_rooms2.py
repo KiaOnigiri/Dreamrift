@@ -407,10 +407,14 @@ def head_down(n, st):
             if 'facing' in st:
                 st['facing'] = fl.get(st['facing'], st['facing'])
             return H + 'turned_' + b, st
+        if b in ('bell', 'guest_book', 'booklets'):
+            return None, st
+        if b in ('clock', 'plate', 'key_rack'):                                  # (these keep their heads up, whatever the room does)
+            return n, {**st, 'facing': fl.get(st['facing'], st['facing'])}
         return n, st                                                             # walls, panes, columns: as they are
     if 'stairs' in n:
         return n, {**st, 'facing': fl.get(st.get('facing'), st.get('facing')), 'half': 'bottom' if st.get('half') == 'top' else 'top'}
-    if any(k in n for k in ('candle', 'flower_pot', 'potted', 'cake', 'lectern', 'barrel', 'carpet')):
+    if any(k in n for k in ('candle', 'flower_pot', 'potted', 'cake', 'lectern', 'carpet')):
         return None, st
     return n, {**st, **({'facing': fl.get(st['facing'], st['facing'])} if 'facing' in st else {})}
 
@@ -422,7 +426,7 @@ def upside(src, name, clear=(), extra=None, **kw):
     W, H_ = a.sx, a.sy
     to = lambda x, y, z: (W - 1 - x, H_ - 1 - y, z)
     r.g, r.keep, r.track, r.carpets = {}, set(), [], {}
-    g = dict(a.g)
+    g = settled(a.g)
     for (x, y, z), c in a.carpets.items():                                        # what stands on a carpet stands on it up there as well
         if not a.free(x, y, z) and 'runner_' not in a.g[x, y, z] and not a.wall(x, y, z) and a.wall(x, y - 1, z):
             g[x, y - 1, z] = H + f'laid_{c}'

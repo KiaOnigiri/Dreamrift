@@ -105,7 +105,7 @@ public final class WakingThings {
     /** A golden stitch that shows where a dream has been noticed; a leaf that falls upwards. */
     public static final net.minecraft.particle.DefaultParticleType STITCH_PARTICLE = particle("waking_stitch"), LEAF_PARTICLE = particle("waking_leaf"), STEAM_PARTICLE = particle("waking_steam");
 
-    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("waking"), FabricItemGroup.builder()
+    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("part_2_waking"), FabricItemGroup.builder()
         .displayName(Text.translatable("itemGroup.dreamrift.waking")).icon(() -> new ItemStack(COIN)).entries((context, entries) -> ALL.forEach(entries::add)).build());
 
     private WakingThings() {

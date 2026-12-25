@@ -115,7 +115,7 @@ public final class BedItems {
         Mending.make(HOOK, GRAPPLE, SPOOL, 1, THREAD, 4);
     }
 
-    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("bed"), FabricItemGroup.builder().displayName(Text.translatable("itemGroup.dreamrift.bed"))
+    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("part_4_bed"), FabricItemGroup.builder().displayName(Text.translatable("itemGroup.dreamrift.bed"))
         .icon(() -> new ItemStack(TORCH)).entries((context, entries) -> {
             ALL.forEach(i -> {
                 if (i == SOCK) {

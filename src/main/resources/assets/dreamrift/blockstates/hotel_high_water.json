@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "rod=0": {
       "model": "dreamrift:block/hotel_high_water"
+    },
+    "rod=1": {
+      "model": "dreamrift:block/hotel_water_rod"
+    },
+    "rod=2": {
+      "model": "dreamrift:block/hotel_water_rod_end"
     }
   }
 }

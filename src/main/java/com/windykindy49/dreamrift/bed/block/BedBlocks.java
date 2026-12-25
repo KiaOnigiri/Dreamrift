@@ -109,7 +109,7 @@ public final class BedBlocks {
     }
 
     public static void init() {
-        CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE));
+        CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE, TAPE_FLAT));
         GLASS.add(PANE);
         BedThings.init();
         Doll.init();

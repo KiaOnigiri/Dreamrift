@@ -95,8 +95,29 @@ final class DevBed12 {
             ItemEntity a = p.dropItem(sword, true, false), b = p.dropItem(new ItemStack(Items.COBBLESTONE, 5), false, true);
             a.damage(w.getDamageSources().lava(), 20.0F);
             b.refreshPositionAndAngles(b.getX(), w.getBottomY() - 80.0, b.getZ(), 0.0F, 0.0F);
+            // a box with something in it, which spills that as it burns
+            ItemStack box = new ItemStack(Items.SHULKER_BOX);
+            net.minecraft.nbt.NbtCompound in = new net.minecraft.nbt.NbtCompound();
+            net.minecraft.inventory.Inventories.writeNbt(in, net.minecraft.util.collection.DefaultedList.ofSize(27, new ItemStack(Items.DIAMOND, 3)));
+            net.minecraft.item.BlockItem.setBlockEntityNbt(box, net.minecraft.block.entity.BlockEntityType.SHULKER_BOX, in);
+            p.dropItem(box, true, false).damage(w.getDamageSources().cactus(), 20.0F);
+            // and one which was woken in the deep
+            com.windykindy49.dreamrift.deep.wakeful.Things.of(p).waits.clear();
+            p.dropItem(com.windykindy49.dreamrift.deep.wakeful.DevDeep8.show(p, Items.IRON_AXE, 1, "-", java.util.List.of()), true, false).damage(w.getDamageSources().lava(), 20.0F);
         });
-        after(5, () -> check("bed: what burns and what falls out of the world is remembered, if one was awake", Lost.count(d()) == 2));
+        after(5, () -> {
+            check("bed: what burns and what falls out of the world is remembered, if one was awake", Lost.count(d()) == 3);
+            net.minecraft.nbt.NbtList kept = d().memory.getList("bed_lost", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+            check("bed: of a box that burns the box is lost, and not once more what it has spilt", kept.stream().map(e -> ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e)).filter(e -> e.isOf(Items.SHULKER_BOX) && !e.hasNbt()).count() == 1
+                && DevBedDoor.overworld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(24.0), e -> e.getStack().isOf(Items.DIAMOND)).stream().mapToInt(e -> e.getStack().getCount()).sum() == 81);
+            DevBedDoor.overworld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(24.0), e -> e.getStack().isOf(Items.DIAMOND)).forEach(net.minecraft.entity.Entity::discard);
+            kept.removeIf(e -> ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e).isOf(Items.SHULKER_BOX));
+            com.windykindy49.dreamrift.deep.wakeful.Things woken = com.windykindy49.dreamrift.deep.wakeful.Things.of(p);
+            check("bed: a thing woken in the deep that burns waits there, and is not under the bed as well", woken.waits.size() == 1 && woken.waits.get(0).isOf(Items.IRON_AXE));
+            woken.waits.clear();
+            woken.all.clear();
+            woken.save();
+        });
         into(7);
         after(100, () -> {
             check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
@@ -286,9 +307,10 @@ final class DevBed12 {
             check("bed: its gift is the night light, and with it lies what one had lost", parcels.stream().anyMatch(b -> b.in().stream().anyMatch(s -> s.isOf(BedItems.STAR_LAMP)) && b.in().stream().anyMatch(s -> s.isOf(BedItems.BADGES[6]))
                 && b.in().stream().anyMatch(s -> s.isOf(Items.IRON_SWORD) && s.hasEnchantments())));
             parcels.forEach(net.minecraft.entity.Entity::discard);
-            // ---- awake, by night
+            // ---- awake, by night, on a level place of its own: what counts is what they do, and not what stands about where one has slept
             DevBedDoor.overworld().setTimeOfDay(18000L);
             d().memory.remove("bogey_grew");
+            level(true);
             LIVE.add(p);
         });
         after(20, () -> {
@@ -298,11 +320,18 @@ final class DevBed12 {
             java.util.ArrayList<ZombieEntity> all = new java.util.ArrayList<>();
             for (int i = 0; i < 4; i++) {
                 ZombieEntity z = new ZombieEntity(w);
-                z.refreshPositionAndAngles(p.getX() + 5.0 + i * 0.6, p.getY(), p.getZ() + i - 1.5, 90.0F, 0.0F);
+                z.refreshPositionAndAngles(p.getX() + 5.0 + i * 0.6, p.getY(), p.getZ() + i * 3.0 - 6.0, 90.0F, 0.0F);
                 z.setPersistent();
                 w.spawnEntity(z);
                 z.setTarget(p);
                 all.add(z);
+            }
+            // (one of them has a wall behind it and on both sides: there is no straight way off for it)
+            BlockPos nook = BlockPos.ofFloored(all.get(0).getPos());
+            for (BlockPos q : BlockPos.iterate(nook.add(-1, 0, -1), nook.add(1, 2, 1))) {
+                if (q.getZ() != nook.getZ() || q.getX() > nook.getX()) {
+                    w.setBlockState(q, Blocks.STONE.getDefaultState());
+                }
             }
             foes = all;
         });
@@ -349,6 +378,7 @@ final class DevBed12 {
             check("bed: whoever has watched five nights is in the dark for half as long", half == 100 && whole == 200 && Badges.noticed(p) < 1.0 && !Badges.bold(p));
             d().memory.putInt("bed_story", 7);
             check("bed: and whoever has watched six is not slow with fright", Badges.bold(p));
+            level(false);
         });
         // ---- he can be left there after all
         into(8);
@@ -393,6 +423,27 @@ final class DevBed12 {
             check("bed: whoever is in before all of the night has been laid open finds it open", all && there >= 32);
             up();
         });
+    }
+
+    /** Where the level place is, and where one stood before. */
+    private static BlockPos floor;
+    private static Vec3d slept;
+
+    /** A floor of stone under the open sky, high over whatever land there is, and the player on it; or it is taken away again, and they are where they were. */
+    private static void level(boolean there) {
+        ServerWorld w = DevBedDoor.overworld();
+        if (there) {
+            slept = p.getPos();
+            floor = new BlockPos(p.getBlockX(), 220, p.getBlockZ());
+        }
+        for (BlockPos q : BlockPos.iterate(floor.add(-10, -1, -24), floor.add(44, -1, 24))) {
+            w.setBlockState(q, (there ? Blocks.STONE : Blocks.AIR).getDefaultState());
+        }
+        if (there) {
+            stand(p, w, floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, -90.0F, 0.0F);
+        } else {
+            stand(p, w, slept.x, slept.y, slept.z, 0.0F, 0.0F);
+        }
     }
 
     private static net.minecraft.server.MinecraftServer server() {

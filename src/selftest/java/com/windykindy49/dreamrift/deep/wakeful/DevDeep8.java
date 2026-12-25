@@ -36,6 +36,7 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.server.MinecraftServer;
@@ -298,6 +299,8 @@ public final class DevDeep8 {
             });
             check("what can be woken is known by what it is", () -> Wake.Kind.of(new ItemStack(Items.IRON_SWORD)) == Wake.Kind.SWORD && Wake.Kind.of(new ItemStack(Items.ELYTRA)) == Wake.Kind.ELYTRA && Wake.Kind.of(new ItemStack(Items.SHEARS)) == null
                 && Wake.Kind.of(new ItemStack(ModItems.MOTH_NET)) == Wake.Kind.DEVICE && Wake.Kind.of(new ItemStack(Items.FISHING_ROD)) == Wake.Kind.ROD && !Wake.can(new ItemStack(DeepThings.CAMERA)) && !Wake.can(new ItemStack(Items.DIRT)));
+            check("what never leaves dreams is not: the table is the same one at home, and would carry it out", () -> Wake.Kind.of(new ItemStack(ModItems.DREAMSTONE_PICKAXE)) == Wake.Kind.PICKAXE && !Wake.can(new ItemStack(ModItems.DREAMSTONE_PICKAXE))
+                && !Wake.can(new ItemStack(ModItems.CLOUD_BOOTS)) && !Wake.can(new ItemStack(ModItems.DREAMER_ROD)) && !Wake.can(new ItemStack(ModItems.MOON_SPOOL)));
             // at home: laid on the table, it lies on the one down there
             mine.lies = new ItemStack(Items.IRON_SWORD);
             mine.pearls = new ItemStack(DeepThings.PEARL, 4);
@@ -350,8 +353,16 @@ public final class DevDeep8 {
             SleepManager.fallAsleep(p, false);
             check("and back into sleep", () -> has(Items.IRON_SWORD));
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
-            p.getInventory().clear();
             ow.setTimeOfDay(6000L);
+            // used up, thrown away, or only out of reach: it need not lie on the table for one to let go of it
+            net.minecraft.screen.ScreenHandler panel = new PearlPanel(1, p.getInventory());
+            int last = mine.all.size() - 1;
+            check("one that does not lie there can be let go of from the list, and there is room", () -> panel.onButtonClick(p, PearlPanel.LET_GO + last) && mine.all.size() == 2 && !panel.onButtonClick(p, PearlPanel.LET_GO + 2) && has(Items.IRON_SWORD));
+            Ways.follow(p);
+        });
+        after(25, () -> {
+            check("wherever it is, it has fallen asleep", () -> p.getInventory().count(Items.IRON_SWORD) == 1 && !has(Items.IRON_SWORD));
+            p.getInventory().clear();
         });
     }
 
@@ -1030,6 +1041,22 @@ public final class DevDeep8 {
             }
             note("anvil: " + cost[0] + " levels, and then " + cost[1]);
             check("anvil: it asks for half", () -> cost[0] > 1 && cost[1] == (cost[0] + 1) / 2);
+            ItemStack plain = new ItemStack(thing.getItem()), dull = thing.copy();
+            plain.setDamage(60);
+            dull.setDamage(90);
+            boolean[] mends = new boolean[4];
+            for (int k = 0; k < 2; k++) {
+                AnvilScreenHandler anvil = new AnvilScreenHandler(0, p.getInventory(), ScreenHandlerContext.create(ow, p.getBlockPos()));
+                anvil.getSlot(0).setStack((k == 0 ? plain : dull).copy());
+                anvil.getSlot(1).setStack((k == 0 ? dull : plain).copy());
+                anvil.updateResult();
+                mends[k] = anvil.getSlot(2).hasStack();
+                net.minecraft.screen.GrindstoneScreenHandler stone = new net.minecraft.screen.GrindstoneScreenHandler(0, p.getInventory(), ScreenHandlerContext.create(ow, p.getBlockPos()));
+                stone.getSlot(0).setStack((k == 0 ? plain : dull).copy());
+                stone.getSlot(1).setStack((k == 0 ? dull : plain).copy());
+                mends[2 + k] = stone.getSlot(2).hasStack();
+            }
+            check("neither anvil nor grindstone uses it up to mend another, and another mends it", () -> !mends[0] && mends[1] && !mends[2] && mends[3]);
             // home
             awake(Items.IRON_SWORD, "home");
             thing.setDamage(50);
@@ -1098,6 +1125,33 @@ public final class DevDeep8 {
             v.tick();
             check("fallen out of the world as well", () -> mine.waits.size() == 1);
             mine.waits.clear();
+            ItemStack box = new ItemStack(Items.SHULKER_BOX);
+            NbtCompound slot = lies.writeNbt(new NbtCompound());
+            slot.putByte("Slot", (byte)3);
+            net.minecraft.nbt.NbtList held = new net.minecraft.nbt.NbtList();
+            held.add(slot);
+            box.getOrCreateSubNbt("BlockEntityTag").put("Items", held);
+            ItemEntity b = new ItemEntity(ow, 6.5, ow.getBottomY() - 70.0, 6.5, box);
+            b.tick();
+            check("in a box that falls out of the world as well, and the box has it no more", () -> mine.waits.size() == 1 && mine.waits.get(0).isOf(Items.IRON_SWORD) && b.isRemoved() && held.isEmpty());
+            mine.waits.clear();
+            ItemEntity old = new ItemEntity(ow, 6.5, y + 0.5, 6.5, lies.copy());
+            NbtCompound years = old.writeNbt(new NbtCompound());
+            years.putShort("Age", (short)5999);
+            old.readNbt(years);
+            old.tick();
+            check("lain about till the game puts it away as well", () -> old.isRemoved() && mine.waits.size() == 1);
+            mine.waits.clear();
+            // a hopper takes it out of the world in the very tick in which it falls in
+            BlockPos hole = new BlockPos(6, y, 6);
+            ow.setBlockState(hole, Blocks.HOPPER.getDefaultState());
+            ItemEntity into = new ItemEntity(ow, 6.5, y + 1.2, 6.5, lies.copy(), 0.0, -0.9, 0.0);
+            into.tick();
+            net.minecraft.block.entity.HopperBlockEntity hopper = (net.minecraft.block.entity.HopperBlockEntity)ow.getBlockEntity(hole);
+            check("fallen into a hopper it is in the hopper, and nowhere else", () -> into.isRemoved() && Wake.awake(hopper.getStack(0)) && mine.waits.isEmpty());
+            hopper.clear();
+            ow.setBlockState(hole, Blocks.AIR.getDefaultState());
+            mine.waits.clear();
             ItemStack weak = awake(Items.IRON_SWORD, "undead");
             weak.setDamage(weak.getMaxDamage() - 1);
             weak.damage(5, p, q -> {
@@ -1158,6 +1212,13 @@ public final class DevDeep8 {
             check("one hears the water run off it", () -> DevDeepDoor.heard(p).contains("dreamrift:deep.thing_washed"));
             check("after a night in it, what it remembered is washed out, and what it has lived through is not", () -> Wake.memories(e.getStack()).isEmpty() && mine.get(e.getStack()).memories.isEmpty() && mine.get(e.getStack()).weight == had && Wake.awake(e.getStack()));
             e.discard();
+            p.getInventory().clear();
+            // the arm of the bell, a friend, whatever else has brought it
+            Wake.soaks(awake(Items.IRON_SWORD, "undead"), Diver.of(p).nights - 1);
+            Ways.follow(p);
+        });
+        after(25, () -> {
+            check("whoever has brought it, the night in the water counts", () -> Wake.awake(thing) && Wake.memories(p.getMainHandStack()).isEmpty() && Wake.soaks(p.getMainHandStack()) < 0);
             p.getInventory().clear();
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
             note("said meanwhile: " + DevDeepDoor.told(p));

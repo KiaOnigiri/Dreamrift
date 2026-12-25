@@ -26,7 +26,7 @@ for _k, _en, _ru in [
 for _k, _en, _ru in [('bell', 'Diving Bell', 'Водолазный колокол'), ('bundle', 'Bundle', 'Узел'), ('bundle.of', 'Bundle of %s', 'Узел игрока %s'), ('ferrywoman', 'The Ferrywoman', 'Паромщица'), ('lamp_jelly', 'Lamplighter', 'Светильница'),
                      ('letters', 'Letter Fish', 'Рыбы-буквы'), ('diver', 'Nameless Diver', 'Водолаз без имени'), ('tailor_fish', 'Scissorfish', 'Рыба-закройщик'), ('fallen_whale', 'Fallen Whale', 'Падший кит')]:
     t(f'entity.{M}.deep_{_k}', _en, _ru)
-t(f'itemGroup.{M}.deep', 'Dreamrift: Deep Sleep', 'Dreamrift: Глубокий сон')
+t(f'itemGroup.{M}.deep', 'Deep Sleep', 'Глубокий сон')
 t(f'key.{M}.deep_way', 'Show the way out (Deep Sleep)', 'Показать дорогу к выходу (Глубокий сон)')
 
 # what memory is made of

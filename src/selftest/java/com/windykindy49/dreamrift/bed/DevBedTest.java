@@ -337,6 +337,16 @@ public final class DevBedTest {
         return world.getEntitiesByClass(type, new Box(at, at).expand(reach), e -> !e.isRemoved());
     }
 
+    /** Takes away whatever somebody has set up or drawn in this part of the room: the sittings before have been here too, and a light they left makes a thing of everything. */
+    static void bare(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (BlockPos q : BlockPos.iterate(at(x0, y0, z0), at(x1, y1, z1))) {
+            BlockState s = rooms().getBlockState(q);
+            if (!s.isAir() && s.getHardness(rooms(), q) >= 0.0F) {
+                rooms().setBlockState(q, net.minecraft.block.Blocks.AIR.getDefaultState());
+            }
+        }
+    }
+
     /** The room without what gets up in it, for sittings that look at something else. */
     static void quiet() {
         for (Foe f : run().foes.up()) {

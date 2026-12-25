@@ -284,14 +284,14 @@ Until the seventh night you come out from under the bed wherever you go in. From
 ## What you have lost awake
 Whatever of yours **burnt** or **fell out of the world** while you were awake lies here: what you threw, and what you dropped as you died. **One thing a night**, the one you would miss most first. Pick it up, and in the morning it lies in the parcel under your own bed.
 
-The last twenty-seven such things are kept.''',
+Twenty-seven such things are kept. What you would miss the least is forgotten first.''',
    '''## Теперь туда можно
 До седьмой ночи, куда под кровать ни зайди, выйдешь там же. С седьмой у неё есть нутро: сорок восемь блоков на сто, гребень как забор, пружина как башня, пыль как снег, а в дальнем конце чьё-то логово ([[bed_bogey]]).
 
 ## Что ты потерял в яви
 Здесь лежит всё твоё, что в яви **сгорело** или **упало в пустоту**: и то, что ты бросил сам, и то, что выпало, когда ты погиб. **По одной вещи за ночь**, сначала та, которой больше жаль. Подбери её, и утром она будет в посылке под твоей кроватью.
 
-Помнятся последние двадцать семь таких вещей.''')
+Помнятся двадцать семь таких вещей. Первой забывается та, которой жаль меньше всего.''')
 
 _ch('bed_bogey', 'bed_crayon_white', 'The bogeyman', 'Бука', 'Wait for the dark of the seventh night', 'Дождитесь темноты в седьмую ночь')
 draw('bogey', 92, 'He is as big as I am scared. So I try not to be.', 'Он такой большой, насколько мне страшно. Поэтому я стараюсь не бояться.')

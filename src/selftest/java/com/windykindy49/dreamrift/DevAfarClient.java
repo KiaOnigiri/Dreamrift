@@ -43,14 +43,63 @@ final class DevAfarClient {
                 return;
             }
             ticks++;
+            // (in open water One swims on, level and a little upwards, as a diver on the way home does)
+            boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
+            if (scene.startsWith("t_")) {
+                // (nobody walks with their eyes closed: the seam lets go of all keys then)
+                if (!com.windykindy49.dreamrift.client.seam.Seam.busy()) {
+                    about(client);
+                }
+            } else {
+                client.options.forwardKey.setPressed(swims);
+                if (swims) {
+                    client.player.setPitch(-8.0F);
+                }
+            }
             if (ticks % Integer.getInteger("dreamrift.seam.each", 4) == 0) {
                 number++;
                 Vec3d eye = client.gameRenderer.getCamera().getPos();
                 String name = String.format(java.util.Locale.ROOT, "%s_%s_%03d", client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), scene, ticks);
-                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
-                    client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z));
+                net.minecraft.util.math.BlockPos at = client.player.getBlockPos();
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f; stands at %.2f %.2f %.2f, chunk %s, on %s", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
+                    client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, client.player.getX(), client.player.getY(), client.player.getZ(),
+                    client.world.getChunkManager().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4), client.world.getBlockState(at.down()).getBlock()));
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
             }
         });
+    }
+
+    /** On a tour one walks about: on and on, turning, with a jump now and then; clicks on what is before one, strikes at it, and shuts what opens. */
+    private static void about(net.minecraft.client.MinecraftClient client) {
+        // (the way into the nest is narrow, and whoever falls from it wakes: there one stands where one was put)
+        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer"), stands = scene.startsWith("t_nest");
+        int t = ticks + (one ? 0 : 37);
+        boolean walks = !stands && t % 50 > 8;
+        client.options.forwardKey.setPressed(walks);
+        client.options.sprintKey.setPressed(t % 200 > 120);
+        client.options.jumpKey.setPressed(!stands && (swims ? t % 90 < 60 : t % 40 < 3));
+        // (whoever crouches long in their own dream lets themselves wake)
+        client.options.sneakKey.setPressed(!swims && t % 170 > 150 && !client.world.getRegistryKey().getValue().getPath().equals("dreams"));
+        client.player.setYaw(client.player.getYaw() + (walks ? 1.5F : 14.0F) * (one ? 1.0F : -1.0F));
+        client.player.setPitch(swims ? -10.0F : 12.0F * net.minecraft.util.math.MathHelper.sin(t * 0.07F));
+        if (client.currentScreen != null) {
+            if (ticks % 30 == 29 && !(client.currentScreen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen)) {
+                client.player.closeHandledScreen();
+            }
+            return;
+        }
+        // (nor is anything clicked on in one's own dream: a click on its bed wakes too)
+        if (client.interactionManager != null && client.crosshairTarget != null && t % 25 == 0 && !client.world.getRegistryKey().getValue().getPath().equals("dreams")) {
+            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
+                if (t % 50 == 0) {
+                    client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);
+                } else {
+                    client.interactionManager.attackEntity(client.player, hit.getEntity());
+                }
+            } else if (client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit && hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
+                client.interactionManager.interactBlock(client.player, net.minecraft.util.Hand.MAIN_HAND, hit);
+            }
+            client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        }
     }
 }

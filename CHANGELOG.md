@@ -5,43 +5,25 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
-**The nest of the Eater of Dreams.** It was a row of plain islands with a plain floor at the end. Now it is a nest, and it has been stocked for a long time.
+**A number of one's own, and the wing without end.** What there is for whoever has stopped the clock of the hotel.
 
-- **The threshold**: about its far side goes a brim of wattle with teeth in it, and beyond the bowl stands a woven head with horns and a lamp on a chain. Its maw has no picture painted in it any more. It goes in,
-  ring behind ring of teeth, and swallows. A threshold laid by an older version is woven like the others when somebody comes to it again.
-- **The way in** runs over pieces of other people's ways, a railway, a footbridge, the passage of a house, with a step missing here and there, and past ten places somebody will be looking for. In each room
-  hangs something that was bitten off.
-- **Before the last stretch** there is somebody's cloakroom, where nothing falls: a barrel for the dreams you had better not have on you, and a pale rift for whoever thinks better of it.
-- **The floor** lies in a basket of wattle twelve blocks deep, and nine teeth as tall as trees bend over it. What was carried off out of other people's dreams is caught in the brim: a door, a bed, a house with a light
-  in its window. The Eater bites through all of it, brim and basket, down to the void.
-- **From the long teeth hang lamps and mobiles.** An arrow brings a lamp down: whom it hits loses 20 life through any hide, and is stunned. A mobile rings as it breaks, and the Eater listens.
-- **Whoever is swallowed** finds one of four small rooms in there, each somebody else's.
-- **Once it is beaten the nest is yours** to take apart. Wattle, matted dream, teeth and twigs are blocks to build with.
-- The dust that comes off the Eater, off the Great Nightmare and out of their places is violet now.
+- **The key without a number.** The Porter asks you for one, from 1 to 9999, and nobody else on the server has it. Its plate takes root on any door of your house overnight; at night the key opens that door, and through it
+  you see your own room and walk in, with no screen in between. It comes furnished, all of it can be broken and built anew, and for tips and dreams it becomes a suite and then a penthouse under the sky of the plane.
+- **The door stays in the world.** While you are inside, its number glows and light falls from under it; anybody can knock, and whoever breaks it throws you out. The key turns only at night and not in a fight. Up to three
+  doors, up to three keys for friends, and each of those can be taken back. The same doors stand on the plane and in your dream of the bedroom.
+- **Beyond No. 100 the corridor goes on.** Rooms of all floors in no order, a staff in more of a hurry, and in more and more rooms something that is wrong with quite another: a waltz, somebody's steps behind you, a clock
+  that counts to thirteen, lamps that are afraid of being walked past, no weight to speak of, a door too many. After No. 200 there are two at a time, and only such as leave a way through.
+- **Parcels** after No. 200, 300, 500 and 1000: the cloakroom in a suitcase, two windows of which each shows what the other sees, chains for doors, and the ways of the staff between your own doors. And behind No. 1312 there
+  is a room with something in it for the cat.
+- **Eleven postcards** that were never sent, one to a floor, tell who built the hotel and why it has no thirteenth room.
+- **The guest book** shows who has been farthest, ever and in one night, and has pages for what the guests have to say.
+- **A revolving door** comes up out of a river of dreams now and then, and takes in whoever pushes it, without a card.
+- **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
+- 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
 
-**Mended.** A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
+## 1.3.0
 
-**A False Awakening, to its end.** Three more false mornings follow on the first four: one in which the house is only there where you look, one in which you are your own cat while
-somebody with your face goes about the rooms with the key at his belt, and one at the kitchen table, where he asks you nine things about your own life in this world and fights you for
-the morning with whatever of yours he has left. After that he is on your side: he stands by your body while you sleep, does the errand you lay under the pillow (a hoe, a chest, coal,
-feed, a fishing rod) and leaves a note in your handwriting. A friend with a dream spindle can come into a false morning too, and one time in two there are two of that friend.
-Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
-
-**Under the bed, the later nights.** The child's room had three nights; now it has seven, and more of it stands open each time. Whoever has watched three through already goes on with the fourth.
-
-- The **fourth**: the doll's house, three floors and an attic of rooms just one's own size. Its mistress is of china and has one eye. In the dark she goes from room to room and feels for the other; she hears whoever
-  runs. Bring it to her, and she is the Seamstress: she mends worn toys and trades for buttons.
-- The **fifth**: the wardrobe, which is larger inside than out. A wood of coats, mothballs for snow, moths as large as wolves that eat what one wears and one's blanket, and cannot help flying into a candle. And
-  somebody scratches there. He takes seeds, carries you on his back, and keeps your things in his cheeks.
-- The **sixth**: what lies on the chair gets up, up to twenty blocks high. It is made of seven things; whatever has been put into the laundry basket in time he has to do without. And a hand goes along the edge of the bed.
-- The **seventh**: the one who has lived under the bed all along. He is exactly as large as the child is afraid. Swords are of no use. There are four lights to be lit, a face to be drawn on, and a face to be made. Then you
-  are asked what is to become of him: he goes with you, or he stays there and guards your sleep. A cord leads from each light to its switch, and a small lamp burns in the switch while the light does not.
-- **Four more badges**, each with a courage that works in all the mod; seven new things for the room and for the waking world, among them a rapier made of a needle, a pin on a thread that pulls you twenty-four blocks, a
-  vial that makes you half a block high, and a night light under whose stars no monster comes out of the dark.
-- **What you have lost awake**, burnt or fallen into the void, is under the bed: one thing a night.
-- By the crack where one comes in hangs a drawing, a new one every evening: what the child is afraid of tonight. The captain has four more orders, and the dream book fifteen more chapters, with drawings.
-- **The room keeps silent too.** Nothing of it is written in the chat. What the captain asks for stands over his head while he says it.
-- **Mended.** From the third night on the tailor's tape hangs down from the desk to the floor, as the dream book has always said: without it there was no way up but by paper plane.
+The four side chapters go on, all at once, and the Eater of Dreams has a nest worth the name. Worlds, oceans, hotels and rooms begun in 1.2 go on as they are.
 
 **The Thirteenth Hour goes on.** Behind the landing after No. 20 the door opens now, and there are four floors more, up to the landing after No. 60. The higher one gets, the less of a hotel it is.
 
@@ -60,23 +42,24 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
 - **Every sound of the hotel is new**, and there are three hundred and seventy of them. Each kind of room has an air and an echo of its own, and there are six pieces of music about one lullaby.
 - **Less is said.** No label hangs under a door one looks at, no strip shows how to get loose from the Paperer (any key does), the screens bear the name of the thing and no advice. Something from the hotel in the
   pocket opens its own chapter of the book.
+- In the lobby, on the landings and in a dozen of the lower rooms a length of skirting stuck out from a corner into the room. It is gone.
 - 24 deeds, 20 chapters, 29 numbers for a server to set.
 
-**A number of one's own, and the wing without end.** What there is for whoever has stopped the clock of the hotel.
+**Under the bed, the later nights.** The child's room had three nights; now it has seven, and more of it stands open each time. Whoever has watched three through already goes on with the fourth.
 
-- **The key without a number.** The Porter asks you for one, from 1 to 9999, and nobody else on the server has it. Its plate takes root on any door of your house overnight; at night the key opens that door, and through it
-  you see your own room and walk in, with no screen in between. It comes furnished, all of it can be broken and built anew, and for tips and dreams it becomes a suite and then a penthouse under the sky of the plane.
-- **The door stays in the world.** While you are inside, its number glows and light falls from under it; anybody can knock, and whoever breaks it throws you out. The key turns only at night and not in a fight. Up to three
-  doors, up to three keys for friends, and each of those can be taken back. The same doors stand on the plane and in your dream of the bedroom.
-- **Beyond No. 100 the corridor goes on.** Rooms of all floors in no order, a staff in more of a hurry, and in more and more rooms something that is wrong with quite another: a waltz, somebody's steps behind you, a clock
-  that counts to thirteen, lamps that are afraid of being walked past, no weight to speak of, a door too many. After No. 200 there are two at a time, and only such as leave a way through.
-- **Parcels** after No. 200, 300, 500 and 1000: the cloakroom in a suitcase, two windows of which each shows what the other sees, chains for doors, and the ways of the staff between your own doors. And behind No. 1312 there
-  is a room with something in it for the cat.
-- **Eleven postcards** that were never sent, one to a floor, tell who built the hotel and why it has no thirteenth room.
-- **The guest book** shows who has been farthest, ever and in one night, and has pages for what the guests have to say.
-- **A revolving door** comes up out of a river of dreams now and then, and takes in whoever pushes it, without a card.
-- **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
-- 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
+- The **fourth**: the doll's house, three floors and an attic of rooms just one's own size. Its mistress is of china and has one eye. In the dark she goes from room to room and feels for the other; she hears whoever
+  runs. Bring it to her, and she is the Seamstress: she mends worn toys and trades for buttons.
+- The **fifth**: the wardrobe, which is larger inside than out. A wood of coats, mothballs for snow, moths as large as wolves that eat what one wears and one's blanket, and cannot help flying into a candle. And
+  somebody scratches there. He takes seeds, carries you on his back, and keeps your things in his cheeks.
+- The **sixth**: what lies on the chair gets up, up to twenty blocks high. It is made of seven things; whatever has been put into the laundry basket in time he has to do without. And a hand goes along the edge of the bed.
+- The **seventh**: the one who has lived under the bed all along. He is exactly as large as the child is afraid. Swords are of no use. There are four lights to be lit, a face to be drawn on, and a face to be made. Then you
+  are asked what is to become of him: he goes with you, or he stays there and guards your sleep. A cord leads from each light to its switch, and a small lamp burns in the switch while the light does not.
+- **Four more badges**, each with a courage that works in all the mod; seven new things for the room and for the waking world, among them a rapier made of a needle, a pin on a thread that pulls you twenty-four blocks, a
+  vial that makes you half a block high, and a night light under whose stars no monster comes out of the dark.
+- **What you have lost awake**, burnt or fallen into the void, is under the bed: one thing a night.
+- By the crack where one comes in hangs a drawing, a new one every evening: what the child is afraid of tonight. The captain has four more orders, and the dream book fifteen more chapters, with drawings.
+- **The room keeps silent too.** Nothing of it is written in the chat. What the captain asks for stands over his head while he says it.
+- **Mended.** From the third night on the tailor's tape hangs down from the desk to the floor, as the dream book has always said: without it there was no way up but by paper plane.
 
 **Deep Sleep goes on down.** With new hulls the bell sinks below the Graveyard of Whales to 750, and two more layers lie there. Oceans that were begun in 1.2.0 go on down by themselves.
 
@@ -93,6 +76,36 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
 - **What is no longer said is seen.** A diver without a name holds out his tag when he is touched, and there is nothing on it. A name that letters have eaten runs about over the hotbar. A gift of the deep is a bubble more
   in the row, and one sees it come up. Touched, the Fallen Whale sighs, and lights rise from the ribs that are still bare. What one had to leave on the bottom burns there like a spark for whoever left it, and a woken
   thing that got lost stands in the dream book. The Ferrywoman keeps to what is on her mind, in half as many words.
+
+**A False Awakening, to its end.** Three more false mornings follow on the first four: one in which the house is only there where you look, one in which you are your own cat while
+somebody with your face goes about the rooms with the key at his belt, and one at the kitchen table, where he asks you nine things about your own life in this world and fights you for
+the morning with whatever of yours he has left. After that he is on your side: he stands by your body while you sleep, does the errand you lay under the pillow (a hoe, a chest, coal,
+feed, a fishing rod) and leaves a note in your handwriting. A friend with a dream spindle can come into a false morning too, and one time in two there are two of that friend.
+Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
+
+**The nest of the Eater of Dreams.** It was a row of plain islands with a plain floor at the end. Now it is a nest, and it has been stocked for a long time.
+
+- **The threshold**: about its far side goes a brim of wattle with teeth in it, and beyond the bowl stands a woven head with horns and a lamp on a chain. Its maw has no picture painted in it any more. It goes in,
+  ring behind ring of teeth, and swallows. A threshold laid by an older version is woven like the others when somebody comes to it again.
+- **The way in** runs over pieces of other people's ways, a railway, a footbridge, the passage of a house, with a step missing here and there, and past ten places somebody will be looking for. In each room
+  hangs something that was bitten off.
+- **Before the last stretch** there is somebody's cloakroom, where nothing falls: a barrel for the dreams you had better not have on you, and a pale rift for whoever thinks better of it.
+- **The floor** lies in a basket of wattle twelve blocks deep, and nine teeth as tall as trees bend over it. What was carried off out of other people's dreams is caught in the brim: a door, a bed, a house with a light
+  in its window. The Eater bites through all of it, brim and basket, down to the void.
+- **From the long teeth hang lamps and mobiles.** An arrow brings a lamp down: whom it hits loses 20 life through any hide, and is stunned. A mobile rings as it breaks, and the Eater listens.
+- **Whoever is swallowed** finds one of four small rooms in there, each somebody else's.
+- **Once it is beaten the nest is yours** to take apart. Wattle, matted dream, teeth and twigs are blocks to build with.
+- The dust that comes off the Eater, off the Great Nightmare and out of their places is violet now.
+
+**Mended.**
+
+- **On a server whose settings do not allow flying** (they do not, unless somebody has changed `allow-flight`) whoever swam in Deep Sleep outside the bell was put out of the game after four seconds: the water there is
+  no block, and the server saw nothing but air about them. Nobody is put out for floating in a dream any more.
+- A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
+- Whoever looked along the bell's lantern straight at a chain had no light at all from it: the first link swallowed the whole beam. It shines past whatever is thinner than a post now.
+- Whoever rode a horse out of a dream onto the plane, or back, sometimes stood beside it. One is on it now.
+- Now and then an island of the plane lay against a backwater two blocks higher or lower, and there was no walking from the stream onto it. The stream comes up to its edge by single steps now.
+- A diver who has been given a name no longer brings back what one has thrown away oneself.
 
 ## 1.2.1
 

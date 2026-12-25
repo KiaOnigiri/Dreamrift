@@ -201,8 +201,7 @@ public class HarpoonEntity extends Thrown {
     private void brought(Entity owner, Entity who) {
         ServerPlayerEntity by = owner instanceof ServerPlayerEntity p ? p : this.shooter();
         if (by != null && who instanceof ItemEntity item && !item.cannotPickup()) {
-            by.getInventory().offerOrDrop(item.getStack().copy());
-            item.discard();
+            item.onPlayerCollision(by);                                      // as if one had walked up to it: with full pockets it stays lying here
             this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.PICK, SoundCategory.PLAYERS, 0.8F, 1.0F);
         } else if (by != null && who instanceof BundleEntity bundle) {
             bundle.empty().forEach(by.getInventory()::offerOrDrop);

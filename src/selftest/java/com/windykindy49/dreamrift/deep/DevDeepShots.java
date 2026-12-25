@@ -332,7 +332,23 @@ public final class DevDeepShots {
                     client.currentScreen.keyPressed(Integer.parseInt(a[1]), 0, 0);
                 }
             });
-            case "mouse" -> say("no mouse");
+            // the cursor stands there, and a click there, told from the middle of the screen in its own dots
+            case "cursor", "click" -> {
+                double x = client.getWindow().getScaledWidth() / 2 + Double.parseDouble(a[1]), z = client.getWindow().getScaledHeight() / 2 + Double.parseDouble(a[2]);
+                try {
+                    // (the first two numbers a mouse has are where it is; their names are others in the game as it is played)
+                    java.util.List<java.lang.reflect.Field> at = java.util.Arrays.stream(net.minecraft.client.Mouse.class.getDeclaredFields()).filter(f -> f.getType() == double.class).limit(2).toList();
+                    for (java.lang.reflect.Field f : at) {
+                        f.setAccessible(true);
+                        f.setDouble(client.mouse, (f == at.get(0) ? x : z) * client.getWindow().getScaleFactor());
+                    }
+                } catch (ReflectiveOperationException e) {
+                    say("no cursor: " + e);
+                }
+                if (a[0].equals("click") && client.currentScreen != null) {
+                    say("clicked: " + client.currentScreen.mouseClicked(x, z, 0));
+                }
+            }
             // awake <table|hand|lost> <item> <deeds> <undead=40,night=120|-> [memories]: a woken thing with so much behind it; table: what lies there (nothing, or a thing asleep) and its screen
             case "awake" -> server(client, (s, p) -> {
                 ItemStack thing = com.windykindy49.dreamrift.deep.wakeful.DevDeep8.show(p, Registries.ITEM.get(new Identifier(a[2])), Integer.parseInt(a[3]), a[4], java.util.Arrays.asList(a).subList(5, a.length));

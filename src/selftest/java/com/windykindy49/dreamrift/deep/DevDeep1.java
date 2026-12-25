@@ -175,6 +175,24 @@ public final class DevDeep1 {
         }
     }
 
+    /** Open water nearest to this place, a cube of three blocks: in the oceans of some worlds an island hangs just there. Null if there is none about, which would be wrong too. */
+    private static BlockPos open(BlockPos at) {
+        for (int far = 0; far <= 32; far += 8) {
+            for (int[] way : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) {
+                BlockPos w = at.add(way[0] * far, 0, way[1] * far);
+                deep.getChunk(w);
+                boolean clear = true;
+                for (BlockPos b : BlockPos.iterate(w.add(-1, -1, -1), w.add(1, 1, 1))) {
+                    clear &= deep.getBlockState(b).isAir();
+                }
+                if (clear) {
+                    return w;
+                }
+            }
+        }
+        return null;
+    }
+
     public static void script(MinecraftServer server) {
         after(5, () -> {
             p = DevDeepDoor.player();
@@ -350,9 +368,8 @@ public final class DevDeep1 {
         after(20, () -> {
             check("getting out at the pier one stands on its boards", () -> p.getY() > Deep.SURFACE && p.getX() - ocean.x() > 3.0);
             // ---- the water
-            BlockPos w = new BlockPos(ocean.x() + 40, 440, ocean.z() + 60);
-            deep.getChunk(w);
-            check("under the surface it is water to whoever is in it, with no block of water there", () -> deep.getBlockState(w).isOf(Blocks.AIR) && deep.getFluidState(w).isOf(Fluids.WATER) && deep.getFluidState(w).isStill());
+            BlockPos w = open(new BlockPos(ocean.x() + 40, 440, ocean.z() + 60));
+            check("under the surface it is water to whoever is in it, with no block of water there", () -> w != null && deep.getBlockState(w).isOf(Blocks.AIR) && deep.getFluidState(w).isOf(Fluids.WATER) && deep.getFluidState(w).isStill());
             check("over it there is none", () -> deep.getFluidState(w.withY(490)).isEmpty());
             deep.setBlockState(w, Blocks.STONE.getDefaultState());
             deep.breakBlock(w, false);

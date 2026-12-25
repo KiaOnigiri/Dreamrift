@@ -1,7 +1,7 @@
 # The words of the chapter of false awakenings, English and Russian. Run from gen_data.py after the words of the mod itself. What the game says by itself is said as the game says
 # such things: what has happened, what is needed, how much of it; the names of things are the names they have in the game (RULES.md, «Сообщения игры»; lang14.py of the mod).
 t(f'screen.{M}.book.apart', 'Side chapters', 'Побочные главы')
-t('itemGroup.dreamrift.waking', 'Dreamrift: False Awakening', 'Разлом снов: Ложное пробуждение')
+t('itemGroup.dreamrift.waking', 'False Awakening', 'Ложное пробуждение')
 t('item.dreamrift.waking_coin', 'Coin on Its Edge', 'Монета на ребре')
 t('entity.dreamrift.waking_coin', 'Coin on Its Edge', 'Монета на ребре')
 t('item.dreamrift.waking_face', 'Second Face', 'Второе лицо')

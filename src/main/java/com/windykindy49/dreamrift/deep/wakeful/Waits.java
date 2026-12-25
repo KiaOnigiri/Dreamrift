@@ -8,9 +8,13 @@ import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Ocean;
 import com.windykindy49.dreamrift.deep.entity.SparkEntity;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,6 +32,13 @@ public final class Waits {
     public static int WHOLE = 25;
 
     private Waits() {
+    }
+
+    /** Whether the deep sees to it that this is not lost: then nobody else has to. */
+    public static boolean keeps(MinecraftServer server, ItemStack stack) {
+        UUID owner = server == null || !Wake.awake(stack) ? null : Wake.owner(stack);
+        Things all = owner == null ? null : Things.peek(server, owner);
+        return all != null && all.get(stack) != null;
     }
 
     /** It is gone from where it was: it is somewhere else now. */
@@ -65,6 +76,36 @@ public final class Waits {
         }
     }
 
+    /** The same, where a box goes with all that is in it: fire throws out what a box held, the void and the years do not. (It is taken out of the box: whoever else keeps that keeps the rest.) */
+    public static void swallowed(ItemEntity item) {
+        if (!item.getWorld().isClient() && !Wake.awake(item.getStack())) {
+            inside(item.getServer(), item.getStack(), 0);
+        }
+        vanished(item);
+    }
+
+    private static void inside(MinecraftServer server, ItemStack box, int deep) {
+        NbtCompound n = box.getNbt();
+        if (n == null || deep > 3) {
+            return;
+        }
+        for (NbtList all : List.of(n.getCompound("BlockEntityTag").getList("Items", NbtElement.COMPOUND_TYPE), n.getList("Items", NbtElement.COMPOUND_TYPE))) {
+            for (int i = all.size() - 1; i >= 0; i--) {
+                ItemStack in = ItemStack.fromNbt(all.getCompound(i));
+                if (Wake.awake(in)) {
+                    UUID owner = Wake.owner(in);
+                    Things whose = owner == null ? null : Things.peek(server, owner);
+                    if (whose != null && whose.get(in) != null) {
+                        lost(server, in);
+                        all.remove(i);
+                    }
+                } else {
+                    inside(server, in, deep + 1);
+                }
+            }
+        }
+    }
+
     /** What water bears up otherwise: a thing that has lived is too heavy for that. It goes down to the ground, and stays where it was left. */
     public static void sinks(ItemEntity item) {
         if (Deep.is(item.getWorld()) && item.isTouchingWater() && Wake.awake(item.getStack())) {
@@ -85,9 +126,13 @@ public final class Waits {
         }
     }
 
-    /** Somebody is about to pick it up: if a night has gone over it in the water, it has forgotten. */
+    /** Somebody is about to pick it up, or has it brought: if a night has gone over it in the water, it has forgotten. */
     public static void picked(ItemEntity item, ServerPlayerEntity by) {
-        ItemStack stack = item.getStack();
+        taken(item.getStack(), by);
+    }
+
+    /** It is in somebody's hands again, whichever way it came there. */
+    static void taken(ItemStack stack, ServerPlayerEntity by) {
         int night = Wake.soaks(stack);
         if (night < 0) {
             return;

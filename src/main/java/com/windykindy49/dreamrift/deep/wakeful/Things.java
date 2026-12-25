@@ -246,6 +246,36 @@ public final class Things {
         return true;
     }
 
+    /** One lets go of one of the three that does not lie here, by its place in the list: wherever it is it falls asleep, if it is anywhere, and there is room for another. */
+    public boolean letGo(ServerPlayerEntity player, int i) {
+        if (i < 0 || i >= this.all.size()) {
+            return false;
+        }
+        Thing t = this.all.remove(i);
+        if (t.id.equals(Wake.id(this.lies))) {
+            Wake.sleep(this.lies);
+        }
+        this.save();
+        player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.THING_SLEEPS, SoundCategory.PLAYERS, 0.8F, 1.0F);
+        return true;
+    }
+
+    /** Every second, of whatever somebody has about them: what has come out of the water, what has been let go of meanwhile, and what has been made into something better. */
+    static void about(ServerPlayerEntity player, ItemStack stack) {
+        if (!Wake.awake(stack)) {
+            return;
+        }
+        Waits.taken(stack, player);
+        UUID owner = Wake.owner(stack);
+        Things all = owner == null ? null : peek(player.getServer(), owner);
+        Thing t = all == null ? null : all.get(stack);
+        if (t == null) {
+            Wake.sleep(stack);
+        } else {
+            t.what = net.minecraft.registry.Registries.ITEM.getId(stack.getItem()).toString();
+        }
+    }
+
     /** Water has washed out what it remembered; what it has lived through it still has, and it may choose anew. */
     void washed(ItemStack stack) {
         Thing t = this.get(stack);

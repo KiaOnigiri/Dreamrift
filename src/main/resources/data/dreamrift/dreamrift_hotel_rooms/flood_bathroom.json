@@ -67,9 +67,11 @@
   "r": "dreamrift:hotel_sconce[facing=north,lit=true]",
   "s": "dreamrift:hotel_high_water",
   "t": "dreamrift:hotel_float_suitcase_small[facing=south,open=false,deep=false]",
-  "u": "dreamrift:hotel_float_nightstand[facing=west,open=false,deep=false]",
-  "v": "dreamrift:hotel_float_suitcase_medium[facing=east,open=false,deep=true]",
-  "w": "{ceiling}"
+  "u": "dreamrift:hotel_high_water[rod=1]",
+  "v": "dreamrift:hotel_float_nightstand[facing=west,open=false,deep=false]",
+  "w": "dreamrift:hotel_high_water[rod=2]",
+  "y": "dreamrift:hotel_float_suitcase_medium[facing=east,open=false,deep=true]",
+  "z": "{ceiling}"
  },
  "layers": [
   [
@@ -126,8 +128,8 @@
    "hssssssssh",
    "hssstssssh",
    "hssssssssh",
-   "hssssssssh",
-   "hsssssussl",
+   "hsssussssh",
+   "hsssssvssl",
    "hssssssssl",
    "hssssssssh",
    "hhhhhhhhhh"
@@ -138,19 +140,7 @@
    "hssssssssh",
    "hssssssssh",
    "hssssssssh",
-   "hssssssssh",
-   "hssssssssl",
-   "hssssssssl",
-   "hssssssssh",
-   "hhhhhhhhhh"
-  ],
-  [
-   "hhhhhhhhhh",
-   "hssssssssh",
-   "hssssssssh",
-   "hssssssssh",
-   "hssssssssh",
-   "hssssssssh",
+   "hsssussssh",
    "hssssssssl",
    "hssssssssl",
    "hssssssssh",
@@ -162,23 +152,35 @@
    "hssssssssh",
    "hssssssssh",
    "hssssssssh",
-   "hssssssssh",
+   "hsssussssh",
    "hssssssssl",
-   "hsvssssssl",
+   "hssssssssl",
    "hssssssssh",
    "hhhhhhhhhh"
   ],
   [
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww",
-   "wwwwwwwwww"
+   "hhhhhhhhhh",
+   "hssssssssh",
+   "hssssssssh",
+   "hssssssssh",
+   "hssssssssh",
+   "hssswssssh",
+   "hssssssssl",
+   "hsyssssssl",
+   "hssssssssh",
+   "hhhhhhhhhh"
+  ],
+  [
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz",
+   "zzzzzzzzzz"
   ]
  ]
 }

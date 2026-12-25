@@ -267,6 +267,14 @@ final class HotelTest4 {
         });
         after(200, () -> check("in the middle of the room he cannot get at anybody", greta.lodger().heldBy == null && paper.state() == PapererEntity.SLIDES));
         after(1, () -> {
+            // one who has been taken away while he held somebody
+            PapererEntity gone = HotelEntities.PAPERER.create(HotelTests.hotel());
+            gone.setPosition(greta.p.getPos());
+            greta.lodger().heldBy = gone;
+            gone.discard();
+        });
+        after(3, () -> check("nobody is held by one who is no longer there", greta.lodger().heldBy == null && greta.word("hotel_struggle").readByte() == -1));
+        after(1, () -> {
             // all the paper round the door torn: he does not come there
             List<Vec3d> before = paper.reachable();
             int n = 0;
@@ -304,6 +312,10 @@ final class HotelTest4 {
         // ---- the cat
         after(2, () -> enter("tea_room"));
         inside("a room with a cat in it", () -> {
+        });
+        // (what has been put into a room is there when the game has read the entities of its chunks, and that is done beside the server)
+        until("which lies there", 60, () -> find(HotelEntities.CAT) != null);
+        after(1, () -> {
             HotelCatEntity cat = find(HotelEntities.CAT);
             check("it sleeps, and the book has a chapter about such rooms", cat != null && cat.state() == HotelCatEntity.SLEEPS && Sonnik.knows(d(greta), "hotel_cozy"));
             greta.lodger().tremble = 40.0F;

@@ -315,11 +315,17 @@ public final class PlaneField {
         }
         double here = lie(x + 0.5, z + 0.5);
         // every level place within reach pulls the height towards its own, the more the nearer; where none is near, the lie of the plane has it
-        double sum = 0.0, weights = 0.0, free = 1.0;
+        double sum = 0.0, weights = 0.0, free = 1.0, shore = Double.MAX_VALUE;
+        Island by = null;
         for (Island i : islands(x - 30, z - 30, x + 30, z + 30)) {
             double dx = x - i.x(), dz = z - i.z(), out = Math.sqrt(dx * dx + dz * dz) - (dx == 0 && dz == 0 ? i.radius() : i.reach(dx, dz));
             if (out <= 0.0) {
                 return level(i);
+            }
+            if (out <= 5.0) {
+                // (between two islands of different heights the middle of them has it, whatever it is)
+                by = by == null && shore == Double.MAX_VALUE ? i : null;
+                shore = out;
             }
             double blend = MathHelper.clamp((out - 4.0) / 10.0, 0.0, 1.0), w = (1.0 - blend) * (1.0 - blend);
             sum += w * level(i);
@@ -346,7 +352,10 @@ public final class PlaneField {
                 free *= blend;
             }
         }
-        return (int)Math.round((sum + free * here) / (weights + free));
+        int high = (int)Math.round((sum + free * here) / (weights + free));
+        // an island that a backwater of quite another height lies against: the stream still comes up to its edge by single steps, so that one can walk onto it
+        int most = shore <= 2.0 ? 1 : shore <= 3.5 ? 2 : 3;
+        return by == null ? high : MathHelper.clamp(high, level(by) - most, level(by) + most);
     }
 
     /** One island: its middle, how far it reaches, what is on it, how far up the streams it lies (0 to 3), and whether onirite grows under it. */

@@ -135,6 +135,10 @@ public final class DreamLife {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(DreamLife::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            HEROES.clear();
+            MOUNTS.clear();
+        });
         // a gap in the copy of one's own building: touched, it fills with what should stand there
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (world.isClient() || !DreamWorld.isDreamWorld(world) || !world.getBlockState(hit.getBlockPos()).isOf(ModBlocks.DREAM_GAP) || !(player instanceof ServerPlayerEntity sp)) {
@@ -404,9 +408,27 @@ public final class DreamLife {
         ServerWorld to = player.getServerWorld();
         java.util.UUID id = horse.getUuid();
         horse.teleport(to, player.getX(), player.getY(), player.getZ(), java.util.Set.of(), player.getYaw(), 0.0F);
-        if (to.getEntity(id) instanceof net.minecraft.entity.passive.AbstractHorseEntity there) {
-            player.startRiding(there, true);
+        if (!mount(player, id)) {
+            // the ground one comes out on may not be awake yet, and the game does not know of what stands there until it is
+            MOUNTS.put(player.getUuid(), new Mount(id, player.getServer().getTicks() + 100));
         }
+    }
+
+    private record Mount(UUID horse, int till) {
+    }
+
+    /** Who is still to get onto the horse that has come with them, by player. */
+    private static final Map<UUID, Mount> MOUNTS = new HashMap<>();
+
+    private static boolean mount(ServerPlayerEntity player, UUID horse) {
+        return player.getServerWorld().getEntity(horse) instanceof net.minecraft.entity.passive.AbstractHorseEntity there && there.squaredDistanceTo(player) < 64.0 && player.startRiding(there, true);
+    }
+
+    private static void mounts(MinecraftServer server) {
+        MOUNTS.entrySet().removeIf(e -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(e.getKey());
+            return player == null || !player.isAlive() || player.hasVehicle() || server.getTicks() > e.getValue().till() || mount(player, e.getValue().horse());
+        });
     }
 
     /** On the plane a horse out of a dream stays for as long as its owner sleeps; it does not outlast a fall into the void. */
@@ -444,6 +466,9 @@ public final class DreamLife {
     // ------------------------------------------------------------------------------------------------ while the dream goes on
 
     private static void tick(MinecraftServer server) {
+        if (!MOUNTS.isEmpty()) {
+            mounts(server);
+        }
         if (server.getTicks() % 20 == 7) {
             steeds(server);
         }

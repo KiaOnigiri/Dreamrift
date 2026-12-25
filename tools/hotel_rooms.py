@@ -16,6 +16,38 @@ SOFT = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'scon
 def h(name, **props):
     return H + name + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else '')
 
+def settled(g):
+    """The same blocks without the skirting and the cornice that would run on straight with no wall behind them: a corner piece whose fellow has given way to a chest of drawers, to ivy or to a lamp
+    sticks out into the room (Furniture.Trim makes a corner only of two). And without vines that hang from nothing."""
+    g = dict(g)
+    wet = H + 'high_water'
+    for (x, y, z), v in list(g.items()):                                          # a chandelier under high water hangs from the ceiling all the same: its rod goes up through the water
+        while v.startswith(H + 'chandelier') and g.get((x, y + 1, z)) == wet:
+            y += 1
+            g[x, y, z] = wet + ('[rod=1]' if g.get((x, y + 1, z)) == wet else '[rod=2]')
+    kind = lambda p: next((k for k in ('skirting', 'cornice') if g.get(p, '').startswith(H + k + '_')), None)
+    front = lambda p: g[p].split('facing=')[1].split(',')[0].rstrip(']')
+    at = lambda p, d: (p[0] + STEP[d][0], p[1], p[2] + STEP[d][1])
+    along = lambda d: d in ('north', 'south')
+    while True:
+        loose = []
+        for p in g:
+            k = kind(p)
+            if 'cave_vines' in g[p] and not any(w in g.get((p[0], p[1] + 1, p[2]), '') for w in WALLS + ('cave_vines', 'leaves', '_log')):
+                loose.append(p)
+            if not k:
+                continue
+            f = front(p); b = at(p, OPP[f])
+            if any(w in g.get(b, '') for w in WALLS):
+                continue
+            side = at(p, front(b)) if kind(b) == k and along(front(b)) != along(f) else None
+            if not side or kind(side) == k and front(side) == f:
+                loose.append(p)
+        if not loose:
+            return g
+        for p in loose:
+            del g[p]
+
 class R:
     def __init__(s, name, sx, sy, sz, kind='plain', mood='uneasy', numbers=(1, 20), weight=10, part='plain', behind='', decor='', mirror=True, **args):
         s.name, s.sx, s.sy, s.sz = name, sx, sy, sz
@@ -220,7 +252,7 @@ class R:
 
     # ---- out
     def data(s):
-        keys, pal, g = {}, {}, s.laid()
+        keys, pal, g = {}, {}, settled(s.laid())
         chars = '#.oxabcdefghijklmnpqrstuvwyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!$%&*+-=/|~^<>?:;,@_'
         chars += ''.join(chr(c) for c in range(0xC0, 0x17F) if chr(c).isalpha())
         layers = []

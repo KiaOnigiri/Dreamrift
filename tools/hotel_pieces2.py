@@ -52,6 +52,15 @@ def sheet_line(name):
         p.box((x - 0.1, 14.0, 6.8), (x + 1.1, 14.4, 9.2), m_brass(5.0), skip=('up',))
     return p
 
+# ================================================================================================ the rod of a chandelier, where water stands under the ceiling
+@piece('water_rod', **{'': {'end': False}, 'end': {'end': True}})
+def water_rod(name, end):
+    p = Piece(name, 32, 349)
+    p.box((7.5, 0, 7.5), (8.5, 16, 8.5), brass, skip=('up', 'down'))
+    if end:
+        p.box((6, 14.5, 6), (10, 16, 10), brass)
+    return p
+
 # ================================================================================================ linen that has been folded
 def folded(r, base, border=None, seed_=0, key=None):
     """One folded sheet of a pile. To the north lies the fold itself, round and whole; to the other sides the layers are open; on top a crease goes across. border: a ramp and a tone for the stripe woven into a towel."""

@@ -149,7 +149,6 @@ shows('piano', [('piano_left', (8, 0, 0), None), ('piano_right', (-8, 0, 0), Non
 
 # ---- of the floors above the twentieth, and what has only been set down by the house till now
 as_block('garden_glass'); as_block('gilt')
-hitem('ivy', {'parent': 'minecraft:item/generated', 'textures': {'layer0': _T('ivy_bloom')}})
 dyed('sheet', lambda n, d: shows(n, [('sheet_hem', (0, -8, 0), d), ('sheet_whole', (0, 8, 0), d), ('sheet_line', (0, 8, 0), None)], wall=True))
 dyed('linen', lambda n, d: as_block(n, f'linen_a_{d}', PIECES['linen_a'].els))
 as_block('phone', 'phone', PIECES['phone'].els); as_block('lift_panel', 'lift_panel', PIECES['lift_panel'].els, wall=True)
@@ -168,7 +167,7 @@ flat('sign_tidy')
 flat('guest_card', 'guest_card_1', overrides=[{'predicate': {f'{M}:step': k / 10.0}, 'model': f'{M}:item/hotel_guest_card_{k}'} for k in range(2, 6)])
 for k in range(2, 6):
     flat(f'guest_card_{k}')
-for _n in ('mint', 'livery_cap', 'livery_coat', 'watering_can', 'plan_lift', 'through_door'):
+for _n in ('mint', 'livery_cap', 'livery_coat', 'watering_can', 'plan_lift', 'through_door', 'ivy'):
     flat(_n)
 for _n in ('porter', 'bellhop', 'paperer', 'cat', 'matron', 'oversleeper'):
     hitem(_n + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})

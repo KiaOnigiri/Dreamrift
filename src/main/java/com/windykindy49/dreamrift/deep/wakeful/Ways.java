@@ -132,6 +132,9 @@ public final class Ways {
             Things.lived(p, boots, null, 0, walked + walked / 4);
             Things.lived(p, chest, "flown", Kind.of(chest) == Kind.ELYTRA ? flown : 0, Kind.of(chest) == Kind.ELYTRA ? flown * 2 : 0);
             seconds(p, t, head, chest);
+            for (int i = 0; i < p.getInventory().size(); i++) {
+                Things.about(p, p.getInventory().getStack(i));
+            }
         }
         // whoever was all but dead a moment ago, and lives
         if (t.health > 2.0F && p.getHealth() <= 2.0F) {

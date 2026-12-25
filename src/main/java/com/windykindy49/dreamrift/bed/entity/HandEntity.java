@@ -41,6 +41,7 @@ public class HandEntity extends Foe {
     private static final double FOOT = 41.0, WHOLE = 135.0;
     private double along = 62.0, out = 1.6;
     private int flees, rests, holding, taps;
+    private boolean torn;
     private LivingEntity held;
     /** For the client: how far its fingers are closed. */
     public float shuts, shutsWas;
@@ -279,17 +280,32 @@ public class HandEntity extends Foe {
     protected void turnsUnseen(NightRun run) {
     }
 
+    /** It cannot be killed: nobody knows what it belongs to. Whoever strikes it is let go; and when it has had enough it stays away for a while, and is whole again. */
     @Override
     public boolean damage(DamageSource source, float amount) {
+        if (source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)) {
+            return super.damage(source, amount);
+        }
         NightRun run = this.run();
-        if (run != null && !run.dark() && !source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)) {
-            // a glove
+        if (run != null && (!run.dark() || this.flees > 0)) {
+            // a glove; and under the bed nobody gets at it
             return false;
         }
-        boolean hurt = super.damage(source, amount);
+        boolean hurt = super.damage(source, Math.min(amount, this.getHealth() - 0.5F));
         if (hurt && this.held != null) {
             this.lets();
             this.rests = 30;
+        }
+        if (hurt && !this.getWorld().isClient() && this.getHealth() <= 2.0F) {
+            this.setHealth(this.getMaxHealth());
+            this.flees = SHY * 3;
+            this.playSound(BedSounds.HAND_SHRINKS, 1.8F, 0.8F);
+            if (!this.torn) {
+                // (what stays between one's fingers is black, and shaggy)
+                this.torn = true;
+                this.dropStack(new ItemStack(BedItems.FUR, 1 + this.random.nextInt(2)));
+                this.dropStack(new ItemStack(BedItems.SCRAP, 2));
+            }
         }
         return hurt;
     }
@@ -301,12 +317,6 @@ public class HandEntity extends Foe {
         if (++this.deathTime >= 20 && !this.getWorld().isClient()) {
             this.discard();
         }
-    }
-
-    @Override
-    protected void dropLoot(DamageSource source, boolean causedByPlayer) {
-        this.dropStack(new ItemStack(BedItems.FUR, 1 + this.random.nextInt(2)));
-        this.dropStack(new ItemStack(BedItems.SCRAP, 2));
     }
 
     @Override

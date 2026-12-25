@@ -65,6 +65,8 @@ public final class UpperRenderers {
         EntityModelLayerRegistry.registerModelLayer(UpperModels.Matron.LAYER, UpperModels.Matron::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(UpperModels.Oversleeper.LAYER, UpperModels.Oversleeper::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(UpperModels.Arm.LAYER, UpperModels.Arm::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(UpperModels.GiantHead.LAYER, UpperModels.GiantHead::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(UpperModels.GiantArm.LAYER, UpperModels.GiantArm::texturedModelData);
         EntityRendererRegistry.register(HotelEntities.MATRON, Matron::new);
         EntityRendererRegistry.register(HotelEntities.OVERSLEEPER, Oversleeper::new);
         EntityRendererRegistry.register(HotelEntities.NEIGHBOUR, Neighbour::new);
@@ -457,21 +459,27 @@ public final class UpperRenderers {
 
     /** The head of one who has overslept, eight times as large, on its pillow; and an arm that hangs over the edge and goes down to the floor when it feels for something. */
     public static final class Giant extends EntityRenderer<GiantEntity> {
-        private static final Identifier SKIN = skin("hotel_oversleeper_0"), ARM = skin("hotel_giant_arm");
-        private static final float HEAD = 8.0F, LIMB = 6.4F;
-        private final UpperModels.Oversleeper body;
-        private final UpperModels.Arm arm;
+        private static final Identifier SKIN = skin("hotel_giant"), ARM = skin("hotel_giant_arm");
+        private final UpperModels.GiantHead face;
+        private final UpperModels.GiantArm arm;
 
         public Giant(EntityRendererFactory.Context context) {
             super(context);
             this.shadowRadius = 0.0F;
-            this.body = new UpperModels.Oversleeper(context.getPart(UpperModels.Oversleeper.LAYER));
-            this.arm = new UpperModels.Arm(context.getPart(UpperModels.Arm.LAYER));
+            this.face = new UpperModels.GiantHead(context.getPart(UpperModels.GiantHead.LAYER));
+            this.arm = new UpperModels.GiantArm(context.getPart(UpperModels.GiantArm.LAYER));
         }
 
         @Override
         public Identifier getTexture(GiantEntity e) {
             return SKIN;
+        }
+
+        /** The lamp beside the bed shines on him through its shade; what the blocks of the shade let by would leave him in the dark. */
+        private static int lamplight(net.minecraft.world.BlockRenderView world, BlockPos at) {
+            int light = WorldRenderer.getLightmapCoordinates(world, at);
+            return net.minecraft.client.render.LightmapTextureManager.pack(Math.min(15, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(light) + 4),
+                net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light));
         }
 
         @Override
@@ -485,21 +493,18 @@ public final class UpperRenderers {
             int state = e.state();
             Direction to = Direction.fromRotation(e.getYaw());
             float awake = state == GiantEntity.REACHES ? soft(held / 14.0F) * (1.0F - soft((held - 62.0F) / 14.0F)) : 0.0F, stirs = state == GiantEntity.STIRS ? soft(held / 10.0F) : 0.0F;
-            this.body.pose(state == GiantEntity.STIRS ? OversleeperEntity.STIRS : OversleeperEntity.SLEEPS, OversleeperEntity.BED, held * 0.35F, 0.0F, 0.0F, t * 0.6F, 0.0F);
-            ModelPart head = this.body.head;
-            head.setPivot(0.0F, 0.0F, 0.0F);
+            this.face.pose(t, stirs, awake);
+            ModelPart head = this.face.head;
             head.pitch = 0.10F + 0.03F * MathHelper.sin(t * 0.033F) - awake * 0.22F;
-            head.yaw += awake * 0.45F;
-            this.body.jaw.pitch += awake * (0.30F + 0.06F * MathHelper.sin(t * 0.6F));
+            head.yaw = awake * 0.45F + stirs * 0.10F * MathHelper.sin(held * 0.12F);
             // on its back: the crown to the head of the bed, the face to the ceiling
             m.push();
             m.translate(-to.getOffsetX() * 2.3, 1.25 + 0.10 * MathHelper.sin(t * 0.033F) + awake * 0.3, -to.getOffsetZ() * 2.3);
             Matrix4f on = new Matrix4f().setColumn(0, new org.joml.Vector4f(-to.getOffsetZ(), 0.0F, to.getOffsetX(), 0.0F)).setColumn(1, new org.joml.Vector4f(-to.getOffsetX(), 0.0F, -to.getOffsetZ(), 0.0F)).setColumn(2, new org.joml.Vector4f(0.0F, -1.0F, 0.0F, 0.0F));
             m.multiplyPositionMatrix(on);
             m.peek().getNormalMatrix().mul(new Matrix3f(on));
-            m.scale(HEAD, HEAD, HEAD);
             // (he himself stands in the middle of his pillow, where it is dark: the light on his face is that over it)
-            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), WorldRenderer.getLightmapCoordinates(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
+            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), lamplight(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
             m.pop();
             // the arm: out from under the blanket to the side, and down
             Direction side = to.rotateYClockwise();
@@ -507,16 +512,16 @@ public final class UpperRenderers {
             m.push();
             m.translate(elbow.x, elbow.y, elbow.z);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - side.asRotation()));
-            m.scale(-LIMB, -LIMB, LIMB);
+            m.scale(-1.0F, -1.0F, 1.0F);
             this.arm.pose(0.55F + awake * 0.35F + stirs * 0.2F * MathHelper.sin(t * 0.5F), 0.12F + awake * 0.9F + stirs * 0.4F, t * (0.35F + awake * 0.8F));
             // (its elbow is where the matrix stands)
-            this.arm.upper.pivotZ += 10.2F;
+            this.arm.upper.pivotZ += 65.0F;
             this.arm.upper.yaw = awake * 0.10F * MathHelper.sin(t * 0.21F);
             this.arm.fore.pitch += 1.45F - awake * 0.20F + MathHelper.sin(t * 0.033F) * 0.02F + awake * 0.16F * MathHelper.sin(t * 0.17F);
             this.arm.fore.roll += awake * 0.22F * MathHelper.sin(t * 0.23F);
             this.arm.hand.pitch += -0.25F - awake * 0.55F;
             BlockPos by = BlockPos.ofFloored(e.getX() + elbow.x + side.getOffsetX(), e.getY() + elbow.y - 4.0, e.getZ() + elbow.z);
-            this.arm.upper.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARM)), WorldRenderer.getLightmapCoordinates(e.getWorld(), by), OverlayTexture.DEFAULT_UV);
+            this.arm.upper.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARM)), lamplight(e.getWorld(), by), OverlayTexture.DEFAULT_UV);
             m.pop();
         }
     }
