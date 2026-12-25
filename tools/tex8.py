@@ -1141,20 +1141,19 @@ gGg....g
                 sh.px[x, y] = (int(8 + v * 40), int(5 + v * 24), int(16 + v * 62), min(a, 235))
     sh.save('entity/terror_shadow.png')
 
-# ------------------------------------------------------------------ the wandering nightmare, and the great one
-WANDERER = dict(chest=(0, 0, 10, 10, 12), horn=(0, 0, 3, 7, 3), tail=(32, 0, 4, 4, 6), fang=(32, 0, 1, 3, 1), core=(44, 0, 8, 8, 10), tusk=(46, 0, 1, 2, 1),
+# ------------------------------------------------------------------ the wandering nightmare (the great one is painted in tex17.py)
+WANDERER = dict(chest=(0, 0, 10, 10, 12), tail=(32, 0, 4, 4, 6), fang=(32, 0, 1, 3, 1), core=(44, 0, 8, 8, 10), tusk=(46, 0, 1, 2, 1),
     plate_7=(70, 0, 1, 7, 3), claws=(75, 0, 3, 1, 2), thigh_hind=(80, 0, 3, 10, 5), haunch=(96, 0, 8, 8, 6), neck=(88, 14, 5, 6, 8), plate_5=(106, 14, 1, 5, 3),
     thigh_front=(114, 14, 3, 10, 4), plate_4=(84, 15, 1, 4, 3), loin=(37, 18, 7, 6, 7), ear=(58, 18, 2, 2, 5), hump=(65, 21, 6, 3, 7), skull=(0, 22, 7, 6, 6),
-    paw=(20, 22, 3, 2, 3), thigh_mid=(26, 28, 3, 7, 3), shin=(91, 28, 2, 8, 2), jaw=(99, 28, 3, 2, 7), horn_tip=(119, 28, 2, 7, 2), snout=(38, 31, 4, 3, 6),
+    paw=(20, 22, 3, 2, 3), thigh_mid=(26, 28, 3, 7, 3), shin=(91, 28, 2, 8, 2), jaw=(99, 28, 3, 2, 7), snout=(38, 31, 4, 3, 6),
     tail_mid=(58, 31, 3, 3, 6), plate_6=(76, 31, 1, 6, 3), tail_tip=(0, 34, 2, 2, 6), shin_mid=(16, 34, 2, 6, 2), teeth=(96, 37, 4, 1, 3))
 
-def _wanderer(old=False):
+@creature
+def wandering_nightmare():
     s, glow = Skin(128, 64), Skin(128, 64)
     W = WANDERER
-    hide = HIDE if not old else cols('06050c', '0e0a1a', '17112a', '221839', '31224c', '463264')
-    coals = COALS if not old else cols('22062e', '56105a', 'a02a86', 'ee5a86', 'ffa88c', 'fff0d2')
-    horn = HORN if not old else cols('140f24', '2c2440', '564c68', '8f8698', 'c9c0c6', 'f2ece6')
-    pelt = fur(4, 0.06)
+    hide, coals, horn, pelt = HIDE, COALS, HORN, fur(4, 0.06)
+    maw = cols('020105', '06030b', '0c0614', '150b20', '22122e', '34203f')                  # its mouth is as black as that of the Night Terror
     # the fire inside, seen between the ribs: low and red at the top, hottest where it lies on the breastbone
     s.box('core', *W['core'], coals, plain, seed=3)
     for face in ('right', 'front', 'left', 'back', 'top', 'bottom'):
@@ -1223,9 +1222,9 @@ ddddddd
     s.put('snout', 'front', 0, 0, K); s.put('snout', 'front', 3, 0, K)
     for face, col, fw in flanks(s, 'snout'):
         for i in range(fw):
-            s.put('snout', face, col(i), 2, s.shade(GUM, 0.75 - i * 0.07, i, 2))         # the lip is drawn back from the gum
-    s.stamp('snout', 'front', 0, 2, 'gtgt', {'g': GUM[1], 't': BONE[4]})
-    s.rect('snout', 'bottom', 0, 0, 4, 6, GUM, push=0.1)
+            s.put('snout', face, col(i), 2, s.shade(maw, 0.75 - i * 0.07, i, 2))         # the lip is drawn back from the gum
+    s.stamp('snout', 'front', 0, 2, 'gtgt', {'g': maw[1], 't': BONE[4]})
+    s.rect('snout', 'bottom', 0, 0, 4, 6, maw, push=0.1)
     s.box('teeth', *W['teeth'], BONE, plain, seed=19, edges=0)
     s.clear('teeth')
     for face, col, fw in flanks(s, 'teeth'):
@@ -1242,10 +1241,10 @@ ddddddd
     s.box('jaw', *W['jaw'], hide, pelt, seed=23, light=-0.04)
     for z in range(7):
         for x in range(3):
-            s.put('jaw', 'top', x, z, s.shade(GUM, 0.55 + z * 0.05 + (0.25 if x == 1 and z > 1 else 0), x, z))
+            s.put('jaw', 'top', x, z, s.shade(maw, 0.55 + z * 0.05 + (0.25 if x == 1 and z > 1 else 0), x, z))
     for face in ('right', 'left', 'front'):
         for x in range(s.faces('jaw')[face][2]):
-            s.put('jaw', face, x, 0, s.shade(GUM, 0.30, x, 0))
+            s.put('jaw', face, x, 0, s.shade(maw, 0.30, x, 0))
     s.box('ear', *W['ear'], horn, plain, seed=25, edges=0)
     for face, col, fw in flanks(s, 'ear'):
         for i in range(fw):
@@ -1259,16 +1258,6 @@ ddddddd
     for name in ('plate_7', 'plate_6', 'plate_5', 'plate_4'):
         s.box(name, *W[name], horn, plain, seed=27, edges=0)
         thorn(s, name, horn, light=0.0 if name != 'plate_4' else -0.08)
-    for name in ('horn', 'horn_tip'):
-        s.box(name, *W[name], horn, plain, seed=29, edges=0)
-        h = W[name][3]
-        for face in ('right', 'front', 'left', 'back'):
-            fw = s.faces(name)[face][2]
-            for y in range(h):
-                for x in range(fw):
-                    v = (0.52 if name == 'horn' else 1.0) - y / (h - 1) * (0.42 if name == 'horn' else 0.45) - (0.12 if y % 3 == 1 and name == 'horn' else 0.0) + (0.10 if x == 0 else -0.05 if x == fw - 1 else 0.02)
-                    s.put(name, face, x, y, s.shade(horn, v, x, y))
-        s.rect(name, 'top', 0, 0, W[name][2], W[name][4], [horn[4], horn[5]] if name == 'horn_tip' else horn)
     # the tail: it thins out link by link, and its end is a coal
     for name, light in (('tail', 0.0), ('tail_mid', -0.02), ('tail_tip', -0.04)):
         s.box(name, *W[name], hide, pelt, seed=31, light=light)
@@ -1319,15 +1308,7 @@ ddddddd
         s.put('claws', 'front', x, 0, c)
     for face, col, fw in flanks(s, 'claws'):
         s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
-    return s, glow
-
-@creature
-def wandering_nightmare():
-    s, eyes = _wanderer()
-    s.save('entity/wandering_nightmare.png'); eyes.save('entity/wandering_nightmare_eyes.png')
-    # the great one: the same beast grown old, its hide darker, the fire in it gone from red to violet and white
-    s, eyes = _wanderer(old=True)
-    s.save('entity/great_nightmare.png'); eyes.save('entity/great_nightmare_eyes.png')
+    s.save('entity/wandering_nightmare.png'); glow.save('entity/wandering_nightmare_eyes.png')
 
 # ------------------------------------------------------------------ the sky whale and the island on its back
 def _whale(withered):

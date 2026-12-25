@@ -137,15 +137,19 @@ public final class PlaneRenderers {
     }
 
     /** A wandering nightmare. Its eyes burn in the dark. */
-    public static class Wanderer extends MobEntityRenderer<WanderingNightmareEntity, WandererModel> {
+    public static class Wanderer extends MobEntityRenderer<WanderingNightmareEntity, net.minecraft.client.render.entity.model.EntityModel<WanderingNightmareEntity>> {
         private static final Identifier TEXTURE = Dreamrift.id("textures/entity/wandering_nightmare.png");
         private static final RenderLayer EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/wandering_nightmare_eyes.png"));
-        /** The great one of an invasion has a hide of its own: darker, split, with what burns inside it shining through the splits. */
+        /** The great one of an invasion has a body of its own: a face of bare bone, horns like burnt branches, and a fire that has burnt down to white. */
         private static final Identifier GREAT = Dreamrift.id("textures/entity/great_nightmare.png");
         private static final RenderLayer GREAT_EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/great_nightmare_eyes.png"));
 
+        private final net.minecraft.client.render.entity.model.EntityModel<WanderingNightmareEntity> common, great;
+
         public Wanderer(EntityRendererFactory.Context context) {
             super(context, new WandererModel(context.getPart(WandererModel.LAYER)), 0.6F);
+            this.common = this.model;
+            this.great = new com.windykindy49.dreamrift.client.model.GreatNightmareModel(context.getPart(com.windykindy49.dreamrift.client.model.GreatNightmareModel.LAYER));
             this.addFeature(new EyesFeatureRenderer<>(this) {
                 private RenderLayer now = EYES;
 
@@ -164,6 +168,13 @@ public final class PlaneRenderers {
         }
 
         @Override
+        public void render(WanderingNightmareEntity entity, float yaw, float tickDelta, MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertices, int light) {
+            this.model = entity.isGreat() ? this.great : this.common;
+            this.shadowRadius = entity.isGreat() ? 1.5F : 0.6F;
+            super.render(entity, yaw, tickDelta, matrices, vertices, light);
+        }
+
+        @Override
         public Identifier getTexture(WanderingNightmareEntity entity) {
             return entity.isGreat() ? GREAT : TEXTURE;
         }
@@ -171,7 +182,7 @@ public final class PlaneRenderers {
         @Override
         protected void scale(WanderingNightmareEntity entity, MatrixStack matrices, float amount) {
             if (entity.isGreat()) {
-                matrices.scale(2.2F, 2.2F, 2.2F);
+                matrices.scale(1.15F, 1.15F, 1.15F);
             } else if (entity.isWeak()) {
                 matrices.scale(0.65F, 0.65F, 0.65F);
             }
