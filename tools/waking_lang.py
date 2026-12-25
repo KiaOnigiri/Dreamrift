@@ -116,7 +116,7 @@ TALK = [
     # and what can be answered
     ('a.none', 'None', 'Нисколько'), ('a.about', 'About %s', 'Около %s'),
     ('a.death.never', 'Nothing yet', 'Пока ничего'), ('a.death.fall', 'A fall', 'Падение с высоты'), ('a.death.lava', 'Lava', 'Лава'), ('a.death.fire', 'Fire', 'Огонь'), ('a.death.water', 'Water', 'Вода'),
-    ('a.death.blast', 'An explosion', 'Взрыв'), ('a.death.hunger', 'Hunger', 'Голод'), ('a.death.void', 'The void', 'Пустота'), ('a.death.wall', 'Suffocation', 'Удушье'), ('a.death.cold', 'Cold', 'Холод'),
+    ('a.death.blast', 'An explosion', 'Взрыв'), ('a.death.hunger', 'Hunger', 'Голод'), ('a.death.void', 'The void', 'Бездна'), ('a.death.wall', 'Suffocation', 'Удушье'), ('a.death.cold', 'Cold', 'Холод'),
     ('a.death.thorns', 'Thorns', 'Шипы'), ('a.death.lightning', 'Lightning', 'Молния'), ('a.death.blow', 'A blow', 'Чей-то удар'),
     ('a.beast.cat', 'A cat', 'Кошкой'), ('a.beast.dog', 'A dog', 'Собакой'), ('a.beast.parrot', 'A parrot', 'Попугаем'), ('a.beast.mouse', 'A mouse', 'Мышью'),
 ]
