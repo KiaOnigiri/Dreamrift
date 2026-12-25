@@ -32,7 +32,7 @@ final class ErrandHerd extends Errand.Work {
     private final Map<EntityType<?>, Integer> apart = Errand.counts();
     /** The one that has eaten, and the one that is to eat after it. */
     private UUID first, other;
-    private boolean any;
+    private boolean any, few;
 
     ErrandHerd(Errand e) {
         super(e);
@@ -83,6 +83,7 @@ final class ErrandHerd extends Errand.Work {
         this.first = other == null ? null : this.first;
         this.other = other == null ? null : other.getUuid();
         this.apart.clear();
+        this.few = false;
         AnimalEntity best = null;
         double least = 1.0E12;
         for (AnimalEntity a : all) {
@@ -97,6 +98,11 @@ final class ErrandHerd extends Errand.Work {
             if (grown && !second && this.mate(a, all, world) == null) {
                 // alone it would eat for nothing
                 this.apart.merge(a.getType(), 1, Integer::sum);
+                grown = false;
+            }
+            if (grown && !second && this.e.thing().getCount() < 2) {
+                // and so it would if there is nothing left for the other
+                this.few = true;
                 grown = false;
             }
             if (!grown && !young && !hurt) {
@@ -179,7 +185,7 @@ final class ErrandHerd extends Errand.Work {
         }
         if (!this.count.isEmpty()) {
             lines.add(Text.translatable("note.dreamrift.herd.fed", Errand.list(this.count)));
-        } else if (this.e.done() && this.apart.isEmpty() && this.crowded.isEmpty()) {
+        } else if (this.e.done() && this.apart.isEmpty() && this.crowded.isEmpty() && !this.few) {
             lines.add(Text.translatable("note.dreamrift.herd.not_hungry"));
         }
         if (!this.apart.isEmpty()) {
@@ -191,7 +197,7 @@ final class ErrandHerd extends Errand.Work {
         ItemStack left = this.e.thing();
         if (left.isEmpty()) {
             lines.add(Text.translatable("note.dreamrift.herd.no_feed"));
-        } else if (!this.count.isEmpty()) {
+        } else if (!this.count.isEmpty() || this.few) {
             lines.add(Text.translatable("note.dreamrift.left_over", left.getName(), left.getCount()));
         }
     }

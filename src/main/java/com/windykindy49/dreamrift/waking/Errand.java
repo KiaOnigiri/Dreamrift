@@ -139,7 +139,7 @@ public final class Errand {
     }
 
     /** What is left of it. */
-    private static void thing(Dreamer d, ItemStack left) {
+    static void thing(Dreamer d, ItemStack left) {
         NbtCompound n = WakingData.of(d);
         if (left.isEmpty()) {
             n.remove("errand");

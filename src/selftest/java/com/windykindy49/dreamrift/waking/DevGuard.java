@@ -405,6 +405,20 @@ final class DevGuard {
             int young = ow.getEntitiesByClass(CowEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size() + ow.getEntitiesByClass(SheepEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size();
             note("the animals: young ones " + was[1] + " then, " + young + " now; feed left " + Errand.thing(d()));
             check("they have been fed over the fence, and there are young ones", () -> Errand.thing(d()).getCount() <= 16 && Errand.thing(d()).getCount() >= 12 && young >= was[1] + 2);
+            // two more come, and there is but one piece left
+            ItemStack left = Errand.thing(d()).copy();
+            MobEntity[] late = {bring(EntityType.COW, 17.5, 3.5), bring(EntityType.COW, 18.5, 3.5)};
+            Errand.thing(d(), new ItemStack(Items.WHEAT));
+            Errand.Step step = guard().errand.work().next(he(), ow);
+            check("the last piece of feed is not wasted on one of two", () -> step == null || java.util.Arrays.stream(late).noneMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(step.at()) < 0.01));
+            Errand.thing(d(), new ItemStack(Items.WHEAT, 2));
+            Errand.Step two = guard().errand.work().next(he(), ow);
+            check("but two pieces are for the two of them", () -> two != null && java.util.Arrays.stream(late).anyMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(two.at()) < 0.01));
+            for (MobEntity m : late) {
+                m.discard();
+            }
+            Errand.thing(d(), left);
+            guard().errand.work().next(he(), ow);
             wake("the animals");
             check("two that are far from each other are not fed for nothing, and he says so", () -> WakingData.peek(d()).getCompound("note").getList("lines", NbtElement.STRING_TYPE).stream()
                 .anyMatch(e -> e.asString().contains("herd.apart") && e.asString().contains("entity.minecraft.goat")));
