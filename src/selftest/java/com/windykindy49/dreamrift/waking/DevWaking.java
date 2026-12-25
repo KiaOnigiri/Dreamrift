@@ -55,6 +55,10 @@ public final class DevWaking {
     }
 
     public static void script(MinecraftServer server, Set<String> skip) {
+        if (Boolean.getBoolean("dreamrift.waking.fish")) {
+            DevLate.fish(server);
+            return;
+        }
         if (Boolean.getBoolean("dreamrift.waking.balance")) {
             DevBalance.run(server);
             return;

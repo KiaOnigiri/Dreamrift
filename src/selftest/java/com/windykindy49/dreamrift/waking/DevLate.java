@@ -434,4 +434,49 @@ final class DevLate {
             DevWaking.end();
         });
     }
+
+    /** A fish that swims before a window, through every window there is: whether it is there, and if not, what became of it. Asked for with -Ddreamrift.waking.fish=true. */
+    static void fish(MinecraftServer server) {
+        net.minecraft.entity.Entity[] it = new net.minecraft.entity.Entity[1];
+        after(5, () -> {
+            DevWaking.begin();
+            ready(0);
+        });
+        for (int k = 1; k <= 16; k++) {
+            int n = k;
+            after(5, () -> {
+                Morning.forcedSeed = n;
+                Morning.forcedOdd = java.util.List.of("fish_air", "steps_extra");
+            });
+            sleep();
+            after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+            after(1, () -> {
+                it[0] = null;
+                for (Entity e : ww().iterateEntities()) {
+                    it[0] = e instanceof net.minecraft.entity.passive.FishEntity ? e : it[0];
+                }
+                Odd odd = m().odd.get(0);
+                note("fish " + n + ": the window by " + BlockPos.fromLong(odd.told.getLong("by")).subtract(home.o) + ", shift " + m().shot.shift + ", " + (it[0] == null ? "NOT AMONG THOSE WHO ARE THERE" : "is at " + it[0].getPos().subtract(Vec3d.of(home.o))));
+            });
+            for (int t = 0; t < 40; t++) {
+                int at = t;
+                after(1, () -> {
+                    if (it[0] != null && it[0].isRemoved()) {
+                        note("fish " + n + ": gone after " + at + ": " + it[0].getRemovalReason() + " at " + it[0].getPos().subtract(Vec3d.of(home.o)) + ", told " + m().told);
+                        it[0] = null;
+                    }
+                });
+            }
+            after(1, () -> {
+                Odd odd = m().odd.get(0);
+                note("fish " + n + ": told " + m().told + ", found " + ww().getEntity(odd.whom.get(0)));
+                m().leave(p);
+            });
+        }
+        after(5, () -> {
+            Morning.forcedSeed = 0L;
+            Morning.forcedOdd = java.util.List.of();
+        });
+        after(5, DevWaking::end);
+    }
 }

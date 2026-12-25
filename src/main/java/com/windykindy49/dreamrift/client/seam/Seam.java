@@ -265,8 +265,8 @@ public final class Seam {
             }
         }
         if (stage == Stage.NONE) {
-            // (through a rift one hears no more than one sees)
-            Hearing.sink(deaf = 0.9F * folded(0.0F));
+            // (through a rift one hears no more than one sees; nor while one's eyes close for a moment in a false morning)
+            Hearing.sink(deaf = 0.9F * Math.max(folded(0.0F), com.windykindy49.dreamrift.waking.client.Blink.closed()));
             return;
         }
         ticks++;

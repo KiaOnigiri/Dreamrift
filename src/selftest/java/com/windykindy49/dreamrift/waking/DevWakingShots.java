@@ -282,6 +282,7 @@ public final class DevWakingShots {
                 case "pillow" -> pillow();
                 case "note" -> sheet();
                 case "guest" -> guest();
+                case "joins" -> joins();
                 case "mask" -> mask();
                 case "trail" -> trail();
                 case "eater" -> eater();
@@ -917,6 +918,60 @@ public final class DevWakingShots {
         });
         see(4.0, 2.0, 5.0, 2.5, 0.6, 3.3, 20, "note_on_the_bed");
         server("crumpled", 2, p -> WakingData.of(p).remove("note"));
+    }
+
+    /** The other way about: somebody else is in a false morning, and one comes there oneself, with a spindle, from the waking world. */
+    private static void joins() {
+        server("somebody else's morning", 2, p -> {
+            ServerWorld w = p.getServer().getOverworld();
+            if (owl == null) {
+                owl = com.windykindy49.dreamrift.DevWakingDoor.fake(p.getServer(), "Nightowl");
+            }
+            Dreamer d = DreamerState.of(owl);
+            d.awakened = true;
+            if (d.count(MidnightItems.WINS) < 1) {
+                d.bump(MidnightItems.WINS, 1);
+            }
+            WakingData.stage(d, 0);
+            WakingData.coin(d, WakingData.UNDER, home.head, "minecraft:overworld");
+            owl.clearStatusEffects();
+            w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 14000L);
+        });
+        server("to bed", 1, p -> {
+            owl.teleport(p.getServer().getOverworld(), home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
+            owl.trySleep(home.head);
+        });
+        step("it is made ready", c -> { }, () -> Morning.of(owl.getUuid()) != null && Morning.of(owl.getUuid()).state == Morning.READY, 900, 10, null);
+        server("it has begun", 40, p -> {
+            SleepManager.wake(owl, SleepManager.Wake.SELF, 0.0F, null);
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            DreamerState.of(p).awakened = true;
+            p.clearStatusEffects();
+            p.getInventory().clear();
+            p.getInventory().setStack(0, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM_SPINDLE));
+            p.getInventory().selectedSlot = 0;
+            p.getAbilities().flying = false;
+            p.sendAbilitiesUpdate();
+            p.teleport(p.getServerWorld(), home.foot.getX() + 1.7, home.foot.getY(), home.foot.getZ() + 1.4, 125.0F, 32.0F);
+            SleepManager.offer(p, owl);
+            SleepManager.offer(owl, p);
+        });
+        shot("joins_before", 4);
+        server("lays the spindle on", 0, p -> say("joins: " + net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, p.getServerWorld(), Hand.MAIN_HAND, SleepManager.body(owl.getUuid()), null)));
+        for (int i = 0; i < 12; i++) {
+            shot("joins_" + i, 5);
+        }
+        server("lies down there", 0, p -> {
+            Morning m = Morning.in(p);
+            say("is in the morning of " + (m == null ? null : m.name));
+            if (m != null) {
+                m.leave(p);
+            }
+        });
+        for (int i = 0; i < 8; i++) {
+            shot("joins_back_" + i, 6);
+        }
+        server("the other wakes", 5, p -> SleepManager.wake(owl, SleepManager.Wake.LEFT, 0.0F, null));
     }
 
     /** A friend has come into one's morning, and there are two of the friend. */

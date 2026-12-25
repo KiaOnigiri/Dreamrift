@@ -258,6 +258,9 @@ public final class Guest {
             }
             found.seen = false;
             found.gaze = 0.0F;
+            for (Guest g : this.m.guests) {
+                g.gaze.remove(found);
+            }
             this.undone++;
             this.rests = Guest.quiet;
             self.swing();

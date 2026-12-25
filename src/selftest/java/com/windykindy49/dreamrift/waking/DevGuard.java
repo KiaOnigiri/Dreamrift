@@ -239,7 +239,17 @@ final class DevGuard {
             check("dirt asks for nothing", () -> use(ow, home.head) == ActionResult.PASS);
             p.setSneaking(false);
             ask(new ItemStack(Items.IRON_HOE));
-            // somebody who means harm comes while he is at it
+        });
+        sleep();
+        after(300, () -> {
+            check("on a server he does not touch a field one has never worked in oneself", () -> guard().errand.done() && ErrandField.ripe(ow, home.o.add(15, 0, 10), ow.getBlockState(home.o.add(15, 0, 10))));
+            wake("somebody else's field");
+            check("and says so", () -> WakingData.peek(d()).getCompound("note").getList("lines", NbtElement.STRING_TYPE).getString(0).contains("field.others"));
+            // one cuts one ear oneself: now it is one's own
+            p.interactionManager.tryBreakBlock(home.o.add(15, 0, 10));
+            ow.getEntitiesByClass(ItemEntity.class, new Box(home.head).expand(30.0), e -> true).forEach(Entity::discard);
+        });
+        after(130, () -> {
         });
         sleep();
         after(230, () -> {
@@ -263,11 +273,11 @@ final class DevGuard {
             int r = ripe, y = young, b = bare;
             note("the field: ripe " + r + ", sown " + y + ", bare " + b + ", wheat " + count(Items.WHEAT) + ", seeds " + count(Items.WHEAT_SEEDS) + "; " + guard().state());
             check("what was ripe is cut and sown again, and what was bare is sown", () -> r == 0 && y == 14 && b == 0);
-            check("every ear of it is in a chest", () -> count(Items.WHEAT) == 15 && Errand.inside(ow, home.chest).count(Items.WHEAT) + Errand.inside(ow, home.o.add(LARGE)).count(Items.WHEAT) == 15);
+            check("every ear of it is in a chest", () -> count(Items.WHEAT) == 14 && Errand.inside(ow, home.chest).count(Items.WHEAT) + Errand.inside(ow, home.o.add(LARGE)).count(Items.WHEAT) == 14);
             check("the earth has not been trodden down", () -> ow.getBlockState(home.o.add(15, -1, 10)).isOf(Blocks.FARMLAND) && ow.getBlockState(home.o.add(17, -1, 13)).isOf(Blocks.FARMLAND));
             check("and he is back at the bed", () -> he().getPos().distanceTo(Vec3d.ofCenter(home.head)) < 6.0 && guard().errand.done());
             wake("the field");
-            check("in the morning it is written there", () -> said().stream().anyMatch(s -> s.contains("12")) && said().size() >= 3);
+            check("in the morning it is written there", () -> said().stream().anyMatch(s -> s.contains("11")) && said().size() >= 3);
             check("the hoe lies there for the next night", () -> Errand.thing(d()).isOf(Items.IRON_HOE));
         });
         after(130, () -> {
@@ -351,7 +361,7 @@ final class DevGuard {
             ask(new ItemStack(Items.WHEAT, 20));
         });
         sleep();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 9; i++) {
             after(200, () -> note("with the animals: " + guard().state()));
         }
         after(1, () -> {

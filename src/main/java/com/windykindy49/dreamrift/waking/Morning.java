@@ -102,6 +102,8 @@ public final class Morning {
     /** The world it is laid out in. */
     ServerWorld into;
     int state = LOOKING, ticks;
+    /** Whether its ground has been asked for. */
+    private boolean laid;
     /** The time of day this morning begins at. */
     long began;
     private SleepManager.Wake reason = SleepManager.Wake.SELF;
@@ -262,15 +264,37 @@ public final class Morning {
         this.by = Thread.currentThread().getName();
     }
 
-    /** If it is settled, the ground of it is laid, and one may come to it. */
+    /** If it is settled, the ground of it is laid; and when it lies there, one may come to it. */
     private void settled(MinecraftServer server) {
-        if (this.state != SETTLING || !waits && !this.work.isDone()) {
-            return;
+        ServerWorld into = WakingWorld.world(server);
+        if (!this.laid) {
+            if (!waits && !this.work.isDone()) {
+                return;
+            }
+            this.work.join();
+            this.shot.lay(into, LAID_READY);
+            this.laid = true;
+            Dreamrift.LOG.debug("A false morning of kind {} was settled in {} ms by {}", this.kind, this.took, this.by);
         }
-        this.work.join();
-        this.shot.lay(WakingWorld.world(server), LAID_READY);
-        this.state = READY;
-        Dreamrift.LOG.debug("A false morning of kind {} was settled in {} ms by {}", this.kind, this.took, this.by);
+        if (this.lies(into)) {
+            this.state = READY;
+        }
+    }
+
+    /** Whether the land about the house is there already, and whoever is set down on it goes about. Till then one wakes in earnest: nobody waits for a dream, nor is anybody of it lost on the way. */
+    private boolean lies(ServerWorld into) {
+        ChunkPos middle = new ChunkPos(this.shot.dreamt(this.shot.bed));
+        for (int z = middle.z - 2; z <= middle.z + 2; z++) {
+            for (int x = middle.x - 2; x <= middle.x + 2; x++) {
+                if (waits) {
+                    into.getChunk(x, z);
+                }
+                if (!into.shouldTickEntity(new BlockPos((x << 4) + 8, 0, (z << 4) + 8))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     static void tick(MinecraftServer server) {
@@ -768,6 +792,7 @@ public final class Morning {
     public static void onWake(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
         Coin.onWake(player, d);
         Hindrance.onWake(player, d);
+        Errand.found(player, d);
         WakingBook.woke(player, d);
         Checks.tell(player);
         // the true rooster, for whoever has something to tell it from
@@ -796,7 +821,7 @@ public final class Morning {
         if (from != null) {
             this.shot.stop(from);
         }
-        if (into == null || this.state == LOOKING || this.state == SETTLING) {
+        if (into == null || this.state == LOOKING || this.state == SETTLING && !this.laid) {
             this.state = OVER;
             return;
         }

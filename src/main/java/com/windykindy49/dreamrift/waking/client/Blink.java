@@ -64,6 +64,11 @@ public final class Blink {
         return x * x * (3.0F - 2.0F * x);
     }
 
+    /** How far the lids are down at this moment: with them one's hearing sinks. */
+    public static float closed() {
+        return !on || staged ? 0.0F : ticks < DOWN + shut ? smooth(ticks / DOWN) : 1.0F - smooth((ticks - DOWN - shut) / UP);
+    }
+
     private static void draw(DrawContext context, float delta) {
         if (!on) {
             return;

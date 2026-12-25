@@ -111,6 +111,8 @@ final class DevGuest {
             p.setYaw(Way.yaw(p.getPos(), he.getPos()) + 180.0F);
             p.setHeadYaw(p.getYaw());
             p.setPitch(0.0F);
+            friend.setYaw(friend.getYaw() + 180.0F);
+            friend.setPitch(80.0F);
             was[1] = found();
         });
         for (int i = 0; i < 8; i++) {

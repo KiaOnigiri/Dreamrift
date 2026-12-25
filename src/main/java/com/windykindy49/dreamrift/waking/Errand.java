@@ -437,6 +437,9 @@ public final class Errand {
         if (this.over || this.done || this.since++ < 50) {
             return false;
         }
+        if (this.since % 20 == 0) {
+            this.remember();
+        }
         if (this.pause > 0) {
             if (--this.pause == 0) {
                 this.shut(world);
@@ -508,6 +511,30 @@ public final class Errand {
         return true;
     }
 
+    /** What he has on him is written down with everything else of the dreamer's: if the game breaks off in the middle of a night, it is not lost with him. */
+    private void remember() {
+        NbtCompound n = WakingData.of(this.d);
+        if (this.bag.isEmpty()) {
+            n.remove("hands");
+        } else {
+            n.put("hands", this.bag.toNbtList());
+        }
+    }
+
+    /** One has woken, and something is written down there that nobody holds: it lies by the bed. */
+    static void found(ServerPlayerEntity player, Dreamer d) {
+        NbtCompound n = WakingData.peek(d);
+        if (n.contains("hands")) {
+            for (NbtElement e : n.getList("hands", NbtElement.COMPOUND_TYPE)) {
+                ItemStack stack = ItemStack.fromNbt((NbtCompound)e);
+                if (!stack.isEmpty()) {
+                    Hindrance.lay(player, d, stack);
+                }
+            }
+            n.remove("hands");
+        }
+    }
+
     private Step next(WakingDoubleEntity self, ServerWorld world) {
         int held = 0;
         for (int i = 0; i < this.bag.size(); i++) {
@@ -549,6 +576,7 @@ public final class Errand {
             }
             this.leave(world, stack);
         }
+        WakingData.of(this.d).remove("hands");
     }
 
     /** There is no room for it anywhere: it lies on the foot of the bed. */

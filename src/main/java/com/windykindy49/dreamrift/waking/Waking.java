@@ -63,6 +63,8 @@ public final class Waking {
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("waking"), WakingGenerator.CODEC);
         WakingThings.init();
         WakingNet.initServer();
+        // (what lies under a pillow is felt before what might be found there)
+        Errand.init();
         Coin.init();
         Checks.init();
         Lucid.init();
@@ -70,7 +72,6 @@ public final class Waking {
         Hindrance.init();
         SecondFace.init();
         Questions.init();
-        Errand.init();
         Note.init();
         Guest.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
