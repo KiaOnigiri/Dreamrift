@@ -116,10 +116,10 @@ public final class SleepManager {
             }
             return true;
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            LYING.remove(handler.player.getUuid());
-            if (isAsleep(handler.player)) {
-                wake(handler.player, Wake.LEFT, 0.0F, null);
+        Leaving.tell((player, server) -> {
+            LYING.remove(player.getUuid());
+            if (isAsleep(player)) {
+                wake(player, Wake.LEFT, 0.0F, null);
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
