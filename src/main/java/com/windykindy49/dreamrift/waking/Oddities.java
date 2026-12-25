@@ -1082,7 +1082,8 @@ public final class Oddities {
             @Override
             Odd make(Morning m, Home h, Random r) {
                 List<BlockPos> w = window(h, r);
-                if (w.isEmpty()) {
+                // (where whoever keeps the server lets no animals be, there is no fish either)
+                if (w.isEmpty() || m.into != null && !m.into.getServer().shouldSpawnAnimals()) {
                     return null;
                 }
                 Direction out = h.windows.get(w.get(0));
@@ -1099,6 +1100,8 @@ public final class Oddities {
                 fish.setAiDisabled(true);
                 fish.setInvulnerable(true);
                 fish.setSilent(true);
+                // (the game lets a fish go as soon as nobody is within sixty-four blocks of it: this one waits)
+                fish.setPersistent();
                 this.swim(m, odd, fish);
                 p.getServerWorld().spawnEntity(fish);
                 odd.whom.add(fish.getUuid());
@@ -1477,6 +1480,11 @@ public final class Oddities {
 
             @Override
             void tick(Morning m, Odd odd, ServerPlayerEntity p) {
+                if (odd.whom.size() == 1 && m.ticks % 10 == 4 && m.ticks <= 200 && m.who(odd, p) != null) {
+                    // the one was not there yet when this morning began: now he is, and so is his fellow, and whoever dreams it has to be told of him
+                    this.begin(m, odd, p);
+                    m.told = false;
+                }
                 if (odd.whom.size() == 2 && p.getServerWorld().getEntity(odd.whom.get(0)) instanceof MobEntity one && p.getServerWorld().getEntity(odd.whom.get(1)) instanceof MobEntity other) {
                     double x = one.getX() + 1.3, z = one.getZ() + 0.4;
                     BlockPos at = BlockPos.ofFloored(x, one.getY() + 0.1, z);
