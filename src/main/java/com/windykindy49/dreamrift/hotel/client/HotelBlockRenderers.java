@@ -505,8 +505,10 @@ public final class HotelBlockRenderers {
             }
             m.push();
             m.translate(0.5F, over ? 0.0F : 1.0F, 0.5F);
-            // on the floor one reads it from above, on the ceiling from below; its thirteen is over the way in both times
-            m.scale(over ? -1.0F : 1.0F, over ? 1.0F : -1.0F, 1.0F);
+            // on the floor one reads it from above; for the ceiling the same picture is turned over, about the line from the way in to the way out. Its thirteen is towards the way in both times
+            if (!over) {
+                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+            }
             lies(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(DIAL)), 0.012F, 6.4F, 6.4F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(HANDS));
             lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 0.0F, 0.5F, 1.0F, hour);

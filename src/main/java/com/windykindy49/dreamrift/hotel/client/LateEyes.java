@@ -68,8 +68,8 @@ final class LateEyes {
         picture(context, DIAL, 40.0F * way * ran * moves, -size, -size, size, size, 0.0F, 0.0F, 1.0F, 1.0F, there * 0.62F);
         picture(context, DIAL, -64.0F * way * ran * moves, -size * 0.60F, -size * 0.60F, size * 0.60F, size * 0.60F, 0.0F, 0.0F, 1.0F, 1.0F, there * 0.40F);
         // (the long one goes round thirteen times as fast as the short one)
-        picture(context, HANDS, 74.0F * way * ran, -size * 0.115F, -size * 0.46F, size * 0.115F, 0.0F, 0.0F, 0.0F, 0.5F, 1.0F, there * 0.80F);
-        picture(context, HANDS, 962.0F * way * ran, -size * 0.150F, -size * 0.60F, size * 0.150F, 0.0F, 0.5F, 0.0F, 1.0F, 1.0F, there * 0.80F);
+        picture(context, HANDS, 74.0F * way * ran, -size * 0.0575F, -size * 0.46F, size * 0.0575F, 0.0F, 0.0F, 0.0F, 0.5F, 1.0F, there * 0.80F);
+        picture(context, HANDS, 962.0F * way * ran, -size * 0.075F, -size * 0.60F, size * 0.075F, 0.0F, 0.5F, 0.0F, 1.0F, 1.0F, there * 0.80F);
         m.pop();
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();
