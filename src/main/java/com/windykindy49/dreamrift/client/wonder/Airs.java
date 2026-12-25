@@ -187,31 +187,72 @@ final class Airs {
     // ------------------------------------------------------------------------------------------------ rain that goes home
 
     static final class RainUp extends View {
+        /** The game's own rain, and how far about the eye it is drawn. */
+        private static final Identifier RAIN = new Identifier("textures/environment/rain.png");
+        private static final int R = 10;
         private Hum hum;
 
         RainUp(Active a) {
             super(a);
         }
 
+        /** It comes and goes, as rain does: how hard it falls now. */
+        private float falls(float delta) {
+            return smooth(MathHelper.sin((this.time() + delta) * 0.004F + (this.a.seed & 7L)) * 1.4F + 0.7F);
+        }
+
         @Override
         void tick(ClientWorld world, ClientPlayerEntity player) {
-            // it comes and goes, as rain does
-            float falls = smooth(MathHelper.sin(this.time() * 0.004F + (this.a.seed & 7L)) * 1.4F + 0.7F);
+            float falls = this.falls(0.0F);
             this.hum = Hum.keep(this.hum, ModSounds.WONDER_RAIN_UP, player.getEyePos().add(0.0, -1.0, 0.0), falls * 0.7F);
-            int many = (int)(falls * 48.0F);
+            // drops that let go of the ground
+            int many = (int)(falls * 16.0F);
             for (int k = 0; k < many; k++) {
-                double wide = k % 3 == 0 ? 13.0 : 36.0, x = player.getX() + (world.random.nextDouble() - 0.5) * wide, z = player.getZ() + (world.random.nextDouble() - 0.5) * wide;
-                // from the ground, where there is any; else out of the mist
+                double x = player.getX() + (world.random.nextDouble() - 0.5) * 18.0, z = player.getZ() + (world.random.nextDouble() - 0.5) * 18.0;
                 BlockPos.Mutable p = new BlockPos.Mutable(MathHelper.floor(x), MathHelper.floor(player.getY()) + 6, MathHelper.floor(z));
-                double y = player.getY() - 14.0 + world.random.nextDouble() * 8.0;
                 for (int d = 0; d < 14; d++, p.move(0, -1, 0)) {
                     if (!world.getBlockState(p).getCollisionShape(world, p).isEmpty()) {
-                        y = p.getY() + world.getBlockState(p).getCollisionShape(world, p).getMax(net.minecraft.util.math.Direction.Axis.Y) + 0.02;
+                        world.addParticle(ModParticles.RISING_RAIN, x, p.getY() + world.getBlockState(p).getCollisionShape(world, p).getMax(net.minecraft.util.math.Direction.Axis.Y) + 0.02, z, 0.0, 0.10 + world.random.nextDouble() * 0.14, 0.0);
                         break;
                     }
                 }
-                world.addParticle(ModParticles.RISING_RAIN, x, y, z, 0.0, 0.34, 0.0);
             }
+        }
+
+        @Override
+        void light(Pen pen) {
+            float falls = this.falls(pen.delta());
+            ClientWorld world = CLIENT.world;
+            if (falls < 0.02F || world == null) {
+                return;
+            }
+            Vec3d eye = pen.eye();
+            Matrix4f f = pen.matrices().peek().getPositionMatrix();
+            int cx = MathHelper.floor(eye.x), cy = MathHelper.floor(eye.y), cz = MathHelper.floor(eye.z);
+            long t = this.time() & 131071L;
+            Light.cover(RAIN, b -> {
+                for (int z = cz - R; z <= cz + R; z++) {
+                    for (int x = cx - R; x <= cx + R; x++) {
+                        double dx = x + 0.5 - eye.x, dz = z + 0.5 - eye.z, far = Math.sqrt(dx * dx + dz * dz);
+                        if (far > R || far < 0.05) {
+                            continue;
+                        }
+                        // from the ground it leaves, or out of the mist where there is none, to where the sight ends
+                        int from = Math.max(cy - R, world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, x, z)), to = cy + R;
+                        if (from >= to) {
+                            continue;
+                        }
+                        int own = x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761;
+                        float pace = 2.2F + (own >> 5 & 15) / 15.0F, up = ((t + (own & 31) + pen.delta()) / 32.0F * pace) % 32.0F, a = (float)((1.0 - far * far / (R * R)) * 0.55 + 0.35) * falls;
+                        float wx = (float)(-dz / far * 0.5), wz = (float)(dx / far * 0.5), low = (float)(from - eye.y), high = (float)(to - eye.y);
+                        // (it thins out upwards: the sight does not end in a line)
+                        b.vertex(f, (float)dx - wx, high, (float)dz - wz).texture(0.0F, from * 0.25F + up).color(0.92F, 0.94F, 1.0F, 0.0F).next();
+                        b.vertex(f, (float)dx + wx, high, (float)dz + wz).texture(1.0F, from * 0.25F + up).color(0.92F, 0.94F, 1.0F, 0.0F).next();
+                        b.vertex(f, (float)dx + wx, low, (float)dz + wz).texture(1.0F, to * 0.25F + up).color(0.92F, 0.94F, 1.0F, a).next();
+                        b.vertex(f, (float)dx - wx, low, (float)dz - wz).texture(0.0F, to * 0.25F + up).color(0.92F, 0.94F, 1.0F, a).next();
+                    }
+                }
+            });
         }
 
         @Override

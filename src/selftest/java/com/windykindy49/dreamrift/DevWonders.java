@@ -231,8 +231,13 @@ final class DevWonders {
         view(v, "2_high", Wonder.TIDE, 60, 14, 3, 4, 40, 0, 14);
         view(v, "1_near", Wonder.MOON, 260, 0, 7, 0, 0, 0, 40);
         view(v, "2_near", Wonder.MOON, 400, 0, 7, 0, 0, 0, 14);
-        near(v, "1", Wonder.DOOR_PAIR, 0, 5, 20, 1.2, 1.0, 0, 40, null);
-        near(v, "2", Wonder.DOOR_PAIR, 0, 11, -30, 4, 1.0, 0, 14, null);
+        near(v, "1", Wonder.DOOR_PAIR, 0, 2.4, 20, 0.5, 1.0, 0, 40, null);
+        java.util.function.Supplier<Vec3d> second = () -> live(v).isEmpty() ? null : Vec3d.ofBottomCenter(BlockPos.fromLong(live(v).get(0).data.getLong("b")));
+        view(v, "2", Wonder.DOOR_PAIR, 0, () -> {
+            Vec3d b = second.get(), o = Vec3d.ofBottomCenter(DreamWorld.origin(DreamerState.of(v).plot));
+            double turn = b == null ? 0.0 : Math.atan2(o.z - b.z, o.x - b.x) + 0.5;
+            return b == null ? o.add(0, 5, 0) : b.add(Math.cos(turn) * 6.0, 2.0, Math.sin(turn) * 6.0);
+        }, () -> second.get() == null ? null : second.get().add(0, 1.0, 0), 0, 0, 14, true, null);
         near(v, "1", Wonder.STAIR_HOME, 0, 18, 40, -5, -5, 0, 40, null);
         near(v, "2", Wonder.STAIR_HOME, 0, 6, 0, 3, 0, 0, 14, null);
         near(v, "1", Wonder.SMALL_HOUSE, 0, 2.0, 0, 0.4, 0.8, 0, 90, null);
