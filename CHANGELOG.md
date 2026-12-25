@@ -88,6 +88,7 @@ the rest of the mod asks for it.
 **Mended.**
 
 - **A fair on the plane that is cut short by closing the game** no longer keeps its ground loaded for good, nor leaves its Sandmen standing there.
+- **The dream loop works on whoever plays in survival.** It said that a guest had been set back to where they came in, and left them standing where they were.
 - **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 - A wandering nightmare that hunts one over a bridge a block wide no longer treads past its turns and falls. A blow throws it off as before.
 - In a game played alone going into a dream and out of it no longer pauses the game and makes it stop to save every world.
