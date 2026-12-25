@@ -108,7 +108,7 @@ final class DevHotelHigh {
             look(room.world(), new Vec3d(c.x + 1.5, room.at.getY() + 3.0, room.at.getZ() + room.plan.sz - 3.0), new Vec3d(c.x, room.at.getY() + 1.4, room.at.getZ() + 2.0));
             Staff.matron(room, false);
         }, () -> find(HotelEntities.MATRON) != null && find(HotelEntities.MATRON).age > 24);
-        when("y_matron_bends", 10, false, () -> {
+        when("y_matron_bends", 1, false, () -> {
             guest();
             room = HotelTests.put(eye, "linen_bedroom");
             lie();
@@ -121,7 +121,7 @@ final class DevHotelHigh {
             }
             Vec3d to = m.getPos().subtract(viewer.getPos()).withAxis(Direction.Axis.Y, 0.0).normalize();
             DevHotelShots.aim = viewer.getEyePos().add(to.multiply(0.30)).add(0.0, 0.40, 0.0);
-            return ++bent > 18;
+            return ++bent > 16;
         });
         when("y_matron_finds", 14, false, () -> {
             guest();
@@ -282,13 +282,13 @@ final class DevHotelHigh {
             GiantEntity g = ((Garden.Giant)room.kind).giant();
             look(room.world(), g.getPos().add(7.0, 9.0, -13.0), g.getPos().add(0.0, 1.0, 0.0));
         }, () -> true);
-        when("y_giant_wakes", 8, false, () -> {
+        when("y_giant_wakes", 1, false, () -> {
             GiantEntity g = ((Garden.Giant)room.kind).giant();
             Vec3d on = Vec3d.of(Direction.fromRotation(g.getYaw()).getVector());
             look(room.world(), g.getPos().add(on.multiply(-6.0)).add(room.flip ? 5.0 : -5.0, 7.5, 0.0), g.getPos().add(on.multiply(1.0)).add(0.0, 2.0, 0.0));
             g.setState(GiantEntity.REACHES);
             since = 0;
-        }, () -> ++since > 34);
+        }, () -> ++since > 26);
         when("y_giant_under", 8, false, () -> {
             Vec3d c = room.space().getCenter();
             look(room.world(), new Vec3d(c.x, room.at.getY() + 2.2, room.at.getZ() + 9.0), new Vec3d(c.x + 2.0, room.at.getY() + 1.8, room.at.getZ() + 30.0));

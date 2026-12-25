@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.hotel;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.sound.DreamAir;
+import com.windykindy49.dreamrift.client.seam.Seam;
 import com.windykindy49.dreamrift.client.sound.DreamScore;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
@@ -31,6 +32,21 @@ public final class DevHotelCamera {
         }
     }
 
+    private static java.lang.reflect.Field cloth;
+
+    /** Whether a curtain, a sheet or the dark is over the eyes. */
+    private static boolean clothed() {
+        try {
+            if (cloth == null) {
+                cloth = Class.forName("com.windykindy49.dreamrift.hotel.client.HotelEyes").getDeclaredField("cloth");
+                cloth.setAccessible(true);
+            }
+            return cloth.getInt(null) >= 0;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
     public static void tick(MinecraftClient client) {
         listen(client);
         String want = DevHotelShots.want;
@@ -53,6 +69,10 @@ public final class DevHotelCamera {
             net.minecraft.util.math.Vec3d d = aim.subtract(client.player.getEyePos());
             client.player.setYaw((float)Math.toDegrees(Math.atan2(-d.x, d.z)));
             client.player.setPitch((float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
+        }
+        // (what is left of the way here has gone from before the eyes, unless that is what is wanted)
+        if (!want.startsWith("h_") && !want.equals("y_matron_finds") && (Seam.busy() || clothed()) && ++stuck < 600) {
+            return;
         }
         client.options.hudHidden = !DevHotelShots.hud;
         client.options.setPerspective(DevHotelShots.back ? Perspective.THIRD_PERSON_FRONT : Perspective.FIRST_PERSON);
