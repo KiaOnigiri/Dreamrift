@@ -148,8 +148,84 @@ public final class DevDeep8 {
         return ow.getEntitiesByClass(ItemEntity.class, new Box(p.getPos(), p.getPos()).expand(40.0), i -> i.getStack().isOf(what)).stream().mapToInt(i -> i.getStack().getCount()).sum();
     }
 
+    /** Turns the ground there with what is in the hand. */
+    private static void till(int x) {
+        p.teleport(ow, x + 0.5, y, 4.5, 0.0F, 0.0F);
+        lay(x, 0, 6, Blocks.AIR.getDefaultState());
+        p.interactionManager.interactBlock(p, ow, thing, Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(lay(x, -1, 6, Blocks.GRASS_BLOCK.getDefaultState())), net.minecraft.util.math.Direction.UP, new BlockPos(x, y - 1, 6), false));
+    }
+
+    /** So much of a bow is drawn in a tick. */
+    private static float drawn() {
+        p.setCurrentHand(Hand.MAIN_HAND);
+        for (int i = 0; i < 60; i++) {
+            DevDeepDoor.lives(p, false);
+        }
+        float used = p.getItemUseTime() / 60.0F;
+        p.clearActiveItem();
+        return used;
+    }
+
+    /** The shield is held up, and has been for long enough to hold. */
+    private static void up() {
+        p.setYaw(0.0F);
+        p.setHeadYaw(0.0F);
+        p.setCurrentHand(Hand.MAIN_HAND);
+        for (int i = 0; i < 8; i++) {
+            DevDeepDoor.lives(p, false);
+        }
+        p.setVelocity(Vec3d.ZERO);
+    }
+
     private static int orbs() {
-        return ow.getEntitiesByClass(ExperienceOrbEntity.class, new Box(p.getPos(), p.getPos()).expand(40.0), o -> true).stream().mapToInt(o -> o.getExperienceAmount()).sum();
+        // (orbs that lie together are one, which counts for several)
+        return ow.getEntitiesByClass(ExperienceOrbEntity.class, new Box(p.getPos(), p.getPos()).expand(40.0), o -> true).stream().mapToInt(o -> {
+            net.minecraft.nbt.NbtCompound n = o.writeNbt(new net.minecraft.nbt.NbtCompound());
+            return n.getShort("Value") * Math.max(1, n.getInt("Count"));
+        }).sum();
+    }
+
+    /** For the pictures: a woken thing with so much behind it ("undead=40,night=120", or "-") and with these memories. */
+    public static ItemStack show(ServerPlayerEntity who, Item what, int weight, String lived, List<String> memories) {
+        Things all = Things.of(who);
+        Things.Thing t = new Things.Thing(java.util.UUID.randomUUID(), 0L);
+        ItemStack s = new ItemStack(what);
+        t.what = net.minecraft.registry.Registries.ITEM.getId(what).toString();
+        t.weight = weight * 100;
+        for (String one : lived.equals("-") ? new String[0] : lived.split(",")) {
+            t.lived.put(one.substring(0, one.indexOf('=')), Integer.parseInt(one.substring(one.indexOf('=') + 1)));
+        }
+        t.memories.addAll(memories);
+        if (all.all.size() >= Wake.MOST) {
+            all.all.remove(0);
+        }
+        all.all.add(t);
+        Wake.write(s, t.id, who, t.memories);
+        all.save();
+        return s;
+    }
+
+    /** For the pictures: this lies on the table of theirs, with so many pearls beside it. */
+    public static void lay(ServerPlayerEntity who, ItemStack what, int pearls) {
+        Things all = Things.of(who);
+        all.lies = what;
+        all.pearls = pearls == 0 ? ItemStack.EMPTY : new ItemStack(DeepThings.PEARL, pearls);
+        all.save();
+        PearlPanel.tell(who);
+    }
+
+    /** For the pictures: where the first of those that wait lies, told from the chain. */
+    public static String first(Ocean ocean) {
+        BlockPos b = Waits.spot(ocean, 0);
+        return (b.getX() - ocean.x()) + " " + b.getY() + " " + (b.getZ() - ocean.z());
+    }
+
+    /** For the pictures: this has been lost, and waits. */
+    public static int waits(ServerPlayerEntity who, ItemStack what) {
+        Things all = Things.of(who);
+        all.waits.add(what);
+        all.save();
+        return all.waits.size();
     }
 
     // ---- the sitting
@@ -249,7 +325,7 @@ public final class DevDeep8 {
             mine.lies = new ItemStack(Items.SHIELD);
             check("three are awake, and no fourth", () -> mine.all.size() == 3 && "most".equals(mine.cannot(mine.lies, 9)) && !mine.wake(p));
             mine.lies = first;
-            check("one put to sleep again is what it was, and there is room", () -> mine.sleep(p) && !Wake.awake(mine.lies) && !mine.lies.hasNbt() && mine.all.size() == 2);
+            check("one put to sleep again is what it was, and there is room", () -> mine.sleep(p) && !Wake.awake(mine.lies) && ItemStack.areEqual(mine.lies, new ItemStack(Items.IRON_SWORD)) && mine.all.size() == 2);
             // ---- it goes with its owner
             mine.pearls = new ItemStack(DeepThings.PEARL, 9);
             mine.wake(p);
@@ -642,19 +718,9 @@ public final class DevDeep8 {
             check("and it is counted as a miss", () -> count("misses") == 1);
             p.getInventory().remove(s -> s.isOf(Items.ARROW), -1, p.playerScreenHandler.getCraftingInput());
             awake(Items.BOW);
-            p.setCurrentHand(Hand.MAIN_HAND);
-            n = p.age;
-        });
-        after(60, () -> {
-            was = p.getItemUseTime() / (float)(p.age - n);
-            p.clearActiveItem();
+            was = drawn();
             awake(Items.BOW, "haste");
-            p.setCurrentHand(Hand.MAIN_HAND);
-            n = p.age;
-        });
-        after(60, () -> {
-            float now = p.getItemUseTime() / (float)(p.age - n);
-            p.clearActiveItem();
+            float now = drawn();
             note("haste: drawn " + was + " a tick, and then " + now);
             check("haste: it is drawn faster", () -> now / was > 1.0 + (Worth.HASTE - 4) / 100.0 && now / was < 1.0 + (Worth.HASTE + 6) / 100.0);
             // the trident
@@ -667,6 +733,18 @@ public final class DevDeep8 {
             float now = blow(target, 200.0F);
             note("storm: " + was + " and then " + now + ", rain " + ow.isRaining() + ", thunder " + ow.isThundering());
             check("storm: more in rain and thunder", () -> near(now / was, 1.0 + Worth.STORM / 100.0));
+            awake(Items.IRON_HOE, "downpour");
+            till(7);
+        });
+        after(2, () -> {
+            BlockState soil = ow.getBlockState(new BlockPos(7, y - 1, 6));
+            check("downpour: what it tills is wet at once, and in the rain that is counted", () -> soil.isOf(Blocks.FARMLAND) && soil.get(FarmlandBlock.MOISTURE) == 7 && count("soaked") == 1 && count("tilled") == 1);
+            awake(Items.IRON_HOE);
+            till(9);
+        });
+        after(2, () -> {
+            BlockState soil = ow.getBlockState(new BlockPos(9, y - 1, 6));
+            check("and by any other hoe it is dry", () -> soil.isOf(Blocks.FARMLAND) && soil.get(FarmlandBlock.MOISTURE) == 0);
             ow.setWeather(6000, 0, false, false);
             awake(Items.TRIDENT, "tide");
             check("tide: one swims faster with it", () -> near(Ways.swims(p, 0.02F), 0.02 * (1.0 + Worth.TIDE / 100.0)));
@@ -681,9 +759,9 @@ public final class DevDeep8 {
             well();
             p.teleport(ow, 0.5, y, 0.5, 0.0F, 0.0F);
             awake(Items.SHIELD, "blast");
-            p.setCurrentHand(Hand.MAIN_HAND);
         });
         after(10, () -> {
+            up();
             check("one stands behind one's shield", p::isBlocking);
             net.minecraft.entity.TntEntity tnt = new net.minecraft.entity.TntEntity(ow, 0.5, y + 0.5, 3.5, null);
             net.minecraft.world.explosion.Explosion bang = new net.minecraft.world.explosion.Explosion(ow, tnt, 0.5, y + 0.5, 3.5, 3.0F, false, net.minecraft.world.explosion.Explosion.DestructionType.KEEP);
@@ -693,9 +771,9 @@ public final class DevDeep8 {
             check("blast: an explosion it has caught does not move one", () -> p.getVelocity().length() < 0.02 && count("blasts") == 1 && p.getHealth() == p.getMaxHealth());
             // arrows
             awake(Items.SHIELD, "ricochet");
-            p.setCurrentHand(Hand.MAIN_HAND);
         });
         after(10, () -> {
+            up();
             LivingEntity bowman = mob(EntityType.SKELETON, 0.5, 8.5);
             for (int i = 0; i < Worth.RICOCHET; i++) {
                 ArrowEntity a = new ArrowEntity(ow, bowman);
@@ -706,9 +784,9 @@ public final class DevDeep8 {
             check("ricochet: of every so many arrows one goes back", () -> count("arrows") == Worth.RICOCHET && ow.getEntitiesByClass(ArrowEntity.class, new Box(p.getPos(), p.getPos()).expand(6.0), a -> a.getOwner() == p && a.getVelocity().z > 0.5).size() == 1);
             clean();
             awake(Items.SHIELD, "answer");
-            p.setCurrentHand(Hand.MAIN_HAND);
         });
         after(10, () -> {
+            up();
             LivingEntity z = mob(EntityType.HUSK, 0.5, 2.5);
             LivingEntity cow = mob(EntityType.COW, 3.5, 0.5);
             float plain = blow(cow, 200.0F);
@@ -717,12 +795,16 @@ public final class DevDeep8 {
             float now = blow(cow, 200.0F);
             check("answer: a blow after one it has caught lands harder", () -> count("blows") == 1 && Blows.answering(p) && near(now / plain, 1.0 + Worth.ANSWER / 100.0));
             awake(Items.SHIELD, "hold");
-            p.setCurrentHand(Hand.MAIN_HAND);
+            up();
             for (int i = 0; i < 40 && !p.getItemCooldownManager().isCoolingDown(Items.SHIELD); i++) {
                 p.disableShield(true);
             }
         });
-        after(Worth.HOLD * 20 + 2, () -> {
+        after(1, () -> {
+            check("hold: for a while it is out of one's hand all the same", () -> p.getItemCooldownManager().isCoolingDown(Items.SHIELD));
+            for (int i = 0; i < Worth.HOLD * 20 + 1; i++) {
+                DevDeepDoor.lives(p, false);
+            }
             check("hold: knocked aside by an axe it is back sooner", () -> count("knocked") >= 1 && !p.getItemCooldownManager().isCoolingDown(Items.SHIELD));
             clean();
         });
@@ -913,9 +995,14 @@ public final class DevDeep8 {
             check("hand: it wears half as fast, and every use is counted", () -> w > 105 && w < 195 && count("used") == 300);
             awake(ModItems.MOTH_NET, "rest");
             p.getItemCooldownManager().set(ModItems.MOTH_NET, 40);
-        });
-        after(40 * (100 - Worth.REST) / 100 + 1, () -> {
-            check("rest: it is ready again sooner", () -> !p.getItemCooldownManager().isCoolingDown(ModItems.MOTH_NET));
+            for (int i = 0; i < 40 * (100 - Worth.REST) / 100 - 2; i++) {
+                DevDeepDoor.lives(p, false);
+            }
+            boolean yet = p.getItemCooldownManager().isCoolingDown(ModItems.MOTH_NET);
+            for (int i = 0; i < 4; i++) {
+                DevDeepDoor.lives(p, false);
+            }
+            check("rest: it is ready again sooner, and not at once", () -> yet && !p.getItemCooldownManager().isCoolingDown(ModItems.MOTH_NET));
             // the anvil
             awake(Items.IRON_SWORD);
             thing.setDamage(100);
@@ -955,8 +1042,10 @@ public final class DevDeep8 {
             LivingEntity z = mob(EntityType.HUSK, 0.5, -4.5);
             check("somebody stands behind one", () -> Whispers.behind(p) == z);
             p.setYaw(180.0F);
+            p.setHeadYaw(180.0F);
             check("and nobody, once one has turned round", () -> Whispers.behind(p) == null);
             p.setYaw(0.0F);
+            p.setHeadYaw(0.0F);
             DevDeepDoor.told(p);
             check("a thing with three memories whispers of it", () -> Whispers.whisper(p, thing, 100000) && DevDeepDoor.told(p).stream().anyMatch(s -> s.contains("whispers to you") || s.contains("шепчет вам")));
             check("and then says nothing for a while", () -> !Whispers.whisper(p, thing, 100010) && !Whispers.whisper(p, thing, 100000 + 400));
@@ -1009,6 +1098,7 @@ public final class DevDeep8 {
             deep.getChunk(spot);
             p.teleport(deep, spot.getX() + 8.5, spot.getY() + 2, spot.getZ() + 0.5, 0.0F, 0.0F);
         });
+        DevDeepDoor.there(2);
         until("on the ground of the Twilight it shines for its owner", 100, () -> !p.getWorld().getEntitiesByClass(SparkEntity.class, new Box(spot).expand(4.0), SparkEntity::waits).isEmpty());
         after(1, () -> p.teleport((ServerWorld)p.getWorld(), spot.getX() + 0.5, spot.getY() + 0.2, spot.getZ() + 0.5, 0.0F, 0.0F));
         until("and is taken up", 40, () -> has(Items.IRON_SWORD));
@@ -1031,6 +1121,7 @@ public final class DevDeep8 {
             e.setVelocity(Vec3d.ZERO);
             deep.spawnEntity(e);
         });
+        DevDeepDoor.there(2);
         after(45, () -> {
             ItemEntity e = p.getWorld().getEntitiesByClass(ItemEntity.class, new Box(spot).expand(4.0), i -> Wake.awake(i.getStack())).stream().findFirst().orElse(null);
             check("left in the water of the Forest it is written on it when", () -> e != null && Wake.soaks(e.getStack()) == Diver.of(p).nights);

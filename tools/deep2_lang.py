@@ -93,6 +93,7 @@ for _k, _en, _ru, _ten, _tru in [
         ('path', 'Of the Path', 'О тропе', 'While in hand you walk %s%% faster on paths', 'Пока в руке, по тропинкам вы идёте на %s%% быстрее'),
         ('hoard', 'Of the Hoard', 'О кладе', 'One dug block in %s holds a find', 'В одном блоке из %s есть находка'),
         ('harvest', 'Of the Harvest', 'Об урожае', 'Sows ripe crops again', 'Спелый урожай сеет заново'),
+        ('downpour', 'Of the Downpour', 'О ливне', 'Soil it tills is wet at once', 'Вспаханная ею земля сразу влажная'),
         ('field', 'Of the Field', 'О поле', "You don't trample farmland while it is in the hotbar", 'Вы не топчете грядки, пока она на панели'),
         ('misses', 'Of Misses', 'О промахах', 'Arrows that hit no one come back', 'Стрела, пролетевшая мимо, возвращается'),
         ('far', 'Of the Distance', 'О дали', 'Damage +%s%% from 20 blocks or more', 'Урон +%s%% с 20 блоков и дальше'),
@@ -140,7 +141,7 @@ for _k, _en, _ru in [
         ('shot', 'Projectiles: %s', 'Снаряды: %s'), ('under', 'Under water: %s s', 'Под водой: %s с'), ('saved', 'Narrow escapes: %s', 'Чудом живы: %s'), ('burnt', 'On fire: %s s', 'В огне: %s с'), ('poisoned', 'Poisoned: %s s', 'В яду: %s с'),
         ('walked', 'On foot: %s m', 'Пешком: %s м'), ('climbed', 'Climbed: %s m', 'По лестницам: %s м'), ('ridden', 'Riding: %s m', 'Верхом: %s м'), ('swum', 'Swimming: %s m', 'Вплавь: %s м'), ('fallen', 'Fallen: %s m', 'Падения: %s м'),
         ('sands', 'Sand: %s m', 'По песку: %s м'), ('ice', 'Ice: %s m', 'По льду: %s м'), ('embers', 'Magma: %s', 'Магма: %s'), ('flown', 'Flown: %s m', 'В полёте: %s м'), ('crashes', 'Crashes: %s', 'Об стену: %s'), ('rockets', 'Rockets: %s', 'Ракеты: %s'),
-        ('moonlit', 'At night: %s', 'Ночью: %s'), ('rained', 'In the rain: %s', 'В дождь: %s'), ('junk', 'Junk: %s', 'Хлам: %s'), ('used', 'Used: %s', 'В деле: %s'), ('home', 'Nights at home: %s', 'Ночей дома: %s'), ('anvil', 'On the anvil: %s', 'На наковальне: %s')]:
+        ('moonlit', 'At night: %s', 'Ночью: %s'), ('rained', 'In the rain: %s', 'В дождь: %s'), ('junk', 'Junk: %s', 'Хлам: %s'), ('soaked', 'In the rain: %s', 'В дождь: %s'), ('used', 'Used: %s', 'В деле: %s'), ('home', 'Nights at home: %s', 'Ночей дома: %s'), ('anvil', 'On the anvil: %s', 'На наковальне: %s')]:
     t(f'memory.{M}.deep.count.{_k}', _en, _ru)
 t(f'tooltip.{M}.deep_wake.knows', 'Knows: %s', 'Узнаёт: %s'); t(f'tooltip.{M}.deep_wake.line', '%s: %s', '%s: %s'); t(f'tooltip.{M}.deep_wake.awake', 'Awake', 'Разбужено')
 for _k, _lines in {

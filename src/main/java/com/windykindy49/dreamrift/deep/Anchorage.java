@@ -360,7 +360,7 @@ public final class Anchorage {
         // in the hold: hammocks nobody lies in, a table that is laid, a chest
         for (int i = 0; i < 3; i++) {
             int x = -8 + i * 3, k = keel(x);
-            DeepBuild.bed(p, cx + x, k + 2, cz - 3, Direction.EAST, i == 1 ? Blocks.BLUE_BED : Blocks.WHITE_BED);
+            DeepBuild.bed(p, cx + x, k + 2, cz - 2, Direction.EAST, i == 1 ? Blocks.BLUE_BED : Blocks.WHITE_BED);
         }
         int hold = keel(-3);
         p.set(cx - 3, hold + 2, cz + 2, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));

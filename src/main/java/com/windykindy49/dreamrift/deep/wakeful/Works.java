@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
+import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.NetherWartBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -82,6 +83,10 @@ public final class Works {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(t.who);
             if (p != null && t.world.getBlockState(t.at).isOf(t.hoe ? Blocks.FARMLAND : Blocks.DIRT_PATH)) {
                 Things.lived(p, t.with, t.hoe ? "tilled" : "paths", 1, 50);
+                Things.lived(p, t.with, "soaked", t.hoe && t.world.hasRain(t.at.up()) ? 1 : 0, 0);
+                if (t.hoe && Wake.has(p, t.with, "downpour")) {
+                    t.world.setBlockState(t.at, t.world.getBlockState(t.at).with(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE), Block.NOTIFY_LISTENERS);
+                }
             }
         }
     }

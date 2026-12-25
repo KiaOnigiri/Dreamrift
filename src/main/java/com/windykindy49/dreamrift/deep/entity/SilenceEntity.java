@@ -37,11 +37,13 @@ public class SilenceEntity extends ThrownItemEntity {
 
     @Override
     protected void onCollision(HitResult hit) {
+        if (this.getWorld() instanceof ServerWorld world) {
+            Quiet.broken(world, this.getPos());                              // (before all else: nor does anything hear it break)
+        }
         super.onCollision(hit);
         if (this.getWorld() instanceof ServerWorld world) {
             world.playSound(null, this.getX(), this.getY(), this.getZ(), DeepSounds.SILENCE_BREAK, SoundCategory.PLAYERS, 1.0F, 1.0F);
             world.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(DeepThings.SILENCE_BOTTLE)), this.getX(), this.getY() + 0.1, this.getZ(), 8, 0.12, 0.1, 0.12, 0.08);
-            Quiet.broken(world, this.getPos());
             this.discard();
         }
     }

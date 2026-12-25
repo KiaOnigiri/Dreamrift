@@ -84,7 +84,9 @@ public class PassingEntity extends Entity {
         PassingEntity e = DeepThings.PASSING.create(world);
         float yaw = world.getRandom().nextFloat() * 360.0F;
         Vec3d on = Vec3d.fromPolar(0.0F, yaw), side = new Vec3d(-on.z, 0.0, on.x).multiply(world.getRandom().nextBoolean() ? 1.0 : -1.0);
-        Vec3d at = by.getEyePos().subtract(on.multiply(COMES_FROM)).add(side.multiply(ASIDE + HALF)).add(0.0, -1.2, 0.0);
+        // no farther off than where whatever lives there still moves
+        double from = Math.min(COMES_FROM, Math.max(24.0, world.getServer().getPlayerManager().getSimulationDistance() * 16.0 - 6.0));
+        Vec3d at = by.getEyePos().subtract(on.multiply(from)).add(side.multiply(ASIDE + HALF)).add(0.0, -1.2, 0.0);
         e.refreshPositionAndAngles(at.x, Math.max(com.windykindy49.dreamrift.deep.Stillness.FLOOR + 1.6, at.y), at.z, yaw, 0.0F);
         e.whom = by.getUuid();
         world.spawnEntity(e);

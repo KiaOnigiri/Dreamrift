@@ -316,6 +316,27 @@ public final class DevDeepShots {
                 }
             });
             case "mouse" -> say("no mouse");
+            // awake <table|hand|lost> <item> <deeds> <undead=40,night=120|-> [memories]: a woken thing with so much behind it; table: what lies there (nothing, or a thing asleep) and its screen
+            case "awake" -> server(client, (s, p) -> {
+                ItemStack thing = com.windykindy49.dreamrift.deep.wakeful.DevDeep8.show(p, Registries.ITEM.get(new Identifier(a[2])), Integer.parseInt(a[3]), a[4], java.util.Arrays.asList(a).subList(5, a.length));
+                if (a[1].equals("table")) {
+                    com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, thing, 5);
+                } else if (a[1].equals("lost")) {
+                    say("so many wait: " + com.windykindy49.dreamrift.deep.wakeful.DevDeep8.waits(p, thing) + ", the first at " + com.windykindy49.dreamrift.deep.wakeful.DevDeep8.first(ocean(p)));
+                } else {
+                    p.getInventory().setStack(p.getInventory().selectedSlot, thing);
+                }
+            });
+            case "lay" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, a[1].equals("-") ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(new Identifier(a[1]))), Integer.parseInt(a[2])));
+            case "table" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.PearlPanel.open(p, p.getBlockPos()));
+            // fish: the goldfish near by is greeted, and shows what it has
+            case "fish" -> server(client, (s, p) -> {
+                com.windykindy49.dreamrift.deep.entity.GoldfishEntity e = near(p, com.windykindy49.dreamrift.deep.entity.GoldfishEntity.class, 40.0);
+                say(e == null ? "no goldfish about" : "the goldfish is asked: " + e.interact(p, Hand.MAIN_HAND));
+            });
+            // passes <hundredths of a block a tick>: how fast the Passing One goes; pass <dx> <y> <dz> <yaw>: it is there now
+            case "passes" -> com.windykindy49.dreamrift.deep.entity.PassingEntity.GOES = Integer.parseInt(a[1]);
+            case "hush" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.Quiet.broken(p.getServerWorld(), p.getPos().add(Double.parseDouble(a[1]), 0.0, Double.parseDouble(a[2]))));
             // home: a cottage in the waking world, and one has lived in it (before the ocean is laid)
             case "home" -> server(client, (s, p) -> {
                 ServerWorld w = s.getOverworld();

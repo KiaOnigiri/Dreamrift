@@ -36,6 +36,7 @@ public enum Memories {
     HOARD("dug", 800, () -> Worth.HOARD, Kind.SHOVEL),
     HARVEST("harvest", 150, () -> 0, Kind.HOE),
     FIELD("tilled", 60, () -> 0, Kind.HOE),
+    DOWNPOUR("soaked", 12, () -> 0, Kind.HOE),
     // ---- from afar
     MISSES("misses", 40, () -> 0, Kind.BOW, Kind.CROSSBOW),
     FAR("far", 15, () -> Worth.FAR, Kind.BOW, Kind.CROSSBOW),

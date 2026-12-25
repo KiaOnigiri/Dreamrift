@@ -23,6 +23,31 @@ public final class DevDeepDoor {
         DevSelfTest.until(what, most, ready);
     }
 
+    /** Waits till all that is within so many chunks of the sleeper is there and moves, however long this machine takes to lay it. */
+    public static void there(int chunks) {
+        until("what is about one there has been laid", 6000, () -> {
+            net.minecraft.util.math.BlockPos at = player().getBlockPos();
+            for (int x = -chunks; x <= chunks; x++) {
+                for (int z = -chunks; z <= chunks; z++) {
+                    if (!player().getServerWorld().shouldTickEntity(at.add(x * 16, 0, z * 16))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
+    }
+
+    /** One tick of a body, which nobody plays: it uses what it uses, and what is cooling down cools; and if it may, it goes where it is pushed. */
+    public static void lives(ServerPlayerEntity who, boolean goes) {
+        net.minecraft.util.math.Vec3d at = who.getPos();
+        float yaw = who.getYaw(), pitch = who.getPitch();
+        who.playerTick();
+        if (!goes) {
+            who.updatePositionAndAngles(at.x, at.y, at.z, yaw, pitch);
+        }
+    }
+
     public static void check(String name, BooleanSupplier ok) {
         DevSelfTest.check(name, ok);
     }

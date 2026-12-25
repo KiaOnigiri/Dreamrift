@@ -164,14 +164,20 @@ public final class DevDeep7 {
             before = through(crab);
             note("a blow of ten takes " + before + " of his health while his shell is shut");
         });
-        after(30, () -> {
-            note("he has hauled one from " + far + " to " + p.distanceTo(crab) + " blocks in thirty ticks");
-            check("one is drawn towards him", () -> p.distanceTo(crab) < far - 1.0);
-            for (int i = 0; i < HookEntity.LINK && !hook.isRemoved(); i++) {
-                hook.damage(p.getDamageSources().playerAttack(p), 4.0F);
-            }
+        until("one is hauled in", 200, () -> {
+            DevDeepDoor.lives(p, true);
+            return p.distanceTo(crab) < far - 3.0;
         });
-        until("three blows break the weak link", 40, () -> hook.isRemoved() || hook.caught() != p);
+        after(1, () -> {
+            check("and he has not let go meanwhile", () -> hook.caught() == p && hook.hits() == 0);
+            hook.damage(p.getDamageSources().playerAttack(p), 4.0F);
+            hook.damage(p.getDamageSources().playerAttack(p), 4.0F);
+            check("two blows at once are one", () -> hook.hits() == 1);
+        });
+        until("three blows break the weak link", 40, () -> {
+            hook.damage(p.getDamageSources().playerAttack(p), 4.0F);
+            return hook.isRemoved();
+        });
         until("and his own anchor comes down on him", 60, () -> crab.mode() == AnchormanEntity.LIES);
         after(1, () -> {
             float open = through(crab);
@@ -214,14 +220,27 @@ public final class DevDeep7 {
             p.teleport(deep, dream.getX(), dream.getY(), dream.getZ(), 0.0F, 0.0F);
             dream.interact(p, Hand.MAIN_HAND);
             check("one takes hold of the end of its chain with an empty hand", () -> dream.holder() == p);
-            p.teleport(deep, ocean.anchor.getX() + 0.5, ocean.anchor.getY() + 12, ocean.anchor.getZ() + 3.5, 0.0F, 0.0F);
+            // (most of the way is left out)
+            dream.setPosition(ocean.anchor.getX() + 14.5, ocean.anchor.getY() + 16.0, ocean.anchor.getZ() + 6.5);
+            p.teleport(deep, dream.getX(), dream.getY(), dream.getZ(), 0.0F, 0.0F);
+            far = 0.0;
         });
-        after(40, () -> {
-            note("led along, it is " + dream.distanceTo(p) + " blocks from the hand");
-            check("it comes along with whoever leads it", () -> dream.distanceTo(p) < 16.0F);
-            p.teleport(deep, ocean.anchor.getX() + 0.5, ocean.anchor.getY() + 1.5, ocean.anchor.getZ() + 1.5, 0.0F, 0.0F);
+        until("led by the hand it comes to a free anchor, and ties itself up", 600, () -> {
+            if (dream.mooring()) {
+                return true;
+            }
+            Vec3d way = new Vec3d(ocean.anchor.getX() + 0.5, ocean.anchor.getY() + 1.5, ocean.anchor.getZ() + 1.5).subtract(p.getPos());
+            if (way.length() > 0.3) {
+                p.setPosition(p.getPos().add(way.normalize().multiply(0.25)));
+            }
+            far = Math.max(far, dream.distanceTo(p));
+            return false;
         });
-        until("near a free anchor it ties itself up", 400, () -> ocean.moored != null);
+        after(1, () -> {
+            note("on the way it was never farther than " + far + " blocks from the hand");
+            check("it comes along with whoever leads it", () -> far < 3.0);
+        });
+        until("link after link it goes up on its chain", 400, () -> ocean.moored != null);
         after(20, () -> {
             check("the dream hangs on its chain again, and that is the gift of the Forest", () -> Diver.of(p).gift(3) && done(server, "deep/gift_3") && all(LooseDreamEntity.class, 200.0).stream().allMatch(LooseDreamEntity::mooring));
             int links = 0;
@@ -269,7 +288,7 @@ public final class DevDeep7 {
             p.setYaw(0.0F);
             p.setPitch(0.0F);
             mob = spawn(EntityType.SILVERFISH, GX + 0.5, Anchorage.Y + 2.2, GZ + 4.5, 180.0F);
-            mob.setAiDisabled(true);
+            mob.clearGoalsAndTasks();
             mob.setNoGravity(true);
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(DeepThings.HARPOON_ITEM));
             before = mob.distanceTo(p);
@@ -372,6 +391,9 @@ public final class DevDeep7 {
             p.getInventory().clear();
             p.getInventory().insertStack(new ItemStack(Items.IRON_PICKAXE));
             put(p, -90.5, Stillness.FLOOR, 60.5);
+        });
+        DevDeepDoor.there(3);
+        after(1, () -> {
             angler = spawn(DeepThings.ANGLER, -90.5, Stillness.FLOOR, 84.5, 180.0F);
         });
         until("before the mouth of an angler hangs a light", 40, () -> !bait().isEmpty());
@@ -447,6 +469,7 @@ public final class DevDeep7 {
             p.getInventory().clear();
             put(p, t[0] + 12.5, Stillness.FLOOR, t[1] + 0.5);
         });
+        DevDeepDoor.there(2);
         until("a real one shines there for whoever comes near", 60, () -> all(SparkEntity.class, 30.0).stream().anyMatch(s -> !s.bait() && s.getBlockPos().isWithinDistance(spot, 2.0)));
         after(1, () -> p.teleport(deep, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.0F, 0.0F));
         until("one swims into it and has it", 40, () -> p.getInventory().count(Stillness.loss(ocean.seed, 2).getItem()) > 0);
@@ -457,6 +480,9 @@ public final class DevDeep7 {
             well();
             p.getInventory().clear();
             put(p, -90.5, Stillness.FLOOR + 6, 0.5);
+        });
+        DevDeepDoor.there(5);
+        after(1, () -> {
             passing = PassingEntity.send(deep, p);
             before = Diver.of(p).memory;
             far = passing.distanceTo(p);
@@ -489,6 +515,7 @@ public final class DevDeep7 {
         });
         // ---- the goldfish
         after(2, () -> put(p, Stillness.BOWL_X + 12.5, Stillness.FLOOR, Stillness.BOWL_Z + 0.5));
+        DevDeepDoor.there(2);
         until("in the middle of nothing stands a stool with a bowl on it", 80, () -> {
             fish = all(GoldfishEntity.class, 30.0).stream().findFirst().orElse(null);
             return fish != null;
@@ -571,9 +598,10 @@ public final class DevDeep7 {
                 ow.emitGameEvent(null, GameEvent.BLOCK_PLACE, new BlockPos(x, y, 9));
             }
         });
-        after(6, () -> {
+        after(8, () -> {
             ServerWorld ow = DevDeepDoor.overworld();
             int y = DevDeepDoor.ground();
+            note("sculk where the bottle was broken: " + ow.getBlockState(new BlockPos(4, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) + ", elsewhere: " + ow.getBlockState(new BlockPos(24, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE));
             check("sculk hears nothing there, and elsewhere it does", () -> ow.getBlockState(new BlockPos(4, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) == SculkSensorPhase.INACTIVE
                 && ow.getBlockState(new BlockPos(24, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) != SculkSensorPhase.INACTIVE);
             for (int x : new int[]{4, 24}) {

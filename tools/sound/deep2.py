@@ -114,7 +114,7 @@ def _(n, i): return inside(lp(mix((lev(clacks(n, (3, 5, 4, 2)[i], (0.7, 0.9, 1.1
 def _(n, i): r = seed(n); return wet(mix(*[(horn((n, k), 480 * float(r.uniform(0.8, 1.2)), 0.45), 0.055 * k + 0.02 * float(r.uniform(0, 1)), float(r.uniform(0.5, 1.0))) for k in range(2 + i % 2)], (lev(sand(n, 0.2, 0.06, 0.2), -30), 0), (lev(thud(n, 78, 0.10), -28), 0)), 3400, 0.12, 0.5)
 @sound('deep_anchorman_aim', 2, WORK + 1, fade=0.1)
 def _(n, i): return wet(mix(*[(lev(add(whoosh((n, k), 0.26 - 0.02 * k, 190 + 30 * k, 620 + 130 * k, 0.5, 0.8), lev(links((n, k), 0.2, 3, 700 + 60 * k), -30)), -25 + 1.5 * k), 0.21 * k) for k in range(4)], (lev(clacks(n, 2, 0.3, 700), -28), 0)), 4200, 0.14, 0.6)
-@sound('deep_anchorman_pinch', 2, THING + 1)
+@sound('deep_anchorman_pinch', 2, THING + 1, fade=0.15)
 def _(n, i): return wet(mix((lev(creak(n, 0.16, 90, 160, ((520, 14), (1300, 14))), -27), 0), (lev(horn(n, 520 + 60 * i, 0.9), -19), 0.13), (lev(bone(n, 420 + 80 * i, 0.5), -23), 0.135), (lev(bubbles(n, 0.4, 24, 260, 900), -31), 0.16)), 5200, 0.12, 0.6)
 @sound('deep_anchorman_heave', 2, THING, fade=0.2)
 def _(n, i): return wet(mix((lev(creak(n, 0.95, 19 + 4 * i, 33, ((210, 13), (505, 14), (1190, 13), (2300, 12)), 0.35), -23), 0), (lev(links(n, 0.8, 6, 560), -27), 0.1), (lev(add(cords_low(n, 0.9)), -26), 0.05), (lev(whoosh(n, 0.7, 120, 420, 0.7, 0.9), -27), 0.3)), 4200, 0.18, 0.9)

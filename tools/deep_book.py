@@ -716,7 +716,7 @@ If it burns, falls into the void, lies about too long or breaks, it waits for yo
 ## Она не пропадает
 Сгорит, упадёт в пустоту, пролежит слишком долго или сломается, и будет ждать тебя на дне Сумерек у цепи, и светиться. У сломанной останется четверть прочности.''')
 _KINDS_EN = [('Weapons in the hand', ['undead', 'crawlers', 'raiders', 'fuse', 'brink', 'first', 'crowd', 'night', 'nightmares', 'herd']), ('Axes and picks', ['grove', 'stump', 'depth', 'vein', 'obsidian', 'dark', 'lava']),
-             ('Shovels and hoes', ['shore', 'path', 'hoard', 'harvest', 'field']), ('Bows, crossbows, tridents', ['misses', 'far', 'wings', 'haste', 'storm', 'tide']), ('Shields', ['blast', 'ricochet', 'answer', 'hold']),
+             ('Shovels and hoes', ['shore', 'path', 'hoard', 'harvest', 'field', 'downpour']), ('Bows, crossbows, tridents', ['misses', 'far', 'wings', 'haste', 'storm', 'tide']), ('Shields', ['blast', 'ricochet', 'answer', 'hold']),
              ('Armour: helmet and chestplate', ['grudge', 'gaze', 'whistle', 'breath', 'fear', 'fire', 'poison']), ('Leggings', ['road', 'ladder', 'saddle', 'current']), ('Boots', ['falls', 'sands', 'ice', 'embers']),
              ('Elytra', ['wind', 'wall', 'wingbeat']), ('Rods and instruments', ['moon', 'rain', 'junk', 'hand', 'rest']), ('Anything', ['home', 'anvil'])]
 _KINDS_RU = ['Оружие в руке', 'Топоры и кирки', 'Лопаты и мотыги', 'Луки, арбалеты, трезубцы', 'Щиты', 'Броня: шлем и нагрудник', 'Поножи', 'Ботинки', 'Элитры', 'Удочки и приборы', 'Любая вещь']

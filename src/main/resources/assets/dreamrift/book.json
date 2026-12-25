@@ -9301,6 +9301,10 @@
         {
           "t": "text",
           "k": "book.dreamrift.deep_memories.16"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_memories.17"
         }
       ],
       "items": []
