@@ -657,6 +657,11 @@ public final class HotelGui {
             return 0;
         }
 
+        /** How far down the corners are by which a leaf is turned. */
+        int corners() {
+            return 156;
+        }
+
         @Override
         protected void init() {
             this.left = (this.width - W) / 2;
@@ -665,7 +670,7 @@ public final class HotelGui {
 
         /** 0 for the leaf back, 1 for the leaf on, -1 for neither. */
         private int leaf(double x, double y) {
-            if (y < this.top + 153 || y > this.top + 167) {
+            if (y < this.top + this.corners() - 3 || y > this.top + this.corners() + 11) {
                 return -1;
             }
             return this.spread > 0 && x >= this.left + 18 && x < this.left + 36 ? 0 : this.spread < this.spreads() - 1 && x >= this.left + W - 36 && x < this.left + W - 18 ? 1 : -1;
@@ -727,10 +732,10 @@ public final class HotelGui {
             this.page(c, this.spread * 2 + 1, this.left + 152, this.top + 10);
             int over = this.leaf(mouseX, mouseY);
             if (this.spread > 0) {
-                c.drawTexture(this.picture, this.left + 21, this.top + 156, 300.0F, over == 0 ? 11.0F : 0.0F, 12, 9, 512, 256);
+                c.drawTexture(this.picture, this.left + 21, this.top + this.corners(), 300.0F, over == 0 ? 11.0F : 0.0F, 12, 9, 512, 256);
             }
             if (this.spread < this.spreads() - 1) {
-                c.drawTexture(this.picture, this.left + W - 33, this.top + 156, 314.0F, over == 1 ? 11.0F : 0.0F, 12, 9, 512, 256);
+                c.drawTexture(this.picture, this.left + W - 33, this.top + this.corners(), 314.0F, over == 1 ? 11.0F : 0.0F, 12, 9, 512, 256);
             }
             super.render(c, mouseX, mouseY, delta);
         }
@@ -832,6 +837,12 @@ public final class HotelGui {
         @Override
         int foot() {
             return 26;
+        }
+
+        /** (under the last of its lines) */
+        @Override
+        int corners() {
+            return 162;
         }
 
         @Override

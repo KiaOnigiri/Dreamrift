@@ -405,7 +405,7 @@ final class DevOwnShots {
             HotelScreens.openLift(p, eye.room().number);
             HotelScreens.rideTo(p, number);
         });
-        step("it is there", c -> { }, () -> eye.room() != null && eye.room().lane == null && eye.room().number == number && !HotelOpen.carried(eye), 600, 40, null);
+        step("it is there", c -> { }, () -> eye.room() != null && eye.room().lane == null && eye.room().number == number && !HotelOpen.carried(eye), 600, 140, null);
         server("the room", 2, p -> room = eye.room());
     }
 
