@@ -40,9 +40,6 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -51,10 +48,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -235,25 +230,8 @@ public final class Hotel {
         if (server.getTicks() % 100 == 11) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 keepCard(p);
-                tell(p);
             }
         }
-    }
-
-    /** How a night ended that was cut short by leaving the game. */
-    private static void tell(ServerPlayerEntity p) {
-        Dreamer d = DreamerState.peek(p.getServer(), p.getUuid());
-        if (d == null || !d.memory.contains("hotel") || !HotelGuest.of(d).raw().contains("untold")) {
-            return;
-        }
-        for (NbtElement t : HotelGuest.of(d).raw().getList("untold", NbtElement.STRING_TYPE)) {
-            Text said = Text.Serializer.fromJson(t.asString());
-            if (said != null) {
-                p.sendMessage(said, false);
-            }
-        }
-        HotelGuest.of(d).raw().remove("untold");
-        DreamerState.of(p.getServer()).markDirty();
     }
 
     /** A guest who has lost the card finds another in the pocket after a day. */
@@ -273,7 +251,6 @@ public final class Hotel {
             g.setCardSeen(now);
             p.getInventory().insertStack(new ItemStack(HotelItems.CARD));
             p.playSound(HotelSounds.BELL, SoundCategory.PLAYERS, 0.4F, 1.0F);
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.card_new"), true);
             DreamerState.of(p.getServer()).markDirty();
         }
     }
@@ -293,8 +270,7 @@ public final class Hotel {
             return false;
         }
         if (g.pillowed()) {
-            BlockPos at = g.pillow();
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_taken", at.getX(), at.getY(), at.getZ()), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_taken"), true);
             return false;
         }
         if (!SleepManager.headboardNear(p.getWorld(), head)) {
@@ -303,7 +279,7 @@ public final class Hotel {
         }
         int need = Math.max(0, DEPOSIT - g.credit());
         if (!p.isCreative() && inVials(p.getInventory()) < need) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_deposit", need), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_deposit"), true);
             return false;
         }
         int paid = p.isCreative() ? 0 : DEPOSIT;
@@ -328,7 +304,8 @@ public final class Hotel {
         }
         card.decrement(1);
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 0.7F, 1.2F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow", paid), true);
+        // what has been paid goes in after the card
+        ((net.minecraft.server.world.ServerWorld)p.getWorld()).spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, head.getX() + 0.5, head.getY() + 0.7, head.getZ() + 0.5, 12, 0.25, 0.1, 0.25, 0.0);
         learn(p, "hotel_card");
         return true;
     }
@@ -373,7 +350,6 @@ public final class Hotel {
         }
         g.clearPillow();
         refund(p.getInventory(), g, g.deposit());
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.pillow_back", g.deposit()), true);
         g.setDeposit(0);
         p.getInventory().offerOrDrop(new ItemStack(HotelItems.CARD));
         p.getWorld().playSound(null, head, net.minecraft.sound.SoundEvents.BLOCK_WOOL_BREAK, SoundCategory.BLOCKS, 0.7F, 1.2F);
@@ -742,7 +718,9 @@ public final class Hotel {
             d.pending.add(stack.writeNbt(new NbtCompound()));
         }
         g.addTips(bill.tips());
-        int uneaten = l == null ? 0 : RoomService.settle(l, g);
+        if (l != null) {
+            RoomService.settle(l, g);
+        }
         for (ItemStack stack : g.forBed()) {
             if (!stack.isEmpty()) {
                 d.pending.add(Found.clean(stack.copy()).writeNbt(new NbtCompound()));
@@ -753,45 +731,22 @@ public final class Hotel {
             g.raw().remove("cardIn");
             d.pending.add(new ItemStack(HotelItems.CARD).writeNbt(new NbtCompound()));
         }
-        boolean forfeit = o == Found.Outcome.EVICTED && g.deposit() > 0;
         if (o != Found.Outcome.EVICTED) {
             refund(p.getInventory(), g, g.deposit());
         }
         g.setDeposit(0);
         g.setStay(0);
         g.setCardSeen(p.getServer().getOverworld().getTime());
-        HotelNet.tag(p, "");
         HotelNet.tremble(p, 0);
         p.removeStatusEffect(HotelEffects.TREMBLE);
         learn(p, "hotel_out");
-        String key = switch (o) {
-            case CHECKED_OUT -> "checked_out";
-            case DAWN -> "dawn";
-            default -> forfeit ? "evicted_deposit" : "evicted";
-        };
         if (o == Found.Outcome.CHECKED_OUT) {
             grant(p, "checked_out");
         }
         // (what was said over the hotbar last was said in the hotel, and is not to hang before one's own bedroom)
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket(Text.empty()));
-        List<Text> said = new ArrayList<>();
-        MutableText end = Text.translatable("message.dreamrift.hotel." + key);
-        said.add(o == Found.Outcome.EVICTED ? end.formatted(Formatting.RED) : end);
-        int number = l == null ? g.landing() : l.number;
-        if (number > 0 || bill.kept() + bill.lost() > 0) {
-            said.add(Text.translatable("message.dreamrift.hotel.result", number, bill.kept(), bill.lost()));
-        }
-        if (uneaten > 0) {
-            said.add(Text.translatable("message.dreamrift.hotel.supper_back", uneaten));
-        }
-        if (reason == SleepManager.Wake.LEFT) {
-            // whoever has gone out of the game hears it when they are back
-            NbtList untold = new NbtList();
-            said.forEach(t -> untold.add(NbtString.of(Text.Serializer.toJson(t))));
-            g.raw().put("untold", untold);
-        } else {
-            said.forEach(t -> p.sendMessage(t, false));
-        }
+        // how it ended is heard: the bell of the desk, the hour, or a door that is shut behind one
+        p.playSound(o == Found.Outcome.CHECKED_OUT ? HotelSounds.BELL : o == Found.Outcome.DAWN ? HotelSounds.CLOCK_STRIKES : HotelSounds.DOOR_CLOSES, SoundCategory.PLAYERS, 0.8F, o == Found.Outcome.EVICTED ? 0.8F : 1.0F);
         if (s != null) {
             if (o == Found.Outcome.EVICTED && s.lodgers.size() > 1) {
                 s.evicted.add(p.getUuid());
@@ -805,7 +760,7 @@ public final class Hotel {
         HotelGuest.of(p).setRecalled(s.id);
         p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         p.playSound(HotelSounds.PHONE_RINGS, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.called_back"), false);
+        com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(p, "called_back");
     }
 
     // ------------------------------------------------------------------------------------------------ progress

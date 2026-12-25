@@ -192,11 +192,6 @@ public final class Things {
             }
             return super.place(ctx);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
-            lines.add(Text.translatable("tooltip.dreamrift.hotel_through_door", com.windykindy49.dreamrift.hotel.waking.Pairs.FAR).formatted(Formatting.GRAY));
-        }
     }
 
     /** Hung on a door: "Do not disturb" on one side, "Please make up the room" on the other. Used in the air, it is turned over. */
@@ -324,11 +319,6 @@ public final class Things {
             }
             return super.finishUsing(stack, world, user);
         }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
-            lines.add(Text.translatable("tooltip.dreamrift.hotel_mint").formatted(Formatting.GRAY));
-        }
     }
 
     /** A watering can. Three doors can be watered out of it, or, in the waking world, three beds of whatever grows there. */
@@ -421,11 +411,6 @@ public final class Things {
         @Override
         public int getItemBarColor(ItemStack stack) {
             return 0x5A9BD8;
-        }
-
-        @Override
-        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
-            lines.add(Text.translatable("tooltip.dreamrift.hotel_watering_can", water(stack), HOLDS).formatted(Formatting.GRAY));
         }
     }
 

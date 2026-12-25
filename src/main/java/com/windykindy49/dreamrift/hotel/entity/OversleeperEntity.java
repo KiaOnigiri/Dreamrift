@@ -27,7 +27,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -374,7 +373,7 @@ public class OversleeperEntity extends HotelStaff {
             return;
         }
         // one wakes in an earlier room, and it is later than it was
-        l.stay.back(l, FloorPlan.back(l.number, Hotel.OVERSLEPT_BACK), HotelNet.DARK, "overslept", () -> l.stay.lose(Hotel.OVERSLEPT));
+        l.stay.back(l, FloorPlan.back(l.number, Hotel.OVERSLEPT_BACK), HotelNet.DARK, () -> l.stay.lose(Hotel.OVERSLEPT));
     }
 
     // ------------------------------------------------------------------------------------------------ a fight

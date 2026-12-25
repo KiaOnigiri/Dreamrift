@@ -32,7 +32,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -152,7 +151,8 @@ public final class Garden {
                     d.sound(HotelSounds.DOOR_CLOSES, 1.0F, 0.9F);
                     this.room.sound(d.middle(), HotelSounds.RIGHT, SoundCategory.AMBIENT, 0.8F, 1.0F);
                 } else {
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.no_door"), true);
+                    // (there is nothing on these hinges)
+                    this.room.sound(d.middle(), HotelSounds.CREAK, SoundCategory.BLOCKS, 0.4F, 1.5F);
                 }
                 return true;
             }
@@ -162,7 +162,9 @@ public final class Garden {
             for (Fruit f : this.fruits) {
                 if (f.pos.equals(pos)) {
                     if (!held.isOf(HotelItems.CAN) || !Things.Can.pour(held)) {
-                        p.sendMessage(Text.translatable("message.dreamrift.hotel.thirsty"), true);
+                        // it rustles, as dry things do
+                        this.room.sound(pos.toCenterPos(), net.minecraft.sound.SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK, SoundCategory.BLOCKS, 0.8F, 0.6F);
+                        this.room.world().spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.DEAD_BUSH.getDefaultState()), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.0);
                     } else if (f.busy == 0 && !f.ripe) {
                         f.busy = SIPS;
                         this.room.sound(pos.toCenterPos(), HotelSounds.WATERS, SoundCategory.PLAYERS, 0.9F, 1.0F);
@@ -325,10 +327,7 @@ public final class Garden {
                     // dust from between the boards, over everybody's head
                     Vec3d c = this.giant.getPos();
                     this.room.world().spawnParticles(ParticleTypes.WHITE_ASH, c.x, this.room.at.getY() + 7.0, c.z - 4.0, 120, 6.0, 0.2, 9.0, 0.0);
-                    this.room.here().forEach(l -> {
-                        Tremble.fright(l, 9.0F);
-                        l.player().sendMessage(Text.translatable("message.dreamrift.hotel.giant_stirs"), true);
-                    });
+                    this.room.here().forEach(l -> Tremble.fright(l, 9.0F));
                 }
             }
             if (this.noise >= WAKES) {
@@ -353,7 +352,6 @@ public final class Garden {
                         if (p.getHealth() > 7.0F && !Hotel.gentle()) {
                             p.damage(p.getDamageSources().magic(), 6.0F);
                         }
-                        p.sendMessage(Text.translatable("message.dreamrift.hotel.giant_woke"), true);
                     });
                 }
             }

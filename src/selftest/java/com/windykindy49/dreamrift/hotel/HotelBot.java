@@ -62,9 +62,9 @@ public final class HotelBot {
     public final ServerPlayerEntity p;
     /** What the hotel has told this guest's game, by channel, the last word of each last. */
     public final Map<String, List<byte[]>> heard = new HashMap<>();
-    /** What this guest has been told in words: messages of the game and lines of others, the last one last; and what all of them have been told. */
+    /** What this guest has been told in words: messages of the game and lines of others, the last one last; and what all of them have been told, and whether in the chat. */
     public final List<net.minecraft.text.Text> told = new ArrayList<>();
-    static final List<net.minecraft.text.Text> TOLD = new ArrayList<>();
+    static final List<net.minecraft.network.packet.s2c.play.GameMessageS2CPacket> TOLD = new ArrayList<>();
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
@@ -110,7 +110,7 @@ public final class HotelBot {
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
                     bot.told.add(m.content());
-                    TOLD.add(m.content());
+                    TOLD.add(m);
                 }
                 promise.setSuccess();
             }
@@ -121,7 +121,7 @@ public final class HotelBot {
         player.changeGameMode(GameMode.SURVIVAL);
         PacketByteBuf names = PacketByteBufs.create();
         StringBuilder all = new StringBuilder();
-        for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TAG, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS}) {
+        for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS, HotelNet.PLACE, HotelNet.FLIP, HotelNet.FLOORS, HotelNet.WHOM}) {
             all.append(all.length() == 0 ? "" : "\0").append(id);
         }
         names.writeBytes(all.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
@@ -160,11 +160,6 @@ public final class HotelBot {
     public boolean porterSaid(String line) {
         return this.told.stream().anyMatch(t -> t.getContent() instanceof net.minecraft.text.TranslatableTextContent c && c.getKey().equals("chat.type.text")
             && key(c.getArgs()[0]).equals("entity.dreamrift.hotel_porter") && key(c.getArgs()[1]).equals("hotel.dreamrift.porter." + line));
-    }
-
-    public String tag() {
-        PacketByteBuf b = this.word("hotel_tag");
-        return b == null ? null : b.readString();
     }
 
     public Lodger lodger() {

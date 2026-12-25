@@ -62,7 +62,7 @@ for did, parent, icon, frame, te, tr, de, dr in _HD:
     t(f'advancement.{M}.hotel.{did}.title', te, tr)
     t(f'advancement.{M}.hotel.{did}.desc', de, dr)
     d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': f'advancement.{M}.hotel.{did}.title'}, 'description': {'translate': f'advancement.{M}.hotel.{did}.desc'},
-                     'frame': frame, 'show_toast': did != 'root', 'announce_to_chat': frame == 'challenge', 'hidden': False}, 'criteria': {'done': {'trigger': 'minecraft:impossible'}}}
+                     'frame': frame, 'show_toast': did != 'root', 'announce_to_chat': False, 'hidden': False}, 'criteria': {'done': {'trigger': 'minecraft:impossible'}}}
     if parent:
         d['parent'] = f'{M}:deeds/hotel/{parent}'
     else:

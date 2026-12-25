@@ -315,7 +315,8 @@ public final class Stay {
                 for (Lodger l : this.lodgers.values()) {
                     ServerPlayerEntity p = l.player();
                     p.playSound(HotelSounds.CLOCK_STRIKES, SoundCategory.AMBIENT, 0.8F, 1.0F);
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.five_to", Math.max(1, this.left() / 20)), false);
+                    // (his name is what time it is)
+                    com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(p, "five_to");
                 }
             }
         }
@@ -461,14 +462,13 @@ public final class Stay {
     }
 
     /** Takes a guest back to an earlier number: a chain of its own begins there. Whoever goes with them comes to the same one. */
-    public void back(Lodger l, int number, int how, String why, Runnable then) {
+    public void back(Lodger l, int number, int how, Runnable then) {
         Lane lane = this.lane(number, false);
         Room first = lane.rooms.get(0);
         Room.Place in = first.spot("curtain_in");
         this.carry(l, first, Vec3d.ofBottomCenter(in.pos()).add(0.0, 0.0, 1.0), 0.0F, how, () -> {
             l.number = FloorPlan.before(number);
             l.room = null;
-            l.player().sendMessage(Text.translatable("message.dreamrift.hotel.back." + why, number), true);
             if (then != null) {
                 then.run();
             }
@@ -565,9 +565,6 @@ public final class Stay {
                 this.lane(FloorPlan.after(r.number), false);
             }
         }
-        // (the lobby has no number, and a landing has a star; so has the passage one leaves it by)
-        boolean from = r.lane == null || r.order == 0;
-        HotelNet.tag(p, from && r.number == 0 ? "" : from ? "*" : Integer.toString(r.number));
         String air = r.plan.air();
         HotelNet.place(p, air.equals("dread") && Hotel.gentle() ? "corridor" : air);
         if (r.lane != null) {
@@ -616,7 +613,6 @@ public final class Stay {
         if (r.closed) {
             // nothing is behind it any more: the number has been made up
             d.rattle();
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.made_up"), true);
             return;
         }
         if (d.role == RoomDoor.Role.SHUT || d.number.isEmpty() && d.role == RoomDoor.Role.ON) {

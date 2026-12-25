@@ -5,7 +5,6 @@ import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelItems;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockSetType;

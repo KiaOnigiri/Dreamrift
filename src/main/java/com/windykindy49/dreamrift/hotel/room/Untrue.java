@@ -283,7 +283,7 @@ public final class Untrue {
                     Tremble.fright(l, 14.0F);
                     l.guest().meet("two_doors");
                     Hotel.learn(p, "hotel_room_two_doors");
-                    l.stay.back(l, FloorPlan.back(this.room.number, Hotel.LIAR_BACK), HotelNet.CURTAIN, "liar", null);
+                    l.stay.back(l, FloorPlan.back(this.room.number, Hotel.LIAR_BACK), HotelNet.CURTAIN, null);
                 }
             }
         }

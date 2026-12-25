@@ -20,14 +20,14 @@ import net.minecraft.util.math.BlockPos;
 
 /** What the hotel and the eyes of its guests tell one another. */
 public final class HotelNet {
-    /** To the guest: a cloth closes over the eyes, or opens; the number on the tag; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
-    public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TAG = Dreamrift.id("hotel_tag"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
+    /** To the guest: a cloth closes over the eyes, or opens; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
+    public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
         RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons"),
         PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"),
         FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom");
-    /** From the guest: how wide they look; the number they made up; what they wrote in the book. */
+    /** From the guest: how wide they look; the number they made up; what they wrote in the book; the button they press; the floor and the telephone they want; that they throw themselves about in somebody's arms. */
     public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press"),
-        RIDE = Dreamrift.id("hotel_ride"), DIAL = Dreamrift.id("hotel_dial");
+        RIDE = Dreamrift.id("hotel_ride"), DIAL = Dreamrift.id("hotel_dial"), JERK = Dreamrift.id("hotel_jerk");
     /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart. */
     public static final int CURTAIN = 0, DARK = 1, SHEET = 2;
     /** What hangs outside of the windows and beyond the walls of a room: nothing, rain, stars, rain that falls upwards, the great moon. */
@@ -56,6 +56,12 @@ public final class HotelNet {
                 }
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(JERK, (server, player, handler, buf, sender) -> server.execute(() -> {
+            Lodger l = Stay.lodger(player);
+            if (l != null && l.heldBy instanceof com.windykindy49.dreamrift.hotel.entity.PapererEntity e) {
+                e.pull(player);
+            }
+        }));
         ServerPlayNetworking.registerGlobalReceiver(RIDE, (server, player, handler, buf, sender) -> {
             BlockPos panel = buf.readBlockPos();
             int floor = buf.readVarInt();
@@ -90,13 +96,6 @@ public final class HotelNet {
         buf.writeByte(how);
         buf.writeBoolean(close);
         send(player, WIPE, buf);
-    }
-
-    /** The number of the last door hangs on a brass tag in the corner of the screen; "" takes it off. */
-    public static void tag(ServerPlayerEntity player, String number) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeString(number);
-        send(player, TAG, buf);
     }
 
     public static void tremble(ServerPlayerEntity player, int how) {
@@ -182,17 +181,17 @@ public final class HotelNet {
         if (before == null || before.equals(number) || !held.isOf(HotelItems.DIGIT)) {
             return;
         }
-        if (player.getWorld().getBlockState(pos).isOf(HotelBlocks.PHONE) && !com.windykindy49.dreamrift.hotel.waking.Phones.of(player.getServer()).assign(player.getServerWorld(), pos, number)) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.phone_taken", number), true);
-            return;
-        }
         // the digits that were there come off and can be used again
         int cost = number.length() - before.length();
+        if (!player.isCreative() && cost > held.getCount()) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.few_digits"), true);
+            return;
+        }
+        if (player.getWorld().getBlockState(pos).isOf(HotelBlocks.PHONE) && !com.windykindy49.dreamrift.hotel.waking.Phones.of(player.getServer()).assign(player.getServerWorld(), pos, number)) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.phone_taken"), true);
+            return;
+        }
         if (!player.isCreative()) {
-            if (cost > held.getCount()) {
-                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.hotel.few_digits", cost), true);
-                return;
-            }
             if (cost > 0) {
                 held.decrement(cost);
             } else if (cost < 0) {

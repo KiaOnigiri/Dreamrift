@@ -141,9 +141,7 @@ public final class Quiet {
                 this.answered = true;
                 l.guest().meet("phone");
                 Tremble.fright(l, 12.0F);
-                if (own == null) {
-                    l.player().sendMessage(Text.translatable("message.dreamrift.hotel.phone_breath"), false);
-                } else {
+                if (own != null) {
                     // what one has said oneself, in one's own voice
                     l.player().sendMessage(Text.translatable("chat.type.text", who, own), false);
                 }

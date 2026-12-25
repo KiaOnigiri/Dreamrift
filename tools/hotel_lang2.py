@@ -23,19 +23,16 @@ for n, en, ru in [
 for n, en, ru in [('matron', 'Matron', 'Кастелянша'), ('oversleeper', 'Oversleeper', 'Заспавшийся'), ('neighbour', 'Neighbour', 'Сосед'), ('shade', 'Shadow behind a Sheet', 'Тень за простынёй'), ('reflection', 'Reflection', 'Отражение'),
                   ('giant', 'Giant', 'Великан'), ('breath', 'Breathing Walls', 'Дышащие стены')]:
     t(f'entity.{M}.hotel_{n}', en, ru)
-t(f'tooltip.{M}.hotel_mint', 'Steadies your hands', 'Унимает дрожь в руках')
-t(f'tooltip.{M}.hotel_watering_can', 'Water: %s of %s', 'Воды: %s из %s')
-t(f'tooltip.{M}.hotel_through_door', 'Works in pairs, up to %s blocks apart', 'Работает в паре, до %s блоков')
-t(f'screen.{M}.hotel_dial', 'Dial a number', 'Номер абонента')
 t(f'screen.{M}.hotel_dial.done', 'Call', 'Позвонить')
 t(f'screen.{M}.hotel_dial.none', 'Hang up', 'Повесить трубку')
-t(f'screen.{M}.hotel_floors', 'Choose a floor', 'Выберите этаж')
 t(f'screen.{M}.hotel_floors.floor', 'Floor %s', 'Этаж %s')
-t(f'screen.{M}.hotel_lift.staff', 'No tip is required in a livery cap', 'В фуражке ливреи чаевые не нужны')
 
 for _l in '''
 block.hotel_phone.pick | Handset lifted | Трубку сняли
 block.hotel_phone.dial | Telephone dials | Телефон набирает номер
+block.hotel_phone.tone | Long tones in the handset | Долгие гудки в трубке
+block.hotel_phone.engaged | Short tones in the handset | Короткие гудки в трубке
+block.hotel_phone.dead | Line goes dead | Связь пропадает
 block.hotel_sheet.part | Sheet rustles | Простыня шуршит
 block.hotel_bud.grow | Bud grows | Бутон растёт
 block.hotel_bud.fall | Door falls | Дверь падает
@@ -84,38 +81,10 @@ entity.hotel_oversleeper.death | Oversleeper falls asleep for good | Заспа�
     t(f'subtitles.{M}.{_k}', _e, _r)
 
 for _l in '''
-matron_lesson | The Matron makes sure guests are asleep. Lie down and do not move until she leaves | Кастелянша проверяет, спят ли гости. Лягте и не двигайтесь, пока она не уйдёт
-tucked_in | The Matron has put you to bed | Кастелянша уложила вас спать
-squeezed | The walls have closed. You are back at the entrance to the room | Стены сомкнулись. Вы снова у входа в комнату
-reflection_left | Your reflection has left through its own door. It will be back soon | Отражение ушло в свою дверь. Оно скоро вернётся
-lights_out | Lights out. Lie down in a free bed and do not move: the door will open when the Matron leaves | Отбой. Лягте на свободную кровать и не двигайтесь: дверь откроется, когда кастелянша уйдёт
-wet_paint | You are sticking to the wet paint. Keep moving | Вы прилипаете к свежей краске. Не останавливайтесь
-no_door | There is no door here. A ripe door from the tree is required | Здесь нет двери. Нужна созревшая дверь с дерева
-thirsty | The bud needs water from a watering can | Бутон нужно полить из лейки
-giant_stirs | The giant is stirring. Move quietly | Великан ворочается. Двигайтесь тише
-giant_woke | The giant has woken up. You have been put out of the room | Великан проснулся. Вас выставили из комнаты
-as_at_home | Correct. Everything is as it is at home now, and a door has appeared | Верно. Теперь всё как дома, и появилась дверь
-not_this | This is the same as at home. Find what is different | Это такое же, как дома. Найдите, что отличается
-back.overslept | An Oversleeper has put you to sleep. You are back at room %s | Заспавшийся усыпил вас. Вы вернулись к номеру %s
-through_linked | The doors are linked | Двери связаны
-through_one | Place the second door to link them | Поставьте вторую дверь, чтобы связать их
-through_far | The other door is more than %s blocks away or in another dimension | Вторая дверь дальше %s блоков или в другом измерении
-no_cabin | The lift needs a cabin: a closed room of up to %s blocks with a lift door | Лифту нужна кабина: закрытое помещение до %s блоков с дверью лифта
-no_floors | The lift has only one floor. Build the same cabin above or below | У лифта один этаж. Постройте такую же кабину выше или ниже
-lift_busy | The lift is moving | Лифт в пути
-phone_answered | Answered. What you write in the chat is heard only on the phone | Вам ответили. Сообщения в чате слышны только по телефону
-phone_down | The call has ended | Разговор окончен
-phone_busy | The line is busy | Линия занята
-phone_no_number | This phone has no number. Use Brass Digits on it | У телефона нет номера. Примените к нему латунные цифры
-phone_nobody | No phone has the number %s | Телефона с номером %s нет
-phone_engaged | Number %s is busy | Номер %s занят
-phone_silent | Someone picked up and put the handset down | Трубку сняли и повесили
-phone_rings | Calling %s | Вызов: %s
+lift_still | The lift does not work | Лифт не работает
+phone_no_number | This telephone has no number | У телефона нет номера
+phone_taken | This number is taken | Этот номер уже занят
 phone_line | No. %s, %s: %s | № %s, %s: %s
-phone_cut | The call was cut off | Связь прервалась
-phone_unanswered | Number %s does not answer | Номер %s не отвечает
-phone_taken | Another phone already has the number %s | Номер %s уже занят другим телефоном
-somebody_near | Near your bed: %s. Distance: %s | Рядом с вашей кроватью: %s. Расстояние: %s
 '''.strip().split('\n'):
     _k, _e, _r = _l.split(' | ')
     t(f'message.{M}.hotel.{_k}', _e, _r)

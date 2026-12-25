@@ -110,10 +110,6 @@ public final class HotelClient {
             boolean close = buf.readBoolean();
             client.execute(() -> HotelEyes.wipe(how, close));
         });
-        ClientPlayNetworking.registerGlobalReceiver(HotelNet.TAG, (client, handler, buf, sender) -> {
-            String number = buf.readString();
-            client.execute(() -> HotelEyes.tag(number));
-        });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.TREMBLE, (client, handler, buf, sender) -> {
             int how = buf.readByte();
             client.execute(() -> HotelEyes.tremble(how));

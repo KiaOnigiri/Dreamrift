@@ -43,7 +43,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -447,7 +446,6 @@ public class BellhopEntity extends HotelStaff {
         if (l != null) {
             Tremble.fright(l, 12.0F);
         }
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.snatched", s.getName()).formatted(Formatting.RED), true);
     }
 
     /** Caught up with: he gives it back, and something for the trouble. */
@@ -469,10 +467,6 @@ public class BellhopEntity extends HotelStaff {
         ItemStack s = this.holds();
         this.dataTracker.set(HOLDS, ItemStack.EMPTY);
         this.toLost(List.of(s));
-        ServerPlayerEntity p = this.guest();
-        if (p != null) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.in_lost"), true);
-        }
         this.vanish();
     }
 
@@ -572,7 +566,7 @@ public class BellhopEntity extends HotelStaff {
                         Hotel.learn(p, "hotel_tips");
                     } else {
                         this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 0.75F);
-                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", 1), true);
+                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
                     }
                 }
                 case CARRIES, POINTS -> {

@@ -94,7 +94,7 @@ public final class Phones extends PersistentState {
         }
         for (Call c : new ArrayList<>(CALLS)) {
             if (c.at(p)) {
-                end(w.getServer(), c, "phone_cut");
+                end(w.getServer(), c, p);
             }
         }
     }
@@ -118,13 +118,11 @@ public final class Phones extends PersistentState {
                 c.t = 0;
                 ring(w, pos, false);
                 w.playSound(null, pos, HotelSounds.PHONE_PICKED, SoundCategory.BLOCKS, 0.8F, 1.0F);
-                tell(p.getServer(), c.first, "phone_answered", c.to);
-                tell(p.getServer(), c.second, "phone_answered", c.from);
                 Hotel.grant(p, "phone");
             } else if (p.getUuid().equals(c.first) || p.getUuid().equals(c.second)) {
-                end(p.getServer(), c, "phone_down");
+                end(p.getServer(), c, here);
             } else {
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.phone_busy"), true);
+                p.playSound(HotelSounds.PHONE_ENGAGED, SoundCategory.BLOCKS, 0.7F, 1.0F);
             }
             return;
         }
@@ -149,19 +147,16 @@ public final class Phones extends PersistentState {
         w.playSound(null, pos, HotelSounds.PHONE_DIALS, SoundCategory.BLOCKS, 0.7F, 1.0F);
         ServerWorld o = there == null ? null : p.getServer().getWorld(there.getDimension());
         if (there == null || there.equals(here) || o == null) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.phone_nobody", number), true);
+            // nobody has that number: the line is dead
+            w.playSound(null, pos, HotelSounds.PHONE_DEAD, SoundCategory.BLOCKS, 0.8F, 1.0F);
             return;
         }
         if (CALLS.stream().anyMatch(c -> c.at(there))) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.phone_engaged", number), true);
+            w.playSound(null, pos, HotelSounds.PHONE_ENGAGED, SoundCategory.BLOCKS, 0.8F, 1.0F);
             return;
         }
-        if (!o.isChunkLoaded(there.getPos())) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.phone_silent", number), true);
-            return;
-        }
+        // (where nobody is about it rings all the same, and is not answered)
         CALLS.add(new Call(number(w, pos), number, here, there, p.getUuid()));
-        p.sendMessage(Text.translatable("message.dreamrift.hotel.phone_rings", number), true);
     }
 
     /** Something has been said to all. If the one who says it has a handset at their ear, it goes down the line and nowhere else. Returns whether it did. */
@@ -187,25 +182,33 @@ public final class Phones extends PersistentState {
     static void tick(MinecraftServer server) {
         for (Call c : new ArrayList<>(CALLS)) {
             ServerWorld a = server.getWorld(c.a.getDimension()), b = server.getWorld(c.b.getDimension());
-            if (a == null || b == null || !holds(server, c.first, c.a) || c.second != null && !holds(server, c.second, c.b)) {
-                end(server, c, "phone_down");
+            if (a == null || b == null || !holds(server, c.first, c.a)) {
+                end(server, c, c.a);
+                continue;
+            }
+            if (c.second != null && !holds(server, c.second, c.b)) {
+                end(server, c, c.b);
                 continue;
             }
             if (c.second != null) {
                 continue;
             }
+            boolean near = b.isChunkLoaded(c.b.getPos());
+            if (near && !b.getBlockState(c.b.getPos()).isOf(HotelBlocks.PHONE)) {
+                end(server, c, c.b);
+                continue;
+            }
             if (c.t % EVERY == 0) {
-                if (!b.isChunkLoaded(c.b.getPos()) || !b.getBlockState(c.b.getPos()).isOf(HotelBlocks.PHONE)) {
-                    end(server, c, "phone_cut");
-                    continue;
+                if (near) {
+                    ring(b, c.b.getPos(), true);
+                    b.playSound(null, c.b.getPos(), HotelSounds.PHONE_RINGS, SoundCategory.BLOCKS, 1.4F, 1.0F);
                 }
-                ring(b, c.b.getPos(), true);
-                b.playSound(null, c.b.getPos(), HotelSounds.PHONE_RINGS, SoundCategory.BLOCKS, 1.4F, 1.0F);
-            } else if (c.t % EVERY == 34) {
+                a.playSound(null, c.a.getPos(), HotelSounds.PHONE_TONE, SoundCategory.BLOCKS, 0.6F, 1.0F);
+            } else if (c.t % EVERY == 34 && near) {
                 ring(b, c.b.getPos(), false);
             }
             if (++c.t > RINGS) {
-                end(server, c, "phone_unanswered");
+                end(server, c, null);
             }
         }
     }
@@ -220,25 +223,19 @@ public final class Phones extends PersistentState {
         return p != null && p.isAlive() && p.getWorld().getRegistryKey() == set.getDimension() && p.squaredDistanceTo(set.getPos().toCenterPos()) < CORD * CORD;
     }
 
-    private static void end(MinecraftServer server, Call c, String why) {
+    /** The call is over. The handset that has been put down is heard to be; whoever still holds the other one has short tones in their ear. */
+    private static void end(MinecraftServer server, Call c, GlobalPos down) {
         CALLS.remove(c);
         for (GlobalPos g : new GlobalPos[]{c.a, c.b}) {
             ServerWorld w = server.getWorld(g.getDimension());
             if (w != null && w.isChunkLoaded(g.getPos()) && w.getBlockState(g.getPos()).isOf(HotelBlocks.PHONE)) {
                 ring(w, g.getPos(), false);
-                w.playSound(null, g.getPos(), HotelSounds.PHONE_PICKED, SoundCategory.BLOCKS, 0.7F, 0.85F);
+                if (g.equals(down)) {
+                    w.playSound(null, g.getPos(), HotelSounds.PHONE_PICKED, SoundCategory.BLOCKS, 0.7F, 0.85F);
+                } else if (g.equals(c.a) || c.second != null) {
+                    w.playSound(null, g.getPos(), HotelSounds.PHONE_ENGAGED, SoundCategory.BLOCKS, 0.7F, 1.0F);
+                }
             }
-        }
-        tell(server, c.first, why, c.to);
-        if (c.second != null) {
-            tell(server, c.second, why, c.from);
-        }
-    }
-
-    private static void tell(MinecraftServer server, UUID who, String what, String number) {
-        ServerPlayerEntity p = server.getPlayerManager().getPlayer(who);
-        if (p != null) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel." + what, number), true);
         }
     }
 

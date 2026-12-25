@@ -22,12 +22,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -146,7 +144,6 @@ public final class Linen {
                 if (p.getHealth() > SQUEEZES + 1.0F) {
                     p.damage(p.getDamageSources().magic(), Hotel.gentle() ? SQUEEZES / 2.0F : SQUEEZES);
                 }
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.squeezed"), true);
             });
         }
 
@@ -287,7 +284,6 @@ public final class Linen {
                 this.other.setPosition(at.x, at.y - 40.0, at.z);
                 this.room.sound(door.floor(), HotelSounds.DOOR_CLOSES, SoundCategory.BLOCKS, 0.7F, 1.0F);
                 Tremble.fright(this.owner, 14.0F);
-                this.owner.player().sendMessage(Text.translatable("message.dreamrift.hotel.reflection_left"), true);
             }
         }
 
@@ -368,7 +364,7 @@ public final class Linen {
         protected boolean opens(Lodger l, RoomDoor door) {
             if (!this.over && door == this.room.exit) {
                 door.rattle();
-                l.player().sendMessage(Text.translatable("message.dreamrift.hotel.lights_out"), true);
+                l.player().sendMessage(Text.translatable("message.dreamrift.hotel.locked"), true);
                 return false;
             }
             return true;
@@ -387,7 +383,6 @@ public final class Linen {
             int t = this.room.age - this.began;
             if (t == 1) {
                 this.room.sound(Vec3d.ofBottomCenter(this.room.entrance()).add(0.0, 0.0, -6.0), HotelSounds.MATRON_KEYS_FAR, SoundCategory.HOSTILE, 1.2F, 1.0F);
-                this.room.here().forEach(l -> l.player().sendMessage(Text.translatable("message.dreamrift.hotel.lights_out"), true));
             }
             if (t == DARK) {
                 this.room.sound(this.room.space().getCenter(), HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.9F, 0.8F);

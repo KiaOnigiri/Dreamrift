@@ -229,7 +229,7 @@ final class HotelTest4 {
             greta.door(greta.room(), null);
         });
         HotelTests.done(() -> greta, "and goes on from there", 300);
-        after(1, () -> check("to number four", greta.lodger().number == 4 && greta.room().number == 4 && "4".equals(greta.tag())));
+        after(1, () -> check("to number four", greta.lodger().number == 4 && greta.room().number == 4));
 
         // ---- the Paperer
         after(2, () -> enter("bedroom_small"));
@@ -373,7 +373,7 @@ final class HotelTest4 {
         });
         until("the lift takes the impatient five numbers down", 300, () -> greta.room() != null && greta.room().lane != null && greta.lodger().crossing == null);
         after(2, () -> {
-            check("behind a curtain, before number fifteen", greta.room().order == 0 && greta.room().lane.from == 15 && "*".equals(greta.tag()));
+            check("behind a curtain, before number fifteen", greta.room().order == 0 && greta.room().lane.from == 15);
             greta.door(greta.room(), null);
         });
         HotelTests.done(() -> greta, "and that is where one goes on", 300);

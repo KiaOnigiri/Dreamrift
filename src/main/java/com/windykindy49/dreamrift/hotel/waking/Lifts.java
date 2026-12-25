@@ -142,16 +142,16 @@ public final class Lifts {
         ServerWorld w = p.getServerWorld();
         Cabin here = cabin(w, panel);
         if (here == null) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_cabin", CELLS), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.lift_still"), true);
             return;
         }
         List<Cabin> all = shaft(w, panel);
         if (all.size() < 2) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.no_floors"), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.lift_still"), true);
             return;
         }
         if (busy(w, panel)) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.lift_busy"), true);
+            p.playSound(HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.6F, 0.8F);
             return;
         }
         List<String> names = new ArrayList<>();
@@ -193,7 +193,7 @@ public final class Lifts {
                 continue;
             }
             if (busy(w, here.panel)) {
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.lift_busy"), true);
+                p.playSound(HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.6F, 0.8F);
                 return true;
             }
             List<Cabin> all = shaft(w, here.panel);

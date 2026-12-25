@@ -24,8 +24,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -155,11 +153,6 @@ public class MatronEntity extends HotelStaff {
             }
             default -> this.go();
         }
-    }
-
-    /** Whether this one is as they should be at this hour. */
-    private boolean sleeps(Lodger l) {
-        return l.lies() && l.turned < STIRS;
     }
 
     /** Whether she takes no notice of somebody: one who stands there in the coat of the house, or is not to be touched. */
@@ -349,11 +342,9 @@ public class MatronEntity extends HotelStaff {
         l.heldBy = null;
         if (this.lesson) {
             HotelNet.wipe(p, HotelNet.SHEET, false);
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.matron_lesson"), true);
             this.seen.addAll(this.room.here());
             this.state(SCOLDS);
         } else {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.tucked_in").formatted(Formatting.RED), false);
             this.whom(null);
             this.state(WALKS);
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);

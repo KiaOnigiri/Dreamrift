@@ -3,7 +3,6 @@ package com.windykindy49.dreamrift.hotel.room;
 import com.windykindy49.dreamrift.hotel.Folds;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
-import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Lodger;
@@ -27,7 +26,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -169,7 +167,6 @@ public final class Upside {
                     // stuck like a fly
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, STICKS, 5, true, false, false));
                     this.room.sound(p.getPos(), HotelSounds.PAINT, SoundCategory.PLAYERS, 1.0F, 1.0F);
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.wet_paint"), true);
                 } else if (l.step.horizontalLength() > 0.03 && this.room.age % 9 == 0) {
                     this.room.sound(p.getPos(), HotelSounds.PAINT, SoundCategory.PLAYERS, 0.25F, 1.3F);
                 }

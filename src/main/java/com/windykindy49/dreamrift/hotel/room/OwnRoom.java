@@ -37,7 +37,6 @@ import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -387,7 +386,6 @@ public final class OwnRoom extends RoomKind {
         if (pos.equals(this.odd)) {
             this.room.set(this.odd, this.right);
             this.room.sound(pos.toCenterPos(), HotelSounds.RIGHT, SoundCategory.AMBIENT, 1.0F, 1.0F);
-            l.player().sendMessage(Text.translatable("message.dreamrift.hotel.as_at_home"), true);
             this.odd = null;
             this.found = this.room.age;
             this.hang();
@@ -398,7 +396,6 @@ public final class OwnRoom extends RoomKind {
             this.guesses++;
             this.room.sound(pos.toCenterPos(), HotelSounds.WRONG, SoundCategory.AMBIENT, 0.5F, 1.2F);
             Tremble.fright(l, 5.0F);
-            l.player().sendMessage(Text.translatable("message.dreamrift.hotel.not_this"), true);
         }
         return true;
     }

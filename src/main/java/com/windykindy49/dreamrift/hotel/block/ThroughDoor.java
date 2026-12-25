@@ -23,7 +23,6 @@ import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -49,8 +48,10 @@ public class ThroughDoor extends HotelDoorBlock {
             if (other != null && w.isChunkLoaded(other) && w.getBlockEntity(other) instanceof Leaf o) {
                 o.link(true);
             }
-            if (placer instanceof PlayerEntity p) {
-                p.sendMessage(Text.translatable("message.dreamrift.hotel." + (other != null ? "through_linked" : all.lonely(l.pair, pos) ? "through_one" : "through_far"), Pairs.FAR), true);
+            if (other != null) {
+                // (both of them say that they have found each other, and there is light under them from now on)
+                w.playSound(null, pos, HotelSounds.PASSES, SoundCategory.BLOCKS, 0.9F, 0.9F);
+                w.playSound(null, other, HotelSounds.PASSES, SoundCategory.BLOCKS, 0.9F, 0.9F);
             }
         }
     }

@@ -141,27 +141,27 @@ public final class HotelTests {
         }
     }
 
-    /** The game says what it has to say in white, and in red only what is lost to a thief or with the room; nothing leans. */
+    /** What the game says itself it says over the hotbar, white and upright. In the chat stands what somebody has said, and nothing else. */
     private static void plain(String name) {
-        java.util.TreeMap<String, Integer> said = new java.util.TreeMap<>();
-        java.util.Set<String> coloured = new java.util.TreeSet<>();
-        for (net.minecraft.text.Text t : HotelBot.TOLD) {
-            String key = HotelBot.key(t);
-            if (!key.startsWith("message.dreamrift.hotel.") && !key.equals("chat.type.text")) {
+        java.util.TreeMap<String, Integer> said = new java.util.TreeMap<>(), written = new java.util.TreeMap<>();
+        java.util.Set<String> loud = new java.util.TreeSet<>();
+        for (net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m : HotelBot.TOLD) {
+            String key = HotelBot.key(m.content());
+            boolean voice = key.equals("chat.type.text") || key.equals("message.dreamrift.hotel.phone_line");
+            if (!m.overlay()) {
+                written.merge(key, 1, Integer::sum);
+            }
+            if (!key.startsWith("message.dreamrift.hotel.") && !voice) {
                 continue;
             }
             said.merge(key.replace("message.dreamrift.hotel.", ""), 1, Integer::sum);
-            net.minecraft.text.TextColor c = t.getStyle().getColor();
-            boolean red = key.contains(".evicted") || key.endsWith(".snatched");
-            if (t.getStyle().isItalic() || red != (c != null && c.equals(net.minecraft.text.TextColor.fromFormatting(net.minecraft.util.Formatting.RED))) || !red && c != null) {
-                coloured.add(key);
+            if (m.content().getStyle().isItalic() || m.content().getStyle().getColor() != null || voice == m.overlay()) {
+                loud.add(key);
             }
         }
         HotelBot.TOLD.clear();
-        Dreamrift.LOG.info("SELFTEST note: said in the sitting " + name + ": " + said);
-        if (!said.isEmpty()) {
-            check("what is said is said plainly (" + name + ")" + (coloured.isEmpty() ? "" : ", but for " + coloured), coloured.isEmpty());
-        }
+        Dreamrift.LOG.info("SELFTEST note: said in the sitting " + name + ": " + said + "; in the chat: " + written);
+        check("the hotel says little, plainly, and in the chat nothing but what somebody says (" + name + ")" + (loud.isEmpty() ? "" : ", but for " + loud), loud.isEmpty());
     }
 
     /** Says what the hotel has cost since it was asked last, and that it is little. */

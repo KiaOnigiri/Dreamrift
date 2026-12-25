@@ -11,7 +11,6 @@ import static com.windykindy49.dreamrift.hotel.HotelTests.server;
 
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
@@ -31,7 +30,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.LeverBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;

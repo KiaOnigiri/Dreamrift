@@ -295,7 +295,7 @@ public final class HotelScreens {
         }
 
         private static void poor(ServerPlayerEntity p, int price) {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", price), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
         }
 
         @Override
@@ -400,7 +400,7 @@ public final class HotelScreens {
                 if (pay(p, o.price)) {
                     com.windykindy49.dreamrift.hotel.block.Fittings.Vending.dispense(p.getWorld().getBlockState(this.at), p.getWorld(), this.at, Found.keep(o.stack.copy()));
                 } else {
-                    p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", o.price), true);
+                    p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
                 }
             }
             return true;

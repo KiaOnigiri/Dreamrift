@@ -17,7 +17,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -64,7 +63,7 @@ public final class Watch {
             if (who != null) {
                 told.put(who.getUuid(), now);
                 p.playSound(HotelSounds.BELL, SoundCategory.PLAYERS, 0.8F, 1.1F);
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.somebody_near", who.getDisplayName(), (int)Math.sqrt(best)), false);
+                com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(p, "visitor", who.getDisplayName());
             }
         }
     }

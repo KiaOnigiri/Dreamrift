@@ -234,11 +234,20 @@ for _e, _f in {
         'entity.hotel_cat.purr': 'cat_purr', 'entity.hotel_cat.mew': 'cat_mew', 'entity.hotel_cat.hiss': 'cat_hiss', 'entity.hotel_dancer.swish': 'dancers_swish', 'entity.hotel_dancer.turn': 'dancers_turn',
         'entity.hotel_sleeper.snore': 'sleeper_snore', 'entity.hotel_sleeper.stir': 'sleeper_stir'}.items():
     SOUNDS[_e] = (['hotel_' + _f], False)
+# (of the floors above the twentieth: made by tools/sound/hotel2.py)
+for _e, _f in {
+        'block.hotel_sheet.part': 'sheet_part', 'block.hotel_through_door.pass': 'through_pass', 'block.hotel_clock.wind': 'clock_wind', 'item.hotel_watering_can.pour': 'watering', 'block.hotel_bud.grow': 'bud_grow', 'block.hotel_bud.fall': 'bud_fall',
+        **{f'block.hotel_phone.{_b}': f'phone_{_b}' for _b in ('pick', 'dial', 'tone', 'engaged', 'dead')},
+        **{f'ambient.hotel.{_b}': _b for _b in ('rain_runs', 'rain_stops', 'paint', 'into_picture', 'walls_in', 'walls_out', 'turns_over', 'mirror', 'sits_down', 'blinks')},
+        **{f'ambient.hotel.giant.{_b}': f'giant_{_b}' for _b in ('snore', 'stir', 'wake')}, **{f'hotel.behind.{_b}': f'behind_{_b}' for _b in ('linen', 'drips', 'breath', 'garden', 'giant')},
+        **{f'entity.hotel_matron.{_b}': f'matron_{_b}' for _b in ('keys_far', 'keys', 'step', 'hum', 'find', 'tuck')}, **{f'entity.hotel_neighbour.{_b}': f'neighbour_{_b}' for _b in ('knock', 'press', 'break', 'reach', 'pleased')},
+        **{f'entity.hotel_oversleeper.{_b}': f'oversleeper_{_b}' for _b in ('snore', 'wake', 'step', 'mutter', 'touch', 'yawn', 'hurt', 'death')}}.items():
+    SOUNDS[_e] = (['hotel_' + _f], False)
 SOUNDS['music.hotel.lobby'] = (['mus_hotel_lobby'], True)
 # (the airs of its rooms and what is played in them: nothing is written under these)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sound import events as _events
-for _a in ('lobby', 'corridor', 'room', 'dread', 'cosy', 'void', 'tiles'):
+for _a in ('lobby', 'corridor', 'room', 'dread', 'cosy', 'void', 'tiles', 'linen', 'flood', 'upside', 'garden'):
     _events.NEW['ambient.hotel.air.' + _a] = ('air_hotel_' + _a, None, None)
 for _a in ('runner', 'thirteen', 'wall', 'tea', 'cat'):
     _events.NEW['music.hotel.' + _a] = ('mus_hotel_' + _a, None, None)

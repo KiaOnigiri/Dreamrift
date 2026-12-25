@@ -103,6 +103,8 @@ public final class HotelSounds {
     public static final SoundEvent SHEET = add("block.hotel_sheet.part");
     public static final SoundEvent PASSES = add("block.hotel_through_door.pass");
     public static final SoundEvent PHONE_PICKED = add("block.hotel_phone.pick"), PHONE_DIALS = add("block.hotel_phone.dial");
+    /** What a handset says for itself: that it rings at the other end, that one is not to be spoken with, that there is no such number. */
+    public static final SoundEvent PHONE_TONE = add("block.hotel_phone.tone"), PHONE_ENGAGED = add("block.hotel_phone.engaged"), PHONE_DEAD = add("block.hotel_phone.dead");
     public static final SoundEvent CLOCK_WOUND = add("block.hotel_clock.wind");
     public static final SoundEvent WATERS = add("item.hotel_watering_can.pour"), DOOR_GROWS = add("block.hotel_bud.grow"), DOOR_FALLS = add("block.hotel_bud.fall");
     /** Five seconds of a downpour, and how it stops in the air. */

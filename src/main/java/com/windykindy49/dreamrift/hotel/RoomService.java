@@ -80,7 +80,7 @@ public final class RoomService {
             l.guest().meet("supper");
             Anchors.Desk.say(p, "supper");
         } else {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", HotelScreens.SUPPER_PRICE), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
         }
     }
 
@@ -297,10 +297,6 @@ public final class RoomService {
         if (k == 112) {
             this.guest.supper = 0;
             this.guest.other = false;
-            ServerPlayerEntity p = this.guest.player();
-            if (p != null) {
-                p.sendMessage(Text.translatable("message.dreamrift.hotel.no_supper"), true);
-            }
         }
         if (k > 124 + lamps.size() * 4 && !this.door.open) {
             this.end();
