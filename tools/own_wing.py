@@ -86,8 +86,8 @@ DECORS = {
 }
 # ================================================================================================ the floors: what is given where. Beyond the two hundredth number there are two untrue things in every room
 FLOORS = {
-    'floor_beyond_1': {'numbers': [101, 200], 'staff': 70, 'who': [], 'shuffle': [[1, 2, 3], [4, 5, 6], [8, 9, 10]], 'places': [['plain'], ['key'], ['odd'], ['odd'], ['plain'], ['dread'], ['cozy'], ['key'], ['odd'], ['plain', 'key']]},
-    'floor_beyond_2': {'numbers': [201, 1000000], 'staff': 40, 'who': [], 'twists': 2, 'shuffle': [[1, 2, 3], [4, 5, 6], [8, 9, 10]], 'places': [['plain'], ['odd'], ['odd'], ['key'], ['odd'], ['dread'], ['cozy'], ['odd'], ['plain'], ['odd', 'plain']]},
+    'floor_beyond_1': {'numbers': [101, 200], 'staff': 70, 'fears': 16, 'who': [], 'shuffle': [[1, 2, 3], [4, 5, 6], [8, 9, 10]], 'places': [['plain'], ['key'], ['odd'], ['odd'], ['plain'], ['dread'], ['cozy'], ['key'], ['odd'], ['plain', 'key']]},
+    'floor_beyond_2': {'numbers': [201, 1000000], 'staff': 40, 'fears': 12, 'who': [], 'twists': 2, 'shuffle': [[1, 2, 3], [4, 5, 6], [8, 9, 10]], 'places': [['plain'], ['odd'], ['odd'], ['key'], ['odd'], ['dread'], ['cozy'], ['odd'], ['plain'], ['odd', 'plain']]},
 }
 
 if __name__ == '__main__':
