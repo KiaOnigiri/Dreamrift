@@ -72,7 +72,7 @@ final class DevBed4 {
             }
             List<FoundEntity> shut = all.stream().filter(f -> {
                 Vec3d l = Rooms.local(f.getPos());
-                return !Field.free((int)Math.floor(l.x), (int)Math.floor(l.z));
+                return !Field.free(0, (int)Math.floor(l.x), (int)Math.floor(l.z));
             }).toList();
             if (!shut.isEmpty()) {
                 note("lie where one cannot walk: " + shut.stream().map(f -> f.stack() + " " + Rooms.local(f.getPos())).toList());
@@ -125,7 +125,7 @@ final class DevBed4 {
                 }
             }
             note("mended " + whole + ", counted " + d().count("bed_mended") + ", known " + d().known.stream().filter(k -> k.startsWith("bed.mended")).toList() + " deeds " + deed(p, "mending") + deed(p, "toymaker"));
-            check("bed: each of the seven broken toys is mended on the pincushion with what it wants, and with no more", whole == 7 && Mending.ALL.size() == 7 && deed(p, "mending") && deed(p, "toymaker"));
+            check("bed: each of the seven broken toys is mended on the pincushion with what it wants, and with no more; and a rapier and a pin on a thread are made there", whole == 9 && Mending.ALL.size() == 9 && Mending.toys() == 7 && deed(p, "mending") && deed(p, "toymaker"));
             // begun and thought better of
             p.getInventory().clear();
             hold(new ItemStack(BedItems.BROKEN_BEAR));

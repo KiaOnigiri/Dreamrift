@@ -109,6 +109,7 @@ public final class Child {
 
     /** Something is loud here: a rifle, a whistle, clockwork, feet that run. By the bed it frightens the one who sleeps, the farther off the less. */
     public void noise(Vec3d where, float loud) {
+        this.run.foes.hear(where, loud);
         double far = fromBed(Rooms.local(where));
         if (far < 24.0 && this.run.phase() == NightRun.Phase.DARK) {
             this.noise += loud * (float)(1.0 - far / 24.0);
@@ -156,7 +157,7 @@ public final class Child {
             this.why.put("foes", Math.min(FOES_MOST, foes));
         }
         for (ServerPlayerEntity p : this.run.players()) {
-            if (p.isSprinting() && p.isOnGround()) {
+            if (p.isSprinting() && p.isOnGround() && !com.windykindy49.dreamrift.bed.item.Toys3.Slippers.on(p)) {
                 this.noise(p.getPos(), 0.4F);
             }
         }
@@ -175,6 +176,7 @@ public final class Child {
         if (smiles > 0) {
             this.why.put("smiles", -SMILE * smiles);
         }
+        this.run.bogeyman.fears(this.why);
         float sum = 0.0F;
         for (float f : this.why.values()) {
             sum += f;

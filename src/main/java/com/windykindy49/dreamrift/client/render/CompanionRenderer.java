@@ -31,12 +31,15 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
     private final SkyWhaleModel whale;
     private final CloudSheepModel sheep;
     private final NightmareModel nightmare;
+    private final com.windykindy49.dreamrift.bed.client.BogeyLook bogey;
+    private final com.windykindy49.dreamrift.bed.client.BogeyLook.Pose bogeys = new com.windykindy49.dreamrift.bed.client.BogeyLook.Pose();
 
     public CompanionRenderer(EntityRendererFactory.Context context) {
         super(context);
         this.whale = new SkyWhaleModel(context.getPart(SkyWhaleModel.LAYER));
         this.sheep = new CloudSheepModel(context.getPart(CloudSheepModel.LAYER));
         this.nightmare = new NightmareModel(context.getPart(NightmareModel.LAYER));
+        this.bogey = new com.windykindy49.dreamrift.bed.client.BogeyLook(context);
         this.shadowRadius = 0.0F;
     }
 
@@ -70,7 +73,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             // a light that faces whoever looks: small and steady for a spark, with a breathing halo for a firefly
             boolean spark = entity.isSpark();
             float[] tint = kind == CompanionEntity.CALF ? new float[]{0.65F, 0.85F, 1.0F} : kind == CompanionEntity.SHEEP ? new float[]{0.95F, 0.95F, 1.0F}
-                : kind == CompanionEntity.NIGHTMARELING ? new float[]{0.8F, 0.55F, 1.0F} : new float[]{1.0F, 1.0F, 1.0F};
+                : kind == CompanionEntity.NIGHTMARELING ? new float[]{0.8F, 0.55F, 1.0F} : kind == CompanionEntity.BOGEY ? new float[]{1.0F, 0.78F, 0.38F} : new float[]{1.0F, 1.0F, 1.0F};
             matrices.translate(0.0F, spark ? 0.1F : 0.25F, 0.0F);
             matrices.multiply(this.dispatcher.getRotation());
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
@@ -106,6 +109,8 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             matrices.scale(-0.95F, -0.95F, 0.95F);
             this.sheep.pose(age, entity.isShorn());
             this.sheep.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SHEEP)), lit, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        } else if (kind == CompanionEntity.BOGEY) {
+            this.bogey(entity, tickDelta, matrices, vertexConsumers, light, age);
         } else {
             float s = 0.34F;
             matrices.scale(-s, -s, s);
@@ -115,11 +120,38 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             this.nightmare.render(matrices, vertexConsumers.getBuffer(EYES), 0xF000F0, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         }
         matrices.pop();
-        if (entity.isCollared()) {
+        // (he wears none: nobody has to lead him)
+        if (entity.isCollared() && kind != CompanionEntity.BOGEY) {
             float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.36F, 0.54F} : new float[]{0.5F, 0.2F};
             this.ring(entity, matrices, vertexConsumers, at[0], at[1], age);
         }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
+    }
+
+    /** No higher than a cat; and once a night, when his dreamer is hard pressed, as large as he ever was. */
+    private void bogey(CompanionEntity entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float age) {
+        com.windykindy49.dreamrift.bed.client.BogeyLook.Pose p = this.bogeys;
+        float grown = MathHelper.lerp(tickDelta, entity.grownWas, entity.grown), g = grown * grown * (3.0F - 2.0F * grown);
+        double dx = entity.getX() - entity.prevX, dz = entity.getZ() - entity.prevZ;
+        float goes = (float)MathHelper.clamp(Math.hypot(dx, dz) * 9.0, 0.0, 1.0);
+        p.age = age;
+        p.yaw = p.pitch = 0.0F;
+        p.dark = false;
+        p.drawn = 1;
+        if (g > 0.04F) {
+            p.how = com.windykindy49.dreamrift.bed.client.BogeyLook.ROARS;
+            p.into = g;
+            p.gone = 0.0F;
+            p.leans = 1.0F;
+            float high = MathHelper.lerp(g, 0.8F, entity.large);
+            this.bogey.large(p, high * 16.0F / com.windykindy49.dreamrift.bed.client.BogeyLook.HIGH, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+        } else {
+            p.how = com.windykindy49.dreamrift.bed.client.BogeyLook.STANDS;
+            p.into = 0.0F;
+            p.gone = age * 0.16F;
+            p.leans = 1.0F - goes;
+            this.bogey.small(p, 0.52F, true, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+        }
     }
 
     /** The collar: a thin ring of onirite light lying level about the creature. */

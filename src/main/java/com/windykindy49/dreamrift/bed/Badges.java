@@ -156,4 +156,41 @@ public final class Badges {
         Dreamer d = DreamerState.of(p);
         return d.asleep && d.hostType.isEmpty() && d.guestOf == null && !d.away && Bed.nights(d) > 0 ? 1.0F - LIGHTER : 1.0F;
     }
+
+    // ------------------------------------------------------------------ the later ones
+    /** For how long a nightmare does not notice one yet, in ticks; from what part of the usual way a wandering one does. */
+    public static int LATER = 200;
+    public static float NEARER = 0.6F;
+
+    /** Whether this one has watched so many nights through as they are told: from then on the badge of that night works. */
+    public static boolean has(Entity who, int night) {
+        return Bed.OPEN > 0 && who instanceof ServerPlayerEntity p && p.getServer() != null && Bed.story(DreamerState.of(p)) >= night;
+    }
+
+    /** The fourth: a nightmare that has just begun has not noticed one yet. */
+    public static boolean unnoticed(Entity who) {
+        if (!has(who, 4)) {
+            return false;
+        }
+        Nightmares.Session s = Nightmares.of(who.getUuid());
+        return s != null && s.ticks < LATER;
+    }
+
+    /** And one that walks about on the plane notices one from nearer by. As a part of how far it sees. */
+    public static double noticed(Entity who) {
+        return has(who, 4) ? NEARER : 1.0;
+    }
+
+    /** The fifth: the dark before one's eyes, in the crypt, near those who bring it, stays half as long. */
+    public static net.minecraft.entity.effect.StatusEffectInstance dark(LivingEntity who, net.minecraft.entity.effect.StatusEffectInstance effect) {
+        if (effect == null || effect.getEffectType() != net.minecraft.entity.effect.StatusEffects.DARKNESS || effect.isInfinite() || who.getWorld().isClient() || !has(who, 5)) {
+            return effect;
+        }
+        return new net.minecraft.entity.effect.StatusEffectInstance(effect.getEffectType(), Math.max(1, effect.getDuration() / 2), effect.getAmplifier(), effect.isAmbient(), effect.shouldShowParticles(), effect.shouldShowIcon());
+    }
+
+    /** The sixth: in a dream fright does not make one's feet heavy, nor one's hands shake. */
+    public static boolean bold(Entity who) {
+        return has(who, 6);
+    }
 }

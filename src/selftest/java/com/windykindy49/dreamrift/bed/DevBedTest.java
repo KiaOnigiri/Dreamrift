@@ -48,6 +48,10 @@ public final class DevBedTest {
     static final Set<ServerPlayerEntity> LIVE = new java.util.LinkedHashSet<>();
 
     private static void live() {
+        if (Rooms.waited() && DevBedDoor.goes()) {
+            // (how long a room takes is a matter of the machine, and at this pace that is many ticks)
+            DevBedDoor.hold(() -> !Rooms.waited());
+        }
         for (ServerPlayerEntity who : List.copyOf(LIVE)) {
             Vec3d at = who.getPos();
             float yaw = who.getYaw(), pitch = who.getPitch();
@@ -85,6 +89,18 @@ public final class DevBedTest {
         }
         if (!skip.contains("b8")) {
             sit(DevBed8::script);
+        }
+        if (!skip.contains("b9")) {
+            sit(DevBed9::script);
+        }
+        if (!skip.contains("b10")) {
+            sit(DevBed10::script);
+        }
+        if (!skip.contains("b11")) {
+            sit(DevBed11::script);
+        }
+        if (!skip.contains("b12")) {
+            sit(DevBed12::script);
         }
     }
 
@@ -178,6 +194,7 @@ public final class DevBedTest {
             up();
             d().bump("nightmares_solved", 1);
             d().counters.put("bed_nights", night - 1);
+            d().memory.putInt("bed_story", Math.min(NightRun.TOLD, night - 1));
             sleep(p);
             Rooms.keep(server, d().home(), 1200);
         });

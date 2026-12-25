@@ -32,6 +32,7 @@ public final class Bed {
         com.windykindy49.dreamrift.bed.draw.Holes.init();
         Doors.init();
         Badges.init();
+        com.windykindy49.dreamrift.bed.item.Small.init();
         BedEntities.init();
         BedItems.init();
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("bed_room"), RoomChunkGenerator.CODEC);
@@ -62,5 +63,21 @@ public final class Bed {
     /** How many nights this dreamer has watched through till morning. */
     public static int nights(Dreamer d) {
         return d.count("bed_nights");
+    }
+
+    /** How many of the nights that have something of their own this dreamer has lived through. (Whoever had watched through more nights than there was anything told of, in an earlier state of the mod, goes on from the third.) */
+    public static int story(Dreamer d) {
+        return d.memory.contains("bed_story") ? d.memory.getInt("bed_story") : Math.min(3, nights(d));
+    }
+
+    /** One more of them. Gives which it was, or 0 when there is none left. */
+    static int lived(Dreamer d) {
+        int n = story(d);
+        d.bump("bed_nights", 1);
+        if (n >= com.windykindy49.dreamrift.bed.night.NightRun.TOLD) {
+            return 0;
+        }
+        d.memory.putInt("bed_story", n + 1);
+        return n + 1;
     }
 }

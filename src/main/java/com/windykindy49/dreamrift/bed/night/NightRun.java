@@ -46,8 +46,8 @@ public final class NightRun {
     public static int CRYING = 100;
     /** How long the door takes to be set ajar when one comes in. */
     public static final int OPENS = 50;
-    /** The nights that are told so far: the later ones are like the last of them. */
-    public static final int TOLD = 3;
+    /** The nights that have something of their own: the later ones are like the last of them. */
+    public static final int TOLD = 7;
 
     public enum Phase {
         EVENING, DARK, DAWN, CRY, OVER
@@ -66,6 +66,10 @@ public final class NightRun {
     public final Foes foes;
     public final Child child;
     public final Field field;
+    public final DollHouse house;
+    public final Closet closet;
+    public final Chair chair;
+    public final Bogeyman bogeyman;
 
     private NightRun(MinecraftServer server, int plot) {
         this.server = server;
@@ -76,6 +80,10 @@ public final class NightRun {
         this.foes = new Foes(this);
         this.child = new Child(this);
         this.field = new Field(this);
+        this.house = new DollHouse(this);
+        this.closet = new Closet(this);
+        this.chair = new Chair(this);
+        this.bogeyman = new Bogeyman(this);
     }
 
     /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
@@ -83,7 +91,7 @@ public final class NightRun {
         NightRun run = new NightRun(server, plot);
         Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
         long sleep = host == null ? 0L : host.getValue().sleepStart;
-        run.night = Math.min(TOLD, (host == null ? 0 : Bed.nights(host.getValue())) + 1);
+        run.night = Math.min(TOLD, (host == null ? 0 : Bed.story(host.getValue())) + 1);
         if (run.save.getLong("sleep") == sleep && run.save.contains("phase") && !run.save.getBoolean("over")) {
             run.phase = Phase.values()[Math.max(0, Math.min(1, run.save.getInt("phase")))];
             run.ticks = run.save.getInt("ticks");
@@ -125,6 +133,11 @@ public final class NightRun {
     /** How many nights have been begun in this room, whatever came of them. */
     public int count() {
         return this.save.getInt("nights");
+    }
+
+    /** Which places of the room stand open: see {@link com.windykindy49.dreamrift.bed.room.Opened}. */
+    public int opened() {
+        return this.save.getInt("opened");
     }
 
     public NbtCompound record() {
@@ -194,7 +207,7 @@ public final class NightRun {
         if (this.phase == Phase.EVENING && p.y < Strip.HIGH && Strip.in(p.x, p.z, this.open())) {
             return true;
         }
-        return this.world().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(where.x, where.y + 0.4, where.z)) >= LIGHT;
+        return this.house.shines(p) || this.world().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(where.x, where.y + 0.4, where.z)) >= LIGHT;
     }
 
     /** From how bright a lamp what stands in its light is a thing and no more. */
@@ -212,10 +225,16 @@ public final class NightRun {
             this.laid = true;
             this.child.lay();
             this.foes.lay();
+            this.house.lay();
+            this.closet.lay();
+            this.bogeyman.lay();
+            this.unrolls();
             Gifts.pets(this);
             if (this.fresh) {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
                 this.finds.scatter();
+                this.bogeyman.strews();
+                com.windykindy49.dreamrift.bed.draw.PictureEntity.tells(this, player.getGameProfile().getName());
                 Gifts.own(this);
             } else {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.recall(this);
@@ -297,11 +316,8 @@ public final class NightRun {
                 this.child.tick();
                 if (this.fear >= 100.0F) {
                     this.cry();
-                } else if (this.ticks >= DARKNESS) {
-                    this.phase = Phase.DAWN;
-                    this.ticks = 0;
-                    this.sound(BedSounds.DAWN, this.at(100, 40, 125), 8.0F, 1.0F);
-                    this.tell();
+                } else if (this.ticks >= this.darkness()) {
+                    this.dawns();
                 }
             }
             case DAWN -> {
@@ -327,6 +343,8 @@ public final class NightRun {
         this.field.tick();
         this.foes.tick();
         this.finds.tick();
+        this.house.tick();
+        this.bogeyman.tick();
         this.child.always();
         if (this.ticks % 10 == 0) {
             this.tell();
@@ -344,6 +362,10 @@ public final class NightRun {
      * they went in by.
      */
     private void under(List<ServerPlayerEntity> in) {
+        if ((this.opened() & com.windykindy49.dreamrift.bed.room.Opened.BELOW) != 0) {
+            // (from the seventh night on there is)
+            return;
+        }
         for (ServerPlayerEntity p : in) {
             Vec3d at = Rooms.local(p.getPos());
             if (at.y > Room.BED_UNDER || at.x < Room.BED_X0 || at.x > Room.BED_X1 || at.z < Room.BED_Z0 || at.z > Room.BED_Z1 || p.isSpectator()) {
@@ -359,6 +381,19 @@ public final class NightRun {
                 this.play(p, BedSounds.STIR, 0.35F, 0.7F);
             }
         }
+    }
+
+    /** How long the dark lasts tonight, in ticks. */
+    public int darkness() {
+        return this.bogeyman.lasts(DARKNESS);
+    }
+
+    /** It grows light: the night has been watched through. */
+    void dawns() {
+        this.phase = Phase.DAWN;
+        this.ticks = 0;
+        this.sound(BedSounds.DAWN, this.at(100, 40, 125), 8.0F, 1.0F);
+        this.tell();
     }
 
     /** The child has woken, and cries; the light goes on under the ceiling, and by it there is nothing there. */
@@ -404,6 +439,7 @@ public final class NightRun {
         this.save.putInt("night", this.night);
         this.save.putInt("strip", this.strip.step());
         this.foes.save(this.save);
+        this.closet.save(this.save);
         BedState.of(this.server).markDirty();
     }
 
@@ -448,11 +484,13 @@ public final class NightRun {
         this.resting.put(player.getUuid(), this.world().getTime());
         List<ServerPlayerEntity> in = this.players();
         int lie = 0;
+        // (the others hear that somebody has lain down)
+        this.sound(BedSounds.CLOTH, Vec3d.ofCenter(bed), 2.0F, 1.25F);
         for (ServerPlayerEntity p : in) {
             lie += this.world().getTime() - this.resting.getOrDefault(p.getUuid(), -1000L) < 200L ? 1 : 0;
         }
         if (lie < in.size()) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.rest_waits", lie, in.size()), true);
+            this.world().spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, bed.getX() + 0.5, bed.getY() + 0.7, bed.getZ() + 0.5, 5, 0.3, 0.1, 0.3, 0.01);
             return;
         }
         this.resting.clear();
@@ -475,10 +513,41 @@ public final class NightRun {
         this.tell();
     }
 
+    /** From the night of the desk on the tailor's tape hangs down from it to the floor, and one can climb it. */
+    private void unrolls() {
+        if (this.night() < 3) {
+            return;
+        }
+        int[] t = com.windykindy49.dreamrift.bed.room.Room.TAPE;
+        int top = com.windykindy49.dreamrift.bed.room.Room.DESK_TOP;
+        net.minecraft.block.BlockState hangs = com.windykindy49.dreamrift.bed.block.BedBlocks.TAPE.getDefaultState().with(com.windykindy49.dreamrift.bed.block.Mats.FACING, net.minecraft.util.math.Direction.SOUTH),
+            lies = com.windykindy49.dreamrift.bed.block.BedBlocks.TAPE_FLAT.getDefaultState();
+        for (int x = t[0]; x <= t[0] + 1; x++) {
+            for (int y = t[1]; y < top; y++) {
+                BlockPos p = this.pos(x, y, t[2]);
+                // (what somebody has built there stays)
+                if (this.world().getBlockState(p).isAir()) {
+                    this.world().setBlockState(p, hangs, net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+                }
+            }
+            for (int z = t[2] - 2; z < t[2]; z++) {
+                BlockPos p = this.pos(x, top, z);
+                if (this.world().getBlockState(p).isAir()) {
+                    this.world().setBlockState(p, lies, net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+                }
+            }
+        }
+    }
+
     public void setNight(int night) {
         this.night = night;
+        com.windykindy49.dreamrift.bed.Openings.now(this.server, this.plot, com.windykindy49.dreamrift.bed.room.Opened.by(night));
         this.foes.clear();
         this.foes.lay();
+        this.house.lay();
+        this.closet.lay();
+        this.bogeyman.lay();
+        this.unrolls();
         this.tell();
     }
 }

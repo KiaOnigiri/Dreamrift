@@ -83,7 +83,7 @@ public final class Tremble {
             l.tremble = Math.max(0.0F, l.tremble - perMinute / 120.0F);
         }
         int step = step(l.tremble);
-        if (step > 0) {
+        if (step > 0 && !com.windykindy49.dreamrift.bed.Badges.bold(p)) {
             p.addStatusEffect(new StatusEffectInstance(HotelEffects.TREMBLE, 30, step - 1, true, false, true));
         }
         int shown = Math.round(l.tremble);

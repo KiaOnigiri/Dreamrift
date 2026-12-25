@@ -30,12 +30,15 @@ import net.minecraft.world.World;
  * <p>It is never kept with the world. Whatever ought to be there is put there again by {@link Companions}.
  */
 public class CompanionEntity extends Entity {
-    public static final int FIREFLY = 0, CALF = 1, SHEEP = 2, NIGHTMARELING = 3;
+    public static final int FIREFLY = 0, CALF = 1, SHEEP = 2, NIGHTMARELING = 3, BOGEY = 4;
     private static final TrackedData<Integer> KIND = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Optional<UUID>> OWNER = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
     private static final TrackedData<Boolean> SPARK = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> SHORN = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> COLLARED = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Float> LARGE = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    /** For the one who draws it: how much of its large self it is, now and a tick ago, and how large that was when it last was so. */
+    public float grown, grownWas, large = 6.0F;
     /** Where a wild one keeps, and where an owned one is making for. */
     private Vec3d anchor, goal;
     /** The whale a wild calf swims beside, by its number among the entities; 0 for none. */
@@ -57,6 +60,7 @@ public class CompanionEntity extends Entity {
         this.dataTracker.startTracking(SPARK, false);
         this.dataTracker.startTracking(SHORN, false);
         this.dataTracker.startTracking(COLLARED, false);
+        this.dataTracker.startTracking(LARGE, 0.0F);
     }
 
     public int getKind() {
@@ -108,6 +112,15 @@ public class CompanionEntity extends Entity {
         this.dataTracker.set(COLLARED, collared);
     }
 
+    /** How large the Bogey is just now, in blocks; 0 while he is as he always is. */
+    public float getLarge() {
+        return this.dataTracker.get(LARGE);
+    }
+
+    public void setLarge(float large) {
+        this.dataTracker.set(LARGE, large);
+    }
+
     public void setAnchor(Vec3d anchor) {
         this.anchor = anchor;
     }
@@ -134,6 +147,7 @@ public class CompanionEntity extends Entity {
             case CALF -> EntityDimensions.fixed(1.0F, 0.6F);
             case SHEEP -> EntityDimensions.fixed(0.7F, 0.65F);
             case NIGHTMARELING -> EntityDimensions.fixed(0.5F, 0.7F);
+            case BOGEY -> EntityDimensions.fixed(0.6F, 0.8F);
             default -> EntityDimensions.fixed(0.4F, 0.4F);
         };
     }
@@ -145,6 +159,12 @@ public class CompanionEntity extends Entity {
         World world = this.getWorld();
         if (!(world instanceof ServerWorld server)) {
             this.heading = this.getYaw();
+            this.grownWas = this.grown;
+            float large = this.getLarge();
+            if (large > 0.0F) {
+                this.large = large;
+            }
+            this.grown = MathHelper.clamp(this.grown + (large > 0.0F ? 0.09F : -0.06F), 0.0F, 1.0F);
             return;
         }
         Vec3d to = this.goal;
@@ -197,6 +217,7 @@ public class CompanionEntity extends Entity {
                 case FIREFLY -> com.windykindy49.dreamrift.registry.ModSounds.FIREFLY_CHIME;
                 case CALF -> com.windykindy49.dreamrift.registry.ModSounds.CALF_SONG;
                 case SHEEP -> com.windykindy49.dreamrift.registry.ModSounds.SHEEP_AMBIENT;
+                case BOGEY -> com.windykindy49.dreamrift.bed.BedSounds.BOGEY_SMALL;
                 default -> com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARELING_CHITTER;
             };
             server.playSound(null, this.getX(), this.getY(), this.getZ(), voice, net.minecraft.sound.SoundCategory.NEUTRAL, this.getKind() == FIREFLY ? 0.3F : 0.6F, 0.95F + this.random.nextFloat() * 0.1F);

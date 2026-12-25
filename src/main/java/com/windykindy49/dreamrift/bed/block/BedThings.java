@@ -61,20 +61,20 @@ import net.minecraft.world.WorldView;
 public final class BedThings {
     // ---------------------------------------------------------------- what is there from the start
     /** One of the three hollows in the shoe box: what is laid there lies under one's bed in the morning. */
-    public static final Block SHOEBOX = BedBlocks.add("bed_shoebox", new Nest(BedBlocks.room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL).nonOpaque()));
-    public static final Block MUSIC_BOX = BedBlocks.add("bed_music_box", new MusicBox(BedBlocks.room(MapColor.DARK_RED, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block PINCUSHION = BedBlocks.add("bed_pincushion", new Pincushion(BedBlocks.room(MapColor.RED, BlockSoundGroup.WOOL).nonOpaque()));
-    public static final Block CLOCK = BedBlocks.add("bed_clock", new Clock(BedBlocks.room(MapColor.OFF_WHITE, BlockSoundGroup.LANTERN).nonOpaque().noCollision()));
-    public static final Block BUCKET = BedBlocks.add("bed_bucket", new Bucket(BedBlocks.room(MapColor.BLUE, BlockSoundGroup.SCAFFOLDING).nonOpaque()));
+    public static final Block SHOEBOX = BedBlocks.add("bed_shoebox", new Nest(BedBlocks.room(MapColor.OFF_WHITE, BedSounds.CARD).nonOpaque()));
+    public static final Block MUSIC_BOX = BedBlocks.add("bed_music_box", new MusicBox(BedBlocks.room(MapColor.DARK_RED, BedSounds.BOARD).nonOpaque()));
+    public static final Block PINCUSHION = BedBlocks.add("bed_pincushion", new Pincushion(BedBlocks.room(MapColor.RED, BedSounds.WOOL).nonOpaque()));
+    public static final Block CLOCK = BedBlocks.add("bed_clock", new Clock(BedBlocks.room(MapColor.OFF_WHITE, BedSounds.TIN).nonOpaque().noCollision()));
+    public static final Block BUCKET = BedBlocks.add("bed_bucket", new Bucket(BedBlocks.room(MapColor.BLUE, BedSounds.PLASTIC).nonOpaque()));
 
     // ---------------------------------------------------------------- what one builds with
-    public static final Block DOMINO = BedBlocks.add("bed_domino", new Domino(own(MapColor.BLACK, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block BOOK_PILE = BedBlocks.add("bed_book_pile", new Block(own(MapColor.RED, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block CALTROPS = BedBlocks.add("bed_caltrops", new Caltrops(own(MapColor.YELLOW, BlockSoundGroup.SCAFFOLDING).nonOpaque().noCollision()));
+    public static final Block DOMINO = BedBlocks.add("bed_domino", new Domino(own(MapColor.BLACK, BedSounds.BOARD).nonOpaque()));
+    public static final Block BOOK_PILE = BedBlocks.add("bed_book_pile", new Block(own(MapColor.RED, BedSounds.CARD).nonOpaque()));
+    public static final Block CALTROPS = BedBlocks.add("bed_caltrops", new Caltrops(own(MapColor.YELLOW, BedSounds.PLASTIC).nonOpaque().noCollision()));
     public static final Block GARLAND = BedBlocks.add("bed_garland", new Garland(own(MapColor.GOLD, BlockSoundGroup.GLASS).nonOpaque().noCollision().luminance(s -> 14)));
-    public static final Block SPOOL_TABLE = BedBlocks.add("bed_spool_table", new Holder(own(MapColor.OAK_TAN, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block MATCHBOX_BED = BedBlocks.add("bed_matchbox_bed", new Matchbox(own(MapColor.YELLOW, BlockSoundGroup.SCAFFOLDING).nonOpaque()));
-    public static final Block PENCIL_CASE = BedBlocks.add("bed_pencil_case", new PencilCase(own(MapColor.LIGHT_BLUE, BlockSoundGroup.LANTERN).nonOpaque()));
+    public static final Block SPOOL_TABLE = BedBlocks.add("bed_spool_table", new Holder(own(MapColor.OAK_TAN, BedSounds.BOARD).nonOpaque()));
+    public static final Block MATCHBOX_BED = BedBlocks.add("bed_matchbox_bed", new Matchbox(own(MapColor.YELLOW, BedSounds.CARD).nonOpaque()));
+    public static final Block PENCIL_CASE = BedBlocks.add("bed_pencil_case", new PencilCase(own(MapColor.LIGHT_BLUE, BedSounds.TIN).nonOpaque()));
 
     public static final BlockEntityType<HolderEntity> HOLDER = type("bed_holder", HolderEntity::new, SHOEBOX, SPOOL_TABLE);
     public static final BlockEntityType<MusicBoxEntity> MUSIC = type("bed_music_box", MusicBoxEntity::new, MUSIC_BOX);
@@ -88,6 +88,9 @@ public final class BedThings {
     static void init() {
         BedBlocks.CUTOUT.addAll(List.of(CALTROPS, GARLAND, BOOK_PILE, MATCHBOX_BED, PINCUSHION, BUCKET));
         Fort.init();
+        Candle.init();
+        Switches.init();
+        StarLamp.init();
         Bricks.init();
     }
 
@@ -346,6 +349,8 @@ public final class BedThings {
         private int next;
         /** For the client: how far the key and the dancer have turned. */
         public float key, dance, keyWas, danceWas;
+        /** For the client: when one was last heard to play. Nothing else plays then. */
+        public static long heard = -1000L;
 
         public MusicBoxEntity(BlockPos pos, BlockState state) {
             super(MUSIC, pos, state);
@@ -375,6 +380,7 @@ public final class BedThings {
                 this.keyWas = this.key;
                 this.danceWas = this.dance;
                 if (this.plays()) {
+                    heard = this.world.getTime();
                     this.key -= 3.0F;
                     this.dance += 5.0F;
                     this.wound--;

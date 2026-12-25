@@ -290,16 +290,21 @@ def _(p):
     p.line([(12, 50), (18, 40), (22, 32)], R, 1.6).line([(17.6, 34), (22, 31.5), (23.6, 36.5)], R, 1.6, 1.0, 0.1, False)
 
 
-@draws('badges', 60)
+@draws('badges', 64)
 def _(p):
-    for i, (x, c, d) in enumerate(((28, R, Y), (64, U, R), (100, G, U))):
-        p.fill([(x - 9, 34), (x - 2, 38), (x - 5, 55), (x - 9, 50), (x - 13, 53)], d, 75, 2.0).fill([(x + 9, 34), (x + 2, 38), (x + 5, 55), (x + 9, 50), (x + 13, 53)], d, 105, 2.0)
-        for k in range(12):
-            a = k / 12 * 6.283
-            p.disc(x + math.cos(a) * 13, 22 + math.sin(a) * 13, 3.2, 3.2, c, c, press=0.9)
-        p.disc(x, 22, 11, 11, Y, K)
-        for k in range(i + 1):
-            p.star(x + (k - i / 2) * 6.2, 21.5, 2.8, K)
+    # seven, in two rows, each with a ribbon; the last is black, and looks back
+    at = [(17, 14), (48, 14), (80, 14), (111, 14), (32, 42), (64, 42), (96, 42)]
+    for i, ((x, y), c, d) in enumerate(zip(at, (R, U, G, P, N, '7E5AA6', K), (Y, R, U, G, Y, P, R))):
+        p.fill([(x - 5, y + 7), (x - 1, y + 9), (x - 3, y + 18), (x - 7, y + 16)], d, 75, 1.8).fill([(x + 5, y + 7), (x + 1, y + 9), (x + 3, y + 18), (x + 7, y + 16)], d, 105, 1.8)
+        for k in range(10):
+            a = k / 10 * 6.283
+            p.disc(x + math.cos(a) * 8.6, y + math.sin(a) * 8.6, 2.0, 2.0, c, c, press=1.0, gap=1.8, w=1.4)
+        if i < 6:
+            p.disc(x, y, 7, 7, Y, K, press=0.9, gap=2.0, w=1.3)
+            for k in range(i + 1):
+                p.dot(x + (k % 3 - (min(i, 2) if k < 3 else i - 3) / 2) * 3.8, y + (0 if i < 3 else -1.8 if k < 3 else 2.2), 1.0, K)
+        else:
+            p.disc(x, y, 7, 7, K, K, press=1.2, gap=1.6, w=1.4).disc(x - 2.7, y - 0.6, 1.7, 1.8, Y, Y, press=1.6, gap=1.1).disc(x + 2.7, y - 0.6, 1.7, 1.8, Y, Y, press=1.6, gap=1.1)
 
 
 @draws('carpet', 70)

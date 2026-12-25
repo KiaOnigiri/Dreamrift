@@ -1,0 +1,676 @@
+{
+  "variants": {
+    "facing=north,part=low,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=tiles,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=tiles,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_tiles_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=stripes,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=stripes,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stripes_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=lattice,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=lattice,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_lattice_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=damask,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=damask,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_damask_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=roses,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=roses,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_roses_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=sprigs,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=sprigs,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_sprigs_top",
+      "y": 270
+    },
+    "facing=north,part=low,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low_shell",
+      "y": 0
+    },
+    "facing=east,part=low,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low_shell",
+      "y": 90
+    },
+    "facing=south,part=low,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low_shell",
+      "y": 180
+    },
+    "facing=west,part=low,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low_shell",
+      "y": 270
+    },
+    "facing=north,part=low,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low",
+      "y": 0
+    },
+    "facing=east,part=low,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low",
+      "y": 90
+    },
+    "facing=south,part=low,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low",
+      "y": 180
+    },
+    "facing=west,part=low,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_low",
+      "y": 270
+    },
+    "facing=north,part=mid,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid_shell",
+      "y": 0
+    },
+    "facing=east,part=mid,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid_shell",
+      "y": 90
+    },
+    "facing=south,part=mid,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid_shell",
+      "y": 180
+    },
+    "facing=west,part=mid,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid_shell",
+      "y": 270
+    },
+    "facing=north,part=mid,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid",
+      "y": 0
+    },
+    "facing=east,part=mid,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid",
+      "y": 90
+    },
+    "facing=south,part=mid,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid",
+      "y": 180
+    },
+    "facing=west,part=mid,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_mid",
+      "y": 270
+    },
+    "facing=north,part=top,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top_shell",
+      "y": 0
+    },
+    "facing=east,part=top,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top_shell",
+      "y": 90
+    },
+    "facing=south,part=top,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top_shell",
+      "y": 180
+    },
+    "facing=west,part=top,print=stars,shell=true": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top_shell",
+      "y": 270
+    },
+    "facing=north,part=top,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top",
+      "y": 0
+    },
+    "facing=east,part=top,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top",
+      "y": 90
+    },
+    "facing=south,part=top,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top",
+      "y": 180
+    },
+    "facing=west,part=top,print=stars,shell=false": {
+      "model": "dreamrift:block/bed_doll_paper_stars_top",
+      "y": 270
+    }
+  }
+}

@@ -36,17 +36,26 @@ def write(name, x, q):
     r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-serial_offset', '1', '-c:a', 'libvorbis', '-q:a', str(q), os.path.join(OUT, name + '.ogg')]); os.unlink(path)
     if r.returncode: sys.exit('ffmpeg failed on ' + name)
 
-def quiet_start(x):
-    """A line that goes round is cut where it is softest: what the ogg changes at its ends is then heard least."""
-    e = np.sum(np.atleast_2d(x) ** 2, axis=0); n = 441; c = np.convolve(np.r_[e[-n:], e, e[:n]], np.ones(2 * n + 1), 'valid')[:len(e)] + 40 * n * e; return np.roll(x, -int(np.argmin(c)), axis=-1)
+def quiet_start(x, k=0):
+    """A line that goes round is cut where it is softest: what the ogg changes at its ends is then heard least. k is the next softest place, half a second away from those before it."""
+    e = np.sum(np.atleast_2d(x) ** 2, axis=0); n = 441; c = np.convolve(np.r_[e[-n:], e, e[:n]], np.ones(2 * n + 1), 'valid')[:len(e)] + 40 * n * e
+    for _ in range(k): a = int(np.argmin(c)); c[max(0, a - SR // 2):a + SR // 2] = np.inf
+    return np.roll(x, -int(np.argmin(c)), axis=-1)
+
+def step(name):
+    """How far the end of what was written lies from its beginning."""
+    b = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(OUT, name + '.ogg'), '-ac', '2', '-f', 'f32le', '-'], capture_output=True).stdout; y = np.frombuffer(b, '<f4').reshape(-1, 2); return float(np.max(np.abs(y[0] - y[-1])))
 
 def make(name):
     f, n, i, how = MADE[name]; how = dict(how); t = time.time(); q = how.pop('q', 3); loop = how.pop('loop', 0); x = f(n, i)
     if np.isnan(x).any(): sys.exit('not a number in ' + name)
     if loop:
         from .kit import seamless
-        x = quiet_start(seamless(x, loop)); how['keep'] = True; how.setdefault('low', 24.0)
-    write(name, finish(x, **how), q); return name, time.time() - t
+        x = seamless(x, loop); how['keep'] = True; how.setdefault('low', 24.0); steps = []
+        while len(steps) < 6 and (not steps or steps[-1] > 0.002): write(name, finish(quiet_start(x, len(steps)), **how), q); steps.append(step(name))
+        if steps[-1] > min(steps): write(name, finish(quiet_start(x, int(np.argmin(steps))), **how), q)
+    else: write(name, finish(x, **how), q)
+    return name, time.time() - t
 
 def run(names, workers=2):
     from multiprocessing import Pool

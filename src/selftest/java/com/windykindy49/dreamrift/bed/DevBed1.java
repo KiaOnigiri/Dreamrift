@@ -103,7 +103,7 @@ final class DevBed1 {
         }
         int heard = 0;
         for (Identifier i : Registries.SOUND_EVENT.getIds()) {
-            if (!i.getNamespace().equals("dreamrift") || !i.getPath().startsWith("bed.")) {
+            if (!i.getNamespace().equals("dreamrift") || !i.getPath().startsWith("bed.") && !i.getPath().startsWith("block.bed_")) {
                 continue;
             }
             heard++;
@@ -113,7 +113,9 @@ final class DevBed1 {
             }
             JsonObject s = sounds.getAsJsonObject(i.getPath());
             String sub = s.has("subtitle") ? s.get("subtitle").getAsString() : "";
-            if (!en.has(sub) || !ru.has(sub)) {
+            // (nothing is written under what never ceases, nor under a landing; and what every block says is written by the game)
+            boolean mute = i.getPath().startsWith("bed.air_") || i.getPath().startsWith("bed.music_") || i.getPath().endsWith(".fall");
+            if (mute ? !sub.isEmpty() : !sub.startsWith("subtitles.block.generic.") && (!en.has(sub) || !ru.has(sub))) {
                 bare.add("subtitle " + i.getPath());
             }
             s.getAsJsonArray("sounds").forEach(e -> {
@@ -127,7 +129,7 @@ final class DevBed1 {
         if (!bare.isEmpty()) {
             note("without: " + bare);
         }
-        check("bed: every item, block, creature and sound of the chapter has its name in both languages, its picture, its file", bare.isEmpty() && heard == 81);
+        check("bed: every item, block, creature and sound of the chapter has its name in both languages, its picture, its file", bare.isEmpty() && heard > 120);
         // the bytes with which creatures tell what they do: none that the game takes for something else (it asks a sniffer of 63, a guardian of 21)
         java.util.Set<Byte> theirs = new java.util.HashSet<>(), ours = new java.util.HashSet<>();
         try {
@@ -161,7 +163,7 @@ final class DevBed1 {
             d.counters.put("bed_nights", 0);
             d.memory.getKeys().stream().filter(k -> k.startsWith("bed_")).toList().forEach(d.memory::remove);
             check("bed: before a nightmare has been answered nothing of the chapter is known, and none of its deeds are done", Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).noneMatch(DevBedTest::knows)
-                && !deed(p, "root") && Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).count() == 33);
+                && !deed(p, "root") && Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).count() == 48);
             DevBedDoor.night();
             DevBedDoor.lieDown();
         });

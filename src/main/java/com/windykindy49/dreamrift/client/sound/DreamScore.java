@@ -28,7 +28,7 @@ public final class DreamScore {
 
     /** Whether the music of the game is to keep silent now. */
     public static boolean rules() {
-        return SoundSettings.music && (at != null || playing != null);
+        return SoundSettings.music && (at != null || playing != null || DreamAir.ground() != null && DreamAir.ground().quiet);
     }
 
     /** What is played now, for the tests; null in a rest. */
