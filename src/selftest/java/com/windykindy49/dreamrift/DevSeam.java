@@ -46,6 +46,9 @@ final class DevSeam {
     static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevSeam::tick);
         WorldRenderEvents.END.register(c -> frames++);
+        if (Boolean.getBoolean("dreamrift.seam.frames")) {
+            WorldRenderEvents.START.register(c -> frame(c.tickDelta()));
+        }
         if (System.getProperty("dreamrift.seam.bed") != null) {
             DevBedSeam.scenes();
             film();
@@ -63,6 +66,14 @@ final class DevSeam {
         SCENES.add(new Scene("5_sleep", 230, false, DevSeam::sleep));
         SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
+        // somebody else's body in the bed, and three more beside it on the floor: their eyes are closed, whatever skin they wear
+        SCENES.add(new Scene("8_body", 40, true, v -> body(v, true, 0)));
+        SCENES.add(new Scene("8_more", 40, true, v -> {
+            for (int k = 1; k <= 3; k++) {
+                body(v, false, k);
+            }
+            v.teleport(v.getServerWorld(), HOME.getX() - 1.5, HOME.getY(), HOME.getZ() + 0.9, 0.0F, 62.0F);
+        }));
         film();
         // rain about the one who sleeps, with every pitch in it, to hear by what is left of it how far the hearing has sunk: -Ddreamrift.seam.hear=true
         if (Boolean.getBoolean("dreamrift.seam.hear")) {
@@ -76,9 +87,36 @@ final class DevSeam {
         com.windykindy49.dreamrift.hotel.HotelSeams.scenes((name, lasts, shot, act) -> SCENES.add(new Scene(name, lasts, shot, act)), HOME, DevSeam::sleep);
         String only = System.getProperty("dreamrift.seam.only", "");
         SCENES.removeIf(s -> only.isEmpty() ? s.name.startsWith("h") : java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
+        // (some may be gone through without a picture)
+        String quiet = System.getProperty("dreamrift.seam.quiet", "-");
+        SCENES.replaceAll(s -> java.util.Arrays.stream(quiet.split(",")).anyMatch(s.name::startsWith) ? new Scene(s.name, s.lasts, false, s.act) : s);
+    }
+
+    private static void body(ServerPlayerEntity v, boolean inBed, int k) {
+        ServerWorld w = v.getServerWorld();
+        com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, w);
+        body.setOwner(new java.util.UUID(5L, 71L * k + 3L), "Sleeper" + k);
+        body.setInBed(inBed);
+        body.refreshPositionAndAngles(inBed ? HOME.getX() + 0.5 : HOME.getX() - 2.4 + k * 0.9, HOME.getY() + (inBed ? 0.5625 : 0.0), inBed ? HOME.getZ() + 0.5 : HOME.getZ() + 2.4, 180.0F, 0.0F);
+        w.spawnEntity(body);
+        v.changeGameMode(GameMode.CREATIVE);
+        v.teleport(w, HOME.getX() + 1.35, HOME.getY() + 0.1, HOME.getZ() + 0.75, 105.0F, 52.0F);
     }
 
     private static int drops;
+    /** The name of the picture that is being drawn, if it is wanted. */
+    private static String drawn;
+
+    /** Every picture that is drawn of what is looked at, with the moment it is of in its name, in thousandths of a tick: -Ddreamrift.seam.frames=true. */
+    private static void frame(float delta) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (drawn != null) {
+            // (what stands there now is the picture before this one, whole, with all that lies over the world)
+            number++;
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, drawn + ".png", client.getFramebuffer(), text -> { });
+        }
+        drawn = at >= 0 && at < SCENES.size() && SCENES.get(at).shot && done ? String.format(java.util.Locale.ROOT, "f_%s_%07d", SCENES.get(at).name, Math.round((ticks + delta) * 1000.0F)) : null;
+    }
 
     /** Slowly, a picture for every tick, so that they can be put together into a film: -Ddreamrift.seam.film=<ms for a tick>, and the same for the pace of the server. What is not looked at goes by as fast as ever. */
     private static void film() {
@@ -278,7 +316,7 @@ final class DevSeam {
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
             Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d %s", name, Seam.state() + (com.windykindy49.dreamrift.bed.client.Crawl.hides() ? " under the edge" : "") + " in " + client.world.getRegistryKey().getValue().getPath(),
                 client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames, client.getSoundManager().getDebugString()));
-            if (ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
+            if (!Boolean.getBoolean("dreamrift.seam.frames") && ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
                 shotAt = ticks;
                 number++;
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });

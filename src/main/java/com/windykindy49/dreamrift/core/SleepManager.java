@@ -581,6 +581,8 @@ public final class SleepManager {
         if (isAsleep(player) || DreamWorld.isDreamWorld(player.getWorld()) || player.hasStatusEffect(ModEffects.WEARINESS) || !player.isAlive()) {
             return false;
         }
+        // (whoever sees themselves got out of bed a moment before the dream is there is not to think that sleep has not come)
+        Passage.DROWSY.send(player, null, -1);
         // the dream of the sleep before may still be standing for its last seconds, with guests in it
         PlayerDreams.endLinger(server, player.getUuid());
         Dreamer d = DreamerState.of(player);
