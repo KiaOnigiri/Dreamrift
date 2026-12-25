@@ -29,8 +29,9 @@ def anchorman():
     f.lay(['belly', 'face', 'chap'], PALE_UNDER)
     f.lay('eye', CHITIN); f.lay('ball', Stuff(('6e4f22', 'a07a38', 'c8a45a', 'e4cd90', 'f6ecca'), n=8, round=0.9, contrast=0.9, lift=0.04, grain=None, rise=0.0, shade=0.0))
     f.lay('barnacle', BARNACLE)
+    f.lay(['spur', 'keel', 'knob'], CARAPACE.but(lift=-0.04, rise=0.0)); f.lay('feeler', CHITIN.but(lift=0.04)); f.lay('horn', Stuff(('5e5040', '8a7a66', 'b4a48a', 'd8cab0', 'f2e8d2'), n=8, round=0.4, contrast=0.7, grain=None, rise=0.0, shade=0.2, lift=0.10))
     f.lay('hoard', Stuff(('2a1420', '4a2430', '743c3c', 'a05c48'), n=6, round=0.1, contrast=0.6, grain=(2.0, 0.10), rise=0.0, shade=0.1))
-    f.lay(['anchor$', 'band', 'ring', 'crown', 'fluke', 'palm'], ANCHOR_); f.lay('stock', OAK_)
+    f.lay(['anchor$', 'band', 'ring', 'crown', 'fluke', 'palm', 'coil', 'link'], ANCHOR_); f.lay('stock', OAK_)
     f.paint()
     slate, edge = CARAPACE.ramp, BARNACLE.ramp
 
@@ -122,7 +123,12 @@ def anchorman():
                 return rgb('fffaf0')
     f.over(eyes, ['ball'])
 
-    rusted(f, ['anchor$', 'band', 'ring', 'crown', 'fluke', 'palm'], 9, 0.60)
+    rusted(f, ['anchor$', 'band', 'ring', 'crown', 'fluke', 'palm'], 9, 0.60); rusted(f, ['coil', 'link'], 11, 0.52)
+    # the coils are of links: one flat, one on its edge, by turns; and the points of its spurs are worn to the horn
+    f.over(lambda t: -0.20 if t.face not in ('top', 'bottom') and t.fx % 3 == 2 else 0.10 if t.face not in ('top', 'bottom') and t.fx % 3 == 0 and t.fy == 0 else None, ['coil'])
+    f.over(lambda t: 0.16 if t.part.endswith('.1') else 0.30 if t.part.endswith('.2') else None, ['spur'])
+    f.over(lambda t: 0.12 if t.face == 'top' else None, ['keel', 'knob'])
+    f.over(lambda t: -0.12 if int(t.lz) % 3 == 0 else None, ['feeler'])
 
     def iron(t):
         if t.part == 'ring' and t.face in ('front', 'back') and 1 < t.fx < t.fw - 2 and 0 < t.fy < t.fh - 1:

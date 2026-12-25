@@ -38,6 +38,7 @@ public final class DevDeepShots {
     private static int line, wait, inWorld, held;
     private static boolean ended, listening;
     private static String air = "";
+    private static BlockPos dome = BlockPos.ORIGIN;
     private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "buoy", "find", "hull", "hull.dark", "dome.where", "dome.near", "dome.many", "dome.room", "dome.floor", "dome.not_yours", "dome.crouch", "dome.empty",
         "passage.where", "passage.none", "passage.blocked", "passage.whole", "diver.blank", "diver.asks", "whale.sings", "whale.bare", "name_gone", "name_back", "shell.silent");
     private static final java.util.Map<net.minecraft.client.option.KeyBinding, Integer> PRESSED = new java.util.HashMap<>();
@@ -328,7 +329,16 @@ public final class DevDeepShots {
                 }
             });
             case "lay" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, a[1].equals("-") ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(new Identifier(a[1]))), Integer.parseInt(a[2])));
-            case "table" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.PearlPanel.open(p, p.getBlockPos()));
+            // table: a pearl table two blocks before one, and it is open
+            case "table" -> server(client, (s, p) -> {
+                BlockPos at = p.getBlockPos().offset(p.getHorizontalFacing(), 2);
+                if (!p.getWorld().getBlockState(at).isOf(DeepThings.PEARL_TABLE)) {
+                    p.getWorld().setBlockState(at, DeepThings.PEARL_TABLE.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, p.getHorizontalFacing().getOpposite()), 3);
+                }
+                if (a.length < 2) {
+                    com.windykindy49.dreamrift.deep.wakeful.PearlPanel.open(p, at);
+                }
+            });
             // fish: the goldfish near by is greeted, and shows what it has
             case "fish" -> server(client, (s, p) -> {
                 com.windykindy49.dreamrift.deep.entity.GoldfishEntity e = near(p, com.windykindy49.dreamrift.deep.entity.GoldfishEntity.class, 40.0);
@@ -516,11 +526,42 @@ public final class DevDeepShots {
                 p.sendAbilitiesUpdate();
                 p.teleport((ServerWorld)p.getWorld(), x, y - 1.62, z, yaw, pitch);
             });
+            // dome x y z: a dome there, or as near to there as there is room for one
             case "dome" -> server(client, (s, p) -> {
                 Domes.finish();
-                BlockPos at = BlockPos.ofFloored(ocean(p).x() + Double.parseDouble(a[1]), Double.parseDouble(a[2]), ocean(p).z() + Double.parseDouble(a[3]));
-                say("a dome: " + Domes.raise(p, at));
-                Domes.finish();
+                for (int r = 0; r < 40; r++) {
+                    for (int dx = -r; dx <= r; dx++) {
+                        for (int dz = -r; dz <= r; dz++) {
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                                continue;
+                            }
+                            int[] g = DeepField.nearGround(ocean(p).seed, Integer.parseInt(a[1]), (int)Double.parseDouble(a[2]) + dx, (int)Double.parseDouble(a[3]) + dz);
+                            BlockPos at = new BlockPos(ocean(p).x() + (int)Double.parseDouble(a[2]) + dx, g[2] + 1, ocean(p).z() + (int)Double.parseDouble(a[3]) + dz);
+                            if (Domes.raise(p, at) == null) {
+                                Domes.finish();
+                                dome = at;
+                                say("a dome at " + (at.getX() - ocean(p).x()) + " " + at.getY() + " " + (at.getZ() - ocean(p).z()));
+                                return;
+                            }
+                        }
+                    }
+                }
+                say("no room for a dome");
+            });
+            // by dx dy dz yaw pitch: to a place told from the middle of the last dome
+            case "by" -> server(client, (s, p) -> {
+                p.stopRiding();
+                p.getAbilities().flying = false;
+                p.sendAbilitiesUpdate();
+                p.teleport(Deep.world(s), dome.getX() + 0.5 + Double.parseDouble(a[1]), dome.getY() + Double.parseDouble(a[2]), dome.getZ() + 0.5 + Double.parseDouble(a[3]), Float.parseFloat(a[4]), Float.parseFloat(a[5]));
+                Memory.sync(p);
+            });
+            // notice: the one who goes by has noticed one
+            case "notice" -> server(client, (s, p) -> {
+                com.windykindy49.dreamrift.deep.entity.PassingEntity e = near(p, com.windykindy49.dreamrift.deep.entity.PassingEntity.class, 90.0);
+                if (e != null) {
+                    e.sees(p);
+                }
             });
             // two: two domes with a passage between them, wherever there is room for that, and one looks at them from aside
             case "two" -> server(client, (s, p) -> {

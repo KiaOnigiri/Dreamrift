@@ -156,6 +156,11 @@ public class PassingEntity extends Entity {
         return shines(p.getMainHandStack()) || shines(p.getOffHandStack()) || was != null && was.squaredDistanceTo(p.getPos()) > 0.0016;
     }
 
+    /** It has noticed this one. */
+    public void sees(PlayerEntity p) {
+        this.dataTracker.set(LOOKS, p.getId());
+    }
+
     private void notice(ServerWorld world, ServerPlayerEntity p) {
         if (p.isSpectator() || p.isCreative() || Deep.layer(p.getY()) != com.windykindy49.dreamrift.deep.Stillness.LAYER) {
             return;
@@ -168,7 +173,7 @@ public class PassingEntity extends Entity {
         }
         int n = this.shown.merge(p.getUuid(), 1, Integer::sum);
         if (n == SEES_AFTER) {
-            this.dataTracker.set(LOOKS, p.getId());
+            this.sees(p);
             Memory.take(p, TAKES);
             Diver.log(p, "deep_silence");
         }
