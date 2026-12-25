@@ -66,6 +66,14 @@ final class DevSeam {
         SCENES.add(new Scene("5_sleep", 230, false, DevSeam::sleep));
         SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
+        // somebody else's body in the bed, and three more beside it on the floor: their eyes are closed, whatever skin they wear
+        SCENES.add(new Scene("8_body", 40, true, v -> body(v, true, 0)));
+        SCENES.add(new Scene("8_more", 40, true, v -> {
+            for (int k = 1; k <= 3; k++) {
+                body(v, false, k);
+            }
+            v.teleport(v.getServerWorld(), HOME.getX() - 1.5, HOME.getY(), HOME.getZ() + 0.9, 0.0F, 62.0F);
+        }));
         film();
         // rain about the one who sleeps, with every pitch in it, to hear by what is left of it how far the hearing has sunk: -Ddreamrift.seam.hear=true
         if (Boolean.getBoolean("dreamrift.seam.hear")) {
@@ -82,6 +90,17 @@ final class DevSeam {
         // (some may be gone through without a picture)
         String quiet = System.getProperty("dreamrift.seam.quiet", "-");
         SCENES.replaceAll(s -> java.util.Arrays.stream(quiet.split(",")).anyMatch(s.name::startsWith) ? new Scene(s.name, s.lasts, false, s.act) : s);
+    }
+
+    private static void body(ServerPlayerEntity v, boolean inBed, int k) {
+        ServerWorld w = v.getServerWorld();
+        com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, w);
+        body.setOwner(new java.util.UUID(5L, 71L * k + 3L), "Sleeper" + k);
+        body.setInBed(inBed);
+        body.refreshPositionAndAngles(inBed ? HOME.getX() + 0.5 : HOME.getX() - 2.4 + k * 0.9, HOME.getY() + (inBed ? 0.5625 : 0.0), inBed ? HOME.getZ() + 0.5 : HOME.getZ() + 2.4, 180.0F, 0.0F);
+        w.spawnEntity(body);
+        v.changeGameMode(GameMode.CREATIVE);
+        v.teleport(w, HOME.getX() + 1.35, HOME.getY() + 0.1, HOME.getZ() + 0.75, 105.0F, 52.0F);
     }
 
     private static int drops;
