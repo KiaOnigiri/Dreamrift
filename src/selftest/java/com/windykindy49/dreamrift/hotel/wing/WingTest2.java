@@ -319,7 +319,8 @@ public final class WingTest2 {
             door = door != null && !door.isRemoved() ? door : RevolvingDoor.rise(jonas.p);
             return door != null;
         });
-        until("it stands, and turns", RevolvingDoor.UP + 120, () -> door.state() == RevolvingDoor.TURNS);
+        // (nothing moves on ground that has only just been laid before all that lies round it is laid too: where the clock is made to run fast that takes many ticks)
+        until("it stands, and turns", 4000, () -> door.state() == RevolvingDoor.TURNS);
         after(2, () -> {
             jonas.p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
             jonas.stand(door.getPos().add(0.0, 0.0, 2.2), 180.0F);
