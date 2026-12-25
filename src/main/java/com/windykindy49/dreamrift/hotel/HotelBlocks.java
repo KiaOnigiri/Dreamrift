@@ -154,7 +154,7 @@ public final class HotelBlocks {
     public static final Block LIFT_DIAL = held("hotel_lift_dial", new Fittings.ShownHung(brass().sounds(BlockSoundGroup.METAL), 0.0, 4.0, 14.0, 16.0, 12.0, 16.0));
 
     public static final Block HIGH_WATER = add("hotel_high_water", new Upper.HighWater(still().mapColor(MapColor.WATER_BLUE).noCollision().liquid().sounds(BlockSoundGroup.INTENTIONALLY_EMPTY)));
-    public static final Block DROP = add("hotel_drop", new Upper.Drop(still().mapColor(MapColor.WATER_BLUE).sounds(BlockSoundGroup.SLIME))), DRIZZLE = add("hotel_drizzle", new Upper.Thin(still().mapColor(MapColor.CLEAR).noCollision()));
+    public static final Block DROP = add("hotel_drop", new Upper.Drop(still().mapColor(MapColor.WATER_BLUE).luminance(s -> 7).sounds(BlockSoundGroup.SLIME))), DRIZZLE = add("hotel_drizzle", new Upper.Thin(still().mapColor(MapColor.CLEAR).noCollision()));
     public static final Block CANVAS = add("hotel_canvas", new Upper.Canvas(still().mapColor(MapColor.PURPLE).noCollision().sounds(BlockSoundGroup.WOOL)));
     public static final Block FLAT = add("hotel_flat", new Upper.Flat(still().mapColor(MapColor.PURPLE).sounds(BlockSoundGroup.SCAFFOLDING)));
     public static final Block BUD = add("hotel_bud", new Upper.Bud(still().mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.CHERRY_WOOD)));

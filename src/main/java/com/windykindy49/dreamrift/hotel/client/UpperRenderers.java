@@ -114,6 +114,24 @@ public final class UpperRenderers {
             this.shadowRadius = e.isAsleep() && e.place() != OversleeperEntity.GROUND ? 0.0F : 0.45F;
             super.render(e, yaw, delta, m, consumers, light);
         }
+
+        /** Who sleeps in a bed lies along it, his head on the pillow: on his back, or, if the bed hangs in the water over him, with his back to it and his face to the floor. */
+        @Override
+        protected void setupTransforms(OversleeperEntity e, MatrixStack m, float age, float bodyYaw, float delta) {
+            super.setupTransforms(e, m, age, bodyYaw, delta);
+            boolean over = e.place() == OversleeperEntity.AFLOAT;
+            if (!over && e.place() != OversleeperEntity.BED) {
+                return;
+            }
+            if (!over) {
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+            }
+            m.translate(0.0F, over ? -0.04F : 0.10F, 0.0F);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(over ? -90.0F : 90.0F));
+            // (he is a little longer than his bed)
+            m.scale(0.86F, 0.86F, 0.86F);
+            m.translate(0.0F, -1.16F, 0.0F);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ the Neighbour

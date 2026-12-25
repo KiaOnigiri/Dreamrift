@@ -247,9 +247,18 @@ public class OversleeperEntity extends HotelStaff {
             this.getWorld().syncWorldEvent(net.minecraft.world.WorldEvents.BLOCK_BROKEN, seat, net.minecraft.block.Block.getRawIdFromState(chair));
             this.getWorld().setBlockState(seat, net.minecraft.block.Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
         }
-        if (was == CHAIR || was == BED) {
-            Vec3d to = this.getPos().add(f.multiply(was == CHAIR ? 1.0 : 1.2));
+        if (was == CHAIR) {
+            Vec3d to = this.getPos().add(f);
             this.refreshPositionAndAngles(to.x, Math.floor(this.getY() + 0.1), to.z, this.getYaw(), 0.0F);
+        } else if (was == BED) {
+            // out at the side where there is room for him
+            Direction side = Direction.fromRotation(this.getYaw()).rotateYClockwise();
+            Vec3d to = this.getPos().add(side.getOffsetX() * 1.1, 0.0, side.getOffsetZ() * 1.1);
+            if (!this.getWorld().isSpaceEmpty(this, this.getBoundingBox().offset(side.getOffsetX() * 1.1, Math.floor(this.getY() + 0.1) - this.getY(), side.getOffsetZ() * 1.1))) {
+                side = side.getOpposite();
+                to = this.getPos().add(side.getOffsetX() * 1.1, 0.0, side.getOffsetZ() * 1.1);
+            }
+            this.refreshPositionAndAngles(to.x, Math.floor(this.getY() + 0.1), to.z, side.asRotation(), 0.0F);
         } else if (was == AFLOAT) {
             this.refreshPositionAndAngles(this.getX(), this.getY() - 1.9, this.getZ(), this.getYaw(), 0.0F);
             ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 1.8, this.getZ(), 40, 0.5, 0.2, 0.5, 0.1);

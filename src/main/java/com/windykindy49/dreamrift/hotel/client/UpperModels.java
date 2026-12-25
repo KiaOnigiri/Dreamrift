@@ -439,7 +439,7 @@ public final class UpperModels {
         /** The posture for a state; also for one who is no creature of the game but lies in a bed as high as a house. */
         void pose(int state, int place, float t, float limbAngle, float limbDistance, float age, float own) {
             this.stand(state, place, t, limbAngle, limbDistance, age, own);
-            if (state > OversleeperEntity.STIRS || place == OversleeperEntity.CHAIR || place == OversleeperEntity.GROUND) {
+            if (place == OversleeperEntity.CHAIR || place == OversleeperEntity.GROUND) {
                 // whatever the head does, a beard as long as that points to the floor
                 float hung = MathHelper.wrapDegrees((this.root.pitch + this.body.pitch + this.neck.pitch + this.head.pitch + this.jaw.pitch) / DEG) * DEG;
                 this.beard.pitch = MathHelper.clamp(-hung - 0.10F + this.beard.pitch * 0.4F, -1.3F, 0.5F);
@@ -449,7 +449,7 @@ public final class UpperModels {
         private void stand(int state, int place, float t, float limbAngle, float limbDistance, float age, float own) {
             this.root.traverse().forEach(ModelPart::resetTransform);
             float breath = MathHelper.sin(age * 0.055F + own), walk = MathHelper.clamp(limbDistance * 1.5F, 0.0F, 1.0F);
-            boolean down = state <= OversleeperEntity.STIRS;
+            boolean abed = place == OversleeperEntity.BED || place == OversleeperEntity.AFLOAT, down = state <= OversleeperEntity.STIRS || abed;
             this.chair.visible = !(down && place != OversleeperEntity.GROUND);
             // the breath of one who sleeps: in slowly, out through the mouth, and the cap goes up and down with it
             float in = 0.5F + 0.5F * breath;
@@ -481,6 +481,15 @@ public final class UpperModels {
                     this.head.roll += k * 0.12F;
                     this.jaw.pitch += Math.max(0.0F, MathHelper.sin(t * 0.8F)) * 0.14F;
                     this.arm[0].pitch += k * 0.10F;
+                } else if (state > OversleeperEntity.STIRS) {
+                    // he has woken under his blanket, and works his way out of it
+                    float k = soft(t / 6.0F);
+                    this.jaw.pitch += k * 0.40F;
+                    this.head.roll += MathHelper.sin(t * 0.8F) * 0.22F * k;
+                    for (int s = 0; s < 2; s++) {
+                        this.arm[s].pitch += (0.5F + MathHelper.sin(t * 0.9F + s * PI) * 0.6F) * k * (s == 0 ? -1.0F : 1.0F);
+                        this.leg[s].pitch += MathHelper.sin(t * 0.9F + s * PI) * 0.35F * k;
+                    }
                 }
                 return;
             }

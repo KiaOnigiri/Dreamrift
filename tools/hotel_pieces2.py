@@ -130,9 +130,9 @@ def ivy(name, n):
     return p
 
 # ================================================================================================ rain that has been stopped
-def m_water(base, alpha=168):
+def m_water(base, alpha=168, deep=('0e2440', '1c4066', '34648e', '5a8cb4', '8cb6d4', 'c4e0f0', 'f6fcff')):
     """Water one can see into: dark at its foot, bright where the light goes in, a white spark near its upper left."""
-    r = tones('0e2440', '1c4066', '34648e', '5a8cb4', '8cb6d4', 'c4e0f0', 'f6fcff', n=11)
+    r = tones(*deep, n=11)
     def f(img, x, y, w, h, side, seed):
         for j in range(h):
             for i in range(w):
@@ -151,13 +151,13 @@ def m_water(base, alpha=168):
                     t, a = base + 2.6, alpha + 34
                 c = tone(r, max(0.0, min(10.0, round(t * 2) / 2)))
                 put(img, x + i, y + j, (c[0], c[1], c[2], min(255, a)))
-    return Mat(f, ('water', base, alpha))
+    return Mat(f, ('water', base, alpha, deep))
 
 @piece('drop')
 def drop(name):
-    """One drop, as wide as a chair: round as far as boxes can be, flat enough on top to stand on."""
+    """One drop, as wide as a chair: round as far as boxes can be, flat enough on top to stand on. There is a little light in it, that of the hour when it stopped."""
     p = Piece(name, 64, 351)
-    w = m_water(5.0)
+    w = m_water(5.4, 176, ('0a2c66', '1a549e', '3484d2', '5cb0ee', '94d6fa', 'ccf0ff', 'ffffff'))
     p.box((2, 4, 2), (14, 12, 14), w); p.box((4, 1.5, 4), (12, 4, 12), w, skip=('up',)); p.box((3.5, 12, 3.5), (12.5, 14, 12.5), w, skip=('down',))
     p.box((1, 6, 4), (2, 10.5, 12), w, skip=('east',)); p.box((14, 6, 4), (15, 10.5, 12), w, skip=('west',)); p.box((4, 6, 1), (12, 10.5, 2), w, skip=('south',)); p.box((4, 6, 14), (12, 10.5, 15), w, skip=('north',))
     return p

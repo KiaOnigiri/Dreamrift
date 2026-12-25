@@ -355,7 +355,8 @@ public final class Linen {
                     this.beds.add(p.pos());
                     continue;
                 }
-                OversleeperEntity e = this.room.spawn(HotelEntities.OVERSLEEPER, Vec3d.ofBottomCenter(p.pos()).add(0.0, 0.56, 0.0), 0.0F);
+                // (the place is the pillow; he lies along the whole of the bed)
+                OversleeperEntity e = this.room.spawn(HotelEntities.OVERSLEEPER, Vec3d.ofBottomCenter(p.pos()).add(-p.facing().getOffsetX() * 0.5, 0.56, -p.facing().getOffsetZ() * 0.5), 0.0F);
                 e.asleep(OversleeperEntity.BED, p.facing(), true, true);
             }
         }

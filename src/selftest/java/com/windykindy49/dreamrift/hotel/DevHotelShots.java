@@ -171,6 +171,11 @@ public final class DevHotelShots {
         }
         View v = VIEWS.get(at);
         Dreamrift.LOG.info("GALLERY view " + at + " " + v.name);
+        Lodger guest = Stay.lodger(viewer);
+        if (guest != null && guest.stay.left() < 6000L) {
+            // (over a showroom it does not dawn)
+            guest.stay.lose(-6000);
+        }
         try {
             v.set.run();
         } catch (RuntimeException e) {
