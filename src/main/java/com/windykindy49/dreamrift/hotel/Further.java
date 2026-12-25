@@ -125,7 +125,7 @@ public final class Further {
     }
 
     /** The decor a room is dressed in here: one of those it is dressed in where it comes from. */
-    private static Decor decor(RoomPlan plan, Random random, Decor before) {
+    static Decor decor(RoomPlan plan, Random random, Decor before) {
         int from = Math.max(1, plan.from), to = Math.max(from, Math.min(plan.to, HOUSE));
         return RoomPlans.decorFor(from + random.nextInt(to - from + 1), random, before);
     }
@@ -167,7 +167,7 @@ public final class Further {
             used.add(plan);
             climb += plan.climb();
             FloorPlan.Choice c = new FloorPlan.Choice(number, plan);
-            c.decor = plan.decor.isEmpty() ? decor(plan, random, before) : RoomPlans.decor(plan.decor);
+            c.decor = plan.decor.isEmpty() ? decor(plan, random, before) : RoomPlans.decorOf(plan);
             if (plan.decor.isEmpty()) {
                 before = c.decor;
             }
@@ -203,27 +203,39 @@ public final class Further {
 
     /** Whether anything stands in this room, as it is dressed, that can be looked into. */
     static boolean hides(FloorPlan.Choice c) {
+        return c.decor != null && hides(c.plan, c.decor);
+    }
+
+    static boolean hides(RoomPlan plan, Decor decor) {
         Set<Short> seen = new HashSet<>();
-        for (short cell : c.plan.cells) {
+        for (short cell : plan.cells) {
             if (cell != 0 && seen.add(cell)) {
-                BlockState st = c.decor == null ? null : c.decor.state(c.plan.palette[cell]);
+                BlockState st = decor.state(plan.palette[cell]);
                 if (st != null && Stash.holds(st)) {
                     return true;
                 }
             }
         }
-        return false;
+        return plan.kept.values().stream().anyMatch(Stash::full);
     }
 
-    /** One of the rooms that can play this part, whichever floor it is from: first the floor is drawn, then the room, so that no floor crowds out another. */
+    /**
+     * One of the rooms that can play this part, whichever floor it is from: first the floor is drawn, then the room, so that no floor crowds out another. A room that is
+     * written for no number but those beyond the hundredth is drawn with those of any floor.
+     */
     private static RoomPlan pick(String part, Set<RoomPlan> used, Set<String> lately, int climb, Random random) {
         for (int round = 0; round < 2; round++) {
             TreeMap<Integer, List<RoomPlan>> floors = new TreeMap<>();
+            List<RoomPlan> only = new ArrayList<>();
             for (RoomPlan plan : RoomPlans.all()) {
-                if (suits(plan) && FloorPlan.plays(plan, part) && !used.contains(plan) && Math.abs(climb + plan.climb()) <= 26 && (round == 1 || !lately.contains(plan.id.getPath()))) {
-                    floors.computeIfAbsent(plan.from, k -> new ArrayList<>()).add(plan);
+                if (suits(plan) && FloorPlan.plays(plan, part) && !used.contains(plan) && Math.abs(climb + plan.climb()) <= 26 && (round == 1 || !lately.contains(plan.name()))) {
+                    (beyond(plan.from) ? only : floors.computeIfAbsent((plan.from - 1) / 10, k -> new ArrayList<>())).add(plan);
                 }
             }
+            if (floors.isEmpty() && !only.isEmpty()) {
+                floors.put(0, new ArrayList<>());
+            }
+            floors.values().forEach(f -> f.addAll(only));
             if (floors.isEmpty()) {
                 continue;
             }

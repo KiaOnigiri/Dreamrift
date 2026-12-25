@@ -1,0 +1,11 @@
+{
+  "structure": "mypack:cabin",
+  "numbers": [1, 60],
+  "weight": 10,
+  "behind": "dreamrift:hotel.behind.snore",
+  "dress": {
+    "minecraft:white_wool": "dreamrift:hotel_wallpaper_{paper}",
+    "minecraft:red_carpet": "dreamrift:hotel_runner_{runner}"
+  },
+  "args": {"part": "plain", "staff": ["bellhop"]}
+}

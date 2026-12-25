@@ -210,8 +210,13 @@ public final class Room {
                 if (joins(st)) {
                     this.room.joints.add(p.toImmutable());
                 }
-                if (Stash.holds(st)) {
-                    this.room.stashes.put(p.toImmutable(), new Stash(this.room, p.toImmutable()));
+                net.minecraft.nbt.NbtCompound kept = plan.kept.get(i);
+                if (Stash.holds(st) || kept != null && Stash.kept(world, p, kept)) {
+                    this.room.stashes.put(p.toImmutable(), new Stash(this.room, p.toImmutable(), kept));
+                } else if (kept != null && world.getBlockEntity(p) != null) {
+                    // the words on a sign, the pattern of a banner, whose head it is
+                    world.getBlockEntity(p).readNbt(kept.copy());
+                    world.getBlockEntity(p).markDirty();
                 }
                 did++;
             }
@@ -307,6 +312,9 @@ public final class Room {
             // (a door may bear the number of the room itself)
             this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg.equals("=") ? Integer.toString(this.number) : Further.sign(this.number, p.arg));
         }
+        for (RoomShape.Folk f : this.plan.folk) {
+            this.lodge(f);
+        }
         Stash.fill(this);
         this.kind.built();
         if (this.wantsKey && this.exit != null) {
@@ -318,6 +326,25 @@ public final class Room {
             d.show();
         }
         this.ready = true;
+    }
+
+    /** Whatever was in a structure that is no block is in the room: a picture on its nail, a thing in a frame, whoever stands there. */
+    private void lodge(RoomShape.Folk f) {
+        net.minecraft.nbt.NbtCompound n = f.nbt().copy();
+        n.remove("UUID");
+        Vec3d at = new Vec3d(this.at.getX() + (this.flip ? this.plan.sx - f.at().x : f.at().x), this.at.getY() + f.at().y, this.at.getZ() + f.at().z);
+        net.minecraft.nbt.NbtList pos = new net.minecraft.nbt.NbtList();
+        for (double d : new double[]{at.x, at.y, at.z}) {
+            pos.add(net.minecraft.nbt.NbtDouble.of(d));
+        }
+        n.put("Pos", pos);
+        net.minecraft.entity.EntityType.getEntityFromNbt(n, this.world()).ifPresent(e -> {
+            e.refreshPositionAndAngles(at.x, at.y, at.z, this.flip ? e.applyMirror(BlockMirror.FRONT_BACK) : e.getYaw(), e.getPitch());
+            if (e instanceof net.minecraft.entity.mob.MobEntity mob) {
+                mob.setPersistent();
+            }
+            this.world().spawnEntityAndPassengers(e);
+        });
     }
 
     /** Hangs a door in this room's own wood. */
@@ -444,6 +471,6 @@ public final class Room {
 
     @Override
     public String toString() {
-        return this.plan.id.getPath() + "#" + this.number + (this.lane == null ? "" : "@" + this.lane.index + "." + this.order);
+        return this.plan.name() + "#" + this.number + (this.lane == null ? "" : "@" + this.lane.index + "." + this.order);
     }
 }

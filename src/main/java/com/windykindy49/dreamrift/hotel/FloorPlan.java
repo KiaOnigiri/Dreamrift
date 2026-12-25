@@ -82,6 +82,33 @@ public final class FloorPlan {
         FLOORS.put(f.from, f);
     }
 
+    /** What the floors ask for, by the numbers they ask for it behind: parts, and rooms by name ("=name"). A room that is asked for by name and is not there is told of. */
+    static Map<Integer, Set<String>> asked(java.util.function.Consumer<String> tell) {
+        Map<Integer, Set<String>> all = new TreeMap<>();
+        for (Floor f : FLOORS.values()) {
+            for (int i = 0; i < f.places.size(); i++) {
+                Set<String> here = all.computeIfAbsent(f.from + i, k -> new HashSet<>());
+                for (String p : f.places.get(i)) {
+                    for (String one : p.split("\\|")) {
+                        here.add(one);
+                        if (one.startsWith("=") && RoomPlans.plan(one.substring(1)) == null) {
+                            tell.accept("the floor from " + f.from + " to " + f.to + " asks for the room \"" + one.substring(1) + "\", and there is none of that name");
+                        }
+                    }
+                }
+            }
+            // (places change with one another, so what is asked for behind one of these numbers may come behind any of them)
+            Set<String> any = new HashSet<>();
+            for (int i = 0; i < f.places.size(); i++) {
+                any.addAll(all.get(f.from + i));
+            }
+            for (int i = 0; i < f.places.size(); i++) {
+                all.get(f.from + i).addAll(any);
+            }
+        }
+        return all;
+    }
+
     static Floor floor(int number) {
         Floor own = Further.floor(FLOORS.values(), number);
         if (own != null) {
@@ -188,7 +215,7 @@ public final class FloorPlan {
             used.add(plan);
             climb += plan.climb();
             Choice c = new Choice(number, plan);
-            c.decor = plan.decor.isEmpty() ? RoomPlans.decorFor(number, random, before) : RoomPlans.decor(plan.decor);
+            c.decor = plan.decor.isEmpty() ? RoomPlans.decorFor(number, random, before) : RoomPlans.decorOf(plan);
             if (plan.decor.isEmpty()) {
                 before = c.decor;
             }
@@ -233,7 +260,7 @@ public final class FloorPlan {
         int all = 0;
         for (int round = 0; round < 2 && fit.isEmpty(); round++) {
             for (RoomPlan plan : RoomPlans.all()) {
-                if (!plan.suits(number) || !plays(plan, part) || used.contains(plan) || Math.abs(climb + plan.climb()) > 26 || round == 0 && lately.contains(plan.id.getPath())) {
+                if (!plan.suits(number) || !plays(plan, part) || used.contains(plan) || Math.abs(climb + plan.climb()) > 26 || round == 0 && lately.contains(plan.name())) {
                     continue;
                 }
                 fit.add(plan);

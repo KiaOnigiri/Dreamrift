@@ -121,6 +121,28 @@ public final class Lane {
         return next;
     }
 
+    /** Has the door of this room lead into that one, whatever stood behind it until now: for whoever writes rooms and wants to see theirs. False if nobody can be led there from here. */
+    boolean instead(Room r, RoomPlan plan, long seed) {
+        if (this.over || r.lane != this || r.closed || r.order > 0 && r.number % 10 == 0 || r.plan.out == null || plan.in == null || r.exit != null && r.exit.open) {
+            return false;
+        }
+        for (Lodger l : this.stay.lodgers.values()) {
+            if (l.room != null && l.room.lane == this && l.room.order > r.order || l.crossing != null) {
+                return false;
+            }
+        }
+        while (this.rooms.size() > r.order + 1) {
+            this.rooms.remove(this.rooms.size() - 1).raze(true);
+        }
+        FloorPlan.Choice c = new FloorPlan.Choice(r.order == 0 ? this.from : FloorPlan.after(r.number), plan);
+        c.decor = plan.decor.isEmpty() ? Further.decor(plan, new java.util.Random(seed), null) : RoomPlans.decorOf(plan);
+        c.seed = seed;
+        c.key = FloorPlan.plays(plan, "key") && !FloorPlan.plays(plan, "plain");
+        this.floor.choices.put(c.number, c);
+        this.after(r);
+        return true;
+    }
+
     /** Takes up what lies behind the last of those who are in it, unless somebody may still come by its beginning. */
     void trim() {
         int last = this.rooms.size();

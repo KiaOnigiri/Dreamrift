@@ -31,6 +31,12 @@ for k, en, ru in [('ever', 'All time', 'За всё время'), ('night', 'One
 t(f'command.{M}.guestbook.erased', "%s's comment has been erased from the guest book", 'Отзыв игрока %s удалён из гостевой книги')
 t(f'command.{M}.guestbook.nothing', '%s has no comment in the guest book', 'В гостевой книге нет отзыва игрока %s')
 
+# ---------------------------------------------------------------- for whoever writes rooms
+for k, en, ru in [('rooms', 'Hotel rooms: %s, problems: %s', 'Комнат отеля: %s, замечаний: %s'), ('room.none', 'There is no hotel room %s', 'Нет комнаты отеля %s'),
+                  ('room.outside', 'This command only works in the hotel', 'Команда работает только в отеле'), ('room.not_here', 'The next door cannot be changed from here', 'Отсюда следующую дверь изменить нельзя'),
+                  ('room.set', 'The next door leads to %s', 'Следующая дверь ведёт в %s')]:
+    t(f'command.{M}.hotel.{k}', en, ru)
+
 # ---------------------------------------------------------------- the booklet "House Rules": what can be untrue in a room besides its own
 for k, en, ru in [
         ('wing_waltz', 'If a waltz is heard in the room, move only while it plays.', 'Если в номере слышен вальс, двигайтесь, только пока он играет.'),

@@ -144,7 +144,7 @@ public final class Stay {
             }
             int i = number / 10;
             BlockPos at = new BlockPos(this.x(i % LANES) - plan.sx / 2, FLOOR - 1 - JsonY.of(plan), -192 - i / LANES * 192);
-            Decor decor = plan.decor.isEmpty() ? RoomPlans.decorFor(Math.max(1, number), new java.util.Random(this.seed + number), null) : RoomPlans.decor(plan.decor);
+            Decor decor = plan.decor.isEmpty() ? RoomPlans.decorFor(Math.max(1, number), new java.util.Random(this.seed + number), null) : RoomPlans.decorOf(plan);
             r = new Room(this, null, -1, number, plan, decor, false, at, this.seed + number * 31L);
             this.anchors.put(number, r);
             r.build(false);
@@ -543,7 +543,7 @@ public final class Stay {
             if (r.number > l.number) {
                 l.number = r.number;
                 HotelGuest g = l.guest();
-                this.remember(g, r.plan.id.getPath());
+                this.remember(g, r.plan.name());
                 HotelState.Line line = HotelState.of(this.world.getServer()).line(l.id);
                 line.name = p.getGameProfile().getName();
                 com.windykindy49.dreamrift.hotel.wing.GuestBook.walked(g, line, r.number);

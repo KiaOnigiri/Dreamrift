@@ -5,17 +5,26 @@ import com.windykindy49.dreamrift.hotel.block.Furniture;
 import com.windykindy49.dreamrift.hotel.block.Upper;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.block.AbstractChestBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.inventory.Inventories;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -28,10 +37,23 @@ public final class Stash {
     public final BlockPos pos;
     public final List<ItemStack> items = new ArrayList<>();
     public boolean opened;
+    /** What the structure this room is says of it: a loot table, or things that lie in it; null for what the hotel fills itself. */
+    private final NbtCompound kept;
 
-    Stash(Room room, BlockPos pos) {
+    Stash(Room room, BlockPos pos, NbtCompound kept) {
         this.room = room;
         this.pos = pos;
+        this.kept = kept != null && full(kept) ? kept : null;
+    }
+
+    /** Whether somebody has put something into this, or said what is to be put into it. */
+    static boolean full(NbtCompound kept) {
+        return kept.contains("LootTable") || kept.contains("Items") && !kept.getString("id").endsWith("campfire");
+    }
+
+    /** Whether a block of a structure is one that things were put into, and is looked through as the drawers of the hotel are. */
+    static boolean kept(ServerWorld world, BlockPos pos, NbtCompound kept) {
+        return world.getBlockEntity(pos) instanceof Inventory && full(kept);
     }
 
     static boolean holds(BlockState st) {
@@ -60,6 +82,10 @@ public final class Stash {
     /** Puts something, or nothing, into everything in the room that can hold anything. */
     static void fill(Room room) {
         for (Stash s : room.stashes.values()) {
+            if (s.kept != null) {
+                s.own();
+                continue;
+            }
             String table = s.table();
             int full = table.equals("drawer") ? FULL : Math.min(100, FULL * 3 / 2);
             if (room.random.nextInt(100) < full) {
@@ -72,9 +98,29 @@ public final class Stash {
         }
     }
 
+    /** What whoever has built the room has put here. */
+    private void own() {
+        Identifier table = Identifier.tryParse(this.kept.getString("LootTable"));
+        if (table != null && !table.getPath().isEmpty()) {
+            this.items.addAll(roll(this.room, table));
+            return;
+        }
+        DefaultedList<ItemStack> lies = DefaultedList.ofSize(256, ItemStack.EMPTY);
+        Inventories.readNbt(this.kept, lies);
+        for (ItemStack s : lies) {
+            if (!s.isEmpty()) {
+                this.items.add(Found.mark(s, this.room.stay));
+            }
+        }
+    }
+
     /** One draw from a loot table of the hotel, marked as found here. */
     public static List<ItemStack> roll(Room room, String table) {
-        LootTable t = room.world().getServer().getLootManager().getLootTable(Dreamrift.id("hotel/" + table));
+        return roll(room, Dreamrift.id("hotel/" + table));
+    }
+
+    private static List<ItemStack> roll(Room room, Identifier table) {
+        LootTable t = room.world().getServer().getLootManager().getLootTable(table);
         LootContextParameterSet ctx = new LootContextParameterSet.Builder(room.world()).add(LootContextParameters.ORIGIN, Vec3d.ofCenter(room.at)).build(LootContextTypes.CHEST);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack stack : t.generateLoot(ctx, room.random.nextLong())) {
@@ -118,6 +164,8 @@ public final class Stash {
         } else if (thing(st) instanceof Furniture.Wardrobe) {
             this.swing(st, true);
             this.room.sound(this.pos.toCenterPos(), HotelSounds.WARDROBE, SoundCategory.BLOCKS, 0.7F, 1.0F);
+        } else {
+            this.lid(st, true);
         }
         Direction f = st.contains(Furniture.FACING) ? st.get(Furniture.FACING) : Direction.SOUTH;
         // (what is looked into on a ceiling is emptied over one's head)
@@ -144,7 +192,19 @@ public final class Stash {
             this.swing(st, false);
         } else if (st.contains(Furniture.OPEN)) {
             this.room.world().setBlockState(this.pos, st.with(Furniture.OPEN, false), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        } else {
+            this.lid(st, false);
         }
+    }
+
+    /** The lid of a chest, or of whatever else of the game's own somebody has put things into. */
+    private void lid(BlockState st, boolean open) {
+        if (st.getBlock() instanceof AbstractChestBlock<?>) {
+            this.room.world().addSyncedBlockEvent(this.pos, st.getBlock(), 1, open ? 1 : 0);
+        } else if (st.contains(Properties.OPEN)) {
+            this.room.world().setBlockState(this.pos, st.with(Properties.OPEN, open), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.room.sound(this.pos.toCenterPos(), open ? SoundEvents.BLOCK_CHEST_OPEN : SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, 1.0F);
     }
 
     /** The doors of a wardrobe that stands on its head. */

@@ -124,6 +124,7 @@ public final class Hotel {
         HotelScreens.init();
         RoomKinds.init();
         RoomPlans.init();
+        RoomCommand.init();
         HotelNet.initServer();
         com.windykindy49.dreamrift.hotel.waking.Waking.init();
         com.windykindy49.dreamrift.hotel.own.Own.init();
