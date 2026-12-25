@@ -54,7 +54,9 @@ final class MawMesh {
         // where it ends; and what is seen past its lips in the corners of the jaw is the same night
         VertexConsumer night = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(NIGHT));
         plate(night, m, n, HALF_W * 0.42F, HALF_H * 0.42F, MIDDLE, 2.44F, 0.0F, 0.0F, 1.0F, 1.0F);
-        plate(night, m, n, 3.6F, 2.9F, 2.7F, 2.47F, 0.0F, 0.0F, 0.45F, 0.36F);
+        // (in two pieces, the upper one narrower: the head that is built behind it is round)
+        plate(night, m, n, 3.6F, 1.9F, 1.7F, 2.47F, 0.0F, 0.12F, 0.45F, 0.36F);
+        plate(night, m, n, 2.4F, 0.9F, 4.5F, 2.47F, 0.075F, 0.0F, 0.375F, 0.12F);
         teeth(matrices, consumers, blocks, t, light, 0, 15, 0.86F, 1.0F);
         teeth(matrices, consumers, blocks, t, light, 2, 11, 0.55F, 0.72F);
         teeth(matrices, consumers, blocks, t, light, 3, 9, 0.36F, 0.40F);

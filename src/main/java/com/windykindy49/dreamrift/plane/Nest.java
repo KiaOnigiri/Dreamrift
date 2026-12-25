@@ -336,7 +336,12 @@ public final class Nest {
             }
         });
         puts.add(new Hidden.Put(mx, top, mz, ModBlocks.OFFERING_BOWL.getDefaultState()));
-        return puts;
+        // (one block to a place, the last that was said of it: the chin of the head goes into the floor)
+        Map<BlockPos, Hidden.Put> last = new java.util.LinkedHashMap<>();
+        for (Hidden.Put p : puts) {
+            last.put(new BlockPos(p.x(), p.y(), p.z()), p);
+        }
+        return new ArrayList<>(last.values());
     }
 
     /**
