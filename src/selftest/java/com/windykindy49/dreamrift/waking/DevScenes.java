@@ -248,6 +248,18 @@ final class DevScenes {
 
     // ------------------------------------------------------------------------------------------------ the day off
 
+    /** A free place so far from somebody, from which one sees them; null if there is none. */
+    private static Vec3d seen(Entity whom, double far) {
+        for (int i = 0; i < 16; i++) {
+            Vec3d at = whom.getPos().add(new Vec3d(far, 0.0, 0.0).rotateY((float)(Math.PI / 8.0 * i)));
+            if (ww().isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(at)) && !ww().getBlockState(BlockPos.ofFloored(at).down()).isAir()
+                && Yesterday.clear(ww(), at.add(0.0, 1.62, 0.0), whom.getBoundingBox().getCenter(), p)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
     static void dayOff(MinecraftServer server) {
         Map<UUID, Vec3d> first = new HashMap<>();
         after(5, () -> {
@@ -298,16 +310,8 @@ final class DevScenes {
             Entity e = ww().getEntity(o.odd.here);
             p.setNoGravity(false);
             // three steps off, where nothing is between
-            Vec3d by = new Vec3d(3.0, 0.0, 0.0), eyes = e.getBoundingBox().getCenter();
-            for (int i = 0; i < 16; i++) {
-                Vec3d to = new Vec3d(3.0, 0.0, 0.0).rotateY((float)(Math.PI / 8.0 * i));
-                Vec3d stand = e.getPos().add(to);
-                if (ww().isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(stand)) && !ww().getBlockState(BlockPos.ofFloored(stand).down()).isAir() && Yesterday.clear(ww(), stand.add(0.0, 1.62, 0.0), eyes, p)) {
-                    by = to;
-                    break;
-                }
-            }
-            to(e.getPos().add(by));
+            Vec3d by = seen(e, 3.0);
+            to(by == null ? e.getPos().add(3.0, 0.0, 0.0) : by);
             o.slipNow();
         });
         for (int i = 0; i < 60; i++) {
@@ -331,6 +335,14 @@ final class DevScenes {
                     if (e != null && p.squaredDistanceTo(e) > 4.0 * 4.0) {
                         Vec3d by = p.getPos().subtract(e.getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(o.he() != null ? 3.4 : 3.9);
                         p.setPosition(e.getX() + by.x, e.getY(), e.getZ() + by.z);
+                    }
+                    if (o.he() != null && !Yesterday.clear(ww(), p.getEyePos(), e.getBoundingBox().getCenter(), p)) {
+                        // there is a corner of the house between them: whoever comes after him on foot comes round it too
+                        Vec3d at = seen(e, 3.0);
+                        at = at == null ? seen(e, 2.0) : at;
+                        if (at != null) {
+                            p.setPosition(at);
+                        }
                     }
                     if (e != null) {
                         if (o.he() == null) {

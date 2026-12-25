@@ -265,11 +265,9 @@ public final class OtherEyes extends Scene {
             yaw = Way.turn(yaw, Way.yaw(to, ahead), 13.0F);
         }
         this.he.at(now, yaw, Way.turn(this.he.getPitch(), 8.0F, 3.0F));
-        BlockPos cell = BlockPos.ofFloored(to.x, to.y + 0.3, to.z);
-        if (this.home.stands(cell) || Way.leaf(this.home.at(cell))) {
-            // (a doorway too: whoever thinks his way anew in it would else start back each time, and never be through)
-            this.here = cell;
-        }
+        // (on a rug and in a doorway too: whoever thinks his way anew there would else start back each time, and never be across)
+        BlockPos in = Way.spot(this.home, to);
+        this.here = in == null ? this.here : in;
         this.stride += now.subtract(was).horizontalLength();
         if (this.stride > 1.7) {
             this.stride = 0.0;

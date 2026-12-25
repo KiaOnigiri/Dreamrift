@@ -33,6 +33,17 @@ final class Way {
         return new Vec3d(p.getX() + 0.5, feet(h, p), p.getZ() + 0.5);
     }
 
+    /** In which spot one is whose feet are here: on a rug it is the one over the rug. Null if in none, as in the middle of a leap. */
+    static BlockPos spot(Home h, Vec3d at) {
+        BlockPos in = BlockPos.ofFloored(at.x, at.y + 0.3, at.z);
+        for (BlockPos p : new BlockPos[]{in, in.up(), in.down()}) {
+            if ((h.stands(p) || leaf(h.at(p))) && Math.abs(feet(h, p) - at.y) < 0.6) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     /** Whether this is the lower half of a door, or a gate: something one goes through once it is open. */
     static boolean leaf(BlockState st) {
         return st.getBlock() instanceof DoorBlock && st.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER || st.getBlock() instanceof FenceGateBlock;
