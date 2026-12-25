@@ -553,7 +553,7 @@ public final class DevWakingShots {
     }
 
     /** The cat of the house is one's own from now on; or nobody's. */
-    private static void owned(boolean own, net.minecraft.entity.EntityType<?> what) {
+    static void owned(boolean own, net.minecraft.entity.EntityType<?> what) {
         server("whose the cat is", 2, p -> {
             for (Entity e : home.folk) {
                 if (e instanceof net.minecraft.entity.passive.CatEntity cat) {
@@ -583,7 +583,7 @@ public final class DevWakingShots {
         return new Vec3d(home.o.getX() + shift() + x, home.o.getY() + y, home.o.getZ() + z);
     }
 
-    private static OtherEyes eyes(ServerPlayerEntity p) {
+    static OtherEyes eyes(ServerPlayerEntity p) {
         return (OtherEyes)m(p).scene;
     }
 
@@ -641,7 +641,7 @@ public final class DevWakingShots {
         owned(false, null);
     }
 
-    private static Table table(ServerPlayerEntity p) {
+    static Table table(ServerPlayerEntity p) {
         return (Table)m(p).scene;
     }
 

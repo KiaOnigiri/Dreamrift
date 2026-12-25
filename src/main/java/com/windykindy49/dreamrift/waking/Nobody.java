@@ -616,7 +616,7 @@ public final class Nobody extends Scene implements HomeShot.Ground {
         }
     }
 
-    private void begins(Morning m, ServerPlayerEntity p, Noise what) {
+    void begins(Morning m, ServerPlayerEntity p, Noise what) {
         this.noise = what;
         this.since = m.ticks;
         this.heard++;

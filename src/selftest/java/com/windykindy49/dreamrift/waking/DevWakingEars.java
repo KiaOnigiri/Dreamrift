@@ -74,13 +74,22 @@ final class DevWakingEars {
             }
         }, null, 0, 2, null);
         // an ordinary morning, to compare with
-        still();
-        walk("awake planks", 4.5, 8.4, 4.5, 2.4, 26);
-        walk("awake grass", -2.2, 11.5, 8.0, 11.5, 44);
-        door("awake door");
+        if (ids.stream().anyMatch(id -> id.startsWith("steps_") || id.equals("door_late"))) {
+            still();
+            walk("awake planks", 4.5, 8.4, 4.5, 2.4, 26);
+            walk("awake grass", -2.2, 11.5, 8.0, 11.5, 44);
+            door("awake door");
+        }
         for (String id : ids) {
-            if (id.equals("halls")) {
-                halls();
+            switch (id) {
+                case "halls" -> halls();
+                case "nobody" -> nobody();
+                case "eyes" -> eyes();
+                case "table" -> table();
+                default -> {
+                }
+            }
+            if (List.of("halls", "nobody", "eyes", "table").contains(id)) {
                 continue;
             }
             DevWakingShots.under(true);
@@ -206,6 +215,142 @@ final class DevWakingEars {
         mark("end");
         walk("rooms walk", 4.5, 8.4, 4.5, 2.4, 26);
         up();
+    }
+
+    private static void turns(float yaw, float pitch) {
+        DevWakingShots.step("turns", c -> {
+            c.player.setYaw(c.player.getYaw() + yaw);
+            c.player.setPitch(pitch);
+        }, null, 0, 1, null);
+    }
+
+    /** Bare canvas: what is in the air of it, the thread where one looks and where one no longer does, a step on it, and whoever comes up behind one's back. */
+    private static void nobody() {
+        DevWakingShots.stage(4);
+        mark("white air");
+        pause(260);
+        mark("end");
+        mark("looks about");
+        for (int k = 0; k < 96; k++) {
+            turns(3.75F, (float)Math.sin(k * 0.2) * 24.0F);
+            pause(1);
+        }
+        mark("end");
+        walk("on canvas", 4.5, 5.4, 4.5, 14.0, 44);
+        for (Nobody.Noise what : new Nobody.Noise[]{Nobody.Noise.STEPS, Nobody.Noise.DOOR, Nobody.Noise.LID, Nobody.Noise.LAST}) {
+            mark("behind " + what);
+            DevWakingShots.server("somebody", 1, p -> ((Nobody)Morning.in(p).scene).begins(Morning.in(p), p, what));
+            pause(92);
+            mark("end");
+            pause(24);
+        }
+        mark("turns round");
+        DevWakingShots.server("somebody", 1, p -> ((Nobody)Morning.in(p).scene).begins(Morning.in(p), p, Nobody.Noise.STEPS));
+        pause(34);
+        turns(170.0F, 0.0F);
+        pause(70);
+        mark("end");
+        up();
+    }
+
+    /** He at his work, with the key at his belt; and what is heard when it is taken from him, when he finds it gone, when he has it back, and when it turns in the lock. */
+    private static void eyes() {
+        DevWakingShots.owned(true, net.minecraft.entity.EntityType.CAT);
+        DevWakingShots.stage(5);
+        mark("he works");
+        for (int k = 0; k < 7; k++) {
+            DevWakingShots.server("near him", 70, p -> {
+                Vec3d h = DevWakingShots.eyes(p).he().getPos(), b = Vec3d.fromPolar(0.0F, DevWakingShots.eyes(p).he().bodyYaw + 180.0F).multiply(2.2);
+                p.teleport(p.getServerWorld(), h.x + b.x, DevWakingShots.home.o.getY(), h.z + b.z, DevWakingShots.eyes(p).he().bodyYaw, -10.0F);
+            });
+        }
+        mark("end");
+        mark("calls him");
+        DevWakingShots.server("calls", 110, p -> DevWakingShots.eyes(p).says(Morning.in(p), p));
+        mark("end");
+        snatch("the key");
+        pause(330);
+        mark("end");
+        snatch("the lock");
+        pause(6);
+        DevWakingShots.server("to the door", 60, p -> {
+            BlockPos at = DevWakingShots.home.door.add(DevWakingShots.shift(), 0, 0).north();
+            p.teleport(p.getServerWorld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.4, 0.0F, 0.0F);
+        });
+        mark("end");
+        up();
+        DevWakingShots.owned(false, null);
+    }
+
+    /** From behind, with a paw, as often as it takes till he does not see it. */
+    private static void snatch(String what) {
+        mark(what);
+        for (int k = 0; k < 6; k++) {
+            DevWakingShots.server("a paw", 12, p -> {
+                OtherEyes e = DevWakingShots.eyes(p);
+                if (!e.key()) {
+                    return;
+                }
+                Vec3d h = e.he().getPos(), b = Vec3d.fromPolar(0.0F, e.he().bodyYaw + 170.0F).multiply(1.0);
+                p.setPosition(h.x + b.x, DevWakingShots.home.o.getY(), h.z + b.z);
+                Vec3d to = e.keyAt().subtract(p.getEyePos());
+                p.setYaw((float)(Math.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F);
+                p.setPitch((float)(-Math.atan2(to.y, to.horizontalLength()) * 180.0 / Math.PI));
+                e.paws(Morning.in(p), p);
+            });
+        }
+    }
+
+    /** The kitchen, and he behind his cup; what he says; what it sounds like to be given something back, and to have something taken; the duel, and how it ends. */
+    private static void table() {
+        DevWakingShots.server("what one has", 1, p -> {
+            WakingData.of(p).remove("passed");
+            p.getInventory().clear();
+            p.getInventory().setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_SWORD));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.OFFHAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD));
+        });
+        DevWakingShots.stage(6);
+        DevWakingShots.server("sits down", 2, p -> DevWakingShots.table(p).sit(Morning.in(p), p));
+        mark("he speaks");
+        pause(70);
+        for (int i = 0; i < 3; i++) {
+            DevWakingShots.server("answers", 80, p -> DevWakingShots.table(p).answered(Morning.in(p), p, 0));
+        }
+        mark("end");
+        for (int i = 0; i < Table.NINE; i++) {
+            boolean is = i != 1 && i < 4;
+            mark(is ? "right " + i : "wrong " + i);
+            DevWakingShots.server("answers", 62, p -> DevWakingShots.table(p).answered(Morning.in(p), p, is ? DevWakingShots.table(p).truth() : (DevWakingShots.table(p).truth() + 1) % 4));
+            mark("end");
+            DevWakingShots.step("the next", c -> { }, () -> DevWakingShots.table(DevWakingShots.player(MinecraftClient.getInstance())).phase() != Table.Phase.HEARS, 200, 6, null);
+        }
+        mark("the room gives");
+        pause(110);
+        mark("end");
+        mark("the duel");
+        for (int k = 0; k < 11; k++) {
+            DevWakingShots.server("a blow", 34, p -> {
+                Table t = DevWakingShots.table(p);
+                p.setHealth(p.getMaxHealth());
+                if (t.phase() == Table.Phase.FIGHTS) {
+                    p.swingHand(Hand.MAIN_HAND);
+                    p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, net.minecraft.sound.SoundCategory.PLAYERS, 1.0F, 1.0F);
+                    t.he().damage(p.getDamageSources().playerAttack(p), t.he().getMaxHealth() / 9.0F);
+                }
+            });
+        }
+        DevWakingShots.server("struck down", 1, p -> {
+            WakingDoubleEntity he = DevWakingShots.table(p).he();
+            he.timeUntilRegen = 0;
+            he.damage(p.getDamageSources().playerAttack(p), 900.0F);
+        });
+        mark("end");
+        mark("his hand");
+        DevWakingShots.step("his hand", c -> { }, () -> DevWakingShots.table(DevWakingShots.player(MinecraftClient.getInstance())).phase() == Table.Phase.HAND, 400, 30, null);
+        DevWakingShots.server("takes it", 60, p -> DevWakingShots.table(p).touched(Morning.in(p), p, DevWakingShots.table(p).he()));
+        DevWakingShots.server("answers", 90, p -> DevWakingShots.table(p).answered(Morning.in(p), p, 0));
+        mark("end");
+        DevWakingShots.settled(40);
     }
 
     private static void at(String what, java.util.function.Function<ServerPlayerEntity, Vec3d[]> where) {
