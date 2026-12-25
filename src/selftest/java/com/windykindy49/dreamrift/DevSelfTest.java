@@ -297,6 +297,10 @@ public final class DevSelfTest {
             // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;
         }
+        if ("afar".equals(System.getProperty("dreamrift.selftest"))) {
+            DevAfar.init();
+            return;
+        }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
             net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(DevPlaneMap::run);
             return;
