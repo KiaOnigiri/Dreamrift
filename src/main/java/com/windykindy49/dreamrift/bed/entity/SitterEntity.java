@@ -410,7 +410,7 @@ public class SitterEntity extends Foe {
         this.playSound(dark ? BedSounds.SITTER_TORN : BedSounds.BUNDLE, 1.2F, 1.0F);
         BedLearn.learn(by, "bed_sitter");
         if (dark) {
-            BedThings.give(by, new ItemStack(BedItems.SCRAP, 2 + this.random.nextInt(2)));
+            BedThings.give(by, new ItemStack(BedItems.SCRAP, 2));
         } else {
             BedThings.give(by, new ItemStack(BedItems.WEAR[what.ordinal()]));
         }

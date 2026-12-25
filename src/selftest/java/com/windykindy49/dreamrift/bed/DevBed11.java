@@ -192,6 +192,25 @@ final class DevBed11 {
         });
         after(30, () -> {
             check("bed: it does not like its fingers shone at, and draws back under the bed", hand.how() == 3 && Rooms.local(hand.getPos()).x < Room.BED_X1 - 2.0);
+            put(p, 100.0, 0.0, 120.0, 90.0F, 0.0F);
+        });
+        // (five seconds, and it is there again)
+        after(150, () -> {
+            boolean back = hand.how() != 3;
+            int blows = 0;
+            while (hand.how() != 3 && blows < 40) {
+                hand.timeUntilRegen = 0;
+                hand.damage(rooms().getDamageSources().playerAttack(p), 7.0F);
+                blows++;
+                if (hand.getHealth() == hand.getMaxHealth()) {
+                    break;
+                }
+            }
+            note("the hand had enough after " + blows + " blows of 7");
+            check("bed: beaten it goes away for a while, and is whole again: it cannot be killed", back && blows > 4 && blows < 20 && hand.isAlive() && hand.getHealth() == hand.getMaxHealth() && !hand.damage(rooms().getDamageSources().playerAttack(p), 7.0F));
+        });
+        after(5, () -> {
+            check("bed: and that is under the bed", hand.how() == 3);
             quiet();
             // ---- to be small
             put(p, 100.5, 0.0, 120.5, 0.0F, 0.0F);

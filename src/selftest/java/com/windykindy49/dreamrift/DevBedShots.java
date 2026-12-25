@@ -41,6 +41,8 @@ public final class DevBedShots {
     public static volatile String want;
     /** Where the one who looks has been put, or null: no picture before they are there on their own game. */
     public static volatile Vec3d stands;
+    /** What the client says of its player, each tick. */
+    public static volatile String seen = "";
     /** What the client is asked to do besides: a perspective, a screen, a key held down. */
     public static volatile String[] asked;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
@@ -284,6 +286,29 @@ public final class DevBedShots {
                 net.minecraft.entity.Entity near = world.getEntitiesByType(kind, e -> true).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(viewer))).orElse(null);
                 Dreamrift.LOG.info("GALLERY touches " + near + ": " + (near == null ? null : viewer.interact(near, Hand.MAIN_HAND)));
                 return 3;
+            }
+            // where <what it is about>: where the one who looks is, by the server and by their own game, for the ways one gets about by
+            case "where" -> {
+                Vec3d l = Rooms.is(world) ? Rooms.local(viewer.getPos()) : viewer.getPos();
+                com.windykindy49.dreamrift.bed.entity.BogeyEntity b = com.windykindy49.dreamrift.bed.entity.BogeyEntity.here(world);
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "GALLERY where %s: %.2f %.2f %.2f high %.2f on the ground %s rides %s climbs %s pin %s drawn %s health %.1f; the client: %s", w[1], l.x, l.y, l.z, viewer.getHeight(), viewer.isOnGround(),
+                    viewer.getVehicle() == null ? "nothing" : viewer.getVehicle().getType().getUntranslatedName(), viewer.isClimbing(), com.windykindy49.dreamrift.bed.entity.HookEntity.of(viewer) != null, b == null ? "-" : b.drawn(), viewer.getHealth(), seen));
+                return 1;
+            }
+            // a hamster that lets itself be ridden, with something in its cheeks
+            case "tame" -> {
+                Vec3d p = at(w, 1);
+                com.windykindy49.dreamrift.bed.entity.HamsterEntity h = new com.windykindy49.dreamrift.bed.entity.HamsterEntity(BedEntities.HAMSTER, world);
+                h.refreshPositionAndAngles(p.x, p.y, p.z, Float.parseFloat(w[4]), 0.0F);
+                h.bodyYaw = h.headYaw = h.getYaw();
+                h.trust(com.windykindy49.dreamrift.bed.entity.HamsterEntity.SEEDS);
+                h.cheeks().setStack(0, stack("bed_button*7"));
+                h.cheeks().setStack(1, stack("bed_marble*3"));
+                h.cheeks().setStack(4, stack("bed_flashlight"));
+                h.setPersistent();
+                world.spawnEntity(h);
+                MADE.add(h);
+                return 5;
             }
             case "shot" -> {
                 want = w[1];

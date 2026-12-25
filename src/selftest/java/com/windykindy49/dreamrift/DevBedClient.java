@@ -47,6 +47,8 @@ final class DevBedClient {
             if (client.player == null || client.world == null) {
                 return;
             }
+            net.minecraft.util.math.Vec3d l = com.windykindy49.dreamrift.bed.Rooms.is(client.world) ? com.windykindy49.dreamrift.bed.Rooms.local(client.player.getPos()) : client.player.getPos();
+            DevBedShots.seen = String.format(java.util.Locale.ROOT, "%.2f %.2f %.2f high %.2f rides %s climbs %s fps %d", l.x, l.y, l.z, client.player.getHeight(), client.player.getVehicle() != null, client.player.isClimbing(), client.getCurrentFps());
             String[] ask = DevBedShots.asked;
             if (ask != null) {
                 try {
@@ -125,6 +127,14 @@ final class DevBedClient {
             case "sneak" -> client.options.sneakKey.setPressed(Boolean.parseBoolean(w[1]));
             case "use" -> client.options.useKey.setPressed(Boolean.parseBoolean(w[1]));
             case "forward" -> client.options.forwardKey.setPressed(Boolean.parseBoolean(w[1]));
+            case "jump" -> client.options.jumpKey.setPressed(Boolean.parseBoolean(w[1]));
+            case "left" -> client.options.leftKey.setPressed(Boolean.parseBoolean(w[1]));
+            // one click, as a finger makes it
+            case "click" -> net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.util.InputUtil.fromTranslationKey(client.options.useKey.getBoundKeyTranslationKey()));
+            case "look" -> {
+                client.player.setYaw(Float.parseFloat(w[1]));
+                client.player.setPitch(Float.parseFloat(w[2]));
+            }
             case "scale" -> {
                 client.options.getGuiScale().setValue(Integer.parseInt(w[1]));
                 client.onResolutionChanged();
