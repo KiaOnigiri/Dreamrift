@@ -352,6 +352,7 @@ public final class Bogeyman {
             this.him.refreshPositionAndAngles(to.x, to.y, to.z, 90.0F, 0.0F);
         }
         this.him.setVelocity(Vec3d.ZERO);
+        this.him.hides();
     }
 
     /** What he does to the child in a second, for {@link Child}. Instead of what else the dark does to it: next to him nothing else counts. */
@@ -482,9 +483,6 @@ public final class Bogeyman {
             com.windykindy49.dreamrift.bed.Bogle.leaves(d);
             if (this.him == null || this.him.isRemoved()) {
                 this.lump(this.run.at(LIES[0], LIES[1], LIES[2]));
-            }
-            if (whose != null) {
-                whose.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.bogey_guards"), false);
             }
         }
         this.run.save();

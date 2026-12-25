@@ -166,13 +166,18 @@ final class DevBed11 {
             check("bed: whoever stays fourteen blocks from the bed is left alone", most == 0 && p.getHealth() == 20.0F && !hand.thing());
             put(p, Room.BED_X1 + 7.0, 0.0, 190.0, 90.0F, 0.0F);
             most = 0;
+            health = 20.0F;
         });
         for (int i = 0; i < 60; i++) {
-            after(3, () -> most += hand.held() != 0 ? 1 : 0);
+            after(3, () -> {
+                most += hand.held() != 0 ? 1 : 0;
+                // (one mends quickly on a full stomach)
+                health = Math.min(health, p.getHealth());
+            });
         }
         after(1, () -> {
             note("the hand had one " + most + " times of 60");
-            check("bed: whoever comes nearer than ten is taken by it, and dragged, and let go", most > 0 && most < 25 && p.getHealth() < 20.0F && knows("bed_hand"));
+            check("bed: whoever comes nearer than ten is taken by it, and dragged, and let go", most > 0 && most < 25 && health < 20.0F && knows("bed_hand"));
             p.setHealth(20.0F);
             hand.shoneFor(12);
         });

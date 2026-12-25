@@ -134,8 +134,8 @@ public final class BedClient {
             client.execute(() -> Tremor.hear(hard));
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CHOICE, (client, handler, buf, sender) -> {
-            int known = buf.readByte(), with = buf.readByte();
-            client.execute(() -> client.setScreen(new ChoiceScreen(known, with)));
+            int known = buf.readByte();
+            client.execute(() -> client.setScreen(new ChoiceScreen(known)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
             Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;

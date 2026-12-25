@@ -93,7 +93,7 @@ public class BundleEntity extends Entity {
         }
         if (this.getWorld() instanceof ServerWorld world && !this.isRemoved()) {
             if (this.whose != null && !this.whose.equals(player.getUuid()) && !player.isCreative()) {
-                player.sendMessage(Text.translatable(this.parcel() ? "message.dreamrift.bed.parcel_of" : "message.dreamrift.bed.bundle_of", this.owner()), true);
+                player.sendMessage(Text.translatable("message.dreamrift.bed.not_yours"), true);
                 return ActionResult.CONSUME;
             }
             this.discard();

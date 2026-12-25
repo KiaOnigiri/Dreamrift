@@ -176,6 +176,12 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
         this.calculateDimensions();
     }
 
+    /** Does this and nothing else, with this drawn on him, for whoever stages a picture. */
+    public void poses(int does, int drawn) {
+        this.does(does, Integer.MAX_VALUE);
+        this.dataTracker.set(DRAWN, (byte)drawn);
+    }
+
     /** At once as large as this, for whoever stages a picture, and the tests. */
     public void at(int stage) {
         this.becomes(stage);
@@ -496,6 +502,12 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
     }
 
     // ------------------------------------------------------------------ small, and hurt
+    /** Looks for a place to hide from where he is now. */
+    public void hides() {
+        this.hide = this.farthest();
+        this.step = 0;
+    }
+
     /** The place to hide that is the farthest from whoever is nearest. */
     private int farthest() {
         NightRun run = Rooms.run(this);
@@ -507,6 +519,10 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
                 continue;
             }
             Vec3d h = run.at(Below.HIDES[i][0] + 0.5, 0.0, Below.HIDES[i][1] + 0.5);
+            if (h.squaredDistanceTo(this.getPos()) < 14.0 * 14.0) {
+                // (that is no running away)
+                continue;
+            }
             double q = (p == null ? 100.0 : p.squaredDistanceTo(h)) * (0.6 + this.random.nextDouble() * 0.8);
             if (q > far) {
                 far = q;

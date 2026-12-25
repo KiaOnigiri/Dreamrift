@@ -758,22 +758,23 @@ HUES = (('7a1420', 'c4283a', 'f2566a', 'ffa4a8', 'ffe4dc'), ('7c3a08', 'd2700e',
         ('0c4a22', '1c8a3e', '46c862', '9cf0a0', 'e6ffe4'), ('0e2a72', '2458c8', '4e94f8', '9accff', 'e6f6ff'), ('46127a', '8434c0', 'be6cf0', 'e4b0ff', 'faeaff'))
 
 
-@block('fairy_lit', 'fairy_dull')
+@block(*[f'fairy_{k}_{h}' for k in ('lit', 'dull') for h in range(6)])
 def fairies():
-    """Six bulbs, each on five texels by eight: with a light in them, and without."""
+    """Six bulbs, each as large as a thumb is there: eight texels by eleven, a drop with its point down. With a light in it, and without."""
     out = []
     for lit in (True, False):
-        img = Image.new('RGBA', (16, 16), CLEAR)
-        for h, cols in enumerate(HUES):
-            r = ramp(cols if lit else [blend(rgb(c), rgb('1c1c2c'), 0.52) for c in cols[:4]] + [blend(rgb(cols[4]), rgb('5a5a72'), 0.4)], 13)
-            ox, oy = (h % 3) * 5, (h // 3) * 8
-            for y in range(8):
-                for x in range(5):
-                    k = 0.72 - 0.085 * math.hypot(x - 1.6, (y - 3.4) * 0.8) + (0.24 if lit and 1 <= x <= 3 and 2 <= y <= 5 else 0.0)
-                    if x == 1 and y in (1, 2):
-                        k = 1.0
-                    img.putpixel((ox + x, oy + y), r[max(0, min(12, int(k * 13)))])
-        out.append(img)
+        for cols in HUES:
+            r = ramp(cols if lit else [blend(rgb(c), rgb('1c1c2c'), 0.50) for c in cols[:4]] + [blend(rgb(cols[4]), rgb('5a5a72'), 0.4)], 13)
+
+            def f(x, y):
+                k = 0.70 - 0.055 * math.hypot(x % 8 - 2.6, (y - 4.0) * 0.8) - 0.02 * max(0, y - 6) + (nz(x, y, 655, 4, 4) - 0.5) * 0.06
+                if lit:
+                    # the wire that burns in it
+                    k += 0.42 * math.exp(-((x % 8 - 3.5) ** 2 / 3.4 + (y - 4.6) ** 2 / 9.0))
+                if x % 8 in (1, 2) and y in (1, 2, 3) and not (x % 8 == 2 and y == 3):
+                    k = 0.98 if lit else 0.86
+                return k
+            out.append(lay(field(f), r))
     return out
 
 

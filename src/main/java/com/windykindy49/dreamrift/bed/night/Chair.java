@@ -103,7 +103,12 @@ public final class Chair {
             for (ServerPlayerEntity p : this.run.players()) {
                 if (drops(p.getInventory(), w)) {
                     this.run.world().playSound(null, p.getX(), p.getBodyY(0.5), p.getZ(), BedSounds.CLOTH, SoundCategory.HOSTILE, 1.0F, 0.7F);
-                    p.sendMessage(Text.translatable("message.dreamrift.bed.wear_back"), true);
+                    // it is off, over the floor, to where it came from
+                    Vec3d way = s.getPos().add(0.0, 1.0, 0.0).subtract(p.getPos()).normalize();
+                    for (int k = 1; k < 14; k++) {
+                        double y = k < 4 ? p.getBodyY(0.4) : p.getY() + 0.2;
+                        this.run.world().spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM, new ItemStack(BedItems.WEAR[w.ordinal()])), p.getX() + way.x * k * 0.7, y, p.getZ() + way.z * k * 0.7, 3, 0.15, 0.1, 0.15, 0.02);
+                    }
                 }
                 p.currentScreenHandler.sendContentUpdates();
             }

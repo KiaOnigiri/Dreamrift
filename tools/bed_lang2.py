@@ -30,19 +30,9 @@ def bed_words_later():
         t(E + k, en, ru)
     t(f'effect.{M}.bed_small', 'Small', 'Маленький')
     t(f'container.{M}.bed.cheeks', "Hamster's Cheeks", 'Щёки хомяка')
-    for k, en, ru in [
-            ('seamstress.sees', 'I can see now. I mend toys and trade for buttons', 'Теперь вижу. Чиню игрушки и меняю вещи на пуговицы'),
-            ('mend_price', 'Repair costs %s buttons', 'Ремонт стоит %s пуговицы'),
-            ('wear_put', 'Put into the basket: %s of %s', 'Убрано в корзину: %s из %s'), ('wear_back', 'Clothes returned to the chair', 'Одежда вернулась на стул'),
-            ('lost_found', '%s found. It will be under your bed in the morning', 'Найдено: %s. Утром эта вещь будет под вашей кроватью'), ('bogey_far', 'Too far from the face', 'Слишком далеко от морды'), ('bogey_guards', 'The bogeyman now guards your sleep. Nightmares come half as often', 'Бука сторожит ваш сон. Кошмары снятся вдвое реже')]:
-        t(S + k, en, ru)
+    t(S + 'seamstress.sees', 'I can see now.', 'Теперь вижу.')
     t(f'companion.{M}.bogey', 'The bogeyman', 'Бука')
-    t(S + 'bogey_joins', 'New companion: the bogeyman. It follows you both in dreams and in the waking world', 'Новый спутник: Бука. Он следует за вами и во сне, и наяву')
-    t(S + 'bogey_grew', 'The bogeyman has scared your enemies away. It can do so once a night', 'Бука распугал врагов. Он может это раз за ночь')
-    t(f'screen.{M}.bed.bogey', 'The bogeyman is no longer scary', 'Бука больше не страшный')
-    for k, en, ru in [('with', 'Take it along', 'Забрать с собой'), ('with.what', 'A companion. Once a night it grows and scares enemies away', 'Спутник. Раз за ночь вырастает и прогоняет врагов'),
-                      ('with.instead', 'A companion instead of: %s. Once a night it grows and scares enemies away', 'Спутник вместо прежнего (%s). Раз за ночь вырастает и прогоняет врагов'),
-                      ('guards', 'Leave it under the bed', 'Оставить под кроватью'), ('guards.what', 'It guards your sleep: nightmares come half as often', 'Сторожит сон: кошмары снятся вдвое реже')]:
+    for k, en, ru in [('with', 'Take it along', 'Забрать с собой'), ('guards', 'Leave it under the bed', 'Оставить под кроватью')]:
         t(f'screen.{M}.bed.bogey.{k}', en, ru)
     # what is heard, as the game puts it
     for k, en, ru in [

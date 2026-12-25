@@ -182,7 +182,7 @@ public final class BogeyLook {
         f.part(FACE + "/chalk_glasses").visible = (p.drawn & 2) != 0;
         f.part(FACE + "/chalk_freckles").visible = (p.drawn & 4) != 0;
         float dim = p.dark ? 0.34F : 1.0F;
-        f.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, overlay, dim, dim, dim * 1.06F, 1.0F);
+        f.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, overlay, dim, dim, Math.min(1.0F, dim * 1.06F), 1.0F);
         // ---- the glove on his left hand
         m.push();
         for (ModelPart q : new ModelPart[]{body, upper, al, fl, f.part("body/upper/arm_l/fore_l/hand_l")}) {
@@ -193,7 +193,7 @@ public final class BogeyLook {
         Look.Form g = this.glove.rest();
         g.part("arm").visible = false;
         Creatures4.Fist.fingers(g, "", a, Math.max(0.0F, shut * 0.8F), 1.0F, kneads);
-        g.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(Creatures4.Fist.SKIN)), light, overlay, dim * 1.1F, dim * 1.1F, dim * 1.1F, 1.0F);
+        g.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(Creatures4.Fist.SKIN)), light, overlay, Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), 1.0F);
         m.pop();
         // ---- his eyes; and in the dark his teeth
         f.draw(m, to.getBuffer(RenderLayer.getEyes(GLOW)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);

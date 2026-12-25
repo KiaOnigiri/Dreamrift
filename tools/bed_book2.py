@@ -102,7 +102,7 @@ spot(['bed_rapier'], '''A needle with a button for a guard.
 
 It works under the bed and awake. The seamstress takes the wear out of it for three buttons.
 
-**From:** the gift for the fourth night.''',
+**From:** the gift for the fourth night. Another can be made on the pincushion ([[bed_mending]]): lay a needle on it and give it 2 threads and a button.''',
      '''Игла, а вместо гарды пуговица.
 
 **Удар:** три сердца.
@@ -110,7 +110,7 @@ It works under the bed and awake. The seamstress takes the wear out of it for th
 
 Работает и под кроватью, и в яви. Портниха за три пуговицы вернёт ей остроту.
 
-**Откуда:** подарок за четвёртую ночь.''')
+**Откуда:** подарок за четвёртую ночь. Ещё одну можно сделать на игольнице ([[bed_mending]]): положи на неё иглу и отдай 2 нитки и пуговицу.''')
 
 # ================================================================ the fifth night
 _ch('bed_wardrobe', 'bed_fur', 'The wardrobe', 'Шкаф', *_N5, ['bed_fur', 'bed_silk', 'bed_hook', 'bed_lavender', 'bed_candle'])
@@ -129,7 +129,7 @@ In the evening it is dim in there, but quiet: the moths sit on the sleeves, smal
 Вечером там сумрачно, но тихо: моль сидит на рукавах, маленькая, сложив крылья. Искать лучше тогда. В темноте она просыпается ([[bed_moth]]), а ещё кто-то **скребётся** ([[bed_hamster]]).''')
 tx('''## What lies there
 **Tufts of fur** and **pieces of silk**: the seamstress sews slippers and a parachute out of them ([[bed_seamstress]]).
-**Bent pins:** for those who like to hang things.
+**Bent pins:** for a spool with a pin ([[bed_grapple]]).
 **Sunflower seeds:** somebody has laid them by ([[bed_hamster]]).
 **A sachet of lavender:** moths cannot bear it.
 **The stub of a candle:** moths cannot help it.
@@ -137,7 +137,7 @@ tx('''## What lies there
 All of it lies there anew each night, on the ground and in the pockets of the coats.''',
    '''## Что там лежит
 **Клочья меха** и **куски шёлка**: Портниха шьёт из них тапочки и парашют ([[bed_seamstress]]).
-**Гнутые булавки:** для тех, кто любит всё развешивать.
+**Гнутые булавки:** для катушки с булавкой ([[bed_grapple]]).
 **Семечки:** их кто-то припас ([[bed_hamster]]).
 **Саше лаванды:** моль его не выносит.
 **Огарок свечи:** моль не может без него.
@@ -191,7 +191,7 @@ What is small it draws to you instead: things that lie about, and small creature
 
 It works awake: for cliffs, for caves, for getting out of a hole.
 
-**From:** the gift for the fifth night.''',
+**From:** the gift for the fifth night. Another can be made on the pincushion ([[bed_mending]]): lay a bent pin on it and give it a spool and 4 threads.''',
      '''**Брось её** (используй): булавка летит до **двадцати четырёх блоков**, цепляется за то, во что попала, и нитка тянет тебя туда. У края ты окажешься наверху, а под потолком виси сколько хочешь.
 **Присядь**, чтобы отцепиться. Используй ещё раз, и булавка вернётся.
 
@@ -199,7 +199,7 @@ It works awake: for cliffs, for caves, for getting out of a hole.
 
 Работает и в яви: для скал, пещер и чтобы выбраться из ямы.
 
-**Откуда:** подарок за пятую ночь.''')
+**Откуда:** подарок за пятую ночь. Ещё одну можно сделать на игольнице ([[bed_mending]]): положи на неё гнутую булавку и отдай катушку и 4 нитки.''')
 
 # ================================================================ the sixth night
 _ch('bed_sitter', 'bed_wear_hat', 'The one on the chair', 'Тот, кто на стуле', 'Start the sixth night in the room under the bed and pull something off the chair', 'Начните шестую ночь в комнате под кроватью и стащите что-нибудь со стула',

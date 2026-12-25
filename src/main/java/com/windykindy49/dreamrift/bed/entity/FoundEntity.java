@@ -124,9 +124,9 @@ public class FoundEntity extends Entity {
         }
         com.windykindy49.dreamrift.bed.Lost.found(host.getValue(), s);
         this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.PICK, SoundCategory.PLAYERS, 0.8F, 0.9F);
-        ((net.minecraft.server.world.ServerWorld)this.getWorld()).spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.3, this.getZ(), 14, 0.3, 0.2, 0.3, 0.02);
+        ((net.minecraft.server.world.ServerWorld)this.getWorld()).spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.3, this.getZ(), 22, 0.3, 0.3, 0.3, 0.03);
+        ((net.minecraft.server.world.ServerWorld)this.getWorld()).spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM, s.copy()), this.getX(), this.getY() + 0.3, this.getZ(), 10, 0.2, 0.2, 0.2, 0.05);
         if (player instanceof ServerPlayerEntity sp) {
-            sp.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.lost_found", s.toHoverableText()), true);
             BedLearn.learn(sp, "bed_below");
         }
     }

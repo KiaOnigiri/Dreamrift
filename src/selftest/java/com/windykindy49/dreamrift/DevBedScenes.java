@@ -140,6 +140,60 @@ final class DevBedScenes {
                 world.spawnEntity(parcel);
                 made.add(parcel);
             }
+            // awake, by night: a room of boards with a bed in it, and the night light on a barrel; the viewer in the corner by the door
+            case "lamproom" -> {
+                for (int x = -5; x <= 5; x++) {
+                    for (int z = -5; z <= 5; z++) {
+                        for (int y = -1; y <= 5; y++) {
+                            boolean rim = Math.abs(x) == 5 || Math.abs(z) == 5 || y == -1 || y == 5;
+                            net.minecraft.block.BlockState b = !rim ? net.minecraft.block.Blocks.AIR.getDefaultState() : y == -1 ? net.minecraft.block.Blocks.SPRUCE_PLANKS.getDefaultState()
+                                : y == 5 ? net.minecraft.block.Blocks.DARK_OAK_PLANKS.getDefaultState() : (Math.abs(x) == 5 && Math.abs(z) == 5) ? net.minecraft.block.Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState()
+                                : z == 5 && Math.abs(x) <= 1 && (y == 2 || y == 3) ? net.minecraft.block.Blocks.GLASS.getDefaultState() : net.minecraft.block.Blocks.WHITE_TERRACOTTA.getDefaultState();
+                            world.setBlockState(o.add(x, y, z), b);
+                        }
+                    }
+                }
+                Direction d = Direction.SOUTH;
+                world.setBlockState(o.add(-3, 0, 3), net.minecraft.block.Blocks.BLUE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, d).with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT));
+                world.setBlockState(o.add(-3, 0, 4), net.minecraft.block.Blocks.BLUE_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, d).with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD));
+                world.setBlockState(o.add(0, 0, 3), net.minecraft.block.Blocks.BARREL.getDefaultState());
+                world.setBlockState(o.add(0, 1, 3), com.windykindy49.dreamrift.bed.block.StarLamp.LAMP.getDefaultState());
+                for (int x = -1; x <= 2; x++) {
+                    for (int z = -2; z <= 1; z++) {
+                        world.setBlockState(o.add(x, 0, z), net.minecraft.block.Blocks.LIGHT_BLUE_CARPET.getDefaultState());
+                    }
+                }
+                viewer.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+                viewer.setNoGravity(true);
+                viewer.teleport(world, o.getX() + 4.2, o.getY() + 0.9, o.getZ() - 3.6, 38.0F, 2.0F);
+            }
+            // he who goes with one, on the grass by night; and the same, when too many are after one
+            case "bogle", "boglegrows" -> {
+                made.forEach(Entity::discard);
+                made.clear();
+                boolean large = name.equals("boglegrows");
+                BlockPos on = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, o.add(large ? 0 : 40, 0, 0));
+                viewer.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+                viewer.setNoGravity(true);
+                viewer.teleport(world, on.getX() + 0.5, on.getY() + (large ? 1.2 : 0.2), on.getZ() - (large ? 9.0 : 2.6), 0.0F, large ? -10.0F : 14.0F);
+                com.windykindy49.dreamrift.entity.CompanionEntity c = com.windykindy49.dreamrift.registry.ModEntities.COMPANION.create(world);
+                c.setKind(com.windykindy49.dreamrift.entity.CompanionEntity.BOGEY);
+                c.setOwner(java.util.UUID.nameUUIDFromBytes(new byte[]{1, 2, 3}));
+                c.refreshPositionAndAngles(on.getX() + 0.5, on.getY(), on.getZ() + (large ? 3.0 : 0.5), 180.0F, 0.0F);
+                c.setLarge(large ? 8.0F : 0.0F);
+                world.spawnEntity(c);
+                made.add(c);
+                if (large) {
+                    for (int i = 0; i < 4; i++) {
+                        net.minecraft.entity.mob.ZombieEntity z = new net.minecraft.entity.mob.ZombieEntity(world);
+                        z.refreshPositionAndAngles(on.getX() - 4.0 + i * 2.8, on.getY(), on.getZ() - 4.0, 180.0F, 0.0F);
+                        z.bodyYaw = z.headYaw = 180.0F;
+                        z.setAiDisabled(true);
+                        world.spawnEntity(z);
+                        made.add(z);
+                    }
+                }
+            }
             case "house" -> {
                 int[] wall = {14, 0};
                 for (int y = 0; y < 4; y++) {

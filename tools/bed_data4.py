@@ -365,12 +365,10 @@ def bed_later():
     cord = [box([1.4, 13, 0], [2.6, 14.2, 16], 'd', (0, 2)), box([1.0, 12.6, 5], [3.0, 14.6, 6], 'd', (3, 3)), box([1.0, 12.6, 11], [3.0, 14.6, 12], 'd', (3, 3))]
     w(f'{A}/models/block/bed_fairy_cord.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': plug['d'], 'particle': plug['d']}, 'elements': cord})
     for h in range(6):
-        u, q = (h % 3) * 5, (h // 3) * 8
         for lit in ('false', 'true'):
-            t = f'{B}bed_fairy_' + ('lit' if lit == 'true' else 'dull')
-            bulb = [box([0.6, 10, 6.6], [3.4, 13, 9.4], 'd', (5, 5)),
-                    {**box([-0.2, 4, 5.7], [4.4, 10.4, 10.3], 'b', shade=lit != 'true'), 'faces': {**{s: {'texture': '#b', 'uv': [u, q, u + 5, q + 7]} for s in F4}, 'down': {'texture': '#b', 'uv': [u, q + 3, u + 5, q + 8]}, 'up': {'texture': '#b', 'uv': [u, q + 3, u + 5, q + 8]}}},
-                    {**box([0.9, 2.4, 6.8], [3.3, 4, 9.2], 'b', shade=lit != 'true'), 'faces': {**{s: {'texture': '#b', 'uv': [u + 1, q + 5, u + 4, q + 7]} for s in F4}, 'down': {'texture': '#b', 'uv': [u + 1, q + 3, u + 4, q + 6]}}}]
+            t, glows = f'{B}bed_fairy_' + ('lit' if lit == 'true' else 'dull') + f'_{h}', lit != 'true'
+            bulb = [box([0.4, 11, 6.2], [4.0, 14, 9.8], 'd', (5, 5)), box([0.0, 10, 5.6], [4.8, 11.4, 10.4], 'd', (3, 9)),
+                    box([-1.0, 3, 4], [6.0, 10.4, 12], 'b', (0, 1), shade=glows), box([0.2, 0.4, 5.2], [4.8, 3, 10.8], 'b', (1, 8), shade=glows), box([1.4, -1.0, 6.8], [3.6, 0.4, 9.2], 'b', (2, 10), shade=glows)]
             n = f'bed_fairy_{h}' + ('_lit' if lit == 'true' else '')
             w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': plug['d'], 'b': t, 'particle': t}, 'elements': cord + bulb})
             for b in ('false', 'true'):

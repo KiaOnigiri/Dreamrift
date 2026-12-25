@@ -299,7 +299,7 @@ public final class Rooms {
         }
         NightRun run = RUNS.get(plot);
         if (run != null && run.players().size() >= MOST) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.full", MOST), true);
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.full"), true);
             return false;
         }
         CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL});

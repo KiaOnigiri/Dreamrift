@@ -72,7 +72,7 @@ public final class DrawingItem extends Item {
         } else if (side == Direction.UP) {
             NightRun run = Rooms.run(player);
             if (tired(stack, world, run)) {
-                player.sendMessage(Text.translatable(run != null ? "message.dreamrift.bed.friend_wet" : "message.dreamrift.bed.friend_wet_awake"), true);
+                player.sendMessage(Text.translatable("message.dreamrift.bed.friend_wet"), true);
                 return ActionResult.FAIL;
             }
             if (FriendEntity.of(player) != null) {

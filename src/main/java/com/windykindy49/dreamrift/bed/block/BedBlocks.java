@@ -58,7 +58,8 @@ public final class BedBlocks {
     public static final Block PENCIL = add("bed_pencil", stick(1.0, 14.0, Mats.COLOR, Mats.PENCIL));
     public static final Block WAX = add("bed_wax", stick(2.0, 12.0, Mats.WAX, Mats.STICK));
     public static final Block CUBE = add("bed_cube", Mats.mat(room(MapColor.OAK_TAN, BedSounds.BOARD), Mats.CX, Mats.CY, Mats.CZ, Mats.PIC));
-    public static final Block LOOPS = add("bed_loops", climb(MapColor.OFF_WHITE)), RIBBON = add("bed_ribbon", climb(MapColor.RED)), TAPE = add("bed_tape", climb(MapColor.YELLOW));
+    public static final Block LOOPS = add("bed_loops", climb(MapColor.OFF_WHITE)), RIBBON = add("bed_ribbon", climb(MapColor.RED)), TAPE = add("bed_tape", Mats.make(() -> new Mats.Strap(room(MapColor.YELLOW, BedSounds.WOOL).nonOpaque()), Mats.FACING));
+    public static final Block TAPE_FLAT = add("bed_tape_flat", Mats.make(() -> new Shaped(room(MapColor.YELLOW, BedSounds.WOOL).nonOpaque(), true, s -> Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.0, 16.0))));
     public static final Block TAPE_ROLL = add("bed_tape_roll", Mats.mat(room(MapColor.YELLOW, BedSounds.WOOL)));
     public static final Block STREET_LAMP = add("bed_street_lamp", Mats.make(() -> new Shaped(room(MapColor.GOLD, BedSounds.TIN).nonOpaque().luminance(s -> Lumen.STREET), true, s -> Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0))));
     public static final Block PIN = add("bed_pin", Mats.make(() -> new Shaped(room(MapColor.GOLD, BedSounds.TIN).nonOpaque(), true, s -> Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0))));

@@ -16,7 +16,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
@@ -56,9 +55,6 @@ public final class Bogle {
         d.memory.putString("companion", name);
         d.memory.putBoolean("companion_collared", true);
         d.memory.putBoolean("companion_away", false);
-        if (player != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.bed.bogey_joins"), false);
-        }
     }
 
     /** He is not with them any more: he is under the bed. */
@@ -151,7 +147,6 @@ public final class Bogle {
         world.playSound(null, at.x, at.y + 2.0, at.z, BedSounds.BOGEY_GROWS, SoundCategory.NEUTRAL, 2.5F, 1.1F);
         world.playSound(null, at.x, at.y + 2.0, at.z, BedSounds.BOGEY_GROWLS, SoundCategory.NEUTRAL, 2.5F, 0.9F);
         BedNet.shakes(player, 0.6F, at);
-        player.sendMessage(Text.translatable("message.dreamrift.bed.bogey_grew"), true);
     }
 
     public static void forget(UUID who) {

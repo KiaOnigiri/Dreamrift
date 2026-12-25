@@ -166,7 +166,6 @@ public final class Toys3 {
                 world.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM, stack.copy()), at.x, at.y + 0.4, at.z, 12, 0.3, 0.3, 0.3, 0.05);
                 world.playSound(null, at.x, at.y, at.z, BedSounds.BUNDLE, SoundCategory.PLAYERS, 0.9F, 1.1F);
                 stack.decrement(1);
-                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.wear_put", Integer.bitCount(run.chair.put()), com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear.values().length), true);
                 if (run.chair.put() == com.windykindy49.dreamrift.bed.entity.SitterEntity.ALL) {
                     com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, "undressed");
                 }

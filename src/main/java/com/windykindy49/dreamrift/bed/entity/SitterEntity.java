@@ -159,6 +159,12 @@ public class SitterEntity extends Foe {
         this.playSound(BedSounds.SITTER_UP, 3.0F, 1.0F);
     }
 
+    /** Sits, is up, or lies in a heap, for whoever stages a picture. */
+    public void poses(int how) {
+        this.rises = 0;
+        this.how(how);
+    }
+
     @Override
     public void tick() {
         super.tick();

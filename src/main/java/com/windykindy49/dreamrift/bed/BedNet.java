@@ -106,8 +106,6 @@ public final class BedNet {
     public static void choice(ServerPlayerEntity player, int known) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeByte(known);
-        // (who goes with them now, and would go no longer)
-        buf.writeByte(com.windykindy49.dreamrift.core.Companions.kind(com.windykindy49.dreamrift.core.DreamerState.of(player)));
         send(player, CHOICE, buf);
     }
 

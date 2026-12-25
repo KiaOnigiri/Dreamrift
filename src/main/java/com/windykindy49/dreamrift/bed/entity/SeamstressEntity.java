@@ -155,7 +155,7 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
     private void mends(ServerPlayerEntity player, ItemStack worn) {
         int has = player.isCreative() ? MENDS : player.getInventory().count(BedItems.BUTTON);
         if (has < MENDS) {
-            player.sendMessage(Text.translatable("message.dreamrift.bed.mend_price", MENDS), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bed.no_buttons"), true);
             this.playSound(BedSounds.DOLL_NO, 0.6F, 1.25F);
             return;
         }
@@ -185,8 +185,18 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
         all.add(new TradeOffer(new ItemStack(what, many), new ItemStack(BedItems.BUTTON, buttons), times, 0, 0.0F));
     }
 
-    private static void sews(TradeOfferList all, int buttons, Item of, int many, Item what, int times) {
-        all.add(new TradeOffer(new ItemStack(BedItems.BUTTON, buttons), new ItemStack(of, many), new ItemStack(what), times, 0, 0.0F));
+    /** What she sews, of what, and for how many buttons; {@code fur}: of what comes out of the wardrobe. */
+    public record Sewn(int buttons, Item of, int many, Item what, boolean fur) {
+    }
+
+    public static final java.util.List<Sewn> SEWS = java.util.List.of(new Sewn(6, BedItems.SCRAP, 4, BedItems.BLANKET, false), new Sewn(5, BedItems.FUR, 3, BedItems.SLIPPERS, true), new Sewn(5, BedItems.SILK, 4, BedItems.PARACHUTE, true));
+
+    private static void sews(TradeOfferList all, boolean fur) {
+        for (Sewn s : SEWS) {
+            if (s.fur == fur) {
+                all.add(new TradeOffer(new ItemStack(BedItems.BUTTON, s.buttons), new ItemStack(s.of, s.many), new ItemStack(s.what), 2, 0, 0.0F));
+            }
+        }
     }
 
     @Override
@@ -201,10 +211,9 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
             sells(o, 4, BedItems.SCRAP, 2, 6);
             sells(o, 5, BedItems.NEEDLE, 1, 3);
             sells(o, 6, BedItems.PEG, 4, 3);
-            sews(o, 6, BedItems.SCRAP, 4, BedItems.BLANKET, 2);
+            sews(o, false);
             if (run != null && run.closet.open()) {
-                sews(o, 5, BedItems.FUR, 3, BedItems.SLIPPERS, 2);
-                sews(o, 5, BedItems.SILK, 4, BedItems.PARACHUTE, 2);
+                sews(o, true);
                 sells(o, 4, BedItems.LAVENDER, 1, 3);
                 sells(o, 3, BedItems.CANDLE, 1, 4);
             }

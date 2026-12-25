@@ -195,7 +195,7 @@ public final class Fort {
                 PlayerEntity player = ctx.getPlayer();
                 String no = hinders(sw, foot);
                 if (no != null || !cover(sw, foot, player == null ? Direction.NORTH : player.getHorizontalFacing().getOpposite())) {
-                    if (player != null && no != null) {
+                    if (player != null && no != null && !no.isEmpty()) {
                         player.sendMessage(Text.translatable(no), true);
                     }
                     return ActionResult.FAIL;
@@ -235,12 +235,13 @@ public final class Fort {
     /** Why no blanket can be thrown over the post that stands here, as it is told; null when one can. */
     public static String hinders(ServerWorld world, BlockPos foot) {
         if (!world.getBlockState(foot.up(3)).isReplaceable()) {
-            return "message.dreamrift.bed.fort_space";
+            return "message.dreamrift.bed.no_space";
         }
         List<BlockPos> posts = posts(world, foot);
         for (FortEntity f : in(world)) {
             if (!f.isRemoved() && posts.stream().anyMatch(f::standsOn)) {
-                return "message.dreamrift.bed.fort_covered";
+                // (there lies one already, as anybody can see)
+                return "";
             }
         }
         return null;
@@ -349,7 +350,7 @@ public final class Fort {
             Direction door = ctx.getHorizontalPlayerFacing().getOpposite();
             if (ctx.getSide() == Direction.DOWN || !fits(world, at)) {
                 if (!world.isClient() && ctx.getPlayer() != null) {
-                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.tent_space"), true);
+                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.no_space"), true);
                 }
                 return ActionResult.FAIL;
             }
@@ -582,7 +583,7 @@ public final class Fort {
             }
             if (this.travels() && player instanceof ServerPlayerEntity sp && this.covers(player.getPos()) && !SleepManager.isAsleep(sp)) {
                 if (!SleepManager.fallAsleep(sp, false)) {
-                    sp.sendMessage(Text.translatable(sp.hasStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS) ? "message.dreamrift.spindle.weary" : "message.dreamrift.spindle.already"), true);
+                    sp.sendMessage(Text.translatable("message.dreamrift.bed.no_sleep"), true);
                 }
                 return ActionResult.CONSUME;
             }

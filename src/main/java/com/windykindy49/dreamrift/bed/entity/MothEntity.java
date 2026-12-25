@@ -217,8 +217,28 @@ public class MothEntity extends Foe {
     }
 
     // ------------------------------------------------------------------ how it gets about
+    /** Where it was a while ago, and for how long yet it goes some other way, because it has not got on. */
+    private Vec3d been = Vec3d.ZERO, other = Vec3d.ZERO;
+    private int astray;
+
     /** As moths fly: never by the straight way, and up when something is before it. */
     private void flies(Vec3d to, double pace, boolean close) {
+        if (this.age % 40 == 0) {
+            // (under a roof, or in a corner, it would go on for ever against the same wall)
+            boolean stuck = this.been.squaredDistanceTo(this.getPos()) < 1.0 && to.squaredDistanceTo(this.getPos()) > 9.0;
+            this.been = this.getPos();
+            if (stuck) {
+                double a = this.random.nextDouble() * Math.PI * 2.0;
+                Vec3d off = this.getPos().subtract(to).multiply(1.0, 0.0, 1.0).normalize();
+                this.other = off.multiply(0.8).add(Math.cos(a), this.random.nextDouble() - 0.7, Math.sin(a)).multiply(8.0);
+                this.astray = 26;
+            }
+        }
+        if (this.astray > 0) {
+            this.astray--;
+            to = this.getPos().add(this.other);
+            close = false;
+        }
         Vec3d here = this.getBoundingBox().getCenter(), way = to.subtract(here);
         double far = way.length();
         if (far < 0.05) {

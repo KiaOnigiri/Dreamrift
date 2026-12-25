@@ -115,7 +115,11 @@ final class DevBed12 {
             check("bed: there are four lights, each with a switch of its own, and in the evening all of them burn", all);
             for (int i = 0; i < Bogeyman.LAMPS; i++) {
                 Vec3d by = Rooms.local(Vec3d.ofBottomCenter(knob(i).offset(looks(i), 2)));
-                hands += DevBed10.comes(ways, (int)by.x, (int)by.y, (int)by.z, 3) ? 1 : 0;
+                // (from wherever one stands it has to be within the reach of an arm)
+                Vec3d k = Vec3d.ofCenter(knob(i));
+                boolean can = ways.stream().anyMatch(q -> q.toCenterPos().add(0.0, 1.1, 0.0).squaredDistanceTo(k) < 4.2 * 4.2);
+                note("switch " + i + " in front of " + by + ": " + (can ? "one gets there" : "nobody gets there"));
+                hands += can ? 1 : 0;
             }
             check("bed: one gets to every switch on one's own feet", hands == Bogeyman.LAMPS);
             // ---- what one has lost
@@ -215,6 +219,7 @@ final class DevBed12 {
             stand(p, rooms(), was.x + 5.0, was.y, was.z, 90.0F, 0.0F);
         });
         after(70, () -> {
+            note("he was at " + Rooms.local(was) + " and is at " + Rooms.local(him.getPos()));
             check("bed: he runs from whoever comes", him.getPos().distanceTo(was) > 4.0 && Rooms.local(him.getPos()).x < Room.BED_X1 + 1.0);
             fear = run().fear();
             him.timeUntilRegen = 0;

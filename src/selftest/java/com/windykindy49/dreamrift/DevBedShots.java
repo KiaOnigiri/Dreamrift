@@ -189,6 +189,59 @@ public final class DevBedShots {
                 night().setNight(Integer.parseInt(w[1]));
                 return 10;
             }
+            // before one goes in: how many nights have been watched through already
+            case "story" -> {
+                int n = Integer.parseInt(w[1]);
+                DreamerState.of(viewer).counters.put("bed_nights", n);
+                DreamerState.of(viewer).memory.putInt("bed_story", Math.min(NightRun.TOLD, n));
+                DreamerState.of(viewer).memory.remove("bogey");
+                return 2;
+            }
+            // lamps 1 0 1 1: which of the four lights of the seventh night burn
+            case "lamps" -> {
+                DreamerState.of(viewer).memory.putString("bogey", "with");
+                for (int i = 0; i < com.windykindy49.dreamrift.bed.night.Bogeyman.LAMPS; i++) {
+                    night().bogeyman.set(i, w[1 + i].equals("1"), null);
+                }
+                return 30;
+            }
+            // bogey <stage 0-3> x y z yaw <does 0-5> <drawn 0-7>: he, standing where he is put, and doing one thing as long as he is there
+            case "bogey" -> {
+                Vec3d p = at(w, 2);
+                // (he of the night itself is not to come as well)
+                DreamerState.of(viewer).memory.putString("bogey", "with");
+                if (night().bogeyman.him() != null) {
+                    night().bogeyman.him().discard();
+                }
+                com.windykindy49.dreamrift.bed.entity.BogeyEntity b = new com.windykindy49.dreamrift.bed.entity.BogeyEntity(BedEntities.BOGEY, world);
+                float yaw = Float.parseFloat(w[5]);
+                b.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
+                b.bodyYaw = b.headYaw = yaw;
+                b.at(Integer.parseInt(w[1]));
+                b.poses(w.length > 6 ? Integer.parseInt(w[6]) : 0, w.length > 7 ? Integer.parseInt(w[7]) : 0);
+                b.setAiDisabled(true);
+                world.spawnEntity(b);
+                MADE.add(b);
+                return 5;
+            }
+            // sitter <how 0 sits, 1 is up, 2 lies> x y z yaw [what he wears, as bits]
+            case "sitter" -> {
+                Vec3d p = at(w, 2);
+                com.windykindy49.dreamrift.bed.entity.SitterEntity b = new com.windykindy49.dreamrift.bed.entity.SitterEntity(BedEntities.SITTER, world);
+                float yaw = Float.parseFloat(w[5]);
+                b.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
+                b.bodyYaw = b.headYaw = yaw;
+                b.wear(w.length > 6 ? Integer.parseInt(w[6]) : com.windykindy49.dreamrift.bed.entity.SitterEntity.ALL);
+                b.poses(Integer.parseInt(w[1]));
+                b.setAiDisabled(true);
+                world.spawnEntity(b);
+                MADE.add(b);
+                return 5;
+            }
+            case "choice" -> {
+                com.windykindy49.dreamrift.bed.BedNet.choice(viewer, Integer.parseInt(w[1]));
+                return 20;
+            }
             case "to" -> {
                 Vec3d p = at(w, 1);
                 viewer.stopRiding();

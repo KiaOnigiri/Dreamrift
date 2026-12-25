@@ -61,7 +61,7 @@ public final class Gifts {
             }
         }
         if (now >= A_NIGHT) {
-            player.sendMessage(Text.translatable("message.dreamrift.bed.box_full", A_NIGHT), true);
+            player.sendMessage(Text.translatable("message.dreamrift.bed.box_full"), true);
             return false;
         }
         return true;

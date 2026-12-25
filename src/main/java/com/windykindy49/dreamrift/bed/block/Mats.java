@@ -168,6 +168,22 @@ public final class Mats {
         }
     }
 
+    /** The same with nothing behind it: whoever goes on is held by it, and so goes up, as at a ladder. */
+    public static final class Strap extends Climb {
+        private static final java.util.Map<Direction, VoxelShape> HOLDS = java.util.Map.of(Direction.NORTH, Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0),
+            Direction.SOUTH, Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0), Direction.WEST, Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0),
+            Direction.EAST, Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0));
+
+        Strap(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return HOLDS.get(state.get(FACING));
+        }
+    }
+
     static int glow(BlockState state) {
         return Lumen.glow(state.get(GLOW));
     }

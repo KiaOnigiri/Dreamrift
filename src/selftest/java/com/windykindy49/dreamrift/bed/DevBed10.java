@@ -53,7 +53,8 @@ final class DevBed10 {
     }
 
     private static boolean passes(BlockPos p) {
-        return rooms().getBlockState(p).getCollisionShape(rooms(), p).isEmpty();
+        // (what one climbs by is no wall, though it may hold one)
+        return rooms().getBlockState(p).isIn(BlockTags.CLIMBABLE) || rooms().getBlockState(p).getCollisionShape(rooms(), p).isEmpty();
     }
 
     /** Whether one can stand on this spot: a floor under it that is not too high, and room for two blocks. Gives how high above the spot one stands, or less than nothing. */
@@ -264,19 +265,19 @@ final class DevBed10 {
             check("bed: one takes up what is left of it", state(100, 0, 112).isAir() && held().isOf(BedItems.CANDLE) && held().getOrCreateNbt().getInt("wax") == 3);
             p.getInventory().clear();
             // ---- a blanket on its pegs
-            for (int[] q : new int[][]{{120, 150}, {124, 150}, {120, 154}, {124, 154}}) {
+            for (int[] q : new int[][]{{70, 150}, {74, 150}, {70, 154}, {74, 154}}) {
                 rooms().setBlockState(at(q[0], 0, q[1]), Fort.PEG.getDefaultState());
             }
-            boolean made = Fort.cover(rooms(), at(120, 0, 150), Direction.NORTH);
-            put(p, 60.5, 0.0, 100.5, 0.0F, 0.0F);
-            check("bed: (a blanket hangs)", made && Fort.over(rooms(), vec(122.5, 0.1, 152.5)) != null);
-            moth = moth(130.0, 3.0, 150.0);
+            boolean made = Fort.cover(rooms(), at(70, 0, 150), Direction.NORTH);
+            put(p, 100.5, 0.0, 100.5, 0.0F, 0.0F);
+            check("bed: (a blanket hangs)", made && Fort.over(rooms(), vec(72.5, 0.1, 152.5)) != null);
+            moth = moth(80.0, 3.0, 150.0);
         });
         for (int i = 0; i < 5; i++) {
             after(100, () -> moth.setHealth(18.0F));
         }
         after(5, () -> {
-            check("bed: it eats a blanket off its pegs, and leaves scraps", Fort.over(rooms(), vec(122.5, 0.1, 152.5)) == null && about(ItemEntity.class, e -> e.getStack().isOf(BedItems.SCRAP)).size() > 0 && about(ItemEntity.class, e -> e.getStack().isOf(BedItems.BLANKET)).isEmpty());
+            check("bed: it eats a blanket off its pegs, and leaves scraps", Fort.over(rooms(), vec(72.5, 0.1, 152.5)) == null && about(ItemEntity.class, e -> e.getStack().isOf(BedItems.SCRAP)).size() > 0 && about(ItemEntity.class, e -> e.getStack().isOf(BedItems.BLANKET)).isEmpty());
             run().set(NightRun.Phase.DARK, 3000, 0.0F);
         });
         after(400, () -> {

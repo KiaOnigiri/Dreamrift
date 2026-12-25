@@ -63,7 +63,7 @@ public final class Field {
 
     /** Whether one can walk through this material of the room. */
     public static boolean open(String state) {
-        for (String s : new String[]{"minecraft:air", "bed_pile", "bed_dust", "bed_fringe", "bed_sheet", "bed_yarn", "bed_loops", "bed_ribbon", "bed_tape[", "minecraft:light"}) {
+        for (String s : new String[]{"minecraft:air", "bed_pile", "bed_dust", "bed_fringe", "bed_sheet", "bed_yarn", "bed_loops", "bed_ribbon", "minecraft:light"}) {
             if (state.contains(s)) {
                 return true;
             }

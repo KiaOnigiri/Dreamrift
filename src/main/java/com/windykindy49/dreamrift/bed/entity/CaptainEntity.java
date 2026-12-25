@@ -105,7 +105,15 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
 
     private void say(PlayerEntity to, Text what) {
         to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), what), false);
+        this.salutes(null);
+    }
+
+    /** His hand goes to his hat. {@code with}: what is to be heard beside that, or null. */
+    private void salutes(net.minecraft.sound.SoundEvent with) {
         this.playSound(BedSounds.CAPTAIN, 0.8F, 1.0F);
+        if (with != null) {
+            this.playSound(with, 0.6F, 1.1F);
+        }
         this.getWorld().sendEntityStatus(this, Signs.SALUTE);
     }
 
@@ -149,7 +157,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         if (!r.getBoolean("train_key")) {
             r.putBoolean("train_key", true);
             BedThings.give(player, new ItemStack(BedItems.KEY));
-            this.say(player, Text.translatable("message.dreamrift.bed.captain.key"));
+            this.salutes(BedSounds.PICK);
             return ActionResult.CONSUME;
         }
         switch (r.getInt("order_state")) {
@@ -160,7 +168,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
             case 1 -> {
                 int has = r.getInt("order_done");
                 Item thing = order.thing();
-                if (thing != null) {
+                if (thing != null && player.getInventory().count(thing) >= order.many - has) {
+                    // (he takes all of it at once, or none)
                     for (int i = 0; i < player.getInventory().size() && has < order.many; i++) {
                         ItemStack s = player.getInventory().getStack(i);
                         if (s.isOf(thing)) {
@@ -174,13 +183,12 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
                 if (has >= order.many) {
                     r.putInt("order_state", 2);
                     this.reward(sp, r);
-                } else if (order == Order.CALM) {
-                    this.say(player, Text.translatable(order.key(), order.many));
                 } else {
-                    this.say(player, Text.translatable("message.dreamrift.bed.captain.not_yet", Text.translatable(order.key(), order.many), has, order.many));
+                    this.say(player, Text.translatable(order.key(), order.many));
                 }
             }
-            default -> this.say(player, Text.translatable("message.dreamrift.bed.captain.rest_" + (1 + this.random.nextInt(3))));
+            // he has said what he had to say
+            default -> this.salutes(null);
         }
         return ActionResult.CONSUME;
     }
@@ -191,7 +199,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         BedThings.give(player, new ItemStack(BedItems.SOLDIER, n == 1 ? 2 : 1));
         BedThings.give(player, new ItemStack(BedItems.MARBLE, 6));
         BedThings.give(player, Bricks.handful(this.random));
-        this.say(player, Text.translatable("message.dreamrift.bed.captain.done"));
+        this.salutes(BedSounds.BADGE);
         BedLearn.ordered(player);
     }
 

@@ -6,6 +6,7 @@ def bed_words():
     t(f'command.{M}.bed.on', 'Under the Bed is now enabled', '«Под кроватью» включено')
     t(f'command.{M}.bed.off', 'Under the Bed is now disabled', '«Под кроватью» отключено')
     t(f'tag.item.{M}.bed_bricks', 'Toy bricks', 'Кубики конструктора')
+    t(f'viewer.{M}.bed_seamstress', 'The seamstress sews it in the room under the bed, once she has her eye', 'Шьёт Портниха в комнате под кроватью, когда ей вернули глаз')
     t(f'viewer.{M}.bed_pincushion', 'Place the toy on the pincushion and add the parts. An empty hand adds them all at once',
       'Положите игрушку на игольницу и добавьте детали. Пустой рукой добавляются все сразу')
 
@@ -45,7 +46,7 @@ def bed_words():
             ('wicker', 'Wicker', 'Плетение'), ('dark', 'Darkness', 'Темнота'), ('pane', 'Window Pane', 'Оконное стекло'), ('carpet', 'Weave of the Carpet', 'Основа ковра'), ('pile', 'Pile of the Carpet', 'Ворс ковра'),
             ('fringe', 'Fringe', 'Бахрома'), ('dust', 'Dust', 'Пыль'), ('sheet', 'Sheet of Paper', 'Лист бумаги'), ('yarn', 'Yarn', 'Пряжа'), ('yarn_up', 'Hanging Yarn', 'Свисающая нитка'), ('pencil', 'Pencil', 'Карандаш'),
             ('wax', 'Stick of Wax', 'Восковой мелок'), ('cube', 'Toy Block', 'Кубик с картинками'), ('loops', 'Stitches', 'Стежки'), ('ribbon', 'Ribbon', 'Лента'), ('tape', "Tailor's Tape", 'Портновский метр'),
-            ('tape_roll', "Roll of Tailor's Tape", 'Моток портновского метра'), ('street_lamp', 'Toy Street Lamp', 'Игрушечный фонарь'), ('pin', 'Pin', 'Булавка'), ('crack', 'Crack in the Skirting Board', 'Щель в плинтусе')]:
+            ('tape_flat', "Tailor's Tape", 'Портновский метр'), ('tape_roll', "Roll of Tailor's Tape", 'Моток портновского метра'), ('street_lamp', 'Toy Street Lamp', 'Игрушечный фонарь'), ('pin', 'Pin', 'Булавка'), ('crack', 'Crack in the Skirting Board', 'Щель в плинтусе')]:
         t(B + k, en, ru)
 
     # ---------------------------------------------------------------- the bricks: sixteen colours of six forms. The colour goes with the noun
@@ -67,49 +68,23 @@ def bed_words():
             ('drawn_friend', 'Drawn Friend', 'Нарисованный друг')]:
         t(E + k, en, ru)
 
-    # ---------------------------------------------------------------- what one is told: said as the game says such things, what has happened, what is needed, how much of it
+    # ---------------------------------------------------------------- what one is told. Only why a thing one has just done did not work, in a few words, with no advice (../RULES.md, the last part):
+    # whatever happens is seen and heard, and what it means is in the dream book
     for k, en, ru in [
-            ('full', 'Players in one room: %s at most', 'Игроков в одной комнате: не больше %s'),
-            ('box_full', 'Items in the shoe box per night: %s at most', 'Предметов в коробке из-под обуви за ночь: не больше %s'),
-            ('bucket_empty', 'The bucket is empty. It will be refilled by the next night', 'Ведро пусто. Оно наполнится к следующей ночи'),
-            ('fort_space', 'There is not enough space above the clothes-peg', 'Над прищепкой недостаточно места'),
-            ('fort_covered', 'These clothes-pegs are already covered with a blanket', 'Эти прищепки уже накрыты одеялом'),
-            ('tent_space', 'Requires a level 5x5 area with 3 blocks of free space above it', 'Нужна ровная площадка 5×5 и 3 блока свободного места над ней'),
-            ('bundle_of', 'This bundle belongs to %s. Only its owner can take it', 'Владелец узелка: %s. Забрать его может только владелец'),
-            ('parcel_of', 'This parcel belongs to %s. Only its owner can take it', 'Владелец посылки: %s. Забрать её может только владелец'),
-            ('no_rest', 'You can lie down only in the evening, before the room gets dark', 'Лечь можно только вечером, до наступления темноты'),
-            ('rest_waits', 'Players in beds: %s/%s', 'Игроков в кроватях: %s/%s'),
-            ('squad_full', 'Tin soldiers in your squad: %s at most', 'Оловянных солдатиков в отряде: не больше %s'),
-            ('soldier_holds', 'The tin soldier stays here', 'Оловянный солдатик остаётся здесь'),
-            ('soldier_follows', 'The tin soldier follows you', 'Оловянный солдатик следует за вами'),
-            ('soldier_took_it', 'The tin soldier blocked the hit. He returns in your next sleep', 'Оловянный солдатик принял удар. Он вернётся в следующем сне'),
-            ('train_key', 'A Clockwork Key is required', 'Нужен заводной ключ'),
-            ('friend_wet', 'The drawing is wet. It will dry by the next night', 'Рисунок промок. Он высохнет к следующей ночи'),
-            ('friend_wet_awake', 'The drawing is wet. It will dry by the morning', 'Рисунок промок. Он высохнет к утру'),
-            ('one_friend', 'You already have a drawn friend', 'У вас уже есть нарисованный друг')]:
+            ('full', 'The room is full', 'В комнате больше нет места'), ('box_full', 'The shoe box is full', 'В коробке больше нет места'), ('bucket_empty', 'The bucket is empty', 'Ведро пусто'),
+            ('no_space', 'There is not enough space here', 'Здесь недостаточно места'), ('no_sleep', 'You cannot fall asleep now', 'Сейчас не уснуть'), ('not_yours', 'This belongs to another player', 'Это принадлежит другому игроку'),
+            ('no_rest', 'You can lie down only in the evening', 'Лечь можно только вечером'), ('squad_full', 'The squad is full', 'В отряде больше нет места'), ('train_key', 'The engine is not wound up', 'Паровоз не заведён'),
+            ('friend_wet', 'The drawing is still wet', 'Рисунок ещё не высох'), ('one_friend', 'You already have a drawn friend', 'У вас уже есть нарисованный друг'), ('no_buttons', 'Not enough buttons', 'Не хватает пуговиц'),
+            ('bogey_far', 'Too far away', 'Слишком далеко')]:
         t(S + k, en, ru)
         for said in (en, ru):
-            if said.endswith('.') or _bed_re.search(r'\b(ты|тебя|тебе|тобой|твой|твоя|твоё|твои|твоего|твоей|твоих)\b', said.lower()): sys.exit('bed: not as the game would say it: ' + said)
-    # what the captain says: he is somebody, and speaks to one as somebody would, but plainly
+            if said.endswith('.') or '. ' in said or len(said) > 40 or _bed_re.search(r'\b(ты|тебя|тебе|тобой|твой|твоя|твоё|твои|твоего|твоей|твоих)\b', said.lower()): sys.exit('bed: not as the game would say it: ' + said)
+    # what the captain says: what he asks for, and nothing else
     for k, en, ru in [
-            ('key', 'We found this key under the wardrobe. It winds up the toy train.', 'Этот ключ мы нашли под шкафом. Им заводят игрушечный поезд.'),
-            ('buttons', 'The uniforms are missing buttons. Bring me %s.', 'На мундирах не хватает пуговиц. Принеси %s.'),
-            ('cogs', 'The cannon needs cogwheels. Bring me %s.', 'Для пушки нужны шестерёнки. Принеси %s.'),
-            ('springs', 'The soldiers need springs. Bring me %s.', 'Солдатикам нужны пружины. Принеси %s.'),
-            ('coins', 'The squad needs its pay. Bring me %s coins.', 'Отряду нужно жалованье. Принеси %s монеты.'),
-            ('cotton', 'The infirmary is out of cotton wool. Bring me %s.', 'В лазарете кончилась вата. Принеси %s.'),
-            ('unsprung', 'Broken soldiers attack in the dark. Pull the springs out of %s of them tonight.', 'Сломанные солдатики нападают в темноте. Вынь этой ночью пружины у %s из них.'),
-            ('dust', 'There is too much dust here. Destroy %s dust bunnies tonight.', 'Здесь слишком много пыли. Уничтожь этой ночью %s пыльников.'),
-            ('calm', 'The child must stay calm until morning. Keep a light by the bed, make no noise and let nothing near it.', 'Ребёнок должен быть спокоен до утра. Держи у кровати свет, не шуми и никого к ней не подпускай.'),
-            ('cups', "The infirmary has nothing to drink from. Bring me %s china cups from the doll's house.", 'В лазарете не из чего пить. Принеси из кукольного дома %s чашки.'),
-            ('fur', 'The sentries are cold at night. Bring me %s tufts of fur from the wardrobe.', 'Часовые мёрзнут по ночам. Принеси из шкафа %s клока меха.'),
-            ('moths', 'Moths are eating our flags. Destroy %s of them tonight.', 'Моль ест наши знамёна. Уничтожь этой ночью %s штуки.'),
-            ('basket', 'The one on the chair gets up at night. Put %s pieces of his clothing into the laundry basket tonight.', 'Тот, кто на стуле, встаёт по ночам. Убери этой ночью в корзину для белья %s его вещи.'),
-            ('not_yet', '%s Done: %s/%s.', '%s Готово: %s/%s.'),
-            ('done', 'Well done. Here are reinforcements for your squad, marbles and bricks.', 'Молодец. Вот пополнение в отряд, стеклянные шарики и кубики.'),
-            ('rest_1', 'There are no more orders tonight. Come back on the next night.', 'На эту ночь приказов больше нет. Приходи следующей ночью.'),
-            ('rest_2', 'In the light the monsters turn into things. Keep your flashlight ready.', 'На свету чудовища превращаются в вещи. Держи фонарик наготове.'),
-            ('rest_3', 'Place your tin soldiers by the bed. They shoot at monsters.', 'Поставь своих солдатиков у кровати. Они стреляют по чудовищам.')]:
+            ('buttons', 'Bring me %s buttons.', 'Принеси %s пуговицы.'), ('cogs', 'Bring me %s cogwheels.', 'Принеси %s шестерёнки.'), ('springs', 'Bring me %s springs.', 'Принеси %s пружины.'), ('coins', 'Bring me %s coins.', 'Принеси %s монеты.'),
+            ('cotton', 'Bring me %s cotton wool.', 'Принеси %s клочков ваты.'), ('unsprung', 'Pull the springs out of %s broken soldiers.', 'Вынь пружины у %s сломанных солдатиков.'), ('dust', 'Destroy %s dust bunnies.', 'Разбей %s пыльников.'),
+            ('calm', 'Let nobody frighten the child before morning.', 'Пусть никто не напугает ребёнка до утра.'), ('cups', 'Bring me %s china cups.', 'Принеси %s фарфоровые чашки.'), ('fur', 'Bring me %s tufts of fur.', 'Принеси %s клока меха.'),
+            ('moths', 'Destroy %s moths.', 'Сбей %s моли.'), ('basket', 'Put %s pieces of clothing off the chair into the basket.', 'Убери в корзину %s вещи со стула.')]:
         t(S + 'captain.' + k, en, ru)
     for k, en, ru in [('thin', 'Thin line', 'Тонкая линия'), ('middle', 'Medium line', 'Средняя линия'), ('thick', 'Thick line', 'Толстая линия'), ('fill', 'Fill', 'Заливка'), ('undo', 'Undo', 'Отменить'),
                       ('clear', 'Clear the page', 'Очистить лист'), ('tear', 'Tear out the page', 'Вырвать лист')]:
