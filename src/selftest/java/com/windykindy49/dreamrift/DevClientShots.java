@@ -20,6 +20,10 @@ public final class DevClientShots {
             com.windykindy49.dreamrift.deep.DevDeepShots.init();
             return;
         }
+        if ("afar".equals(System.getProperty("dreamrift.selftest"))) {
+            DevAfarClient.init();
+            return;
+        }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
             DevViewers.init();
             return;

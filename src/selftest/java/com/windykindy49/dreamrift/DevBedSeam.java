@@ -19,8 +19,8 @@ final class DevBedSeam {
     }
 
     static void scenes() {
-        DevSeam.add("a_home", 60, false, DevSeam::home);
-        DevSeam.add("b_sleep", 260, false, DevSeam::sleep);
+        DevSeam.add("a_home", 60, false, DevHome::home);
+        DevSeam.add("b_sleep", 260, false, DevHome::sleep);
         // (so long that the room is laid out by then, as it is for whoever walks up to the light)
         DevSeam.add("c_before", 300, false, DevBedSeam::before);
         DevSeam.add("d_in", 130, true, v -> crawl(v));
@@ -36,10 +36,10 @@ final class DevBedSeam {
             DevSeam.add("g_in", 230, false, v -> crawl(v));
         }
         DevSeam.add("h_dawn", 170, true, v -> at(v, NightRun.Phase.DAWN, NightRun.DAWN - 8, 0.0F));
-        DevSeam.add("i_sleep", 260, false, DevSeam::sleep);
+        DevSeam.add("i_sleep", 260, false, DevHome::sleep);
         DevSeam.add("j_in", 230, false, v -> crawl(v));
         DevSeam.add("k_cry", 150, true, v -> at(v, NightRun.Phase.CRY, NightRun.CRYING - 8, 100.0F));
-        DevSeam.add("l_sleep", 260, false, DevSeam::sleep);
+        DevSeam.add("l_sleep", 260, false, DevHome::sleep);
         DevSeam.add("m_before", 70, false, DevBedSeam::before);
         // struck awake with the edge of the blanket half over one's eyes
         DevSeam.add("n_struck", 80, true, v -> {
