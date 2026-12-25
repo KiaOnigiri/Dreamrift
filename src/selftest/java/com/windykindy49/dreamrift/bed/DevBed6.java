@@ -262,7 +262,10 @@ final class DevBed6 {
             }
             check("bed: a leaf torn out is a drawing with a name under it, and the leaf in the album is blank", !torn.isEmpty() && Leaf.of(torn)[5] == 5 && "Dreamer".equals(torn.getNbt().getString("by"))
                 && Leaf.empty(AlbumItem.leaf(held(), 2)) && knows("bed_album"));
-            // ---- on the wall
+            // ---- on the wall (where one hangs already: what the child has drawn of tonight)
+            List<PictureEntity> tells = about(PictureEntity.class);
+            check("bed: by the crack hangs a drawing of what this night is afraid of", tells.size() == 1 && tells.get(0).tells && !Leaf.empty(Leaf.of(tells.get(0).stack())) && Rooms.local(tells.get(0).getPos()).x < 1.0);
+            tells.forEach(Entity::discard);
             p.getInventory().clear();
             hold(DrawingItem.of(leaf(4, 20), "Dreamer"));
             put(p, 4.0, 0.0, 142.5, 90.0F, -10.0F);

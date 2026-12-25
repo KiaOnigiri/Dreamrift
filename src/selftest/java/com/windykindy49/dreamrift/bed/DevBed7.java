@@ -108,8 +108,8 @@ final class DevBed7 {
             p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 3));
             hold(ItemStack.EMPTY);
             touch(captain);
-            check("bed: he takes what one has and waits for the rest", count(BedItems.BUTTON) == 0 && run().record().getInt("order_done") == 3 && run().record().getInt("order_state") == 1);
-            p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 3));
+            check("bed: of too few he takes none, and asks again", count(BedItems.BUTTON) == 3 && run().record().getInt("order_done") == 0 && run().record().getInt("order_state") == 1);
+            p.getInventory().setStack(9, new ItemStack(BedItems.BUTTON, 6));
             touch(captain);
             check("bed: when he has them all he gives soldiers, marbles and bricks, and takes no more than he asked for", count(BedItems.BUTTON) == 2 && count(BedItems.SOLDIER) == 2 && count(BedItems.MARBLE) == 6
                 && bricks() >= 12 && deed(p, "order") && d().count("bed_orders") >= 1);

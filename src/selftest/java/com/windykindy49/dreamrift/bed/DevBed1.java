@@ -163,7 +163,7 @@ final class DevBed1 {
             d.counters.put("bed_nights", 0);
             d.memory.getKeys().stream().filter(k -> k.startsWith("bed_")).toList().forEach(d.memory::remove);
             check("bed: before a nightmare has been answered nothing of the chapter is known, and none of its deeds are done", Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).noneMatch(DevBedTest::knows)
-                && !deed(p, "root") && Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).count() == 33);
+                && !deed(p, "root") && Sonnik.ENTRIES.stream().filter(e -> e.startsWith("bed_")).count() == 48);
             DevBedDoor.night();
             DevBedDoor.lieDown();
         });
