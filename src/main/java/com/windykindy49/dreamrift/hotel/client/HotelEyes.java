@@ -17,6 +17,12 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.PacketByteBuf;
@@ -26,6 +32,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix4f;
 
 /**
  * What a guest of the hotel sees with their own eyes and no other: the cloth that closes over them between one place and the next, the brass tag with the number,
@@ -142,7 +149,7 @@ public final class HotelEyes {
             return;
         }
         boolean here = Hotel.is(client.world);
-        if (shut && !here) {
+        if (cloth >= 0 && !here) {
             // one has woken behind it, and it stays where one was
             cloth = -1;
             shut = false;
@@ -281,6 +288,40 @@ public final class HotelEyes {
         return cloth >= 0 && closed >= 1.0F;
     }
 
+    /** How wide the strips are that a cloth is drawn in, in dots of the screen: narrow enough for its edges and its folds to run on without a break. */
+    private static final int STRIP = 2;
+
+    private static BufferBuilder cut(DrawContext context, Identifier from) {
+        context.draw();
+        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
+        RenderSystem.setShaderTexture(0, from);
+        BufferBuilder b = Tessellator.getInstance().getBuffer();
+        b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        return b;
+    }
+
+    private static void strip(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
+        b.vertex(m, x0, y1, 0.0F).texture(u0, v1).next();
+        b.vertex(m, x1, y1, 0.0F).texture(u1, v1).next();
+        b.vertex(m, x1, y0, 0.0F).texture(u1, v0).next();
+        b.vertex(m, x0, y0, 0.0F).texture(u0, v0).next();
+    }
+
+    private static BufferBuilder shades() {
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        BufferBuilder b = Tessellator.getInstance().getBuffer();
+        b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        return b;
+    }
+
+    /** A shade as thick as it is told at each corner: above on the left, above on the right, below on the right, below on the left. */
+    private static void shade(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float al, float ar, float br, float bl) {
+        b.vertex(m, x0, y1, 0.0F).color(0.05F, 0.01F, 0.04F, bl).next();
+        b.vertex(m, x1, y1, 0.0F).color(0.05F, 0.01F, 0.04F, br).next();
+        b.vertex(m, x1, y0, 0.0F).color(0.05F, 0.01F, 0.04F, ar).next();
+        b.vertex(m, x0, y0, 0.0F).color(0.05F, 0.01F, 0.04F, al).next();
+    }
+
     private static void cloth(DrawContext context, int w, int h, float k, float t) {
         MatrixStack m = context.getMatrices();
         m.push();
@@ -300,37 +341,61 @@ public final class HotelEyes {
         } else if (cloth == HotelNet.SHEET) {
             // the dust sheet of the cart is thrown over one from above, and drawn off again upwards
             float f = soft(k);
-            int slices = 24;
-            for (int i = 0; i < slices; i++) {
-                int x0 = w * i / slices, x1 = w * (i + 1) / slices;
-                float lag = MathHelper.sin(i * 0.9F + t * 0.1F) * 0.07F * (1.0F - f) + MathHelper.sin(i * 0.37F) * 0.05F * (1.0F - f);
-                int bottom = (int)((h + 24) * MathHelper.clamp(f * 1.1F + lag - 0.05F, 0.0F, 1.0F));
+            int tall = h + 24;
+            Matrix4f at = m.peek().getPositionMatrix();
+            int[] hem = new int[w / STRIP + 1];
+            BufferBuilder b = cut(context, SHEET);
+            for (int i = 0; i < hem.length; i++) {
+                float n = i * STRIP * 24.0F / w;
+                float lag = MathHelper.sin(n * 0.9F + t * 0.1F) * 0.07F * (1.0F - f) + MathHelper.sin(n * 0.37F) * 0.05F * (1.0F - f);
+                int x = i * STRIP, bottom = hem[i] = (int)(tall * MathHelper.clamp(f * 1.1F + lag - 0.05F, 0.0F, 1.0F));
                 if (bottom > 0) {
-                    context.drawTexture(SHEET, x0, bottom - (h + 24), x1 - x0, h + 24, i * 128.0F * 3.0F / slices % 128.0F, 0.0F, Math.max(1, 128 * 3 / slices), 128, 128, 128);
-                    context.fillGradient(x0, Math.max(0, bottom - 7), x1, bottom, 0x00585064, 0x90585064);
+                    strip(b, at, x, bottom - tall, x + STRIP, bottom, x * 3.0F / w, 0.0F, (x + STRIP) * 3.0F / w, 1.0F);
                 }
             }
+            BufferRenderer.drawWithGlobalProgram(b.end());
+            b = shades();
+            for (int i = 0; i < hem.length; i++) {
+                int x = i * STRIP;
+                if (hem[i] > 0 && hem[i] < h + 12) {
+                    // it is turned in at its edge, and throws a shadow on what is not covered yet
+                    shade(b, at, x, hem[i] - 7, x + STRIP, hem[i], 0.0F, 0.0F, 0.45F, 0.45F);
+                    shade(b, at, x, hem[i], x + STRIP, hem[i] + 11, 0.42F, 0.42F, 0.0F, 0.0F);
+                }
+            }
+            BufferRenderer.drawWithGlobalProgram(b.end());
         } else {
             // two halves of velvet run together from the sides; drawn open they gather into close folds
             float f = soft(k);
-            int slices = 20, tall = h + 20;
-            for (int i = 0; i < slices; i++) {
-                int y0 = tall * i / slices, y1 = tall * (i + 1) / slices;
+            int tall = h + 20;
+            Matrix4f at = m.peek().getPositionMatrix();
+            int[] wide = new int[tall / STRIP + 1];
+            BufferBuilder b = cut(context, CURTAIN);
+            for (int i = 0; i < wide.length; i++) {
+                int y = i * STRIP;
                 // the hem is behind the rings above
-                float lag = (i / (float)slices) * 0.10F * (fell ? -0.6F : 1.0F) * MathHelper.sin(k * 3.1415927F);
+                float lag = y / (float)tall * 0.10F * (fell ? -0.6F : 1.0F) * MathHelper.sin(k * 3.1415927F);
                 float reach = MathHelper.clamp(f - lag, 0.0F, 1.0F);
-                int wide = (int)(reach * (w / 2 + 6) + MathHelper.sin(i * 0.6F + t * 0.12F) * 2.0F * (1.0F - f));
-                if (wide <= 0) {
-                    continue;
+                wide[i] = (int)(reach * (w / 2 + 6) + MathHelper.sin(y * 12.0F / tall + t * 0.12F) * 2.0F * (1.0F - f));
+                if (wide[i] > 0) {
+                    float v0 = y / (float)tall, v1 = (y + STRIP) / (float)tall;
+                    strip(b, at, 0, y, wide[i], y + STRIP, 0.0F, v0, 2.0F, v1);
+                    strip(b, at, w - wide[i], y, w, y + STRIP, 0.3125F, v0, 2.3125F, v1);
                 }
-                int v = Math.min(127, 128 * i / slices), vh = Math.max(1, 128 * (i + 1) / slices - v);
-                int cloths = 256;
-                context.drawTexture(CURTAIN, 0, y0, wide, y1 - y0, 0.0F, v, cloths, vh, 128, 128);
-                context.drawTexture(CURTAIN, w - wide, y0, wide, y1 - y0, 40.0F, v, cloths, vh, 128, 128);
-                // where they meet it is dark
-                context.fill(wide - 2, y0, wide, y1, 0x70100406);
-                context.fill(w - wide, y0, w - wide + 2, y1, 0x70100406);
             }
+            BufferRenderer.drawWithGlobalProgram(b.end());
+            b = shades();
+            for (int i = 0; i < wide.length; i++) {
+                int y = i * STRIP, x = wide[i];
+                if (x > 0) {
+                    // the last fold turns away, and its shadow falls on what is behind
+                    shade(b, at, x - 5, y, x, y + STRIP, 0.0F, 0.50F, 0.50F, 0.0F);
+                    shade(b, at, x, y, x + 9, y + STRIP, 0.45F, 0.0F, 0.0F, 0.45F);
+                    shade(b, at, w - x, y, w - x + 5, y + STRIP, 0.50F, 0.0F, 0.0F, 0.50F);
+                    shade(b, at, w - x - 9, y, w - x, y + STRIP, 0.0F, 0.45F, 0.45F, 0.0F);
+                }
+            }
+            BufferRenderer.drawWithGlobalProgram(b.end());
             int a = (int)(f * f * 90.0F);
             context.fill(0, 0, w, h, a << 24 | 0x12040A);
         }
