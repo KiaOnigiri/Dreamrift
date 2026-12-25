@@ -198,6 +198,20 @@ final class DevLate {
         DevScenes.look(eyes().keyAt());
     }
 
+    /** The same wherever there is room for one behind him and nothing between one and the key; false if there is not. */
+    private static boolean room() {
+        WakingDoubleEntity he = eyes().he();
+        for (float turn : new float[]{150.0F, 180.0F, 120.0F, -150.0F}) {
+            Vec3d back = Vec3d.fromPolar(0.0F, he.bodyYaw + turn).multiply(0.95), at = he.getPos().add(back.x, 0.0, back.z);
+            if (ww().isSpaceEmpty(p, p.getBoundingBox().offset(at.subtract(p.getPos()))) && Yesterday.clear(ww(), at.add(0.0, p.getStandingEyeHeight(), 0.0), eyes().keyAt(), p)) {
+                to(at);
+                DevScenes.look(eyes().keyAt());
+                return true;
+            }
+        }
+        return false;
+    }
+
     static void eyes(MinecraftServer server) {
         int[] was = new int[3];
         after(5, () -> {
@@ -318,20 +332,29 @@ final class DevLate {
         after(70, () -> check("under the roof he does not come, and stands and waits with his hand held out", () -> eyes().does() == OtherEyes.Does.HUNTS && eyes().he().holdsOut() && eyes().taken() == was[2]));
         after(1, () -> to(Way.stand(m().home, spots.get(0)).add(m().shot.shift, 0.0, 0.0)));
         after(100, () -> check("and has it when one comes down", () -> eyes().taken() == was[2] + 1 && !eyes().he().holdsOut()));
-        after(40, () -> {
-            behind();
-            eyes().paws(m(), p);
-        });
-        after(1, () -> {
-            check("it can be taken again", () -> !eyes().key());
-            to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.north())));
-        });
+        // he goes about his business, and now he has a wall at his back and now he has not: one waits for that
+        after(34, () -> was[1] = 0);
+        for (int i = 0; i < 12; i++) {
+            after(6, () -> {
+                if (was[1] == 0 && eyes().key() && room()) {
+                    eyes().paws(m(), p);
+                    if (!eyes().key()) {
+                        was[1] = 1;
+                        to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.north())));
+                    }
+                }
+            });
+        }
+        after(1, () -> check("it can be taken again", () -> was[1] == 1));
         after(OtherEyes.LOCK + 4, () -> {
             check("the door opens to whoever has the key", () -> eyes().out() && Doings.isOpen(ww(), m().shot.dreamt(home.door)));
             List<net.minecraft.entity.ai.pathing.MobNavigation> go = m().folk.values().stream().map(ww()::getEntity).filter(e -> e instanceof net.minecraft.entity.mob.MobEntity mob && mob.getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation)
                 .map(e -> (net.minecraft.entity.ai.pathing.MobNavigation)((net.minecraft.entity.mob.MobEntity)e).getNavigation()).toList();
             check("and nobody who lives there goes by it, to shut it after them: " + go.size(), () -> !go.isEmpty() && go.stream().noneMatch(net.minecraft.entity.ai.pathing.MobNavigation::canEnterOpenDoors));
+            // shut again, and he out of the way
+            eyes().he().discard();
             Doings.leaf(ww(), m().shot.dreamt(home.door), false);
+            to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.north())));
         });
         after(OtherEyes.LOCK + 4, () -> check("and if it has been shut it opens again", () -> eyes().out() && Doings.isOpen(ww(), m().shot.dreamt(home.door))));
         after(1, () -> to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.south()))));
