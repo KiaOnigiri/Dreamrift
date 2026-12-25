@@ -596,7 +596,20 @@ public final class DevDeep2 {
             p.setPitch(0.0F);
             // out over the shaft, where there is nothing in the way of the light
             bell.setPosition(ocean.x() + 3.5, DeepField.GROUND[0] + 24.0, ocean.z() + 0.5);
+            // (it looks where the head is turned, and nobody plays this one: both are told; first straight at the chain it hangs on)
+            p.setYaw(90.0F);
+            p.setHeadYaw(90.0F);
+        });
+        after(24, () -> {
+            int past = 0;
+            for (BlockPos b : BlockPos.iterate(ocean.x() - 25, bell.getBlockY() + 1, ocean.z() - 2, ocean.x() - 1, bell.getBlockY() + 3, ocean.z() + 2)) {
+                past += deep.getBlockState(b).isOf(DeepThings.GLOW) ? 1 : 0;
+            }
+            int beyond = past;
+            note("straight at the chain the lantern lights " + beyond + " spots on the other side of it");
+            check("a chain in the way of the light does not swallow it", () -> bell.lit() && deep.getBlockState(new BlockPos(ocean.x(), bell.getBlockY() + 2, ocean.z())).isOf(DeepThings.CHAIN) && beyond >= 3);
             p.setYaw(0.0F);
+            p.setHeadYaw(0.0F);
         });
         after(24, () -> {
             check("its lantern lights the water ahead", () -> bell.lit() && glows(bell) > 1);

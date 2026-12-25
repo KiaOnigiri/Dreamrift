@@ -21,6 +21,8 @@ What changed from version to version, the newest first. The in-game book says ho
   in the row, and one sees it come up. Touched, the Fallen Whale sighs, and lights rise from the ribs that are still bare. What one had to leave on the bottom burns there like a spark for whoever left it, and a woken
   thing that got lost stands in the dream book. The Ferrywoman keeps to what is on her mind, in half as many words.
 
+**Mended.** Whoever looked along the bell's lantern straight at a chain had no light at all from it: the first link swallowed the whole beam. It shines past whatever is thinner than a post now.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.

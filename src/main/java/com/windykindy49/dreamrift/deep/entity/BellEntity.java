@@ -43,6 +43,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
@@ -468,11 +470,29 @@ public class BellEntity extends Entity implements RideableInventory {
 
     private void shine(ServerWorld world) {
         Vec3d from = this.getPos().add(0.0, 2.1, 0.0), way = this.beam(1.0F);
-        BlockHitResult hit = world.raycast(new RaycastContext(from.add(way.multiply(2.6)), from.add(way.multiply(LIGHTS + 2.6)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this));
-        double far = hit.getType() == HitResult.Type.MISS ? LIGHTS + 2.6 : Math.max(3.2, hit.getPos().distanceTo(from) - 1.2);
+        double open = LIGHTS + 2.6, meets = reaches(world, from, way, 2.6, open), far = meets >= open ? open : Math.max(3.2, meets - 1.2);
         for (double f = far; f > 3.0; f -= 6.5) {
-            DeepBlocks.Glow.light(world, BlockPos.ofFloored(from.add(way.multiply(f))), f == far ? 15 : 13, 14);
+            // (where a chain hangs there is no water to light: a little before it, then)
+            for (double g = f; g > Math.max(2.4, f - 2.2) && !DeepBlocks.Glow.light(world, BlockPos.ofFloored(from.add(way.multiply(g))), f == far ? 15 : 13, 14); g -= 0.7) {
+            }
         }
+    }
+
+    /** How far a light goes that way from here, of so many blocks: up to the first thing that is broader than a post. A chain, a tether or a lantern on a hook does not stand in its way. */
+    public static double reaches(World world, Vec3d from, Vec3d way, double near, double far) {
+        Vec3d a = from.add(way.multiply(near)), b = from.add(way.multiply(far));
+        return BlockView.raycast(a, b, world, (w, pos) -> {
+            VoxelShape shape = w.getBlockState(pos).getCollisionShape(w, pos);
+            if (shape.isEmpty()) {
+                return null;
+            }
+            Box box = shape.getBoundingBox();
+            if ((box.getXLength() < 0.6 ? 1 : 0) + (box.getYLength() < 0.6 ? 1 : 0) + (box.getZLength() < 0.6 ? 1 : 0) >= 2) {
+                return null;
+            }
+            BlockHitResult hit = shape.raycast(a, b, pos);
+            return hit == null ? null : Double.valueOf(hit.getPos().distanceTo(from));
+        }, w -> Double.valueOf(far));
     }
 
     /** One presses what is under one's hand: the arm goes for what one looks at, or the lantern is put out or lit. */
