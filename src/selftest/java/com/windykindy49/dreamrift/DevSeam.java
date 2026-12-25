@@ -54,9 +54,40 @@ final class DevSeam {
         SCENES.add(new Scene("5_sleep", 230, false, DevSeam::sleep));
         SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
+        // slowly, a picture for every tick, so that they can be put together into a film: -Ddreamrift.seam.film=<ms for a tick>, and the same for the pace of the server
+        int film = Integer.getInteger("dreamrift.seam.film", 0);
+        if (film > 0) {
+            ClientTickEvents.START_CLIENT_TICK.register(client -> slow(client, film));
+        }
         // (only some of them: the beginnings of their names, with commas between)
         String only = System.getProperty("dreamrift.seam.only", "");
         SCENES.removeIf(s -> !only.isEmpty() && java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
+    }
+
+    private static boolean slowed;
+
+    private static void slow(MinecraftClient client, int ms) {
+        if (slowed) {
+            return;
+        }
+        slowed = true;
+        try {
+            for (java.lang.reflect.Field f : MinecraftClient.class.getDeclaredFields()) {
+                if (f.getType() == net.minecraft.client.render.RenderTickCounter.class) {
+                    f.setAccessible(true);
+                    Object counter = f.get(client);
+                    for (java.lang.reflect.Field g : counter.getClass().getDeclaredFields()) {
+                        if (g.getType() == float.class && java.lang.reflect.Modifier.isFinal(g.getModifiers())) {
+                            g.setAccessible(true);
+                            g.setFloat(counter, ms);
+                            Dreamrift.LOG.info("SEAM a tick lasts " + g.getFloat(counter) + " ms");
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            Dreamrift.LOG.error("SEAM the clock cannot be slowed", e);
+        }
     }
 
     private static void home(ServerPlayerEntity v) {
