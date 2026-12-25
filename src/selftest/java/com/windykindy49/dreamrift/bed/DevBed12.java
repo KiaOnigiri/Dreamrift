@@ -95,8 +95,18 @@ final class DevBed12 {
             ItemEntity a = p.dropItem(sword, true, false), b = p.dropItem(new ItemStack(Items.COBBLESTONE, 5), false, true);
             a.damage(w.getDamageSources().lava(), 20.0F);
             b.refreshPositionAndAngles(b.getX(), w.getBottomY() - 80.0, b.getZ(), 0.0F, 0.0F);
+            // and a third, which was woken in the deep
+            com.windykindy49.dreamrift.deep.wakeful.Things.of(p).waits.clear();
+            p.dropItem(com.windykindy49.dreamrift.deep.wakeful.DevDeep8.show(p, Items.IRON_AXE, 1, "-", java.util.List.of()), true, false).damage(w.getDamageSources().lava(), 20.0F);
         });
-        after(5, () -> check("bed: what burns and what falls out of the world is remembered, if one was awake", Lost.count(d()) == 2));
+        after(5, () -> {
+            check("bed: what burns and what falls out of the world is remembered, if one was awake", Lost.count(d()) == 2);
+            com.windykindy49.dreamrift.deep.wakeful.Things woken = com.windykindy49.dreamrift.deep.wakeful.Things.of(p);
+            check("bed: a thing woken in the deep that burns waits there, and is not under the bed as well", woken.waits.size() == 1 && woken.waits.get(0).isOf(Items.IRON_AXE));
+            woken.waits.clear();
+            woken.all.clear();
+            woken.save();
+        });
         into(7);
         after(100, () -> {
             check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
