@@ -42,7 +42,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** How one comes to the hotel by one's own will and in no other way; every end a night can have; a company; what the hotel still does in other dreams. */
 final class HotelTest5 {
-    private static HotelBot ida, karl;
+    private static HotelBot ida, karl, olga;
     private static BlockPos door;
     private static int chance, was, seen;
     private static float before;
@@ -100,9 +100,11 @@ final class HotelTest5 {
         });
         after(25, () -> {
             check("near it, the book has a chapter about it", Sonnik.knows(d(ida), "hotel_door"));
+            check("nothing is behind it before a hand is laid on it", Stay.all().isEmpty());
             ida.use(door);
-            check("it opens to a hand", ida.p.getWorld().getBlockState(door).get(DoorBlock.OPEN));
         });
+        until("it gives way to a hand", 160, () -> ida.p.getWorld().getBlockState(door).get(DoorBlock.OPEN));
+        after(1, () -> check("the lobby stands behind it by then, and there is one for one hand", Stay.all().size() == 1 && Stay.all().iterator().next().anchor(0).ready()));
         // (step by step, as a game tells the server of them: the door takes one away in the middle of such a step)
         after(1, () -> late = 0);
         until("whoever goes through it is in the lobby", 60, () -> {
@@ -124,6 +126,18 @@ final class HotelTest5 {
             check("the Porter hands over the card and the rules", ida.count(HotelItems.CARD) == 1 && ida.count(HotelItems.BOOKLET) == 1 && record(ida).known() && Sonnik.knows(d(ida), "hotel_card"));
             check("and says what they are for, in the chat and under his own name", ida.porterSaid("welcome"));
         });
+        // ---- somebody whose bed stands beside hers goes through a door of their own
+        after(1, () -> {
+            olga = guest("Olga", true);
+            HotelTests.bed(olga, true, HotelTests.foot(ida).east(5));
+            d(olga).rank = Dreamer.RANK_WALKER;
+            sleep(olga);
+        });
+        until("Olga, whose bed stands beside Ida's, dreams too, and has a door of her own", 900, () -> SleepManager.isDreaming(olga.p) && Hotel.entry(olga.p.getUuid()) != null);
+        after(3, () -> Hotel.throughEntry(olga.p, Hotel.entry(olga.p.getUuid())));
+        after(3, () -> check("behind it is the lobby Ida is in already", olga.room() != null && olga.room() == ida.room() && Stay.all().size() == 1));
+        HotelTests.checkOut(() -> olga);
+        after(1, () -> olga.leaveGame());
         HotelTests.checkOut(() -> ida);
         after(2, () -> {
             check("both lie in the pocket in the morning", ida.count(HotelItems.CARD) == 1 && ida.count(HotelItems.BOOKLET) == 1);
