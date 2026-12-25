@@ -42,14 +42,14 @@ public final class Watch {
 
     static void tick(MinecraftServer server) {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            if (!SleepManager.isAsleep(p) || HotelGuest.of(p).card() < GuestCards.GOLD) {
+            Dreamer d = DreamerState.of(p);
+            if (!SleepManager.isAsleep(p) || !HotelGuest.written(d) || HotelGuest.of(d).card() < GuestCards.GOLD) {
                 TOLD.remove(p.getUuid());
                 if (SHOWN.remove(p.getUuid()) != null) {
                     Things.GuestCard.visitor(p, null);
                 }
                 continue;
             }
-            Dreamer d = DreamerState.of(p);
             Identifier id = Identifier.tryParse(d.bodyWorld);
             ServerWorld w = id == null ? null : server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id));
             Vec3d body = new Vec3d(d.bodyX, d.bodyY, d.bodyZ);
