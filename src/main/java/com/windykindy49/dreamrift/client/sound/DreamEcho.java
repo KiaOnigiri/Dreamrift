@@ -17,7 +17,7 @@ public final class DreamEcho {
     private static final String[] OTHERS = {"sound_physics_remastered", "soundphysics", "sound_physics_perfected"};
     private static volatile boolean works;
     private static boolean eax;
-    private static int slot, effect, given, straight;
+    private static int slot, effect, given, straight, sunken;
     private static volatile Place.Echo wanted;
     private static Place.Echo set;
 
@@ -67,6 +67,8 @@ public final class DreamEcho {
             EXTEfx.alFilteri(given, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
             straight = EXTEfx.alGenFilters();
             EXTEfx.alFilteri(straight, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
+            sunken = EXTEfx.alGenFilters();
+            EXTEfx.alFilteri(sunken, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
             works = AL10.alGetError() == AL10.AL_NO_ERROR;
         } catch (RuntimeException | LinkageError e) {
             Dreamrift.LOG.info("The places of dreams will not echo here: {}", e.toString());
@@ -100,6 +102,30 @@ public final class DreamEcho {
                 works = false;
                 Dreamrift.LOG.info("The places of dreams have ceased to echo: OpenAL would not take it");
             }
+        } catch (RuntimeException | LinkageError e) {
+            works = false;
+        }
+    }
+
+    /**
+     * A sound that is going on (on the thread of sounds) reaches the ear as it reaches one who has sunk so far into sleep, 0 to 1; at nothing it goes the way the
+     * place has for it again. See {@link Hearing}.
+     */
+    public static void sink(int source, float deep) {
+        if (!works) {
+            return;
+        }
+        try {
+            if (deep > 0.0F) {
+                EXTEfx.alFilterf(sunken, EXTEfx.AL_LOWPASS_GAIN, 1.0F - 0.62F * deep);
+                EXTEfx.alFilterf(sunken, EXTEfx.AL_LOWPASS_GAINHF, clamp((float)Math.pow(0.012, deep), 0.012F, 1.0F));
+                AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, sunken);
+            } else {
+                Place.Echo echo = wanted;
+                boolean dull = echo != null && echo == set && echo.dull() < 0.99F && AL10.alGetSourcei(source, AL10.AL_SOURCE_RELATIVE) != AL10.AL_TRUE;
+                AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, dull ? straight : EXTEfx.AL_FILTER_NULL);
+            }
+            AL10.alGetError();
         } catch (RuntimeException | LinkageError e) {
             works = false;
         }
