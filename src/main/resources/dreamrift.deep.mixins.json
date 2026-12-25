@@ -4,6 +4,7 @@
   "package": "com.windykindy49.dreamrift.mixin.deep",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AfloatMixin",
     "BlastMixin",
     "BreathMixin",
     "CooldownAccessor",
