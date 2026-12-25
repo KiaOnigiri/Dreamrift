@@ -21,6 +21,10 @@ abstract class Fright {
     /** In the evening: what there is in the room that belongs to it. */
     abstract void set();
 
+    /** Each tick of the evening. */
+    void evening() {
+    }
+
     /** It has grown dark. */
     abstract void dark();
 

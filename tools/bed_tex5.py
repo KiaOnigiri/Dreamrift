@@ -437,49 +437,85 @@ IIIIIIJyyJJJJJJ.
 ................""")
 
 
-# the shield: cardboard, and a wall painted on it with what there was
-@item('shield_front')
-def shield_front():
-    r = tones(*WOODS['pine'], n=11)
-    img = lay([[0.56 + (nz(x, y, 591, 1.3, 5) - 0.5) * 0.3 for x in range(32)] for y in range(48)], r)
-    brick, line = tones(*DYES['red'], n=9), rgb('e8ddc6')
-    for y in range(2, 46):
-        for x in range(2, 30):
-            if y > 26 and abs(x - 15.5) > 14.0 * math.sqrt(max(0.0, 1.0 - ((y - 26) / 20.0) ** 2)):
+# the jam, eaten: what is left in the jar
+@item('jam_1')
+def jam_1():
+    return eaten(jam(), 5)
+
+
+@item('jam_2')
+def jam_2():
+    return eaten(jam(), 8)
+
+
+def eaten(img, down):
+    """The lid is off, and the jam stands lower by so many dots; the label stays, and what is on it."""
+    glass, dim, edge = rgb('d6e0e8'), rgb('b4c0cc'), rgb('929cac')
+    out = Image.new('RGBA', (16, 16), CLEAR)
+    for y in range(5, 16):
+        for x in range(16):
+            c = img.getpixel((x, y))
+            label, rim = 4 <= x <= 11 and 8 <= y <= 12, x in (2, 13) or y >= 14 or (y == 5 and x in (3, 12)) or (y == 13 and x in (3, 12))
+            if not c[3]:
                 continue
-            j = (y - 2) // 5
-            k = (x + (j % 2) * 4) % 9
-            mortar = (y - 2) % 5 == 0 or k == 0
-            c = line if mortar else brick[max(0, min(8, int(4 + (nz(x, y, 592, 2, 2) - 0.5) * 5 + (_hash((x + (j % 2) * 4) // 9, j, 593) - 0.5) * 3)))]
-            if _hash(x, y, 594) > 0.10:
-                img.putpixel((x, y), blend(img.getpixel((x, y)), c, 0.86))
-    # ivy up one side, and a small window with a face that laughs
-    for i in range(16):
-        x, y = 4 + int(_hash(i, 1, 595) * 7), 8 + i * 2
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)):
-            if x + dx < 31 and y + dy < 47:
-                img.putpixel((x + dx, y + dy), rgb(DYES['green'][3] if (dx + dy) % 2 else DYES['green'][2]))
-    for y in range(14, 25):
-        for x in range(15, 26):
-            e = x in (15, 25) or y in (14, 24)
-            img.putpixel((x, y), rgb(DYES['brown'][1]) if e else rgb(DYES['light_blue'][3]))
-    for x, y in ((18, 18), (22, 18), (18, 21), (19, 22), (20, 22), (21, 22), (22, 21)):
-        img.putpixel((x, y), rgb('2a2433'))
-    return img
+            if label or rim or y > 5 + down:
+                out.putpixel((x, y), c)
+            elif y == 5 + down:
+                out.putpixel((x, y), rgb(INKS['n']))
+            else:
+                out.putpixel((x, y), rgb('f4f8fa') if x == 4 else dim if x > 10 else glass)
+    # the mouth of it, and a spoon that stands in what is left
+    for x in range(4, 12):
+        out.putpixel((x, 4), edge)
+        out.putpixel((x, 5), glass if x < 9 else dim)
+    for x, y, k in ((10, 6, 'h'), (11, 4, 'i'), (11, 5, 'h'), (12, 3, 'j'), (12, 2, 'i'), (13, 1, 'i'), (13, 0, 'h'), (10, 7, 'g')):
+        out.putpixel((x, y), rgb(INKS[k]))
+    return out
 
 
-@item('shield_back')
-def shield_back():
-    r = tones(*WOODS['pine'], n=11)
-    img = lay([[0.42 + (0.10 if y % 4 == 0 else -0.06 if y % 4 == 2 else 0.0) + (nz(x, y, 596, 5, 1.3) - 0.5) * 0.24 for x in range(32)] for y in range(48)], r)
-    # tape across, and what was in the box is still to be read on it
-    for y in list(range(8, 12)) + list(range(34, 38)):
-        for x in range(32):
-            img.putpixel((x, y), blend(img.getpixel((x, y)), rgb('f2dc9c'), 0.72))
-    for i, row in enumerate(("k.k.kkk.kk", "k.k.k.k.k.", "kkk.k.k.kk", "..k.kkk.k.", "..k.k.k.kk")):
+# the shield: cardboard, and a wall painted on it with what there was. One sheet for all of it: before (0 0), behind (16 0), the edge of the board (0 24)
+@item('shield')
+def shield():
+    img = Image.new('RGBA', (32, 32), CLEAR)
+    card = tones(*WOODS['pine'], n=11)
+    brick, line = tones(*DYES['red'], n=9), rgb('e8ddc6')
+    front = lay([[0.60 + (nz(x, y, 591, 1.3, 5) - 0.5) * 0.3 for x in range(16)] for y in range(24)], card)
+    for y in range(1, 23):
+        for x in range(1, 15):
+            j = (y - 1) // 3
+            k = (x + (j % 2) * 3) % 6
+            if (y - 1) % 3 == 0 or k == 0:
+                c = line
+            else:
+                c = brick[max(0, min(8, int(4.4 + (0.9 if (y - 1) % 3 == 1 else -0.9) + (_hash((x + (j % 2) * 3) // 6, j, 593) - 0.5) * 3)))]
+            if _hash(x, y, 594) > 0.06:
+                front.putpixel((x, y), blend(front.getpixel((x, y)), c, 0.9))
+    # ivy down one side of it, and a small window, with somebody in it who laughs
+    ivy = [rgb(DYES['green'][i]) for i in (1, 2, 3)]
+    for i, (x, y) in enumerate(((2, 2), (3, 3), (2, 5), (1, 6), (3, 7), (2, 9), (3, 10), (1, 11), (2, 13), (3, 14), (2, 16), (3, 18), (4, 19))):
+        front.putpixel((x, y), ivy[1])
+        front.putpixel((x + 1, y), ivy[2 if i % 2 else 1])
+        front.putpixel((x, min(23, y + 1)), ivy[0])
+    for y in range(6, 14):
+        for x in range(7, 14):
+            e = x in (7, 13) or y in (6, 13)
+            front.putpixel((x, y), rgb(DYES['brown'][1 if y == 13 or x == 13 else 2]) if e else rgb('bfe0f2'))
+    for x, y in ((9, 8), (11, 8), (8, 10), (9, 11), (10, 11), (11, 11), (12, 10)):
+        front.putpixel((x, y), rgb('2a2433'))
+    back = lay([[0.42 + (0.10 if x % 4 == 0 else -0.06 if x % 4 == 2 else 0.0) + (nz(x, y, 596, 1.3, 5) - 0.5) * 0.24 for x in range(16)] for y in range(24)], card)
+    for y in (4, 5, 6, 16, 17, 18):
+        for x in range(16):
+            back.putpixel((x, y), blend(back.getpixel((x, y)), rgb('f2dc9c'), 0.78 if y not in (6, 18) else 0.6))
+    for i, row in enumerate(("k.k.kk.kk", "kkk.kk.k.", "..k.k.kkk")):
         for x, c in enumerate(row):
             if c == 'k':
-                img.putpixel((11 + x, 21 + i), rgb('7a5228'))
+                back.putpixel((4 + x, 9 + i), rgb('7a5228'))
+    img.paste(front, (0, 0))
+    img.paste(back, (16, 0))
+    # the edge: the wave between two sheets of paper
+    for y in range(24, 32):
+        for x in range(32):
+            img.putpixel((x, y), card[8 if y % 4 in (0, 3) else 3 if (x + (y % 4)) % 4 < 2 else 6])
     return img
 
 

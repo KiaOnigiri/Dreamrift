@@ -553,6 +553,7 @@ public final class NightRun {
         this.house.lay();
         this.closet.lay();
         this.bogeyman.lay();
+        this.ways.lay();
         this.unrolls();
         this.tell();
     }

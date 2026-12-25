@@ -336,6 +336,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_book.
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book2.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book3.py'), encoding='utf-8').read())
 book_finish()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data15.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())

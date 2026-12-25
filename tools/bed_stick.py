@@ -372,6 +372,11 @@ yyyyyyyyyy....
 }
 
 
+# in the order of Stickers.id: five rooms by four fears, three books, a friend
+STICKERS = [f'{t}_{d}' for t in ('pirates', 'space', 'castle', 'dinos', 'dacha') for d in ('height', 'water', 'storm', 'silence')] + ['book1', 'book2', 'book3', 'friend']
+assert sorted(STICKERS) == sorted(ART), set(STICKERS) ^ set(ART)
+
+
 def sticker(name):
     rows = ART[name].strip('\n').split('\n')
     assert len(rows) == 14 and all(len(r) == 14 for r in rows), (name, len(rows), [len(r) for r in rows])

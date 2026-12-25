@@ -288,7 +288,7 @@ def bed_place():
     w(f'{D}/{M}/worldgen/biome/bed_room.json', {'has_precipitation': False, 'temperature': 0.7, 'downfall': 0.0, 'effects': {'fog_color': 0x1c1a2c, 'sky_color': 0x141830, 'water_color': 0x7fc8e0, 'water_fog_color': 0x16344a},
         'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
     # what one climbs by
-    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung', 'bed_doll_ladder')])
+    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung', 'bed_doll_ladder', 'bed_bookmark')])
     tag('blocks', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
     tag('items', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
 

@@ -167,9 +167,7 @@ public final class Visit extends Away {
                         }
                     }
                 }
-                if (this.fright instanceof Hush h) {
-                    h.evening();
-                }
+                this.fright.evening();
                 if (this.ticks >= EVENING) {
                     this.phase = NightRun.Phase.DARK;
                     this.ticks = 0;

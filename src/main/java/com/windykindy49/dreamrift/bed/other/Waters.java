@@ -112,6 +112,13 @@ final class Waters extends Fright {
     }
 
     @Override
+    void evening() {
+        if (this.v.ticks() % 46 == 0) {
+            this.v.sound(BedSounds.TAP_DRIPS, this.tap.getPos(), 1.8F, 0.94F + this.v.world().random.nextFloat() * 0.12F);
+        }
+    }
+
+    @Override
     void dark() {
         this.tap.state(1);
     }
@@ -257,7 +264,7 @@ final class Waters extends Fright {
         this.pike.state(3);
         Vec3d off = p.getPos().subtract(this.pike.getPos()).multiply(1.0, 0.0, 1.0);
         off = off.lengthSquared() < 0.01 ? new Vec3d(1.0, 0.0, 0.0) : off.normalize();
-        p.damage(p.getDamageSources().mobAttackNoAggro(null), 3.0F);
+        p.damage(new net.minecraft.entity.damage.DamageSource(this.v.world().getRegistryManager().get(net.minecraft.registry.RegistryKeys.DAMAGE_TYPE).entryOf(net.minecraft.entity.damage.DamageTypes.MOB_ATTACK_NO_AGGRO), this.pike), 3.0F);
         p.setVelocity(off.x * 0.9, 1.15, off.z * 0.9);
         p.velocityModified = true;
         p.fallDistance = 0.0F;

@@ -123,6 +123,10 @@ public final class Gifts {
         }
         player.playSound(BedSounds.BADGE, net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
         BedLearn.learn(player, "bed_badges");
+        if (d.home() != run.plot) {
+            // (one has watched by a friend's bed)
+            com.windykindy49.dreamrift.bed.other.Stickers.give(player, d, com.windykindy49.dreamrift.bed.other.Stickers.FRIEND);
+        }
         if (n > 0) {
             wait(d, new ItemStack(BedItems.BADGES[n - 1]));
             BedLearn.grant(player, "bed_night_" + n);

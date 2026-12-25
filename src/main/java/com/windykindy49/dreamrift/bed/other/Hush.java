@@ -265,6 +265,7 @@ final class Hush extends Fright {
     }
 
     /** In the evening one may try them. */
+    @Override
     void evening() {
         this.plays();
     }
