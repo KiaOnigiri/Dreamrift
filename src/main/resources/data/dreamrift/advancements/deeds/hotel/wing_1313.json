@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_clock"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.wing_1313.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.wing_1313.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/wing_1000"
+}

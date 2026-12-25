@@ -674,6 +674,7 @@ public final class Own {
         }
         if (service) {
             s.served = nightOf(p.getServer());
+            Hotel.grant(p, "own_service");
         }
         leave(p, s, v);
         move(p, w, to, yaw, p.getPitch());

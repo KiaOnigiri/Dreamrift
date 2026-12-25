@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:wing_exit"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.own_service.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.own_service.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/own_room"
+}

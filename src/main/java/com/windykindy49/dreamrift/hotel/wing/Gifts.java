@@ -108,7 +108,9 @@ public final class Gifts {
         r.sound(pos.toCenterPos(), WingThings.GIFT_OPENS, SoundCategory.BLOCKS, 1.0F, 1.0F);
         r.world().spawnParticles(ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 24, 0.25, 0.25, 0.25, 0.02);
         Hotel.learn(p, "wing_gifts");
-        Hotel.grant(p, "wing_gift_" + r.number);
+        if (g.raw().getInt(HAD) == (1 << AT.length) - 1) {
+            Hotel.grant(p, "wing_gifts");
+        }
         boolean more = false;
         for (Lodger o : r.stay.lodgers.values()) {
             more |= o.player() != null && due(o.guest(), r.number);

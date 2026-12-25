@@ -20,6 +20,7 @@ import net.minecraft.text.Text;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
 import com.windykindy49.dreamrift.hotel.HotelState;
 import com.windykindy49.dreamrift.hotel.Master;
@@ -95,6 +96,9 @@ public final class GuestBook {
         if (!clean.equals(line.words)) {
             line.words = clean;
             line.day = p.getServer().getOverworld().getTimeOfDay() / 24000L;
+            if (!clean.isEmpty()) {
+                Hotel.grant(p, "wing_book");
+            }
         }
         state.markDirty();
     }

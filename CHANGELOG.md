@@ -62,6 +62,22 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
   pocket opens its own chapter of the book.
 - 24 deeds, 20 chapters, 29 numbers for a server to set.
 
+**A number of one's own, and the wing without end.** What there is for whoever has stopped the clock of the hotel.
+
+- **The key without a number.** The Porter asks you for one, from 1 to 9999, and nobody else on the server has it. Its plate takes root on any door of your house overnight; at night the key opens that door, and through it
+  you see your own room and walk in, with no screen in between. It comes furnished, all of it can be broken and built anew, and for tips and dreams it becomes a suite and then a penthouse under the sky of the plane.
+- **The door stays in the world.** While you are inside, its number glows and light falls from under it; anybody can knock, and whoever breaks it throws you out. The key turns only at night and not in a fight. Up to three
+  doors, up to three keys for friends, and each of those can be taken back. The same doors stand on the plane and in your dream of the bedroom.
+- **Beyond No. 100 the corridor goes on.** Rooms of all floors in no order, a staff in more of a hurry, and in more and more rooms something that is wrong with quite another: a waltz, somebody's steps behind you, a clock
+  that counts to thirteen, lamps that are afraid of being walked past, no weight to speak of, a door too many. After No. 200 there are two at a time, and only such as leave a way through.
+- **Parcels** after No. 200, 300, 500 and 1000: the cloakroom in a suitcase, two windows of which each shows what the other sees, chains for doors, and the ways of the staff between your own doors. And behind No. 1312 there
+  is a room with something in it for the cat.
+- **Eleven postcards** that were never sent, one to a floor, tell who built the hotel and why it has no thirteenth room.
+- **The guest book** shows who has been farthest, ever and in one night, and has pages for what the guests have to say.
+- **A revolving door** comes up out of a river of dreams now and then, and takes in whoever pushes it, without a card.
+- **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
+- 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
+
 **Deep Sleep goes on down.** With new hulls the bell sinks below the Graveyard of Whales to 750, and two more layers lie there. Oceans that were begun in 1.2.0 go on down by themselves.
 
 - **The Forest of Anchors, 450 to 600.** Over a thousand chains stand up out of the ground, and on each of them somebody's dream is moored in a ball of glass: touch it and you hear what is dreamt there.

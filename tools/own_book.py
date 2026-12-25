@@ -149,7 +149,7 @@ In an ordinary bed the night passes as it does at home. By a dreamer's headboard
 craft('own_window', 'The pane shows what the windows of your number show: rain, or stars. Out in the world it is rain by night and plain glass by day.', 'В этом стекле видно то же, что в окнах твоего номера: дождь или звёзды. Снаружи ночью в нём дождь, а днём это простое стекло.')
 
 bch('own_second', 'own', 'own_key_second', 'Order a second key at the desk', 'Закажите у стойки второй ключ', title=('A Key for a Friend', 'Ключ для друга'), items=['own_key_second'])
-tx('''For 6 tips the Porter cuts a second key to your number ([[own_key]]). There can be three of them.
+tx('''For 6 tips the Porter cuts a second key to your number ([[own_key]]), three at the most.
 
 Whoever has one opens your doors at night, whether you are in or not, and can do in the room whatever you can. Only a plate they cannot take down.
 
