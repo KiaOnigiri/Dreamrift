@@ -169,7 +169,7 @@ final class Note {
                 // what it lay on is gone, and so is the sheet
                 hide(player.getUuid());
                 WakingData.of(d).remove("note");
-            } else if (shown == null || shown.isRemoved() || shown.getWorld() != world) {
+            } else if (shown == null || shown.isRemoved() || shown.getWorld() != world || shown.squaredDistanceTo(n.getDouble("x"), n.getDouble("y"), n.getDouble("z")) > 0.01) {
                 hide(player.getUuid());
                 show(server, player.getUuid(), n);
             }
