@@ -1,5 +1,5 @@
 """The Eater of Dreams, painted as one body: a hide with the night in it, bone that has grown through, a mouth with no bottom, and behind the ribs the light of what it has swallowed.
-python3 tools/tex16.py   (entity/dream_eater.png and dream_eater_glow.png; the model: client/model/EaterModel.java)"""
+python3 tools/tex16.py   (entity/dream_eater.png and dream_eater_glow.png; the model: client/model/EaterModel.java; and the trophy, see eater_trophy.py)"""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -393,3 +393,8 @@ def dream_eater():
 if __name__ == '__main__':
     f, g = dream_eater()
     f.save('entity/dream_eater.png'); g.save('entity/dream_eater_glow.png')
+    # its trophy, in the same colours
+    import eater_trophy
+    from px import save
+    for k, im in enumerate(eater_trophy.pictures()):
+        save(im, 'block/eater_trophy%s.png' % ('_%d' % k if k else ''))

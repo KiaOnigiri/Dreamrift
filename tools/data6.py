@@ -29,26 +29,10 @@ model('offering_bowl', BW, [box([3, 0, 3], [13, 3, 13], foot), box([1, 3, 1], [1
 w(f'{A}/blockstates/offering_bowl.json', {'variants': {'': {'model': f'{M}:block/offering_bowl'}}})
 w(f'{A}/models/item/offering_bowl.json', {'parent': f'{M}:block/offering_bowl'})
 
-# the trophy of the Eater: its head, no bigger than a loaf, on a foot of its own hide bound in copper; its eyes still shine, and the ends of dreams still grow out of it
-def _eater_trophy():
-    m, h, g = '#m', '#head', '#maw'
-    els = [piece([2, 0, 3], [14, 2, 14], tex=m, ns=[0, 11, 12, 13], we=[0, 11, 11, 13], up=[0, 0, 12, 11], down=[0, 0, 12, 11]),
-           piece([3, 2, 2.6], [13, 4, 12.6], tex=g, ns=[0, 0, 10, 2], we=[0, 2, 10, 4], up=[0, 8, 10, 16]),                   # the lower jaw, longer than the upper
-           piece([3.6, 4, 3.4], [12.4, 5, 12], tex=g, ns=[10, 0, 16, 1], we=[10, 1, 16, 2]),                                   # the dark between them
-           piece([3.5, 3.1, 2.9], [12.5, 5.1, 2.9], tex=g, north=[0, 4, 9, 6], south=[9, 4, 0, 6]),                            # teeth that hang over the lip
-           piece([3.4, 3.1, 3], [3.4, 5.1, 9], tex=g, west=[0, 6, 6, 8], east=[6, 6, 0, 8]), piece([12.6, 3.1, 3], [12.6, 5.1, 9], tex=g, west=[6, 6, 0, 8], east=[0, 6, 6, 8]),
-           piece([3.5, 5, 3], [12.5, 8, 8], tex=h, ns=[0, 0, 9, 3], west=[9, 0, 14, 3], east=[14, 0, 9, 3], up=[0, 3, 9, 8], down=[0, 3, 9, 8]),
-           piece([5, 8, 2.6], [11, 9.5, 5.6], tex=m, north=[0, 13, 6, 14.5], south=[6, 13, 12, 14.5], we=[6, 13, 9, 14.5], up=[6, 13, 12, 16]),
-           piece([3, 5, 7], [13, 10, 13], tex=h, ns=[0, 8, 10, 13], west=[9, 3, 15, 8], east=[15, 3, 9, 8], up=[0, 10, 10, 16]),
-           piece([3, 2.5, 1.7], [4, 7.5, 2.7], tex=m, ns=[12, 8, 13, 13], we=[12, 8, 13, 13], up=[12, 8, 13, 9]), piece([12, 2.5, 1.7], [13, 7.5, 2.7], tex=m, ns=[12, 8, 13, 13], we=[12, 8, 13, 13], up=[12, 8, 13, 9]),
-           piece([2.4, 9, 6], [6.4, 11, 10], tex=m, north=[16, 0, 12, 2], south=[12, 2, 16, 4], we=[12, 2, 16, 4], up=[12, 4, 16, 8], down=[12, 4, 16, 8]),
-           piece([9.6, 9, 6], [13.6, 11, 10], tex=m, north=[12, 0, 16, 2], south=[12, 2, 16, 4], we=[12, 2, 16, 4], up=[12, 4, 16, 8], down=[12, 4, 16, 8]),
-           piece([7, 9.4, 10], [9, 14.4, 12], tex=m, ns=[13, 8, 15, 13], we=[13, 8, 15, 13], up=[13, 13, 15, 15], turn=('z', 22.5, [8, 9.5, 11])),
-           piece([9.5, 9, 9.5], [10.5, 13, 10.5], tex=m, ns=[13, 8, 14, 12], we=[14, 8, 15, 12], up=[13, 13, 14, 14], turn=('z', -22.5, [10, 9.5, 10])),
-           piece([4.6, 9.4, 10.6], [5.6, 12.4, 11.6], tex=m, ns=[13, 8, 14, 11], we=[14, 8, 15, 11], up=[13, 13, 14, 14], turn=('x', 22.5, [5, 9.5, 11]))]
-    p = B6 + 'eater_trophy'
-    model('eater_trophy', {'m': p, 'head': p + '_head', 'maw': p + '_maw', 'particle': p}, els, extra={'render_type': 'minecraft:cutout'})
-_eater_trophy()
+# the trophy of the Eater: its head on a cushion, with the mouth open, as it is carved in eater_trophy.py
+from eater_trophy import SHAPE as _TROPHY
+_T6 = {'s%d' % k: B6 + 'eater_trophy' + ('_%d' % k if k else '') for k in range(len(_TROPHY.sheets))}
+model('eater_trophy', {**_T6, 'particle': B6 + 'eater_trophy'}, _TROPHY.elements(), extra={'render_type': 'minecraft:cutout'})
 facing_states('eater_trophy', {'': 'eater_trophy'})
 w(f'{A}/models/item/eater_trophy.json', {'parent': f'{M}:block/eater_trophy'})
 
