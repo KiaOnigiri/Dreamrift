@@ -19,6 +19,10 @@ def works(name, d, rate=12.0, f=900, db=-28, to=None):
 def strike_(name, f=73.42, d=6.0, db=-18, hard=0.8):
     """A great clock strikes: a hammer of felt on a rod as long as a man, and the case it hangs in."""
     return mix((lev(bell(f, d, 'church', d * 0.62, 0.75, 0.0011, 0.003, (name, 'rod')), db), 0), (lev(bell(f * 2.003, d * 0.7, 'gong', d * 0.4, 0.5, 0.0014, 0.004, (name, 'rod2')), db - 9), 0), (lev(thud((name, 'case'), f * 0.8, 0.5, 0.8), db - 4), 0), (lev(knock((name, 'hammer'), 420, hard * 0.5, 0.06, 'wood', 0.8), db - 11), 0))
+def hour(name, f, d, db, up=2.0):
+    """The same clock with its case open: what is to be heard of so low a rod is what rings along with it, an octave over it and higher."""
+    rod = lambda k, long, kind, at, q: lev(bell(f * k, d * long, kind, d * long * 0.6, q, 0.0013, 0.003, (name, 'rod', k)), db + at)
+    return mix((rod(1.0, 1.0, 'church', 0, 0.75), 0), (rod(2.0, 0.9, 'church', up - 3, 0.8), 0), (rod(3.01, 0.6, 'gong', up - 8, 0.7), 0), (rod(5.43, 0.35, 'church', up - 13, 0.8), 0), (lev(thud((name, 'case'), f * 0.8, 0.5, 0.8), db - 9), 0), (lev(knock((name, 'hammer'), 420, 0.4, 0.06, 'wood', 0.8), db - 13), 0))
 def oak(name, f=96, db=-20, long=0.22):
     """Two hundredweight of clock case are set down on a floor."""
     return mix((lev(thud((name, 'oak'), f * 0.55, long * 1.3, 0.8), db), 0), (lev(knock((name, 'oak'), f * 1.5, 0.35, long, 'wood', 1.0), db - 1), 0.002), (lev(burst((name, 'oak'), (f * 2.4, 0.9, long * 0.6, 1.0), (640, 0.9, 0.05, 0.4)), db - 5), 0.004))
@@ -123,11 +127,11 @@ def _(n, i):
 @sound('hotel_manager_strike', 2, HUGE - 1, fade=1.5)
 def _(n, i):
     """The great clock over the hall. It is always the same hour."""
-    return inside(mix((cog((n, 'warn'), 420, -26), 0), (works(n, 0.3, 20, 520, -31, 10), 0.02), (strike_(n, hz('D2') * (1, 0.9995)[i], 7.0, -14), 0.34), (lev(bell(hz('A2'), 4.0, 'church', 3.0, 0.5, 0.002, 0.004, (n, 5)), -24), 0.345), (lev(thud(n, 36, 1.6, 0.9), -18), 0.34), (drops(n, 12, 1.6, -37), 0.45)), 'hall', 0.35)
+    return inside(mix((cog((n, 'warn'), 420, -28), 0), (works(n, 0.3, 20, 520, -33, 10), 0.02), (hour(n, hz('D3') * (1, 0.9995)[i], 7.0, -14), 0.34), (strike_((n, 'low'), hz('D2') * (1, 0.9995)[i], 7.0, -22, 0.6), 0.34), (drops(n, 12, 1.6, -39), 0.45)), 'hall', 0.35)
 @sound('hotel_manager_count', 2, BIG, fade=1.0)
 def _(n, i):
     """One hour less. Two hammers, one of which was once a judge's."""
-    return inside(mix((lev(knock((n, 'gavel'), 330, 0.7, 0.12, 'wood', 1.0), -18), 0), (strike_(n, hz('G2') * (1, 0.9995)[i], 3.2, -16), 0.01), (lev(bell(hz('Db3'), 2.0, 'gong', 1.5, 0.5, 0.003, 0.002, n), -24), 0.01), (cog((n, 'c'), 520, -24), 0.25), (cog((n, 'd'), 640, -25), 0.5)), 'hall', 0.3)
+    return inside(mix((lev(knock((n, 'gavel'), 330, 0.7, 0.12, 'wood', 1.0), -22), 0), (hour(n, hz('G3') * (1, 0.9995)[i], 3.4, -15, 3.0), 0.01), (strike_((n, 'low'), hz('G2') * (1, 0.9995)[i], 3.2, -23, 0.6), 0.01), (cog((n, 'c'), 520, -26), 0.25), (cog((n, 'd'), 640, -27), 0.5)), 'hall', 0.3)
 @sound('hotel_manager_stop', 1, BIG + 1, fade=1.6)
 def _(n, i):
     """The spring has run down. He ticks slower, and slower, and considers it; one more; and then there is no clock going in the whole of the house."""
@@ -179,9 +183,11 @@ def _(n, i):
     r = seed(n); a = mix((lev(crumbs(n, 60, 1.5, 400, 2800, 0.008), -25), 0), (lev(paint(1.6, lambda t, f: (hum(f, 95, 1.0) + 0.5 * hum(f, 360, 1.0)) * np.exp(-2.2 * t), n, 1024), -22), 0)); return inside(mix((reverse(a), 0), *[(lev(knock((n, k), float(r.uniform(420, 900)), 0.6, 0.05, 'wood', 0.6), -25), 0.4 + 0.095 * k) for k in range(13)], (lev(bell(hz(('D5', 'E5')[i]), 1.6, 'celesta', 1.3, 0.5, 0.002, 0.004, n), -28), 1.65)), 'hall', 0.3)
 @sound('hotel_hall_applause', 1, CALL + 1, fade=2.5)
 def _(n, i):
-    """They have waited for this for a very long time, and all of them wear gloves."""
-    d = 7.0; w = line(d, (0, 0), (0.9, 0.9), (3.5, 1.0), (5.2, 0.6), (d, 0.0)); g = both(lambda s: grains(d, 95, lambda r, t: burst((n, s, round(t, 3)), (float(r.uniform(420, 760)), 0.9, 0.035, 1.0), (float(r.uniform(1100, 1900)), 0.9, 0.02, 0.45), (3200, 0.9, 0.008, 0.12)) * float(r.exponential(0.6)), (n, s, 'claps')))
-    return inside(mix((lev(g * w, -19), 0), (lev(shaped(crowd(n, 5.0, 9), 1.0, 2.0), -29), 0.8), (drops(n, 20, 5.0, -38), 0.5), (lev(spread(cloth(n, 5.0, 0.8), n), -34), 0.2)), 'hall', 0.45)
+    """They have waited for this for a very long time. Those by the floor are heard hand by hand, and those in the gallery all at once."""
+    d = 7.0; w = line(d, (0, 0), (0.7, 0.85), (1.6, 1.0), (3.6, 1.0), (5.4, 0.5), (d, 0.0))
+    near = both(lambda s: grains(d, 260, lambda r, t: burst((n, s, round(t, 3)), (float(r.uniform(900, 1700)), 0.6, 0.012, 1.0), (float(r.uniform(2100, 3300)), 0.7, 0.008, 0.8), (5200, 0.9, 0.004, 0.32)) * float(0.15 + r.exponential(0.45)), (n, s, 'claps')))
+    far = both(lambda s: grains(d, 390, lambda r, t: burst((n, s, 'far', round(t, 3)), (float(r.uniform(700, 1300)), 0.7, 0.02, 1.0)) * float(0.2 + r.exponential(0.3)), (n, s, 'far')))
+    return inside(mix((lev(near * w, -19), 0), (lev(far * w, -25), 0)), 'hall', 0.25)
 
 # ------------------------------------------------------------------------------------------------------------------ the airs
 

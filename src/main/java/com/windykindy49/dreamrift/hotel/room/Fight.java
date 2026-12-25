@@ -280,6 +280,23 @@ public final class Fight {
         this.after = -1;
     }
 
+    /** For checks: has him ring for this one of the staff now, and for nobody after. */
+    public void send(String who) {
+        this.called.clear();
+        this.called.add(who);
+        this.act(ManagerEntity.RINGS, 0);
+    }
+
+    /** For checks: who has been rung for. */
+    public Entity staffed() {
+        return this.staff;
+    }
+
+    /** For checks: how many divisions of the dial are gone. */
+    public int fell() {
+        return this.gone.size();
+    }
+
     /** The middle of the floor all stand on now. */
     private Vec3d middle() {
         return this.turned ? this.down : this.up;

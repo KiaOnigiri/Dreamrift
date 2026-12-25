@@ -274,7 +274,9 @@ public final class DevHotelShots {
             String kind = plan.from > 20 ? "u_" : "r_";
             add(kind + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
-                room = HotelTests.put(eye, n);
+                // (on its own floor, and dressed as it is there)
+                room = HotelTests.put(eye, n, plan.from > 20 ? FloorPlan.first(plan.from) : 1, c -> {
+                });
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
@@ -347,10 +349,13 @@ public final class DevHotelShots {
         words();
         events();
         DevHotelHigh.happens();
+        DevHotelUpper.happens();
         // (whoever leaves the hotel for the waking world is a guest no more: these come last)
         staff();
         DevHotelHigh.people();
+        DevHotelUpper.people();
         DevHotelHigh.home();
+        DevHotelUpper.home();
         waking();
     }
 

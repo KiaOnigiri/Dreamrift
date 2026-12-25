@@ -129,7 +129,7 @@ public final class HotelBot {
         player.changeGameMode(GameMode.SURVIVAL);
         PacketByteBuf names = PacketByteBufs.create();
         StringBuilder all = new StringBuilder();
-        for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS, HotelNet.PLACE, HotelNet.FLIP, HotelNet.FLOORS, HotelNet.WHOM}) {
+        for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS, HotelNet.PLACE, HotelNet.FLIP, HotelNet.FLOORS, HotelNet.WHOM, HotelNet.TIME, HotelNet.NOTE}) {
             all.append(all.length() == 0 ? "" : "\0").append(id);
         }
         names.writeBytes(all.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
@@ -211,7 +211,7 @@ public final class HotelBot {
         if (s == null) {
             return;
         }
-        if (this.minds && HotelWays.minds(this)) {
+        if (this.minds && (HotelWays.minds(this) || HotelWays3.minds(this))) {
             this.path = null;
             return;
         }
@@ -640,7 +640,7 @@ public final class HotelBot {
         this.p.setSneaking(false);
         this.p.setSprinting(false);
         this.p.setPitch(0.0F);
-        if (HotelWays.solve(this, r)) {
+        if (HotelWays3.solve(this, r) || HotelWays.solve(this, r)) {
             this.now("walks as usual", this::plainly);
             return;
         }

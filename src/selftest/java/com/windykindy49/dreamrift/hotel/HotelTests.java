@@ -84,6 +84,10 @@ public final class HotelTests {
         run(skip, "h10", HotelTest10::script);
         run(skip, "h11", HotelTest11::script);
         run(skip, "h12", HotelTest12::script);
+        run(skip, "h13", HotelTest13::script);
+        run(skip, "h14", HotelTest14::script);
+        run(skip, "h15", HotelTest15::script);
+        run(skip, "h16", HotelTest16::script);
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -349,17 +353,23 @@ public final class HotelTests {
     }
 
     static Room put(HotelBot b, String plan, String visitor) {
+        return put(b, plan, 1, c -> c.visitor = visitor);
+    }
+
+    /** The same on another floor: the plan stands behind the number after this one. */
+    static Room put(HotelBot b, String plan, int from, java.util.function.Consumer<FloorPlan.Choice> how) {
         Lodger l = b.lodger();
-        Lane lane = l.stay.lane(1, true);
-        FloorPlan.Choice c = new FloorPlan.Choice(2, RoomPlans.plan(plan));
+        Lane lane = l.stay.lane(from, true);
+        int number = FloorPlan.after(from);
+        FloorPlan.Choice c = new FloorPlan.Choice(number, RoomPlans.plan(plan));
         if (c.plan == null) {
             throw new IllegalStateException("no plan " + plan);
         }
         java.util.Random random = new java.util.Random(plan.hashCode());
-        c.decor = c.plan.decor.isEmpty() ? RoomPlans.decorFor(2, random, null) : RoomPlans.decor(c.plan.decor);
+        c.decor = c.plan.decor.isEmpty() ? RoomPlans.decorFor(number, random, null) : RoomPlans.decor(c.plan.decor);
         c.seed = random.nextLong();
-        c.visitor = visitor;
-        lane.floor.choices.put(2, c);
+        how.accept(c);
+        lane.floor.choices.put(number, c);
         Room first = lane.room(1);
         first.build(true);
         Room r = lane.after(first);
@@ -367,7 +377,7 @@ public final class HotelTests {
         lane.next(r);
         l.room = null;
         l.crossing = null;
-        l.number = 1;
+        l.number = from;
         l.tremble = 0.0F;
         b.stop();
         DevHotelShots.strangers(r);

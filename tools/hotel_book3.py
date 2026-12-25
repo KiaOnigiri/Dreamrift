@@ -83,7 +83,7 @@ Your echo is about on this floor as well ([[hotel_echo]]).''',
 Твоё эхо на этом этаже тоже не редкость ([[hotel_echo]]).''')
 
     bch('hotel_yours', 'hotel', 'minecraft:oak_planks', 'Enter room 91 of the hotel', 'Войдите в номер 91', title=('Your Own Floor', 'Твой этаж'))
-    tx('''Numbers 91 to 99. By now the house knows you well enough to build for you. From number to number there is less wallpaper and more of what the walls of your bedroom are made of. Some rooms are places that your dreams remember.
+    tx('''Numbers 91 to 99. By now the house knows you well enough to build for you. From number to number there is less wallpaper and more of what your bedroom walls are made of. Some rooms are places your dreams remember.
 
 **One thing from home stands where you would never have put it**: in a wall, on a wardrobe, under the ceiling. The door on is locked until you find it and touch it.
 
@@ -202,40 +202,40 @@ the hall applauds. Those who danced there go home. Everybody who was in it gets 
 
 He can be asked for again on any other night.''',
        '''## Если проиграть,
-пропадёт только ночь. Он снова станет часами и будет стоять посреди зала.
+пропадёт только ночь. Он снова станет часами посреди зала.
 
 ## Если он остановится,
-зал будет аплодировать, а те, кто там танцевал, отправятся домой. Каждый, кто был в бою, получит его часы ([[hotel_watch]]), ключ от чужого номера ([[hotel_strange_key]]), 13 чаевых, 13 грёз и карту постоянного гостя ([[hotel_guest_card]]), а дверь в дальнем конце зала больше не будет заперта.
+зал будет аплодировать, а танцоры отправятся домой. Каждый участник боя получит его часы ([[hotel_watch]]), ключ от чужого номера ([[hotel_strange_key]]), 13 чаевых, 13 грёз и карту постоянного гостя ([[hotel_guest_card]]), а дверь в дальнем конце зала отопрётся.
 
-Позвать его можно и в любую другую ночь.''')
+Позвать его можно и в другую ночь.''')
 
 def late_rooms():
     bch('hotel_room_one_lamp', 'hotel', 'hotel_table_lamp', 'Cross the hall that has light for one lamp only', 'Пройдите зал, где света хватает на одну лампу', title=('One Lamp for All', 'Одна лампа на всех'))
     tx('''The hall is dark but for a lamp by the door, and where it is dark there is no floor.
 
-**Light the next lamp** with your hand. Boards come out of the dark around it, and the lamp behind you goes out. Its boards hold for not quite a second: step over at once.
+**Light the next lamp.** Boards come out of the dark around it, and the lamp behind you goes out. Its boards hold for less than a second: step over at once.
 
-Some lamps lead nowhere. Look for the glint of the next one before you light.
+Some lamps lead nowhere: look for the next one before you light.
 
-Falling costs a fright, and you are back at the first lamp. In a party everybody has a light of their own to burn, so take turns: one stands, one goes.''',
-       '''В зале темно, горит только лампа у двери, а где темно, там нет и пола.
+A fall costs a fright and puts you back at the first lamp. In a party as many lamps can burn as there are of you, so take turns.''',
+       '''Горит только лампа у двери, а где темно, там нет и пола.
 
-**Зажги рукой следующую лампу.** Вокруг неё из темноты выступят доски, а лампа позади погаснет. Её доски продержатся чуть меньше секунды: переходи сразу.
+**Зажги рукой следующую лампу.** Вокруг неё из темноты выступят доски, а прежняя погаснет. Её доски не продержатся и секунды: переходи сразу.
 
-Некоторые лампы ведут в никуда. Прежде чем зажигать, присмотрись, где блестит следующая.
+Некоторые лампы ведут в никуда: прежде чем зажечь, найди глазами следующую.
 
-Упасть только страшно: снова окажешься у первой лампы. Когда вас несколько, гореть может столько ламп, сколько вас, так что идите по очереди.''')
+Упасть только страшно: окажешься у первой лампы. Когда вас несколько, горит столько ламп, сколько вас: идите по очереди.''')
     bch('hotel_room_lights_out', 'hotel', 'hotel_bed', 'Get past the Matron on watch in the dormitory', 'Пройдите спальню, в которой дежурит кастелянша', title=('The Dormitory', 'Общая спальня'))
-    tx('''Two long rows of beds, and between them the Matron walks up and down. She does not leave.
+    tx('''Two long rows of beds, and between them the Matron walks up and down.
 
-**Your own light gives you away.** Every lamp that comes on when you pass brings her: first she turns her head, then she comes to see.
+**Your own light gives you away.** At every lamp that comes on when you pass she turns her head, and then she comes to see.
 
-**Pass the lamp and be gone** by the time she is there, behind a wardrobe or a screen, or lie down in a free bed. She looks at whoever sleeps by her way, and goes on ([[hotel_matron]]).
+**Pass the lamp and be gone** by the time she is there, behind a wardrobe or a screen, or lie down in a free bed: at a sleeper she only looks ([[hotel_matron]]).
 
 A lamp that burns already does not bring her a second time.''',
-       '''Два длинных ряда кроватей, и между ними ходит взад и вперёд Кастелянша. Она никуда не уйдёт.
+       '''Два длинных ряда кроватей, и между ними ходит взад и вперёд Кастелянша.
 
-**Тебя выдаёт твой же свет.** На каждую лампу, которая загорается, когда ты проходишь, она оборачивается, а потом идёт посмотреть.
+**Тебя выдаёт твой же свет.** На каждую лампу, что загорелась рядом с тобой, она оборачивается, а потом идёт посмотреть.
 
 **Прошёл мимо лампы, и сразу прочь**, за шкаф или ширму. Или ляг в свободную кровать: на спящего она взглянет и пойдёт дальше ([[hotel_matron]]).
 
