@@ -169,8 +169,11 @@ public final class Stash {
         }
         Direction f = st.contains(Furniture.FACING) ? st.get(Furniture.FACING) : Direction.SOUTH;
         // (what is looked into on a ceiling is emptied over one's head)
-        Vec3d at = this.pos.toCenterPos().add(f.getOffsetX() * 0.55, st.getBlock() instanceof Upper.Turned ? -0.45 : 0.25, f.getOffsetZ() * 0.55);
-        Vec3d to = player.getPos().add(0.0, 0.8, 0.0).subtract(at).multiply(0.12);
+        boolean over = st.getBlock() instanceof Upper.Turned;
+        Vec3d at = this.pos.toCenterPos().add(f.getOffsetX() * 0.55, over ? -0.45 : 0.25, f.getOffsetZ() * 0.55);
+        // (what falls from a ceiling is longer on its way: thrown as from a table it would land far behind whoever has opened the drawer)
+        double falls = over ? (0.16 + Math.sqrt(0.0256 + 0.08 * Math.max(0.5, at.y - player.getY()))) / 0.04 : 0.0;
+        Vec3d to = player.getPos().add(0.0, 0.8, 0.0).subtract(at).multiply(over ? 0.02 / (1.0 - Math.pow(0.98, falls)) : 0.12);
         for (ItemStack stack : this.items) {
             ItemEntity e = new ItemEntity(this.room.world(), at.x, at.y, at.z, stack, to.x, 0.16, to.z);
             e.setPickupDelay(7);
