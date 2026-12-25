@@ -96,7 +96,8 @@ public class MemoryShardEntity extends Entity {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("Memory", this.data);
+        // (a copy: what is written of a chunk is written by another thread, later)
+        nbt.put("Memory", this.data.copy());
     }
 
     @Override

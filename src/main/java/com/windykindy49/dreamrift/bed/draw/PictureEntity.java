@@ -71,7 +71,9 @@ public class PictureEntity extends Entity {
     }
 
     public Direction side() {
-        return Direction.byId(this.dataTracker.get(SIDE));
+        Direction s = Direction.byId(this.dataTracker.get(SIDE));
+        // (called up by a command it is told no side, and that reads as the floor: a picture hangs on a wall)
+        return s.getAxis().isHorizontal() ? s : Direction.NORTH;
     }
 
     @Override

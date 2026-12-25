@@ -297,6 +297,9 @@ public final class Seam {
         ticks++;
         switch (stage) {
             case HEAVY -> {
+                // (whoever was woken roughly and lies down again at once takes none of that along)
+                tint = to(tint, 0.0F, 0.06F);
+                over = to(over, 0.0F, 0.2F);
                 if (sure) {
                     lids = to(lids, 1.0F, 0.2F);
                     if (++sureFor > 300) {
@@ -420,6 +423,7 @@ public final class Seam {
                 }
                 case ASLEEP -> {
                     lids = opening(ticks, pillow == null ? 24.0F : 34.0F);
+                    tint = to(tint, 0.0F, 0.06F);
                     lie = 44;
                     rise = 36;
                 }
@@ -444,6 +448,9 @@ public final class Seam {
                     rise = 24;
                 }
             }
+        }
+        if (way != Passage.FALL) {
+            over = to(over, 0.0F, 0.2F);
         }
         if (pillow != null) {
             ClientPlayerEntity p = client.player;

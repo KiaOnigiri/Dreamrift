@@ -136,6 +136,13 @@ final class DevAfarTour {
         return k * of / n == i;
     }
 
+    /** An operator says /reload while somebody is there (-Ddreamrift.afar.reload=1): all that the mod reads from data is read anew under their feet. */
+    private static void reload(String where) {
+        if (System.getProperty("dreamrift.afar.reload") != null) {
+            add(where + "_reload", 160, (one, two) -> one.getServer().getCommandManager().executeWithPrefix(one.getServer().getCommandSource(), "reload"), null);
+        }
+    }
+
     private static void hotel() {
         add("hotel_card", 700, (one, two) -> {
             Dreamrift.LOG.info("AFAR TOUR cards under the pillows: " + DevHotelTour.card(one, bed(one)) + " " + (SOLO || DevHotelTour.card(two, bed(two))));
@@ -152,6 +159,7 @@ final class DevAfarTour {
                 add("hotel_" + room, Integer.getInteger("dreamrift.afar.each", 60), (one, two) -> DevHotelTour.room(one, two, room), null);
             }
         }
+        reload("hotel");
         each("hotel_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
@@ -168,6 +176,7 @@ final class DevAfarTour {
             each("bed" + (n + 1) + "_before", 300, DevBedSeam::before, null);
             each("bed" + (n + 1) + "_in", 300, DevBedSeam::crawl, p -> Rooms.run(p) != null);
             each("bed" + (n + 1) + "_evening", 160, p -> { }, null);
+            reload("bed" + (n + 1));
             each("bed" + (n + 1) + "_dark", 300, p -> phase(p, NightRun.Phase.DARK, 0, 50.0F), null);
             each("bed" + (n + 1) + "_dawn", 300, p -> phase(p, NightRun.Phase.DAWN, NightRun.DAWN - 8, 0.0F), p -> !SleepManager.isAsleep(p));
             each("bed" + (n + 1) + "_out", 100, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
@@ -202,6 +211,7 @@ final class DevAfarTour {
                 SleepManager.tryWake(p);
             }, DevCoinDoor::in);
             each("waking" + (n + 1) + "_there", 300, p -> { }, null);
+            reload("waking" + (n + 1));
             each("waking" + (n + 1) + "_out", 300, p -> {
                 if (DevCoinDoor.in(p)) {
                     DevCoinDoor.leave(p);
@@ -234,6 +244,8 @@ final class DevAfarTour {
                 each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
                 each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
             }
+            // (all that is read from data may be read anew here too: among the animals, by the letters, and in the middle of her)
+            reload("deep" + (part + 1));
             if (part == 2) {
                 for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
                     each(k + "she_" + state, 120, p -> DevDeepAfar.attack(p, state), null);
@@ -258,6 +270,7 @@ final class DevAfarTour {
     private static void nest() {
         each("plane_sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
         each("plane", 300, p -> Plane.enter(p, DreamerState.of(p)), null);
+        reload("plane");
         each("nest_gate", 400, p -> {
             Dreamer d = DreamerState.of(p);
             NbtCompound n = d.memory.getCompound(Nest.KEY);
