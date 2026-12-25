@@ -22,6 +22,7 @@ What changed from version to version, the newest first. The in-game book says ho
 - **Every sound of the hotel is new**, and there are three hundred and seventy of them. Each kind of room has an air and an echo of its own, and there are six pieces of music about one lullaby.
 - **Less is said.** No label hangs under a door one looks at, no strip shows how to get loose from the Paperer (any key does), the screens bear the name of the thing and no advice. Something from the hotel in the
   pocket opens its own chapter of the book.
+- In the lobby, on the landings and in a dozen of the lower rooms a length of skirting stuck out from a corner into the room. It is gone.
 - 24 deeds, 20 chapters, 29 numbers for a server to set.
 
 ## 1.2.1
