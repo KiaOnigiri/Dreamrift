@@ -90,6 +90,9 @@ public final class NestRun {
     public static final int[] SWALLOWS_EVERY = {520, 440, 360};
     public static int SEAMS = 3, DIGESTS_AFTER = 200, STUN_BURST = 100, STUN_SEED = 160, SEED_AGAIN = 100;
     public static float BURST_HURTS = 60.0F;
+    /** What hangs from the long teeth can be shot down. A lamp that falls on it hurts it so much and stuns it so long; a mobile rings as it breaks, and it listens so long, wherever it is. */
+    public static float LAMP_HURTS = 20.0F;
+    public static int LAMP_STUNS = 60, MOBILE_STUNS = 60;
     public static final Identifier LOOT = Dreamrift.id("bosses/dream_eater");
     /** For the tests: the Eater does nothing of itself. */
     public static boolean still;
@@ -108,6 +111,8 @@ public final class NestRun {
     private final Set<BlockPos> floor = new HashSet<>();
     /** What it is woven of about the floor, by the block of each column that lies level with the floor: it can be bitten away as the floor can. And what no bite takes: the long teeth, and what hangs from them. */
     private final Set<BlockPos> brim = new HashSet<>(), kept = new HashSet<>();
+    private final Map<BlockPos, Integer> hung = new HashMap<>();
+    private final Map<net.minecraft.entity.FallingBlockEntity, UUID> falling = new HashMap<>();
     private final long seed;
     private final Map<UUID, Belly> bellies = new HashMap<>();
     private final List<BlockPos> bitten = new ArrayList<>();
@@ -468,7 +473,7 @@ public final class NestRun {
 
     /** The round floor and all that is woven about it. */
     private void nest() {
-        Set<Long> kept = NestBowl.build(this.seed, (a, c, u, state) -> {
+        NestBowl.Laid laid = NestBowl.build(this.seed, (a, c, u, state) -> {
             BlockPos at = this.at(FLOOR + a, c, u);
             boolean floor = a * a + c * c <= FLOOR_R * FLOOR_R + 3;
             if (floor && u >= -1 && u <= 0) {
@@ -485,9 +490,10 @@ public final class NestRun {
                 this.brim.add(this.at(FLOOR + a, c, 0).toImmutable());
             }
         });
-        for (long k : kept) {
+        for (long k : laid.kept()) {
             this.kept.add(this.at(FLOOR + NestBowl.along(k), NestBowl.across(k), NestBowl.up(k)).toImmutable());
         }
+        laid.hung().forEach((k, links) -> this.hung.put(this.at(FLOOR + NestBowl.along(k), NestBowl.across(k), NestBowl.up(k)).toImmutable(), links));
     }
 
     private record Woven(BlockPos at, BlockState state) {
@@ -783,6 +789,7 @@ public final class NestRun {
         }
         List<ServerPlayerEntity> prey = this.prey();
         com.windykindy49.dreamrift.waking.Hindrance.fight(this, prey);
+        this.lamps(server);
         // those inside it
         for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Belly> e = it.next();
@@ -863,6 +870,72 @@ public final class NestRun {
                 this.eater.jaw(1.0F);
                 this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_INHALES, SoundCategory.HOSTILE, 1.6F, 1.0F);
             }
+        }
+    }
+
+    /** For checks: what hangs from the teeth still. */
+    public Set<BlockPos> hung() {
+        return this.hung.keySet();
+    }
+
+    /** Whether something shot goes through what hangs on a chain; and what comes of it. */
+    private void lamps(MinecraftServer server) {
+        for (Iterator<Map.Entry<net.minecraft.entity.FallingBlockEntity, UUID>> it = this.falling.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<net.minecraft.entity.FallingBlockEntity, UUID> e = it.next();
+            net.minecraft.entity.FallingBlockEntity lamp = e.getKey();
+            boolean on = this.eater.isAlive() && lamp.getBoundingBox().expand(0.6, 0.3, 0.6).intersects(this.eater.getBoundingBox());
+            if (on || lamp.isRemoved() || lamp.getY() < this.origin.getY() - 20) {
+                Vec3d at = lamp.getPos();
+                this.world.playSound(null, at.x, at.y, at.z, net.minecraft.sound.SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.BLOCKS, 1.6F, 0.7F);
+                this.world.spawnParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 24, 0.5, 0.3, 0.5, 0.05);
+                this.world.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y + 0.4, at.z, 40, 0.7, 0.4, 0.7, 0.05);
+                lamp.discard();
+                it.remove();
+                ServerPlayerEntity by = server.getPlayerManager().getPlayer(e.getValue());
+                if (on && by != null) {
+                    this.eater.torn(LAMP_HURTS, by);
+                    this.eater.stun(LAMP_STUNS);
+                }
+            }
+        }
+        if (this.hung.isEmpty()) {
+            return;
+        }
+        for (net.minecraft.entity.projectile.ProjectileEntity shot : this.world.getEntitiesByClass(net.minecraft.entity.projectile.ProjectileEntity.class,
+            new Box(this.at(FLOOR, 0, 0)).expand(FLOOR_R, 0.0, FLOOR_R).stretch(0.0, 24.0, 0.0), s -> s.getOwner() instanceof ServerPlayerEntity by && this.party.contains(by.getUuid()))) {
+            Vec3d from = new Vec3d(shot.prevX, shot.prevY, shot.prevZ), to = shot.getPos().add(shot.getVelocity().multiply(0.25));
+            for (Map.Entry<BlockPos, Integer> e : this.hung.entrySet()) {
+                BlockPos p = e.getKey();
+                // how near its way in this tick comes to the chain, as one sees both from above
+                double x = p.getX() + 0.5, z = p.getZ() + 0.5, dx = to.x - from.x, dz = to.z - from.z, d = dx * dx + dz * dz;
+                double k = d < 1.0E-6 ? 0.0 : MathHelper.clamp(((x - from.x) * dx + (z - from.z) * dz) / d, 0.0, 1.0), y = MathHelper.lerp(k, from.y, to.y);
+                if (Math.hypot(from.x + dx * k - x, from.z + dz * k - z) < 0.5 && y > p.getY() - 0.3 && y < p.getY() + e.getValue() + 1.0) {
+                    this.cut(p, e.getValue(), (ServerPlayerEntity)shot.getOwner());
+                    this.hung.remove(p);
+                    return;
+                }
+            }
+        }
+    }
+
+    /** The chain is cut: a lamp falls, a mobile rings once more and breaks. */
+    private void cut(BlockPos at, int links, ServerPlayerEntity by) {
+        BlockState lamp = this.world.getBlockState(at);
+        for (int n = 1; n <= links; n++) {
+            this.world.setBlockState(at.up(n), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.world.playSound(null, at, net.minecraft.sound.SoundEvents.BLOCK_CHAIN_BREAK, SoundCategory.BLOCKS, 1.4F, 0.8F);
+        if (lamp.isOf(ModBlocks.DREAM_MOBILE)) {
+            this.world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            this.world.playSound(null, at, ModSounds.MOBILE_RING, SoundCategory.BLOCKS, 3.0F, 0.9F);
+            this.world.syncWorldEvent(2001, at, Block.getRawIdFromState(lamp));
+            this.eater.stun(MOBILE_STUNS);
+            this.fighters.add(by.getUuid());
+        } else if (!lamp.isAir()) {
+            net.minecraft.entity.FallingBlockEntity fall = net.minecraft.entity.FallingBlockEntity.spawnFromBlock(this.world, at, lamp);
+            fall.dropItem = false;
+            fall.setDestroyedOnLanding();
+            this.falling.put(fall, by.getUuid());
         }
     }
 
@@ -1204,6 +1277,9 @@ public final class NestRun {
         }
         this.bellies.clear();
         this.unwoven.clear();
+        this.hung.clear();
+        this.falling.keySet().forEach(net.minecraft.entity.Entity::discard);
+        this.falling.clear();
         for (BlockPos p : this.placed) {
             if (!this.world.getBlockState(p).isAir()) {
                 this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);

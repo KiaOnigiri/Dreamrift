@@ -63,6 +63,7 @@ final class DevSelfTest6 {
     private static BlockPos home;
     private static Nest.Spot spot;
     private static BlockPos hollow;
+    private static int hung;
     private static NestRun run;
     private static DreamEaterEntity eater;
     private static RiftEntity remains, maw;
@@ -97,6 +98,15 @@ final class DevSelfTest6 {
 
     private static boolean standable(BlockPos pos) {
         return open(pos) && open(pos.up()) && !open(pos.down());
+    }
+
+    /** An arrow of the player's flies at a spot, on the level, from four blocks off towards the middle of the nest. */
+    private static void shoot(BlockPos at) {
+        Vec3d to = Vec3d.ofCenter(at), in = run.middle().subtract(to).multiply(1.0, 0.0, 1.0).normalize();
+        net.minecraft.entity.projectile.ArrowEntity arrow = new net.minecraft.entity.projectile.ArrowEntity(plane, p);
+        arrow.refreshPositionAndAngles(to.x + in.x * 4.0, to.y + 0.3, to.z + in.z * 4.0, 0.0F, 0.0F);
+        arrow.setVelocity(in.multiply(-2.0));
+        plane.spawnEntity(arrow);
     }
 
     private static void stand(double x, double y, double z) {
@@ -576,6 +586,49 @@ final class DevSelfTest6 {
                 return;
             }
             check("one who has come down inside the basket finds no floor there: it gives way", hollow != null && plane.getBlockState(hollow.down()).isAir() && SleepManager.isDreaming(p));
+            // ---- what hangs from its long teeth is shot down
+            Vec3d by = run.spotAt(NestRun.FLOOR - 2, 2, 1);
+            stand(by.x, by.y, by.z);
+            hung = run.hung().size();
+            life = eater.getHealth();
+            BlockPos lamp = run.hung().stream().filter(q -> !plane.getBlockState(q).isOf(ModBlocks.DREAM_MOBILE) && !plane.getBlockState(q).isAir()).findFirst().orElse(null);
+            check("lamps and mobiles hang from the nine long teeth", hung == 9 && lamp != null);
+            if (lamp != null) {
+                eater.refreshPositionAndAngles(lamp.getX() + 0.5, run.middle().y, lamp.getZ() + 0.5, 0.0F, 0.0F);
+                shoot(lamp);
+            }
+        });
+        after(60, () -> {
+            if (!ok) {
+                return;
+            }
+            Dreamrift.LOG.info("SELFTEST note: a lamp fell: " + (life - eater.getHealth()) + " hurt, stunned " + eater.stunned() + ", " + run.hung().size() + " hang still");
+            check("a lamp whose chain an arrow has cut falls on the one under it: it is hurt, hide or no hide, and stunned", run.hung().size() == hung - 1 && Math.abs(life - eater.getHealth() - NestRun.LAMP_HURTS) < 0.01F && eater.stunned());
+        });
+        after(NestRun.LAMP_STUNS + 10, () -> {
+            if (!ok) {
+                return;
+            }
+            life = eater.getHealth();
+            boolean awake = !eater.stunned();
+            BlockPos mobile = run.hung().stream().filter(q -> plane.getBlockState(q).isOf(ModBlocks.DREAM_MOBILE)).findFirst().orElse(null);
+            check("it comes to after three seconds", awake && mobile != null);
+            if (mobile != null) {
+                shoot(mobile);
+            }
+        });
+        after(8, () -> {
+            if (!ok) {
+                return;
+            }
+            check("a mobile that is shot down rings, and it stands and listens, unhurt", eater.stunned() && eater.getHealth() == life && run.hung().size() == hung - 2);
+        });
+        after(NestRun.MOBILE_STUNS + 5, () -> {
+            if (!ok) {
+                return;
+            }
+            Vec3d back = run.middle();
+            eater.refreshPositionAndAngles(back.x, back.y, back.z, 0.0F, 0.0F);
             // ---- it feeds on dreams
             Vec3d mid2 = run.middle();
             stand(mid2.x + spot.out().getOffsetX() * 6.0, mid2.y, mid2.z + spot.out().getOffsetZ() * 6.0);

@@ -32,6 +32,7 @@ public final class NestBowl {
     private final Random random;
     private final Map<Long, String> laid = new HashMap<>();
     private final java.util.Set<Long> kept = new java.util.HashSet<>();
+    private final Map<Long, Integer> hung = new java.util.LinkedHashMap<>();
 
     private NestBowl(long seed, Put out) {
         this.seed = seed;
@@ -39,11 +40,15 @@ public final class NestBowl {
         this.random = new Random(seed * 31L + 7L);
     }
 
-    /** Lays it, and gives back the keys of what no bite takes: the long teeth, and what hangs from them. */
-    public static java.util.Set<Long> build(long seed, Put out) {
+    /** What is known of a nest that has been laid: the keys of what no bite takes, the long teeth and what hangs from them; and of what hangs there, how many links of chain are over each. */
+    public record Laid(java.util.Set<Long> kept, Map<Long, Integer> hung) {
+    }
+
+    /** Lays it. */
+    public static Laid build(long seed, Put out) {
         NestBowl all = new NestBowl(seed, out);
         all.all();
-        return all.kept;
+        return new Laid(all.kept, all.hung);
     }
 
     /** Where a key is: along, across, up. */
@@ -340,6 +345,7 @@ public final class NestBowl {
                 this.add(a, c, under - k, "minecraft:chain");
             }
         }
+        this.hung.put(key(a, c, under - links), links);
         this.add(a, c, under - links, n % 3 == 1 ? "dreamrift:dream_mobile" : n % 3 == 2 ? "minecraft:lantern[hanging=true]"
             : "dreamrift:moth_lantern[hanging=true]");
     }
