@@ -98,6 +98,11 @@ public final class SleepManager {
                 LYING.put(player.getUuid(), 0);
                 player.getWorld().playSound(null, pos, ModSounds.HEADBOARD_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
                 Passage.DROWSY.send(player, null, FALLING_ASLEEP);
+                Dreamer d = DreamerState.of(player);
+                if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
+                    // (they are not going to stay in their own dream, but come out by their anchor)
+                    com.windykindy49.dreamrift.plane.Plane.ahead(player, d, true);
+                }
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(SleepManager::tick);

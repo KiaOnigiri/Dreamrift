@@ -43,6 +43,7 @@ public final class DreamriftClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.SLEEPWALKER, MobRenderers.Sleepwalker::new);
         EntityRendererRegistry.register(ModEntities.RIFT, com.windykindy49.dreamrift.client.render.RiftRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.WandererModel.LAYER, com.windykindy49.dreamrift.client.model.WandererModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.GreatNightmareModel.LAYER, com.windykindy49.dreamrift.client.model.GreatNightmareModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.EaterModel.LAYER, com.windykindy49.dreamrift.client.model.EaterModel::texturedModelData);
         EntityRendererRegistry.register(ModEntities.DREAM_EATER, com.windykindy49.dreamrift.client.render.PlaneRenderers.Eater::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.OFFERING_BOWL, ModBlocks.EATER_TROPHY);

@@ -82,6 +82,7 @@ public final class DevCreatures {
                 case "blocks" -> blocks(w);
                 case "screens" -> screens(w);
                 case "wonders" -> DevWonders.views(viewer);
+                case "greats" -> greats(w);
                 default -> creatures(w);
             }
             String only = System.getProperty("dreamrift.gallery.only", "");
@@ -210,6 +211,11 @@ public final class DevCreatures {
         }
         one(w, "a_dream_eater_side", ModEntities.DREAM_EATER, "STATE=1", 80.0, 4.0, 2.0, false);
         one(w, "a_dream_eater_side2", ModEntities.DREAM_EATER, "STATE=1", -80.0, 4.0, 2.0, false);
+        for (Object[] c : new Object[][]{{"asleep", "STATE=0"}, {"open", "STATE=1;JAW=1.0"}, {"stunned", "STATE=2;JAW=0.4"}}) {
+            one(w, "a_dream_eater_" + c[0], ModEntities.DREAM_EATER, (String)c[1], 32.0, 10.0, 2.2, false);
+            one(w, "n_dream_eater_" + c[0], ModEntities.DREAM_EATER, (String)c[1], -24.0, 5.0, 2.0, true);
+        }
+        one(w, "a_wandering_nightmare_front", ModEntities.WANDERING_NIGHTMARE, "", 28.0, 8.0, 1.6, false);
         one(w, "a_sky_whale_top", ModEntities.SKY_WHALE, "", 50.0, 40.0, 1.2, false);
         for (Object[] c : who) {
             String n = (String)c[0];
@@ -240,6 +246,32 @@ public final class DevCreatures {
             }
             camera(w, 0.5, Y + 0.5, 0.5, 1.95, -28.0, 24.0);
         }, settle));
+    }
+
+    /** The great ones from several sides, by day and by night, their trophies all round, in a slot and on a shelf, and their pages. */
+    private static void greats(ServerWorld w) {
+        one(w, "0_first", ModEntities.SANDMAN, "", 32.0, 10.0, 1.0, false);
+        for (Object[] c : new Object[][]{{"1", 34.0, 10.0, 4.0, false}, {"2", 208.0, 16.0, 4.0, false}, {"3_side", 86.0, 4.0, 4.4, false}, {"4_front", -14.0, 5.0, 3.6, false}, {"5_night", 30.0, 6.0, 3.6, true}, {"6_night_side", -80.0, 4.0, 4.2, true}}) {
+            one(w, "g_nightmare_" + c[0], ModEntities.WANDERING_NIGHTMARE, "GREAT=true", (Double)c[1], (Double)c[2], (Double)c[3], (Boolean)c[4]);
+        }
+        BlockState terror = ModBlocks.TERROR_TROPHY.getDefaultState(), eater = ModBlocks.EATER_TROPHY.getDefaultState();
+        for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+            block(w, "t_eater_" + d.asString(), eater.with(net.minecraft.block.HorizontalFacingBlock.FACING, d), null, BlockPos.ORIGIN, null, 9);
+        }
+        block(w, "t_pair", eater, terror, new BlockPos(1, 0, 0), null, 9);
+        screen("t_slot", () -> {
+            net.minecraft.inventory.SimpleInventory chest = new net.minecraft.inventory.SimpleInventory(9);
+            chest.setStack(3, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.EATER_TROPHY));
+            chest.setStack(5, new net.minecraft.item.ItemStack(com.windykindy49.dreamrift.registry.ModItems.TERROR_TROPHY));
+            viewer.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, pockets, player) -> new net.minecraft.screen.GenericContainerScreenHandler(net.minecraft.screen.ScreenHandlerType.GENERIC_9X1, id, pockets, chest, 1), net.minecraft.text.Text.literal("...")));
+        }, null);
+        for (int i = 0; i < 4; i++) {
+            book("eater_" + i, "eater", i);
+        }
+        for (int i = 0; i < 3; i++) {
+            book("invasion_" + i, "invasion", i);
+        }
+        book("wanderers", "wanderers", 0);
     }
 
     private static void blocks(ServerWorld w) {

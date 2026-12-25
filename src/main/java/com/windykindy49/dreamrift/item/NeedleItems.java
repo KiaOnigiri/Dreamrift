@@ -105,6 +105,7 @@ public final class NeedleItems {
                     return;
                 }
                 Plane.noise(player);
+                Plane.ahead(player, com.windykindy49.dreamrift.core.DreamerState.of(player), false);
                 player.sendMessage(Text.translatable("message.dreamrift.needle.working", done * 100 / Plane.BREACH_TICKS), true);
             }
         }

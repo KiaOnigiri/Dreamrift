@@ -18,6 +18,23 @@ What changed from version to version, the newest first. The in-game book says ho
   more gifts of the deep.
 - The Fallen Whale is carved anew, as fine as the blocks it lies on, with what is left of the sieve it sang through; an ember is still there in its eye.
 
+## 1.2.1
+
+**The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.
+
+- The Eater is a beast of night that is mostly mouth and belly. A little moon hangs before its teeth, for whoever comes to look; its horns are a ring broken in two; behind its ribs shines what it has
+  swallowed: a house under a moon, a bed under a star. Its mouth has no floor, only stars, and at the end of the gullet, very far, a light. It walks, breathes, chews, drums its claws, and sleeps with
+  its tail about it. While it is asleep or stunned the moon is out.
+- Its trophy is carved after it: the head on a cushion of night, the mouth open, the moon between its horns.
+- The Great Nightmare has a body of its own: a wandering nightmare grown old, with a bare skull for a face, horns like burnt branches whose ends still glow, and a fire behind its ribs that has burnt down
+  to violet and white. The mouths of the lesser ones, and of the nightmares one dreams, are black now, like that of the Night Terror.
+
+**Mended.** Whoever steps onto the plane for the first time finds it there: the ground they will come out on is laid while they still tear at the edge, walk up to their rift or lie down to sleep by an
+anchor. It used to be laid at the last moment, all at once, and a server stood still meanwhile.
+
+**What one hears does not break off either.** The game cuts every sound short when one goes from one world into another. Falling asleep, waking and going through a rift, what sounded goes on now, and sinks
+under the lids until the other world is heard.
+
 ## 1.2.0
 
 **There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.

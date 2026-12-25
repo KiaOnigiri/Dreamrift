@@ -57,6 +57,13 @@ final class DevSeam {
             film();
             return;
         }
+        if (System.getProperty("dreamrift.seam.greats") != null) {
+            SCENES.add(new Scene("0_home", 60, false, DevHome::home));
+            DevGreats.scenes();
+            film();
+            keep(System.getProperty("dreamrift.seam.only", ""));
+            return;
+        }
         SCENES.add(new Scene("0_home", 60, false, DevHome::home));
         SCENES.add(new Scene("1_sleep", 230, true, DevHome::sleep));
         SCENES.add(new Scene("1_wait", 40, false, v -> { }));
@@ -93,6 +100,13 @@ final class DevSeam {
         // (some may be gone through without a picture)
         String quiet = System.getProperty("dreamrift.seam.quiet", "-");
         SCENES.replaceAll(s -> java.util.Arrays.stream(quiet.split(",")).anyMatch(s.name::startsWith) ? new Scene(s.name, s.lasts, false, s.act) : s);
+    }
+
+    /** Only those that are asked for are shown; the others, which lead there, are gone through without a picture. */
+    private static void keep(String only) {
+        if (!only.isEmpty()) {
+            SCENES.replaceAll(s -> java.util.Arrays.stream(only.split(",")).anyMatch(s.name::startsWith) ? s : new Scene(s.name, s.lasts, false, s.act));
+        }
     }
 
     private static void body(ServerPlayerEntity v, boolean inBed, int k) {
@@ -209,6 +223,9 @@ final class DevSeam {
             return;
         }
         ticks++;
+        if (System.getProperty("dreamrift.seam.greats") != null) {
+            DevGreats.camera(s.name, ticks);
+        }
         if (s.shot) {
             Vec3d eye = client.gameRenderer.getCamera().getPos();
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
