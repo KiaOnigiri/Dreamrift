@@ -40,7 +40,7 @@ for k, en, ru in [
         ('waking.wary', 'Double takes notice', 'Двойник настораживается'), ('waking.seen', 'Double notices you', 'Двойник замечает вас'), ('waking.held', 'Door is held shut', 'Дверь не открывается'),
         ('waking.apart', 'Double vanishes', 'Двойник исчезает'), ('waking.far_fight', 'Fighting somewhere', 'Где-то дерутся'), ('waking.hall', 'Halls hum', 'Залы гудят'), ('waking.hall_far', 'Distant noise', 'Отдалённый шум'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'),
         ('waking.sew', 'Thread rustles', 'Нить шуршит'), ('waking.unsew', 'Thread slips out', 'Нить выскальзывает'), ('waking.rooster_cut', 'Rooster falls silent', 'Петух умолкает'),
-        ('waking.key_jingle', 'Key jingles', 'Ключ звякает'), ('waking.key_taken', 'Key snatched', 'Ключ украден'), ('waking.key_turns', 'Lock turns', 'Замок щёлкает'),
+        ('waking.key_jingle', 'Key jingles', 'Ключ звякает'), ('waking.key_taken', 'Key snatched', 'Ключ срывается'), ('waking.key_turns', 'Lock turns', 'Замок щёлкает'),
         ('waking.hums', 'Double hums', 'Двойник напевает'), ('waking.squeak', 'Mouse squeaks', 'Мышь пищит'),
         ('waking.says', 'Double speaks', 'Двойник говорит'), ('waking.says_much', 'Double speaks', 'Двойник говорит'), ('waking.unpicked', 'Seam comes undone', 'Шов распускается'),
         ('waking.taken_away', 'Heart skips a beat', 'Сердце пропускает удар'), ('waking.cry', 'Double cries out', 'Двойник кричит'), ('waking.agreed', 'Double breathes out', 'Двойник выдыхает'),
