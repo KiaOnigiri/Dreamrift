@@ -544,7 +544,8 @@ public final class Beyond {
     }
 
     private static void doorways(WorldRenderContext ctx) {
-        if (DOORS.isEmpty() || passing != null) {
+        // (while the picture that was all round fades, what is under it has its open doors already)
+        if (DOORS.isEmpty() || passing != null && !passing.fading) {
             return;
         }
         Vec3d eye = ctx.camera().getPos();
