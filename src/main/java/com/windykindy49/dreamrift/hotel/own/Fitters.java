@@ -65,7 +65,8 @@ final class Fitters {
     }
 
     static RoomPlan plan(int size) {
-        return RoomPlans.plan("own_" + Suite.SIZE[size]);
+        // (the rooms of the ninth floor are called own_: they are the guest's own floor, and not this)
+        return RoomPlans.plan("number_" + Suite.SIZE[size]);
     }
 
     static Decor decor(Suite s) {

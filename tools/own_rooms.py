@@ -94,7 +94,7 @@ class Own(R):
 FENCE_, STAIR = '{fence}', '{stairs}'
 
 # ================================================================================================ the room: nine by nine by five
-r = Own('own_room', 11, 7, 11)
+r = Own('number_room', 11, 7, 11)
 r.shell(); r.enter()
 r.rug(4, 1, 6, 7)
 # straight on the window, as wide as the wall allows, with a seat under it; and behind it the thirteenth hour
@@ -113,7 +113,7 @@ r.sconce(4, 1, 'south'); r.sconce(6, 1, 'south'); r.chandelier(5, 5)
 r.trims()
 
 # ================================================================================================ the suite: seventeen by seventeen by seven
-r = Own('own_suite', 19, 9, 19)
+r = Own('number_suite', 19, 9, 19)
 r.shell(); r.enter()
 r.fill(1, 0, 1, 17, 0, 17, '{ballroom}'); r.fill(13, 0, 11, 17, 0, 17, FLOOR); r.fill(1, 0, 1, 6, 0, 9, FLOOR); r.fill(13, 0, 1, 17, 0, 9, FLOOR)
 r.rug(8, 1, 10, 12)
@@ -173,7 +173,7 @@ def cherry(r, x, z, y, tall, wide):
                         continue
                     r.put(x + a, top + dy, z + b, 'minecraft:cherry_leaves[persistent=true]')
 
-r = Own('own_penthouse', 35, 14, 35)
+r = Own('number_penthouse', 35, 14, 35)
 r.shell(); r.enter()
 for y in range(6, 13):                                                           # above the panels and the first storey the paper changes
     for a in range(35):

@@ -18,7 +18,7 @@ public final class DevHotelTour {
         for (RoomPlan p : RoomPlans.all()) {
             // (a passage leads from a landing and to one, and has no number of its own)
             // (nor is what stands behind somebody's own door a room of the hotel)
-            if (!p.kind.equals("passage") && !p.id.getPath().matches("own_(room|suite|penthouse)")) {
+            if (!p.kind.equals("passage") && !p.id.getPath().matches("number_(room|suite|penthouse)")) {
                 ids.add(p.id.getPath());
             }
         }
