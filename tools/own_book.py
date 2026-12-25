@@ -151,14 +151,14 @@ craft('own_window', 'Glass in a brass frame, for this house or any other. In you
 bch('own_second', 'own', 'own_key_second', 'Order a second key at the desk', 'Закажите у стойки второй ключ', title=('A Key for a Friend', 'Ключ для друга'), items=['own_key_second'])
 tx('''For 6 tips the Porter cuts a second key to your number ([[own_key]]), three at the most.
 
-Whoever has one opens your doors at night, whether you are in or not, and can do in the room whatever you can. Only a plate they cannot take down.
+It opens your doors at night, whether you are in or not. In the room your friend can do whatever you can, but not take down a plate.
 
-**To take a key back**, strike it out on the sheet at the desk; beside it is the name of whoever used it last. It fits nothing from then on, and what its holder left at the threshold goes to the lost and found.''',
-   '''За 6 чаевых Портье делает второй ключ к твоему номеру ([[own_key]]). Таких ключей может быть три.
+**To take a key back**, strike it out on the sheet at the desk; beside it is the name of whoever used it last. It fits nothing from then on; what its holder left at the threshold goes to the lost and found.''',
+   '''За 6 чаевых Портье делает второй ключ к твоему номеру ([[own_key]]). Их может быть три.
 
-У кого он есть, тот ночью открывает твои двери, дома ты или нет, и в комнате может всё то же, что и ты. Нельзя ему только снять табличку.
+Ночью он открывает твои двери, дома ты или нет. В комнате друг может всё то же, что и ты, только не снять табличку.
 
-**Чтобы отобрать ключ**, вычеркни его на листе у стойки. Рядом стоит имя того, кто пользовался им последним. С этой минуты ключ ни к чему не подходит, а оставленное его владельцем у порога переходит в бюро находок.''')
+**Чтобы отобрать ключ**, вычеркни его на листе у стойки. Рядом имя того, кто пользовался им последним. С этой минуты ключ ни к чему не подходит, а оставленное его владельцем у порога переходит в бюро находок.''')
 
 bch('wing_beyond', 'own', 'hotel_door_navy', 'Enter room 101 of the hotel', 'Войдите в номер 101', title=('The Wing without End', 'Бесконечное крыло'))
 tx('''Once somebody of your party has stopped the clock of the hotel, the door on the landing after No. 100 has a number: 101. The corridor goes on behind it, and nobody has found its end.
@@ -315,21 +315,21 @@ There is somebody in the hotel who has worn a blank one all his life ([[hotel_ca
 
 bch('wing_cat', 'own', 'hotel_cat_spawn_egg', 'Give the tag to the Cat without a Number', 'Отдайте бирку коту без номера', title=('Cat Thirteen', 'Кот Тринадцатый'))
 mob('wing_cat', 'He has a number now, and he goes home with whoever has given it to him.', 'Теперь у него есть номер, и домой он идёт с тем, кто его дал.', scale=46)
-tx('''The morning after you have given him the tag he sits beside you. If you lose sight of him, or he falls out of the world, he is back the next morning. Nothing can hurt him.
+tx('''The next morning he sits beside you. If he gets lost, or falls out of the world, he is back the morning after. Nothing can hurt him.
 
-**He follows you.** Use him, and he stays where he is, and after a while falls asleep; use him again, and he comes along.
+**He follows you.** Use him, and he stays, and falls asleep after a while; use him again, and he comes along.
 
 **Where he sleeps, nothing hostile comes out of the dark** within 24 blocks of him.
 
-**When you lie down, he sleeps on your feet,** and stays there while you dream, so that nothing appears near your body. If something comes within 12 blocks of it all the same, he hisses, and you hear it in your dream.
+**When you lie down, he sleeps on your feet** for as long as you dream: nothing appears near your body. If something comes within 12 blocks, he hisses, and you hear it in your dream.
 
 **He hisses at whatever is behind your back,** within 12 blocks. A creeper close to him forgets what it came for.''',
-   '''Наутро после того, как ты отдал ему бирку, он сидит рядом. Если потеряешь его из виду или он упадёт за край мира, следующим утром он снова здесь. Навредить ему ничто не может.
+   '''Наутро он сидит рядом. Если он потеряется или упадёт за край мира, следующим утром он снова здесь. Навредить ему ничто не может.
 
-**Он ходит за тобой.** Дотронься до него, и он останется, где сидит, а немного погодя уснёт; дотронься ещё раз, и он пойдёт с тобой.
+**Он ходит за тобой.** Дотронься, и он останется и немного погодя уснёт; дотронься ещё раз, и он пойдёт с тобой.
 
 **Там, где он спит, из темноты не появляются враги** в 24 блоках вокруг.
 
-**Когда ты ложишься, он спит у тебя в ногах** и остаётся там, пока ты видишь сон, так что рядом с телом никто не появится. Если кто-то всё же подойдёт к нему ближе 12 блоков, кот зашипит, и во сне это слышно.
+**Когда ты ложишься, он спит у тебя в ногах,** пока ты видишь сон: рядом с телом никто не появится. Если кто-то подойдёт ближе 12 блоков, кот зашипит, и во сне это слышно.
 
 **Он шипит на тех, кто у тебя за спиной,** в 12 блоках. Крипер рядом с ним забывает, зачем пришёл.''')
