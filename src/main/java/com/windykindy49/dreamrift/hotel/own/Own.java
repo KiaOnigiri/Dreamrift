@@ -1155,6 +1155,15 @@ public final class Own {
         ServerTickEvents.END_SERVER_TICK.register(Own::tick);
         UseBlockCallback.EVENT.register(Own::use);
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || !state.isOf(OwnThings.SHELL) && !state.isOf(OwnThings.DOOR));
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
+            if (state.getBlock() instanceof DoorBlock && world instanceof ServerWorld w) {
+                // (it is found out anyway, a moment later: but the plate falls with the door)
+                Place at = placeAt(w, lower(state, pos));
+                if (at != null) {
+                    gone(w.getServer(), at);
+                }
+            }
+        });
         EntitySleepEvents.ALLOW_SETTING_SPAWN.register((player, pos) -> !is(player.getWorld()));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity hurt && source.getAttacker() instanceof LivingEntity by && by != hurt) {

@@ -409,7 +409,8 @@ public final class OwnTest2 {
         after(3, () -> {
             BlockPos at = suite.doors.stream().filter(h -> h.pos.equals(DOOR)).findFirst().orElseThrow().plane;
             ServerWorld plane = Plane.world(OwnTest1.server());
-            check("with her number on it, and room before and behind it (" + at + ")", plane.getBlockState(at).getBlock() instanceof DoorBlock && OwnPlateEntity.on(plane, at) != null && Math.abs(at.getX() - DOOR.getX()) <= 36 && Math.abs(at.getZ() - DOOR.getZ()) <= 36);
+            check("it is a door, " + at.subtract(DOOR).toShortString() + " from there: " + plane.getBlockState(at), plane.getBlockState(at).getBlock() instanceof DoorBlock && Math.abs(at.getX() - DOOR.getX()) <= 36 && Math.abs(at.getZ() - DOOR.getZ()) <= 36);
+            check("with her number on it " + plane.getEntitiesByType(OwnThings.PLATE_ENTITY, e -> true).stream().map(e -> e.door().toShortString() + (e.isRemoved() ? " gone" : "") + " " + e.getPos()).toList(), OwnPlateEntity.on(plane, at) != null);
             OwnTest1.key(vera, OwnThings.KEY);
             OwnTest1.turn(vera, at);
         });

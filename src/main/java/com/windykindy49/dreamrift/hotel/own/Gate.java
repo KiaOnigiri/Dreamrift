@@ -188,6 +188,11 @@ final class Gate {
             this.close(false);
             return;
         }
+        if (!Own.night(this.place.world().getServer())) {
+            // there is no thirteenth hour any more: it falls shut, whoever stands before it
+            this.close(true);
+            return;
+        }
         this.tell();
         boolean near = this.watch(this.place.world(), this.place.pos(), this.in, true);
         near |= this.watch(this.room(), this.suite.door(), Direction.SOUTH, false);
@@ -195,7 +200,7 @@ final class Gate {
         if (this.over) {
             return;
         }
-        if (this.idle > (this.passed ? BEHIND : STANDS) || this.idle > BEHIND && !Own.night(this.place.world().getServer())) {
+        if (this.idle > (this.passed ? BEHIND : STANDS)) {
             this.close(true);
         }
     }

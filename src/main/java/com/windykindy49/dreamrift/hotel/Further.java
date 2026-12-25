@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
@@ -117,6 +118,11 @@ public final class Further {
     /** What stands on a door nobody opens: numbers are drawn into the plans as they are below the hundredth, and beyond it they are those of their own hundred. */
     static String sign(int number, String said) {
         return beyond(number) && said.matches("\\d{1,2}") ? Integer.toString(Integer.parseInt(said) + hundred(number) * 100) : said;
+    }
+
+    /** What the wing asks for by itself, whatever its floors say. */
+    static void asks(Map<Integer, Set<String>> all) {
+        all.computeIfAbsent(LAST, k -> new HashSet<>()).add("=twelve_last");
     }
 
     /** The plan of a landing: where one has none of its own, and beyond the hundredth number none has, it is like all the others. */

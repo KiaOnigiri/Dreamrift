@@ -124,7 +124,7 @@ public final class HotelOpen {
     /** Puts a guest into a room of that plan, behind the second number of a chain that begins with this one, with that untrue in it besides its own. */
     public static Room put(HotelBot b, String plan, int from, String... twists) {
         Lodger l = b.lodger();
-        Lane lane = l.stay.lane(from, true);
+        Lane lane = fresh(l, from);
         FloorPlan.Choice c = new FloorPlan.Choice(FloorPlan.after(from), RoomPlans.plan(plan));
         if (c.plan == null) {
             throw new IllegalStateException("no plan " + plan);
@@ -151,6 +151,16 @@ public final class HotelOpen {
         return r;
     }
 
+    /** A chain of its own for this guest. Whatever nobody else is in goes first: there is only so much room for them side by side, and a sitting asks for many in one tick. */
+    private static Lane fresh(Lodger l, int from) {
+        for (Lane old : new java.util.ArrayList<>(l.stay.lanes)) {
+            if (l.stay.lodgers.values().stream().noneMatch(o -> o != l && o.room != null && o.room.lane == old)) {
+                old.raze();
+            }
+        }
+        return l.stay.lane(from, true);
+    }
+
     /** How many ticks of what announces the staff go by behind this number in so many ticks. */
     public static int steps(int number, int ticks) {
         int n = 0;
@@ -168,7 +178,7 @@ public final class HotelOpen {
     /** Puts a guest behind this number of a chain that begins with that one, whatever stands there tonight. */
     public static Room behind(HotelBot b, int from, java.util.function.ToIntFunction<Lane> number) {
         Lodger l = b.lodger();
-        Lane lane = l.stay.lane(from, true);
+        Lane lane = fresh(l, from);
         int n = number.applyAsInt(lane);
         Room r = lane.next(lane.room(0));
         while (r != null && r.number != n) {

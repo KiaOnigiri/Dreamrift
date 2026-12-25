@@ -106,6 +106,7 @@ public final class FloorPlan {
                 all.get(f.from + i).addAll(any);
             }
         }
+        Further.asks(all);
         return all;
     }
 

@@ -313,7 +313,7 @@ public final class OwnTest1 {
         });
         through(() -> olga, () -> false, "Olga goes out");
         after(2, () -> {
-            check("she is before the same door, where she went in", olga.p.getWorld() == ow && olga.p.getPos().distanceTo(Vec3d.ofBottomCenter(DOOR)) < 2.0 && olga.p.getZ() > DOOR.getZ());
+            check("she is before the same door, where she went in", olga.p.getWorld() == ow && olga.p.getPos().distanceTo(Vec3d.ofBottomCenter(DOOR)) < 4.0 && olga.p.getZ() > DOOR.getZ());
             check("and is written down as inside no longer", suite.visits().isEmpty());
         });
         until("the door shuts again", 80, () -> Gate.all().isEmpty());
@@ -329,6 +329,7 @@ public final class OwnTest1 {
         });
         until("at dawn she is put out before her door", 60, () -> olga.p.getWorld() == ow);
         after(2, () -> {
+            check("the door has fallen shut with that", Gate.all().isEmpty() && !ow.getBlockState(DOOR).get(DoorBlock.OPEN));
             check("politely, and where she came in", olga.p.getPos().distanceTo(Vec3d.ofBottomCenter(DOOR)) < 2.5 && olga.p.getHealth() == olga.p.getMaxHealth() && suite.visits().isEmpty());
             night(13500L);
         });

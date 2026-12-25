@@ -130,7 +130,7 @@ final class RoomCheck {
         }
     }
 
-    /** The way in is a gap in the near wall, the way on a gap in the far one. */
+    /** The way in is a gap in the near wall. The door that leads on is hung by the hotel in the far one, whatever stands there. */
     private boolean doors(Decor d) {
         boolean both = true;
         for (boolean in : new boolean[]{true, false}) {
@@ -148,8 +148,10 @@ final class RoomCheck {
             }
             for (int y = s.y(); y < s.y() + 2; y++) {
                 BlockState st = this.state(d, s.x(), y, s.z());
-                if (y >= this.plan.sy || st != null && !this.shape(st).isEmpty()) {
-                    this.tell.accept("\"" + name + "\" needs a gap one block wide and two high; there is " + (y >= this.plan.sy ? "no room" : Registries.BLOCK.getId(st.getBlock()).toString()) + " at " + s.x() + " " + y + " " + s.z());
+                if (y >= this.plan.sy) {
+                    this.tell.accept("there is no room for the door at \"" + name + "\": it is two blocks high, and the room ends below " + s.x() + " " + y + " " + s.z());
+                } else if (st != null && !this.shape(st).isEmpty()) {
+                    this.tell.accept("\"" + name + "\" needs a gap one block wide and two high; there is " + Registries.BLOCK.getId(st.getBlock()) + " at " + s.x() + " " + y + " " + s.z());
                 }
             }
         }
@@ -158,8 +160,14 @@ final class RoomCheck {
 
     // ------------------------------------------------------------------------------------------------ on foot
 
+    /** Where the hotel hangs the door that leads on: what the room has there is taken out for it. */
+    private boolean leads(int x, int y, int z) {
+        RoomPlan.Spot out = this.plan.out;
+        return out != null && x == out.x() && z == out.z() && (y == out.y() || y == out.y() + 1);
+    }
+
     private BlockState state(Decor d, int x, int y, int z) {
-        if (x < 0 || y < 0 || z < 0 || x >= this.plan.sx || y >= this.plan.sy || z >= this.plan.sz) {
+        if (x < 0 || y < 0 || z < 0 || x >= this.plan.sx || y >= this.plan.sy || z >= this.plan.sz || this.leads(x, y, z)) {
             return null;
         }
         short c = this.plan.cells[x + this.plan.sx * (z + this.plan.sz * y)];
