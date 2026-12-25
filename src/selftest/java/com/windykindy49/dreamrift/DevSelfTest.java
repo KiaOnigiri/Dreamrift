@@ -353,6 +353,11 @@ public final class DevSelfTest {
     /** What belongs to the chapters beside the way: each counts its own. */
     static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
 
+    /** Whether a thing, a creature or a deed of this name is of a chapter apart. */
+    static boolean chapter(String path) {
+        return path.matches(APART) || path.matches("(hotel|waking|deep|bed)/.*");
+    }
+
     /** Only the sittings of a large chapter, without those of the mod itself: a player, a piece of ground kept awake, and to work. */
     private static void quick(MinecraftServer server) {
         ow = server.getOverworld();
