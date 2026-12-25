@@ -78,7 +78,7 @@ final class DevGuest {
             Guest.quiet = 60;
         });
         sleep();
-        after(170, () -> {
+        DevWaking.laidOut(170, () -> {
             check("a morning is made ready", () -> m() != null && m().state == Morning.READY);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             Morning.forcedOdd = List.of();
@@ -170,7 +170,7 @@ final class DevGuest {
         // where one is a cat there is no room for two
         after(5, () -> ready(5));
         sleep();
-        after(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(20, () -> {
             check("into the sixth nobody else can come", () -> m().kind == 6 && m().state == Morning.RISEN && spin() == ActionResult.FAIL && !SleepManager.isAsleep(friend) && friend.getWorld() == ow);
             m().leave(p);

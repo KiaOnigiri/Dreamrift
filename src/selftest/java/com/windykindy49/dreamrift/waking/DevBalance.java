@@ -130,7 +130,7 @@ final class DevBalance {
             ready(6);
         });
         sleep();
-        after(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(20, () -> note("balance: in the morning " + m().kind));
         for (Difficulty hard : new Difficulty[]{Difficulty.NORMAL, Difficulty.HARD}) {
             for (int gear = 0; gear < GEAR.length; gear++) {

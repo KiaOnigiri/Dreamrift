@@ -32,7 +32,7 @@ final class DevApart {
     /** One night, from evening to morning, and the way one wakes from it. */
     private static void night(SleepManager.Wake why) {
         DevWaking.sleep();
-        after(118, () -> {
+        DevWaking.laidOut(118, () -> {
             boolean dreams = SleepManager.isDreaming(p);
             wrong += !dreams || Morning.of(p.getUuid()) != null ? 1 : 0;
             SleepManager.wake(p, why, 0.0F, null);

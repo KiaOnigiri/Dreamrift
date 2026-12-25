@@ -146,7 +146,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             Morning m = m();
             check("the third morning is made ready: yesterday, and it is a day that was", () -> m != null && m.state == Morning.READY && m.kind == 3 && m.scene instanceof Yesterday y && y.remembered && y.door() != null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -268,7 +268,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             Morning m = m();
             check("the second morning is made ready: a day off", () -> m != null && m.state == Morning.READY && m.kind == 2 && m.scene instanceof DayOff);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -376,7 +376,7 @@ final class DevScenes {
         sleep();
         // (the largest of them is left to be settled as it is in the game: by other hands, and nobody waits)
         after(1, () -> Morning.waits = false);
-        after(170, () -> Morning.waits = !DevWaking.LIVE);
+        DevWaking.laidOut(170, () -> Morning.waits = !DevWaking.LIVE);
         after(3, () -> {
             Morning m = m();
             check("what it is like has been settled aside from the server's own thread", () -> m != null && !m.by.isEmpty() && !m.by.startsWith("Server thread"));
@@ -476,7 +476,7 @@ final class DevScenes {
             DevWaking.print = home.print();
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         Morning[] one = new Morning[1];
         after(160, () -> {
             Morning m = one[0] = m();
@@ -525,7 +525,7 @@ final class DevScenes {
             d().known.removeIf(k -> k.startsWith("entry.waking_"));
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         // (whoever has only just come is found when the land they stand on is there, and a server that is hurried on makes its ticks faster than its land: here it is waited for)
         after(20, () -> {
             BlockPos from = m().shot.dreamt(home.o.add(-14, 0, -14)), to = m().shot.dreamt(home.o.add(28, 0, 24));
@@ -545,7 +545,7 @@ final class DevScenes {
             check("one that was not seen through has its page all the same, and of the rest nothing is said yet", () -> knows("waking_plain") && !knows("waking_mornings") && !knows("waking_oddities") && !knows("waking_checks") && !knows("waking_day_off"));
         });
         sleep();
-        after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(60, () -> {
             Checks.made(p, "lever");
             Checks.made(p, "jump");

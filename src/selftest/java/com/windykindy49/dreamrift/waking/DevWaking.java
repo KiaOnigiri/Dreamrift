@@ -220,6 +220,26 @@ public final class DevWaking {
         after(3, DevWaking::lieDown);
     }
 
+    /**
+     * So many ticks after one has lain down, and not before the morning that is being made ready is ready. A server that has stood still for a while makes the ticks it owes one after another, and the
+     * land of the dream is not laid out any faster for that: here it is waited for by the clock. In the game nobody waits, and one wakes in earnest.
+     */
+    static void laidOut(int ticks, Runnable run) {
+        after(ticks, () -> {
+            MinecraftServer server = ow.getServer();
+            long till = System.nanoTime() + 30_000_000_000L;
+            for (Morning m = Morning.of(p.getUuid()); m != null && (m.state == Morning.LOOKING || m.state == Morning.SETTLING) && System.nanoTime() < till; m = Morning.of(p.getUuid())) {
+                for (ServerWorld w : server.getWorlds()) {
+                    for (int i = 0; i < 64 && w.getChunkManager().executeQueuedTasks(); i++) {
+                    }
+                }
+                Morning.tick(server);
+                java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+            }
+            run.run();
+        });
+    }
+
     static void lieDown() {
         p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         p.teleport(ow, home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
@@ -268,7 +288,7 @@ public final class DevWaking {
             check("the world of false mornings is there and empty", () -> WakingWorld.world(server) != null && WakingWorld.world(server).getPlayers().isEmpty() && Waking.open(d()) && WakingData.coin(d()) == WakingData.NONE);
         });
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             check("asleep by the headboard", () -> SleepManager.isDreaming(p));
             check("with no coin nothing is made ready", () -> Morning.of(p.getUuid()) == null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
@@ -276,7 +296,7 @@ public final class DevWaking {
             check("and a coin stands on the pillow", () -> WakingData.coin(d()) == WakingData.ON_PILLOW && home.head.equals(WakingData.coinBed(d())) && !ow.getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.PILLOW).isEmpty());
         });
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             check("while it stands there and is not touched every waking is a true one", () -> SleepManager.isDreaming(p) && Morning.of(p.getUuid()) == null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             check("the second too", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow);
@@ -297,7 +317,7 @@ public final class DevWaking {
         });
         after(5, () -> print = home.print());
         sleep();
-        after(125, () -> {
+        laidOut(125, () -> {
             Morning m = Morning.of(p.getUuid());
             check("with the coin under the pillow the home is looked over while one dreams", () -> m != null && m.state == Morning.READY && m.home.housed() && m.home.doors.size() == 2 && m.home.windows.size() >= 6);
             if (m != null && m.home != null) {
@@ -384,7 +404,7 @@ public final class DevWaking {
         // ---- each way a sleep can end in earnest while one is in a false morning
         for (String way : new String[]{"struck", "died", "woken", "left", "broken off"}) {
             sleep();
-            after(125, () -> {
+            laidOut(125, () -> {
                 level = p.experienceLevel;
                 SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
                 check(way + ": in a false morning again", () -> WakingWorld.is(p.getWorld()) && Morning.of(p.getUuid()).state == Morning.RISEN);

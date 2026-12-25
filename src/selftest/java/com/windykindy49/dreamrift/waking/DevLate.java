@@ -61,7 +61,7 @@ final class DevLate {
             DevWaking.print = home.print();
         });
         sleep();
-        after(170, () -> {
+        DevWaking.laidOut(170, () -> {
             check("the fifth morning is made ready: nobody", () -> m() != null && m().state == Morning.READY && m().kind == 5 && nobody() != null && m().shot.ground != null);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
         });
@@ -209,7 +209,7 @@ final class DevLate {
             DevWaking.print = home.print();
         });
         sleep();
-        after(170, () -> {
+        DevWaking.laidOut(170, () -> {
             check("the sixth morning is made ready: through other eyes", () -> m() != null && m().state == Morning.READY && m().kind == 6 && eyes() != null);
             note("what he has to do: " + eyes().stops() + " stops; one is a " + eyes().kind() + ", the way out " + eyes().door());
             check("one is one's own cat, and he has something to do about the house", () -> eyes().kind() == Beast.Kind.CAT && eyes().stops() >= 3 && eyes().door() != null);
@@ -376,7 +376,7 @@ final class DevLate {
             DevWaking.print = home.print();
         });
         sleep();
-        after(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+        DevWaking.laidOut(170, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
         after(20, () -> {
             Table t = table();
             check("the seventh morning: a table, two chairs, and nothing wrong in the house", () -> t != null && m().state == Morning.RISEN && m().kind == 7 && m().odd.isEmpty()
@@ -531,7 +531,7 @@ final class DevLate {
                 Morning.forcedOdd = java.util.List.of("fish_air", "steps_extra");
             });
             sleep();
-            after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
+            DevWaking.laidOut(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
             after(1, () -> {
                 it[0] = null;
                 for (Entity e : ww().iterateEntities()) {
