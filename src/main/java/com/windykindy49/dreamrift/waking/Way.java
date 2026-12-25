@@ -171,11 +171,13 @@ final class Way {
 
     /** Where one is at each tick who goes this way at so many blocks a tick: corners rounded, a hop up at a step, a drop down from one. */
     static List<Vec3d> walk(Home h, List<BlockPos> way, double pace) {
+        return way.isEmpty() ? new ArrayList<>() : walk(h, stand(h, way.get(0)), way, pace);
+    }
+
+    /** The same for one who is somewhere in the first spot of it, and not in the middle of it. */
+    static List<Vec3d> walk(Home h, Vec3d from, List<BlockPos> way, double pace) {
         List<Vec3d> raw = new ArrayList<>();
-        if (way.isEmpty()) {
-            return raw;
-        }
-        Vec3d at = stand(h, way.get(0));
+        Vec3d at = from;
         raw.add(at);
         double left = 0.0;
         for (int i = 1; i < way.size(); i++) {

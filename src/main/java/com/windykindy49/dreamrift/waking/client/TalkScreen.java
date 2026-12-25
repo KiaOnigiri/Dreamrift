@@ -232,6 +232,12 @@ public final class TalkScreen extends Screen {
             this.press(0);
             return true;
         }
+        if (this.client.player != null && this.client.player.hasVehicle() && this.client.options.sneakKey.matchesKey(key, scan)) {
+            // one gets up from this chair as from anything else one sits on, and need not leave off talking first
+            this.client.player.networkHandler.sendPacket(new net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket(0.0F, 0.0F, false, true));
+            this.close();
+            return true;
+        }
         return super.keyPressed(key, scan, modifiers);
     }
 

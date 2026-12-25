@@ -242,13 +242,14 @@ public final class OtherEyes extends Scene {
     }
 
     /** Sets out for this spot; false if there is no way there. */
-    private boolean goes(BlockPos to, double pace) {
+    private boolean goes(Morning m, BlockPos to, double pace) {
         List<BlockPos> way = Way.find(this.home, this.here, to, true, 4000);
         if (way.isEmpty()) {
             return false;
         }
-        this.way = Way.walk(this.home, way, pace);
-        this.step = 0;
+        // (from where he is, or he would start back a little each time he thinks again)
+        this.way = Way.walk(this.home, this.he.getPos().add(-m.shot.shift, 0.0, 0.0), way, pace);
+        this.step = Math.min(1, this.way.size() - 1);
         return true;
     }
 
@@ -282,7 +283,7 @@ public final class OtherEyes extends Scene {
     private void on(Morning m) {
         for (int i = 0; i < this.stops.size(); i++) {
             Stop s = this.stops.get(this.next++ % this.stops.size());
-            if (s != this.at && this.goes(s.stand, PACE)) {
+            if (s != this.at && this.goes(m, s.stand, PACE)) {
                 this.at = s;
                 this.does(Does.GOES);
                 return;
@@ -331,7 +332,7 @@ public final class OtherEyes extends Scene {
                 this.he.face(this.heard, 9.0F);
                 if (this.since >= 26) {
                     BlockPos by = Way.near(this.home, this.heard.add(-m.shot.shift, 0.0, 0.0), 2);
-                    if (by != null && this.goes(by, PACE)) {
+                    if (by != null && this.goes(m, by, PACE)) {
                         this.does(Does.COMES);
                     } else {
                         this.does(Does.LOOKS);
@@ -493,7 +494,7 @@ public final class OtherEyes extends Scene {
         }
         if (this.since % 7 == 1) {
             BlockPos by = Way.near(this.home, p.getPos().add(-m.shot.shift, 0.0, 0.0), 1);
-            if (by == null || by.equals(this.here) || !this.goes(by, HUNTS)) {
+            if (by == null || by.equals(this.here) || !this.goes(m, by, HUNTS)) {
                 this.way = List.of();
             }
         }
