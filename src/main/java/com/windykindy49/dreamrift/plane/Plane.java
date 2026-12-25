@@ -466,7 +466,6 @@ public final class Plane {
         plane.playSound(null, stand, ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "plane");
         if (first) {
-            player.sendMessage(Text.translatable("message.dreamrift.plane.first"), false);
             Sonnik.learn(player, "walker");
             Sonnik.learn(player, "streams");
         }
@@ -903,33 +902,19 @@ public final class Plane {
         if (!d.away) {
             return false;
         }
-        player.sendMessage(Text.translatable("message.dreamrift.rift.thrown"), true);
         back(player, d);
         return true;
     }
 
-    /** Someone looks into a rift without stepping in: whose dream it is, and what kind. */
+    /** Someone looks into a rift without stepping in: whose dream it is stands over the hotbar. What kind it is, they see. */
     public static void peek(ServerPlayerEntity player, RiftEntity rift) {
         if (rift.getKind() == RiftEntity.DEEPER || rift.getKind() == RiftEntity.SHALLOWER) {
-            player.sendMessage(Text.translatable(rift.getKind() == RiftEntity.DEEPER ? "message.dreamrift.rift.deeper" : "message.dreamrift.rift.shallower"), true);
             com.windykindy49.dreamrift.core.Sonnik.learn(player, "inner_dream");
             return;
         }
-        String look = switch (rift.getLook()) {
-            case RiftEntity.RAGGED -> "ragged";
-            case RiftEntity.SEALED -> "sealed";
-            case RiftEntity.FADING -> "fading";
-            default -> "quiet";
-        };
-        boolean own = player.getUuid().equals(rift.getOwner());
-        net.minecraft.text.MutableText text = Text.translatable(rift.getKind() == RiftEntity.RETURN ? "message.dreamrift.rift.back" : own ? "message.dreamrift.rift.own" : "message.dreamrift.rift.of",
-            rift.getOwnerName(), Text.translatable("message.dreamrift.rift." + look));
-        if (rift.getKind() == RiftEntity.TO_DREAM) {
-            List<String> inside = inside(player.getServer(), rift.getOwner());
-            inside.remove(player.getGameProfile().getName());
-            text.append(". ").append(inside.isEmpty() ? Text.translatable("message.dreamrift.rift.empty") : Text.translatable("message.dreamrift.rift.inside", String.join(", ", inside)));
+        if (rift.getKind() == RiftEntity.TO_DREAM && !player.getUuid().equals(rift.getOwner())) {
+            player.sendMessage(Text.translatable("message.dreamrift.rift.of", rift.getOwnerName()), true);
         }
-        player.sendMessage(text, true);
         Sonnik.learn(player, "rifts");
     }
 

@@ -30,7 +30,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -255,9 +254,8 @@ public final class Trials {
         }
     }
 
-    /** A line that names rules is long, and goes to the chat; the rest stands over the hotbar. */
     private static void tell(ServerPlayerEntity player, String key, Object... args) {
-        player.sendMessage(Text.translatable("message.dreamrift.trial." + key, args), args.length == 0 || !(args[0] instanceof Text));
+        player.sendMessage(Text.translatable("message.dreamrift.trial." + key, args), true);
     }
 
     private static Text names(List<String> rules) {
@@ -447,7 +445,6 @@ public final class Trials {
         }
         world.playSound(null, chest, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 0.7F);
         world.spawnParticles(ModParticles.DREAM_DUST, chest.getX() + 0.5, chest.getY() + 1.1, chest.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.02);
-        player.sendMessage(Text.translatable(t.proven ? "message.dreamrift.trial.filled" : "message.dreamrift.trial.proof", names(t.rules)), false);
         d.bump("flasks_filled", 1);
         Sonnik.learn(player, "trials");
     }
@@ -481,7 +478,6 @@ public final class Trials {
         }
         d.memory.putString(PENDING, id.toString());
         player.getWorld().playSound(null, player.getBlockPos(), com.windykindy49.dreamrift.registry.ModSounds.VIAL_DRINK, SoundCategory.PLAYERS, 0.9F, 0.95F);
-        player.sendMessage(Text.translatable("message.dreamrift.trial.drunk"), false);
         Sonnik.learn(player, "trials");
         return true;
     }
@@ -512,7 +508,6 @@ public final class Trials {
         d.cameIn = at;
         t.runs++;
         state(player.getServer()).markDirty();
-        player.sendMessage(Text.translatable(t.game ? "message.dreamrift.trial.begun_sandman" : "message.dreamrift.trial.begun", t.name, names(t.rules)), false);
         d.bump("trials_begun", 1);
     }
 
@@ -526,10 +521,8 @@ public final class Trials {
         if (author && !t.game) {
             if (!t.proven) {
                 t.proven = true;
-                player.sendMessage(Text.translatable("message.dreamrift.trial.proven", clock), false);
-            } else {
-                player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), false);
             }
+            player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), true);
         } else {
             // the best run of each runner is kept, the quickest first
             Mark before = null;
@@ -546,10 +539,9 @@ public final class Trials {
                     t.marks.remove(t.marks.size() - 1);
                 }
             }
-            player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), false);
+            player.sendMessage(Text.translatable("message.dreamrift.trial.passed", clock), true);
             ServerPlayerEntity writer = t.author == null ? null : server.getPlayerManager().getPlayer(t.author);
             if (writer != null) {
-                writer.sendMessage(Text.translatable("message.dreamrift.trial.passed_by", player.getGameProfile().getName(), clock), false);
                 Sonnik.learn(writer, "trials");
             }
             d.bump("trials_passed", 1);
@@ -576,10 +568,7 @@ public final class Trials {
 
     /** The dreamer wakes out of a trial. What the Sandman paid and was left in the chest goes back into his purse; a run lost is said so. */
     public static void onWake(ServerPlayerEntity player, Dreamer d) {
-        Run run = RUNS.remove(player.getUuid());
-        if (run != null && !run.passed) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.lost"), false);
-        }
+        RUNS.remove(player.getUuid());
     }
 
     // ------------------------------------------------------------------------------------------------ the Sandman's own
@@ -821,24 +810,24 @@ public final class Trials {
     public static void board(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
         Dreamer d = DreamerState.of(player);
-        player.sendMessage(Text.translatable("message.dreamrift.trial.board.title"), false);
+        List<Text> sheet = new ArrayList<>(List.of(Text.translatable("sheet.dreamrift.trials.title")));
         List<Trial> all = proven(server);
         int shown = 0;
         for (int i = all.size() - 1; i >= 0 && shown < 8; i--) {
             Trial t = all.get(i);
             shown++;
-            MutableText line = Text.translatable("message.dreamrift.trial.board.dream", t.name, names(t.rules));
-            player.sendMessage(line, false);
+            sheet.add(Text.empty());
+            sheet.add(Text.translatable("sheet.dreamrift.trials.dream", t.name, names(t.rules)));
             if (t.marks.isEmpty()) {
-                player.sendMessage(Text.translatable("message.dreamrift.trial.board.unrun"), false);
+                sheet.add(Text.translatable("sheet.dreamrift.trials.unrun"));
             }
             for (int k = 0; k < t.marks.size() && k < 3; k++) {
                 Mark m = t.marks.get(k);
-                player.sendMessage(Text.translatable("message.dreamrift.trial.board.mark", k + 1, m.name(), com.windykindy49.dreamrift.plane.Rapids.clock(m.ticks())), false);
+                sheet.add(Text.translatable("sheet.dreamrift.trials.mark", k + 1, m.name(), com.windykindy49.dreamrift.plane.Rapids.clock(m.ticks())));
             }
         }
         if (shown == 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.none"), false);
+            sheet.add(Text.translatable("sheet.dreamrift.trials.none"));
         }
         // of the Sandman's own dreams the board keeps the quickest run of each
         Mark best = null;
@@ -852,11 +841,14 @@ public final class Trials {
             }
         }
         if (best != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.sandman", run, SANDMAN_SET, best.name(), com.windykindy49.dreamrift.plane.Rapids.clock(best.ticks())), false);
+            sheet.add(Text.empty());
+            sheet.add(Text.translatable("sheet.dreamrift.trials.sandman", run, SANDMAN_SET, best.name(), com.windykindy49.dreamrift.plane.Rapids.clock(best.ticks())));
         }
         if (d.count("trials_passed") > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.trial.board.yours", d.count("trials_passed"), com.windykindy49.dreamrift.plane.Rapids.clock(d.count("trial_best"))), false);
+            sheet.add(Text.empty());
+            sheet.add(Text.translatable("sheet.dreamrift.trials.yours", d.count("trials_passed"), com.windykindy49.dreamrift.plane.Rapids.clock(d.count("trial_best"))));
         }
+        com.windykindy49.dreamrift.net.Net.sheet(player, sheet);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.0F);
         Sonnik.learn(player, "trials");
     }

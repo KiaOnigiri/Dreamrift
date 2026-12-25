@@ -166,13 +166,11 @@ public final class Riddles {
         if (passed == 0) {
             plane.playSound(null, door, ModSounds.RIDDLE_WRONG, SoundCategory.BLOCKS, 0.9F, 1.0F);
             plane.spawnParticles(net.minecraft.particle.ParticleTypes.SMOKE, at.x, at.y + 0.5, at.z, 12, 0.3, 0.6, 0.3, 0.01);
-            player.sendMessage(Text.translatable("message.dreamrift.riddle.wrong"), true);
             return 0;
         }
         plane.playSound(null, door, ModSounds.RIDDLE_STEP, SoundCategory.BLOCKS, 0.9F, 0.75F + 0.17F * passed);
         plane.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y + 0.5, at.z, 10 + passed * 6, 0.3, 0.7, 0.3, 0.02);
         if (passed < DOORS) {
-            player.sendMessage(Text.translatable("message.dreamrift.riddle.step", passed, DOORS), true);
             return passed;
         }
         PROGRESS.remove(player.getUuid());
@@ -210,7 +208,6 @@ public final class Riddles {
             item.setPickupDelay(10);
             plane.spawnEntity(item);
         }
-        player.sendMessage(Text.translatable("message.dreamrift.riddle.solved"), true);
     }
 
     /** The dial is touched: it says what it is, and how far this walker has come. */
@@ -222,8 +219,6 @@ public final class Riddles {
         Dreamer d = DreamerState.of(player);
         if (island != null && d.known.contains("riddle." + island.x() + "_" + island.z())) {
             player.sendMessage(Text.translatable("message.dreamrift.riddle.again"), true);
-        } else {
-            player.sendMessage(Text.translatable("message.dreamrift.riddle.dial", progress(player), DOORS), true);
         }
         Sonnik.learn(player, "riddles");
     }

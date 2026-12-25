@@ -252,6 +252,12 @@ public final class SimpleItems {
             super(settings);
         }
 
+        /** A ribbon that comes out of it by itself does not make the hand put it away and take it up again. */
+        @Override
+        public boolean allowNbtUpdateAnimation(PlayerEntity player, Hand hand, ItemStack oldStack, ItemStack newStack) {
+            return false;
+        }
+
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             if (user instanceof ServerPlayerEntity player) {

@@ -98,6 +98,8 @@ def imodel(name, tex=None, parent='minecraft:item/generated', overrides=None):
 for n in ['dream', 'dream_pollen', 'sleep_core', 'tangled_thread', 'sleepy_sand', 'travel_pillow', 'sonnik', 'sonnik_page', 'caught_moth', 'invigorating_brew',
           'dreamer_headboard', 'moth_lantern', 'sleep_hourglass', 'alarm_clock']:
     imodel(n)
+# a ribbon hangs out of the dream book while there is something in it that was not read
+imodel('sonnik', overrides=[{'predicate': {f'{M}:ribbon': 1}, 'model': f'{M}:item/sonnik_ribbon'}]); imodel('sonnik_ribbon')
 imodel('moth_net', parent='minecraft:item/handheld')
 imodel('dream_spindle', parent='minecraft:item/handheld')
 imodel('dream_fragment'); imodel('villager_token')
@@ -343,6 +345,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py
 RU.update(_RU)
 EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_mend.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

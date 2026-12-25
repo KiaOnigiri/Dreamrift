@@ -601,9 +601,14 @@ public final class Rapids {
             return;
         }
         Dreamer d = DreamerState.of(player);
-        player.sendMessage(Text.translatable("message.dreamrift.rapids.gate", c.finishIndex() - c.startIndex(), clock(par(c, GOLD)), clock(par(c, SILVER))), false);
         int best = best(d, c);
-        player.sendMessage((best > 0 ? Text.translatable("message.dreamrift.rapids.best", clock(best)) : Text.translatable("message.dreamrift.rapids.no_best")), false);
+        List<Text> post = new java.util.ArrayList<>(List.of(Text.translatable("sheet.dreamrift.rapids.title"), Text.empty(), Text.translatable("sheet.dreamrift.rapids.length", c.finishIndex() - c.startIndex()),
+            Text.translatable("sheet.dreamrift.rapids.gold", clock(par(c, GOLD))), Text.translatable("sheet.dreamrift.rapids.silver", clock(par(c, SILVER)))));
+        if (best > 0) {
+            post.add(Text.empty());
+            post.add(Text.translatable("sheet.dreamrift.rapids.best", clock(best)));
+        }
+        com.windykindy49.dreamrift.net.Net.sheet(player, post);
         Sonnik.learn(player, "rapids");
     }
 
@@ -678,7 +683,6 @@ public final class Rapids {
             }
         }
         RUNS.put(rider.getUuid(), run);
-        rider.sendMessage(Text.translatable("message.dreamrift.rapids.go"), true);
         rider.getServerWorld().playSound(null, rider.getBlockPos(), ModSounds.RAPIDS_START, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(rider, "rapids");
     }
@@ -702,24 +706,16 @@ public final class Rapids {
             d.counters.put("rapids_best", ticks);
         }
         d.bump("rapids_runs", 1);
-        rider.sendMessage(Text.translatable("message.dreamrift.rapids.done." + medal, clock(ticks)), false);
-        if (record && before > 0) {
-            rider.sendMessage(Text.translatable("message.dreamrift.rapids.record", clock(before)), false);
-        }
+        rider.sendMessage(Text.translatable("message.dreamrift.rapids.done." + medal, clock(ticks)), true);
         ServerWorld world = rider.getServerWorld();
         world.playSound(null, rider.getBlockPos(), ModSounds.RAPIDS_FINISH, SoundCategory.PLAYERS, 1.0F, 1.0F);
         world.spawnParticles(ModParticles.DREAM_DUST, rider.getX(), rider.getY() + 1.0, rider.getZ(), 30, 0.8, 0.6, 0.8, 0.05);
         // the chest: once a night for each course, and of those who ran together only for the first
         int night = SandmanShop.night(rider.getServer());
-        if (!first) {
-            rider.sendMessage(Text.translatable("message.dreamrift.rapids.beaten"), false);
-        } else if (d.counters.containsKey("rapids.night." + c.id) && d.count("rapids.night." + c.id) == night) {
-            rider.sendMessage(Text.translatable("message.dreamrift.rapids.paid"), false);
-        } else {
+        if (first && !(d.counters.containsKey("rapids.night." + c.id) && d.count("rapids.night." + c.id) == night)) {
             NbtCompound due = d.memory.getCompound("rapids_due");
             due.putInt(c.id, Math.max(due.getInt(c.id), medal));
             d.memory.put("rapids_due", due);
-            rider.sendMessage(Text.translatable("message.dreamrift.rapids.chest"), false);
         }
     }
 
@@ -763,9 +759,6 @@ public final class Rapids {
             // off the raft, off the course or gone: the run is over
             if (rider == null || plane == null || now - e.getValue().seen > 100) {
                 it.remove();
-                if (rider != null) {
-                    rider.sendMessage(Text.translatable("message.dreamrift.rapids.lost"), true);
-                }
             }
         }
     }

@@ -23,7 +23,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -221,7 +220,6 @@ public final class Doubles {
         out.way(way);
         plane.spawnEntity(out);
         OUT.put(player.getUuid(), out);
-        player.sendMessage(Text.translatable("message.dreamrift.double.waits"), false);
         Sonnik.learn(player, "double");
         return out;
     }
@@ -229,14 +227,12 @@ public final class Doubles {
     /** Someone lays a hand on a double: its own dreamer sets it running. */
     public static void touch(ServerPlayerEntity player, DoubleEntity out) {
         if (!player.getUuid().equals(out.getWho())) {
-            player.sendMessage(Text.translatable("message.dreamrift.double.other", out.getWhoName()), true);
             return;
         }
         if (out.isRunning()) {
             return;
         }
         out.run();
-        player.sendMessage(Text.translatable("message.dreamrift.double.runs"), false);
         player.getWorld().playSound(null, out.getBlockPos(), ModSounds.DOUBLE_RUNS, SoundCategory.NEUTRAL, 0.9F, 1.0F);
     }
 
@@ -259,13 +255,11 @@ public final class Doubles {
             }
         }
         d.bump("doubles_beaten", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.double.won", dreams), false);
         plane.playSound(null, player.getBlockPos(), ModSounds.DOUBLE_WON, SoundCategory.PLAYERS, 0.9F, 1.0F);
         done(plane, d, out);
     }
 
     private static void lost(ServerWorld plane, ServerPlayerEntity player, Dreamer d, DoubleEntity out) {
-        player.sendMessage(Text.translatable("message.dreamrift.double.lost"), false);
         plane.playSound(null, out.getBlockPos(), ModSounds.DOUBLE_LOST, SoundCategory.NEUTRAL, 0.9F, 1.0F);
         done(plane, d, out);
     }

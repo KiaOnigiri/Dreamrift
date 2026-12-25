@@ -358,8 +358,6 @@ public final class DreamWorld {
             if (sewn > 0) {
                 d.memory.putInt("sewn", sewn);
                 d.memory.putString("sewn_of", whose == null ? "" : whose);
-                player.sendMessage(whose != null ? net.minecraft.text.Text.translatable("message.dreamrift.storm.sewn", whose)
-                    : net.minecraft.text.Text.translatable("message.dreamrift.storm.sewn_creatures"), false);
                 Sonnik.learn(player, "dream_storm");
             }
         }

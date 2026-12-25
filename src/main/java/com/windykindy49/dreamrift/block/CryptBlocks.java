@@ -223,7 +223,7 @@ public final class CryptBlocks {
             if (lighter(held) && candles > 0) {
                 if (world instanceof ServerWorld sw) {
                     if (candles < 3) {
-                        player.sendMessage(Text.translatable("message.dreamrift.altar.few", candles), true);
+                        world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 0.8F);
                     } else if (!midnight(world)) {
                         player.sendMessage(Text.translatable("message.dreamrift.altar.not_midnight"), true);
                         world.playSound(null, pos, ModSounds.CANDLE_SNUFF, SoundCategory.BLOCKS, 1.0F, 0.8F);

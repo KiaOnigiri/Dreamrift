@@ -13,9 +13,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.HoverEvent;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 /**
  * The morning after a dream. What was done in the dream earns gifts for the waking world; one of the earned is taken, and it lasts till noon.
@@ -74,14 +72,23 @@ public final class Gifts {
             return;
         }
         d.gifts.addAll(earned);
-        MutableText line = Text.translatable("message.dreamrift.gift.choose");
-        for (String g : earned) {
-            line.append(Text.literal(" "));
-            line.append(Text.literal("[").append(Text.translatable("gift.dreamrift." + g)).append("]").styled(st -> st.withColor(Formatting.GREEN)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/dreamgift " + g))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("gift.dreamrift." + g + ".hint")))));
+        offer(player, d);
+    }
+
+    /** More than one gift is owed: a note lies by the pillow, and one of what stands on it may be taken. It can be read again at the headboard. */
+    public static void offer(ServerPlayerEntity player, Dreamer d) {
+        if (d.gifts.isEmpty()) {
+            return;
         }
-        player.sendMessage(line, false);
+        List<Text> note = new ArrayList<>(List.of(Text.translatable("sheet.dreamrift.gifts.title")));
+        for (String g : ALL) {
+            if (d.gifts.contains(g)) {
+                note.add(Text.empty());
+                note.add(Text.translatable("gift.dreamrift." + g).styled(s -> s.withUnderline(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/dreamgift " + g))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("gift.dreamrift." + g + ".hint")))));
+            }
+        }
+        com.windykindy49.dreamrift.net.Net.sheet(player, note);
     }
 
     public static boolean claim(ServerPlayerEntity player, String gift) {
@@ -112,7 +119,6 @@ public final class Gifts {
             Healing.thank(player, d);
         }
         d.bump("gifts", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.gift.taken", Text.translatable("gift.dreamrift." + gift), Text.translatable("gift.dreamrift." + gift + ".hint")), false);
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 1.0F);
     }
 }

@@ -569,8 +569,9 @@ public final class Ruins {
             d.memory.getKeys().removeIf(k -> k.startsWith("ruin_told.") && d.memory.getLong(k) != night + 1);
             String name = nameOn(record);
             boolean own = record.getUuid("Owner").equals(player.getUuid());
-            player.sendMessage((own ? Text.translatable("message.dreamrift.ruin.own") : name.isEmpty() ? Text.translatable("message.dreamrift.ruin.nameless")
-                : Text.translatable("message.dreamrift.ruin.of", name)), true);
+            if (!own && !name.isEmpty()) {
+                player.sendMessage(Text.translatable("message.dreamrift.ruin.of", name), true);
+            }
             player.playSound(ModSounds.RUIN_ENTER, SoundCategory.AMBIENT, 0.9F, 1.0F);
             Sonnik.learn(player, "forgotten_dreams");
             if (d.known.add("ruin." + key(island))) {
@@ -738,18 +739,6 @@ public final class Ruins {
         if (back.getBoolean("fresh")) {
             back.putBoolean("fresh", false);
             d.memory.put("ruin_back", back);
-            NbtList guests = back.getList("guests", NbtElement.STRING_TYPE);
-            player.sendMessage(Text.translatable("message.dreamrift.ruin.back"), false);
-            if (!guests.isEmpty()) {
-                StringBuilder names = new StringBuilder();
-                for (NbtElement g : guests) {
-                    names.append(names.length() > 0 ? ", " : "").append(Rules.mode() == Rules.Mode.PEACEFUL ? "?" : g.asString());
-                }
-                player.sendMessage(Text.translatable("message.dreamrift.ruin.back.guests", Rules.mode() == Rules.Mode.PEACEFUL ? Integer.toString(guests.size()) : names.toString()), false);
-            }
-            if (notes > 0) {
-                player.sendMessage(Text.translatable("message.dreamrift.ruin.back.notes", notes), false);
-            }
             Sonnik.learn(player, "forgotten_dreams");
         }
     }

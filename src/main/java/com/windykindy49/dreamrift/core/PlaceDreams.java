@@ -272,7 +272,6 @@ public final class PlaceDreams {
             default -> {
             }
         }
-        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene" + n), false);
         world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0F, 0.6F + n * 0.15F);
     }
 
@@ -297,8 +296,6 @@ public final class PlaceDreams {
                         play(player, d, place, n);
                     }
                 }
-            } else if (t[0] == 20) {
-                player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".scene1").formatted(Formatting.RED), false);
             }
             Nightmares.Session s = Nightmares.of(player.getUuid());
             boolean ready = heavy ? s != null && s.solved : t[0] == 20 + 3 * scene;
@@ -309,7 +306,8 @@ public final class PlaceDreams {
                 memory.setKind(NightmarePropEntity.MEMORY);
                 memory.setPosition(at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5);
                 player.getServerWorld().spawnEntity(memory);
-                player.sendMessage(Text.translatable("message.dreamrift.place.memory"), false);
+                player.getServerWorld().spawnParticles(ModParticles.DREAM_DUST, memory.getX(), memory.getY() + 0.4, memory.getZ(), 40, 0.3, 0.8, 0.3, 0.03);
+                player.getServerWorld().playSound(null, memory.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.4F, 0.7F);
             }
         }
     }
@@ -356,7 +354,6 @@ public final class PlaceDreams {
         }
         world.spawnParticles(ModParticles.DREAM_DUST, prop.getX(), prop.getY() + 0.3, prop.getZ(), 50, 0.5, 0.6, 0.5, 0.05);
         world.playSound(null, prop.getBlockPos(), com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARE_SOLVED, SoundCategory.PLAYERS, 0.9F, 1.1F);
-        player.sendMessage(Text.translatable("place.dreamrift." + place.id.getPath() + ".reward"), false);
         prop.discard();
         Sonnik.learn(player, "place_dreams");
     }
@@ -397,20 +394,12 @@ public final class PlaceDreams {
                             Highlights.add(player, world, p, tillNoon, false);
                         }
                     }
-                    player.sendMessage(Text.translatable("message.dreamrift.place.vein", world.getBlockState(best).getBlock().getName(), Places.whereabouts(body, best), best.getY()), false);
                 }
             }
             case "ship" -> {
                 BlockPos at = world.locateStructure(net.minecraft.registry.tag.StructureTags.ON_TREASURE_MAPS, body, 100, false);
                 if (at != null) {
-                    ItemStack map = FilledMapItem.createMap(world, at.getX(), at.getZ(), (byte)1, true, true);
-                    FilledMapItem.fillExplorationMap(world, map);
-                    MapState.addDecorationsNbt(map, at, "+", MapIcon.Type.RED_X);
-                    map.setCustomName(Text.translatable("item.dreamrift.treasure_memory").formatted(Formatting.LIGHT_PURPLE));
-                    if (!player.getInventory().insertStack(map)) {
-                        player.dropItem(map, false);
-                    }
-                    player.sendMessage(Text.translatable("message.dreamrift.place.treasure", Places.whereabouts(body, at)), false);
+                    drawn(player, world, at, MapIcon.Type.RED_X, "treasure_memory");
                 }
             }
             case "temple" -> {
@@ -426,7 +415,6 @@ public final class PlaceDreams {
                         Highlights.add(player, world, q, tillNoon, trap);
                     }
                 }
-                player.sendMessage(Text.translatable("message.dreamrift.place.traps"), false);
             }
             case "stronghold" -> {
                 BlockPos frame = null;
@@ -440,11 +428,22 @@ public final class PlaceDreams {
                 }
                 if (frame != null) {
                     Highlights.add(player, world, frame, tillNoon, false);
-                    player.sendMessage(Text.translatable("message.dreamrift.place.portal", Places.whereabouts(body, frame), frame.getY()), false);
+                    drawn(player, world, frame, MapIcon.Type.TARGET_POINT, "portal_memory");
                 }
             }
             default -> {
             }
+        }
+    }
+
+    /** What was seen in the dream is in the pocket on waking, drawn on paper: a map with the spot marked on it. */
+    private static void drawn(ServerPlayerEntity player, ServerWorld world, BlockPos at, MapIcon.Type mark, String name) {
+        ItemStack map = FilledMapItem.createMap(world, at.getX(), at.getZ(), (byte)1, true, true);
+        FilledMapItem.fillExplorationMap(world, map);
+        MapState.addDecorationsNbt(map, at, "+", mark);
+        map.setCustomName(Text.translatable("item.dreamrift." + name).formatted(Formatting.LIGHT_PURPLE));
+        if (!player.getInventory().insertStack(map)) {
+            player.dropItem(map, false);
         }
     }
 }
