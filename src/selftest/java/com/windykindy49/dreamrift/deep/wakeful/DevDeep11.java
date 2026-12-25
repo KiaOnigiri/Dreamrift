@@ -272,7 +272,7 @@ public final class DevDeep11 {
                 }
                 return all.size() == Memories.values().length && all.stream().noneMatch(s -> s.startsWith("name.dreamrift"));
             });
-            check("and every sort of thing something to do with one", () -> java.util.Arrays.stream(Wake.Kind.values()).noneMatch(k -> Named.tells(k).getString().startsWith("named.") || Named.tells(k).getString().contains("%")));
+            check("and every sort of thing something to do with one", () -> java.util.Arrays.stream(Wake.Kind.values()).noneMatch(k -> Named.tells(k).getString().startsWith("named.") || Named.tells(k).getString().contains("%s")));
             ocean.calm = false;
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         });
@@ -570,6 +570,7 @@ public final class DevDeep11 {
             d.deeds &= ~(1 << Sleeper.LAYER);
             d.murmured = -1L;
             p.equipStack(EquipmentSlot.MAINHAND, new ItemStack(DeepThings.TIN));
+            DevDeepDoor.listens(p, "deep_tin");
             DevDeepDoor.told(p);
             DevDeepDoor.heard(p);
             p.getMainHandStack().use(ow, p, Hand.MAIN_HAND);

@@ -206,18 +206,24 @@ public class StatueEntity extends Entity {
         }
     }
 
+    /** One step that way; if something stands in it, a little to one side of it or to the other. */
     private void step(Ocean ocean, double dx, double dz) {
         double far = Math.hypot(dx, dz), go = Math.min(STEP, far);
         if (far < 0.05) {
             return;
         }
-        double x = this.getX() + dx / far * go, z = this.getZ() + dz / far * go, y = this.level(ocean, x, z);
-        if (Double.isNaN(y) || Math.abs(y - this.getY()) > 1.3 || !this.getWorld().getOtherEntities(this, this.getDimensions(this.getPose()).getBoxAt(x, y, z).contract(0.05), e -> e instanceof StatueEntity || e instanceof TrainEntity).isEmpty()) {
+        for (double aside : ASIDE) {
+            double a = MathHelper.atan2(dz, dx) + (this.getId() % 2 == 0 ? aside : -aside), x = this.getX() + Math.cos(a) * go, z = this.getZ() + Math.sin(a) * go, y = this.level(ocean, x, z);
+            if (Double.isNaN(y) || Math.abs(y - this.getY()) > 1.3 || !this.getWorld().getOtherEntities(this, this.getDimensions(this.getPose()).getBoxAt(x, y, z).contract(0.05), e -> e instanceof StatueEntity || e instanceof TrainEntity).isEmpty()) {
+                continue;
+            }
+            this.setPosition(x, y, z);
+            this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.STATUE_STEP, SoundCategory.NEUTRAL, 0.35F, 0.9F + this.random.nextFloat() * 0.2F);
             return;
         }
-        this.setPosition(x, y, z);
-        this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.STATUE_STEP, SoundCategory.NEUTRAL, 0.35F, 0.9F + this.random.nextFloat() * 0.2F);
     }
+
+    private static final double[] ASIDE = {0.0, 0.6, -0.6, 1.2, -1.2, 1.7, -1.7};
 
     private void goHome(Ocean ocean) {
         if (this.age % 15 == 0) {

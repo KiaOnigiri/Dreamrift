@@ -230,7 +230,7 @@ public final class DevDeep10 {
         });
         after(1, () -> {
             v = Vigil.of(ocean);
-            check("two of the hundred are shut", () -> she().awake() >= 97 && she().awake() < 100);
+            check("two of the hundred are shut, the first and the second", () -> she().awake() == 98 && v.awake() == 98);
         });
     }
 
@@ -305,15 +305,25 @@ public final class DevDeep10 {
         // a photograph
         after(1, () -> {
             calmly(Rig.HOLDS);
+            go(before(Frame.FACE, 12.0));
+        });
+        until("she comes back to her lid", 200, () -> {
+            v.open(20.0F);
+            return she().squaredDistanceTo(p) < 24.0 * 24.0;
+        });
+        after(1, () -> {
+            calmly(Rig.HOLDS);
             ItemStack photo = new ItemStack(DeepThings.PHOTO);
             photo.getOrCreateNbt().putInt("Photo", 1);
             photo.getOrCreateNbt().putInt("Holds", Memory.NUMBERS | Memory.COLOURS);
             holds(photo);
-            go(before(Frame.FACE, 12.0));
             n = 0;
             stares();
             int then = she().awake();
-            check("shown a photograph she cannot help looking", () -> Vigil.photo(p, photo) && she().awake() == then - Vigil.PHOTO_SHUTS - 2 * Vigil.PHOTO_MORE);
+            note("she is " + she().distanceTo(p) + " blocks off, and " + then + " of her eyes are open");
+            boolean looks = Vigil.photo(p, photo);
+            note("she looks: " + looks + ", and then " + she().awake() + " are open; the photograph: " + photo.getNbt() + ", state " + v.state());
+            check("shown a photograph she cannot help looking", () -> looks && she().awake() == then - Vigil.PHOTO_SHUTS - 2 * Vigil.PHOTO_MORE);
             check("and it is white after that", () -> photo.getNbt().getInt("Faded") >= Diver.PHOTO_HOLDS && done(server, "deep/photo_shown"));
             int now = she().awake();
             check("at a white one there is nothing to look at", () -> Vigil.photo(p, photo) && she().awake() == now);

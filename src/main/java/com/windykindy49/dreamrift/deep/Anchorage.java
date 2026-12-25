@@ -129,7 +129,7 @@ public final class Anchorage {
             int n = i, x = SHIP_X + i * 12;
             all.add(new Piece("great_anchor", LAYER, x - 7, SHIP_Z - 10, x + 7, SHIP_Z + 10, p -> great(p, seed + n, x, top(seed, x, SHIP_Z), SHIP_Z, Math.PI / 2.0 + n * 0.12, 0.0, keel(n * 12) - 1)));
         }
-        all.add(new Piece("ship", LAYER, SHIP_X - 18, SHIP_Z - 8, SHIP_X + 21, SHIP_Z + 8, p -> ship(p, seed)));
+        all.add(new Piece("ship", LAYER, SHIP_X - 18, SHIP_Z - 8, SHIP_X + 22, SHIP_Z + 8, p -> ship(p, seed)));
         int home = top(seed, HOME_X, HOME_Z);
         all.add(new Piece("great_anchor", LAYER, HOME_X - 10, HOME_Z - 10, HOME_X + 10, HOME_Z + 10, p -> {
             great(p, seed + 5, HOME_X, home, HOME_Z, 0.7, 0.0, home + HOME_UP - HOME_R);

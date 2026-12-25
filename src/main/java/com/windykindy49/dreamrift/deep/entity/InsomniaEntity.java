@@ -111,6 +111,14 @@ public class InsomniaEntity extends HostileEntity {
         this.dataTracker.set(HIGH, high);
     }
 
+    public long low() {
+        return this.dataTracker.get(LOW);
+    }
+
+    public long high() {
+        return this.dataTracker.get(HIGH);
+    }
+
     /** How many of the hundred are open yet. */
     public int awake() {
         return Rig.EYES_ALL - Long.bitCount(this.dataTracker.get(LOW)) - Long.bitCount(this.dataTracker.get(HIGH));

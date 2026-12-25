@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.deep.net.DeepNet;
 import com.windykindy49.dreamrift.item.DreamVialItem;
+import com.windykindy49.dreamrift.registry.ModTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -124,6 +125,20 @@ public final class Kept {
         return all;
     }
 
+    /** The one thing goes where it would be if one had not died: what passes into waking is in one's hand, what does not is in the pockets of the dream. */
+    private static void give(ServerPlayerEntity player, ItemStack stack) {
+        com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(player);
+        if (!d.asleep && !stack.isIn(ModTags.CROSSES_LAYERS) && !stack.isIn(ModTags.PASSES_TO_WAKING)) {
+            PlayerInventory dream = new PlayerInventory(player);
+            dream.readNbt(d.dreamInventory);
+            dream.insertStack(stack);
+            d.dreamInventory = dream.writeNbt(new NbtList());
+        }
+        if (!stack.isEmpty()) {
+            player.getInventory().offerOrDrop(stack);
+        }
+    }
+
     /** They are awake: they are asked. */
     static void ask(ServerPlayerEntity player, Diver diver) {
         DeepNet.kept(player, among(diver));
@@ -143,7 +158,7 @@ public final class Kept {
         for (int i = 0; i < f.size(); i++) {
             ItemStack s = ItemStack.fromNbt(f.getCompound(i));
             if (i == one) {
-                player.getInventory().offerOrDrop(s);
+                give(player, s);
             } else {
                 rest.add(s);
             }

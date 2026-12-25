@@ -106,6 +106,8 @@ public final class DevDeep9 {
         after(5, () -> {
             p = DevDeepDoor.player();
             DevDeep6.p = p;
+            DevDeepDoor.listens(p, "deep_kept", "deep_sleepers", "deep_warm");
+            DevDeepDoor.told(p);
             deep = Deep.world(server);
             DevDeep6.deep = deep;
             if (SleepManager.isAsleep(p)) {
@@ -154,6 +156,25 @@ public final class DevDeep9 {
 
     // ---- the place
     private static void ground(MinecraftServer server) {
+        after(1, () -> check("in two thousand oceans whoever waits there has the plain under their feet, and so has every letter", () -> {
+            java.util.Random random = new java.util.Random(91225L);
+            for (int k = 0; k < 2000; k++) {
+                long seed = random.nextLong();
+                for (int[] at : White.STAND) {
+                    if (White.sheet(seed, at[0], at[1]) == null) {
+                        note("nothing bears whoever stands at " + at[0] + " " + at[1] + " in " + seed);
+                        return false;
+                    }
+                }
+                for (int[] at : White.LETTERS) {
+                    if (White.sheet(seed, at[0], at[1]) == null) {
+                        note("nothing bears the letter at " + at[0] + " " + at[1] + " in " + seed);
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }));
         after(10, () -> {
             check("the lowest layers begin and end where they are told to", () -> Deep.layer(White.SKIN + 5) == White.LAYER && Deep.layer(White.TOP + 20) == White.LAYER && Deep.layer(White.WATER - 1) == Sleeper.LAYER && Deep.LAYERS == 7 && Deep.END == 900);
             check("over the lower skin of the sea there is water, under it air", () -> look(40, White.SKIN + 3, 20).isAir() && look(40, White.SKIN - 3, 20).isAir() && Deep.wet(deep, at(40, White.SKIN + 3, 20)) && !Deep.wet(deep, at(40, White.SKIN - 3, 20)));
@@ -191,12 +212,14 @@ public final class DevDeep9 {
             check("it bears one up over a hole, and nowhere else", () -> Breath.lifts(0.0, White.TOP + 10, 0.0) == 1.0 && Breath.lifts(34.0, White.TOP + 10, 20.0) == 0.0 && Breath.lifts(0.0, White.SKIN + 6, 0.0) == 0.0);
             put(p, 0.5, White.TOP + 2, 14.5);
         });
+        DevDeepDoor.there(5);
     }
 
     // ---- those who wait
     private static void waits(MinecraftServer server) {
         until("those whom nobody remembers stand there", 200, () -> all(StatueEntity.class, 140.0).size() == 6);
         after(1, () -> {
+            note("there stand: " + all(StatueEntity.class, 140.0).stream().map(s -> s.who() + " at " + (int)(s.getX() - ocean.x()) + " " + (int)(s.getZ() - ocean.z())).toList());
             check("each of them once, and one that is oneself", () -> all(StatueEntity.class, 140.0).stream().map(StatueEntity::who).distinct().count() == 6);
             check("a train stands at the halt, and what one runs against stands in it", () -> !all(TrainEntity.class, 140.0).isEmpty() && look(TrainEntity.STANDS, White.TOP + 3, White.RAILS).isOf(DeepThings.BEARS));
             train = all(TrainEntity.class, 140.0).get(0);
@@ -204,9 +227,19 @@ public final class DevDeep9 {
             check("nobody sits in it", () -> java.util.stream.IntStream.range(0, 6).noneMatch(i -> train.aboard(i, 0.0F)));
             one = who(Post.GIRL);
             well();
-            // sixteen blocks from her, with one's eyes on her
-            put(p, White.STAND[0][0] - 11.5, White.TOP + 2, White.STAND[0][1] + 11.5);
-            eyes(p, one.getPos().add(0.0, 1.0, 0.0));
+            // sixteen blocks from her, with one's eyes on her, and no dune between
+            for (int turn = 0; turn < 16; turn++) {
+                double a = 2.36 + turn * Math.PI / 8.0;
+                int dx = (int)Math.round(White.STAND[0][0] + 16.0 * Math.cos(a)), dz = (int)Math.round(White.STAND[0][1] + 16.0 * Math.sin(a)), y = White.TOP + 8;
+                while (y > White.TOP - 1 && look(dx, y, dz).isAir()) {
+                    y--;
+                }
+                put(p, dx + 0.5, y + 1.0, dz + 0.5);
+                eyes(p, one.getPos().add(0.0, 1.0, 0.0));
+                if (p.canSee(one) && y >= White.TOP) {
+                    break;
+                }
+            }
             was = one.getPos();
         });
         after(60, () -> check("while one looks at her she does not stir", () -> one.getPos().squaredDistanceTo(was) < 0.001));
@@ -234,8 +267,9 @@ public final class DevDeep9 {
     }
 
     private static void gives(int who) {
-        p.setStackInHand(Hand.MAIN_HAND, letter(who).copyAndEmpty());
-        who(who).interact(p, Hand.MAIN_HAND);
+        // (in the other hand: what is in the first might be one of the letters)
+        p.setStackInHand(Hand.OFF_HAND, letter(who).copyAndEmpty());
+        who(who).interact(p, Hand.OFF_HAND);
     }
 
     private static void letters(MinecraftServer server) {
@@ -257,15 +291,14 @@ public final class DevDeep9 {
         });
         to(Post.WOMAN);
         after(1, () -> {
-            p.setStackInHand(Hand.MAIN_HAND, letter(Post.FISHER).copyAndEmpty());
-            who(Post.WOMAN).interact(p, Hand.MAIN_HAND);
-            check("whoever it is not for does not take it", () -> Post.who(p.getMainHandStack()) == Post.FISHER && !Post.given(ocean, Post.WOMAN) && !Post.given(ocean, Post.FISHER));
-            p.getInventory().insertStack(p.getMainHandStack().copyAndEmpty());
+            p.setStackInHand(Hand.OFF_HAND, letter(Post.FISHER).copyAndEmpty());
+            who(Post.WOMAN).interact(p, Hand.OFF_HAND);
+            check("whoever it is not for does not take it", () -> Post.who(p.getOffHandStack()) == Post.FISHER && !Post.given(ocean, Post.WOMAN) && !Post.given(ocean, Post.FISHER));
         });
         to(Post.FISHER);
         after(1, () -> {
             gives(Post.FISHER);
-            check("whoever it is for does", () -> p.getMainHandStack().isEmpty() && Post.given(ocean, Post.FISHER) && who(Post.FISHER).woken(0.0F) > 0.0F);
+            check("whoever it is for does", () -> p.getOffHandStack().isEmpty() && Post.given(ocean, Post.FISHER) && who(Post.FISHER).woken(0.0F) > 0.0F);
             check("there is a deed for it", () -> done(server, "deep/letter"));
         });
         until("he who remembers is gone to the train", StatueEntity.WAKES + 40, () -> who(Post.FISHER) == null);
@@ -279,6 +312,7 @@ public final class DevDeep9 {
                 }
             });
             if (i == Post.LAMPLIGHTER) {
+                after(1, () -> note("the third of the lamps: " + White.dark(ocean) + " " + deep.getBlockState(White.dark(ocean)) + ", loaded " + deep.isChunkLoaded(White.dark(ocean)) + ", one stands at " + p.getBlockPos()));
                 until("the third of the lamps burns", 60, () -> deep.getBlockState(White.dark(ocean)).isOf(DeepThings.LAMP));
             }
             until("and that one is gone too: " + i, StatueEntity.WAKES + 40, () -> who(i) == null);
@@ -294,8 +328,8 @@ public final class DevDeep9 {
             check("he gives one one's own for it", () -> !letter(Post.SELF).isEmpty());
             check("in it stands who one is", () -> letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()) && letter(Post.SELF).getNbt().contains("Walked"));
             check("the train does not go yet", () -> train.goes() == 0 && !ocean.gone);
-            p.setStackInHand(Hand.MAIN_HAND, letter(Post.SELF).copyAndEmpty());
-            p.getMainHandStack().use(deep, p, Hand.MAIN_HAND);
+            p.setStackInHand(Hand.OFF_HAND, letter(Post.SELF).copyAndEmpty());
+            p.getOffHandStack().use(deep, p, Hand.OFF_HAND);
             check("when it has been read the train makes ready", () -> train.goes() < 0);
             x = train.getX();
         });
@@ -314,47 +348,75 @@ public final class DevDeep9 {
         return new ArrayList<>(List.of(new ItemStack(DeepThings.SCRAP, 5), new ItemStack(DeepThings.PEARL, 3), new ItemStack(DeepThings.BRASS, 2)));
     }
 
-    private static void keeps(MinecraftServer server) {
-        after(5, () -> {
-            all(BundleEntity.class, 200.0).forEach(Entity::discard);
-            p.getInventory().clear();
-            found().forEach(s -> p.getInventory().insertStack(s));
-            p.getInventory().insertStack(new ItemStack(Items.IRON_SWORD));
-            Diver.of(p).memory = 0.4F;
-            Diver.of(p).losing = 1;
-        });
-        until("one has forgotten the way, and wakes", 200, () -> !SleepManager.isAsleep(p));
-        after(1, () -> {
-            check("what was found is out of one's pockets, the rest is not", () -> has(DeepThings.SCRAP) + has(DeepThings.PEARL) + has(DeepThings.BRASS) == 0 && has(Items.IRON_SWORD) == 1);
-            check("but one is still to say which of it one keeps", () -> Diver.of(p).kept != null && Kept.among(Diver.of(p)).size() == 3);
-        });
-        until("and is asked, once one is awake", 60, () -> DevDeepDoor.heard(p).contains("packet dreamrift:deep_kept"));
-        after(1, () -> {
-            List<ItemStack> among = Kept.among(Diver.of(p));
-            int pearls = java.util.stream.IntStream.range(0, 3).filter(i -> among.get(i).isOf(DeepThings.PEARL)).findFirst().orElse(-1);
-            Kept.choose(p, pearls);
-            check("one has what one has named, all of it", () -> has(DeepThings.PEARL) == 3 && has(DeepThings.SCRAP) == 0);
-            Kept.choose(p, 0);
-            check("and cannot name a second thing", () -> has(DeepThings.SCRAP) + has(DeepThings.BRASS) == 0 && Diver.of(p).kept == null);
-        });
+    /** So many of it lie in the pockets of the dream, while one is awake. */
+    private static int dreams(net.minecraft.item.Item what) {
+        net.minecraft.entity.player.PlayerInventory inv = new net.minecraft.entity.player.PlayerInventory(p);
+        inv.readNbt(com.windykindy49.dreamrift.core.DreamerState.of(p).dreamInventory);
+        return inv.count(what);
+    }
+
+    private static int among(net.minecraft.item.Item what) {
+        List<ItemStack> all = Kept.among(Diver.of(p));
+        return java.util.stream.IntStream.range(0, all.size()).filter(i -> all.get(i).isOf(what)).findFirst().orElse(-1);
+    }
+
+    private static void forgets() {
+        Diver.of(p).memory = 0.4F;
+        Diver.of(p).losing = 1;
+    }
+
+    private static void again() {
         after(1, () -> {
             DevDeepDoor.night();
             sleep(p);
             put(p, 6.5, White.TOP + 2, 20.5);
         });
         DevDeepDoor.there(2);
+    }
+
+    private static void keeps(MinecraftServer server) {
+        after(5, () -> {
+            DevDeepDoor.heard(p);
+            all(BundleEntity.class, 200.0).forEach(Entity::discard);
+            p.getInventory().clear();
+            found().forEach(s -> p.getInventory().insertStack(s));
+            p.getInventory().insertStack(new ItemStack(Items.IRON_SWORD));
+            forgets();
+        });
+        until("one has forgotten the way, and wakes", 200, () -> !SleepManager.isAsleep(p));
+        after(1, () -> {
+            check("what was found is out of the pockets of the dream, the rest is not", () -> dreams(DeepThings.SCRAP) + dreams(DeepThings.PEARL) + dreams(DeepThings.BRASS) + has(DeepThings.BRASS) == 0 && dreams(Items.IRON_SWORD) == 1);
+            check("but one is still to say which of it one keeps", () -> Diver.of(p).kept != null && Kept.among(Diver.of(p)).size() == 3);
+        });
+        until("and is asked, once one is awake", 60, () -> DevDeepDoor.heard(p).contains("packet dreamrift:deep_kept"));
+        after(1, () -> {
+            Kept.choose(p, among(DeepThings.PEARL));
+            check("what one has named one has, all of it, and where it can be: a pearl in the pockets of the dream", () -> dreams(DeepThings.PEARL) == 3 && has(DeepThings.PEARL) == 0 && dreams(DeepThings.SCRAP) == 0 && dreams(Items.IRON_SWORD) == 1);
+            Kept.choose(p, 0);
+            check("and cannot name a second thing", () -> dreams(DeepThings.SCRAP) + dreams(DeepThings.BRASS) + has(DeepThings.BRASS) == 0 && Diver.of(p).kept == null);
+        });
+        again();
         until("the rest lies at the bottom in a bundle", 200, () -> !all(BundleEntity.class, 200.0).isEmpty());
         after(1, () -> {
+            check("the pearls are with one again", () -> has(DeepThings.PEARL) == 3 && has(DeepThings.SCRAP) == 0);
             BundleEntity b = all(BundleEntity.class, 200.0).get(0);
             b.interact(p, Hand.MAIN_HAND);
-            check("without what one has kept", () -> has(DeepThings.SCRAP) == 5 && has(DeepThings.BRASS) == 2 && has(DeepThings.PEARL) == 3);
+            check("in the bundle is what one has not kept", () -> has(DeepThings.SCRAP) == 5 && has(DeepThings.BRASS) == 2 && has(DeepThings.PEARL) == 3);
+            forgets();
+        });
+        until("one wakes a second time", 200, () -> !SleepManager.isAsleep(p));
+        after(1, () -> {
+            Kept.choose(p, among(DeepThings.BRASS));
+            check("brass goes into waking, so it is in one's hand", () -> has(DeepThings.BRASS) == 2 && dreams(DeepThings.BRASS) + dreams(DeepThings.PEARL) == 0);
+        });
+        again();
+        after(1, () -> {
             // with one thing only there is nothing to choose
             p.getInventory().clear();
             p.getInventory().insertStack(new ItemStack(DeepThings.PEARL, 2));
-            Diver.of(p).memory = 0.4F;
-            Diver.of(p).losing = 1;
+            forgets();
         });
-        until("one wakes a second time", 200, () -> !SleepManager.isAsleep(p));
-        after(2, () -> check("if there was only one thing one simply has it", () -> has(DeepThings.PEARL) == 2 && Diver.of(p).kept == null));
+        until("one wakes a third time", 200, () -> !SleepManager.isAsleep(p));
+        after(2, () -> check("if there was only one thing one simply has it", () -> dreams(DeepThings.PEARL) == 2 && Diver.of(p).kept == null));
     }
 }

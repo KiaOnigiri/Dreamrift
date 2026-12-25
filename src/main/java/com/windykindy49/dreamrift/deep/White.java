@@ -54,7 +54,8 @@ public final class White {
         for (double[] h : HOLES) {
             near = Math.min(near, Math.hypot(dx - h[0], dz - h[1]) - h[2] - (DeepField.noise(seed + 511, dx / 3.0, dz / 3.0) - 0.5) * 1.6);
         }
-        return near;
+        // (the fisherman sits right at the rim, and something bears him in every ocean)
+        return Math.hypot(dx - STAND[1][0], dz - STAND[1][1]) < 1.5 ? Math.max(near, 0.6) : near;
     }
 
     /** How high the snow lies here, not in whole blocks. */
@@ -111,6 +112,7 @@ public final class White {
         long seed = ocean.seed;
         all.add(new Piece("rails", LAYER, -RAILS_FAR, RAILS - 2, RAILS_FAR, RAILS + 2, p -> rails(p, seed)));
         all.add(new Piece("halt", LAYER, -24, RAILS + 3, 24, RAILS + 15, p -> halt(p, seed)));
+        all.add(new Piece("third_lamp", LAYER, DARK_X - 1, DARK_Z - 1, DARK_X + 1, DARK_Z + 1, White::third));
         all.add(new Piece("paper_tree", LAYER, TREE_X - 5, TREE_Z - 5, TREE_X + 5, TREE_Z + 5, p -> tree(p, seed)));
         all.add(new Piece("snowman", LAYER, MAN_X - 1, MAN_Z - 1, MAN_X + 1, MAN_Z + 1, White::man));
         all.add(new Piece("sled", LAYER, SLED_X - 2, SLED_Z - 1, SLED_X + 2, SLED_Z + 1, White::sled));
@@ -148,9 +150,23 @@ public final class White {
         }
     }
 
+    private static final int DARK_X = -34, DARK_Z = RAILS + 5;
+
     /** Where the lamp is that nobody has lit. */
     public static net.minecraft.util.math.BlockPos dark(Ocean ocean) {
-        return new net.minecraft.util.math.BlockPos(ocean.x() - 34, TOP + 5, ocean.z() + RAILS + 5);
+        return new net.minecraft.util.math.BlockPos(ocean.x() + DARK_X, TOP + 5, ocean.z() + DARK_Z);
+    }
+
+    /** The third lamp, which is dark; the ladder of the one who lit the others leans at it. */
+    private static void third(Pen p) {
+        p.set(DARK_X, TOP + 1, DARK_Z, Blocks.STRIPPED_SPRUCE_LOG);
+        p.set(DARK_X, TOP + 2, DARK_Z, Blocks.STRIPPED_SPRUCE_LOG);
+        p.set(DARK_X, TOP + 3, DARK_Z, Blocks.SPRUCE_FENCE);
+        p.set(DARK_X, TOP + 4, DARK_Z, Blocks.SPRUCE_FENCE);
+        p.set(DARK_X, TOP + 5, DARK_Z, Blocks.TINTED_GLASS);
+        for (int h = 1; h <= 2; h++) {
+            p.set(DARK_X + 1, TOP + h, DARK_Z, Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.EAST));
+        }
     }
 
     /** The platform, a house with one room and a clock over its door, two lamps and a box for letters. */
@@ -224,15 +240,6 @@ public final class White {
         p.set(BOX_X, y + 1, BOX_Z, DeepThings.MAILBOX.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.NORTH));
         DeepBuild.lamppost(p, 17, y, z1);
         DeepBuild.lamppost(p, -18, y, z1);
-        // the ladder of the one who lit them leans at a third, which is dark
-        p.set(-34, TOP + 1, RAILS + 5, Blocks.STRIPPED_SPRUCE_LOG);
-        p.set(-34, TOP + 2, RAILS + 5, Blocks.STRIPPED_SPRUCE_LOG);
-        p.set(-34, TOP + 3, RAILS + 5, Blocks.SPRUCE_FENCE);
-        p.set(-34, TOP + 4, RAILS + 5, Blocks.SPRUCE_FENCE);
-        p.set(-34, TOP + 5, RAILS + 5, Blocks.TINTED_GLASS);
-        for (int h = 1; h <= 2; h++) {
-            p.set(-33, TOP + h, RAILS + 5, Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.EAST));
-        }
     }
 
     /** A birch: its bark is written on as it is, and its leaves are envelopes. */

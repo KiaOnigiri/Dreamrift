@@ -368,7 +368,7 @@ public final class DeepBuild {
                 p.set(0, y, 0, along(DeepThings.CHAIN, Direction.Axis.Y));
             }
         }));
-        all.add(new Piece("pier", -1, -8, -16, 64, 12, DeepBuild::pier));
+        all.add(new Piece("pier", -1, -8, -16, DeepField.STAIR_FAR + 7, 12, DeepBuild::pier));
         // the wreck in the meadows, with an air pocket in its stern
         int[] w = wreck(seed);
         all.add(new Piece("wreck", 0, w[0] - WRECK_X, w[1] - WRECK_Z, w[0] + WRECK_X, w[1] + WRECK_Z, p -> wreck(p, w[0], w[2], w[1], seed)));
@@ -1121,10 +1121,13 @@ public final class DeepBuild {
     }
 
     // ---- the whales' graveyard
+    /** So far beyond half its length a skeleton reaches: its skull, and what bends. */
+    static final int BONES_OVER = 17;
+
     static void bones(List<Piece> all, long seed) {
         for (int i = 0; i < SKELETONS.length; i++) {
             double[] w = SKELETONS[i];
-            int k = i, half = (int)w[3] / 2 + 14;
+            int k = i, half = (int)w[3] / 2 + BONES_OVER;
             all.add(new Piece("bones", 2, (int)w[0] - half, (int)w[1] - half, (int)w[0] + half, (int)w[1] + half, p -> skeleton(p, seed + 131 * k, seed, (int)w[0], (int)w[1], w[2], w[3], w[4])));
         }
     }

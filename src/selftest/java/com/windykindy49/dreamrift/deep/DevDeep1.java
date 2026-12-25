@@ -148,10 +148,14 @@ public final class DevDeep1 {
                         // a skeleton lies across the box it is given: what counts is how far from its middle, and half its length
                         DeepBuild.Piece bones = a.name().equals("bones") ? a : b, other = bones == a ? b : a;
                         double far = Math.hypot((a.x0() + a.x1() - b.x0() - b.x1()) / 2.0, (a.z0() + a.z1() - b.z0() - b.z1()) / 2.0);
-                        over = other.name().equals("bones") ? 0 : (int)((bones.x1() - bones.x0()) / 2.0 - 14.0 + (other.x1() - other.x0()) / 2.0 - far);
+                        over = other.name().equals("bones") ? 0 : (int)((bones.x1() - bones.x0()) / 2.0 - DeepBuild.BONES_OVER + (other.x1() - other.x0()) / 2.0 - far);
                     }
                     // (what hangs on a great anchor hangs over it, and the ship has three of them in a row)
                     if (HANGS.contains(a.name()) && HANGS.contains(b.name())) {
+                        continue;
+                    }
+                    // (a letter lies under the tree and on the sled, and the seven bells hang on his lashes)
+                    if (a.name().equals("letter") || b.name().equals("letter") || a.name().equals("lullaby") || b.name().equals("lullaby")) {
                         continue;
                     }
                     if (a.layer() == b.layer() && over > (a.layer() == 1 ? 2 : 0)) {
@@ -164,6 +168,44 @@ public final class DevDeep1 {
             note("one on another: " + met);
         }
         return met.isEmpty();
+    }
+
+    /** A piece is only asked for in the chunks its box touches: whatever it lays beyond the box is missing in the world, or there on one night and not on another. */
+    private static boolean within() {
+        java.util.List<net.minecraft.nbt.NbtCompound> places = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            places.add(new net.minecraft.nbt.NbtCompound());
+        }
+        java.util.Random random = new java.util.Random(20241225L);
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        for (int k = 0; k < 12; k++) {
+            Ocean o = Ocean.bare(700, random.nextLong(), places);
+            for (DeepBuild.Piece q : o.pieces()) {
+                q.how().lay(new DeepBuild.Pen(new DeepBuild.Canvas() {
+                    @Override
+                    public void lay(int wx, int y, int wz, net.minecraft.block.BlockState state) {
+                        int x = wx - o.x(), z = wz - o.z(), over = Math.max(Math.max(q.x0() - x, x - q.x1()), Math.max(q.z0() - z, z - q.z1()));
+                        if (over > 0) {
+                            out.merge(q.layer() + " " + q.name(), over, Math::max);
+                        }
+                    }
+
+                    @Override
+                    public net.minecraft.block.entity.BlockEntity entity(int x, int y, int z) {
+                        return null;
+                    }
+
+                    @Override
+                    public net.minecraft.block.BlockState look(int x, int y, int z) {
+                        return net.minecraft.block.Blocks.AIR.getDefaultState();
+                    }
+                }, o.x(), o.z()));
+            }
+        }
+        if (!out.isEmpty()) {
+            note("beyond their boxes, by so many blocks: " + out);
+        }
+        return out.isEmpty();
     }
 
     private static int jellies;
@@ -201,6 +243,7 @@ public final class DevDeep1 {
             check("every line of both languages is one the game can read, and both have the same lines", DevDeep1::words);
             check("no block of the deep sounds of the game's own", DevDeep1::voiced);
             check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
+            check("nothing is built beyond the box of its piece", DevDeep1::within);
             sleep(p);
             check("one is asleep", () -> SleepManager.isAsleep(p));
             check("the way down is shut to one who has not beaten the Eater", () -> !Deep.open(p));

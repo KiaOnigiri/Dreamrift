@@ -219,7 +219,8 @@ public final class Vigil {
                 if (!she.shut(i) && falls(deep, p, eyes[i], Rig.eye(i)[4] / 16.0) && IRKED.merge(she.getId() * 100 + i, 1, Integer::sum) > SHUTS) {
                     IRKED.clear();
                     boolean second = she.awake() < Rig.EYES_ALL;
-                    she.shut(bit(i, 0L, 0L)[0], bit(i, 0L, 0L)[1]);
+                    long[] b = bit(i, she.low(), she.high());
+                    she.shut(b[0], b[1]);
                     deep.playSound(null, eyes[i].x, eyes[i].y, eyes[i].z, DeepSounds.INSOMNIA_SHUT, SoundCategory.HOSTILE, 1.2F, 1.0F);
                     she.playSound(DeepSounds.INSOMNIA_STARTLED, 1.4F, 1.1F);
                     if (second) {
@@ -247,6 +248,9 @@ public final class Vigil {
         v = new Vigil(ocean);
         v.again = again;
         v.she = she != null ? she : spawn(deep, ocean, Rig.COMES);
+        // (what was shut while she still sat there stays shut)
+        v.low = v.she.low();
+        v.high = v.she.high();
         v.at = v.she.middle();
         v.turn = new Quaternionf(v.she.turned());
         if (again) {

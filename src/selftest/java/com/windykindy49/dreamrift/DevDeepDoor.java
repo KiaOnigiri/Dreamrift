@@ -89,6 +89,34 @@ public final class DevDeepDoor {
         return all;
     }
 
+    /** Nobody sits behind a player of the checks, so of the mod's own words to a client nothing is sent to them; of these they are told from now on all the same (as "packet dreamrift:<name>"). */
+    public static void listens(ServerPlayerEntity player, String... what) {
+        try {
+            Object addon = net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl.getAddon(player.networkHandler);
+            java.lang.reflect.Field ways = net.fabricmc.fabric.impl.networking.AbstractChanneledNetworkAddon.class.getDeclaredField("sendableChannels");
+            ways.setAccessible(true);
+            for (String one : what) {
+                @SuppressWarnings("unchecked")
+                java.util.Set<net.minecraft.util.Identifier> all = (java.util.Set<net.minecraft.util.Identifier>)ways.get(addon);
+                all.add(Dreamrift.id(one));
+            }
+        } catch (ReflectiveOperationException e) {
+            note("cannot listen: " + e);
+        }
+    }
+
+    /** What lies in somebody's pockets, for the log. */
+    public static String pockets(ServerPlayerEntity player) {
+        StringBuilder all = new StringBuilder();
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            net.minecraft.item.ItemStack s = player.getInventory().getStack(i);
+            if (!s.isEmpty()) {
+                all.append(i).append(": ").append(s.getCount()).append(' ').append(net.minecraft.registry.Registries.ITEM.getId(s.getItem()).getPath()).append("; ");
+            }
+        }
+        return all.toString();
+    }
+
     /** Both at once; for each of the two asks for all there is. */
     public static void sent(ServerPlayerEntity player, java.util.List<String> said, java.util.List<String> heard) {
         try {
