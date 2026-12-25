@@ -166,9 +166,12 @@ public final class Scares {
                     return true;
                 }
                 if (p.block == null) {
+                    double near = 30.0;
                     for (RoomDoor d : r.doors) {
                         for (Lodger l : r.here()) {
-                            if (d.role == RoomDoor.Role.SHUT && d.hangs() && l.player().squaredDistanceTo(d.middle()) < 30.0 && Unseen.sees(l.player(), new Box(d.pos).stretch(0.0, 1.0, 0.0))) {
+                            double q = l.player().squaredDistanceTo(d.middle());
+                            if (d.role == RoomDoor.Role.SHUT && d.hangs() && q < near && Unseen.sees(l.player(), new Box(d.pos).stretch(0.0, 1.0, 0.0))) {
+                                near = q;
                                 p.block = d.pos;
                             }
                         }

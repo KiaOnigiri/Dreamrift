@@ -12,10 +12,14 @@ import com.windykindy49.dreamrift.hotel.room.Linen;
 import com.windykindy49.dreamrift.hotel.room.OwnRoom;
 import com.windykindy49.dreamrift.hotel.room.Staff;
 import com.windykindy49.dreamrift.hotel.room.Upside;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.block.BlockState;
@@ -189,7 +193,7 @@ final class HotelWays {
         });
         b.go("there", 400, () -> from[0] == null ? b.p.getPos() : from[0]);
         b.then("looks away till it has gone home", 200, () -> {
-            b.p.setYaw(90.0F);
+            b.turn(90.0F);
             return b.ticks() > Linen.PATIENCE + 3 && kind.other().getPos().distanceTo(r.spot("other").floor()) < 0.4;
         });
         int[] at = {0};
@@ -250,7 +254,10 @@ final class HotelWays {
             }
             return kind.over();
         });
-        b.now("gets up", () -> b.p.stopRiding());
+        b.now("gets up", () -> {
+            b.p.stopRiding();
+            b.gather();
+        });
         b.door(r, r.exit);
     }
 
@@ -365,13 +372,76 @@ final class HotelWays {
         return best;
     }
 
+    /** A way through a room that is half full of water, for whoever finds none on foot: along the floor, up with a leap to where the water begins, on in it, and down again. Null if there is none. */
+    static List<Vec3d> swim(ServerWorld w, Vec3d from, Vec3d to) {
+        BlockPos a = BlockPos.ofFloored(from.x, from.y + 0.01, from.z), b = BlockPos.ofFloored(to.x, to.y + 0.01, to.z);
+        Map<BlockPos, BlockPos> back = new HashMap<>();
+        Deque<BlockPos> open = new ArrayDeque<>();
+        open.add(a);
+        back.put(a, a);
+        while (!open.isEmpty() && back.size() < 40000) {
+            BlockPos c = open.poll();
+            if (c.equals(b)) {
+                List<Vec3d> out = new ArrayList<>();
+                for (BlockPos q = c; !q.equals(a); q = back.get(q)) {
+                    out.add(at(w, q));
+                }
+                java.util.Collections.reverse(out);
+                return out;
+            }
+            List<BlockPos> next = new ArrayList<>(List.of(c.down()));
+            boolean wet = wet(w, c) || wet(w, c.up()), ground = !Double.isNaN(HotelBot.stand(w, c));
+            if (wet || ground) {
+                for (Direction d : Direction.Type.HORIZONTAL) {
+                    next.add(c.offset(d));
+                }
+            }
+            if (wet) {
+                next.add(c.up());
+            } else if (ground && at(w, c.up()) != null && (wet(w, c.up(3)) || wet(w, c.up(2)))) {
+                // (a leap takes the head to three blocks and a bit over the floor, and the water does the rest)
+                next.add(c.up(2));
+            }
+            Vec3d p = at(w, c);
+            for (BlockPos n : next) {
+                Vec3d q = back.containsKey(n) ? null : at(w, n);
+                if (q == null || p == null || !open(w, p, q)) {
+                    continue;
+                }
+                back.put(n, c);
+                open.add(n);
+            }
+        }
+        return null;
+    }
+
+    private static boolean wet(ServerWorld w, BlockPos p) {
+        return w.getFluidState(p).isIn(FluidTags.WATER);
+    }
+
+    /** Where in a cell a body is that stands, swims or falls there; null if there is no room for it. */
+    private static Vec3d at(ServerWorld w, BlockPos c) {
+        double y = HotelBot.free(w, c.getX() + 0.5, c.getY(), c.getZ() + 0.5) ? c.getY() : HotelBot.stand(w, c);
+        return Double.isNaN(y) ? null : new Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5);
+    }
+
+    private static boolean open(ServerWorld w, Vec3d a, Vec3d b) {
+        for (int k = 0; k <= 4; k++) {
+            Vec3d q = a.lerp(b, k / 4.0);
+            if (!HotelBot.free(w, q.x, Math.max(q.y, Math.abs(a.y - b.y) < 0.6 ? Math.max(a.y, b.y) : q.y), q.z)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** The nearest ground to where one hangs that has a way to there. */
     private static Vec3d land(HotelBot b, Vec3d to) {
         ServerWorld w = b.p.getServerWorld();
         Vec3d best = null;
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
-                for (int dy = -3; dy <= 1; dy++) {
+                for (int dy = -3; dy <= 2; dy++) {
                     BlockPos c = b.p.getBlockPos().add(dx, dy, dz);
                     double y = HotelBot.stand(w, c);
                     Vec3d v = new Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5);

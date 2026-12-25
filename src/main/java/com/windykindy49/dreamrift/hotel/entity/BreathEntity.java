@@ -19,8 +19,8 @@ import net.minecraft.world.World;
 public class BreathEntity extends Entity {
     /** One breath, in ticks: the walls stand back; they come; they meet; they go. */
     public static int REST = 52, IN = 26, HELD = 14, OUT = 30;
-    /** How far each wall comes, in blocks, and by how much it still leaves the middle free when it has come. */
-    public static final double FAR = 3.35;
+    /** How far each wall comes, in blocks: as far as the middle, where they meet. */
+    public static final double FAR = 3.5;
     private static final TrackedData<BlockPos> CORNER = DataTracker.registerData(BreathEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     private static final TrackedData<Integer> WIDE = DataTracker.registerData(BreathEntity.class, TrackedDataHandlerRegistry.INTEGER), LONG = DataTracker.registerData(BreathEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** Where the niches are: for each cell of the length one digit, 0 for none, 1 for the wall to the west, 2 for the one to the east. */
@@ -99,11 +99,11 @@ public class BreathEntity extends Entity {
         double free = Math.min(z - 1.2, this.length() - 1.2 - z) / 2.2;
         for (int i = 0; i < n.length(); i++) {
             if (n.charAt(i) == (east ? '2' : '1')) {
-                free = Math.min(free, (Math.abs(z - i - 0.5) - 0.62) / 1.5);
+                free = Math.min(free, (Math.abs(z - i - 0.5) - 0.62) / 0.9);
             }
         }
         double along = soft(free);
-        return along * (0.90 + 0.10 * Math.sin(Math.PI * MathHelper.clamp(y / 4.0, 0.0, 1.0)) + 0.03 * Math.sin(z * 1.7 + (east ? 1.0 : 0.0)));
+        return along * (0.92 + 0.08 * Math.sin(Math.PI * MathHelper.clamp(y / 4.0, 0.0, 1.0)) + 0.03 * Math.sin(z * 1.7 + (east ? 1.0 : 0.0)));
     }
 
     @Override

@@ -53,7 +53,7 @@ import net.minecraft.world.World;
  * blocks, lay hands on things, and know the rule of every room.
  */
 public final class HotelBot {
-    public static final double WALK = 0.2158, RUN = 0.2806, TIPTOE = 0.0648;
+    public static final double WALK = 0.2158, RUN = 0.2806, TIPTOE = 0.0648, SWIM = 0.13;
     private static final List<HotelBot> ALL = new ArrayList<>();
 
     private record Step(String what, int most, BooleanSupplier run) {
@@ -69,6 +69,8 @@ public final class HotelBot {
     private int inStep;
     private List<Vec3d> path;
     private int at;
+    /** The way is one through water that hangs in a room, not one on foot. */
+    private boolean swims;
     private Vec3d put;
     /** Whether it minds who looks in on it, and what it has to do for that: the bed it goes to, for how many ticks it has been about it. */
     public boolean minds = true;
@@ -318,7 +320,21 @@ public final class HotelBot {
         this.p.setHeadYaw(this.p.getYaw());
     }
 
-    /** One tick of walking there. Returns 1 on arrival, 0 on the way, -1 if there is no way. */
+    /** Turns to another side of the world. */
+    public void turn(float yaw) {
+        this.p.setYaw(yaw);
+        this.p.setHeadYaw(yaw);
+    }
+
+    /** One tick of a body: breath, hunger, what lies about and is picked up. For one who plays the server sees to that; this one lives only when it is told to. */
+    public void live() {
+        Vec3d at = this.p.getPos();
+        float yaw = this.p.getYaw(), pitch = this.p.getPitch();
+        this.p.playerTick();
+        this.p.refreshPositionAndAngles(at.x, at.y, at.z, yaw, pitch);
+    }
+
+    /** One tick of walking there, or of swimming, if there is no way on foot. Returns 1 on arrival, 0 on the way, -1 if there is no way. */
     public int step(Vec3d to) {
         if (this.put != null && this.p.getPos().squaredDistanceTo(this.put) > 0.01) {
             this.path = null;
@@ -326,9 +342,22 @@ public final class HotelBot {
         if (this.path == null) {
             this.path = path(this.p.getServerWorld(), this.p.getPos(), to, this.avoid);
             this.at = 0;
+            this.swims = this.path == null;
+            if (this.swims) {
+                this.path = HotelWays.swim(this.p.getServerWorld(), this.p.getPos(), to);
+            }
             if (this.path == null) {
                 return -1;
             }
+        }
+        if (this.swims) {
+            if (this.at < this.path.size()) {
+                Vec3d d = this.path.get(this.at).subtract(this.p.getPos());
+                boolean there = d.length() < SWIM;
+                this.moveTo(this.p.getPos().add(there ? d : d.normalize().multiply(SWIM)), this.p.getYaw(), this.p.getPitch());
+                this.at += there ? 1 : 0;
+            }
+            return this.at >= this.path.size() ? 1 : 0;
         }
         double left = this.speed;
         Vec3d pos = this.p.getPos();

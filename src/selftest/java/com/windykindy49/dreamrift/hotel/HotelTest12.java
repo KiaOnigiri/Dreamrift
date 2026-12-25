@@ -178,7 +178,7 @@ final class HotelTest12 {
             check("one hangs, and leads nowhere", leaf(one) != null && !leaf(one).linked && tilda.p.getMainHandStack().getCount() == 1);
             hang(two);
             check("both hang, and have found each other", leaf(two) != null && leaf(two).linked && leaf(one).linked && leaf(one).pair.equals(leaf(two).pair) && tilda.p.getMainHandStack().isEmpty());
-            tilda.moveTo(Vec3d.ofBottomCenter(one.south(2)), 180.0F, 0.0F);
+            tilda.stand(Vec3d.ofBottomCenter(one.south(2)), 180.0F);
             tilda.use(one);
         });
         after(3, () -> {

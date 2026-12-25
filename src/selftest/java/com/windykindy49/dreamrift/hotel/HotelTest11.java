@@ -16,6 +16,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
+import com.windykindy49.dreamrift.hotel.block.Furniture;
 import com.windykindy49.dreamrift.hotel.block.Upper;
 import com.windykindy49.dreamrift.hotel.entity.GiantEntity;
 import com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity;
@@ -206,7 +207,7 @@ final class HotelTest11 {
         after(2, () -> {
             Linen.Mirror kind = (Linen.Mirror)room.kind;
             check("step for step", Math.abs(kind.other().getZ() - here.z - 0.2) < 0.06);
-            sven.p.setYaw(90.0F);
+            sven.turn(90.0F);
         });
         after(Linen.PATIENCE + 6, () -> {
             Linen.Mirror kind = (Linen.Mirror)room.kind;
@@ -360,18 +361,24 @@ final class HotelTest11 {
         });
         until("whoever has their head in it is under water", 60, () -> {
             sven.moveTo(Vec3d.ofBottomCenter(spot.down()), 0.0F, 0.0F);
+            sven.live();
             return sven.p.getAir() < 280;
         });
         after(1, () -> sven.moveTo(Vec3d.ofBottomCenter(room.entrance()), 0.0F, 0.0F));
-        until("and down below gets their breath back", 120, () -> sven.p.getAir() >= 300);
+        until("and down below gets their breath back", 120, () -> {
+            sven.live();
+            return sven.p.getAir() >= 300;
+        });
 
         after(2, () -> enter("up_bedroom"));
         inside("in a bedroom on its head", () -> {
             Stash over = room.stashes.values().stream().filter(s -> HotelBlocks.TURNED.containsValue(state(s.pos).getBlock())).findFirst().orElse(null);
             check("a drawer hangs overhead", over != null);
             if (over != null) {
+                Vec3d v = HotelWays.near(sven, over.pos);
+                sven.moveTo(v == null ? sven.p.getPos() : v, 0.0F, 0.0F);
                 sven.use(over.pos);
-                check("and opens as any other", sven.p.currentScreenHandler != sven.p.playerScreenHandler);
+                check("and opens as any other", over.opened && state(over.pos).get(Furniture.OPEN));
             }
         });
 
@@ -468,6 +475,7 @@ final class HotelTest11 {
 
         // ------------------------------------------------------------------------------------------------ those who have overslept
         after(2, () -> enter("flood_sleepers"));
+        until("there they sit", 60, () -> chair() != null);
         inside("among those who sleep", () -> {
             check("they do", sleeper() != null && sleeper().isAsleep() && sleeper().state() == OversleeperEntity.SLEEPS);
             sven.p.setSneaking(true);
@@ -508,9 +516,10 @@ final class HotelTest11 {
             return sven.lodger().crossing != null || sven.room() != room;
         });
         until("and one comes to oneself in an earlier room", 400, () -> sven.lodger().crossing == null && sven.room() != room && sven.room() != null);
-        after(1, () -> check("three numbers back, and the night is a minute shorter (" + sven.lodger().number + ", " + (was - sven.lodger().stay.left()) + ")", sven.lodger().number == 3 && was - sven.lodger().stay.left() >= Hotel.OVERSLEPT));
+        after(1, () -> check("before the door three numbers back, and the night is a minute shorter (" + sven.lodger().number + ", " + (was - sven.lodger().stay.left()) + ")", sven.lodger().number == FloorPlan.before(FloorPlan.back(6, Hotel.OVERSLEPT_BACK)) && was - sven.lodger().stay.left() >= Hotel.OVERSLEPT));
 
         after(2, () -> enter("flood_sleepers"));
+        until("there they sit again", 60, () -> chair() != null);
         inside("among them again", () -> {
             for (Entity e : HotelTests.hotel().getEntitiesByType(HotelEntities.OVERSLEEPER, e -> room.space().contains(e.getPos()) && e != chair())) {
                 e.discard();

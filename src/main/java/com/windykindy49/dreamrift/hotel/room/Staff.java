@@ -291,7 +291,7 @@ public final class Staff {
             // the paper nearest to somebody, but not quite beside them
             for (int x = 0; x < r.plan.sx; x++) {
                 for (int z = 0; z < r.plan.sz; z++) {
-                    BlockPos p = r.at.add(x, 2, z);
+                    BlockPos p = new BlockPos(r.at.getX() + x, r.entrance().getY() + 1, r.at.getZ() + z);
                     for (Direction f : Direction.Type.HORIZONTAL) {
                         if (NeighbourEntity.fits(r.world(), p, f)) {
                             double q = Math.abs(Math.sqrt(l.player().squaredDistanceTo(p.offset(f).toCenterPos())) - 3.0) + r.random.nextDouble();

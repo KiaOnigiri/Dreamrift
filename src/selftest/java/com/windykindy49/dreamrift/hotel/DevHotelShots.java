@@ -16,6 +16,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -230,7 +231,8 @@ public final class DevHotelShots {
                 some.append(' ').append(st.getBlock().getTranslationKey()).append(p.toShortString());
             }
         }
-        if (n > 0) {
+        // (a downpour hangs its own drops, a tree its own doors, and a copy of somebody's bedroom is in no plan)
+        if (n > 0 && !Set.of("downpour", "door_tree", "own").contains(r.plan.kind)) {
             Dreamrift.LOG.error("GALLERY " + r + " at " + r.at.toShortString() + " in lane " + r.lane.index + ": " + n + " strange blocks:" + some);
         }
         return n;

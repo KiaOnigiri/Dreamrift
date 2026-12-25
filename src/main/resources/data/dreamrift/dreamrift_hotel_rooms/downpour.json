@@ -129,7 +129,7 @@
   "#": "{floor}",
   ".": "{tile}",
   "o": "dreamrift:hotel_panel_{wood}",
-  "x": "minecraft:water",
+  "x": "dreamrift:hotel_high_water",
   "a": "minecraft:ladder[facing=south,waterlogged=true]",
   "b": "dreamrift:hotel_wallpaper_{paper}",
   "c": "minecraft:ladder[facing=south]",

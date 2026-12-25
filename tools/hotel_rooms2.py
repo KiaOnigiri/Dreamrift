@@ -230,6 +230,17 @@ def water(r, y0, y1, x0=1, z0=1, x1=None, z1=None):
                     r.put(x, y, z, WET)
     return r
 
+def sunk(r, bottom='minecraft:mud'):
+    """Sets the whole of a room one block higher in its box, so that the water in its floor has a bottom: under the hotel there is nothing."""
+    up = lambda d: {(x, y + 1, z): v for (x, y, z), v in d.items()}
+    r.sy += 1
+    r.g, r.carpets, r.keep = up(r.g), up(r.carpets), {(x, y + 1, z) for x, y, z in r.keep}
+    r.spots = [[q[0], q[1], q[2] + 1] + q[3:] for q in r.spots]; r.track = [[x, y + 1, z] for x, y, z in r.track]
+    for (x, y, z), v in list(r.g.items()):
+        if y == 1 and v == WET:
+            r.put(x, 0, z, bottom)
+    return r
+
 def drown(r, thing, x, z, front, y, deep=False, colour='{cloth}'):
     """A piece of furniture in the water, head down."""
     d = str(deep).lower()
@@ -334,7 +345,7 @@ r.fill(1, 1, 4, 19, 2, 22, None)
 for x in range(1, 20):                                                           # the ground of the yard lies under water
     for z in range(4, 23):
         if r.free(x, 1, z):
-            r.put(x, 1, z, 'minecraft:water'); r.put(x, 2, z, 'minecraft:water')
+            r.put(x, 1, z, WET); r.put(x, 2, z, WET)
 r.fill(1, 0, 4, 19, 0, 22, '{tile}')
 for x in range(2, 8):
     r.put(x, 6, 3, '{fence}') if x not in (4, 5) else None
@@ -678,14 +689,14 @@ r = near('garden_pond', 17, 9, 20, 3, 13, numbers=F6, part='plain,key', behind='
 for x in range(3, 14):                                                           # a pond with a bridge over it; what flowers on it is as large as a plate
     for z in range(6, 15):
         if ((x - 8) / 5.4) ** 2 + ((z - 10) / 4.6) ** 2 < 1.0:
-            r.put(x, 0, z, 'minecraft:water')
+            r.put(x, 0, z, WET)
             if _h(x, 0, z, 611) > 0.74 and x not in (7, 8, 9):
                 r.put(x, 1, z, 'minecraft:lily_pad')
 for z in range(6, 15):
     r.put(8, 1, z, '{stairs}[facing=south]' if z == 6 else '{stairs}[facing=north]' if z == 14 else h('panel_{wood}'))
 r.runner(cells((3, 1, 3, 4), (3, 4, 8, 4), (8, 4, 8, 5), (8, 15, 8, 16), (8, 16, 13, 16), (13, 16, 13, 18)))
 r.dresser(1, 5, 'east'); r.nightstand(1, 8, 'east'); r.wardrobe(15, 4, 'west'); r.bench(15, 8, 15, 10, 'west'); r.dresser(15, 13, 'west', h('table_lamp', facing='west', color='{shade}', lit='true')); r.case(2, 16, 'large', 'east'); r.case(1, 13, 'medium', 'east'); r.sconce(6, 1, 'south', y=4); r.sconce(1, 11, 'east', y=4); r.sconce(15, 12, 'west', y=4); r.sconce(10, 18, 'north', y=4)
-tree(r, 12, 3, 5); tree(r, 3, 17, 5); grown(r, 613, 0.6)
+tree(r, 12, 3, 5); tree(r, 3, 17, 5); grown(r, 613, 0.6); sunk(r)
 
 r = near('garden_alley', 13, 9, 25, 6, 6, numbers=F6, part='plain', behind='hotel.behind.garden', weight=11, staff=['cart', 'oversleeper'], sky='stars', air='garden')
 r.runner(cells((5, 1, 7, 23)))                                                   # two rows of trees, and small doors on them that are not ripe
@@ -743,7 +754,7 @@ for i, (x, z, f) in enumerate(((4, 10, 'south'), (15, 9, 'south'), (10, 5, 'west
 for x in range(14, 18):                                                          # water to give them
     for z in range(14, 18):
         if (x - 15.5) ** 2 + (z - 15.5) ** 2 < 4.4:
-            r.put(x, 0, z, 'minecraft:water')
+            r.put(x, 0, z, WET)
 r.spot('can', 13, 1, 15, 'west'); r.runner(cells((4, 1, 4, 5))); r.bench(1, 6, 1, 8, 'east'); r.dresser(17, 3, 'west', h('table_lamp', facing='west', color='{shade}', lit='true')); r.wardrobe(1, 13, 'east'); r.sconce(7, 1, 'south', y=4); r.sconce(1, 10, 'east', y=4); r.sconce(17, 8, 'west', y=4); r.sconce(8, 18, 'north', y=4)
 for x, z in ((6, 6), (13, 13), (13, 5), (5, 14)):
     r.put(x, 6, z, 'minecraft:cave_vines_plant[berries=true]'); r.put(x, 5, z, 'minecraft:cave_vines_plant[berries=true]') if r.free(x, 5, z) else None
@@ -756,6 +767,7 @@ for i, (x, z) in enumerate(((4, 10), (15, 9), (10, 5), (9, 15))):               
             for y in (1, 2, 3):
                 if not r.free(x + dx, y, z + dz) and not r.wall(x + dx, y, z + dz) and 'log' not in r.g[x + dx, y, z + dz]:
                     r.put(x + dx, y, z + dz, None)
+sunk(r)
 
 # ---- a bed as high as a house. Somebody lies in it
 r = R('giant', 33, 26, 40, kind='giant', mood='uneasy', numbers=F6, part='odd', behind='hotel.behind.giant', weight=12, sky='moon', air='dread')

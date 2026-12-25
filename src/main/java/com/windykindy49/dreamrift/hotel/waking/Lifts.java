@@ -20,9 +20,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
+import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 
 /**
  * Lifts that people build. A cabin is any small room with a panel on its wall and lift doors in it; two and more of them, one right over another, with their panels in one line, are the floors of
@@ -34,6 +37,7 @@ public final class Lifts {
     /** Ticks for the doors, for every floor, and the longest a ride takes. */
     private static final int DOORS = 16, FLOOR = 7, LONGEST = 80;
     private static final List<Ride> RIDES = new ArrayList<>();
+    private static final VoxelShape MIDDLE = VoxelShapes.cuboid(0.25, 0.125, 0.25, 0.75, 1.0, 0.75);
 
     private Lifts() {
     }
@@ -67,9 +71,11 @@ public final class Lifts {
         return st.getBlock() instanceof Fittings.LiftDoor;
     }
 
+    /** Whether one can stand in this cell: what hangs on its wall (the panel itself does) or lies on its floor is in nobody's way. */
     private static boolean free(ServerWorld w, BlockPos p) {
         BlockState st = w.getBlockState(p);
-        return !door(st) && st.getCollisionShape(w, p).isEmpty();
+        VoxelShape s = st.getCollisionShape(w, p);
+        return !door(st) && (s.isEmpty() || !VoxelShapes.matchesAnywhere(s, MIDDLE, BooleanBiFunction.AND));
     }
 
     /** The cabin a panel hangs in, or null if what is before it is no cabin. */
