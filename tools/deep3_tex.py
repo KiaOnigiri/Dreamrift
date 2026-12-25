@@ -145,15 +145,12 @@ def hair_end():
 
 
 def _knit(base):
-    """Knitted: rows of small hearts one in another, four to a block."""
-    heart = ('.21..12.', '3221122.', '32311231', '.3211123'.replace('.', '0'))
+    """Knitted: plaits side by side, two to a block, each of loops one in another."""
     img = blank()
     for y in range(N):
         for x in range(N):
-            i, j = x % 4, y % 4
-            left = i < 2
-            d = (j + (i if left else 3 - i)) % 4
-            k = (0.13, 0.05, -0.03, -0.16)[d] + (nz(x, y, 719, 8, 8) - 0.5) * 0.08
+            leg = min(x % 8, 7 - x % 8)
+            k = (0.14, 0.10, -0.02, -0.22)[(y - leg) % 4] + (-0.12, 0.0, 0.03, -0.04)[leg] + (nz(x, y, 719, 8, 8) - 0.5) * 0.06
             img.putpixel((x, y), _near(base, k))
     return img
 

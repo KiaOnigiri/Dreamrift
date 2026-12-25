@@ -58,7 +58,8 @@ for _t in range(7):
 _states('hair', {f'axis={a},tone={t}': [dict({'model': _T + f'hair_{t}'}, **({'y': y} if y else {})) for y in ((90, 270) if a == 'x' else (0, 180))] for a in 'xz' for t in range(7)}); _as_block('hair', 'hair_4')
 for _k in range(16):
     _cube(f'stitch_{_k}')
-_states('stitch', {f'patch={k}': [{'model': _T + f'stitch_{k}'}, {'model': _T + f'stitch_{k}', 'y': 180}] for k in range(16)}); _as_block('stitch', 'stitch_0')
+# (the plaits of the knitting all run one way)
+_states('stitch', {f'patch={k}': {'model': _T + f'stitch_{k}'} for k in range(16)}); _as_block('stitch', 'stitch_0')
 _cube('piping'); _states('piping', {'': [{'model': _T + 'piping'}, {'model': _T + 'piping', 'y': 90}]}); _as_block('piping')
 _model('bears', {'textures': {'particle': _T + 'skin_0_5'}}); _states('bears', {'': {'model': _T + 'bears'}})
 # the bells are drawn as they swing; what stands there of itself is only what they hang in

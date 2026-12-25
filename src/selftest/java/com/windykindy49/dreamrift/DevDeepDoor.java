@@ -320,6 +320,10 @@ public final class DevDeepDoor {
             DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        // (everything tried everywhere by a meddler, only where it is asked for: -Ddreamrift.trial=cbto)
+        if (System.getProperty("dreamrift.trial") != null) {
+            DevSelfTest5x.script(server);
+        }
         after(5, () -> {
             server.getWorlds().forEach(DevDeepDoor::free);
             DevSelfTest.finish();
