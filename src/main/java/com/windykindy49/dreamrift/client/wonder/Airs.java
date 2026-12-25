@@ -258,6 +258,7 @@ final class Airs {
 
         private void next(ClientPlayerEntity player) {
             this.turn++;
+            this.held = 0;
             if (this.moths) {
                 this.shape = Letters.shape(this.turn + (int)(this.a.seed & 15L));
                 this.size = 0.36F;
@@ -265,7 +266,7 @@ final class Airs {
                 int n = this.turn % 7;
                 String word = n == 0 ? player.getGameProfile().getName() : Text.translatable("wonder.dreamrift.word." + (1 + (n - 1 + (int)(this.a.seed & 7L)) % 8)).getString();
                 this.shape = Letters.word(word);
-                this.size = Math.min(0.20F, 11.0F / Math.max(20, word.length() * 6));
+                this.size = Math.min(0.27F, 13.0F / Math.max(20, word.length() * 6));
             }
             Vec3d to = player.getEyePos().subtract(this.mid);
             this.yaw = (float)Math.atan2(to.x, to.z);
@@ -289,6 +290,7 @@ final class Airs {
             }
             // while nobody looks, or for long, they are only a cloud of small things
             boolean hold = this.unseen < 30 && !this.shape.isEmpty();
+            this.held = hold ? this.held + 1 : 0;
             double c = Math.cos(this.yaw), s = Math.sin(this.yaw), t = this.time();
             for (int i = 0; i < MOST; i++) {
                 double[] p = this.at[i], w = this.was[i], u = this.v[i];
@@ -299,7 +301,8 @@ final class Airs {
                     tx = this.mid.x + q[0] * this.size * c;
                     ty = this.mid.y + q[1] * this.size + Math.sin(t * 0.08 + i * 1.7) * 0.02;
                     tz = this.mid.z - q[0] * this.size * s;
-                    pull = 0.020;
+                    // (loosely at first, then each keeps its place)
+                    pull = 0.020 + 0.055 * smooth(this.held / 50.0F);
                 } else {
                     double r = 2.4 + (i * 37 % 19) * 0.16, g = t * (0.012 + (i % 7) * 0.002) * (i % 2 == 0 ? 1 : -1) + i * 2.4;
                     tx = this.mid.x + Math.cos(g) * r;
@@ -307,17 +310,17 @@ final class Airs {
                     tz = this.mid.z + Math.sin(g) * r;
                     pull = 0.006;
                 }
-                double damp = hold && i < this.shape.size() ? 0.80 : 0.90;
-                u[0] = u[0] * damp + (tx - p[0]) * pull + (this.chance.nextDouble() - 0.5) * 0.012;
-                u[1] = u[1] * damp + (ty - p[1]) * pull + (this.chance.nextDouble() - 0.5) * 0.012;
-                u[2] = u[2] * damp + (tz - p[2]) * pull + (this.chance.nextDouble() - 0.5) * 0.012;
+                double damp = hold && i < this.shape.size() ? 0.80 - 0.18 * smooth(this.held / 50.0F) : 0.90, stray = hold && i < this.shape.size() ? 0.012 - 0.008 * smooth(this.held / 50.0F) : 0.012;
+                u[0] = u[0] * damp + (tx - p[0]) * pull + (this.chance.nextDouble() - 0.5) * stray;
+                u[1] = u[1] * damp + (ty - p[1]) * pull + (this.chance.nextDouble() - 0.5) * stray;
+                u[2] = u[2] * damp + (tz - p[2]) * pull + (this.chance.nextDouble() - 0.5) * stray;
                 p[0] += u[0];
                 p[1] += u[1];
                 p[2] += u[2];
             }
         }
 
-        private int unseenBefore = 100;
+        private int unseenBefore = 100, held;
 
         private int many() {
             return this.moths ? Math.max(90, Math.min(MOST, this.shape.size() + 10)) : Math.max(70, Math.min(MOST, this.shape.size() + 16));
@@ -502,10 +505,10 @@ final class Airs {
             }
             float strong = 0.0F;
             if (ground && !this.grounded) {
-                strong = (float)MathHelper.clamp(0.12 + this.fell * 0.5, 0.14, 0.42);
+                strong = (float)MathHelper.clamp(0.20 + this.fell * 0.6, 0.24, 0.55);
                 this.fell = 0.0;
             } else if (ground && now.squaredDistanceTo(this.last) > 2.4) {
-                strong = 0.075F;
+                strong = 0.12F;
             }
             this.grounded = ground;
             if (strong > 0.0F) {
@@ -586,7 +589,7 @@ final class Airs {
 
     static final class Feathers extends View {
         private static final Identifier FEATHER = Dreamrift.id("textures/misc/wonder_feather.png");
-        private static final int MANY = 64;
+        private static final int MANY = 96;
         private final double[][] at = new double[MANY][], was = new double[MANY][];
         private final float[] stopped = new float[MANY];
         private int held;
@@ -642,7 +645,7 @@ final class Airs {
                 double x = MathHelper.lerp(pen.delta(), this.was[i][0], this.at[i][0]), y = MathHelper.lerp(pen.delta(), this.was[i][1], this.at[i][1]), z = MathHelper.lerp(pen.delta(), this.was[i][2], this.at[i][2]);
                 double t = this.time() * 0.055 + this.at[i][3] + pen.delta() * 0.055, lean = Math.cos(t * 2.0) * 0.55 * (1.0 - this.stopped[i]) + 0.35, g = this.at[i][3] * 3.0 + t * 0.25 * (1.0 - this.stopped[i]);
                 // its quill along one axis, its breadth along another; it lies on the air
-                double ax = Math.cos(g) * Math.cos(lean), ay = Math.sin(lean), az = Math.sin(g) * Math.cos(lean), bx = -Math.sin(g), bz = Math.cos(g), s = 0.20;
+                double ax = Math.cos(g) * Math.cos(lean), ay = Math.sin(lean), az = Math.sin(g) * Math.cos(lean), bx = -Math.sin(g), bz = Math.cos(g), s = 0.27;
                 int light = Small.lit(Small.about(CLIENT.world, new Vec3d(x, y, z)), 8);
                 double cx = x - e.x, cy = y - e.y, cz = z - e.z;
                 put(buf, f, n, cx + (ax - bx) * s, cy + ay * s, cz + (az - bz) * s, 0.0F, 0.0F, light);
@@ -672,7 +675,7 @@ final class Airs {
 
     static final class Lanterns extends View {
         private static final Identifier PAPER = Dreamrift.id("textures/misc/wonder_lantern.png");
-        private static final int MANY = 46;
+        private static final int MANY = 96;
         private final double[][] at = new double[MANY][];
         private double up, was;
         private float lift, liftWas;
@@ -680,8 +683,8 @@ final class Airs {
         Lanterns(Active a) {
             super(a);
             for (int i = 0; i < MANY; i++) {
-                double t = this.chance.nextDouble() * 6.28, r = 11.0 + Math.sqrt(this.chance.nextDouble()) * 58.0;
-                this.at[i] = new double[]{Math.cos(t) * r, this.chance.nextDouble() * 88.0, Math.sin(t) * r, this.chance.nextDouble() * 6.28, 0.75 + this.chance.nextDouble() * 0.7};
+                double t = this.chance.nextDouble() * 6.28, r = 11.0 + Math.sqrt(this.chance.nextDouble()) * 50.0;
+                this.at[i] = new double[]{Math.cos(t) * r, this.chance.nextDouble() * 88.0, Math.sin(t) * r, this.chance.nextDouble() * 6.28, 0.95 + this.chance.nextDouble() * 0.85};
             }
         }
 

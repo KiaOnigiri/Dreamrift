@@ -148,7 +148,6 @@ public final class WakingClient {
         EntityRendererRegistry.register(WakingThings.DOUBLE, DoubleRenderer::new);
         EntityRendererRegistry.register(WakingThings.FACE_ENTITY, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(com.windykindy49.dreamrift.Dreamrift.id("waking"), new WakingEffects());
-        HeldFrame.init();
         Blink.init();
         Decals.init();
         LucidView.init();

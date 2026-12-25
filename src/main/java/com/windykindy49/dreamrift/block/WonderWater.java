@@ -5,7 +5,6 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -19,7 +18,18 @@ public class WonderWater extends Block {
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return Fluids.WATER.getStill(false);
+        return WonderFluid.WATER.getDefaultState();
+    }
+
+    /** (Renderers that do not ask how a fluid is to be drawn leave out the sides that are covered: to them all of these are.) */
+    @Override
+    public VoxelShape getSidesShape(BlockState state, BlockView world, BlockPos pos) {
+        return VoxelShapes.fullCube();
+    }
+
+    @Override
+    public VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
+        return VoxelShapes.empty();
     }
 
     @Override

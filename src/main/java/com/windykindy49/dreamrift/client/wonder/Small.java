@@ -849,26 +849,116 @@ final class Small {
     // ------------------------------------------------------------------------------------------------ the ball of water: light plays about it
 
     static final class Ball extends View {
+        /** Faces of water across one side of the cube the ball is blown up from; and how far it is from the middle to the skin. */
+        private static final int N = 7;
+        private static final double R = 3.74;
+        private static final Identifier WATER = new Identifier("block/water_still");
+        private final Vec3d mid;
+        /** It quivers after somebody has gone through its skin. */
+        private float quiver;
+        private boolean within;
+
         Ball(Active a) {
             super(a);
+            this.mid = Vec3d.ofCenter(a.at);
         }
 
         @Override
         void tick(ClientWorld world, ClientPlayerEntity player) {
-            if (this.age % 5 == 0) {
-                double u = world.random.nextDouble() * 6.28, v = Math.acos(world.random.nextDouble() * 2.0 - 1.0), r = 3.9;
-                Vec3d at = Vec3d.ofCenter(this.a.at);
-                world.addParticle(world.random.nextInt(3) == 0 ? ModParticles.DREAM_DUST : ParticleTypes.FALLING_WATER, at.x + Math.sin(v) * Math.cos(u) * r, at.y + Math.cos(v) * r, at.z + Math.sin(v) * Math.sin(u) * r, 0.0, 0.0, 0.0);
+            boolean in = player.getEyePos().squaredDistanceTo(this.mid) < R * R;
+            if (in != this.within) {
+                this.within = in;
+                this.quiver = 1.0F;
             }
-            BlockPos in = BlockPos.ofFloored(Vec3d.ofCenter(this.a.at).add(world.random.nextDouble() * 4.0 - 2.0, world.random.nextDouble() * 3.0 - 2.0, world.random.nextDouble() * 4.0 - 2.0));
-            if (this.age % 3 == 0 && !world.getFluidState(in).isEmpty()) {
-                world.addParticle(ParticleTypes.BUBBLE, in.getX() + 0.5, in.getY() + 0.5, in.getZ() + 0.5, 0.0, 0.05, 0.0);
+            this.quiver *= 0.965F;
+            if (this.age % 9 == 0) {
+                double u = world.random.nextDouble() * 6.28, v = Math.acos(world.random.nextDouble() * 2.0 - 1.0), r = R + 0.25;
+                world.addParticle(world.random.nextInt(3) == 0 ? ModParticles.DREAM_DUST : ParticleTypes.FALLING_WATER, this.mid.x + Math.sin(v) * Math.cos(u) * r, this.mid.y + Math.cos(v) * r, this.mid.z + Math.sin(v) * Math.sin(u) * r, 0.0, 0.0, 0.0);
+            }
+            BlockPos at = BlockPos.ofFloored(this.mid.add(world.random.nextDouble() * 4.0 - 2.0, world.random.nextDouble() * 3.0 - 2.0, world.random.nextDouble() * 4.0 - 2.0));
+            if (this.age % 3 == 0 && !world.getFluidState(at).isEmpty()) {
+                world.addParticle(ParticleTypes.BUBBLE, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 0.0, 0.05, 0.0);
+            }
+        }
+
+        /** Which way from the middle a point of one of the six sides lies; the sides are bent so that the faces on them are all about as large. */
+        private static double[] way(int side, double u, double v) {
+            double a = Math.tan((u * 2.0 - 1.0) * Math.PI / 4.0), b = Math.tan((v * 2.0 - 1.0) * Math.PI / 4.0), l = Math.sqrt(1.0 + a * a + b * b);
+            double[] p = switch (side) {
+                case 0 -> new double[]{1.0, -b, -a};
+                case 1 -> new double[]{-1.0, -b, a};
+                case 2 -> new double[]{a, 1.0, b};
+                case 3 -> new double[]{a, -1.0, -b};
+                case 4 -> new double[]{a, -b, 1.0};
+                default -> new double[]{-a, -b, -1.0};
+            };
+            return new double[]{p[0] / l, p[1] / l, p[2] / l};
+        }
+
+        /** How far out the skin is that way: water that hangs is never quite round. */
+        private double far(double[] w, double t) {
+            return R + 0.11 * Math.sin(w[0] * 2.3 + w[1] * 1.1 + t * 0.060) + 0.09 * Math.sin(w[1] * 3.1 - t * 0.047 + 1.3) + 0.08 * Math.sin(w[2] * 2.7 - w[0] * 0.9 + t * 0.053 + 2.6)
+                + this.quiver * 0.24 * Math.sin(w[1] * 5.0 - t * 0.55) * Math.cos(w[0] * 3.0 + t * 0.21);
+        }
+
+        @Override
+        void light(Pen pen) {
+            Vec3d eye = pen.eye();
+            if (this.mid.squaredDistanceTo(eye) > 120.0 * 120.0) {
+                return;
+            }
+            double t = this.time() + pen.delta(), cx = this.mid.x - eye.x, cy = this.mid.y - eye.y, cz = this.mid.z - eye.z;
+            net.minecraft.client.texture.Sprite water = CLIENT.getBakedModelManager().getAtlas(net.minecraft.screen.PlayerScreenHandler.BLOCK_ATLAS_TEXTURE).getSprite(WATER);
+            Vec3d moon = com.windykindy49.dreamrift.client.DreamSky.moonAt();
+            Matrix4f f = pen.matrices().peek().getPositionMatrix();
+            double[][][][] at = new double[6][N + 1][N + 1][];
+            for (int s = 0; s < 6; s++) {
+                for (int i = 0; i <= N; i++) {
+                    for (int j = 0; j <= N; j++) {
+                        double[] w = way(s, i / (double)N, j / (double)N);
+                        double r = this.far(w, t), x = cx + w[0] * r, y = cy + w[1] * r, z = cz + w[2] * r, l = Math.sqrt(x * x + y * y + z * z);
+                        // how much of it is turned to the eye: along its rim one looks through more of it
+                        double to = -(x * w[0] + y * w[1] + z * w[2]) / Math.max(l, 0.01), rim = 1.0 - Math.abs(to), lit = Math.max(0.0, w[0] * moon.x + w[1] * moon.y + w[2] * moon.z);
+                        at[s][i][j] = new double[]{x, y, z, to, 0.26 + 0.56 * rim * rim, 0.62 + 0.20 * w[1] + 0.16 * lit + 0.42 * rim * rim * rim};
+                    }
+                }
+            }
+            for (int pass = 0; pass < 2; pass++) {
+                boolean front = pass == 1;
+                Light.cover(net.minecraft.screen.PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, b -> {
+                    for (int s = 0; s < 6; s++) {
+                        for (int i = 0; i < N; i++) {
+                            for (int j = 0; j < N; j++) {
+                                double[][] q = {at[s][i][j], at[s][i][j + 1], at[s][i + 1][j + 1], at[s][i + 1][j]};
+                                if (q[0][3] + q[1][3] + q[2][3] + q[3][3] > 0.0 != front) {
+                                    continue;
+                                }
+                                float[] u = {water.getMinU(), water.getMinU(), water.getMaxU(), water.getMaxU()}, v = {water.getMinV(), water.getMaxV(), water.getMaxV(), water.getMinV()};
+                                for (int k = 0; k < 4; k++) {
+                                    float g = (float)q[k][5] * (front ? 1.0F : 0.78F), a = (float)Math.min(1.0, q[k][4] * (front ? 1.25 : 0.9));
+                                    b.vertex(f, (float)q[k][0], (float)q[k][1], (float)q[k][2]).texture(u[k], v[k]).color(Math.min(1.0F, 0.42F * g + 0.10F), Math.min(1.0F, 0.66F * g + 0.10F), Math.min(1.0F, 1.18F * g), a).next();
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            if (!this.within) {
+                // the moon on its skin
+                double l = Math.sqrt(cx * cx + cy * cy + cz * cz), hx = moon.x - cx / l, hy = moon.y - cy / l, hz = moon.z - cz / l, h = Math.max(0.05, Math.sqrt(hx * hx + hy * hy + hz * hz));
+                double[] w = {hx / h, hy / h, hz / h};
+                double r = this.far(w, t) + 0.05;
+                Vec3d glint = new Vec3d(cx + w[0] * r, cy + w[1] * r, cz + w[2] * r);
+                Light.glow(Light.HALO, b -> {
+                    Light.facing(b, f, glint, 1.5, 0.95F, 0.93F, 1.0F, 0.75F);
+                    Light.facing(b, f, glint, 0.55, 1.0F, 1.0F, 1.0F, 0.9F);
+                });
             }
         }
 
         @Override
         Vec3d where(float delta) {
-            return Vec3d.ofCenter(this.a.at);
+            return this.mid;
         }
 
         @Override

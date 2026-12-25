@@ -97,6 +97,7 @@ public final class SleepManager {
             if (entity instanceof ServerPlayerEntity player && !player.hasStatusEffect(ModEffects.WEARINESS) && headboardNear(player.getWorld(), pos)) {
                 LYING.put(player.getUuid(), 0);
                 player.getWorld().playSound(null, pos, ModSounds.HEADBOARD_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
+                Passage.DROWSY.send(player, null, FALLING_ASLEEP);
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(SleepManager::tick);
@@ -759,9 +760,12 @@ public final class SleepManager {
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(from, at);
         from.playSound(null, at, ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.8F, 1.0F);
         DreamWorld.hold(server, player.getUuid(), plotOf(d));
+        // the dream begins in the room one fell asleep in, on the same pillow, with the same before one's eyes; any other dream one simply finds oneself in
+        boolean same = bed != null && d.bedroom != null;
+        Passage.ASLEEP.send(player, same ? Passage.pillow(DreamWorld.origin(plotOf(d))) : null, 0);
         moving = true;
         try {
-            player.teleport(DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, yaw, 0.0F);
+            player.teleport(DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
         } finally {
             moving = false;
         }
@@ -903,11 +907,15 @@ public final class SleepManager {
             d.viaBed = false;
         }
         boolean nightmare = !d.nightmare.isEmpty();
+        float look = d.bodyYaw;
+        Vec3d pillow = at.add(0.0, 0.35, 0.0);
         if (d.viaBed) {
             BlockPos bedPos = BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ);
             BlockState st = to.getBlockState(bedPos);
             if (st.getBlock() instanceof BedBlock) {
                 Direction facing = st.get(BedBlock.FACING);
+                look = Passage.look(st);
+                pillow = Passage.pillow(bedPos);
                 Optional<Vec3d> out = BedBlock.findWakeUpPosition(EntityType.PLAYER, to, bedPos, facing, d.bodyYaw);
                 if (out.isPresent()) {
                     at = out.get();
@@ -915,9 +923,12 @@ public final class SleepManager {
             }
         }
         finish(player, d, reason, true);
+        if (reason != Wake.LEFT) {
+            (reason.own ? Passage.AWAKE : reason == Wake.FALL ? Passage.FALL : Passage.START).send(player, pillow, 0);
+        }
         moving = true;
         try {
-            player.teleport(to, at.x, at.y, at.z, d.bodyYaw, 0.0F);
+            player.teleport(to, at.x, at.y, at.z, look, 0.0F);
         } finally {
             moving = false;
         }

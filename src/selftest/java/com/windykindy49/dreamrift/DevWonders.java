@@ -106,6 +106,8 @@ final class DevWonders {
 
     /** What the client does by itself for as long as the picture is waited for: walk, look up, stand still. */
     private static volatile java.util.function.Consumer<MinecraftClient> doing;
+    /** What is looked at for as long as the picture is waited for: things that come together only while somebody looks. */
+    private static volatile Vec3d watch;
 
     /** One picture: the wonder, how long it has been there, where the eye is from the bed, and which way it looks aside of what there is to be seen. */
     private static void view(ServerPlayerEntity viewer, String name, Wonder w, int skip, double dx, double dy, double dz, float aside, float up, int settle) {
@@ -131,6 +133,8 @@ final class DevWonders {
         DevCreatures.add("w_" + w.id + "_" + name, () -> {
             viewer.closeHandledScreen();
             doing = null;
+            watch = null;
+            viewer.getServer().getOverworld().setTimeOfDay(15000L);
             if (now != w) {
                 now = w;
                 sleep(viewer, w);
@@ -147,11 +151,15 @@ final class DevWonders {
             e = eye.get();
             to[0] = look == null ? null : look.get();
             viewer.teleport(DreamWorld.world(viewer.getServer()), e.x, e.y, e.z, 0.0F, 0.0F);
+            watch = to[0];
             doing = does;
         }, () -> {
             MinecraftClient client = MinecraftClient.getInstance();
             ClientPlayerEntity p = client.player;
             WonderClient.skip(skip);
+            for (int k = 0; k < 200 && w == Wonder.RAIN_UP && WonderClient.find(w.id) == null; k++) {
+                WonderClient.skip(20);
+            }
             Vec3d at = to[0] != null ? to[0] : WonderClient.find(w.id);
             Dreamrift.LOG.info("GALLERY " + w.id + " has " + WonderClient.count() + " shown, to be seen at " + at);
             if (at != null && (does == null || flies || to[0] != null)) {
@@ -176,10 +184,18 @@ final class DevWonders {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client -> {
             java.util.function.Consumer<MinecraftClient> what = doing;
             if (client.player != null && client.world != null) {
+                if (now == Wonder.RAIN_UP && WonderClient.count() > 0 && WonderClient.find("rain_up") == null) {
+                    WonderClient.skip(20);
+                }
                 boolean walks = what != null;
                 if (walks) {
                     what.accept(client);
                 } else {
+                    Vec3d at = watch;
+                    if (at != null) {
+                        Vec3d d = at.subtract(client.player.getEyePos());
+                        turn(client.player, (float)Math.toDegrees(Math.atan2(-d.x, d.z)), (float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
+                    }
                     client.options.forwardKey.setPressed(false);
                     client.options.jumpKey.setPressed(false);
                     client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
@@ -249,7 +265,8 @@ final class DevWonders {
         view(v, "1", Wonder.RAIN_UP, 380, 24, 2, 0, 0, 0, 60);
         near(v, "1", Wonder.WORDS, 0, 11, 0, 2, 4.6, 0, 130, null);
         near(v, "2", Wonder.WORDS, 0, 11, 0, 2, 4.6, 0, 60, null);
-        near(v, "1", Wonder.MOTH_SHAPE, 0, 11, 0, 2, 4.6, 0, 130, null);
+        near(v, "1", Wonder.MOTH_SHAPE, 0, 9, 60, 3, 4.6, 0, 130, null);
+        near(v, "2", Wonder.MOTH_SHAPE, 0, 10, 120, 5, 4.6, 0, 130, null);
         view(v, "1", Wonder.FEATHERS, 60, 6, 3, 6, 0, 0, 90);
         view(v, "1", Wonder.LANTERNS, 60, 0, 7, 0, 0, 0, 60);
         view(v, "1", Wonder.PAPER_BIRDS, 60, 0, 4, 0, 0, 0, 60);
@@ -264,11 +281,14 @@ final class DevWonders {
             c.player.setPitch(34.0F);
         }, jump = c -> {
             c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+            c.options.forwardKey.setPressed(false);
             c.options.jumpKey.setPressed(c.player.age % 40 < 3);
             c.player.setPitch(38.0F);
         }, stand = c -> {
             c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
-            c.player.setPitch(16.0F);
+            c.options.forwardKey.setPressed(false);
+            c.options.jumpKey.setPressed(false);
+            c.player.setPitch(-24.0F);
         };
         ground(v, "2_walk", Wonder.PETALS, 150, walk);
         ground(v, "2_jump", Wonder.RIPPLE, 60, jump);
@@ -288,8 +308,23 @@ final class DevWonders {
     private static void ground(ServerPlayerEntity viewer, String name, Wonder w, int settle, java.util.function.Consumer<MinecraftClient> does) {
         view(viewer, name, w, 0, () -> {
             Dreamer d = DreamerState.of(viewer);
-            long[] isle = d.isles.isEmpty() ? null : d.isles.get(0);
-            return isle == null ? Vec3d.ofBottomCenter(DreamWorld.origin(d.plot)).add(0, 4, 0) : new Vec3d(isle[0] + 0.5, isle[1] + 0.5, isle[2] + 0.5);
+            BlockPos o = DreamWorld.origin(d.plot), best = o.up();
+            ServerWorld world = DreamWorld.world(viewer.getServer());
+            int most = 0;
+            for (long[] isle : d.isles) {
+                for (BlockPos p : BlockPos.iterate(new BlockPos((int)isle[0] - 6, (int)isle[1] - 6, (int)isle[2] - 6), new BlockPos((int)isle[0] + 6, (int)isle[1] + 6, (int)isle[2] + 6))) {
+                    int good = 0;
+                    for (BlockPos q : BlockPos.iterate(p.add(-3, 0, -3), p.add(3, 0, 3))) {
+                        good += world.getBlockState(q.down()).isSolidBlock(world, q.down()) && world.getBlockState(q).getCollisionShape(world, q).isEmpty() && world.getBlockState(q.up()).isAir() ? 1 : 0;
+                    }
+                    if (good > most) {
+                        most = good;
+                        best = p.toImmutable();
+                    }
+                }
+            }
+            Dreamrift.LOG.info("GALLERY stands at " + best.toShortString() + ", with " + most + " of 49 blocks of ground about it");
+            return Vec3d.ofBottomCenter(best);
         }, null, 0, 0, settle, false, does);
     }
 }

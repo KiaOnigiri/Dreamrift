@@ -21,6 +21,7 @@ tag('items', M, 'passes_to_waking', [f'{M}:dream_fragment', f'{M}:villager_token
 tag('items', M, 'dreams', [f'{M}:dream', f'{M}:dream_pollen'])
 tag('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_bed', f'{M}:dreamstone', f'{M}:alarm_clock', f'{M}:moth_lantern', f'{M}:dream_lode'])
 tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:dreamer_headboard'])
+tag('fluids', 'minecraft', 'water', [f'{M}:wonder_water'])
 tag('blocks', 'minecraft', 'dampens_vibrations', [f'{M}:dreamstone', f'{M}:cloud_wool'])
 tag('blocks', 'minecraft', 'occludes_vibration_signals', [f'{M}:dreamstone'])
 tag('worldgen/biome', M, 'has_structure/sleep_shrine', ['minecraft:forest', 'minecraft:birch_forest', 'minecraft:old_growth_birch_forest', 'minecraft:flower_forest',

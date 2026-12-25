@@ -331,9 +331,26 @@ final class WonderWorks {
                     }
                 }
             }
-            case FISH_AIR, MOTH_SHAPE, WORDS -> {
+            case FISH_AIR -> {
                 BlockPos spot = near(plan, plan.spots, o, 6.0, 40.0, random);
                 at = spot == null ? o : spot;
+            }
+            case MOTH_SHAPE, WORDS -> {
+                // what they form is to be read against the sky: they are out over the mist, before the edge of some ground
+                BlockPos from = brink(plan, o, random);
+                double a = from == null ? angle[0] + 0.3 : Math.atan2(from.getZ() - o.getZ(), from.getX() - o.getX());
+                BlockPos foot = from == null ? o : from;
+                at = null;
+                for (int k = 0; k < 9 && at == null; k++) {
+                    double turn = a + (k + 1) / 2 * 0.3 * (k % 2 == 0 ? 1 : -1);
+                    BlockPos p = foot.add((int)Math.round(Math.cos(turn) * 9.0), -1, (int)Math.round(Math.sin(turn) * 9.0));
+                    if (clear(plan, p.up(3), 5)) {
+                        at = p;
+                    }
+                }
+                if (at == null) {
+                    at = o.add((int)Math.round(Math.cos(a) * 12.0), 9, (int)Math.round(Math.sin(a) * 12.0));
+                }
             }
             case WAVE_SELF -> {
                 double a = angle[0] + 0.4;

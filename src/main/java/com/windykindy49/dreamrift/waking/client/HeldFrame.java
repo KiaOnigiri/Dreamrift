@@ -5,14 +5,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.waking.WakingThings;
 import java.util.Random;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
-import net.minecraft.client.gui.screen.ProgressScreen;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.GameRenderer;
@@ -41,6 +37,8 @@ public final class HeldFrame {
     private static boolean holding, seams, going;
     private static int waited;
     private static float gone, goneBefore;
+    /** When it does not come apart: how much of it is to be seen as it begins to go, and how long that takes. */
+    private static float thick = 1.0F, lasts = 14.0F;
     private static final float[][] X = new float[WIDE + 1][TALL + 1], Y = new float[WIDE + 1][TALL + 1];
     private static final Piece[] PIECES = new Piece[WIDE * TALL];
 
@@ -53,19 +51,62 @@ public final class HeldFrame {
     private HeldFrame() {
     }
 
-    static void init() {
-        HudRenderCallback.EVENT.register((context, delta) -> {
-            if (kept != null && (holding || going) && !(MinecraftClient.getInstance().currentScreen instanceof DownloadingTerrainScreen) && !(MinecraftClient.getInstance().currentScreen instanceof ProgressScreen)) {
-                draw(context, delta);
-            }
-        });
+    /** Draws it, if there is anything of it to be seen. */
+    public static void show(DrawContext context, float delta) {
+        if (kept != null && (holding || going)) {
+            draw(context, delta);
+        }
+    }
+
+    /** A false morning has been seen through, and its picture is held to come apart. */
+    public static boolean sewn() {
+        return holding && seams;
+    }
+
+    /** What has been held is let go of slowly: it hangs before the other world yet, so much of it to be seen at first, and is gone after so many ticks. */
+    public static void linger(float from, float ticks) {
+        if (kept != null && !seams) {
+            holding = false;
+            going = true;
+            gone = goneBefore = 0.0F;
+            thick = from;
+            lasts = ticks;
+        }
+    }
+
+    /** The world as it is before the eyes at this moment, with nothing written over it. */
+    private static void bare(MinecraftClient client) {
+        if (client.world == null || client.player == null) {
+            return;
+        }
+        boolean hidden = client.options.hudHidden;
+        try {
+            client.options.hudHidden = true;
+            client.gameRenderer.setBlockOutlineEnabled(false);
+            client.getFramebuffer().beginWrite(true);
+            client.gameRenderer.renderWorld(client.getTickDelta(), net.minecraft.util.Util.getMeasuringTimeNano(), new net.minecraft.client.util.math.MatrixStack());
+        } catch (RuntimeException e) {
+            // then it is the last picture with everything that was on it
+            Dreamrift.LOG.debug("The world could not be drawn once more before it was left", e);
+        } finally {
+            client.options.hudHidden = hidden;
+            client.gameRenderer.setBlockOutlineEnabled(true);
+        }
     }
 
     /** Keeps what is on the screen now. */
     static void take(boolean sewn) {
+        take(sewn, false);
+    }
+
+    /** Keeps what is on the screen now; {@code bare}: only the world, without what is written over it. */
+    public static void take(boolean sewn, boolean bare) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (holding && seams) {
             return;
+        }
+        if (bare && !holding) {
+            bare(client);
         }
         Framebuffer main = client.getFramebuffer();
         if (kept == null || kept.textureWidth != main.textureWidth || kept.textureHeight != main.textureHeight) {
@@ -85,10 +126,12 @@ public final class HeldFrame {
         going = false;
         waited = 0;
         gone = goneBefore = 0.0F;
+        thick = 1.0F;
+        lasts = BLINK;
         cut(new Random(System.nanoTime()));
     }
 
-    static void drop() {
+    public static void drop() {
         holding = false;
         going = false;
     }
@@ -134,12 +177,9 @@ public final class HeldFrame {
 
     static void tick(MinecraftClient client) {
         if (holding) {
-            Screen screen = client.currentScreen;
-            boolean loading = screen instanceof DownloadingTerrainScreen || screen instanceof ProgressScreen;
             // the word that one is going somewhere comes a moment before one goes: a little is waited for it, and no more than ten seconds in all
             waited++;
-            boolean there = client.world != null && client.player != null && client.worldRenderer.isRenderingReady(client.player.getBlockPos());
-            if (!loading && waited > 6 && there || waited > 200) {
+            if (waited > 6 && com.windykindy49.dreamrift.client.seam.Seam.ready(waited) || waited > 200) {
                 holding = false;
                 going = true;
                 gone = goneBefore = 0.0F;
@@ -150,7 +190,7 @@ public final class HeldFrame {
         } else if (going) {
             goneBefore = gone;
             gone += 1.0F;
-            if (gone > (seams ? WHOLE : BLINK)) {
+            if (gone > (seams ? WHOLE : lasts)) {
                 going = false;
             }
         }
@@ -172,11 +212,13 @@ public final class HeldFrame {
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (!seams || holding) {
-            float a = holding ? 1.0F : 1.0F - smooth(t / BLINK);
+            float a = holding ? 1.0F : thick * (1.0F - smooth(t / lasts));
+            // (what lingers draws a little nearer as it goes)
+            float in = holding || thick >= 1.0F ? 0.0F : 0.022F * smooth(t / lasts);
             picture();
             BufferBuilder b = Tessellator.getInstance().getBuffer();
             b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-            quad(b, m, new float[]{0, w, w, 0}, new float[]{0, 0, h, h}, new float[]{0, 1, 1, 0}, new float[]{0, 0, 1, 1}, 1.0F, a);
+            quad(b, m, new float[]{0, w, w, 0}, new float[]{0, 0, h, h}, new float[]{in, 1.0F - in, 1.0F - in, in}, new float[]{in, in, 1.0F - in, 1.0F - in}, 1.0F, a);
             BufferRenderer.drawWithGlobalProgram(b.end());
         } else {
             apart(m, w, h, t);

@@ -15,7 +15,7 @@ public abstract class HeldPictureMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void dreamrift$held(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (HeldFrame.holding()) {
-            HeldFrame.draw(context, 0.0F);
+            com.windykindy49.dreamrift.client.seam.Seam.draw(context, net.minecraft.client.MinecraftClient.getInstance().getTickDelta());
             ci.cancel();
         }
     }

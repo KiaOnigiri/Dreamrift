@@ -186,8 +186,9 @@ public final class ModBlocks {
         .sounds(ModSoundGroups.LIGHT).nonOpaque().dropsNothing().luminance(s -> 6).slipperiness(0.9F).allowsSpawning((s, w, p, t) -> false).solidBlock((s, w, p) -> false)
         .suffocates((s, w, p) -> false).blockVision((s, w, p) -> false).pistonBehavior(PistonBehavior.BLOCK)));
     /** Water that hangs where it is put, of the wonders of a dream. */
+    public static final net.minecraft.fluid.Fluid WONDER_FLUID = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.FLUID, Dreamrift.id("wonder_water"), com.windykindy49.dreamrift.block.WonderFluid.WATER);
     public static final Block WONDER_WATER = add("wonder_water", new com.windykindy49.dreamrift.block.WonderWater(FabricBlockSettings.create().mapColor(MapColor.WATER_BLUE).strength(-1.0F, 3600000.0F)
-        .noCollision().nonOpaque().dropsNothing().luminance(s -> 5).allowsSpawning((s, w, p, t) -> false).solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)
+        .noCollision().dropsNothing().luminance(s -> 5).allowsSpawning((s, w, p, t) -> false).solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)
         .pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block LOST_HEAP = add("lost_heap", new com.windykindy49.dreamrift.block.PlaceBlocks.LostHeap(FabricBlockSettings.create().mapColor(MapColor.BROWN).strength(-1.0F, 3600000.0F)
         .sounds(ModSoundGroups.WEAVE).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));

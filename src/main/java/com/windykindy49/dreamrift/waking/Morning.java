@@ -365,8 +365,10 @@ public final class Morning {
         into.setThunderGradient(0.0F);
         into.getWorldBorder().setCenter(0.0, 0.0);
         into.getWorldBorder().setSize(5.9999968E7);
-        WakingNet.hold(player);
-        SleepManager.move(player, into, at.x, at.y, at.z, d.bodyYaw, 0.0F);
+        // (as one wakes in earnest, so one wakes here: there is nothing to tell the one from the other by)
+        boolean lay = lies.getBlock() instanceof BedBlock;
+        com.windykindy49.dreamrift.core.Passage.AWAKE.send(player, lay ? com.windykindy49.dreamrift.core.Passage.pillow(bed) : null, 0);
+        SleepManager.move(player, into, at.x, at.y, at.z, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw, 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
