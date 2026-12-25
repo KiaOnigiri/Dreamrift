@@ -313,7 +313,7 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens", "wonders").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
