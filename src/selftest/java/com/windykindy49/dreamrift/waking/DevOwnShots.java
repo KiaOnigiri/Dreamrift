@@ -357,9 +357,10 @@ final class DevOwnShots {
             p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
             p.getAbilities().flying = false;
             p.sendAbilitiesUpdate();
-            p.getInventory().insertStack(HotelOpen.vial(20));
             ItemStack card = new ItemStack(HotelItems.CARD);
             p.setStackInHand(Hand.MAIN_HAND, card);
+            // (after the card: else the card would take its place)
+            p.getInventory().insertStack(HotelOpen.vial(20));
             p.teleport(p.getServer().getOverworld(), home.foot.getX() + 1.5, home.foot.getY(), home.foot.getZ() + 0.5, 90.0F, 0.0F);
             p.interactionManager.interactBlock(p, p.getServerWorld(), card, Hand.MAIN_HAND, new BlockHitResult(home.head.toCenterPos(), Direction.UP, home.head, false));
             p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);

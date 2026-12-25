@@ -65,6 +65,7 @@ public final class WingTest2 {
     private static HotelBot jonas, lotte;
     private static Room room;
     private static ThirteenCat cat;
+    private static String looked = "";
     private static RevolvingDoor door;
     private static Path pack;
     private static CompletableFuture<Void> read;
@@ -146,12 +147,14 @@ public final class WingTest2 {
         until("Jonas is in it", 60, () -> jonas.room() == room);
         after(3, () -> {
             Stash s = card(room, 1);
-            jonas.moveTo(HotelBot.beside(room.world(), jonas.p.getPos(), s.pos), 0.0F, 0.0F);
+            Vec3d by = HotelBot.beside(room.world(), jonas.p.getPos(), s.pos);
+            jonas.moveTo(by == null ? Vec3d.ofBottomCenter(s.pos.up()) : by, 0.0F, 0.0F);
             jonas.use(s.pos);
+            looked = room.world().getBlockState(s.pos) + " at " + s.pos.toShortString() + ", from " + by + (s.opened ? ", opened" : ", shut");
         });
         after(12, () -> {
             jonas.gather();
-            check("who looks has it", jonas.count(WingThings.POSTCARD) == 1);
+            check("who looks has it (" + looked + ")", jonas.count(WingThings.POSTCARD) == 1);
             Room again = HotelOpen.behind(jonas, 1, Postcards::place);
             check("while he has it on him there is no other", again != null && card(again, 1) == null);
             HotelOpen.take(jonas, WingThings.POSTCARD);
