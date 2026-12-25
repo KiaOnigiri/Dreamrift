@@ -811,6 +811,8 @@ public final class HotelModels {
         private final ModelPart root, spine, chest, neck, head, jaw, eyes, hole;
         private final ModelPart[] arm = new ModelPart[2], fore = new ModelPart[2], hand = new ModelPart[2], thumb = new ModelPart[2], thumbB = new ModelPart[2], strand = new ModelPart[4], rag = new ModelPart[4], burst = new ModelPart[10], roll = new ModelPart[3];
         private final ModelPart[][] finger = new ModelPart[2][4], mid = new ModelPart[2][4], tip = new ModelPart[2][4], shred = new ModelPart[2][3];
+        private final org.joml.Vector3f[][] joints = new org.joml.Vector3f[2][3];
+        private org.joml.Vector3f crown = new org.joml.Vector3f(0.0F, 1.2F, 0.0F);
 
         public Paperer(ModelPart root) {
             super(net.minecraft.client.render.RenderLayer::getEntityCutoutNoCull);
@@ -936,14 +938,15 @@ public final class HotelModels {
          * @param grip how far his arms are shut round somebody, 0 to 1
          * @param low  how much lower than he the one stands whom he is after, in blocks
          * @param go   how he leans into his way along the wall, -1 to 1
-         * @param sulks how far he has gone back in after losing somebody
+         * @param sulks whether he has just lost somebody, and has gone in altogether
          */
-        public void pose(float t, float held, float out, float grip, float low, float go, boolean holds) {
+        public void pose(float t, float held, float out, float grip, float low, float go, boolean holds, boolean sulks) {
             this.root.traverse().forEach(ModelPart::resetTransform);
             float breath = MathHelper.sin(t * 0.06F), k = soft(out), shake = holds ? MathHelper.sin(t * 1.35F) : 0.0F;
             // in the wall he is no higher than two rolls of paper; out of it he straightens, and bends over whoever is there
-            this.spine.pivotY += MathHelper.lerp(k, 16.4F, 4.0F);
-            this.spine.pivotZ += MathHelper.lerp(k, 2.6F, 0.0F);
+            this.spine.pivotY += MathHelper.lerp(k, 18.0F, 4.0F);
+            // (whoever has lost somebody draws his face in after him)
+            this.spine.pivotZ += MathHelper.lerp(k, sulks ? 6.0F : 1.2F, 0.0F);
             this.spine.pitch = k * (0.42F + grip * 0.10F) + breath * 0.02F * k;
             this.spine.roll = go * -0.05F * (1.0F - k) + MathHelper.sin(t * 0.13F) * 0.03F * k;
             this.chest.pitch = k * (0.16F + grip * 0.10F);
@@ -982,12 +985,13 @@ public final class HotelModels {
             this.spine.rotate(m);
             this.chest.rotate(m);
             body.set(m.peek().getPositionMatrix());
+            this.crown = onWall(body.transformPosition(new org.joml.Vector3f(this.head.pivotX / 16.0F, -17.0F / 16.0F, 0.0F)).mul(16.0F));
             for (int s = 0; s < 2; s++) {
                 float w = s == LEFT ? 1.0F : -1.0F;
                 org.joml.Vector3f shoulder = body.transformPosition(new org.joml.Vector3f(7.2F * w / 16.0F, -8.4F / 16.0F, -0.6F / 16.0F)).mul(16.0F);
                 // in the wall: one hand ahead of the other
                 float ahead = 10.4F + w * go * 2.6F, up = 24.0F - (22.0F + MathHelper.sin(t * 0.09F + w) * 1.9F + w * go * 0.8F);
-                org.joml.Vector3f wrist = new org.joml.Vector3f(w * ahead, up, -0.2F);
+                org.joml.Vector3f wrist = new org.joml.Vector3f(w * ahead, up, sulks ? 3.0F : -0.9F);
                 float sway = MathHelper.sin(t * 0.21F + w * 1.3F);
                 org.joml.Vector3f reach = new org.joml.Vector3f(w * MathHelper.lerp(grip, 6.6F, 3.4F), 24.0F - 16.0F * (low + MathHelper.lerp(grip, 1.36F + sway * 0.06F, 1.10F + w * 0.06F)) - shake * 0.4F, MathHelper.lerp(grip, -14.5F - sway * 1.1F, -12.4F));
                 wrist.lerp(reach, k);
@@ -1003,6 +1007,9 @@ public final class HotelModels {
                 point(this.arm[s], shoulder, elbow);
                 point(this.fore[s], elbow, wrist);
                 this.hand[s].setPivot(wrist.x, wrist.y, wrist.z);
+                this.joints[s][0] = onWall(shoulder);
+                this.joints[s][1] = onWall(elbow);
+                this.joints[s][2] = onWall(wrist);
                 // flat on the paper with the fingers up and out; before it, stretched; round somebody, across their chest
                 this.hand[s].pitch = MathHelper.lerp(grip, MathHelper.lerp(k, 0.0F, -1.42F), -0.35F);
                 this.hand[s].yaw = MathHelper.lerp(grip, k * 0.15F * w, 0.0F);
@@ -1024,14 +1031,18 @@ public final class HotelModels {
             }
         }
 
-        /** Lets it be known that the eyes are to be drawn alone. */
-        public void only(boolean eyes) {
-            this.root.traverse().forEach(p -> p.hidden = false);
-            if (eyes) {
-                for (ModelPart p : new ModelPart[]{this.spine, this.chest, this.neck, this.head}) {
-                    p.hidden = true;
-                }
-            }
+        private static org.joml.Vector3f onWall(org.joml.Vector3f v) {
+            return new org.joml.Vector3f(v.x / 16.0F, 1.5F - v.y / 16.0F, 0.0F);
+        }
+
+        /** Where a joint of an arm has come to on the wall, in blocks from the middle of its foot: 0 the shoulder, 1 the elbow, 2 the wrist. */
+        org.joml.Vector3f joint(int s, int which) {
+            return this.joints[s][which];
+        }
+
+        /** Where the head is on the wall. */
+        org.joml.Vector3f headAt() {
+            return this.crown;
         }
 
         private static void point(ModelPart p, org.joml.Vector3f from, org.joml.Vector3f to) {
@@ -1040,7 +1051,7 @@ public final class HotelModels {
 
         @Override
         public void setAngles(PapererEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
-            this.pose(age, 40.0F, limbDistance, limbAngle, headPitch / 16.0F, headYaw, limbAngle > 0.5F);
+            this.pose(age, 40.0F, limbDistance, limbAngle, headPitch / 16.0F, headYaw, limbAngle > 0.5F, false);
         }
 
         @Override

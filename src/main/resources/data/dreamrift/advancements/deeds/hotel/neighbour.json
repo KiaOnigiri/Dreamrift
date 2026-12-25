@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_wallpaper_stripe_blue"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.neighbour.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.neighbour.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/landing_40"
+}

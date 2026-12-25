@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C  ",
+    "CDC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_service"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_watering_can",
+    "count": 1
+  }
+}

@@ -241,6 +241,13 @@ public class OversleeperEntity extends HotelStaff {
         this.setNoGravity(false);
         this.noClip = false;
         Vec3d f = Vec3d.fromPolar(0.0F, this.getYaw());
+        BlockPos seat = BlockPos.ofFloored(this.getX(), this.getY() + 0.1, this.getZ());
+        net.minecraft.block.BlockState chair = this.getWorld().getBlockState(seat);
+        if (was == CHAIR && chair.isOf(com.windykindy49.dreamrift.hotel.HotelBlocks.ARMCHAIR)) {
+            // the chair comes with him: he has its back on his own from now on, and its legs are left in splinters
+            this.getWorld().syncWorldEvent(net.minecraft.world.WorldEvents.BLOCK_BROKEN, seat, net.minecraft.block.Block.getRawIdFromState(chair));
+            this.getWorld().setBlockState(seat, net.minecraft.block.Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+        }
         if (was == CHAIR || was == BED) {
             Vec3d to = this.getPos().add(f.multiply(was == CHAIR ? 1.0 : 1.2));
             this.refreshPositionAndAngles(to.x, Math.floor(this.getY() + 0.1), to.z, this.getYaw(), 0.0F);

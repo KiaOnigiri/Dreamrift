@@ -236,3 +236,6 @@ for k, en, ru in [
         ('phone', 'Answer the telephone. The voice says where the key is.', 'Ответьте на звонок. Голос скажет, где ключ.'),
         ('thirteen', 'To find room 13, stand still for thirteen seconds in the corridor after room 12.', 'Чтобы найти номер 13, простойте тринадцать секунд без движения в коридоре после номера 12.')]:
     t(f'hotel.{M}.rule.{k}', en, ru)
+
+# ---- the floors from the twenty-first number on
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_lang2.py'), encoding='utf-8').read())

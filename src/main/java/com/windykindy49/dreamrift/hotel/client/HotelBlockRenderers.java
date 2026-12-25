@@ -48,7 +48,7 @@ import org.joml.Matrix4f;
 
 /** What of the hotel's blocks moves or is made up as one goes: the leaves of doors and their numbers, the light under them, keys on their hooks, hands of clocks, the doll's house. */
 public final class HotelBlockRenderers {
-    private static final Identifier DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), PLATE = Dreamrift.id("textures/entity/hotel_door_plate.png"), UNDER = Dreamrift.id("textures/entity/hotel_door_light.png");
+    private static final Identifier DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), PLATE = Dreamrift.id("textures/entity/hotel_door_plate.png"), UNDER = Dreamrift.id("textures/entity/hotel_door_light.png"), EYE = Dreamrift.id("textures/entity/hotel_door_eye.png"), BEYOND = Dreamrift.id("textures/entity/hotel_beyond.png");
     private static final Identifier HOUR = Dreamrift.id("block/hotel_hand_hour"), MINUTE = Dreamrift.id("block/hotel_hand_minute"), SECOND = Dreamrift.id("block/hotel_hand_second"), LIFT = Dreamrift.id("block/hotel_hand_lift");
     private static final float P = 1.0F / 16.0F;
 
@@ -136,6 +136,9 @@ public final class HotelBlockRenderers {
             }
             leaf(e, delta, m, consumers, light, overlay);
             float swung = MathHelper.lerp(delta, e.swungBefore, e.swung);
+            if (e instanceof com.windykindy49.dreamrift.hotel.block.ThroughDoor.Leaf l && l.linked && swung > 0.01F) {
+                beyond(e, st, m, consumers);
+            }
             if (e.glow && swung < 0.98F) {
                 under(e, st, 1.0F - swung, m, consumers);
             }
@@ -176,7 +179,63 @@ public final class HotelBlockRenderers {
                 number(e.number, 0.5F, 24.4F * P, -0.022F, 6.6F * P, m, consumers, lit, overlay);
                 m.pop();
             }
+            if (e.eye > 0L && e.getWorld() != null) {
+                spy(e, delta, m, consumers, light, overlay);
+            }
             m.pop();
+        }
+
+        /** Somebody looks out: a ring of brass that has never been there, and in it an eye. It shuts, it looks aside, it is wide open for a moment before it goes. */
+        private static void spy(HotelDoorBlock.Entity e, float delta, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+            float left = e.eye - e.getWorld().getTime() - delta, t = 120.0F - left;
+            if (left <= 0.0F) {
+                return;
+            }
+            float blink = t % 37.0F;
+            int row = t < 3.0F || left < 3.0F || blink < 2.0F ? 0 : t < 6.0F || left < 5.0F || blink < 4.0F ? 1 : left < 16.0F ? 3 : 2, look = row < 2 ? 0 : (int)(t / 23.0F) % 3;
+            m.push();
+            face(m, Direction.WEST);
+            VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(EYE));
+            upright(buf, m.peek(), 5.5F * P, 27.6F * P, 10.5F * P, 31.6F * P, -0.014F, look * 10.0F / 32.0F, row * 8.0F / 32.0F, (look + 1) * 10.0F / 32.0F, (row + 1) * 8.0F / 32.0F, polished(light), overlay);
+            m.pop();
+        }
+
+        /**
+         * What one sees through a door that leads to its fellow: not what is behind it, but doors behind doors, each smaller and darker than the one before, and a light at the end. Each is a picture
+         * on the threshold, as large and as far aside as it would be seen from where the eye is.
+         */
+        private static void beyond(HotelDoorBlock.Entity e, BlockState st, MatrixStack m, VertexConsumerProvider consumers) {
+            Direction f = st.get(DoorBlock.FACING);
+            net.minecraft.util.math.Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().subtract(e.getPos().getX() + 0.5, e.getPos().getY(), e.getPos().getZ() + 0.5);
+            // in front of the threshold: how far, and how far to the right and up
+            double away = -(eye.x * f.getOffsetX() + eye.z * f.getOffsetZ());
+            Direction out = away >= 0.0 ? f.getOpposite() : f, right = out.rotateYCounterclockwise();
+            float far = Math.max(0.05F, (float)Math.abs(away)), ex = (float)(eye.x * right.getOffsetX() + eye.z * right.getOffsetZ()), ey = (float)eye.y;
+            VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(BEYOND));
+            float t = Math.floorMod(e.getWorld().getTime(), 72000L);
+            for (int i = 9; i >= 0; i--) {
+                // (the last of them is the dark at the end, with a light in it)
+                float deep = 0.02F + i * 1.35F, k = far / (far + deep), cx = ex * (1.0F - k), cy = ey * (1.0F - k), dark = i == 9 ? 1.0F : (float)Math.pow(0.80, i);
+                float sway = i == 0 ? 0.0F : MathHelper.sin(t * 0.03F + i * 0.7F) * 0.012F * i;
+                float x0 = cx + sway - 0.5F * k, x1 = cx + sway + 0.5F * k, y0 = cy, y1 = cy + 2.0F * k, u0 = i == 9 ? 0.5F : 0.0F;
+                // what of it is within the doorway
+                float a0 = Math.max(x0, -0.5F), a1 = Math.min(x1, 0.5F), b0 = Math.max(y0, 0.0F), b1 = Math.min(y1, 2.0F), z = 0.030F - i * 0.003F;
+                if (i == 9) {
+                    // and round it nothing
+                    quad(buf, m.peek(), right, out, -0.5F, 0.0F, 0.5F, 2.0F, z - 0.002F, 0.52F, 0.02F, 0.53F, 0.03F, 1.0F);
+                }
+                if (a1 <= a0 || b1 <= b0) {
+                    continue;
+                }
+                quad(buf, m.peek(), right, out, a0, b0, a1, b1, z, u0 + (a0 - x0) / (x1 - x0) * 0.5F, 1.0F - (b0 - y0) / (y1 - y0), u0 + (a1 - x0) / (x1 - x0) * 0.5F, 1.0F - (b1 - y0) / (y1 - y0), dark);
+            }
+        }
+
+        private static void quad(VertexConsumer buf, MatrixStack.Entry p, Direction right, Direction out, float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1, float l) {
+            float[][] c = {{x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1}, {x0, y1, u0, v1}};
+            for (float[] q : c) {
+                corner(buf, p, 0.5F + right.getOffsetX() * q[0] + out.getOffsetX() * z, q[1], 0.5F + right.getOffsetZ() * q[0] + out.getOffsetZ() * z, q[2], q[3], 15728880, OverlayTexture.DEFAULT_UV, 0.0F, 1.0F, 0.0F, l, l, l, 1.0F);
+            }
         }
 
         /** Light from under a shut door: the bright line itself, and what it throws on the floor; where somebody stands behind it, two shadows. */

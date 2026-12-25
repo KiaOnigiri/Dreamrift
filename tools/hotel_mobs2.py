@@ -236,3 +236,67 @@ def neighbour():
             return None
         f.over(hand)
         f.save('entity/%s.png' % name)
+
+# ------------------------------------------------------------------------------------------------ shadows on a sheet
+@mob
+def shades():
+    """Three who walk behind the washing, each in three steps, and standing with the head turned: a gentleman in a hat, a lady with a parasol, and somebody with far too long a back.
+    A cell is 24 by 40 texels, that is one and a half blocks by two and a half; the feet are at its foot. Paler towards the edge, as a shadow on cloth is."""
+    CW, CH, K = 24, 40, 4
+    img = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+    def stick(x, y, a, b, r0, r1=None):
+        r1 = r0 if r1 is None else r1
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        k = min(1.0, max(0.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-6, dx * dx + dy * dy)))
+        return math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) - (r0 + (r1 - r0) * k)
+    def legs(x, y, s, hip, w, long=1.0):
+        a = {0: 0.0, 1: 4.2, 2: -4.2, 3: 1.4}[s]
+        f = 39.0
+        k = (hip + f) / 2.0
+        return min(stick(x, y, (12, hip), (12 + a * 0.55 + 0.5, k), w), stick(x, y, (12 + a * 0.55 + 0.5, k), (12 + a - (1.2 if a > 0 else 0), f - 1.2), w * 0.8), stick(x, y, (12 + a - (1.2 if a > 0 else 0), f - 0.8), (12 + a + 2.0, f - 0.8), 0.9),
+                   stick(x, y, (12, hip), (12 - a * 0.55, k), w), stick(x, y, (12 - a * 0.55, k), (12 - a, f - 1.2), w * 0.8), stick(x, y, (12 - a, f - 0.8), (12 - a + 2.0, f - 0.8), 0.9))
+    def gentleman(x, y, s):
+        d = min(legs(x, y, s, 24, 1.7), stick(x, y, (12, 13.5), (12, 23), 3.4, 2.9))
+        d = min(d, stick(x, y, (12, 24), (12, 28), 3.3, 3.9))                                       # the skirts of a coat
+        sw = {0: 0, 1: 2.6, 2: -2.6, 3: 0}[s]
+        d = min(d, stick(x, y, (12, 14), (12 + sw, 19.5), 1.4), stick(x, y, (12 + sw, 19.5), (12.8 + sw * 1.7, 25), 1.2), stick(x, y, (13.4 + sw * 1.7, 24.5), (16.6 + sw * 1.4, 38), 0.45))   # and a cane
+        d = min(d, stick(x, y, (12, 11), (12.4, 8.6), 1.4), stick(x, y, (12.3, 7.6), (12.5, 6.4), 2.5))
+        if s != 3:
+            d = min(d, stick(x, y, (14.4, 7.6), (15.6, 8.0), 0.6))                                   # a nose
+        d = min(d, stick(x, y, (8.6, 4.4), (16.4, 4.4), 0.6), max(abs(x - 12.5) - 2.6, abs(y - 2.4) - 2.1))
+        return d
+    def lady(x, y, s):
+        d = min(stick(x, y, (12, 14), (12, 19), 2.7, 2.0), stick(x, y, (12, 20), (12 + (0.6 if s == 1 else -0.6 if s == 2 else 0), 36.4), 2.4, 6.2))
+        if y > 37.6 + 0.5 * math.sin(x * 1.3 + s * 2):
+            d = max(d, 1.0)
+        d = min(d, stick(x, y, (12, 11.5), (12.2, 9.4), 1.0), stick(x, y, (12.2, 8.2), (12.4, 7.6), 2.2), stick(x, y, (10.0, 6.4), (10.4, 6.8), 1.9))      # hair put up
+        if s != 3:
+            d = min(d, stick(x, y, (14.2, 8.2), (15.0, 8.5), 0.5))
+        d = min(d, stick(x, y, (12, 14.4), (15.0, 18.0), 1.0), stick(x, y, (15.0, 18.0), (17.2, 14.8), 0.9), stick(x, y, (17.4, 16.5), (14.6, 1.6), 0.4))
+        c = math.hypot((x - 14.4) / 9.4, (y - 5.4) / 5.0)                                            # the parasol
+        if y < 5.4 - 0.7 * abs(math.sin((x - 14.4) * 0.67)):
+            d = min(d, (c - 1.0) * 5.0)
+        return d
+    def long_one(x, y, s):
+        d = legs(x, y, s, 27, 1.2)
+        d = min(d, stick(x, y, (11.4, 27), (10.0, 18), 1.9, 2.0), stick(x, y, (10.0, 18), (12.4, 9.5), 2.0, 2.1), stick(x, y, (12.4, 9.5), (16.0, 5.6), 1.6, 0.9))
+        d = min(d, stick(x, y, (16.6, 6.4), (17.6, 9.2), 1.9, 1.1) if s != 3 else stick(x, y, (16.4, 5.4), (16.4, 8.4), 1.9))
+        sw = {0: 0, 1: 1.6, 2: -1.6, 3: 0}[s]
+        d = min(d, stick(x, y, (12.2, 11.5), (15.4 + sw, 19.5), 0.95), stick(x, y, (15.4 + sw, 19.5), (15.0 + sw * 2.4, 31), 0.8))
+        for k in range(3):
+            d = min(d, stick(x, y, (15.0 + sw * 2.4, 31), (14.0 + k * 1.2 + sw * 2.4, 35.5), 0.35))
+        return d
+    for row, who in enumerate((gentleman, lady, long_one)):
+        for s in range(4):
+            for j in range(CH):
+                for i in range(CW):
+                    a = 0.0
+                    for q in range(K):
+                        for r in range(K):
+                            d = who(i + (q + 0.5) / K, j + (r + 0.5) / K, s)
+                            a += min(1.0, max(0.0, 0.5 - d / 1.5))
+                    a = a / (K * K)
+                    # softer towards the head, which is farther from the cloth than the feet
+                    if a > 0.02:
+                        img.putpixel((s * 32 + 4 + i, row * 42 + 1 + j), (16, 15, 26, int(255 * min(1.0, a) ** 0.9)))
+    save(img, 'entity/hotel_shades.png')

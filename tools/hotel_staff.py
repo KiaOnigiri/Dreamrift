@@ -506,3 +506,114 @@ def paperer():
                 for x in range(w):
                     g.putpixel((x0 + x, y0 + y), (226, 204, 150, 255))
     save(g, 'entity/hotel_paperer_eyes.png')
+
+# ------------------------------------------------------------------------------------------------ the livery, for a guest to put on
+@mob
+def livery():
+    f = Form.read('hotel/client/HotelWorn.java', 'Cap')
+    f.lay('head', PLUM_); f.lay('peak', LACQUER.but(lift=0.06)); f.lay('badge', GILT)
+    f.paint()
+    def cap(t):
+        side = t.face not in ('top', 'bottom')
+        if t.part == 'head':
+            return (G_(7.6 - (t.fx % 4) * 0.8) if t.fy == 2 else None) if side else ('clear' if t.face == 'bottom' else None)
+        if t.part == 'head.1':
+            if side and t.fy == 1:
+                return G_(5.4 - (t.fx % 5) * 0.2)
+            if t.face == 'top' and (t.fx in (0, t.fw - 1) or t.fy in (0, t.fh - 1)):
+                return 0.05
+        return None
+    f.over(cap)
+    f.save('entity/hotel_livery_cap.png')
+    f = Form.read('hotel/client/HotelWorn.java', 'Coat')
+    f.lay('.*', PLUM_); f.lay(['belt', 'right_epaulette', 'left_epaulette'], GILT); f.lay('belt$', PLUM_.but(ramp=('0c0503', '1f0f07', '38200f', '55351b', '78502c', '9c7244'), n=16))
+    f.paint()
+    def coat(t):
+        side = t.face not in ('top', 'bottom')
+        if t.part == 'body' and t.face == 'front':
+            x = abs(t.lx)
+            if x < 0.6:
+                return -0.12
+            if 1.4 < x < 2.6 and t.fy % 3 == 1:
+                return G_(8.6 if t.lx < 0 else 7.2)
+        if t.part in ('body', 'collar', 'right_arm', 'left_arm', 'right_cuff', 'left_cuff') and not side:
+            return 'clear' if not (t.part.endswith('arm') and t.face == 'top') else None
+        if t.part == 'collar' and side:
+            return G_(6.8) if t.fy == 0 else None
+        if t.part in ('right_cuff', 'left_cuff') and side and t.fy == 0:
+            return G_(7.2 - (t.fx % 3) * 0.5)
+        if t.part in ('right_epaulette.1', 'left_epaulette.1') and side:
+            return G_(7.4 - t.fy * 1.6) if t.fx % 2 == 0 else G_(3.4 - t.fy)
+        if t.part in ('right_epaulette', 'left_epaulette') and t.face == 'top':
+            return G_(8.6 if 0 < t.fx < t.fw - 1 and 0 < t.fy < t.fh - 1 and (t.fx + t.fy) % 2 == 0 else 6.0)
+        if t.part in ('right_tail', 'left_tail'):
+            if side and t.fy == t.fh - 1:
+                return G_(5.6)
+            if t.face == 'back' and t.fy == 1 and t.fx in (1, 2):
+                return G_(8.0) if t.fx == 1 else None
+            if t.face == 'front':
+                return -0.20
+        return None
+    f.over(coat)
+    f.save('entity/hotel_livery_coat.png')
+
+# ------------------------------------------------------------------------------------------------ on doors
+@mob
+def door_eye():
+    """An eye behind a spy hole, 10 by 8 each: shut, half open, open and looking straight, aside and to the other side, wide open."""
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    white, iris = tones('8a7a6a', 'c8bba4', 'eee6d2', 'fbf8ea', n=8), tones('1c1008', '5e3a14', 'a87428', 'dca84c', n=8)
+    for row in range(4):
+        for look in range(3):
+            if row < 2 and look:
+                continue
+            gap = (0.0, 0.42, 0.80, 1.0)[row]
+            for y in range(8):
+                for x in range(10):
+                    u, v = (x - 4.5) / 4.9, (y - 3.5) / 3.9
+                    r = math.hypot(u, v)
+                    if r > 1.02:
+                        continue
+                    if r > 0.78:
+                        c = G_(8.4 - (x + y) * 0.42) if r < 0.98 else G_(3.6)
+                    else:
+                        lid = 0.64 * gap * math.sqrt(max(0.0, 1.0 - (u / 0.80) ** 2))
+                        if abs(v) > lid + 0.02:
+                            c = at(tones('2a1a1a', '5c4038', '8c6a5a', 'b08c78', n=8), 0.62 - v * 0.35 + (0.12 if v < 0 else 0))
+                            if abs(abs(v) - lid) < 0.16:
+                                c = (30, 16, 18, 255)
+                        else:
+                            px = u - (0.0, -0.30, 0.30)[look]
+                            q = math.hypot(px, v * 0.95)
+                            c = (6, 4, 8, 255) if q < (0.17 if row < 3 else 0.10) else at(iris, 0.95 - q * 1.6) if q < 0.40 else at(white, 0.95 - r * 0.7)
+                            if abs(px + 0.13) < 0.12 and abs(v + 0.13) < 0.12 and q < 0.36:
+                                c = (255, 255, 250, 255)
+                    img.putpixel((look * 10 + x, row * 8 + y), tuple(c[:3]) + (255,))
+    save(img, 'entity/hotel_door_eye.png')
+
+@mob
+def beyond():
+    """A doorway behind a doorway: on the left the frame of one with the paper of a corridor in it, on the right the end of it all, dark, with a lamp. 32 by 64 each."""
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    wood, paper_ = tones('120806', '2c160c', '4a2816', '6e4226', '94603a', 'ba8a5c', n=16), tones('1c0a12', '3a1622', '5a2632', '783844', n=12)
+    for y in range(64):
+        for x in range(32):
+            e = min(x, 31 - x); top = y
+            if e < 4 or top < 5:
+                d = min(e, top) if top < 5 else e
+                v = (0.90, 0.62, 0.70, 0.30)[min(3, int(d))] if e < 4 and top >= min(4, e) else (0.96, 0.66, 0.74, 0.60, 0.26)[min(4, top)]
+                img.putpixel((x, y), at(wood, max(0.0, v - (0.10 if x > 15 else 0.0) - 0.08 * _smooth(x + 9, y // 3 + 9, 5, 2))))
+            elif y > 60:
+                img.putpixel((x, y), at(tones('30080e', '641622', '8e2a34', n=8), 0.85 - (y - 61) * 0.2) if 8 <= x < 24 else at(wood, 0.35))
+            elif e < 6 and (y < 40 or True):
+                img.putpixel((x, y), at(paper_, 0.62 - 0.25 * (e - 4) + (0.16 if (y // 2 + e) % 4 == 0 else 0.0)) if y < 44 else at(wood, 0.42 - 0.1 * (e - 4)))
+    for y in range(64):
+        for x in range(32):
+            d = math.hypot((x - 15.5) / 9.0, (y - 26.0) / 15.0)
+            c = blend((5, 3, 9, 255), (150, 92, 38, 255), max(0.0, 1.0 - d) ** 1.7)
+            if math.hypot(x - 15.5, (y - 25.5) * 0.8) < 1.8:
+                c = (255, 236, 176, 255)
+            if y > 50 and abs(x - 15.5) < 7 + (y - 50) * 0.5:
+                c = blend(c, (120, 36, 40, 255), 0.35)
+            img.putpixel((32 + x, y), tuple(c[:3]) + (255,))
+    save(img, 'entity/hotel_beyond.png')

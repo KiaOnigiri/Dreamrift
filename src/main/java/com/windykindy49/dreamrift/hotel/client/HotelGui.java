@@ -437,7 +437,7 @@ public final class HotelGui {
                 fit(c, this.textRenderer, says, 13 + col * wide + 23, 30 + row * 24 + 7, wide - 26, -1, i * 10 == this.handler.here ? RED : INK, false);
             }
             int y = 30 + this.rows * 24 + 2;
-            List<OrderedText> lines = this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.hotel_lift.tip"), 118);
+            List<OrderedText> lines = this.textRenderer.wrapLines(Text.translatable(com.windykindy49.dreamrift.hotel.waking.Livery.capped(this.client.player) ? "screen.dreamrift.hotel_lift.staff" : "screen.dreamrift.hotel_lift.tip"), 118);
             for (int i = 0; i < Math.min(2, lines.size()); i++) {
                 fit(c, this.textRenderer, lines.get(i), 14, y + i * 8, 0.78F, 0x5E3A12);
             }
@@ -480,22 +480,45 @@ public final class HotelGui {
         private String number;
         private int left, top, age;
 
+        /** Whether the digits are not to stay on the plate, but are dialled. */
+        private final boolean dials;
+
         public NumberScreen(BlockPos pos, String was) {
-            super(Text.translatable("screen.dreamrift.hotel_number"));
+            this(pos, was, false);
+        }
+
+        private NumberScreen(BlockPos pos, String was, boolean dials) {
+            super(Text.translatable(dials ? "screen.dreamrift.hotel_dial" : "screen.dreamrift.hotel_number"));
             this.pos = pos;
             this.was = was;
             this.number = was;
+            this.dials = dials;
+        }
+
+        /** The handset is off its hook. */
+        public static NumberScreen dial(BlockPos set) {
+            return new NumberScreen(set, "", true);
         }
 
         @Override
         protected void init() {
             this.left = (this.width - 176) / 2;
             this.top = (this.height - 128) / 2;
-            this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.left, this.top + 107, 87, Text.translatable("screen.dreamrift.hotel_number.done"), HotelSounds.KEYS, () -> this.done(this.number)));
-            this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.left + 89, this.top + 107, 87, Text.translatable("screen.dreamrift.hotel_number.none"), HotelSounds.KEYS, () -> this.done("")));
+            this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.left, this.top + 107, 87, Text.translatable(this.dials ? "screen.dreamrift.hotel_dial.done" : "screen.dreamrift.hotel_number.done"), this.dials ? HotelSounds.PHONE_PICKED : HotelSounds.KEYS, () -> this.done(this.number)));
+            this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.left + 89, this.top + 107, 87, Text.translatable(this.dials ? "screen.dreamrift.hotel_dial.none" : "screen.dreamrift.hotel_number.none"), this.dials ? HotelSounds.PHONE_PICKED : HotelSounds.KEYS, () -> this.done("")));
         }
 
         private void done(String number) {
+            if (this.dials) {
+                if (!number.isEmpty()) {
+                    PacketByteBuf buf = PacketByteBufs.create();
+                    buf.writeBlockPos(this.pos);
+                    buf.writeString(number, 8);
+                    ClientPlayNetworking.send(HotelNet.DIAL, buf);
+                }
+                this.close();
+                return;
+            }
             if (!number.equals(this.was)) {
                 PacketByteBuf buf = PacketByteBufs.create();
                 buf.writeBlockPos(this.pos);
@@ -508,7 +531,7 @@ public final class HotelGui {
         private void add(char c) {
             if (c >= '0' && c <= '9' && this.number.length() < HotelDoorBlock.LONGEST) {
                 this.number += c;
-                this.client.getSoundManager().play(PositionedSoundInstance.master(HotelSounds.TIPS, 1.2F, 0.4F));
+                this.client.getSoundManager().play(PositionedSoundInstance.master(this.dials ? HotelSounds.PHONE_DIALS : HotelSounds.TIPS, this.dials ? 0.94F + (c - '0') * 0.012F : 1.2F, this.dials ? 0.7F : 0.4F));
             }
         }
 
@@ -850,6 +873,84 @@ public final class HotelGui {
     }
 
     // ------------------------------------------------------------------------------------------------ the lift that goes elsewhere
+
+    // ------------------------------------------------------------------------------------------------ a lift of one's own
+
+    /** The same plate, with a button for every floor the shaft has: from the lowest at the foot of it to the highest. What is written beside each is the name of its landing. */
+    public static final class FloorsScreen extends Screen {
+        private final BlockPos panel;
+        private final List<String> names;
+        private final int here, columns, rows, wide, high;
+        private int left, top;
+
+        public FloorsScreen(BlockPos panel, List<String> names, int here) {
+            super(Text.translatable("screen.dreamrift.hotel_floors"));
+            this.panel = panel;
+            this.names = names;
+            this.here = here;
+            this.columns = Math.min(3, (names.size() + 7) / 8);
+            this.rows = Math.max(1, (names.size() + this.columns - 1) / this.columns);
+            this.wide = 132;
+            this.high = 30 + this.rows * 24 + 12;
+        }
+
+        @Override
+        protected void init() {
+            this.left = (this.width - this.wide) / 2;
+            this.top = Math.max(1, (this.height - this.high) / 2);
+            for (int i = 0; i < this.names.size(); i++) {
+                final int id = i;
+                int col = i / this.rows, row = this.rows - 1 - i % this.rows;
+                Round k = new Round(LIFT, 140, 18, 20, this.left + 13 + col * (110 / this.columns), this.top + 32 + row * 24, Text.literal(Integer.toString(i + 1)), HotelSounds.LAMP_CLICK, () -> this.press(id));
+                k.lit = i == this.here;
+                k.active = !k.lit;
+                this.addDrawableChild(k);
+            }
+        }
+
+        private void press(int floor) {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeBlockPos(this.panel);
+            buf.writeVarInt(floor);
+            ClientPlayNetworking.send(HotelNet.RIDE, buf);
+            this.close();
+        }
+
+        /** The digits of the keyboard are buttons too. */
+        @Override
+        public boolean charTyped(char c, int modifiers) {
+            int i = c - '1';
+            if (i >= 0 && i < Math.min(9, this.names.size()) && i != this.here) {
+                this.client.getSoundManager().play(PositionedSoundInstance.master(HotelSounds.LAMP_CLICK, 1.0F));
+                this.press(i);
+                return true;
+            }
+            return super.charTyped(c, modifiers);
+        }
+
+        @Override
+        public boolean shouldPause() {
+            return false;
+        }
+
+        @Override
+        public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+            this.renderBackground(c);
+            c.drawTexture(LIFT, this.left, this.top, 0, 0, this.wide, 30);
+            for (int i = 0; i < this.rows; i++) {
+                c.drawTexture(LIFT, this.left, this.top + 30 + i * 24, 0, 30, this.wide, 24);
+            }
+            c.drawTexture(LIFT, this.left, this.top + 30 + this.rows * 24, 0, 80, this.wide, 12);
+            fit(c, this.textRenderer, this.title, this.left + 66, this.top + 14, 106, 0, INK, false);
+            int room = 110 / this.columns;
+            for (int i = 0; i < this.names.size(); i++) {
+                int col = i / this.rows, row = this.rows - 1 - i % this.rows;
+                String name = this.names.get(i);
+                fit(c, this.textRenderer, name.isEmpty() ? Text.translatable("screen.dreamrift.hotel_floors.floor", i + 1) : Text.literal(name), this.left + 13 + col * room + 23, this.top + 30 + row * 24 + 7, room - 26, -1, i == this.here ? RED : INK, false);
+            }
+            super.render(c, mouseX, mouseY, delta);
+        }
+    }
 
     /** Thirteen keys and none of them the right one. Between the twelfth and the fourteenth there is just room for a finger. */
     public static final class ButtonsScreen extends Screen {

@@ -475,7 +475,8 @@ public final class HotelScreens {
             int to = id * 10;
             if (player instanceof ServerPlayerEntity p && to >= 0 && to <= this.highest && to != this.here) {
                 p.closeHandledScreen();
-                com.windykindy49.dreamrift.hotel.room.Anchors.ride(p, to, pay(p, LIFT_PRICE));
+                // (nobody takes a tip from one of the staff)
+                com.windykindy49.dreamrift.hotel.room.Anchors.ride(p, to, com.windykindy49.dreamrift.hotel.waking.Livery.capped(p) || pay(p, LIFT_PRICE));
             }
             return true;
         }

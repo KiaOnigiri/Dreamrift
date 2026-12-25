@@ -65,6 +65,10 @@ public final class Stash {
             if (room.random.nextInt(100) < full) {
                 s.items.addAll(roll(room, table));
             }
+            // what is found on this floor and on no other has a table of its own
+            if (room.number > 10) {
+                s.items.addAll(roll(room, table + "_" + ((room.number - 1) / 10 * 10 + 1)));
+            }
         }
     }
 
@@ -74,7 +78,8 @@ public final class Stash {
         LootContextParameterSet ctx = new LootContextParameterSet.Builder(room.world()).add(LootContextParameters.ORIGIN, Vec3d.ofCenter(room.at)).build(LootContextTypes.CHEST);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack stack : t.generateLoot(ctx, room.random.nextLong())) {
-            out.add(Found.mark(stack, room.stay));
+            // (of the doors that lead to each other there are always two)
+            out.add(Found.mark(stack.isOf(HotelBlocks.THROUGH_DOOR.asItem()) ? Things.PairedDoor.both() : stack, room.stay));
         }
         return out;
     }

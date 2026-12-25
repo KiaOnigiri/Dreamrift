@@ -9,7 +9,9 @@
   6,
   26
  ],
- "args": {},
+ "args": {
+  "air": "lobby"
+ },
  "spots": [
   [
    "curtain_in",

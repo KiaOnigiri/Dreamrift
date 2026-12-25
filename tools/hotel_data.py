@@ -37,14 +37,15 @@ DYES = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'g
 DOORS = [f'hotel_door_{x}' for x in WOODS]
 PAPERS = [f'hotel_wallpaper_{p}_{c}' for p in PATTERNS for c in DYES]
 RUNNERS = [f'hotel_runner_{c}' for c in DYES]
-COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp']
-TALL = ['hotel_wardrobe', 'hotel_plant', 'hotel_coat_rack', 'hotel_vending']
+COLOURED = ['hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_curtain', 'hotel_portiere', 'hotel_table_lamp', 'hotel_sheet']
+TALL = ['hotel_wardrobe', 'hotel_plant', 'hotel_coat_rack', 'hotel_vending', 'hotel_lift_door']
 WIDE = ['hotel_bath', 'hotel_piano']
 WOODEN = [f'hotel_{k}_{x}' for k in ('panel', 'skirting', 'cornice', 'counter') for x in WOODS] + ['hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_nightstand', 'hotel_dresser',
     'hotel_wardrobe', 'hotel_table', 'hotel_coat_rack', 'hotel_piano', 'hotel_key_rack', 'hotel_radio', 'hotel_bed']
-STONE = ['hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_mantel', 'hotel_basin', 'hotel_bath', 'hotel_radiator', 'hotel_hearth', 'hotel_vending']
+STONE = ['hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_mantel', 'hotel_basin', 'hotel_bath', 'hotel_radiator', 'hotel_hearth', 'hotel_vending',
+         'hotel_gilt', 'hotel_phone', 'hotel_lift_door', 'hotel_lift_panel', 'hotel_lift_dial']
 SMALL = ['hotel_plate', 'hotel_door_lamp', 'hotel_sconce', 'hotel_chandelier', 'hotel_bell', 'hotel_mirror', 'hotel_picture', 'hotel_clock', 'hotel_umbrella_stand', 'hotel_tea_set', 'hotel_guest_book', 'hotel_booklets',
-         'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large', 'hotel_velvet', 'hotel_rain_pane']
+         'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large', 'hotel_velvet', 'hotel_rain_pane', 'hotel_garden_glass', 'hotel_ivy', 'hotel_through_door']
 HELD = DOORS + PAPERS + RUNNERS + COLOURED + TALL + WIDE + WOODEN + STONE + SMALL
 HELD = list(dict.fromkeys(HELD))
 
@@ -60,9 +61,10 @@ tag_add('items', M, 'crosses_layers', _m('hotel_bell', 'hotel_sign', 'hotel_robe
 tag('items', M, 'hotel_stays', _m('hotel_tip', 'hotel_key'))
 tag('items', M, 'hotel_denied', ['#minecraft:boats', 'minecraft:bucket', 'minecraft:water_bucket', 'minecraft:lava_bucket', 'minecraft:powder_snow_bucket', 'minecraft:elytra', 'minecraft:firework_rocket', 'minecraft:end_crystal'])
 for _k in ('blocks', 'items'):
-    tag_add(_k, 'minecraft', 'wooden_doors', _m(*DOORS))
+    tag_add(_k, 'minecraft', 'wooden_doors', _m(*DOORS, 'hotel_through_door'))
     tag_add(_k, 'minecraft', 'beds', _m('hotel_bed'))
-tag_add('blocks', 'minecraft', 'mineable/axe', _m(*DOORS, *PAPERS, *WOODEN, 'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large', 'hotel_armchair', 'hotel_banquette'))
+tag_add('blocks', 'minecraft', 'mineable/hoe', _m('hotel_ivy'))
+tag_add('blocks', 'minecraft', 'mineable/axe', _m(*DOORS, 'hotel_through_door', *PAPERS, *WOODEN, 'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large', 'hotel_armchair', 'hotel_banquette'))
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', _m(*STONE, 'hotel_plate', 'hotel_door_lamp', 'hotel_sconce', 'hotel_chandelier', 'hotel_bell', 'hotel_clock', 'hotel_umbrella_stand', 'hotel_table_lamp'))
 tag_add('blocks', 'minecraft', 'dampens_vibrations', _m(*RUNNERS))
 tag_add('blocks', 'minecraft', 'occludes_vibration_signals', _m('hotel_velvet'))
@@ -77,10 +79,15 @@ for b in HELD:
     fn, cond = None, [{'condition': 'minecraft:survives_explosion'}]
     if b in COLOURED:
         # a thing in the colour it is made in keeps no mark of it, and so lies in one heap with new ones
-        fn = [_state_copy(b, 'color') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, color='white' if b == 'hotel_table_lamp' else 'red')}]}]
+        fn = [_state_copy(b, 'color') | {'conditions': [{'condition': 'minecraft:inverted', 'term': _when(b, color='white' if b in ('hotel_table_lamp', 'hotel_sheet') else 'red')}]}]
     if b in DOORS:
         fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}]}]
-    if b in DOORS + TALL + ['hotel_portiere']:
+    if b == 'hotel_through_door':
+        # it remembers which one it belongs to
+        fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}, {'source': 'Pair', 'target': 'Pair', 'op': 'replace'}]}]
+    if b == 'hotel_phone':
+        fn = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity', 'ops': [{'source': 'Number', 'target': 'BlockEntityTag.Number', 'op': 'replace'}]}]
+    if b in DOORS + TALL + ['hotel_portiere', 'hotel_through_door']:
         cond.append(_when(b, half='lower'))
     if b in WIDE:
         cond.append(_when(b, part='left'))
@@ -91,6 +98,8 @@ for b in HELD:
         pools.append(pool([item('minecraft:red_carpet')], conditions=[{'condition': 'minecraft:survives_explosion'}, _when(b, plaid='true')]))            # and the blanket that lay on it
     w(f'{D}/{M}/loot_tables/blocks/{b}.json', {'type': 'minecraft:block', 'pools': pools})
 PLANS = ['hotel_plan_doors', 'hotel_plan_walls', 'hotel_plan_lights', 'hotel_plan_furniture', 'hotel_plan_service']
+# How likely a hiding place of a floor holds what is only found there, in percent (hotel_book.py says them): two doors that lead to each other, the cap, the coat, the drawing of a lift, the watering can
+FINDS = {'through': 4, 'cap': 14, 'coat': 14, 'lift': 5, 'can': 6}
 def _stash(name, rolls, entries):
     w(f'{D}/{M}/loot_tables/hotel/{name}.json', {'type': 'minecraft:chest', 'pools': [pool([item(i if ':' in i else f'{M}:{i}', [count(lo, hi)] if hi > 1 else None, wt) for i, lo, hi, wt in entries],
         rolls={'type': 'minecraft:uniform', 'min': rolls[0], 'max': rolls[1]} if rolls[0] != rolls[1] else rolls[0])]})
@@ -101,6 +110,28 @@ _stash('suitcase', (1, 3), [('hotel_tip', 1, 3, 24), ('hotel_digit', 1, 3, 8), (
     ('minecraft:music_disc_wait', 1, 1, 1), ('hotel_cocoa', 1, 1, 5)] + [(p, 1, 1, 2) for p in PLANS])
 _stash('wardrobe', (1, 2), [('hotel_tip', 1, 2, 22), ('hotel_robe', 1, 1, 12), ('hotel_slippers', 1, 1, 12), ('minecraft:white_wool', 1, 3, 8), ('minecraft:string', 1, 3, 8), ('minecraft:leather', 1, 2, 6), ('hotel_sign', 1, 1, 5),
     ('dream', 1, 3, 8), ('minecraft:feather', 1, 3, 5), ('hotel_plan_furniture', 1, 1, 2), ('hotel_plan_walls', 1, 1, 2)])
+_stash('oversleeper', (2, 3), [('hotel_tip', 1, 3, 14), ('dream', 2, 5, 14), ('minecraft:string', 1, 4, 8), ('minecraft:feather', 2, 5, 8), ('minecraft:iron_nugget', 3, 8, 6), ('hotel_slippers', 1, 1, 4), ('minecraft:clock', 1, 1, 3), ('hotel_digit', 1, 2, 5),
+    ('minecraft:amethyst_shard', 1, 3, 5)])
+_stash('neighbour', (1, 1), [('hotel_tip', 2, 4, 20), ('dream', 3, 6, 14), ('hotel_digit', 2, 4, 10), ('minecraft:amethyst_shard', 2, 4, 8), ('minecraft:golden_apple', 1, 1, 4), ('minecraft:emerald', 1, 3, 8), ('hotel_cocoa', 1, 1, 8),
+    ('minecraft:book', 1, 3, 4), ('minecraft:ender_pearl', 1, 2, 6), ('hotel_plan_lift', 1, 1, 4)])
+def _find(name, pools):
+    w(f'{D}/{M}/loot_tables/hotel/{name}.json', {'type': 'minecraft:chest', 'pools': [pool([item(f'{M}:{i}')], conditions=[{'condition': 'minecraft:random_chance', 'chance': FINDS[k] / 100.0}]) for i, k in pools]})
+# (a table of its own for every floor and every kind of hiding place, asked beside the common one: Stash.fill)
+for _floor in (11, 21, 31, 41, 51):
+    for _kind in ('drawer', 'suitcase', 'wardrobe'):
+        _p = []
+        if _kind != 'drawer' and _floor in (11, 21, 31):
+            _p.append(('hotel_through_door', 'through'))
+        if _kind == 'wardrobe' and _floor == 21:
+            _p.append(('hotel_livery_cap', 'cap'))
+        if _kind == 'wardrobe' and _floor == 41:
+            _p.append(('hotel_livery_coat', 'coat'))
+        if _floor > 11:
+            _p.append(('hotel_plan_lift', 'lift'))
+        if _kind != 'drawer' and _floor == 51:
+            _p.append(('hotel_watering_can', 'can'))
+        if _p:
+            _find(f'{_kind}_{_floor}', _p)
 _stash('tip', (1, 1), [('hotel_tip', 1, 2, 3), ('dream', 1, 2, 2), ('hotel_tea', 1, 1, 1)])
 
 # ---------------------------------------------------------------- recipes: the drawing lies in the middle of the grid and stays there
@@ -172,6 +203,18 @@ shapeless('hotel_booklets', ['minecraft:paper', 'minecraft:paper', 'minecraft:pa
 shaped('hotel_vending', ['III', 'GDR', 'IHI'], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:glass', 'R': 'minecraft:redstone', 'H': 'minecraft:hopper', 'D': _plan('service')}, 'hotel_vending')
 shaped('hotel_radio', ['PDP', 'PJP'], {'P': '#minecraft:planks', 'J': 'minecraft:amethyst_shard', 'D': _plan('service')}, 'hotel_radio')
 shapeless('hotel_clock', ['minecraft:clock', G, G, _plan('service')], 'hotel_clock')
+
+# ---- and what is of the floors above the twentieth
+shaped('hotel_sheet', ['SDS', 'WWW', 'WWW'], {'S': 'minecraft:string', 'W': '#minecraft:wool', 'D': _plan('furniture')}, 'hotel_sheet', 8)
+shaped('hotel_garden_glass', ['GBG', 'BDB', 'GBG'], {'G': 'minecraft:glass', 'B': 'minecraft:iron_bars', 'D': _plan('walls')}, 'hotel_garden_glass', 8)
+shaped('hotel_ivy', ['V', 'D', 'V'], {'V': 'minecraft:vine', 'D': _plan('walls')}, 'hotel_ivy', 4)
+shaped('hotel_gilt', ['GGG', 'PDP', 'GGG'], {'G': G, 'P': '#minecraft:planks', 'D': _plan('walls')}, 'hotel_gilt', 4)
+shaped('hotel_through_door', ['PEG', 'ADA', 'PEG'], {'P': 'minecraft:warped_planks', 'E': 'minecraft:ender_pearl', 'A': 'minecraft:amethyst_shard', 'G': G, 'D': _plan('doors')}, 'hotel_through_door', 2)
+shaped('hotel_phone', ['CDC', 'RNR'], {'C': 'minecraft:copper_ingot', 'R': 'minecraft:redstone', 'N': 'minecraft:note_block', 'D': _plan('service')}, 'hotel_phone', 2)
+shaped('hotel_watering_can', ['C  ', 'CDC', ' C '], {'C': 'minecraft:copper_ingot', 'D': _plan('service')}, 'hotel_watering_can')
+shaped('hotel_lift_door', ['CIC', 'CDC', 'CIC'], {'C': 'minecraft:copper_ingot', 'I': 'minecraft:iron_ingot', 'D': _plan('lift')}, 'hotel_lift_door', 2)
+shaped('hotel_lift_panel', ['GBG', 'EDE', 'GRG'], {'G': G, 'B': 'minecraft:stone_button', 'E': 'minecraft:ender_pearl', 'R': 'minecraft:redstone', 'D': _plan('lift')}, 'hotel_lift_panel', 2)
+shaped('hotel_lift_dial', ['GCG', ' D '], {'G': G, 'C': 'minecraft:compass', 'D': _plan('lift')}, 'hotel_lift_dial', 2)
 
 # ---------------------------------------------------------------- sounds: event -> its family in tools/sound/hotel.py (all of its takes are used), and whether it is streamed
 for _e, _f in {
