@@ -224,15 +224,15 @@ public final class UpperModels {
             switch (state) {
                 case MatronEntity.BENDS -> {
                     // over the bed, till the pillowcase is a hand's breadth from another face, wherever that lies
-                    float k = soft(t / 14.0F), far = 1.7F, high = 0.95F;
+                    float k = soft(t / 14.0F), far = 1.75F, high = 0.89F;
                     net.minecraft.entity.Entity who = e.whom();
                     if (who != null) {
                         net.minecraft.util.math.Vec3d d = who.getEyePos().subtract(e.getPos());
                         far = (float)(-d.x * MathHelper.sin(e.bodyYaw * DEG) + d.z * MathHelper.cos(e.bodyYaw * DEG));
                         high = (float)d.y;
                     }
-                    // (her back is 0.79 of a block long and begins 1.25 over the floor; from its end to the middle of the face it is 0.7 on and 0.1 up, as the head is held)
-                    float lean = (float)Math.acos(MathHelper.clamp((high + 0.30F - 1.25F) / 0.79F, -0.45F, 0.85F)), on = MathHelper.clamp(far - 1.02F - 0.79F * MathHelper.sin(lean), -0.6F, 0.5F);
+                    // (her back is 0.79 of a block long and begins 1.25 over the floor; from its end to the middle of the face it is 0.7 on, as the head is held)
+                    float lean = (float)Math.acos(MathHelper.clamp((high + 0.36F - 1.25F) / 0.79F, -0.45F, 0.85F)), on = MathHelper.clamp(far - 1.10F - 0.79F * MathHelper.sin(lean), -0.8F, 0.5F);
                     this.root.pivotZ -= on * 16.0F * k;
                     this.torso.pitch = MathHelper.lerp(k, this.torso.pitch, lean);
                     this.neck.pitch = MathHelper.lerp(k, this.neck.pitch, (1.05F - lean) * 0.6F);
@@ -241,8 +241,9 @@ public final class UpperModels {
                     this.cape.pitch -= k * 0.40F;
                     for (int s = 0; s < 2; s++) {
                         float w = s == 0 ? 1.0F : -1.0F, pat = MathHelper.sin(t * 0.22F + s * PI) * 0.10F * k;
-                        to(this.arm[s], k, 0.30F - lean + pat, 0.0F, -0.42F * w);
-                        to(this.fore[s], k, -0.35F, 0.0F, 0.30F * w);
+                        // her elbows stand up behind her back, like those of a mantis, and her hands feel for the pillow on either side
+                        to(this.arm[s], k, 3.85F - lean, 0.0F, 0.34F * w);
+                        to(this.fore[s], k, -3.55F + pat, 0.0F, -0.20F * w);
                         this.flap[s].pitch -= k * 0.70F;
                     }
                 }

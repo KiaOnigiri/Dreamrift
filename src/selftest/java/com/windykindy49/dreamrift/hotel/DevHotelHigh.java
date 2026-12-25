@@ -1,6 +1,6 @@
 package com.windykindy49.dreamrift.hotel;
 
-import static com.windykindy49.dreamrift.DevSelfTest.Y;
+import static com.windykindy49.dreamrift.hotel.DevHotelShots.Y;
 import static com.windykindy49.dreamrift.hotel.DevHotelShots.add;
 import static com.windykindy49.dreamrift.hotel.DevHotelShots.b;
 import static com.windykindy49.dreamrift.hotel.DevHotelShots.eye;

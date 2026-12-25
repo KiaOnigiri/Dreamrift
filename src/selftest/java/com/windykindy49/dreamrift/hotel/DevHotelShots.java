@@ -52,7 +52,7 @@ public final class DevHotelShots {
     public static volatile String want;
     public static volatile int patience;
     public static volatile boolean hud, back;
-    private static final int Y = 150;
+    static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
     static ServerPlayerEntity viewer;
     static HotelBot eye;

@@ -397,9 +397,9 @@ def joints(g):
     return out
 TURNS = ('armchair', 'banquette', 'bed', 'nightstand', 'dresser', 'wardrobe', 'table_lamp', 'table', 'tea_set', 'suitcase_small', 'suitcase_medium', 'suitcase_large', 'radiator', 'mirror', 'picture', 'plant', 'coat_rack', 'umbrella_stand',
          'basin', 'bath', 'piano', 'sconce', 'chandelier', 'radio', 'hearth', 'mantel', 'curtain', 'portiere', 'phone', 'vending', 'skirting', 'cornice', 'counter', 'door')
-SWAP = {'inner_left': 'inner_right', 'inner_right': 'inner_left', 'outer_left': 'outer_right', 'outer_right': 'outer_left'}
 def head_down(n, st):
-    """A block of a plan as it is on the ceiling: the same thing, half a turn about the way in. None for what would fall."""
+    """A block of a plan as it is on the ceiling: the same thing, half a turn about the way in. None for what would fall. (Which way round its corners go is told by the state of what has been turned:
+    hotel_models2.py turns the model of a state and keeps its name.)"""
     b = n.replace(H, '')
     fl = {'east': 'west', 'west': 'east'}
     if n.startswith(H):
@@ -410,8 +410,6 @@ def head_down(n, st):
             st = dict(st)
             if 'facing' in st:
                 st['facing'] = fl.get(st['facing'], st['facing'])
-            if k in ('skirting', 'cornice', 'counter', 'mantel'):
-                st['shape'] = SWAP.get(st.get('shape', 'straight'), st.get('shape', 'straight'))
             return H + 'turned_' + b, st
         return n, st                                                             # walls, panes, columns: as they are
     if 'stairs' in n:

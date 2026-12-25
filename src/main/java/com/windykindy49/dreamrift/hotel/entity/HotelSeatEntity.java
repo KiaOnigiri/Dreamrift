@@ -190,7 +190,8 @@ public class HotelSeatEntity extends Entity {
 
     @Override
     public double getMountedHeightOffset() {
-        return 0.0;
+        // (whoever rides sits a third of a block lower than what they ride; whoever lies is to lie on the mattress, not in it)
+        return this.kind() == BED ? 0.475 : 0.0;
     }
 
     @Override
