@@ -33,7 +33,7 @@ for k, en, ru in [
     ('herd.fed', 'Fed: %s', 'Накормлено: %s'), ('herd.not_hungry', 'No one was hungry', 'Никто не голоден'), ('herd.crowded', '%s: %s or more, not bred', '%s: уже не меньше %s, больше не надо'),
     ('herd.none', 'No animals to feed', 'Кормить некого'), ('herd.no_feed', 'Out of feed', 'Корм кончился'), ('left_over', 'Left under the pillow: %s %s', 'Под подушкой осталось: %s %s'),
     ('rod.caught', 'Caught: %s', 'Поймано: %s'), ('rod.nothing', 'Nothing bit', 'Не клевало'), ('rod.none', 'No water nearby', 'Воды рядом нет'),
-    ('where.chest', 'All of it is in the chests', 'Всё лежит в сундуках'), ('where.bed', 'The chests are full, the rest is by the bed', 'Сундуки полны, остальное у кровати'),
+    ('where.chest', 'Put away in the chests', 'Сложено в сундуки'), ('where.bed', 'The chests are full, the rest is by the bed', 'Сундуки полны, остальное у кровати'),
     ('night.came', 'Came to the bed: %s. Will not come again', 'Подходили к кровати: %s. Больше не подойдут'), ('night.quiet', 'A quiet night, no one came', 'Ночь тихая, никто не приходил')]:
     t('note.dreamrift.' + k, en, ru)
 t('command.dreamrift.waking.on', 'False awakenings are now enabled', 'Ложные пробуждения включены')
