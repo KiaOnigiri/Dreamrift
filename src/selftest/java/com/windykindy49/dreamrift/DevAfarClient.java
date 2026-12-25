@@ -45,9 +45,13 @@ final class DevAfarClient {
             ticks++;
             // (in open water One swims on, level and a little upwards, as a diver on the way home does)
             boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
-            client.options.forwardKey.setPressed(swims);
-            if (swims) {
-                client.player.setPitch(-8.0F);
+            if (scene.startsWith("t_")) {
+                about(client);
+            } else {
+                client.options.forwardKey.setPressed(swims);
+                if (swims) {
+                    client.player.setPitch(-8.0F);
+                }
             }
             if (ticks % Integer.getInteger("dreamrift.seam.each", 4) == 0) {
                 number++;
@@ -58,5 +62,36 @@ final class DevAfarClient {
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
             }
         });
+    }
+
+    /** On a tour one walks about: on and on, turning, with a jump now and then; clicks on what is before one, strikes at it, and shuts what opens. */
+    private static void about(net.minecraft.client.MinecraftClient client) {
+        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer");
+        int t = ticks + (one ? 0 : 37);
+        boolean walks = t % 50 > 8;
+        client.options.forwardKey.setPressed(walks);
+        client.options.sprintKey.setPressed(t % 200 > 120);
+        client.options.jumpKey.setPressed(swims ? t % 90 < 60 : t % 40 < 3);
+        client.options.sneakKey.setPressed(!swims && t % 170 > 150);
+        client.player.setYaw(client.player.getYaw() + (walks ? 1.5F : 14.0F) * (one ? 1.0F : -1.0F));
+        client.player.setPitch(swims ? -10.0F : 12.0F * net.minecraft.util.math.MathHelper.sin(t * 0.07F));
+        if (client.currentScreen != null) {
+            if (ticks % 30 == 29 && !(client.currentScreen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen)) {
+                client.player.closeHandledScreen();
+            }
+            return;
+        }
+        if (client.interactionManager != null && client.crosshairTarget != null && t % 25 == 0) {
+            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
+                if (t % 50 == 0) {
+                    client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);
+                } else {
+                    client.interactionManager.attackEntity(client.player, hit.getEntity());
+                }
+            } else if (client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit && hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
+                client.interactionManager.interactBlock(client.player, net.minecraft.util.Hand.MAIN_HAND, hit);
+            }
+            client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        }
     }
 }

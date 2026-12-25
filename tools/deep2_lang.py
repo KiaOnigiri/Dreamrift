@@ -15,8 +15,8 @@ for _k, _en, _ru in [('anchorman', 'Anchorman', 'Якорник'), ('hook', 'Hoo
 t(f'screen.{M}.deep_ledger', 'Tether Ledger', 'Журнал привязей')
 t(f'screen.{M}.deep_ledger.head.0', 'Whose', 'Чей сон'); t(f'screen.{M}.deep_ledger.head.1', 'Whose', 'Чей сон')
 for _i, (_en, _ru, _wen, _wru) in enumerate([
-        ('Baker, Mill St.', 'Пекарь с Мельничной', 'a house in the rain', 'дом под дождём'), ('Boy, six', 'Мальчик, шесть лет', 'a train', 'поезд'), ('Lighthouse keeper', 'Смотритель маяка', 'a cat', 'кошка'),
-        ('Fifth floor', 'Кто-то с пятого этажа', 'snow', 'снег'), ('Singing teacher', 'Учительница пения', 'a boat', 'лодка'), ('Two sisters, one', 'Две сестры, один', 'a swing', 'качели'), ('Night nurse', 'Ночная сиделка', 'a bed', 'кровать'),
+        ('Baker, Mill St.', 'Пекарь с мельницы', 'a house in the rain', 'дом под дождём'), ('Boy, six', 'Мальчик, шесть лет', 'a train', 'поезд'), ('Lighthouse keeper', 'Смотритель маяка', 'a cat', 'кошка'),
+        ('Fifth floor', 'Жилец с пятого', 'snow', 'снег'), ('Singing teacher', 'Учительница пения', 'a boat', 'лодка'), ('Two sisters', 'Две сестры вдвоём', 'a swing', 'качели'), ('Night nurse', 'Ночная сиделка', 'a bed', 'кровать'),
         ('Ferrywoman', 'Паромщица', 'a boat for two', 'лодка на двоих'), ('', '', 'their house', 'свой дом'), ('Engine driver', 'Машинист', 'a train', 'поезд'), ('No name given', 'Имя не названо', 'a lighthouse', 'маяк'),
         ('Grey cat', 'Серый кот', 'a window sill', 'подоконник'), ('Postman', 'Почтальон', 'a house in the rain', 'дом под дождём'), ('Same as 12', 'Тот же, что 12', 'the same house', 'тот же дом')]):
     if _en:

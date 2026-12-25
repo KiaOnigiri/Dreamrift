@@ -93,6 +93,10 @@ public final class DevAfar {
             if (!server.isDedicated()) {
                 return;
             }
+            if (System.getProperty("dreamrift.afar.tour") != null) {
+                DevAfarTour.tick(server);
+                return;
+            }
             ServerPlayerEntity one = named(server, "One"), two = named(server, "Two");
             if (at < 0 && (one == null || two == null || ++waited < 60)) {
                 return;
