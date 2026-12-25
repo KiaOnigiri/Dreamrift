@@ -82,6 +82,11 @@ public final class Hearing {
         return sound instanceof Line || !sinks(sound);
     }
 
+    /** The air of a place one has left, that is still going down. */
+    public static boolean fades(SoundInstance sound) {
+        return sound instanceof Line line && line.isLeaving();
+    }
+
     /** The system of sounds, as far as one who goes from world to world needs it. */
     public interface Carrier {
         void dreamrift$carry();

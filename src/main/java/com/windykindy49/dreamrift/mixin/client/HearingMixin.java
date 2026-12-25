@@ -44,10 +44,10 @@ public abstract class HearingMixin implements Hearing.Ears, Hearing.Carrier {
     @Override
     public void dreamrift$sink(float deep) {
         if (this.started) {
-            this.dreamrift$low = Math.max(this.dreamrift$low, deep);
+            this.dreamrift$low = Hearing.carrying() ? Math.max(this.dreamrift$low, deep) : deep;
             this.sources.forEach((sound, manager) -> {
                 if (Hearing.sinks(sound)) {
-                    float to = this.dreamrift$carried.contains(sound) ? this.dreamrift$low : deep;
+                    float to = this.dreamrift$carried.contains(sound) || Hearing.fades(sound) ? this.dreamrift$low : deep;
                     manager.run(source -> ((Hearing.Ears)source).dreamrift$sink(to));
                 }
             });
