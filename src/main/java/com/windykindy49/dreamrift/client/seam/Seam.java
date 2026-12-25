@@ -39,12 +39,14 @@ public final class Seam {
     private static Stage stage = Stage.NONE;
     private static Passage way = Passage.ASLEEP;
     private static int ticks, heavyFor, there;
-    private static float lids, lidsBefore, tint, tintBefore, up = 1.0F, upBefore = 1.0F, over, overBefore;
+    private static float lids, lidsBefore, tint, tintBefore, up = 1.0F, upBefore = 1.0F, over, overBefore, sink, sinkBefore;
     private static int colour;
     /** Where the eye is while one lies, or null. */
     private static Vec3d pillow;
     /** A false morning has been seen through: the picture comes apart by itself, and nothing else is to be seen of the change. */
     private static boolean sewn, keys, lay;
+    /** One is lying down on the ground, where there is no bed: the eye goes down to it. */
+    private static boolean down;
 
     private Seam() {
     }
@@ -73,7 +75,8 @@ public final class Seam {
 
     private static void drop() {
         stage = Stage.NONE;
-        lids = lidsBefore = tint = tintBefore = over = overBefore = 0.0F;
+        lids = lidsBefore = tint = tintBefore = over = overBefore = sink = sinkBefore = 0.0F;
+        down = false;
         up = upBefore = 1.0F;
         pillow = null;
         keys = false;
@@ -91,7 +94,7 @@ public final class Seam {
 
     /** The eye is on the pillow, or on its way up from it: there are no hands before it. */
     public static boolean lying() {
-        return stage != Stage.NONE && stage != Stage.HEAVY && pillow != null && up < 0.9F;
+        return stage != Stage.NONE && stage != Stage.HEAVY && pillow != null && up < 0.9F || sink > 0.3F;
     }
 
     public static boolean loading(Screen screen) {
@@ -133,6 +136,7 @@ public final class Seam {
             stage = Stage.HEAVY;
             heavyFor = Math.max(1, n);
             lay = false;
+            down = at != null;
             pillow = null;
             return;
         }
@@ -142,10 +146,12 @@ public final class Seam {
             HeldFrame.take(false, lids < 0.99F);
         }
         ClientDream.fade = 0;
+        ClientDream.fold = 0;
         if (p == Passage.FALL && !sewn) {
             HeldFrame.nearer(0.016F);
         }
         stage = Stage.UNDER;
+        sink = sinkBefore = 0.0F;
         pillow = at;
         up = upBefore = at == null ? 1.0F : 0.0F;
         over = overBefore = 0.0F;
@@ -206,6 +212,7 @@ public final class Seam {
         tintBefore = tint;
         upBefore = up;
         overBefore = over;
+        sinkBefore = sink;
         boolean held = HeldFrame.holding();
         if (held) {
             // (what is pressed is not to walk one off an edge that is not to be seen yet)
@@ -223,7 +230,8 @@ public final class Seam {
         ticks++;
         switch (stage) {
             case HEAVY -> {
-                boolean lies = client.player != null && client.player.isSleeping();
+                boolean lies = client.player != null && (client.player.isSleeping() || down && client.player.isUsingItem());
+                sink = down ? to(sink, 1.0F, 2.4F / heavyFor) : 0.0F;
                 lay |= lies;
                 // (that one lies is told a moment after; and once the lids are down they stay so while the dream is being laid out)
                 if (!lies && (lay || ticks > 30) && ticks < heavyFor - 1 || ticks > heavyFor + 160) {
@@ -305,6 +313,7 @@ public final class Seam {
             switch (way) {
                 case DROWSY -> {
                     lids = to(lids, 0.0F, 0.16F);
+                    sink = to(sink, 0.0F, 0.09F);
                     tint = 0.0F;
                 }
                 case ASLEEP -> {
@@ -340,14 +349,21 @@ public final class Seam {
             boolean hurry = p != null && client.currentScreen == null && (p.input.movementForward != 0.0F || p.input.movementSideways != 0.0F || p.input.jumping || p.hurtTime > 0);
             up = Math.min(1.0F, up + (hurry ? Math.max(0.09F, 1.0F / rise) : ticks > lie ? 1.0F / rise : 0.0F));
         }
-        if (up >= 1.0F && upBefore >= 1.0F && lids <= 0.0F && lidsBefore <= 0.0F && tint <= 0.0F && tintBefore <= 0.0F && over <= 0.0F && overBefore <= 0.0F) {
+        if (sink <= 0.0F && sinkBefore <= 0.0F && up >= 1.0F && upBefore >= 1.0F && lids <= 0.0F && lidsBefore <= 0.0F && tint <= 0.0F && tintBefore <= 0.0F && over <= 0.0F && overBefore <= 0.0F) {
             drop();
         }
     }
 
     /** Where the eye of the one who plays is, while that is not where it stands: on the pillow, over it, or on the way up. Null when it is. */
     public static Vec3d eye(Vec3d stands, float delta) {
-        if (stage != Stage.UNDER && stage != Stage.COMING) {
+        if (stage == Stage.NONE) {
+            return null;
+        }
+        float low = MathHelper.lerp(delta, sinkBefore, sink);
+        if (low > 0.0F && CLIENT.player != null) {
+            return stands.add(0.0, -(CLIENT.player.getStandingEyeHeight() - Passage.LOW) * smooth(low), 0.0);
+        }
+        if (stage == Stage.HEAVY) {
             return null;
         }
         float above = MathHelper.lerp(delta, overBefore, over);

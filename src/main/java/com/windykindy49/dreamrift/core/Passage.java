@@ -28,6 +28,8 @@ public enum Passage {
     public static final Identifier PACKET = Dreamrift.id("passage");
     /** How high over a bed the eye of whoever lies in it is, as the game has it. */
     private static final double EYE = 1.1875;
+    /** And how high over the ground, where there is none. */
+    public static final double LOW = 0.35;
 
     /** {@code pillow} is where the eye is when one comes to: on the pillow of the bed in that world, or by the ground; null if one comes to on one's feet. */
     public void send(ServerPlayerEntity player, Vec3d pillow, int ticks) {
@@ -49,6 +51,11 @@ public enum Passage {
     /** Where the eye of whoever lies in this bed is; {@code head} is the head of the bed. */
     public static Vec3d pillow(BlockPos head) {
         return new Vec3d(head.getX() + 0.5, head.getY() + EYE, head.getZ() + 0.5);
+    }
+
+    /** Where the eye of whoever lies on the ground is; {@code feet} is where they would stand. */
+    public static Vec3d ground(Vec3d feet) {
+        return feet.add(0.0, LOW, 0.0);
     }
 
     /** Which way whoever lies in this bed looks: to its foot. */

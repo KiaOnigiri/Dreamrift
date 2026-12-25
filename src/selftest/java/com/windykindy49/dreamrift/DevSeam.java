@@ -7,7 +7,6 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Snapshot;
 import com.windykindy49.dreamrift.core.Visits;
-import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,12 +52,11 @@ final class DevSeam {
             v.teleport(v.getServerWorld(), o.getX() + 13.5, 76.0, o.getZ() + 11.5, -35.0F, 24.0F);
         }));
         SCENES.add(new Scene("5_sleep", 230, false, DevSeam::sleep));
-        SCENES.add(new Scene("6_rift", 80, true, v -> {
-            ServerWorld plane = com.windykindy49.dreamrift.plane.Plane.world(v.getServer());
-            Net.fold(v);
-            SleepManager.move(v, plane, 0.5, com.windykindy49.dreamrift.plane.PlaneField.level(0, 0) + 2, 0.5, v.getYaw(), 0.0F);
-        }));
+        SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
+        // (only some of them: the beginnings of their names, with commas between)
+        String only = System.getProperty("dreamrift.seam.only", "");
+        SCENES.removeIf(s -> !only.isEmpty() && java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
     }
 
     private static void home(ServerPlayerEntity v) {

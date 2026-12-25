@@ -763,8 +763,9 @@ public final class SleepManager {
         from.playSound(null, at, ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.8F, 1.0F);
         DreamWorld.hold(server, player.getUuid(), plotOf(d));
         // the dream begins in the room one fell asleep in, on the same pillow, with the same before one's eyes; any other dream one simply finds oneself in
+        BlockPos middle = DreamWorld.origin(plotOf(d));
         boolean same = bed != null && d.bedroom != null;
-        Passage.ASLEEP.send(player, same ? Passage.pillow(DreamWorld.origin(plotOf(d))) : null, 0);
+        Passage.ASLEEP.send(player, d.bedroom == null ? null : same ? Passage.pillow(middle) : Passage.ground(Vec3d.ofBottomCenter(middle)), 0);
         moving = true;
         try {
             player.teleport(DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
@@ -910,7 +911,7 @@ public final class SleepManager {
         }
         boolean nightmare = !d.nightmare.isEmpty();
         float look = d.bodyYaw;
-        Vec3d pillow = at.add(0.0, 0.35, 0.0);
+        Vec3d pillow = Passage.ground(at);
         if (d.viaBed) {
             BlockPos bedPos = BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ);
             BlockState st = to.getBlockState(bedPos);

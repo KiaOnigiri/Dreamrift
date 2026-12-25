@@ -3,10 +3,27 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
-## 1.1.0
+## 1.2.0
 
-**A crash mended.** In every version before this one the server could stop when Vigour was taken away before its time: by milk, by a totem, by
-`/effect clear`. It does not any more, and the drowsiness that follows Vigour comes all the same.
+**There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.
+
+- One lies in a bed with a headboard and the lids grow heavy; they fall shut in the one room and open in the other, and it is the same room, seen from the
+  same pillow. Then one gets up.
+- Whoever wakes by their own will wakes with the light on their lids, and the dream hangs before the true room for a while yet, and pales. Whoever falls out
+  of a dream falls into their own bed. Whoever is struck is up at once.
+- Going through a rift one does not stop walking: the sight folds to a crack of light, and what is behind it is there when it opens.
+- Everyone who sleeps has their eyes closed, in a bed of the game's own as well. The bodies of dreamers lie on their backs, as they should have all along.
+- `lids` in `dreamrift-waking.json`, or the game's slider for distortion effects at zero, changes the lids for a plain fading out and in.
+
+**The wonders of a dream.** A dream of one's own has things in it that no dream needs, and that nobody says a word about. There are forty: ten great ones, seen
+far off or overhead, and thirty small ones one can walk up to. A dream has at most one of the great and three of the small, those not met yet first.
+
+- A whale as large as a hill goes by under the islands. A door stands on the horizon, and by morning it is open. You lie asleep there, as large as a mountain
+  range. A moon that comes nearer while nobody looks at it; the same dream overhead, the other way up; a tide of mist.
+- Two doors, and one room between them that is not there. This dream on a table, with you in it, and somebody large who does as you do. A ball of water with fish in it that one can
+  swim through. Fireflies that form words. Your shadow, a little late. Rain that goes up. A swing that hangs from nothing.
+- A wonder met for the first time gives three dreams, and the book remembers which you have seen. Three deeds. `wonders` in `dreamrift.json` switches them off,
+  and three numbers say how many there are.
 
 **A chapter beside the way: A False Awakening.** On the morning after the Night Terror is beaten a coin stands on its edge on your pillow. Lay it under
 the pillow of a bed with a headboard, and when you next wake by your own will you wake in your own house, and something in it is not right. Nobody has
@@ -22,6 +39,11 @@ to: without the coin under the pillow there are no false mornings, and nothing i
 - A section of the book, half of it in another hand, and a tab of deeds. `/dreamrift waking off` or `false_awakening` in the settings takes all of it away.
 
 **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
+
+## 1.1.0
+
+**A crash mended.** In every version before this one the server could stop when Vigour was taken away before its time: by milk, by a totem, by
+`/effect clear`. It does not any more, and the drowsiness that follows Vigour comes all the same.
 
 **Every creature of the mod is built anew**, not only painted: joints where a body bends, faces one can read, no plain boxes.
 
