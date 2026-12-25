@@ -759,6 +759,11 @@ public final class HotelBot {
             if (this.inStep % 10 == 1) {
                 this.use(d.pos.up());
             }
+            if (this.inStep == 239) {
+                this.trouble.add("the door " + d.number + " does not give: " + (d.locked ? "locked" : "not locked") + (d.asked != null ? ", asked for " + d.askedFor : "") + ", next " + (r.lane == null ? "-" : r.lane.after(r) + (r.lane.after(r) != null && r.lane.after(r).ready() ? " ready" : " not ready"))
+                    + ", keys on them " + this.count(HotelItems.KEY) + ", lying " + this.p.getWorld().getEntitiesByClass(ItemEntity.class, r.space().expand(4.0), e -> e.getStack().isOf(HotelItems.KEY)).stream().map(e -> e.getPos().toString()).toList()
+                    + ", drawers " + r.stashes.values().stream().map(q -> q.pos.toShortString() + (q.hasKey() ? " has it" : "") + (q.opened ? " opened" : "")).toList());
+            }
             return false;
         });
         return this.go("through the door " + d.number, 200, () -> {
