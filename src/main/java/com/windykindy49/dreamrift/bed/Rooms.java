@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,6 +55,7 @@ public final class Rooms {
     private static final Map<Integer, NightRun> RUNS = new HashMap<>();
     /** Rooms whose ground is kept ready, and how long yet. */
     private static final Map<Integer, Integer> KEPT = new HashMap<>();
+    private static final Map<Integer, Ground> GROUND = new HashMap<>();
     private static final Map<UUID, int[]> CRAWLING = new HashMap<>();
     private static final Map<Integer, UUID> LIGHTS = new HashMap<>();
 
@@ -119,6 +121,7 @@ public final class Rooms {
         }
         RUNS.clear();
         KEPT.clear();
+        GROUND.clear();
         CRAWLING.clear();
         LIGHTS.clear();
         THROUGH.clear();
@@ -160,13 +163,14 @@ public final class Rooms {
         if (server.getTicks() % 20 == 0) {
             lights(server);
         }
+        GROUND.values().forEach(Ground::tick);
         for (Iterator<Map.Entry<Integer, Integer>> it = KEPT.entrySet().iterator(); it.hasNext();) {
             Map.Entry<Integer, Integer> e = it.next();
             if (RUNS.containsKey(e.getKey())) {
                 e.setValue(60);
             } else if (e.setValue(e.getValue() - 1) <= 0) {
                 it.remove();
-                rooms.getChunkManager().removeTicket(HELD, middle(e.getKey()), RADIUS, e.getKey());
+                GROUND.remove(e.getKey()).letGo();
             }
         }
         for (NightRun run : new ArrayList<>(RUNS.values())) {
@@ -182,17 +186,21 @@ public final class Rooms {
         return new ChunkPos(pos(plot, Room.W / 2, 0, Room.L / 2));
     }
 
+    /** By the foot of the bed, where one is set down. */
+    private static ChunkPos entry(int plot) {
+        return new ChunkPos(pos(plot, (int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
+    }
+
     /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. */
     public static void keep(MinecraftServer server, int plot, int ticks) {
-        if (KEPT.merge(plot, ticks, Math::max) == ticks) {
-            world(server).getChunkManager().addTicket(HELD, middle(plot), RADIUS, plot);
-        }
+        KEPT.merge(plot, ticks, Math::max);
+        GROUND.computeIfAbsent(plot, p -> Ground.keep(world(server), HELD, entry(p), middle(p), RADIUS, p));
     }
 
     /** Whether one can be set down in the room: the ground by the foot of the bed is there. */
     static boolean ready(ServerWorld rooms, int plot) {
         keep(rooms.getServer(), plot, 100);
-        ChunkPos c = new ChunkPos(pos(plot, (int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
+        ChunkPos c = entry(plot);
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 if (rooms.getChunkManager().getWorldChunk(c.x + x, c.z + z) == null) {

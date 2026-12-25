@@ -404,6 +404,36 @@ final class DevSelfTest4 {
             p.teleport(ow, DevSelfTest.home.getX() + 0.5, Y, DevSelfTest.home.getZ() + 0.5, 0.0F, 0.0F);
             DevSelfTest.day();
             awake();
+            // ---- the ground of a dream comes up from its middle outwards, all of it in the end, and goes when it is let go of
+            DreamWorld.hold(server, HOLDS, FAR);
+            rim = middle = 0;
         });
+        DevSelfTest.until("the whole of a dream is up", 2400, () -> {
+            middle += up(server, 3) ? 1 : 0;
+            rim += up(server, 9) ? 1 : 0;
+            return rim > 0;
+        });
+        after(20, () -> {
+            check("the middle of it was there before the rim", middle > 1);
+            check("and it stays up, for as long as it is kept", up(server, 9));
+            DreamWorld.release(server, HOLDS);
+        });
+        DevSelfTest.until("let go of, it goes", 600, () -> !up(server, 0));
+    }
+
+    private static final java.util.UUID HOLDS = java.util.UUID.nameUUIDFromBytes("holds".getBytes());
+    private static final int FAR = 90;
+    private static int middle, rim;
+
+    private static boolean up(MinecraftServer server, int r) {
+        net.minecraft.util.math.ChunkPos at = new net.minecraft.util.math.ChunkPos(DreamWorld.origin(FAR));
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                if (DreamWorld.world(server).getChunkManager().getWorldChunk(at.x + x, at.z + z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

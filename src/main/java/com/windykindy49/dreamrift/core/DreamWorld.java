@@ -47,38 +47,47 @@ public final class DreamWorld {
 
     /** Keeps the whole of a dream alive while its dreamer is in it, however little of the world the server keeps around a player. */
     private static final net.minecraft.server.world.ChunkTicketType<java.util.UUID> HELD = net.minecraft.server.world.ChunkTicketType.create("dreamrift_dream", java.util.UUID::compareTo);
-    private static final java.util.Map<java.util.UUID, Integer> HOLDING = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Ground> HOLDING = new java.util.HashMap<>();
     /** Chunks from the middle of a plot that a dream reaches, and two more for what lives at its rim. */
     private static final int HELD_RADIUS = 9;
+
+    private static void hold(java.util.Map<java.util.UUID, Ground> all, MinecraftServer server, java.util.UUID dreamer, int plot) {
+        ServerWorld world = world(server);
+        if (world != null && plot >= 0) {
+            net.minecraft.util.math.ChunkPos middle = new net.minecraft.util.math.ChunkPos(origin(plot));
+            all.put(dreamer, Ground.keep(world, HELD, middle, middle, HELD_RADIUS, dreamer));
+        }
+    }
+
+    private static void letGo(java.util.Map<java.util.UUID, Ground> all, java.util.UUID dreamer) {
+        Ground ground = all.remove(dreamer);
+        if (ground != null) {
+            ground.letGo();
+        }
+    }
 
     /** The dreamer is in the dream on this plot: all of it stays alive until {@link #release}. */
     public static void hold(MinecraftServer server, java.util.UUID dreamer, int plot) {
         release(server, dreamer);
-        ServerWorld world = world(server);
-        if (world != null && plot >= 0) {
-            world.getChunkManager().addTicket(HELD, new net.minecraft.util.math.ChunkPos(origin(plot)), HELD_RADIUS, dreamer);
-            HOLDING.put(dreamer, plot);
-        }
+        hold(HOLDING, server, dreamer, plot);
     }
 
-    private static final java.util.Map<java.util.UUID, Integer> HOLDING_AWAY = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Ground> HOLDING_AWAY = new java.util.HashMap<>();
 
     /** The dreamer has gone into another dream and left their own standing: that other plot is kept alive as well, until {@link #releaseAway} or {@link #release}. */
     public static void holdAway(MinecraftServer server, java.util.UUID dreamer, int plot) {
         releaseAway(server, dreamer);
-        ServerWorld world = world(server);
-        if (world != null && plot >= 0) {
-            world.getChunkManager().addTicket(HELD, new net.minecraft.util.math.ChunkPos(origin(plot)), HELD_RADIUS, dreamer);
-            HOLDING_AWAY.put(dreamer, plot);
-        }
+        hold(HOLDING_AWAY, server, dreamer, plot);
     }
 
     public static void releaseAway(MinecraftServer server, java.util.UUID dreamer) {
-        Integer plot = HOLDING_AWAY.remove(dreamer);
-        ServerWorld world = world(server);
-        if (plot != null && world != null) {
-            world.getChunkManager().removeTicket(HELD, new net.minecraft.util.math.ChunkPos(origin(plot)), HELD_RADIUS, dreamer);
-        }
+        letGo(HOLDING_AWAY, dreamer);
+    }
+
+    /** Once a tick: what is held grows to its whole size, ring after ring. */
+    static void tickHolds() {
+        HOLDING.values().forEach(Ground::tick);
+        HOLDING_AWAY.values().forEach(Ground::tick);
     }
 
     /** The server is going down, and its worlds with it. */
@@ -89,11 +98,7 @@ public final class DreamWorld {
 
     public static void release(MinecraftServer server, java.util.UUID dreamer) {
         releaseAway(server, dreamer);
-        Integer plot = HOLDING.remove(dreamer);
-        ServerWorld world = world(server);
-        if (plot != null && world != null) {
-            world.getChunkManager().removeTicket(HELD, new net.minecraft.util.math.ChunkPos(origin(plot)), HELD_RADIUS, dreamer);
-        }
+        letGo(HOLDING, dreamer);
     }
 
     public static boolean isDreamWorld(World world) {
