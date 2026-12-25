@@ -71,12 +71,13 @@ final class DevAfarClient {
 
     /** On a tour one walks about: on and on, turning, with a jump now and then; clicks on what is before one, strikes at it, and shuts what opens. */
     private static void about(net.minecraft.client.MinecraftClient client) {
-        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer");
+        // (the way into the nest is narrow, and whoever falls from it wakes: there one stands where one was put)
+        boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep_layer"), stands = scene.startsWith("t_nest");
         int t = ticks + (one ? 0 : 37);
-        boolean walks = t % 50 > 8;
+        boolean walks = !stands && t % 50 > 8;
         client.options.forwardKey.setPressed(walks);
         client.options.sprintKey.setPressed(t % 200 > 120);
-        client.options.jumpKey.setPressed(swims ? t % 90 < 60 : t % 40 < 3);
+        client.options.jumpKey.setPressed(!stands && (swims ? t % 90 < 60 : t % 40 < 3));
         // (whoever crouches long in their own dream lets themselves wake)
         client.options.sneakKey.setPressed(!swims && t % 170 > 150 && !client.world.getRegistryKey().getValue().getPath().equals("dreams"));
         client.player.setYaw(client.player.getYaw() + (walks ? 1.5F : 14.0F) * (one ? 1.0F : -1.0F));
@@ -87,7 +88,8 @@ final class DevAfarClient {
             }
             return;
         }
-        if (client.interactionManager != null && client.crosshairTarget != null && t % 25 == 0) {
+        // (nor is anything clicked on in one's own dream: a click on its bed wakes too)
+        if (client.interactionManager != null && client.crosshairTarget != null && t % 25 == 0 && !client.world.getRegistryKey().getValue().getPath().equals("dreams")) {
             if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
                 if (t % 50 == 0) {
                     client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);

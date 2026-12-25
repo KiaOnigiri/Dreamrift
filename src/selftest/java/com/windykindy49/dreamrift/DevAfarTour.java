@@ -192,7 +192,11 @@ final class DevAfarTour {
                 sleep(p);
             }, SleepManager::isDreaming);
             each("waking" + (n + 1) + "_ready", 900, p -> { }, DevCoinDoor::ready);
-            each("waking" + (n + 1) + "_wakes", 400, SleepManager::tryWake, DevCoinDoor::in);
+            each("waking" + (n + 1) + "_wakes", 400, p -> {
+                // (the first half minute of a sleep is too deep to wake from)
+                DreamerState.of(p).sleepStart = 0L;
+                SleepManager.tryWake(p);
+            }, DevCoinDoor::in);
             each("waking" + (n + 1) + "_there", 300, p -> { }, null);
             each("waking" + (n + 1) + "_out", 300, p -> {
                 if (DevCoinDoor.in(p)) {
