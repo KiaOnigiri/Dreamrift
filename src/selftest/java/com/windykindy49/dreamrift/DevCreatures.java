@@ -210,6 +210,13 @@ public final class DevCreatures {
         }
         one(w, "a_dream_eater_side", ModEntities.DREAM_EATER, "STATE=1", 80.0, 4.0, 2.0, false);
         one(w, "a_dream_eater_side2", ModEntities.DREAM_EATER, "STATE=1", -80.0, 4.0, 2.0, false);
+        for (Object[] c : new Object[][]{{"asleep", "STATE=0"}, {"open", "STATE=1;JAW=1.0"}, {"stunned", "STATE=2;JAW=0.4"}}) {
+            one(w, "a_dream_eater_" + c[0], ModEntities.DREAM_EATER, (String)c[1], 32.0, 10.0, 2.2, false);
+            one(w, "n_dream_eater_" + c[0], ModEntities.DREAM_EATER, (String)c[1], -24.0, 5.0, 2.0, true);
+        }
+        one(w, "a_great_nightmare_side", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 84.0, 5.0, 2.4, false);
+        one(w, "n_great_nightmare_front", ModEntities.WANDERING_NIGHTMARE, "GREAT=true", 12.0, 3.0, 1.7, true);
+        one(w, "a_wandering_nightmare_front", ModEntities.WANDERING_NIGHTMARE, "", 28.0, 8.0, 1.6, false);
         one(w, "a_sky_whale_top", ModEntities.SKY_WHALE, "", 50.0, 40.0, 1.2, false);
         for (Object[] c : who) {
             String n = (String)c[0];
