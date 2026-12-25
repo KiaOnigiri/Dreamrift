@@ -24,7 +24,7 @@ public final class DevBedDoor {
 
     /** The script stands still till this is so. */
     public static void hold(java.util.function.BooleanSupplier till) {
-        DevSelfTest.hold = till;
+        DevSelfTest.still(till);
     }
 
     public static void check(String name, boolean ok) {

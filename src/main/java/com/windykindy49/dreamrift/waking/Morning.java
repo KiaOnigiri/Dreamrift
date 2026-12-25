@@ -305,6 +305,8 @@ public final class Morning {
             || d.terror != null || Trials.running(d) || d.guestOf != null || !player.isAlive() || player.isSpectator()) {
             return false;
         }
+        // (whoever has been a guest of the hotel has left it with this, wherever they come to)
+        com.windykindy49.dreamrift.hotel.Hotel.left(player, d, reason);
         m.reason = reason;
         m.rise(player, d, true);
         return true;

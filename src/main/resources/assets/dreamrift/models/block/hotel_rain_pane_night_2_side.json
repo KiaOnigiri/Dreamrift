@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": "dreamrift:block/hotel_rain_pane_night_2",
+    "edge": "dreamrift:block/hotel_rain_pane_top"
+  }
+}

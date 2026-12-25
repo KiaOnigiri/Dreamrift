@@ -1,0 +1,187 @@
+{
+ "kind": "piano",
+ "mood": "uneasy",
+ "weight": 9,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.music",
+ "size": [
+  14,
+  7,
+  13
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "paperer"
+  ]
+ },
+ "spots": [
+  [
+   "in",
+   4,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   10,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "piano",
+   6,
+   1,
+   11,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "x": "dreamrift:hotel_nightstand[facing=east]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "c": "dreamrift:hotel_armchair[facing=south,color={cloth},plaid=false]",
+  "d": "dreamrift:hotel_runner_{runner}",
+  "e": "dreamrift:hotel_banquette[facing=east,color={cloth}]",
+  "f": "dreamrift:hotel_dresser[facing=west]",
+  "g": "dreamrift:hotel_banquette[facing=north,color={cloth}]",
+  "h": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "i": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "j": "dreamrift:hotel_piano[facing=north,part=right]",
+  "k": "dreamrift:hotel_piano[facing=north,part=left]",
+  "l": "dreamrift:hotel_wallpaper_{paper}",
+  "m": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "n": "dreamrift:hotel_curtain[facing=west,color={drape},open=true]",
+  "p": "dreamrift:hotel_rain_pane",
+  "q": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "r": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "s": "dreamrift:hotel_picture[facing=east,picture=10]",
+  "t": "dreamrift:hotel_picture[facing=north,picture=4]",
+  "u": "dreamrift:hotel_clock[facing=north]",
+  "v": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "w": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "y": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "z": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "A": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "B": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "C": "dreamrift:hotel_chandelier[lit=true]",
+  "D": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "E": "{ceiling}"
+ },
+ "layers": [
+  [
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############",
+   "##############"
+  ],
+  [
+   ".... .........",
+   ".ooo oooooooo.",
+   ".x          a.",
+   ".b          a.",
+   ".b cdddddc  a.",
+   ".e  ddddd   a.",
+   ".e  ddddd   f.",
+   ".e  ddddd   f.",
+   ".e  ddddd   a.",
+   ".b    g     a.",
+   ".b          a.",
+   ".hiiiijkii ii.",
+   ".............."
+  ],
+  [
+   "llll lllllllll",
+   "l            l",
+   "lm           l",
+   "l           np",
+   "l           np",
+   "l           np",
+   "l            l",
+   "l           ql",
+   "l           np",
+   "l           np",
+   "l           np",
+   "lr           l",
+   "llllllllllllll"
+  ],
+  [
+   "llllllllllllll",
+   "l            l",
+   "l            l",
+   "l           np",
+   "l           np",
+   "l           np",
+   "ls           l",
+   "l            l",
+   "l           np",
+   "l           np",
+   "l           np",
+   "l  t u       l",
+   "llllllllllllll"
+  ],
+  [
+   "llllllllllllll",
+   "l       v    l",
+   "l            l",
+   "l           np",
+   "l           np",
+   "l           np",
+   "l            l",
+   "l            l",
+   "l           np",
+   "lw          np",
+   "l           np",
+   "l       y    l",
+   "llllllllllllll"
+  ],
+  [
+   "llllllllllllll",
+   "lzzzzzzzzzzzzl",
+   "lA          Bl",
+   "lA          Bl",
+   "lA          Bl",
+   "lA          Bl",
+   "lA    C     Bl",
+   "lA          Bl",
+   "lA          Bl",
+   "lA          Bl",
+   "lA          Bl",
+   "lDDDDDDDDDDDDl",
+   "llllllllllllll"
+  ],
+  [
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE",
+   "EEEEEEEEEEEEEE"
+  ]
+ ]
+}

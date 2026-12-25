@@ -95,7 +95,7 @@ public final class Deeds {
     }
 
     /** Marks a deed done, if there is such a deed and it is not done yet; whether it did. */
-    private static boolean grant(ServerPlayerEntity player, String id) {
+    public static boolean grant(ServerPlayerEntity player, String id) {
         Advancement deed = player.getServer().getAdvancementLoader().get(Dreamrift.id("deeds/" + id));
         if (deed == null) {
             return false;

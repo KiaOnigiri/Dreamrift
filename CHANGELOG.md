@@ -25,6 +25,24 @@ far off or overhead, and thirty small ones one can walk up to. A dream has at mo
 - A wonder met for the first time gives three dreams, and the book remembers which you have seen. Three deeds. `wonders` in `dreamrift.json` switches them off,
   and three numbers say how many there are.
 
+**A chapter beside the way: The Thirteenth Hour.** After your first walk on the common plane a door with the number 1 stands in your own dream, with no wall about
+it. Behind it is the lobby of a hotel that stands between midnight and one, and from then on the way in is the Porter's card, laid under the pillow. Nobody has to:
+a door that is not opened does nothing, without the card every night is as it always was, and nothing in the rest of the mod asks for anything from there.
+
+- **Two floors of ten numbers each**, one room behind another, put together anew every night from forty plans, with a landing after No. 10 and No. 20 where one may stop, go home,
+  or go on. What has been carried to a landing is one's own; what was found after it stays there if dawn comes first.
+- **Rooms that cannot be**, each with a way out of its own: a corridor as long as you are in a hurry, stairs that lead back, two doors with one number, a door that comes
+  where nobody looks, the room as a model on the table in the room, a hole one falls through for ever, yourself asleep with the key in your hand, a party of shadows, a
+  lift with no such button, doors that hang over nothing. And after No. 12 comes No. 14.
+- **A staff with rules.** The Porter with a bell for a head, the Bellhop made of suitcases, the Liftman of whom there are only the gloves, and a cat; the Luggage Cart, which nobody
+  pushes, and the Paperer, who lives in the wallpaper. Supper is brought to the room with two knocks. Three are somebody else's.
+- **What comes home.** A bronze guest card that brings a stack out of the hotel's cloakroom into any dream, once a night; an umbrella, a lighter and a hairpin that three guests have
+  forgotten; a desk bell that everything turns to; a sign that keeps a door from being broken and the room behind it from being searched, or has it tidied; a robe and slippers.
+- **The hotel at home.** Five drawings for the workbench, and by them nearly a hundred and eighty blocks: doors and plates one can write a number on, wallpapers in six patterns, panels,
+  parquet, cornices, runners, lamps, a hearth and furniture.
+- A section of the book in 36 chapters, a tab of deeds, a tab in the creative inventory. `/dreamrift hotel gentle` makes it frighten less, `/dreamrift hotel off` takes it away; 49 more numbers in
+  `dreamrift-numbers.json`.
+
 **A chapter beside the way: A False Awakening.** On the morning after the Night Terror is beaten a coin stands on its edge on your pillow. Lay it under
 the pillow of a bed with a headboard, and when you next wake by your own will you wake in your own house, and something in it is not right. Nobody has
 to: without the coin under the pillow there are no false mornings, and nothing in the rest of the mod asks for them.

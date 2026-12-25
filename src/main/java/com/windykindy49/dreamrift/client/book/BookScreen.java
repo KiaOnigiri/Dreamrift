@@ -852,6 +852,8 @@ public class BookScreen extends Screen {
                             cy -= foe instanceof com.windykindy49.dreamrift.bed.entity.BrokenEntity ? (int)((1.0F - foe.up) * b.scale() * 0.7F) : 0;
                         }
                         InventoryScreen.drawEntity(context, cx, cy, (int)b.scale(), (float)(cx - mouseX), (float)(cy - b.scale() * 1.6F - mouseY), living);
+                    } else if (e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity sleeper) {
+                        com.windykindy49.dreamrift.hotel.client.HotelGui.asleep(context, px + PW / 2, ty + 44, b.scale(), sleeper);
                     }
                 }
                 case "draw" -> {

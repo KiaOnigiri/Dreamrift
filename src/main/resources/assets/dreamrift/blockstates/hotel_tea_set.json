@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,full=true": {
+      "model": "dreamrift:block/hotel_tea_set_full"
+    },
+    "facing=east,full=true": {
+      "model": "dreamrift:block/hotel_tea_set_full",
+      "y": 90
+    },
+    "facing=south,full=true": {
+      "model": "dreamrift:block/hotel_tea_set_full",
+      "y": 180
+    },
+    "facing=west,full=true": {
+      "model": "dreamrift:block/hotel_tea_set_full",
+      "y": 270
+    },
+    "facing=north,full=false": {
+      "model": "dreamrift:block/hotel_tea_set_empty"
+    },
+    "facing=east,full=false": {
+      "model": "dreamrift:block/hotel_tea_set_empty",
+      "y": 90
+    },
+    "facing=south,full=false": {
+      "model": "dreamrift:block/hotel_tea_set_empty",
+      "y": 180
+    },
+    "facing=west,full=false": {
+      "model": "dreamrift:block/hotel_tea_set_empty",
+      "y": 270
+    }
+  }
+}

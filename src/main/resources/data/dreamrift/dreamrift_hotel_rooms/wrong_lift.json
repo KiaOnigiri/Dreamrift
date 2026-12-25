@@ -1,0 +1,233 @@
+{
+ "kind": "wrong_lift",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.lift",
+ "size": [
+  10,
+  6,
+  15
+ ],
+ "args": {
+  "part": "odd"
+ },
+ "spots": [
+  [
+   "in",
+   3,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   4,
+   1,
+   14,
+   "south"
+  ],
+  [
+   "lift_front",
+   5,
+   1,
+   8,
+   "south"
+  ],
+  [
+   "lift_front",
+   5,
+   2,
+   8,
+   "south"
+  ],
+  [
+   "lift_front",
+   4,
+   1,
+   8,
+   "south"
+  ],
+  [
+   "lift_front",
+   4,
+   2,
+   8,
+   "south"
+  ],
+  [
+   "lift_back",
+   5,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "lift_back",
+   5,
+   2,
+   12,
+   "south"
+  ],
+  [
+   "lift_back",
+   4,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "lift_back",
+   4,
+   2,
+   12,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "{liftfloor}",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_runner_{runner}",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "c": "dreamrift:hotel_banquette[facing=west,color={cloth}]",
+  "d": "dreamrift:hotel_umbrella_stand[facing=east]",
+  "e": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "f": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "g": "dreamrift:hotel_suitcase_large[facing=west]",
+  "h": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "i": "dreamrift:hotel_suitcase_medium[facing=north]",
+  "j": "dreamrift:hotel_lift_door[facing=north,half=lower,part=right,open=true]",
+  "k": "dreamrift:hotel_lift_door[facing=north,half=lower,part=left,open=true]",
+  "l": "dreamrift:hotel_lift_door[facing=north,half=lower,part=right,open=false]",
+  "m": "dreamrift:hotel_lift_door[facing=north,half=lower,part=left,open=false]",
+  "n": "dreamrift:hotel_wallpaper_{paper}",
+  "p": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "q": "dreamrift:hotel_lift_door[facing=north,half=upper,part=right,open=true]",
+  "r": "dreamrift:hotel_lift_door[facing=north,half=upper,part=left,open=true]",
+  "s": "dreamrift:hotel_mirror[facing=east]",
+  "t": "dreamrift:hotel_lift_panel[facing=west]",
+  "u": "dreamrift:hotel_lift_door[facing=north,half=upper,part=right,open=false]",
+  "v": "dreamrift:hotel_lift_door[facing=north,half=upper,part=left,open=false]",
+  "w": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "y": "dreamrift:hotel_picture[facing=west,picture=4]",
+  "z": "dreamrift:hotel_picture[facing=east,picture=6]",
+  "A": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "B": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "C": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "D": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "E": "dreamrift:hotel_chandelier[lit=true]",
+  "F": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "G": "dreamrift:hotel_lift_dial[facing=north]",
+  "H": "{ceiling}"
+ },
+ "layers": [
+  [
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "##########",
+   "###....###",
+   "###....###",
+   "###....###",
+   "##########",
+   "##########",
+   "##########"
+  ],
+  [
+   "ooo oooooo",
+   "oxxaaaxxxo",
+   "ob aaa  co",
+   "od aaa  co",
+   "ob aaa  co",
+   "ob aaa  eo",
+   "of aaa geo",
+   "ohhaaahhio",
+   "oooojkoooo",
+   "ooo    ooo",
+   "ooo    ooo",
+   "ooo    ooo",
+   "oooolmoooo",
+   "oooo ooooo",
+   "oooooooooo"
+  ],
+  [
+   "nnn nnnnnn",
+   "n        n",
+   "n        n",
+   "n        n",
+   "n        n",
+   "n        n",
+   "np       n",
+   "n        n",
+   "noooqrooon",
+   "noo    oon",
+   "noos  toon",
+   "noo    oon",
+   "nooouvooon",
+   "nooo oooon",
+   "nnnnnnnnnn"
+  ],
+  [
+   "nnnnnnnnnn",
+   "n     w  n",
+   "n        n",
+   "n       yn",
+   "nz       n",
+   "n        n",
+   "n        n",
+   "n A    A n",
+   "noooooooon",
+   "noo    oon",
+   "noo    oon",
+   "noo    oon",
+   "noooooooon",
+   "noooooooon",
+   "nnnnnnnnnn"
+  ],
+  [
+   "nnnnnnnnnn",
+   "nBBBBBBBBn",
+   "nC      Dn",
+   "nC  E   Dn",
+   "nC      Dn",
+   "nC      Dn",
+   "nC      Dn",
+   "nFFFGFFFFn",
+   "noooooooon",
+   "noo    oon",
+   "noo E  oon",
+   "noo    oon",
+   "noooooooon",
+   "noooooooon",
+   "nnnnnnnnnn"
+  ],
+  [
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH",
+   "HHHHHHHHHH"
+  ]
+ ]
+}

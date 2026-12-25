@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "dreamrift:block/hotel_door_cream_bottom",
+    "top": "dreamrift:block/hotel_door_cream_top"
+  }
+}

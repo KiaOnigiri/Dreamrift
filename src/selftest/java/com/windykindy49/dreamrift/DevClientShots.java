@@ -147,6 +147,10 @@ public final class DevClientShots {
                     letter.charTyped(c, 0);
                 }
             }
+            if ("hotel".equals(System.getProperty("dreamrift.selftest"))) {
+                com.windykindy49.dreamrift.hotel.DevHotelCamera.tick(client);
+                return;
+            }
             // the showroom of single things says when it wants a picture and under what name, and waits until it is taken
             if (DevCreatures.over) {
                 client.scheduleStop();

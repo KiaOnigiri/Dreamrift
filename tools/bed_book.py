@@ -30,7 +30,9 @@ Stand close to the bed, look at it and **crouch**. Half a second later the edge 
 
 What you gathered in the dream waits by the bed. The room has pockets of its own: whatever lay in them when you went out is there when you come back.
 
-If you share a dream with somebody, they can crawl in after you. There is room for four.''',
+If you share a dream with somebody, they can crawl in after you. There is room for four.
+
+An operator can turn the whole chapter off: **/dreamrift bed off**.''',
    '''## Как попасть
 Когда разгадан первый кошмар ([[fears]]), из-под кровати в твоём собственном сне идёт свет и играет шкатулка. В кошмаре света нет.
 
@@ -38,7 +40,9 @@ If you share a dream with somebody, they can crawl in after you. There is room f
 
 Всё, что ты собрал во сне, подождёт у кровати. В комнате у тебя свои карманы: что в них лежало, когда ты уходил, то и найдёшь, когда вернёшься.
 
-Если с тобой в одном сне есть кто-то ещё, он может пролезть следом. Места хватит на четверых.''')
+Если с тобой в одном сне есть кто-то ещё, он может пролезть следом. Места хватит на четверых.
+
+Оператор отключает главу целиком: **/dreamrift bed off**.''')
 tx('''## How to get out
 **The crack in the skirting board**, by the wall under the lamp that looks like a moon. Go into it and you are by the bed of your dream again. You can come back in the same sleep: the night waits where you left it.
 

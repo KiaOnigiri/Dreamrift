@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "PDP",
+    "PMP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "minecraft:yellow_dye"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    },
+    "M": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_wallpaper_fan_yellow",
+    "count": 12
+  }
+}

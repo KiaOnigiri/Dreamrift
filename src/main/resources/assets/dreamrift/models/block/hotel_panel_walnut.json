@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "dreamrift:block/hotel_panel_walnut",
+    "end": "dreamrift:block/hotel_wood_walnut"
+  }
+}

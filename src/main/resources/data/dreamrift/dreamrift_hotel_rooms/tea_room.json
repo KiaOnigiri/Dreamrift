@@ -1,0 +1,186 @@
+{
+ "kind": "cozy",
+ "mood": "cozy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.fire",
+ "size": [
+  12,
+  6,
+  12
+ ],
+ "args": {
+  "part": "cozy"
+ },
+ "spots": [
+  [
+   "in",
+   5,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   6,
+   1,
+   11,
+   "south"
+  ],
+  [
+   "tea",
+   5,
+   2,
+   5,
+   "south"
+  ],
+  [
+   "tea",
+   2,
+   2,
+   9,
+   "south"
+  ],
+  [
+   "cat",
+   7,
+   1,
+   7,
+   "north",
+   "0.0625"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_laid_{runner}",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "b": "dreamrift:hotel_coat_rack[facing=south,half=lower]",
+  "c": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "d": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "e": "dreamrift:hotel_dresser[facing=east]",
+  "f": "dreamrift:hotel_runner_{runner}",
+  "g": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "h": "minecraft:bricks",
+  "i": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=true]",
+  "j": "dreamrift:hotel_table",
+  "k": "dreamrift:hotel_armchair[facing=west,color={cloth},plaid=true]",
+  "l": "dreamrift:hotel_hearth[facing=west,lit=true]",
+  "m": "dreamrift:hotel_banquette[facing=east,color={cloth}]",
+  "n": "dreamrift:hotel_dresser[facing=west]",
+  "p": "dreamrift:hotel_wallpaper_{paper}",
+  "q": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "r": "dreamrift:hotel_coat_rack[facing=south,half=upper]",
+  "s": "minecraft:cake",
+  "t": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "u": "dreamrift:hotel_tea_set[facing=south,full=true]",
+  "v": "dreamrift:hotel_table_lamp[facing=south,color={shade},lit=true]",
+  "w": "dreamrift:hotel_radio[facing=west]",
+  "y": "dreamrift:hotel_tea_set[facing=east,full=true]",
+  "z": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
+  "A": "dreamrift:hotel_rain_pane[night=true]",
+  "B": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "C": "dreamrift:hotel_mantel[facing=west]",
+  "D": "dreamrift:hotel_picture[facing=east,picture=6]",
+  "E": "dreamrift:hotel_picture[facing=east,picture=2]",
+  "F": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "G": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "H": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "I": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "J": "minecraft:candle[candles=3,lit=true]",
+  "K": "minecraft:potted_fern",
+  "L": "dreamrift:hotel_chandelier[lit=true]",
+  "M": "{ceiling}"
+ },
+ "layers": [
+  [
+   "############",
+   "############",
+   "############",
+   "############",
+   "############",
+   "####....####",
+   "############",
+   "############",
+   "############",
+   "############",
+   "############",
+   "############"
+  ],
+  [
+   "ooooo oooooo",
+   "oxaaa aaabao",
+   "oc        do",
+   "oe ffffffggo",
+   "oe ffffffhho",
+   "oc fijjkflho",
+   "oc ffffffhho",
+   "oc ffffffaao",
+   "om ffffff no",
+   "omj       do",
+   "omgggg gggxo",
+   "oooooooooooo"
+  ],
+  [
+   "ppppp pppppp",
+   "pq       r p",
+   "p          p",
+   "ps         p",
+   "pt       hhp",
+   "p    uv  hhp",
+   "p        hhp",
+   "p          p",
+   "p         wp",
+   "p y        p",
+   "p  zz   zzqp",
+   "pppAApppAApp"
+  ],
+  [
+   "pppppppppppp",
+   "p  B    B  p",
+   "p          p",
+   "p          p",
+   "p       Chhp",
+   "p       Chhp",
+   "pD      Chhp",
+   "p          p",
+   "p          p",
+   "pE         p",
+   "p  zz   zz p",
+   "pppAApppAApp"
+  ],
+  [
+   "pppppppppppp",
+   "pFFFFFFFFFFp",
+   "pG        Hp",
+   "pG      IIIp",
+   "pG      Jhhp",
+   "pG      Hhhp",
+   "pG      Khhp",
+   "pG      FFFp",
+   "pG    L   Hp",
+   "pG        Hp",
+   "pIIzzIIIzzIp",
+   "pppAApppAApp"
+  ],
+  [
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM",
+   "MMMMMMMMMMMM"
+  ]
+ ]
+}

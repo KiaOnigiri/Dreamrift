@@ -1,7 +1,7 @@
 """«Under the bed»: which of its numbers a server may set for itself. Executed by gen_numbers.py, which has TABLE, OWN and BOUNDS."""
 _B = 'bed/'
 TABLE += [
-    ('bed', _B + 'Bed.java', 'OPEN'), ('bed', _B + 'Badges.java', 'LIGHTER'), ('bed', _B + 'Rooms.java', 'MOST'), ('bed', _B + 'Gifts.java', 'A_NIGHT'), ('bed', _B + 'Doors.java', 'STANDS'),
+    ('bed', _B + 'Badges.java', 'LIGHTER'), ('bed', _B + 'Rooms.java', 'MOST'), ('bed', _B + 'Gifts.java', 'A_NIGHT'), ('bed', _B + 'Doors.java', 'STANDS'),
     ('bed', _B + 'night/NightRun.java', 'EVENING DARKNESS DAWN CRYING LIGHT'),
     ('bed', _B + 'night/Child.java', 'DARK NO_LIGHT FOE FOES_MOST LULLS BEAR SMILE LAMP NOISE NOISE_MOST SMILES CAR_EVERY'),
     ('bed', _B + 'night/Foes.java', 'DUST_FIRST DUST_LATER SOCKS SOCKS_LATER SOLDIERS COMPANY'),
@@ -27,7 +27,6 @@ TABLE += [
     ('bed', _B + 'draw/FriendEntity.java', 'BLOW FETCHES'),
 ]
 OWN.update({
-    'Bed.OPEN': ('bed.open', "The chapter 'Under the bed' as a whole. 1: it is there; 0: it is not, no light comes from under any bed."),
     'Badges.LIGHTER': ('bed.badge_shades_weaker', "How much weaker the Shades of one's own dream strike whoever has the first badge, as a part of the blow."),
     'Rooms.MOST': ('bed.room_holds', 'How many may be in one room at a time.'),
     'Gifts.A_NIGHT': ('bed.shoe_box_a_night', 'How many things one can lay in the shoe box in a night.'),
@@ -95,7 +94,7 @@ OWN.update({
     'FriendEntity.BLOW': ('bed.friend_blow', None), 'FriendEntity.FETCHES': ('bed.friend_fetches', None),
 })
 BOUNDS.update({
-    'Bed.OPEN': (0, 1), 'Badges.LIGHTER': (0, 1), 'Rooms.MOST': (1, 8), 'Gifts.A_NIGHT': (1, 3), 'NightRun.EVENING': (400, 72000), 'NightRun.DARKNESS': (400, 72000), 'NightRun.DAWN': (100, 2400),
+    'Badges.LIGHTER': (0, 1), 'Rooms.MOST': (1, 8), 'Gifts.A_NIGHT': (1, 3), 'NightRun.EVENING': (400, 72000), 'NightRun.DARKNESS': (400, 72000), 'NightRun.DAWN': (100, 2400),
     'NightRun.CRYING': (20, 1200), 'NightRun.LIGHT': (1, 15), 'Child.DARK': (0, 10), 'Child.NO_LIGHT': (0, 10), 'Child.FOE': (0, 20), 'Child.FOES_MOST': (0, 50), 'Child.LULLS': (0, 20),
     'Child.BEAR': (0, 20), 'Child.SMILE': (0, 20), 'Child.LAMP': (0, 20), 'Child.NOISE': (0, 10), 'Child.NOISE_MOST': (0, 20), 'Child.SMILES': (0, 20), 'Child.CAR_EVERY': (200, 100000),
     'Foes.DUST_FIRST': (0, 24), 'Foes.DUST_LATER': (0, 24), 'Foes.SOCKS': (0, 8), 'Foes.SOCKS_LATER': (0, 8), 'Foes.SOLDIERS': (0, 10), 'Foes.COMPANY': (0, 300),

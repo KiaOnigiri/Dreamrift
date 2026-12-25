@@ -70,6 +70,8 @@ public final class Rules {
      * alone. The game asks it of every world that has a dimension of a mod's, each time the world is opened; a world with this mod always has.
      */
     public static boolean hideWorldWarning = true;
+    /** Whether the hotel "The Thirteenth Hour" stands in dreams at all, and whether it is asked to frighten its guests less: no voices, no more than half the fright. */
+    public static boolean hotel = true, hotelGentle;
 
     /** Whether the plane shows the sleepers of this world. */
     public static boolean mirrors(String world) {
@@ -145,7 +147,21 @@ public final class Rules {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.numbers.reloaded", Numbers.all().size(), Numbers.changed().size()), true);
                 return 1;
             }));
-            dispatcher.register(root.then(set).then(invasion).then(seepage).then(numbers));
+            var house = CommandManager.literal("hotel").executes(c -> {
+                c.getSource().sendFeedback(() -> Text.translatable(!hotel ? "command.dreamrift.hotel.off" : hotelGentle ? "command.dreamrift.hotel.gentle" : "command.dreamrift.hotel.on"), false);
+                c.getSource().sendFeedback(com.windykindy49.dreamrift.hotel.Hotel::report, false);
+                return 1;
+            });
+            for (String how : new String[]{"on", "gentle", "off"}) {
+                house.then(CommandManager.literal(how).executes(c -> {
+                    hotel = !how.equals("off");
+                    hotelGentle = how.equals("gentle");
+                    save();
+                    c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.hotel." + how), true);
+                    return 1;
+                }));
+            }
+            dispatcher.register(root.then(set).then(invasion).then(seepage).then(numbers).then(house));
         });
     }
 
@@ -207,7 +223,10 @@ public final class Rules {
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
             Wonders.on = json == null || !json.has("wonders") || json.get("wonders").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("false_awakening") && json.has("deep_sleep");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("hotel") && json.has("false_awakening") && json.has("deep_sleep") && json.has("under_the_bed");
+            String house = json == null || !json.has("hotel") ? "on" : json.get("hotel").getAsString().toLowerCase(Locale.ROOT);
+            hotel = !house.equals("off");
+            hotelGentle = house.equals("gentle");
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -217,6 +236,7 @@ public final class Rules {
             claimsStopGaze = json == null || !json.has("claims_stop_gaze") || json.get("claims_stop_gaze").getAsBoolean();
             com.windykindy49.dreamrift.waking.Waking.ON = json == null || !json.has("false_awakening") || json.get("false_awakening").getAsBoolean() ? 1 : 0;
             com.windykindy49.dreamrift.deep.DeepConfig.chapter = json == null || !json.has("deep_sleep") || json.get("deep_sleep").getAsBoolean();
+            com.windykindy49.dreamrift.bed.Bed.OPEN = json == null || !json.has("under_the_bed") || json.get("under_the_bed").getAsBoolean() ? 1 : 0;
             hideWorldWarning = json == null || !json.has("world_warning") || !json.get("world_warning").getAsString().equalsIgnoreCase("show");
             OWN.clear();
             if (json != null && json.has("rows")) {
@@ -249,10 +269,14 @@ public final class Rules {
         json.addProperty("seepage", Seepage.enabled);
         json.addProperty("_about_wonders", "wonders: whether a quiet dream has something in it that no waking place has (a giant far off, a door without a wall, rain that falls upwards).");
         json.addProperty("wonders", Wonders.on);
+        json.addProperty("_about_hotel", "hotel: whether the hotel 'The Thirteenth Hour' stands in dreams: on, gentle (no voices, half the fright) or off.");
+        json.addProperty("hotel", !hotel ? "off" : hotelGentle ? "gentle" : "on");
         json.addProperty("_about_false_awakening", "false_awakening: whether the side chapter of false awakenings is enabled. false: no coin after the Night Terror, no Double on the plane or in the fight with the Eater of Dreams, no missing dreams, no rewards.");
         json.addProperty("false_awakening", com.windykindy49.dreamrift.waking.Waking.ON != 0);
         json.addProperty("_about_deep_sleep", "deep_sleep: whether the side chapter of deep sleep is enabled. false: no stream of the plane runs down to the pier.");
         json.addProperty("deep_sleep", com.windykindy49.dreamrift.deep.DeepConfig.chapter);
+        json.addProperty("_about_under_the_bed", "under_the_bed: whether the side chapter under the bed is enabled. false: no light comes from under any bed.");
+        json.addProperty("under_the_bed", com.windykindy49.dreamrift.bed.Bed.OPEN != 0);
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
             rows.addProperty(row.name().toLowerCase(Locale.ROOT), OWN.getOrDefault(row, ""));
