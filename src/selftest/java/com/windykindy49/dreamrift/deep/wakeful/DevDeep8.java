@@ -1133,7 +1133,7 @@ public final class DevDeep8 {
             box.getOrCreateSubNbt("BlockEntityTag").put("Items", held);
             ItemEntity b = new ItemEntity(ow, 6.5, ow.getBottomY() - 70.0, 6.5, box);
             b.tick();
-            check("in a box that falls out of the world as well", () -> mine.waits.size() == 1 && mine.waits.get(0).isOf(Items.IRON_SWORD));
+            check("in a box that falls out of the world as well, and the box has it no more", () -> mine.waits.size() == 1 && mine.waits.get(0).isOf(Items.IRON_SWORD) && b.isRemoved() && held.isEmpty());
             mine.waits.clear();
             ItemEntity old = new ItemEntity(ow, 6.5, y + 0.5, 6.5, lies.copy());
             NbtCompound years = old.writeNbt(new NbtCompound());

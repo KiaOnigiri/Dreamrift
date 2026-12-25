@@ -69,7 +69,7 @@ public final class Waits {
         }
     }
 
-    /** The same, where a box goes with all that is in it: fire throws out what a box held, the void and the years do not. */
+    /** The same, where a box goes with all that is in it: fire throws out what a box held, the void and the years do not. (It is taken out of the box: whoever else keeps that keeps the rest.) */
     public static void swallowed(ItemEntity item) {
         if (!item.getWorld().isClient() && !Wake.awake(item.getStack())) {
             inside(item.getServer(), item.getStack(), 0);
@@ -83,10 +83,15 @@ public final class Waits {
             return;
         }
         for (NbtList all : List.of(n.getCompound("BlockEntityTag").getList("Items", NbtElement.COMPOUND_TYPE), n.getList("Items", NbtElement.COMPOUND_TYPE))) {
-            for (int i = 0; i < all.size(); i++) {
+            for (int i = all.size() - 1; i >= 0; i--) {
                 ItemStack in = ItemStack.fromNbt(all.getCompound(i));
                 if (Wake.awake(in)) {
-                    lost(server, in);
+                    UUID owner = Wake.owner(in);
+                    Things whose = owner == null ? null : Things.peek(server, owner);
+                    if (whose != null && whose.get(in) != null) {
+                        lost(server, in);
+                        all.remove(i);
+                    }
                 } else {
                     inside(server, in, deep + 1);
                 }
