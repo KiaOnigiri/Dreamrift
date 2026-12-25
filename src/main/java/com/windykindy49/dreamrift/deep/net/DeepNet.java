@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
@@ -25,7 +26,7 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepNet {
     // to the diver
     public static final Identifier VEIL = Dreamrift.id("deep_veil"), STATE = Dreamrift.id("deep_state"), TURN = Dreamrift.id("deep_turn"), FERRY = Dreamrift.id("deep_ferry"), EXPOSE = Dreamrift.id("deep_expose"),
-        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish"), THINGS = Dreamrift.id("deep_things");
+        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish"), THINGS = Dreamrift.id("deep_things"), STIR = Dreamrift.id("deep_stir");
     // from the diver
     public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page"), WINGS = Dreamrift.id("deep_wings");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
@@ -190,6 +191,13 @@ public final class DeepNet {
             buf.writeVarInt(one.memories.size());
         }
         send(player, THINGS, buf);
+    }
+
+    /** What they hold in this hand gives a start. */
+    public static void stir(ServerPlayerEntity player, Hand hand) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(hand == Hand.MAIN_HAND);
+        send(player, STIR, buf);
     }
 
     /** A bottle of silence has been broken there. */

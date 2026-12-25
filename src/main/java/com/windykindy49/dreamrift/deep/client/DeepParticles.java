@@ -154,6 +154,14 @@ final class DeepParticles {
             }
         }
 
+        /** Right before the eye the smallest of them would be a square as large as a hand: there they dwindle to nothing. */
+        @Override
+        public float getSize(float delta) {
+            Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+            float far = (float)Math.sqrt(eye.squaredDistanceTo(this.x, this.y, this.z));
+            return this.scale * MathHelper.clamp((far - 0.35F) / 1.3F, 0.0F, 1.0F);
+        }
+
         @Override
         protected int getBrightness(float tint) {
             // motes take what light there is and a little of their own; the rest give light

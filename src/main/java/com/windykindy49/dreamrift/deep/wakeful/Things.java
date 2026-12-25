@@ -4,8 +4,8 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.deep.DeepDeeds;
 import com.windykindy49.dreamrift.deep.DeepSounds;
-import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Diver;
+import com.windykindy49.dreamrift.deep.net.DeepNet;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -20,8 +20,8 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 
 /** The woken things of each dreamer, and what each of them has lived through with them. It is kept with whatever else the mod remembers of a dreamer. */
 public final class Things {
@@ -277,9 +277,10 @@ public final class Things {
             t.told = t.memories.size() + 1;
             all.save();
             // it gives a start, as somebody does who has a word on the tip of the tongue
-            Vec3d at = player.getEyePos().add(player.getRotationVec(1.0F).multiply(0.7)).add(0.0, -0.35, 0.0);
             player.playSound(DeepSounds.THING_READY, SoundCategory.PLAYERS, 0.8F, 1.0F);
-            player.getServerWorld().spawnParticles(player, DeepThings.MOTE, true, at.x, at.y, at.z, 12, 0.22, 0.18, 0.22, 0.012);
+            if (player.getMainHandStack() == stack || player.getOffHandStack() == stack) {
+                DeepNet.stir(player, player.getMainHandStack() == stack ? Hand.MAIN_HAND : Hand.OFF_HAND);
+            }
         }
     }
 

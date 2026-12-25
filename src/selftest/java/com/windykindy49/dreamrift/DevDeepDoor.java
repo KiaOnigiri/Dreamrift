@@ -104,6 +104,8 @@ public final class DevDeepDoor {
                     (m.overlay() ? BAR : CHAT).merge(key, 1, Integer::sum);
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket m) {
                     heard.add(m.getSound().value().getId().toString());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket m) {
+                    heard.add("packet " + m.getChannel());
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket m) {
                     heard.add("status " + m.getStatus());
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.ParticleS2CPacket m) {

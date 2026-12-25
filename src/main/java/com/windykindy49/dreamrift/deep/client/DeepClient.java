@@ -234,6 +234,14 @@ public final class DeepClient {
             client.execute(() -> client.setScreen(new LedgerScreen(owner, moored)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.THINGS, (client, handler, buf, sender) -> PearlScreen.told(buf));
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.STIR, (client, handler, buf, sender) -> {
+            Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
+            client.execute(() -> {
+                // as if it had just been taken in hand: it dips, comes up again, and says what it is called
+                client.gameRenderer.firstPersonRenderer.resetEquipProgress(hand);
+                renamed |= hand == Hand.MAIN_HAND;
+            });
+        });
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.HUSH, (client, handler, buf, sender) -> {
             Vec3d at = new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble());
             int reach = buf.readVarInt(), ticks = buf.readVarInt();

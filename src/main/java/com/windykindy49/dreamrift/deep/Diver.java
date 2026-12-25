@@ -165,7 +165,10 @@ public final class Diver {
         this.save();
         // nothing is said of it: one hears it, sees it rise about one, and there is a bubble more in the row
         player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), DeepSounds.GIFT, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        player.getServerWorld().spawnParticles(DeepThings.MOTE, player.getX(), player.getY() + 0.9, player.getZ(), 40, 0.5, 0.8, 0.5, 0.03);
+        for (int i = 0; i < 14; i++) {
+            double a = i * Math.PI / 7.0, far = 2.6 + i % 3 * 0.7;
+            player.getServerWorld().spawnParticles(DeepThings.TRAIL, player.getX() + Math.cos(a) * far, player.getY() + 0.1 + i * 5 % 7 * 0.22, player.getZ() + Math.sin(a) * far, 0, -Math.sin(a), 1.3, Math.cos(a), 0.022);
+        }
         Sonnik.learn(player, "deep_gifts");
         DeepDeeds.give(player, "gift_" + layer);
         DeepNet.state(player, this);

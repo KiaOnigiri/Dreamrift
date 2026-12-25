@@ -555,7 +555,7 @@ public final class DevDeep2 {
             heard.clear();
             DevDeepDoor.sent(p, said, heard);
             note("after the gift: said " + said + ", heard " + heard.stream().distinct().toList());
-            check("a gift is heard and seen, and not told of", () -> said.stream().noneMatch(s -> !s.startsWith("over the hotbar: ")) && heard.contains("dreamrift:deep.gift") && heard.contains("particles dreamrift:deep_mote"));
+            check("a gift is heard and seen, and not told of", () -> said.stream().noneMatch(s -> !s.startsWith("over the hotbar: ")) && heard.contains("dreamrift:deep.gift") && heard.contains("particles dreamrift:deep_trail"));
             // ---- he helps
             deep.spawnEntity(new net.minecraft.entity.ItemEntity(deep, p.getX() + 3.0, p.getY() + 0.5, p.getZ() + 2.0, new ItemStack(Items.EMERALD)));
         });

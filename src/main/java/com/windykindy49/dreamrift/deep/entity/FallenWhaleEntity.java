@@ -116,7 +116,7 @@ public class FallenWhaleEntity extends Entity {
         for (int i = 0; i < RIBS; i++) {
             if ((this.tufts() >> i & 1) == 0) {
                 Vec3d at = this.rib(i);
-                world.spawnParticles(DeepThings.MOTE, at.x, at.y + 0.3, at.z, 16, 0.6, 0.3, 0.6, 0.012);
+                world.spawnParticles(DeepThings.TRAIL, at.x, at.y + 0.2, at.z, 7, 0.5, 0.2, 0.5, 0.012);
             }
         }
     }

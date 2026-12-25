@@ -77,6 +77,7 @@ public class BellEntity extends Entity implements RideableInventory {
     /** How fast it goes up this time, 0 while the jump is not held. */
     private double rises;
     private int groaned, idle;
+    private boolean refused;
     private boolean moving;
     private final List<ItemStack> inClaw = new ArrayList<>();
     // on the game of whoever looks: where it is on its way to, how it leans, how far the lever is over
@@ -434,11 +435,15 @@ public class BellEntity extends Entity implements RideableInventory {
         } else if (this.moving && this.random.nextInt(260) == 0) {
             world.playSound(null, this.getBlockPos(), DeepSounds.BELL_CREAK, SoundCategory.NEUTRAL, 0.7F, 0.9F + this.random.nextFloat() * 0.2F);
         }
-        if (left < 0.5 && this.at(0) instanceof ServerPlayerEntity pilot && pilot.forwardSpeed > 0.0F && this.age % 40 == 0) {
-            boolean last = this.limit() > this.bottom();
+        ServerPlayerEntity pilot = this.at(0) instanceof ServerPlayerEntity p ? p : null;
+        if (left >= 0.5 || pilot == null || pilot.forwardSpeed <= 0.0F) {
+            this.refused = false;
+        } else if (!this.refused) {
+            // once for every time one tries, and not for as long as one leans on it
+            this.refused = true;
             pilot.sendMessage(Text.translatable("message.dreamrift.deep.hull"), true);
             Diver diver = Diver.of(pilot);
-            if (last && (diver.talk & 64) == 0) {
+            if (this.limit() > this.bottom() && (diver.talk & 64) == 0) {
                 diver.talk |= 64;
                 diver.save();
                 DeepDeeds.give(pilot, "chain_end");

@@ -398,7 +398,7 @@ public final class DevDeep8 {
             Things.lived(p, thing, "undead", 1, 10);
             List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
             DevDeepDoor.sent(p, said, heard);
-            check("at a hundred there is something to choose: it stirs in the hand, and nobody says a word about it", () -> t.ready() && said.isEmpty() && heard.contains("dreamrift:deep.thing_ready") && heard.stream().anyMatch(h -> h.startsWith("particles")));
+            check("at a hundred there is something to choose: it stirs in the hand, and nobody says a word about it", () -> t.ready() && said.isEmpty() && heard.contains("dreamrift:deep.thing_ready") && heard.contains("packet dreamrift:deep_stir"));
             Things.lived(p, thing, "undead", 1, 10);
             check("and it does so once", () -> !DevDeepDoor.heard(p).contains("dreamrift:deep.thing_ready"));
             List<Memories> offers = Things.offers(thing, t);
