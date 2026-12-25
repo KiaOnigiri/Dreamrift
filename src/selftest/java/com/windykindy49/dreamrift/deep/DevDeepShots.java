@@ -49,6 +49,7 @@ public final class DevDeepShots {
     public static void init() {
         script = Path.of(System.getProperty("dreamrift.deep.shots"));
         ClientTickEvents.END_CLIENT_TICK.register(DevDeepShots::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(DevDeepLast::tick);
     }
 
     /** What stands in the chat, line by line. */
@@ -67,7 +68,7 @@ public final class DevDeepShots {
         return all;
     }
 
-    private static void say(String words) {
+    static void say(String words) {
         Dreamrift.LOG.info("DEEPSHOT " + words);
     }
 
@@ -130,7 +131,7 @@ public final class DevDeepShots {
         }
     }
 
-    private static void server(MinecraftClient client, java.util.function.BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
+    static void server(MinecraftClient client, java.util.function.BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
         MinecraftServer server = client.getServer();
         server.execute(() -> {
             try {
@@ -731,7 +732,11 @@ public final class DevDeepShots {
                 s.getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(4), c);
             });
             case "where" -> server(client, (s, p) -> say("at " + p.getPos() + " ocean " + ocean(p).x() + " " + ocean(p).z() + " seed " + ocean(p).seed + " umbrella " + java.util.Arrays.toString(DeepBuild.umbrella(ocean(p).seed)) + " divers " + java.util.Arrays.deepToString(DeepBuild.divers())));
-            default -> say("no such thing: " + a[0]);
+            default -> {
+                if (!DevDeepLast.act(client, a, whole)) {
+                    say("no such thing: " + a[0]);
+                }
+            }
         }
     }
 

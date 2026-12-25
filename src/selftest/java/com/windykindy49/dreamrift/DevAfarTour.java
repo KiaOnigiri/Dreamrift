@@ -7,6 +7,10 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepCommands;
+import com.windykindy49.dreamrift.deep.DevDeepAfar;
+import com.windykindy49.dreamrift.deep.vigil.Frame;
+import com.windykindy49.dreamrift.deep.vigil.Rig;
+import com.windykindy49.dreamrift.deep.vigil.Vigil;
 import com.windykindy49.dreamrift.entity.RiftEntity;
 import com.windykindy49.dreamrift.hotel.DevHotelTour;
 import com.windykindy49.dreamrift.plane.Nest;
@@ -190,6 +194,20 @@ final class DevAfarTour {
             int layer = n;
             each("deep_layer" + (n + 1), 260, p -> DeepCommands.set(p, layer), null);
         }
+        // the plain and those who wait there, and the sleepless one from the first of her places to the last
+        each("deep_halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
+        each("deep_letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
+        each("deep_face", 300, DevDeepAfar::face, DevDeepAfar::there);
+        each("deep_she_begins", 120, DevDeepAfar::begins, null);
+        for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
+            each("deep_she_" + state, 160, p -> DevDeepAfar.attack(p, state), null);
+        }
+        each("deep_wall", 900, p -> DevDeepAfar.eyes(p, Vigil.TURNS_AT), p -> DevDeepAfar.frame(p, Frame.WALL));
+        each("deep_wall_dust", 200, p -> DevDeepAfar.attack(p, Rig.DUST), null);
+        each("deep_within", 900, p -> DevDeepAfar.eyes(p, Vigil.ENTERS_AT), p -> DevDeepAfar.frame(p, Frame.WITHIN));
+        each("deep_within_gaze", 200, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
+        each("deep_she_folds", 900, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
+        each("deep_words", 200, DevDeepAfar::words, null);
         each("deep_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 

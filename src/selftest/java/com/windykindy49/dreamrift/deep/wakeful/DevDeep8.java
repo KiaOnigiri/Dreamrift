@@ -220,6 +220,11 @@ public final class DevDeep8 {
         Things.lived(who, who.getMainHandStack(), "undead", 1, 100);
     }
 
+    /** For the pictures: what they hold is called by its true name. */
+    public static void names(ServerPlayerEntity who) {
+        Things.of(who).named(who, who.getMainHandStack());
+    }
+
     /** For the pictures: where the first of those that wait lies, told from the chain. */
     public static String first(Ocean ocean) {
         BlockPos b = Waits.spot(ocean, 0);

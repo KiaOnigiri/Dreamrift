@@ -123,7 +123,7 @@ final class BottomRenderers {
             if (who == Post.GIRL) {
                 // the kite stands over her as if there were a wind; there is none, and it does not stir until she remembers one
                 matrices.push();
-                matrices.translate(-5.2F / 16.0F, -1.0F / 16.0F, 0.0F);
+                matrices.translate(-7.5F / 16.0F, -1.4F / 16.0F, -3.4F / 16.0F);
                 float sway = woken * 0.22F;
                 matrices.multiply(RotationAxis.POSITIVE_X.rotation(-0.42F + sway * MathHelper.sin(t * 0.21F)));
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotation(-0.10F + sway * MathHelper.sin(t * 0.16F + 1.0F)));
