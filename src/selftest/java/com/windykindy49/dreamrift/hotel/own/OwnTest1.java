@@ -164,6 +164,9 @@ public final class OwnTest1 {
             return;
         }
         measures = true;
+        // (by what the processor has done for it, and not by the clock on the wall: others work on this machine too)
+        java.lang.management.ThreadMXBean own = java.lang.management.ManagementFactory.getThreadMXBean();
+        Own.clock = own::getCurrentThreadCpuTime;
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (suite == null) {
                 return;

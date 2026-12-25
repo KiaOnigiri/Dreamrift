@@ -248,6 +248,9 @@ public final class WingTest2 {
         after(2, () -> {
             HotelOpen.home(jonas);
             com.windykindy49.dreamrift.DevSelfTest.night();
+        });
+        // (how dark it is outside is reckoned once a tick)
+        after(4, () -> {
             BlockPos near = cat.getBlockPos().add(9, 0, 3), far = cat.getBlockPos().add(60, 0, 3);
             for (BlockPos p : new BlockPos[]{near, far}) {
                 ow.setBlockState(p.down(), Blocks.STONE.getDefaultState());

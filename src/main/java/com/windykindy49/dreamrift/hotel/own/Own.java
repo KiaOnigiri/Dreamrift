@@ -874,10 +874,13 @@ public final class Own {
         return COST[server.getTicks() % COST.length] / 1.0E6;
     }
 
+    /** By what clock that is measured. */
+    static java.util.function.LongSupplier clock = System::nanoTime;
+
     private static void tick(MinecraftServer server) {
-        long from = System.nanoTime();
+        long from = clock.getAsLong();
         work(server);
-        COST[server.getTicks() % COST.length] = System.nanoTime() - from;
+        COST[server.getTicks() % COST.length] = clock.getAsLong() - from;
     }
 
     private static void work(MinecraftServer server) {
