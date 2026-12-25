@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "WIW",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:deep_shackle"
+    },
+    "I": {
+      "item": "dreamrift:deep_anchor_iron"
+    },
+    "W": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_anchor",
+    "count": 1
+  }
+}

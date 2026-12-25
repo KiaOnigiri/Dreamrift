@@ -39,18 +39,18 @@ public class LampJellyModel extends SinglePartEntityModel<LampJellyEntity> {
         shade.addChild("knob", ModelPartBuilder.create().uv(56, 39).cuboid(-1.0F, -10.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.NONE);
         shade.addChild("fringe", ModelPartBuilder.create().uv(0, 18).cuboid(-7.0F, 1.0F, -7.0F, 14.0F, 3.0F, 14.0F), ModelTransform.NONE);
         root.addChild("bulb", ModelPartBuilder.create().uv(40, 35).cuboid(-2.0F, -4.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(0.0F, 10.0F, 0.0F));
-        ModelPartData arm0 = root.addChild("arm0", ModelPartBuilder.create().uv(56, 21).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(0.0F, 11.0F, -4.0F, 0.0F, 0.0F, 0.0F));
-        arm0.addChild("end0", ModelPartBuilder.create().uv(56, 0).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
-        ModelPartData arm1 = root.addChild("arm1", ModelPartBuilder.create().uv(60, 21).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(3.4F, 11.0F, -2.0F, 0.0F, -1.047F, 0.0F));
-        arm1.addChild("end1", ModelPartBuilder.create().uv(60, 0).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
-        ModelPartData arm2 = root.addChild("arm2", ModelPartBuilder.create().uv(56, 27).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(3.4F, 11.0F, 2.0F, 0.0F, -2.094F, 0.0F));
-        arm2.addChild("end2", ModelPartBuilder.create().uv(56, 7).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
-        ModelPartData arm3 = root.addChild("arm3", ModelPartBuilder.create().uv(60, 27).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(0.0F, 11.0F, 4.0F, 0.0F, 3.142F, 0.0F));
-        arm3.addChild("end3", ModelPartBuilder.create().uv(60, 7).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
-        ModelPartData arm4 = root.addChild("arm4", ModelPartBuilder.create().uv(56, 33).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(-3.4F, 11.0F, 2.0F, 0.0F, 2.094F, 0.0F));
-        arm4.addChild("end4", ModelPartBuilder.create().uv(56, 14).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
-        ModelPartData arm5 = root.addChild("arm5", ModelPartBuilder.create().uv(60, 33).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F), ModelTransform.of(-3.4F, 11.0F, -2.0F, 0.0F, 1.047F, 0.0F));
-        arm5.addChild("end5", ModelPartBuilder.create().uv(60, 14).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm0 = root.addChild("arm0", ModelPartBuilder.create().uv(56, 21).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, 11.0F, -4.0F, 0.0F, 0.0F, 0.0F));
+        arm0.addChild("end0", ModelPartBuilder.create().uv(56, 0).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm1 = root.addChild("arm1", ModelPartBuilder.create().uv(60, 21).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(3.4F, 11.0F, -2.0F, 0.0F, -1.047F, 0.0F));
+        arm1.addChild("end1", ModelPartBuilder.create().uv(60, 0).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm2 = root.addChild("arm2", ModelPartBuilder.create().uv(56, 27).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(3.4F, 11.0F, 2.0F, 0.0F, -2.094F, 0.0F));
+        arm2.addChild("end2", ModelPartBuilder.create().uv(56, 7).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm3 = root.addChild("arm3", ModelPartBuilder.create().uv(60, 27).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, 11.0F, 4.0F, 0.0F, 3.142F, 0.0F));
+        arm3.addChild("end3", ModelPartBuilder.create().uv(60, 7).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm4 = root.addChild("arm4", ModelPartBuilder.create().uv(56, 33).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(-3.4F, 11.0F, 2.0F, 0.0F, 2.094F, 0.0F));
+        arm4.addChild("end4", ModelPartBuilder.create().uv(56, 14).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+        ModelPartData arm5 = root.addChild("arm5", ModelPartBuilder.create().uv(60, 33).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, Flat.Z), ModelTransform.of(-3.4F, 11.0F, -2.0F, 0.0F, 1.047F, 0.0F));
+        arm5.addChild("end5", ModelPartBuilder.create().uv(60, 14).cuboid(-1.0F, 0.0F, 0.0F, 2.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 6.0F, 0.0F));
         return TexturedModelData.of(data, 64, 64);
     }
 

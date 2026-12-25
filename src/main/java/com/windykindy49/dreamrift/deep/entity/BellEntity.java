@@ -65,10 +65,19 @@ public class BellEntity extends Entity implements RideableInventory {
     private static final TrackedData<BlockPos> ARM_AT = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     /** The photographs on the shelves of those in it, for whoever looks: their numbers, and how much of each has faded, in hundredths. */
     private static final TrackedData<NbtCompound> PHOTOS = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+    /** Whether the sounder is on; the harpoon that is out just now, or -1. */
+    private static final TrackedData<Boolean> LISTENS = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Integer> OUT = DataTracker.registerData(BellEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Between two calls of the sounder, in ticks; how far it hears, in blocks. */
+    public static int CALLS = 80, HEARS = 48;
+    private int reloads;
     /** How long the arm takes there and back. */
     public static final int ARM_TAKES = 28;
     private Vec3d going = Vec3d.ZERO;
+    /** How fast it goes up this time, 0 while the jump is not held. */
+    private double rises;
     private int groaned, idle;
+    private boolean refused;
     private boolean moving;
     private final List<ItemStack> inClaw = new ArrayList<>();
     // on the game of whoever looks: where it is on its way to, how it leans, how far the lever is over
@@ -90,6 +99,8 @@ public class BellEntity extends Entity implements RideableInventory {
         this.dataTracker.startTracking(ARM, 0);
         this.dataTracker.startTracking(ARM_AT, BlockPos.ORIGIN);
         this.dataTracker.startTracking(PHOTOS, new NbtCompound());
+        this.dataTracker.startTracking(LISTENS, true);
+        this.dataTracker.startTracking(OUT, -1);
     }
 
     // ---- what it is made of
@@ -116,7 +127,12 @@ public class BellEntity extends Entity implements RideableInventory {
 
     /** How deep it can go with what it is made of. */
     public int limit() {
-        return this.has(Diver.HULL_2) ? Deep.LAYER * 3 : this.has(Diver.HULL) ? Deep.LAYER * 2 : Deep.LAYER;
+        return Diver.bears(this.parts());
+    }
+
+    /** And how deep that lets it go: no further than there is anything. */
+    public int bottom() {
+        return Math.min(this.limit(), Deep.END);
     }
 
     public boolean docked() {
@@ -133,7 +149,7 @@ public class BellEntity extends Entity implements RideableInventory {
         return passenger instanceof PlayerEntity && this.getPassengerList().size() < SEATS;
     }
 
-    /** Whoever sits there: 0 at the levers, 1 at the lantern, 2 at the arm, 3 by the shelf. */
+    /** Whoever sits there: 0 at the levers, 1 at the lantern, 2 at the arm, 3 at the harpoon, with the shelf behind them. */
     public Entity at(int seat) {
         List<Entity> all = this.getPassengerList();
         return seat < all.size() ? all.get(seat) : null;
@@ -200,7 +216,7 @@ public class BellEntity extends Entity implements RideableInventory {
         int parts = 0, n = 0;
         for (Entity e : this.getPassengerList()) {
             if (e instanceof ServerPlayerEntity p) {
-                parts |= p.isCreative() ? 63 : Diver.of(p).parts;
+                parts |= p.isCreative() ? Diver.EVERY : Diver.of(p).parts;
                 n++;
             }
         }
@@ -277,6 +293,20 @@ public class BellEntity extends Entity implements RideableInventory {
             world.playSound(null, this.getBlockPos(), DeepSounds.BELL_LEVER, SoundCategory.NEUTRAL, 0.7F, now ? 1.0F : 0.8F);
         }
         this.groan(world);
+        if (this.reloads > 0) {
+            this.reloads--;
+        }
+        if (this.dataTracker.get(OUT) >= 0 && this.harpoon() == null) {
+            this.dataTracker.set(OUT, -1);
+        }
+        if (this.listens() && this.hasPassengers() && !this.docked() && this.age % CALLS == 0) {
+            world.playSound(null, this.getBlockPos(), DeepSounds.BELL_SONAR, SoundCategory.NEUTRAL, 0.9F, 1.0F);
+            for (Entity e : this.getPassengerList()) {
+                if (e instanceof ServerPlayerEntity p) {
+                    com.windykindy49.dreamrift.deep.Sounding.call(p, this.getPos().add(0.0, 2.0, 0.0), HEARS, CALLS, true);
+                }
+            }
+        }
         if (this.age % 10 == 0) {
             DeepBlocks.Glow.light(world, BlockPos.ofFloored(this.getX(), this.getY() + 2.0, this.getZ()), 11, 14);
             if (this.lit()) {
@@ -294,8 +324,11 @@ public class BellEntity extends Entity implements RideableInventory {
         if (((com.windykindy49.dreamrift.mixin.deep.JumpingAccessor)pilot).dreamrift$jumping()) {
             // home: to the chain first, and up along it
             double k = off < 0.01 ? 0.0 : Math.min(0.32, off * 0.2) / off;
-            return new Vec3d(hx * k, off < 2.0 ? up : 0.0, hz * k);
+            // from anywhere it is a minute: the deeper it was let down, the faster she winds
+            this.rises = this.rises > 0.0 ? this.rises : Math.max(up, (DOCK - this.getY()) / 1140.0);
+            return new Vec3d(hx * k, off < 2.0 ? this.rises : 0.0, hz * k);
         }
+        this.rises = 0.0;
         float go = pilot.forwardSpeed;
         if (Math.abs(go) < 0.01F) {
             // left alone near the chain, it swings back to it
@@ -342,7 +375,7 @@ public class BellEntity extends Entity implements RideableInventory {
 
     private void move(double homeX, double homeZ) {
         double x = this.getX() + this.going.x, y = this.getY() + this.going.y, z = this.getZ() + this.going.z;
-        double floor = Deep.SURFACE - this.limit();
+        double floor = Deep.SURFACE - this.bottom();
         if (y < floor) {
             y = Math.max(floor, Math.min(this.getY(), y));
             this.going = new Vec3d(this.going.x, Math.max(0.0, this.going.y), this.going.z);
@@ -392,7 +425,7 @@ public class BellEntity extends Entity implements RideableInventory {
 
     /** The hull speaks: the nearer to what it can bear, the oftener; and at the last of it whoever has the levers is told. */
     private void groan(ServerWorld world) {
-        double left = this.getY() - (Deep.SURFACE - this.limit());
+        double left = this.getY() - (Deep.SURFACE - this.bottom());
         if (this.groaned > 0) {
             this.groaned--;
         }
@@ -402,11 +435,17 @@ public class BellEntity extends Entity implements RideableInventory {
         } else if (this.moving && this.random.nextInt(260) == 0) {
             world.playSound(null, this.getBlockPos(), DeepSounds.BELL_CREAK, SoundCategory.NEUTRAL, 0.7F, 0.9F + this.random.nextFloat() * 0.2F);
         }
-        if (left < 0.5 && this.at(0) instanceof ServerPlayerEntity pilot && pilot.forwardSpeed > 0.0F && this.age % 40 == 0) {
-            boolean last = this.has(Diver.HULL_2);
-            pilot.sendMessage(Text.translatable("message.dreamrift.deep.hull", this.limit()), true);
+        ServerPlayerEntity pilot = this.at(0) instanceof ServerPlayerEntity p ? p : null;
+        if (left >= 0.5 || pilot == null || pilot.forwardSpeed <= 0.0F) {
+            this.refused = false;
+        } else if (!this.refused) {
+            // once for every time one tries, and not for as long as one leans on it; and where it is not the hull that holds it back, nothing is said
+            this.refused = true;
+            if (this.limit() <= this.bottom()) {
+                pilot.sendMessage(Text.translatable("message.dreamrift.deep.hull", this.limit()), true);
+            }
             Diver diver = Diver.of(pilot);
-            if (last && (diver.talk & 64) == 0) {
+            if (this.limit() > this.bottom() && (diver.talk & 64) == 0) {
                 diver.talk |= 64;
                 diver.save();
                 DeepDeeds.give(pilot, "chain_end");
@@ -419,6 +458,12 @@ public class BellEntity extends Entity implements RideableInventory {
     public Vec3d beam(float delta) {
         Entity who = this.at(1) != null ? this.at(1) : this.at(0);
         return who == null ? new Vec3d(-MathHelper.sin(this.getYaw() * 0.017453292F), -0.25, MathHelper.cos(this.getYaw() * 0.017453292F)).normalize() : who.getRotationVec(delta);
+    }
+
+    /** Where the gun is turned: whither the one by it looks. */
+    public Vec3d aims(float delta) {
+        Entity who = this.at(3) != null ? this.at(3) : this.at(0);
+        return who == null ? new Vec3d(MathHelper.sin(this.getYaw() * 0.017453292F), 0.0, -MathHelper.cos(this.getYaw() * 0.017453292F)) : who.getRotationVec(delta);
     }
 
     private void shine(ServerWorld world) {
@@ -439,6 +484,63 @@ public class BellEntity extends Entity implements RideableInventory {
             this.dataTracker.set(LIT, !this.dataTracker.get(LIT));
             this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.BELL_LAMP, SoundCategory.NEUTRAL, 0.8F, this.lit() ? 1.0F : 0.8F);
         }
+    }
+
+    /** Whether the sounder calls. */
+    public boolean listens() {
+        return this.has(Diver.SONAR) && this.dataTracker.get(LISTENS);
+    }
+
+    public void listen(boolean on) {
+        this.dataTracker.set(LISTENS, on);
+        this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.BELL_LAMP, SoundCategory.NEUTRAL, 0.7F, on ? 1.2F : 0.9F);
+    }
+
+    /** The harpoon, while it is out. */
+    public HarpoonEntity harpoon() {
+        return this.dataTracker.get(OUT) < 0 ? null : this.getWorld().getEntityById(this.dataTracker.get(OUT)) instanceof HarpoonEntity h ? h : null;
+    }
+
+    /** Where the gun stands on its rail about the bell: on the side of what it is turned to. */
+    public Vec3d gun(Vec3d towards, float delta) {
+        Vec3d mid = this.getLerpedPos(delta).add(0.0, 3.3, 0.0), way = towards.subtract(mid);
+        double flat = Math.sqrt(way.x * way.x + way.z * way.z);
+        return flat < 0.01 ? mid.add(0.0, 0.0, 2.2) : mid.add(way.x / flat * 2.2, 0.0, way.z / flat * 2.2);
+    }
+
+    /** One pulls the trigger: the harpoon goes where one looks; if it is out, it lets go. */
+    public boolean fire(ServerPlayerEntity player) {
+        if (!this.has(Diver.HARPOON) || !this.works(player, 3) || this.docked()) {
+            return false;
+        }
+        HarpoonEntity out = this.harpoon();
+        if (out != null) {
+            out.letGo();
+            return true;
+        }
+        if (this.reloads > 0) {
+            return false;
+        }
+        Vec3d eye = player.getEyePos(), look = player.getRotationVec(1.0F), end = eye.add(look.multiply(HarpoonEntity.FROM_BELL + 2.0));
+        BlockHitResult hit = this.getWorld().raycast(new RaycastContext(eye.add(look.multiply(2.4)), end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+        Vec3d at = hit.getType() == HitResult.Type.MISS ? end : hit.getPos(), best = at;
+        double near = Double.MAX_VALUE;
+        for (Entity e : this.getWorld().getOtherEntities(this, new Box(eye, at).expand(2.0), e -> !e.isSpectator() && e.getVehicle() != this && !(e instanceof Thrown))) {
+            Vec3d on = e.getBoundingBox().expand(0.3).raycast(eye, at).orElse(null);
+            if (on != null && on.squaredDistanceTo(eye) < near) {
+                near = on.squaredDistanceTo(eye);
+                best = on;
+            }
+        }
+        Vec3d from = this.gun(best, 1.0F);
+        HarpoonEntity h = DeepThings.HARPOON.create(this.getWorld());
+        h.by(player);
+        h.fling(this, from, best.subtract(from));
+        this.getWorld().spawnEntity(h);
+        this.dataTracker.set(OUT, h.getId());
+        this.reloads = 30;
+        this.getWorld().playSound(null, this.getBlockPos(), DeepSounds.HARPOON_SHOT, SoundCategory.NEUTRAL, 1.4F, 1.0F);
+        return true;
     }
 
     private boolean reach(ServerPlayerEntity player) {
@@ -663,12 +765,14 @@ public class BellEntity extends Entity implements RideableInventory {
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.dataTracker.set(PARTS, nbt.getInt("Parts"));
         this.dataTracker.set(LIT, !nbt.contains("Lit") || nbt.getBoolean("Lit"));
+        this.dataTracker.set(LISTENS, !nbt.contains("Listens") || nbt.getBoolean("Listens"));
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putInt("Parts", this.parts());
         nbt.putBoolean("Lit", this.dataTracker.get(LIT));
+        nbt.putBoolean("Listens", this.dataTracker.get(LISTENS));
     }
 
     @Override

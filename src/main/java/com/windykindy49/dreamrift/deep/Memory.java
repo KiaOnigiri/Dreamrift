@@ -24,7 +24,7 @@ public final class Memory {
     /** At what share of memory, in hundredths, each goes: names, numbers, colours, faces, oneself. */
     public static final int[] GOES = {80, 60, 45, 30, 15};
     /** How much memory the open water takes in a minute in each layer. */
-    public static int TWILIGHT_TAKES = 8, STREET_TAKES = 13, WHALES_TAKE = 19;
+    public static int TWILIGHT_TAKES = 8, STREET_TAKES = 13, WHALES_TAKE = 19, ANCHORS_TAKE = 25, SILENCE_TAKES = 32;
     /** How much of it comes back in a minute under a dome or in the bell, and near a whale that sings. */
     public static int SHELTER_GIVES = 60, SONG_GIVES = 40;
     /** How much a pearl brings back, and a look at a photograph. */
@@ -71,9 +71,15 @@ public final class Memory {
         boolean restores = restores(player), sheltered = restores || sheltered(player);
         if (restores) {
             diver.memory += SHELTER_GIVES * minute;
-        } else if (!sheltered && !player.isCreative() && !player.isSpectator()) {
+        } else if (!sheltered && !player.isCreative() && !player.isSpectator() && !Stillness.listens(player)) {
             int layer = Deep.layer(player.getEyeY());
-            int takes = layer <= 0 ? TWILIGHT_TAKES : layer == 1 ? STREET_TAKES : WHALES_TAKE;
+            int takes = switch (Math.max(0, layer)) {
+                case 0 -> TWILIGHT_TAKES;
+                case 1 -> STREET_TAKES;
+                case 2 -> WHALES_TAKE;
+                case 3 -> ANCHORS_TAKE;
+                default -> SILENCE_TAKES;
+            };
             diver.memory -= takes * minute * (1.0F - 0.125F * DeepItems.Suit.worn(player));
             for (int i = 0; i < diver.slots(); i++) {
                 if (!diver.shelf[i].isEmpty()) {
@@ -123,8 +129,7 @@ public final class Memory {
             return;
         }
         diver.losing = 0;
-        boolean way = diver.turnsWith != 0;
-        com.windykindy49.dreamrift.deep.entity.BundleEntity left = way ? null : Lost.sink(player);
+        com.windykindy49.dreamrift.deep.entity.BundleEntity left = diver.turnsWith != 0 ? null : Lost.sink(player);
         Diver.log(player, "deep_memory");
         DeepDeeds.give(player, "forgot");
         SleepManager.wake(player, SleepManager.Wake.ENDED, 0.0F, null);

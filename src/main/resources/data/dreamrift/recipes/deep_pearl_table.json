@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "TTT",
+    " B "
+  ],
+  "key": {
+    "C": {
+      "item": "dreamrift:deep_clam"
+    },
+    "P": {
+      "item": "dreamrift:deep_pearl"
+    },
+    "T": {
+      "item": "dreamrift:deep_pearl_tile"
+    },
+    "B": {
+      "item": "dreamrift:deep_brass"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_pearl_table",
+    "count": 1
+  }
+}

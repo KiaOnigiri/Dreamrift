@@ -1,0 +1,157 @@
+{
+  "variants": {
+    "kind=0": [
+      {
+        "model": "dreamrift:block/deep_dream_house_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_house_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_house_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_house_in",
+        "y": 270
+      }
+    ],
+    "kind=1": [
+      {
+        "model": "dreamrift:block/deep_dream_tree_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_tree_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_tree_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_tree_in",
+        "y": 270
+      }
+    ],
+    "kind=2": [
+      {
+        "model": "dreamrift:block/deep_dream_boat_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_boat_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_boat_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_boat_in",
+        "y": 270
+      }
+    ],
+    "kind=3": [
+      {
+        "model": "dreamrift:block/deep_dream_bed_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_bed_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_bed_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_bed_in",
+        "y": 270
+      }
+    ],
+    "kind=4": [
+      {
+        "model": "dreamrift:block/deep_dream_lighthouse_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_lighthouse_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_lighthouse_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_lighthouse_in",
+        "y": 270
+      }
+    ],
+    "kind=5": [
+      {
+        "model": "dreamrift:block/deep_dream_cat_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_cat_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_cat_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_cat_in",
+        "y": 270
+      }
+    ],
+    "kind=6": [
+      {
+        "model": "dreamrift:block/deep_dream_train_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_train_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_train_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_train_in",
+        "y": 270
+      }
+    ],
+    "kind=7": [
+      {
+        "model": "dreamrift:block/deep_dream_mountain_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_mountain_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_mountain_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_mountain_in",
+        "y": 270
+      }
+    ],
+    "kind=8": [
+      {
+        "model": "dreamrift:block/deep_dream_hers_in"
+      },
+      {
+        "model": "dreamrift:block/deep_dream_hers_in",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_dream_hers_in",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_dream_hers_in",
+        "y": 270
+      }
+    ]
+  }
+}

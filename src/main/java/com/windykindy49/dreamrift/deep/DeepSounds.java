@@ -97,6 +97,30 @@ public final class DeepSounds {
     public static final SoundEvent FAR_PIER = add("ambient.deep.pier.far"), FAR_TWILIGHT = add("ambient.deep.twilight.far"), FAR_STREET = add("ambient.deep.street.far"), FAR_GRAVES = add("ambient.deep.graves.far");
     public static final SoundEvent MUSIC_PIER = add("music.deep.pier"), MUSIC_TWILIGHT = add("music.deep.twilight"), MUSIC_STREET = add("music.deep.street"), MUSIC_GRAVES = add("music.deep.graves");
 
+    // ---- the Forest of Anchors
+    public static final SoundEvent AIR_ANCHORS = add("ambient.deep.anchors"), FAR_ANCHORS = add("ambient.deep.anchors.far"), MUSIC_ANCHORS = add("music.deep.anchors");
+    /** What one hears in a dream one touches, in the order of their kinds; the last is the ferrywoman's. */
+    public static final SoundEvent[] DREAMS = {add("block.deep_dream.house"), add("block.deep_dream.tree"), add("block.deep_dream.boat"), add("block.deep_dream.bed"), add("block.deep_dream.lighthouse"), add("block.deep_dream.cat"),
+        add("block.deep_dream.train"), add("block.deep_dream.mountain"), add("block.deep_dream.hers")};
+    public static final SoundEvent LEDGER = add("block.deep_ledger.open");
+    public static final SoundEvent TETHER_TAKE = add("deep.tether"), TETHER_TIE = add("deep.tether_tie");
+    public static final SoundEvent ANCHORMAN_AMBIENT = add("entity.deep_anchorman.ambient"), ANCHORMAN_STEP = add("entity.deep_anchorman.step"), ANCHORMAN_AIM = add("entity.deep_anchorman.aim"), ANCHORMAN_PINCH = add("entity.deep_anchorman.pinch"),
+        ANCHORMAN_HEAVE = add("entity.deep_anchorman.heave"), ANCHORMAN_SHELL = add("entity.deep_anchorman.shell"), ANCHORMAN_HURT = add("entity.deep_anchorman.hurt"), ANCHORMAN_DEATH = add("entity.deep_anchorman.death"),
+        ANCHOR_FALL = add("entity.deep_anchorman.anchor");
+    public static final SoundEvent HOOK_THROW = add("entity.deep_hook.throw"), HOOK_CATCH = add("entity.deep_hook.catch"), HOOK_CLANG = add("entity.deep_hook.clang"), HOOK_WIND = add("entity.deep_hook.wind"),
+        HARPOON_SHOT = add("entity.deep_harpoon.shot"), HARPOON_THROW = add("entity.deep_harpoon.throw"), HARPOON_HIT = add("entity.deep_harpoon.hit"), HARPOON_WALL = add("entity.deep_harpoon.wall"), HARPOON_BACK = add("entity.deep_harpoon.back"),
+        BELL_SONAR = add("entity.deep_bell.sonar"), LINK_HIT = add("entity.deep_hook.link"), LINK_SNAP = add("entity.deep_hook.snap");
+    public static final SoundEvent FERRY_DOZE = add("entity.deep_ferrywoman.doze");
+    // ---- the Silence: the telephone and one's own heart are all there is to hear in it; what else sounds, sounds for whoever is in the dry or has taken it home
+    public static final SoundEvent HEART = add("deep.heart"), SILENCE_FILL = add("item.deep_silence_bottle.fill"), SILENCE_BREAK = add("item.deep_silence_bottle.break"), SOUNDER = add("item.deep_sounder.call");
+    public static final SoundEvent GOLDFISH = add("entity.deep_goldfish.talk"), BOWL_PUT = add("entity.deep_goldfish.put"), BOWL_TAKE = add("entity.deep_goldfish.take");
+    public static final SoundEvent ANGLER_SNAP = add("entity.deep_angler.snap"), ANGLER_HURT = add("entity.deep_angler.hurt"), ANGLER_DEATH = add("entity.deep_angler.death");
+    public static final SoundEvent PHONE_VOICE = add("block.deep_phone.voice"), PHONE_DOWN = add("block.deep_phone.down");
+
+    // ---- what things say that remember
+    public static final SoundEvent THING_WAKES = add("deep.thing_wakes"), THING_REMEMBERS = add("deep.thing_remembers"), THING_SLEEPS = add("deep.thing_sleeps"), THING_READY = add("deep.thing_ready"), THING_LOST = add("deep.thing_lost"), THING_WASHED = add("deep.thing_washed"), WHISPER = add("deep.whisper"), ARROW_BACK = add("deep.arrow_back"),
+        WINGBEAT = add("deep.wingbeat");
+
     // ---- what the ground and the things down there sound of
     public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china");
     /** The skin of the water. */

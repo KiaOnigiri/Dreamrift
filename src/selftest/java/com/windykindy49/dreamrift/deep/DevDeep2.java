@@ -536,6 +536,13 @@ public final class DevDeep2 {
             List<DiverEntity> near = deep.getEntitiesByClass(DiverEntity.class, p.getBoundingBox().expand(24.0), e -> true);
             check("a diver without a name walks there", () -> near.size() == 1 && !near.get(0).named() && near.get(0).which() == 0);
             DiverEntity diver = near.get(0);
+            p.getInventory().selectedSlot = 8;
+            p.getInventory().setStack(8, ItemStack.EMPTY);
+            List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
+            DevDeepDoor.told(p);
+            diver.interact(p, Hand.MAIN_HAND);
+            DevDeepDoor.sent(p, said, heard);
+            check("touched with nothing in the hand he shows his own tag, and nobody says what it is for", () -> !diver.named() && said.isEmpty() && heard.contains("status 90") && heard.contains("dreamrift:entity.deep_diver.breath"));
             p.getInventory().selectedSlot = 0;
             check("a blank tag is not enough", () -> diver.interact(p, Hand.MAIN_HAND).isAccepted() && !diver.named() && p.getMainHandStack().getCount() == 2);
             int slot = p.getInventory().indexOf(inventory(DeepThings.TAG).stream().filter(s -> !DeepItems.Tag.name(s).isEmpty()).findFirst().orElse(ItemStack.EMPTY));
@@ -544,6 +551,11 @@ public final class DevDeep2 {
             float most = Diver.of(p).most();
             check("with a name on it he remembers himself, gives up a piece of his suit, and the gift of the Street is given", () -> diver.interact(p, Hand.MAIN_HAND).isAccepted() && diver.named() && diver.getCustomName().getString().equals("Agatha")
                 && count(DeepThings.SUIT_BOOTS) == 1 && Diver.of(p).gift(1) && Diver.of(p).most() == most + Diver.LAYER_ADDS && ocean.named[0] != null && knows("deep_gifts"));
+            said.clear();
+            heard.clear();
+            DevDeepDoor.sent(p, said, heard);
+            note("after the gift: said " + said + ", heard " + heard.stream().distinct().toList());
+            check("a gift is heard and seen, and not told of", () -> said.stream().noneMatch(s -> !s.startsWith("over the hotbar: ")) && heard.contains("dreamrift:deep.gift") && heard.contains("particles dreamrift:deep_trail"));
             // ---- he helps
             deep.spawnEntity(new net.minecraft.entity.ItemEntity(deep, p.getX() + 3.0, p.getY() + 0.5, p.getZ() + 2.0, new ItemStack(Items.EMERALD)));
         });

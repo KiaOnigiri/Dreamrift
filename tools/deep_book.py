@@ -4,6 +4,7 @@
 bcat('deep', 'deep_buoy', 'Deep Sleep', 'Глубокий сон',
      'Under the plane of dreams lies water, and in it everything that has been forgotten. This part of the book is kept like a ship\'s log: entry after entry, as you go down. What was seen is written down, and what was written down with memory already failing has holes in it.\n\nNone of it is needed to reach the Eater and to go beyond. But whoever has been there sees further in every dream, falls softer, and knows the way.',
      'Под планом снов лежит вода, и в ней всё, что забыто. Эта часть книги ведётся как судовой журнал: запись за записью, по мере спуска. Что увидено, то и записано, а что записано, когда память уже уходила, то с пробелами.\n\nЧтобы дойти до Пожирателя и дальше, ничего из этого не нужно. Но кто здесь побывал, тот в любом сне видит дальше, падает мягче и знает дорогу.')
+import re
 BOOK_CATS[-1]['apart'] = True
 _deep = lambda names: ['deep_' + n for n in names.split()]
 
@@ -136,13 +137,19 @@ As it was made it bears 150 blocks. The rest is up to the ferrywoman ([[deep_fer
 
 **Hull for 300 m**: 6 ingots, 3 pearls. The bell goes to 300. She takes it on when she has her umbrella back ([[deep_twilight]]).
 
-**Hull for 450 m**: 12 ingots, 6 pearls, 4 anchor chains. The bell goes to 450. After a diver has been given back a name ([[deep_street]]).
+**Hull for 600 m**: 12 ingots, 6 pearls, 4 anchor chains. The bell goes to 600. After a diver has been given back a name ([[deep_street]]).
+
+**Hull for 900 m**: 16 ingots, 8 pearls, 3 anchor shackles. After her dream is back where it belongs ([[deep_anchors]]). So far the bell stops at 750.
 
 **Lantern**: 3 ingots, 2 pearls. Shines 24 blocks to where the one sitting on the right of the levers looks, or, if that seat is empty, the one at the levers. Scissorfish are afraid of it. The use key puts it out and lights it.
 
 **Screw**: 5 ingots, 2 pearls, after the umbrella. The bell leaves the chain, up to 96 blocks aside. Look level and go forward.
 
 **Arm**: 6 ingots, 2 anchor chains, after the name. Look at a thing within 10 blocks and press the use key: it takes it, and what lies under it, and what is in a chest. It belongs to whoever sits on the left.
+
+**Harpoon**: 8 ingots, 6 anchor chains, after the whale has sung. The attack key fires it, 32 blocks. It holds a large creature for ten seconds, and draws small ones and dreams to the bell; pressed again, it lets go. It belongs to whoever sits behind the levers.
+
+**Echo sounder**: 8 ingots, 4 pearls, 2 shackles, after the dream. Every four seconds it draws upon the glass who is within 48 blocks, and the big finds. The switch is on the board.
 
 **Shelf**: 2 ingots, 3 letters, after the umbrella. Six photographs instead of three.
 
@@ -152,13 +159,19 @@ These are yours and not the bell's: sit down in the bell of a friend, and it has
 
 **Корпус на 300 м**: 6 слитков, 3 жемчужины. Колокол пойдёт до 300. Она возьмётся за него, когда получит назад свой зонт ([[deep_twilight]]).
 
-**Корпус на 450 м**: 12 слитков, 6 жемчужин, 4 якорные цепи. Колокол пойдёт до 450. После того, как водолазу вернули имя ([[deep_street]]).
+**Корпус на 600 м**: 12 слитков, 6 жемчужин, 4 якорные цепи. Колокол пойдёт до 600. После того, как водолазу вернули имя ([[deep_street]]).
+
+**Корпус на 900 м**: 16 слитков, 8 жемчужин, 3 якорные скобы. После того, как её сон вернулся на место ([[deep_anchors]]). Пока колокол останавливается на 750.
 
 **Фонарь**: 3 слитка, 2 жемчужины. Светит на 24 блока туда, куда смотрит сидящий справа от рычагов, а если там никого, то тот, кто у рычагов. Рыбы-закройщики его боятся. Клавиша использования гасит и зажигает его.
 
 **Винт**: 5 слитков, 2 жемчужины, после зонта. Колокол уходит в сторону от цепи, до 96 блоков. Смотри прямо и иди вперёд.
 
 **Рука**: 6 слитков, 2 якорные цепи, после имени. Посмотри на вещь не дальше 10 блоков и нажми клавишу использования: рука возьмёт её, и то, что лежит под ней, и то, что лежит в сундуке. Рукой правит сидящий слева.
+
+**Гарпун**: 8 слитков, 6 якорных цепей, после песни кита. Выстрел клавишей атаки, на 32 блока. Крупного держит десять секунд, мелких и сны тянет к колоколу; нажмёшь ещё раз, отпустит. Гарпуном правит тот, кто сидит позади рычагов.
+
+**Эхолот**: 8 слитков, 4 жемчужины, 2 скобы, после сна. Раз в четыре секунды рисует на стекле всех, кто есть в 48 блоках, и большие находки. Выключатель на доске.
 
 **Полка**: 2 слитка, 3 письма, после зонта. Шесть снимков вместо трёх.
 
@@ -170,7 +183,7 @@ A buoy set down in the water marks its layer. While the bell hangs at the pier, 
 There is one bell to an ocean. If you came up without it, never mind: once there is nobody in the water any more, the ferrywoman winds it up.
 
 ## The last of the chain
-At 450 the hull bears no more, whatever has been riveted to it. The chain goes on down. Ask her about it.''',
+At 750 the bell stops, whatever has been riveted to it. The chain goes on down. It moves.''',
    '''## Буи
 Буй, поставленный в воде, отмечает слой. Пока колокол висит у причала, тот, кто у рычагов, может начать спуск прямо оттуда: глубины стоят на доске. На слой один буй, новый занимает место старого. Снятый забывается. Вода его качает, и он позванивает: по звону его и находят.
 
@@ -178,7 +191,7 @@ At 450 the hull bears no more, whatever has been riveted to it. The chain goes o
 Колокол на весь океан один. Если ты поднялся без него, не беда: когда в воде никого не останется, Паромщица сама вытянет его наверх.
 
 ## Конец цепи
-На 450 корпус больше не держит, что к нему ни приклепай. Цепь идёт дальше вниз. Спроси об этом у неё.''')
+На 750 колокол встаёт, что к нему ни приклепай. Цепь идёт дальше вниз. Она шевелится.''')
 
 # ================================================================ memory
 _log('deep_memory', 'deep_pearl', 'The water takes memory', 'Вода берёт память', 'Forget something in the water or take a pearl out of a memory clam', 'Забудьте что-нибудь в воде или достаньте жемчужину из моллюска памяти', 'pearl clam')
@@ -231,7 +244,7 @@ In a house of the Street the water takes nothing, but nothing comes back there e
 **A photograph** keeps what is on it ([[deep_photos]]).
 
 ## What stays on the bottom
-If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, glowing a little and calling now and then, two notes, softly. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
+If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, calling now and then, two notes, softly. For you it burns like a spark, and you see it from some ninety blocks away. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
    '''## Как она возвращается
 - в колоколе, под куполом, над водой: **60%** в минуту
 - жемчужина памяти, раздавленная в руке: **25%**
@@ -247,7 +260,7 @@ If the water takes the last of it, or you are killed there, all that was gathere
 **Снимок** хранит то, что на нём ([[deep_photos]]).
 
 ## Что остаётся на дне
-Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя, слабо светится и время от времени зовёт, негромко, на две ноты. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
+Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя и время от времени зовёт, негромко, на две ноты. Для тебя он горит искрой, и видно её блоков за девяносто. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
 spot(['deep_pearl', 'deep_clam'], '''**Pearls** lie in memory clams, mostly in the meadows of the Twilight. A clam opens now and then by itself and stands open for ten seconds or longer. Knock on it: one time in four it opens for a moment. Take the pearl and take your hand away, it shuts hard. In time another grows.
 
 Clams can be taken home. Awake they open and shut too.''',
@@ -325,7 +338,11 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **The Street.** Give a diver a name ([[deep_street]]). Once in a dream you can recall the way out: press **J** (it can be set otherwise). For a minute a trail of lights runs ahead of you: on the plane to your own rift, in your own dream to the bed, in the deep to the bell.
 
-**The Graveyard.** Wake the song of the whale ([[deep_whales]]). In dreams you fall slowly. Crouch, and you fall as you used to.''',
+**The Graveyard.** Wake the song of the whale ([[deep_whales]]). In dreams you fall slowly. Crouch, and you fall as you used to.
+
+**The Forest of Anchors.** Bring a dream back to its anchor ([[deep_anchors]]). Asleep, you are pushed half as far.
+
+**The Silence.** Pick up the receiver and hear it out ([[deep_silence]]). Asleep and crouching, you are noticed by nightmares only from a fifth of the distance.''',
    '''## На полях
 Наверху темно, как было, а видно дальше.
 
@@ -335,7 +352,11 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **Улица.** Дай водолазу имя ([[deep_street]]). Раз за сон можно вспомнить дорогу к выходу: нажми **J** (клавишу можно сменить). Минуту впереди тебя бежит след из огоньков: на плане к твоему разлому, в своём сне к кровати, в глубине к колоколу.
 
-**Кладбище.** Разбуди песню кита ([[deep_whales]]). Во сне ты падаешь медленно. Присядешь, и будешь падать как раньше.''')
+**Кладбище.** Разбуди песню кита ([[deep_whales]]). Во сне ты падаешь медленно. Присядешь, и будешь падать как раньше.
+
+**Лес якорей.** Верни сон к его якорю ([[deep_anchors]]). Во сне тебя отталкивают вдвое слабее.
+
+**Безмолвие.** Сними трубку и дослушай ([[deep_silence]]). Когда крадёшься во сне, кошмары замечают тебя впятеро ближе, чем раньше.''')
 spot(['deep_whale_shell'], '''## What comes along into the day
 **The whale shell.** Blow into it once a day. For all within 12 blocks Weariness, slowness and weakness are over, four hearts come back at once and wounds go on closing for eight seconds. It is given to all who stood by when the whale began to sing.
 
@@ -466,13 +487,13 @@ Here lie sky whales ([[whale]]) that forgot they can fly. In the ribs of the lar
 spot(['deep_grass', 'deep_whale_shell'], '''## What there is to do
 One of them has not quite gone yet. **The fallen whale** lies to the south-west, about 70 blocks from the chain. You can hear it from the bell.
 
-Plant deep grass on its ribs: five tufts, one to a rib. Use the grass on the whale, that is all. With the fifth it remembers, and begins to **sing**.
+Plant deep grass on its ribs: five tufts, one to a rib. Use the grass on the whale, that is all. Touch it, and it sighs, and lights rise from the ribs that are still bare. With the fifth it remembers, and begins to **sing**.
 
 Whoever is by gets a whale shell and the third gift ([[deep_gifts]]). And from then on, while it sings, memory comes back to all within 56 blocks of it.''',
      '''## Дело этого слоя
 Один из них ещё не совсем ушёл. **Падший кит** лежит на юго-западе, блоках в семидесяти от цепи. Его слышно из колокола.
 
-Посади ему на рёбра глубинной травы: пять кустов, по одному на ребро. Просто примени траву к киту. С пятым он вспомнит и **запоёт**.
+Посади ему на рёбра глубинной травы: пять кустов, по одному на ребро. Просто примени траву к киту. Тронешь его, и он вздохнёт, а с голых рёбер поднимутся огоньки. С пятым он вспомнит и **запоёт**.
 
 Кто был рядом, получит раковину кита и третий дар ([[deep_gifts]]). И пока он поёт, память сама возвращается ко всем в 56 блоках от него.''')
 mob('deep_tailor_fish', '''**Scissorfish** cut whatever is stretched: a lead in your hand, your bootlaces, the glass of a passage between domes ([[deep_dome]]), the garden on the whale. If they shear it, the whale falls silent until you plant it again.
@@ -486,9 +507,238 @@ mob('deep_tailor_fish', '''**Scissorfish** cut whatever is stretched: a lead in 
 
 **Света они не выносят.** Где светит лампа, светильница или фонарь колокола, туда они не идут. С убитых остаётся латунный лом.''', 34)
 tx('''## 450 m
-Further down the hull does not go. I put the lantern out and looked. The chain goes on into the dark. It moved a little, though we hung still.''',
+I put the lantern out and looked down. It is lighter there than here. Thousands of threads stand up out of a grey glow, and on the end of each there is a spark.''',
    '''## 450 м
-Дальше корпус не идёт. Фонарь погашен, чтобы посмотреть. Цепь уходит в темноту. Она чуть шевельнулась, хотя колокол висел неподвижно.''')
+Фонарь погашен, чтобы посмотреть вниз. Там светлее, чем здесь. Из серого сияния стоят тысячи нитей, и на конце каждой искра.''')
+
+_log('deep_anchors', 'deep_anchor', '450-600: the Forest of Anchors', '450-600: Лес якорей', 'Leave the bell at a depth of more than 450 blocks', 'Выйдите из колокола на глубине больше 450 блоков', 'anchor tether shackle anchor_iron silver_silt dream ledger')
+tx('''## 512 m
+Chains. They stand up from the ground as trees do, and hum. On every one hangs a ball of glass with something small in it: a house in the rain, a boat, a cat upon a sill. Moths go round it as round a lamp.
+
+Every ball is somebody's dream, tied up so as not to float away. **Touch it**, and you hear what is dreamt there. That gives back 4% of memory, once in a sleep for each of the eight kinds.
+
+Not all of them are held. One chain in twenty ends in an open link.''',
+   '''## 512 м
+Цепи. Стоят из грунта, как деревья, и гудят. На каждой висит стеклянный шар, а в нём что-то маленькое: дом под дождём, лодка, кошка на подоконнике. Вокруг, как у лампы, вьются мотыльки.
+
+Каждый шар это чей-то сон, привязанный, чтобы не уплыл. **Тронь его**, и услышишь, что в нём снится. Это возвращает 4% памяти, по разу за сон на каждый из восьми видов.
+
+Держат не всех. Одна цепь из двадцати кончается разжатым звеном.''')
+tx('''## What stands there
+**A ship** hangs in three chains, whole, her lanterns lit. She would like to go up. In her hold there is a chest.
+
+**The office of tethers** stands to the south-east, about 50 blocks from the chain. It is dry in there. In the book on the counter it is written whose dream hangs on which chain. One line has been torn out.
+
+**The largest ball of all** hangs to the north-east on a chain with a number. What is in it you know.
+
+In three clearings there are no chains. A dome fits there ([[deep_dome]]).''',
+   '''## Что там стоит
+**Корабль** висит на трёх цепях, целый, с зажжёнными фонарями. Он хотел бы всплыть. В трюме стоит сундук.
+
+**Контора привязей** стоит на юго-востоке, блоках в пятидесяти от цепи. Внутри сухо. В книге на прилавке записано, чей сон на какой цепи. Одна строка вырвана.
+
+**Самый большой шар** висит на северо-востоке, на цепи с номером. Что в нём, ты узнаешь.
+
+На трёх полянах цепей нет. Там встанет купол ([[deep_dome]]).''')
+spot(['deep_tether', 'deep_anchor'], '''## What there is to do
+One dream has come loose. It drifts high over the chains, a boat for two in it, and a piece of its own chain hangs down. A crab has carried its anchor off, which is why the ferrywoman does not sleep.
+
+**Get the anchor back.** Make an anchorman let go of his: beat him, or bring the anchor down on him three times. The first anchor let go in your ocean stays lying where it fell.
+
+**Bring the dream to it.** Take hold of the end of the chain with an empty hand and swim, or fetch it with a harpoon. Within four blocks of the anchor it ties itself up.
+
+That is the fourth gift ([[deep_gifts]]). And now and then you will find her asleep over her net.''',
+     '''## Дело этого слоя
+Один сон сорвался. Он ходит высоко над цепями, в нём лодка на двоих, а под ним болтается обрывок. Его якорь утащил краб, оттого Паромщица и не спит.
+
+**Верни якорь.** Заставь якорника бросить свой: победи его или трижды урони якорь на него самого. Первый якорь, брошенный в твоём океане, останется лежать, где упал.
+
+**Приведи к нему сон.** Возьмись за конец цепи пустой рукой и плыви или подцепи его гарпуном. В четырёх блоках от якоря он привяжется сам.
+
+Это четвёртый дар ([[deep_gifts]]). А её с тех пор иногда застаёшь спящей над сетью.''')
+mob('deep_anchorman', '''**An anchorman** carries an anchor on his back and all that he has pinched out of people under his shell. There are two about you at the most.
+
+**He throws a hook on a chain**, up to 26 blocks. Caught, you are hauled down to him; his claw takes 5 health and 8% of memory.
+
+**Between you and the hook there is one weak link.** Three blows, and it breaks; the anchor he had lifted comes down on himself. The same happens if he is struck while he holds it over his head.
+
+**Then he lies for eight seconds** with his shell open. Shut, the shell lets through a quarter of a blow.
+
+He leaves anchor shackles, tethers, sometimes the anchor.''',
+    '''**Якорник** носит на спине якорь, а под панцирем всё, что выщипал из людей. Рядом с тобой их не больше двух.
+
+**Он бросает крюк на цепи**, до 26 блоков. Зацепит, и потянет вниз, к себе; клешня отнимает 5 здоровья и 8% памяти.
+
+**Между тобой и крюком есть одно слабое звено.** Три удара, и оно лопнет, а поднятый якорь упадёт на него самого. То же будет, если ударить его, пока он держит якорь над головой.
+
+**После этого он восемь секунд лежит** с открытым панцирем. Закрытый панцирь пропускает четверть удара.
+
+С него падают якорные скобы, привязи, иногда сам якорь.''', 24)
+spot(['deep_harpoon'], '''**The harpoon with a line** the ferrywoman gives for 2 shackles and 3 brass ingots. It reaches 24 blocks. What is light comes to you: things, small creatures, a dream. What is heavy draws you, and so does a wall. Used again, it lets go. It works awake as well.''',
+     '''**Гарпун с тросом** Паромщица отдаёт за 2 скобы и 3 латунных слитка. Бьёт на 24 блока. Лёгкое притянет к тебе: вещи, мелких существ, сон. К тяжёлому и к стене притянет тебя. Применишь ещё раз, отпустит. Наяву работает так же.''')
+
+_log('deep_silence', 'deep_phone', '600-750: the Silence', '600-750: Безмолвие', 'Leave the bell at a depth of more than 600 blocks', 'Выйдите из колокола на глубине больше 600 блоков', 'lure silence_bottle sounder goldfish_bowl phone black_silt')
+tx('''## 688 m
+
+
+The chain does not creak. I shouted. Nothing.
+
+There is a heart. It is mine.
+
+## The floor
+Out here there is no sound of any kind, and light gives out after seven blocks, whatever it comes from. The floor is black and quite level.
+
+**Your steps shine** for a minute. By them you find your way back.
+
+**What you see far off are sparks.** They are all alike: the bell, a lamp, a bowl, the telephone, somebody's lost thing, and that which holds out its light to you. One has to go there to know.''',
+   '''## 688 м
+
+
+Цепь не скрипит. Крикнул. Ничего.
+
+Стучит сердце. Моё.
+
+## Дно
+Снаружи нет ни одного звука, а свет гаснет через семь блоков, чей бы он ни был. Дно чёрное и совсем ровное.
+
+**Твои следы светятся** минуту. По ним находят дорогу назад.
+
+**Вдали видны только искры.** Они все одинаковые: колокол, фонарь, банка, телефон, чья-то потеря и то, что держит перед тобой свой огонёк. Чтобы узнать, надо подойти.''')
+tx('''## What stands there
+A door without a wall. A bed. A lamp. Seven chairs in a row, a swing, the platform of a station. Look away and look again.
+
+Six of the sparks are real things. Swim into one, and it is yours.
+
+## What there is to do
+One spark flashes twice, waits, and flashes twice again. That is a telephone, and it is ringing. **Pick up the receiver and hear it out**, eleven seconds, and do not go away. While you listen you forget nothing.
+
+That is the fifth gift ([[deep_gifts]]).''',
+   '''## Что там стоит
+Дверь без стены. Кровать. Фонарь. Семь стульев в ряд, качели, платформа станции. Отвернись и посмотри снова.
+
+Шесть искр это настоящие вещи. Заплыви в такую, и она твоя.
+
+## Дело этого слоя
+Одна искра вспыхивает дважды, ждёт и снова вспыхивает дважды. Это телефон, и он звонит. **Сними трубку и дослушай**, одиннадцать секунд, и не отходи. Пока слушаешь, ничего не забываешь.
+
+Это пятый дар ([[deep_gifts]]).''')
+mob('deep_angler', '''**An angler** lies on the floor with its lower jaw in the silt and its mouth open. Before the mouth hangs its light, and from near by the light is a thing out of your own pockets.
+
+**Read what it says there.** From seven blocks a thing under your eyes tells its name. An angler cannot spell: in its names there is always one letter wrong. For that you must still remember names ([[deep_memory]]).
+
+**Closer than three blocks the mouth shuts**: 7 health and 35% of memory.
+
+Go away again unbitten, and it gives up. A blow or an arrow knocks the light off its rod.''',
+    '''**Удильщик** лежит на дне, нижней челюстью в иле, с открытой пастью. Перед пастью висит его огонёк, и вблизи это вещь из твоих же карманов.
+
+**Прочти, что там написано.** С семи блоков вещь под взглядом говорит, как называется. Удильщик не умеет писать: в его названиях всегда одна неверная буква. Для этого надо ещё помнить названия ([[deep_memory]]).
+
+**Ближе трёх блоков пасть закроется**: 7 здоровья и 35% памяти.
+
+Отойдёшь неукушенным, и он бросит это дело. Удар или стрела сбивает огонёк с удочки.''', 13)
+tx('''## Somebody goes by
+The motes all turn one way. The heart goes slower. A row of lights comes, as of a train at night. Then teeth, then an eye, as large as you, then a side, and a side, and a side. There are windows in it, and in them people are still up.
+
+It passes every three to six minutes, three blocks away. **It notices light and whatever moves**: a lamp or anything that shines in your hand, the lantern and the sounder of the bell, a single step. Half a second in all is enough, and a quarter of your memory is gone. If they have all come up to the glass, it has seen you.
+
+**Put the light out and keep still.** Then it goes by, and leaves a pearl or two behind.''',
+   '''## Кто-то проплывает
+Все пылинки поворачивают в одну сторону. Сердце стучит реже. Идёт ряд огней, как у ночного поезда. Потом зубы, потом глаз размером с тебя, потом бок, и бок, и бок. В нём окна, и там ещё не спят.
+
+Проходит он раз в три-шесть минут, в трёх блоках. **Замечает свет и всё, что движется**: светящуюся вещь в руке, фонарь и эхолот колокола, один шаг. Хватит и полусекунды в сумме, и четверти памяти нет. Если в окнах все подошли к стеклу, тебя уже заметили.
+
+**Погаси свет и замри.** Тогда он пройдёт мимо и оставит после себя жемчужину или две.''')
+spot(['deep_goldfish_bowl', 'deep_sounder'], '''## The Goldfish
+She keeps a shop in a bowl on a stool in the middle of nothing. Greet her, and she is glad to meet you. Three seconds later she has never seen you. Greet her again.
+
+**She sells** a hand sounder for 4 pearls and an angler's light, three glass bottles for a pearl, and for 8 pearls a bowl like hers. One time in six she forgets that there was a price.
+
+**The hand sounder** shows the living within 24 blocks through stone, for three seconds. Then it rests for five.
+
+**The bowl** can be put down anywhere. She will greet you every time.''',
+     '''## Золотая рыбка
+Она держит лавку в банке, на табурете, посреди ничего. Поздоровайся, и она рада знакомству. Через три секунды она видит тебя впервые. Поздоровайся ещё раз.
+
+**У неё есть** ручной эхолот за 4 жемчужины и огонёк удильщика, три пустые бутылки за жемчужину и за 8 жемчужин банка, как у неё. Один раз из шести она забывает, что была цена.
+
+**Ручной эхолот** на три секунды показывает сквозь камень живых в 24 блоках. Потом пять секунд отдыхает.
+
+**Банку** можно поставить где угодно. Она будет здороваться каждый раз.''')
+spot(['deep_silence_bottle'], '''**A bottle of silence**: use an empty bottle in the water of this layer. Thrown and broken, for half a minute it takes all sound within six blocks. Sculk and the Warden hear nothing there.''',
+     '''**Бутылка тишины**: примени пустую бутылку в воде этого слоя. Брошенная и разбитая, она на полминуты забирает все звуки в шести блоках. Скалк и Хранитель там ничего не слышат.''')
+tx('''## 750 m
+I held the chain in my hand. It goes up and down by a finger's breadth, slowly, as if somebody were breathing at the other end.''',
+   '''## 750 м
+Цепь у меня в руке. Она ходит вверх и вниз на палец, медленно, будто на другом конце кто-то дышит.''')
+
+# ================================================================ what things remember
+_log('deep_things', 'deep_pearl_table', 'What things remember', 'Память вещей', 'Wake an item at a pearl table', 'Разбудите вещь на жемчужном столе', 'pearl_table')
+tx('''## In the dome
+I laid the pick in the shell, and three pearls beside it. It drew a breath.
+
+**The pearl table** has one place for you, on whichever table you look. What you lay on a table at home lies on the one under the dome as well. That is how your own sword gets down here.
+
+**To wake a thing** put it there with three memory pearls: a weapon, a tool, armour, a shield, elytra, a rod, or an instrument of dreams. That is done only down here, in the dry ([[deep_dome]]). You may have three awake. Put one to sleep again, and there is room for another, but its memories are gone for good.
+
+**It goes with you**, into sleep and out of it.''',
+   '''## В куполе
+Кирка легла в раковину, рядом три жемчужины. Она вздохнула.
+
+**На жемчужном столе** у тебя одно место, на какой бы стол ты ни смотрел. Что положишь на стол дома, лежит и на столе под куполом. Так сюда попадает твой собственный меч.
+
+**Чтобы разбудить вещь**, положи её туда с тремя жемчужинами памяти: оружие, инструмент, броню, щит, элитры, удочку или прибор для снов. Это делают только здесь, внизу, в сухом месте ([[deep_dome]]). Разбуженных может быть три. Усыпишь одну, и освободится место, но её воспоминания пропадут насовсем.
+
+**Она ходит с тобой**, в сон и из сна.''')
+tx('''## It lives
+Whatever you do with it is counted: whom it struck, what it dug, how far you fell in it. Only what you do yourself.
+
+**At 100, 300 and 700** it can remember something. It gives a start in your hand then, and you hear two notes. Lay it on the table in a dome: there will be up to three memories to choose from, and all three come of what has really happened, those first of which there is most.
+
+**With a second memory it knows you.** In other hands it is a thing like any other.
+
+**With a third it speaks.** Rarely, in a whisper: that somebody is behind you, that it is worn out, that you have been here before.''',
+   '''## Она живёт
+Считается всё, что ты с ней делаешь: кого она била, что копала, с какой высоты ты в ней падал. Только то, что делаешь ты.
+
+**На 100, 300 и 700** она может что-то запомнить. Тогда она вздрагивает в руке, и слышно две ноты. Положи её на стол в куполе: на выбор будет до трёх воспоминаний, и все три из того, что было на самом деле, сначала те, чего больше.
+
+**Со вторым воспоминанием она узнаёт тебя.** В чужих руках это вещь как вещь.
+
+**С третьим говорит.** Редко, шёпотом: что кто-то за спиной, что она износилась, что вы здесь уже были.''')
+tx('''## It forgets
+Leave it lying over a night in the water of the Forest of Anchors or deeper, and come for it on your next descent: it lies on the ground and shines for you. The memories are washed out. What it has lived through remains, and you can choose anew.
+
+## It is not lost
+If it burns, falls into the void, lies about too long or breaks, you hear it go down into deep water. It waits for you on the floor of the Twilight by the chain, and shines. A broken one has a quarter of its strength.''',
+   '''## Она забывает
+Оставь её на ночь в воде Леса якорей или глубже и приди за ней в следующий спуск: она лежит на дне и светится тебе. Воспоминания смоет. Прожитое останется, и выбрать можно заново.
+
+## Она не пропадает
+Сгорит, упадёт в пустоту, пролежит слишком долго или сломается, и ты услышишь, как она уходит в глубокую воду. Она ждёт тебя на дне Сумерек у цепи и светится. У сломанной останется четверть прочности.''')
+_KINDS_EN = [('Weapons in the hand', ['undead', 'crawlers', 'raiders', 'fuse', 'brink', 'first', 'crowd', 'night', 'nightmares', 'herd']), ('Axes and picks', ['grove', 'stump', 'depth', 'vein', 'obsidian', 'dark', 'lava']),
+             ('Shovels and hoes', ['shore', 'path', 'hoard', 'harvest', 'field', 'downpour']), ('Bows, crossbows, tridents', ['misses', 'far', 'wings', 'haste', 'storm', 'tide']), ('Shields', ['blast', 'ricochet', 'answer', 'hold']),
+             ('Armour: helmet and chestplate', ['grudge', 'gaze', 'whistle', 'breath', 'fear', 'fire', 'poison']), ('Leggings', ['road', 'ladder', 'saddle', 'current']), ('Boots', ['falls', 'sands', 'ice', 'embers']),
+             ('Elytra', ['wind', 'wall', 'wingbeat']), ('Rods and instruments', ['moon', 'rain', 'junk', 'hand', 'rest']), ('Anything', ['home', 'anvil'])]
+_KINDS_RU = ['Оружие в руке', 'Топоры и кирки', 'Лопаты и мотыги', 'Луки, арбалеты, трезубцы', 'Щиты', 'Броня: шлем и нагрудник', 'Поножи', 'Ботинки', 'Элитры', 'Удочки и приборы', 'Любая вещь']
+_java = open(os.path.join(ROOT, '..', 'java', 'com', 'windykindy49', 'dreamrift', 'deep', 'wakeful', 'Memories.java'), encoding='utf-8').read(); _worth = dict((a, int(b)) for a, b in re.findall(r'([A-Z_]+) = (\d+)', open(os.path.join(ROOT, '..', 'java', 'com', 'windykindy49', 'dreamrift', 'deep', 'wakeful', 'Worth.java'), encoding='utf-8').read()))
+_mem = {a.lower(): (b, int(c), d) for a, b, c, d in re.findall(r'^    ([A-Z]+)\("(\w+)", (\d+), \(\) -> ([^,]+), ', _java, re.M)}
+
+
+def _tells(L, k):
+    counts, least, n = _mem[k]
+    v = eval(n.replace('Worth.', '_W.'), {'_W': type('W', (), _worth)})
+    what = L[f'memory.{M}.deep.{k}.tip'].replace('%s', str(v)).replace('%%', '%')
+    of = L[f'memory.{M}.deep.count.{counts}'].replace('%s', str(least))
+    return f"**{L[f'memory.{M}.deep.{k}']}.** {what}. *{of}*"
+
+
+assert sorted(_mem) == sorted(k for _, ks in _KINDS_EN for k in ks), sorted(set(_mem) ^ set(k for _, ks in _KINDS_EN for k in ks))
+_log('deep_memories', mc('writable_book'), 'All that can be remembered', 'Всё, что можно помнить', 'Choose the first memory for an item', 'Выберите вещи первое воспоминание')
+tx("## The list\nBehind each stands what it comes of, and how much of that it takes. What a thing has not lived through the table does not offer.\n\nThe undead, cobwebs, raids, the night, nightmares and livestock are remembered by bows and crossbows too, the dark by shovels, a grudge by all armour.",
+   "## Список\nПосле каждого сказано, из чего оно берётся и сколько этого нужно. Чего вещь не прожила, того стол не предложит.\n\nО мёртвых, паутине, набегах, ночи, кошмарах и стаде помнят и луки с арбалетами, о темноте и лопаты, об обиде любая броня.")
+for (_en, _ks), _ru in zip(_KINDS_EN, _KINDS_RU):
+    for _i in range(0, len(_ks), 5):
+        tx(f'## {_en}\n' + '\n\n'.join(_tells(EN, k) for k in _ks[_i:_i + 5]), f'## {_ru}\n' + '\n\n'.join(_tells(RU, k) for k in _ks[_i:_i + 5]))
 
 # ================================================================ the dome, and what one builds with
 _log('deep_dome', 'deep_dome', 'A dome on the bottom', 'Купол на дне', 'Place a folded dome on the bottom', 'Поставьте сложенный купол на дне', 'dome passage')

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_tether"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.gift_3.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.gift_3.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/anchorman"
+}

@@ -18,13 +18,17 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /** The board in the bell: the shelf with photographs and what they keep, and the buoys one may begin from while it hangs at the pier. */
 final class BellScreen extends HandledScreen<BellPanel> {
     static final Identifier SHEET = DeepClient.picture("gui/deep_bell");
+    /** The switch of the sounder: where it stands on the board, and how large it is. */
+    private static final int SWITCH_X = 145, SWITCH_Y = 7, SWITCH_W = 24, SWITCH_H = 14;
     private final List<ButtonWidget> buoys = new ArrayList<>();
+    private ButtonWidget listens;
 
     BellScreen(BellPanel panel, PlayerInventory pockets, Text title) {
         super(panel, pockets, title);
@@ -45,15 +49,29 @@ final class BellScreen extends HandledScreen<BellPanel> {
         this.buoys.clear();
         for (int i = 0; i < Deep.LAYERS; i++) {
             int layer = i, at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
-            Text says = at > 0 ? Text.translatable("screen.dreamrift.deep_bell.from", Deep.depth(at)) : Text.translatable("screen.dreamrift.deep_bell.none");
+            Text says = at > 0 ? Text.literal(Integer.toString(Deep.depth(at))) : Text.translatable("screen.dreamrift.deep_bell.none");
             ButtonWidget b = ButtonWidget.builder(says, w -> {
                 PacketByteBuf buf = PacketByteBufs.create();
                 buf.writeVarInt(DeepNet.FROM + layer);
                 ClientPlayNetworking.send(DeepNet.BELL, buf);
                 this.close();
-            }).dimensions(this.x + 34 + i * 45, this.y + 83, 42, 13).build();
+            }).dimensions(this.x + 33 + i * 27, this.y + 83, 26, 13).build();
             this.buoys.add(this.addDrawableChild(b));
         }
+        this.listens = this.addDrawableChild(new ButtonWidget(this.x + SWITCH_X, this.y + SWITCH_Y, SWITCH_W, SWITCH_H, Text.translatable("part.dreamrift.deep.sonar"), w -> {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeVarInt(DeepNet.LISTEN);
+            ClientPlayNetworking.send(DeepNet.BELL, buf);
+        }, say -> say.get()) {
+            @Override
+            protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+                BellEntity bell = BellScreen.this.bell();
+                context.drawTexture(SHEET, this.getX(), this.getY(), 176, bell != null && bell.listens() ? 32 : 48, SWITCH_W, SWITCH_H);
+                if (this.isSelected()) {
+                    context.drawBorder(this.getX(), this.getY(), SWITCH_W, SWITCH_H, 0xFFFFFFFF);
+                }
+            }
+        });
         this.told();
     }
 
@@ -61,8 +79,9 @@ final class BellScreen extends HandledScreen<BellPanel> {
         BellEntity bell = this.bell();
         for (int i = 0; i < this.buoys.size(); i++) {
             int at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
-            this.buoys.get(i).active = at > 0 && bell != null && bell.docked() && bell.at(0) == this.client.player && Deep.depth(at) <= bell.limit();
+            this.buoys.get(i).active = at > 0 && bell != null && bell.docked() && bell.at(0) == this.client.player && Deep.depth(at) <= bell.bottom();
         }
+        this.listens.visible = bell != null && bell.has(Diver.SONAR);
     }
 
     @Override
@@ -91,7 +110,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
         BellEntity bell = this.bell();
         if (bell != null) {
             int deepest = Deep.LAYER * Deep.LAYERS, top = this.y + 16, high = 74, x = this.x + 12;
-            int limit = high * bell.limit() / deepest, now = (int)(high * Math.min(deepest, Math.max(0.0, Deep.SURFACE - bell.getY())) / deepest);
+            int limit = high * bell.bottom() / deepest, now = (int)(high * Math.min(deepest, Math.max(0.0, Deep.SURFACE - bell.getY())) / deepest);
             context.fill(x, top + limit, x + 8, top + high, 0xB0080A12);
             context.fill(x - 1, top + limit, x + 9, top + limit + 1, 0xFFC0392B);
             context.drawTexture(SHEET, x - 2, top + now - 3, 176, 18, 12, 7);
@@ -110,11 +129,13 @@ final class BellScreen extends HandledScreen<BellPanel> {
             }
         }
         Text keeps = DeepItems.keeps(holds);
-        Text line = keeps == null ? Text.translatable("screen.dreamrift.deep_bell.nothing") : Text.translatable("screen.dreamrift.deep_bell.keeps", keeps);
+        if (keeps == null) {
+            return;
+        }
         int y = 53;
-        for (net.minecraft.text.OrderedText part : this.textRenderer.wrapLines(line, 134)) {
+        for (net.minecraft.text.OrderedText part : this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.deep_bell.keeps", keeps), 134)) {
             if (y < 80) {
-                context.drawText(this.textRenderer, part, 34, y, keeps == null ? 0x8C7C64 : 0xA8E0D4, false);
+                context.drawText(this.textRenderer, part, 34, y, 0xA8E0D4, false);
                 y += 9;
             }
         }
@@ -125,10 +146,14 @@ final class BellScreen extends HandledScreen<BellPanel> {
         this.renderBackground(context);
         super.render(context, mouseX, mouseY, delta);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
+        if (this.listens.visible && this.listens.isMouseOver(mouseX, mouseY)) {
+            BellEntity bell = this.bell();
+            context.drawTooltip(this.textRenderer, ScreenTexts.composeGenericOptionText(this.listens.getMessage(), bell != null && bell.listens() ? ScreenTexts.ON : ScreenTexts.OFF), mouseX, mouseY);
+        }
         for (int i = 0; i < this.buoys.size(); i++) {
             int at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
             if (this.buoys.get(i).isMouseOver(mouseX, mouseY)) {
-                context.drawTooltip(this.textRenderer, Text.translatable(at > 0 ? "screen.dreamrift.deep_bell.from.tip" : "screen.dreamrift.deep_bell.none.tip", i + 1), mouseX, mouseY);
+                context.drawTooltip(this.textRenderer, at > 0 ? Text.translatable("screen.dreamrift.deep_bell.from.tip", i + 1, Deep.depth(at)) : Text.translatable("screen.dreamrift.deep_bell.none.tip", i + 1), mouseX, mouseY);
             }
         }
     }

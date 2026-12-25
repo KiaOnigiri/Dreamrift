@@ -48,6 +48,11 @@ import net.minecraft.world.World;
 public class DiverEntity extends Drifter {
     private static final TrackedData<Integer> WHICH = DataTracker.registerData(DiverEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> NAMED = DataTracker.registerData(DiverEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** Told to those who look on: it is showing its tag. */
+    private static final byte SHOWS = 90;
+    /** How far it has its tag held out, for those who draw it. */
+    public float shown, prevShown;
+    private int shows;
     private BlockPos home;
     private UUID whose;
     private Vec3d seen, to;
@@ -109,6 +114,25 @@ public class DiverEntity extends Drifter {
 
     // ---- a name
     @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient()) {
+            this.prevShown = this.shown;
+            this.shown += ((this.shows > 0 ? 1.0F : 0.0F) - this.shown) * 0.18F;
+            this.shows = Math.max(0, this.shows - 1);
+        }
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if (status == SHOWS) {
+            this.shows = 60;
+        } else {
+            super.handleStatus(status);
+        }
+    }
+
+    @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         String name = stack.isOf(DeepThings.TAG) ? DeepItems.Tag.name(stack) : stack.isOf(Items.NAME_TAG) && stack.hasCustomName() ? stack.getName().getString() : "";
@@ -120,6 +144,7 @@ public class DiverEntity extends Drifter {
                 if (stack.isOf(DeepThings.TAG)) {
                     player.sendMessage(Text.translatable("message.dreamrift.deep.diver.blank"), true);
                 }
+                this.getWorld().sendEntityStatus(this, SHOWS);
                 this.playSound(DeepSounds.DIVER_BREATH, 1.0F, 0.9F);
             }
             return ActionResult.success(this.getWorld().isClient());

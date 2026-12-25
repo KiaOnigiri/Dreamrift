@@ -106,6 +106,12 @@ public abstract class Drifter extends MobEntity {
         return false;
     }
 
+    /** Fast on the harpoon of a bell it does nothing. */
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || HarpoonEntity.holds(this, this.getWorld());
+    }
+
     @Override
     public boolean isClimbing() {
         return false;
