@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "dreamrift:block/bed_brick_lime",
+    "t": "dreamrift:block/bed_brick_lime_top",
+    "particle": "dreamrift:block/bed_brick_lime"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "uv": [
+            3,
+            0,
+            13,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            3,
+            0,
+            13,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            3,
+            0,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            3,
+            0,
+            11,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        3
+      ],
+      "to": [
+        12,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            4,
+            0,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            4,
+            0,
+            14,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            4,
+            3,
+            12,
+            13
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            4,
+            3,
+            12,
+            13
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

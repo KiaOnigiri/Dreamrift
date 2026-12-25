@@ -1,0 +1,32 @@
+package com.windykindy49.dreamrift.hotel.room;
+
+import com.windykindy49.dreamrift.hotel.RoomKinds;
+
+/** The rooms that are not simply rooms. */
+public final class Rooms {
+    private Rooms() {
+    }
+
+    public static void init() {
+        RoomKinds.add("lobby", Anchors.Lobby::new);
+        RoomKinds.add("landing", Anchors.Landing::new);
+        RoomKinds.add("cozy", Quiet.Cozy::new);
+        RoomKinds.add("phone", Quiet.Phone::new);
+        RoomKinds.add("piano", Quiet.Player::new);
+        RoomKinds.add("many_doors", Quiet.ManyDoors::new);
+        RoomKinds.add("lesson_bellhop", () -> new Staff.Lesson("bellhop"));
+        RoomKinds.add("lesson_cart", () -> new Staff.Lesson("cart"));
+        RoomKinds.add("lesson_paperer", () -> new Staff.Lesson("paperer"));
+        RoomKinds.add("long", Untrue.Long::new);
+        RoomKinds.add("stairs", Untrue.Stairs::new);
+        RoomKinds.add("falling", Untrue.Falling::new);
+        RoomKinds.add("two_doors", Untrue.TwoDoors::new);
+        RoomKinds.add("behind", BehindRoom::new);
+        RoomKinds.add("dollhouse", DollhouseRoom::new);
+        RoomKinds.add("asleep", AsleepRoom::new);
+        RoomKinds.add("party", PartyRoom::new);
+        RoomKinds.add("wrong_lift", Untrue.WrongLift::new);
+        RoomKinds.add("void", VoidRoom::new);
+        RoomKinds.add("twelve", TwelveRoom::new);
+    }
+}

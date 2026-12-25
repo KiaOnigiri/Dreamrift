@@ -115,6 +115,17 @@ public class ShadeEntity extends HostileEntity {
         return this.bedside;
     }
 
+    /** Whoever has a badge for courage from under the bed is struck the more lightly in their own dream. */
+    @Override
+    public boolean tryAttack(net.minecraft.entity.Entity target) {
+        net.minecraft.entity.attribute.EntityAttributeInstance blow = this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        double was = blow.getBaseValue();
+        blow.setBaseValue(was * com.windykindy49.dreamrift.bed.Badges.shade(target));
+        boolean struck = super.tryAttack(target);
+        blow.setBaseValue(was);
+        return struck;
+    }
+
     public void setFromDiary(boolean fromDiary) {
         this.dataTracker.set(FROM_DIARY, fromDiary);
     }

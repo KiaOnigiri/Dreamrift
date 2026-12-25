@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "deep=1": {
+      "model": "dreamrift:block/bed_dust_1"
+    },
+    "deep=2": {
+      "model": "dreamrift:block/bed_dust_2"
+    },
+    "deep=3": {
+      "model": "dreamrift:block/bed_dust_3"
+    }
+  }
+}

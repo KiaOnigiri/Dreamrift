@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:mangrove_planks"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_panel_mahogany",
+    "count": 8
+  }
+}

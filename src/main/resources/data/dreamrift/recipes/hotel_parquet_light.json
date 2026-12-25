@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "BDB",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:birch_planks"
+    },
+    "B": {
+      "item": "minecraft:spruce_planks"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_parquet_light",
+    "count": 8
+  }
+}

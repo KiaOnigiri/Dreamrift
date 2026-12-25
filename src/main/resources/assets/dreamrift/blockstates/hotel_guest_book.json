@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/hotel_guest_book"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/hotel_guest_book",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/hotel_guest_book",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/hotel_guest_book",
+      "y": 270
+    }
+  }
+}

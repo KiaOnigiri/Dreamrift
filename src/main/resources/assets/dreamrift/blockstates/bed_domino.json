@@ -1,0 +1,228 @@
+{
+  "variants": {
+    "facing=north,fallen=false,pips=0": {
+      "model": "dreamrift:block/bed_domino_0",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=1": {
+      "model": "dreamrift:block/bed_domino_1",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=2": {
+      "model": "dreamrift:block/bed_domino_2",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=3": {
+      "model": "dreamrift:block/bed_domino_3",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=4": {
+      "model": "dreamrift:block/bed_domino_4",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=5": {
+      "model": "dreamrift:block/bed_domino_5",
+      "y": 0
+    },
+    "facing=north,fallen=false,pips=6": {
+      "model": "dreamrift:block/bed_domino_6",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=0": {
+      "model": "dreamrift:block/bed_domino_0_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=1": {
+      "model": "dreamrift:block/bed_domino_1_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=2": {
+      "model": "dreamrift:block/bed_domino_2_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=3": {
+      "model": "dreamrift:block/bed_domino_3_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=4": {
+      "model": "dreamrift:block/bed_domino_4_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=5": {
+      "model": "dreamrift:block/bed_domino_5_down",
+      "y": 0
+    },
+    "facing=north,fallen=true,pips=6": {
+      "model": "dreamrift:block/bed_domino_6_down",
+      "y": 0
+    },
+    "facing=east,fallen=false,pips=0": {
+      "model": "dreamrift:block/bed_domino_0",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=1": {
+      "model": "dreamrift:block/bed_domino_1",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=2": {
+      "model": "dreamrift:block/bed_domino_2",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=3": {
+      "model": "dreamrift:block/bed_domino_3",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=4": {
+      "model": "dreamrift:block/bed_domino_4",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=5": {
+      "model": "dreamrift:block/bed_domino_5",
+      "y": 90
+    },
+    "facing=east,fallen=false,pips=6": {
+      "model": "dreamrift:block/bed_domino_6",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=0": {
+      "model": "dreamrift:block/bed_domino_0_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=1": {
+      "model": "dreamrift:block/bed_domino_1_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=2": {
+      "model": "dreamrift:block/bed_domino_2_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=3": {
+      "model": "dreamrift:block/bed_domino_3_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=4": {
+      "model": "dreamrift:block/bed_domino_4_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=5": {
+      "model": "dreamrift:block/bed_domino_5_down",
+      "y": 90
+    },
+    "facing=east,fallen=true,pips=6": {
+      "model": "dreamrift:block/bed_domino_6_down",
+      "y": 90
+    },
+    "facing=south,fallen=false,pips=0": {
+      "model": "dreamrift:block/bed_domino_0",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=1": {
+      "model": "dreamrift:block/bed_domino_1",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=2": {
+      "model": "dreamrift:block/bed_domino_2",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=3": {
+      "model": "dreamrift:block/bed_domino_3",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=4": {
+      "model": "dreamrift:block/bed_domino_4",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=5": {
+      "model": "dreamrift:block/bed_domino_5",
+      "y": 180
+    },
+    "facing=south,fallen=false,pips=6": {
+      "model": "dreamrift:block/bed_domino_6",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=0": {
+      "model": "dreamrift:block/bed_domino_0_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=1": {
+      "model": "dreamrift:block/bed_domino_1_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=2": {
+      "model": "dreamrift:block/bed_domino_2_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=3": {
+      "model": "dreamrift:block/bed_domino_3_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=4": {
+      "model": "dreamrift:block/bed_domino_4_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=5": {
+      "model": "dreamrift:block/bed_domino_5_down",
+      "y": 180
+    },
+    "facing=south,fallen=true,pips=6": {
+      "model": "dreamrift:block/bed_domino_6_down",
+      "y": 180
+    },
+    "facing=west,fallen=false,pips=0": {
+      "model": "dreamrift:block/bed_domino_0",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=1": {
+      "model": "dreamrift:block/bed_domino_1",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=2": {
+      "model": "dreamrift:block/bed_domino_2",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=3": {
+      "model": "dreamrift:block/bed_domino_3",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=4": {
+      "model": "dreamrift:block/bed_domino_4",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=5": {
+      "model": "dreamrift:block/bed_domino_5",
+      "y": 270
+    },
+    "facing=west,fallen=false,pips=6": {
+      "model": "dreamrift:block/bed_domino_6",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=0": {
+      "model": "dreamrift:block/bed_domino_0_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=1": {
+      "model": "dreamrift:block/bed_domino_1_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=2": {
+      "model": "dreamrift:block/bed_domino_2_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=3": {
+      "model": "dreamrift:block/bed_domino_3_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=4": {
+      "model": "dreamrift:block/bed_domino_4_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=5": {
+      "model": "dreamrift:block/bed_domino_5_down",
+      "y": 270
+    },
+    "facing=west,fallen=true,pips=6": {
+      "model": "dreamrift:block/bed_domino_6_down",
+      "y": 270
+    }
+  }
+}

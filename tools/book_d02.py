@@ -1,21 +1,25 @@
 # The detailed pages of sleep and dreams.
 at('first_dream')
 tx('''## What is in it
+Your eyes close in one room and open in another, on the same pillow, and it is the same room. What is behind the window tells them apart.
+
 **The room** in the middle is the room you fell asleep in, as it stood round the bed. **The islands** round it are the places you spend most time in, joined to the room by bridges; everything in a dream can be walked to.
 
 **Dreams** hang in the air as motes of warm light and lie in the ground as lodes ([[dreams]]). What happened to you by day comes in too ([[diary]]), and now and then an omen ([[omen]]), a window onto your body ([[window]]), shards of your memory ([[shards]]).
 
 ## Waking
-Use the **bed** in the dream, or press the **wake key** (R unless you have changed it). Both count as waking by yourself, which matters for the morning gift ([[gifts]]).
+Use the **bed** in the dream, or press the **wake key** (R unless you have changed it). Both count as waking by yourself, which matters for the morning gift ([[gifts]]). The dream stays before your eyes a little longer and pales.
 
 Walking off the edge of an island and **falling out** of the dream wakes you too, but badly: the dreams of this sleep are lost and for a minute and a half you cannot dream again.''',
    '''## Что в нём есть
+Глаза закрываются в одной комнате, а открываются в другой, на той же подушке, и комната та же самая. Отличает их то, что за окном.
+
 **Комната** в середине — это комната, в которой ты уснул, такой, какой она стояла вокруг кровати. **Острова** вокруг — места, где ты проводишь больше всего времени; они соединены с комнатой мостами, и до всего во сне можно дойти.
 
 **Грёзы** висят в воздухе крупицами тёплого света и лежат в земле залежами ([[dreams]]). Сюда же приходит то, что случилось с тобой днём ([[diary]]), а иногда знамение ([[omen]]), окно к твоему телу ([[window]]), осколки твоей памяти ([[shards]]).
 
 ## Как проснуться
-Нажми на **кровать** во сне или на **клавишу пробуждения** (R, если ты её не менял). И то и другое считается пробуждением по своей воле, а это важно для утреннего дара ([[gifts]]).
+Нажми на **кровать** во сне или на **клавишу пробуждения** (R, если ты её не менял). И то и другое считается пробуждением по своей воле, а это важно для утреннего дара ([[gifts]]). Сон ещё немного стоит перед глазами и бледнеет.
 
 Если сойти с края острова и **выпасть** из сна, тоже проснёшься, но плохо: грёзы этого сна пропадут, и полторы минуты ты не сможешь снова уснуть в сон.''')
 

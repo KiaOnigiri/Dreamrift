@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:bed_loops",
+    "dreamrift:bed_ribbon",
+    "dreamrift:bed_tape",
+    "dreamrift:bed_drawn_rung"
+  ]
+}

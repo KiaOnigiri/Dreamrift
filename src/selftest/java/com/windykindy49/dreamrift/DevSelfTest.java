@@ -102,9 +102,9 @@ public final class DevSelfTest {
         }
         return best;
     }
-    static ServerWorld ow;
+    public static ServerWorld ow;
     static BlockPos bedHead, bedFoot, home;
-    static int Y;
+    public static int Y;
     private static float healthBefore;
     private static int vialBefore;
     private static int lastDiamonds;
@@ -146,7 +146,28 @@ public final class DevSelfTest {
         return best != null ? best : com.windykindy49.dreamrift.plane.PlaneField.nearestStream(i.x(), i.z(), 60);
     }
 
-    static void after(int ticks, Runnable run) {
+    /** The clock of the script stands still until this is so; a step that waits longer than it may has failed, if it has a name. */
+    static BooleanSupplier hold;
+    private static String holdWhat;
+    private static int holdLeft, lag;
+
+    /** Lets the script wait for something that takes its own time, but no longer than so many ticks. */
+    public static void until(String what, int most, BooleanSupplier ready) {
+        after(1, () -> {
+            hold = ready;
+            holdWhat = what;
+            holdLeft = most;
+        });
+    }
+
+    /** Stands the script still from the step that asks for it till something has come about, however long this machine takes for it: a minute at the most, and nothing has failed if it has not. */
+    static void still(BooleanSupplier till) {
+        hold = till;
+        holdWhat = null;
+        holdLeft = 1200;
+    }
+
+    public static void after(int ticks, Runnable run) {
         cursor += ticks;
         STEPS.add(new Step(cursor, run));
     }
@@ -155,7 +176,7 @@ public final class DevSelfTest {
         done = true;
     }
 
-    static void check(String name, boolean ok) {
+    public static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
             Dreamrift.LOG.info("SELFTEST note: diamonds now " + lastDiamonds + " before '" + name + "' alive=" + p.isAlive() + " hp=" + p.getHealth());
@@ -169,7 +190,7 @@ public final class DevSelfTest {
         }
     }
 
-    static void check(String name, BooleanSupplier ok) {
+    public static void check(String name, BooleanSupplier ok) {
         boolean r;
         try {
             r = ok.getAsBoolean();
@@ -254,11 +275,11 @@ public final class DevSelfTest {
         return n;
     }
 
-    static void night() {
+    public static void night() {
         ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 24000L + 13000L);
     }
 
-    static void day() {
+    public static void day() {
         ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 24000L + 1000L);
     }
 
@@ -272,8 +293,8 @@ public final class DevSelfTest {
     }
 
     public static void init() {
-        if (System.getProperty("dreamrift.waking.shots") != null) {
-            // pictures of false awakenings are staged by their own script (waking/DevWakingShots)
+        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null) {
+            // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;
         }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
@@ -288,12 +309,20 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
+            return;
+        }
+        if ("hotel".equals(System.getProperty("dreamrift.selftest"))) {
+            com.windykindy49.dreamrift.hotel.DevHotelShots.init();
             return;
         }
         if ("textures".equals(System.getProperty("dreamrift.selftest"))) {
             DevTextures.init();
+            return;
+        }
+        if ("bed".equals(System.getProperty("dreamrift.selftest"))) {
+            DevBedShots.init();
             return;
         }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
@@ -362,6 +391,11 @@ public final class DevSelfTest {
         });
         DevWakingDoor.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         after(5, () -> done = true);
+    }
+
+    /** The run is over once this tick is. */
+    static void enough() {
+        done = true;
     }
 
     private static void script(MinecraftServer server) {
@@ -441,6 +475,12 @@ public final class DevSelfTest {
         bedHead = bedFoot.north();
 
         Dreamrift.LOG.info("SELFTEST note: world seed " + ow.getSeed());
+        // -Ddreamrift.selftest.only=h : the sittings of the hotel and nothing before them
+        if ("h".equals(System.getProperty("dreamrift.selftest.only"))) {
+            com.windykindy49.dreamrift.hotel.HotelTests.script(server);
+            after(10, () -> done = true);
+            return;
+        }
         after(1, () -> {
             try {
                 org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
@@ -451,15 +491,15 @@ public final class DevSelfTest {
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
             check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 135);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 79);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 35);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 80);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 36);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
-                long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/")).count();
+                long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
-                check("the deeds are a tab of their own: a root and thirty-nine deeds under it, each with a face", count == 40 && shown);
+                check("the deeds are a tab of their own: a root and forty-two deeds under it, each with a face", count == 43 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();
                 boolean none = !done.test("lighthouse") && !done.test("rank_1") && !done.test("all_fears") && !done.test("whole_book");
@@ -719,7 +759,7 @@ public final class DevSelfTest {
             Slumber.sand(z);
             check("sand puts a creature to sleep", z.hasStatusEffect(ModEffects.SLEEP));
             ow.getServer().getCommandManager();
-            STEPS.add(new Step(ow.getServer().getTicks() + 20, () -> {
+            STEPS.add(new Step(ow.getServer().getTicks() - lag + 20, () -> {
                 check("a sleeping creature does not hunt", z.getTarget() == null && z.getVelocity().horizontalLengthSquared() < 0.0001);
                 z.damage(ow.getDamageSources().generic(), 1.0F);
                 check("hurt wakes it", !z.hasStatusEffect(ModEffects.SLEEP));
@@ -1016,6 +1056,11 @@ public final class DevSelfTest {
         if (!skip.contains("7c")) {
             DevSelfTest7c.script(server);
         }
+        if (!skip.contains("8")) {
+            DevSelfTest8.script(server);
+        }
+        DevBedDoor.script(server, skip);
+        com.windykindy49.dreamrift.hotel.HotelTests.script(server);
         // ---- hourglass, shrine, book, leaving while asleep
         after(5, () -> {
             night();
@@ -1074,7 +1119,25 @@ public final class DevSelfTest {
         if (done) {
             return;
         }
-        int t = server.getTicks();
+        if (hold != null) {
+            boolean ready;
+            try {
+                ready = hold.getAsBoolean();
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("SELFTEST threw while waiting: " + holdWhat, e);
+                fail++;
+                ready = true;
+            }
+            if (!ready && --holdLeft > 0) {
+                lag++;
+                return;
+            }
+            if (!ready && holdWhat != null) {
+                check("it does not take for ever: " + holdWhat, false);
+            }
+            hold = null;
+        }
+        int t = server.getTicks() - lag;
         if (guard && p != null && !SleepManager.isAsleep(p)) {
             // the blow has landed: the test player must outlive the lesson
             guard = false;
@@ -1082,10 +1145,13 @@ public final class DevSelfTest {
             ow.getEntitiesByClass(SleeplessEntity.class, new Box(home).expand(64), e -> true).forEach(Entity::discard);
         }
         if (t == 30) {
+            String only = System.getProperty("dreamrift.selftest", "");
             if (DevDeepDoor.only()) {
                 DevDeepDoor.quick(server);
-            } else if ("waking".equals(System.getProperty("dreamrift.selftest"))) {
+            } else if (only.equals("waking")) {
                 quick(server);
+            } else if (only.equals("bedtest")) {
+                DevBedDoor.quick(server);
             } else {
                 script(server);
             }

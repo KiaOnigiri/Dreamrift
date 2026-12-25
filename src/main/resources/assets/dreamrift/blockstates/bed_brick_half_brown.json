@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=bottom,studs=false": {
+      "model": "dreamrift:block/bed_brick_half_brown"
+    },
+    "half=bottom,studs=true": {
+      "model": "dreamrift:block/bed_brick_half_brown_studs"
+    },
+    "half=top,studs=false": {
+      "model": "dreamrift:block/bed_brick_half_brown_high"
+    },
+    "half=top,studs=true": {
+      "model": "dreamrift:block/bed_brick_half_brown_high_studs"
+    }
+  }
+}

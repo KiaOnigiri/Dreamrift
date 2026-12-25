@@ -47,6 +47,10 @@ public final class ClientDream {
     /** Counts down after a rift is passed: the sight folds shut to a crack, then opens on the other side. */
     public static int fold;
     public static final int FOLD = 26;
+    /** How long it has been so far, however long it stands shut. */
+    public static int folded;
+    /** The part of that in which it shuts. */
+    public static final float SHUT = 0.22F;
     /** Counts down after falling asleep or waking; drives the fade on the screen. */
     public static int fade;
     public static int fadeMax = 1;
@@ -71,6 +75,11 @@ public final class ClientDream {
     private ClientDream() {
     }
 
+    /** The sight is folded shut, and stays so while what is behind the rift is not there yet. */
+    public static boolean foldStands() {
+        return fold > 0 && fold <= FOLD * (1.0F - SHUT) && com.windykindy49.dreamrift.waking.client.HeldFrame.holding();
+    }
+
     public static void init() {
         wakeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dreamrift.wake", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.dreamrift"));
         ClientPlayNetworking.registerGlobalReceiver(Net.DREAM_STATE, (client, handler, buf, sender) -> {
@@ -83,7 +92,8 @@ public final class ClientDream {
                 lastWake = SleepManager.Wake.values()[Math.max(0, Math.min(reason, SleepManager.Wake.values().length - 1))];
                 fadeIn = entered;
                 fadeMax = entered ? 60 : lastWake.own ? 40 : 24;
-                fade = fadeMax;
+                // (one who passes without a seam sees it in another way)
+                fade = com.windykindy49.dreamrift.client.seam.Seam.busy() ? 0 : fadeMax;
                 hint = entered ? 160 : 0;
                 slept = 0;
                 held = false;
@@ -349,14 +359,15 @@ public final class ClientDream {
         if (fade > 0) {
             fade--;
         }
-        if (fold > 0) {
+        folded = fold > 0 ? folded + 1 : 0;
+        if (fold > 0 && !foldStands()) {
             fold--;
         }
         if (watched > 0) {
             watched--;
         }
         watchedShown += ((watched > 0 ? 1.0F : 0.0F) - watchedShown) * 0.1F;
-        if (hint > 0) {
+        if (hint > 0 && !com.windykindy49.dreamrift.client.seam.Seam.busy()) {
             hint--;
         }
         boolean inDream = DreamWorld.isDreamWorld(client.world);

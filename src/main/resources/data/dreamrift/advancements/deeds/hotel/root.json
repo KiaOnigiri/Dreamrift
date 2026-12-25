@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_card"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.root.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "dreamrift:textures/block/hotel_wallpaper_damask_red.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

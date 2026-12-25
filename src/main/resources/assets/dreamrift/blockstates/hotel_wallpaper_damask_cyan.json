@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "torn=false": {
+      "model": "dreamrift:block/hotel_wallpaper_damask_cyan"
+    },
+    "torn=true": {
+      "model": "dreamrift:block/hotel_wallpaper_damask_cyan_torn"
+    }
+  }
+}

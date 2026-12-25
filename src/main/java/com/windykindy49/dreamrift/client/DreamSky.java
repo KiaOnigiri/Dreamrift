@@ -98,6 +98,18 @@ public final class DreamSky {
     // the Source: the twilight thins to the green of deep water, and a pale gold stands along the rim like a dawn that does not come
     private static final Face SOURCE = new Face(rings(0x020E0D, 0x06302B, 0x0F5A4C, 0xE6D38C, 0x6DB497, 0x1B5850, 0x0A2A29, 0x030F10),
         rgb(0xFFE9A8), rgb(0x58E0C0), rgb(0x2E8A78), rgb(0xD8C880), rgb(0xFFF0B0), rgb(0xFFFFFF), 1.5F, 0.5F, 1.1F, 0.6F, 1.4F, 52.0F);
+    // a dawn that is taken back again: the rim is alight, and the blue of a day comes down from overhead
+    private static final Face DAWN = new Face(rings(0x4F74C4, 0x7FA2E2, 0xD8B4CC, 0xFFDFA6, 0xF6BC9C, 0xA58EC4, 0x5E589A, 0x322F66),
+        rgb(0xFFE3B8), rgb(0xFFC0D0), rgb(0xE8C8E0), rgb(0xFFE2BC), rgb(0xFFDF9A), rgb(0xFFF6E4), 0.06F, 0.42F, 0.7F, 0.6F, 1.0F, 17.0F);
+    /** How much of it there is, a moment ago and now. */
+    private static float dawnBefore, dawn;
+
+    /** One of the wonders of a dream: the day dawns, and thinks better of it. */
+    public static void dawn(float before, float now) {
+        dawnBefore = before;
+        dawn = now;
+    }
+
     /** How much of the Source there is in the sky over the one who looks: 0 below it, 1 well inside. */
     private static float source;
 
@@ -213,7 +225,7 @@ public final class DreamSky {
 
     /** The face the sky has right now: the quiet one, with as much of the storm and of the nightmare in it as there is. */
     static Face face(int kind) {
-        Face base = kind == PLANE ? mix(TWILIGHT, SOURCE, source) : mix(CALM, STORM, storm);
+        Face base = kind == PLANE ? mix(TWILIGHT, SOURCE, source) : mix(mix(CALM, STORM, storm), DAWN, dawn);
         return mix(base, DREAD, ClientDream.dread);
     }
 
@@ -311,7 +323,7 @@ public final class DreamSky {
         RenderSystem.defaultBlendFunc();
         // the sky is seen from inside: there is no wrong side to it
         RenderSystem.disableCull();
-        Matrix4f base = matrices.peek().getPositionMatrix();
+        Matrix4f base = matrices.peek().getPositionMatrix(), whole = base;
 
         dome(base, f);
 
@@ -371,7 +383,7 @@ public final class DreamSky {
         float pulse = 1.0F + MathHelper.sin(time * 6.0F) * 0.03F;
         RenderSystem.setShader(GameRenderer::getPositionTexProgram);
         // a full moon stands larger and its ring is wide; a new moon is only a darker round among the stars
-        float moonSize = f.moonSize * (1.0F + fullMoon * 0.3F);
+        float moonSize = f.moonSize * (1.0F + fullMoon * 0.3F) * (kind == PERSONAL ? MathHelper.lerp(delta, nearBefore, near) : 1.0F);
         RenderSystem.setShaderColor(1.0F, 1.0F - red * 0.55F, 1.0F - red * 0.7F, (0.55F + fullMoon * 0.3F) * (1.0F - newMoon));
         quad(m, HALO, moonSize * (2.7F + fullMoon * 0.8F) * pulse, R);
         RenderSystem.defaultBlendFunc();
@@ -395,21 +407,50 @@ public final class DreamSky {
         matrices.pop();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
+        if (dawn > 0.01F && kind == PERSONAL) {
+            // where the sun would come up, if this were a morning: over against the moon
+            float shine = MathHelper.lerp(delta, dawnBefore, dawn), side = MathHelper.sin(moonAngle * 0.017453292F) > 0.0F ? 90.0F : -90.0F;
+            RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+            RenderSystem.setShaderTexture(0, HALO);
+            BufferBuilder buf = Tessellator.getInstance().getBuffer();
+            buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+            hang(buf, base, side, -6.0F + shine * 7.0F, 62.0F, 44.0F, 0.0F, 1.0F, 0.80F, 0.50F, shine * 0.75F, 0.0F, 1.0F);
+            hang(buf, base, side, -8.0F + shine * 7.0F, 24.0F, 24.0F, 0.0F, 1.0F, 0.95F, 0.78F, shine, 0.0F, 1.0F);
+            BufferRenderer.drawWithGlobalProgram(buf.end());
+        }
+
         // the streams of the plane, far away: ribbons of light
         ribbons(base, f);
 
+        // the wonders of a dream that are far off and great; the mist is drawn after them and with their depth, so that they stand in it
+        Vec3d cam = context.camera().getPos();
+        boolean great = kind == PERSONAL && preview < 0 && com.windykindy49.dreamrift.client.wonder.WonderClient.sky(matrices, context.projectionMatrix(), cam, delta);
+        if (great) {
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(false);
+            RenderSystem.enableBlend();
+            RenderSystem.disableCull();
+            base = new Matrix4f(base).scale(com.windykindy49.dreamrift.client.wonder.WonderClient.squeeze());
+        }
+
         // the mist under everything; it stays where it is in the world while the dreamer rises and falls
         RenderSystem.defaultBlendFunc();
-        Vec3d cam = context.camera().getPos();
         // on the plane itself the mist lies where one falls out of it; hung over a dream for a picture, it lies a way below the eye
         mist(base, f, cam, ticks, kind != PLANE ? MIST_Y : com.windykindy49.dreamrift.plane.Plane.is(context.world()) ? com.windykindy49.dreamrift.plane.PlaneField.FALL_BELOW + 6.0 : cam.y - 46.0);
 
         // islands that drift past, dark against the glow
         isles(base, f, ticks, dread);
 
+        if (great) {
+            // what comes after the sky is nearer than all of that
+            RenderSystem.depthMask(true);
+            RenderSystem.clear(256, net.minecraft.client.MinecraftClient.IS_SYSTEM_MAC);
+            RenderSystem.depthMask(false);
+        }
+
         if (flash > 0.02F) {
             RenderSystem.blendFuncSeparate(770, 1, 1, 0);
-            sheet(base, flash * 0.22F);
+            sheet(whole, flash * 0.22F);
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -417,6 +458,38 @@ public final class DreamSky {
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
+    }
+
+    /** How much larger the moon of one's own dream hangs than it should, a moment ago and now. */
+    private static float nearBefore = 1.0F, near = 1.0F;
+
+    /** One of the wonders of a dream: the moon comes nearer. */
+    public static void near(float before, float now) {
+        nearBefore = before;
+        near = now;
+    }
+
+    /** Which way the moon of one's own dream is to be looked for. */
+    public static Vec3d moonAt() {
+        double a = Math.toRadians(moonAngle);
+        return new Vec3d(-Math.sin(a), Math.cos(a), 0.0);
+    }
+
+    /** The colour that far things sink into: that of the sky a little over its rim. */
+    public static float[] haze() {
+        Face f = face(PERSONAL);
+        return mix(mix(f.rings[2], f.rings[3], 0.45F), f.rings[4], 0.4F);
+    }
+
+    /** The colour of the light along the rim of the sky. */
+    public static float[] warm() {
+        return mix(face(PERSONAL).rings[3], new float[]{1.0F, 0.92F, 0.8F}, 0.35F);
+    }
+
+    /** The two colours of the mist. */
+    public static float[][] mistColours() {
+        Face f = face(PERSONAL);
+        return new float[][]{f.mistA, f.mistB};
     }
 
     private static float sx(float az, float el) {

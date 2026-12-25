@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "flip=false": {
+      "model": "dreamrift:block/bed_fringe"
+    },
+    "flip=true": {
+      "model": "dreamrift:block/bed_fringe",
+      "y": 180
+    }
+  }
+}

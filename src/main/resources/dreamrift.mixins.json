@@ -26,6 +26,12 @@
     "VigorMixin",
     "WeakRaidBeginsMixin",
     "WeakRaidJoinsMixin",
+    "hotel.HotelBellMixin",
+    "hotel.HotelBlindMixin",
+    "hotel.HotelBreakDoorMixin",
+    "hotel.HotelNoticedMixin",
+    "hotel.HotelStaysMixin",
+    "hotel.HotelStepMixin",
     "waking.ChunksUnwrittenMixin",
     "waking.FolkUnwrittenMixin",
     "waking.MorningTimeMixin",
@@ -33,7 +39,8 @@
     "waking.OwnTimeMixin",
     "waking.NoWayOutMixin",
     "waking.DreamtDeedsMixin",
-    "waking.DreamtHonoursMixin"
+    "waking.DreamtHonoursMixin",
+    "bed.FloatingAccessor"
   ],
   "client": [
     "client.AnyAngleMixin",
@@ -44,6 +51,13 @@
     "client.SoundEngineMixin",
     "client.SourceMixin",
     "client.WorldWarningMixin",
+    "client.seam.LeavingMixin",
+    "client.seam.LyingEyeMixin",
+    "client.seam.OverAllMixin",
+    "client.seam.NoDuskMixin",
+    "client.seam.StillCursorMixin",
+    "client.seam.ClosedEyesMixin",
+    "hotel.client.HotelHandsMixin",
     "waking.client.SkyMixin",
     "waking.client.DuskMixin",
     "waking.client.WarmLightMixin",
@@ -55,7 +69,12 @@
     "waking.client.OwnStepsMixin",
     "waking.client.LateDoorMixin",
     "waking.client.SecondReadingMixin",
-    "waking.client.SecondOpeningMixin"
+    "waking.client.SecondOpeningMixin",
+    "bed.client.HazeMixin",
+    "bed.client.LightmapMixin",
+    "bed.client.ShadeMixin",
+    "bed.client.VeilMixin",
+    "bed.client.SightMixin"
   ],
   "injectors": {
     "defaultRequire": 1

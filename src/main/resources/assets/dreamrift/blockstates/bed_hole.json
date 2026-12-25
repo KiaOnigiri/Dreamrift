@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "dreamrift:block/bed_hole"
+    },
+    "axis=y": {
+      "model": "dreamrift:block/bed_hole"
+    },
+    "axis=z": {
+      "model": "dreamrift:block/bed_hole"
+    }
+  }
+}

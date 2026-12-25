@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dreamrift:sleep_bed"
+    "dreamrift:sleep_bed",
+    "dreamrift:hotel_bed"
   ]
 }

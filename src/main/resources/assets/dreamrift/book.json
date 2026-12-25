@@ -69,6 +69,11 @@
       "icon": "dreamrift:moon_compass"
     },
     {
+      "id": "hotel",
+      "icon": "dreamrift:hotel_card",
+      "apart": true
+    },
+    {
       "id": "waking",
       "icon": "dreamrift:waking_coin",
       "apart": true
@@ -76,6 +81,11 @@
     {
       "id": "deep",
       "icon": "dreamrift:deep_buoy",
+      "apart": true
+    },
+    {
+      "id": "bed",
+      "icon": "dreamrift:bed_flashlight",
       "apart": true
     }
   ],
@@ -5768,6 +5778,2535 @@
       "items": []
     },
     {
+      "id": "wonders",
+      "cat": "sleep",
+      "icon": "minecraft:ender_eye",
+      "title": "book.dreamrift.wonders.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_door",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_door_mahogany",
+      "title": "book.dreamrift.hotel_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_door.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_card",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_card",
+      "title": "book.dreamrift.hotel_card.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_card.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_card"
+      ]
+    },
+    {
+      "id": "hotel_lobby",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_bell",
+      "title": "book.dreamrift.hotel_lobby.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_porter",
+          "s": 26,
+          "k": "book.dreamrift.hotel_lobby.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_lobby.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_booklets",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:writable_book"
+            },
+            {
+              "tag": "minecraft:wooden_slabs"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_guest_book",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_booklet",
+        "dreamrift:hotel_booklets",
+        "dreamrift:hotel_guest_book"
+      ]
+    },
+    {
+      "id": "hotel_numbers",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plate",
+      "title": "book.dreamrift.hotel_numbers.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_numbers.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_key"
+      ]
+    },
+    {
+      "id": "hotel_landing",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_vending",
+      "title": "book.dreamrift.hotel_landing.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_landing.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_out",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_suitcase_medium",
+      "title": "book.dreamrift.hotel_out.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_out.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cloakroom",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_suitcase_large",
+      "title": "book.dreamrift.hotel_cloakroom.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cloakroom.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_guest_card",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_guest_card",
+      "title": "book.dreamrift.hotel_guest_card.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_guest_card.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_guest_card"
+      ]
+    },
+    {
+      "id": "hotel_tips",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_tip",
+      "title": "book.dreamrift.hotel_tips.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_tips.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_tip"
+      ]
+    },
+    {
+      "id": "hotel_tremble",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_tea",
+      "title": "book.dreamrift.hotel_tremble.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_tremble.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_tea",
+        "dreamrift:hotel_cocoa"
+      ]
+    },
+    {
+      "id": "hotel_cozy",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_armchair",
+      "title": "book.dreamrift.hotel_cozy.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cozy.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_bellhop",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_bellhop_spawn_egg",
+      "title": "book.dreamrift.hotel_bellhop.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_bellhop",
+          "s": 34,
+          "k": "book.dreamrift.hotel_bellhop.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_bellhop.2"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_supper"
+      ]
+    },
+    {
+      "id": "hotel_cart",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_suitcase_small",
+      "title": "book.dreamrift.hotel_cart.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_cart",
+          "s": 26,
+          "k": "book.dreamrift.hotel_cart.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cart.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_paperer",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_wallpaper_damask_red",
+      "title": "book.dreamrift.hotel_paperer.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_paperer.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_liftman",
+      "cat": "hotel",
+      "icon": "minecraft:iron_door",
+      "title": "book.dreamrift.hotel_liftman.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_liftman",
+          "s": 30,
+          "k": "book.dreamrift.hotel_liftman.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_liftman.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_cat",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_cat_spawn_egg",
+      "title": "book.dreamrift.hotel_cat.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_cat",
+          "s": 44,
+          "k": "book.dreamrift.hotel_cat.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_cat.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_long",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_runner_red",
+      "title": "book.dreamrift.hotel_room_long.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_long.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_stairs",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_banquette",
+      "title": "book.dreamrift.hotel_room_stairs.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_stairs.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_two_doors",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_door_navy",
+      "title": "book.dreamrift.hotel_room_two_doors.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_two_doors.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_behind",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_mirror",
+      "title": "book.dreamrift.hotel_room_behind.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_behind.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_dollhouse",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_table",
+      "title": "book.dreamrift.hotel_room_dollhouse.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_dollhouse.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_falling",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_chandelier",
+      "title": "book.dreamrift.hotel_room_falling.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_falling.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_asleep",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_bed",
+      "title": "book.dreamrift.hotel_room_asleep.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_sleeper",
+          "s": 30,
+          "k": "book.dreamrift.hotel_room_asleep.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_asleep.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_party",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_piano",
+      "title": "book.dreamrift.hotel_room_party.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:hotel_dancer",
+          "s": 26,
+          "k": "book.dreamrift.hotel_room_party.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_party.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_wrong_lift",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_radiator",
+      "title": "book.dreamrift.hotel_room_wrong_lift.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_wrong_lift.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_void",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plate",
+      "title": "book.dreamrift.hotel_room_void.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_void.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_room_thirteen",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_clock",
+      "title": "book.dreamrift.hotel_room_thirteen.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_room_thirteen.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "hotel_curios",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_umbrella",
+      "title": "book.dreamrift.hotel_curios.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:hotel_umbrella"
+          ],
+          "k": "book.dreamrift.hotel_curios.1"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:hotel_lighter"
+          ],
+          "k": "book.dreamrift.hotel_curios.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:hotel_hairpin"
+          ],
+          "k": "book.dreamrift.hotel_curios.3"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_umbrella",
+        "dreamrift:hotel_lighter",
+        "dreamrift:hotel_hairpin"
+      ]
+    },
+    {
+      "id": "hotel_bell",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_bell",
+      "title": "book.dreamrift.hotel_bell.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_bell.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_bell",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_bell"
+      ]
+    },
+    {
+      "id": "hotel_sign",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_sign",
+      "title": "book.dreamrift.hotel_sign.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_sign.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "dreamrift:hotel_plan_doors"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_sign",
+            "count": 2
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_sign"
+      ]
+    },
+    {
+      "id": "hotel_robe",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_robe",
+      "title": "book.dreamrift.hotel_robe.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_robe.1"
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_robe",
+        "dreamrift:hotel_slippers"
+      ]
+    },
+    {
+      "id": "hotel_plan_doors",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plan_doors",
+      "title": "book.dreamrift.hotel_plan_doors.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_doors.1"
+        },
+        {
+          "k": "book.dreamrift.hotel_plan_doors.2",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_doors"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_door_mahogany",
+            "count": 3
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "dreamrift:hotel_plan_doors"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_digit",
+            "count": 16
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_doors"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_plate",
+            "count": 4
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_plan_doors",
+        "dreamrift:hotel_plate",
+        "dreamrift:hotel_digit",
+        "dreamrift:hotel_door_mahogany",
+        "dreamrift:hotel_door_walnut",
+        "dreamrift:hotel_door_cream",
+        "dreamrift:hotel_door_navy"
+      ]
+    },
+    {
+      "id": "hotel_plan_walls",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plan_walls",
+      "title": "book.dreamrift.hotel_plan_walls.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_walls.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_wallpaper_damask_red",
+            "count": 12
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:red_carpet"
+            },
+            {
+              "item": "minecraft:red_carpet"
+            },
+            {
+              "item": "minecraft:red_carpet"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_runner_red",
+            "count": 6
+          }
+        },
+        {
+          "k": "book.dreamrift.hotel_plan_walls.2",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_panel_mahogany",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            null,
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_skirting_mahogany",
+            "count": 6
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            null,
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_cornice_mahogany",
+            "count": 6
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:calcite"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_ceiling",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:calcite"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_column",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            null,
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_mantel",
+            "count": 3
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_parquet_dark",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:spruce_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_parquet_light",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            },
+            {
+              "item": "minecraft:birch_planks"
+            },
+            {
+              "item": "minecraft:dark_oak_planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_parquet_star",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:calcite"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_plaster",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:lapis_lazuli"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:lapis_lazuli"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_rain_pane",
+            "count": 16
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:polished_blackstone"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:polished_blackstone"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:polished_blackstone"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:polished_blackstone"
+            },
+            {
+              "item": "minecraft:calcite"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_tiles",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:prismarine"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:prismarine"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:prismarine"
+            },
+            {
+              "item": "minecraft:calcite"
+            },
+            {
+              "item": "minecraft:prismarine"
+            },
+            {
+              "item": "minecraft:calcite"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_tiles_green",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            },
+            {
+              "item": "minecraft:red_wool"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_velvet",
+            "count": 8
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_plan_walls",
+        "dreamrift:hotel_parquet_light",
+        "dreamrift:hotel_parquet_dark",
+        "dreamrift:hotel_parquet_star",
+        "dreamrift:hotel_tiles",
+        "dreamrift:hotel_tiles_green",
+        "dreamrift:hotel_plaster",
+        "dreamrift:hotel_ceiling",
+        "dreamrift:hotel_column",
+        "dreamrift:hotel_velvet",
+        "dreamrift:hotel_rain_pane",
+        "dreamrift:hotel_mantel",
+        "dreamrift:hotel_wallpaper_damask_white",
+        "dreamrift:hotel_wallpaper_damask_orange",
+        "dreamrift:hotel_wallpaper_damask_magenta",
+        "dreamrift:hotel_wallpaper_damask_light_blue",
+        "dreamrift:hotel_wallpaper_damask_yellow",
+        "dreamrift:hotel_wallpaper_damask_lime",
+        "dreamrift:hotel_wallpaper_damask_pink",
+        "dreamrift:hotel_wallpaper_damask_gray",
+        "dreamrift:hotel_wallpaper_damask_light_gray",
+        "dreamrift:hotel_wallpaper_damask_cyan",
+        "dreamrift:hotel_wallpaper_damask_purple",
+        "dreamrift:hotel_wallpaper_damask_blue",
+        "dreamrift:hotel_wallpaper_damask_brown",
+        "dreamrift:hotel_wallpaper_damask_green",
+        "dreamrift:hotel_wallpaper_damask_red",
+        "dreamrift:hotel_wallpaper_damask_black",
+        "dreamrift:hotel_wallpaper_stripe_white",
+        "dreamrift:hotel_wallpaper_stripe_orange",
+        "dreamrift:hotel_wallpaper_stripe_magenta",
+        "dreamrift:hotel_wallpaper_stripe_light_blue",
+        "dreamrift:hotel_wallpaper_stripe_yellow",
+        "dreamrift:hotel_wallpaper_stripe_lime",
+        "dreamrift:hotel_wallpaper_stripe_pink",
+        "dreamrift:hotel_wallpaper_stripe_gray",
+        "dreamrift:hotel_wallpaper_stripe_light_gray",
+        "dreamrift:hotel_wallpaper_stripe_cyan",
+        "dreamrift:hotel_wallpaper_stripe_purple",
+        "dreamrift:hotel_wallpaper_stripe_blue",
+        "dreamrift:hotel_wallpaper_stripe_brown",
+        "dreamrift:hotel_wallpaper_stripe_green",
+        "dreamrift:hotel_wallpaper_stripe_red",
+        "dreamrift:hotel_wallpaper_stripe_black",
+        "dreamrift:hotel_wallpaper_sprig_white",
+        "dreamrift:hotel_wallpaper_sprig_orange",
+        "dreamrift:hotel_wallpaper_sprig_magenta",
+        "dreamrift:hotel_wallpaper_sprig_light_blue",
+        "dreamrift:hotel_wallpaper_sprig_yellow",
+        "dreamrift:hotel_wallpaper_sprig_lime",
+        "dreamrift:hotel_wallpaper_sprig_pink",
+        "dreamrift:hotel_wallpaper_sprig_gray",
+        "dreamrift:hotel_wallpaper_sprig_light_gray",
+        "dreamrift:hotel_wallpaper_sprig_cyan",
+        "dreamrift:hotel_wallpaper_sprig_purple",
+        "dreamrift:hotel_wallpaper_sprig_blue",
+        "dreamrift:hotel_wallpaper_sprig_brown",
+        "dreamrift:hotel_wallpaper_sprig_green",
+        "dreamrift:hotel_wallpaper_sprig_red",
+        "dreamrift:hotel_wallpaper_sprig_black",
+        "dreamrift:hotel_wallpaper_lozenge_white",
+        "dreamrift:hotel_wallpaper_lozenge_orange",
+        "dreamrift:hotel_wallpaper_lozenge_magenta",
+        "dreamrift:hotel_wallpaper_lozenge_light_blue",
+        "dreamrift:hotel_wallpaper_lozenge_yellow",
+        "dreamrift:hotel_wallpaper_lozenge_lime",
+        "dreamrift:hotel_wallpaper_lozenge_pink",
+        "dreamrift:hotel_wallpaper_lozenge_gray",
+        "dreamrift:hotel_wallpaper_lozenge_light_gray",
+        "dreamrift:hotel_wallpaper_lozenge_cyan",
+        "dreamrift:hotel_wallpaper_lozenge_purple",
+        "dreamrift:hotel_wallpaper_lozenge_blue",
+        "dreamrift:hotel_wallpaper_lozenge_brown",
+        "dreamrift:hotel_wallpaper_lozenge_green",
+        "dreamrift:hotel_wallpaper_lozenge_red",
+        "dreamrift:hotel_wallpaper_lozenge_black",
+        "dreamrift:hotel_wallpaper_fan_white",
+        "dreamrift:hotel_wallpaper_fan_orange",
+        "dreamrift:hotel_wallpaper_fan_magenta",
+        "dreamrift:hotel_wallpaper_fan_light_blue",
+        "dreamrift:hotel_wallpaper_fan_yellow",
+        "dreamrift:hotel_wallpaper_fan_lime",
+        "dreamrift:hotel_wallpaper_fan_pink",
+        "dreamrift:hotel_wallpaper_fan_gray",
+        "dreamrift:hotel_wallpaper_fan_light_gray",
+        "dreamrift:hotel_wallpaper_fan_cyan",
+        "dreamrift:hotel_wallpaper_fan_purple",
+        "dreamrift:hotel_wallpaper_fan_blue",
+        "dreamrift:hotel_wallpaper_fan_brown",
+        "dreamrift:hotel_wallpaper_fan_green",
+        "dreamrift:hotel_wallpaper_fan_red",
+        "dreamrift:hotel_wallpaper_fan_black",
+        "dreamrift:hotel_wallpaper_moth_white",
+        "dreamrift:hotel_wallpaper_moth_orange",
+        "dreamrift:hotel_wallpaper_moth_magenta",
+        "dreamrift:hotel_wallpaper_moth_light_blue",
+        "dreamrift:hotel_wallpaper_moth_yellow",
+        "dreamrift:hotel_wallpaper_moth_lime",
+        "dreamrift:hotel_wallpaper_moth_pink",
+        "dreamrift:hotel_wallpaper_moth_gray",
+        "dreamrift:hotel_wallpaper_moth_light_gray",
+        "dreamrift:hotel_wallpaper_moth_cyan",
+        "dreamrift:hotel_wallpaper_moth_purple",
+        "dreamrift:hotel_wallpaper_moth_blue",
+        "dreamrift:hotel_wallpaper_moth_brown",
+        "dreamrift:hotel_wallpaper_moth_green",
+        "dreamrift:hotel_wallpaper_moth_red",
+        "dreamrift:hotel_wallpaper_moth_black",
+        "dreamrift:hotel_runner_white",
+        "dreamrift:hotel_runner_orange",
+        "dreamrift:hotel_runner_magenta",
+        "dreamrift:hotel_runner_light_blue",
+        "dreamrift:hotel_runner_yellow",
+        "dreamrift:hotel_runner_lime",
+        "dreamrift:hotel_runner_pink",
+        "dreamrift:hotel_runner_gray",
+        "dreamrift:hotel_runner_light_gray",
+        "dreamrift:hotel_runner_cyan",
+        "dreamrift:hotel_runner_purple",
+        "dreamrift:hotel_runner_blue",
+        "dreamrift:hotel_runner_brown",
+        "dreamrift:hotel_runner_green",
+        "dreamrift:hotel_runner_red",
+        "dreamrift:hotel_runner_black",
+        "dreamrift:hotel_panel_mahogany",
+        "dreamrift:hotel_panel_walnut",
+        "dreamrift:hotel_panel_cream",
+        "dreamrift:hotel_panel_navy",
+        "dreamrift:hotel_skirting_mahogany",
+        "dreamrift:hotel_skirting_walnut",
+        "dreamrift:hotel_skirting_cream",
+        "dreamrift:hotel_skirting_navy",
+        "dreamrift:hotel_cornice_mahogany",
+        "dreamrift:hotel_cornice_walnut",
+        "dreamrift:hotel_cornice_cream",
+        "dreamrift:hotel_cornice_navy"
+      ]
+    },
+    {
+      "id": "hotel_plan_lights",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plan_lights",
+      "title": "book.dreamrift.hotel_plan_lights.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_lights.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:candles"
+            },
+            {
+              "item": "dreamrift:hotel_plan_lights"
+            },
+            {
+              "tag": "minecraft:candles"
+            },
+            {
+              "item": "minecraft:glowstone_dust"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:glowstone_dust"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_chandelier",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_lights"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:redstone_lamp"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_door_lamp",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:hotel_plan_lights"
+            },
+            null,
+            {
+              "item": "minecraft:iron_bars"
+            },
+            {
+              "item": "minecraft:campfire"
+            },
+            {
+              "item": "minecraft:iron_bars"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_hearth",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:white_wool"
+            },
+            {
+              "item": "dreamrift:hotel_plan_lights"
+            },
+            {
+              "item": "minecraft:white_wool"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glowstone_dust"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_sconce",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:white_wool"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:glowstone_dust"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:hotel_plan_lights"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_table_lamp",
+            "count": 2
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_plan_lights",
+        "dreamrift:hotel_door_lamp",
+        "dreamrift:hotel_sconce",
+        "dreamrift:hotel_table_lamp",
+        "dreamrift:hotel_chandelier",
+        "dreamrift:hotel_hearth"
+      ]
+    },
+    {
+      "id": "hotel_plan_furniture",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plan_furniture",
+      "title": "book.dreamrift.hotel_plan_furniture.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_furniture.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            null,
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_armchair",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_banquette",
+            "count": 3
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:quartz_block"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:quartz_block"
+            },
+            null,
+            {
+              "item": "minecraft:quartz_block"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_basin",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:quartz_block"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:quartz_block"
+            },
+            {
+              "item": "minecraft:quartz_block"
+            },
+            {
+              "item": "minecraft:quartz_block"
+            },
+            {
+              "item": "minecraft:quartz_block"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_bath",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "minecraft:mangrove_slab"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:mangrove_slab"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_bed",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            {
+              "item": "minecraft:stick"
+            },
+            null,
+            null,
+            {
+              "tag": "minecraft:wooden_slabs"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_coat_rack",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_curtain",
+            "count": 8
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_dresser",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:glass_pane"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_mirror",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_nightstand",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:note_block"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:quartz"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:quartz"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_piano",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:painting"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_picture",
+            "count": 2
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:leaves"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:flower_pot"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_plant",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_portiere",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_radiator",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:leather"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_suitcase_large",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_suitcase_medium",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:leather"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:leather"
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_suitcase_small",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            null,
+            null,
+            {
+              "tag": "minecraft:planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_table",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:bowl"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:bowl"
+            },
+            null,
+            {
+              "item": "minecraft:cauldron"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_tea_set",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_umbrella_stand",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:chest"
+            },
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_wardrobe",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_plan_furniture",
+        "dreamrift:hotel_armchair",
+        "dreamrift:hotel_banquette",
+        "dreamrift:hotel_bed",
+        "dreamrift:hotel_nightstand",
+        "dreamrift:hotel_dresser",
+        "dreamrift:hotel_wardrobe",
+        "dreamrift:hotel_table",
+        "dreamrift:hotel_tea_set",
+        "dreamrift:hotel_suitcase_small",
+        "dreamrift:hotel_suitcase_medium",
+        "dreamrift:hotel_suitcase_large",
+        "dreamrift:hotel_curtain",
+        "dreamrift:hotel_portiere",
+        "dreamrift:hotel_radiator",
+        "dreamrift:hotel_mirror",
+        "dreamrift:hotel_picture",
+        "dreamrift:hotel_plant",
+        "dreamrift:hotel_coat_rack",
+        "dreamrift:hotel_umbrella_stand",
+        "dreamrift:hotel_bath",
+        "dreamrift:hotel_basin",
+        "dreamrift:hotel_piano"
+      ]
+    },
+    {
+      "id": "hotel_plan_service",
+      "cat": "hotel",
+      "icon": "dreamrift:hotel_plan_service",
+      "title": "book.dreamrift.hotel_plan_service.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.hotel_plan_service.1"
+        },
+        {
+          "k": "book.dreamrift.hotel_plan_service.2",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:mangrove_planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_counter_mahogany",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:clock"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_clock",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:tripwire_hook"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            {
+              "item": "minecraft:tripwire_hook"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_key_rack",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:amethyst_shard"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_radio",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            {
+              "item": "minecraft:redstone"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:hopper"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_vending",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:hotel_plan_service",
+        "dreamrift:hotel_key_rack",
+        "dreamrift:hotel_vending",
+        "dreamrift:hotel_radio",
+        "dreamrift:hotel_clock",
+        "dreamrift:hotel_counter_mahogany",
+        "dreamrift:hotel_counter_walnut",
+        "dreamrift:hotel_counter_cream",
+        "dreamrift:hotel_counter_navy"
+      ]
+    },
+    {
       "id": "waking_coin",
       "cat": "waking",
       "icon": "dreamrift:waking_coin",
@@ -6973,6 +9512,1265 @@
         "dreamrift:deep_ship_bell",
         "dreamrift:deep_tall_clock",
         "dreamrift:deep_ship_wheel"
+      ]
+    },
+    {
+      "id": "bed_light",
+      "cat": "bed",
+      "icon": "minecraft:red_bed",
+      "title": "sonnik.dreamrift.bed_light.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/light.png",
+          "h": 76,
+          "k": "book.dreamrift.bed_light.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_light.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_light.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_room",
+      "cat": "bed",
+      "icon": "dreamrift:bed_spool_table",
+      "title": "sonnik.dreamrift.bed_room.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/room.png",
+          "h": 80,
+          "k": "book.dreamrift.bed_room.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_room.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_room.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_room.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_night",
+      "cat": "bed",
+      "icon": "minecraft:clock",
+      "title": "sonnik.dreamrift.bed_night.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/night.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_night.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_night.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_night.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_night.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_child",
+      "cat": "bed",
+      "icon": "dreamrift:bed_garland",
+      "title": "sonnik.dreamrift.bed_child.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/child.png",
+          "h": 76,
+          "k": "book.dreamrift.bed_child.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_child.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_child.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_child.4"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_shoebox",
+      "cat": "bed",
+      "icon": "dreamrift:bed_paper",
+      "title": "sonnik.dreamrift.bed_shoebox.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/shoebox.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_shoebox.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_shoebox.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_shoebox.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_badges",
+      "cat": "bed",
+      "icon": "dreamrift:bed_badge_1",
+      "title": "sonnik.dreamrift.bed_badges.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/badges.png",
+          "h": 60,
+          "k": "book.dreamrift.bed_badges.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_badges.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_badges.3"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_badge_1",
+        "dreamrift:bed_badge_2",
+        "dreamrift:bed_badge_3"
+      ]
+    },
+    {
+      "id": "bed_carpet",
+      "cat": "bed",
+      "icon": "dreamrift:bed_thread",
+      "title": "sonnik.dreamrift.bed_carpet.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/carpet.png",
+          "h": 70,
+          "k": "book.dreamrift.bed_carpet.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_carpet.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_town",
+      "cat": "bed",
+      "icon": "dreamrift:bed_key",
+      "title": "sonnik.dreamrift.bed_town.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/town.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_town.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_town.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_town.3"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_key"
+      ]
+    },
+    {
+      "id": "bed_desk",
+      "cat": "bed",
+      "icon": "dreamrift:bed_clip",
+      "title": "sonnik.dreamrift.bed_desk.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/desk.png",
+          "h": 74,
+          "k": "book.dreamrift.bed_desk.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_desk.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_finds",
+      "cat": "bed",
+      "icon": "dreamrift:bed_button",
+      "title": "sonnik.dreamrift.bed_finds.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:bed_button",
+            "dreamrift:bed_thread",
+            "dreamrift:bed_spring"
+          ],
+          "k": "book.dreamrift.bed_finds.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_finds.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_button",
+        "dreamrift:bed_thread",
+        "dreamrift:bed_spring",
+        "dreamrift:bed_cog",
+        "dreamrift:bed_rubber_band",
+        "dreamrift:bed_cotton",
+        "dreamrift:bed_bead",
+        "dreamrift:bed_marble",
+        "dreamrift:bed_coin",
+        "dreamrift:bed_clip",
+        "dreamrift:bed_paper",
+        "dreamrift:bed_matchbox",
+        "dreamrift:bed_spool"
+      ]
+    },
+    {
+      "id": "bed_mending",
+      "cat": "bed",
+      "icon": "dreamrift:bed_broken_yoyo",
+      "title": "sonnik.dreamrift.bed_mending.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/mending.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_mending.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_mending.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_mending.3"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_broken_yoyo",
+        "dreamrift:bed_broken_slingshot",
+        "dreamrift:bed_broken_water_pistol",
+        "dreamrift:bed_broken_top",
+        "dreamrift:bed_broken_car",
+        "dreamrift:bed_broken_bear",
+        "dreamrift:bed_broken_soldier"
+      ]
+    },
+    {
+      "id": "bed_flashlight",
+      "cat": "bed",
+      "icon": "dreamrift:bed_flashlight",
+      "title": "sonnik.dreamrift.bed_flashlight.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/torch.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_flashlight.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_flashlight.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_flashlight.3"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_flashlight"
+      ]
+    },
+    {
+      "id": "bed_yoyo",
+      "cat": "bed",
+      "icon": "dreamrift:bed_yoyo",
+      "title": "sonnik.dreamrift.bed_yoyo.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/yoyo.png",
+          "h": 56,
+          "k": "book.dreamrift.bed_yoyo.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_yoyo.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_yoyo"
+      ]
+    },
+    {
+      "id": "bed_slingshot",
+      "cat": "bed",
+      "icon": "dreamrift:bed_slingshot",
+      "title": "sonnik.dreamrift.bed_slingshot.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/sling.png",
+          "h": 56,
+          "k": "book.dreamrift.bed_slingshot.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_slingshot.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_slingshot"
+      ]
+    },
+    {
+      "id": "bed_water_pistol",
+      "cat": "bed",
+      "icon": "dreamrift:bed_water_pistol",
+      "title": "sonnik.dreamrift.bed_water_pistol.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/pistol.png",
+          "h": 56,
+          "k": "book.dreamrift.bed_water_pistol.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_water_pistol.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_water_pistol"
+      ]
+    },
+    {
+      "id": "bed_top",
+      "cat": "bed",
+      "icon": "dreamrift:bed_top",
+      "title": "sonnik.dreamrift.bed_top.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/top.png",
+          "h": 56,
+          "k": "book.dreamrift.bed_top.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_top.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_top"
+      ]
+    },
+    {
+      "id": "bed_paper_plane",
+      "cat": "bed",
+      "icon": "dreamrift:bed_paper_plane",
+      "title": "sonnik.dreamrift.bed_paper_plane.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/plane.png",
+          "h": 50,
+          "k": "book.dreamrift.bed_paper_plane.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_paper_plane.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_paper"
+            },
+            {
+              "item": "dreamrift:bed_paper"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_paper_plane",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            {
+              "item": "minecraft:paper"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_paper_plane",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:bed_paper_plane"
+      ]
+    },
+    {
+      "id": "bed_car",
+      "cat": "bed",
+      "icon": "dreamrift:bed_car",
+      "title": "sonnik.dreamrift.bed_car.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/car.png",
+          "h": 56,
+          "k": "book.dreamrift.bed_car.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_car.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_car"
+      ]
+    },
+    {
+      "id": "bed_bear",
+      "cat": "bed",
+      "icon": "dreamrift:bed_bear",
+      "title": "sonnik.dreamrift.bed_bear.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/bear.png",
+          "h": 70,
+          "k": "book.dreamrift.bed_bear.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_bear.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_bear"
+      ]
+    },
+    {
+      "id": "bed_squad",
+      "cat": "bed",
+      "icon": "dreamrift:bed_soldier",
+      "title": "sonnik.dreamrift.bed_squad.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/squad.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_squad.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_squad.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_squad.3"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_soldier"
+      ]
+    },
+    {
+      "id": "bed_captain",
+      "cat": "bed",
+      "icon": "dreamrift:bed_coin",
+      "title": "sonnik.dreamrift.bed_captain.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/captain.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_captain.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_captain.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_fort",
+      "cat": "bed",
+      "icon": "dreamrift:bed_blanket",
+      "title": "sonnik.dreamrift.bed_fort.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/fort.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_fort.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_fort.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_fort.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_fort.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:bed_cotton"
+            },
+            {
+              "item": "dreamrift:bed_cotton"
+            },
+            {
+              "item": "dreamrift:bed_cotton"
+            },
+            {
+              "item": "dreamrift:bed_cotton"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_blanket",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_blanket",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_matchbox"
+            },
+            {
+              "item": "dreamrift:bed_cotton"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_matchbox_bed",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            null,
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_peg",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_matchbox"
+            },
+            {
+              "item": "dreamrift:bed_clip"
+            },
+            {
+              "item": "dreamrift:bed_clip"
+            },
+            {
+              "item": "dreamrift:bed_button"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:bed_pencil_case",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_spool"
+            },
+            {
+              "item": "dreamrift:bed_coin"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_spool_table",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:bed_peg",
+        "dreamrift:bed_blanket",
+        "dreamrift:bed_matchbox_bed",
+        "dreamrift:bed_spool_table",
+        "dreamrift:bed_pencil_case"
+      ]
+    },
+    {
+      "id": "bed_bricks",
+      "cat": "bed",
+      "icon": "dreamrift:bed_brick_cube_red",
+      "title": "sonnik.dreamrift.bed_bricks.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:bed_brick_cube_red",
+            "dreamrift:bed_brick_slope_yellow",
+            "dreamrift:bed_brick_clear_light_blue"
+          ],
+          "k": "book.dreamrift.bed_bricks.1"
+        },
+        {
+          "k": "book.dreamrift.bed_bricks.2",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            },
+            {
+              "item": "minecraft:clay_ball"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:bed_brick_cube_red",
+            "count": 16
+          }
+        },
+        {
+          "k": "book.dreamrift.bed_bricks.3",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:light_blue_dye"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            },
+            {
+              "item": "minecraft:glass"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:bed_brick_clear_light_blue",
+            "count": 8
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:bed_brick_cube_white",
+        "dreamrift:bed_brick_cube_orange",
+        "dreamrift:bed_brick_cube_magenta",
+        "dreamrift:bed_brick_cube_light_blue",
+        "dreamrift:bed_brick_cube_yellow",
+        "dreamrift:bed_brick_cube_lime",
+        "dreamrift:bed_brick_cube_pink",
+        "dreamrift:bed_brick_cube_gray",
+        "dreamrift:bed_brick_cube_light_gray",
+        "dreamrift:bed_brick_cube_cyan",
+        "dreamrift:bed_brick_cube_purple",
+        "dreamrift:bed_brick_cube_blue",
+        "dreamrift:bed_brick_cube_brown",
+        "dreamrift:bed_brick_cube_green",
+        "dreamrift:bed_brick_cube_red",
+        "dreamrift:bed_brick_cube_black",
+        "dreamrift:bed_brick_plate_white",
+        "dreamrift:bed_brick_plate_orange",
+        "dreamrift:bed_brick_plate_magenta",
+        "dreamrift:bed_brick_plate_light_blue",
+        "dreamrift:bed_brick_plate_yellow",
+        "dreamrift:bed_brick_plate_lime",
+        "dreamrift:bed_brick_plate_pink",
+        "dreamrift:bed_brick_plate_gray",
+        "dreamrift:bed_brick_plate_light_gray",
+        "dreamrift:bed_brick_plate_cyan",
+        "dreamrift:bed_brick_plate_purple",
+        "dreamrift:bed_brick_plate_blue",
+        "dreamrift:bed_brick_plate_brown",
+        "dreamrift:bed_brick_plate_green",
+        "dreamrift:bed_brick_plate_red",
+        "dreamrift:bed_brick_plate_black",
+        "dreamrift:bed_brick_slope_white",
+        "dreamrift:bed_brick_slope_orange",
+        "dreamrift:bed_brick_slope_magenta",
+        "dreamrift:bed_brick_slope_light_blue",
+        "dreamrift:bed_brick_slope_yellow",
+        "dreamrift:bed_brick_slope_lime",
+        "dreamrift:bed_brick_slope_pink",
+        "dreamrift:bed_brick_slope_gray",
+        "dreamrift:bed_brick_slope_light_gray",
+        "dreamrift:bed_brick_slope_cyan",
+        "dreamrift:bed_brick_slope_purple",
+        "dreamrift:bed_brick_slope_blue",
+        "dreamrift:bed_brick_slope_brown",
+        "dreamrift:bed_brick_slope_green",
+        "dreamrift:bed_brick_slope_red",
+        "dreamrift:bed_brick_slope_black",
+        "dreamrift:bed_brick_half_white",
+        "dreamrift:bed_brick_half_orange",
+        "dreamrift:bed_brick_half_magenta",
+        "dreamrift:bed_brick_half_light_blue",
+        "dreamrift:bed_brick_half_yellow",
+        "dreamrift:bed_brick_half_lime",
+        "dreamrift:bed_brick_half_pink",
+        "dreamrift:bed_brick_half_gray",
+        "dreamrift:bed_brick_half_light_gray",
+        "dreamrift:bed_brick_half_cyan",
+        "dreamrift:bed_brick_half_purple",
+        "dreamrift:bed_brick_half_blue",
+        "dreamrift:bed_brick_half_brown",
+        "dreamrift:bed_brick_half_green",
+        "dreamrift:bed_brick_half_red",
+        "dreamrift:bed_brick_half_black",
+        "dreamrift:bed_brick_pillar_white",
+        "dreamrift:bed_brick_pillar_orange",
+        "dreamrift:bed_brick_pillar_magenta",
+        "dreamrift:bed_brick_pillar_light_blue",
+        "dreamrift:bed_brick_pillar_yellow",
+        "dreamrift:bed_brick_pillar_lime",
+        "dreamrift:bed_brick_pillar_pink",
+        "dreamrift:bed_brick_pillar_gray",
+        "dreamrift:bed_brick_pillar_light_gray",
+        "dreamrift:bed_brick_pillar_cyan",
+        "dreamrift:bed_brick_pillar_purple",
+        "dreamrift:bed_brick_pillar_blue",
+        "dreamrift:bed_brick_pillar_brown",
+        "dreamrift:bed_brick_pillar_green",
+        "dreamrift:bed_brick_pillar_red",
+        "dreamrift:bed_brick_pillar_black",
+        "dreamrift:bed_brick_clear_white",
+        "dreamrift:bed_brick_clear_orange",
+        "dreamrift:bed_brick_clear_magenta",
+        "dreamrift:bed_brick_clear_light_blue",
+        "dreamrift:bed_brick_clear_yellow",
+        "dreamrift:bed_brick_clear_lime",
+        "dreamrift:bed_brick_clear_pink",
+        "dreamrift:bed_brick_clear_gray",
+        "dreamrift:bed_brick_clear_light_gray",
+        "dreamrift:bed_brick_clear_cyan",
+        "dreamrift:bed_brick_clear_purple",
+        "dreamrift:bed_brick_clear_blue",
+        "dreamrift:bed_brick_clear_brown",
+        "dreamrift:bed_brick_clear_green",
+        "dreamrift:bed_brick_clear_red",
+        "dreamrift:bed_brick_clear_black"
+      ]
+    },
+    {
+      "id": "bed_defence",
+      "cat": "bed",
+      "icon": "dreamrift:bed_domino",
+      "title": "sonnik.dreamrift.bed_defence.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/defence.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_defence.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_defence.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_defence.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_paper"
+            },
+            {
+              "item": "dreamrift:bed_paper"
+            },
+            {
+              "item": "dreamrift:bed_paper"
+            },
+            {
+              "item": "dreamrift:bed_paper"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:bed_book_pile",
+            "count": 2
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "tag": "dreamrift:bed_bricks"
+            },
+            {
+              "tag": "dreamrift:bed_bricks"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_caltrops",
+            "count": 4
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            {
+              "item": "dreamrift:bed_bead"
+            },
+            {
+              "item": "dreamrift:bed_bead"
+            },
+            {
+              "item": "dreamrift:bed_bead"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:bed_garland",
+            "count": 3
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:bed_book_pile",
+        "dreamrift:bed_caltrops",
+        "dreamrift:bed_domino",
+        "dreamrift:bed_garland"
+      ]
+    },
+    {
+      "id": "bed_crayons",
+      "cat": "bed",
+      "icon": "dreamrift:bed_crayon_yellow",
+      "title": "sonnik.dreamrift.bed_crayons.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/crayons.png",
+          "h": 76,
+          "k": "book.dreamrift.bed_crayons.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_crayons.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_crayons.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_crayons.4"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_crayon_yellow",
+        "dreamrift:bed_crayon_brown",
+        "dreamrift:bed_crayon_blue",
+        "dreamrift:bed_crayon_green",
+        "dreamrift:bed_crayon_red",
+        "dreamrift:bed_crayon_black",
+        "dreamrift:bed_crayon_pink",
+        "dreamrift:bed_crayon_white"
+      ]
+    },
+    {
+      "id": "bed_album",
+      "cat": "bed",
+      "icon": "dreamrift:bed_album",
+      "title": "sonnik.dreamrift.bed_album.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:bed_album",
+            "dreamrift:bed_drawing"
+          ],
+          "k": "book.dreamrift.bed_album.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_album.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_album",
+        "dreamrift:bed_drawing"
+      ]
+    },
+    {
+      "id": "bed_friend",
+      "cat": "bed",
+      "icon": "dreamrift:bed_drawing",
+      "title": "sonnik.dreamrift.bed_friend.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/friend.png",
+          "h": 74,
+          "k": "book.dreamrift.bed_friend.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_friend.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_friend.3"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_dust",
+      "cat": "bed",
+      "icon": "dreamrift:bed_cotton",
+      "title": "sonnik.dreamrift.bed_dust.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/dust.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_dust.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:bed_dust_bunny",
+          "s": 34,
+          "k": "book.dreamrift.bed_dust.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_sock_snake",
+      "cat": "bed",
+      "icon": "dreamrift:bed_sock",
+      "title": "sonnik.dreamrift.bed_sock_snake.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/sock.png",
+          "h": 66,
+          "k": "book.dreamrift.bed_sock_snake.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:bed_sock_snake",
+          "s": 24,
+          "k": "book.dreamrift.bed_sock_snake.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_sock"
+      ]
+    },
+    {
+      "id": "bed_broken",
+      "cat": "bed",
+      "icon": "dreamrift:bed_spring",
+      "title": "sonnik.dreamrift.bed_broken.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/broken.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_broken.1"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:bed_broken_soldier",
+          "s": 26,
+          "k": "book.dreamrift.bed_broken.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_branch",
+      "cat": "bed",
+      "icon": "minecraft:dead_bush",
+      "title": "sonnik.dreamrift.bed_branch.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/branch.png",
+          "h": 72,
+          "k": "book.dreamrift.bed_branch.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_branch.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "bed_travel_fort",
+      "cat": "bed",
+      "icon": "dreamrift:bed_travel_fort",
+      "title": "sonnik.dreamrift.bed_travel_fort.title",
+      "pages": [
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:bed_travel_fort"
+          ],
+          "k": "book.dreamrift.bed_travel_fort.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:bed_blanket"
+            },
+            {
+              "item": "dreamrift:bed_peg"
+            },
+            {
+              "item": "dreamrift:bed_peg"
+            },
+            {
+              "item": "dreamrift:bed_peg"
+            },
+            {
+              "item": "dreamrift:bed_peg"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_travel_fort",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:bed_travel_fort"
+      ]
+    },
+    {
+      "id": "bed_door",
+      "cat": "bed",
+      "icon": "dreamrift:bed_door_wax",
+      "title": "sonnik.dreamrift.bed_door.title",
+      "pages": [
+        {
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/door.png",
+          "h": 70,
+          "k": "book.dreamrift.bed_door.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_door.2"
+        }
+      ],
+      "items": [
+        "dreamrift:bed_door_wax"
       ]
     }
   ]

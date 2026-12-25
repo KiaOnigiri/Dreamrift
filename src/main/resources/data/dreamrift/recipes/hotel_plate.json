@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GDG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_doors"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_plate",
+    "count": 4
+  }
+}

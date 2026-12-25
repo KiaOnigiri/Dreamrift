@@ -128,6 +128,8 @@ public final class DeepClient {
     // ---- the start
     public static void init() {
         DeepConfig.load();
+        // (whoever is carried off behind the haze sees the haze, not the last picture)
+        com.windykindy49.dreamrift.client.seam.Seam.covers(() -> veil > 0);
         EntityModelLayerRegistry.registerModelLayer(BellModel.LAYER, BellModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(FerrywomanModel.LAYER, FerrywomanModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(LampJellyModel.LAYER, LampJellyModel::texturedModelData);

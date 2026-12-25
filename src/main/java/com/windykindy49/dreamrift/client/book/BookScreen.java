@@ -370,6 +370,7 @@ public class BookScreen extends Screen {
             case "station" -> 50;
             case "item" -> 37;
             case "mob" -> 84;
+            case "draw" -> b.high() + 5;
             default -> 0;
         };
     }
@@ -844,7 +845,21 @@ public class BookScreen extends Screen {
                     context.fill(px + 14, ty + 78, px + PW - 14, ty + 79, 0x40806A9A);
                     if (e instanceof LivingEntity living) {
                         int cx = px + PW / 2, cy = ty + 76;
+                        if (living instanceof com.windykindy49.dreamrift.bed.entity.Foe foe) {
+                            // on this page the pointer is a torch: whatever it falls on is the thing it is by light
+                            foe.pictured(mouseX >= px + 14 && mouseX < px + PW - 14 && mouseY >= ty && mouseY < ty + 79);
+                            cx += foe instanceof com.windykindy49.dreamrift.bed.entity.SockEntity ? (int)(foe.up * b.scale() * 0.95F) : 0;
+                            cy -= foe instanceof com.windykindy49.dreamrift.bed.entity.BrokenEntity ? (int)((1.0F - foe.up) * b.scale() * 0.7F) : 0;
+                        }
                         InventoryScreen.drawEntity(context, cx, cy, (int)b.scale(), (float)(cx - mouseX), (float)(cy - b.scale() * 1.6F - mouseY), living);
+                    } else if (e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity sleeper) {
+                        com.windykindy49.dreamrift.hotel.client.HotelGui.asleep(context, px + PW / 2, ty + 44, b.scale(), sleeper);
+                    }
+                }
+                case "draw" -> {
+                    if (b.picture() != null) {
+                        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                        context.drawTexture(b.picture(), px, ty + 1, 0.0F, 0.0F, PW, b.high(), PW, b.high());
                     }
                 }
                 default -> {

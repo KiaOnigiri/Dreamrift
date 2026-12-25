@@ -1,0 +1,128 @@
+package com.windykindy49.dreamrift.bed.client;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.bed.BedNet;
+import com.windykindy49.dreamrift.bed.block.BedBlocks;
+import com.windykindy49.dreamrift.bed.block.BedThings;
+import com.windykindy49.dreamrift.bed.block.Fort;
+import com.windykindy49.dreamrift.bed.draw.DrawNet;
+import com.windykindy49.dreamrift.bed.entity.BedEntities;
+import com.windykindy49.dreamrift.bed.item.BedItems;
+import com.windykindy49.dreamrift.bed.item.Toys;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.block.Block;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+
+/** The chapter «Under the bed» on the client's side: everything that is to be seen of it is joined to the game here. */
+public final class BedClient {
+    private BedClient() {
+    }
+
+    public static void init() {
+        // (whoever creeps under the edge of the blanket has it over their eyes, not the last picture)
+        com.windykindy49.dreamrift.client.seam.Seam.covers(Crawl::hides);
+        BedBlocks.CUTOUT.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
+        for (Block b : BedBlocks.GLASS) {
+            BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());
+        }
+        BlockRenderLayerMap.INSTANCE.putBlock(com.windykindy49.dreamrift.bed.Doors.DOOR, RenderLayer.getCutout());
+        Look.init();
+        RoomSky.init();
+        Answers.init();
+        RoomLook.init();
+        entities();
+        BlockEntityRendererFactories.register(BedThings.HOLDER, Fixtures.Holder::new);
+        BlockEntityRendererFactories.register(BedThings.MUSIC, Fixtures.Music::new);
+        BlockEntityRendererFactories.register(BedThings.MENDER, Fixtures.Mender::new);
+        BlockEntityRendererFactories.register(BedThings.HANDS, Fixtures.Clock::new);
+        BlockEntityRendererFactories.register(Fort.TENT, Fixtures.Blanket::new);
+        things();
+        hear();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            Night.tick(client);
+            Shadows.tick(client);
+            Crawl.tick(client);
+            RoomLook.pushOff(client);
+            Airs.tick(client);
+        });
+        HudRenderCallback.EVENT.register(Crawl::draw);
+    }
+
+    private static void entities() {
+        EntityRendererRegistry.register(BedEntities.UNDERLIGHT, Sleeper.Underlight::new);
+        EntityRendererRegistry.register(BedEntities.CHILD, Sleeper.Child::new);
+        EntityRendererRegistry.register(BedEntities.FIGURE, Sleeper.Figure::new);
+        EntityRendererRegistry.register(BedEntities.FOUND, Playthings.Found::new);
+        EntityRendererRegistry.register(BedEntities.BUNDLE, Playthings.Bundle::new);
+        EntityRendererRegistry.register(BedEntities.PICTURE, Papers.Picture::new);
+        EntityRendererRegistry.register(BedEntities.YOYO, Playthings.Yoyo::new);
+        EntityRendererRegistry.register(BedEntities.SHOT, Playthings.Shot::new);
+        EntityRendererRegistry.register(BedEntities.TOP, Playthings.Spinner::new);
+        EntityRendererRegistry.register(BedEntities.CAR, Playthings.Car::new);
+        EntityRendererRegistry.register(BedEntities.PLANE, Playthings.Plane::new);
+        EntityRendererRegistry.register(BedEntities.TRAIN, Playthings.Train::new);
+        EntityRendererRegistry.register(BedEntities.DUST, Creatures.Dust::new);
+        EntityRendererRegistry.register(BedEntities.SOCK, Creatures.Sock::new);
+        EntityRendererRegistry.register(BedEntities.BROKEN, Creatures.Broken::new);
+        EntityRendererRegistry.register(BedEntities.BRANCH, Creatures.Branch::new);
+        EntityRendererRegistry.register(BedEntities.SOLDIER, Creatures.Tin::new);
+        EntityRendererRegistry.register(BedEntities.CAPTAIN, Creatures.Captain::new);
+        EntityRendererRegistry.register(BedEntities.BEAR, Creatures.Bear::new);
+        EntityRendererRegistry.register(BedEntities.FRIEND, Papers.Friend::new);
+    }
+
+    /** How a thing in the hand or in a slot shows the state it is in. */
+    private static void things() {
+        ModelPredicateProviderRegistry.register(BedItems.TORCH, Dreamrift.id("on"), (stack, world, who, seed) -> Toys.Torch.on(stack) ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(BedItems.YOYO, Dreamrift.id("out"), (stack, world, who, seed) -> who instanceof PlayerEntity p && p.getItemCooldownManager().isCoolingDown(BedItems.YOYO) ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(BedItems.PISTOL, Dreamrift.id("water"), (stack, world, who, seed) -> Toys.Pistol.water(stack) / (float)Toys.Pistol.HOLDS);
+        ModelPredicateProviderRegistry.register(BedItems.SOCK, Dreamrift.id("pattern"), (stack, world, who, seed) -> Toys.Sock.pattern(stack) / 10.0F);
+        ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pulling"), (stack, world, who, seed) -> who != null && who.isUsingItem() && who.getActiveItem() == stack ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pull"), (stack, world, who, seed) -> who == null || who.getActiveItem() != stack ? 0.0F : (stack.getMaxUseTime() - who.getItemUseTimeLeft()) / 16.0F);
+        BuiltinItemRendererRegistry.INSTANCE.register(BedItems.DRAWING, Papers::item);
+    }
+
+    private static void hear() {
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.NIGHT, (client, handler, buf, sender) -> {
+            buf.retain();
+            client.execute(() -> {
+                Night.read(buf);
+                buf.release();
+            });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.CRAWL, (client, handler, buf, sender) -> {
+            boolean in = buf.readBoolean();
+            client.execute(() -> Crawl.hear(in));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(Night::forget));
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.CAR, (client, handler, buf, sender) -> client.execute(() -> Night.car = 0));
+        ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
+            Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
+            int has = buf.readVarInt();
+            client.execute(() -> client.setScreen(new AlbumScreen(hand, has)));
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(BedClient::forget));
+    }
+
+    private static void forget() {
+        Night.forget();
+        Crawl.forget();
+        Sleeper.Child.forget();
+    }
+
+    static MinecraftClient game() {
+        return MinecraftClient.getInstance();
+    }
+}

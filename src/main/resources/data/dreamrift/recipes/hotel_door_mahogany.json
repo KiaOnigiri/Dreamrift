@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPG",
+    "PPD",
+    "PP "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:mangrove_planks"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_doors"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_door_mahogany",
+    "count": 3
+  }
+}

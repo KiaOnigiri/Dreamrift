@@ -40,7 +40,9 @@ public class DreamriftEmi implements EmiPlugin {
             };
             CATEGORIES.put(kind, category);
             registry.addCategory(category);
-            registry.addWorkstation(category, EmiStack.of(kind.icon()));
+            if (!kind.station().isEmpty()) {
+                registry.addWorkstation(category, EmiStack.of(kind.station()));
+            }
         }
         for (Views.View view : Views.all(registry.getRecipeManager())) {
             registry.addRecipe(new Shown(view));
