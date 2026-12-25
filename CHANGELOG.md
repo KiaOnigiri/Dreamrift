@@ -81,7 +81,7 @@ the rest of the mod asks for it.
 - A fort of clothes-pegs and a blanket, toy bricks, and a squad of tin soldiers, whose captain has an order for every night.
 - Three things a night come home with you in a shoe box. For a night watched through till morning there is a badge and a gift, and courage that works in
   the rest of your dreams.
-- A section of the book, a tab of deeds and one of things. With `bed.open` at 0 in `dreamrift-numbers.json` no light comes from under any bed.
+- A section of the book, a tab of deeds and one of things. `/dreamrift bed off` or `under_the_bed` in the settings takes all of it away.
 
 **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 
