@@ -42,7 +42,7 @@ public class TailorFishModel extends SinglePartEntityModel<TailorFishEntity> {
         head.addChild("eye_right", ModelPartBuilder.create().uv(46, 13).cuboid(-3.0F, -2.0F, -2.0F, 2.0F, 1.0F, 2.0F), ModelTransform.NONE);
         ModelPartData mid = head.addChild("mid", ModelPartBuilder.create().uv(28, 7).cuboid(-5.0F, -0.5F, 0.0F, 10.0F, 1.0F, 5.0F), ModelTransform.pivot(0.0F, 0.0F, 1.0F));
         ModelPartData back = mid.addChild("back", ModelPartBuilder.create().uv(0, 13).cuboid(-4.0F, -0.5F, 0.0F, 8.0F, 1.0F, 5.0F), ModelTransform.pivot(0.0F, 0.0F, 5.0F));
-        back.addChild("tail", ModelPartBuilder.create().uv(0, 19).cuboid(-3.0F, 0.0F, 0.0F, 6.0F, 0.0F, 5.0F), ModelTransform.pivot(0.0F, 0.0F, 5.0F));
+        back.addChild("tail", ModelPartBuilder.create().uv(0, 19).cuboid(-3.0F, 0.0F, 0.0F, 6.0F, 0.0F, 5.0F, Flat.Y), ModelTransform.pivot(0.0F, 0.0F, 5.0F));
         head.addChild("screw", ModelPartBuilder.create().uv(54, 0).cuboid(-1.0F, -1.6F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
         // the blade that goes to the left before the screw goes to the right behind it
         ModelPartData bladeLeft = head.addChild("blade_left", ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -0.9F, -6.0F, 2.0F, 1.0F, 9.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));

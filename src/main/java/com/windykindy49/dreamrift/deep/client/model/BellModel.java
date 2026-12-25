@@ -85,7 +85,7 @@ public final class BellModel {
         side0.addChild("limb0_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post0 = side0.addChild("limb0_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post0.addChild("limb0_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side0.addChild("limb0_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side0.addChild("limb0_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side1 = root.addChild("limb1", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.04F, 0.0F, 0.0F, 0.7854F, 0.0F));
         side1.addChild("limb1_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side1.addChild("limb1_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -100,7 +100,7 @@ public final class BellModel {
         side1.addChild("limb1_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post1 = side1.addChild("limb1_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post1.addChild("limb1_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side1.addChild("limb1_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side1.addChild("limb1_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side2 = root.addChild("limb2", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.0F, 0.0F, 0.0F, 1.5708F, 0.0F));
         side2.addChild("limb2_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side2.addChild("limb2_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -115,7 +115,7 @@ public final class BellModel {
         side2.addChild("limb2_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post2 = side2.addChild("limb2_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post2.addChild("limb2_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side2.addChild("limb2_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side2.addChild("limb2_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side3 = root.addChild("limb3", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.04F, 0.0F, 0.0F, 2.3562F, 0.0F));
         side3.addChild("limb3_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side3.addChild("limb3_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -130,7 +130,7 @@ public final class BellModel {
         side3.addChild("limb3_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post3 = side3.addChild("limb3_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post3.addChild("limb3_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side3.addChild("limb3_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side3.addChild("limb3_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side4 = root.addChild("limb4", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.0F, 0.0F, 0.0F, 3.1416F, 0.0F));
         side4.addChild("limb4_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side4.addChild("limb4_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -145,7 +145,7 @@ public final class BellModel {
         side4.addChild("limb4_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post4 = side4.addChild("limb4_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post4.addChild("limb4_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side4.addChild("limb4_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side4.addChild("limb4_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side5 = root.addChild("limb5", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.04F, 0.0F, 0.0F, 3.927F, 0.0F));
         side5.addChild("limb5_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side5.addChild("limb5_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -160,7 +160,7 @@ public final class BellModel {
         side5.addChild("limb5_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post5 = side5.addChild("limb5_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post5.addChild("limb5_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side5.addChild("limb5_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side5.addChild("limb5_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side6 = root.addChild("limb6", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.0F, 0.0F, 0.0F, 4.7124F, 0.0F));
         side6.addChild("limb6_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side6.addChild("limb6_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -175,7 +175,7 @@ public final class BellModel {
         side6.addChild("limb6_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post6 = side6.addChild("limb6_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post6.addChild("limb6_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side6.addChild("limb6_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side6.addChild("limb6_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         ModelPartData side7 = root.addChild("limb7", ModelPartBuilder.create(), ModelTransform.of(0.0F, 24.04F, 0.0F, 0.0F, 5.4978F, 0.0F));
         side7.addChild("limb7_rim", ModelPartBuilder.create().uv(90, 134).cuboid(-12.5F, -2.0F, -31.0F, 25.0F, 2.0F, 5.0F), ModelTransform.NONE);
         side7.addChild("limb7_skirt", ModelPartBuilder.create().uv(122, 126).cuboid(-11.5F, -6.0F, -29.0F, 23.0F, 4.0F, 4.0F), ModelTransform.NONE);
@@ -190,7 +190,7 @@ public final class BellModel {
         side7.addChild("limb7_crown", ModelPartBuilder.create().uv(174, 81).cuboid(-6.0F, -65.0F, -14.0F, 12.0F, 3.0F, 10.0F), ModelTransform.NONE);
         ModelPartData post7 = side7.addChild("limb7_post", ModelPartBuilder.create().uv(204, 0).cuboid(-2.0F, -48.0F, -31.0F, 4.0F, 33.0F, 4.0F).uv(0, 114).cuboid(-3.0F, -6.0F, -33.0F, 6.0F, 6.0F, 5.0F).uv(174, 94).cuboid(-3.0F, -54.0F, -33.0F, 6.0F, 8.0F, 5.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.3927F, 0.0F));
         post7.addChild("limb7_weight", ModelPartBuilder.create().uv(144, 52).cuboid(-3.0F, 0.0F, -32.0F, 6.0F, 5.0F, 4.0F), ModelTransform.NONE);
-        side7.addChild("limb7_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F), ModelTransform.NONE);
+        side7.addChild("limb7_glass", ModelPartBuilder.create().uv(204, 37).cuboid(-10.0F, -46.0F, -25.5F, 20.0F, 29.0F, 0.0F, Flat.Z), ModelTransform.NONE);
         // what a thicker hull adds: bands about the skirt and the lintel; and the second time ribs down every corner and over the dome
         side0.addChild("limb0_band", ModelPartBuilder.create().uv(150, 136).cuboid(-12.5F, -12.0F, -30.0F, 25.0F, 3.0F, 4.0F).uv(0, 141).cuboid(-12.5F, -51.0F, -31.0F, 25.0F, 3.0F, 4.0F), ModelTransform.NONE);
         side0.addChild("limb0_strap", ModelPartBuilder.create().uv(150, 90).cuboid(-2.0F, -59.0F, -28.0F, 4.0F, 5.0F, 8.0F).uv(0, 75).cuboid(-2.0F, -63.0F, -22.0F, 4.0F, 5.0F, 9.0F).uv(40, 109).cuboid(-1.5F, -66.0F, -15.0F, 3.0F, 4.0F, 8.0F), ModelTransform.NONE);

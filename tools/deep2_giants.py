@@ -77,6 +77,8 @@ class Giant(Form):
             if not re.match(keep, n):
                 t = f.texels(n); hid = f.hidden(t)
                 mine = {face for i, face in enumerate(FACES) if (t.f == i).any() and hid[t.f == i].all()}
+            if 0 in b.size:                                                    # of a sheet without thickness one face is drawn (client/model/Flat.java)
+                mine = set(FACES) - {('right', 'top', 'front')[b.size.index(0)]}
             out[k] = out[k] & mine if k in out else mine
         f.skip = out                                                           # kind -> the faces that nobody sees of any of them
         return f
@@ -280,7 +282,6 @@ def webbed(g, t, v):
     a, o = along / max(L, 1), out / max(O, 1)
     vein = np.abs((along * 0.7 + out * 0.18 + noise3(t.p, 6.0, 71) * 5) % 7 - 3.5) < 0.6
     v = 0.30 + o * 0.30 + (noise3(t.p, 5.0, 73) - 0.5) * 0.14 + np.where(vein, 0.09, 0.0) - np.where(along < 1.5, 0.08, 0.0)
-    if w and (t.name.startswith('web') or t.name.startswith('span')): v = v + np.where(t.n[:, 1] > 0, -0.05, 0.05)
     # the free edge: drawn in between two rays, and frayed
     fray = dice(np.floor(along), seed=77) * 3.0 + noise3(np.stack([along, along * 0, along * 0], 1), 4.0, 79) * 5
     cut = O - out < fray + 0.22 * L * np.sin(np.pi * np.clip(a, 0, 1)) * (1.2 if w == 0 else 1.7)
@@ -576,7 +577,7 @@ def fallen_whale():
     tips, blue = [(255, 240, 184), (246, 210, 136), (216, 154, 80)], [(244, 251, 255), (184, 220, 255), (122, 168, 240)]
     for n in plant + [k for k in f.geo if k.startswith('comb')]:
         b = f.geo[n]; base = re.match(r'[a-z]+', n).group(0); i = int(re.search(r'\d+', n).group(0)) if re.search(r'\d', n) else 0
-        faces = ('front', 'back') if b.size[2] == 0 else ('left', 'right'); made = None
+        faces = ('front',) if b.size[2] == 0 else ('right',); made = None
         for face in faces:
             x0, y0, w, h = f.faces(n)[face]
             if made is None:

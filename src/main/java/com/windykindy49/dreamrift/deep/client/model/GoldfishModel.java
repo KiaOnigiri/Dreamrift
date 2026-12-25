@@ -46,10 +46,10 @@ public class GoldfishModel {
         fish.addChild("eye_left", ModelPartBuilder.create().uv(60, 10).cuboid(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F), ModelTransform.pivot(1.0F, -0.6F, -1.2F));
         fish.addChild("eye_right", ModelPartBuilder.create().uv(60, 10).mirrored().cuboid(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F), ModelTransform.pivot(-1.0F, -0.6F, -1.2F));
         ModelPartData tail = fish.addChild("tail", ModelPartBuilder.create().uv(48, 10).cuboid(-0.5F, -1.0F, 0.0F, 1.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.9F));
-        tail.addChild("veil_left", ModelPartBuilder.create().uv(48, 0).cuboid(0.0F, -2.0F, 0.0F, 0.0F, 4.0F, 3.0F), ModelTransform.of(0.3F, 0.0F, 0.7F, 0.0F, 0.32F, 0.0F));
-        tail.addChild("veil_right", ModelPartBuilder.create().uv(48, 0).mirrored().cuboid(0.0F, -2.0F, 0.0F, 0.0F, 4.0F, 3.0F), ModelTransform.of(-0.3F, 0.0F, 0.7F, 0.0F, -0.32F, 0.0F));
-        fish.addChild("arm_left", ModelPartBuilder.create().uv(52, 10).cuboid(0.0F, 0.0F, -0.5F, 2.0F, 0.0F, 2.0F), ModelTransform.of(1.0F, 0.8F, -0.8F, 0.0F, -0.4F, 0.5F));
-        fish.addChild("arm_right", ModelPartBuilder.create().uv(52, 10).mirrored().cuboid(-2.0F, 0.0F, -0.5F, 2.0F, 0.0F, 2.0F), ModelTransform.of(-1.0F, 0.8F, -0.8F, 0.0F, 0.4F, -0.5F));
+        tail.addChild("veil_left", ModelPartBuilder.create().uv(48, 0).cuboid(0.0F, -2.0F, 0.0F, 0.0F, 4.0F, 3.0F, Flat.X), ModelTransform.of(0.3F, 0.0F, 0.7F, 0.0F, 0.32F, 0.0F));
+        tail.addChild("veil_right", ModelPartBuilder.create().uv(48, 0).mirrored().cuboid(0.0F, -2.0F, 0.0F, 0.0F, 4.0F, 3.0F, Flat.X), ModelTransform.of(-0.3F, 0.0F, 0.7F, 0.0F, -0.32F, 0.0F));
+        fish.addChild("arm_left", ModelPartBuilder.create().uv(52, 10).cuboid(0.0F, 0.0F, -0.5F, 2.0F, 0.0F, 2.0F, Flat.Y), ModelTransform.of(1.0F, 0.8F, -0.8F, 0.0F, -0.4F, 0.5F));
+        fish.addChild("arm_right", ModelPartBuilder.create().uv(52, 10).mirrored().cuboid(-2.0F, 0.0F, -0.5F, 2.0F, 0.0F, 2.0F, Flat.Y), ModelTransform.of(-1.0F, 0.8F, -0.8F, 0.0F, 0.4F, -0.5F));
         return TexturedModelData.of(data, 64, 64);
     }
 

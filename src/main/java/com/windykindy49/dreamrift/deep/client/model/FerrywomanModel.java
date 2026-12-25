@@ -74,9 +74,9 @@ public class FerrywomanModel extends SinglePartEntityModel<FerrywomanEntity> {
         ModelPartData leftShin = root.addChild("left_shin", ModelPartBuilder.create().uv(88, 40).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 8.0F, 4.0F), ModelTransform.pivot(2.8F, 24.0F, -7.6F));
         leftShin.addChild("left_toe", ModelPartBuilder.create().uv(68, 51).mirrored().cuboid(-2.0F, 5.0F, -5.0F, 4.0F, 3.0F, 4.0F), ModelTransform.NONE);
         // the net she knits: from her hands to her lap, over the knees, and along the boards
-        ModelPartData lap = root.addChild("net_lap", ModelPartBuilder.create().uv(16, 41).cuboid(-6.0F, 0.0F, -11.0F, 12.0F, 0.0F, 10.0F), ModelTransform.pivot(0.0F, 19.1F, 0.0F));
-        lap.addChild("net_fall", ModelPartBuilder.create().uv(104, 0).cuboid(-6.0F, 0.0F, 0.0F, 12.0F, 13.0F, 0.0F), ModelTransform.pivot(0.0F, 0.0F, -11.0F));
-        root.addChild("net_floor", ModelPartBuilder.create().uv(32, 15).cuboid(-9.0F, 0.0F, -12.0F, 18.0F, 0.0F, 13.0F), ModelTransform.pivot(-1.0F, 31.8F, -11.5F));
+        ModelPartData lap = root.addChild("net_lap", ModelPartBuilder.create().uv(16, 41).cuboid(-6.0F, 0.0F, -11.0F, 12.0F, 0.0F, 10.0F, Flat.Y), ModelTransform.pivot(0.0F, 19.1F, 0.0F));
+        lap.addChild("net_fall", ModelPartBuilder.create().uv(104, 0).cuboid(-6.0F, 0.0F, 0.0F, 12.0F, 13.0F, 0.0F, Flat.Z), ModelTransform.pivot(0.0F, 0.0F, -11.0F));
+        root.addChild("net_floor", ModelPartBuilder.create().uv(32, 15).cuboid(-9.0F, 0.0F, -12.0F, 18.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.pivot(-1.0F, 31.8F, -11.5F));
         root.addChild("ball", ModelPartBuilder.create().uv(60, 41).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F), ModelTransform.pivot(10.0F, 24.0F, -2.0F));
         return TexturedModelData.of(data, 128, 64);
     }
