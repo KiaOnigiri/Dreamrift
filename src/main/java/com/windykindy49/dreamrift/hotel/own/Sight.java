@@ -159,7 +159,7 @@ public final class Sight {
         // the air of the place: what world it is, what hour, what weather, what the grass is like
         buf.writeIdentifier(world.getDimensionEntry().value().effects());
         buf.writeFloat(world.getDimension().ambientLight());
-        buf.writeLong(world.getTimeOfDay());
+        buf.writeLong(world.getDimension().fixedTime().orElse(world.getTimeOfDay()));
         buf.writeFloat(world.getRainGradient(1.0F));
         var biome = world.getBiome(door);
         buf.writeIdentifier(biome.getKey().map(key -> key.getValue()).orElse(new net.minecraft.util.Identifier("plains")));

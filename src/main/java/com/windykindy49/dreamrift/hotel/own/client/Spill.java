@@ -203,6 +203,13 @@ final class Spill {
             v[i][4] = Float.intBitsToFloat(data[i * size + 5]);
         }
         boolean beside = q.getFace().getAxis() == this.aside.getAxis(), upright = q.getFace().getAxis() != Direction.Axis.Y;
+        if (upright && !st.getCollisionShape(this.world, at).isEmpty()) {
+            // what looks away from the light has none of it: the back of the leaf, the far side of a fence
+            double cx = (v[0][0] + v[2][0]) / 2.0 - this.from.x, cz = (v[0][2] + v[2][2]) / 2.0 - this.from.z;
+            if (cx * q.getFace().getOffsetX() + cz * q.getFace().getOffsetZ() > -0.02) {
+                return;
+            }
+        }
         for (int i = 0; i < CUT; i++) {
             for (int j = 0; j < CUT; j++) {
                 double s0 = i / (double)CUT, s1 = (i + 1) / (double)CUT, t0 = j / (double)CUT, t1 = (j + 1) / (double)CUT;

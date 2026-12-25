@@ -115,7 +115,8 @@ final class OwnRenderers {
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(5.0F + 2.2F * MathHelper.sin(t * 0.07F)));
             }
             float v = e.settled() ? 0.0F : 0.25F;
-            int lit = Math.max(light & 0xFFFF, 9 << 4) | light & 0xFFFF0000;
+            // (polished brass is never quite dark; and it hangs in the light of the room when the door is open)
+            int lit = Math.max(light & 0xFFFF, (swung > 0.5F && Beyond.open(world, door) ? 13 : 9) << 4) | light & 0xFFFF0000;
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PLATE));
             // the plate stands off the wood by its own thickness: a dark rim, and the face before it
             picture(buf, m.peek(), -5.0F * P, -3.0F * P, 5.0F * P, 3.0F * P, 0.006F, 0.0F, v, 10.0F / 32.0F, v + 6.0F / 32.0F, lit, 0.42F);

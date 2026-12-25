@@ -74,7 +74,7 @@ final class Outlook {
 
     // ------------------------------------------------------------------------------------------------ as seen through a door
 
-    private static float angle(long time) {
+    static float angle(long time) {
         double d = MathHelper.fractionalPart(time / 24000.0 - 0.25), e = 0.5 - Math.cos(d * Math.PI) / 2.0;
         return (float)(d * 2.0 + e) / 3.0F;
     }

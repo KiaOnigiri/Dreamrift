@@ -26,6 +26,7 @@
     "client.own.StepMixin",
     "client.own.NoScreenMixin",
     "client.own.LightBeyondMixin",
+    "client.own.LampsBeyondMixin",
     "hotel.client.HotelHandsMixin",
     "hotel.client.HotelTurnMixin",
     "hotel.client.HotelFrustumMixin",

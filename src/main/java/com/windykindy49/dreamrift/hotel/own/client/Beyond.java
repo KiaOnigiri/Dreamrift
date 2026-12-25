@@ -180,6 +180,16 @@ public final class Beyond {
 
     // ------------------------------------------------------------------------------------------------ on the way
 
+    /** Whether this door stands open and there is another world behind it. */
+    static boolean open(World world, BlockPos door) {
+        for (Door d : DOORS.values()) {
+            if (d.end(world) > 0 && d.door.equals(door)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether one is on the way through a door just now, and the next world comes without any screen before it. */
     public static boolean passing() {
         return passing != null && passing.told && !passing.fading;
@@ -482,13 +492,18 @@ public final class Beyond {
         }
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
-        s.ground(view, projection, eye, whole, false, target);
-        DiffuseLighting.enableForLevel(view);
-        VertexConsumerProvider.Immediate to = hands();
-        s.things(m, to, eye, delta, whole);
-        to.draw();
-        target.run();
-        s.ground(view, projection, eye, whole, true, target);
+        Lamps.begin(s);
+        try {
+            s.ground(view, projection, eye, whole, false, target);
+            DiffuseLighting.enableForLevel(view);
+            VertexConsumerProvider.Immediate to = hands();
+            s.things(m, to, eye, delta, whole);
+            to.draw();
+            target.run();
+            s.ground(view, projection, eye, whole, true, target);
+        } finally {
+            Lamps.end();
+        }
         DiffuseLighting.enableForLevel(ctx.matrixStack().peek().getPositionMatrix());
         RenderSystem.setShaderFogStart(start);
         RenderSystem.setShaderFogEnd(end);

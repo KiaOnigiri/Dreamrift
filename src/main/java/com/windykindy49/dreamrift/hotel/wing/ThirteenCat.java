@@ -247,6 +247,10 @@ public class ThirteenCat extends HotelCatEntity {
         }
         if (this.age % 10 == 0) {
             this.listen();
+            if (this.state() == HISSES) {
+                // (even on somebody's feet: he will lie down again when he has said it)
+                return;
+            }
         }
         ServerPlayerEntity p = this.whose();
         if (p != null && !this.stays && this.tuck(p)) {

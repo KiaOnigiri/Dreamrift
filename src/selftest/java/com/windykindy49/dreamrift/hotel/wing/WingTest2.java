@@ -136,7 +136,11 @@ public final class WingTest2 {
         // ------------------------------------------------------------------------------------------------ a postcard to every floor
         after(2, () -> {
             HotelOpen.longer(jonas);
-            room = HotelOpen.behind(jonas, 1, Postcards::place);
+            // (beside somebody asleep one would have to go on tiptoe)
+            int tries = 0;
+            do {
+                room = HotelOpen.behind(jonas, 1, Postcards::place);
+            } while (room != null && room.plan.kind.equals("asleep") && ++tries < 12);
             check("on the first floor there is a room with the postcard of that floor (" + room + ")", room != null && card(room, 1) != null && room.stashes.values().stream().flatMap(s -> s.items.stream()).filter(i -> i.isOf(WingThings.POSTCARD)).count() == 1);
         });
         until("Jonas is in it", 60, () -> jonas.room() == room);
@@ -248,8 +252,9 @@ public final class WingTest2 {
         after(2, () -> {
             HotelOpen.home(jonas);
             com.windykindy49.dreamrift.DevSelfTest.night();
+            ow.setTimeOfDay(ow.getTimeOfDay() + 4000L);
         });
-        // (how dark it is outside is reckoned once a tick)
+        // (how dark it is outside is reckoned once a tick, and at nightfall it is not dark enough yet)
         after(4, () -> {
             BlockPos near = cat.getBlockPos().add(9, 0, 3), far = cat.getBlockPos().add(60, 0, 3);
             for (BlockPos p : new BlockPos[]{near, far}) {
