@@ -1,22 +1,3 @@
 {
-  "parent": "dreamrift:block/eater_trophy",
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        0.21,
-        1.47,
-        0
-      ],
-      "scale": [
-        0.839,
-        0.839,
-        0.839
-      ]
-    }
-  }
+  "parent": "dreamrift:block/eater_trophy"
 }

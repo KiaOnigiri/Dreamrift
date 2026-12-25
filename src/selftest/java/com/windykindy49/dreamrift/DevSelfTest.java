@@ -293,8 +293,12 @@ public final class DevSelfTest {
     }
 
     public static void init() {
-        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null) {
+        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null || "stage".equals(System.getProperty("dreamrift.selftest"))) {
             // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
+            return;
+        }
+        if ("afar".equals(System.getProperty("dreamrift.selftest"))) {
+            DevAfar.init();
             return;
         }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
@@ -309,7 +313,7 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens", "wonders").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
@@ -347,7 +351,37 @@ public final class DevSelfTest {
         pipe.pipeline().fireChannelActive();
         server.getPlayerManager().onPlayerConnect(wire, player);
         player.changeGameMode(GameMode.SURVIVAL);
+        PIPES.put(player.getUuid(), pipe);
         return player;
+    }
+
+    private static final java.util.Map<UUID, io.netty.channel.embedded.EmbeddedChannel> PIPES = new java.util.HashMap<>();
+    private static ServerPlayerEntity looker;
+
+    /** Makes a step the way the game of somebody who plays tells the server of one: it answers first for wherever it has been put. */
+    static void stride(ServerPlayerEntity who, double x, double y, double z) {
+        int put = -1;
+        for (Object sent : PIPES.get(who.getUuid()).outboundMessages()) {
+            put = sent instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket look ? look.getTeleportId() : put;
+        }
+        if (put >= 0) {
+            who.networkHandler.onTeleportConfirm(new net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket(put));
+        }
+        who.networkHandler.onPlayerMove(new net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket.PositionAndOnGround(x, y, z, true));
+    }
+
+    /** Stands them beside a thing that lies on the ground and has them step onto it. Returns whether there was a side to come from. */
+    static boolean stepOnto(ServerPlayerEntity who, ServerWorld world, BlockPos thing) {
+        for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+            BlockPos by = thing.offset(d);
+            if (world.getBlockState(by).getCollisionShape(world, by).isEmpty() && world.getBlockState(by.up()).getCollisionShape(world, by.up()).isEmpty() && !world.getBlockState(by.down()).getCollisionShape(world, by.down()).isEmpty()) {
+                double x = thing.getX() + 0.5, z = thing.getZ() + 0.5;
+                who.teleport(world, x + d.getOffsetX() * 0.85, thing.getY(), z + d.getOffsetZ() * 0.85, 0.0F, 0.0F);
+                stride(who, x + d.getOffsetX() * 0.62, thing.getY(), z + d.getOffsetZ() * 0.62);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** What belongs to the chapters beside the way: each counts its own. */
@@ -567,11 +601,31 @@ public final class DevSelfTest {
             check("not awakened before first sleep", !SleepManager.isAwakened(p));
             DayDiary.note(p, DayDiary.FALL, "", 60);
             check("diary ignores one who does not dream", DreamerState.of(p).diary.isEmpty());
+            looker = fake(server, "Looker");
+            looker.teleport(ow, bedFoot.getX() + 3.5, bedFoot.getY(), bedFoot.getZ() + 0.5, 90.0F, 20.0F);
             bedSleep();
             check("lies down in bed", p.isSleeping());
         });
         after(30, () -> check("still only lying at 30 ticks", p.isSleeping() && !SleepManager.isDreaming(p)));
-        after(40, () -> {
+        after(1, () -> PIPES.get(looker.getUuid()).outboundMessages().clear());
+        after(39, () -> {
+            // what one who stands by the bed is told of all this
+            boolean rose = false, gone = false, body0 = false;
+            for (Object o : PIPES.get(looker.getUuid()).outboundMessages()) {
+                rose |= o instanceof net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket a && a.getAnimationId() == net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket.WAKE_UP;
+                gone |= o instanceof net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
+                body0 |= o instanceof net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket e && e.getEntityType() == ModEntities.SLEEPING_BODY;
+                if (o instanceof net.minecraft.network.packet.s2c.play.BundleS2CPacket all) {
+                    for (Object in : all.getPackets()) {
+                        body0 |= in instanceof net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket e && e.getEntityType() == ModEntities.SLEEPING_BODY;
+                    }
+                }
+            }
+            Dreamrift.LOG.info("SELFTEST note: the onlooker: " + PIPES.get(looker.getUuid()).outboundMessages().size() + " messages, rose " + rose + ", gone " + gone + ", body " + body0);
+            check("those about a sleeper see them go from their bed into the dream without getting up first, and their body lies there", !rose && gone && body0);
+            server.getPlayerManager().remove(looker);
+            PIPES.remove(looker.getUuid());
+            looker = null;
             check("in the dream after falling asleep", SleepManager.isDreaming(p));
             check("awakened now", SleepManager.isAwakened(p) && d().rank == Dreamer.RANK_SLEEPER);
             SleepingBodyEntity body = SleepManager.body(p.getUuid());

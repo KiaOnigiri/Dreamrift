@@ -98,6 +98,11 @@ public final class SleepManager {
                 LYING.put(player.getUuid(), 0);
                 player.getWorld().playSound(null, pos, ModSounds.HEADBOARD_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
                 Passage.DROWSY.send(player, null, FALLING_ASLEEP);
+                Dreamer d = DreamerState.of(player);
+                if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
+                    // (they are not going to stay in their own dream, but come out by their anchor)
+                    com.windykindy49.dreamrift.plane.Plane.ahead(player, d, true);
+                }
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(SleepManager::tick);
@@ -571,6 +576,9 @@ public final class SleepManager {
         }
     }
 
+    /** Who gets out of their bed only to be elsewhere a moment later: those about them are not told that they got up. */
+    public static ServerPlayerEntity slippingOff;
+
     /** Puts the player to sleep where they are: in the bed they lie in, or on the ground. */
     public static boolean fallAsleep(ServerPlayerEntity player, boolean viaBed) {
         return fallAsleep(player, viaBed, null);
@@ -612,7 +620,13 @@ public final class SleepManager {
         }
         d.bodyYaw = yaw;
         if (player.isSleeping()) {
-            player.wakeUp(true, true);
+            // (nobody about is told of it: this one is gone from here when the tick is over, and while the dream is being laid out they would be seen to stand on their pillow)
+            slippingOff = player;
+            try {
+                player.wakeUp(true, true);
+            } finally {
+                slippingOff = null;
+            }
         }
         player.stopRiding();
         if (host == null) {

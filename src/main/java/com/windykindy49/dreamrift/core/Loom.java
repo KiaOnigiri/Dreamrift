@@ -522,13 +522,20 @@ public final class Loom {
                 Dreamer hd = DreamerState.peek(world.getServer(), host);
                 to = Vec3d.ofBottomCenter(DreamWorld.standNear(world, DreamWorld.origin(hd == null ? gd.guestPlot : hd.home()).add(2, 0, 2)));
             }
-            p.teleport(world, to.x, to.y, to.z, p.getYaw(), p.getPitch());
-            p.fallDistance = 0.0F;
+            // (when the tick is over: the server is in the middle of the step they are making, and whoever is elsewhere at its end is put back to where it began)
+            Vec3d back = to;
+            Slumber.later(() -> {
+                if (p.getWorld() == world && !p.isRemoved() && p.isAlive()) {
+                    p.teleport(world, back.x, back.y, back.z, p.getYaw(), p.getPitch());
+                    p.fallDistance = 0.0F;
+                    world.spawnParticles(ModParticles.DREAM_DUST, back.x, back.y + 1.0, back.z, 20, 0.3, 0.6, 0.3, 0.02);
+                }
+            });
             p.sendMessage(Text.translatable("message.dreamrift.loom.looped").formatted(Formatting.RED), true);
         } else if (entity instanceof UninvitedEntity u) {
             u.pose(0, 1);
+            world.spawnParticles(ModParticles.DREAM_DUST, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
         }
-        world.spawnParticles(ModParticles.DREAM_DUST, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
         tellHost(world, host, "message.dreamrift.loom.loop_has", "loops_turned");
     }
 

@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * A wandering nightmare: a lean low beast on six jointed legs, its shoulders higher than its haunches, a long snout full of teeth, and in the cage
- * of its ribs a fire that never quite goes out. The great one of an invasion is the same beast grown old: it wears horns and two more rows of plates.
+ * of its ribs a fire that never quite goes out. The great one of an invasion is the same beast grown old, see {@link GreatNightmareModel}.
  */
 public class WandererModel extends EntityModel<WanderingNightmareEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("wandering_nightmare"), "main");
@@ -24,8 +24,6 @@ public class WandererModel extends EntityModel<WanderingNightmareEntity> {
     private static final float[] THIGH = {0.45F, 0.35F, -0.50F}, SHIN = {-0.75F, -0.60F, 1.00F}, WIDE = {0.08F, 0.25F, 0.06F};
     private static final float[] PLATE = {-0.45F, -0.55F, -0.65F, -0.65F, -0.70F};
     private final ModelPart root, body, neck, head, jaw, rightEar, leftEar, loin, haunch, tail, tailMid, tailTip;
-    /** What only the great one has. */
-    private final ModelPart horns, mane, rearMane;
     private final ModelPart[] legs = new ModelPart[6], shins = new ModelPart[6], paws = new ModelPart[6], plates = new ModelPart[5];
 
     public WandererModel(ModelPart part) {
@@ -41,9 +39,6 @@ public class WandererModel extends EntityModel<WanderingNightmareEntity> {
         this.tail = this.haunch.getChild("tail");
         this.tailMid = this.tail.getChild("tail_mid");
         this.tailTip = this.tailMid.getChild("tail_tip");
-        this.horns = this.head.getChild("horns");
-        this.mane = this.body.getChild("mane");
-        this.rearMane = this.haunch.getChild("rear_mane");
         for (int i = 0; i < 6; i++) {
             this.legs[i] = this.root.getChild("leg" + i);
             this.shins[i] = this.legs[i].getChild("shin");
@@ -77,30 +72,11 @@ public class WandererModel extends EntityModel<WanderingNightmareEntity> {
             .uv(46, 0).mirrored().cuboid(0.5F, -2.0F, -6.0F, 1.0F, 2.0F, 1.0F), ModelTransform.of(0.0F, 2.5F, -3.5F, 0.3F, 0.0F, 0.0F));
         head.addChild("right_ear", ModelPartBuilder.create().uv(58, 18).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F), ModelTransform.of(-2.6F, -2.2F, -0.5F, 0.55F, -0.3F, 0.0F));
         head.addChild("left_ear", ModelPartBuilder.create().uv(58, 18).mirrored().cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F), ModelTransform.of(2.6F, -2.2F, -0.5F, 0.55F, 0.3F, 0.0F));
-        // what the great one alone has: horns, and two more rows of plates
-        ModelPartData horns = head.addChild("horns", ModelPartBuilder.create(), ModelTransform.NONE);
-        ModelPartData rightHorn = horns.addChild("right_horn", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -6.0F, -1.5F, 3.0F, 7.0F, 3.0F),
-            ModelTransform.of(-2.6F, -1.8F, -2.5F, -0.15F, 0.0F, -0.95F));
-        rightHorn.addChild("right_tip", ModelPartBuilder.create().uv(119, 28).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.of(0.0F, -5.4F, 0.0F, 0.25F, 0.0F, 0.85F));
-        ModelPartData leftHorn = horns.addChild("left_horn", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-1.5F, -6.0F, -1.5F, 3.0F, 7.0F, 3.0F),
-            ModelTransform.of(2.6F, -1.8F, -2.5F, -0.15F, 0.0F, 0.95F));
-        leftHorn.addChild("left_tip", ModelPartBuilder.create().uv(119, 28).mirrored().cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 7.0F, 2.0F),
-            ModelTransform.of(0.0F, -5.4F, 0.0F, 0.25F, 0.0F, -0.85F));
-        ModelPartData mane = body.addChild("mane", ModelPartBuilder.create(), ModelTransform.NONE);
-        mane.addChild("mane0", ModelPartBuilder.create().uv(76, 31).cuboid(-0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F), ModelTransform.of(-4.0F, -4.6F, -3.0F, -0.5F, 0.0F, -0.55F));
-        mane.addChild("mane2", ModelPartBuilder.create().uv(76, 31).cuboid(-0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F), ModelTransform.of(-4.0F, -4.6F, 1.2F, -0.6F, 0.0F, -0.6F));
-        mane.addChild("mane4", ModelPartBuilder.create().uv(106, 14).cuboid(-0.5F, -4.0F, -1.5F, 1.0F, 5.0F, 3.0F), ModelTransform.of(-3.8F, -4.4F, 5.0F, -0.7F, 0.0F, -0.55F));
-        mane.addChild("mane1", ModelPartBuilder.create().uv(76, 31).cuboid(-0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F), ModelTransform.of(4.0F, -4.6F, -3.0F, -0.5F, 0.0F, 0.55F));
-        mane.addChild("mane3", ModelPartBuilder.create().uv(76, 31).cuboid(-0.5F, -5.0F, -1.5F, 1.0F, 6.0F, 3.0F), ModelTransform.of(4.0F, -4.6F, 1.2F, -0.6F, 0.0F, 0.6F));
-        mane.addChild("mane5", ModelPartBuilder.create().uv(106, 14).cuboid(-0.5F, -4.0F, -1.5F, 1.0F, 5.0F, 3.0F), ModelTransform.of(3.8F, -4.4F, 5.0F, -0.7F, 0.0F, 0.55F));
         // a slim loin, haunches lower than the shoulders, a tail of three links
         ModelPartData loin = body.addChild("loin", ModelPartBuilder.create().uv(37, 18).cuboid(-3.5F, -3.0F, 0.0F, 7.0F, 6.0F, 7.0F), ModelTransform.pivot(0.0F, -0.5F, 6.0F));
         loin.addChild("plate3", ModelPartBuilder.create().uv(106, 14).cuboid(-0.5F, -4.0F, -1.5F, 1.0F, 5.0F, 3.0F), ModelTransform.of(0.0F, -2.4F, 3.0F, -0.65F, 0.0F, 0.0F));
         ModelPartData haunch = loin.addChild("haunch", ModelPartBuilder.create().uv(96, 0).cuboid(-4.0F, -3.5F, 0.0F, 8.0F, 8.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 6.0F));
         haunch.addChild("plate4", ModelPartBuilder.create().uv(84, 15).cuboid(-0.5F, -3.0F, -1.5F, 1.0F, 4.0F, 3.0F), ModelTransform.of(0.0F, -2.8F, 2.4F, -0.7F, 0.0F, 0.0F));
-        ModelPartData rearMane = haunch.addChild("rear_mane", ModelPartBuilder.create(), ModelTransform.NONE);
-        rearMane.addChild("rear0", ModelPartBuilder.create().uv(106, 14).cuboid(-0.5F, -4.0F, -1.5F, 1.0F, 5.0F, 3.0F), ModelTransform.of(-3.0F, -3.0F, 2.4F, -0.7F, 0.0F, -0.55F));
-        rearMane.addChild("rear1", ModelPartBuilder.create().uv(106, 14).cuboid(-0.5F, -4.0F, -1.5F, 1.0F, 5.0F, 3.0F), ModelTransform.of(3.0F, -3.0F, 2.4F, -0.7F, 0.0F, 0.55F));
         ModelPartData tail = haunch.addChild("tail", ModelPartBuilder.create().uv(32, 0).cuboid(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, 6.0F),
             ModelTransform.of(0.0F, -1.5F, 5.0F, -0.25F, 0.0F, 0.0F));
         ModelPartData tailMid = tail.addChild("tail_mid", ModelPartBuilder.create().uv(58, 31).cuboid(-1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 6.0F),
@@ -152,9 +128,6 @@ public class WandererModel extends EntityModel<WanderingNightmareEntity> {
         boolean weak = entity.isWeak();
         float going = Math.min(1.0F, limbDistance * 2.0F);
         float bite = MathHelper.sin(this.handSwingProgress * (float)Math.PI);
-        this.horns.visible = entity.isGreat();
-        this.mane.visible = entity.isGreat();
-        this.rearMane.visible = entity.isGreat();
         // the body rides over the legs: it rises and falls, and rolls from side to side as the wave of them passes
         float sink = weak ? 1.6F : 0.0F;
         float ride = MathHelper.sin(t * 0.11F) * 0.4F + MathHelper.sin(limbAngle * 1.8F) * 0.5F * limbDistance + sink;

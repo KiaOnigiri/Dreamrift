@@ -3,6 +3,23 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## 1.2.1
+
+**The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.
+
+- The Eater is a beast of night that is mostly mouth and belly. A little moon hangs before its teeth, for whoever comes to look; its horns are a ring broken in two; behind its ribs shines what it has
+  swallowed: a house under a moon, a bed under a star. Its mouth has no floor, only stars, and at the end of the gullet, very far, a light. It walks, breathes, chews, drums its claws, and sleeps with
+  its tail about it. While it is asleep or stunned the moon is out.
+- Its trophy is carved after it: the head on a cushion of night, the mouth open, the moon between its horns.
+- The Great Nightmare has a body of its own: a wandering nightmare grown old, with a bare skull for a face, horns like burnt branches whose ends still glow, and a fire behind its ribs that has burnt down
+  to violet and white. The mouths of the lesser ones, and of the nightmares one dreams, are black now, like that of the Night Terror.
+
+**Mended.** Whoever steps onto the plane for the first time finds it there: the ground they will come out on is laid while they still tear at the edge, walk up to their rift or lie down to sleep by an
+anchor. It used to be laid at the last moment, all at once, and a server stood still meanwhile.
+
+**What one hears does not break off either.** The game cuts every sound short when one goes from one world into another. Falling asleep, waking and going through a rift, what sounded goes on now, and sinks
+under the lids until the other world is heard.
+
 ## 1.2.0
 
 **There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.
@@ -14,7 +31,8 @@ What changed from version to version, the newest first. The in-game book says ho
   of a dream falls into their own bed. Whoever is struck is up at once.
 - Going through a rift one does not stop walking: the sight folds to a crack of light, and what is behind it is there when it opens.
 - Everyone who sleeps has their eyes closed, in a bed of the game's own as well. The bodies of dreamers lie
-  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall.
+  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall. And whoever
+  goes from their bed into a dream is seen lying there to the last, not standing on the pillow while the dream is laid out.
 - `lids` in `dreamrift-waking.json`, or the game's slider for distortion effects at zero, changes the lids for a plain fading out and in.
 
 **The wonders of a dream.** A dream of one's own has things in it that no dream needs, and that nobody says a word about. There are forty: ten great ones, seen
@@ -88,6 +106,7 @@ the rest of the mod asks for it.
 **Mended.**
 
 - **A fair on the plane that is cut short by closing the game** no longer keeps its ground loaded for good, nor leaves its Sandmen standing there.
+- **The dream loop works on whoever plays in survival.** It said that a guest had been set back to where they came in, and left them standing where they were.
 - **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 - A wandering nightmare that hunts one over a bridge a block wide no longer treads past its turns and falls. A blow throws it off as before.
 - In a game played alone going into a dream and out of it no longer pauses the game and makes it stop to save every world.

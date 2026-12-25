@@ -1,0 +1,56 @@
+package com.windykindy49.dreamrift;
+
+import com.windykindy49.dreamrift.client.seam.Seam;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.util.math.Vec3d;
+
+/** A game joined to a server of its own takes a picture every few ticks of what its player sees while {@link DevAfar} has its way with them. Never shipped. */
+final class DevAfarClient {
+    private static String scene;
+    private static int ticks, number, idled;
+
+    private DevAfarClient() {
+    }
+
+    static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(DevAfar.SCENE, (client, handler, buf, answer) -> {
+            String now = buf.readString();
+            client.execute(() -> {
+                scene = now;
+                ticks = 0;
+                Dreamrift.LOG.info("AFAR GALLERY view " + (now.isEmpty() ? "DONE, " + number + " pictures" : now));
+                if (now.isEmpty()) {
+                    client.scheduleStop();
+                }
+            });
+        });
+        // it joins by itself once it has come to its own title screen and drawn it for a while, and tries again if it has been let fall: on a slow machine thirty seconds are soon gone
+        String to = System.getProperty("dreamrift.afar.to", "");
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            boolean idle = client.world == null && scene == null && client.getOverlay() == null && !to.isEmpty()
+                && (client.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen || client.currentScreen instanceof net.minecraft.client.gui.screen.DisconnectedScreen);
+            idled = idle ? idled + 1 : 0;
+            if (idled == 80) {
+                Dreamrift.LOG.info("AFAR joins " + to);
+                net.minecraft.client.gui.screen.ConnectScreen.connect(new net.minecraft.client.gui.screen.TitleScreen(), client, net.minecraft.client.network.ServerAddress.parse(to),
+                    new net.minecraft.client.network.ServerInfo("afar", to, false), false);
+            }
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (scene == null || scene.isEmpty() || client.world == null || client.player == null) {
+                return;
+            }
+            ticks++;
+            if (ticks % Integer.getInteger("dreamrift.seam.each", 4) == 0) {
+                number++;
+                Vec3d eye = client.gameRenderer.getCamera().getPos();
+                String name = String.format(java.util.Locale.ROOT, "%s_%s_%03d", client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), scene, ticks);
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
+                    client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z));
+                ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
+            }
+        });
+    }
+}

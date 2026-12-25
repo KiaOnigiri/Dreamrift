@@ -35,6 +35,10 @@ import net.minecraft.util.math.Vec3d;
 /** The checks of the first part of the fifth stage: the lie of the plane and that it can be walked, the needle, the breach, rifts and threads, falling, onirite, the blocks of the plane. */
 final class DevSelfTest5 {
     private static ServerPlayerEntity p;
+    /** How long it took to reckon where one would come out, how many ticks later the ground was there (-1: not yet), and how many have gone by. */
+    private static long aheadMs;
+    private static int aheadIn = -1, aheadTicks;
+    private static double bodyX, bodyZ;
     private static ServerWorld ow, plane;
     private static int Y;
     private static RiftEntity rift;
@@ -189,8 +193,40 @@ final class DevSelfTest5 {
             check("and the breach has its price", "no_dreams".equals(Plane.cannotBreach(p)) && !Plane.breach(p));
             p.getInventory().insertStack(new ItemStack(ModItems.DREAM, Plane.BREACH_DREAMS + 3));
             d().rank = Math.min(d().rank, Dreamer.RANK_LUCID);
+            // (one whose body lies far off, where nobody has been: about home the ground is kept awake for the checks)
+            bodyX = d().bodyX;
+            bodyZ = d().bodyZ;
+            d().bodyX = 4100.5;
+            d().bodyZ = -3300.5;
+            long t0 = System.nanoTime();
+            Plane.ahead(p, d(), false);
+            aheadMs = (System.nanoTime() - t0) / 1000000L;
+        });
+        for (int i = 0; i < 400; i++) {
+            after(1, () -> {
+                if (plane != null && aheadIn < 0 && Plane.awaited(p)) {
+                    aheadIn = aheadTicks;
+                }
+                aheadTicks++;
+                if (plane != null && aheadIn < 0 && aheadTicks % 40 == 0) {
+                    Plane.ahead(p, d(), false);
+                }
+            });
+        }
+        after(1, () -> {
+            if (plane == null) {
+                return;
+            }
+            check("the plane is laid while the edge is being torn", aheadIn >= 0);
+            long t1 = System.nanoTime();
+            plane.getChunk(-4100 >> 4, 3300 >> 4);
+            Dreamrift.LOG.info("SELFTEST note: a piece of the plane where nobody has been, asked for at once, takes " + (System.nanoTime() - t1) / 1000000L + " ms");
+            d().bodyX = bodyX;
+            d().bodyZ = bodyZ;
+            long t0 = System.nanoTime();
             check("the edge gives way: eight dreams, and one stands on the common plane", Plane.cannotBreach(p) == null && Plane.breach(p) && Plane.is(p.getWorld()) && d().onPlane
                 && countItem(ModItems.DREAM) == 3 && SleepManager.isDreaming(p));
+            Dreamrift.LOG.info("SELFTEST note: reckoned the way out in " + aheadMs + " ms, the ground was there after " + aheadIn + " ticks, stepped out in " + (System.nanoTime() - t0) / 1000000L + " ms");
             check("whoever has broken out of their dream is a Walker", d().rank == Dreamer.RANK_WALKER);
         });
         after(20, () -> {

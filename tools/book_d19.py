@@ -109,13 +109,13 @@ tx('''## What it does
 
 **Глотает.** Примерно каждые двадцать пять секунд (потом двадцать две и восемнадцать) он втягивает воздух, подтаскивает ближайшего из вас и глотает, если тот окажется в девяти блоках, когда челюсти сомкнутся.''')
 tx('''## The two openings
-**A seed of nightmare** ([[seed]]). Use it on the Eater: it chokes, and for **eight seconds** it does nothing and every blow lands whole, four times what its hide lets through. It will not take a second seed while it chokes, nor for five seconds after.
+**A seed of nightmare** ([[seed]]). Use it on the Eater: it chokes, and for **eight seconds** it does nothing and every blow lands whole, four times what its hide lets through. It will not take a second seed while it chokes, nor for five seconds after. While it is stunned the little moon before its mouth is out.
 
 **From inside.** Swallowed, you stand in a small shut dream. Three places in its walls give light: the seams. Break all three, by hand if need be, and the small dream bursts. You are out on the floor beside it; it loses **60** life, hide or no hide, and is stunned for five seconds.
 
 Do not linger in there. After ten seconds inside it begins to digest you, two points of life a second.''',
    '''## Два окна для удара
-**Семя кошмара** ([[seed]]). Используй его на Пожирателе: он давится, и **восемь секунд** ничего не делает, а каждый удар проходит целиком, вчетверо против того, что пропускает шкура. Второе семя он не возьмёт, пока давится, и ещё пять секунд после.
+**Семя кошмара** ([[seed]]). Используй его на Пожирателе: он давится, и **восемь секунд** ничего не делает, а каждый удар проходит целиком, вчетверо против того, что пропускает шкура. Второе семя он не возьмёт, пока давится, и ещё пять секунд после. Пока он оглушён, маленькая луна перед его пастью не горит.
 
 **Изнутри.** Проглоченный, ты стоишь в маленьком закрытом сне. В его стенках светятся три места: швы. Сломай все три, хоть рукой, и маленький сон лопнет. Ты снова на арене рядом с ним; он теряет **60** здоровья, какая бы ни была шкура, и оглушён на пять секунд.
 

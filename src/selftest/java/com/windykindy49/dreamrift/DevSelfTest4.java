@@ -120,7 +120,8 @@ final class DevSelfTest4 {
             check("the cloak of midnight: in the dark one is seen from half as far, and wakes no sleeper", Math.abs(MidnightItems.unseen(p) - 0.5) < 0.001 && MidnightItems.quiet(p));
             ow.setBlockState(p.getBlockPos().north(), Blocks.GLOWSTONE.getDefaultState());
         });
-        after(3, () -> {
+        // (light is worked out beside the game, and on a machine with much to do that takes more than a tick or two)
+        after(20, () -> {
             check("in the light the cloak hides nothing", MidnightItems.unseen(p) == 1.0);
             ow.setBlockState(p.getBlockPos().north(), Blocks.AIR.getDefaultState());
             p.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
