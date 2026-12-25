@@ -28,6 +28,7 @@ public final class Wing {
     public static void init() {
         WingThings.init();
         WingNet.init();
+        GuestBook.init();
         RoomKinds.add("twelve_last", LastRoom::new);
         // whoever stops the master of the house with others is told by the door itself that the corridor goes on
         Master.EVENT.register((guest, times) -> Further.opened(Stay.of(guest.getUuid())));
@@ -83,6 +84,8 @@ public final class Wing {
 
     /** Somebody has come to a landing. */
     public static void landed(Lodger l, Room landing) {
+        GuestBook.landed(l.player(), l.guest(), landing.number);
+        reached(l.player(), landing.number);
         Gifts.landed(l, landing);
     }
 

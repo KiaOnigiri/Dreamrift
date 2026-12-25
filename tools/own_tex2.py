@@ -403,6 +403,32 @@ def cat(asleep):
 MADE['entity/wing_cat.png'] = cat(False)
 MADE['entity/wing_cat_asleep.png'] = cat(True)
 
+@pic('gui/wing_marks.png')
+def marks():
+    """What stands beside a name in the guest book, in the ink of the desk: the clock that has been stopped, and the paw of a cat that has walked over the wet page."""
+    img = new(32, 16)
+    ink, pale, red = (74, 44, 28, 255), (154, 126, 98, 255), (142, 34, 48, 255)
+    rows(img, 0, 0, '''
+..aaaaa..
+.a.....a.
+a...r...a
+a...r...a
+a...rr..a
+a.......a
+a.......a
+.a.....a.
+..aaaaa..''', {'a': ink, 'r': red})
+    rows(img, 9, 0, '''
+..aa.aa..
+..aa.aa..
+aa.....aa
+aa.aaa.aa
+..aaaaa..
+.aaaaaaa.
+.aaaaaaa.
+..aa.aa..''', {'a': pale})
+    return img
+
 if __name__ == '__main__':
     for path, make in MADE.items():
         save(make(), path)

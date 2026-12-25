@@ -546,8 +546,7 @@ public final class Stay {
                 this.remember(g, r.plan.id.getPath());
                 HotelState.Line line = HotelState.of(this.world.getServer()).line(l.id);
                 line.name = p.getGameProfile().getName();
-                line.best = Math.max(line.best, r.number);
-                line.night = Math.max(line.night, r.number - Math.max(0, l.guest().raw().getInt("startedAt")));
+                com.windykindy49.dreamrift.hotel.wing.GuestBook.walked(g, line, r.number);
                 Hotel.reached(p, r.number);
             }
             // the landing at the end is put up while there is still a floor to go

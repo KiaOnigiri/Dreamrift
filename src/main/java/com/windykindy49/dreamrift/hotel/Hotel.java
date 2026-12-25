@@ -472,7 +472,7 @@ public final class Hotel {
     private static Vec3d admit(ServerPlayerEntity p, HotelGuest g, Stay s, int landing) {
         s.admit(p, landing);
         g.setStay(s.id);
-        g.raw().putInt("startedAt", landing);
+        com.windykindy49.dreamrift.hotel.wing.GuestBook.begins(g);
         g.raw().remove("left");
         HotelState.Line line = HotelState.of(p.getServer()).line(p.getUuid());
         line.name = p.getGameProfile().getName();

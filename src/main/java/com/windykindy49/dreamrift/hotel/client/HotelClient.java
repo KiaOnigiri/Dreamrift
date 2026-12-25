@@ -9,7 +9,6 @@ import com.windykindy49.dreamrift.hotel.HotelScreens;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Things;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -139,11 +138,9 @@ public final class HotelClient {
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.BOOK, (client, handler, buf, sender) -> {
             String own = buf.readString();
-            List<HotelGui.Entry> entries = new ArrayList<>();
-            for (int n = buf.readVarInt(); n > 0; n--) {
-                entries.add(new HotelGui.Entry(buf.readString(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readString()));
-            }
-            client.execute(() -> client.setScreen(new HotelGui.LedgerScreen(own, entries)));
+            List<HotelGui.Far> ever = buf.readList(HotelClient::far), night = buf.readList(HotelClient::far);
+            List<HotelGui.Entry> entries = buf.readList(b -> new HotelGui.Entry(b.readString(), b.readVarInt(), b.readByte(), b.readVarLong(), b.readString()));
+            client.execute(() -> client.setScreen(new HotelGui.LedgerScreen(own, ever, night, entries)));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.FLIP, (client, handler, buf, sender) -> {
             boolean east = buf.readBoolean();
@@ -164,6 +161,10 @@ public final class HotelClient {
             String wanted = buf.readString();
             client.execute(() -> client.setScreen(new HotelGui.ButtonsScreen(wanted)));
         });
+    }
+
+    private static HotelGui.Far far(PacketByteBuf buf) {
+        return new HotelGui.Far(buf.readVarInt(), buf.readString(), buf.readVarInt(), buf.readByte());
     }
 
     // ------------------------------------------------------------------------------------------------ rain on the panes

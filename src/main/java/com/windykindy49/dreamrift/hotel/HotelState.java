@@ -18,10 +18,11 @@ public final class HotelState extends PersistentState {
     /** One guest's lines in the guest book. */
     public static final class Line {
         public String name = "";
-        /** The highest number ever reached, the highest in a single night, and how many nights were spent. */
+        /** The highest number ever reached, the most numbers gone through in a single night, and how many nights were spent. */
         public int best, night, nights;
-        /** What the guest wrote in the book, "" for nothing. */
+        /** What the guest wrote in the book, "" for nothing; and on what day. */
         public String words = "";
+        public long day;
     }
 
     final List<int[]> dirty = new ArrayList<>();
@@ -80,6 +81,7 @@ public final class HotelState extends PersistentState {
             c.putInt("night", l.night);
             c.putInt("nights", l.nights);
             c.putString("words", l.words);
+            c.putLong("day", l.day);
             lines.add(c);
         });
         n.put("book", lines);
@@ -104,6 +106,7 @@ public final class HotelState extends PersistentState {
             l.night = c.getInt("night");
             l.nights = c.getInt("nights");
             l.words = c.getString("words");
+            l.day = c.getLong("day");
             s.book.put(c.getUuid("id"), l);
         }
         return s;

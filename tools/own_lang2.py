@@ -25,6 +25,12 @@ entity.wing_door.sink | Revolving door sinks | Вращающаяся дверь
     _k, _e, _r = _l.split(' | ')
     t(f'subtitles.{M}.{_k}', _e, _r)
 
+# ---------------------------------------------------------------- the guest book
+for k, en, ru in [('ever', 'All time', 'За всё время'), ('night', 'One night', 'За одну ночь'), ('rooms', 'Rooms', 'Номеров'), ('said', 'Comments', 'Отзывы'), ('day', 'Day %s', 'День %s')]:
+    t(f'screen.{M}.hotel_book.{k}', en, ru)
+t(f'command.{M}.guestbook.erased', "%s's comment has been erased from the guest book", 'Отзыв игрока %s удалён из гостевой книги')
+t(f'command.{M}.guestbook.nothing', '%s has no comment in the guest book', 'В гостевой книге нет отзыва игрока %s')
+
 # ---------------------------------------------------------------- the booklet "House Rules": what can be untrue in a room besides its own
 for k, en, ru in [
         ('wing_waltz', 'If a waltz is heard in the room, move only while it plays.', 'Если в номере слышен вальс, двигайтесь, только пока он играет.'),
