@@ -56,8 +56,8 @@ final class RoomSky {
     /** The colour things sink into that are too far off to be seen well. */
     static Vec3d air() {
         float late = Night.evening(0.0F), dark = Night.dark(0.0F), dawn = Night.dawn(0.0F), lamp = Night.lamp(0.0F);
-        Vec3d v = new Vec3d(0.44, 0.325, 0.24).lerp(new Vec3d(0.15, 0.10, 0.15), late).lerp(new Vec3d(0.016, 0.020, 0.045), dark);
-        return v.lerp(new Vec3d(0.42, 0.33, 0.34), dawn).lerp(new Vec3d(0.42, 0.38, 0.34), lamp);
+        Vec3d v = new Vec3d(0.54, 0.41, 0.30).lerp(new Vec3d(0.15, 0.10, 0.15), late).lerp(new Vec3d(0.016, 0.020, 0.045), dark);
+        return v.lerp(new Vec3d(0.54, 0.43, 0.42), dawn).lerp(new Vec3d(0.42, 0.38, 0.34), lamp);
     }
 
     private static float mix(float a, float b, float t) {
