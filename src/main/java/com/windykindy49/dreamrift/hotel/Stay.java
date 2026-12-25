@@ -394,8 +394,8 @@ public final class Stay {
             if (this.astray.merge(l.id, 1, Integer::sum) > 10 || p.getY() < FLOOR - 60) {
                 this.astray.remove(l.id);
                 Room back = l.room != null && !l.room.closed ? l.room : this.anchor(FloorPlan.landingBefore(Math.max(1, l.number)));
-                Folds.to(p, Vec3d.ofBottomCenter(back.entrance()), 0.0F);
                 HotelNet.wipe(p, HotelNet.DARK, false);
+                Folds.to(p, Vec3d.ofBottomCenter(back.entrance()), 0.0F);
                 Tremble.fright(l, 20.0F);
             }
             return;

@@ -43,6 +43,7 @@ public final class DevBedShots {
     public static volatile String[] asked;
     private static final ArrayDeque<String> LINES = new ArrayDeque<>();
     private static int wait = 40, t;
+    private static long clock = Long.MIN_VALUE;
     static final List<Entity> MADE = new ArrayList<>();
     /** The time of the night at which everything stands still for the camera, or null. */
     private static String[] frozen;
@@ -92,7 +93,7 @@ public final class DevBedShots {
             }
             return;
         }
-        if (--wait > 0) {
+        if (--wait > 0 || System.nanoTime() < clock) {
             return;
         }
         String line = LINES.poll();
@@ -233,6 +234,11 @@ public final class DevBedShots {
             }
             case "wait" -> {
                 return Integer.parseInt(w[1]);
+            }
+            // the same by the clock on the wall: a server that is behind runs through its ticks, and the client has not seen half of them
+            case "seconds" -> {
+                clock = System.nanoTime() + Long.parseLong(w[1]) * 1000000000L;
+                return 1;
             }
             case "car" -> {
                 night().child.car();

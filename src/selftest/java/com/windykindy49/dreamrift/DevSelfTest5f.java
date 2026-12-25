@@ -122,7 +122,24 @@ final class DevSelfTest5f {
     /** Whether the island can be walked onto from the stream it lies against, as far as the given spot on it. */
     private static boolean walk(PlaneField.Island i, int dx, int dz) {
         BlockPos bank = DevSelfTest.bankOf(i);
-        return bank != null && DevSelfTest3b.walkable(plane, bank.up(), new BlockPos(i.x() + dx, com.windykindy49.dreamrift.plane.PlaneField.level(i.x() + dx, i.z() + dz) + 1, i.z() + dz));
+        if (bank == null) {
+            return false;
+        }
+        BlockPos to = new BlockPos(i.x() + dx, com.windykindy49.dreamrift.plane.PlaneField.level(i.x() + dx, i.z() + dz) + 1, i.z() + dz);
+        if (DevSelfTest3b.walkable(plane, bank.up(), to)) {
+            return true;
+        }
+        // (something may stand on that very spot of the bank: then one steps onto the place beside it)
+        StringBuilder there = new StringBuilder();
+        for (int dy = 3; dy >= -2; dy--) {
+            there.append(' ').append(net.minecraft.registry.Registries.BLOCK.getId(plane.getBlockState(bank.up(dy)).getBlock()).getPath());
+        }
+        boolean beside = false;
+        for (BlockPos from : BlockPos.iterateOutwards(bank.up(), 3, 0, 3)) {
+            beside |= PlaneField.stream(from.getX(), from.getZ()) && DevSelfTest3b.walkable(plane, from.toImmutable(), to);
+        }
+        Dreamrift.LOG.info("SELFTEST note: from the bank " + bank.toShortString() + " the place at " + i.x() + "," + i.z() + " is not come to: over the bank, from above," + there + "; from beside it: " + beside);
+        return beside;
     }
 
     /** How many places on the island where one could stand cannot be walked to from the stream it lies against. */

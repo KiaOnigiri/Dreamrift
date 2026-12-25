@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.client.seam;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.ClientDream;
+import com.windykindy49.dreamrift.client.sound.Hearing;
 import com.windykindy49.dreamrift.core.Passage;
 import com.windykindy49.dreamrift.waking.client.Blink;
 import com.windykindy49.dreamrift.waking.client.HeldFrame;
@@ -49,6 +50,9 @@ public final class Seam {
     private static boolean sewn, keys, lay;
     /** One is lying down on the ground, where there is no bed: the eye goes down to it. */
     private static boolean down;
+    /** How far the hearing has sunk. It goes down once, while the lids still rise and fall, and comes up as they open. */
+    private static float deaf;
+    private static boolean crossing;
 
     private Seam() {
     }
@@ -82,6 +86,8 @@ public final class Seam {
         up = upBefore = 1.0F;
         pillow = null;
         keys = false;
+        deaf = 0.0F;
+        Hearing.sink(0.0F);
     }
 
     /** Whether something is still to be seen of a passage, so that whatever has to be read waits for it. */
@@ -119,12 +125,25 @@ public final class Seam {
         return false;
     }
 
+    /** Whether this part of the world has been drawn up. (The game keeps as much as lies within sight, and asked for what lies beyond that it answers for some other part.) */
+    private static boolean drawn(BlockPos at) {
+        Vec3d eye = CLIENT.gameRenderer.getCamera().getPos();
+        int far = CLIENT.options.getClampedViewDistance() * 16;
+        return Math.abs(at.getX() - eye.x) < far && Math.abs(at.getZ() - eye.z) < far && CLIENT.worldRenderer.isRenderingReady(at);
+    }
+
     private static boolean ours(RegistryKey<World> world) {
         return world.getValue().getNamespace().equals(Dreamrift.ID);
     }
 
+    /** Whether the game is on its way from one world into another, and one of the two is of the mod. */
+    public static boolean crossing() {
+        return crossing;
+    }
+
     /** The game is told to go to another world. */
     public static void leaving(RegistryKey<World> to) {
+        crossing = CLIENT.world != null && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()));
         if (CLIENT.world != null && CLIENT.player != null && !HeldFrame.holding() && !covered() && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()))) {
             HeldFrame.take(false, true);
         }
@@ -134,7 +153,7 @@ public final class Seam {
     public static void moved(double x, double y, double z) {
         ClientPlayerEntity p = CLIENT.player;
         if (CLIENT.world != null && p != null && !HeldFrame.holding() && !covered() && ours(CLIENT.world.getRegistryKey()) && p.squaredDistanceTo(x, y, z) > 40.0 * 40.0 && !loading(CLIENT.currentScreen)
-            && !CLIENT.worldRenderer.isRenderingReady(BlockPos.ofFloored(x, y, z))) {
+            && !drawn(BlockPos.ofFloored(x, y, z))) {
             HeldFrame.take(false, true);
         }
     }
@@ -208,7 +227,7 @@ public final class Seam {
             return false;
         }
         BlockPos at = CLIENT.player.getBlockPos();
-        if (!CLIENT.worldRenderer.isRenderingReady(at)) {
+        if (!drawn(at)) {
             there = 0;
             return false;
         }
@@ -219,7 +238,7 @@ public final class Seam {
         for (int dx = -1; dx <= 1 && there <= most; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 // (what is behind one is not laid out before one turns round)
-                if (dx * lx + dz * lz > 0.5 && !CLIENT.worldRenderer.isRenderingReady(at.add(dx * 16, 0, dz * 16))) {
+                if (dx * lx + dz * lz > 0.5 && !drawn(at.add(dx * 16, 0, dz * 16))) {
                     return false;
                 }
             }
@@ -234,6 +253,7 @@ public final class Seam {
         overBefore = over;
         sinkBefore = sink;
         boolean held = HeldFrame.holding();
+        crossing &= loading(client.currentScreen);
         if (held) {
             // (what is pressed is not to walk one off an edge that is not to be seen yet)
             KeyBinding.unpressAll();
@@ -245,6 +265,8 @@ public final class Seam {
             }
         }
         if (stage == Stage.NONE) {
+            // (through a rift one hears no more than one sees)
+            Hearing.sink(deaf = 0.9F * folded(0.0F));
             return;
         }
         ticks++;
@@ -277,6 +299,28 @@ public final class Seam {
             default -> {
             }
         }
+        if (stage != Stage.NONE) {
+            Hearing.sink(deaf = hears());
+        }
+    }
+
+    private static float hears() {
+        if (sewn && stage != Stage.HEAVY) {
+            return 0.0F;
+        }
+        return switch (stage) {
+            case HEAVY -> Math.max(deaf, smooth((ticks / (float)heavyFor - 0.12F) / 0.82F));
+            case UNDER -> way == Passage.START || way == Passage.FALL ? to(deaf, 0.0F, 0.25F) : to(deaf, 1.0F, way == Passage.AWAKE ? 0.11F : 0.2F);
+            case COMING -> switch (way) {
+                case ASLEEP -> Math.min(deaf, 1.0F - smooth(ticks / 46.0F));
+                case AWAKE -> Math.min(deaf, 1.0F - smooth(ticks / 34.0F));
+                case DROWSY -> to(deaf, 0.0F, 0.08F);
+                // (one's head has struck the pillow)
+                case FALL -> 0.75F * (1.0F - smooth(ticks / 14.0F));
+                case START -> 0.0F;
+            };
+            default -> 0.0F;
+        };
     }
 
     private static void between(boolean held) {
@@ -425,14 +469,22 @@ public final class Seam {
         }
     }
 
+    /** How far the sight is folded now, 0 to 1. */
+    private static float folded(float delta) {
+        if (ClientDream.fold <= 0) {
+            return 0.0F;
+        }
+        float t = 1.0F - (ClientDream.fold - (ClientDream.foldStands() ? 0.0F : delta)) / ClientDream.FOLD;
+        return smooth(t < ClientDream.SHUT ? t / ClientDream.SHUT : 1.0F - (t - ClientDream.SHUT) / (1.0F - ClientDream.SHUT));
+    }
+
     /** Through a rift: the sight folds from both sides to a crack of light, stays so until the other side is there, and opens again. */
     private static void fold(DrawContext context, float delta) {
         if (ClientDream.fold <= 0) {
             return;
         }
         int w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
-        float t = 1.0F - (ClientDream.fold - (ClientDream.foldStands() ? 0.0F : delta)) / ClientDream.FOLD;
-        float shut = smooth(t < ClientDream.SHUT ? t / ClientDream.SHUT : 1.0F - (t - ClientDream.SHUT) / (1.0F - ClientDream.SHUT));
+        float shut = folded(delta);
         int half = (int)(w / 2.0F * shut);
         if (half <= 0) {
             return;
@@ -460,6 +512,6 @@ public final class Seam {
 
     /** For whoever stages pictures. */
     public static String state() {
-        return stage + " " + way + " " + ticks + String.format(java.util.Locale.ROOT, " lids %.2f tint %.2f up %.2f over %.2f held %s", lids, tint, up, over, HeldFrame.holding());
+        return stage + " " + way + " " + ticks + String.format(java.util.Locale.ROOT, " lids %.2f tint %.2f up %.2f over %.2f deaf %.2f held %s", lids, tint, up, over, deaf, HeldFrame.holding());
     }
 }
