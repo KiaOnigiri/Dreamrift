@@ -65,6 +65,7 @@ public final class HotelClient {
         predicate(HotelItems.SIGN, "tidy", stack -> Things.Sign.tidy(stack) ? 1.0F : 0.0F);
         predicate(HotelItems.GUEST_CARD, "step", stack -> Things.GuestCard.step(stack) / 10.0F);
         HudRenderCallback.EVENT.register(HotelEyes::render);
+        com.windykindy49.dreamrift.client.seam.Seam.covers(HotelEyes::covers);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             HotelEyes.tick(client);
             HotelSky.tick(client);

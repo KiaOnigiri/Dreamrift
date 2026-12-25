@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.hotel.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.client.seam.Seam;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
@@ -9,6 +10,7 @@ import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity;
 import com.windykindy49.dreamrift.hotel.entity.PapererEntity;
+import com.windykindy49.dreamrift.waking.client.HeldFrame;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.block.BlockState;
@@ -32,12 +34,13 @@ import net.minecraft.util.math.RotationAxis;
 public final class HotelEyes {
     private static final Identifier CURTAIN = Dreamrift.id("textures/gui/hotel_curtain.png"), SHEET = Dreamrift.id("textures/gui/hotel_sheet.png"), TAG = Dreamrift.id("textures/gui/hotel_tag.png"),
         DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), HELD = Dreamrift.id("textures/gui/hotel_held.png"), VIGNETTE = Dreamrift.id("textures/gui/drowsy_vignette.png");
-    /** For how long a cloth waits for the word to open before it opens by itself, in ticks. */
-    private static final int LONGEST = 600;
+    /** For how long a cloth waits for the word to open before it opens by itself, in ticks; and for how long, once it may, for what is behind it to be there to be seen. */
+    private static final int LONGEST = 600, WAITS = 100;
 
     // ---- the cloth
-    private static int cloth = -1, clothFor;
-    private static boolean shut;
+    private static int cloth = -1, clothFor, waited;
+    /** Whether it is to be shut; and whether it has been, altogether, since it was told to. */
+    private static boolean shut, fell;
     private static float closed, closedBefore;
     // ---- the tag
     private static String number = "", was = "";
@@ -66,15 +69,23 @@ public final class HotelEyes {
         if (close) {
             cloth = how;
             shut = true;
+            fell = false;
             clothFor = 0;
         } else {
             if (cloth < 0) {
                 // it had closed before one could be told: it opens from shut
                 cloth = how;
                 closed = closedBefore = 1.0F;
+                fell = true;
             }
             shut = false;
+            waited = 0;
         }
+    }
+
+    /** Whether a cloth is before the eyes, or on its way: nothing else has to hide what goes on behind it. (With everything put away that is drawn over the world there is no cloth either.) */
+    static boolean covers() {
+        return cloth >= 0 && !MinecraftClient.getInstance().options.hudHidden;
     }
 
     static void tag(String now) {
@@ -131,16 +142,29 @@ public final class HotelEyes {
             return;
         }
         boolean here = Hotel.is(client.world);
+        if (shut && !here) {
+            // one has woken behind it, and it stays where one was
+            cloth = -1;
+            shut = false;
+            closed = closedBefore = 0.0F;
+        }
         if (cloth >= 0) {
-            if (shut) {
+            if (shut && ++clothFor > LONGEST) {
+                shut = false;
+                waited = 0;
+            }
+            if (!fell) {
+                // (all the way, even if the word to open has come meanwhile: what is behind it has changed by then)
                 closed = Math.min(1.0F, closed + 0.27F);
-                if (++clothFor > LONGEST) {
-                    shut = false;
-                }
-            } else {
-                closed = Math.max(0.0F, closed - (cloth == HotelNet.SHEET ? 0.07F : 0.10F));
-                if (closed <= 0.0F) {
-                    cloth = -1;
+                fell = closed >= 1.0F;
+            } else if (!shut) {
+                if (closed >= 1.0F && waited < WAITS && (HeldFrame.holding() || !Seam.ready())) {
+                    waited++;
+                } else {
+                    closed = Math.max(0.0F, closed - (cloth == HotelNet.SHEET ? 0.07F : 0.10F));
+                    if (closed <= 0.0F) {
+                        cloth = -1;
+                    }
                 }
             }
         }
@@ -293,7 +317,7 @@ public final class HotelEyes {
             for (int i = 0; i < slices; i++) {
                 int y0 = tall * i / slices, y1 = tall * (i + 1) / slices;
                 // the hem is behind the rings above
-                float lag = (i / (float)slices) * 0.10F * (shut ? 1.0F : -0.6F) * MathHelper.sin(k * 3.1415927F);
+                float lag = (i / (float)slices) * 0.10F * (fell ? -0.6F : 1.0F) * MathHelper.sin(k * 3.1415927F);
                 float reach = MathHelper.clamp(f - lag, 0.0F, 1.0F);
                 int wide = (int)(reach * (w / 2 + 6) + MathHelper.sin(i * 0.6F + t * 0.12F) * 2.0F * (1.0F - f));
                 if (wide <= 0) {

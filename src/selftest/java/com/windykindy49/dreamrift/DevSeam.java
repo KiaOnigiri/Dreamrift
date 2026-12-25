@@ -59,9 +59,10 @@ final class DevSeam {
         if (film > 0) {
             ClientTickEvents.START_CLIENT_TICK.register(client -> slow(client, film));
         }
-        // (only some of them: the beginnings of their names, with commas between)
+        // (only some of them: the beginnings of their names, with commas between; the hotel's, which begin with an h, are shown when they are asked for)
+        com.windykindy49.dreamrift.hotel.HotelSeams.scenes((name, lasts, shot, act) -> SCENES.add(new Scene(name, lasts, shot, act)), HOME, DevSeam::sleep);
         String only = System.getProperty("dreamrift.seam.only", "");
-        SCENES.removeIf(s -> !only.isEmpty() && java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
+        SCENES.removeIf(s -> only.isEmpty() ? s.name.startsWith("h") : java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
     }
 
     private static boolean slowed;

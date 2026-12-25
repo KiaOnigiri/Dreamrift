@@ -119,6 +119,13 @@ public final class Seam {
         return false;
     }
 
+    /** Whether this part of the world has been drawn up. (The game keeps as much as lies within sight, and asked for what lies beyond that it answers for some other part.) */
+    private static boolean drawn(BlockPos at) {
+        Vec3d eye = CLIENT.gameRenderer.getCamera().getPos();
+        int far = CLIENT.options.getClampedViewDistance() * 16;
+        return Math.abs(at.getX() - eye.x) < far && Math.abs(at.getZ() - eye.z) < far && CLIENT.worldRenderer.isRenderingReady(at);
+    }
+
     private static boolean ours(RegistryKey<World> world) {
         return world.getValue().getNamespace().equals(Dreamrift.ID);
     }
@@ -134,7 +141,7 @@ public final class Seam {
     public static void moved(double x, double y, double z) {
         ClientPlayerEntity p = CLIENT.player;
         if (CLIENT.world != null && p != null && !HeldFrame.holding() && !covered() && ours(CLIENT.world.getRegistryKey()) && p.squaredDistanceTo(x, y, z) > 40.0 * 40.0 && !loading(CLIENT.currentScreen)
-            && !CLIENT.worldRenderer.isRenderingReady(BlockPos.ofFloored(x, y, z))) {
+            && !drawn(BlockPos.ofFloored(x, y, z))) {
             HeldFrame.take(false, true);
         }
     }
@@ -208,7 +215,7 @@ public final class Seam {
             return false;
         }
         BlockPos at = CLIENT.player.getBlockPos();
-        if (!CLIENT.worldRenderer.isRenderingReady(at)) {
+        if (!drawn(at)) {
             there = 0;
             return false;
         }
@@ -219,7 +226,7 @@ public final class Seam {
         for (int dx = -1; dx <= 1 && there <= most; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 // (what is behind one is not laid out before one turns round)
-                if (dx * lx + dz * lz > 0.5 && !CLIENT.worldRenderer.isRenderingReady(at.add(dx * 16, 0, dz * 16))) {
+                if (dx * lx + dz * lz > 0.5 && !drawn(at.add(dx * 16, 0, dz * 16))) {
                     return false;
                 }
             }
