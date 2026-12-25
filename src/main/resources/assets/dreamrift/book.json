@@ -4348,6 +4348,16 @@
         {
           "t": "text",
           "k": "book.dreamrift.nest.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:nest_wattle",
+            "dreamrift:matted_dream",
+            "dreamrift:nest_fang",
+            "dreamrift:nest_twigs"
+          ],
+          "k": "book.dreamrift.nest.4"
         }
       ],
       "items": []
