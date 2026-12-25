@@ -243,6 +243,11 @@ public final class Guest {
             this.undo(self, world, host);
         }
 
+        @Override
+        public String toString() {
+            return "age " + this.age + ", keeps quiet for " + this.rests + ", has undone " + this.undone;
+        }
+
         /** What one has found he takes back, when one does not see him do it. */
         private void undo(WakingDoubleEntity self, ServerWorld world, ServerPlayerEntity host) {
             if (--this.rests > 0 || this.undone >= UNDOES || Noticing.inSight(host, self.getBoundingBox())) {

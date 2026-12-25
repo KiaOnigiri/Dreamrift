@@ -244,7 +244,7 @@ public final class Errand {
                 hide(player.getUuid());
                 drop(world, Vec3d.ofBottomCenter(pillow).add(0.0, 0.3, 0.0), thing(d), null);
                 thing(d, ItemStack.EMPTY);
-            } else if (shown == null || shown.isRemoved() || shown.getWorld() != world || shown.squaredDistanceTo(Vec3d.ofCenter(pillow)) > 1.5) {
+            } else if (shown == null || shown.isRemoved() || shown.getWorld() != world || shown.squaredDistanceTo(Vec3d.ofCenter(pillow)) > 1.5 || !shown.shows().isOf(thing(d).getItem())) {
                 hide(player.getUuid());
                 show(server, player.getUuid(), d);
             }
@@ -591,6 +591,10 @@ public final class Errand {
     }
 
     void tell(List<Text> lines) {
+        if (!this.work.looked) {
+            // one has woken before he had so much as looked about: there is nothing to say of it
+            return;
+        }
         this.work.tell(lines);
         if (this.full) {
             lines.add(Text.translatable("note.dreamrift.where.bed"));

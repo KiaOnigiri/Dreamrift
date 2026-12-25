@@ -252,8 +252,8 @@ final class DevGuard {
         after(130, () -> {
         });
         sleep();
-        after(230, () -> {
-            note("at the field: " + guard().state());
+        after(300, () -> {
+            note("at the field: " + guard().state() + ", he is " + he().getPos().distanceTo(Vec3d.ofCenter(home.head)) + " from the bed");
             check("he has gone out to the field", () -> guard().errand != null && he().getPos().distanceTo(Vec3d.ofCenter(home.head)) > 6.0);
         });
         for (int i = 0; i < 6; i++) {

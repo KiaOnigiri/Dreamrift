@@ -154,6 +154,7 @@ public final class DevWaking {
         }
         p.getInventory().clear();
         p.getInventory().readNbt(before);
+        before = null;
         Morning.SECOND_ONE_IN = second;
         p.setExperienceLevel(0);
         p.clearStatusEffects();
@@ -175,13 +176,17 @@ public final class DevWaking {
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
-        before = p.getInventory().writeNbt(new NbtList());
+        // (a sitting may begin more than once: what was there before the first time is what is to be there after it)
+        boolean first = before == null;
+        if (first) {
+            before = p.getInventory().writeNbt(new NbtList());
+        }
         // a morning is settled aside from the game's thread; here the game waits for it, so that it is always there at the same step
         // (with -Ddreamrift.waking.live=true it does not, and what a tick costs here is what it costs in the game)
         Morning.waits = !LIVE;
         Morning.spent = Morning.longest = Morning.counted = 0L;
         // whether a second morning follows is left to chance in the game, and to nobody here
-        second = Morning.SECOND_ONE_IN;
+        second = first ? Morning.SECOND_ONE_IN : second;
         Morning.SECOND_ONE_IN = 0;
         p.clearStatusEffects();
         p.setHealth(20.0F);

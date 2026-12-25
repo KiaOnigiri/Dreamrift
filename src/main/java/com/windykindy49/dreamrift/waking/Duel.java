@@ -77,7 +77,13 @@ public final class Duel implements WakingDoubleEntity.Mind {
         }
     }
 
-    /** What is left of a blow behind this armour, enchanted as it is. */
+    /** What is left of a blow behind all this one has on, whatever it is that makes one as hard to hurt as that. */
+    static float through(LivingEntity who, DamageSource source, float blow) {
+        return DamageUtil.getInflictedDamage(DamageUtil.getDamageLeft(blow, who.getArmor(), (float)who.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS)),
+            EnchantmentHelper.getProtectionAmount(who.getArmorItems(), source));
+    }
+
+    /** The same of armour that nobody has on yet. */
     static float through(Iterable<ItemStack> worn, DamageSource source, float blow) {
         double armour = 0.0, tough = 0.0;
         for (ItemStack stack : worn) {
@@ -93,13 +99,13 @@ public final class Duel implements WakingDoubleEntity.Mind {
         return DamageUtil.getInflictedDamage(DamageUtil.getDamageLeft(blow, (float)armour, (float)tough), EnchantmentHelper.getProtectionAmount(worn, source));
     }
 
-    /** How hard a blow has to be to take just so much of whoever wears this. */
-    static float blow(Iterable<ItemStack> worn, DamageSource source, float takes, Difficulty hard) {
+    /** How hard a blow has to be for just so much of it to come through. */
+    static float blow(java.util.function.UnaryOperator<Float> through, float takes, Difficulty hard) {
         takes *= hard == Difficulty.HARD ? 1.25F : hard == Difficulty.EASY ? 0.8F : 1.0F;
         float lo = takes, hi = takes * 64.0F;
         for (int i = 0; i < 14; i++) {
             float mid = (lo + hi) * 0.5F;
-            if (through(worn, source, mid) < takes) {
+            if (through.apply(mid) < takes) {
                 lo = mid;
             } else {
                 hi = mid;
@@ -110,7 +116,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
     }
 
     static void hurts(ServerPlayerEntity p, DamageSource source, float takes) {
-        p.damage(source, blow(p.getArmorItems(), source, takes, p.getWorld().getDifficulty()));
+        p.damage(source, blow(blow -> through(p, source, blow), takes, p.getWorld().getDifficulty()));
     }
 
     static double strength(ItemStack stack) {
@@ -137,8 +143,9 @@ public final class Duel implements WakingDoubleEntity.Mind {
         he.equipStack(EquipmentSlot.OFFHAND, this.shield.copy());
         he.alive();
         int pieces = 0;
-        for (ItemStack stack : he.getArmorItems()) {
-            pieces += stack.isEmpty() ? 0 : 1;
+        for (int i = 0; i < 4; i++) {
+            // (whether one had anything on there or not: what he has not had to give back is his)
+            pieces += he.lost(i) ? 0 : 1;
         }
         float life = (HOLDS + PIECE * pieces + HEART * this.table.taken[0]) * through(he.getArmorItems(), he.getDamageSources().generic(), this.own);
         he.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(life);

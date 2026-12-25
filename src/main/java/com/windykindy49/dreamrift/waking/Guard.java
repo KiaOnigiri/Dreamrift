@@ -60,7 +60,7 @@ public final class Guard implements WakingDoubleEntity.Mind {
     public static float SHARE = 0.5F;
     public static int BACK = 24000, REACH = 10;
     /** How long after one has fallen asleep he is there; and how long he is to be seen when one has woken. */
-    static final int COMES = 50, STAYS = 100, NODS = 62;
+    static final int COMES = 50, STAYS = 144, NODS = 96;
     private static final double NEAR = 2.7;
 
     /** Who stands by whom. */

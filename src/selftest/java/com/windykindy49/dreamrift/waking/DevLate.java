@@ -391,7 +391,7 @@ final class DevLate {
                 boolean same = true;
                 for (Iterable<net.minecraft.item.ItemStack> worn : java.util.List.<Iterable<net.minecraft.item.ItemStack>>of(java.util.List.of(), p.getArmorItems(), java.util.List.of(best))) {
                     for (net.minecraft.world.Difficulty hard : new net.minecraft.world.Difficulty[]{net.minecraft.world.Difficulty.EASY, net.minecraft.world.Difficulty.NORMAL, net.minecraft.world.Difficulty.HARD}) {
-                        float blow = Duel.blow(worn, his, Duel.TAKES, hard), comes = hard == net.minecraft.world.Difficulty.HARD ? blow * 1.5F : hard == net.minecraft.world.Difficulty.EASY ? Math.min(blow / 2.0F + 1.0F, blow) : blow;
+                        float blow = Duel.blow(b -> Duel.through(worn, his, b), Duel.TAKES, hard), comes = hard == net.minecraft.world.Difficulty.HARD ? blow * 1.5F : hard == net.minecraft.world.Difficulty.EASY ? Math.min(blow / 2.0F + 1.0F, blow) : blow;
                         float takes = Duel.through(worn, his, comes), want = Duel.TAKES * (hard == net.minecraft.world.Difficulty.HARD ? 1.25F : hard == net.minecraft.world.Difficulty.EASY ? 0.8F : 1.0F);
                         same &= Math.abs(takes - want) < 0.03F;
                     }

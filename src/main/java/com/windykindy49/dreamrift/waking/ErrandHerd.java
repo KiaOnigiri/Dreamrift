@@ -148,7 +148,7 @@ final class ErrandHerd extends Errand.Work {
         }
         if (!this.count.isEmpty()) {
             lines.add(Text.translatable("note.dreamrift.herd.fed", Errand.list(this.count)));
-        } else {
+        } else if (this.e.done()) {
             lines.add(Text.translatable("note.dreamrift.herd.not_hungry"));
         }
         for (EntityType<?> kind : new ArrayList<>(this.crowded)) {

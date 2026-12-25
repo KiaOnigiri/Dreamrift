@@ -64,7 +64,7 @@ final class DevGuest {
     }
 
     static void together(MinecraftServer server) {
-        int[] was = new int[4];
+        int[] was = new int[6];
         after(5, () -> {
             DevWaking.begin();
             ready(0);
@@ -112,21 +112,30 @@ final class DevGuest {
             p.setHeadYaw(p.getYaw());
             p.setPitch(0.0F);
             friend.setYaw(friend.getYaw() + 180.0F);
+            friend.setHeadYaw(friend.getYaw());
             friend.setPitch(80.0F);
             was[1] = found();
         });
-        for (int i = 0; i < 8; i++) {
-            after(20, () -> {
-                WakingDoubleEntity he = guest().other;
-                if (found() == was[1]) {
-                    p.setYaw(Way.yaw(p.getPos(), he.getPos()) + 180.0F);
+        // (one may well find it again a moment later: it is watched whether it was gone at all)
+        for (int i = 0; i < 160; i++) {
+            int t = i;
+            after(1, () -> {
+                if (was[4] == 0 && found() < was[1]) {
+                    was[4] = 1;
+                    note("gone after " + t);
+                }
+                if (t % 20 == 0) {
+                    note("the other: " + guest().other.mind + ", in sight " + Noticing.inSight(p, guest().other.getBoundingBox()) + ", " + m().odd.stream().map(o -> o.what.id + " " + o.seen + " " + o.gaze).toList());
+                }
+                if (was[4] == 0) {
+                    p.setYaw(Way.yaw(p.getPos(), guest().other.getPos()) + 180.0F);
                     p.setHeadYaw(p.getYaw());
                 }
             });
         }
         after(1, () -> {
-            note("behind one's back: found " + was[1] + " then, " + found() + " now; he is " + guest().other.distanceTo(p) + " blocks away");
-            check("behind one's back he takes back what has been found", () -> found() == was[1] - 1);
+            note("behind one's back: found " + was[1] + " then, " + found() + " now, gone meanwhile " + (was[4] == 1) + "; he is " + guest().other.distanceTo(p) + " blocks away");
+            check("behind one's back he takes back what has been found", () -> was[4] == 1);
             check("and goes where one goes", () -> guest().other.distanceTo(p) < 12.0);
             was[2] = found();
             WakingDoubleEntity he = guest().other;

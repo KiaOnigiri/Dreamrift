@@ -212,10 +212,12 @@ final class ErrandChests extends Errand.Work {
     void tell(List<Text> lines) {
         if (this.found == 0) {
             lines.add(Text.translatable("note.dreamrift.chests.none"));
-        } else if (this.moved == 0 && this.ordered == 0) {
-            lines.add(Text.translatable("note.dreamrift.chests.as_it_was", this.found));
         } else {
-            lines.add(Text.translatable("note.dreamrift.chests.done", this.ordered, this.moved));
+            if (this.moved > 0 || this.ordered > 0) {
+                lines.add(Text.translatable("note.dreamrift.chests.done", this.ordered, this.moved));
+            } else if (this.toOrder.isEmpty()) {
+                lines.add(Text.translatable("note.dreamrift.chests.as_it_was", this.found));
+            }
             if (!this.toOrder.isEmpty()) {
                 lines.add(Text.translatable("note.dreamrift.chests.left", this.toOrder.size()));
             }
