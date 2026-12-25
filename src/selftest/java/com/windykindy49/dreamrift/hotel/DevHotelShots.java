@@ -50,6 +50,8 @@ import net.minecraft.world.World;
 public final class DevHotelShots {
     /** What the camera is asked to take; it sets this back to null when it has. */
     public static volatile String want;
+    /** The view that is being set or taken. */
+    public static volatile String now = "-";
     public static volatile int patience;
     public static volatile boolean hud, back;
     /** What whoever lies or sits is to look at; nobody can be told so by a teleport without getting up. */
@@ -173,6 +175,7 @@ public final class DevHotelShots {
         }
         View v = VIEWS.get(at);
         Dreamrift.LOG.info("GALLERY view " + at + " " + v.name);
+        now = v.name;
         Lodger guest = Stay.lodger(viewer);
         if (guest != null && guest.stay.left() < 6000L) {
             // (over a showroom it does not dawn)

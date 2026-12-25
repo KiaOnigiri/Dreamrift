@@ -1,18 +1,38 @@
 package com.windykindy49.dreamrift.hotel;
 
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.client.sound.DreamAir;
+import com.windykindy49.dreamrift.client.sound.DreamScore;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.ScreenshotRecorder;
 
 /** The one who holds the camera of {@link DevHotelShots}. Never shipped. */
 public final class DevHotelCamera {
-    private static boolean closed;
-    private static int stuck;
+    private static boolean closed, listening;
+    private static int stuck, ticks;
+    private static String air = "";
 
     private DevHotelCamera() {
     }
 
+    /** What is heard is written down (with a sound system that has somewhere to play, if only into nothing: ALSOFT_DRIVERS=null, VOL=1.0). */
+    private static void listen(MinecraftClient client) {
+        if (!listening) {
+            listening = true;
+            client.getSoundManager().registerListener((sound, set) -> Dreamrift.LOG.info("HEARD {} {}", DevHotelShots.now, sound.getId()));
+        }
+        if (++ticks % 10 == 0) {
+            String now = DreamAir.ground() + " " + DreamAir.near() + ", " + (DreamScore.playing() == null ? "rest" : DreamScore.playing().getId().getPath());
+            if (!now.equals(air)) {
+                air = now;
+                Dreamrift.LOG.info("AIR {} {}", DevHotelShots.now, now);
+            }
+        }
+    }
+
     public static void tick(MinecraftClient client) {
+        listen(client);
         String want = DevHotelShots.want;
         if (want == null) {
             closed = false;
@@ -21,7 +41,7 @@ public final class DevHotelCamera {
         }
         // not before the one who looks is where the stage has put them, and all of it is there and drawn, however slow the machine is
         net.minecraft.server.network.ServerPlayerEntity put = DevHotelShots.viewer;
-        if (put != null && client.player.squaredDistanceTo(put.getX(), put.getY(), put.getZ()) > 4.0 && ++stuck < 300) {
+        if (put != null && (client.world.getRegistryKey() != put.getWorld().getRegistryKey() || client.player.squaredDistanceTo(put.getX(), put.getY(), put.getZ()) > 4.0) && ++stuck < 300) {
             return;
         }
         int cx = client.player.getBlockX() >> 4, cz = client.player.getBlockZ() >> 4;

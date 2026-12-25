@@ -472,7 +472,7 @@ On her floor there is a room with a row of beds, as many of them free as there a
 На её этаже есть комната с рядом кроватей. Почти во всех кто-то спит, свободных ровно столько, сколько вас пришло. Когда войдёшь, гаснет свет, а дверь дальше заперта, пока она не закончит обход.''')
 
 bch('hotel_oversleeper', 'hotel', 'hotel_oversleeper_spawn_egg', 'Meet an Oversleeper', 'Встретьте заспавшегося', title=('Those Who Have Overslept', 'Заспавшиеся'))
-mob('hotel_oversleeper', 'A guest who has slept for so long that he and his armchair have become one.', 'Постоялец, который спит так давно, что сросся со своим креслом.', scale=30)
+mob('hotel_oversleeper', 'A guest who has slept for so long that he and his armchair have become one.', 'Постоялец, который спит так давно, что сросся со своим креслом.', scale=25)
 tx('''**What you hear**: snoring. Where it comes from, there he sits, or hangs in a bed that floats.
 
 He harms nobody as long as he sleeps.

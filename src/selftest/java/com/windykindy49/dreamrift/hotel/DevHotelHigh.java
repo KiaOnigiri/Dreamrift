@@ -90,9 +90,6 @@ final class DevHotelHigh {
         }
         DevHotelShots.one("n_oversleeper_back", HotelEntities.OVERSLEEPER, "STATE=3;PLACE=3;LOOK=1", 205.0, 12.0, 1.35);
         DevHotelShots.one("n_oversleeper_touches", HotelEntities.OVERSLEEPER, "STATE=4;PLACE=3;LOOK=0", 40.0, 6.0, 1.35);
-        for (int k = 0; k < 3; k++) {
-            DevHotelShots.one("n_shade_" + k, HotelEntities.SHADE, "LOOK=" + k, 20.0, 6.0, 1.1);
-        }
         DevHotelShots.one("n_paperer", HotelEntities.PAPERER, "STATE=1", 30.0, 6.0, 1.2);
     }
 
