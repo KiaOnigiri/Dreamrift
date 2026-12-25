@@ -197,7 +197,7 @@ def bed_materials():
         z = 14 if n == 'bed_loops' else 15.2
         parts(n, {'t': n, 'particle': n}, [el([0, 0, z], [16, 16, z], '#t', ('north', 'south'))], True)
         states(n, {f'facing={d}': {'model': B + n, 'y': ROT[d]} for d in ROT})
-    cube('bed_tape_roll', 'bed_tape', up='bed_tape_roll', down='bed_tape_roll')
+    cube('bed_tape_roll', 'bed_tape_wound', up='bed_tape_roll', down='bed_tape_roll')
     states('bed_tape_roll', {'': 'bed_tape_roll'})
     parts('bed_tape_flat', {'t': 'bed_tape', 'particle': 'bed_tape'}, [el([0, 0, 0], [16, 0.8, 16], '#t', ('up', 'down', 'south'), uv={'up': [0, 0, 16, 16], 'down': [0, 0, 16, 16], 'south': [0, 15, 16, 16]})], True)
     states('bed_tape_flat', {'': 'bed_tape_flat'})

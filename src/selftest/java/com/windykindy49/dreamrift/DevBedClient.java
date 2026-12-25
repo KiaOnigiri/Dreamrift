@@ -119,6 +119,55 @@ final class DevBedClient {
         return true;
     }
 
+    /** Says which blocks of the mod have a hole in the picture on one of their faces and are drawn as if they had none: there one sees black. */
+    private static void layers(MinecraftClient client) {
+        net.minecraft.util.math.random.Random r = net.minecraft.util.math.random.Random.create(7L);
+        int n = 0;
+        for (net.minecraft.block.Block b : net.minecraft.registry.Registries.BLOCK) {
+            net.minecraft.util.Identifier id = net.minecraft.registry.Registries.BLOCK.getId(b);
+            if (!id.getNamespace().equals(Dreamrift.ID)) {
+                continue;
+            }
+            n++;
+            java.util.Set<String> found = new java.util.TreeSet<>();
+            java.util.List<net.minecraft.block.BlockState> all = b.getStateManager().getStates();
+            for (int i = 0; i < all.size(); i += Math.max(1, all.size() / 300)) {
+                net.minecraft.block.BlockState s = all.get(i);
+                if (s.getRenderType() != net.minecraft.block.BlockRenderType.MODEL || net.minecraft.client.render.RenderLayers.getBlockLayer(s) != net.minecraft.client.render.RenderLayer.getSolid()) {
+                    continue;
+                }
+                net.minecraft.client.render.model.BakedModel m = client.getBlockRenderManager().getModel(s);
+                java.util.List<net.minecraft.client.render.model.BakedQuad> quads = new java.util.ArrayList<>(m.getQuads(s, null, r));
+                for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.values()) {
+                    quads.addAll(m.getQuads(s, d, r));
+                }
+                for (net.minecraft.client.render.model.BakedQuad q : quads) {
+                    net.minecraft.client.texture.Sprite p = q.getSprite();
+                    int wide = p.getContents().getWidth(), high = p.getContents().getHeight();
+                    float u0 = 9.0F, u1 = -9.0F, v0 = 9.0F, v1 = -9.0F;
+                    for (int k = 0; k < 4; k++) {
+                        float u = (Float.intBitsToFloat(q.getVertexData()[k * 8 + 4]) - p.getMinU()) / (p.getMaxU() - p.getMinU()), v = (Float.intBitsToFloat(q.getVertexData()[k * 8 + 5]) - p.getMinV()) / (p.getMaxV() - p.getMinV());
+                        u0 = Math.min(u0, u);
+                        u1 = Math.max(u1, u);
+                        v0 = Math.min(v0, v);
+                        v1 = Math.max(v1, v);
+                    }
+                    for (int x = Math.max(0, (int)(u0 * wide + 0.3F)); x < Math.min(wide, (int)Math.ceil(u1 * wide - 0.3F)); x++) {
+                        for (int y = Math.max(0, (int)(v0 * high + 0.3F)); y < Math.min(high, (int)Math.ceil(v1 * high - 0.3F)); y++) {
+                            if (p.getContents().isPixelTransparent(0, x, y)) {
+                                found.add(p.getContents().getId().getPath());
+                            }
+                        }
+                    }
+                }
+            }
+            if (!found.isEmpty()) {
+                Dreamrift.LOG.info("LAYERS " + id.getPath() + " " + found);
+            }
+        }
+        Dreamrift.LOG.info("LAYERS looked at " + n + " blocks");
+    }
+
     private static void does(MinecraftClient client, String[] w) {
         switch (w[0]) {
             case "first" -> client.options.setPerspective(Perspective.FIRST_PERSON);
@@ -134,6 +183,7 @@ final class DevBedClient {
             // one click, as a finger makes it
             case "click" -> net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.util.InputUtil.fromTranslationKey(client.options.useKey.getBoundKeyTranslationKey()));
             case "trace" -> trace = Integer.parseInt(w[1]);
+            case "layers" -> layers(client);
             case "look" -> {
                 client.player.setYaw(Float.parseFloat(w[1]));
                 client.player.setPitch(Float.parseFloat(w[2]));

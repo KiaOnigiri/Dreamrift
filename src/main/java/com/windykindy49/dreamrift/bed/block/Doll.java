@@ -97,7 +97,8 @@ public final class Doll {
     }
 
     static void init() {
-        BedBlocks.CUTOUT.addAll(List.of(RAIL, LADDER, FLOWERS, TABLE, DRESSER, SHELF, PLATES, PLANT, CANDLES, SCONCE, GLASS, SEWN));
+        BedBlocks.CUTOUT.addAll(List.of(RAIL, LADDER, FLOWERS, TABLE, DRESSER, SHELF, PLATES, PLANT, CANDLES, SCONCE, SEWN));
+        BedBlocks.GLASS.add(GLASS);
     }
 
     private static Block add(String name, Block block) {
