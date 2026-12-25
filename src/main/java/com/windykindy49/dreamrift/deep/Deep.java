@@ -17,7 +17,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BedBlock;
@@ -170,9 +169,9 @@ public final class Deep {
             Diver.forget();
         });
         // whoever leaves the game while the haze closes is not left hanging in it
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            if (BEHIND.remove(handler.player.getUuid()) != null) {
-                handler.player.setNoGravity(false);
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
+            if (BEHIND.remove(player.getUuid()) != null) {
+                player.setNoGravity(false);
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {

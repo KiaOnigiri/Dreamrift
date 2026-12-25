@@ -3,7 +3,6 @@ package com.windykindy49.dreamrift.deep.wakeful;
 import com.windykindy49.dreamrift.deep.Deep;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 
@@ -29,11 +28,11 @@ public final class Wakeful {
             Whispers.leave();
             Named.leave();
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            if (Things.peek(server, handler.player.getUuid()) != null) {
-                Things.of(handler.player).save();
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
+            if (Things.peek(server, player.getUuid()) != null) {
+                Things.of(player).save();
             }
-            Ways.gone(handler.player);
+            Ways.gone(player);
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, world) -> {
             if (e.age == 0 && e instanceof net.minecraft.entity.projectile.FireworkRocketEntity rocket && ((com.windykindy49.dreamrift.mixin.deep.RocketAccessor)rocket).dreamrift$carries() instanceof net.minecraft.server.network.ServerPlayerEntity p && p.isFallFlying()) {

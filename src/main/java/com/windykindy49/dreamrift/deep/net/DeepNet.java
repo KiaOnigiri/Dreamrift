@@ -122,7 +122,7 @@ public final class DeepNet {
                 things(handler.player, all, null, java.util.List.of(), false);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SENT.remove(handler.player.getUuid()));
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> SENT.remove(player.getUuid()));
     }
 
     private static void send(ServerPlayerEntity player, Identifier what, PacketByteBuf buf) {
