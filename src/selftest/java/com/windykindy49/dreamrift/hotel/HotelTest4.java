@@ -267,6 +267,14 @@ final class HotelTest4 {
         });
         after(200, () -> check("in the middle of the room he cannot get at anybody", greta.lodger().heldBy == null && paper.state() == PapererEntity.SLIDES));
         after(1, () -> {
+            // one who has been taken away while he held somebody
+            PapererEntity gone = HotelEntities.PAPERER.create(HotelTests.hotel());
+            gone.setPosition(greta.p.getPos());
+            greta.lodger().heldBy = gone;
+            gone.discard();
+        });
+        after(3, () -> check("nobody is held by one who is no longer there", greta.lodger().heldBy == null && greta.word("hotel_struggle").readByte() == -1));
+        after(1, () -> {
             // all the paper round the door torn: he does not come there
             List<Vec3d> before = paper.reachable();
             int n = 0;

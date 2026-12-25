@@ -335,6 +335,11 @@ public final class Stay {
                 this.cross(l, p);
             } else {
                 this.locate(l, p);
+                if (l.heldBy != null && (l.heldBy.isRemoved() || l.heldBy.getWorld() != p.getWorld() || l.heldBy.squaredDistanceTo(p) > 144.0)) {
+                    // (whoever held them is gone, or they are; nobody is held by one who is not there)
+                    l.heldBy = null;
+                    HotelNet.struggle(p, -1);
+                }
             }
             Tremble.tick(l, p);
         }

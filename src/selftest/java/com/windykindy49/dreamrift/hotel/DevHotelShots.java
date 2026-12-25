@@ -806,6 +806,12 @@ public final class DevHotelShots {
         }, () -> eye.lodger().heldBy != null);
         when("v_paperer_holds", 8, false, () -> back = true, () -> true);
         when("v_paperer_after", 3, false, () -> back = false, () -> true);
+        when("v_paperer_lets_go", 3, true, () -> {
+            PapererEntity e = find(HotelEntities.PAPERER);
+            if (e != null) {
+                e.discard();
+            }
+        }, () -> eye.lodger().heldBy == null);
         when("v_party", 6, false, () -> {
             back = false;
             viewer.changeGameMode(GameMode.SPECTATOR);
