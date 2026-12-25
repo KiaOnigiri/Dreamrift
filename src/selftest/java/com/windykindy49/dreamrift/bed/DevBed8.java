@@ -64,15 +64,21 @@ final class DevBed8 {
         return Rooms.run(d().home());
     }
 
+    /** What this thread has worked till now, in nanoseconds: what the machine does for others meanwhile does not count. */
+    private static long worked() {
+        java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        return threads.isCurrentThreadCpuTimeSupported() ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+    }
+
     static void script() {
         ServerTickEvents.START_WORLD_TICK.register(w -> {
             if (timed && Rooms.is(w)) {
-                from = System.nanoTime();
+                from = worked();
             }
         });
         ServerTickEvents.END_WORLD_TICK.register(w -> {
             if (timed && Rooms.is(w)) {
-                world += System.nanoTime() - from;
+                world += worked() - from;
                 worlds++;
             }
         });
@@ -210,13 +216,13 @@ final class DevBed8 {
         after(400, () -> {
             timed = false;
             NightRun run = ours();
-            long t = System.nanoTime();
+            long t = worked();
             for (int i = 0; i < 100; i++) {
                 run.tick();
             }
-            runs = System.nanoTime() - t;
+            runs = worked() - t;
             double w = world / 1.0e6 / Math.max(1L, worlds), r = runs / 1.0e6 / 100.0;
-            note(String.format(java.util.Locale.ROOT, "a tick of the room in the dark with %d creatures up, six soldiers and three players: %.2f ms for its world, %.2f ms for the night itself; %d ticks measured",
+            note(String.format(java.util.Locale.ROOT, "a tick of the room in the dark with %d creatures up, six soldiers and three players: %.2f ms of work for its world, %.2f ms for the night itself; %d ticks measured",
                 run.foes.up().size(), w, r, worlds));
             check("bed: a night of a company costs the server no more than a few milliseconds a tick", worlds >= 350 && w + r < 12.0);
             about(SoldierEntity.class).forEach(Entity::discard);

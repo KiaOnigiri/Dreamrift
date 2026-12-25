@@ -285,7 +285,7 @@ public final class DevSelfTest {
 
     static void bedSleep() {
         p.teleport(ow, bedFoot.getX() + 0.5, Y, bedFoot.getZ() + 1.5, 180.0F, 0.0F);
-        p.trySleep(bedHead);
+        p.trySleep(bedHead).ifLeft(why -> Dreamrift.LOG.info("SELFTEST note: does not lie down: " + why + ", weary " + p.hasStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS) + ", there " + ow.getBlockState(bedHead)));
     }
 
     public static ServerPlayerEntity fakePlayer(MinecraftServer server, String name) {
