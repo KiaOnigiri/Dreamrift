@@ -463,7 +463,6 @@ public final class Hotel {
         }
         l.was = p.getPos();
         l.put = 0;
-        HotelNet.wipe(p, HotelNet.DARK, false);
         learn(p, "hotel_lobby");
         grant(p, "root");
     }
@@ -705,6 +704,8 @@ public final class Hotel {
         if (o == Found.Outcome.CHECKED_OUT) {
             grant(p, "checked_out");
         }
+        // (what was said over the hotbar last was said in the hotel, and is not to hang before one's own bedroom)
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket(Text.empty()));
         List<Text> said = new ArrayList<>();
         MutableText end = Text.translatable("message.dreamrift.hotel." + key);
         said.add(o == Found.Outcome.EVICTED ? end.formatted(Formatting.RED) : end);
