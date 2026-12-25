@@ -52,6 +52,28 @@ public final class DevDeep1 {
     }
 
     /** Puts a player asleep if they are not. */
+    /** Somebody else, asleep, with diamonds beside the bed and emeralds in the dream. */
+    private static ServerPlayerEntity sleeper(MinecraftServer server, String name) {
+        ServerPlayerEntity q = DevDeepDoor.fake(server, name);
+        q.getInventory().setStack(0, new ItemStack(Items.DIAMOND, 5));
+        sleep(q);
+        q.getInventory().setStack(1, new ItemStack(Items.EMERALD, 7));
+        return q;
+    }
+
+    /** Whether the game has written them down in the world their body lay in, with the things that lay beside it. */
+    private static boolean writtenAwake(ServerPlayerEntity q) {
+        try {
+            net.minecraft.nbt.NbtCompound n = net.minecraft.nbt.NbtIo.readCompressed(q.getServer().getSavePath(net.minecraft.util.WorldSavePath.PLAYERDATA).resolve(q.getUuidAsString() + ".dat").toFile());
+            String things = n.getList("Inventory", net.minecraft.nbt.NbtElement.COMPOUND_TYPE).toString();
+            note(q.getEntityName() + " is written down in " + n.getString("Dimension") + " with " + things);
+            return n.getString("Dimension").equals(DreamerState.of(q).bodyWorld) && things.contains("minecraft:diamond") && !things.contains("minecraft:emerald");
+        } catch (java.io.IOException e) {
+            note("nothing is written down of " + q.getEntityName() + ": " + e);
+            return false;
+        }
+    }
+
     static void sleep(ServerPlayerEntity player) {
         if (!SleepManager.isAsleep(player)) {
             player.clearStatusEffects();
@@ -329,6 +351,32 @@ public final class DevDeep1 {
                 SleepManager.wake(q, SleepManager.Wake.WOKEN, 0.0F, null);
                 server.getPlayerManager().remove(q);
                 return in && first == p && second == q;
+            });
+            // (the event that tells of a lost connection comes on the thread of the connection: there nothing may be done to the world)
+            check("whoever quits asleep is woken by the server, and not by the thread of their connection", () -> {
+                ServerPlayerEntity q = sleeper(server, "Quitter");
+                Thread wire = new Thread(() -> net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(q.networkHandler, server));
+                wire.setDaemon(true);
+                wire.start();
+                try {
+                    wire.join(4000L);
+                } catch (InterruptedException e) {
+                    return false;
+                }
+                boolean asleep = !wire.isAlive() && SleepManager.isAsleep(q);
+                q.networkHandler.onDisconnected(net.minecraft.text.Text.literal("gone"));
+                return asleep && !SleepManager.isAsleep(q) && server.getPlayerManager().getPlayer(q.getUuid()) == null && writtenAwake(q);
+            });
+            // (when the host of a game that was opened to the network goes, its guests are only taken off the list)
+            check("and so is whoever is taken off the list of players without a word to their connection, before they are written down", () -> {
+                ServerPlayerEntity q = sleeper(server, "Guest");
+                boolean asleep = SleepManager.isAsleep(q);
+                server.getPlayerManager().remove(q);
+                boolean awake = !SleepManager.isAsleep(q) && writtenAwake(q);
+                // (and what comes after that finds nothing left to do)
+                q.getInventory().setStack(3, new ItemStack(Items.NETHER_STAR));
+                com.windykindy49.dreamrift.core.Leaving.left(q.networkHandler);
+                return asleep && awake && q.getInventory().getStack(3).isOf(Items.NETHER_STAR);
             });
         });
         after(900, () -> {

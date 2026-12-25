@@ -229,7 +229,7 @@ public final class OniriteBlocks {
         protected void writeNbt(NbtCompound nbt) {
             super.writeNbt(nbt);
             if (this.scene != null) {
-                nbt.put("Scene", this.scene);
+                nbt.put("Scene", this.scene.copy());
             }
         }
 

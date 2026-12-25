@@ -1236,6 +1236,10 @@ public final class Fittings {
         /** Opens or shuts a leaf and the one that belongs to it. */
         private static void slide(World world, BlockPos low, boolean open) {
             BlockState st = world.getBlockState(low);
+            if (!(st.getBlock() instanceof LiftDoor)) {
+                // (an upper half that somebody has laid by itself)
+                return;
+            }
             Direction to = st.get(PART) == Part.RIGHT ? st.get(FACING).rotateYClockwise() : st.get(FACING).rotateYCounterclockwise();
             for (BlockPos p : new BlockPos[]{low, low.offset(to)}) {
                 for (BlockPos q : new BlockPos[]{p, p.up()}) {

@@ -88,7 +88,7 @@ public final class Ruins {
             seen(handler.player);
             recall(server, handler.player.getUuid());
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> seen(handler.player));
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> seen(player));
         // each decides for themselves whether their dream may go to ruin on the plane while they are away
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(CommandManager.literal("dreamruin")
             .then(CommandManager.literal("off").executes(ctx -> {
