@@ -274,7 +274,7 @@ public final class DevWakingShots {
                 case "yesterday" -> yesterday();
                 case "dayoff" -> dayOff();
                 case "inside" -> inside();
-                case "nobody" -> nobody();
+                case "nobody" -> nobody(g.endsWith("first"));
                 case "eyes" -> eyes(g.endsWith("mouse"));
                 case "table" -> table(!g.endsWith("right"), !g.endsWith("duel"));
                 case "guard" -> guard();
@@ -1119,13 +1119,27 @@ public final class DevWakingShots {
     }
 
     /** The fifth morning: bare canvas, and on it only what one looks at. */
-    private static void nobody() {
-        stage(4);
-        server("nobody behind one yet", 1, p -> ((Nobody)m(p).scene).hush(100000));
-        shot("nobody_first_sight", 0);
-        step("one's eyes are open", c -> { }, () -> m(player(MinecraftClient.getInstance())).open(player(MinecraftClient.getInstance())) >= Nobody.OPENS - 4, 200, 0, "nobody_nothing");
+    private static void nobody(boolean first) {
+        under(true);
+        server("so far", 1, p -> WakingData.stage(d(p), 4));
+        sleep();
+        ready();
+        wake();
+        // (this world is never drawn up: it changes wherever one looks. The pictures count from when it is before one's eyes, as the morning does)
+        open(4, "nobody_opens");
+        server("nobody behind one yet", 0, p -> ((Nobody)m(p).scene).hush(100000));
+        open(26, "nobody_the_dream_lingers");
+        open(48, "nobody_nothing_0");
+        open(Nobody.OPENS - 3, "nobody_nothing_1");
+        if (first) {
+            open(Nobody.OPENS + 8, "nobody_first_threads");
+            open(Nobody.OPENS + 16, "nobody_first_wall");
+            open(Nobody.OPENS + 60, "nobody_first_corner");
+            leave();
+            return;
+        }
         see(4.5, 1.62, 7.6, 3.4, 1.0, 1.0, 1, null);
-        step("and now one looks", c -> { }, () -> m(player(MinecraftClient.getInstance())).open(player(MinecraftClient.getInstance())) >= Nobody.OPENS, 200, 2, "nobody_look_0");
+        open(Nobody.OPENS + 2, "nobody_look_0");
         shot("nobody_look_1", 4);
         shot("nobody_look_2", 6);
         shot("nobody_look_3", 12);
@@ -1164,6 +1178,14 @@ public final class DevWakingShots {
         shot("nobody_bed_1", 20);
         server("as it was", 1, p -> Nobody.KEEP = keep[0]);
         leave();
+    }
+
+    /** A picture so many ticks after the morning has come before one's eyes. */
+    private static void open(int since, String shot) {
+        step("the morning is before one's eyes for " + since, c -> { }, () -> {
+            ServerPlayerEntity p = player(MinecraftClient.getInstance());
+            return m(p) != null && m(p).state == Morning.RISEN && m(p).open(p) >= since;
+        }, 900, 0, shot);
     }
 
     /** The camera stands where the scene says, and looks where it says; or before something that hangs, so far from it. */
