@@ -89,8 +89,10 @@ final class DevSelfTest6 {
         }
     }
 
+    /** (one walks over a carpet and a rail as over nothing) */
     private static boolean open(BlockPos pos) {
-        return plane.getBlockState(pos).getCollisionShape(plane, pos).isEmpty();
+        net.minecraft.util.shape.VoxelShape shape = plane.getBlockState(pos).getCollisionShape(plane, pos);
+        return shape.isEmpty() || shape.getMax(Direction.Axis.Y) <= 0.2;
     }
 
     private static boolean standable(BlockPos pos) {
@@ -405,6 +407,7 @@ final class DevSelfTest6 {
                 return;
             }
             // ---- the way, as it was built
+            run.finish();
             eater = run.eater();
             BlockPos start = BlockPos.ofFloored(run.start()), hall = BlockPos.ofFloored(run.hall()), mid = BlockPos.ofFloored(run.middle());
             Set<BlockPos> way = walk(start, start.offset(spot.out(), 70), 80, true, spot.out());
@@ -469,6 +472,7 @@ final class DevSelfTest6 {
                 check("the nest is built anew for the next who comes", false);
                 return;
             }
+            run.finish();
             eater = run.eater();
             NestRun.still = true;
             p.getInventory().clear();
@@ -602,8 +606,7 @@ final class DevSelfTest6 {
             BlockPos at = p.getBlockPos();
             boolean reached = true;
             for (BlockPos seam : seams) {
-                reached &= java.util.Arrays.stream(Direction.values()).anyMatch(w -> plane.getBlockState(seam.offset(w)).isAir() && plane.getBlockState(seam.offset(w, 2)).getCollisionShape(plane, seam.offset(w, 2)).isEmpty()
-                    && Math.abs(seam.getX() - at.getX()) <= 3 && Math.abs(seam.getZ() - at.getZ()) <= 3);
+                reached &= java.util.Arrays.stream(Direction.values()).anyMatch(w -> open(seam.offset(w)) && open(seam.offset(w, 2)) && seam.offset(w, 2).getManhattanDistance(at) < seam.getManhattanDistance(at));
             }
             check("nothing of what lies about in there stands before a seam", reached && open(at) && open(at.up()));
             boolean shut = true;

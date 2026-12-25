@@ -112,6 +112,7 @@ public final class NestRun {
     private final Map<UUID, Belly> bellies = new HashMap<>();
     private final List<BlockPos> bitten = new ArrayList<>();
     private int phase = WAY, fallen, front, began, biteAt = -1, nextBite, nextSip, nextSwallow, empty, level = 1;
+    private final List<Woven> before = new ArrayList<>();
     private int swept;
     private long took;
     private UUID swallowing;
@@ -260,6 +261,13 @@ public final class NestRun {
 
     public static boolean inside(ServerPlayerEntity player) {
         return of(player.getUuid()) != null;
+    }
+
+    /** Whether something that reaches so far to the sides, up and down from a spot of the plane would be in the air this nest is hung in. */
+    public static boolean air(Nest.Spot spot, double x, double y, double z, double reach, double up, double down) {
+        double dx = x - (spot.middle().getX() + 0.5), dz = z - (spot.middle().getZ() + 0.5), over = y - (spot.middle().getY() + UP);
+        double along = dx * spot.out().getOffsetX() + dz * spot.out().getOffsetZ(), aside = Math.abs(dx * spot.out().getOffsetZ() + dz * spot.out().getOffsetX());
+        return over + up > -BELOW - 2 && over - down < ABOVE + 2 && along + reach > -BACK - 2 && along - reach < AHEAD + 2 && aside - reach < ASIDE + 2;
     }
 
     /** Whether a point lies in the nest that hangs over this threshold, wherever its way leads: known to both sides. */
@@ -456,8 +464,14 @@ public final class NestRun {
     private void nest() {
         Set<Long> kept = NestBowl.build(this.seed, (a, c, u, state) -> {
             BlockPos at = this.at(FLOOR + a, c, u);
-            this.put(at, this.turned(state));
-            if (a * a + c * c <= FLOOR_R * FLOOR_R + 3) {
+            boolean floor = a * a + c * c <= FLOOR_R * FLOOR_R + 3;
+            if (floor && u >= -1 && u <= 0) {
+                this.put(at, this.turned(state));
+            } else {
+                // (nobody is near it for a while yet: it is woven over the next few ticks, so that no server stands still for it)
+                this.unwoven.add(new Woven(at.toImmutable(), this.turned(state)));
+            }
+            if (floor) {
                 if (u == 0) {
                     this.floor.add(at.toImmutable());
                 }
@@ -470,8 +484,35 @@ public final class NestRun {
         }
     }
 
-    /** Whatever is in the air the nest is to hang in is gone, and whoever is in it but the players. */
+    private record Woven(BlockPos at, BlockState state) {
+    }
+
+    /** What of the nest is told already and not there yet; and how much of it is laid in a tick. */
+    private final java.util.ArrayDeque<Woven> unwoven = new java.util.ArrayDeque<>();
+    private static final int WEAVES = 2500;
+
+    private void weave(int most) {
+        for (int n = 0; n < most && !this.unwoven.isEmpty(); n++) {
+            Woven w = this.unwoven.poll();
+            this.put(w.at, w.state);
+        }
+    }
+
+    /** All of it is there at once: for those who cannot wait. */
+    public void finish() {
+        this.weave(Integer.MAX_VALUE);
+    }
+
+    /**
+     * Whatever is in the air the nest is to hang in is gone, and whoever is in it but the players. What was there comes back when the nest goes, unless it was a nest itself, that a server left
+     * standing when it fell over.
+     */
     private void sweep() {
+        com.windykindy49.dreamrift.core.DreamerState all = com.windykindy49.dreamrift.core.DreamerState.of(this.world.getServer());
+        int bit = 1 << this.spot.index();
+        boolean ruin = (all.nests & bit) != 0;
+        all.nests |= bit;
+        all.markDirty();
         BlockPos a = this.low(), b = this.high();
         int x0 = Math.min(a.getX(), b.getX()), x1 = Math.max(a.getX(), b.getX()), z0 = Math.min(a.getZ(), b.getZ()), z1 = Math.max(a.getZ(), b.getZ()), y0 = a.getY(), y1 = b.getY();
         BlockPos.Mutable p = new BlockPos.Mutable();
@@ -487,7 +528,11 @@ public final class NestRun {
                     for (int x = Math.max(x0, cx << 4); x <= Math.min(x1, (cx << 4) + 15); x++) {
                         for (int z = Math.max(z0, cz << 4); z <= Math.min(z1, (cz << 4) + 15); z++) {
                             for (int y = Math.max(y0, cy << 4); y <= Math.min(y1, (cy << 4) + 15); y++) {
-                                if (!chunk.getBlockState(p.set(x, y, z)).isAir()) {
+                                BlockState was = chunk.getBlockState(p.set(x, y, z));
+                                if (!was.isAir()) {
+                                    if (!ruin) {
+                                        this.before.add(new Woven(p.toImmutable(), was));
+                                    }
                                     this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                                     this.swept++;
                                 }
@@ -508,7 +553,7 @@ public final class NestRun {
     }
 
     public int size() {
-        return this.placed.size();
+        return this.placed.size() + this.unwoven.size();
     }
 
     public long took() {
@@ -666,6 +711,7 @@ public final class NestRun {
     }
 
     private void tick(MinecraftServer server) {
+        this.weave(WEAVES);
         if (server.getTicks() % 20 == 0) {
             this.hold();
         }
@@ -1151,6 +1197,7 @@ public final class NestRun {
             this.clear(belly);
         }
         this.bellies.clear();
+        this.unwoven.clear();
         for (BlockPos p : this.placed) {
             if (!this.world.getBlockState(p).isAir()) {
                 this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
@@ -1161,6 +1208,13 @@ public final class NestRun {
             e.discard();
         }
         this.placed.clear();
+        for (Woven w : this.before) {
+            this.world.setBlockState(w.at, w.state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        this.before.clear();
+        com.windykindy49.dreamrift.core.DreamerState all = com.windykindy49.dreamrift.core.DreamerState.of(this.world.getServer());
+        all.nests &= ~(1 << this.spot.index());
+        all.markDirty();
         this.party.clear();
     }
 

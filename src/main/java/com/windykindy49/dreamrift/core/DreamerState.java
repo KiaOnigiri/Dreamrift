@@ -46,6 +46,8 @@ public final class DreamerState extends PersistentState {
     public NbtCompound raids = new NbtCompound();
     /** Whom the creatures of the world remember: by creature, the players it has had to do with and how they looked. */
     public NbtCompound meetings = new NbtCompound();
+    /** Which nests of the Eater stand over their thresholds just now, a bit for each: one that stands when the server comes up is what a server that fell over has left. */
+    public int nests;
     /** The invasion of nightmares: how many stand unsolved, and, while a Great Nightmare is abroad, where it is, how much life it has and who has struck it. */
     public NbtCompound invasion = new NbtCompound();
     /** The letters the streams of the plane are keeping: who wrote each, what it says, and who has read it. */
@@ -93,6 +95,7 @@ public final class DreamerState extends PersistentState {
         s.ruins = nbt.getCompound("ruins");
         s.raids = nbt.getCompound("raids");
         s.meetings = nbt.getCompound("meetings");
+        s.nests = nbt.getInt("nests");
         s.invasion = nbt.getCompound("invasion");
         s.bottles = nbt.getCompound("bottles");
         NbtCompound all = nbt.getCompound("dreamers");
@@ -112,6 +115,7 @@ public final class DreamerState extends PersistentState {
         nbt.put("ruins", this.ruins);
         nbt.put("raids", this.raids);
         nbt.put("meetings", this.meetings);
+        nbt.putInt("nests", this.nests);
         nbt.put("invasion", this.invasion);
         nbt.put("bottles", this.bottles);
         NbtCompound all = new NbtCompound();
