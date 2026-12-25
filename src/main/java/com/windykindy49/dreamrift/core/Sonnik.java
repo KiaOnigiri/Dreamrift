@@ -41,7 +41,7 @@ public final class Sonnik {
         "hotel_room_wrong_lift", "hotel_room_void", "hotel_room_thirteen", "hotel_curios",
         "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
         "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face",
-        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_dome", "deep_blocks",
+        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_things", "deep_memories", "deep_dome", "deep_blocks",
         "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
         "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door");

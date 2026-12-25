@@ -222,6 +222,7 @@ public final class Things {
         Wake.memories(this.lies, t.memories);
         this.save();
         player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.THING_REMEMBERS, SoundCategory.PLAYERS, 0.9F, 0.9F + 0.1F * t.memories.size());
+        Diver.log(player, "deep_memories");
         DeepDeeds.give(player, t.memories.size() == 1 ? "remembers" : t.memories.size() == 2 ? "knows_you" : "speaks");
         return true;
     }
