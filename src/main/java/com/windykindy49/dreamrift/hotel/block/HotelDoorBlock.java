@@ -158,6 +158,8 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
         public String number = "";
         public int kind;
         public boolean glow, feet;
+        /** Which fear holds behind it, by its place in the Book of fears, from 1 on; 0 for none. */
+        public int fear;
         /** Till when an eye looks through the spy hole, by the time of the world. */
         public long eye;
         /** For the eyes only: how far the leaf has swung, now and a tick ago, and how long it still shakes. */
@@ -174,6 +176,15 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             this.kind = kind;
             this.glow = glow;
             this.feet = feet;
+            this.markDirty();
+            if (this.world instanceof ServerWorld w) {
+                w.getChunkManager().markForUpdate(this.pos);
+            }
+        }
+
+        /** Hangs the black plate of a fear on it. */
+        public void warn(int fear) {
+            this.fear = fear;
             this.markDirty();
             if (this.world instanceof ServerWorld w) {
                 w.getChunkManager().markForUpdate(this.pos);
@@ -226,6 +237,9 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             if (this.eye > 0L) {
                 n.putLong("Eye", this.eye);
             }
+            if (this.fear > 0) {
+                n.putByte("Fear", (byte)this.fear);
+            }
         }
 
         @Override
@@ -236,6 +250,7 @@ public class HotelDoorBlock extends DoorBlock implements BlockEntityProvider {
             this.glow = n.getBoolean("Glow");
             this.feet = n.getBoolean("Feet");
             this.eye = n.getLong("Eye");
+            this.fear = n.getByte("Fear");
         }
 
         @Override

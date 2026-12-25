@@ -115,6 +115,12 @@ public final class HotelRenderers {
         }
 
         @Override
+        public void render(PorterEntity e, float yaw, float delta, MatrixStack m, VertexConsumerProvider consumers, int light) {
+            this.shadowRadius = e.bare() ? 0.0F : 0.36F;
+            super.render(e, yaw, delta, m, consumers, light);
+        }
+
+        @Override
         public Identifier getTexture(PorterEntity e) {
             return SKIN;
         }

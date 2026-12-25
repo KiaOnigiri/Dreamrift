@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
 import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
 import com.windykindy49.dreamrift.hotel.block.HotelLamp;
+import com.windykindy49.dreamrift.hotel.block.Late;
 import com.windykindy49.dreamrift.hotel.block.ThroughDoor;
 import com.windykindy49.dreamrift.hotel.block.Upper;
 import java.util.ArrayList;
@@ -141,7 +142,34 @@ public final class HotelBlocks {
     public static final Block THROUGH_DOOR = held("hotel_through_door", new ThroughDoor(FabricBlockSettings.create().mapColor(MapColor.BLUE).strength(3.0F).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block GILT = held("hotel_gilt", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.8F, 4.0F).sounds(BlockSoundGroup.WOOD)));
 
+    // ---- from the floors above the sixtieth
+    public static final String[] LEATHERS = {"tan", "oxblood", "green", "navy", "black"};
+    public static final Map<String, Block> LEATHER = new LinkedHashMap<>();
+
+    static {
+        MapColor[] of = {MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_GREEN, MapColor.TERRACOTTA_BLUE, MapColor.TERRACOTTA_BLACK};
+        for (int i = 0; i < LEATHERS.length; i++) {
+            LEATHER.put(LEATHERS[i], held("hotel_leather_" + LEATHERS[i], new Late.Leather(FabricBlockSettings.create().mapColor(of[i]).strength(1.0F, 2.0F).sounds(BlockSoundGroup.WOOD).burnable())));
+        }
+    }
+    public static final Block LINING = held("hotel_lining", new Block(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(0.8F).sounds(BlockSoundGroup.WOOL).burnable()));
+    public static final Block COATS = held("hotel_coats", new Late.Coats(FabricBlockSettings.create().mapColor(MapColor.BROWN).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
+    public static final Block LATCH = held("hotel_latch", new Late.Latch(brass(), 3.0, 2.0, 14.0, 13.0, 14.0, 16.0));
+    public static final Block SHELF = held("hotel_shelf", new Furniture(wood("walnut").nonOpaque(), 0.0, 13.0, 0.0, 16.0, 16.0, 16.0));
+    public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().noCollision(), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
+    public static final Block BOARDS = held("hotel_boards", new Late.Boards(wood("walnut").nonOpaque()));
+    public static final Block RUBBLE = held("hotel_rubble", new Late.Rubble(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.6F).sounds(BlockSoundGroup.GRAVEL).nonOpaque(), 1.0, 0.0, 1.0, 15.0, 4.0, 15.0));
+    public static final Block GRAND_CLOCK = held("hotel_grand_clock", new Late.GrandClock(wood("mahogany").nonOpaque()));
+    public static final Block MARBLE = held("hotel_marble", new Block(marble(MapColor.OFF_WHITE))), MARBLE_DARK = held("hotel_marble_dark", new Block(marble(MapColor.PURPLE))),
+        MARBLE_COLUMN = held("hotel_marble_column", new PillarBlock(marble(MapColor.OFF_WHITE)));
+    public static final Block BALUSTRADE = held("hotel_balustrade", new Late.Balustrade(marble(MapColor.OFF_WHITE).nonOpaque()));
+    public static final Block CRYSTAL = held("hotel_crystal", new Late.Crystal(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.3F).sounds(BlockSoundGroup.GLASS).nonOpaque().luminance(s -> 6)));
+
     // ---- what only the hotel has
+    public static final Block SMALL_DOOR = add("hotel_small_door", new Late.SmallDoor(still().sounds(BlockSoundGroup.WOOD)));
+    public static final Block NOTE = add("hotel_note", new Late.Note(still().noCollision().sounds(BlockSoundGroup.CHISELED_BOOKSHELF), 4.0, 0.0, 4.0, 12.0, 3.0, 12.0));
+    public static final Block HOUR = add("hotel_hour", new Late.Hour(still().mapColor(MapColor.GOLD).sounds(BlockSoundGroup.WOOD).solid().luminance(s -> s.get(Late.Hour.LIT) ? 9 : 0)));
+    public static final Block GREAT_CLOCK = add("hotel_great_clock", new Late.GreatClock(still().sounds(BlockSoundGroup.METAL).luminance(s -> 12)));
     public static final Block PHONE = held("hotel_phone", new Fittings.Phone(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(0.8F).sounds(BlockSoundGroup.METAL).nonOpaque(), 3.0, 0.0, 4.0, 13.0, 8.0, 12.0));
     public static final Block DOLLHOUSE = add("hotel_dollhouse", new Fittings.Shown(still().sounds(BlockSoundGroup.WOOD).luminance(s -> 9), 0.0, 0.0, 0.0, 16.0, 2.0, 16.0));
     static {
@@ -197,9 +225,9 @@ public final class HotelBlocks {
     public static final BlockEntityType<Fittings.Hooks> HOOKS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("hotel_key_rack"),
         FabricBlockEntityTypeBuilder.create(Fittings.Hooks::new, KEY_RACK).build());
     public static final BlockEntityType<Fittings.Numbered> NUMBERED = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("hotel_plate"),
-        FabricBlockEntityTypeBuilder.create(Fittings.Numbered::new, PLATE, BUD, PHONE).build());
+        FabricBlockEntityTypeBuilder.create(Fittings.Numbered::new, PLATE, BUD, PHONE, SMALL_DOOR).build());
     public static final BlockEntityType<Fittings.Face> FACE = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("hotel_face"),
-        FabricBlockEntityTypeBuilder.create(Fittings.Face::new, CLOCK, DOLLHOUSE, LIFT_DIAL).build());
+        FabricBlockEntityTypeBuilder.create(Fittings.Face::new, CLOCK, DOLLHOUSE, LIFT_DIAL, GRAND_CLOCK, GREAT_CLOCK).build());
 
     private HotelBlocks() {
     }
@@ -224,6 +252,10 @@ public final class HotelBlocks {
 
     private static FabricBlockSettings leather() {
         return FabricBlockSettings.create().mapColor(MapColor.BROWN).strength(0.8F).sounds(BlockSoundGroup.WOOD).nonOpaque().burnable();
+    }
+
+    private static FabricBlockSettings marble(MapColor color) {
+        return FabricBlockSettings.create().mapColor(color).strength(2.0F, 6.0F).sounds(BlockSoundGroup.CALCITE);
     }
 
     /** Cannot be broken or moved: it is part of the hotel. */

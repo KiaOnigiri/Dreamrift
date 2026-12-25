@@ -111,7 +111,7 @@ public final class RoomPlans {
         return PLANS.values();
     }
 
-    static Decor decor(String id) {
+    public static Decor decor(String id) {
         return SETS.get(id);
     }
 

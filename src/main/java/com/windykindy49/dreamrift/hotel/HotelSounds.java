@@ -126,6 +126,21 @@ public final class HotelSounds {
         OVERSLEEPER_MUTTERS = add("entity.hotel_oversleeper.mutter"), OVERSLEEPER_TOUCHES = add("entity.hotel_oversleeper.touch"), OVERSLEEPER_YAWNS = add("entity.hotel_oversleeper.yawn"),
         OVERSLEEPER_HURT = add("entity.hotel_oversleeper.hurt"), OVERSLEEPER_DIES = add("entity.hotel_oversleeper.death");
 
+    // ---- the floors above the sixtieth
+    public static final SoundEvent ECHO_STEPS = add("entity.hotel_echo.step"), ECHO_COMES = add("entity.hotel_echo.come"), ECHO_RETURNS = add("entity.hotel_echo.return"), ECHO_STRIKES = add("entity.hotel_echo.strike");
+    public static final SoundEvent COATS = add("block.hotel_coats.rustle"), CORD = add("block.hotel_cord.pull");
+
+    // ---- the hundredth number
+    public static final SoundEvent MANAGER_WAKES = add("entity.hotel_manager.wake"), MANAGER_STEPS = add("entity.hotel_manager.step"), MANAGER_SWEEPS = add("entity.hotel_manager.sweep"), MANAGER_RAISES = add("entity.hotel_manager.raise"),
+        MANAGER_STAMPS = add("entity.hotel_manager.stamp"), MANAGER_RINGS = add("entity.hotel_manager.ring"), MANAGER_WINDS = add("entity.hotel_manager.wind"), MANAGER_TURNS_BACK = add("entity.hotel_manager.turn_back"),
+        MANAGER_KNOCKED = add("entity.hotel_manager.knock"), MANAGER_OPENS = add("entity.hotel_manager.open"), MANAGER_SHUTS = add("entity.hotel_manager.shut"), MANAGER_HURT = add("entity.hotel_manager.hurt"),
+        MANAGER_STRIKES = add("entity.hotel_manager.strike"), MANAGER_COUNTS = add("entity.hotel_manager.count"), MANAGER_STOPS = add("entity.hotel_manager.stop"), BILL_THROWN = add("entity.hotel_manager.bill"), BILL_CUTS = add("entity.hotel_manager.bill_cut");
+    /** What is heard before the hall changes, and when it does: chandeliers on their chains, lamps, pipes, glass; and the floor going, one hour of it at a time. */
+    public static final SoundEvent HALL_SWAYS = add("ambient.hotel.hall.sway"), HALL_TURNS = add("ambient.hotel.hall.turn"), HALL_FLICKERS = add("ambient.hotel.hall.flicker"), HALL_PIPES = add("ambient.hotel.hall.pipes"),
+        HALL_FILLS = add("ambient.hotel.hall.fill"), HALL_GLASS = add("ambient.hotel.hall.glass"), HALL_CRACKS = add("ambient.hotel.hall.crack"), HALL_FALLS = add("ambient.hotel.hall.fall"), HALL_RETURNS = add("ambient.hotel.hall.return"),
+        HALL_APPLAUSE = add("ambient.hotel.hall.applause"), AIR_HALL = add("ambient.hotel.air.hall");
+    public static final SoundEvent MUSIC_RECEPTION = add("music.hotel.manager.reception"), MUSIC_RECKONING = add("music.hotel.manager.reckoning"), MUSIC_CHECKOUT = add("music.hotel.manager.checkout"), WALTZ_HALL = add("music.hotel.waltz_hall");
+
     private HotelSounds() {
     }
 

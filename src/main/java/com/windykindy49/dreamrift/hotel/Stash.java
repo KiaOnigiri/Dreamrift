@@ -108,6 +108,10 @@ public final class Stash {
             return false;
         }
         this.opened = true;
+        Lodger by = Stay.lodger(player);
+        if (by != null) {
+            by.trace.opened(this.room, this.pos);
+        }
         BlockState st = this.room.world().getBlockState(this.pos);
         if (st.getBlock() instanceof Furniture.Wardrobe) {
             Furniture.Wardrobe.open(this.room.world(), this.pos, true);
@@ -133,6 +137,20 @@ public final class Stash {
         }
         this.items.clear();
         return true;
+    }
+
+    /** Stands open, and has been looked through: somebody was here before. */
+    public void emptied() {
+        this.opened = true;
+        this.items.clear();
+        BlockState st = this.room.world().getBlockState(this.pos);
+        if (st.getBlock() instanceof Furniture.Wardrobe) {
+            Furniture.Wardrobe.open(this.room.world(), this.pos, true);
+        } else if (thing(st) instanceof Furniture.Wardrobe) {
+            this.swing(st, true);
+        } else if (st.contains(Furniture.OPEN)) {
+            this.room.world().setBlockState(this.pos, st.with(Furniture.OPEN, true), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
     }
 
     /** Shuts it again, empty. */
