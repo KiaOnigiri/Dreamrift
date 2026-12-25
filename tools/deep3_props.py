@@ -86,3 +86,71 @@ def _lullaby(i, name):
 
 for _i, _n in enumerate(SIGNS):
     PROPS[f'lullaby_{_i}'] = (lambda i, n: lambda: _lullaby(i, n))(_i, _n)
+
+
+def _yoke(p):
+    """What such a bell hangs in: a foot, two posts and a beam that is a little thicker in the middle, where the ring goes through it."""
+    p.box('sole', (0, 0, 6), (16, 1, 10), WOOD)
+    p.both('post', (0, 1, 7), (1.5, 17, 9), WOOD, sides='n s w e')
+    p.box('beam', (0, 17, 7), (16, 19, 9), WOOD).box('knot', (6, 16.5, 6.5), (10, 19.5, 9.5), BRASS)
+    p.both('shoe', (-0.3, 1, 6.5), (2, 3, 9.5), BRASS, sides='n s e w u')
+    return p
+
+
+PROPS['lullaby_yoke'] = lambda: _yoke(Prop('lullaby_yoke', size=64))
+
+
+def _whole():
+    """In one's pocket it hangs in its yoke and does not swing."""
+    p = _lullaby(0, 'umbrella')
+    p.name, p.size = 'lullaby_whole', 64
+    return _yoke(p)
+
+
+PROPS['lullaby_whole'] = _whole
+
+# ------------------------------------------------------------------ the trophy
+MOTHFUR = _Late('28243a', '433e58', '67627d', '908b9f', 'b8b3bd', 'd9d4d5', 'f0ebe4', n=11, round=0.7, contrast=0.9, grain=(2.0, 0.07), rise=0.12, shade=0.30)
+MOTHWING = _Late('291f33', '40324b', '5b4a63', '78667b', '988692', 'b8a9ab', 'd6cbc4', n=11, round=0.12, contrast=0.6, grain=(4.0, 0.05), rise=0.14, shade=0.26, rim=0.10)
+MOTHBAND = _Late('1a1124', '2a1b38', '3e2a4e', '563f66', '745a80', '957b9b', n=9, round=0.5, contrast=0.8, grain=(2.0, 0.05), rise=0.10, shade=0.30)
+FEELER = _Late('4d3521', '7a5733', 'a87f4c', 'cfa96e', 'ead09a', n=8, round=0.3, contrast=0.7, grain=(1.0, 0.03), rise=0.08, shade=0.20)
+
+
+def _folded():
+    """She as she hangs by day, seen from above as one sees every moth on a wall: the wings laid together like a roof, and on each a great eye, shut, so that the two of them make somebody who sleeps. A collar of
+    fur, a small head, feelers like feathers; and at the hem, where her belly ends, something still shines a little."""
+    p = Prop('folded', size=64)
+    # the wings: lengths that grow wider and then narrower, all of them turned alike, so that they are one wing
+    lengths = ((11, 13, 4), (8, 11, 6), (3, 8, 8), (1, 3, 7), (0, 1, 4))
+    for k, (y0, y1, wide) in enumerate(lengths):
+        p.both(f'wing_{k}', (8, y0, 11.6), (8 + wide, y1, 12.6), MOTHWING, turn=('y', -22.5, (8, 0, 11.6)), sides='n s e' + (' u' if k < 3 else ' d'))
+    p.both('hind', (9, 0.4, 14.7), (15, 6, 15.6), MOTHBAND, sides='n e w u d')
+    p.box('collar', (5.5, 10, 10.2), (10.5, 14, 14), MOTHFUR).box('head', (6.5, 13.4, 10.6), (9.5, 15.6, 13.6), MOTHFUR)
+    p.box('belly', (7, -0.6, 12.4), (9, 3, 14.6), MOTHBAND, sides='n s e w d')
+    p.both('feeler', (9.2, 13.6, 11.6), (15.2, 15.6, 12.2), FEELER, turn=('z', 22.5, (9.2, 14, 12)), sides='n s')
+    pal = {'g': _hex('a87f4c'), 'G': _hex('cfa96e'), 'p': _hex('f0ddb0'), 'P': _hex('dfc48e'), 'k': _hex('150f1c'), 'h': _hex('2a1b38'), 'w': _hex('b8a9ab')}
+    p.mark('head', 'n', 0, 1, 'k.k', {'k': pal['k']})
+    # from the ridge outwards, and from above: rings, a lid, and the line in which it is shut, with its lashes
+    eye = ('..GGGg..', '.GppppG.', 'GppppPPg', 'GpppPPPg', 'GkpPPPkg', '.gkkkkg.', '.kgkkgk.')
+
+    def coat(t):
+        name = t.part.rstrip("'")
+        if name.startswith('wing') and t.side == 'n':
+            x, y = int(abs(t.x - 8.0) / 0.924), int(math.floor(t.y))              # as it lies on the wing
+            wide = lengths[int(name[-1])][2]
+            if 2 <= y <= 8 and x < 8 and eye[8 - y][x] != '.':
+                return pal[eye[8 - y][x]]
+            if x >= wide - 1:
+                return pal['h'] if y % 2 == 0 else pal['w']                        # the scalloped hem
+            if y > 8 and (y + x) % 4 == 0:
+                return _hex('40324b')
+        if t.part == 'belly':
+            return _hex('ffe9a4') if t.y < 1 and t.side == 'n' else _hex('d0892e') if t.y < 2.4 else None
+        if t.part.startswith('feeler') and t.fy == 1 and t.fx % 2 == 1:
+            return (0, 0, 0, 0)
+        return None
+    p.over(coat)
+    return p
+
+
+PROPS['folded'] = _folded

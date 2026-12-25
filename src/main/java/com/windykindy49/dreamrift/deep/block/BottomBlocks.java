@@ -364,6 +364,31 @@ public final class BottomBlocks {
         /** How far from her no phantom comes, in blocks. */
         public static int KEEPS = 48;
 
+        /** Whether she hangs near enough to that spot. Asked once in a minute or two for each player: only those parts of the world are looked through in which she can be at all. */
+        public static boolean keeps(ServerWorld world, BlockPos near) {
+            for (int cx = near.getX() - KEEPS >> 4; cx <= near.getX() + KEEPS >> 4; cx++) {
+                for (int cz = near.getZ() - KEEPS >> 4; cz <= near.getZ() + KEEPS >> 4; cz++) {
+                    net.minecraft.world.chunk.WorldChunk chunk = world.getChunkManager().getWorldChunk(cx, cz);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    for (int i = 0; i < chunk.getSectionArray().length; i++) {
+                        net.minecraft.world.chunk.ChunkSection part = chunk.getSectionArray()[i];
+                        if (part.isEmpty() || !part.hasAny(s -> s.isOf(DeepThings.FOLDED))) {
+                            continue;
+                        }
+                        int by = chunk.sectionIndexToCoord(i) << 4;
+                        for (int k = 0; k < 4096; k++) {
+                            if (part.getBlockState(k & 15, k >> 8, k >> 4 & 15).isOf(DeepThings.FOLDED) && near.isWithinDistance(new BlockPos((cx << 4) + (k & 15), by + (k >> 8), (cz << 4) + (k >> 4 & 15)), KEEPS)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         public Folded(Settings settings) {
             super(settings);
             this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));

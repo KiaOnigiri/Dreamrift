@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.deep.net.DeepNet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -92,6 +93,8 @@ public final class Dawns {
                 state.markDirty();
             } else {
                 world.setTimeOfDay(world.getTimeOfDay() - 1L - BACK);
+                // (the game tells the time once a second; the sun would go back by leaps)
+                world.getServer().getPlayerManager().sendToDimension(new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), true), world.getRegistryKey());
             }
         }
     }

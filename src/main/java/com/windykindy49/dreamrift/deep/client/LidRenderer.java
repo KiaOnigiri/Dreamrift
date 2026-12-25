@@ -338,13 +338,7 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
 
     /** How far the lid is open that is over the one who looks; for the white that comes before their eyes near the end. */
     static float blinds(float delta) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.player == null || !DeepClient.here()) {
-            return 0.0F;
-        }
-        for (InsomniaEntity she : client.world.getEntitiesByClass(InsomniaEntity.class, client.player.getBoundingBox().expand(90.0), e -> true)) {
-            return MathHelper.clamp((she.open() - 0.80F) / 0.20F, 0.0F, 1.0F);
-        }
-        return 0.0F;
+        InsomniaEntity she = DeepHud.she();
+        return she == null ? 0.0F : MathHelper.clamp((she.open() - 0.80F) / 0.20F, 0.0F, 1.0F);
     }
 }

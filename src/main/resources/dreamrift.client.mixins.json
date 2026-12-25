@@ -50,6 +50,7 @@
     "deep.client.HeldModelMixin",
     "deep.client.HudMixin",
     "deep.client.LabelMixin",
+    "deep.client.LidBarMixin",
     "deep.client.LightMixin",
     "deep.client.LoadingMixin",
     "deep.client.OverlayMixin",

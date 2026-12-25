@@ -4,18 +4,27 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepConfig;
 import com.windykindy49.dreamrift.deep.DeepThings;
+import com.windykindy49.dreamrift.deep.White;
+import com.windykindy49.dreamrift.deep.block.BottomBlocks;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
+import com.windykindy49.dreamrift.deep.entity.InsomniaEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 /** What the deep draws over the game: how much is remembered, where the bell hangs, the finder of the camera, and the haze. */
 public final class DeepHud {
-    private static final Identifier SHEET = DeepClient.picture("gui/deep_hud"), HAZE = DeepClient.picture("environment/deep_skin"), VIGNETTE = DeepClient.picture("gui/drowsy_vignette");
+    private static final Identifier SHEET = DeepClient.picture("gui/deep_hud"), HAZE = DeepClient.picture("environment/deep_skin"), VIGNETTE = DeepClient.picture("gui/drowsy_vignette"), LID = DeepClient.picture("gui/deep_eye");
     private static int most, grew, rode, here;
     private static float shown = 100.0F, bright;
+    /** The sleepless one, if she is about; which of the bells of the lullaby one stands by, or -1, and for how long. */
+    private static InsomniaEntity she;
+    private static int sign = -1, by;
 
     private DeepHud() {
     }
@@ -24,17 +33,63 @@ public final class DeepHud {
         HudRenderCallback.EVENT.register(DeepHud::render);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || !DeepClient.here()) {
-                most = grew = here = 0;
+                most = grew = here = by = 0;
+                she = null;
+                sign = -1;
                 return;
             }
+            if (DeepClient.age % 5 == 0) {
+                look(client);
+            }
+            by = sign < 0 ? 0 : by + 1;
             // there is room for more than there was: the bubble that has come is seen to come (what one has had for long is only told anew when one comes in)
             grew = ++here > 60 && DeepClient.most > most ? 90 : Math.max(0, grew - 1);
             most = DeepClient.most;
             shown += (DeepClient.memory - shown) * 0.12F;
-            boolean needed = grew > 0 || DeepClient.inWater() || DeepClient.memory < DeepClient.most;
+            boolean needed = grew > 0 || sign >= 0 || DeepClient.inWater() || DeepClient.memory < DeepClient.most;
             bright = MathHelper.clamp(bright + (needed ? 0.06F : -0.02F), 0.0F, 1.0F);
             rode = DeepClient.bell() != null ? rode + 1 : 0;
         });
+    }
+
+    /** What is near by down there: she, and one of the seven bells. */
+    private static void look(MinecraftClient client) {
+        she = null;
+        int was = sign;
+        sign = -1;
+        Vec3d eye = client.player.getEyePos();
+        if (!White.golden(eye.y)) {
+            return;
+        }
+        for (InsomniaEntity e : client.world.getEntitiesByClass(InsomniaEntity.class, client.player.getBoundingBox().expand(110.0), e -> !e.isRemoved())) {
+            she = e;
+        }
+        double near = 4.2 * 4.2;
+        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(eye).add(-4, -4, -4), BlockPos.ofFloored(eye).add(4, 4, 4))) {
+            BlockState s = client.world.getBlockState(p);
+            if (s.isOf(DeepThings.LULLABY_BELL) && p.getSquaredDistance(eye) < near) {
+                near = p.getSquaredDistance(eye);
+                sign = s.get(BottomBlocks.LullabyBell.SIGN);
+            }
+        }
+        if (sign != was) {
+            by = 0;
+        }
+    }
+
+    /** She who does not let him sleep, or null if she is not about. */
+    static InsomniaEntity she() {
+        return she == null || she.isRemoved() ? null : she;
+    }
+
+    /** An eye at the left of a bar that hangs there, as far open as his is. Near the end it does not hold still. */
+    public static void lid(DrawContext context, int x, int y) {
+        InsomniaEntity e = she();
+        float open = e == null ? 0.0F : e.open();
+        int step = MathHelper.clamp(Math.round(open * 8.0F), 0, 8), column = step >= 7 && DeepClient.age / 4 % 2 == 0 ? 24 : 0;
+        int dx = open > 0.8F && DeepClient.age % 3 == 0 ? 1 : 0;
+        RenderSystem.enableBlend();
+        context.drawTexture(LID, x - 27 + dx, y - 5, 0, column, step * 14.0F, 22, 13, 64, 128);
     }
 
     private static boolean looking(MinecraftClient client) {
@@ -56,6 +111,12 @@ public final class DeepHud {
             if (bell != null) {
                 gauge(context, client, bell, w, h, delta);
             }
+        }
+        float blinds = DeepClient.here() ? LidRenderer.blinds(delta) : 0.0F;
+        if (blinds > 0.0F) {
+            // when he is all but awake there is nothing but light
+            float beat = 0.86F + 0.14F * MathHelper.sin((DeepClient.age + delta) * 0.35F), a = blinds * blinds * (client.options.getHideLightningFlashes().getValue() ? 0.40F : 0.72F * beat);
+            context.fillGradient(0, 0, w, h, (int)(a * 255.0F) << 24 | 0xFFF6DC, (int)(a * 200.0F) << 24 | 0xFFE9BC);
         }
         if (PhotoLab.flash > 0) {
             float f = MathHelper.clamp((PhotoLab.flash - delta) / 9.0F, 0.0F, 1.0F);
@@ -84,6 +145,14 @@ public final class DeepHud {
         RenderSystem.defaultBlendFunc();
         context.setShaderColor(1.0F, 1.0F, 1.0F, bright);
         float have = shown / 10.0F, share = shown / Math.max(1, DeepClient.most);
+        // by a bell with the sign of a layer that bubble moves which was given there: in the row they hang in the order in which one came down
+        int stirs = -1;
+        if (sign >= 0 && DeepClient.gift(sign)) {
+            stirs = 10;
+            for (int i = 0; i < sign; i++) {
+                stirs += DeepClient.gift(i) ? 1 : 0;
+            }
+        }
         for (int i = 0; i < all; i++) {
             float in = MathHelper.clamp(have - i, 0.0F, 1.0F);
             int step = in <= 0.02F ? 0 : 1 + Math.min(3, (int)(in * 4.0F));
@@ -102,7 +171,15 @@ public final class DeepHud {
                 float glow = 1.0F + 0.8F * (1.0F - t) * MathHelper.abs(MathHelper.sin(t * 12.0F));
                 context.setShaderColor(glow, glow, glow, bright);
             }
+            if (i == stirs) {
+                float t = by + DeepClient.delta(), glow = 1.25F + 0.35F * MathHelper.sin(t * 0.30F);
+                dy = -Math.round(1.5F + 1.5F * MathHelper.sin(t * 0.42F));
+                context.setShaderColor(glow, glow * 0.96F, glow * 0.80F, bright);
+            }
             piece(context, x - i % 10 * 8, y - row * 9 + dy, step * 9, 0, 9, 9);
+            if (i == stirs) {
+                context.setShaderColor(1.0F, 1.0F, 1.0F, bright);
+            }
         }
         context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }

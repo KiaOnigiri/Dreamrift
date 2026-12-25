@@ -86,6 +86,8 @@ public final class Nights {
         if (Fair.up()) {
             out |= GATHERING;
         }
+        // somebody may have asked the one who sleeps at the bottom of the deep for such a night
+        out |= com.windykindy49.dreamrift.deep.vigil.Murmur.night(server);
         return out;
     }
 

@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.mixin.deep.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.client.DeepSky;
+import com.windykindy49.dreamrift.deep.client.Warm;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BackgroundRenderer;
 import net.minecraft.client.render.Camera;
@@ -31,6 +32,12 @@ public abstract class FogMixin {
             red = c[0];
             green = c[1];
             blue = c[2];
+            RenderSystem.clearColor(red, green, blue, 0.0F);
+        } else if (Warm.gilds() > 0.004F) {
+            float gold = Warm.gilds(), most = Math.max(red, Math.max(green, blue));
+            red += (most - red) * gold;
+            green += (most * 0.86F - green) * gold;
+            blue += (most * 0.52F - blue) * gold;
             RenderSystem.clearColor(red, green, blue, 0.0F);
         }
     }

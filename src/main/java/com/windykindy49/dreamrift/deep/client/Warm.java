@@ -63,6 +63,15 @@ public final class Warm {
 
     /** What it makes of the light: the colours of the sky and of everything lean to gold by so much. */
     public static float gilds() {
-        return strong(MinecraftClient.getInstance().getTickDelta()) * 0.34F;
+        return left <= 0 ? 0.0F : strong(MinecraftClient.getInstance().getTickDelta()) * 0.42F;
+    }
+
+    /** A colour of the light (red is the lowest of its bytes) as it is in that wind: no darker, and warmer. */
+    public static int gilded(int c, float gold) {
+        int r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, most = Math.max(r, Math.max(g, b));
+        r = (int)MathHelper.lerp(gold, r, Math.min(255.0F, most * 1.06F + 8.0F));
+        g = (int)MathHelper.lerp(gold, g, most * 0.86F + 5.0F);
+        b = (int)MathHelper.lerp(gold, b, most * 0.50F);
+        return 0xFF000000 | b << 16 | g << 8 | r;
     }
 }

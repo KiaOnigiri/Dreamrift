@@ -63,6 +63,7 @@ public final class Murmur {
                 state = world.getPersistentStateManager().getOrCreate(State::read, State::new, "dreamrift_murmur");
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> state = null);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (state != null && state.phase >= 0) {
                 DeepNet.moon(handler.player, state.phase, state.phaseUntil);
@@ -120,12 +121,12 @@ public final class Murmur {
         return true;
     }
 
-    /** Which moon stands over a world by his grace, or -1: asked in both games. */
-    public static int phase(World world, long day) {
-        if (world.isClient()) {
-            return shownPhase >= 0 && day < shownUntil && day >= shownUntil - 24000L ? shownPhase : -1;
+    /** Which moon stands at that time by his grace, or -1. Asked in both games: where there is a server it is known from there, elsewhere it has been told. */
+    public static int phase(long day) {
+        if (state != null) {
+            return state.phase >= 0 && day < state.phaseUntil && day >= state.phaseUntil - 24000L ? state.phase : -1;
         }
-        return state != null && state.phase >= 0 && day < state.phaseUntil && day >= state.phaseUntil - 24000L ? state.phase : -1;
+        return shownPhase >= 0 && day < shownUntil && day >= shownUntil - 24000L ? shownPhase : -1;
     }
 
     /** What kind of night it is on the plane besides, because he was asked for it: the flags of {@link Nights}. */

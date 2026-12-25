@@ -58,6 +58,7 @@ for _k in range(16):
 _states('stitch', {f'patch={k}': [{'model': _T + f'stitch_{k}'}, {'model': _T + f'stitch_{k}', 'y': 180}] for k in range(16)}); _as_block('stitch', 'stitch_0')
 _cube('piping'); _states('piping', {'': [{'model': _T + 'piping'}, {'model': _T + 'piping', 'y': 90}]}); _as_block('piping')
 _model('bears', {'textures': {'particle': _T + 'skin_0_5'}}); _states('bears', {'': {'model': _T + 'bears'}})
-# the bells are drawn as they swing; the block itself is only there for what flies off it
-_model('lullaby_none', {'textures': {'particle': _T + 'brass_plating'}})
-_states('lullaby_bell', {f'sign={i}': {'model': _T + 'lullaby_none'} for i in range(7)}); _as_block('lullaby_bell', 'lullaby_0', gui=([20, 30, 0], [0, 0, 0], 0.72))
+# the bells are drawn as they swing; what stands there of itself is only what they hang in
+_states('lullaby_bell', {f'sign={i}': {'model': _T + 'lullaby_yoke'} for i in range(7)}); _as_block('lullaby_bell', 'lullaby_whole', gui=([20, 30, 0], [0, -0.6, 0], 0.62))
+_states('folded', {f'facing={d}': _y('folded', d) for d in ROT}); _as_block('folded', gui=([0, 180, 0], [0, 0, 0], 0.92))
+_flat_item('tin'); _flat_item('addressed')

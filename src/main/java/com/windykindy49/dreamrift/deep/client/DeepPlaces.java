@@ -9,6 +9,8 @@ import com.windykindy49.dreamrift.deep.Sleeper;
 import com.windykindy49.dreamrift.deep.Stillness;
 import com.windykindy49.dreamrift.deep.White;
 import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
+import com.windykindy49.dreamrift.deep.entity.InsomniaEntity;
+import com.windykindy49.dreamrift.deep.vigil.Rig;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundEvent;
@@ -60,6 +62,11 @@ public final class DeepPlaces {
         }
     }
 
+    /** While the sleepless one does not let him sleep: on his lid, among his lashes, and in the eye itself. */
+    private static final Place[] VIGILS = {new Place("deep_insomnia_lid").air(DeepSounds.AIR_BED, 0.55F).round(DeepSounds.FIGHT_LID, 0.62F).echo(ECHOES[6]),
+        new Place("deep_insomnia_lashes").air(DeepSounds.AIR_BED, 0.55F).round(DeepSounds.FIGHT_LASHES, 0.62F).echo(ECHOES[6]),
+        new Place("deep_insomnia_within").air(DeepSounds.AIR_BED, 0.40F).round(DeepSounds.FIGHT_WITHIN, 0.62F).echo(new Echo(5.5F, 0.85F, 0.44F, 0.30F, 1.00F, 0.04F, 0.55F, 0.4F))};
+
     /** The layer one was in when last asked: at the very border one is still in the one one came from. */
     private static int layer = -1;
     private static boolean hush;
@@ -84,6 +91,11 @@ public final class DeepPlaces {
             // under the last skin of the first water there is no between: air is air, and the second sea is another one
             layer = White.airy(eye.y) ? White.LAYER : Sleeper.LAYER;
             hush = false;
+            InsomniaEntity she = layer == Sleeper.LAYER ? DeepHud.she() : null;
+            // (at the very end, when all one has to do is to be still, nothing is played either)
+            if (she != null && she.state() != Rig.SITS && she.state() != Rig.LAST && she.state() != Rig.FOLDS) {
+                return VIGILS[DeepSky.within(eye) ? 2 : eye.x - DeepClient.oceanX > 500.0 ? 1 : 0];
+            }
             return sits ? BELLS[layer + 1] : roof(client, BlockPos.ofFloored(eye)) ? ROOMS[layer] : WATERS[layer];
         }
         int now = Math.min(Deep.LAYERS - 1, Deep.layer(eye.y));

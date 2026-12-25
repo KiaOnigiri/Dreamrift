@@ -175,3 +175,69 @@ def piping():
 
 
 B_GOLD = tones('5a3c16', '7e5820', 'a4772e', 'c69744', 'dfb562', 'f0cf88', 'fae6b4', n=8)
+
+
+# ------------------------------------------------------------------ what one carries away from there
+TINNED = tones('1e262c', '37444c', '586971', '7f929a', 'a9bac0', 'd2dfe2', 'f7fcfc', n=9)
+
+
+@item
+def tin():
+    """A tin that something was once in, a hole in the middle of its bottom, and a thread out of it that goes down, farther than one has it in hand."""
+    img = draw({'t': P(TINNED, rod(90), lo=2, hi=9, line=(0, 1, 2)), 'l': P(TINNED, level(0.9), lo=5, hi=9, line=(0, 1, 2)), 'm': P(TINNED, fade(0, 1, 0.0, 0.9), lo=0, hi=3, line=(0, 1, 3)),
+                'r': P(tones('4e181c', '7a2a2e', 'a8403c', 'cc5f4e', 'e6917a', n=8), rod(90), lo=1, hi=7, line=(0, 1, 2))}, '''
+.....######.....
+...##llllll##...
+..#llmmmmmmll#..
+..#lmmmmmmmml#..
+..#tllmmmmllt#..
+..#tttlllltttt#.
+..#rrrttttrrr#..
+..#rrrrrrrrrr#..
+..#rrrrrrrrrr#..
+..#rrrrrrrrrr#..
+..#ttrrrrrrtt#..
+..#tttttttttt#..
+...##tttttt##...
+.....######.....
+................
+................'''.replace('tttt#.', 'ttt#..'))
+    rgb_ = lambda c: tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+    # what is left of the label: a fish
+    for x, y, c in ((4, 7, 'f4e6cc'), (4, 9, 'e2cfae'), (5, 8, 'f4e6cc'), (6, 7, 'f8eed8'), (6, 8, 'f8eed8'), (6, 9, 'e2cfae'), (7, 7, 'f8eed8'), (7, 8, 'f4e6cc'), (7, 9, 'e2cfae'), (8, 7, 'f4e6cc'), (8, 8, '3a1a1c'), (8, 9, 'd8c39c'), (9, 8, 'e2cfae')):
+        img.putpixel((x, y), rgb_(c))
+    for x, y, c in ((8, 13, 'b0a080'), (8, 14, 'f6eed8'), (7, 14, 'b0a080'), (7, 15, 'f6eed8'), (6, 15, 'd2c4a2'), (5, 15, 'f6eed8'), (4, 14, 'f6eed8'), (3, 14, 'b0a080'), (3, 15, 'd2c4a2'), (2, 15, 'f6eed8')):
+        img.putpixel((x, y), rgb_(c))
+    return img
+
+
+@item
+def addressed():
+    """An envelope that has lain in the snow: shut with a seal, and where the name should be a line about somebody."""
+    img = draw({'p': P(tones('8b8078', 'b5aaa0', 'd3c9be', 'e8e0d6', 'f6f1ea', 'fffdf8', n=8), sheet(0.35), lo=3, hi=8, line=(0, 1, 2)), 'f': P(tones('8b8078', 'b5aaa0', 'd3c9be', 'e8e0d6', 'f6f1ea', 'fffdf8', n=8), sheet(0.35), lo=2, hi=6, line=(0, 1, 2), apart=True)}, '''
+................
+................
+..############..
+.#ffffffffffff#.
+.#pffffffffffp#.
+.#ppffffffffpp#.
+.#pppffffffppp#.
+.#ppppffffpppp#.
+.#pppppffppppp#.
+.#pppppppppppp#.
+.#pppppppppppp#.
+.#pppppppppppp#.
+.#pppppppppppp#.
+..############..
+................
+................''')
+    edge, red, dark, hot, ink = (158, 146, 134, 255), (184, 74, 76, 255), (124, 40, 48, 255), (232, 134, 122, 255), (109, 106, 128, 255)
+    for i in range(6):
+        img.putpixel((2 + i, 4 + i if i < 5 else 8), edge) if i < 5 else None
+        img.putpixel((13 - i, 4 + i if i < 5 else 8), edge) if i < 5 else None
+    for x, y, c in ((7, 7, hot), (8, 7, red), (6, 8, red), (7, 8, red), (8, 8, dark), (9, 8, dark), (7, 9, red), (8, 9, dark), (6, 9, dark), (9, 9, dark)):
+        img.putpixel((x, y), c)
+    for x in range(3, 13):
+        if x not in (5, 9):
+            img.putpixel((x, 11), ink)
+    return img
