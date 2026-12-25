@@ -72,7 +72,7 @@ t(f'hud.{M}.deep_forgot', 'Forgotten: %s', 'Забыто: %s')
 # ---- screens
 for _k, _en, _ru in [
         ('deep_bell', 'Bell panel', 'Панель колокола'), ('deep_bell.keeps', 'Protected: %s', 'Защищено: %s'), ('deep_bell.nothing', 'Photographs placed here protect memory', 'Снимки на этой полке защищают память'),
-        ('deep_bell.none', 'none', 'нет'), ('deep_bell.from.tip', 'Start at the buoy in layer %s, depth %s', 'Начать спуск у буя в слое %s, глубина %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
+        ('deep_bell.none', '-', '-'), ('deep_bell.from.tip', 'Start at the buoy in layer %s, depth %s', 'Начать спуск у буя в слое %s, глубина %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
         ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.parts', 'Bell parts', 'Части колокола'), ('deep_ferry.deals', 'Trades', 'Обмен'), ('deep_ferry.there', 'Installed', 'Установлено'),
         ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_ferry.after.0', "Return the Ferrywoman's umbrella", 'Верните Паромщице зонт'),
         ('deep_ferry.after.1', 'Name a diver on the Street', 'Дайте имя водолазу на Улице'), ('deep_album.take', 'Take', 'Забрать'),

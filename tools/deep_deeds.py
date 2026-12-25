@@ -25,7 +25,7 @@ def deep_deeds():
             ('layer_2', 'gift_1', mc('bone_block'), 'task', 'Where whales lie down', 'Где ложатся киты', "Leave the bell in the Whales' Graveyard", 'Выйдите из колокола на Кладбище китов'),
             ('gift_2', 'layer_2', 'deep_whale_shell', 'challenge', 'It remembered', 'Он вспомнил', 'Plant deep grass on all five ribs of the Fallen Whale', 'Посадите глубинную траву на все пять рёбер Падшего кита'),
             ('song', 'gift_2', 'deep_whale_shell', 'task', 'A song to take along', 'Песня с собой', 'Use a whale shell', 'Используйте китовую раковину'),
-            ('layer_3', 'gift_2', 'deep_anchor', 'task', 'Balloons for grown-ups', 'Шарики для взрослых', 'Leave the bell in the Forest of Anchors', 'Выйдите из колокола в Лесу якорей'),
+            ('layer_3', 'gift_2', 'deep_anchor', 'task', 'Moored', 'На привязи', 'Leave the bell in the Forest of Anchors', 'Выйдите из колокола в Лесу якорей'),
             ('dreams', 'layer_3', 'deep_dream', 'goal', "Other people's dreams", 'Чужие сны', 'Listen to all eight kinds of tethered dreams in one sleep', 'Послушайте за один сон все восемь видов снов на привязи'),
             ('anchorman', 'layer_3', 'deep_shackle', 'task', 'Weigh anchor', 'Якорь поднят', 'Defeat an anchorman', 'Победите якорника'),
             ('own_anchor', 'anchorman', 'deep_anchor_iron', 'goal', 'Hoist with his own anchor', 'Свой же якорь', 'Break the link of the chain or strike while the anchor is lifted', 'Перебейте звено цепи или ударьте, пока якорь поднят'),

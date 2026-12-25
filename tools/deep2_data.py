@@ -139,3 +139,19 @@ _events.NEW.update({
     'entity.deep_angler.death': ('deep_angler_death', 'Удильщик погибает', 'Angler dies'),
     'entity.deep_bell.sonar': ('deep_bell_sonar', 'Эхолот подаёт сигнал', 'Echo sounder pings'),
 })
+
+
+# ---- nothing of the deep is shown without its picture: a model that asks for one that has not been painted stops the work here, and not in the game
+def _unpainted():
+    import glob
+    lack = set()
+    for kind in ('block', 'item'):
+        for path in glob.glob(f'{A}/models/{kind}/deep_*.json'):
+            for name in json.load(open(path, encoding='utf-8')).get('textures', {}).values():
+                if name.startswith(M + ':') and not os.path.exists(f'{A}/textures/{name.split(":")[1]}.png'):
+                    lack.add(name)
+    if lack:
+        raise SystemExit('no picture for ' + ', '.join(sorted(lack)) + ': run python3 tools/deep_tex.py')
+
+
+_unpainted()
