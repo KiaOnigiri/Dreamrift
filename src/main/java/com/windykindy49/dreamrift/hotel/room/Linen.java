@@ -332,7 +332,7 @@ public final class Linen {
     /** Lights out. Somebody sleeps in every bed but one; the way on is shut till the Matron has been round, and she comes at once. */
     public static final class Ward extends RoomKind {
         /** When the lamps go out, when she is at the door, and for how long at most the way on stays shut. */
-        public static int DARK = 50, COMES = 210, LAST = 1500;
+        public static int DARK = 50, COMES = 280, LAST = 1600;
         private MatronEntity matron;
         private int began = -1;
         private boolean over;

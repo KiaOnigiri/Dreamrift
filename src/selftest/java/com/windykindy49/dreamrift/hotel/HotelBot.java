@@ -671,6 +671,7 @@ public final class HotelBot {
         Vec3d[][] dive = new Vec3d[1][];
         this.go("to " + what, 900, () -> {
             Vec3d v = beside(this.p.getServerWorld(), this.p.getPos(), s.pos);
+            v = v == null ? HotelWays.near(this, s.pos) : v;
             if (v != null) {
                 return v;
             }

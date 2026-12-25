@@ -97,8 +97,8 @@ final class HotelWays {
                 return true;
             }
         }
-        // whoever sleeps here goes on sleeping
-        boolean asleep = !w.getEntitiesByClass(OversleeperEntity.class, r.space(), e -> e.isAlive() && e.isAsleep()).isEmpty();
+        // whoever sleeps here goes on sleeping (in the ward nothing wakes them, and there is no time to lose)
+        boolean asleep = !r.plan.kind.equals("ward") && !w.getEntitiesByClass(OversleeperEntity.class, r.space(), e -> e.isAlive() && e.isAsleep()).isEmpty();
         if (asleep && !b.p.isSneaking()) {
             b.p.setSneaking(true);
             b.speed = HotelBot.TIPTOE;
@@ -475,13 +475,13 @@ final class HotelWays {
             }
             ServerWorld w = b.p.getServerWorld();
             boolean dry = Things.Can.water(b.p.getMainHandStack()) == 0;
-            BlockPos to = dry ? water(w, r) : right[0].pos.down(4);
+            BlockPos to = dry ? water(w, r).up() : right[0].pos.down(4);
             Vec3d v = to == null ? null : HotelBot.beside(w, b.p.getPos(), to);
             if (v == null || b.step(v) == 0) {
                 return false;
             }
             if (dry) {
-                b.look(Vec3d.ofCenter(to).add(0.0, 0.3, 0.0));
+                b.look(Vec3d.ofCenter(to.down()).add(0.0, 0.3, 0.0));
                 b.p.interactionManager.interactItem(b.p, w, b.p.getMainHandStack(), Hand.MAIN_HAND);
                 if (Things.Can.water(b.p.getMainHandStack()) == 0 && b.ticks() % 100 == 99) {
                     b.trouble.add("the can does not fill at " + to.subtract(r.at));
@@ -546,7 +546,8 @@ final class HotelWays {
         b.then("waits till the house has copied it", 600, kind::copied);
         b.go("to the curtain", 300, () -> new Vec3d(r.at.getX() + r.plan.sx / 2 + 0.5, r.entrance().getY(), r.at.getZ() + 2.5));
         b.then("through it", 60, () -> {
-            if (b.lodger().crossing != null) {
+            // (while the cloth is before one's eyes one does nothing: this goes on behind it)
+            if (b.p.getZ() > r.at.getZ() + 5.0) {
                 return true;
             }
             b.moveTo(b.p.getPos().add(0.0, 0.0, 0.12), 0.0F, 0.0F);
@@ -589,11 +590,11 @@ final class HotelWays {
         b.then("in the next room", 100, () -> b.lodger().crossing == null);
     }
 
-    /** Somewhere to stand from where a block can be reached with the hand. */
-    private static Vec3d near(HotelBot b, BlockPos to) {
+    /** Somewhere to stand from where a block can be reached with the hand, beside it or under it. */
+    static Vec3d near(HotelBot b, BlockPos to) {
         ServerWorld w = b.p.getServerWorld();
         Vec3d best = null;
-        for (BlockPos c : BlockPos.iterate(to.add(-3, -3, -3), to.add(3, 1, 3))) {
+        for (BlockPos c : BlockPos.iterate(to.add(-3, -5, -3), to.add(3, 1, 3))) {
             double y = HotelBot.stand(w, c.toImmutable());
             Vec3d v = new Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5);
             if (!Double.isNaN(y) && v.add(0.0, 1.6, 0.0).distanceTo(to.toCenterPos()) < 4.2 && (best == null || v.squaredDistanceTo(b.p.getPos()) < best.squaredDistanceTo(b.p.getPos())) && HotelBot.path(w, b.p.getPos(), v) != null) {

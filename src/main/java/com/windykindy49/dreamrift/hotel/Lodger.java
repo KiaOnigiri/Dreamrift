@@ -87,7 +87,8 @@ public final class Lodger {
         float by = Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw() - this.yaw)) + Math.abs(p.getPitch() - this.pitch);
         this.yaw = p.getYaw();
         this.pitch = p.getPitch();
-        this.turned = Math.max(0.0F, this.turned + (by > 0.4F ? by : 0.0F) - 0.6F);
+        // (whoever has only just lain down is still settling)
+        this.turned = this.lies() && p.getVehicle().age < 16 ? 0.0F : Math.max(0.0F, this.turned + (by > 0.4F ? by : 0.0F) - 0.6F);
     }
 
     /** Whether they are being taken from one place to another behind a curtain. */

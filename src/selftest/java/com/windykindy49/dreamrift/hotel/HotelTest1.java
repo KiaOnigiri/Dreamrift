@@ -250,6 +250,7 @@ final class HotelTest1 {
     /** Whether the strip of this company is empty: no block and nobody. */
     private static boolean nothingAt(int slot) {
         int left = 0;
+        String first = null;
         int x = slot * Stay.STRIP + Stay.LANE / 2;
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) {
             for (int cz = -260 >> 4; cz <= 300 >> 4; cz++) {
@@ -259,11 +260,18 @@ final class HotelTest1 {
                         left++;
                     }
                 }
+                if (left > 0 && first == null) {
+                    for (net.minecraft.util.math.BlockPos p : net.minecraft.util.math.BlockPos.iterate(cx << 4, 0, cz << 4, (cx << 4) + 15, 255, (cz << 4) + 15)) {
+                        if (first == null && !hw().getBlockState(p).isAir()) {
+                            first = hw().getBlockState(p) + " at " + p.toShortString();
+                        }
+                    }
+                }
             }
         }
         var who = hw().getEntitiesByClass(net.minecraft.entity.Entity.class, new net.minecraft.util.math.Box(x - 100, 0, -300, x + 100, 255, 400), e -> !(e instanceof net.minecraft.entity.player.PlayerEntity));
         if (left > 0 || !who.isEmpty()) {
-            Dreamrift.LOG.info("SELFTEST note: left standing: " + left + " sections, " + who);
+            Dreamrift.LOG.info("SELFTEST note: left standing: " + left + " sections, " + first + ", " + who);
         }
         return left == 0 && who.isEmpty();
     }

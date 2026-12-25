@@ -53,9 +53,9 @@ public final class DevHotelShots {
     public static volatile boolean hud, back;
     private static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
-    private static ServerPlayerEntity viewer;
-    private static HotelBot eye;
-    private static Room room;
+    static ServerPlayerEntity viewer;
+    static HotelBot eye;
+    static Room room;
     private static int t = -1, at, settle, stage;
     private static boolean lone;
 
@@ -107,7 +107,7 @@ public final class DevHotelShots {
             if (!lone) {
                 VIEWS.removeIf(v -> v.name.startsWith("l_"));
             }
-            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvlm".indexOf(v.name.charAt(0)) >= 0);
+            boolean dreams = VIEWS.stream().anyMatch(v -> "raxshdvlmuoyn".indexOf(v.name.charAt(0)) >= 0);
             if (!dreams) {
                 stage = 3;
                 return;
@@ -203,16 +203,16 @@ public final class DevHotelShots {
         }
     }
 
-    private static void add(String name, int settle, Runnable set) {
+    static void add(String name, int settle, Runnable set) {
         VIEWS.add(new View(name, set, settle, false, null));
     }
 
     /** One that is taken when something has come about. */
-    private static void when(String name, int settle, boolean hud, Runnable set, java.util.function.BooleanSupplier ready) {
+    static void when(String name, int settle, boolean hud, Runnable set, java.util.function.BooleanSupplier ready) {
         VIEWS.add(new View(name, set, settle, hud, ready));
     }
 
-    private static void seen(String name, int settle, Runnable set) {
+    static void seen(String name, int settle, Runnable set) {
         VIEWS.add(new View(name, set, settle, true, null));
     }
 
@@ -237,7 +237,7 @@ public final class DevHotelShots {
     }
 
     /** Puts the one who looks on their feet somewhere, with the eyes on something. */
-    private static void stand(Vec3d at, float yaw, float pitch) {
+    static void stand(Vec3d at, float yaw, float pitch) {
         Folds.to(viewer, at, yaw);
         viewer.networkHandler.requestTeleport(at.x, at.y, at.z, yaw, pitch);
     }
@@ -252,20 +252,21 @@ public final class DevHotelShots {
         // the rooms: from the way in, and from the far corner under the ceiling
         for (RoomPlan plan : RoomPlans.all()) {
             String n = plan.id.getPath();
-            if (plan.to <= 0 || plan.from > 20) {
+            if (plan.to <= 0) {
                 continue;
             }
-            add("r_" + n + "_1", 120, () -> {
+            String kind = plan.from > 20 ? "u_" : "r_";
+            add(kind + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
                 room = HotelTests.put(eye, n);
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
-            add("r_" + n + "_2", 14, () -> {
+            add(kind + n + "_2", 14, () -> {
                 strangers(room);
                 corner(false);
             });
-            add("r_" + n + "_3", 14, () -> corner(true));
+            add(kind + n + "_3", 14, () -> corner(true));
         }
         anchor("a_lobby", 0, 13.5, 2.7, 1.6, 13.5, 2.6, 30.0);
         anchor("a_lobby_desk", 0, 14.4, 2.75, 16.2, 20.5, 1.9, 21.0);
@@ -277,6 +278,11 @@ public final class DevHotelShots {
             anchor("a_landing_" + landing, landing, 8.5, 2.7, 5.2, 8.5, 1.9, 20.0);
             anchor("a_landing_" + landing + "_desk", landing, 7.2, 2.7, 18.6, 14.5, 1.8, 11.5);
             anchor("a_landing_" + landing + "_lift", landing, 10.6, 2.7, 17.2, 1.5, 1.7, 13.0);
+        }
+        for (int landing : new int[]{30, 40, 50, 60}) {
+            anchor("o_" + landing, landing, 8.5, 2.7, 5.2, 8.5, 1.9, 20.0);
+            anchor("o_" + landing + "_desk", landing, 7.2, 2.7, 18.6, 14.5, 1.8, 11.5);
+            anchor("o_" + landing + "_lift", landing, 10.6, 2.7, 17.2, 1.5, 1.7, 13.0);
         }
         // the model of the room in the doll room, near by; and the corridor over nothing from its middle
         add("x_dollhouse", 100, () -> {
@@ -324,8 +330,11 @@ public final class DevHotelShots {
         eyes();
         words();
         events();
+        DevHotelHigh.happens();
         // (whoever leaves the hotel for the waking world is a guest no more: these come last)
         staff();
+        DevHotelHigh.people();
+        DevHotelHigh.home();
         waking();
     }
 
@@ -381,8 +390,8 @@ public final class DevHotelShots {
     }
 
     /** One of the staff on the stage of the waking world: round is the angle from the front, up how high over the middle. */
-    private static void one(String name, EntityType<?> type, String states, double round, double up, double near) {
-        add("c_" + name, 14, () -> {
+    static void one(String name, EntityType<?> type, String states, double round, double up, double near) {
+        add(name.contains("_") && name.charAt(1) == '_' ? name : "c_" + name, 14, () -> {
             ServerWorld w = viewer.getServer().getOverworld();
             viewer.changeGameMode(GameMode.SPECTATOR);
             w.setTimeOfDay(4500L);
@@ -558,7 +567,7 @@ public final class DevHotelShots {
     }
 
     /** What only a game with a window has: apart, for the server of the tests reads this class too. */
-    private static final class Seen {
+    static final class Seen {
         static void onClient(Runnable what) {
             net.minecraft.client.MinecraftClient.getInstance().execute(what);
         }
@@ -916,7 +925,7 @@ public final class DevHotelShots {
         }
     }
 
-    private static ServerWorld daylight() {
+    static ServerWorld daylight() {
         ServerWorld w = viewer.getServer().getOverworld();
         viewer.changeGameMode(GameMode.SPECTATOR);
         w.setTimeOfDay(5000L);
