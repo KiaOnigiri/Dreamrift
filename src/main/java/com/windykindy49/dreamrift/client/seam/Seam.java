@@ -197,8 +197,8 @@ public final class Seam {
         }
         sewn = HeldFrame.sewn();
         if (!sewn) {
-            // (behind lids that are shut any picture will do)
-            HeldFrame.take(false, lids < 0.99F);
+            // (behind lids that are shut any picture will do; and what something covers just now is not to be uncovered for the last of them)
+            HeldFrame.take(false, lids < 0.99F && !covered());
         }
         ClientDream.fade = 0;
         ClientDream.fold = 0;
