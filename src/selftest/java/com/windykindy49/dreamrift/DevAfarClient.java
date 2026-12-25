@@ -48,7 +48,9 @@ final class DevAfarClient {
             if (scene.startsWith("t_")) {
                 // (nobody walks with their eyes closed: the seam lets go of all keys then)
                 boolean own = scene.startsWith("t_own_") || scene.startsWith("t_wing_") && !scene.equals("t_wing_things") && !scene.equals("t_wing_lobby");
-                if (own && !(scene.contains("_there") && ticks > 45)) {
+                if (scene.equals("t_hotel_ask") || scene.equals("t_hotel_sheet")) {
+                    desk(client);
+                } else if (own && !(scene.contains("_there") && ticks > 45)) {
                     door(client);
                 } else if (!com.windykindy49.dreamrift.client.seam.Seam.busy()) {
                     about(client);
@@ -74,6 +76,52 @@ final class DevAfarClient {
         });
     }
 
+    /** At the desk of the hotel: a number is typed in and taken; then a plate, a key for a friend and a larger room are ordered. */
+    private static void desk(net.minecraft.client.MinecraftClient client) {
+        client.options.forwardKey.setPressed(false);
+        client.options.sneakKey.setPressed(false);
+        client.options.jumpKey.setPressed(false);
+        if (!client.player.getGameProfile().getName().equals("One")) {
+            return;
+        }
+        if (scene.equals("t_hotel_ask")) {
+            int k = java.util.List.of(24, 30, 36).indexOf(ticks);
+            if (k >= 0 && client.currentScreen != null) {
+                client.currentScreen.charTyped("507".charAt(k), 0);
+            }
+            if (ticks == 80) {
+                press(client, 0);
+            }
+        } else if (ticks == 30 || ticks == 60 || ticks == 90) {
+            // (the first of them is the larger room, then come plate and second key)
+            press(client, ticks == 90 ? 0 : ticks / 30);
+        } else if (ticks == 130 && client.currentScreen != null) {
+            client.currentScreen.close();
+        }
+        if (ticks % 25 == 23) {
+            Dreamrift.LOG.info("AFAR OWN " + scene + " " + ticks + ": screen " + (client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName()));
+        }
+    }
+
+    /** Clicks on one of the buttons of whatever is open, counted from none. */
+    private static void press(net.minecraft.client.MinecraftClient client, int which) {
+        if (client.currentScreen == null) {
+            Dreamrift.LOG.info("AFAR OWN " + scene + ": there is nothing open to press");
+            return;
+        }
+        java.util.List<net.minecraft.client.gui.widget.ClickableWidget> all = new java.util.ArrayList<>();
+        client.currentScreen.children().forEach(e -> {
+            if (e instanceof net.minecraft.client.gui.widget.ClickableWidget w) {
+                all.add(w);
+            }
+        });
+        if (which < all.size()) {
+            net.minecraft.client.gui.widget.ClickableWidget w = all.get(which);
+            Dreamrift.LOG.info("AFAR OWN " + scene + ": presses '" + w.getMessage().getString() + "', which is " + (w.active ? "to be had" : "not to be had"));
+            client.currentScreen.mouseClicked(w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0, 0);
+        }
+    }
+
     private static String world = "";
 
     /** To a number of one's own one goes as anybody would: the key is turned once in the door one stands before, and then one walks straight on. The door on the river is pushed. */
@@ -83,8 +131,12 @@ final class DevAfarClient {
         client.options.sprintKey.setPressed(false);
         client.options.jumpKey.setPressed(false);
         client.options.sneakKey.setPressed(false);
-        client.options.forwardKey.setPressed(me && (scene.contains("_in") || out && ticks > 12));
-        if (me && ticks == 10 && (out || pushes || scene.contains("_turns")) && client.interactionManager != null) {
+        boolean ways = scene.contains("_ways");
+        client.options.forwardKey.setPressed(me && (scene.contains("_in") || out && ticks > 12 || ways && ticks > 60));
+        if (me && ways && ticks == 40) {
+            press(client, 1);
+        }
+        if (me && ticks == 10 && (out || ways || pushes || scene.contains("_turns")) && client.interactionManager != null) {
             Dreamrift.LOG.info("AFAR OWN " + scene + ": " + name + " lays a hand on " + (client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult b ? client.world.getBlockState(b.getBlockPos()) : client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult e ? e.getEntity() : client.crosshairTarget));
             if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
                 client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);

@@ -198,9 +198,30 @@ public final class OwnTour {
         WingOpen.gone();
     }
 
-    /** The Porter's sheet about it. */
+    // ------------------------------------------------------------------------------------------------ at the desk, and by the ways of the staff
+
+    /** The Porter's sheet about it, and enough in the pockets for all that can be ordered there. */
     public static void sheet(ServerPlayerEntity p) {
+        Suite s = OwnState.of(p.getServer()).of(p.getUuid());
+        Dreamrift.LOG.info("AFAR TOUR the number asked for is " + (s == null ? "none" : s.number) + ", keys " + p.getInventory().count(OwnThings.KEY) + ", plates " + p.getInventory().count(OwnThings.PLATE));
         OwnOpen.give(p, 417);
+        p.getInventory().insertStack(new ItemStack(com.windykindy49.dreamrift.hotel.HotelItems.TIP, 64));
+        p.getInventory().insertStack(HotelOpen.vial(100));
         OwnDesk.look(p);
+    }
+
+    public static void ordered(ServerPlayerEntity p) {
+        Suite s = OwnState.of(p.getServer()).of(p.getUuid());
+        Dreamrift.LOG.info("AFAR TOUR ordered: size " + s.size + ", second keys " + s.seconds.size() + ", plates " + p.getInventory().count(OwnThings.PLATE) + ", tips left " + p.getInventory().count(com.windykindy49.dreamrift.hotel.HotelItems.TIP));
+    }
+
+    public static void staff(ServerPlayerEntity p) {
+        com.windykindy49.dreamrift.hotel.HotelGuest.of(p).raw().putBoolean("wingStaff", true);
+        mine.served = -1L;
+    }
+
+    /** By which of the doors one has come out. */
+    public static void told(ServerPlayerEntity p, int door) {
+        Dreamrift.LOG.info("AFAR TOUR " + p.getEntityName() + " has come out " + String.format(java.util.Locale.ROOT, "%.1f", Math.sqrt(p.squaredDistanceTo(Vec3d.ofBottomCenter(WAYS.get(door).at(home))))) + " blocks from door " + (door + 1));
     }
 }

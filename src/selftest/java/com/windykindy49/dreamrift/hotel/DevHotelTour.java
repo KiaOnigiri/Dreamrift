@@ -85,6 +85,20 @@ public final class DevHotelTour {
         both(one, two, HotelOpen.put(HotelBot.of(one), "bedroom_twin", 205, what));
     }
 
+    /** One stands before the desk in the hall, has stopped the clock of the house, and speaks to the Porter. */
+    public static void speak(ServerPlayerEntity p) {
+        HotelTests.server = p.getServer();
+        Master.beat(p);
+        Room r = Stay.lodger(p).room;
+        var porter = HotelOpen.porter(r);
+        Room.Place f = r.spot("front");
+        com.windykindy49.dreamrift.Dreamrift.LOG.info("AFAR TOUR the Porter: " + porter + ", before the desk " + (f == null ? null : f.pos()));
+        if (porter != null) {
+            Folds.to(p, f != null ? f.floor() : porter.getPos().add(0.0, 0.0, 2.5), 180.0F);
+            p.interact(porter, net.minecraft.util.Hand.MAIN_HAND);
+        }
+    }
+
     /** The guest book, with a few who have been here. */
     public static void book(ServerPlayerEntity p) {
         HotelState s = HotelState.of(p.getServer());

@@ -141,7 +141,7 @@ final class DevAfarTour {
         }
     }
 
-    /** What there is beside the rooms (own: a number of one's own; things: what comes home from the wing; odd: what is untrue in its rooms; river: the door on the plane): named among the rooms, or else with the first of them. */
+    /** What there is beside the rooms (own: a number of one's own; desk: how one comes by it; things: what comes home from the wing; odd: what is untrue in its rooms; river: the door on the plane): named among the rooms, or else with the first of them. */
     private static boolean asked(String what) {
         String only = System.getProperty("dreamrift.afar.rooms", "");
         return only.isEmpty() ? mine(0, 1) : List.of(only.split(",")).contains(what);
@@ -151,12 +151,20 @@ final class DevAfarTour {
     private static void own() {
         BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> first = (one, two) -> one, guest = (one, two) -> two;
         add("own_doors", 1200, (one, two) -> OwnTour.doors(one, DevHome.HOME), (one, two) -> OwnTour.fitted(false));
-        // (own1, own2, own3: only that door, own4: only the visit; for machines on which a run may not be long)
+        // (own1, own2, own3: only that door, own4: only the visit, own5: only the ways of the staff; for machines on which a run may not be long)
         for (int k = 0; k < OwnTour.DOORS; k++) {
             if (asked("own") || asked("own" + (k + 1))) {
                 inwards("one", k + 1, first, k);
                 outwards("one", k + 1, first, k);
             }
+        }
+        if (asked("own") || asked("own5")) {
+            // whoever may use the ways of the staff comes in by the first door and goes out by the second
+            add("own_staff", 10, (one, two) -> OwnTour.staff(one), null);
+            inwards("one", 6, first, 0);
+            add("own_one_faces6", 40, (one, two) -> OwnTour.face(one, 0), null);
+            add("own_one_ways6", 300, (one, two) -> { }, (one, two) -> !OwnTour.in(one));
+            add("own_one_after6", 60, (one, two) -> OwnTour.told(one, 1), null);
         }
         if (!asked("own") && !asked("own4")) {
             return;
@@ -204,7 +212,7 @@ final class DevAfarTour {
     }
 
     private static void hotel() {
-        if (asked("own") || asked("own1") || asked("own2") || asked("own3") || asked("own4")) {
+        if (asked("own") || asked("own1") || asked("own2") || asked("own3") || asked("own4") || asked("own5")) {
             own();
         }
         if (asked("things")) {
@@ -222,9 +230,14 @@ final class DevAfarTour {
             add("hotel_second", 700, (one, two) -> sleep(two), (one, two) -> DevHotelTour.in(two));
         }
         add("hotel_lobby", 100, (one, two) -> Dreamrift.LOG.info("AFAR TOUR they are guests of one house: " + DevHotelTour.together(one, two)), null);
-        if (asked("odd")) {
+        if (asked("desk")) {
+            // the Porter asks for a number, and the game types it in; then plate, second key and a larger room are ordered at the sheet
+            add("hotel_ask", 120, (one, two) -> DevHotelTour.speak(one), null);
+            add("hotel_sheet", 160, (one, two) -> OwnTour.sheet(one), null);
+            add("hotel_ordered", 20, (one, two) -> OwnTour.ordered(one), null);
             add("hotel_book", 80, (one, two) -> DevHotelTour.book(one), null);
-            add("hotel_sheet", 60, (one, two) -> OwnTour.sheet(one), null);
+        }
+        if (asked("odd")) {
             for (String odd : DevHotelTour.oddities()) {
                 add("hotel_odd_" + odd, 160, (one, two) -> DevHotelTour.odd(one, two, odd), null);
             }
