@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepCommands;
 import com.windykindy49.dreamrift.entity.RiftEntity;
 import com.windykindy49.dreamrift.hotel.DevHotelTour;
+import com.windykindy49.dreamrift.hotel.own.OwnTour;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.plane.NestRun;
 import com.windykindy49.dreamrift.plane.Plane;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -132,7 +134,70 @@ final class DevAfarTour {
         return k * of / n == i;
     }
 
+    /** What there is beside the rooms (own: a number of one's own; things: what comes home from the wing; odd: what is untrue in its rooms; river: the door on the plane): named among the rooms, or else with the first of them. */
+    private static boolean asked(String what) {
+        String only = System.getProperty("dreamrift.afar.rooms", "");
+        return only.isEmpty() ? mine(0, 1) : List.of(only.split(",")).contains(what);
+    }
+
+    /** Through a door of the waking world into a number of one's own, and back: the game turns the key and walks, as a player would. */
+    private static void own() {
+        BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> first = (one, two) -> one, guest = (one, two) -> two;
+        add("own_doors", 1200, (one, two) -> OwnTour.doors(one, DevHome.HOME), (one, two) -> OwnTour.fitted(false));
+        for (int k = 0; k < OwnTour.DOORS; k++) {
+            inwards("one", k + 1, first, k);
+            outwards("one", k + 1, first, k);
+        }
+        // Two comes to see One, who is at home; if there is no Two, One goes to see somebody else
+        String who = SOLO ? "one" : "two";
+        int door = SOLO ? OwnTour.DOORS : 0;
+        add("own_host", 1200, (one, two) -> OwnTour.host(one, SOLO ? null : two), (one, two) -> OwnTour.fitted(SOLO));
+        inwards(who, 4, guest, door);
+        outwards(who, 4, guest, door);
+        inwards(who, 5, guest, door);
+        add("own_dawn", 200, (one, two) -> OwnTour.dawn(one), (one, two) -> !OwnTour.in(one) && !OwnTour.in(two));
+        add("own_morning", 60, (one, two) -> { }, null);
+        add("own_over", 20, (one, two) -> OwnTour.over(one), null);
+    }
+
+    private static void inwards(String who, int n, BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> p, int door) {
+        add("own_" + who + "_stands" + n, 40, (one, two) -> OwnTour.before(p.apply(one, two), door), null);
+        add("own_" + who + "_turns" + n, 260, (one, two) -> { }, (one, two) -> OwnTour.open(door));
+        add("own_" + who + "_in" + n, 160, (one, two) -> { }, (one, two) -> OwnTour.in(p.apply(one, two)));
+        add("own_" + who + "_there" + n, 160, (one, two) -> { }, null);
+    }
+
+    private static void outwards(String who, int n, BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> p, int door) {
+        add("own_" + who + "_faces" + n, 40, (one, two) -> OwnTour.face(p.apply(one, two), door), null);
+        add("own_" + who + "_out" + n, 260, (one, two) -> { }, (one, two) -> !OwnTour.in(p.apply(one, two)));
+        add("own_" + who + "_after" + n, 60, (one, two) -> { }, null);
+    }
+
+    /** The door that turns on a river of the plane takes in whoever pushes it. */
+    private static void river() {
+        add("wing_sleep", 400, (one, two) -> sleep(one), (one, two) -> SleepManager.isDreaming(one));
+        add("wing_plane", 400, (one, two) -> {
+            DevHotelTour.known(one);
+            Plane.enter(one, DreamerState.of(one));
+        }, (one, two) -> Plane.is(one.getWorld()));
+        add("wing_river", 200, (one, two) -> DevHotelTour.river(one), null);
+        add("wing_rises", 900, (one, two) -> { }, (one, two) -> DevHotelTour.risen(one));
+        add("wing_pushes", 300, (one, two) -> DevHotelTour.beside(one), (one, two) -> DevHotelTour.in(one));
+        add("wing_lobby", 100, (one, two) -> one.changeGameMode(GameMode.SURVIVAL), null);
+        each("wing_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
+    }
+
     private static void hotel() {
+        if (asked("own")) {
+            own();
+        }
+        if (asked("things")) {
+            add("wing_things", 260, (one, two) -> OwnTour.things(one, DevHome.HOME), null);
+            add("wing_things_gone", 20, (one, two) -> OwnTour.cleared(), null);
+        }
+        if (asked("river")) {
+            river();
+        }
         add("hotel_card", 700, (one, two) -> {
             Dreamrift.LOG.info("AFAR TOUR cards under the pillows: " + DevHotelTour.card(one, bed(one)) + " " + (SOLO || DevHotelTour.card(two, bed(two))));
             sleep(one);
@@ -141,6 +206,13 @@ final class DevAfarTour {
             add("hotel_second", 700, (one, two) -> sleep(two), (one, two) -> DevHotelTour.in(two));
         }
         add("hotel_lobby", 100, (one, two) -> Dreamrift.LOG.info("AFAR TOUR they are guests of one house: " + DevHotelTour.together(one, two)), null);
+        if (asked("odd")) {
+            add("hotel_book", 80, (one, two) -> DevHotelTour.book(one), null);
+            add("hotel_sheet", 60, (one, two) -> OwnTour.sheet(one), null);
+            for (String odd : DevHotelTour.oddities()) {
+                add("hotel_odd_" + odd, 160, (one, two) -> DevHotelTour.odd(one, two, odd), null);
+            }
+        }
         String only = System.getProperty("dreamrift.afar.rooms", "");
         List<String> rooms = DevHotelTour.rooms();
         for (String room : rooms) {

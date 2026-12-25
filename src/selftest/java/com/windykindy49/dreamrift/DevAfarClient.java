@@ -47,7 +47,10 @@ final class DevAfarClient {
             boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
             if (scene.startsWith("t_")) {
                 // (nobody walks with their eyes closed: the seam lets go of all keys then)
-                if (!com.windykindy49.dreamrift.client.seam.Seam.busy()) {
+                boolean own = scene.startsWith("t_own_") || scene.startsWith("t_wing_") && !scene.equals("t_wing_things") && !scene.equals("t_wing_lobby");
+                if (own && !(scene.contains("_there") && ticks > 45)) {
+                    door(client);
+                } else if (!com.windykindy49.dreamrift.client.seam.Seam.busy()) {
                     about(client);
                 }
             } else {
@@ -56,7 +59,9 @@ final class DevAfarClient {
                     client.player.setPitch(-8.0F);
                 }
             }
-            if (ticks % Integer.getInteger("dreamrift.seam.each", 4) == 0) {
+            // (what one sees while going through a door is looked at more closely)
+            boolean steps = scene.startsWith("t_own_") && (scene.contains("_in") || scene.contains("_out"));
+            if (ticks % (steps ? 5 : Integer.getInteger("dreamrift.seam.each", 4)) == 0) {
                 number++;
                 Vec3d eye = client.gameRenderer.getCamera().getPos();
                 String name = String.format(java.util.Locale.ROOT, "%s_%s_%03d", client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), scene, ticks);
@@ -67,6 +72,35 @@ final class DevAfarClient {
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
             }
         });
+    }
+
+    private static String world = "";
+
+    /** To a number of one's own one goes as anybody would: the key is turned once in the door one stands before, and then one walks straight on. The door on the river is pushed. */
+    private static void door(net.minecraft.client.MinecraftClient client) {
+        String name = client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT);
+        boolean me = scene.startsWith("t_own_" + name) || scene.equals("t_wing_pushes") && name.equals("one"), out = scene.contains("_out"), pushes = scene.equals("t_wing_pushes");
+        client.options.sprintKey.setPressed(false);
+        client.options.jumpKey.setPressed(false);
+        client.options.sneakKey.setPressed(false);
+        client.options.forwardKey.setPressed(me && (scene.contains("_in") || out && ticks > 12));
+        if (me && ticks == 10 && (out || pushes || scene.contains("_turns")) && client.interactionManager != null) {
+            Dreamrift.LOG.info("AFAR OWN " + scene + ": " + name + " lays a hand on " + (client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult b ? client.world.getBlockState(b.getBlockPos()) : client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult e ? e.getEntity() : client.crosshairTarget));
+            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
+                client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);
+            } else if (client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit && hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
+                client.interactionManager.interactBlock(client.player, net.minecraft.util.Hand.MAIN_HAND, hit);
+            }
+            client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        }
+        String now = client.world.getRegistryKey().getValue().getPath();
+        // (every step over a threshold is written down, and whatever stands before one's eyes meanwhile)
+        if (me && !now.equals(world) || client.currentScreen != null) {
+            Vec3d v = client.player.getVelocity();
+            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR OWN %s %d: %s -> %s at %.2f %.2f %.2f yaw %.0f, goes %.3f %.3f %.3f, screen %s, seam %s", scene, ticks, world, now, client.player.getX(), client.player.getY(), client.player.getZ(),
+                client.player.getYaw(), v.x, v.y, v.z, client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), Seam.state()));
+        }
+        world = now;
     }
 
     /** On a tour one walks about: on and on, turning, with a jump now and then; clicks on what is before one, strikes at it, and shuts what opens. */
