@@ -98,7 +98,7 @@ public final class HotelBlocks {
         SUITCASE_LARGE = held("hotel_suitcase_large", new Furniture.Holder(leather(), 3, true, 0.0, 0.0, 2.0, 16.0, 11.0, 14.0));
     public static final Block CURTAIN = held("hotel_curtain", new Furniture.Curtain(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 12.0, 16.0, 16.0, 16.0));
     public static final Block PORTIERE = held("hotel_portiere", new Furniture.Portiere(FabricBlockSettings.create().mapColor(MapColor.DARK_RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 6.0, 16.0, 16.0, 10.0));
-    public static final Block RADIATOR = held("hotel_radiator", new Furniture.Hung(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque(), 1.0, 1.0, 12.0, 15.0, 13.0, 16.0));
+    public static final Block RADIATOR = held("hotel_radiator", new Furniture.Radiator(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque(), 1.0, 1.0, 12.0, 15.0, 13.0, 16.0));
     public static final Block MIRROR = held("hotel_mirror", new Furniture.Hung(brass().sounds(BlockSoundGroup.GLASS), 2.0, 0.0, 15.0, 14.0, 16.0, 16.0));
     public static final Block PICTURE = held("hotel_picture", new Furniture.Picture(brass().noCollision(), 0.0, 1.0, 15.0, 16.0, 15.0, 16.0));
     public static final Block PLANT = held("hotel_plant", new Furniture.Tall(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.6F).sounds(BlockSoundGroup.DECORATED_POT).nonOpaque(),

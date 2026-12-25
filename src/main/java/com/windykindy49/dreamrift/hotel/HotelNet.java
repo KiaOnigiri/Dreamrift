@@ -20,9 +20,10 @@ import net.minecraft.util.math.BlockPos;
 
 /** What the hotel and the eyes of its guests tell one another. */
 public final class HotelNet {
-    /** To the guest: a cloth closes over the eyes, or opens; the number on the tag; how the hands shake; a number is asked for; the rules met; the guest book. */
+    /** To the guest: a cloth closes over the eyes, or opens; the number on the tag; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
     public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TAG = Dreamrift.id("hotel_tag"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
-        RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons");
+        RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons"),
+        PLACE = Dreamrift.id("hotel_place");
     /** From the guest: how wide they look; the number they made up; what they wrote in the book. */
     public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press");
     /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart. */
@@ -96,6 +97,13 @@ public final class HotelNet {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeByte(what);
         send(player, SKY, buf);
+    }
+
+    /** What the room one has come into sounds of: see HotelPlaces. */
+    public static void place(ServerPlayerEntity player, String name) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeString(name);
+        send(player, PLACE, buf);
     }
 
     /** Somebody holds the guest: how much of the way to freedom is done, 0 to 100; -1 when they are free. */

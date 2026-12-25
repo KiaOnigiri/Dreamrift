@@ -578,7 +578,7 @@ public final class Hotel {
                     lobby(p);
                 }
             } else if (server.getTicks() / 20 % 9 == Math.floorMod(at.hashCode(), 9)) {
-                dreams.playSound(null, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, HotelSounds.KNOCK, SoundCategory.BLOCKS, 1.4F, 0.95F);
+                dreams.playSound(null, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, HotelSounds.KNOCKS, SoundCategory.BLOCKS, 1.4F, 0.95F);
                 dreams.addSyncedBlockEvent(at, dreams.getBlockState(at).getBlock(), HotelDoorBlock.SHAKE, 2);
             }
         }

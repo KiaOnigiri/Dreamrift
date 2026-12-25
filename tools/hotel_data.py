@@ -28,8 +28,7 @@ w(f'{D}/{M}/dimension_type/hotel.json', {'ultrawarm': False, 'natural': False, '
     'monster_spawn_light_level': 0, 'monster_spawn_block_light_limit': 0, 'piglin_safe': True, 'bed_works': False, 'respawn_anchor_works': False, 'has_raids': False,
     'logical_height': 256, 'min_y': 0, 'height': 256, 'infiniburn': '#minecraft:infiniburn_overworld', 'effects': f'{M}:hotel'})
 w(f'{D}/{M}/worldgen/biome/hotel.json', {'has_precipitation': False, 'temperature': 0.5, 'downfall': 0.0,
-    'effects': {'sky_color': 0x0A0B18, 'fog_color': 0x0B0A14, 'water_color': 0x4B6B8F, 'water_fog_color': 0x141C2E, 'ambient_sound': f'{M}:ambient.hotel.hum',
-                'music': {'sound': f'{M}:music.hotel.corridor', 'min_delay': 3000, 'max_delay': 9000, 'replace_current_music': True}}, 'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
+    'effects': {'sky_color': 0x0A0B18, 'fog_color': 0x0B0A14, 'water_color': 0x4B6B8F, 'water_fog_color': 0x141C2E}, 'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
 
 # ---------------------------------------------------------------- names used over and over
 WOODS = ['mahogany', 'walnut', 'cream', 'navy']
@@ -174,32 +173,32 @@ shaped('hotel_vending', ['III', 'GDR', 'IHI'], {'I': 'minecraft:iron_ingot', 'G'
 shaped('hotel_radio', ['PDP', 'PJP'], {'P': '#minecraft:planks', 'J': 'minecraft:amethyst_shard', 'D': _plan('service')}, 'hotel_radio')
 shapeless('hotel_clock', ['minecraft:clock', G, G, _plan('service')], 'hotel_clock')
 
-# ---------------------------------------------------------------- sounds: event -> files, whether it is streamed
-def _s(event, *files, stream=False):
-    SOUNDS[event] = ([f'hotel/{f}' for f in files], stream)
-for e, f in (('block.hotel_door.open', ('door_open1', 'door_open2')), ('block.hotel_door.close', ('door_close1', 'door_close2')), ('block.hotel_door.locked', ('door_locked1', 'door_locked2')), ('block.hotel_door.key', ('key_turns',)),
-             ('block.hotel_door.knock', ('knock1', 'knock2')), ('block.hotel_curtain.rustle', ('curtain1', 'curtain2')), ('block.hotel_wallpaper.tear', ('tear1', 'tear2')), ('block.hotel_lamp.click', ('lamp_click',)),
-             ('block.hotel_lamp.blink', ('lamp_blink1', 'lamp_blink2')), ('block.hotel_drawer.open', ('drawer_open',)), ('block.hotel_drawer.close', ('drawer_close',)), ('block.hotel_suitcase.open', ('suitcase_open',)),
-             ('block.hotel_suitcase.close', ('suitcase_close',)), ('block.hotel_wardrobe.creak', ('wardrobe1', 'wardrobe2')), ('block.hotel_bell.ring', ('desk_bell',)), ('block.hotel_piano.note', ('piano_note',)),
-             ('block.hotel_radio.whisper', ('radio1', 'radio2')), ('block.hotel_phone.ring', ('phone_ring',)), ('block.hotel_phone.voice', ('phone_voice',)), ('block.hotel_vending.serve', ('vending',)),
-             ('block.hotel_key_rack.jingle', ('keys1', 'keys2')), ('block.hotel_clock.strike', ('clock_strike',)), ('block.hotel_clock.tick', ('clock_tick',)), ('block.hotel_lift.ding', ('lift_ding',)), ('block.hotel_lift.move', ('lift_move',)),
-             ('block.hotel_lift.doors', ('lift_doors',)), ('item.hotel_tip.clink', ('tips1', 'tips2')), ('item.hotel_found', ('found',)), ('item.hotel_sign.hang', ('sign',)), ('item.hotel_lighter.flick', ('lighter',)),
-             ('item.hotel_hairpin.pick', ('hairpin',)), ('item.hotel_umbrella.open', ('umbrella',)),
-             ('ambient.hotel.hum', ('hum',)), ('ambient.hotel.rain', ('rain',)), ('ambient.hotel.steps_above', ('steps_above1', 'steps_above2', 'steps_above3')), ('ambient.hotel.whisper', ('whisper1', 'whisper2', 'whisper3')),
-             ('ambient.hotel.creak', ('creak1', 'creak2', 'creak3')), ('ambient.hotel.shiver', ('shiver',)), ('ambient.hotel.heart', ('heart',)), ('ambient.hotel.unfolds', ('unfolds1', 'unfolds2')), ('ambient.hotel.right', ('right',)),
-             ('ambient.hotel.wrong', ('wrong',)), ('ambient.hotel.whale', ('whale',)),
-             ('music.hotel.waltz_long', ('waltz_long',)), ('music.hotel.waltz_short', ('waltz_short',)), ('music.hotel.waltz_false', ('waltz_false',)),
-             ('hotel.behind.water', ('behind_water',)), ('hotel.behind.snore', ('behind_snore',)), ('hotel.behind.music', ('behind_music',)), ('hotel.behind.fire', ('behind_fire',)), ('hotel.behind.wind', ('behind_wind',)),
-             ('hotel.behind.steps', ('behind_steps',)), ('hotel.behind.phone', ('behind_phone',)), ('hotel.behind.clock', ('behind_clock',)), ('hotel.behind.lift', ('behind_lift',)),
-             ('entity.hotel_porter.speak', ('porter1', 'porter2', 'porter3')), ('entity.hotel_porter.angry', ('porter_angry',)), ('entity.hotel_porter.hurt', ('porter_hurt',)),
-             ('entity.hotel_bellhop.step', ('bellhop_step1', 'bellhop_step2', 'bellhop_step3')), ('entity.hotel_bellhop.locks', ('bellhop_locks',)), ('entity.hotel_bellhop.grab', ('bellhop_grab',)), ('entity.hotel_bellhop.pleased', ('bellhop_pleased',)),
-             ('entity.hotel_bellhop.hurt', ('bellhop_hurt',)), ('entity.hotel_cart.squeak', ('cart_squeak1', 'cart_squeak2')), ('entity.hotel_cart.roll', ('cart_roll1', 'cart_roll2')), ('entity.hotel_cart.take', ('cart_take',)),
-             ('entity.hotel_paperer.ripple', ('paper_ripple1', 'paper_ripple2')), ('entity.hotel_paperer.grab', ('paper_grab',)), ('entity.hotel_paperer.let_go', ('paper_let_go',)), ('entity.hotel_liftman.speak', ('liftman1', 'liftman2')),
-             ('entity.hotel_cat.purr', ('cat_purr',)), ('entity.hotel_cat.mew', ('cat_mew1', 'cat_mew2')), ('entity.hotel_cat.hiss', ('cat_hiss',)), ('entity.hotel_dancer.swish', ('dancers_swish',)), ('entity.hotel_dancer.turn', ('dancers_turn',)),
-             ('entity.hotel_sleeper.snore', ('sleeper_snore1', 'sleeper_snore2')), ('entity.hotel_sleeper.stir', ('sleeper_stir',))):
-    _s(e, *f)
-_s('music.hotel.lobby', 'lobby_music', stream=True)
-_s('music.hotel.corridor', 'corridor_music', stream=True)
+# ---------------------------------------------------------------- sounds: event -> its family in tools/sound/hotel.py (all of its takes are used), and whether it is streamed
+for _e, _f in {
+        'block.hotel_door.open': 'door_open', 'block.hotel_door.close': 'door_close', 'block.hotel_door.locked': 'door_locked', 'block.hotel_door.key': 'door_key', 'block.hotel_door.knock': 'knock', 'block.hotel_door.knocks': 'knocks',
+        'block.hotel_curtain.rustle': 'curtain', 'block.hotel_wallpaper.tear': 'paper_tear', 'block.hotel_lamp.click': 'lamp_click', 'block.hotel_lamp.blink': 'lamp_blink', 'block.hotel_drawer.open': 'drawer_open', 'block.hotel_drawer.close': 'drawer_close',
+        'block.hotel_suitcase.open': 'suitcase_open', 'block.hotel_suitcase.close': 'suitcase_close', 'block.hotel_wardrobe.creak': 'wardrobe', 'block.hotel_radiator.knock': 'radiator', 'block.hotel_bell.ring': 'bell', 'block.hotel_piano.note': 'piano_note',
+        'block.hotel_radio.whisper': 'radio', 'block.hotel_phone.ring': 'phone_ring', 'block.hotel_phone.voice': 'phone_voice', 'block.hotel_vending.serve': 'vending', 'block.hotel_key_rack.jingle': 'keys', 'block.hotel_clock.strike': 'clock_strike',
+        'block.hotel_clock.tick': 'clock_tick', 'block.hotel_lift.ding': 'lift_ding', 'block.hotel_lift.move': 'lift_move', 'block.hotel_lift.doors': 'lift_doors', 'item.hotel_tip.clink': 'tips', 'item.hotel_found': 'found', 'item.hotel_sign.hang': 'sign',
+        'item.hotel_lighter.flick': 'lighter', 'item.hotel_hairpin.pick': 'hairpin', 'item.hotel_umbrella.open': 'umbrella',
+        'ambient.hotel.rain': 'rain', 'ambient.hotel.steps_above': 'steps_above', 'ambient.hotel.whisper': 'whisper', 'ambient.hotel.creak': 'creak', 'ambient.hotel.shiver': 'shiver', 'ambient.hotel.heart': 'heart', 'ambient.hotel.unfolds': 'unfolds',
+        'ambient.hotel.right': 'right', 'ambient.hotel.wrong': 'wrong', 'ambient.hotel.whale': 'whale', 'ambient.hotel.far': 'far', 'ambient.hotel.far_dread': 'far_dread',
+        'music.hotel.waltz_long': 'waltz_long', 'music.hotel.waltz_short': 'waltz_short', 'music.hotel.waltz_false': 'waltz_false',
+        **{f'hotel.behind.{_b}': f'behind_{_b}' for _b in ('water', 'snore', 'music', 'fire', 'wind', 'steps', 'phone', 'clock', 'lift')},
+        'entity.hotel_porter.speak': 'porter_speak', 'entity.hotel_porter.angry': 'porter_angry', 'entity.hotel_porter.hurt': 'porter_hurt', 'entity.hotel_bellhop.step': 'bellhop_step', 'entity.hotel_bellhop.locks': 'bellhop_locks',
+        'entity.hotel_bellhop.grab': 'bellhop_grab', 'entity.hotel_bellhop.pleased': 'bellhop_pleased', 'entity.hotel_bellhop.hurt': 'bellhop_hurt', 'entity.hotel_cart.squeak': 'cart_squeak', 'entity.hotel_cart.roll': 'cart_roll',
+        'entity.hotel_cart.take': 'cart_take', 'entity.hotel_paperer.ripple': 'paperer_ripple', 'entity.hotel_paperer.grab': 'paperer_grab', 'entity.hotel_paperer.let_go': 'paperer_let_go', 'entity.hotel_liftman.speak': 'liftman_speak',
+        'entity.hotel_cat.purr': 'cat_purr', 'entity.hotel_cat.mew': 'cat_mew', 'entity.hotel_cat.hiss': 'cat_hiss', 'entity.hotel_dancer.swish': 'dancers_swish', 'entity.hotel_dancer.turn': 'dancers_turn',
+        'entity.hotel_sleeper.snore': 'sleeper_snore', 'entity.hotel_sleeper.stir': 'sleeper_stir'}.items():
+    SOUNDS[_e] = (['hotel_' + _f], False)
+SOUNDS['music.hotel.lobby'] = (['mus_hotel_lobby'], True)
+# (the airs of its rooms and what is played in them: nothing is written under these)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sound import events as _events
+for _a in ('lobby', 'corridor', 'room', 'dread', 'cosy', 'void', 'tiles'):
+    _events.NEW['ambient.hotel.air.' + _a] = ('air_hotel_' + _a, None, None)
+for _a in ('runner', 'thirteen', 'wall', 'tea', 'cat'):
+    _events.NEW['music.hotel.' + _a] = ('mus_hotel_' + _a, None, None)
 
 # ---------------------------------------------------------------- how it all looks: blocks, and things in the hand
 exec(open(os.path.join(_HOTEL_TOOLS, 'hotel_models.py'), encoding='utf-8').read())

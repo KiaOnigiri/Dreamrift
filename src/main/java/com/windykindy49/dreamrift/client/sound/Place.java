@@ -21,6 +21,8 @@ public final class Place {
     float musicLoud = 0.7F;
     /** Whether the music goes round without a rest, as it does in a fight. */
     boolean round;
+    /** Whether the music of the game keeps silent here although there is none of ours. */
+    boolean quiet;
     Echo echo;
 
     public Place(String name) {
@@ -62,6 +64,12 @@ public final class Place {
         this.music = new SoundEvent[] {piece};
         this.round = true;
         this.musicLoud = loud;
+        return this;
+    }
+
+    /** Nothing at all is played here, and not by the game either: here one listens. */
+    public Place quiet() {
+        this.quiet = true;
         return this;
     }
 

@@ -559,6 +559,8 @@ public final class Stay {
         // (the lobby has no number, and a landing has a star; so has the passage one leaves it by)
         boolean from = r.lane == null || r.order == 0;
         HotelNet.tag(p, from && r.number == 0 ? "" : from ? "*" : Integer.toString(r.number));
+        String air = r.plan.air();
+        HotelNet.place(p, air.equals("dread") && Hotel.gentle() ? "corridor" : air);
         r.kind.entered(l, first);
     }
 

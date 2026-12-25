@@ -66,6 +66,7 @@ public final class HotelClient {
         predicate(HotelItems.GUEST_CARD, "step", stack -> Things.GuestCard.step(stack) / 10.0F);
         HudRenderCallback.EVENT.register(HotelEyes::render);
         com.windykindy49.dreamrift.client.seam.Seam.covers(HotelEyes::covers);
+        com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(HotelPlaces::here);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             HotelEyes.tick(client);
             HotelSky.tick(client);
@@ -100,6 +101,10 @@ public final class HotelClient {
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.SKY, (client, handler, buf, sender) -> {
             int what = buf.readByte();
             client.execute(() -> HotelSky.tell(what));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.PLACE, (client, handler, buf, sender) -> {
+            String name = buf.readString();
+            client.execute(() -> HotelPlaces.tell(name));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.NUMBER, (client, handler, buf, sender) -> {
             BlockPos pos = buf.readBlockPos();

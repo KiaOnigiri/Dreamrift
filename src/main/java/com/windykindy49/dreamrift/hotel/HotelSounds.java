@@ -12,7 +12,8 @@ public final class HotelSounds {
     public static final SoundEvent DOOR_CLOSES = add("block.hotel_door.close");
     public static final SoundEvent DOOR_LOCKED = add("block.hotel_door.locked");
     public static final SoundEvent KEY_TURNS = add("block.hotel_door.key");
-    public static final SoundEvent KNOCK = add("block.hotel_door.knock");
+    /** One rap, for whoever counts them; and somebody who asks to be let in. */
+    public static final SoundEvent KNOCK = add("block.hotel_door.knock"), KNOCKS = add("block.hotel_door.knocks");
     public static final SoundEvent CURTAIN = add("block.hotel_curtain.rustle");
     public static final SoundEvent PAPER_TEARS = add("block.hotel_wallpaper.tear");
     public static final SoundEvent LAMP_CLICK = add("block.hotel_lamp.click");
@@ -22,6 +23,7 @@ public final class HotelSounds {
     public static final SoundEvent SUITCASE_OPENS = add("block.hotel_suitcase.open");
     public static final SoundEvent SUITCASE_CLOSES = add("block.hotel_suitcase.close");
     public static final SoundEvent WARDROBE = add("block.hotel_wardrobe.creak");
+    public static final SoundEvent RADIATOR = add("block.hotel_radiator.knock");
     public static final SoundEvent BELL = add("block.hotel_bell.ring");
     public static final SoundEvent PIANO = add("block.hotel_piano.note");
     public static final SoundEvent RADIO = add("block.hotel_radio.whisper");
@@ -42,8 +44,12 @@ public final class HotelSounds {
     public static final SoundEvent UMBRELLA = add("item.hotel_umbrella.open");
 
     // ---- the place itself
-    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby"), CORRIDOR_MUSIC = add("music.hotel.corridor");
-    public static final SoundEvent HUM = add("ambient.hotel.hum");
+    public static final SoundEvent LOBBY_MUSIC = add("music.hotel.lobby"), MUSIC_RUNNER = add("music.hotel.runner"), MUSIC_THIRTEEN = add("music.hotel.thirteen"), MUSIC_WALL = add("music.hotel.wall"),
+        MUSIC_TEA = add("music.hotel.tea"), MUSIC_CAT = add("music.hotel.cat");
+    public static final SoundEvent AIR_LOBBY = add("ambient.hotel.air.lobby"), AIR_CORRIDOR = add("ambient.hotel.air.corridor"), AIR_ROOM = add("ambient.hotel.air.room"), AIR_DREAD = add("ambient.hotel.air.dread"),
+        AIR_COSY = add("ambient.hotel.air.cosy"), AIR_VOID = add("ambient.hotel.air.void"), AIR_TILES = add("ambient.hotel.air.tiles");
+    /** What others do in a house so large, now and then; and what it does itself, behind one's back. */
+    public static final SoundEvent FAR = add("ambient.hotel.far"), FAR_DREAD = add("ambient.hotel.far_dread");
     public static final SoundEvent RAIN = add("ambient.hotel.rain");
     public static final SoundEvent STEPS_ABOVE = add("ambient.hotel.steps_above");
     public static final SoundEvent WHISPER = add("ambient.hotel.whisper");

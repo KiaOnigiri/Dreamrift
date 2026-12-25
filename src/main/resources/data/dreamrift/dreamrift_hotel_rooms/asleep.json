@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "dread",
-  "sky": "rising"
+  "sky": "rising",
+  "air": "still"
  },
  "spots": [
   [

@@ -56,6 +56,8 @@ block.hotel_door.close | Hotel door closes | Дверь номера закры�
 block.hotel_door.locked | Door locked | Дверь заперта
 block.hotel_door.key | Key turns | Ключ поворачивается
 block.hotel_door.knock | Knocking | Стук в дверь
+block.hotel_door.knocks | Knocking at a door | Стучат в дверь
+block.hotel_radiator.knock | Radiator knocks | Радиатор постукивает
 block.hotel_curtain.rustle | Curtain rustles | Портьера шуршит
 block.hotel_wallpaper.tear | Wallpaper tears | Обои рвутся
 block.hotel_lamp.click | Lamp clicks | Щелчок лампы
@@ -70,7 +72,7 @@ block.hotel_piano.note | Piano plays | Пианино играет
 block.hotel_radio.whisper | Wireless set whispers | Радиоприёмник шепчет
 block.hotel_phone.ring | Telephone rings | Телефон звонит
 block.hotel_phone.voice | Voice on the phone | Голос в трубке
-block.hotel_vending.serve | Drinks machine pours | Автомат наливает напиток
+block.hotel_vending.serve | Drinks machine serves | Автомат выдаёт напиток
 block.hotel_key_rack.jingle | Keys jingle | Ключи звенят
 block.hotel_clock.strike | Clock strikes | Часы бьют
 block.hotel_clock.tick | Clock ticks | Часы тикают
@@ -84,11 +86,9 @@ item.hotel_lighter.flick | Lighter clicks | Щелчок зажигалки
 item.hotel_hairpin.pick | Lock picked | Замок взломан
 item.hotel_umbrella.open | Umbrella opens | Зонт раскрывается
 music.hotel.lobby | Music box plays | Шкатулка играет
-music.hotel.corridor | Distant piano | Далёкое пианино
 music.hotel.waltz_long | Waltz plays | Вальс играет
 music.hotel.waltz_short | Waltz plays | Вальс играет
 music.hotel.waltz_false | Waltz falters | Вальс сбивается
-ambient.hotel.hum | Corridor hums | Коридор гудит
 ambient.hotel.rain | Rain on the window | Дождь за окном
 ambient.hotel.steps_above | Footsteps above | Шаги наверху
 ambient.hotel.whisper | Whispering | Шёпот
@@ -99,6 +99,8 @@ ambient.hotel.unfolds | Floor appears | Пол появляется
 ambient.hotel.right | Correct | Верно
 ambient.hotel.wrong | Incorrect | Неверно
 ambient.hotel.whale | Distant whale call | Далёкий зов кита
+ambient.hotel.far | Sounds behind the wall | Звуки за стеной
+ambient.hotel.far_dread | Something behind you | Что-то за спиной
 hotel.behind.water | Water behind the door | Шум воды за дверью
 hotel.behind.snore | Snoring behind the door | Храп за дверью
 hotel.behind.music | Music behind the door | Музыка за дверью
