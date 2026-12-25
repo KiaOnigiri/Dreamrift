@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 /** The pearl table: on the left the shell with the thing in it and the pearls beside it; on the right what it has lived through, what it remembers, and what it may remember next. */
 final class PearlScreen extends HandledScreen<PearlPanel> {
     static final Identifier SHEET = DeepClient.picture("gui/deep_pearl_table");
-    private static final int WIDE = 248, HIGH = 210, SIDE = 78, RIGHT = 160, CARD = 30, CARDS = 40, BUTTON_X = 8, BUTTON_Y = 92, BUTTON_W = 58, BUTTON_H = 15;
+    private static final int WIDE = 264, HIGH = 218, SIDE = 78, RIGHT = 176, CARD = 32, CARDS = 33, BUTTON_X = 8, BUTTON_Y = 92, BUTTON_W = 58, BUTTON_H = 15;
 
     /** What the server last told of one's things. */
     static ItemStack lies = ItemStack.EMPTY;
@@ -37,8 +37,6 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
         this.backgroundHeight = HIGH;
         this.titleX = 9;
         this.titleY = 8;
-        this.playerInventoryTitleX = PearlPanel.POCKETS_X;
-        this.playerInventoryTitleY = PearlPanel.POCKETS_Y - 11;
     }
 
     @Override
@@ -64,12 +62,12 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
     }
 
     private int cardY(int i) {
-        return this.y + CARDS - 4 + i * (CARD - 4);
+        return this.y + CARDS + i * CARD;
     }
 
     private int card(double mx, double my) {
         for (int i = 0; i < OFFERS.size(); i++) {
-            if (mx >= this.x + SIDE && mx < this.x + SIDE + RIGHT && my >= this.cardY(i) && my < this.cardY(i) + CARD - 5) {
+            if (mx >= this.x + SIDE && mx < this.x + SIDE + RIGHT && my >= this.cardY(i) && my < this.cardY(i) + CARD - 1) {
                 return i;
             }
         }
@@ -82,22 +80,22 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
 
     @Override
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-        context.drawTexture(SHEET, this.x, this.y, 0, 0.0F, 0.0F, WIDE, HIGH, 256, 512);
+        context.drawTexture(SHEET, this.x, this.y, 0, 0.0F, 0.0F, WIDE, HIGH, 512, 512);
         for (int i = 0; i < Wake.PEARLS; i++) {
             // a dent for each pearl it takes, filled as they lie there
-            context.drawTexture(SHEET, this.x + 21 + i * 11, this.y + 82, 0, this.handler.pearls() > i ? 9.0F : 0.0F, 212.0F, 8, 8, 256, 512);
+            context.drawTexture(SHEET, this.x + 21 + i * 11, this.y + 82, 0, this.handler.pearls() > i ? 9.0F : 0.0F, 220.0F, 8, 8, 512, 512);
         }
         int asks = this.asks();
         boolean hot = asks != 0 && this.overButton(mouseX, mouseY);
-        context.drawTexture(SHEET, this.x + BUTTON_X, this.y + BUTTON_Y, 0, 0.0F, 222.0F + (asks == 0 ? 0 : hot ? 32 : 16), BUTTON_W, BUTTON_H, 256, 512);
+        context.drawTexture(SHEET, this.x + BUTTON_X, this.y + BUTTON_Y, 0, 0.0F, 230.0F + (asks == 0 ? 0 : hot ? 32 : 16), BUTTON_W, BUTTON_H, 512, 512);
         if (awake && !this.handler.thing().isEmpty()) {
             int w = next > 0 ? MathHelper.clamp(RIGHT * deeds / next, 0, RIGHT) : RIGHT;
-            context.drawTexture(SHEET, this.x + SIDE, this.y + 28, 0, 0.0F, 272.0F, RIGHT, 5, 256, 512);
-            context.drawTexture(SHEET, this.x + SIDE, this.y + 28, 0, 0.0F, 278.0F, w, 5, 256, 512);
+            context.drawTexture(SHEET, this.x + SIDE, this.y + 25, 0, 0.0F, 280.0F, RIGHT, 5, 512, 512);
+            context.drawTexture(SHEET, this.x + SIDE, this.y + 25, 0, 0.0F, 286.0F, w, 5, 512, 512);
             if (this.chooses()) {
                 int over = this.card(mouseX, mouseY);
                 for (int i = 0; i < OFFERS.size(); i++) {
-                    context.drawTexture(SHEET, this.x + SIDE, this.cardY(i), 0, 0.0F, i == over ? 311.0F : 285.0F, RIGHT, CARD - 5, 256, 512);
+                    context.drawTexture(SHEET, this.x + SIDE, this.cardY(i), 0, 0.0F, i == over ? 324.0F : 292.0F, RIGHT, CARD - 1, 512, 512);
                 }
             }
         }
@@ -123,7 +121,6 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
         ItemStack thing = this.handler.thing();
         context.drawText(this.textRenderer, this.fit(this.title, 66), this.titleX, this.titleY, 0x3A4A56, false);
-        context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 0x5A6A72, false);
         int asks = this.asks();
         Text button = asks == 2 ? say(this.sure > 0 ? "sure" : "sleep") : say("wake");
         context.drawText(this.textRenderer, this.fit(button, BUTTON_W - 4), BUTTON_X + (BUTTON_W - Math.min(BUTTON_W - 4, this.textRenderer.getWidth(button))) / 2, BUTTON_Y + 4, asks == 0 ? 0x8A969A : asks == 2 ? 0x7A2E34 : 0x1E4A46, false);
@@ -132,33 +129,33 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
             this.others(context, thing, x);
             return;
         }
-        context.drawText(this.textRenderer, this.fit(thing.getName(), RIGHT - 60), x, 16, 0x2A3A48, false);
+        context.drawText(this.textRenderer, this.fit(thing.getName(), RIGHT - 60), x, 14, 0x2A3A48, false);
         Text lived = next > 0 ? Text.literal(deeds + "/" + next) : Text.literal(Integer.toString(deeds));
-        context.drawText(this.textRenderer, lived, SIDE + RIGHT - this.textRenderer.getWidth(lived), 16, 0x4A7A78, false);
+        context.drawText(this.textRenderer, lived, SIDE + RIGHT - this.textRenderer.getWidth(lived), 14, 0x4A7A78, false);
         List<String> has = Wake.memories(thing);
         if (this.chooses()) {
             for (int i = 0; i < OFFERS.size(); i++) {
                 Memories m = Memories.values()[OFFERS.get(i)[0]];
                 int y = this.cardY(i) - this.y;
                 Text comes = m.comes(OFFERS.get(i)[1]);
-                int w = Math.min(84, this.textRenderer.getWidth(comes));
+                int w = Math.min(100, this.textRenderer.getWidth(comes));
                 context.drawText(this.textRenderer, this.fit(m.title(), RIGHT - 10 - w), x + 3, y + 3, 0x24405A, false);
-                context.drawText(this.textRenderer, this.fit(comes, 84), SIDE + RIGHT - 4 - w, y + 3, 0x6E8A8C, false);
-                context.drawText(this.textRenderer, this.fit(m.tells(), RIGHT - 8), x + 3, y + 13, 0x3E5A60, false);
+                context.drawText(this.textRenderer, this.fit(comes, 100), SIDE + RIGHT - 4 - w, y + 3, 0x6E8A8C, false);
+                this.lines(context, m.tells(), x + 3, y + 12, RIGHT - 8, 0x3E5A60, 2);
             }
             return;
         }
-        int y = 38;
+        int y = 36;
         for (String id : has) {
             Memories m = Memories.of(id);
             if (m != null) {
                 context.drawText(this.textRenderer, this.fit(m.title(), RIGHT - 4), x, y, 0x24405A, false);
-                y = this.lines(context, m.tells(), x, y + 9, RIGHT - 4, 0x4E6A6E, 1) + 3;
+                y = this.lines(context, m.tells(), x, y + 9, RIGHT - 4, 0x4E6A6E, 2) + 3;
             }
         }
         Text more = has.size() >= 3 ? null : !works && next > 0 && deeds >= next ? say("below") : next > 0 && deeds >= next ? say("nothing") : has.isEmpty() ? say("lives", next) : null;
-        if (more != null && y < 104) {
-            this.lines(context, more, x, y, RIGHT - 4, 0x6E7E82, (113 - y) / 9);
+        if (more != null && y < 118) {
+            this.lines(context, more, x, y, RIGHT - 4, 0x6E7E82, (127 - y) / 9);
         }
     }
 
@@ -219,6 +216,30 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
             return true;
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    /** On a woken thing stands what it remembers, a line for each, as with enchantments; and whom it knows. */
+    static void register() {
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
+            if (!Wake.awake(stack)) {
+                return;
+            }
+            List<Text> own = new ArrayList<>();
+            List<String> has = Wake.memories(stack);
+            if (has.isEmpty()) {
+                own.add(Text.translatable("tooltip.dreamrift.deep_wake.awake").formatted(Formatting.GRAY));
+            }
+            for (String id : has) {
+                Memories m = Memories.of(id);
+                if (m != null) {
+                    own.add(Text.translatable("tooltip.dreamrift.deep_wake.line", m.title(), m.tells()).formatted(Formatting.GRAY));
+                }
+            }
+            if (has.size() >= 2) {
+                own.add(Text.translatable("tooltip.dreamrift.deep_wake.knows", Wake.ownerName(stack)).formatted(Formatting.GRAY));
+            }
+            lines.addAll(Math.min(1, lines.size()), own);
+        });
     }
 
     /** The server has told how things stand. */

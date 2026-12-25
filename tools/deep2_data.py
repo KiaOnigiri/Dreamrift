@@ -14,10 +14,12 @@ more('items', M, 'passes_to_waking', _ids('shackle tether silver_silt black_silt
 more('items', M, 'crosses_layers', _ids('harpoon sounder'))
 more('blocks', 'minecraft', 'mineable/pickaxe', _ids('anchor_iron tether anchor dream'))
 more('blocks', 'minecraft', 'mineable/axe', _ids('ledger phone'))
+more('blocks', 'minecraft', 'mineable/pickaxe', _ids('pearl_table'))
+more('items', M, 'passes_to_waking', _ids('pearl_table'))
 more('blocks', 'minecraft', 'mineable/shovel', _ids('silver_silt black_silt'))
 
 # ---------------------------------------------------------------- what is left, what lies in chests
-for _b in 'silver_silt black_silt anchor_iron tether anchor ledger phone dream'.split():
+for _b in 'silver_silt black_silt anchor_iron tether anchor ledger phone dream pearl_table'.split():
     _drops(_b, pool([item(P_ + _b)], conditions=_LIVES))
 # in the hold of the ship that would like to rise
 _chest('deep_anchor_ship', pool([item(P_ + 'brass', [count(3, 6)])]), pool([item(P_ + 'pearl', [count(2, 3)])]), pool([item(P_ + 'shackle')], conditions=[chance(0.6)]),
@@ -36,6 +38,8 @@ _made('anchor_iron', ['II', 'IT'], {'I': _mc('iron_ingot'), 'T': '@tether'}, 4)
 _made('tether', ['N', 'C', 'N'], {'N': _mc('iron_nugget'), 'C': _mc('chain')}, 3)
 _made('anchor', [' S ', 'WIW', 'III'], {'S': '@shackle', 'I': '@anchor_iron', 'W': _mc('stick')})
 _made('ledger', ['B', 'P', 'S'], {'B': _mc('book'), 'P': '#minecraft:planks', 'S': '#minecraft:wooden_slabs'})
+
+_made('pearl_table', ['CPC', 'TTT', ' B '], {'C': '@clam', 'P': '@pearl', 'T': '@pearl_tile', 'B': '@brass'})
 
 # ---------------------------------------------------------------- how it all looks
 for _b in ('silver_silt', 'black_silt'):
@@ -69,6 +73,7 @@ _as_block('dream', 'dream_house_in', gui=([20, 215, 0], [0, -2.6, 0], 0.56), gro
 _y = lambda m, d: dict({'model': _T + m}, **({'y': ROT[d]} if ROT[d] else {}))
 _states('anchor', {f'facing={d},free={f},lies={l}': _y('anchor_lies' if l == 'true' else 'anchor', d) for d in ROT for f in ('false', 'true') for l in ('false', 'true')})
 _as_block('anchor', gui=([20, 215, 0], [0, -1, 0], 0.72)); _states('ledger', {f'facing={d}': _y('ledger', d) for d in ROT}); _as_block('ledger', gui=([25, 35, 0], [0, -0.5, 0], 0.66))
+_states('pearl_table', {f'facing={d}': _y('pearl_table', d) for d in ROT}); _as_block('pearl_table', gui=([20, 30, 0], [0, -2.4, 0], 0.62))
 _states('phone', {f'facing={d},pose={k}': _y('phone' + s, d) for d in ROT for k, s in enumerate(('', '_1', '_2', '_lifted'))}); _as_block('phone', gui=([20, 30, 0], [0, -2, 0], 0.66))
 for _i in 'shackle lure silence_bottle sounder goldfish_bowl'.split():
     _flat_item(_i)
@@ -116,6 +121,12 @@ _events.NEW.update({
     'entity.deep_harpoon.wall': ('deep_harpoon_wall', 'Гарпун вонзается', 'Harpoon sticks'),
     'entity.deep_harpoon.back': ('deep_harpoon_back', 'Трос сматывается', 'Line reels in'),
     'entity.deep_ferrywoman.doze': ('deep_ferry_doze', 'Паромщица посапывает', 'Ferrywoman snores softly'),
+    'deep.thing_wakes': ('deep_thing_wakes', 'Вещь просыпается', 'Item wakes'),
+    'deep.thing_remembers': ('deep_thing_remembers', 'Вещь вспоминает', 'Item remembers'),
+    'deep.thing_sleeps': ('deep_thing_sleeps', 'Вещь засыпает', 'Item falls asleep'),
+    'deep.whisper': ('deep_whisper', 'Вещь шепчет', 'Item whispers'),
+    'deep.arrow_back': ('deep_arrow_back', 'Стрела возвращается', 'Arrow returns'),
+    'deep.wingbeat': ('deep_wingbeat', 'Взмах крыльев', 'Wings beat'),
     'deep.heart': ('deep_heart', None, None),
     'item.deep_silence_bottle.fill': ('deep_silence_fill', 'Бутылка наполняется', 'Bottle fills'),
     'item.deep_silence_bottle.break': ('deep_silence_break', 'Бутылка разбивается', 'Bottle breaks'),

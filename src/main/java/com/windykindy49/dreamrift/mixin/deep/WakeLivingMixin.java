@@ -73,7 +73,7 @@ public abstract class WakeLivingMixin {
     @Inject(method = "tickItemStackUsage(Lnet/minecraft/item/ItemStack;)V", at = @At("HEAD"))
     private void dreamrift$haste(ItemStack stack, CallbackInfo ci) {
         LivingEntity self = (LivingEntity)(Object)this;
-        if (this.itemUseTimeLeft > 2 && Wake.has(self, stack, "haste") && self.age % Math.max(2, 100 / Math.max(1, com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers.HASTE)) == 0) {
+        if (this.itemUseTimeLeft > 2 && Wake.has(self, stack, "haste") && self.age % Math.max(2, 100 / Math.max(1, com.windykindy49.dreamrift.deep.wakeful.Worth.HASTE)) == 0) {
             this.itemUseTimeLeft--;
         }
     }

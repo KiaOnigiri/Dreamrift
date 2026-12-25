@@ -1,6 +1,5 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
-import com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers;
 import com.windykindy49.dreamrift.deep.wakeful.Wake.Kind;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,7 @@ public final class Lines {
 
     /** By how much luckier one is. */
     public static float luck(FishingBobberEntity bobber) {
-        return bobber.getPlayerOwner() instanceof ServerPlayerEntity p && p.getWorld().hasRain(bobber.getBlockPos().up()) && Wake.has(p, rod(p), "rain") ? Numbers.RAIN : 0.0F;
+        return bobber.getPlayerOwner() instanceof ServerPlayerEntity p && p.getWorld().hasRain(bobber.getBlockPos().up()) && Wake.has(p, rod(p), "rain") ? Worth.RAIN : 0.0F;
     }
 
     /** What has been caught, before it is landed. */
@@ -89,7 +88,7 @@ public final class Lines {
     public static int rests(ServerPlayerEntity p, Item what, int ticks) {
         for (ItemStack s : new ItemStack[]{p.getMainHandStack(), p.getOffHandStack()}) {
             if (s.isOf(what) && Wake.has(p, s, "rest")) {
-                return Math.max(1, ticks * (100 - Numbers.REST) / 100);
+                return Math.max(1, ticks * (100 - Worth.REST) / 100);
             }
         }
         return ticks;

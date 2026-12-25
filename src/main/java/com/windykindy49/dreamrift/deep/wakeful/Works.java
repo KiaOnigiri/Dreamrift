@@ -1,6 +1,5 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
-import com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers;
 import com.windykindy49.dreamrift.deep.wakeful.Wake.Kind;
 import java.util.ArrayList;
 import java.util.List;
@@ -108,11 +107,11 @@ public final class Works {
             return 1.0F;
         }
         float k = 1.0F;
-        k += state.isIn(BlockTags.LOGS) && Wake.has(player, tool, "grove") ? Numbers.GROVE / 100.0F : 0.0F;
-        k += player.getY() < 0.0 && Wake.has(player, tool, "depth") ? Numbers.DEPTH / 100.0F : 0.0F;
-        k += (state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.CRYING_OBSIDIAN)) && Wake.has(player, tool, "obsidian") ? Numbers.OBSIDIAN / 100.0F : 0.0F;
-        k += shore(state) && Wake.has(player, tool, "shore") ? Numbers.SHORE / 100.0F : 0.0F;
-        k += Wake.has(player, tool, "dark") && dark(player.getWorld(), player.getBlockPos().up()) ? Numbers.DARK / 100.0F : 0.0F;
+        k += state.isIn(BlockTags.LOGS) && Wake.has(player, tool, "grove") ? Worth.GROVE / 100.0F : 0.0F;
+        k += player.getY() < 0.0 && Wake.has(player, tool, "depth") ? Worth.DEPTH / 100.0F : 0.0F;
+        k += (state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.CRYING_OBSIDIAN)) && Wake.has(player, tool, "obsidian") ? Worth.OBSIDIAN / 100.0F : 0.0F;
+        k += shore(state) && Wake.has(player, tool, "shore") ? Worth.SHORE / 100.0F : 0.0F;
+        k += Wake.has(player, tool, "dark") && dark(player.getWorld(), player.getBlockPos().up()) ? Worth.DARK / 100.0F : 0.0F;
         return k;
     }
 
@@ -143,7 +142,7 @@ public final class Works {
                     Things.lived(p, tool, "dug", 1, 25);
                     Things.lived(p, tool, "shore", shore(state) ? 1 : 0, 0);
                     Things.lived(p, tool, "dark", dark ? 1 : 0, 0);
-                    if (Wake.has(p, tool, "hoard") && world.getRandom().nextInt(Math.max(1, Numbers.HOARD)) == 0) {
+                    if (Wake.has(p, tool, "hoard") && world.getRandom().nextInt(Math.max(1, Worth.HOARD)) == 0) {
                         Block.dropStack(world, pos, find(world.getRandom()));
                         world.playSound(null, pos, com.windykindy49.dreamrift.deep.DeepSounds.PICK, net.minecraft.sound.SoundCategory.BLOCKS, 0.8F, 1.1F);
                     }
@@ -207,7 +206,7 @@ public final class Works {
 
     /** How much more there is in an ore for whoever has dug so many of them; nothing if this one has not, or nobody digs. */
     public static int vein(ItemStack tool, int experience) {
-        return digs != null && experience > 0 && Wake.has(digs, tool, "vein") ? Math.max(1, Math.round(experience * Numbers.VEIN / 100.0F)) : 0;
+        return digs != null && experience > 0 && Wake.has(digs, tool, "vein") ? Math.max(1, Math.round(experience * Worth.VEIN / 100.0F)) : 0;
     }
 
     /** Whether the field is safe under these feet. */

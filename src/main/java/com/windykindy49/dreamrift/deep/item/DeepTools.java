@@ -92,9 +92,6 @@ public final class DeepTools {
 
     /** One holds it to the wall, and sees for a while who is behind it. */
     public static class Sounder extends Item {
-        /** How long it has to be let alone after a call, in ticks. */
-        public static int RESTS = 100;
-
         public Sounder(Settings settings) {
             super(settings);
         }
@@ -106,7 +103,7 @@ public final class DeepTools {
                 Sounding.call(caller, caller.getEyePos(), Sounding.HAND, Sounding.LASTS, false);
                 world.playSound(null, user.getBlockPos(), DeepSounds.SOUNDER, SoundCategory.PLAYERS, 0.8F, 1.0F);
                 stack.damage(1, user, p -> p.sendToolBreakStatus(hand));
-                user.getItemCooldownManager().set(this, RESTS);
+                user.getItemCooldownManager().set(this, Sounding.RESTS);
             }
             return TypedActionResult.success(stack, world.isClient());
         }

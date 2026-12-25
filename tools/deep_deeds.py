@@ -38,6 +38,12 @@ def deep_deeds():
             ('lure', 'read_first', 'deep_lure', 'goal', 'Lights out', 'Погасили свет', "Knock the light off an Angler's rod", 'Сбейте огонёк с удочки удильщика'),
             ('passed', 'layer_4', 'deep_lamp', 'goal', 'Nobody here', 'Никого нет дома', 'Let the Passing One go by without being noticed', 'Дайте Проплывающему пройти мимо и не заметить вас'),
             ('gift_4', 'layer_4', 'deep_phone', 'challenge', 'Wrong number', 'Ошиблись номером', 'Answer the telephone and listen to the end', 'Снимите трубку телефона и дослушайте до конца'),
+            ('awake', 'dome', 'deep_pearl_table', 'task', 'Good morning', 'Доброе утро', 'Wake an item at a pearl table in a dome', 'Разбудите вещь на жемчужном столе в куполе'),
+            ('remembers', 'awake', mc('iron_sword'), 'task', 'It has lived', 'Есть что вспомнить', 'Choose the first memory for an item', 'Выберите вещи первое воспоминание'),
+            ('knows_you', 'remembers', mc('shield'), 'goal', 'Nobody but me', 'Только в моих руках', 'Choose a second memory for an item', 'Выберите вещи второе воспоминание'),
+            ('speaks', 'knows_you', mc('amethyst_shard'), 'challenge', 'Did you say something?', 'Ты что-то сказал?', 'Choose a third memory for an item', 'Выберите вещи третье воспоминание'),
+            ('washed', 'remembers', mc('water_bucket'), 'task', 'A clean slate', 'С чистого листа', 'Leave a woken item overnight in the water of the Forest of Anchors or deeper', 'Оставьте разбуженную вещь на ночь в воде Леса якорей или глубже'),
+            ('found_again', 'awake', mc('chest'), 'goal', 'There you are', 'Вот ты где', 'Find a lost woken item on the floor of the Twilight', 'Найдите на дне Сумерек потерянную разбуженную вещь'),
             ('chain_end', 'layer_4', 'deep_chain', 'goal', 'The chain goes on', 'Цепь идёт дальше', 'Take the bell to a depth of 750 blocks', 'Опустите колокол на глубину 750 блоков')]:
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)

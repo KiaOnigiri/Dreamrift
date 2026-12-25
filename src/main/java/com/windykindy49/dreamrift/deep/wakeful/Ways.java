@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
 import com.windykindy49.dreamrift.deep.DeepSounds;
-import com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers;
 import com.windykindy49.dreamrift.deep.wakeful.Wake.Kind;
 import java.util.HashMap;
 import java.util.Map;
@@ -148,8 +147,8 @@ public final class Ways {
             p.setFireTicks(p.getFireTicks() - 1);
         }
         if (p.age % 5 == 0) {
-            double quicker = (under.isOf(Blocks.DIRT_PATH) && (Wake.has(p, p.getMainHandStack(), "path") || Wake.has(p, p.getOffHandStack(), "path")) ? Numbers.PATH / 100.0 : 0.0)
-                + ((under.isIn(BlockTags.SAND) || under.isIn(BlockTags.SOUL_SPEED_BLOCKS)) && Wake.has(p, boots, "sands") ? Numbers.SANDS / 100.0 : 0.0);
+            double quicker = (under.isOf(Blocks.DIRT_PATH) && (Wake.has(p, p.getMainHandStack(), "path") || Wake.has(p, p.getOffHandStack(), "path")) ? Worth.PATH / 100.0 : 0.0)
+                + ((under.isIn(BlockTags.SAND) || under.isIn(BlockTags.SOUL_SPEED_BLOCKS)) && Wake.has(p, boots, "sands") ? Worth.SANDS / 100.0 : 0.0);
             lighter(p, quicker);
         }
         if (t.beat > 0) {
@@ -176,7 +175,7 @@ public final class Ways {
                 if (new_) {
                     Things.lived(p, s, "home", 1, 50);
                 }
-                if (s.isDamaged() && p.getServer().getTicks() / 20 % Math.max(1, Numbers.HOME) == 0 && Wake.has(p, s, "home")) {
+                if (s.isDamaged() && p.getServer().getTicks() / 20 % Math.max(1, Worth.HOME) == 0 && Wake.has(p, s, "home")) {
                     s.setDamage(s.getDamage() - 1);
                 }
             }
@@ -211,25 +210,25 @@ public final class Ways {
                     Things.place(sp, boots, "fell");
                 }
             }
-            return Wake.has(p, boots, "falls") ? far - Numbers.FALLS : far;
+            return Wake.has(p, boots, "falls") ? far - Worth.FALLS : far;
         }
         return far;
     }
 
     public static float tires(PlayerEntity p, float by) {
-        return p.isSprinting() && !p.isTouchingWater() && Wake.has(p, worn(p, EquipmentSlot.LEGS), "road") ? by * (1.0F - Numbers.ROAD / 100.0F) : by;
+        return p.isSprinting() && !p.isTouchingWater() && Wake.has(p, worn(p, EquipmentSlot.LEGS), "road") ? by * (1.0F - Worth.ROAD / 100.0F) : by;
     }
 
     public static double climbs(LivingEntity who, double up) {
-        return up > 0.0 && who instanceof PlayerEntity p && Wake.has(p, worn(p, EquipmentSlot.LEGS), "ladder") ? up * (1.0 + Numbers.LADDER / 100.0) : up;
+        return up > 0.0 && who instanceof PlayerEntity p && Wake.has(p, worn(p, EquipmentSlot.LEGS), "ladder") ? up * (1.0 + Worth.LADDER / 100.0) : up;
     }
 
     public static float swims(LivingEntity who, float push) {
         if (!(who instanceof PlayerEntity p)) {
             return push;
         }
-        return push * (1.0F + (Wake.has(p, worn(p, EquipmentSlot.LEGS), "current") ? Numbers.CURRENT / 100.0F : 0.0F)
-            + (Wake.has(p, p.getMainHandStack(), "tide") || Wake.has(p, p.getOffHandStack(), "tide") ? Numbers.TIDE / 100.0F : 0.0F));
+        return push * (1.0F + (Wake.has(p, worn(p, EquipmentSlot.LEGS), "current") ? Worth.CURRENT / 100.0F : 0.0F)
+            + (Wake.has(p, p.getMainHandStack(), "tide") || Wake.has(p, p.getOffHandStack(), "tide") ? Worth.TIDE / 100.0F : 0.0F));
     }
 
     public static float slips(LivingEntity who, float slippery) {
@@ -243,7 +242,7 @@ public final class Ways {
 
     /** One tick under water: every third of them costs a helmet that knows it no air. */
     public static int breathes(LivingEntity who, int was, int left) {
-        return left < was && who instanceof PlayerEntity p && Wake.has(p, worn(p, EquipmentSlot.HEAD), "breath") && p.age % (100 + Math.max(1, Numbers.BREATH)) < Numbers.BREATH ? was : left;
+        return left < was && who instanceof PlayerEntity p && Wake.has(p, worn(p, EquipmentSlot.HEAD), "breath") && p.age % (100 + Math.max(1, Worth.BREATH)) < Worth.BREATH ? was : left;
     }
 
     /** An enderman feels itself looked at. False if a helmet knows how to look past it. */
@@ -273,7 +272,7 @@ public final class Ways {
         if (!p.isFallFlying() || t.beat > 0 || !Wake.has(p, worn(p, EquipmentSlot.CHEST), "wingbeat")) {
             return false;
         }
-        t.beat = Numbers.WINGBEAT * 20;
+        t.beat = Worth.WINGBEAT * 20;
         Vec3d look = p.getRotationVec(1.0F), v = p.getVelocity();
         p.setVelocity(v.multiply(0.6).add(look.multiply(0.95)).add(0.0, 0.28, 0.0));
         p.velocityModified = true;

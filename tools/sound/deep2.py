@@ -184,3 +184,19 @@ def _(n, i): return wet(mix((lev(beast(n, 0.62, (46, 52, 41)[i], 3.0, 0.5, 0.5, 
 def _(n, i): return wet(mix((lev(beast(n, 2.4, 38, 3.3, 0.55, 0.6, bend=-0.6), -19), 0), (lev(gurgle(n, 2.2, 1.4), -25), 0.5), (lev(clacks(n, 5, 0.7, 700), -28), 1.2), (lev(low(n, 1.2, 40), -22), 1.7)), 2000, 0.5, 2.4)
 @sound('deep_ferry_doze', 2, VOICE - 9, fade=0.3)
 def _(n, i): return inside(mix((lev(breath(n, 1.3, 'in', 620 + 60 * i), -31), 0), (lev(breath((n, 2), 1.4, 'out', 480, 1.0, 0.1), -33), 1.35), (lev(puff((n, 'lip'), 0.16, 330, 0.5, 0.03), -36), 2.5)), 'close', 0.25)
+
+# ------------------------------------------------------------------------------------------------------------------ what things remember
+@sound('deep_thing_wakes', 1, THING, fade=0.8)
+def _(n, i):
+    """A breath is drawn, and what was a thing rings very softly, from within, like a glass somebody has breathed on."""
+    return halo(mix((lev(breath(n, 1.1, 'in', 900), -30), 0), (lev(bell(hz('E5'), 2.6, 'bowl', 2.2, 0.35, 0.002, 0.30, n), -23), 0.75), (lev(bell(hz('B5'), 2.2, 'glass', 1.8, 0.3, 0.002, 0.22, (n, 2)), -29), 1.05), (shimmer(n, ('E7', 'B6', 'G#6'), -33, 1.8, 0.14), 1.2)), 0.40, 'dream', 2.2)
+@sound('deep_thing_remembers', 1, THING, fade=0.8)
+def _(n, i): return halo(mix(*[(lev(bell(hz(q), 1.8, 'celesta', 1.4, 0.55, 0.0015, 0.006, (n, k)), -23 - k), 0.17 * k) for k, q in enumerate(('B5', 'E6', 'G#6', 'F#6'))], (lev(reverse(whoosh(n, 0.7, 700, 2400, 0.3, 0.5)), -33), 0)), 0.40, 'dream', 2.0)
+@sound('deep_thing_sleeps', 1, THING - 2, fade=0.8)
+def _(n, i): return halo(mix((lev(bell(hz('B5'), 1.6, 'celesta', 1.2, 0.4, 0.002, 0.01, n), -24), 0), (lev(bell(hz('E5'), 2.2, 'bowl', 1.8, 0.25, 0.002, 0.06, (n, 2)), -25), 0.24), (lev(breath(n, 1.4, 'out', 620), -31), 0.3)), 0.35, 'dream', 1.8)
+@sound('deep_whisper', 4, VOICE - 8)
+def _(n, i): return inside(mix((lev(hp(whispered(babble(n, (3, 2, 4, 3)[i], 'soft', 'he', 1.0, 0.95), 0.1), 500), -26), 0), (lev(bell(hz(('E6', 'D6', 'G6', 'B5')[i]), 0.8, 'glass', 0.5, 0.2, 0.001, 0.05, n), -38), 0.05)), 'close', 0.30)
+@sound('deep_arrow_back', 2, SMALL)
+def _(n, i): return inside(mix((lev(reverse(whoosh(n, 0.34, 900, 3000, 0.3, 0.5, 0.2)), -27), 0), (lev(knock(n, 900 + 120 * i, 0.7, 0.03, 'wood', 0.2), -25), 0.32), (lev(cloth(n, 0.12, 0.8), -31), 0.33)), 'close', 0.25)
+@sound('deep_wingbeat', 2, THING + 1)
+def _(n, i): return inside(mix((lev(cloth(n, 0.42, 0.75), -21), 0), (lev(whoosh(n, 0.62, 150, 720, 0.35, 0.8, 0.3), -20), 0.02), (lev(puff(n, 0.4, 210, 0.5, 0.03), -24), 0.06)), 'far', 0.25)

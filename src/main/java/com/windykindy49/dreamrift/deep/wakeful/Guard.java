@@ -1,6 +1,5 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
-import com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -51,7 +50,7 @@ public final class Guard {
         } else if (source.getSource() instanceof PersistentProjectileEntity arrow) {
             Things.lived(p, s, "arrows", 1, 60);
             Things.Thing t = Things.of(p).get(s);
-            if (Wake.has(p, s, "ricochet") && t != null && t.count("arrows") % Math.max(1, Numbers.RICOCHET) == 0) {
+            if (Wake.has(p, s, "ricochet") && t != null && t.count("arrows") % Math.max(1, Worth.RICOCHET) == 0) {
                 back(p, arrow, source.getAttacker());
             }
         } else if (source.getSource() instanceof LivingEntity) {
@@ -86,7 +85,7 @@ public final class Guard {
             if (s.getItem() instanceof ShieldItem && Wake.awake(s)) {
                 Things.lived(p, s, "knocked", 1, 100);
                 if (Wake.has(p, s, "hold")) {
-                    p.getItemCooldownManager().set(s.getItem(), Numbers.HOLD * 20);
+                    p.getItemCooldownManager().set(s.getItem(), Worth.HOLD * 20);
                 }
                 return;
             }

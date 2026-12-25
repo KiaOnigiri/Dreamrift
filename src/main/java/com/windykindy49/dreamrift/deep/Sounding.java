@@ -24,8 +24,8 @@ import net.minecraft.util.math.Vec3d;
 
 /** One calls, and hears what answers: for whoever has called, the living stand out through whatever lies between, those near by first and those farther off after them. */
 public final class Sounding {
-    /** How far the sounder one holds in one's hand reaches, in blocks, and how long one sees by it, in ticks. */
-    public static int HAND = 24, LASTS = 60;
+    /** How far the sounder one holds in one's hand reaches, in blocks, how long one sees by it, and how long it rests after a call, in ticks. */
+    public static int HAND = 24, LASTS = 60, RESTS = 100;
     /** So fast the call goes out, in blocks a tick; and so often one is told again, in ticks. */
     private static final double GOES = 2.4;
     private static final int AGAIN = 4, SHOWN = 40;

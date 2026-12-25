@@ -56,7 +56,10 @@ public final class Ferry {
         new Trade(new ItemStack[]{s(DeepThings.BRASS, 4), s(DeepThings.PEARL, 3)}, s(DeepThings.DOME, 1)),
         new Trade(new ItemStack[]{s(DeepThings.BRASS, 2), s(DeepThings.GRASS_ITEM, 4)}, s(DeepThings.PASSAGE, 2)),
         new Trade(new ItemStack[]{s(DeepThings.PEARL, 2)}, s(Items.EXPERIENCE_BOTTLE, 4)),
-        new Trade(new ItemStack[]{s(DeepThings.PEARL, 4), s(DeepThings.LETTER, 2)}, s(DeepThings.CAMERA, 1))};
+        new Trade(new ItemStack[]{s(DeepThings.PEARL, 4), s(DeepThings.LETTER, 2)}, s(DeepThings.CAMERA, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.SHACKLE, 2), s(DeepThings.BRASS, 3)}, s(DeepThings.HARPOON_ITEM, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.TETHER_ITEM, 8)}, s(DeepThings.BRASS, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.LURE, 1)}, s(DeepThings.PEARL, 3))};
 
     /** Her words, a topic a line of them; how many lines there are of each. */
     private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross"};

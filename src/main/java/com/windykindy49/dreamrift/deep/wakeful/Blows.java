@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
 import com.windykindy49.dreamrift.core.SleepManager;
-import com.windykindy49.dreamrift.deep.wakeful.Memories.Numbers;
 import com.windykindy49.dreamrift.deep.wakeful.Wake.Kind;
 import java.util.HashMap;
 import java.util.List;
@@ -103,21 +102,21 @@ public final class Blows {
         boolean hand = source.getSource() == by;
         Integer answers = ANSWERS.get(by.getUuid());
         if (hand && answers != null && answers >= by.getServer().getTicks()) {
-            k += Numbers.ANSWER / 100.0F;
+            k += Worth.ANSWER / 100.0F;
         }
         if (Wake.awake(w)) {
             boolean fresh = target.hurtTime <= 0;
-            k += more(by, target, w, "undead", undead(target), Numbers.UNDEAD) + more(by, target, w, "crawlers", crawls(target), Numbers.CRAWLERS) + more(by, target, w, "raiders", raids(target), Numbers.RAIDERS)
-                + more(by, target, w, "brink", by.getHealth() <= 6.0F, Numbers.BRINK) + more(by, target, w, "first", target.getHealth() >= target.getMaxHealth(), Numbers.FIRST)
-                + more(by, target, w, "night", night(by.getWorld()), Numbers.NIGHT) + more(by, target, w, "nightmares", nightmare(by, target), Numbers.NIGHTMARES)
-                + more(by, target, w, "storm", by.getWorld().hasRain(target.getBlockPos()) || by.getWorld().isThundering(), Numbers.STORM);
+            k += more(by, target, w, "undead", undead(target), Worth.UNDEAD) + more(by, target, w, "crawlers", crawls(target), Worth.CRAWLERS) + more(by, target, w, "raiders", raids(target), Worth.RAIDERS)
+                + more(by, target, w, "brink", by.getHealth() <= 6.0F, Worth.BRINK) + more(by, target, w, "first", target.getHealth() >= target.getMaxHealth(), Worth.FIRST)
+                + more(by, target, w, "night", night(by.getWorld()), Worth.NIGHT) + more(by, target, w, "nightmares", nightmare(by, target), Worth.NIGHTMARES)
+                + more(by, target, w, "storm", by.getWorld().hasRain(target.getBlockPos()) || by.getWorld().isThundering(), Worth.STORM);
             if (Wake.has(by, w, "crowd")) {
-                k += Math.min(4, crowd(by)) * Numbers.CROWD / 100.0F;
+                k += Math.min(4, crowd(by)) * Worth.CROWD / 100.0F;
             }
             if (source.getSource() instanceof PersistentProjectileEntity shot) {
                 double far = Shots.far(shot, target);
                 boolean flies = !target.isOnGround() && !target.isTouchingWater() && !target.hasVehicle();
-                k += more(by, target, w, "far", far >= 20.0, Numbers.FAR) + more(by, target, w, "wings", flies, Numbers.WINGS);
+                k += more(by, target, w, "far", far >= 20.0, Worth.FAR) + more(by, target, w, "wings", flies, Worth.WINGS);
                 if (fresh) {
                     Things.lived(by, w, "far", far >= 25.0 ? 1 : 0, 0);
                     Things.lived(by, w, "wings", flies ? 1 : 0, 60);
@@ -138,7 +137,7 @@ public final class Blows {
     }
 
     static void answers(ServerPlayerEntity player) {
-        ANSWERS.put(player.getUuid(), player.getServer().getTicks() + Numbers.ANSWERS_FOR);
+        ANSWERS.put(player.getUuid(), player.getServer().getTicks() + Worth.ANSWERS_FOR);
     }
 
     static boolean answering(ServerPlayerEntity player) {
@@ -186,21 +185,21 @@ public final class Blows {
                 if (fresh) {
                     Things.lived(p, a, "shot", 1, 0);
                 }
-                k -= Wake.has(p, a, "whistle") ? Numbers.WHISTLE / 100.0F : 0.0F;
+                k -= Wake.has(p, a, "whistle") ? Worth.WHISTLE / 100.0F : 0.0F;
             }
             if (slot == EquipmentSlot.CHEST) {
-                k -= p.getHealth() <= 6.0F && Wake.has(p, a, "fear") ? Numbers.FEAR / 100.0F : 0.0F;
+                k -= p.getHealth() <= 6.0F && Wake.has(p, a, "fear") ? Worth.FEAR / 100.0F : 0.0F;
                 if (source.isOf(DamageTypes.FLY_INTO_WALL)) {
                     if (fresh) {
                         Things.lived(p, a, "crashes", 1, 200);
                     }
-                    k -= Wake.has(p, a, "wall") ? Numbers.WALL / 100.0F : 0.0F;
+                    k -= Wake.has(p, a, "wall") ? Worth.WALL / 100.0F : 0.0F;
                 }
             }
-            k -= slot == EquipmentSlot.LEGS && p.hasVehicle() && Wake.has(p, a, "saddle") ? Numbers.SADDLE / 100.0F : 0.0F;
+            k -= slot == EquipmentSlot.LEGS && p.hasVehicle() && Wake.has(p, a, "saddle") ? Worth.SADDLE / 100.0F : 0.0F;
         }
-        k -= grudge ? Numbers.GRUDGE / 100.0F : 0.0F;
-        k -= source.isIn(DamageTypeTags.IS_FIRE) && Wake.has(p, p.getMainHandStack(), "lava") ? Numbers.LAVA / 100.0F : 0.0F;
+        k -= grudge ? Worth.GRUDGE / 100.0F : 0.0F;
+        k -= source.isIn(DamageTypeTags.IS_FIRE) && Wake.has(p, p.getMainHandStack(), "lava") ? Worth.LAVA / 100.0F : 0.0F;
         return amount * Math.max(0.2F, k);
     }
 

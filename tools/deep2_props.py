@@ -385,3 +385,53 @@ def phone_1(): return _phone(1)
 def phone_2(): return _phone(2)
 @prop
 def phone_lifted(): return _phone(3)
+
+
+# ------------------------------------------------------------------ the pearl table
+NACRE = _Late('8a86a8', 'b0a8c6', 'd2c8de', 'ece2ec', 'fbf6f4', 'ffffff', n=9, round=0.25, contrast=0.8, grain=(3.4, 0.10), rise=0.12, shade=0.20, lift=0.04)
+VALVE = _Late('4a3c50', '6c5668', '92767e', 'b8988e', 'd8bca6', 'f0dcc4', n=9, round=0.35, contrast=0.9, grain=(2.6, 0.08), rise=0.10, shade=0.30)
+
+
+@prop
+def pearl_table():
+    """A shell that stands open on a foot of shellstone: the under valve is a bowl, the upper one leans back behind it like the back of a chair; what one lays in it lies in the hollow of a hand."""
+    p = Prop('pearl_table')
+    p.box('foot', (3, 0, 3), (13, 1.6, 13), SHELL); p.box('foot2', (4.4, 1.6, 4.4), (11.6, 3, 11.6), SHELL)
+    p.box('stem', (6, 3, 6), (10, 7.6, 10), SHELL); p.box('vane', (5.2, 3, 7.2), (10.8, 7.6, 8.8), SHELL); p.box('vane2', (7.2, 3, 5.2), (8.8, 7.6, 10.8), SHELL)
+    p.box('collar', (5, 7.4, 5), (11, 8.6, 11), BRASS)
+    p.box('bowl', (4, 8.6, 3), (12, 9.8, 13), VALVE); p.box('bowl2', (2, 9.8, 2), (14, 11, 14.4), VALVE)
+    p.box('floor', (2.2, 11, 2.2), (13.8, 11.3, 14), NACRE)
+    p.box('front', (3.2, 10.6, 0.8), (12.8, 12.4, 2.2), VALVE)
+    p.box('west', (0.8, 10.6, 3.2), (2.2, 12.4, 13), VALVE); p.box('east', (13.8, 10.6, 3.2), (15.2, 12.4, 13), VALVE, like='west')
+    p.box('nook', (1.6, 10.7, 1.6), (3.2, 12.3, 3.2), VALVE); p.box('nook2', (12.8, 10.7, 1.6), (14.4, 12.3, 3.2), VALVE, like='nook')
+    p.box('hinge', (4.4, 10.8, 13.4), (11.6, 13.2, 15.4), VALVE)
+    t = ('x', -22.5, (8, 12, 14.4))
+    p.box('mid', (5.6, 12, 14), (10.4, 25, 15.2), VALVE, turn=t); p.box('mid_in', (5.6, 12, 13.6), (10.4, 24.4, 14), NACRE, turn=t)
+    p.box('side', (2.8, 12.6, 14.1), (5.6, 24, 15.1), VALVE, turn=t); p.box('side_in', (2.8, 12.6, 13.7), (5.6, 23.4, 14.1), NACRE, turn=t)
+    p.box('side2', (10.4, 12.6, 14.1), (13.2, 24, 15.1), VALVE, turn=t, like='side'); p.box('side2_in', (10.4, 12.6, 13.7), (13.2, 23.4, 14.1), NACRE, turn=t, like='side_in')
+    p.box('wing', (0.6, 14.4, 14.2), (2.8, 21.8, 15), VALVE, turn=t); p.box('wing_in', (0.6, 14.4, 13.8), (2.8, 21.2, 14.2), NACRE, turn=t)
+    p.box('wing2', (13.2, 14.4, 14.2), (15.4, 21.8, 15), VALVE, turn=t, like='wing'); p.box('wing2_in', (13.2, 14.4, 13.8), (15.4, 21.2, 14.2), NACRE, turn=t, like='wing_in')
+    p.box('scallop', (6.8, 25, 14.1), (9.2, 25.8, 15.1), VALVE, turn=t); p.box('scallop1', (3.4, 24, 14.2), (5, 24.7, 15), VALVE, turn=t); p.box('scallop2', (11, 24, 14.2), (12.6, 24.7, 15), VALVE, turn=t, like='scallop1')
+
+    def ribs(t_):
+        # the ribs of a scallop spread from the hinge; within there is the shimmer of nacre, rose above and green below
+        if t_.part.startswith(('mid', 'side', 'wing')):
+            if t_.part.endswith('_in'):
+                if t_.side == 'n':
+                    k = (t_.fx + (1 if t_.part.startswith('side') else 0)) % 3
+                    return 0.06 if k == 0 else -0.05 if k == 1 else None
+                return None
+            if t_.side in 'ns':
+                return 0.08 if t_.fx % 2 == 0 else -0.09
+            return None
+        if t_.part in ('front', 'west', 'east') and t_.side in 'nswe':
+            return 0.09 if t_.fx % 2 == 0 else -0.09
+        if t_.part in ('front', 'west', 'east', 'nook', 'nook2') and t_.side == 'u':
+            return 0.10
+        if t_.part in ('bowl', 'bowl2') and t_.side in 'nswe':
+            return 0.06 if t_.fx % 3 == 0 else -0.06 if t_.fx % 3 == 1 else None
+        return None
+    p.over(ribs)
+    # three dents along the front edge, for the pearls it takes
+    p.mark('floor', 'u', 2, 0, 'kk.kk.kk', {'k': (150, 140, 176, 255)})
+    return p

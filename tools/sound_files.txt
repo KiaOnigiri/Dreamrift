@@ -282,6 +282,8 @@ deep_angler_hurt2
 deep_angler_hurt3
 deep_angler_snap1
 deep_angler_snap2
+deep_arrow_back1
+deep_arrow_back2
 deep_bell_arm1
 deep_bell_arm2
 deep_bell_clang1
@@ -614,6 +616,9 @@ deep_tall_clock
 deep_tether_take1
 deep_tether_take2
 deep_tether_tie
+deep_thing_remembers
+deep_thing_sleeps
+deep_thing_wakes
 deep_tick1
 deep_tick2
 deep_tick3
@@ -650,6 +655,12 @@ deep_whale_song2
 deep_whale_song3
 deep_wheel1
 deep_wheel2
+deep_whisper1
+deep_whisper2
+deep_whisper3
+deep_whisper4
+deep_wingbeat1
+deep_wingbeat2
 double_lost
 double_runs
 double_won

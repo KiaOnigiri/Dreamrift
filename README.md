@@ -24,7 +24,7 @@ Three files in `config`, written by the mod on first start:
   whether the hotel of the side chapter "The Thirteenth Hour" stands in dreams (`hotel`: on, gentle or off), whether there are the
   side chapters of false awakenings (`false_awakening`), of deep sleep (`deep_sleep`) and under the bed (`under_the_bed`), and whether
   dreams have wonders in them (`wonders`).
-- `dreamrift-numbers.json`: 381 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+- `dreamrift-numbers.json`: 466 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
   each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
 - `dreamrift-sound.json`, on each player's own computer: whether dreams and the plane answer with an echo and hearing sinks as one falls asleep (`echo`), whether the mod plays its own
   music (`music`), whether something is heard far off now and then (`far_things`), whether one's heart is heard near a nightmare (`heart`).
@@ -102,7 +102,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   рядом с модами привата, пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`), стоит ли в снах отель
   боковой главы «Тринадцатый час» (`hotel`: on, gentle или off), есть ли боковые главы о ложных пробуждениях (`false_awakening`),
   о глубоком сне (`deep_sleep`) и о том, что под кроватью (`under_the_bed`), и бывают ли в снах чудеса (`wonders`).
-- `dreamrift-numbers.json`: 381 число мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+- `dreamrift-numbers.json`: 466 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
   каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
 - `dreamrift-sound.json`, у каждого игрока на своём компьютере: отвечают ли сны и план эхом и гаснет ли слух, пока засыпаешь (`echo`), играет ли мод свою музыку (`music`),
   слышно ли иногда что-то вдалеке (`far_things`), слышно ли сердце рядом с кошмаром (`heart`). Насколько всё это громко, решают ползунки

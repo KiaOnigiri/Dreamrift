@@ -182,6 +182,7 @@ public final class DeepClient {
         DeepParticles.init();
         DeepHud.init();
         HeldModels.init();
+        PearlScreen.register();
         Forgetting.init();
         com.windykindy49.dreamrift.deep.block.DeepBlocks.Piano.near = Shifting::piano;
         com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(DeepPlaces::here);

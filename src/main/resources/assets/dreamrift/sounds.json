@@ -5364,6 +5364,47 @@
       "dreamrift:deep_ferry_doze2"
     ]
   },
+  "deep.thing_wakes": {
+    "subtitle": "subtitles.dreamrift.deep.thing_wakes",
+    "sounds": [
+      "dreamrift:deep_thing_wakes"
+    ]
+  },
+  "deep.thing_remembers": {
+    "subtitle": "subtitles.dreamrift.deep.thing_remembers",
+    "sounds": [
+      "dreamrift:deep_thing_remembers"
+    ]
+  },
+  "deep.thing_sleeps": {
+    "subtitle": "subtitles.dreamrift.deep.thing_sleeps",
+    "sounds": [
+      "dreamrift:deep_thing_sleeps"
+    ]
+  },
+  "deep.whisper": {
+    "subtitle": "subtitles.dreamrift.deep.whisper",
+    "sounds": [
+      "dreamrift:deep_whisper1",
+      "dreamrift:deep_whisper2",
+      "dreamrift:deep_whisper3",
+      "dreamrift:deep_whisper4"
+    ]
+  },
+  "deep.arrow_back": {
+    "subtitle": "subtitles.dreamrift.deep.arrow_back",
+    "sounds": [
+      "dreamrift:deep_arrow_back1",
+      "dreamrift:deep_arrow_back2"
+    ]
+  },
+  "deep.wingbeat": {
+    "subtitle": "subtitles.dreamrift.deep.wingbeat",
+    "sounds": [
+      "dreamrift:deep_wingbeat1",
+      "dreamrift:deep_wingbeat2"
+    ]
+  },
   "deep.heart": {
     "sounds": [
       "dreamrift:deep_heart1",
