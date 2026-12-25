@@ -1,0 +1,81 @@
+{
+  "variants": {
+    "axis=x,wood=oak": {
+      "model": "dreamrift:block/waking_table_oak"
+    },
+    "axis=x,wood=spruce": {
+      "model": "dreamrift:block/waking_table_spruce"
+    },
+    "axis=x,wood=birch": {
+      "model": "dreamrift:block/waking_table_birch"
+    },
+    "axis=x,wood=jungle": {
+      "model": "dreamrift:block/waking_table_jungle"
+    },
+    "axis=x,wood=acacia": {
+      "model": "dreamrift:block/waking_table_acacia"
+    },
+    "axis=x,wood=dark_oak": {
+      "model": "dreamrift:block/waking_table_dark_oak"
+    },
+    "axis=x,wood=mangrove": {
+      "model": "dreamrift:block/waking_table_mangrove"
+    },
+    "axis=x,wood=cherry": {
+      "model": "dreamrift:block/waking_table_cherry"
+    },
+    "axis=x,wood=bamboo": {
+      "model": "dreamrift:block/waking_table_bamboo"
+    },
+    "axis=x,wood=crimson": {
+      "model": "dreamrift:block/waking_table_crimson"
+    },
+    "axis=x,wood=warped": {
+      "model": "dreamrift:block/waking_table_warped"
+    },
+    "axis=z,wood=oak": {
+      "model": "dreamrift:block/waking_table_oak",
+      "y": 90
+    },
+    "axis=z,wood=spruce": {
+      "model": "dreamrift:block/waking_table_spruce",
+      "y": 90
+    },
+    "axis=z,wood=birch": {
+      "model": "dreamrift:block/waking_table_birch",
+      "y": 90
+    },
+    "axis=z,wood=jungle": {
+      "model": "dreamrift:block/waking_table_jungle",
+      "y": 90
+    },
+    "axis=z,wood=acacia": {
+      "model": "dreamrift:block/waking_table_acacia",
+      "y": 90
+    },
+    "axis=z,wood=dark_oak": {
+      "model": "dreamrift:block/waking_table_dark_oak",
+      "y": 90
+    },
+    "axis=z,wood=mangrove": {
+      "model": "dreamrift:block/waking_table_mangrove",
+      "y": 90
+    },
+    "axis=z,wood=cherry": {
+      "model": "dreamrift:block/waking_table_cherry",
+      "y": 90
+    },
+    "axis=z,wood=bamboo": {
+      "model": "dreamrift:block/waking_table_bamboo",
+      "y": 90
+    },
+    "axis=z,wood=crimson": {
+      "model": "dreamrift:block/waking_table_crimson",
+      "y": 90
+    },
+    "axis=z,wood=warped": {
+      "model": "dreamrift:block/waking_table_warped",
+      "y": 90
+    }
+  }
+}

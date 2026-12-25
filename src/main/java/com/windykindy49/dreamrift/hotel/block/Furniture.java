@@ -165,6 +165,20 @@ public class Furniture extends Block {
         }
     }
 
+    /** Iron with hot water in it: now and then it says so. */
+    public static class Radiator extends Hung {
+        public Radiator(Settings settings, double... boxes) {
+            super(settings, boxes);
+        }
+
+        @Override
+        public void randomDisplayTick(BlockState state, World world, BlockPos pos, net.minecraft.util.math.random.Random random) {
+            if (random.nextInt(70) == 0) {
+                world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, HotelSounds.RADIATOR, SoundCategory.BLOCKS, 0.4F, 0.94F + random.nextFloat() * 0.12F, false);
+            }
+        }
+    }
+
     /** A picture in a brass frame. A brush of the hand changes which one it is. */
     public static class Picture extends Hung {
         public static final int COUNT = 12;

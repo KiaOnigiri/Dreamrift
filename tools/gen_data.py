@@ -365,3 +365,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pockets
 pockets.fit(A)
 print('data written:', len(EN), 'lang keys')
+# what the readme counts: the chapters of the book and the numbers a server may set
+import re as _re
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+_readme = open(os.path.join(_root, 'README.md'), encoding='utf-8').read()
+_nums = open(os.path.join(_root, 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'core', 'NumbersTable.java'), encoding='utf-8').read().count('Numbers.expose("')
+_many = lambda n, one, few, many: many if n % 100 // 10 == 1 else one if n % 10 == 1 else few if n % 10 in (2, 3, 4) else many
+_ch, _se = len(BOOK_CH), len(BOOK_CATS)
+_was = _readme
+for _of, _to in ((r'Sonnik: \d+ chapters in \d+ sections', f'Sonnik: {_ch} chapters in {_se} sections'), (r'numbers\.json`: \d+ numbers of the mod', f'numbers.json`: {_nums} numbers of the mod'),
+                 (r'«Соннике»: \d+ глав\w* в \d+ раздел\w+', f'«Соннике»: {_ch} {_many(_ch, "глава", "главы", "глав")} в {_se} {_many(_se, "разделе", "разделах", "разделах")}'),
+                 (r'numbers\.json`: \d+ чис\w+ мода', f'numbers.json`: {_nums} {_many(_nums, "число", "числа", "чисел")} мода')):
+    _readme, _n = _re.subn(_of, _to, _readme)
+    if _n != 1:
+        sys.exit('the readme does not say how many: ' + _of)
+if _readme != _was:
+    open(os.path.join(_root, 'README.md'), 'w', encoding='utf-8').write(_readme)

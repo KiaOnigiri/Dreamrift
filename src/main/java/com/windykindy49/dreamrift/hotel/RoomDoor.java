@@ -128,7 +128,7 @@ public final class RoomDoor {
 
     /** Somebody is on the other side: so many knocks shake the door. */
     public void knock(int strength) {
-        this.sound(HotelSounds.KNOCK, 1.0F, 0.95F);
+        this.sound(HotelSounds.KNOCKS, 1.0F, 0.95F);
         this.shake(strength);
     }
 

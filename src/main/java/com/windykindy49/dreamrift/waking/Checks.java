@@ -89,6 +89,7 @@ public final class Checks {
         buf.writeBoolean(d != null && d.asleep);
         buf.writeCollection(d == null ? List.of() : WakingData.words(d, "checks"), PacketByteBuf::writeString);
         buf.writeVarInt(d == null ? 0 : Lucid.left(d));
+        buf.writeBoolean(Waking.passed(d));
         WakingNet.send(player, WakingNet.STATE, buf);
     }
 

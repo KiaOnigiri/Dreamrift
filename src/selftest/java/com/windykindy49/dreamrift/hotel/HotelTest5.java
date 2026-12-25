@@ -132,7 +132,7 @@ final class HotelTest5 {
             check("nothing has been taken for it", record(ida).deposit() == 0 && !record(ida).known());
             ((Anchors.Desk)ida.room().kind).rung(ida.lodger());
             check("the Porter hands over the card and the rules", ida.count(HotelItems.CARD) == 1 && ida.count(HotelItems.BOOKLET) == 1 && record(ida).known() && Sonnik.knows(d(ida), "hotel_card"));
-            check("and says what they are for, in the chat and under his own name", ida.porterSaid("welcome"));
+            check("and says so, in the chat and under his own name", ida.porterSaid("welcome"));
         });
         // ---- somebody whose bed stands beside hers goes through a door of their own
         after(1, () -> {
@@ -398,7 +398,6 @@ final class HotelTest5 {
             stay = ida.lodger().stay;
             ida.p.getInventory().insertStack(Found.mark(new ItemStack(Items.DIAMOND, 4), stay));
             Found.landed(ida.p.getInventory());
-            ida.told.clear();
             Hotel.checkOut(ida.p);
             check("she comes to in a morning that is none", SleepManager.isAsleep(ida.p) && ida.p.getWorld().getRegistryKey().getValue().getPath().equals("waking"));
             check("and has left the hotel: the bill is made out", billed(ida, "checked_out", 4, 0) && record(ida).deposit() == 0 && Stay.lodger(ida.p) == null);
@@ -409,7 +408,6 @@ final class HotelTest5 {
             ItemStack card = new ItemStack(HotelItems.CARD);
             ida.p.getInventory().insertStack(vial(20));
             check("a card laid under a pillow there is gone from the hand as ever, and the hotel knows nothing of it", bed != null && Hotel.underPillow(ida.p, bed, card) && card.isEmpty() && !record(ida).pillowed() && record(ida).deposit() == 0);
-            ida.told.clear();
             SleepManager.wake(ida.p, SleepManager.Wake.SELF, 0.0F, null);
         });
         after(3, () -> {

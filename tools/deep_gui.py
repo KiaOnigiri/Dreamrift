@@ -180,9 +180,9 @@ def bell():
     rim(s, 0, 0, w, h, seed=3)
     # the tube at the side: three waters one under another, in a brass cage
     well(s, 10, 14, 12, 78, MAHOGANY)
-    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7)]
-    for k in range(3):
-        a, b = 16 + 74 * k // 3, 16 + 74 * (k + 1) // 3
+    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7), tones('4a5864', '7d8e9a', 'b8c6ce', n=7), tones('020306', '07080c', '14161e', n=7)]
+    for k in range(5):
+        a, b = 16 + 74 * k // 5, 16 + 74 * (k + 1) // 5
         for yy in range(a, b):
             for xx in range(12, 20):
                 t = {12: 5, 13: 6, 14: 4, 15: 3, 16: 3, 17: 2, 18: 2, 19: 1}[xx]
@@ -211,13 +211,34 @@ BBBbbbbbbBBB
 bBbdddddddBb
 .bb......bb.
 ............""", {'b': BRASS[5], 'B': BRASS[8], 'W': BRASS[11], 'd': BRASS[2]})
+    # the switch of the sounder: a plate with a lever and a glass; on, off
+    lit = tones('14504e', '2f9c92', '8fe6d4', 'f0fff8', n=8); out = tones('0c1a1a', '1a2e2c', '34504a', '6a8a80', n=8)
+    for k in range(2):
+        x0, y0 = 176, 32 + k * 16
+        yy, xx = np.mgrid[0:14, 0:24]
+        s.paint(x0, y0, 24, 14, BRASS, np.clip(0.60 - yy / 14.0 * 0.22 + (1 - xx / 24.0) * 0.10, 0, 1))
+        s.rect(x0, y0, 24, 1, BRASS[10]); s.rect(x0, y0, 1, 14, BRASS[9]); s.rect(x0, y0 + 13, 24, 1, BRASS[1]); s.rect(x0 + 23, y0, 1, 14, BRASS[2])
+        for qx, qy in ((0, 0), (23, 0), (0, 13), (23, 13)):
+            s.put(x0 + qx, y0 + qy, (0, 0, 0, 0))
+        # the slot and the lever in it: up and down
+        bone = tones('6a4a34', 'a8865c', 'd8bc8a', 'f6e8c4', n=8)
+        s.rect(x0 + 3, y0 + 2, 6, 10, BRASS[3]); s.rect(x0 + 4, y0 + 3, 4, 8, MAHOGANY[0]); s.rect(x0 + 3, y0 + 11, 6, 1, BRASS[10])
+        ky = y0 + (3 if k == 0 else 7)
+        s.rect(x0 + 4, ky, 4, 4, bone[5]); s.rect(x0 + 4, ky, 4, 1, bone[7]); s.rect(x0 + 4, ky + 3, 4, 1, bone[1]); s.put(x0 + 7, ky + 1, bone[3]); s.put(x0 + 7, ky + 2, bone[3])
+        # the glass
+        glass = lit if k == 0 else out
+        for y in range(8):
+            for x in range(8):
+                r = math.hypot(x - 3.5, y - 3.5)
+                if r < 4.2:
+                    s.put(x0 + 12 + x, y0 + 3 + y, BRASS[3] if r > 3.1 else glass[int(np.clip(6.4 - (x + y) * 0.55, 0, 7))])
     s.save('gui/deep_bell.png')
 
 
 # ------------------------------------------------------------------ the ferrywoman's bench
 def ferry():
     s = Sheet(512, 256)
-    w, h = 280, 178
+    w, h = 280, 220
     planks(s, 2, 2, w - 4, h - 4, DRIFT, 41, high=20, lie=0.34)
     rim(s, 0, 0, w, h, seed=9)
     # a strip of oilcloth for what stands above
@@ -230,17 +251,17 @@ def ferry():
         s.put(x, 4, oil[6])
     # two trays let into the bench, between them a groove
     dark = tones('0e1412', '18201d', '242e29', '34403a', '4a574d', n=10)
-    well(s, 6, 31, 118, 138, dark, deep=0.16); well(s, 126, 31, 148, 138, dark, deep=0.16)
+    well(s, 6, 31, 118, 185, dark, deep=0.16); well(s, 126, 31, 148, 185, dark, deep=0.16)
     for k, (x, ww) in enumerate(((284, 114), (400, 71))):
         for state in range(3):
             y = state * 20
             ramp = DRIFT if state == 0 else MAHOGANY
             lie = (0.16, 0.50, 0.62)[state]
-            nn = tile_noise(ww, 20, 16, 2, 50 + k * 3 + state)
-            s.paint(x, y, ww, 20, ramp, np.clip(lie + (nn - 0.5) * 0.14, 0, 1))
+            nn = tile_noise(ww, 19, 16, 2, 50 + k * 3 + state)
+            s.paint(x, y, ww, 19, ramp, np.clip(lie + (nn - 0.5) * 0.14, 0, 1))
             edge = (DRIFT[4], MAHOGANY[10], BRASS[9])[state]; low = (DRIFT[0], MAHOGANY[1], BRASS[4])[state]
-            s.rect(x, y, ww, 1, edge); s.rect(x, y, 1, 20, edge); s.rect(x, y + 19, ww, 1, low); s.rect(x + ww - 1, y, 1, 20, low)
-            for cx, cy in ((x, y), (x + ww - 1, y), (x, y + 19), (x + ww - 1, y + 19)):
+            s.rect(x, y, ww, 1, edge); s.rect(x, y, 1, 19, edge); s.rect(x, y + 18, ww, 1, low); s.rect(x + ww - 1, y, 1, 19, low)
+            for cx, cy in ((x, y), (x + ww - 1, y), (x, y + 18), (x + ww - 1, y + 18)):
                 s.put(cx, cy, (0, 0, 0, 0))
     ink = {'k': rgb('0e1218'), 'd': BRASS[2], 'm': BRASS[5], 'b': BRASS[7], 'l': BRASS[9], 'w': BRASS[11], 'g': rgb('3c4a58'), 'G': rgb('66798a'), 'H': rgb('9fb2bf'), 'y': rgb('ffe08a'), 'Y': rgb('fff6cf'), 'o': rgb('f0a83c'),
            'r': rgb('6a3a22'), 'R': rgb('94603a'), 'e': rgb('e9e3d2'), 't': rgb('4f9a94'), 'T': rgb('2b6470'), 'q': rgb('8fd0c0')}
@@ -277,6 +298,22 @@ def ferry():
 .kHGgkkkkkkHGgk.
 .kHGgk....kHGgk.
 ..kkk......kkk..""", """
+..kkkkkkkkkkkk..
+.kHGgkHHHHkHGgk.
+.kHGgkGGGGkHGgk.
+.kHGgkkkkkkHGgk.
+.kHGgwbbbbwHGgk.
+.kHGgbbbbbbHGgk.
+kkkkkkkkkkkkkkkk
+kHHHHHHHHHHHHHHk
+kGdGGGGddGGGGdGk
+kggggggggggggggk
+kkkkkkkkkkkkkkkk
+.kHGgbbbbbbHGgk.
+.kHGgwbbbbwHGgk.
+.kHGgkkkkkkHGgk.
+.kHGgkGGGGkHGgk.
+..kkkkkkkkkkkk..""", """
 ................
 .....kkkkk......
 ....klllbbk.....
@@ -340,7 +377,39 @@ kRRRRRRRRRRRRRrk
 krrrrrrrrrrrrrrk
 .kkmkkkkkkkkmkk.
 ..kbk......kbk..
-..kk........kk..""")
+..kk........kk..""", """
+............kkk.
+...........kHHGk
+.........kkkHGgk
+........kHHkGgk.
+.......kkkGGgk..
+........kGGgGk..
+.......kRrkkHk..
+......kRrk.kk...
+.....kRrk.......
+....kRrk.kkk....
+...kRrk.keeek...
+..kRrk.kekkkek..
+.kRrk..kekekek..
+.krk...kekkkek..
+..k.....keeek...
+.........kkk....""", """
+................
+.....kkkkkk.....
+...kkllllllkk...
+..klllTTTTbbbk..
+..klTTTqTTTTbk..
+.klTTTTTqTTTTbk.
+.klTTqTTTqTTTmk.
+.klTTTqTTqTTTmk.
+.kbTwTTqTqTTTmk.
+.kbTTTqTTqTTTmk.
+.kbTTqTTTqTTTdk.
+..kbTTTTqTTTmk..
+..kbbTTqTTTTdk..
+...kkmmmmmdkk...
+.....kkkkkk.....
+................""")
     for i, t in enumerate(icons):
         s.rows(284 + i * 16, 64, t, ink)
     for k, c in enumerate((rgb('5c645c'), BRASS[9])):
@@ -397,6 +466,54 @@ def album():
                 x, y = (300 + k % 2 * 10 + (9 - i if k % 2 else i)), (k // 2 * 10 + (9 - j if k // 2 else j))
                 s.put(x, y, dark[1 if i + j == 9 else 4 if i == 0 or j == 0 else 3])
     s.save('gui/deep_album.png')
+
+
+def ledger():
+    """The book of the office: bound in worn calf, its pages ruled in blue and red; on the right a strip that shows how a line has been torn out."""
+    s = Sheet(512, 256)
+    w, h = 292, 180
+    calf = tones('1c0f0c', '331a14', '4e2a1e', '6c3e2a', '8a573b', 'a97650', n=10)
+    n = tile_noise(w, h, 5, 5, 13) * 0.6 + tile_noise(w, h, 2, 2, 15) * 0.4
+    s.paint(0, 0, w, h, calf, np.clip(0.40 + (n - 0.5) * 0.36, 0, 1))
+    s.rect(0, 0, w, 1, calf[7]); s.rect(0, h - 1, w, 1, calf[0]); s.rect(0, 0, 1, h, calf[6]); s.rect(w - 1, 0, 1, h, calf[0])
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        s.put(cx, cy, (0, 0, 0, 0))
+    page = tones('86714e', 'a99068', 'c6b088', 'dccaa4', 'ebdfc0', 'f5edd6', n=12)
+    blue, red, faint = (150, 178, 190, 255), (196, 116, 100, 255), (196, 190, 164, 255)
+    for side in (0, 1):
+        x = 8 if side == 0 else w // 2
+        ww = w // 2 - 8
+        for k in range(3):
+            s.rect(x - (2 - k if side == 0 else 0), 6 + k, ww + 2 - k, h - 10 - k, page[2 + k * 2])
+        yy, xx = np.mgrid[0:h - 16, 0:ww]
+        near = (ww - 1 - xx) if side == 0 else xx
+        v = 0.84 - 0.55 * np.exp(-near / 7.0) - 0.10 * np.exp(-near / 26.0) + (tile_noise(ww, h - 16, 3, 3, 70 + side) - 0.5) * 0.07 + (tile_noise(ww, h - 16, 24, 24, 72 + side) - 0.5) * 0.12
+        s.paint(x, 8, ww, h - 16, page, np.clip(v, 0, 1))
+        s.rect(x, 8, ww, 1, page[11]); s.rect(x, h - 9, ww, 1, page[4])
+        # ruled by hand: a line under each entry, two red ones for the numbers and under the head of the page
+        px = 13 if side == 0 else 151
+        for r in range(8):
+            s.rect(px, 45 + r * 20 - 20, 128, 1, blue if r else red)
+        s.rect(px + 23, 14, 1, 151, red)
+        s.rect(px, 23, 128, 1, red)
+    s.rect(w // 2 - 1, 6, 2, h - 12, page[0])
+    # where the line was: the next page shows through, and the edge of what was left is torn
+    r = RNG(17)
+    top, low = 3, 16
+    for x in range(130):
+        top = int(np.clip(top + r.integers(-1, 2), 2, 5)); low = int(np.clip(low + r.integers(-1, 2), 14, 18))
+        whole = x < 24
+        for y in range(20):
+            if whole or y < top or y > low:
+                continue
+            c = page[4] if y == top else page[5] if y == top + 1 else page[10] if y == low else page[6]
+            s.put(292 + x, y, c)
+        if not whole and x % 9 == 4:
+            s.put(292 + x, (top + low) // 2, faint)
+    for y in range(3, 16):
+        if y % 3 != 1:
+            s.put(292 + 24, y, page[3])
+    s.save('gui/deep_ledger.png')
 
 
 def letter():
@@ -572,13 +689,15 @@ def card():
 
 
 # ------------------------------------------------------------------ motes
+def dot(n, f):
+    a = np.zeros((n, n, 4)); c = (n - 1) / 2
+    for y in range(n):
+        for x in range(n):
+            a[y, x] = f(x - c, y - c)
+    return image(a)
+
+
 def motes():
-    def dot(n, f):
-        a = np.zeros((n, n, 4)); c = (n - 1) / 2
-        for y in range(n):
-            for x in range(n):
-                a[y, x] = f(x - c, y - c)
-        return image(a)
     def soft(x, y, r, c, top=255):
         d = math.hypot(x, y) / r
         return c[:3] + (top * max(0.0, 1 - d) ** 0.9,) if d < 1 else (0, 0, 0, 0)
@@ -592,9 +711,186 @@ def motes():
         save(dot(16, lambda x, y: (190, 232, 255, 255 * max(0, 1 - abs(math.hypot(x, y) - r) / w))), f'particle/deep_song_{i}.png')
     save(dot(8, lambda x, y: (255, 226, 150, 255 if abs(x) + abs(y) < 1.6 else 150 if abs(x) + abs(y) < 2.6 else 60 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_0.png')
     save(dot(8, lambda x, y: (255, 240, 200, 255 if abs(x) + abs(y) < 1.6 else 110 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_1.png')
+    # a pale moth, its wings open and shut
+    pale = {'a': (206, 214, 222, 255), 'b': (236, 238, 232, 255), 'c': (255, 250, 226, 255), 'd': (150, 162, 178, 255)}
+    for i, rows in enumerate(('.a....a.\nabb..bba\nabbccbba\n.abccba.\n..dccd..\n.abddba.\n..a..a..\n........', '...aa...\n..abba..\n..abba..\n...cc...\n...cc...\n...dd...\n........\n........')):
+        a = np.zeros((8, 8, 4))
+        for y, row in enumerate(rows.split('\n')):
+            for x, c in enumerate(row):
+                if c != '.':
+                    a[y, x] = pale[c]
+        save(image(a), f'particle/deep_moth_{i}.png')
     where = os.path.join(ASSETS, 'particles')
-    for name, n in (('mote', 3), ('steam', 4), ('song', 4), ('trail', 2)):
+    for name, n in (('mote', 3), ('steam', 4), ('song', 4), ('trail', 2), ('moth', 2)):
         json.dump({'textures': [f'dreamrift:deep_{name}_{i}' for i in range(n)]}, open(os.path.join(where, f'deep_{name}.json'), 'w'), indent=2)
+
+
+def sparks():
+    """A spark in the Silence: hard and white in the middle, and about it a glow in four steps, no more, as a lamp has on a wet night. And the steps one leaves on the black ground: a boot, and beside it a bare foot."""
+    glow = ((1.5, (255, 255, 255, 255)), (2.6, (255, 246, 222, 210)), (4.1, (255, 224, 168, 104)), (6.0, (255, 196, 120, 44)), (7.8, (255, 170, 96, 17)))
+    def at(x, y):
+        r = math.hypot(x, y)
+        a = next((c for q, c in glow if r <= q), (0, 0, 0, 0))
+        # two fine rays, level and upright
+        if (abs(x) < 0.6 or abs(y) < 0.6) and 2.6 < r <= 7.0:
+            a = (255, 236, 200, 150 if r < 4.6 else 84)
+        return a
+    save(dot(16, at), 'environment/deep_spark.png')
+    a = np.zeros((16, 16, 4))
+    boot = ('..xxxx..', '.xxxxxx.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '..xxxx..', '........', '........', '..xxxx..', '..xoox..', '..xoox..', '..xxxx..', '...xx...', '........')
+    foot = ('.....x..', '.x.x.xx.', '.x.x.xx.', '........', '.xxxxxx.', '.xxxxxx.', '..xxxxx.', '...xxxx.', '....xxx.', '....xxx.', '....xx..', '...xxx..', '..xxxx..', '..xxxx..', '..xxxx..', '...xx...')
+    for k, rows in enumerate((boot, foot)):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != '.':
+                    edge = any(not (0 <= y + dy < 16 and 0 <= x + dx < 8) or rows[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    a[y, x + k * 8] = (255, 255, 255, 92 if c == 'o' else 255 if edge else 190)
+    save(image(a), 'environment/deep_prints.png')
+
+
+def goldfish():
+    """The counter of the goldfish: three places cut into a slab of green glass, water behind them; the bubbles of its memory at the top right, whole, bursting, gone."""
+    s = Sheet(256, 256)
+    w, h = 176, 92
+    glass = tones('0a2a30', '11404a', '1b5a62', '2a7a7e', '46a09c', '7cc8ba', 'c4eedc', n=14)
+    yy, xx = np.mgrid[0:h, 0:w]
+    n = tile_noise(w, h, 22, 9, 5) * 0.6 + tile_noise(w, h, 7, 5, 8) * 0.4
+    s.paint(0, 0, w, h, glass, np.clip(0.42 - yy / h * 0.22 + (n - 0.5) * 0.16, 0, 1))
+    # light that comes through water lies in a net over it
+    for y in range(3, h - 3):
+        for x in range(3, w - 3):
+            v = math.sin(x * 0.23 + math.sin(y * 0.19) * 1.7) + math.sin(y * 0.31 + math.sin(x * 0.11 + 1.0) * 2.0)
+            if abs(v) < 0.10 and y > 18:
+                c = s.a[y, x]
+                s.put(x, y, tuple(int(c[i] * 0.80 + glass[9][i] * 0.20) for i in range(3)) + (255,))
+    s.rect(0, 0, w, 1, glass[12]); s.rect(0, 0, 1, h, glass[11]); s.rect(0, h - 1, w, 1, glass[1]); s.rect(w - 1, 0, 1, h, glass[2])
+    s.rect(1, 1, w - 2, 1, glass[10]); s.rect(1, h - 2, w - 2, 1, glass[2]); s.rect(1, 1, 1, h - 2, glass[8]); s.rect(w - 2, 1, 1, h - 2, glass[3])
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        s.put(cx, cy, (0, 0, 0, 0))
+    for x in range(8, 100):                                                       # under its name a line of sand
+        s.put(x, 19, glass[4] if x % 5 else glass[6])
+    # a place on the counter: nothing to pay with, enough to pay with, under one's hand
+    for k in range(3):
+        x0, y0 = k * 52, 96
+        ramp = tones(*(('0c2026', '14323a', '1e464e', '2c5e64'), ('12383e', '1c5a5e', '2c7e7e', '54aaa0'), ('4a3414', '7c5a22', 'b4883a', 'f0cc7a'))[k], n=9)
+        nn = tile_noise(50, 54, 9, 7, 20 + k)
+        s.paint(x0, y0, 50, 54, ramp, np.clip(0.34 + (nn - 0.5) * 0.14 + (np.mgrid[0:54, 0:50][0] / 54.0) * 0.12, 0, 1))
+        s.rect(x0, y0, 50, 1, ramp[1]); s.rect(x0, y0, 1, 54, ramp[1]); s.rect(x0, y0 + 53, 50, 1, ramp[8]); s.rect(x0 + 49, y0, 1, 54, ramp[7])
+        # what it is stands in a round of light, what it costs in a trough under that
+        for y in range(32):
+            for x in range(50):
+                r = math.hypot(x - 24.5, y - 16.5)
+                if r < 14.0:
+                    s.put(x0 + x, y0 + y + 1, ramp[5 if r < 12.6 else 6 if y < 16 else 3])
+        s.rect(x0 + 5, y0 + 34, 40, 18, ramp[1]); s.rect(x0 + 5, y0 + 51, 40, 1, ramp[5]); s.rect(x0 + 5, y0 + 34, 40, 1, ramp[0])
+        for cx, cy in ((0, 0), (49, 0), (0, 53), (49, 53)):
+            s.put(x0 + cx, y0 + cy, (0, 0, 0, 0))
+    pal = {'o': (196, 240, 232, 255), 'w': (255, 255, 255, 255), 'i': (124, 200, 196, 120), 'x': (210, 246, 240, 200)}
+    for k, rows in enumerate(('..ooo../.oiiio./oiwiiio/oiiiiio/oiiiiio/.oiiio./..ooo..', 'x..o..x/.o...o./......./o..x..o/......./.o...o./x..o..x', '......./......./......./...x.../......./......./.......')):
+        for y, row in enumerate(rows.split('/')):
+            for x, c in enumerate(row):
+                if c != '.':
+                    s.put(180 + k * 8 + x, y, pal[c])
+    s.save('gui/deep_goldfish.png')
+
+
+def pearl_table():
+    """The pearl table: a sheet of nacre in a rim of shell; on its left a niche for the thing with three dents for pearls under it, on the right room for what it tells; below, one's pockets in a tray."""
+    s = Sheet(512, 512)
+    w, h = 286, 218
+    nacre = tones('9a94b4', 'bcb4cc', 'd8cfe0', 'ece4ec', 'f8f2f2', 'ffffff', n=16)
+    valve = tones('3e3246', '5e4c5e', '86707a', 'b0938a', 'd4b8a2', 'f0dcc4', n=12)
+    dark = tones('2c2838', '443e54', '625a74', '8a82a0', n=9)
+    yy, xx = np.mgrid[0:h, 0:w]
+    # nacre lies in long wavering bands, and there is rose in it and green, one going over into the other
+    n = tile_noise(w, h, 40, 9, 5) * 0.5 + tile_noise(w, h, 15, 5, 8) * 0.3 + tile_noise(w, h, 6, 4, 11) * 0.2
+    s.paint(0, 0, w, h, nacre, np.clip(0.60 + (n - 0.5) * 0.44 - yy / h * 0.10 + (1 - xx / w) * 0.06, 0, 1))
+    band = np.sin(yy * 0.11 + tile_noise(w, h, 50, 30, 21) * 7.0 + xx * 0.013)
+    a = s.a
+    for y in range(h):
+        for x in range(w):
+            b = band[y, x]
+            tint = (246, 206, 220) if b > 0 else (198, 236, 224)
+            k = 0.20 * abs(b) ** 2
+            for i in range(3):
+                a[y, x, i] = a[y, x, i] * (1 - k) + tint[i] * k
+    # the rim: ribs of the shell all round
+    for x in range(w):
+        for k in range(5):
+            t = 0.55 + (0.16 if (x // 2) % 2 == 0 else -0.12) - k * 0.05
+            s.put(x, k, valve[int(np.clip(t + 0.16, 0, 1) * 11)]); s.put(x, h - 1 - k, valve[int(np.clip(t - 0.22, 0, 1) * 11)])
+    for y in range(5, h - 5):
+        for k in range(5):
+            t = 0.52 + (0.16 if (y // 2) % 2 == 0 else -0.12) - k * 0.05
+            s.put(k, y, valve[int(np.clip(t + 0.10, 0, 1) * 11)]); s.put(w - 1 - k, y, valve[int(np.clip(t - 0.16, 0, 1) * 11)])
+    s.rect(0, 0, w, 1, valve[11]); s.rect(0, 0, 1, h, valve[10]); s.rect(0, h - 1, w, 1, valve[0]); s.rect(w - 1, 0, 1, h, valve[1])
+    s.rect(5, 5, w - 10, 1, valve[2]); s.rect(5, 5, 1, h - 10, valve[3]); s.rect(5, h - 6, w - 10, 1, nacre[15]); s.rect(w - 6, 5, 1, h - 10, nacre[15])
+    for cx, cy in ((0, 0), (1, 0), (0, 1), (w - 1, 0), (w - 2, 0), (w - 1, 1), (0, h - 1), (1, h - 1), (0, h - 2), (w - 1, h - 1), (w - 2, h - 1), (w - 1, h - 2)):
+        s.put(cx, cy, (0, 0, 0, 0))
+    def tray(x, y, ww, hh, deep=0.0):
+        nn = tile_noise(ww, hh, 9, 5, 31 + x)
+        s.paint(x, y, ww, hh, nacre, np.clip(0.42 + deep + (nn - 0.5) * 0.12, 0, 1))
+        s.rect(x, y, ww, 1, dark[5]); s.rect(x, y, 1, hh, dark[6]); s.rect(x, y + hh - 1, ww, 1, nacre[15]); s.rect(x + ww - 1, y, 1, hh, nacre[14])
+    def slot(x, y):
+        s.rect(x - 1, y - 1, 18, 18, dark[5]); s.rect(x, y, 17, 17, nacre[15]); s.rect(x, y, 16, 16, nacre[4])
+        s.rect(x, y, 16, 1, nacre[2]); s.rect(x, y, 1, 16, nacre[2])
+    # the shell the thing lies in: a fan of ribs spread out behind its place
+    cx, cy = 51, 50
+    for y in range(18, 54):
+        for x in range(24, 79):
+            dx, dy = x - cx + 0.5, cy - y + 0.5
+            r = math.hypot(dx, dy * 1.05)
+            if dy < 0 or r > 27.5:
+                continue
+            ang = math.atan2(dx, dy + 0.001)
+            rib = math.cos(ang * 13.0)
+            edge = 26.0 + 1.5 * rib
+            if r > edge or abs(ang) > 1.42:
+                continue
+            t = 0.66 + 0.16 * rib - 0.16 * (1 - r / 27.0) + (0.10 if r > edge - 2.0 else 0.0) - 0.08 * abs(ang)
+            ramp = valve if r > edge - 2.6 else nacre
+            s.put(x, y, ramp[int(np.clip(t if ramp is valve else t + 0.02, 0, 1) * (len(ramp) - 1))])
+    s.rect(41, 50, 21, 4, valve[6]); s.rect(41, 50, 21, 1, valve[9]); s.rect(41, 53, 21, 1, valve[2])
+    slot(43, 32); slot(43, 63)
+    # room for what it tells
+    tray(98, 10, 180, 120, 0.24)
+    for r in range(3):
+        for c in range(9):
+            slot(62 + c * 18, 136 + r * 18)
+    for c in range(9):
+        slot(62 + c * 18, 194)
+    # a dent, empty and with its pearl
+    for k in (0, 1):
+        for y in range(8):
+            for x in range(8):
+                r = math.hypot(x - 3.5, y - 3.5)
+                if r < 4.1:
+                    s.put(k * 9 + x, 220 + y, dark[3 if y < 3 else 6] if r > 3.0 or not k else nacre[15 if x + y < 5 else 11 if x + y < 9 else 6])
+    # the button: at rest, to be pressed, under one's hand
+    for k in range(3):
+        y0 = 230 + k * 16
+        ramp = tones(*(('8c86a0', 'aaa4ba', 'c4bece', 'd8d2de'), ('5a9a94', '84bcb0', 'aedacb', 'd6f2e4'), ('c49a4a', 'e0bc6c', 'f4da98', 'fff2cc'))[k], n=9)
+        nn = tile_noise(74, 15, 12, 5, 60 + k)
+        s.paint(0, y0, 74, 15, ramp, np.clip(0.62 + (nn - 0.5) * 0.14 - np.mgrid[0:15, 0:74][0] / 15.0 * 0.22, 0, 1))
+        s.rect(0, y0, 74, 1, ramp[8]); s.rect(0, y0, 1, 15, ramp[7]); s.rect(0, y0 + 14, 74, 1, ramp[0]); s.rect(73, y0, 1, 15, ramp[1])
+        for qx, qy in ((0, 0), (73, 0), (0, 14), (73, 14)):
+            s.put(qx, y0 + qy, (0, 0, 0, 0))
+    # how much it has lived through: a groove, and what fills it
+    s.rect(0, 280, 172, 5, dark[6]); s.rect(1, 281, 170, 3, dark[3]); s.rect(0, 284, 172, 1, nacre[14])
+    sea = tones('2a6a72', '4a9a96', '86cab4', 'd2f0d8', n=9)
+    s.rect(0, 286, 172, 5, sea[1]); s.rect(0, 287, 172, 1, sea[7]); s.rect(0, 288, 172, 2, sea[5])
+    for x in range(0, 172, 16):
+        s.rect(x, 286, 1, 5, sea[2])
+    # a memory to be chosen: a strip of paper laid on the nacre
+    for k in range(2):
+        y0 = 292 + k * 32
+        pap = tones(*(('c8c0b4', 'ded6c6', 'eee8d8', 'fbf8ec'), ('d8b878', 'f0d89a', 'fcebbc', 'fffbe6'))[k], n=9)
+        nn = tile_noise(172, 31, 20, 6, 70 + k)
+        s.paint(0, y0, 172, 31, pap, np.clip(0.66 + (nn - 0.5) * 0.18, 0, 1))
+        s.rect(0, y0, 172, 1, pap[8]); s.rect(0, y0 + 30, 172, 1, pap[0]); s.rect(0, y0, 1, 31, pap[7]); s.rect(171, y0, 1, 31, pap[1])
+        for qx, qy in ((0, 0), (171, 0), (0, 30), (171, 30)):
+            s.put(qx, y0 + qy, (0, 0, 0, 0))
+    s.save('gui/deep_pearl_table.png')
 
 
 def shader():
@@ -603,9 +899,9 @@ def shader():
 
 
 def main():
-    for f in (skin_of_water, stream, bell, ferry, album, letter, tag, hud, card, motes, shader):
+    for f in (skin_of_water, stream, bell, ferry, album, ledger, letter, tag, hud, card, motes, sparks, goldfish, pearl_table, shader):
         f()
-    print('drawn flat 11')
+    print('drawn flat 15')
 
 
 if __name__ == '__main__':

@@ -815,3 +815,6 @@ def her_umbrella_shut():
 @prop
 def her_umbrella_open():
     return _open('her_umbrella_open', NAVY, BRASS, True)
+
+
+import deep2_props                                              # (those of the fourth and fifth layer; they put themselves into PROPS)

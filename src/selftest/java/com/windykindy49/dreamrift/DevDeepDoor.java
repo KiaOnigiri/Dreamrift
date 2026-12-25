@@ -18,6 +18,42 @@ public final class DevDeepDoor {
         DevSelfTest.after(ticks, run);
     }
 
+    /** Goes on as soon as this is so; if it is not after so many ticks, that is a check that has failed. */
+    public static void until(String what, int most, BooleanSupplier ready) {
+        DevSelfTest.until(what, most, ready);
+    }
+
+    /** Waits till all that is within so many chunks of the sleeper is there and moves, however long this machine takes to lay it. */
+    public static void there(int chunks) {
+        // (a player that nobody plays sends no steps, and the world does not wake about them where they have been put: it is told)
+        after(1, () -> player().getServerWorld().getChunkManager().updatePosition(player()));
+        until("what is about one there has been laid", 6000, () -> {
+            // (meanwhile nothing is forgotten: a server that lays ground more slowly than it ticks would have the sleeper drowned before it is there)
+            com.windykindy49.dreamrift.deep.Diver diver = com.windykindy49.dreamrift.deep.Diver.of(player());
+            diver.memory = Math.max(diver.memory, diver.most());
+            net.minecraft.util.math.BlockPos at = player().getBlockPos();
+            for (int x = -chunks; x <= chunks; x++) {
+                for (int z = -chunks; z <= chunks; z++) {
+                    if (!player().getServerWorld().shouldTickEntity(at.add(x * 16, 0, z * 16))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
+    }
+
+    /** One tick of a body, which nobody plays: it uses what it uses, and what is cooling down cools; and if it may, it goes where it is pushed. */
+    public static void lives(ServerPlayerEntity who, boolean goes) {
+        net.minecraft.util.math.Vec3d at = who.getPos();
+        float yaw = who.getYaw(), pitch = who.getPitch();
+        who.age++;
+        who.playerTick();
+        if (!goes) {
+            who.updatePositionAndAngles(at.x, at.y, at.z, yaw, pitch);
+        }
+    }
+
     public static void check(String name, BooleanSupplier ok) {
         DevSelfTest.check(name, ok);
     }
@@ -36,21 +72,59 @@ public final class DevDeepDoor {
         return DevSelfTest.fake(server, name);
     }
 
+    /** All that has stood in the chat of a player of the checks, and all that has stood over their hotbar, by the names of the words; and how often each. */
+    private static final java.util.Map<String, Integer> CHAT = new java.util.TreeMap<>(), BAR = new java.util.TreeMap<>();
+
     /** What the game has put into the chat (or over the hotbar) of a player of the checks since this was last asked. */
     public static java.util.List<String> told(ServerPlayerEntity player) {
         java.util.List<String> all = new java.util.ArrayList<>();
+        sent(player, all, new java.util.ArrayList<>());
+        return all;
+    }
+
+    /** What they have been given to hear and to see since this was last asked: the names of sounds and of what rises or falls about. */
+    public static java.util.List<String> heard(ServerPlayerEntity player) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        sent(player, new java.util.ArrayList<>(), all);
+        return all;
+    }
+
+    /** Both at once; for each of the two asks for all there is. */
+    public static void sent(ServerPlayerEntity player, java.util.List<String> said, java.util.List<String> heard) {
         try {
             Object wire = part(player.networkHandler, net.minecraft.server.network.ServerPlayNetworkHandler.class, net.minecraft.network.ClientConnection.class);
             Object pipe = part(wire, net.minecraft.network.ClientConnection.class, io.netty.channel.Channel.class);
             for (Object o; (o = ((io.netty.channel.embedded.EmbeddedChannel)pipe).readOutbound()) != null; ) {
-                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket said) {
-                    all.add((said.overlay() ? "over the hotbar: " : "") + said.content().getString());
+                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
+                    said.add((m.overlay() ? "over the hotbar: " : "") + m.content().getString());
+                    String key = m.content().getContent() instanceof net.minecraft.text.TranslatableTextContent t ? t.getKey() : m.content().getString();
+                    if ("chat.type.advancement.task".equals(key) || "chat.type.advancement.goal".equals(key) || "chat.type.advancement.challenge".equals(key)) {
+                        key += " " + m.content().getString();
+                    }
+                    (m.overlay() ? BAR : CHAT).merge(key, 1, Integer::sum);
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket m) {
+                    heard.add(m.getSound().value().getId().toString());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket m) {
+                    heard.add("packet " + m.getChannel());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket m) {
+                    heard.add("status " + m.getStatus());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.ParticleS2CPacket m) {
+                    heard.add("particles " + m.getParameters().asString());
                 }
             }
         } catch (ReflectiveOperationException e) {
-            all.add(e.toString());
+            said.add(e.toString());
         }
-        return all;
+    }
+
+    /** The chapter says nothing of its own accord: what has stood in the chat in all these sittings somebody has said, and over the hotbar stood only what cannot be done. */
+    private static void silent() {
+        told(player());
+        note("in the chat: " + CHAT);
+        note("over the hotbar: " + BAR);
+        check("of the deep nothing has stood in the chat but what somebody said", () -> CHAT.keySet().stream().noneMatch(k -> k.contains("dreamrift.deep")));
+        CHAT.clear();
+        BAR.clear();
     }
 
     private static Object part(Object of, Class<?> in, Class<?> what) throws ReflectiveOperationException {
@@ -96,7 +170,7 @@ public final class DevDeepDoor {
     private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
 
     static void script(MinecraftServer server, Set<String> skip) {
-        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4").anyMatch(s -> !skip.contains(s));
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8").anyMatch(s -> !skip.contains(s));
         if (any) {
             // no nightmare comes of itself into what is watched here
             after(1, () -> {
@@ -118,6 +192,15 @@ public final class DevDeepDoor {
         if (!skip.contains("d2")) {
             com.windykindy49.dreamrift.deep.DevDeep2.script(server);
         }
+        if (!skip.contains("d6")) {
+            com.windykindy49.dreamrift.deep.DevDeep6.script(server);
+        }
+        if (!skip.contains("d7")) {
+            com.windykindy49.dreamrift.deep.DevDeep7.script(server);
+        }
+        if (!skip.contains("d8")) {
+            com.windykindy49.dreamrift.deep.wakeful.DevDeep8.script(server);
+        }
         if (!skip.contains("d3")) {
             com.windykindy49.dreamrift.deep.DevDeep3.script(server);
         }
@@ -128,7 +211,12 @@ public final class DevDeepDoor {
             com.windykindy49.dreamrift.deep.DevDeep5.script(server);
         }
         if (any) {
-            after(1, () -> com.windykindy49.dreamrift.core.Nightmares.quiet = quiet);
+            after(1, () -> {
+                silent();
+                com.windykindy49.dreamrift.core.Nightmares.quiet = quiet;
+                // what was kept awake for these is let go of: else all of it would be fetched at once whenever this world is opened again
+                free(com.windykindy49.dreamrift.deep.Deep.world(server));
+            });
         }
         if (any && !only()) {
             after(5, () -> {
@@ -140,6 +228,12 @@ public final class DevDeepDoor {
                 places.clear();
                 places.putAll(lived);
             });
+        }
+    }
+
+    private static void free(ServerWorld world) {
+        for (long c : world.getForcedChunks().toLongArray()) {
+            world.setChunkForced(net.minecraft.util.math.ChunkPos.getPackedX(c), net.minecraft.util.math.ChunkPos.getPackedZ(c), false);
         }
     }
 
@@ -186,6 +280,9 @@ public final class DevDeepDoor {
             DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
-        after(5, DevSelfTest::finish);
+        after(5, () -> {
+            server.getWorlds().forEach(DevDeepDoor::free);
+            DevSelfTest.finish();
+        });
     }
 }

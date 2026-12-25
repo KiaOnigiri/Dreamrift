@@ -1,0 +1,333 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_middle_red",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_open_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_joined_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_out_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "false",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_along_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "false",
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_down_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "true",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_in_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "true",
+        "east": "true",
+        "ne": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_joined_red",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "north": "true",
+        "east": "true",
+        "ne": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_open_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_joined_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_out_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_along_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "false",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_down_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "true",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_in_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "true",
+        "north": "true",
+        "nw": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_joined_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "west": "true",
+        "north": "true",
+        "nw": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_open_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_joined_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_out_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_along_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_down_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_in_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "true",
+        "west": "true",
+        "sw": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_joined_red",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "south": "true",
+        "west": "true",
+        "sw": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_open_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_side_joined_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_out_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_along_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_down_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_in_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "south": "true",
+        "se": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "dreamrift:block/hotel_runner_corner_joined_red",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "south": "true",
+        "se": "true"
+      }
+    }
+  ]
+}

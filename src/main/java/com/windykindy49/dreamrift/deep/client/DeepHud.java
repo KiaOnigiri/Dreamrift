@@ -4,20 +4,17 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepConfig;
 import com.windykindy49.dreamrift.deep.DeepThings;
-import com.windykindy49.dreamrift.deep.Memory;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
-/** What the deep draws over the game: how much is remembered, where the bell hangs, what is being forgotten just now, the finder of the camera, and the haze. */
+/** What the deep draws over the game: how much is remembered, where the bell hangs, the finder of the camera, and the haze. */
 public final class DeepHud {
     private static final Identifier SHEET = DeepClient.picture("gui/deep_hud"), HAZE = DeepClient.picture("environment/deep_skin"), VIGNETTE = DeepClient.picture("gui/drowsy_vignette");
-    private static int was = -1, word = -1, wordFor, known, rode;
+    private static int most, grew, rode, here;
     private static float shown = 100.0F, bright;
 
     private DeepHud() {
@@ -27,22 +24,14 @@ public final class DeepHud {
         HudRenderCallback.EVENT.register(DeepHud::render);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || !DeepClient.here()) {
-                was = -1;
-                wordFor = 0;
-                known = 0;
+                most = grew = here = 0;
                 return;
             }
-            int bits = DeepClient.pretend >= 0 ? DeepClient.pretend : DeepClient.bits, gone = bits & ~known;
-            known = bits;
-            if (gone != 0) {
-                word = 31 - Integer.numberOfLeadingZeros(gone);
-                wordFor = 110;
-            }
-            if (wordFor > 0) {
-                wordFor--;
-            }
+            // there is room for more than there was: the bubble that has come is seen to come (what one has had for long is only told anew when one comes in)
+            grew = ++here > 60 && DeepClient.most > most ? 90 : Math.max(0, grew - 1);
+            most = DeepClient.most;
             shown += (DeepClient.memory - shown) * 0.12F;
-            boolean needed = DeepClient.inWater() || DeepClient.memory < DeepClient.most;
+            boolean needed = grew > 0 || DeepClient.inWater() || DeepClient.memory < DeepClient.most;
             bright = MathHelper.clamp(bright + (needed ? 0.06F : -0.02F), 0.0F, 1.0F);
             rode = DeepClient.bell() != null ? rode + 1 : 0;
         });
@@ -67,7 +56,6 @@ public final class DeepHud {
             if (bell != null) {
                 gauge(context, client, bell, w, h, delta);
             }
-            word(context, client, w, h, delta);
         }
         if (PhotoLab.flash > 0) {
             float f = MathHelper.clamp((PhotoLab.flash - delta) / 9.0F, 0.0F, 1.0F);
@@ -92,9 +80,6 @@ public final class DeepHud {
             return;
         }
         int all = Math.max(10, Math.round(DeepClient.most / 10.0F)), x = w / 2 + 82, y = h - (client.interactionManager != null && client.interactionManager.hasStatusBars() ? 49 : 35);
-        if (client.interactionManager != null && client.interactionManager.hasStatusBars() && client.player.getArmor() > 0 && all > 10) {
-            y -= 0;
-        }
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         context.setShaderColor(1.0F, 1.0F, 1.0F, bright);
@@ -106,6 +91,16 @@ public final class DeepHud {
             // near the end they tremble; and whichever is being emptied does so always
             if (share < 0.15F || step > 0 && step < 4 && DeepClient.inWater()) {
                 dy = (DeepClient.age / 3 + i * 5) % 7 == 0 ? 1 : 0;
+            }
+            if (i == all - 1 && grew > 0) {
+                float t = (90 - grew + MinecraftClient.getInstance().getTickDelta()) / 90.0F;
+                if (t < 0.12F) {
+                    continue;
+                }
+                // it comes up from below, a little too far, and settles; and shines while it is new
+                dy = Math.round(9.0F * (1.0F - t) * (1.0F - t) * MathHelper.cos((t - 0.12F) * 16.0F));
+                float glow = 1.0F + 0.8F * (1.0F - t) * MathHelper.abs(MathHelper.sin(t * 12.0F));
+                context.setShaderColor(glow, glow, glow, bright);
             }
             piece(context, x - i % 10 * 8, y - row * 9 + dy, step * 9, 0, 9, 9);
         }
@@ -120,15 +115,15 @@ public final class DeepHud {
         if (alpha < 8) {
             return;
         }
-        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C};
+        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C, 0x7D8E9A, 0x07080C};
         context.fill(x - 3, top - 2, x + 4, top + long_ + 2, (int)(a * 120.0F) << 24 | 0x0A0F1C);
         for (int i = 0; i < Deep.LAYERS; i++) {
-            int y0 = top + long_ * i / 3, y1 = top + long_ * (i + 1) / 3;
+            int y0 = top + long_ * i / Deep.LAYERS, y1 = top + long_ * (i + 1) / Deep.LAYERS;
             context.fill(x - 1, y0, x + 2, y1, alpha << 24 | tones[i]);
             context.fill(x - 3, y1 - 1, x + 4, y1, alpha << 24 | 0xC6A354);
         }
-        int limit = top + long_ * bell.limit() / deepest;
-        if (bell.limit() < deepest) {
+        int limit = top + long_ * bell.bottom() / deepest;
+        if (bell.bottom() < deepest) {
             context.fill(x - 1, limit, x + 2, top + long_, alpha << 24 | 0x16202C);
             context.fill(x - 4, limit - 1, x + 5, limit + 1, alpha << 24 | 0xC0392B);
         }
@@ -149,40 +144,6 @@ public final class DeepHud {
             deep = Forgetting.blur(deep, 0.0F, numbers, 3);
             context.drawTextWithShadow(client.textRenderer, deep, x - 16 - client.textRenderer.getWidth(deep), top + Math.round(long_ * at) - 3, (int)(a * (1.0F - numbers) * 255.0F) << 24 | 0xF2E6C0);
         }
-        // for the first while one is told what does what; not over a board or a pocket that is open
-        if (rode < 260 && bell.at(0) == client.player && client.currentScreen == null) {
-            float s = MathHelper.clamp(rode / 20.0F, 0.0F, 1.0F) * MathHelper.clamp((260 - rode) / 30.0F, 0.0F, 1.0F);
-            int c = (int)(s * 255.0F);
-            if (c > 8) {
-                Text text = Text.translatable("hud.dreamrift.deep_bell", client.options.forwardKey.getBoundKeyLocalizedText(), client.options.backKey.getBoundKeyLocalizedText(), client.options.jumpKey.getBoundKeyLocalizedText(),
-                    client.options.inventoryKey.getBoundKeyLocalizedText());
-                java.util.List<net.minecraft.text.OrderedText> lines = client.textRenderer.wrapLines(text, Math.min(220, w - 80));
-                int y0 = h - 64 - lines.size() * 10;
-                for (net.minecraft.text.OrderedText line : lines) {
-                    context.drawTextWithShadow(client.textRenderer, line, (w - client.textRenderer.getWidth(line)) / 2, y0, c << 24 | 0xFFFFFF);
-                    y0 += 10;
-                }
-            }
-        }
-    }
-
-    /** What has just been forgotten is named, long enough to be read, and then the name goes too. */
-    private static void word(DrawContext context, MinecraftClient client, int w, int h, float delta) {
-        if (wordFor <= 0 || word < 0) {
-            return;
-        }
-        float t = 1.0F - (wordFor - delta) / 110.0F, a = MathHelper.clamp(t * 8.0F, 0.0F, 1.0F) * MathHelper.clamp((1.0F - t) * 2.2F, 0.0F, 1.0F);
-        int alpha = (int)(a * 230.0F);
-        if (alpha < 8) {
-            return;
-        }
-        String name = Text.translatable("memory.dreamrift.deep." + word).getString();
-        MutableText text = Text.translatable("hud.dreamrift.deep_forgot", Forgetting.blur(name, MathHelper.clamp((t - 0.42F) * 2.2F, 0.0F, 1.0F), 0.0F, 91));
-        context.getMatrices().push();
-        context.getMatrices().translate(w / 2.0F, h * 0.36F - t * 10.0F, 0.0F);
-        context.getMatrices().scale(1.6F, 1.6F, 1.0F);
-        context.drawCenteredTextWithShadow(client.textRenderer, text, 0, 0, alpha << 24 | 0xFFFFFF);
-        context.getMatrices().pop();
     }
 
     /** What the camera will take: the middle of what one sees, between four corners. */

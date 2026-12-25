@@ -14,20 +14,32 @@ import net.minecraft.text.Text;
 
 /** What the ferrywoman says, what she takes for what, and what she can do to the bell. */
 public final class Ferry {
-    /** A part of the bell: its bit (see {@link Diver}), its name, the layer whose deed must be done first (-1: none), and what it takes. */
-    public record Part(int bit, String id, int after, ItemStack... cost) {
+    /** A part of the bell: its bit (see {@link Diver}), its name, the layer whose deed must be done first (-1: none), the part that must be there before it (0: none), and what it takes. */
+    public record Part(int bit, String id, int after, int needs, ItemStack... cost) {
     }
 
     public record Trade(ItemStack[] in, ItemStack out) {
     }
 
     public static final Part[] PARTS = {
-        new Part(Diver.HULL, "hull", 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.PEARL, 3)),
-        new Part(Diver.HULL_2, "hull_2", 1, new ItemStack(DeepThings.BRASS, 12), new ItemStack(DeepThings.PEARL, 6), new ItemStack(DeepThings.CHAIN_ITEM, 4)),
-        new Part(Diver.LANTERN, "lantern", -1, new ItemStack(DeepThings.BRASS, 3), new ItemStack(DeepThings.PEARL, 2)),
-        new Part(Diver.SCREW, "screw", 0, new ItemStack(DeepThings.BRASS, 5), new ItemStack(DeepThings.PEARL, 2)),
-        new Part(Diver.ARM, "arm", 1, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.CHAIN_ITEM, 2)),
-        new Part(Diver.SHELF, "shelf", 0, new ItemStack(DeepThings.BRASS, 2), new ItemStack(DeepThings.LETTER, 3))};
+        new Part(Diver.HULL, "hull", 0, 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.PEARL, 3)),
+        new Part(Diver.HULL_2, "hull_2", 1, Diver.HULL, new ItemStack(DeepThings.BRASS, 12), new ItemStack(DeepThings.PEARL, 6), new ItemStack(DeepThings.CHAIN_ITEM, 4)),
+        new Part(Diver.HULL_3, "hull_3", 3, Diver.HULL_2, new ItemStack(DeepThings.BRASS, 16), new ItemStack(DeepThings.PEARL, 8), new ItemStack(DeepThings.SHACKLE, 3)),
+        new Part(Diver.LANTERN, "lantern", -1, 0, new ItemStack(DeepThings.BRASS, 3), new ItemStack(DeepThings.PEARL, 2)),
+        new Part(Diver.SCREW, "screw", 0, 0, new ItemStack(DeepThings.BRASS, 5), new ItemStack(DeepThings.PEARL, 2)),
+        new Part(Diver.ARM, "arm", 1, 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.CHAIN_ITEM, 2)),
+        new Part(Diver.SHELF, "shelf", 0, 0, new ItemStack(DeepThings.BRASS, 2), new ItemStack(DeepThings.LETTER, 3)),
+        new Part(Diver.HARPOON, "harpoon", 2, 0, new ItemStack(DeepThings.BRASS, 8), new ItemStack(DeepThings.CHAIN_ITEM, 6)),
+        new Part(Diver.SONAR, "sonar", 3, 0, new ItemStack(DeepThings.BRASS, 8), new ItemStack(DeepThings.PEARL, 4), new ItemStack(DeepThings.SHACKLE, 2))};
+
+    public static Part part(int bit) {
+        for (Part p : PARTS) {
+            if (p.bit == bit) {
+                return p;
+            }
+        }
+        return null;
+    }
 
     private static ItemStack s(Item i, int n) {
         return new ItemStack(i, n);
@@ -44,11 +56,14 @@ public final class Ferry {
         new Trade(new ItemStack[]{s(DeepThings.BRASS, 4), s(DeepThings.PEARL, 3)}, s(DeepThings.DOME, 1)),
         new Trade(new ItemStack[]{s(DeepThings.BRASS, 2), s(DeepThings.GRASS_ITEM, 4)}, s(DeepThings.PASSAGE, 2)),
         new Trade(new ItemStack[]{s(DeepThings.PEARL, 2)}, s(Items.EXPERIENCE_BOTTLE, 4)),
-        new Trade(new ItemStack[]{s(DeepThings.PEARL, 4), s(DeepThings.LETTER, 2)}, s(DeepThings.CAMERA, 1))};
+        new Trade(new ItemStack[]{s(DeepThings.PEARL, 4), s(DeepThings.LETTER, 2)}, s(DeepThings.CAMERA, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.SHACKLE, 2), s(DeepThings.BRASS, 3)}, s(DeepThings.HARPOON_ITEM, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.TETHER_ITEM, 8)}, s(DeepThings.BRASS, 1)),
+        new Trade(new ItemStack[]{s(DeepThings.LURE, 1)}, s(DeepThings.PEARL, 3))};
 
     /** Her words, a topic a line of them; how many lines there are of each. */
-    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "cross"};
-    private static final int[] LINES = {6, 3, 4, 4, 3, 4, 3, 2, 3, 2, 2, 3, 3, 3};
+    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross"};
+    private static final int[] LINES = {3, 2, 2, 2, 1, 2, 1, 3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 1, 2};
 
     private Ferry() {
     }
@@ -85,6 +100,18 @@ public final class Ferry {
         if (diver.gift(2) && (diver.talk & 16) == 0) {
             return "sung";
         }
+        if (diver.gift(2) && diver.has(Diver.HULL_2) && (diver.talk & 128) == 0) {
+            return "anchors";
+        }
+        if (diver.gift(3) && (diver.talk & 256) == 0) {
+            return "slept";
+        }
+        if (diver.gift(3) && diver.has(Diver.HULL_3) && (diver.talk & 512) == 0) {
+            return "silence";
+        }
+        if (diver.gift(4) && (diver.talk & 1024) == 0) {
+            return "called";
+        }
         if ((diver.talk & 64) != 0 && (diver.talk & 32) == 0) {
             return "hull";
         }
@@ -94,6 +121,11 @@ public final class Ferry {
     /** Spoken to. While she is speaking one had better not: she loses the thread and begins again. */
     public static void speak(ServerPlayerEntity player, FerrywomanEntity her) {
         Diver diver = Diver.of(player);
+        if (her.dozes()) {
+            her.doze(0);
+            her.say("doze", lines("doze"), player);
+            return;
+        }
         if (her.speaking()) {
             if (her.crossed()) {
                 player.getWorld().playSound(null, her.getBlockPos(), DeepSounds.FERRY_CROSS, SoundCategory.NEUTRAL, 1.0F, 1.0F);
@@ -132,6 +164,10 @@ public final class Ferry {
             case "whales" -> diver.talk |= 8;
             case "sung" -> diver.talk |= 16;
             case "hull" -> diver.talk |= 32;
+            case "anchors" -> diver.talk |= 128;
+            case "slept" -> diver.talk |= 256;
+            case "silence" -> diver.talk |= 512;
+            case "called" -> diver.talk |= 1024;
             default -> {
             }
         }
@@ -161,11 +197,19 @@ public final class Ferry {
         return true;
     }
 
-    private static boolean pay(ServerPlayerEntity player, ItemStack[] cost) {
+    /** Whether they have it all. */
+    public static boolean pays(ServerPlayerEntity player, ItemStack[] cost) {
         for (ItemStack c : cost) {
             if (has(player.getInventory(), c.getItem()) < c.getCount()) {
                 return false;
             }
+        }
+        return true;
+    }
+
+    public static boolean pay(ServerPlayerEntity player, ItemStack[] cost) {
+        if (!pays(player, cost)) {
+            return false;
         }
         for (ItemStack c : cost) {
             take(player.getInventory(), c.getItem(), c.getCount());
@@ -195,7 +239,7 @@ public final class Ferry {
             return false;
         }
         Part part = PARTS[index];
-        if (diver.has(part.bit) || part.after >= 0 && !diver.gift(part.after) || part.bit == Diver.HULL_2 && !diver.has(Diver.HULL) || !pay(player, part.cost)) {
+        if (diver.has(part.bit) || part.after >= 0 && !diver.gift(part.after) || part.needs != 0 && !diver.has(part.needs) || !pay(player, part.cost)) {
             return false;
         }
         diver.parts |= part.bit;

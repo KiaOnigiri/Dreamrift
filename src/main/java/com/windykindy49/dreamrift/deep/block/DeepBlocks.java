@@ -605,12 +605,12 @@ public final class DeepBlocks {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
         }
 
-        /** Lights a spot of the water for a while. */
-        public static void light(ServerWorld world, BlockPos pos, int level, int ticks) {
+        /** Lights a spot of the water for a while. False if there is no water there to light. */
+        public static boolean light(ServerWorld world, BlockPos pos, int level, int ticks) {
             BlockState at = world.getBlockState(pos);
             boolean burns = at.isOf(DeepThings.GLOW);
             if (!burns && !at.isOf(Blocks.AIR) || pos.getY() >= Deep.SURFACE) {
-                return;
+                return false;
             }
             it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap lit = UNTIL.computeIfAbsent(world, w -> new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap());
             long until = world.getTime() + ticks;
@@ -623,6 +623,7 @@ public final class DeepBlocks {
             if (!burns) {
                 world.scheduleBlockTick(pos, DeepThings.GLOW, ticks);
             }
+            return true;
         }
     }
 

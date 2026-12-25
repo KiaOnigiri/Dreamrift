@@ -32,15 +32,39 @@ public final class Lost {
         void dreamrift$whose(UUID who);
     }
 
-    /** It is no more: it has burnt, or the void has it. */
+    /** It has been destroyed where it lay. A box or a bundle spills what was in it as that happens: that lies about there, and it is only the empty box that is lost. */
+    public static void burnt(ItemEntity e) {
+        ItemStack stack = e.getStack().copy();
+        NbtCompound n = stack.getNbt();
+        if (n != null) {
+            n.remove("Items");
+            if (n.contains("BlockEntityTag", NbtElement.COMPOUND_TYPE)) {
+                NbtCompound box = n.getCompound("BlockEntityTag");
+                box.remove("Items");
+                if (box.isEmpty() || box.getSize() == 1 && box.contains("id")) {
+                    n.remove("BlockEntityTag");
+                }
+            }
+            if (n.isEmpty()) {
+                stack.setNbt(null);
+            }
+        }
+        gone(e, stack);
+    }
+
+    /** It is no more: the void has it, with whatever was in it. */
     public static void gone(ItemEntity e) {
-        ItemStack stack = e.getStack();
+        gone(e, e.getStack());
+    }
+
+    private static void gone(ItemEntity e, ItemStack stack) {
         UUID whose = ((Whose)e).dreamrift$whose();
         if (Bed.OPEN <= 0 || whose == null || stack.isEmpty() || !(e.getWorld() instanceof ServerWorld world) || world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)) {
             return;
         }
         Dreamer d = DreamerState.peek(world.getServer(), whose);
-        if (d != null && d.awakened) {
+        // (a thing woken in the deep waits there, and is not in two places)
+        if (d != null && d.awakened && !com.windykindy49.dreamrift.deep.wakeful.Waits.keeps(world.getServer(), stack)) {
             keep(d, stack);
         }
     }

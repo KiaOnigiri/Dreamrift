@@ -219,7 +219,7 @@ public final class Photos {
     private static String where(ServerPlayerEntity player) {
         if (Deep.is(player.getWorld())) {
             int layer = Deep.layer(player.getY());
-            return layer < 0 ? "pier" : "layer" + Math.min(2, layer);
+            return layer < 0 ? "pier" : "layer" + Math.min(Deep.LAYERS - 1, layer);
         }
         return DreamWorld.isDreamWorld(player.getWorld()) ? "dream" : Plane.is(player.getWorld()) ? "plane" : "waking";
     }

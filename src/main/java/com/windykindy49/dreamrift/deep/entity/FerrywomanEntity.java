@@ -17,9 +17,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Language;
@@ -36,6 +34,7 @@ public class FerrywomanEntity extends MobEntity {
     private static final TrackedData<String> TOPIC = DataTracker.registerData(FerrywomanEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> LINE = DataTracker.registerData(FerrywomanEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> WORK = DataTracker.registerData(FerrywomanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Boolean> DOZES = DataTracker.registerData(FerrywomanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** How far one may go from her before she takes it that one is not listening. */
     private static final double HEARS = 9.0;
     private BlockPos home;
@@ -44,8 +43,11 @@ public class FerrywomanEntity extends MobEntity {
     /** What she was saying when somebody spoke. */
     private String lostThread = "";
     private int lostLines;
-    // on the game of whoever looks: when the line she says now was begun
+    // on the game of whoever looks: when the line she says now was begun; and how far she has nodded off
     public int since;
+    public float nods, prevNods;
+    /** How long she will sleep yet. */
+    private int sleeps;
 
     public FerrywomanEntity(EntityType<? extends FerrywomanEntity> type, World world) {
         super(type, world);
@@ -63,6 +65,7 @@ public class FerrywomanEntity extends MobEntity {
         this.dataTracker.startTracking(TOPIC, "");
         this.dataTracker.startTracking(LINE, 0);
         this.dataTracker.startTracking(WORK, 0);
+        this.dataTracker.startTracking(DOZES, false);
     }
 
     public void home(BlockPos home) {
@@ -86,6 +89,25 @@ public class FerrywomanEntity extends MobEntity {
     /** Whether she is at the bell with a hammer just now. */
     public boolean works() {
         return this.dataTracker.get(WORK) > 0;
+    }
+
+    /** Whether she has dropped off over her net. She only does since her dream is back where it belongs. */
+    public boolean dozes() {
+        return this.dataTracker.get(DOZES);
+    }
+
+    public void doze(int ticks) {
+        this.sleeps = ticks;
+        this.dataTracker.set(DOZES, ticks > 0);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient()) {
+            this.prevNods = this.nods;
+            this.nods += ((this.dozes() ? 1.0F : 0.0F) - this.nods) * (this.dozes() ? 0.03F : 0.25F);
+        }
     }
 
     /** She begins to tell: so many lines, to this one. */
@@ -133,6 +155,15 @@ public class FerrywomanEntity extends MobEntity {
             this.dataTracker.set(WORK, this.dataTracker.get(WORK) - 1);
         }
         PlayerEntity near = this.getWorld().getClosestPlayer(this, 12.0);
+        if (this.dozes()) {
+            this.setPitch(24.0F);
+            if (--this.sleeps <= 0) {
+                this.doze(0);
+            } else if (near != null && this.age % 64 == 0) {
+                this.getWorld().playSound(null, this.getX(), this.getEyeY(), this.getZ(), DeepSounds.FERRY_DOZE, SoundCategory.NEUTRAL, 0.5F, 1.0F);
+            }
+            return;
+        }
         if (near != null && !this.works() && this.age % 70 == 0 && this.random.nextInt(3) != 0) {
             this.getWorld().playSound(null, this.getX(), this.getY() + 0.6, this.getZ(), DeepSounds.NEEDLES, SoundCategory.NEUTRAL, 0.5F, 0.94F + this.random.nextFloat() * 0.12F);
         }
@@ -172,6 +203,11 @@ public class FerrywomanEntity extends MobEntity {
             return;
         }
         this.quiet = 500 + this.random.nextInt(700);
+        com.windykindy49.dreamrift.deep.Ocean ocean = com.windykindy49.dreamrift.deep.Ocean.at(this.getX());
+        if (ocean != null && ocean.moored != null && this.random.nextInt(2) == 0) {
+            this.doze(900 + this.random.nextInt(900));
+            return;
+        }
         boolean met = near instanceof ServerPlayerEntity sp && Diver.of(sp).met;
         if (met && this.random.nextInt(3) != 0) {
             int which = this.random.nextInt(5);

@@ -60,7 +60,19 @@ public final class DevAfar {
         new Scene("9_wake", 170, (one, two) -> {
             SleepManager.tryWake(one);
             SleepManager.tryWake(two);
-        }));
+        }),
+        // down into the deep, and there One swims in open water, where a server sees nothing but air about them: whoever may not fly must not be put out for it
+        new Scene("a_sleep", 240, (one, two) -> DevHome.sleep(one)),
+        new Scene("b_deep", 120, (one, two) -> com.windykindy49.dreamrift.deep.Deep.arrive(one)),
+        new Scene("c_swim", 260, (one, two) -> com.windykindy49.dreamrift.deep.Deep.settle(one, com.windykindy49.dreamrift.deep.Ocean.of(one),
+            new net.minecraft.util.math.Vec3d(one.getX() + 30.0, one.getY() - 60.0, one.getZ() + 30.0), 0.0F)),
+        new Scene("d_wake", 120, (one, two) -> SleepManager.tryWake(one)));
+
+    /** Which scenes are played, by the first letter of their names ({@code -Ddreamrift.afar.only=0abcd}): all of them, if nothing is said. */
+    private static boolean played(Scene s) {
+        String only = System.getProperty("dreamrift.afar.only", "");
+        return only.isEmpty() || only.indexOf(s.name.charAt(0)) >= 0;
+    }
 
     private static int at = -1, ticks, waited;
 
@@ -81,6 +93,10 @@ public final class DevAfar {
             if (!server.isDedicated()) {
                 return;
             }
+            if (System.getProperty("dreamrift.afar.tour") != null) {
+                DevAfarTour.tick(server);
+                return;
+            }
             ServerPlayerEntity one = named(server, "One"), two = named(server, "Two");
             if (at < 0 && (one == null || two == null || ++waited < 60)) {
                 return;
@@ -94,7 +110,9 @@ public final class DevAfar {
                 return;
             }
             if (at < 0 || ticks >= SCENES.get(at).lasts) {
-                at++;
+                do {
+                    at++;
+                } while (at < SCENES.size() && !played(SCENES.get(at)));
                 ticks = 0;
                 boolean end = at >= SCENES.size();
                 Dreamrift.LOG.info("AFAR " + (end ? "DONE" : "view " + SCENES.get(at).name));

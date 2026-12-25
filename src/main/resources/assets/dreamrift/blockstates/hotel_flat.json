@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,what=0": {
+      "model": "dreamrift:block/hotel_flat_0"
+    },
+    "facing=east,what=0": {
+      "model": "dreamrift:block/hotel_flat_0",
+      "y": 90
+    },
+    "facing=south,what=0": {
+      "model": "dreamrift:block/hotel_flat_0",
+      "y": 180
+    },
+    "facing=west,what=0": {
+      "model": "dreamrift:block/hotel_flat_0",
+      "y": 270
+    },
+    "facing=north,what=1": {
+      "model": "dreamrift:block/hotel_flat_1"
+    },
+    "facing=east,what=1": {
+      "model": "dreamrift:block/hotel_flat_1",
+      "y": 90
+    },
+    "facing=south,what=1": {
+      "model": "dreamrift:block/hotel_flat_1",
+      "y": 180
+    },
+    "facing=west,what=1": {
+      "model": "dreamrift:block/hotel_flat_1",
+      "y": 270
+    },
+    "facing=north,what=2": {
+      "model": "dreamrift:block/hotel_flat_2"
+    },
+    "facing=east,what=2": {
+      "model": "dreamrift:block/hotel_flat_2",
+      "y": 90
+    },
+    "facing=south,what=2": {
+      "model": "dreamrift:block/hotel_flat_2",
+      "y": 180
+    },
+    "facing=west,what=2": {
+      "model": "dreamrift:block/hotel_flat_2",
+      "y": 270
+    },
+    "facing=north,what=3": {
+      "model": "dreamrift:block/hotel_flat_3"
+    },
+    "facing=east,what=3": {
+      "model": "dreamrift:block/hotel_flat_3",
+      "y": 90
+    },
+    "facing=south,what=3": {
+      "model": "dreamrift:block/hotel_flat_3",
+      "y": 180
+    },
+    "facing=west,what=3": {
+      "model": "dreamrift:block/hotel_flat_3",
+      "y": 270
+    },
+    "facing=north,what=4": {
+      "model": "dreamrift:block/hotel_flat_4"
+    },
+    "facing=east,what=4": {
+      "model": "dreamrift:block/hotel_flat_4",
+      "y": 90
+    },
+    "facing=south,what=4": {
+      "model": "dreamrift:block/hotel_flat_4",
+      "y": 180
+    },
+    "facing=west,what=4": {
+      "model": "dreamrift:block/hotel_flat_4",
+      "y": 270
+    },
+    "facing=north,what=5": {
+      "model": "dreamrift:block/hotel_flat_5"
+    },
+    "facing=east,what=5": {
+      "model": "dreamrift:block/hotel_flat_5",
+      "y": 90
+    },
+    "facing=south,what=5": {
+      "model": "dreamrift:block/hotel_flat_5",
+      "y": 180
+    },
+    "facing=west,what=5": {
+      "model": "dreamrift:block/hotel_flat_5",
+      "y": 270
+    }
+  }
+}

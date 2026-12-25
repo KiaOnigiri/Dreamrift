@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.windykindy49.dreamrift.waking.client.LucidView;
 import com.windykindy49.dreamrift.waking.client.SkyOddities;
 import com.windykindy49.dreamrift.waking.client.WakingClient;
+import com.windykindy49.dreamrift.waking.client.WakingEffects;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
@@ -34,6 +35,21 @@ public abstract class SkyMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;getSkyAngleRadians(F)F"))
     private float dreamrift$dawnInTheWest(float angle) {
         return WakingClient.has("sun_west") ? (float)(Math.PI * 2.0) - angle : angle;
+    }
+
+    /** Over bare canvas there is no sky, neither a sun nor a cloud. */
+    @Inject(method = "renderSky(Lnet/minecraft/client/util/math/MatrixStack;Lorg/joml/Matrix4f;FLnet/minecraft/client/render/Camera;ZLjava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
+    private void dreamrift$noSky(MatrixStack matrices, Matrix4f projectionMatrix, float tickDelta, Camera camera, boolean thickFog, Runnable fogCallback, CallbackInfo ci) {
+        if (WakingEffects.white()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderClouds(Lnet/minecraft/client/util/math/MatrixStack;Lorg/joml/Matrix4f;FDDD)V", at = @At("HEAD"), cancellable = true)
+    private void dreamrift$noClouds(MatrixStack matrices, Matrix4f projectionMatrix, float tickDelta, double cameraX, double cameraY, double cameraZ, CallbackInfo ci) {
+        if (WakingEffects.white()) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "renderSky(Lnet/minecraft/client/util/math/MatrixStack;Lorg/joml/Matrix4f;FLnet/minecraft/client/render/Camera;ZLjava/lang/Runnable;)V", at = @At("RETURN"))

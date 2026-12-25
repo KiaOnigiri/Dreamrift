@@ -1,0 +1,57 @@
+{
+ "numbers": [
+  21,
+  30
+ ],
+ "staff": 62,
+ "who": [
+  "matron",
+  "bellhop",
+  "cart",
+  "paperer"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "lesson_matron|key"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "key"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "plain",
+   "key"
+  ]
+ ],
+ "shuffle": [
+  [
+   4,
+   6
+  ],
+  [
+   7,
+   8,
+   9
+  ]
+ ]
+}

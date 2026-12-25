@@ -566,7 +566,7 @@ public class BellhopEntity extends HotelStaff {
                         Hotel.learn(p, "hotel_tips");
                     } else {
                         this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 0.75F);
-                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", 1), true);
+                        p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
                     }
                 }
                 case CARRIES, POINTS -> {

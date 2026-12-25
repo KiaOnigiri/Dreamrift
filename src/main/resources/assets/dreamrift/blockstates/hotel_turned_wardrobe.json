@@ -1,0 +1,80 @@
+{
+  "variants": {
+    "facing=north,half=lower,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_lower_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=lower,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_lower_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=lower,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_lower_open",
+      "x": 180
+    },
+    "facing=east,half=lower,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_lower_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=lower,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_lower",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=lower,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_lower",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=lower,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_lower",
+      "x": 180
+    },
+    "facing=east,half=lower,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_lower",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=upper,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_upper_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=upper,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_upper_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=upper,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_upper_open",
+      "x": 180
+    },
+    "facing=east,half=upper,open=true": {
+      "model": "dreamrift:block/hotel_wardrobe_upper_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=upper,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_upper",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=upper,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_upper",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=upper,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_upper",
+      "x": 180
+    },
+    "facing=east,half=upper,open=false": {
+      "model": "dreamrift:block/hotel_wardrobe_upper",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

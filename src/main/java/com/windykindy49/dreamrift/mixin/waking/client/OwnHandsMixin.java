@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.mixin.waking.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.windykindy49.dreamrift.waking.Beast;
+import com.windykindy49.dreamrift.waking.client.BeastView;
 import com.windykindy49.dreamrift.waking.client.Hands;
 import com.windykindy49.dreamrift.waking.client.WakingClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -18,6 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class OwnHandsMixin {
     @Inject(method = "renderItem(FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider$Immediate;Lnet/minecraft/client/network/ClientPlayerEntity;I)V", at = @At("HEAD"), cancellable = true)
     private void dreamrift$look(float tickDelta, MatrixStack matrices, VertexConsumerProvider.Immediate consumers, ClientPlayerEntity player, int light, CallbackInfo ci) {
+        Beast.Shape beast = BeastView.own();
+        if (beast != null) {
+            BeastView.paws(matrices, consumers, player, beast, light, tickDelta);
+            consumers.draw();
+            ci.cancel();
+            return;
+        }
         float shown = Hands.shown(tickDelta);
         if (shown > 0.001F) {
             Hands.draw(matrices, consumers, player, light, shown, tickDelta);

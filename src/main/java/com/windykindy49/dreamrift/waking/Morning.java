@@ -96,17 +96,26 @@ public final class Morning {
     private java.util.concurrent.CompletableFuture<Void> work;
     /** For checks: the game waits for that work, and does not look in again a tick later; and the home is looked over in as many ticks on a slow machine as on a quick one. */
     static boolean waits;
-    /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; and coming to the last morning. */
-    static long spent, longest, counted, came;
+    /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; coming to the last morning, and
+     * going out of one. */
+    static long spent, longest, counted, came, left;
+    /** By what clock: a check asks how long the server has worked, and not how long it has waited for its turn on a crowded machine. */
+    static java.util.function.LongSupplier clock = System::nanoTime;
+    /** The ticks that took more than four thousandths of a second, if a check has asked for them. */
+    static List<String> slow;
     static String longestAt = "";
     /** The world it is laid out in. */
     ServerWorld into;
     int state = LOOKING, ticks;
+    /** Whether its ground has been asked for. */
+    private boolean laid;
     /** The time of day this morning begins at. */
     long began;
     private SleepManager.Wake reason = SleepManager.Wake.SELF;
     /** The second morning of the night, made ready while the first goes on. */
     private Morning next;
+    /** The friends who have come into it. */
+    final List<Guest> guests = new ArrayList<>();
     final List<Odd> odd = new ArrayList<>();
     /** What is changed in those who live by the house before they come into the dream, by who they are in the waking world. */
     private final Map<UUID, List<java.util.function.Consumer<NbtCompound>>> changed = new java.util.HashMap<>();
@@ -157,7 +166,24 @@ public final class Morning {
             return null;
         }
         Morning own = ALL.get(player.getUuid());
-        return own != null && own.state == RISEN ? own : null;
+        if (own != null && own.state == RISEN) {
+            return own;
+        }
+        for (Morning m : ALL.values()) {
+            if (m.state == RISEN && m.guest(player.getUuid()) != null) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    Guest guest(UUID id) {
+        for (Guest g : this.guests) {
+            if (g.id.equals(id)) {
+                return g;
+            }
+        }
+        return null;
     }
 
     static List<Morning> all() {
@@ -233,6 +259,9 @@ public final class Morning {
             case 2 -> new DayOff();
             case 3 -> new Yesterday();
             case 4 -> new InsideOut();
+            case 5 -> new Nobody();
+            case 6 -> new OtherEyes();
+            case 7 -> new Table();
             default -> new PlainMorning();
         };
         this.scene.bake(this);
@@ -240,15 +269,37 @@ public final class Morning {
         this.by = Thread.currentThread().getName();
     }
 
-    /** If it is settled, the ground of it is laid, and one may come to it. */
+    /** If it is settled, the ground of it is laid; and when it lies there, one may come to it. */
     private void settled(MinecraftServer server) {
-        if (this.state != SETTLING || !waits && !this.work.isDone()) {
-            return;
+        ServerWorld into = WakingWorld.world(server);
+        if (!this.laid) {
+            if (!waits && !this.work.isDone()) {
+                return;
+            }
+            this.work.join();
+            this.shot.lay(into, LAID_READY);
+            this.laid = true;
+            Dreamrift.LOG.debug("A false morning of kind {} was settled in {} ms by {}", this.kind, this.took, this.by);
         }
-        this.work.join();
-        this.shot.lay(WakingWorld.world(server), LAID_READY);
-        this.state = READY;
-        Dreamrift.LOG.debug("A false morning of kind {} was settled in {} ms by {}", this.kind, this.took, this.by);
+        if (this.lies(into)) {
+            this.state = READY;
+        }
+    }
+
+    /** Whether the land about the house is there already, and whoever is set down on it goes about. Till then one wakes in earnest: nobody waits for a dream, nor is anybody of it lost on the way. */
+    private boolean lies(ServerWorld into) {
+        ChunkPos middle = new ChunkPos(this.shot.dreamt(this.shot.bed));
+        for (int z = middle.z - 2; z <= middle.z + 2; z++) {
+            for (int x = middle.x - 2; x <= middle.x + 2; x++) {
+                if (waits) {
+                    into.getChunk(x, z);
+                }
+                if (!into.shouldTickEntity(new BlockPos((x << 4) + 8, 0, (z << 4) + 8))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     static void tick(MinecraftServer server) {
@@ -350,16 +401,22 @@ public final class Morning {
             Nightmares.end(player, d);
             d.nightmare = nightmare;
         }
+        Beast.back(player);
         BlockPos bed = this.shot.dreamt(this.shot.bed);
         into.getChunk(bed.getX() >> 4, bed.getZ() >> 4);
         BlockState lies = into.getBlockState(bed);
         Vec3d at = Vec3d.ofBottomCenter(bed).add(0.0, 0.5625, 0.0);
-        if (lies.getBlock() instanceof BedBlock) {
+        Vec3d own = this.scene.wakes(this);
+        if (own != null) {
+            at = own.add(this.shot.shift, 0.0, 0.0);
+        } else if (lies.getBlock() instanceof BedBlock) {
             at = BedBlock.findWakeUpPosition(EntityType.PLAYER, into, bed, lies.get(BedBlock.FACING), d.bodyYaw).orElse(at);
         }
         this.state = RISEN;
         WakingBook.been(d, this.kind);
         this.ticks = 0;
+        this.opened = -1;
+        this.crowed = false;
         this.since = 0;
         this.began = 24000L * (server.getOverworld().getTimeOfDay() / 24000L + 1L);
         WakingWorld.time = this.began;
@@ -370,11 +427,15 @@ public final class Morning {
         // (as one wakes in earnest, so one wakes here: there is nothing to tell the one from the other by)
         boolean lay = lies.getBlock() instanceof BedBlock;
         com.windykindy49.dreamrift.core.Passage.AWAKE.send(player, lay ? com.windykindy49.dreamrift.core.Passage.pillow(bed) : null, 0);
-        SleepManager.move(player, into, at.x, at.y, at.z, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw, 0.0F);
+        SleepManager.move(player, into, at.x, at.y, at.z, this.scene.looks(this, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw), 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
-        pockets(player, d, data.getCompound("stash"));
+        if (this.scene.pockets()) {
+            pockets(player, d, data.getCompound("stash"));
+        } else {
+            player.getInventory().clear();
+        }
         player.setHealth(Math.max(1.0F, Math.min(d.realHealth, player.getMaxHealth())));
         player.getHungerManager().setFoodLevel(d.realFood);
         player.getHungerManager().setSaturationLevel(d.realSaturation);
@@ -382,7 +443,11 @@ public final class Morning {
         this.time(player);
         player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(into.getWorldBorder()));
         this.folk.clear();
-        this.shot.folk().forEach((id, n) -> this.come(into, id, n));
+        this.shot.folk().forEach((id, n) -> {
+            if (this.scene.brings(this, id, n)) {
+                this.come(into, id, n);
+            }
+        });
         for (Odd o : this.odd) {
             for (UUID id : o.home) {
                 if (this.folk.containsKey(id)) {
@@ -402,12 +467,39 @@ public final class Morning {
         Coin.put(into, bed, player.getUuid(), true);
         SleepBlocks.WindChimes.heard(into, player.getBlockPos());
         into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        this.later(CROWS, p -> this.crow(p));
         came = (System.nanoTime() - t) / 1000L;
         if (System.getProperty("dreamrift.selftest") != null) {
             Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", settled in " + this.took + " ms by " + this.by + ", come to in " + came / 1000L + " ms, wrong in it "
                 + this.odd.stream().map(o -> o.what.id).toList());
         }
+    }
+
+    /** A friend comes into it: with everything that is theirs put by, as for the one whose morning it is, and copies of it in their hands. */
+    void receive(ServerPlayerEntity guest, Vec3d at) {
+        Dreamer d = DreamerState.of(guest);
+        guest.closeHandledScreen();
+        NbtCompound data = WakingData.of(d);
+        data.put("stash", Stash.take(guest));
+        String nightmare = d.nightmare;
+        Nightmares.end(guest, d);
+        d.nightmare = nightmare;
+        com.windykindy49.dreamrift.core.Passage.AWAKE.send(guest, null, 0);
+        SleepManager.move(guest, this.into, at.x, at.y, at.z, guest.getYaw(), 0.0F);
+        guest.fallDistance = 0.0F;
+        guest.setVelocity(Vec3d.ZERO);
+        guest.velocityModified = true;
+        pockets(guest, d, data.getCompound("stash"));
+        guest.setHealth(Math.max(1.0F, Math.min(d.realHealth, guest.getMaxHealth())));
+        guest.getHungerManager().setFoodLevel(d.realFood);
+        guest.getHungerManager().setSaturationLevel(d.realSaturation);
+        guest.extinguish();
+        this.time(guest);
+        guest.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(this.into.getWorldBorder()));
+        Net.nightmare(guest, false);
+        Net.dreamState(guest, false, false, SleepManager.Wake.SELF, false);
+        WakingNet.morning(guest, this);
+        Checks.tell(guest);
+        this.into.playSound(null, guest.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
     }
 
     /** One of those who live by the house comes into the dream as they were. */
@@ -418,6 +510,7 @@ public final class Morning {
         if (e != null) {
             e.addCommandTag(FOLK);
             dressed(e, into);
+            this.scene.comes(this, e);
             if (into.spawnEntity(e)) {
                 this.folk.put(id, e.getUuid());
             }
@@ -471,17 +564,62 @@ public final class Morning {
             n += o.seen ? 1 : 0;
         }
         WakingData.add(DreamerState.of(player), "oddities", odd.what.id);
-        WakingNet.stitch(player, this, odd, n);
-        this.scene.noticed(this, odd, player);
+        // what one of them has seen is seen for all who are there
+        ServerPlayerEntity own = Waking.player(player.getServer(), this.owner);
+        for (ServerPlayerEntity one : this.all(player.getServer())) {
+            WakingNet.stitch(one, this, odd, n);
+        }
+        this.scene.noticed(this, odd, own == null ? player : own);
+    }
+
+    /** Whoever is in it: the one whose morning it is first, and then the friends. */
+    List<ServerPlayerEntity> all(MinecraftServer server) {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        ServerPlayerEntity own = Waking.player(server, this.owner);
+        if (own != null) {
+            out.add(own);
+        }
+        for (Guest g : this.guests) {
+            ServerPlayerEntity one = Waking.player(server, g.id);
+            if (one != null && WakingWorld.is(one.getWorld())) {
+                out.add(one);
+            }
+        }
+        return out;
     }
 
     static final String FOLK = "dreamrift.waking_folk";
 
     // ------------------------------------------------------------------------------------------------ what is done in it by all of them
 
-    /** How long after one has come to the rooster is heard, in ticks; and by how much lower than it should be. */
-    static final int CROWS = 26;
+    /** How long after one's eyes have begun to open the rooster is heard, in ticks; and by how much lower than it should be. */
+    static final int CROWS = 12;
     static final float LOWER = 0.944F;
+    /** When the morning came before the dreamer's eyes: from that on the server counts, and not from when it sent them there, for one game is there at once and another after five seconds. -1: not yet. */
+    private int opened = -1;
+    private boolean crowed;
+
+    /** The game of this one says that a morning has come before their eyes: the false one, or the true. */
+    static void opens(ServerPlayerEntity player) {
+        Guard.opens(player);
+        Morning own = ALL.get(player.getUuid());
+        if (own != null && own.state == RISEN) {
+            own.opened = own.opened < 0 ? own.ticks : own.opened;
+        } else if (TRUE.containsKey(player.getUuid())) {
+            TRUE.put(player.getUuid(), player.getServer().getTicks() + CROWS);
+        }
+    }
+
+    /** For how many ticks the dreamer has had the morning before their eyes by now; -1: not yet. Whoever's game says nothing of it has had it from the first. */
+    int open(ServerPlayerEntity player) {
+        if (this.opened < 0 && (this.ticks > UNSAID || !WakingNet.tells(player))) {
+            this.opened = this.ticks > UNSAID ? this.ticks : 0;
+        }
+        return this.opened < 0 ? -1 : this.ticks - this.opened;
+    }
+
+    /** For so long the word of it is waited for. */
+    static final int UNSAID = 300;
 
     /** Something is to be done so many ticks from now, if the morning is still there. */
     void later(int ticks, java.util.function.Consumer<ServerPlayerEntity> act) {
@@ -595,21 +733,29 @@ public final class Morning {
             this.leave(player);
             return;
         }
-        // the dream has a rim: beyond what was laid out there is nothing to stand on, and one is turned back before that
-        BlockPos home = this.shot.home(player.getBlockPos());
-        double far = (this.shot.radius - 1) * 16.0, dx = player.getX() - this.shot.shift - this.shot.bed.getX(), dz = player.getZ() - this.shot.bed.getZ();
-        if (Math.max(Math.abs(dx), Math.abs(dz)) > far) {
-            player.teleport(player.getServerWorld(), player.getX() - Math.signum(dx) * (Math.abs(dx) > far ? 1.5 : 0.0), player.getY(), player.getZ() - Math.signum(dz) * (Math.abs(dz) > far ? 1.5 : 0.0), player.getYaw(), player.getPitch());
+        if (!this.crowed && this.open(player) >= CROWS) {
+            this.crowed = true;
+            this.scene.crows(this, player);
         }
+        this.rim(player);
         this.still = player.getPos().subtract(this.stood).multiply(1.0, 0.0, 1.0).lengthSquared() < 4.0E-4 ? this.still + 1 : 0;
         this.stood = player.getPos();
         for (Odd o : this.odd) {
             o.what.tick(this, o, player);
         }
-        Noticing.tick(this, player);
+        Noticing.tick(this, player, this.still, null);
+        Guest.tick(this, server);
         this.scene.tick(this, player);
         if (this.state == RISEN && this.ticks >= LASTS) {
             this.leave(player);
+        }
+    }
+
+    /** The dream has a rim: beyond what was laid out there is nothing to stand on, and one is turned back before that. */
+    void rim(ServerPlayerEntity player) {
+        double far = (this.shot.radius - 1) * 16.0, dx = player.getX() - this.shot.shift - this.shot.bed.getX(), dz = player.getZ() - this.shot.bed.getZ();
+        if (Math.max(Math.abs(dx), Math.abs(dz)) > far) {
+            player.teleport(player.getServerWorld(), player.getX() - Math.signum(dx) * (Math.abs(dx) > far ? 1.5 : 0.0), player.getY(), player.getZ() - Math.signum(dz) * (Math.abs(dz) > far ? 1.5 : 0.0), player.getYaw(), player.getPitch());
         }
     }
 
@@ -622,7 +768,7 @@ public final class Morning {
         }
         Dreamer d = DreamerState.of(player);
         Waking.seenThrough(player, d, this);
-        WakingNet.seams(player);
+        this.all(player.getServer()).forEach(WakingNet::seams);
         Morning then = this.next;
         if (then != null && then.state == READY && then.kind == WakingData.stage(d) + 1) {
             // behind the seams there is another morning, and it is not the true one either
@@ -653,6 +799,10 @@ public final class Morning {
         if (this.state == OVER) {
             return;
         }
+        if (!player.getUuid().equals(this.owner)) {
+            Guest.leaves(this, player);
+            return;
+        }
         SleepManager.Wake why = this.reason;
         this.state = OVER;
         SleepManager.wake(player, why, 0.0F, null);
@@ -661,6 +811,9 @@ public final class Morning {
     /** The first thing in every true waking: what was put by is given back, and the false morning, if there was one, is taken down. */
     public static void onFinish(ServerPlayerEntity player, Dreamer d) {
         Lucid.over(player);
+        Guard.ends(player, d);
+        Beast.back(player);
+        Table.back(player);
         NbtCompound data = WakingData.peek(d);
         if (data.contains("stash", NbtElement.COMPOUND_TYPE)) {
             player.closeHandledScreen();
@@ -675,12 +828,13 @@ public final class Morning {
     public static void onWake(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
         Coin.onWake(player, d);
         Hindrance.onWake(player, d);
+        Errand.found(player, d);
         WakingBook.woke(player, d);
         Checks.tell(player);
         // the true rooster, for whoever has something to tell it from
         long time = player.getServerWorld().getTimeOfDay() % 24000L;
         if (reason.own && Waking.open(d) && WakingData.coin(d) == WakingData.UNDER && (time < 3000L || time > 23200L)) {
-            TRUE.put(player.getUuid(), player.getServer().getTicks() + CROWS);
+            TRUE.put(player.getUuid(), player.getServer().getTicks() + (WakingNet.tells(player) ? UNSAID : CROWS));
         }
     }
 
@@ -698,11 +852,12 @@ public final class Morning {
     }
 
     private void down(MinecraftServer server) {
+        Guest.over(this, server);
         ServerWorld from = this.from(server), into = WakingWorld.world(server);
         if (from != null) {
             this.shot.stop(from);
         }
-        if (into == null || this.state == LOOKING || this.state == SETTLING) {
+        if (into == null || this.state == LOOKING || this.state == SETTLING && !this.laid) {
             this.state = OVER;
             return;
         }
@@ -723,6 +878,8 @@ public final class Morning {
     }
 
     static void stop() {
+        Beast.forget();
+        Guard.forget();
         ALL.clear();
         TRUE.clear();
         HomeShot.forget();

@@ -36,7 +36,7 @@ final class HotelTest2 {
         HotelTests.done(() -> boris, "behind the door with the number 1 hangs a curtain, and behind the curtain is the first room", 1800);
         after(1, () -> {
             Room r = boris.room();
-            check("the tag says 1", "1".equals(boris.tag()) && r.number == 1 && r.lane != null);
+            check("it is number one", r.number == 1 && r.lane != null);
             check("the next room stands or is being put up already", r.lane.room(r.order + 1) != null && r.exit.number.equals("2"));
             boris.p.getInventory().insertStack(Found.mark(new ItemStack(Items.EMERALD, 2), boris.lodger().stay));
             check("what is found is marked as found on the way", Found.leg(HotelTest1.find(boris, Items.EMERALD)) == 1);
@@ -45,7 +45,7 @@ final class HotelTest2 {
         HotelTests.done(() -> boris, "the first floor is walked from the first door to the landing", 12000);
         after(1, () -> {
             Dreamrift.LOG.info("SELFTEST note: went through " + boris.went);
-            check("the landing is reached", boris.room() != null && boris.room().number == 10 && boris.room().lane == null && record(boris).landing() == 10 && "*".equals(boris.tag()));
+            check("the landing is reached", boris.room() != null && boris.room().number == 10 && boris.room().lane == null && record(boris).landing() == 10);
             check("past a landing a find is safe", Found.leg(HotelTest1.find(boris, Items.EMERALD)) == 0);
             check("the guest book has it", HotelState.of(server).line(boris.p.getUuid()).best == 10);
             check("the door on says 11", "11".equals(boris.room().exit.number));

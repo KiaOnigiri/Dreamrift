@@ -20,6 +20,7 @@
     "dreamrift:hotel_door_walnut",
     "dreamrift:hotel_door_cream",
     "dreamrift:hotel_door_navy",
+    "dreamrift:hotel_through_door",
     "dreamrift:hotel_wallpaper_damask_white",
     "dreamrift:hotel_wallpaper_damask_orange",
     "dreamrift:hotel_wallpaper_damask_magenta",
@@ -154,6 +155,8 @@
     "dreamrift:deep_tall_clock",
     "dreamrift:deep_ship_wheel",
     "dreamrift:deep_piano",
+    "dreamrift:deep_ledger",
+    "dreamrift:deep_phone",
     "dreamrift:nest_wattle",
     "dreamrift:nest_twigs"
   ]

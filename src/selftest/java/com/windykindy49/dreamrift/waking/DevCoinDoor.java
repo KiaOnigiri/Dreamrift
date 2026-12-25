@@ -22,6 +22,11 @@ public final class DevCoinDoor {
         WakingData.coin(d, WakingData.UNDER, head, "minecraft:overworld");
     }
 
+    /** So many false mornings have been seen through. */
+    public static void stage(ServerPlayerEntity p, int mornings) {
+        WakingData.stage(DreamerState.of(p), mornings);
+    }
+
     /** As if there had never been one. */
     public static void forget(ServerPlayerEntity p) {
         Dreamer d = DreamerState.of(p);

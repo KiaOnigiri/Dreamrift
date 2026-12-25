@@ -124,7 +124,9 @@ public final class WakingClient {
             boolean o = buf.readBoolean(), a = buf.readBoolean();
             Set<String> known = new HashSet<>(buf.readCollection(ArrayList::new, PacketByteBuf::readString));
             int l = buf.readVarInt();
+            boolean s = buf.readBoolean();
             client.execute(() -> {
+                com.windykindy49.dreamrift.waking.Waking.stands = s;
                 open = o;
                 asleep = a;
                 learnt = known;
@@ -134,20 +136,29 @@ public final class WakingClient {
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.LUCID, LucidView::receive);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             over();
+            com.windykindy49.dreamrift.waking.Waking.stands = false;
             open = false;
             asleep = false;
             HeldFrame.drop();
+            HeldFrame.opens();
             Blink.drop();
             LucidView.drop();
+            BeastView.drop();
+            TalkScreen.drop();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(WakingClient::tick);
         com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(WakingPlaces::of);
         ParticleFactoryRegistry.getInstance().register(WakingThings.STITCH_PARTICLE, sprites -> new Stitches.Factory(sprites));
         ParticleFactoryRegistry.getInstance().register(WakingThings.LEAF_PARTICLE, sprites -> new RisingLeaf.Factory(sprites));
+        ParticleFactoryRegistry.getInstance().register(WakingThings.STEAM_PARTICLE, sprites -> new Steam.Factory(sprites));
         EntityRendererRegistry.register(WakingThings.COIN_ENTITY, CoinRenderer::new);
+        EntityRendererRegistry.register(WakingThings.SEAT, net.minecraft.client.render.entity.EmptyEntityRenderer::new);
         EntityRendererRegistry.register(WakingThings.DOUBLE, DoubleRenderer::new);
         EntityRendererRegistry.register(WakingThings.FACE_ENTITY, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(com.windykindy49.dreamrift.Dreamrift.id("waking"), new WakingEffects());
+        BeastView.init();
+        NoteScreen.listen();
+        TalkScreen.listen();
         Blink.init();
         Decals.init();
         LucidView.init();
@@ -228,6 +239,9 @@ public final class WakingClient {
         if (client.world == null || client.player == null) {
             return;
         }
+        if (HeldFrame.opens() && ClientPlayNetworking.canSend(WakingNet.OPENS)) {
+            ClientPlayNetworking.send(WakingNet.OPENS, PacketByteBufs.empty());
+        }
         while (lucidKey.wasPressed()) {
             if (open && ClientPlayNetworking.canSend(WakingNet.ASK_LUCID)) {
                 ClientPlayNetworking.send(WakingNet.ASK_LUCID, PacketByteBufs.empty());
@@ -237,6 +251,8 @@ public final class WakingClient {
         if (client.isPaused()) {
             return;
         }
+        BeastView.tick(client);
+        TalkScreen.tick(client);
         Senses.tick(client);
         Hands.tick(client);
         Reading.tick(client);

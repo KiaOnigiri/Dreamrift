@@ -27,8 +27,19 @@ public final class WakingNet {
     public static final Identifier BLINK = Dreamrift.id("waking_blink");
     /** The dream stands still. */
     public static final Identifier LUCID = Dreamrift.id("waking_lucid");
+    /** Who is not in their own skin, and in whose. */
+    public static final Identifier BEAST = Dreamrift.id("waking_beast");
+    /** He says something, and so and so can be answered; or he says no more. A word of his in passing. And, from the player, which answer it was. */
+    public static final Identifier TALK = Dreamrift.id("waking_talk"), HUSH = Dreamrift.id("waking_hush"), SAYS = Dreamrift.id("waking_says"), ANSWER = Dreamrift.id("waking_answer");
+    /** From whoever is a beast: they have called, or struck out with a paw. */
+    public static final Identifier BEAST_DOES = Dreamrift.id("waking_beast_does");
     /** From the player: they have noticed something their own game showed them; they have made a check; they want their moment. */
     public static final Identifier SAW = Dreamrift.id("waking_saw"), CHECK = Dreamrift.id("waking_check"), ASK_LUCID = Dreamrift.id("waking_ask_lucid");
+
+    /** From the player: the world they were on their way to, whichever it is, has come before their eyes, and they are opening. */
+    public static final Identifier OPENS = Dreamrift.id("waking_opens");
+    /** What is written on the sheet one has picked up. */
+    public static final Identifier NOTE = Dreamrift.id("waking_note");
 
     private WakingNet() {
     }
@@ -52,7 +63,36 @@ public final class WakingNet {
             String id = buf.readString(32);
             server.execute(() -> Checks.made(player, id));
         });
+        ServerPlayNetworking.registerGlobalReceiver(BEAST_DOES, (server, player, handler, buf, sender) -> {
+            boolean paw = buf.readBoolean();
+            server.execute(() -> {
+                Morning m = Morning.in(player);
+                if (m != null && m.scene instanceof OtherEyes scene && Beast.of(player) != null) {
+                    if (paw) {
+                        player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                        scene.paws(m, player);
+                    } else {
+                        scene.says(m, player);
+                    }
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(ANSWER, (server, player, handler, buf, sender) -> {
+            int which = buf.readVarInt();
+            server.execute(() -> {
+                Morning m = Morning.in(player);
+                if (m != null && m.scene instanceof Table table) {
+                    table.answered(m, player, which);
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(OPENS, (server, player, handler, buf, sender) -> server.execute(() -> Morning.opens(player)));
         ServerPlayNetworking.registerGlobalReceiver(ASK_LUCID, (server, player, handler, buf, sender) -> server.execute(() -> Lucid.ask(player)));
+    }
+
+    /** Whether the game of this one knows of the chapter, and will say when a morning has come before their eyes. */
+    static boolean tells(ServerPlayerEntity player) {
+        return ServerPlayNetworking.canSend(player, MORNING);
     }
 
     static void send(ServerPlayerEntity player, Identifier id, PacketByteBuf buf) {
@@ -76,6 +116,27 @@ public final class WakingNet {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeVarInt(shut);
         send(player, BLINK, buf);
+    }
+
+    /** What he says, what can be said to it, how the questions before it went, how many there are, and whether he still has a voice to say it with. */
+    static void talk(ServerPlayerEntity player, net.minecraft.text.Text says, java.util.List<net.minecraft.text.Text> replies, java.util.List<Boolean> marks, int of, boolean voice) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeText(says);
+        buf.writeCollection(replies, PacketByteBuf::writeText);
+        buf.writeCollection(marks, PacketByteBuf::writeBoolean);
+        buf.writeVarInt(of);
+        buf.writeBoolean(voice);
+        send(player, TALK, buf);
+    }
+
+    static void hush(ServerPlayerEntity player) {
+        send(player, HUSH, PacketByteBufs.empty());
+    }
+
+    static void says(ServerPlayerEntity player, net.minecraft.text.Text what) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeText(what);
+        send(player, SAYS, buf);
     }
 
     static void over(ServerPlayerEntity player) {
@@ -105,8 +166,6 @@ public final class WakingNet {
     }
 
     static void stitch(ServerPlayerEntity player, Morning m, Odd o, int n) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(n);
         // where the stitch is to show: of many places the nearest few
         java.util.List<Box> near = new java.util.ArrayList<>();
         for (Box b : o.where) {
@@ -114,14 +173,22 @@ public final class WakingNet {
         }
         Vec3d eye = player.getEyePos();
         near.sort(java.util.Comparator.comparingDouble(b -> b.getCenter().squaredDistanceTo(eye)));
-        int most = Math.min(near.size(), 6);
-        buf.writeVarInt(most);
-        for (Box b : near.subList(0, most)) {
+        int[] ids = o.whom.stream().map(id -> player.getServerWorld().getEntity(id)).filter(e -> e != null).mapToInt(Entity::getId).toArray();
+        stitch(player, n, near.subList(0, Math.min(near.size(), 6)), ids, o.what.how == Oddity.How.SKY ? Noticing.sky(m, o) : null);
+    }
+
+    /** From here on the notes are counted that go up in eight steps, and not in three. */
+    public static final int OF_EIGHT = 10;
+
+    /** A stitch of light shows on these things, on those who are meant, or in the sky; and the thread sounds, the n-th note of it. */
+    static void stitch(ServerPlayerEntity player, int n, java.util.List<Box> on, int[] whom, Vec3d sky) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(n);
+        buf.writeVarInt(on.size());
+        for (Box b : on) {
             box(buf, b);
         }
-        int[] ids = o.whom.stream().map(id -> player.getServerWorld().getEntity(id)).filter(e -> e != null).mapToInt(Entity::getId).toArray();
-        buf.writeIntArray(ids);
-        Vec3d sky = o.what.how == Oddity.How.SKY ? Noticing.sky(m, o) : null;
+        buf.writeIntArray(whom);
         buf.writeBoolean(sky != null);
         if (sky != null) {
             buf.writeDouble(sky.x);

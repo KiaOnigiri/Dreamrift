@@ -37,7 +37,7 @@ public abstract class LostMixin extends Entity implements Lost.Whose {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ItemEntity;discard()V"))
     private void dreamrift$burnt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        Lost.gone((ItemEntity)(Object)this);
+        Lost.burnt((ItemEntity)(Object)this);
     }
 
     @Override

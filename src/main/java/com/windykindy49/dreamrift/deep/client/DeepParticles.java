@@ -21,7 +21,7 @@ final class DeepParticles {
     }
 
     enum Habit {
-        MOTE, STEAM, SONG, TRAIL
+        MOTE, STEAM, SONG, TRAIL, MOTH
     }
 
     static void init() {
@@ -29,6 +29,7 @@ final class DeepParticles {
         r.register(DeepThings.MOTE, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.MOTE, s));
         r.register(DeepThings.STEAM, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.STEAM, s));
         r.register(DeepThings.SONG, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.SONG, s));
+        r.register(DeepThings.MOTH, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.MOTH, s));
         r.register(DeepThings.TRAIL, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.TRAIL, s));
     }
 
@@ -53,6 +54,8 @@ final class DeepParticles {
     static final class Bit extends SpriteBillboardParticle {
         private final Habit habit;
         private final float size, phase;
+        /** For a moth: what it goes round, how far off, and which way round it is just now. */
+        private double midX, midY, midZ, far, turn, turns;
         private final SpriteProvider sprites;
 
         Bit(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, Habit habit, SpriteProvider sprites) {
@@ -81,6 +84,19 @@ final class DeepParticles {
                     this.maxAge = 34;
                     this.size = 0.16F;
                 }
+                case MOTH -> {
+                    // it is told where it is and how that lies from what it goes round
+                    this.maxAge = 110 + this.random.nextInt(90);
+                    this.size = 0.075F + this.random.nextFloat() * 0.03F;
+                    boolean told = vx * vx + vz * vz > 0.04;
+                    this.midX = told ? x - vx : x;
+                    this.midY = told ? y - vy : y;
+                    this.midZ = told ? z - vz : z;
+                    this.far = told ? Math.sqrt(vx * vx + vz * vz) : 1.1 + this.random.nextFloat() * 0.6;
+                    this.turn = told ? Math.atan2(vz, vx) : this.random.nextDouble() * Math.PI * 2.0;
+                    this.turns = (this.random.nextBoolean() ? 1.0 : -1.0) * (0.045 + this.random.nextDouble() * 0.05);
+                    this.velocityX = this.velocityY = this.velocityZ = 0.0;
+                }
                 default -> {
                     this.maxAge = 100 + this.random.nextInt(30);
                     this.size = 0.12F + this.random.nextFloat() * 0.05F;
@@ -106,7 +122,8 @@ final class DeepParticles {
             switch (this.habit) {
                 case MOTE -> {
                     this.alpha = in * out * 0.62F;
-                    this.move(this.velocityX + MathHelper.sin(this.age * 0.04F + this.phase) * 0.004, this.velocityY, this.velocityZ + MathHelper.cos(this.age * 0.035F + this.phase) * 0.004);
+                    Vec3d w = Sparks.wind;
+                    this.move(this.velocityX + w.x + MathHelper.sin(this.age * 0.04F + this.phase) * 0.004, this.velocityY + w.y, this.velocityZ + w.z + MathHelper.cos(this.age * 0.035F + this.phase) * 0.004);
                 }
                 case STEAM -> {
                     this.setSpriteForAge(this.sprites);
@@ -123,11 +140,26 @@ final class DeepParticles {
                     this.velocityZ *= 0.95;
                     this.move(this.velocityX, this.velocityY, this.velocityZ);
                 }
+                case MOTH -> {
+                    this.alpha = in * out * 0.9F;
+                    this.setSprite(this.sprites.getSprite((this.age + (int)(this.phase * 3.0F)) / 2 % 2, 1));
+                    this.turn += this.turns * (1.0 + 0.7 * MathHelper.sin(this.age * 0.11F + this.phase));
+                    double r = this.far + 0.22 * MathHelper.sin(this.age * 0.17F + this.phase * 2.0F);
+                    this.setPos(this.midX + Math.cos(this.turn) * r, this.midY + 0.34 * MathHelper.sin(this.age * 0.09F + this.phase) + 0.05 * MathHelper.sin(this.age * 0.8F), this.midZ + Math.sin(this.turn) * r);
+                }
                 default -> {
                     this.alpha = in * out * (0.7F + 0.3F * MathHelper.sin(this.age * 0.3F + this.phase));
                     this.move(this.velocityX, this.velocityY + MathHelper.sin(this.age * 0.1F + this.phase) * 0.003, this.velocityZ);
                 }
             }
+        }
+
+        /** Right before the eye the smallest of them would be a square as large as a hand: there they dwindle to nothing. */
+        @Override
+        public float getSize(float delta) {
+            Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+            float far = (float)Math.sqrt(eye.squaredDistanceTo(this.x, this.y, this.z));
+            return this.scale * MathHelper.clamp((far - 0.35F) / 1.3F, 0.0F, 1.0F);
         }
 
         @Override

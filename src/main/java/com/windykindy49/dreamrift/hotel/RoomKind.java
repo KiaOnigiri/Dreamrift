@@ -14,6 +14,10 @@ public abstract class RoomKind {
     protected void built() {
     }
 
+    /** Every tick for as long as the room stands, whether anybody is in it or not. */
+    protected void stands() {
+    }
+
     /** Every tick while somebody of the company is in it. */
     protected void tick() {
     }

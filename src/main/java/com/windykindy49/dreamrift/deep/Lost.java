@@ -45,6 +45,13 @@ public final class Lost {
                 notes.put("deep_memory", net.minecraft.text.Text.translatable("sonnik.dreamrift.deep_memory.note", n.getInt("depth"), more));
             }
         }
+        // and what had been woken and got lost: which it is, and where it waits
+        net.minecraft.nbt.NbtList wait = d.memory.getCompound("deep_things").getList("waits", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+        if (!wait.isEmpty()) {
+            List<net.minecraft.text.Text> names = new ArrayList<>();
+            wait.forEach(e -> names.add(ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e).getName()));
+            notes.put("deep_things", net.minecraft.text.Text.translatable("sonnik.dreamrift.deep_things.note", net.minecraft.text.Texts.join(names, net.minecraft.text.Text.literal(", "))));
+        }
     }
 
     public static BundleEntity sink(ServerPlayerEntity player) {
