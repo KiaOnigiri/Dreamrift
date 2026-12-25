@@ -92,7 +92,7 @@ public final class HotelItems {
     public static final Item OVERSLEEPER_EGG = add("hotel_oversleeper_spawn_egg", new SpawnEggItem(HotelEntities.OVERSLEEPER, 0x7D93B8, 0x5A2430, new FabricItemSettings()));
     public static final Item CAT_EGG = add("hotel_cat_spawn_egg", new SpawnEggItem(HotelEntities.CAT, 0x17151C, 0xD9A441, new FabricItemSettings()));
 
-    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("hotel"), FabricItemGroup.builder()
+    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("part_1_hotel"), FabricItemGroup.builder()
         .displayName(Text.translatable("itemGroup.dreamrift.hotel")).icon(() -> new ItemStack(CARD))
         .entries((context, entries) -> SHOWN.forEach(entries::add)).build());
 

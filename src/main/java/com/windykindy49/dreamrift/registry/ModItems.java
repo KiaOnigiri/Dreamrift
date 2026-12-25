@@ -181,6 +181,7 @@ public final class ModItems {
     public static final Item MOON_NOTCH = add("moon_notch", new Item(new FabricItemSettings().maxCount(16).rarity(Rarity.UNCOMMON)));
     public static final Item WEAVER_NOTCH = add("weaver_notch", new Item(new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
 
+    /** The tabs stand in the order of their names: the mod itself, then its side chapters as they stand in the book (part_1_hotel, part_2_waking, part_3_deep, part_4_bed). */
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("main"), FabricItemGroup.builder()
         .displayName(Text.translatable("itemGroup.dreamrift.main")).icon(() -> new ItemStack(DREAMER_HEADBOARD))
         .entries((context, entries) -> ALL.forEach(entries::add)).build());
