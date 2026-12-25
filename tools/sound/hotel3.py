@@ -232,11 +232,11 @@ def clockwork(p, n, a, b, g=1.0, half=False):
     for k in range(a, b):
         q = k % 13; p.put('clock', add(tick((n, 't', k % 2), 2200, 9000, 0.003), knock((n, 'k', k % 2), (980, 820)[k % 2], 0.6, 0.03, 'wood', 0.2) * 0.35), p.sec(k), g * (1.0 if q == 0 else 0.8 if k % 2 == 0 else 0.6), 0.3 if k % 2 else -0.3)
         if half: p.put('clock', tick((n, 'h', k % 3), 3000, 10000, 0.0025), p.sec(k + 0.5), g * 0.4, 0.5 if k % 2 else -0.5)
-def thirteen(*q, a=0.95, b=0.55):
-    """A line of thirteen: three bars of a waltz, and one with a beat too many. q: four pairs of a bass note and the chord over it."""
+def thirteen(*q, a=0.95, b=0.55, end=None):
+    """A line of thirteen: three bars of a waltz, and one with a beat too many. q: four pairs of a bass note and the chord over it; end: what the beat too many falls to, if it is not that chord once more."""
     out = []
     for k, (x, y) in enumerate(q):
-        out += [f'{x}:1:{a}', f'{y}:1:{b}', f'{y}:1:{b - 0.08:.2f}'] + ([f'{y}:1:{b + 0.12:.2f}'] if k == 3 else [])
+        out += [f'{x}:1:{a}', f'{y}:1:{b}', f'{y}:1:{b - 0.08:.2f}'] + ([f'{end or y}:1:{b + 0.12:.2f}'] if k == 3 else [])
     return ' '.join(out)
 def late(t, last):
     """A line of the lullaby, and one beat over: that is the clock's."""
@@ -245,10 +245,10 @@ def late(t, last):
 @sound('mus_hotel_manager_reception', 1, BIG - 1, top=0.75, **SONG)
 def _(n, i):
     """Mr Thirteen Receives. A waltz, as one ought to begin; but every fourth bar has a beat over, and it is always he who comes down on it."""
-    p = Page(n, 120, 0.0, 0.005, loop=104); am = thirteen(('A2', 'C4+E4'), ('E2', 'C4+E4'), ('A2', 'C4+E4'), ('E2', 'B3+E4')); f = thirteen(('F2', 'A3+C4'), ('C3', 'A3+C4'), ('D3', 'A3+F4'), ('E2', 'G#3+D4')); dm = thirteen(('D3', 'A3+F4'), ('A2', 'A3+F4'), ('Bb2', 'Bb3+D4'), ('E2', 'G#3+D4')); e = thirteen(('E2', 'G#3+D4'), ('B2', 'G#3+D4'), ('E2', 'G#3+E4'), ('E2', 'G#3+E4'))
+    p = Page(n, 120, 0.0, 0.005, loop=104); am = thirteen(('A2', 'C4+E4'), ('E2', 'C4+E4'), ('A2', 'C4+E4'), ('E2', 'B3+E4')); f = thirteen(('F2', 'A3+C4'), ('C3', 'A3+C4'), ('D3', 'A3+F4'), ('E2', 'A3+D4'), end='G#3+D4'); dm = thirteen(('D3', 'A3+F4'), ('A2', 'A3+F4'), ('Bb2', 'F3+D4'), ('E2', 'A3+D4'), end='G#3+D4'); e = thirteen(('E2', 'G#3+D4'), ('B2', 'G#3+D4'), ('E2', 'G#3+E4'), ('E2', 'G#3+E4'))
     b = [am, am, f, dm, am, f, dm, e]; p.play('bass', stab(0.8), ' '.join(b), 0, spreadn=0.2).play('bass', hrp, ' '.join(b), 0, g=0.9)
-    p.play('box', box, late(T1, 'E5:1:0.5'), 13, 12, 0.9, 0.25).play('box', box, late(T2, '-:1'), 26, 12, 0.9, 0.25).play('bows', stab(1.1), late(T3, 'B4:1'), 39, g=1.0, pan=-0.2).play('bows', bow(1.0, 0.05, 0.25, 5), late(T1, 'E5:1') + ' ' + late(T2, 'C5:1'), 52, g=1.1, pan=-0.1, spreadn=0.4).play('bows', bow(0.9, 0.05, 0.25, 5), late(T3, 'A4:1') + ' ' + late('E5:1 D5:1 B4:1 G#4:2 B4:1 D5:1 E5:1 F5:1 E5:3', 'E5:1'), 78, g=1.1, pan=-0.1)
-    p.play('low', bow(0.8, 0.08, 0.3, 5), 'A3:6 G3:3 E3:4 F3:6 A3:3 G#3:4 D3:6 F3:3 E3:4 E3:6 G#3:3 B3:4', 52, g=0.9, pan=0.25).play('box', cel, '- - - - - - - - - - - - E6:1:0.7 - - - - - - - - - - - - C6:1:0.7 - - - - - - - - - - - - B5:1:0.7 - - - - - - - - - - - - E6:1:0.8', 52, pan=0.4)
+    p.play('box', box, late(T1, 'E5:1:0.5'), 13, 12, 0.9, 0.25).play('box', box, late(T2, '-:1'), 26, 12, 0.9, 0.25).play('bows', stab(1.1), late(T3, 'B4:1'), 39, g=1.0, pan=-0.2).play('bows', bow(1.0, 0.05, 0.25, 5), late(T1, 'E5:1') + ' ' + late(T2, 'C5:1'), 52, g=1.1, pan=-0.1, spreadn=0.4).play('bows', bow(0.9, 0.05, 0.25, 5), late(T3, 'B4:1') + ' ' + late('E5:1 D5:1 B4:1 G#4:2 B4:1 D5:1 E5:1 F5:1 E5:3', 'E5:1'), 78, g=1.1, pan=-0.1)
+    p.play('low', bow(0.8, 0.08, 0.3, 5), 'A3:6 G3:3 E3:4 F3:6 A3:3 A3:3 G#3:1 D3:6 F3:3 E3:4 E3:6 G#3:3 B3:4', 52, g=0.9, pan=0.25).play('box', cel, '- - - - - - - - - - - - E6:1:0.7 - - - - - - - - - - - - C6:1:0.7 - - - - - - - - - - - - B5:1:0.7 - - - - - - - - - - - - E6:1:0.8', 52, pan=0.4)
     for k in range(8):
         p.put('bell', tol(hz('A2') if k != 7 else hz('E2'), 3.0, 0.8, (n, k % 4)), p.sec(13 * k + 12), 1.0, 0.0)
         for q, g in ((0, 1.0), (3, 0.5), (6, 0.6), (9, 0.6), (12, 1.1)) if k >= 2 else ((0, 0.8), (12, 1.0)): p.put('drum', drum((n, q), 55, g, 0.4), p.sec(13 * k + q))
@@ -285,11 +285,11 @@ def _(n, i):
 def _(n, i):
     """The Thirteenth Hour. The whole of the lullaby in its best clothes, for as many as there are columns: a carpet of plucked strings, bows, a celesta in the chandeliers, voices from the gallery. It lasts for as long as a dance does; and everybody in the hall would rather it did not end."""
     p = Page(n, 138.4, 0.02, 0.012).ease(48, 96, 138)
-    one = [('A2', 'C4+E4'), ('E2', 'B3+E4'), ('F2', 'A3+C4'), ('C3', 'G3+C4'), ('C3', 'G3+E4'), ('G2', 'B3+D4'), ('F2', 'A3+D4'), ('C3', 'E3+C4'), ('F2', 'A3+C4'), ('E2', 'G#3+D4'), ('A2', 'C4+E4'), ('E2', 'G#3+D4')]
+    one = [('A2', 'C4+E4'), ('E2', 'B3+E4'), ('F2', 'A3+C4'), ('C3', 'G3+C4'), ('C3', 'G3+E4'), ('G2', 'B3+D4'), ('F2', 'A3+D4'), ('C3', 'E3+C4'), ('F2', 'A3+C4'), ('E2', 'G#3+D4'), ('A2', 'C4+E4'), ('E2', 'A3+D4')]
     two = [('F2', 'A3+C4'), ('F2', 'Ab3+C4'), ('E2', 'G3+C4'), ('A2', 'G3+C#4'), ('D3', 'F3+A3'), ('G2', 'F3+B3'), ('C3', 'E3+G3'), ('C3', 'E3+Bb3'), ('F2', 'A3+C4'), ('F#2', 'A3+C4'), ('G2', 'C4+E4'), ('G#2', 'B3+D4')]
     w = lambda *q: oom(*q, a=0.85, b=0.45); p.play('pizz', hrp, ' '.join((w(*one), w(*one), w(*two), w(*one))), 0, spreadn=0.25).play('pizz', stab(0.4), ' '.join((w(*one), w(*one), w(*two), w(*one))), 0, g=0.6, spreadn=0.25)
     p.play('bows', bow(0.85, 0.12, 0.5, 6), TUNE_, 0, g=0.9, pan=-0.1, spreadn=0.4).play('cel', cel, '- - - E6:1:0.5 G6:1:0.45 - - - - B5:1:0.5 D6:1:0.45 - - - - G5:1:0.5 C6:1:0.5 E6:1:0.45 - - - - - - - - - C6:1:0.5 E6:1:0.5 A6:1:0.45 - - - E6:1:0.5 D6:1:0.5 B5:1:0.45', 0, pan=0.35)
-    p.play('bows', bow(1.0, 0.10, 0.5, 6), TUNE_, 36, 12, 0.75, -0.1, 0.4).play('bows', bow(0.8, 0.12, 0.5, 6), TUNE_, 36, 0, 0.8, 0.15, 0.3).play('hum', sing('o', 0.4, 0.9, 6, 0.06), 'C4+E4:3 B3+E4:3 A3+C4:3 G3+C4:3 G3+E4:3 G3+D4:3 A3+D4:3 G3+C4:3 A3+C4:3 G#3+D4:3 C4+E4:3 G#3+D4:3', 36, g=0.8, spreadn=0.6)
+    p.play('bows', bow(1.0, 0.10, 0.5, 6), TUNE_, 36, 12, 0.75, -0.1, 0.4).play('bows', bow(0.8, 0.12, 0.5, 6), TUNE_, 36, 0, 0.8, 0.15, 0.3).play('hum', sing('o', 0.4, 0.9, 6, 0.06), 'C4+E4:3 B3+E4:3 A3+C4:3 G3+C4:3 G3+E4:3 G3+D4:3 A3+D4:3 G3+C4:3 A3+C4:3 G#3+D4:3 C4+E4:3 A3+D4:3', 36, g=0.8, spreadn=0.6)
     p.play('cello', bow(0.8, 0.15, 0.6, 5), 'A4:2 G4:1 F4:2 D4:1 G4:2 E4:1 C#4:1 E4:1 G4:1 F4:1 A4:1 C5:1 B4:2 G4:1 G4:2 E4:1 E4:1 G4:1 Bb4:1 A4:2 C5:1 C5:2 A4:1 G4:2 E4:1 D4:2 E4:1', 72, g=1.0, pan=0.2).play('hum', sing('u', 0.5, 1.0, 6, 0.08), 'C5:3 C5:3 C5:3 C#5:3 D5:3 B4:3 G4:3 Bb4:3 A4:3 C5:3 C5:3 B4:3', 72, g=0.8, spreadn=0.6).play('cel', cel, '- - - - - - B5:1:0.5 D6:1:0.5 - - - - - - - D6:1:0.5 B5:1:0.5 - - - - - - - - - E6:1:0.5 - - - - - - B5:1:0.5 D6:1:0.5 E6:1:0.5', 72, pan=0.35)
     end = T1 + ' ' + T2 + ' A4:1 C5:1 E5:1 D5:2 B4:1 A4:6'; p.play('bows', bow(1.05, 0.08, 0.6, 7), end, 108, 12, 0.8, -0.1, 0.4).play('bows', bow(0.9, 0.08, 0.6, 7), end, 108, 0, 0.9, 0.1, 0.4).play('hum', sing('a', 0.3, 0.8, 7, 0.05), 'C4+E4:3 B3+E4:3 A3+C4:3 G3+C4:3 G3+E4:3 G3+D4:3 A3+D4:3 G3+C4:3 A3+C4:3 G#3+D4:3 C4+E4+A4:6', 108, g=0.9, spreadn=0.6).play('cel', cel, 'E6:1:0.5 -:2 B5:1:0.5 -:2 C6:1:0.5 -:2 G5:1:0.5 -:2 E6:1:0.5 -:2 D6:1:0.5 -:2 D6:1:0.5 -:2 C6:1:0.5 -:2 C6:1:0.5 -:2 B5:1:0.5 -:2 A5:1:0.5 C6:1:0.5 E6:1:0.5 A6:3:0.5', 108, pan=0.35)
     for k in range(47): p.put('drum', drum((n, k % 4), 58, 0.8 if k % 4 == 0 else 0.5, 0.3), p.sec(3 * k), 0.8)
