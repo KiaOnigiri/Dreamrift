@@ -85,6 +85,9 @@ public final class DevAfar {
             if (at < 0 && (one == null || two == null || ++waited < 60)) {
                 return;
             }
+            if (at >= SCENES.size()) {
+                return;
+            }
             if (one == null || two == null) {
                 Dreamrift.LOG.info("AFAR somebody has left");
                 server.stop(false);
