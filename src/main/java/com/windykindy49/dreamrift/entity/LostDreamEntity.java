@@ -93,7 +93,6 @@ public class LostDreamEntity extends PathAwareEntity {
             this.leader = player.getUuid();
             this.dataTracker.set(LED, true);
             this.playSound(ModSounds.LOST_DREAM_FOLLOW, 0.8F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.lost_dream.follows", this.getName()), true);
             Sonnik.learn((ServerPlayerEntity)player, "guide");
         }
         return ActionResult.success(this.getWorld().isClient());
@@ -136,9 +135,6 @@ public class LostDreamEntity extends PathAwareEntity {
         ServerPlayerEntity by = this.leader == null ? null : world.getServer().getPlayerManager().getPlayer(this.leader);
         if (this.sleeper == null || Plane.is(world) && rift == null && !Plane.has(this.sleeper)) {
             // the one who was dreaming it has woken
-            if (by != null) {
-                by.sendMessage(Text.translatable("message.dreamrift.lost_dream.gone"), true);
-            }
             world.spawnParticles(ModParticles.DREAM_DUST, this.getX(), this.getBodyY(0.5), this.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
             this.discard();
             return;
@@ -154,7 +150,6 @@ public class LostDreamEntity extends PathAwareEntity {
             }
             DreamerState.of(by).bump("guided", 1);
             SandmanShop.guided(by);
-            by.sendMessage(Text.translatable("message.dreamrift.lost_dream.home", this.getName()), true);
             world.spawnParticles(ModParticles.DREAM_DUST, this.getX(), this.getBodyY(0.5), this.getZ(), 30, 0.3, 0.6, 0.3, 0.05);
             world.playSound(null, this.getBlockPos(), ModSounds.LOST_DREAM_HOME, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             this.discard();

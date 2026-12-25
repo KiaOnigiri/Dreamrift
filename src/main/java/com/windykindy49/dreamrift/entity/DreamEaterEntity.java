@@ -267,7 +267,6 @@ public class DreamEaterEntity extends HostileEntity {
                 this.run.fought(sp);
             }
             this.stun(NestRun.STUN_SEED);
-            sp.sendMessage(Text.translatable("message.dreamrift.eater.seed"), true);
         }
         return ActionResult.success(this.getWorld().isClient());
     }

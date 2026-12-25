@@ -241,9 +241,6 @@ public class SkyWhaleEntity extends Entity {
                 // whoever stands on its back as it leaves the bank is sat down, so as not to be left behind in the air
                 if (!docked && !p.hasVehicle() && !p.isSneaking()) {
                     p.startRiding(this, true);
-                    p.sendMessage(Text.translatable("message.dreamrift.whale.carried"), true);
-                } else if (docked && leaves == 100 && !p.hasVehicle()) {
-                    p.sendMessage(Text.translatable("message.dreamrift.whale.leaving"), true);
                 }
             }
         }

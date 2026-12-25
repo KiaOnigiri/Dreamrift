@@ -43,7 +43,7 @@ final class DevGreats {
     private static final Map<String, Shot> SHOTS = new HashMap<>();
     private static final Map<String, Integer> LONG = new HashMap<>();
     private static volatile Shot now;
-    private static volatile int tick;
+    private static volatile int tick, seen;
     private static volatile NestRun run;
     private static volatile Vec3d middle = Vec3d.ZERO, out = new Vec3d(1.0, 0.0, 0.0), side = new Vec3d(0.0, 0.0, 1.0);
     private static volatile List<Vec3d> way = List.of();
@@ -72,6 +72,7 @@ final class DevGreats {
         LONG.put(name, lasts);
         DevSeam.add(name, lasts, true, v -> {
             tick = 0;
+            seen = 0;
             now = SHOTS.get(name);
         });
     }
@@ -93,11 +94,15 @@ final class DevGreats {
         return w.isEmpty() ? Vec3d.ZERO : w.get((int)k).lerp(w.get((int)k + 1), k - (int)k);
     }
 
+    private static RiftEntity maw(ServerPlayerEntity v) {
+        return v.getServerWorld().getEntitiesByClass(RiftEntity.class, v.getBoundingBox().expand(30.0), r -> r.getKind() == RiftEntity.MAW).stream().findFirst().orElse(null);
+    }
+
     static void scenes() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            Shot s = now;
-            if (s != null) {
-                s.each.accept(tick++);
+            // (never ahead of the one who looks, however slowly the pictures are drawn)
+            for (Shot s = now; s != null && tick <= seen; tick++) {
+                s.each.accept(tick);
             }
         });
         DevSeam.add("0_rest", 60, false, v -> {
@@ -110,8 +115,8 @@ final class DevGreats {
             v.changeGameMode(GameMode.SURVIVAL);
             SleepManager.fallAsleep(v, false);
         });
-        DevSeam.add("0_plane", 80, false, v -> Plane.enter(v, DreamerState.of(v)));
-        DevSeam.add("0_nest", 160, false, v -> {
+        DevSeam.add("0_plane", 60, v -> Plane.enter(v, DreamerState.of(v)), v -> Plane.is(v.getWorld()));
+        DevSeam.add("0_nest", 20, v -> {
             Nest.Spot nest = Nest.spot(0);
             v.changeGameMode(GameMode.CREATIVE);
             fly(v);
@@ -121,10 +126,10 @@ final class DevGreats {
             d.memory.put(Nest.KEY, n);
             Vec3d back = nest.back();
             v.teleport(Plane.world(v.getServer()), back.x, back.y, back.z, 0.0F, 0.0F);
-        });
-        DevSeam.add("0_maw", 160, false, v -> {
+        }, v -> maw(v) != null);
+        DevSeam.add("0_maw", 160, v -> {
             ServerWorld plane = Plane.world(v.getServer());
-            RiftEntity maw = plane.getEntitiesByClass(RiftEntity.class, v.getBoundingBox().expand(30.0), r -> r.getKind() == RiftEntity.MAW).stream().findFirst().orElse(null);
+            RiftEntity maw = maw(v);
             if (maw != null) {
                 Nest.step(v, maw);
             }
@@ -136,7 +141,7 @@ final class DevGreats {
             fly(v);
             Vec3d at = spot(-17.0, 7.0, 6.0);
             v.teleport(plane, at.x, at.y, at.z, yaw(at, middle), 15.0F);
-        });
+        }, v -> run != null && run.eater() != null);
         // it sleeps, and one comes nearer
         shot("1_asleep", 90, u -> mix(spot(-17.0, 8.5, 5.4), spot(-9.6, 5.6, 1.6), ease(u)), u -> mix(spot(-1.0, 0.0, 1.6), spot(-3.0, 0.4, 1.4), ease(u)), t -> { });
         // it wakes, and roars
@@ -162,16 +167,8 @@ final class DevGreats {
                 e.playSound(ModSounds.EATER_STEP, 1.2F, 1.0F);
             }
         });
-        // a seed of nightmare has stunned it: the moon is out
-        shot("4_stunned", 70, u -> mix(spot(-7.5, 5.8, 3.4), spot(-7.8, -1.0, 3.0), ease(u)), u -> spot(-2.6, 0.0, 1.9), t -> {
-            DreamEaterEntity e = run.eater();
-            if (t == 0) {
-                put(e, middle, yaw(middle, spot(-9.0, 0.0, 0.0)));
-                e.stun(68);
-            }
-        });
-        // and swallows whoever looks on
-        shot("5_swallows", 64, u -> mix(spot(-9.5, 0.0, 1.5), spot(u < 0.45 ? -8.3 : -8.3 + 5.4 * ease((u - 0.45) / 0.42), 0.0, 1.6), Math.min(1.0, u * 2.2)), u -> spot(1.5, 0.0, 1.9 - 0.5 * ease((u - 0.4) / 0.4)), t -> {
+        // it swallows whoever looks on
+        shot("4_swallows", 64, u -> mix(spot(-9.5, 0.0, 1.5), spot(u < 0.45 ? -8.3 : -8.3 + 5.4 * ease((u - 0.45) / 0.42), 0.0, 1.6), Math.min(1.0, u * 2.2)), u -> spot(1.5, 0.0, 1.9 - 0.5 * ease((u - 0.4) / 0.4)), t -> {
             DreamEaterEntity e = run.eater();
             if (t == 0) {
                 put(e, middle, yaw(middle, spot(-9.0, 0.0, 0.0)));
@@ -183,6 +180,14 @@ final class DevGreats {
             if (t == 50) {
                 e.jaw(0.0F);
                 e.playSound(ModSounds.EATER_SWALLOWS, 2.0F, 1.0F);
+            }
+        });
+        // a seed of nightmare has stunned it: the moon is out
+        shot("5_stunned", 70, u -> mix(spot(-7.5, 5.8, 3.4), spot(-7.8, -1.0, 3.0), ease(u)), u -> spot(-2.6, 0.0, 1.9), t -> {
+            DreamEaterEntity e = run.eater();
+            if (t == 0) {
+                put(e, middle, yaw(middle, spot(-9.0, 0.0, 0.0)));
+                e.stun(100000);
             }
         });
         // ---- the Great Nightmare, on a stream
@@ -221,7 +226,7 @@ final class DevGreats {
         });
         // it comes along the stream
         shot("6_comes", 120, u -> on(27.0).add(across(27.0).multiply(2.6)).add(0.0, 1.0 + 0.5 * u, 0.0), u -> mix(goes(u).add(0.0, 2.0, 0.0), goes(u + 0.12).add(0.0, 2.2, 0.0), 0.7), t -> {
-            double u = t / 120.0;
+            double u = Math.min(1.0, t / 120.0);
             put(beast, goes(u), yaw(goes(u), goes(u + 0.05)));
             if (t % 9 == 0) {
                 beast.playSound(ModSounds.GREAT_STEP, 1.0F, 0.95F + 0.1F * (t % 3));
@@ -320,6 +325,7 @@ final class DevGreats {
         if (s == null || p == null) {
             return;
         }
+        seen = ticks;
         double u = (double)ticks / LONG.get(scene);
         Vec3d eye = s.eye.apply(u), at = s.at.apply(u), d = at.subtract(eye);
         float yaw = yaw(eye, at), pitch = (float)(-MathHelper.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);

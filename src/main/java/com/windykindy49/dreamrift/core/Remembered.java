@@ -188,7 +188,6 @@ public final class Remembered {
         lying.setPickupDelay(10);
         lying.setGlowing(true);
         plan.world.spawnEntity(lying);
-        player.sendMessage(Text.translatable("message.dreamrift.memory.lies", host.getName()), false);
         Sonnik.learn(player, "shards");
     }
 

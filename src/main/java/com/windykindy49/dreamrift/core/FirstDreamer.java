@@ -77,7 +77,6 @@ public final class FirstDreamer {
         if (!player.getInventory().insertStack(scrap)) {
             player.dropItem(scrap, false);
         }
-        player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.ruin.scrap"), true);
         player.playSound(com.windykindy49.dreamrift.registry.ModSounds.PAGE_FOUND, net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.3F);
         DreamerState.of(player).bump("ruin_scraps", 1);
     }
@@ -121,7 +120,6 @@ public final class FirstDreamer {
         if (!player.getInventory().insertStack(stack)) {
             player.dropItem(stack, false);
         }
-        player.sendMessage(Text.translatable("message.dreamrift.page.found", name), false);
         player.playSound(ModSounds.PAGE_FOUND, SoundCategory.PLAYERS, 1.0F, 1.0F);
         if (player.getWorld() instanceof ServerWorld world) {
             world.spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.5, 0.6, 0.5, 0.03);

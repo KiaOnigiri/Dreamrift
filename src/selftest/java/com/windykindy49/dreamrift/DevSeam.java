@@ -46,6 +46,10 @@ final class DevSeam {
         SCENES.add(new Scene(name, lasts, shot, act));
     }
 
+    static void add(String name, int lasts, Consumer<ServerPlayerEntity> act, java.util.function.Predicate<ServerPlayerEntity> when) {
+        SCENES.add(new Scene(name, lasts, false, act, when));
+    }
+
     static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevSeam::tick);
         WorldRenderEvents.END.register(c -> frames++);
@@ -105,7 +109,7 @@ final class DevSeam {
     /** Only those that are asked for are shown; the others, which lead there, are gone through without a picture. */
     private static void keep(String only) {
         if (!only.isEmpty()) {
-            SCENES.replaceAll(s -> java.util.Arrays.stream(only.split(",")).anyMatch(s.name::startsWith) ? s : new Scene(s.name, s.lasts, false, s.act));
+            SCENES.replaceAll(s -> java.util.Arrays.stream(only.split(",")).anyMatch(s.name::startsWith) ? s : new Scene(s.name, s.lasts, false, s.act, s.when));
         }
     }
 
