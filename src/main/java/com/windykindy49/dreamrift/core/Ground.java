@@ -1,0 +1,87 @@
+package com.windykindy49.dreamrift.core;
+
+import net.minecraft.server.world.ChunkTicketType;
+import net.minecraft.server.world.ServerChunkManager;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.ChunkPos;
+
+/**
+ * A stretch of a world that is kept up for somebody, however far from it they are. It is asked for from the spot outwards where they are to be, ring after ring, each once the one within it is there: a
+ * chunk that is asked for before its neighbours are up is tied beforehand to nearly three hundred of them in each of six stages, and holds a third of a megabyte until it is laid. Asked for in one go a
+ * single dream takes a fifth of a gigabyte that way, and ten that begin together more than a small server has; and the spot itself, which is all one needs at first, waits in one queue with the rim.
+ */
+public final class Ground {
+    /** So many chunks about the spot are asked for at first, then so many more from the middle with each ring; and the next ring is asked for after so many ticks at the latest, whatever has become of the last. */
+    private static final int FIRST = 3, RING = 2, PATIENCE = 100;
+
+    private final ServerWorld world;
+    private final ChunkPos spot, middle;
+    private final int most;
+    private final Ticket on, off;
+    private int r, waited;
+    private boolean whole;
+
+    /** How one ticket is given or taken back. (Each ticket type of the game has a kind of owner of its own.) */
+    private interface Ticket {
+        void of(ChunkPos at, int radius);
+    }
+
+    private Ground(ServerWorld world, ChunkPos spot, ChunkPos middle, int most, Ticket on, Ticket off) {
+        this.world = world;
+        this.spot = spot;
+        this.middle = middle;
+        this.most = most;
+        this.on = on;
+        this.off = off;
+        on.of(spot, FIRST);
+    }
+
+    /** All that lies within so many chunks of the middle is kept, and the spot is there first. It is to be ticked once a tick, and to be let go of. */
+    public static <T> Ground keep(ServerWorld world, ChunkTicketType<T> type, ChunkPos spot, ChunkPos middle, int most, T whose) {
+        ServerChunkManager chunks = world.getChunkManager();
+        return new Ground(world, spot, middle, most, (at, r) -> chunks.addTicket(type, at, r, whose), (at, r) -> chunks.removeTicket(type, at, r, whose));
+    }
+
+    public void tick() {
+        if (this.whole || !this.up() && ++this.waited <= PATIENCE) {
+            return;
+        }
+        this.waited = 0;
+        int was = this.r;
+        if (was >= this.most) {
+            this.whole = true;
+            this.off.of(this.spot, FIRST);
+            return;
+        }
+        this.r = Math.min(this.most, (was == 0 ? FIRST : was) + RING);
+        this.on.of(this.middle, this.r);
+        if (was > 0) {
+            this.off.of(this.middle, was);
+        }
+    }
+
+    /** Whether every chunk of the last ring is there. */
+    private boolean up() {
+        ChunkPos at = this.r == 0 ? this.spot : this.middle;
+        int ring = this.r == 0 ? FIRST : this.r;
+        for (int i = -ring; i <= ring; i++) {
+            if (!this.there(at.x + i, at.z - ring) || !this.there(at.x + i, at.z + ring) || !this.there(at.x - ring, at.z + i) || !this.there(at.x + ring, at.z + i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean there(int x, int z) {
+        return this.world.getChunkManager().getWorldChunk(x, z) != null;
+    }
+
+    public void letGo() {
+        if (!this.whole) {
+            this.off.of(this.spot, FIRST);
+        }
+        if (this.r > 0) {
+            this.off.of(this.middle, this.r);
+        }
+    }
+}
