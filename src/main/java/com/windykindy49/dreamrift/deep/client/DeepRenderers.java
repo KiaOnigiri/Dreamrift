@@ -211,8 +211,8 @@ final class DeepRenderers {
             float song = MathHelper.lerp(delta, whale.prevSong, whale.song);
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - whale.getYaw()));
-            matrices.scale(-2.0F, -2.0F, 2.0F);
-            matrices.translate(0.0F, -1.501F, 0.0F);
+            matrices.scale(-1.0F, -1.0F, 1.0F);
+            matrices.translate(0.0F, -3.002F, 0.0F);                                   // (its feet are at twenty-four of forty-eight)
             this.model.pose(whale.age + delta, whale.tufts(), song);
             int block = Math.max(light & 0xFFFF, 0x30 + (int)(song * 9.0F) * 0x10);
             this.model.root.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), block | light & 0xFFFF0000, OverlayTexture.DEFAULT_UV);

@@ -586,7 +586,7 @@ The chain does not creak. I shouted. Nothing.
 There is a heart. It is mine.
 
 ## The floor
-Out here there is no sound of any kind, and light gives out after six blocks, whatever it comes from. The floor is black and quite level.
+Out here there is no sound of any kind, and light gives out after seven blocks, whatever it comes from. The floor is black and quite level.
 
 **Your steps shine** for a minute. By them you find your way back.
 
@@ -599,7 +599,7 @@ Out here there is no sound of any kind, and light gives out after six blocks, wh
 Стучит сердце. Моё.
 
 ## Дно
-Снаружи нет ни одного звука, а свет гаснет через шесть блоков, чей бы он ни был. Дно чёрное и совсем ровное.
+Снаружи нет ни одного звука, а свет гаснет через семь блоков, чей бы он ни был. Дно чёрное и совсем ровное.
 
 **Твои следы светятся** минуту. По ним находят дорогу назад.
 
@@ -637,15 +637,15 @@ Go away again unbitten, and it gives up. A blow or an arrow knocks the light off
 
 Отойдёшь неукушенным, и он бросит это дело. Удар или стрела сбивает огонёк с удочки.''', 13)
 tx('''## Somebody goes by
-The motes all turn one way. The heart goes slower. A row of lights comes, as of a train at night; then an eye, as large as you; then a side, and a side, and a side.
+The motes all turn one way. The heart goes slower. A row of lights comes, as of a train at night. Then teeth, then an eye, as large as you, then a side, and a side, and a side. There are windows in it, and in them people are still up.
 
-It passes every three to six minutes, three blocks away. **It notices light and whatever moves**: a lamp or anything that shines in your hand, the lantern and the sounder of the bell, a single step. Half a second in all is enough, and a quarter of your memory is gone.
+It passes every three to six minutes, three blocks away. **It notices light and whatever moves**: a lamp or anything that shines in your hand, the lantern and the sounder of the bell, a single step. Half a second in all is enough, and a quarter of your memory is gone. If they have all come up to the glass, it has seen you.
 
 **Put the light out and keep still.** Then it goes by, and leaves a pearl or two behind.''',
    '''## Кто-то проплывает
-Все пылинки поворачивают в одну сторону. Сердце стучит реже. Идёт ряд огней, как у ночного поезда, потом глаз размером с тебя, потом бок, и бок, и бок.
+Все пылинки поворачивают в одну сторону. Сердце стучит реже. Идёт ряд огней, как у ночного поезда. Потом зубы, потом глаз размером с тебя, потом бок, и бок, и бок. В нём окна, и там ещё не спят.
 
-Проходит он раз в три-шесть минут, в трёх блоках. **Замечает свет и всё, что движется**: светящуюся вещь в руке, фонарь и эхолот колокола, один шаг. Хватит и полусекунды в сумме, и четверти памяти нет.
+Проходит он раз в три-шесть минут, в трёх блоках. **Замечает свет и всё, что движется**: светящуюся вещь в руке, фонарь и эхолот колокола, один шаг. Хватит и полусекунды в сумме, и четверти памяти нет. Если в окнах все подошли к стеклу, тебя уже заметили.
 
 **Погаси свет и замри.** Тогда он пройдёт мимо и оставит после себя жемчужину или две.''')
 spot(['deep_goldfish_bowl', 'deep_sounder'], '''## The Goldfish

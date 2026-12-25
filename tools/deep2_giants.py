@@ -1,5 +1,5 @@
-"""The two largest of the Silence, painted a texel to a sixteenth of a block: the one who goes by, and the Angler.
-python3 tools/deep2_giants.py [passing | angler | windows]     (the models: deep/client/model/PassingModel.java, AnglerModel.java)
+"""The three largest of the deep, painted a texel to a sixteenth of a block: the one who goes by, the Angler and the Fallen Whale.
+python3 tools/deep2_giants.py [passing | windows | angler | whale]     (the models: PassingModel, AnglerModel, FallenWhaleModel in deep/client/model)
 
 A body of half a million texels is not gone over one by one: what a box is made of and what is drawn on it are worked out for all of its texels at a time (Giant.coat)."""
 import math, os, re, sys
@@ -48,6 +48,7 @@ class Coat:
 
 # which boxes keep all their faces though they lie inside others as the body stands (what moves uncovers them), and which are no cover for others
 BODIES = {'PassingModel.java': ('jaw|head|cover|arches|ball|sail|web|span|.*fan|fan_|finger|toe|feeler|bud|chain|ring|fang|fore|hang|upper|lid|underlid|lip|chinlip', r'sail|web|span|fan_|lobefan|dewlapfan|chain|ring|feeler|thread|lid|cover|fang|fore|hang|upper|bud|lamp|finger|toe'),
+          'FallenWhaleModel.java': ('.*', r'weed|sprig|bloom|moss|tuft|comb'),
           'AnglerModel.java': ('.*', 'stake|post|inner|fang|tusk|under|eye|fringe|forelock|beard|cheek|rod|line|bulb|hair|fan|sail|crest|anal|arm|hand|finger|web|tassel')}
 
 
@@ -441,6 +442,162 @@ def tailed(g, t, v):
     return 0.24 + z / 36.0 * 0.22 + np.where(ray, 0.13, 0.0) + (noise3(t.p, 5.0, 233) - 0.5) * 0.12, [((np.abs(k) > 3.2) | (z > reach) | (noise3(t.p, 5.0, 235) > 0.87) & ~ray & (z > 14), None, 0)]
 
 
+# ================================================================ the fallen whale
+WHALE = ramp('34384e', '565c76', '7f869c', 'a8aebb', 'cccfd0', 'e6e4d6', 'f7f2e0', 'fffdf4', n=26)
+SILTED = ramp('24403f', '3a5f5a', '5a837a', '82a598', 'aac4b2', 'cedcc6', 'e8eeda', 'f8faee', n=26)
+MOSS = ramp('0b2a30', '134347', '1e5f5f', '2f7f76', '4c9f8b', '78c0a2', 'aadcb8', n=18)
+
+
+class Whole(Giant):
+    """A body whose boxes share a place only with their own mirror image."""
+    @staticmethod
+    def kind(b):
+        return (re.sub(r'left|right', '*', b.name), tuple(b.size))
+
+
+def old_bone(g, t, v):
+    """Bone that has lain for a very long time: grain along it, pores and long cracks, green where it lies in the silt, moss that has crept down from above."""
+    p = t.p / 2.0; b = g.geo[t.name]; base = t.name.split('.')[0]
+    a, c = noise3(p, 7.0, 21), noise3(p, 2.6, 22)
+    q = t.local.copy(); q[:, int(np.argmax(b.size))] *= 0.16
+    grain = noise3(q, 2.2, 301); v = v + (grain - 0.5) * 0.15
+    long = t.local.copy(); long[:, int(np.argmax(b.size))] *= 0.30
+    split = noise3(long, 5.0, 303) - 0.5
+    v = v + np.where((np.abs(split) < 0.014) & (c < 0.56), -0.20, np.where((split >= 0.014) & (split < 0.034) & (c < 0.56), 0.06, 0.0))
+    pore = (dice(np.floor(t.local[:, 0]), np.floor(t.local[:, 1]), np.floor(t.local[:, 2]), seed=305) > 0.955) & (c > 0.52)
+    v = v + np.where(pore, -0.15, 0.0)
+    edge = ((t.fx == 0) | (t.fx == t.fw - 1) | (t.fy == 0)) & (t.fw > 5) & (t.fh > 5)
+    v = v + np.where(edge, 0.055, 0.0)
+    layers = []
+    if base.startswith('bone') and '.' not in t.name:                                    # the face of a vertebra: ring within ring, and spongy in the middle
+        end = np.abs(t.n[:, 2]) > 0.7
+        r = np.hypot(t.fx - (t.fw - 1) / 2.0, t.fy - (t.fh - 1) / 2.0)
+        v = v + np.where(end & (np.floor(r + c * 1.5).astype(int) % 3 == 0), -0.10, 0.0) - np.where(end & (r < 3.4), 0.13, 0.0)
+    low = a + (p[:, 1] - 15.0) * 0.05 > 0.86
+    layers.append((low, SILTED, v - 0.05))
+    if base.startswith('shell'):
+        r = np.hypot(t.fx - (t.fw - 1) / 2.0, t.fy - (t.fh - 1) / 2.0); top = t.f == 0
+        ribs = np.floor(np.where(top, np.arctan2(t.fy - (t.fh - 1) / 2.0, t.fx - (t.fw - 1) / 2.0) * 2.5, t.fx)).astype(int) % 2 == 0
+        layers = [(np.ones(len(v), bool), BONE, v - 0.02 + np.where(ribs, 0.06, -0.06)), (top & (r < 1.3), HIDE, 0.08)]
+        return v, layers
+    if base == 'skull' or base.startswith('snout'):
+        # the seams of its plates run to and fro
+        x, z, top = t.local[:, 0], t.local[:, 2], t.n[:, 1] < -0.6
+        zig = 1.6 * (np.abs((z * 0.5) % 4 - 2) - 1); seam = top & (np.abs(x - zig) < 0.8)
+        zag = 1.8 * (np.abs((x * 0.5) % 4 - 2) - 1); seam |= top & (np.abs(z + 24 - zag - np.abs(x) * 0.25) < 0.8) if base == 'skull' else False
+        v = v + np.where(seam, -0.17, 0.0)
+        for i, (w, rp, val) in enumerate(layers): layers[i] = (w, rp, val + np.where(seam, -0.17, 0.0))
+    creep = (t.n[:, 1] < -0.4) & (p[:, 1] < 6) & (a > 0.60) & (c > 0.42) | (t.n[:, 1] > -0.4) & (t.n[:, 1] < 0.5) & (p[:, 1] < 4) & (a > 0.72) & (c > 0.50)
+    layers.append((creep, MOSS, 0.20 + (a - 0.58) * 1.2 + c * 0.45 + (dice(t.u, t.v, seed=307) - 0.5) * 0.14))
+    if t.name == 'skull':
+        # deep sockets, light at the lower rim, and at the bottom of each an ember still there
+        side = np.abs(t.n[:, 0]) > 0.7; z, y = t.local[:, 2] + 27.5, t.local[:, 1] + 1.5
+        r = np.hypot(z / 10.0, y / 7.6)
+        layers.append((side & (r < 1.24), WHALE, 0.46 + np.clip(y / 8.0, -1, 1) * 0.40))
+        layers.append((side & (r < 1.0), HIDE, 0.34 - (1.0 - r) * 0.10 + 0.14 * (y > 2.5)))
+        layers.append((side & (r < 0.78), HIDE, 0.06 + 0.05 * (y > 2)))
+        d = np.hypot(z - 0.5, y - 0.5)
+        layers.append((side & (d < 2.6), GOLD, 0.40)); layers.append((side & (d < 1.6), GOLD, 0.72)); layers.append((side & (d < 0.8), GOLD, 1.0))
+    return v, layers
+
+
+def freckles(t):
+    """The stars it had in its hide have gone into its bones: one sees them when it sings. Gives back what shines, and how."""
+    y = t.p[:, 1] / 2.0; a, b = t.fx // 8, t.fy // 8
+    one = dice(a, b, t.f, np.full(len(a), sum(ord(c) for c in t.name)), seed=309)
+    cx, cy = 1 + np.floor(dice(a, b, t.f + 7, seed=311) * 6), 1 + np.floor(dice(a, b, t.f + 9, seed=313) * 6)
+    dx, dy = np.abs(t.fx % 8 - cx), np.abs(t.fy % 8 - cy); ok = (y < 10) & (t.f != 1)
+    return [(ok & (one < 0.13) & (dx + dy == 1), (54, 78, 120)), (ok & (one < 0.13) & (dx + dy == 0), (236, 242, 255)), (ok & (one >= 0.13) & (one < 0.34) & (dx + dy == 0), (110, 150, 214))]
+
+
+def mossy(g, t, v):
+    """A pad of moss, thick at the top and hanging over the edge in threads; here and there a flower no larger than a grain."""
+    p = t.p / 2.0; top = t.n[:, 1] < -0.6
+    n = noise3(p, 2.0, 315) * 0.6 + noise3(p, 0.8, 317) * 0.4
+    k = 0.22 + n * 0.50 + np.where(top, 0.12, 0.0) - np.where(t.f >= 2, 0.05 * t.fy, 0.0)
+    one = dice(t.fx, t.fy, t.f, seed=319)
+    thread = (t.f >= 2) & (t.fy >= t.fh - 1 - np.floor(dice(t.fx, t.f, seed=321) * 2.6)) & (dice(t.fx, t.f, seed=323) > 0.35)
+    return v, [(np.ones(len(v), bool), MOSS, k), (top & (one > 0.988), GOLD, 0.95), (thread, None, 0)]
+
+
+def blades(w, h, seed, tall, tips=None):
+    """Grass that rises from the foot of a sheet and leans apart: {(x, y): (r, g, b)}, and what of it shines."""
+    leaf = [tuple(int(v) for v in c) for c in ramp('0b2f35', '124a4c', '1c6864', '2e8a7e', '4bab90', '7bcda6', 'b6e9be', n=14)]
+    got, lit = {}, {}; r = lambda *k: float(dice(*[np.array([q]) for q in k], seed=seed)[0]); n = max(5, w // 3)
+    for i in range(n):
+        x0 = 1.5 + (w - 4) * (i + 0.5) / n + (r(i, 1) - 0.5) * 2.6
+        hi = int(h * tall * (0.55 + 0.45 * r(i, 2)) * (1.0 - 0.28 * abs(x0 - w / 2) / (w / 2))); lean = (x0 - w / 2) / (w / 2) * 5.0 + (r(i, 3) - 0.5) * 4.0
+        for k in range(hi):
+            f = k / max(1, hi - 1); x = int(round(x0 + lean * f * f)); y = h - 1 - k; wide = 3 if f < 0.35 else 2 if f < 0.78 else 1
+            for j in range(wide):
+                if 0 <= x + j < w and 0 <= y: got[x + j, y] = leaf[max(0, min(13, int(1.0 + f * 9.5 + (1.6 if j == 0 else 0.0 if j == 1 else -1.6))))]
+        if tips and hi > h * 0.45 and r(i, 4) < 0.8:
+            x, y = int(round(x0 + lean)), h - hi
+            form = ((0, -1, 1), (-1, 0, 1), (1, 0, 1), (0, 0, 0), (0, 1, 1), (0, 2, 2)) if r(i, 5) < 0.6 else ((0, 0, 0), (0, 1, 1), (0, 2, 2)) if r(i, 5) < 0.8 else ((-1, 0, 1), (0, 0, 0), (1, 0, 1), (-2, 1, 2), (2, 1, 2), (0, 1, 1), (0, 2, 1), (0, 3, 2))
+            for dx, dy, c in form:
+                if 0 <= x + dx < w and 0 <= y + dy < h: got[x + dx, y + dy] = tips[c]; lit[x + dx, y + dy] = tips[c]
+    return got, lit
+
+
+def ribbon(w, h, i):
+    """A strand of weed that hangs down, with leaves to the left and to the right of it by turns."""
+    green = [tuple(int(v) for v in c) for c in ramp('0a272b', '103f42', '185a56', '267664', '43956f', '78b985', n=12)]; got = {}
+    for y in range(h):
+        c = w / 2.0 - 0.5 + math.sin(y * 0.27 + i) * 1.8
+        for x in range(w):
+            if abs(x - c) < 1.0: got[x, y] = green[max(0, min(11, int(6 - y * 0.12 + (1 if x < c else 0))))]
+        if y % 4 == 1 and y < h - 3:
+            s = 1 if (y // 4 + i) % 2 else -1
+            for k in range(1, 5):
+                for d in range(-1 if k in (2, 3) else 0, 2 if k < 4 else 1):
+                    x, yy = int(round(c + s * k)), y + d + k // 3
+                    if 0 <= x < w and 0 <= yy < h: got[x, yy] = green[max(0, min(11, int(8 - y * 0.10 - abs(d) * 1.6 - k * 0.3)))]
+    return got
+
+
+def fallen_whale():
+    f = Whole.of('FallenWhaleModel.java'); W, H = f.w, f.h
+    plant = [n for n in f.geo if n.startswith(('weed', 'sprig', 'bloom')) or n.startswith('tuft') and '.' in n]
+    pads = [n for n in f.geo if n.startswith('moss') or n.startswith('tuft') and '.' not in n]
+    bone = Coat(WHALE, round=0.55, contrast=0.95, rise=0.16, shade=0.42, lift=0.05, grain=(10.0, 0.08), detail=old_bone)
+    for n in sorted(f.geo): f.stuff[n] = Coat(MOSS, solid=False, shade=0.0, grain=None) if n in plant or n.startswith('comb') else Coat(MOSS, round=0.3, contrast=0.8, rise=0.0, shade=0.3, grain=None, solid=False, detail=mossy) if n in pads else bone
+    f.brush()
+    img, glow = f.img, np.zeros((H, W, 4), dtype=np.uint8)
+    for n in f.geo:
+        t = f.texels(n)
+        if n in plant or n in pads or n.startswith('comb') or not len(t.u): continue
+        t.name = n
+        shine = freckles(t)
+        if n == 'skull':
+            side = np.abs(t.n[:, 0]) > 0.7; d = np.hypot(t.local[:, 2] + 27.0, t.local[:, 1] + 1.0)
+            shine += [(side & (np.hypot((t.local[:, 2] + 27.5) / 10.0, (t.local[:, 1] + 1.5) / 7.6) < 1.0), (0, 0, 0)), (side & (d < 2.6), (120, 66, 24)), (side & (d < 1.6), (214, 140, 60)), (side & (d < 0.8), (255, 242, 196))]
+        for where, c in shine:
+            glow[t.v[where], t.u[where]] = c + (255,) if c != (0, 0, 0) else (0, 0, 0, 0)
+    tips, blue = [(255, 240, 184), (246, 210, 136), (216, 154, 80)], [(244, 251, 255), (184, 220, 255), (122, 168, 240)]
+    for n in plant + [k for k in f.geo if k.startswith('comb')]:
+        b = f.geo[n]; base = re.match(r'[a-z]+', n).group(0); i = int(re.search(r'\d+', n).group(0)) if re.search(r'\d', n) else 0
+        faces = ('front', 'back') if b.size[2] == 0 else ('left', 'right'); made = None
+        for face in faces:
+            x0, y0, w, h = f.faces(n)[face]
+            if made is None:
+                if base == 'weed': made = (ribbon(w, h, i), {})
+                elif base.startswith('comb'):
+                    # what is left of the sieve: plates like the teeth of a comb, frayed, some of them gone
+                    made = ({}, {})
+                    for x in range(w):
+                        gone = dice(np.array([x // 3]), seed=331)[0] < 0.14; long = h * (0.60 + 0.40 * dice(np.array([x // 3]), seed=333)[0]) - (x % 3 == 2) * 1.0
+                        for y in range(h):
+                            if not gone and x % 3 < 2 and y < long: made[0][x, y] = tuple(int(v) for v in DEAD[max(0, min(19, int(13 - y * 0.62 + (2 if x % 3 == 0 else 0))))])
+                else: made = blades(w, h, 40 + i * 7 + (3 if n.endswith('.1') and base != 'tuft' or n.endswith('.2') else 0), 0.98 if base == 'tuft' else 0.78, tips if base == 'tuft' else blue if base == 'bloom' else None)
+            img[y0:y0 + h, x0:x0 + w] = 0
+            for which, to, dim in ((made[0], img, 1.0), (made[1], glow, 0.66)):
+                for (x, y), c in which.items():
+                    to[y0 + y, x0 + (x if face in ('front', 'left') else w - 1 - x)] = tuple(int(q * dim) for q in c[:3]) + (255,)
+    f.save('fallen_whale')
+    Image.fromarray(glow, 'RGBA').save(os.path.join(OUT, 'fallen_whale_glow.png'), optimize=True)
+    return f
+
+
 # ---------------- what is seen in its windows: rooms in which somebody is still up; and the same rooms when it has noticed one, and they have all come up to the glass
 ROOMS = [
     # a lamp over a table, and one chair drawn back
@@ -802,11 +959,14 @@ def panes():
     return im
 
 
+EVERY = {'passing': lambda: passing().save('passing'), 'windows': panes, 'angler': lambda: angler().save('angler'), 'whale': fallen_whale}
+
+
+def every(want=()):
+    for name, f in EVERY.items():
+        if not want or name in want:
+            f()
+
+
 if __name__ == '__main__':
-    want = sys.argv[1:] or ['passing']
-    if 'passing' in want:
-        passing().save('passing'); panes()
-    if 'angler' in want:
-        angler().save('angler')
-    if 'windows' in want:
-        panes()
+    every(sys.argv[1:])

@@ -34,12 +34,12 @@ public final class DeepSky {
     private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x334350, 0x44545F, 0x26313B, 0x000000, 0x000000};
     private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x22323F, 0x5E707C, 0x404E58, 0x000000, 0x000000};
     private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0C1824, 0x50616C, 0x2E3A44, 0x0C1116, 0x000000, 0x000000};
-    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x2C4060, 0x6E7E8A, 0x7A8A94, 0x566470, 0x4A5058, 0x4A5058};
+    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x2C4060, 0x6E7E8A, 0x7A8A94, 0x64707C, 0x6A737C, 0x6A737C};
     /** The air over the water: the same three, and the light there. */
     private static final int[] OVER = {0x24505E, 0x0A0E28, 0x0C2C36, 0x5C7090};
     private static final float R = 100.0F;
     /** How far one sees in the Silence, in blocks. */
-    static final float DARK_AT = 6.5F;
+    static final float DARK_AT = 7.5F;
 
     /** The streams over the water: which way each runs, how far from overhead, how wide, how it bends, how fast. */
     private static final float[][] STREAMS = {{24.0F, 18.0F, 9.0F, 0.3F, 1.0F}, {52.0F, -54.0F, 6.5F, 1.9F, 0.8F}, {-12.0F, 74.0F, 7.0F, 3.4F, 0.7F}, {96.0F, -22.0F, 4.5F, 5.0F, 1.2F}, {140.0F, 118.0F, 8.0F, 0.9F, 0.6F}, {8.0F, -132.0F, 9.0F, 2.6F, 0.6F}};

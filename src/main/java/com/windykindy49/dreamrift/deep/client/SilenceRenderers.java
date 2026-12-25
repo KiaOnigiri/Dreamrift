@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.deep.Memory;
 import com.windykindy49.dreamrift.deep.client.model.AnglerModel;
 import com.windykindy49.dreamrift.deep.client.model.GoldfishModel;
@@ -38,6 +39,22 @@ final class SilenceRenderers {
         return DeepClient.picture("entity/deep/" + name);
     }
 
+    /** What gives light itself is not swallowed at once: while it is drawn, the dark begins farther off and is not complete before so many blocks. */
+    private static void shining(VertexConsumerProvider to, float until, Runnable what) {
+        if (DeepSky.hush() <= 0.0F || !(to instanceof VertexConsumerProvider.Immediate all)) {
+            what.run();
+            return;
+        }
+        all.draw();
+        float start = RenderSystem.getShaderFogStart(), end = RenderSystem.getShaderFogEnd();
+        RenderSystem.setShaderFogStart(Math.max(start, until * 0.3F));
+        RenderSystem.setShaderFogEnd(Math.max(end, until));
+        what.run();
+        all.draw();
+        RenderSystem.setShaderFogStart(start);
+        RenderSystem.setShaderFogEnd(end);
+    }
+
     // ---- the Angler
     static final class Angler extends MobEntityRenderer<AnglerEntity, AnglerModel> {
         private static final Identifier SKIN = skin("angler");
@@ -51,9 +68,10 @@ final class SilenceRenderers {
             return SKIN;
         }
 
+        /** Its teeth stand in the light it holds out, and whoever looks at them, and not at the light, is warned. */
         @Override
-        protected void scale(AnglerEntity one, MatrixStack matrices, float delta) {
-            matrices.scale(2.0F, 2.0F, 2.0F);
+        protected int getBlockLight(AnglerEntity one, net.minecraft.util.math.BlockPos pos) {
+            return Math.max(super.getBlockLight(one, pos), one.mode() == AnglerEntity.WAITS && one.isAlive() ? 4 : 0);
         }
 
         @Override
@@ -240,7 +258,7 @@ final class SilenceRenderers {
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.1F));
             matrices.scale(1.1F, 1.1F, 1.1F);
-            client.getItemRenderer().renderItem(spark.what(), ModelTransformationMode.GROUND, 0xF000D0, OverlayTexture.DEFAULT_UV, matrices, to, spark.getWorld(), spark.getId());
+            shining(to, 12.0F, () -> client.getItemRenderer().renderItem(spark.what(), ModelTransformationMode.GROUND, 0xF000D0, OverlayTexture.DEFAULT_UV, matrices, to, spark.getWorld(), spark.getId()));
             matrices.pop();
             matrices.pop();
             Vec3d way = spark.middle().subtract(client.gameRenderer.getCamera().getPos());
@@ -300,11 +318,13 @@ final class SilenceRenderers {
             this.model.pose(age, turned, MathHelper.wrapDegrees(towards * 57.29578F) * 0.017453292F, speaks);
             RenderLayer solid = RenderLayer.getEntityCutoutNoCull(SKIN), clear = RenderLayer.getEntityTranslucent(SKIN);
             int own = Math.max(light & 0xFFFF, 0xA0) | light & 0xFFFF0000;
-            this.model.stool.render(matrices, to.getBuffer(solid), Math.max(light & 0xFFFF, 0x50) | light & 0xFFFF0000, OverlayTexture.DEFAULT_UV);
-            this.model.bed.render(matrices, to.getBuffer(solid), own, OverlayTexture.DEFAULT_UV);
-            this.model.fish.render(matrices, to.getBuffer(solid), 0xF000F0, OverlayTexture.DEFAULT_UV);
-            this.model.water.render(matrices, to.getBuffer(clear), own, OverlayTexture.DEFAULT_UV);
-            this.model.bowl.render(matrices, to.getBuffer(clear), own, OverlayTexture.DEFAULT_UV);
+            shining(to, 14.0F, () -> {
+                this.model.stool.render(matrices, to.getBuffer(solid), Math.max(light & 0xFFFF, 0x70) | light & 0xFFFF0000, OverlayTexture.DEFAULT_UV);
+                this.model.bed.render(matrices, to.getBuffer(solid), own, OverlayTexture.DEFAULT_UV);
+                this.model.fish.render(matrices, to.getBuffer(solid), 0xF000F0, OverlayTexture.DEFAULT_UV);
+                this.model.water.render(matrices, to.getBuffer(clear), own, OverlayTexture.DEFAULT_UV);
+                this.model.bowl.render(matrices, to.getBuffer(clear), own, OverlayTexture.DEFAULT_UV);
+            });
             matrices.pop();
             if (DeepClient.here()) {
                 Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 1.1F, 0.0F, 1.0F));
