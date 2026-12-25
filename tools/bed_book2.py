@@ -134,7 +134,7 @@ tx('''## What lies there
 **A sachet of lavender:** moths cannot bear it.
 **The stub of a candle:** moths cannot help it.
 
-All of it lies there anew each night, on the ground and in the pockets.''',
+All of it lies there anew each night.''',
    '''## Что там лежит
 **Клочья меха** и **куски шёлка**: Портниха шьёт из них тапочки и парашют ([[bed_seamstress]]).
 **Гнутые булавки:** для катушки с булавкой ([[bed_grapple]]).
@@ -147,7 +147,7 @@ All of it lies there anew each night, on the ground and in the pockets.''',
 _ch('bed_moth', 'bed_lavender', 'Moths', 'Моль', 'Meet a moth in the dark or shine a flashlight at it', 'Встретьте моль в темноте или посветите на неё фонариком', ['bed_lavender', 'bed_candle'])
 draw('moth', 72, 'It ate my jumper. The one with the deer. I am not even cross.', 'Она съела мой свитер. С оленем. Я даже рад.')
 tx('''## What it wants
-By light it is a small brown butterfly on a sleeve. In the dark it is as large as a wolf, and hungry: each bite wears what you have on a good deal thinner. When it finds a **blanket on its pegs**, it sits down on it and eats until there is a hole.
+By light it is a small brown butterfly on a sleeve. In the dark it is as large as a wolf, and hungry: each bite wears what you have on a good deal thinner. When it finds a **blanket on its pegs**, it eats a hole in it.
 
 ## What stops it
 **Lavender.** With a sachet on you, moths stay five blocks away; one that lies on the floor keeps them off for eight. Little by little the scent goes.
@@ -191,7 +191,7 @@ spot(['bed_grapple'], '''**Throw it** (use it): the pin flies up to **twenty-fou
 
 Small things and small creatures it draws to you. In somebody large and hairy it holds as in a wall.
 
-It works awake: for cliffs, caves and holes.''',
+It works awake too.''',
      '''**Брось её** (используй): булавка летит до **двадцати четырёх блоков**, цепляется за то, во что попала, и нитка тянет тебя туда. У края ты окажешься наверху, а под потолком повиснешь.
 **Присядь**, чтобы отцепиться. Используй ещё раз, и булавка вернётся.
 
@@ -309,7 +309,7 @@ All you see of him is eyes and teeth. Each step he takes shakes the room, and bo
 **Light four lights.** Each has a switch of its own, and with each he is smaller at once. A cord leads from the light to the switch, and while the light is out, a small lamp burns in it.
 The **moon** over the crack where you came in: a switch on the skirting board under it;
 the **lamp on the desk**: a button on its foot;
-the **coloured lights** over the bed: a green box on the floor, by the leg of the bedside cabinet (the cord comes down behind the bed);
+the **coloured lights** over the bed: a green box on the floor, by the leg of the bedside cabinet;
 the **real moon** behind the curtain: the red tassel on the rope, up on the desk by the window.
 
 ## As high as the wardrobe

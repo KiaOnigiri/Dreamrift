@@ -120,8 +120,16 @@ public final class StarLamp extends Block implements BlockEntityProvider {
                 return;
             }
             this.turned += 0.0042F;
-            // (a ray wants to know for whom it goes; whoever is nearest will do)
-            PlayerEntity who = this.world.getClosestPlayer(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5, 64.0, false);
+            // (a ray wants to know for whom it goes; whoever is nearest will do, and whoever only looks on too)
+            PlayerEntity who = null;
+            double near = 64.0 * 64.0;
+            for (PlayerEntity p : this.world.getPlayers()) {
+                double q = p.squaredDistanceTo(Vec3d.ofCenter(this.pos));
+                if (q < near) {
+                    near = q;
+                    who = p;
+                }
+            }
             if (who == null) {
                 return;
             }

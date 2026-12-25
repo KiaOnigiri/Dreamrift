@@ -173,6 +173,10 @@ final class DevBedScenes {
                 made.clear();
                 boolean large = name.equals("boglegrows");
                 BlockPos on = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, o.add(large ? 0 : 40, 0, 0));
+                // (a clearing, wherever it may be)
+                for (BlockPos q : BlockPos.iterate(on.add(-14, -1, -14), on.add(14, 18, 12))) {
+                    world.setBlockState(q, q.getY() < on.getY() ? net.minecraft.block.Blocks.GRASS_BLOCK.getDefaultState() : net.minecraft.block.Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+                }
                 viewer.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
                 viewer.setNoGravity(true);
                 viewer.teleport(world, on.getX() + 0.5, on.getY() + (large ? 1.2 : 0.2), on.getZ() - (large ? 9.0 : 2.6), 0.0F, large ? -10.0F : 14.0F);
