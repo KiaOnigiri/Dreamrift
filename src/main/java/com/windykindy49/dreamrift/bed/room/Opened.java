@@ -1,7 +1,7 @@
 package com.windykindy49.dreamrift.bed.room;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The places of the room that are shut at first and open when their night has come. Each is a piece of the room drawn anew, and is laid over
@@ -11,7 +11,7 @@ public final class Opened {
     /** The doll's house (the fourth night); the wardrobe and the wood of coats in it, beyond the wall of the room (the fifth). Each is one bit. */
     public static final int HOUSE = 1, WARDROBE = 2, WOOD = 4;
     public static final int[] ALL = {HOUSE, WARDROBE, WOOD};
-    private static final Map<Integer, Sheet> MADE = new HashMap<>();
+    private static final Map<Integer, Sheet> MADE = new ConcurrentHashMap<>();
 
     private Opened() {
     }
@@ -22,8 +22,9 @@ public final class Opened {
     }
 
     /** One of the places as it is once it has come open. */
-    public static synchronized Sheet sheet(int place) {
-        return MADE.computeIfAbsent(place, p -> {
+    public static Sheet sheet(int place) {
+        Sheet had = MADE.get(place);
+        return had != null ? had : MADE.computeIfAbsent(place, p -> {
             Sheet s;
             switch (p) {
                 case HOUSE -> {

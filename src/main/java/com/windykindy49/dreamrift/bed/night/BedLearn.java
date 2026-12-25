@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
 import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.entity.MothEntity;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -44,6 +45,13 @@ public final class BedLearn {
             }
             m.put(BedItems.BLACK_BUTTON, "bed_doll");
             m.put(BedItems.RAPIER, "bed_rapier");
+            for (Item i : new Item[]{BedItems.FUR, BedItems.SILK, BedItems.HOOK, BedItems.SLIPPERS, BedItems.PARACHUTE}) {
+                m.put(i, "bed_wardrobe");
+            }
+            m.put(BedItems.LAVENDER, "bed_moth");
+            m.put(BedItems.CANDLE, "bed_moth");
+            m.put(BedItems.SEED, "bed_hamster");
+            m.put(BedItems.GRAPPLE, "bed_grapple");
             m.put(BedItems.YOYO, "bed_yoyo");
             m.put(BedItems.SLINGSHOT, "bed_slingshot");
             m.put(BedItems.PISTOL, "bed_water_pistol");
@@ -108,6 +116,9 @@ public final class BedLearn {
         if (run.night() >= 4) {
             learn(player, "bed_doll_house");
         }
+        if (run.night() >= 5) {
+            learn(player, "bed_wardrobe");
+        }
         DreamerState.of(player).bump("bed_visits", 1);
     }
 
@@ -151,7 +162,7 @@ public final class BedLearn {
     }
 
     private static String entry(Foe foe) {
-        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : foe instanceof DollEntity ? "bed_doll" : null;
+        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : foe instanceof DollEntity ? "bed_doll" : foe instanceof MothEntity ? "bed_moth" : null;
     }
 
     public static void met(ServerPlayerEntity player, Foe foe) {

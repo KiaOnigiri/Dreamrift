@@ -67,6 +67,7 @@ public final class NightRun {
     public final Child child;
     public final Field field;
     public final DollHouse house;
+    public final Closet closet;
 
     private NightRun(MinecraftServer server, int plot) {
         this.server = server;
@@ -78,6 +79,7 @@ public final class NightRun {
         this.child = new Child(this);
         this.field = new Field(this);
         this.house = new DollHouse(this);
+        this.closet = new Closet(this);
     }
 
     /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
@@ -201,7 +203,7 @@ public final class NightRun {
         if (this.phase == Phase.EVENING && p.y < Strip.HIGH && Strip.in(p.x, p.z, this.open())) {
             return true;
         }
-        return this.world().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(where.x, where.y + 0.4, where.z)) >= LIGHT;
+        return this.house.shines(p) || this.world().getLightLevel(LightType.BLOCK, BlockPos.ofFloored(where.x, where.y + 0.4, where.z)) >= LIGHT;
     }
 
     /** From how bright a lamp what stands in its light is a thing and no more. */
@@ -220,6 +222,7 @@ public final class NightRun {
             this.child.lay();
             this.foes.lay();
             this.house.lay();
+            this.closet.lay();
             Gifts.pets(this);
             if (this.fresh) {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
@@ -413,6 +416,7 @@ public final class NightRun {
         this.save.putInt("night", this.night);
         this.save.putInt("strip", this.strip.step());
         this.foes.save(this.save);
+        this.closet.save(this.save);
         BedState.of(this.server).markDirty();
     }
 
@@ -490,6 +494,7 @@ public final class NightRun {
         this.foes.clear();
         this.foes.lay();
         this.house.lay();
+        this.closet.lay();
         this.tell();
     }
 }

@@ -136,6 +136,14 @@ public final class Gifts {
                 wait(d, new ItemStack(BedItems.CRAYONS[com.windykindy49.dreamrift.bed.draw.CrayonItem.Wax.BLACK.ordinal()]), new ItemStack(BedItems.ALBUM));
                 BedLearn.learn(player, "bed_door");
             }
+            case 4 -> {
+                wait(d, new ItemStack(BedItems.COCOA), new ItemStack(BedItems.COCOA), new ItemStack(BedItems.RAPIER));
+                BedLearn.learn(player, "bed_rapier");
+            }
+            case 5 -> {
+                wait(d, new ItemStack(BedItems.GRAPPLE));
+                BedLearn.learn(player, "bed_grapple");
+            }
             default -> {
                 // a night like others: something small, and not always the same
                 ItemStack[] some = {Bricks.handful(player.getRandom()), new ItemStack(BedItems.MARBLE, 8), new ItemStack(BedItems.PLANE, 2), new ItemStack(BedItems.CRAYONS[player.getRandom().nextInt(BedItems.CRAYONS.length)]), new ItemStack(BedItems.SOLDIER),

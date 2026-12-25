@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
  * round is taken, if there is one that is not much longer; where there is none, what has been built is taken apart, a piece at a time.
  */
 public final class Field {
-    private static final Map<Integer, byte[]> GROUND = new HashMap<>();
+    private static final Map<Integer, byte[]> GROUND = new java.util.concurrent.ConcurrentHashMap<>();
     private final NightRun run;
     private int[] far;
     /** What has been found out: 0 nothing, 1 somebody has built there, 2 one got no further there, and nobody knows why. */
@@ -36,9 +36,15 @@ public final class Field {
         this.run = run;
     }
 
+    /** Has the ground of such a room reckoned before it is asked for. */
+    public static void known(int opened) {
+        ground(opened);
+    }
+
     /** What one walks on in a room where these places stand open: 0 nothing in the way, 1 a step up, 2 no way. */
-    private static synchronized byte[] ground(int opened) {
-        return GROUND.computeIfAbsent(opened, o -> {
+    private static byte[] ground(int opened) {
+        byte[] had = GROUND.get(opened);
+        return had != null ? had : GROUND.computeIfAbsent(opened, o -> {
             Map<String, Boolean> open = new HashMap<>();
             byte[] g = new byte[Room.W * Room.L];
             for (int z = 0; z < Room.L; z++) {

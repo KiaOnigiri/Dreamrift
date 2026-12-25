@@ -94,6 +94,11 @@ public final class Fort {
         return null;
     }
 
+    /** Those that stand in this world just now. */
+    public static Iterable<FortEntity> standing(World world) {
+        return in(world);
+    }
+
     /** Whether this one is out of sight: under a blanket, and in the room only if there is a light under it. */
     public static boolean hides(PlayerEntity who) {
         FortEntity f = over(who.getWorld(), who.getPos());
@@ -559,7 +564,7 @@ public final class Fort {
             if (by != null) {
                 BedThings.give(by, stack);
             } else {
-                world.spawnEntity(new ItemEntity(world, this.pos.getX() + 0.5, this.pos.getY() - this.down + 1.0, this.pos.getZ() + 0.5, stack));
+                world.spawnEntity(new ItemEntity(world, this.pos.getX() + 0.5, this.pos.getY() - this.down + 1.0, this.pos.getZ() + 0.5, this.gnawed ? new ItemStack(BedItems.SCRAP, 3 + world.random.nextInt(3)) : stack));
             }
             world.playSound(null, this.pos, BedSounds.CLOTH, SoundCategory.BLOCKS, 1.0F, 0.75F);
         }
@@ -583,6 +588,15 @@ public final class Fort {
             }
             return ActionResult.PASS;
         }
+
+        /** Something eats of it: when it comes down there is no blanket any more, but scraps. */
+        public void gnaw(float by) {
+            this.gnawed = true;
+            this.tug(by);
+            this.gnawed = false;
+        }
+
+        private boolean gnawed;
 
         /** Something tugs at it. */
         public void tug(float by) {

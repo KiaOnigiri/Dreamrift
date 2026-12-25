@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.bed;
 
 import com.windykindy49.dreamrift.bed.block.Mats;
+import com.windykindy49.dreamrift.bed.night.DollHouse;
+import com.windykindy49.dreamrift.bed.night.Field;
 import com.windykindy49.dreamrift.bed.room.Opened;
 import com.windykindy49.dreamrift.bed.room.Sheet;
 import com.windykindy49.dreamrift.core.Dreamer;
@@ -9,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
@@ -24,17 +28,25 @@ public final class Openings {
     /** How many blocks are set in a tick at the most, and how many are looked at. */
     private static final int SETS = 6000, LOOKS = 90000;
     private static final Map<Integer, BlockState[]> STATES = new HashMap<>();
+    private static final Map<Integer, CompletableFuture<?>> DRAWN = new ConcurrentHashMap<>();
     private final ServerWorld world;
     private final int plot;
+    private final int places;
     /** What is left: a place, and one column of chunks of it. */
     private final ArrayDeque<int[]> todo = new ArrayDeque<>();
+    private boolean begun;
     private int at;
 
     private Openings(ServerWorld world, int plot, int places) {
         this.world = world;
         this.plot = plot;
+        this.places = places;
+    }
+
+    private void begin() {
+        this.begun = true;
         for (int place : Opened.ALL) {
-            if ((places & place) != 0) {
+            if ((this.places & place) != 0) {
                 Sheet s = Opened.sheet(place);
                 for (int cz = Rooms.Z0 + s.z0 >> 4; cz <= Rooms.Z0 + s.z1 >> 4; cz++) {
                     for (int cx = this.x(s.x0) >> 4; cx <= this.x(s.x1) >> 4; cx++) {
@@ -43,6 +55,29 @@ public final class Openings {
                 }
             }
         }
+    }
+
+    /** Whether all that a night in this room has to know of its places has been drawn. */
+    static boolean known(MinecraftServer server, int plot) {
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
+        return drawn((host == null ? 0 : Opened.by(Bed.story(host.getValue()) + 1)) | open(server, plot));
+    }
+
+    /** Whether these places, and the ways through a room in which they stand open, are drawn. Whoever asks first has it done aside of the game: it takes longer than a tick has. */
+    static boolean drawn(int places) {
+        CompletableFuture<?> done = DRAWN.computeIfAbsent(places, p -> CompletableFuture.runAsync(() -> {
+            for (int place : Opened.ALL) {
+                if ((p & place) != 0) {
+                    Opened.sheet(place);
+                }
+            }
+            Field.known(p);
+            if ((p & Opened.HOUSE) != 0) {
+                DollHouse.known();
+            }
+        }));
+        // (if it went wrong, it is drawn when it is needed, and what is wrong with it is said there)
+        return done.isDone();
     }
 
     private int x(int local) {
@@ -74,6 +109,12 @@ public final class Openings {
 
     /** Goes on with it. True when all of it is done. */
     boolean tick() {
+        if (!this.begun) {
+            if (!drawn(this.places)) {
+                return false;
+            }
+            this.begin();
+        }
         int sets = 0, looks = 0, waits = 0;
         while (!this.todo.isEmpty() && sets < SETS && looks < LOOKS && waits < this.todo.size()) {
             int[] c = this.todo.peek();
@@ -114,6 +155,7 @@ public final class Openings {
         int lacks = places & ~open(server, plot);
         if (lacks != 0) {
             Openings o = new Openings(Rooms.world(server), plot, lacks);
+            o.begin();
             for (int[] c : o.todo) {
                 Rooms.world(server).getChunk(c[1], c[2]);
             }

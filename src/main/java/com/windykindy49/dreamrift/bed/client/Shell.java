@@ -2,7 +2,9 @@ package com.windykindy49.dreamrift.bed.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.room.Room;
+import com.windykindy49.dreamrift.bed.room.Wardrobe;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BackgroundRenderer;
 import net.minecraft.client.render.BufferBuilder;
@@ -13,6 +15,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
@@ -36,15 +39,24 @@ public final class Shell {
         return Dreamrift.id("textures/environment/bed_shell_" + name + ".png");
     }
 
-    /** Has things sink into the air of the room slowly, and not all at once where the game ceases to draw them. */
+    /** Has things sink into the air of the room slowly, and not all at once where the game ceases to draw them. Behind the coats the air is thick: there one does not see the wood's end. */
     public static void haze(float reach) {
-        RenderSystem.setShaderFogStart(Math.max(LEAST, reach) * NEAR);
-        RenderSystem.setShaderFogEnd(Math.max(LEAST, reach) * FAR);
+        float in = wood();
+        RenderSystem.setShaderFogStart(MathHelper.lerp(in, Math.max(LEAST, reach) * NEAR, 5.0F));
+        RenderSystem.setShaderFogEnd(MathHelper.lerp(in, Math.max(LEAST, reach) * FAR, 66.0F));
     }
 
     /** The colour of the haze. */
     public static Vec3d air() {
-        return RoomSky.air();
+        float in = wood();
+        Vec3d air = RoomSky.air();
+        return in <= 0.0F ? air : air.multiply(1.0 - 0.62 * in).add(0.022 * in, 0.018 * in, 0.040 * in);
+    }
+
+    /** How far one is in behind the coats of the wardrobe, 0 to 1. */
+    static float wood() {
+        Vec3d at = Rooms.local(MinecraftClient.getInstance().gameRenderer.getCamera().getPos());
+        return at.y > Wardrobe.TOP + 4 || at.z < Wardrobe.Z0 - 3 || at.z > Wardrobe.Z1 + 3 ? 0.0F : Look.ease((float)(at.x - (Wardrobe.X0 - 14)) / 20.0F);
     }
 
     /** {@code p}: the measure of the room, as seen by the eye that is at {@code eye} in it. */

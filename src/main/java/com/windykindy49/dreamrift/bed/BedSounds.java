@@ -36,6 +36,11 @@ public final class BedSounds {
     public static final SoundEvent DOLL_IDLE = add("doll_idle"), DOLL_STEP = add("doll_step"), DOLL_UP = add("doll_up"), DOLL_FEELS = add("doll_feels"), DOLL_GRAB = add("doll_grab"), DOLL_NO = add("doll_no"), DOLL_HURT = add("doll_hurt"), DOLL_FALLS = add("doll_falls"),
         SEAMSTRESS = add("seamstress"), SEWS = add("sews"), THREAD_SNAPS = add("thread_snaps"), POUR = add("pour"), TOY_PIANO = add("toy_piano"), KNOCK = add("knock"), RAPIER = add("rapier");
 
+    // the wardrobe
+    public static final SoundEvent MOTH_FLIES = add("moth_flies"), MOTH_EATS = add("moth_eats"), MOTH_HURT = add("moth_hurt"), MOTH_FALLS = add("moth_falls"), MOTH_BURNS = add("moth_burns"), SCRATCHES = add("scratches"), HAMSTER_SQUEAKS = add("hamster_squeaks"),
+        HAMSTER_SNIFFS = add("hamster_sniffs"), HAMSTER_EATS = add("hamster_eats"), HAMSTER_STEP = add("hamster_step"), HAMSTER_CHEEKS = add("hamster_cheeks"), HOOK_FLIES = add("hook_flies"), HOOK_HOLDS = add("hook_holds"), REEL = add("reel"),
+        AIR_WOOD = add("air_wood"), WOOD_FAR = add("wood_far"), MUSIC_WOOD = add("music_wood");
+
     // what the room is made of, when one walks on it, strikes it, takes it down and puts it up
     /** Boards of a floor on which one is as large as a thumb: broad, varnished, hollow underneath. */
     public static final BlockSoundGroup BOARD = group("board");

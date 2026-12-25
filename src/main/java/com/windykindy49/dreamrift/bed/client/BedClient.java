@@ -9,18 +9,22 @@ import com.windykindy49.dreamrift.bed.draw.DrawNet;
 import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.bed.item.Toys;
+import com.windykindy49.dreamrift.bed.item.Toys3;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -82,6 +86,15 @@ public final class BedClient {
         EntityRendererRegistry.register(BedEntities.FRIEND, Papers.Friend::new);
         EntityRendererRegistry.register(BedEntities.DOLL, Creatures2.Doll::new);
         EntityRendererRegistry.register(BedEntities.SEAMSTRESS, Creatures2.Seamstress::new);
+        EntityRendererRegistry.register(BedEntities.MOTH, Creatures3.Moth::new);
+        EntityRendererRegistry.register(BedEntities.HAMSTER, Creatures3.Hamster::new);
+        EntityRendererRegistry.register(BedEntities.HOOK, Creatures3.Hook::new);
+        ArmorRenderer.register(new Creatures3.Slippers(), BedItems.SLIPPERS);
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+            if (renderer instanceof PlayerEntityRenderer p) {
+                helper.register(new Creatures3.Parachute(p, ctx));
+            }
+        });
     }
 
     /** How a thing in the hand or in a slot shows the state it is in. */
@@ -92,6 +105,8 @@ public final class BedClient {
         ModelPredicateProviderRegistry.register(BedItems.SOCK, Dreamrift.id("pattern"), (stack, world, who, seed) -> Toys.Sock.pattern(stack) / 10.0F);
         ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pulling"), (stack, world, who, seed) -> who != null && who.isUsingItem() && who.getActiveItem() == stack ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(BedItems.SLINGSHOT, new Identifier("pull"), (stack, world, who, seed) -> who == null || who.getActiveItem() != stack ? 0.0F : (stack.getMaxUseTime() - who.getItemUseTimeLeft()) / 16.0F);
+        ModelPredicateProviderRegistry.register(BedItems.GRAPPLE, Dreamrift.id("out"), (stack, world, who, seed) -> who != null && (who.getMainHandStack() == stack || who.getOffHandStack() == stack) && Toys3.Grapple.out(who) ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(BedItems.PARACHUTE, Dreamrift.id("open"), (stack, world, who, seed) -> who != null && (who.getMainHandStack() == stack || who.getOffHandStack() == stack) && Toys3.Parachute.open(who) ? 1.0F : 0.0F);
         BuiltinItemRendererRegistry.INSTANCE.register(BedItems.DRAWING, Papers::item);
     }
 

@@ -282,10 +282,23 @@ def bed_later():
 
     def flat(name, parent=FLAT, tex=None, **more):
         w(f'{A}/models/item/bed_{name}.json', {'parent': parent, 'textures': {'layer0': f'{I}bed_{tex or name}'}, **more})
-    for n in 'black_button cup cocoa scrap fur silk hook seed lavender slippers'.split():
+    for n in 'black_button cup cocoa scrap fur silk hook seed lavender badge_4 badge_5 badge_6 badge_7'.split():
         flat(n)
     for n in ('needle', 'rapier'):
         flat(n, HAND)
+    flat('slippers')
+    flat('grapple', HAND, overrides=[{'predicate': {f'{M}:out': 1}, 'model': I + 'bed_grapple_out'}])
+    flat('grapple_out', HAND)
+    # a handkerchief: folded in the hand; and open, as whoever holds it sees it from below: four threads, and the edge of it (to others it is drawn over one's head: Creatures3.Parachute)
+    flat('parachute', overrides=[{'predicate': {f'{M}:open': 1}, 'model': I + 'bed_parachute_open'}])
+    red, white, line_ = f'{B}bed_cloth_red', f'{B}bed_cloth_white', f'{B}bed_paint_white'
+    string = lambda x, z, ax, a: {'from': [x, 2, z], 'to': [x + 0.35, 17, z + 0.35], 'rotation': {'origin': [8, 2, 8], 'axis': ax, 'angle': a}, 'faces': {s: {'texture': '#l', 'uv': [0, 0, 1, 15]} for s in ('north', 'south', 'east', 'west')}}
+    slab = lambda a, b, t: {'from': a, 'to': b, 'faces': {s: {'texture': t, 'uv': [0, 0, 16, 16] if s in ('up', 'down') else [0, 0, 16, 1]} for s in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    gone = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.001, 0.001, 0.001]}
+    w(f'{A}/models/item/bed_parachute_open.json', {'textures': {'r': red, 'w': white, 'l': line_, 'particle': red}, 'elements': [string(8, 8, 'z', 22.5), string(8, 8, 'z', -22.5), string(8, 8, 'x', 22.5), string(8, 8, 'x', -22.5),
+        slab([1, 16, 1], [15, 16.6, 15], '#r'), slab([0, 15.4, 0], [16, 16.2, 1], '#w'), slab([0, 15.4, 15], [16, 16.2, 16], '#w'), slab([0, 15.4, 1], [1, 16.2, 15], '#w'), slab([15, 15.4, 1], [16, 16.2, 15], '#w'), slab([7, 1, 7], [9, 3, 9], '#w')],
+        'display': {'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [-4, 5, 2], 'scale': [0.9, 0.9, 0.9]}, 'firstperson_lefthand': {'rotation': [0, 45, 0], 'translation': [-4, 5, 2], 'scale': [0.9, 0.9, 0.9]},
+                    'thirdperson_righthand': gone, 'thirdperson_lefthand': gone}})
     # a button that hangs by one thread, seen from before
     w(f'{A}/models/block/bed_sewn_button.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'t': f'{B}bed_sewn_button', 'e': f'{B}bed_rubber_black', 'particle': f'{B}bed_rubber_black'}, 'elements': [
         {'from': [0, 0, 14.4], 'to': [16, 16, 14.4], 'faces': {'north': {'texture': '#t', 'uv': [0, 0, 16, 16]}, 'south': {'texture': '#t', 'uv': [16, 0, 0, 16]}}},

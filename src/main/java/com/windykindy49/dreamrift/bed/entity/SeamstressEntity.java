@@ -202,6 +202,12 @@ public class SeamstressEntity extends PathAwareEntity implements Friendly, Merch
             sells(o, 5, BedItems.NEEDLE, 1, 3);
             sells(o, 6, BedItems.PEG, 4, 3);
             sews(o, 6, BedItems.SCRAP, 4, BedItems.BLANKET, 2);
+            if (run != null && run.closet.open()) {
+                sews(o, 5, BedItems.FUR, 3, BedItems.SLIPPERS, 2);
+                sews(o, 5, BedItems.SILK, 4, BedItems.PARACHUTE, 2);
+                sells(o, 4, BedItems.LAVENDER, 1, 3);
+                sells(o, 3, BedItems.CANDLE, 1, 4);
+            }
             takes(o, BedItems.CUP, 2, 3, 4);
             takes(o, BedItems.SPOOL, 2, 3, 4);
             this.offers = o;

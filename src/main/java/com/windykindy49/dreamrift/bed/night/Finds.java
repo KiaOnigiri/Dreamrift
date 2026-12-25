@@ -124,6 +124,21 @@ public final class Finds {
                 }
             }
         }
+        if (this.run.closet.open()) {
+            for (int[] p : com.windykindy49.dreamrift.bed.room.Wardrobe.FINDS) {
+                if (dice.nextInt(5) > 0) {
+                    ItemStack what = switch (p[3]) {
+                        case 0 -> new ItemStack(BedItems.FUR, 1 + dice.nextInt(2));
+                        case 1 -> new ItemStack(BedItems.SILK, 1 + dice.nextInt(2));
+                        case 2 -> new ItemStack(BedItems.HOOK);
+                        case 3 -> new ItemStack(BedItems.SEED, 1 + dice.nextInt(2));
+                        case 4 -> new ItemStack(BedItems.LAVENDER);
+                        default -> new ItemStack(BedItems.CANDLE);
+                    };
+                    this.later(what, p[0] + 0.3 + dice.nextDouble() * 0.4, p[1] + 0.3, p[2] + 0.3 + dice.nextDouble() * 0.4, dice.nextFloat() * 360.0F);
+                }
+            }
+        }
         if (night >= 3) {
             for (int i = 0; i < 8; i++) {
                 int x = 90 + dice.nextInt(48), z = 6 + dice.nextInt(24);

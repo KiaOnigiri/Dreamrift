@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.SeamstressEntity;
 import com.windykindy49.dreamrift.bed.item.BedItems;
+import com.windykindy49.dreamrift.bed.room.House;
 import com.windykindy49.dreamrift.bed.room.Opened;
 import com.windykindy49.dreamrift.bed.room.Sheet;
 import java.util.ArrayDeque;
@@ -33,6 +34,11 @@ public final class DollHouse {
 
     DollHouse(NightRun run) {
         this.run = run;
+    }
+
+    /** Has the lamps of it counted before they are asked for. */
+    public static void known() {
+        burns();
     }
 
     /** Whatever gives light in it: every lamp, every candle, the paper fire, the windows of the smallest house. */
@@ -62,6 +68,11 @@ public final class DollHouse {
     /** Whether the mistress of the house has both her eyes. */
     public boolean sewn() {
         return this.run.record().getBoolean("seamstress");
+    }
+
+    /** Whether a place, in the measure of the room, is in the light of her lamps: once she sees they burn in every room, and no corner is left out. */
+    boolean shines(net.minecraft.util.math.Vec3d p) {
+        return this.lit && p.x > House.X0 && p.x < House.X1 + 1 && p.z > House.Z0 && p.z < House.Z1 && p.y > 1.0 && p.y < 34.0 && this.open() && this.sewn();
     }
 
     public SeamstressEntity seamstress() {

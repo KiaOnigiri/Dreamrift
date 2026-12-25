@@ -6,14 +6,15 @@ def bed_heard():
               'brick_off domino paper cloth bundle gift badge torch_on torch_off torch_dying yoyo sling_pull sling_shot marble squirt splash top_spin top_fall plane car_wind car_go bear bear_hurt bear_gone '
               'soldier_step soldier_shot soldier_hurt soldier_down captain train_go train_whistle crayon rub giggle hole_opens hole_shuts friend_rises friend_wet friend_hurt friend_gone dust_idle dust_hop dust_hurt '
               'doll_idle doll_up doll_feels doll_grab doll_no doll_hurt doll_falls seamstress sews thread_snaps pour toy_piano knock rapier '
+              'moth_flies moth_eats moth_hurt moth_falls moth_burns scratches hamster_squeaks hamster_sniffs hamster_eats hamster_cheeks hook_flies hook_holds reel wood_far '
             'dust_gone dust_merge sock_idle sock_slide sock_bite sock_sleep sock_no sock_hurt sock_gone broken_idle broken_step broken_stab broken_hurt broken_falls branch_scratch branch_grab branch_burns').split():
         SOUNDS['bed.' + n] = ([other.get(n, 'bed_' + n)], False)
     # what never ceases has no words to it; and steps, and what blocks say, have the game's own
-    for n in ('evening', 'night', 'fear', 'blanket', 'under'):
+    for n in ('evening', 'night', 'fear', 'blanket', 'under', 'wood'):
         events.NEW['bed.air_' + n] = ('air_bed_' + n, None, None)
-    for n in ('evening', 'dark'):
+    for n in ('evening', 'dark', 'wood'):
         events.NEW['bed.music_' + n] = ('mus_bed_' + n, None, None)
-    for n in ('friend', 'doll'):
+    for n in ('friend', 'doll', 'hamster'):
         events.NEW[f'bed.{n}_step'] = (f'bed_{n}_step', events.G, 'footsteps')
     for n in ('board', 'wool', 'card', 'plastic', 'tin', 'fluff'):
         for e, f, words in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):

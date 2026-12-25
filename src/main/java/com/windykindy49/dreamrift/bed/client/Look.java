@@ -21,6 +21,8 @@ import org.joml.Matrix4f;
 final class Look {
     private static final Map<String, EntityModelLayer> LAYERS = new HashMap<>();
     static final int BRIGHT = 0xF000F0;
+    /** The one white spot of the pin's picture, for the thread that is drawn with it. */
+    static final float PIN_U = 47.5F / 48.0F, PIN_V = 31.5F / 32.0F;
 
     private Look() {
     }
@@ -41,6 +43,11 @@ final class Look {
         layer("musicbox", BedForms::musicbox);
         layer("branch", BedForms::branch);
         layer("doll", BedForms::doll);
+        layer("moth", BedForms::moth);
+        layer("hamster", BedForms::hamster);
+        layer("pin", BedForms::pin);
+        layer("slipper", BedForms::slipper);
+        layer("kerchief", BedForms::kerchief);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {

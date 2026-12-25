@@ -120,7 +120,8 @@ public class DollEntity extends Foe {
                 continue;
             }
             double way = was.multiply(1.0, 0.0, 1.0).distanceTo(p.getPos().multiply(1.0, 0.0, 1.0)), far = Math.sqrt(p.squaredDistanceTo(this));
-            boolean loud = p.isSprinting() && way > 0.5 || !p.isSneaking() && way > 0.3 && far < WALKS || p.getY() - was.y > 0.4 && !p.isClimbing() && far < WALKS * 2.0 || p.handSwinging && far < WALKS * 2.0;
+            boolean soft = com.windykindy49.dreamrift.bed.item.Toys3.Slippers.on(p);
+            boolean loud = !soft && (p.isSprinting() && way > 0.5 || !p.isSneaking() && way > 0.3 && far < WALKS) || p.getY() - was.y > 0.4 && !p.isClimbing() && far < WALKS * 2.0 || p.handSwinging && far < WALKS * 2.0;
             if (loud) {
                 this.heard.put(p.getUuid(), now + 45L);
                 this.sound = p.getPos();

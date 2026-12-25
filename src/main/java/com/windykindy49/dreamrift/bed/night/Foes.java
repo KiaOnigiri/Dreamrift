@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
 import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.entity.MothEntity;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.entity.TrainEntity;
 import com.windykindy49.dreamrift.bed.item.Toys;
@@ -32,13 +33,15 @@ import net.minecraft.util.math.Vec3d;
  * though one goes out and comes in again.
  */
 public final class Foes {
-    /** How many of each there are in a night, for one who watches alone: the dust of the first night and of the later ones, the socks, the soldiers. */
-    public static int DUST_FIRST = 9, DUST_LATER = 7, SOCKS = 1, SOCKS_LATER = 2, SOLDIERS = 3;
+    /** How many of each there are in a night, for one who watches alone: the dust of the first night and of the later ones, the socks, the soldiers, the moths. */
+    public static int DUST_FIRST = 9, DUST_LATER = 7, SOCKS = 1, SOCKS_LATER = 2, SOLDIERS = 3, MOTHS = 3;
     /** By how much more of them there are for each further one who watches, in hundredths. */
     public static int COMPANY = 40;
     private static final int[][] DUST_AT = {{181, 0, 104}, {186, 0, 69}, {190, 0, 92}, {195, 0, 32}, {150, 0, 5}, {74, 0, 5}, {112, 0, 6}, {163, 0, 240}, {62, 0, 241}, {82, 0, 243}, {20, 0, 60}, {196, 0, 142}, {164, 0, 33}, {100, 0, 29},
         {30, 0, 14}, {196, 0, 219}};
     private static final int[][] SOCK_AT = {{28, 0, 78}, {110, 0, 62}, {185, 0, 146}, {80, 0, 226}};
+    /** Where a moth may sit by light: on the shoes and the balls of camphor in the wardrobe, on the edge of its door, on its floor among the hems. */
+    private static final int[][] MOTH_AT = {{181, 7, 77}, {195, 7, 84}, {187, 7, 103}, {150, 97, 62}, {165, 0, 82}, {193, 7, 70}, {214, 7, 92}};
     private static final int[][] SOLDIER_AT = {{158, 0, 166}, {168, 0, 54}, {68, 0, 158}, {140, 0, 228}, {60, 0, 44}};
     private final NightRun run;
     private final List<Entity> here = new ArrayList<>();
@@ -100,6 +103,15 @@ public final class Foes {
                 BrokenEntity b = new BrokenEntity(BedEntities.BROKEN, world);
                 b.wakes = 200 + i * NightRun.DARKNESS / 4 + dice.nextInt(300);
                 this.put(b, SOLDIER_AT[(i + this.run.count()) % SOLDIER_AT.length], 200 + i, dice);
+            }
+        }
+        if (night >= 5 && this.run.closet.open()) {
+            int moths = (int)Math.round(MOTHS * more);
+            for (int i = 0; i < moths; i++) {
+                MothEntity m = new MothEntity(BedEntities.MOTH, world);
+                m.wakes = 400 + i * NightRun.DARKNESS / 4 + dice.nextInt(400);
+                m.perch();
+                this.put(m, MOTH_AT[(i * 2 + this.run.count()) % MOTH_AT.length], 500 + i, dice);
             }
         }
         if (!first) {

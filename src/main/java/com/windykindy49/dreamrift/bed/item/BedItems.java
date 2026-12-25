@@ -37,6 +37,14 @@ public final class BedItems {
     public static final Item COCOA = add("bed_cocoa", new Toys2.Cocoa(new FabricItemSettings().maxCount(1)));
     public static final Item RAPIER = add("bed_rapier", new Toys2.Rapier(new FabricItemSettings().maxDamage(420)));
 
+    // ---------------------------------------------------------------- out of the wardrobe
+    public static final Item FUR = part("bed_fur"), SILK = part("bed_silk"), HOOK = part("bed_hook"), SEED = part("bed_seed");
+    public static final Item LAVENDER = add("bed_lavender", new Toys3.Lavender(new FabricItemSettings().maxDamage(240)));
+    public static final Item CANDLE = add("bed_candle", new com.windykindy49.dreamrift.bed.block.Candle.CandleItem(new FabricItemSettings().maxCount(8)));
+    public static final Item SLIPPERS = add("bed_slippers", new Toys3.Slippers(new FabricItemSettings().maxDamage(260)));
+    public static final Item PARACHUTE = add("bed_parachute", new Toys3.Parachute(new FabricItemSettings().maxDamage(300)));
+    public static final Item GRAPPLE = add("bed_grapple", new Toys3.Grapple(new FabricItemSettings().maxDamage(420).rarity(Rarity.UNCOMMON)));
+
     // ---------------------------------------------------------------- toys, broken and whole
     public static final Item BROKEN_YOYO = broken("yoyo"), BROKEN_SLINGSHOT = broken("slingshot"), BROKEN_PISTOL = broken("water_pistol"), BROKEN_TOP = broken("top"), BROKEN_CAR = broken("car"), BROKEN_BEAR = broken("bear"),
         BROKEN_SOLDIER = broken("soldier");
@@ -70,7 +78,7 @@ public final class BedItems {
     public static final Item DRAWING = add("bed_drawing", new DrawingItem(new FabricItemSettings().maxCount(1)));
 
     // ---------------------------------------------------------------- what a night watched through leaves one
-    public static final Item[] BADGES = new Item[3];
+    public static final Item[] BADGES = new Item[com.windykindy49.dreamrift.bed.night.NightRun.TOLD];
 
     static {
         for (int i = 0; i < BADGES.length; i++) {
@@ -91,6 +99,7 @@ public final class BedItems {
         Mending.add(BROKEN_SOLDIER, SOLDIER, SPRING, 1);
         // (and what was never whole before)
         Mending.make(NEEDLE, RAPIER, THREAD, 2, BUTTON, 1);
+        Mending.make(HOOK, GRAPPLE, SPOOL, 1, THREAD, 4);
     }
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("bed"), FabricItemGroup.builder().displayName(Text.translatable("itemGroup.dreamrift.bed"))

@@ -157,7 +157,7 @@ public final class Child {
             this.why.put("foes", Math.min(FOES_MOST, foes));
         }
         for (ServerPlayerEntity p : this.run.players()) {
-            if (p.isSprinting() && p.isOnGround()) {
+            if (p.isSprinting() && p.isOnGround() && !com.windykindy49.dreamrift.bed.item.Toys3.Slippers.on(p)) {
                 this.noise(p.getPos(), 0.4F);
             }
         }

@@ -196,11 +196,12 @@ public final class Rooms {
         return new ChunkPos(pos(plot, (int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
     }
 
-    /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. */
+    /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. What has come open since the last night in it is laid open meanwhile. */
     public static void keep(MinecraftServer server, int plot, int ticks) {
-        boolean anew = KEPT.merge(plot, ticks, Math::max) == ticks && !GROUND.containsKey(plot);
+        KEPT.merge(plot, ticks, Math::max);
         GROUND.computeIfAbsent(plot, p -> Ground.keep(world(server), HELD, entry(p), middle(p), RADIUS, p));
-        if (anew) {
+        NightRun run = RUNS.get(plot);
+        if ((run == null || run.players().isEmpty() && run.old()) && !OPENING.containsKey(plot)) {
             Openings o = Openings.of(server, plot);
             if (o != null) {
                 OPENING.put(plot, o);
@@ -211,7 +212,7 @@ public final class Rooms {
     /** Whether one can be set down in the room: the ground by the foot of the bed is there, and what this night has open is open. */
     static boolean ready(ServerWorld rooms, int plot) {
         keep(rooms.getServer(), plot, 100);
-        if (OPENING.containsKey(plot)) {
+        if (OPENING.containsKey(plot) || !Openings.known(rooms.getServer(), plot)) {
             return false;
         }
         ChunkPos c = entry(plot);

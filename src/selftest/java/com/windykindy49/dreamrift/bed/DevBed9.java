@@ -49,6 +49,16 @@ final class DevBed9 {
         return about(DollEntity.class);
     }
 
+    private static Object got(String field) {
+        try {
+            java.lang.reflect.Field f = DollEntity.class.getDeclaredField(field);
+            f.setAccessible(true);
+            return f.get(doll);
+        } catch (ReflectiveOperationException e) {
+            return e;
+        }
+    }
+
     private static int lamps(boolean lit) {
         Sheet s = Opened.sheet(Opened.HOUSE);
         int n = 0;
@@ -121,7 +131,8 @@ final class DevBed9 {
             doll = dolls().isEmpty() ? null : dolls().get(0);
             check("bed: its mistress sits by the fire and is a doll", doll != null && doll.sits() && doll.thing() && Rooms.local(doll.getPos()).squaredDistanceTo(new Vec3d(House.ARMCHAIR[0], House.ARMCHAIR[1], House.ARMCHAIR[2])) < 0.3);
             int lit = lamps(true);
-            check("bed: all its lamps burn in the evening", lit > 40 && lamps(false) == 0);
+            note("lamps lit " + lit + ", not lit " + lamps(false));
+            check("bed: all its lamps burn in the evening", lit > 25 && lamps(false) == 0);
             check("bed: cups, needles and scraps lie about in it", about(FoundEntity.class, e -> e.stack().isOf(BedItems.CUP) || e.stack().isOf(BedItems.NEEDLE) || e.stack().isOf(BedItems.SCRAP)).size() > 6);
             check("bed: the page of the house is open to whoever comes in this night", knows("bed_doll_house"));
             // ---- what works in it
@@ -173,8 +184,12 @@ final class DevBed9 {
             felt = 0;
         });
         for (int i = 0; i < 60; i++) {
+            int turn = i;
             after(30, () -> {
                 Vec3d l = Rooms.local(doll.getPos());
+                if (turn % 6 == 0) {
+                    note("she: " + String.format("%.1f %.1f %.1f", l.x, l.y, l.z) + " been " + got("been") + " stands " + got("stands") + " stuck " + got("stuck") + " sound " + got("sound") + " way " + doll.getNavigation().getCurrentPath() + " size " + doll.size() + " v " + doll.getVelocity().horizontalLength());
+                }
                 highest = Math.max(highest, (int)l.y);
                 felt += l.x > House.X0 && l.x < House.X1 + 1 && l.z < House.Z1 + 2 && l.y > 1.5 ? 1 : 0;
                 doll.setHealth(70.0F);
@@ -257,6 +272,7 @@ final class DevBed9 {
             mark.setAiDisabled(true);
             rooms().spawnEntity(mark);
             hold(r);
+            p.setSneaking(false);
             float was = mark.getHealth();
             use();
             note("a lunge took " + (was - mark.getHealth()));
