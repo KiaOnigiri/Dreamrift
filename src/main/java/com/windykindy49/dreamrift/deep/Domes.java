@@ -182,7 +182,7 @@ public final class Domes {
             }
         }
         if (firm < under * 0.6 || Math.hypot(at.getX() - ocean.x(), at.getZ() - ocean.z()) < DeepField.SHAFT[MathHelper.clamp(Deep.layer(at.getY()), 0, Deep.LAYERS - 1)] + R + 2) {
-            return "message.dreamrift.deep.dome.floor";
+            return "message.dreamrift.deep.dome.where";
         }
         ocean.domes.add(dome);
         Ocean.dirty();
@@ -238,7 +238,7 @@ public final class Domes {
             return true;
         }
         if (!player.isSneaking()) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.crouch"), true);
+            world.playSound(null, heart, DeepThings.DOME_HEART.getDefaultState().getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 0.6F, 1.2F);
             return true;
         }
         for (BlockPos p : BlockPos.iterate(d.at.add(-R, 0, -R), d.at.add(R, R, R))) {

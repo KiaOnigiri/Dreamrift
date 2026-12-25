@@ -111,6 +111,11 @@ public class BundleEntity extends Entity {
     }
 
     @Override
+    public boolean shouldRender(double distance) {
+        return distance < 96.0 * 96.0;
+    }
+
+    @Override
     public boolean isPushedByFluids() {
         return false;
     }

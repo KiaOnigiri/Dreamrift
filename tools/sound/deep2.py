@@ -194,6 +194,22 @@ def _(n, i):
 def _(n, i): return halo(mix(*[(lev(bell(hz(q), 1.8, 'celesta', 1.4, 0.55, 0.0015, 0.006, (n, k)), -23 - k), 0.17 * k) for k, q in enumerate(('B5', 'E6', 'G#6', 'F#6'))], (lev(reverse(whoosh(n, 0.7, 700, 2400, 0.3, 0.5)), -33), 0)), 0.40, 'dream', 2.0)
 @sound('deep_thing_sleeps', 1, THING - 2, fade=0.8)
 def _(n, i): return halo(mix((lev(bell(hz('B5'), 1.6, 'celesta', 1.2, 0.4, 0.002, 0.01, n), -24), 0), (lev(bell(hz('E5'), 2.2, 'bowl', 1.8, 0.25, 0.002, 0.06, (n, 2)), -25), 0.24), (lev(breath(n, 1.4, 'out', 620), -31), 0.3)), 0.35, 'dream', 1.8)
+@sound('deep_thing_ready', 2, THING - 2, fade=0.6)
+def _(n, i):
+    """It gives a start in the hand: two knocks as of a heart, a breath held, and the first two notes of what it remembers with; the rest does not come."""
+    beat = lambda k, db: lev(bell(hz('E2'), 0.32, 'bowl', 0.16, 0.2, 0.002, 0.02, (n, 'b', k)), db)
+    return halo(mix((beat(0, -23), 0), (beat(1, -26), 0.17), (lev(breath(n, 0.7, 'in', 980), -34), 0.10), (lev(bell(hz('B5'), 1.5, 'celesta', 1.1, 0.5, 0.0015, 0.006, n), -24), 0.40 + 0.04 * i),
+                    (lev(bell(hz('E6'), 1.7, 'celesta', 1.3, 0.5, 0.0015, 0.006, (n, 2)), -25), 0.62 + 0.05 * i)), 0.36, 'dream', 1.7)
+@sound('deep_thing_lost', 1, THING, fade=0.9)
+def _(n, i):
+    """A long way off something goes into deep water, and goes on down in it, ringing less and less."""
+    down = [(lp(lev(bell(hz(q) * 2 ** (-k / 40), 1.5, 'glass', 1.0, 0.4, 0.002, 0.02, (n, k)), -25 - 2.6 * k), 3200 / (1 + 0.55 * k), 1), 0.42 + 0.34 * k) for k, q in enumerate(('B5', 'G#5', 'E5', 'C#5', 'B4'))]
+    return halo(mix((lev(lp(splash(n, 0.7, 0.35), 1500, 1), -26), 0), (lev(bubbles(n, 1.9, 26, 190, 900), -31), 0.25), *down, (lev(low(n, 0.7, 52), -27), 2.15)), 0.45, 'dream', 2.6)
+@sound('deep_thing_washed', 1, THING - 1, fade=0.7)
+def _(n, i):
+    """Water runs off it, and what it knew goes with the water."""
+    return halo(mix((lev(pour(n, 1.1, 520), -27), 0), *[(lev(drop((n, k), 900 + 170 * k, 0.05, 0.5), -28 - k), 0.75 + 0.21 * k + 0.05 * k * k) for k in range(4)],
+                    *[(lev(bell(hz(q), 1.1, 'celesta', 0.8, 0.35, 0.002, 0.02, (n, q)), -27 - 2 * k), 0.10 + 0.21 * k) for k, q in enumerate(('G#6', 'E6', 'B5'))]), 0.34, 'dream', 1.7)
 @sound('deep_whisper', 4, VOICE - 8)
 def _(n, i): return inside(mix((lev(hp(whispered(babble(n, (3, 2, 4, 3)[i], 'soft', 'he', 1.0, 0.95), 0.1), 500), -26), 0), (lev(bell(hz(('E6', 'D6', 'G6', 'B5')[i]), 0.8, 'glass', 0.5, 0.2, 0.001, 0.05, n), -38), 0.05)), 'close', 0.30)
 @sound('deep_arrow_back', 2, SMALL)

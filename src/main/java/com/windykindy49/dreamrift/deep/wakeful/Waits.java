@@ -15,7 +15,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -44,7 +43,7 @@ public final class Waits {
         all.save();
         ServerPlayerEntity player = server.getPlayerManager().getPlayer(owner);
         if (player != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.thing.waits", kept.getName()), false);
+            player.playSound(DeepSounds.THING_LOST, SoundCategory.PLAYERS, 0.9F, 1.0F);
         }
     }
 
@@ -92,7 +91,7 @@ public final class Waits {
         boolean had = !Wake.memories(stack).isEmpty();
         Things.of(by).washed(stack);
         if (had) {
-            by.sendMessage(Text.translatable("message.dreamrift.deep.thing.washed", stack.getName()), false);
+            by.playSound(DeepSounds.THING_WASHED, SoundCategory.PLAYERS, 0.9F, 1.0F);
             DeepDeeds.give(by, "washed");
         }
     }

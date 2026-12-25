@@ -19,7 +19,6 @@ import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
@@ -35,7 +34,7 @@ public class FallenWhaleEntity extends Entity {
     /** Which ribs have a tuft on them, bit by bit; and whether it sings just now. */
     private static final TrackedData<Integer> TUFTS = DataTracker.registerData(FallenWhaleEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> SINGS = DataTracker.registerData(FallenWhaleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private int next = 60;
+    private int next = 60, felt;
     /** On the game of whoever looks: how far it has come into its song. */
     public float song, prevSong;
 
@@ -95,7 +94,7 @@ public class FallenWhaleEntity extends Entity {
         if (!stack.isOf(DeepThings.GRASS_ITEM)) {
             if (player instanceof ServerPlayerEntity sp && hand == Hand.MAIN_HAND) {
                 Diver.log(sp, "deep_whales");
-                sp.sendMessage(Text.translatable(this.sings() ? "message.dreamrift.deep.whale.sings" : "message.dreamrift.deep.whale.bare", RIBS - Integer.bitCount(this.tufts())), true);
+                this.feels();
             }
             return ActionResult.success(this.getWorld().isClient());
         }
@@ -105,6 +104,21 @@ public class FallenWhaleEntity extends Entity {
             }
         }
         return ActionResult.success(this.getWorld().isClient());
+    }
+
+    /** Touched, it breathes out, and from every rib nothing grows on yet something rises. */
+    private void feels() {
+        if (!(this.getWorld() instanceof ServerWorld world) || this.age < this.felt) {
+            return;
+        }
+        this.felt = this.age + 50;
+        world.playSound(null, this.getX(), this.getY() + 4.0, this.getZ(), DeepSounds.WHALE_SIGH, SoundCategory.NEUTRAL, 1.8F, this.sings() ? 1.12F : 1.0F);
+        for (int i = 0; i < RIBS; i++) {
+            if ((this.tufts() >> i & 1) == 0) {
+                Vec3d at = this.rib(i);
+                world.spawnParticles(DeepThings.MOTE, at.x, at.y + 0.3, at.z, 16, 0.6, 0.3, 0.6, 0.012);
+            }
+        }
     }
 
     /** A tuft on the next bare rib. With the last of them it sings. */

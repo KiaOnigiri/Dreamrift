@@ -72,21 +72,57 @@ public final class DevDeepDoor {
         return DevSelfTest.fake(server, name);
     }
 
+    /** All that has stood in the chat of a player of the checks, and all that has stood over their hotbar, by the names of the words; and how often each. */
+    private static final java.util.Map<String, Integer> CHAT = new java.util.TreeMap<>(), BAR = new java.util.TreeMap<>();
+
     /** What the game has put into the chat (or over the hotbar) of a player of the checks since this was last asked. */
     public static java.util.List<String> told(ServerPlayerEntity player) {
         java.util.List<String> all = new java.util.ArrayList<>();
+        sent(player, all, new java.util.ArrayList<>());
+        return all;
+    }
+
+    /** What they have been given to hear and to see since this was last asked: the names of sounds and of what rises or falls about. */
+    public static java.util.List<String> heard(ServerPlayerEntity player) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        sent(player, new java.util.ArrayList<>(), all);
+        return all;
+    }
+
+    /** Both at once; for each of the two asks for all there is. */
+    public static void sent(ServerPlayerEntity player, java.util.List<String> said, java.util.List<String> heard) {
         try {
             Object wire = part(player.networkHandler, net.minecraft.server.network.ServerPlayNetworkHandler.class, net.minecraft.network.ClientConnection.class);
             Object pipe = part(wire, net.minecraft.network.ClientConnection.class, io.netty.channel.Channel.class);
             for (Object o; (o = ((io.netty.channel.embedded.EmbeddedChannel)pipe).readOutbound()) != null; ) {
-                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket said) {
-                    all.add((said.overlay() ? "over the hotbar: " : "") + said.content().getString());
+                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
+                    said.add((m.overlay() ? "over the hotbar: " : "") + m.content().getString());
+                    String key = m.content().getContent() instanceof net.minecraft.text.TranslatableTextContent t ? t.getKey() : m.content().getString();
+                    if ("chat.type.advancement.task".equals(key) || "chat.type.advancement.goal".equals(key) || "chat.type.advancement.challenge".equals(key)) {
+                        key += " " + m.content().getString();
+                    }
+                    (m.overlay() ? BAR : CHAT).merge(key, 1, Integer::sum);
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket m) {
+                    heard.add(m.getSound().value().getId().toString());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket m) {
+                    heard.add("status " + m.getStatus());
+                } else if (o instanceof net.minecraft.network.packet.s2c.play.ParticleS2CPacket m) {
+                    heard.add("particles " + m.getParameters().asString());
                 }
             }
         } catch (ReflectiveOperationException e) {
-            all.add(e.toString());
+            said.add(e.toString());
         }
-        return all;
+    }
+
+    /** The chapter says nothing of its own accord: what has stood in the chat in all these sittings somebody has said, and over the hotbar stood only what cannot be done. */
+    private static void silent() {
+        told(player());
+        note("in the chat: " + CHAT);
+        note("over the hotbar: " + BAR);
+        check("of the deep nothing has stood in the chat but what somebody said", () -> CHAT.keySet().stream().noneMatch(k -> k.contains("dreamrift.deep")));
+        CHAT.clear();
+        BAR.clear();
     }
 
     private static Object part(Object of, Class<?> in, Class<?> what) throws ReflectiveOperationException {
@@ -174,6 +210,7 @@ public final class DevDeepDoor {
         }
         if (any) {
             after(1, () -> {
+                silent();
                 com.windykindy49.dreamrift.core.Nightmares.quiet = quiet;
                 // what was kept awake for these is let go of: else all of it would be fetched at once whenever this world is opened again
                 free(com.windykindy49.dreamrift.deep.Deep.world(server));

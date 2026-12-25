@@ -19,7 +19,8 @@ import net.minecraft.util.math.MathHelper;
  */
 public class DiverModel extends SinglePartEntityModel<DiverEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("deep_diver"), "main");
-    private final ModelPart root, body, head, hose, hoseEnd, rightArm, leftArm, rightFore, leftFore, rightLeg, leftLeg, rightShin, leftShin, tag;
+    private float shows;
+    private final ModelPart root, body, head, hose, hoseEnd, rightArm, leftArm, rightFore, leftFore, rightLeg, leftLeg, rightShin, leftShin, tag, blank;
 
     public DiverModel(ModelPart part) {
         super(RenderLayer::getEntityCutoutNoCull);
@@ -32,6 +33,7 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
         this.rightArm = this.body.getChild("right_arm");
         this.leftArm = this.body.getChild("left_arm");
         this.rightFore = this.rightArm.getChild("right_fore");
+        this.blank = this.rightFore.getChild("tag_shown");
         this.leftFore = this.leftArm.getChild("left_fore");
         this.rightLeg = part.getChild("right_leg");
         this.leftLeg = part.getChild("left_leg");
@@ -61,6 +63,7 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
         ModelPartData rightFore = rightArm.addChild("right_fore", ModelPartBuilder.create().uv(16, 30).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(-2.0F, 4.5F, 0.0F));
         rightFore.addChild("right_cuff", ModelPartBuilder.create().uv(86, 33).cuboid(-2.5F, 3.5F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.NONE);
         rightFore.addChild("right_mitt", ModelPartBuilder.create().uv(56, 18).cuboid(-2.0F, 5.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.NONE);
+        rightFore.addChild("tag_shown", ModelPartBuilder.create().uv(84, 24).cuboid(-1.5F, 0.0F, -0.5F, 3.0F, 4.0F, 1.0F), ModelTransform.pivot(-0.5F, 7.5F, 0.0F));
         ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(40, 18).mirrored().cuboid(0.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F), ModelTransform.pivot(5.0F, -10.0F, 0.0F));
         ModelPartData leftFore = leftArm.addChild("left_fore", ModelPartBuilder.create().uv(16, 30).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(2.0F, 4.5F, 0.0F));
         leftFore.addChild("left_cuff", ModelPartBuilder.create().uv(86, 33).mirrored().cuboid(-2.5F, 3.5F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.NONE);
@@ -88,9 +91,32 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
     }
 
     @Override
+    public void animateModel(DiverEntity entity, float limbAngle, float limbDistance, float delta) {
+        this.shows = entity.named() ? 0.0F : MathHelper.lerp(delta, entity.prevShown, entity.shown);
+    }
+
+    @Override
     public void setAngles(DiverEntity entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         this.tag.visible = entity.named();
         this.walk(limbAngle, limbDistance, age + entity.getId() * 13, headYaw, headPitch, entity.isInSneakingPose(), this.handSwingProgress, entity.preferredHand == net.minecraft.util.Hand.OFF_HAND, entity.named(), !entity.isOnGround());
+        this.show(this.shows, age);
+    }
+
+    /** Asked who it is, it holds its tag out, and looks down at it itself: there is nothing on it. */
+    public void show(float k, float age) {
+        this.blank.visible = k > 0.03F;
+        if (k <= 0.0F) {
+            return;
+        }
+        this.rightArm.pitch = MathHelper.lerp(k, this.rightArm.pitch, -1.05F);
+        this.rightArm.yaw = MathHelper.lerp(k, this.rightArm.yaw, -0.42F);
+        this.rightArm.roll = MathHelper.lerp(k, this.rightArm.roll, 0.0F);
+        this.rightFore.pitch = MathHelper.lerp(k, this.rightFore.pitch, -0.62F);
+        this.head.pitch += k * 0.34F;
+        this.head.yaw += k * (0.30F - this.head.yaw * 0.6F);
+        // it hangs straight down from the mitt, whichever way that points
+        this.blank.pitch = -(this.body.pitch + this.rightArm.pitch + this.rightFore.pitch) + MathHelper.sin(age * 0.09F) * 0.08F;
+        this.blank.roll = MathHelper.sin(age * 0.07F + 1.0F) * 0.12F;
     }
 
     /** It goes as one goes in lead on the floor of the sea: long slow steps, the body leaning into each, the arms borne up by the water. */

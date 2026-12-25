@@ -617,9 +617,13 @@ deep_tall_clock
 deep_tether_take1
 deep_tether_take2
 deep_tether_tie
+deep_thing_lost
+deep_thing_ready1
+deep_thing_ready2
 deep_thing_remembers
 deep_thing_sleeps
 deep_thing_wakes
+deep_thing_washed
 deep_tick1
 deep_tick2
 deep_tick3

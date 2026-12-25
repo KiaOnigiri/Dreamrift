@@ -129,11 +129,13 @@ final class BellScreen extends HandledScreen<BellPanel> {
             }
         }
         Text keeps = DeepItems.keeps(holds);
-        Text line = keeps == null ? Text.translatable("screen.dreamrift.deep_bell.nothing") : Text.translatable("screen.dreamrift.deep_bell.keeps", keeps);
+        if (keeps == null) {
+            return;
+        }
         int y = 53;
-        for (net.minecraft.text.OrderedText part : this.textRenderer.wrapLines(line, 134)) {
+        for (net.minecraft.text.OrderedText part : this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.deep_bell.keeps", keeps), 134)) {
             if (y < 80) {
-                context.drawText(this.textRenderer, part, 34, y, keeps == null ? 0x8C7C64 : 0xA8E0D4, false);
+                context.drawText(this.textRenderer, part, 34, y, 0xA8E0D4, false);
                 y += 9;
             }
         }

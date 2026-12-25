@@ -26,18 +26,10 @@ for _i, (_en, _ru, _wen, _wru) in enumerate([
 # ---- signs
 t(f'sign.{M}.deep.office', 'Tethers', 'Привязи'); t(f'sign.{M}.deep.office2', 'open at night', 'по ночам'); t(f'sign.{M}.deep.tether', '\u2116 %s', '\u2116 %s')
 
-# ---- what the game says
-for _k, _en, _ru in [
-        ('gift.3', 'Forest of Anchors completed. In dreams you are now knocked back half as far. Maximum memory: %s', 'Лес якорей пройден. Во снах вас теперь отталкивают вдвое слабее. Максимум памяти: %s'),
-        ('gift.4', "Silence completed. In dreams nightmares can't hear you sneak. Maximum memory: %s", 'Безмолвие пройдено. Во снах кошмары не слышат, как вы крадётесь. Максимум памяти: %s')]:
-    t(f'message.{M}.deep.{_k}', _en, _ru)
-for _k, _en, _ru in [('deep_ferry.after.2', "Plant grass on the whale's ribs", 'Посадите траву на рёбрах кита'), ('deep_ferry.after.3', "Return the Ferrywoman's dream", 'Верните Паромщице сон'), ('deep_ferry.after_part', 'Required: %s', 'Сначала: %s')]:
-    t(f'screen.{M}.{_k}', _en, _ru)
 for _k, _en, _ru, _ten, _tru in [
         ('hull_3', 'Hull for 900 m', 'Корпус на 900 м', 'Maximum depth: 900 blocks', 'Предельная глубина: 900 блоков'),
-        ('harpoon', 'Harpoon', 'Гарпун', 'Holds large creatures for 10 seconds and pulls in small ones and dreams, range 32 blocks. The attack key fires it and lets go',
-         'Держит крупных существ 10 секунд, лёгких и сны тянет к колоколу, дальность 32 блока. Выстрел и отпускание: клавиша атаки'),
-        ('sonar', 'Echo Sounder', 'Эхолот', 'Shows outlines of creatures and finds within 48 blocks on the glass, every 4 seconds', 'Раз в 4 секунды показывает на стекле силуэты существ и находок на расстоянии до 48 блоков')]:
+        ('harpoon', 'Harpoon', 'Гарпун', 'Range: 32 blocks', 'Дальность: 32 блока'),
+        ('sonar', 'Echo Sounder', 'Эхолот', 'Range: 48 blocks', 'Дальность: 48 блоков')]:
     t(f'part.{M}.deep.{_k}', _en, _ru); t(f'part.{M}.deep.{_k}.tip', _ten, _tru)
 
 # ================================================================ the Silence
@@ -59,16 +51,11 @@ for _k, _en, _ru in [
 t(f'block.{M}.deep_pearl_table', 'Pearl Table', 'Жемчужный стол')
 for _k, _en, _ru in [
         ('wake', 'Wake', 'Разбудить'), ('sleep', 'Put to sleep', 'Усыпить'), ('sure', 'Sure?', 'Точно?'),
-        ('empty', 'Place an item and %s memory pearls', 'Положите вещь и %s жемчужины памяти'),
-        ('strange', 'You did not wake this item', 'Эту вещь разбудили не вы'),
-        ('most', '%s items are already awake. Put one of them to sleep', 'Разбужено уже %s вещи. Усыпите одну из них'),
-        ('below', 'Works only on the ocean floor, in a dry place', 'Работает только на дне океана, в сухом месте'),
-        ('pearls', '%s memory pearls are needed', 'Нужны жемчужины памяти: %s'),
-        ('ready', 'The item can be woken', 'Вещь можно разбудить'),
+        ('strange', 'Someone else woke this item', 'Эту вещь разбудили не вы'),
+        ('below', "Items don't wake here", 'Здесь вещи не просыпаются'),
         ('awake', 'Awake: %s/%s', 'Разбужено: %s/%s'),
         ('one', 'Lived %s, memories: %s', 'Прожито %s, помнит: %s'),
-        ('nothing', 'It has lived enough, but there is nothing to choose from yet', 'Прожитого хватает, но выбирать пока не из чего'),
-        ('lives', 'The first memory comes at %s', 'Первое воспоминание: когда прожито %s')]:
+        ('nothing', 'Nothing to remember yet', 'Вспомнить пока нечего')]:
     t(f'screen.{M}.deep_pearl.{_k}', _en, _ru)
 # (name, what it does, what it comes of with its count)
 for _k, _en, _ru, _ten, _tru in [
@@ -153,11 +140,6 @@ for _k, _lines in {
         'fell': [('This is where we fell', 'Вот тут мы упали'), ("Careful, it's high here", 'Осторожно, тут высоко'), ('It was a long way down', 'Долго же мы летели')]}.items():
     for _i, (_en, _ru) in enumerate(_lines):
         t(f'whisper.{M}.deep.{_k}.{_i}', _en, _ru)
-for _k, _en, _ru in [
-        ('thing.ready', '%s: a memory can be chosen at a pearl table', '%s: можно выбрать воспоминание на жемчужном столе'),
-        ('thing.waits', '%s is waiting for you on the floor of the Twilight', '%s ждёт вас на дне Сумерек'),
-        ('thing.washed', '%s: memories washed away, what it lived through remains', '%s: воспоминания смыты, прожитое осталось')]:
-    t(f'message.{M}.deep.{_k}', _en, _ru)
 # ---- in the mods that show recipes
 for _k, _en, _ru in [
         ('deep_goldfish', 'Goldfish', 'Золотая рыбка'), ('deep_goldfish.note', 'In the Silence of the Deep Sleep, at depths from %s to %s', 'В Безмолвии Глубокого сна, на глубине от %s до %s'),

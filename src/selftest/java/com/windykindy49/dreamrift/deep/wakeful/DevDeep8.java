@@ -391,7 +391,11 @@ public final class DevDeep8 {
             check("it is not yet time at ninety-nine", () -> !t.ready());
             DevDeepDoor.told(p);
             Things.lived(p, thing, "undead", 1, 10);
-            check("at a hundred one is told that there is something to choose", () -> t.ready() && DevDeepDoor.told(p).size() == 1);
+            List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
+            DevDeepDoor.sent(p, said, heard);
+            check("at a hundred there is something to choose: it stirs in the hand, and nobody says a word about it", () -> t.ready() && said.isEmpty() && heard.contains("dreamrift:deep.thing_ready") && heard.stream().anyMatch(h -> h.startsWith("particles")));
+            Things.lived(p, thing, "undead", 1, 10);
+            check("and it does so once", () -> !DevDeepDoor.heard(p).contains("dreamrift:deep.thing_ready"));
             List<Memories> offers = Things.offers(thing, t);
             note("offered: " + offers);
             check("three are offered, of what there is most of, and nothing it has not lived through", () -> offers.equals(List.of(Memories.HERD, Memories.UNDEAD, Memories.NIGHT)));
@@ -1073,7 +1077,9 @@ public final class DevDeep8 {
             ItemEntity e = new ItemEntity(ow, 6.5, y + 0.5, 6.5, lies);
             ow.spawnEntity(e);
             e.damage(p.getDamageSources().lava(), 100.0F);
-            check("burnt, it waits somewhere else, and one is told", () -> e.isRemoved() && mine.waits.size() == 1 && Wake.id(mine.waits.get(0)).equals(Wake.id(lies)) && DevDeepDoor.told(p).size() == 1);
+            List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
+            DevDeepDoor.sent(p, said, heard);
+            check("burnt, it waits somewhere else: one hears it go down, and nobody says where", () -> e.isRemoved() && mine.waits.size() == 1 && Wake.id(mine.waits.get(0)).equals(Wake.id(lies)) && said.isEmpty() && heard.contains("dreamrift:deep.thing_lost"));
             mine.waits.clear();
             ItemEntity v = new ItemEntity(ow, 6.5, ow.getBottomY() - 70.0, 6.5, lies.copy());
             v.tick();
@@ -1133,7 +1139,9 @@ public final class DevDeep8 {
             ItemEntity e = p.getWorld().getEntitiesByClass(ItemEntity.class, new Box(spot).expand(4.0), i -> Wake.awake(i.getStack())).stream().findFirst().orElse(null);
             int had = mine.get(e.getStack()).weight;
             Diver.of(p).newNight(p);
+            DevDeepDoor.heard(p);
             Waits.picked(e, p);
+            check("one hears the water run off it", () -> DevDeepDoor.heard(p).contains("dreamrift:deep.thing_washed"));
             check("after a night in it, what it remembered is washed out, and what it has lived through is not", () -> Wake.memories(e.getStack()).isEmpty() && mine.get(e.getStack()).memories.isEmpty() && mine.get(e.getStack()).weight == had && Wake.awake(e.getStack()));
             e.discard();
             p.getInventory().clear();

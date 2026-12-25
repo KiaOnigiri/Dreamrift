@@ -271,7 +271,8 @@ def diver():
         f.over(lambda t: 0.10 if (t.fy if t.face not in ('top', 'bottom') else t.fx) % 2 == 0 else -0.10, ['hose', 'hose_end'])
         f.over(lambda t: rgb('d8b25a') if t.face == 'front' and t.fx in (5, 6) and t.fy < 3 else -0.06 if t.fy == 1 and t.face != 'top' else None, ['belt'])
         f.over(lambda t: blend(f.px[t.u, t.v], rgb('c46c40'), 0.8) if t.face in ('front', 'top') and t.z < -3.2 and t.y < 23 else -0.12 if t.fy == t.fh - 1 and t.face not in ('top', 'bottom') else None, ['right_boot', 'left_boot'])
-        f.stamp('tag', 'front', 0, 1, 'aaa\n...\naa.', {'a': -0.25})
+        if name == 'diver_named':
+            f.stamp('tag', 'front', 0, 1, 'aaa\n...\naa.', {'a': -0.25})   # (on the tag of one that has no name there is nothing)
         f.save('entity/deep/%s.png' % name); glow.save('entity/deep/%s_glow.png' % name)
 
 

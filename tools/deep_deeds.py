@@ -48,7 +48,7 @@ def deep_deeds():
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)
         d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,
-                         'show_toast': did != 'root', 'announce_to_chat': frame == 'challenge', 'hidden': did == 'stranger'}, 'criteria': never}
+                         'show_toast': did != 'root', 'announce_to_chat': False, 'hidden': did == 'stranger'}, 'criteria': never}
         if parent:
             d['parent'] = f'{M}:deep/{parent}'
         else:

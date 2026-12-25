@@ -5422,6 +5422,25 @@
       "dreamrift:deep_thing_sleeps"
     ]
   },
+  "deep.thing_ready": {
+    "subtitle": "subtitles.dreamrift.deep.thing_ready",
+    "sounds": [
+      "dreamrift:deep_thing_ready1",
+      "dreamrift:deep_thing_ready2"
+    ]
+  },
+  "deep.thing_lost": {
+    "subtitle": "subtitles.dreamrift.deep.thing_lost",
+    "sounds": [
+      "dreamrift:deep_thing_lost"
+    ]
+  },
+  "deep.thing_washed": {
+    "subtitle": "subtitles.dreamrift.deep.thing_washed",
+    "sounds": [
+      "dreamrift:deep_thing_washed"
+    ]
+  },
   "deep.whisper": {
     "subtitle": "subtitles.dreamrift.deep.whisper",
     "sounds": [

@@ -51,6 +51,8 @@ import org.lwjgl.glfw.GLFW;
 /** What the game of a diver knows of the deep, as its server last told: how much is remembered, what has been forgotten, whose ocean it is. All that is shown of it goes by this. */
 public final class DeepClient {
     public static int memory = 100, most = 100, bits, deeds, parts, stolen = -1, oceanX;
+    /** The name of what one holds has just gone, or come back. */
+    public static boolean renamed;
     public static boolean wayUsed;
     public static long seed;
     public static final int[] BUOYS = new int[Deep.LAYERS];
@@ -216,6 +218,7 @@ public final class DeepClient {
                 bits = b;
                 deeds = d;
                 parts = p;
+                renamed |= s != stolen && client.player != null && (s < 0 ? stolen : s) == client.player.getInventory().selectedSlot;
                 stolen = s;
                 wayUsed = used;
                 System.arraycopy(at, 0, BUOYS, 0, at.length);

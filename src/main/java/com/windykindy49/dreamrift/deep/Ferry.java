@@ -63,7 +63,7 @@ public final class Ferry {
 
     /** Her words, a topic a line of them; how many lines there are of each. */
     private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross"};
-    private static final int[] LINES = {6, 3, 4, 4, 3, 4, 3, 4, 4, 4, 3, 2, 3, 2, 2, 3, 3, 2, 3};
+    private static final int[] LINES = {3, 2, 2, 2, 1, 2, 1, 3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 1, 2};
 
     private Ferry() {
     }

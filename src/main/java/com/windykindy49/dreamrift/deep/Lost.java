@@ -17,13 +17,6 @@ public final class Lost {
     private Lost() {
     }
 
-    /** Says where what was gathered has been left, and for how long; nothing if nothing was. */
-    public static void tell(ServerPlayerEntity player, BundleEntity left) {
-        if (left != null) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.bundle", Deep.depth(left.getY()), WAITS).formatted(net.minecraft.util.Formatting.RED), false);
-        }
-    }
-
     public static BundleEntity sink(ServerPlayerEntity player) {
         Ocean ocean = Ocean.at(player.getX());
         if (!Deep.is(player.getWorld()) || ocean == null) {

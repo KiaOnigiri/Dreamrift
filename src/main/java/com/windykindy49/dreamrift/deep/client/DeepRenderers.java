@@ -248,6 +248,12 @@ final class DeepRenderers {
             matrices.translate(0.0F, -1.501F, 0.0F);
             this.model.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
             matrices.pop();
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player != null && DeepClient.here() && client.player.getGameProfile().getName().equals(bundle.whose())) {
+                // whoever has left it sees it from as far off as anything that waits for them
+                org.joml.Vector4f p = matrices.peek().getPositionMatrix().transform(new org.joml.Vector4f(0.0F, 0.9F, 0.0F, 1.0F));
+                Sparks.own(p.x, p.y, p.z, (bundle.age + delta) * 0.09F);
+            }
             super.render(bundle, yaw, delta, matrices, to, light);
         }
 

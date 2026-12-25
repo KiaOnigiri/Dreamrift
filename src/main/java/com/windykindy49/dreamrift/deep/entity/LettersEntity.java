@@ -18,14 +18,12 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -171,7 +169,6 @@ public class LettersEntity extends Drifter {
         this.sated = 1200;
         this.until = Math.min(this.until, 20);
         this.playSound(DeepSounds.LETTERS_BITE, 1.0F, 1.0F);
-        player.sendMessage(Text.translatable("message.dreamrift.deep.name_gone"), true);
         DeepNet.state(player, diver);
         return true;
     }
@@ -185,10 +182,8 @@ public class LettersEntity extends Drifter {
         this.next = 300;
         Diver diver = Diver.of(player);
         if (diver.stolenSlot >= 0) {
-            ItemStack stack = player.getInventory().getStack(diver.stolenSlot);
             diver.stolenSlot = -1;
             DeepNet.state(player, diver);
-            player.sendMessage(Text.translatable("message.dreamrift.deep.name_back", stack.getName()), true);
             DeepDeeds.give(player, "name_back");
         } else if (this.random.nextInt(2) == 0) {
             player.getInventory().offerOrDrop(new ItemStack(DeepThings.TAG));

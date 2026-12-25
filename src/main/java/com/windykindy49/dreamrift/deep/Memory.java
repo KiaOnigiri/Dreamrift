@@ -129,13 +129,12 @@ public final class Memory {
             return;
         }
         diver.losing = 0;
-        boolean way = diver.turnsWith != 0;
-        com.windykindy49.dreamrift.deep.entity.BundleEntity left = way ? null : Lost.sink(player);
+        if (diver.turnsWith == 0) {
+            Lost.sink(player);
+        }
         Diver.log(player, "deep_memory");
         DeepDeeds.give(player, "forgot");
         SleepManager.wake(player, SleepManager.Wake.ENDED, 0.0F, null);
-        player.sendMessage(net.minecraft.text.Text.translatable(way ? "message.dreamrift.deep.gone.way" : "message.dreamrift.deep.gone"), false);
-        Lost.tell(player, left);
     }
 
     /** What the photographs on the shelf that have not faded keep. */

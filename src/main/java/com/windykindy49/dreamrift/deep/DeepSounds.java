@@ -118,7 +118,7 @@ public final class DeepSounds {
     public static final SoundEvent PHONE_VOICE = add("block.deep_phone.voice"), PHONE_DOWN = add("block.deep_phone.down");
 
     // ---- what things say that remember
-    public static final SoundEvent THING_WAKES = add("deep.thing_wakes"), THING_REMEMBERS = add("deep.thing_remembers"), THING_SLEEPS = add("deep.thing_sleeps"), WHISPER = add("deep.whisper"), ARROW_BACK = add("deep.arrow_back"),
+    public static final SoundEvent THING_WAKES = add("deep.thing_wakes"), THING_REMEMBERS = add("deep.thing_remembers"), THING_SLEEPS = add("deep.thing_sleeps"), THING_READY = add("deep.thing_ready"), THING_LOST = add("deep.thing_lost"), THING_WASHED = add("deep.thing_washed"), WHISPER = add("deep.whisper"), ARROW_BACK = add("deep.arrow_back"),
         WINGBEAT = add("deep.wingbeat");
 
     // ---- what the ground and the things down there sound of

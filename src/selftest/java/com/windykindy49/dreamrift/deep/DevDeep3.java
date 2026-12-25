@@ -551,6 +551,11 @@ public final class DevDeep3 {
             check("the fallen whale lies there, bare, and does not sing", () -> lie.size() == 1 && lie.get(0).tufts() == 0 && !lie.get(0).sings());
             FallenWhaleEntity whale = lie.get(0);
             p.getInventory().selectedSlot = 0;
+            List<String> said = new ArrayList<>(), heard = new ArrayList<>();
+            DevDeepDoor.told(p);
+            whale.interact(p, Hand.MAIN_HAND);
+            DevDeepDoor.sent(p, said, heard);
+            check("touched, it sighs, and from each of its five bare ribs something rises; nobody says what it wants", () -> said.isEmpty() && heard.contains("dreamrift:entity.deep_whale.sigh") && heard.stream().filter(h -> h.startsWith("particles")).count() >= 5);
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(DeepThings.GRASS_ITEM, 7));
             for (int i = 0; i < 4; i++) {
                 whale.interact(p, Hand.MAIN_HAND);

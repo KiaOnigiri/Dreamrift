@@ -244,7 +244,7 @@ In a house of the Street the water takes nothing, but nothing comes back there e
 **A photograph** keeps what is on it ([[deep_photos]]).
 
 ## What stays on the bottom
-If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, glowing a little and calling now and then, two notes, softly. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
+If the water takes the last of it, or you are killed there, all that was gathered is tied in a **bundle** and lies on the bottom of that layer, calling now and then, two notes, softly. For you it burns like a spark, and you see it from some ninety blocks away. It waits through your next three descents, then it is gone. The camera, the album, the suit and whatever you came with stay on you.''',
    '''## Как она возвращается
 - в колоколе, под куполом, над водой: **60%** в минуту
 - жемчужина памяти, раздавленная в руке: **25%**
@@ -260,7 +260,7 @@ If the water takes the last of it, or you are killed there, all that was gathere
 **Снимок** хранит то, что на нём ([[deep_photos]]).
 
 ## Что остаётся на дне
-Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя, слабо светится и время от времени зовёт, негромко, на две ноты. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
+Если вода взяла последнее или тебя там убили, всё собранное ложится **узлом** на дно того слоя и время от времени зовёт, негромко, на две ноты. Для тебя он горит искрой, и видно её блоков за девяносто. Он пролежит три твоих следующих спуска, потом пропадёт. Фотоаппарат, альбом, костюм и всё, с чем ты пришёл, остаётся при тебе.''')
 spot(['deep_pearl', 'deep_clam'], '''**Pearls** lie in memory clams, mostly in the meadows of the Twilight. A clam opens now and then by itself and stands open for ten seconds or longer. Knock on it: one time in four it opens for a moment. Take the pearl and take your hand away, it shuts hard. In time another grows.
 
 Clams can be taken home. Awake they open and shut too.''',
@@ -487,13 +487,13 @@ Here lie sky whales ([[whale]]) that forgot they can fly. In the ribs of the lar
 spot(['deep_grass', 'deep_whale_shell'], '''## What there is to do
 One of them has not quite gone yet. **The fallen whale** lies to the south-west, about 70 blocks from the chain. You can hear it from the bell.
 
-Plant deep grass on its ribs: five tufts, one to a rib. Use the grass on the whale, that is all. With the fifth it remembers, and begins to **sing**.
+Plant deep grass on its ribs: five tufts, one to a rib. Use the grass on the whale, that is all. Touch it, and it sighs, and lights rise from the ribs that are still bare. With the fifth it remembers, and begins to **sing**.
 
 Whoever is by gets a whale shell and the third gift ([[deep_gifts]]). And from then on, while it sings, memory comes back to all within 56 blocks of it.''',
      '''## Дело этого слоя
 Один из них ещё не совсем ушёл. **Падший кит** лежит на юго-западе, блоках в семидесяти от цепи. Его слышно из колокола.
 
-Посади ему на рёбра глубинной травы: пять кустов, по одному на ребро. Просто примени траву к киту. С пятым он вспомнит и **запоёт**.
+Посади ему на рёбра глубинной травы: пять кустов, по одному на ребро. Просто примени траву к киту. Тронешь его, и он вздохнёт, а с голых рёбер поднимутся огоньки. С пятым он вспомнит и **запоёт**.
 
 Кто был рядом, получит раковину кита и третий дар ([[deep_gifts]]). И пока он поёт, память сама возвращается ко всем в 56 блоках от него.''')
 mob('deep_tailor_fish', '''**Scissorfish** cut whatever is stretched: a lead in your hand, your bootlaces, the glass of a passage between domes ([[deep_dome]]), the garden on the whale. If they shear it, the whale falls silent until you plant it again.
@@ -692,7 +692,7 @@ I laid the pick in the shell, and three pearls beside it. It drew a breath.
 tx('''## It lives
 Whatever you do with it is counted: whom it struck, what it dug, how far you fell in it. Only what you do yourself.
 
-**At 100, 300 and 700** it can remember something. The table lays out up to three memories, and all three come of what has really happened, those first of which there is most.
+**At 100, 300 and 700** it can remember something. It gives a start in your hand then, and you hear two notes. Lay it on the table in a dome: there will be up to three memories to choose from, and all three come of what has really happened, those first of which there is most.
 
 **With a second memory it knows you.** In other hands it is a thing like any other.
 
@@ -700,7 +700,7 @@ Whatever you do with it is counted: whom it struck, what it dug, how far you fel
    '''## Она живёт
 Считается всё, что ты с ней делаешь: кого она била, что копала, с какой высоты ты в ней падал. Только то, что делаешь ты.
 
-**На 100, 300 и 700** она может что-то запомнить. Стол выкладывает до трёх воспоминаний, и все три из того, что было на самом деле, сначала те, чего больше.
+**На 100, 300 и 700** она может что-то запомнить. Тогда она вздрагивает в руке, и слышно две ноты. Положи её на стол в куполе: на выбор будет до трёх воспоминаний, и все три из того, что было на самом деле, сначала те, чего больше.
 
 **Со вторым воспоминанием она узнаёт тебя.** В чужих руках это вещь как вещь.
 
@@ -709,12 +709,12 @@ tx('''## It forgets
 Leave it lying over a night in the water of the Forest of Anchors or deeper, and come for it on your next descent. The memories are washed out. What it has lived through remains, and you can choose anew.
 
 ## It is not lost
-If it burns, falls into the void, lies about too long or breaks, it waits for you on the floor of the Twilight by the chain, and shines. A broken one has a quarter of its strength.''',
+If it burns, falls into the void, lies about too long or breaks, you hear it go down into deep water. It waits for you on the floor of the Twilight by the chain, and shines. A broken one has a quarter of its strength.''',
    '''## Она забывает
 Оставь её на ночь в воде Леса якорей или глубже и приди за ней в следующий спуск. Воспоминания смоет. Прожитое останется, и выбрать можно заново.
 
 ## Она не пропадает
-Сгорит, упадёт в пустоту, пролежит слишком долго или сломается, и будет ждать тебя на дне Сумерек у цепи, и светиться. У сломанной останется четверть прочности.''')
+Сгорит, упадёт в пустоту, пролежит слишком долго или сломается, и ты услышишь, как она уходит в глубокую воду. Она ждёт тебя на дне Сумерек у цепи и светится. У сломанной останется четверть прочности.''')
 _KINDS_EN = [('Weapons in the hand', ['undead', 'crawlers', 'raiders', 'fuse', 'brink', 'first', 'crowd', 'night', 'nightmares', 'herd']), ('Axes and picks', ['grove', 'stump', 'depth', 'vein', 'obsidian', 'dark', 'lava']),
              ('Shovels and hoes', ['shore', 'path', 'hoard', 'harvest', 'field', 'downpour']), ('Bows, crossbows, tridents', ['misses', 'far', 'wings', 'haste', 'storm', 'tide']), ('Shields', ['blast', 'ricochet', 'answer', 'hold']),
              ('Armour: helmet and chestplate', ['grudge', 'gaze', 'whistle', 'breath', 'fear', 'fire', 'poison']), ('Leggings', ['road', 'ladder', 'saddle', 'current']), ('Boots', ['falls', 'sands', 'ice', 'embers']),

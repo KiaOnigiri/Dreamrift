@@ -39,8 +39,8 @@ public final class DevDeepShots {
     private static boolean ended, listening;
     private static String air = "";
     private static BlockPos dome = BlockPos.ORIGIN;
-    private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "buoy", "find", "hull", "hull.dark", "dome.where", "dome.near", "dome.many", "dome.room", "dome.floor", "dome.not_yours", "dome.crouch", "dome.empty",
-        "passage.where", "passage.none", "passage.blocked", "passage.whole", "diver.blank", "diver.asks", "whale.sings", "whale.bare", "name_gone", "name_back", "shell.silent");
+    private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "find", "hull", "dome.where", "dome.near", "dome.many", "dome.room", "dome.not_yours", "dome.empty",
+        "passage.where", "passage.none", "passage.blocked", "passage.whole", "diver.blank", "shell.silent");
     private static final java.util.Map<net.minecraft.client.option.KeyBinding, Integer> PRESSED = new java.util.HashMap<>();
 
     private DevDeepShots() {
@@ -49,6 +49,22 @@ public final class DevDeepShots {
     public static void init() {
         script = Path.of(System.getProperty("dreamrift.deep.shots"));
         ClientTickEvents.END_CLIENT_TICK.register(DevDeepShots::tick);
+    }
+
+    /** What stands in the chat, line by line. */
+    private static List<String> chat(net.minecraft.client.MinecraftClient client) {
+        List<String> all = new java.util.ArrayList<>();
+        try {
+            for (java.lang.reflect.Field f : net.minecraft.client.gui.hud.ChatHud.class.getDeclaredFields()) {
+                f.setAccessible(true);
+                if (f.get(client.inGameHud.getChatHud()) instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.client.gui.hud.ChatHudLine) {
+                    l.forEach(o -> all.add(((net.minecraft.client.gui.hud.ChatHudLine)o).content().getString()));
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            all.add(e.toString());
+        }
+        return all;
     }
 
     private static void say(String words) {
@@ -441,7 +457,7 @@ public final class DevDeepShots {
                 all.selectTab(root, true);
                 say("the root of the deep: " + root);
             }
-            // bars: how wide each thing said over the hotbar is, in the language that is on; bar <key> [...]: one of them; chat: what is said in the chat, all of it
+            // bars: how wide each thing said over the hotbar is, in the language that is on; bar <key> [...]: one of them; gifts <layer>: the gift of a layer is given (once more)
             case "bars" -> {
                 int widest = 0;
                 for (String key : BARS) {
@@ -454,18 +470,27 @@ public final class DevDeepShots {
                 say("the widest over the hotbar: " + widest);
             }
             case "bar" -> server(client, (s, p) -> p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep." + a[1], (Object[])java.util.Arrays.copyOfRange(a, 2, a.length)), true));
-            case "chat" -> server(client, (s, p) -> {
+            case "gifts" -> server(client, (s, p) -> {
                 Diver d = Diver.of(p);
-                int had = d.deeds;
-                d.deeds = 0;
-                for (int i = 0; i < 3; i++) {
-                    d.done(p, i);
-                }
-                d.deeds = had;
-                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.diver.named", "Mira", new ItemStack(DeepThings.SUIT_BOOTS).getName()), false);
-                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.gone"), false);
-                Lost.tell(p, Lost.sink(p));
-                p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep.gone.way"), false);
+                d.deeds &= ~7;
+                d.done(p, a.length > 1 ? Integer.parseInt(a[1]) : 0);
+            });
+            // words: everything that stands in the chat now, for the log
+            case "words" -> {
+                java.util.List<String> all = client.inGameHud.getChatHud().getMessageHistory();
+                say("typed: " + all + "; in the chat: " + chat(client));
+            }
+            // stolen: a school of letters eats the name of what is in the hand; caught: it is had back
+            case "stolen" -> server(client, (s, p) -> {
+                Diver d = Diver.of(p);
+                d.stolenSlot = d.stolenSlot < 0 ? p.getInventory().selectedSlot : -1;
+                d.stolenUntil = s.getTicks() + 2400;
+                com.windykindy49.dreamrift.deep.net.DeepNet.state(p, d);
+            });
+            // sunk: what was gathered is left on the ground here
+            case "sunk" -> server(client, (s, p) -> {
+                p.getInventory().offerOrDrop(new ItemStack(DeepThings.UMBRELLA));
+                say("a bundle: " + Lost.sink(p));
             });
             // inside <name of a piece> <which> [yaw] [pitch]: in the air under the roof of a house of the Street, as near to its middle as one can stand
             case "inside" -> server(client, (s, p) -> {

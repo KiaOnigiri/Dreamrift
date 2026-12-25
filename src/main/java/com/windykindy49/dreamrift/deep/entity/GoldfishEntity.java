@@ -96,9 +96,6 @@ public class GoldfishEntity extends Entity {
         this.then = then;
         this.to = to == null ? null : to.getUuid();
         this.getWorld().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), DeepSounds.GOLDFISH, SoundCategory.NEUTRAL, 0.7F, 0.94F + this.random.nextFloat() * 0.12F);
-        if (to != null && !this.home()) {
-            to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), words(LINES[line])), false);
-        }
     }
 
     /** Whether it still knows this one. */

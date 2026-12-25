@@ -13,7 +13,6 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 
 /** What the chapter knows of one who goes down: their memory, what they have done in each layer, their bell, buoys and photographs. Kept with the rest of what the mod remembers of a dreamer. */
 public final class Diver {
@@ -164,8 +163,9 @@ public final class Diver {
         this.deeds |= 1 << layer;
         this.memory = this.most();
         this.save();
-        player.sendMessage(Text.translatable("message.dreamrift.deep.gift." + layer, Math.round(this.most()), Text.keybind("key.dreamrift.deep_way")), false);
+        // nothing is said of it: one hears it, sees it rise about one, and there is a bubble more in the row
         player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), DeepSounds.GIFT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        player.getServerWorld().spawnParticles(DeepThings.MOTE, player.getX(), player.getY() + 0.9, player.getZ(), 40, 0.5, 0.8, 0.5, 0.03);
         Sonnik.learn(player, "deep_gifts");
         DeepDeeds.give(player, "gift_" + layer);
         DeepNet.state(player, this);

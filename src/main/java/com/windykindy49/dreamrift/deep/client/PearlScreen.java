@@ -153,16 +153,16 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
                 y = this.lines(context, m.tells(), x, y + 9, RIGHT - 4, 0x4E6A6E, 2) + 3;
             }
         }
-        Text more = has.size() >= 3 ? null : !works && next > 0 && deeds >= next ? say("below") : next > 0 && deeds >= next ? say("nothing") : has.isEmpty() ? say("lives", next) : null;
+        Text more = has.size() >= 3 ? null : !works && next > 0 && deeds >= next ? say("below") : next > 0 && deeds >= next ? say("nothing") : null;
         if (more != null && y < 118) {
             this.lines(context, more, x, y, RIGHT - 4, 0x6E7E82, (127 - y) / 9);
         }
     }
 
-    /** Nothing lies there, or something that is not awake: what stands in the way of waking it, and who is awake already. */
+    /** Nothing lies there, or something that is not awake: who is awake already, and why this one is not to be. */
     private void others(DrawContext context, ItemStack thing, int x) {
-        Text why = thing.isEmpty() ? say("empty", Wake.PEARLS) : Wake.awake(thing) ? say("strange") : ALL.size() >= Wake.MOST ? say("most", Wake.MOST) : !works ? say("below") : this.handler.pearls() < Wake.PEARLS ? say("pearls", Wake.PEARLS) : say("ready");
-        int y = this.lines(context, why, x, 16, RIGHT - 4, 0x3E4E58, 4) + 6;
+        Text why = thing.isEmpty() ? null : Wake.awake(thing) ? say("strange") : ALL.size() < Wake.MOST && !works ? say("below") : null;
+        int y = why == null ? 16 : this.lines(context, why, x, 16, RIGHT - 4, 0x3E4E58, 4) + 6;
         context.drawText(this.textRenderer, say("awake", ALL.size(), Wake.MOST), x, y, 0x4A7A78, false);
         y += 12;
         for (Object[] one : ALL) {

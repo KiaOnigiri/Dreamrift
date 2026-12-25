@@ -33,58 +33,37 @@ t(f'key.{M}.deep_way', 'Show the way out (Deep Sleep)', 'Показать дор
 for _i, (_en, _ru) in enumerate([('names', 'имена'), ('numbers', 'числа'), ('colours', 'цвета'), ('faces', 'лица'), ('own appearance', 'свой облик'), ('way home', 'дорога домой')]):
     t(f'memory.{M}.deep.{_i}', _en, _ru)
 
-# ---- what the game says: in the chat, and (short) over the hotbar
+# ---- what the game says: over the hotbar, when somebody has just tried what cannot be done, and one phrase of it; what to do about it is found out, or read in the book. Into the chat it says nothing at all
 for _k, _en, _ru in [
-        # in the chat
-        ('gone', 'Memory ran out. You woke up', 'Память закончилась. Вы проснулись'),
-        ('gone.way', 'Memory ran out. You woke up. Your items are kept: the photograph of your bed on the shelf of the bell has worked', 'Память закончилась. Вы проснулись. Предметы сохранены: сработал снимок вашей кровати на полке колокола'),
-        ('bundle', 'The items you collected are on the bottom at a depth of %s. Descents left to pick them up: %s', 'Собранные предметы остались на дне, глубина %s. Спусков, чтобы их забрать: %s'),
-        ('gift.0', 'Twilight completed. You now see twice as far in water and in the dark. Maximum memory: %s', 'Сумерки пройдены. В воде и в темноте теперь видно вдвое дальше. Максимум памяти: %s'),
-        ('gift.1', 'Street completed. Once per sleep you can show the way out (key: %2$s). Maximum memory: %1$s', 'Улица пройдена. Раз за сон можно показать дорогу к выходу (клавиша: %2$s). Максимум памяти: %1$s'),
-        ('gift.2', "Whales' Graveyard completed. You now fall slower in dreams. Maximum memory: %s", 'Кладбище китов пройдено. Во снах вы теперь падаете медленнее. Максимум памяти: %s'),
-        ('diver.named', 'Name given to the diver: %s. Received: %s', 'Водолаз получил имя: %s. Получено: %s'),
-        # over the hotbar
-        ('way.used', 'The way out can only be shown once per sleep', 'Дорогу к выходу можно показать раз за сон'), ('way.none', "The way out can't be shown here", 'Здесь нельзя показать дорогу к выходу'),
-        ('no_waking', "You can't wake up in water. Get to a bell, dome or house", 'В воде проснуться нельзя. Нужен колокол, купол или дом'),
-        ('buoy', 'Buoy placed, depth %s. A descent can start here', 'Буй установлен, глубина %s. Спуск можно начать отсюда'),
-        ('find', 'Too heavy to carry. The arm of the bell is required', 'Слишком тяжело. Нужна рука колокола'),
-        ('hull', 'Hull limit: %s. The Ferrywoman sells a better one', 'Предел корпуса: %s. Новый корпус есть у Паромщицы'),
-        ('hull.dark', "Depth: %s. You can't go deeper yet", 'Глубина: %s. Глубже пока нельзя'),
-        ('dome.where', 'A dome can only be placed on the bottom of the deep', 'Купол можно поставить только на дне'), ('dome.near', 'Too close to another dome', 'Слишком близко к другому куполу'),
-        ('dome.many', 'Domes per player: %s at most', 'Куполов у одного игрока: не больше %s'), ('dome.room', 'Not enough space', 'Недостаточно места'),
-        ('dome.floor', 'Solid level ground is required, away from the shaft', 'Нужна твёрдая ровная поверхность вдали от шахты'), ('dome.not_yours', 'This dome belongs to another player', 'Это купол другого игрока'),
-        ('dome.crouch', 'Sneak and touch it to fold the dome', 'Присядьте и коснитесь, чтобы сложить купол'), ('dome.empty', 'Remove everything from the dome first', 'Сначала уберите всё из купола'),
-        ('passage.where', 'Use it on the wall of a dome', 'Используйте на стене купола'), ('passage.none', 'No other dome ahead within %s blocks', 'Впереди нет другого купола в пределах %s блоков'),
+        ('way.used', 'The way has been shown already', 'Дорога уже показана'), ('way.none', "The way can't be shown here", 'Здесь нельзя показать дорогу'), ('no_waking', "You can't wake up in water", 'В воде проснуться нельзя'),
+        ('find', 'Too heavy', 'Слишком тяжело'), ('hull', "The bell can't go deeper", 'Глубже колокол не идёт'), ('dome.where', "A dome can't stand here", 'Купол здесь не встанет'),
+        ('dome.near', 'Too close to another dome', 'Слишком близко к другому куполу'), ('dome.many', 'Too many domes', 'Слишком много куполов'), ('dome.room', 'Not enough space', 'Недостаточно места'),
+        ('dome.not_yours', 'This dome belongs to another player', 'Это купол другого игрока'), ('dome.empty', 'The dome is not empty', 'Купол не пуст'),
+        ('passage.where', "A passage can't start here", 'Отсюда переход не построить'), ('passage.none', 'No other dome ahead', 'Впереди нет другого купола'),
         ('passage.blocked', 'The way is blocked', 'Путь перекрыт'), ('passage.whole', 'This passage is already built', 'Этот переход уже построен'),
-        ('diver.blank', 'The tag is blank. Write a name on it first', 'Бирка пустая. Сначала напишите на ней имя'), ('diver.asks', 'A tag with a name is required', 'Нужна бирка с именем'),
-        ('whale.sings', 'Memory is restored near the singing whale', 'Рядом с поющим китом память восстанавливается'), ('whale.bare', 'Ribs without grass: %s. Plant deep grass on them', 'Рёбер без травы: %s. Посадите глубинную траву'),
-        ('name_gone', 'The name of an item was stolen. Catch letter fish with a net', 'Название предмета украдено. Поймайте рыб-букв сачком'), ('name_back', 'Name returned: %s', 'Название возвращено: %s'),
-        ('shell.silent', 'The shell can only be used once a day', 'Раковину можно использовать раз в день')]:
+        ('diver.blank', 'The tag is blank', 'Бирка пустая'), ('shell.silent', 'The shell is silent', 'Раковина молчит')]:
     t(f'message.{M}.deep.{_k}', _en, _ru)
 for _k, _en, _ru in [
         ('on', 'Deep Sleep is now enabled', 'Глубокий сон включён'), ('off', 'Deep Sleep is now disabled', 'Глубокий сон отключён'),
         ('where', 'The branch leaves the stream at %s, %s, %s', 'Рукав отходит от потока на координатах %s, %s, %s'), ('where.none', 'No branch found', 'Рукав не найден'), ('open', 'Deep Sleep is now open to %s', 'Глубокий сон открыт игроку %s'),
         ('pier', 'Moved %s to the pier', 'Игрок %s перемещён на причал'), ('layer', 'Moved %s to layer %s', 'Игрок %s перемещён в слой %s'), ('memory', 'Memory of %s: %s/%s', 'Память игрока %s: %s/%s')]:
     t(f'command.{M}.deep.{_k}', _en, _ru)
-t(f'hud.{M}.deep_bell', '%s / %s: move where you look and back. Hold %s: surface. %s: panel', '%s / %s: движение по взгляду и обратно. Удерживайте %s: подъём. %s: панель')
-t(f'hud.{M}.deep_forgot', 'Forgotten: %s', 'Забыто: %s')
 
 # ---- screens
 for _k, _en, _ru in [
-        ('deep_bell', 'Bell panel', 'Панель колокола'), ('deep_bell.keeps', 'Protected: %s', 'Защищено: %s'), ('deep_bell.nothing', 'Photographs placed here protect memory', 'Снимки на этой полке защищают память'),
+        ('deep_bell', 'Bell panel', 'Панель колокола'), ('deep_bell.keeps', 'Protected: %s', 'Защищено: %s'),
         ('deep_bell.none', '-', '-'), ('deep_bell.from.tip', 'Start at the buoy in layer %s, depth %s', 'Начать спуск у буя в слое %s, глубина %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
         ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.parts', 'Bell parts', 'Части колокола'), ('deep_ferry.deals', 'Trades', 'Обмен'), ('deep_ferry.there', 'Installed', 'Установлено'),
-        ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_ferry.after.0', "Return the Ferrywoman's umbrella", 'Верните Паромщице зонт'),
-        ('deep_ferry.after.1', 'Name a diver on the Street', 'Дайте имя водолазу на Улице'), ('deep_album.take', 'Take', 'Забрать'),
-        ('deep_album.empty', 'Empty. Right-click the album with a photograph in the inventory', 'Пусто. Кладите снимки правой кнопкой мыши в инвентаре'), ('deep_tag', 'Name on the tag', 'Имя на бирке')]:
+        ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_album.take', 'Take', 'Забрать'),
+        ('deep_album.empty', 'Empty', 'Пусто'), ('deep_tag', 'Name on the tag', 'Имя на бирке')]:
     t(f'screen.{M}.{_k}', _en, _ru)
 for _k, _en, _ru, _ten, _tru in [
         ('hull', 'Hull for 300 m', 'Корпус на 300 м', 'Maximum depth: 300 blocks', 'Предельная глубина: 300 блоков'),
         ('hull_2', 'Hull for 600 m', 'Корпус на 600 м', 'Maximum depth: 600 blocks', 'Предельная глубина: 600 блоков'),
-        ('lantern', 'Lantern', 'Фонарь', 'Lights 24 blocks in the direction of the right seat. Keeps scissorfish away. The use key turns it on and off', 'Светит на 24 блока, направляется с правого места. Отпугивает рыб-закройщиков. Включается клавишей использования'),
-        ('screw', 'Screw', 'Винт', 'The bell can move up to 96 blocks away from the chain', 'Колокол может отходить от цепи на 96 блоков'),
-        ('arm', 'Arm', 'Рука', 'Picks up heavy items and the contents of chests within 10 blocks', 'Поднимает тяжёлые предметы и содержимое сундуков на расстоянии до 10 блоков'),
-        ('shelf', 'Shelf', 'Полка', 'Holds six photographs instead of three', 'Вмещает шесть снимков вместо трёх')]:
+        ('lantern', 'Lantern', 'Фонарь', 'Range: 24 blocks', 'Дальность: 24 блока'),
+        ('screw', 'Screw', 'Винт', 'Up to 96 blocks from the chain', 'До 96 блоков от цепи'),
+        ('arm', 'Arm', 'Рука', 'Reach: 10 blocks', 'Достаёт на 10 блоков'),
+        ('shelf', 'Shelf', 'Полка', 'Photographs: 6', 'Снимков: 6')]:
     t(f'part.{M}.deep.{_k}', _en, _ru); t(f'part.{M}.deep.{_k}.tip', _ten, _tru)
 
 # ---- what letter fish say: a word or two, no longer than fourteen letters
@@ -106,39 +85,29 @@ for _i, (_en, _ru, _ten, _tru) in enumerate([('The sea', 'Море', 'left', 'у
 for _i, (_en, _ru) in enumerate([('Umbrella lost', 'Пропал зонт'), ('Grey cat found', 'Найден кот'), ('Room to let', 'Сдам комнату'), ('Concert is off', 'Концерта нет'), ('Piano for sale', 'Продам рояль'), ('Quiet, please', 'Не шуметь'), ('Lamp repair', 'Ремонт ламп')]):
     t(f'sign.{M}.deep.notice.{_i}', _en, _ru)
 
-# ---- the ferrywoman: she speaks shortly and to the point
+# ---- the ferrywoman: few words, and of what is on her mind. How a bell is steered and what a gift does she does not explain: that is in the book
 _FERRY = {
-    'meet': [("Hello. Sit down, I'll explain.", 'Здравствуй. Садись, объясню.'), ('Everything people forget ends up in this water.', 'В эту воду попадает всё, что люди забыли.'),
-             ('You can breathe in it, but it takes your memory: names, then numbers, colours, faces.', 'Дышать в ней можно, но она отнимает память: имена, потом числа, цвета, лица.'),
-             ("Here's a camera. What is in the photographs on the shelf of the bell won't be forgotten until they fade.", 'Вот фотоаппарат. То, что на снимках в колоколе, не забудется, пока они не выцветут.'),
-             ('The bell goes where you look. Hold jump, and it comes back up by itself.', 'Колокол идёт туда, куда смотришь. Удерживай прыжок, и он сам поднимется.'), ("You don't have to go down. It's up to you.", 'Спускаться не обязательно. Дело твоё.')],
-    'ask': [("I've lost my umbrella. Blue, with white spots.", 'Я потеряла зонт. Синий, в белую крапину.'), ('It is in the first layer, somewhere in the grass. It glows a little.', 'Он в первом слое, где-то в траве. Немного светится.'),
-            ('Bring it, and I can work on your bell.', 'Принесёшь его, займусь твоим колоколом.')],
-    'umbrella': [("That's the one. Thank you.", 'Он самый. Спасибо.'), ("It's not for rain. The river up there drips.", 'Он не от дождя. С реки наверху капает.'), ("You'll see twice as far now, in water and in the dark.", 'Теперь ты видишь вдвое дальше, в воде и в темноте.'),
-                 ('Bring brass and pearls. I will reinforce the hull, and you can go below 150.', 'Неси латунь и жемчуг. Усилю корпус, сможешь спуститься ниже ста пятидесяти.')],
-    'street': [("There's a street in the second layer. It isn't on any map.", 'Во втором слое есть улица. На картах её нет.'), ('There is air in the houses. You can rest there.', 'В домах есть воздух. Там можно отдохнуть.'),
-               ('Divers walk there. They have forgotten their names.', 'Там ходят водолазы. Они забыли свои имена.'), ('Write a name on a tag and give it to one of them.', 'Напиши имя на бирке и отдай одному из них.')],
-    'named': [('So one of the divers has a name again. Good.', 'Значит, у одного водолаза снова есть имя. Хорошо.'), ('Once per sleep you can now see the way out.', 'Раз за сон ты теперь сможешь увидеть дорогу к выходу.'),
-              ('One more hull, and the bell will go to 600.', 'Ещё один корпус, и колокол пойдёт до шестисот.')],
-    'whales': [('Whales lie in the third layer. Most of them are bones by now.', 'В третьем слое лежат киты. От большинства остались кости.'), ('One is still alive.', 'Один ещё жив.'),
-               ('Plant deep grass on its ribs. There are five of them.', 'Посади ему на рёбра глубинную траву. Рёбер пять.'), ('The fish with scissors are afraid of light. Take a lantern.', 'Рыбы с ножницами боятся света. Возьми фонарь.')],
-    'sung': [("It hadn't sung for forty years.", 'Он не пел сорок лет.'), ('You will fall slower in dreams now.', 'Во снах ты теперь падаешь медленнее.'), ('Keep the shell. It works once a day.', 'Береги раковину. Она действует раз в день.')],
+    'meet': [('Hello. Sit down.', 'Здравствуй. Садись.'), ('Everything people forget ends up in this water.', 'В эту воду попадает всё, что люди забыли.'),
+             ("Here, take this. Photograph what you'd be sorry to forget.", 'Вот, возьми. Снимай то, что жалко забыть.')],
+    'ask': [("I've lost my umbrella. Blue, with a brass handle.", 'Я потеряла зонт. Синий, с латунной ручкой.'), ("It's down there somewhere, in the grass.", 'Он где-то внизу, в траве.')],
+    'umbrella': [("That's the one. Thank you.", 'Он самый. Спасибо.'), ("It's not for rain. The river up there drips.", 'Он не от дождя. С реки наверху капает.')],
+    'street': [("Further down there's a street. It isn't on any map.", 'Ниже есть улица. На картах её нет.'), ('Divers walk there. They have forgotten their names.', 'Там ходят водолазы. Они забыли свои имена.')],
+    'named': [('So one of them has a name again. Good.', 'Значит, у одного снова есть имя. Хорошо.')],
+    'whales': [('Under the street there are whales. Most of them are bones by now.', 'Под улицей лежат киты. От большинства остались кости.'), ('One is still alive.', 'Один ещё жив.')],
+    'sung': [("It hadn't sung for forty years.", 'Он не пел сорок лет.')],
     'anchors': [("Under the whales there's a forest. Chains instead of trees.", 'Под китами лес. Вместо деревьев цепи.'), ("Each one holds somebody's dream, so that it won't float away.", 'Каждая держит чей-то сон, чтобы не уплыл.'),
-                ('Mine broke loose. A crab carried its anchor off, and I have not slept since.', 'Мой сорвался. Якорь утащил краб, и с тех пор я не сплю.'), ("Take the anchor from the crab. Then lead the dream to it, it will tie itself.", 'Отними у краба якорь. Потом приведи к нему сон, он привяжется сам.')],
-    'slept': [('I slept last night. Not for long, but I slept.', 'Я сегодня спала. Недолго, но спала.'), ('I dreamt of the boat. There were two in it, under an umbrella.', 'Снилась лодка. В ней двое под зонтом.'), ("In dreams you won't be so easy to push now.", 'Во снах тебя теперь труднее сдвинуть.'),
-              ('Bring me three shackles, and I will make a hull for 900.', 'Принеси три скобы, сделаю корпус на девятьсот.')],
-    'silence': [("Below the forest it's quiet. You will hear nothing but your heart.", 'Ниже леса тихо. Услышишь только своё сердце.'), ("If something big goes by, put the light out and don't move.", 'Если рядом проплывёт кто-то большой, погаси свет и не шевелись.'),
-                ('If you see a thing of yours there, read its name first.', 'Увидишь там свою вещь, сначала прочти, как она называется.'), ('And answer the telephone. I never get round to it.', 'И подойди к телефону. Мне всё некогда.')],
-    'called': [('Well, who was it?', 'Ну, кто звонил?'), ("He breathed? Then he's still asleep.", 'Дышал? Значит, ещё спит.'), ("Nightmares won't hear you sneak now.", 'Кошмары теперь не услышат, как ты крадёшься.')],
-    'hull': [("I won't let you go deeper yet. There is no water there.", 'Глубже пока не пущу. Там нет воды.'), ("The chain goes on down. I didn't hang it.", 'Цепь идёт дальше вниз. Вешала её не я.'),
-             ("I'll tell you when it can be done.", 'Будет можно, скажу.')],
-    'doze': [('Hm? No, I am not asleep.', 'М? Нет, я не сплю.'), ('I was in the boat again.', 'Опять была в лодке.')],
+                ('Mine broke loose. A crab carried its anchor off.', 'Мой сорвался. Якорь утащил краб.')],
+    'slept': [('I slept last night. Not for long, but I slept.', 'Я сегодня спала. Недолго, но спала.'), ('I dreamt of the boat. There were two in it, under an umbrella.', 'Снилась лодка. В ней двое под зонтом.')],
+    'silence': [("Below the forest it's quiet. You will hear nothing but your heart.", 'Ниже леса тихо. Услышишь только своё сердце.'), ('Answer the telephone there. I never get round to it.', 'Подойди там к телефону. Мне всё некогда.')],
+    'called': [('Well, who was it?', 'Ну, кто звонил?'), ("He breathed? Then he's still asleep.", 'Дышал? Значит, ещё спит.')],
+    'hull': [("I won't let you go deeper. There is no water there.", 'Глубже не пущу. Там нет воды.'), ("The chain goes on down. I didn't hang it.", 'Цепь идёт дальше вниз. Вешала её не я.')],
+    'doze': [('Hm? No, I am not asleep.', 'М? Нет, я не сплю.')],
     'idle0': [('Fourteen, fifteen... a knot.', 'Четырнадцать, пятнадцать... узел.'), ("Somebody's name got caught again.", 'Опять чьё-то имя застряло.')],
-    'idle1': [('There used to be a boat here.', 'Раньше тут была лодка.'), ('Everybody forgot about it.', 'Про неё все забыли.'), ("Now it's down there.", 'Теперь она внизу.')],
-    'idle2': [('The river is bright tonight.', 'Река сегодня яркая.'), ('A lot of people are asleep.', 'Много народу спит.')],
+    'idle1': [('There used to be a boat here.', 'Раньше тут была лодка.'), ("Now it's down there.", 'Теперь она внизу.')],
+    'idle2': [('The river is bright tonight. A lot of people are asleep.', 'Река сегодня яркая. Много народу спит.')],
     'idle3': [('Two hundred and six. Two hundred and seven.', 'Двести шесть. Двести семь.'), ('What was I counting?', 'Что я считала?')],
-    'idle4': [('Mm-hm-hm, hm...', 'М-м-м, м-м...'), ("I remember the tune. I've forgotten the words.", 'Мотив помню. Слова забыла.'), ('They must be down there.', 'Наверное, они внизу.')],
-    'cross': [("Don't interrupt. From the beginning.", 'Не перебивай. Сначала.'), ('Now I have lost count. Again.', 'Ну вот, сбилась. Ещё раз.'), ('Let me finish.', 'Дай договорить.')]}
+    'idle4': [("I remember the tune. I've forgotten the words.", 'Мотив помню. Слова забыла.')],
+    'cross': [("Don't interrupt.", 'Не перебивай.'), ('Now I have lost the thread.', 'Ну вот, сбилась.')]}
 for _k, _lines in _FERRY.items():
     for _i, (_en, _ru) in enumerate(_lines):
         t(f'ferry.{M}.deep.{_k}.{_i}', _en, _ru)

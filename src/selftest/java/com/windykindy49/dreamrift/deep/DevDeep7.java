@@ -527,7 +527,7 @@ public final class DevDeep7 {
             p.teleport(deep, fish.getX() + 2.5, Stillness.FLOOR, fish.getZ(), 0.0F, 0.0F);
         });
         after(12, () -> {
-            check("she greets whoever comes, as if for the first time", () -> fish.knows(p) && DevDeepDoor.told(p).stream().anyMatch(s -> s.contains("first time") || s.contains("впервые")));
+            check("she greets whoever comes, as if for the first time; it stands over the bowl, and not in the chat", () -> fish.knows(p) && "hello".equals(fish.line()) && DevDeepDoor.told(p).isEmpty());
             GoldfishEntity.FORGIVES = 1000000;
             check("and sells to whom she knows", () -> GoldfishEntity.deal(p, fish.getId(), 1) && p.getInventory().count(Items.GLASS_BOTTLE) == 3 && p.getInventory().count(DeepThings.PEARL) == 1);
         });
@@ -537,7 +537,7 @@ public final class DevDeep7 {
             GoldfishEntity.FORGIVES = 1;
             check("greeted again she is glad to meet them; and now and then she forgets the price", () -> fish.knows(p) && GoldfishEntity.deal(p, fish.getId(), 1) && p.getInventory().count(DeepThings.PEARL) == 1);
             GoldfishEntity.FORGIVES = 6;
-            check("she speaks of a call as long as nobody has answered it", () -> DevDeepDoor.told(p).size() > 0);
+            check("all of which stands over the bowl", () -> !fish.line().isEmpty() && DevDeepDoor.told(p).isEmpty());
         });
         // ---- by themselves
         after(5, () -> {

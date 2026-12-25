@@ -1,6 +1,5 @@
 package com.windykindy49.dreamrift.deep.client;
 
-import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Ferry;
 import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -139,10 +138,7 @@ public final class FerryScreen extends Screen {
                 for (net.minecraft.text.StringVisitable line : this.textRenderer.getTextHandler().wrapLines(Text.translatable("part.dreamrift.deep." + p.id() + ".tip").getString(), 180, net.minecraft.text.Style.EMPTY)) {
                     tip.add(Text.literal(line.getString()).formatted(Formatting.GRAY));
                 }
-                if (s == 3) {
-                    boolean deed = p.after() >= 0 && !DeepClient.gift(p.after());
-                    tip.add((deed ? Text.translatable("screen.dreamrift.deep_ferry.after." + p.after()) : Text.translatable("screen.dreamrift.deep_ferry.after_part", Text.translatable("part.dreamrift.deep." + Ferry.part(p.needs()).id()))).formatted(Formatting.RED));
-                } else if (s != 0) {
+                if (s == 1 || s == 2) {
                     this.costs(tip, p.cost());
                 }
             }
