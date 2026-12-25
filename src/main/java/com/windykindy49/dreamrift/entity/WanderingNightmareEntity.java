@@ -456,6 +456,41 @@ public class WanderingNightmareEntity extends HostileEntity {
         return 2;
     }
 
+    /**
+     * Nor does it go over an edge by itself. It is wider than a block, and on a bridge of the spool, which is one block wide, or on the tongue of a torn stream it goes with a part of
+     * itself over the void: where such a way turns, a step or a hop would take it past the turn, and it would be gone. So whatever would leave nothing under it is cut short, as the step
+     * of one who walks with care is, and it goes on along the edge. A blow throws it off still, and over a narrow tear it leaps.
+     */
+    @Override
+    protected Vec3d adjustMovementForSneaking(Vec3d movement, net.minecraft.entity.MovementType type) {
+        boolean thrown = this.hurtTime > 0 || !this.isOnGround() && this.getAttacker() != null && this.age - this.getLastAttackedTime() < 40;
+        if (type != net.minecraft.entity.MovementType.SELF || this.crossing != null || thrown || this.footing(movement.x, movement.z) || !this.footing(0.0, 0.0)) {
+            return movement;
+        }
+        double x = movement.x, z = movement.z;
+        while (x != 0.0 && !this.footing(x, 0.0)) {
+            x = shorter(x);
+        }
+        while (z != 0.0 && !this.footing(0.0, z)) {
+            z = shorter(z);
+        }
+        if (x != 0.0 && z != 0.0 && !this.footing(x, z)) {
+            // at the inside of a corner it goes on the way it has further to go, and not across
+            return Math.abs(movement.x) >= Math.abs(movement.z) ? new Vec3d(x, movement.y, 0.0) : new Vec3d(0.0, movement.y, z);
+        }
+        return new Vec3d(x, movement.y, z);
+    }
+
+    private static double shorter(double step) {
+        return Math.abs(step) <= 0.05 ? 0.0 : step - Math.copySign(0.05, step);
+    }
+
+    /** Whether there would be something under a part of it, a step up or no more than one terrace down, if it were so far from where it is. */
+    private boolean footing(double dx, double dz) {
+        Box now = this.getBoundingBox();
+        return !this.getWorld().isSpaceEmpty(this, new Box(now.minX + dx, now.minY - 4.5, now.minZ + dz, now.maxX + dx, now.minY + this.getStepHeight(), now.maxZ + dz));
+    }
+
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
         return false;

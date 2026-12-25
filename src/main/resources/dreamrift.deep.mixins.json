@@ -9,26 +9,6 @@
     "SuitMixin",
     "WaterMixin"
   ],
-  "client": [
-    "client.CountMixin",
-    "client.EyesMixin",
-    "client.FogMixin",
-    "client.GlassMixin",
-    "client.HandMixin",
-    "client.HeadsInvoker",
-    "client.HeldModelMixin",
-    "client.HudMixin",
-    "client.LabelMixin",
-    "client.LightMixin",
-    "client.LoadingMixin",
-    "client.OverlayMixin",
-    "client.SignMixin",
-    "client.SkinMixin",
-    "client.SpecksMixin",
-    "client.TurnMixin",
-    "client.UnderMixin",
-    "client.WaterWordsMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   }

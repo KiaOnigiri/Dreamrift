@@ -149,6 +149,9 @@ public final class Rooms {
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(e.getKey());
             if (player == null || !SleepManager.isDreaming(player)) {
                 it.remove();
+                if (player != null) {
+                    BedNet.out(player);
+                }
             } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200)) {
                 it.remove();
                 enter(player, e.getValue()[0]);
@@ -277,7 +280,7 @@ public final class Rooms {
             return false;
         }
         CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL});
-        BedNet.crawl(player, true);
+        BedNet.crawl(player, BedNet.IN);
         player.getServerWorld().playSound(null, player.getBlockPos(), BedSounds.CRAWL, SoundCategory.PLAYERS, 0.8F, 1.0F);
         return true;
     }
@@ -309,7 +312,7 @@ public final class Rooms {
         player.setVelocity(Vec3d.ZERO);
         player.fallDistance = 0.0F;
         run.join(player);
-        BedNet.crawl(player, false);
+        BedNet.crawl(player, BedNet.THERE);
     }
 
     /** Where one has just gone through something that leads elsewhere: it is done when the tick is over, since the world is still moving them. */
@@ -338,6 +341,8 @@ public final class Rooms {
         NbtCompound back = d.memory.getCompound("bed_back");
         Pockets.out(player, d);
         BedNet.out(player);
+        // (it is dark in the crack; and then the edge of one's own blanket goes up before one's eyes)
+        BedNet.crawl(player, BedNet.BACK);
         SleepManager.move(player, DreamWorld.world(player.getServer()), back.getDouble("x"), back.getDouble("y"), back.getDouble("z"), back.getFloat("yaw") + 180.0F, 0.0F);
         player.setVelocity(Vec3d.ZERO);
         player.fallDistance = 0.0F;
@@ -350,7 +355,10 @@ public final class Rooms {
      * back into the dream, which then goes out as dreams do.
      */
     public static void beforeWake(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
-        CRAWLING.remove(player.getUuid());
+        if (CRAWLING.remove(player.getUuid()) != null) {
+            // (woken half under the bed: the edge is over their eyes already, and nobody would lift it)
+            BedNet.out(player);
+        }
         if (!Pockets.aside(d)) {
             Doors.forget(player);
             return;

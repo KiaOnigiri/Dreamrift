@@ -25,6 +25,8 @@ public final class Shell {
     private static final Identifier NORTH = side("north"), SOUTH = side("south"), WEST = side("west"), EAST = side("east"), FLOOR = side("floor"), CEILING = side("ceiling");
     /** Where the haze begins and where nothing is seen through it, in parts of how far the game draws: where its blocks end it is as thick here as there. */
     private static final float NEAR = 0.35F, FAR = 1.65F;
+    /** Whoever has the game draw less than this does not lose the walls of the room in haze for that. */
+    private static final float LEAST = 128.0F;
     private static final int STEP = 25;
 
     private Shell() {
@@ -36,8 +38,13 @@ public final class Shell {
 
     /** Has things sink into the air of the room slowly, and not all at once where the game ceases to draw them. */
     public static void haze(float reach) {
-        RenderSystem.setShaderFogStart(reach * NEAR);
-        RenderSystem.setShaderFogEnd(reach * FAR);
+        RenderSystem.setShaderFogStart(Math.max(LEAST, reach) * NEAR);
+        RenderSystem.setShaderFogEnd(Math.max(LEAST, reach) * FAR);
+    }
+
+    /** The colour of the haze. */
+    public static Vec3d air() {
+        return RoomSky.air();
     }
 
     /** {@code p}: the measure of the room, as seen by the eye that is at {@code eye} in it. */
