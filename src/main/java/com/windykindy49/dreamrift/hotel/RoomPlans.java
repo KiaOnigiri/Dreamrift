@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resource.Resource;
@@ -44,12 +45,23 @@ public final class RoomPlans {
                 each(manager, FLOORS, FloorPlan::read);
                 each(manager, DECORS, (id, o) -> SETS.put(RoomPlan.name(id), Decor.parse(RoomPlan.name(id), o)));
                 each(manager, ROOMS, (id, o) -> PLANS.put(id, RoomPlan.parse(id, o, manager)));
-                check();
-                TROUBLES.forEach(t -> Dreamrift.LOG.warn("Hotel: {}", t));
-                Dreamrift.LOG.info("The hotel has {} rooms and {} decors to put them in", PLANS.size(), SETS.size());
+                read = true;
             }
         });
+        // (only then is it known what one climbs and what one swims in: when the first plans are read the blocks have not been told yet)
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+            if (client || !read) {
+                return;
+            }
+            read = false;
+            check();
+            TROUBLES.forEach(t -> Dreamrift.LOG.warn("Hotel: {}", t));
+            Dreamrift.LOG.info("The hotel has {} rooms and {} decors to put them in", PLANS.size(), SETS.size());
+        });
     }
+
+    /** Whether the files have been read and what they say has not been looked over yet. */
+    private static boolean read;
 
     private interface Reader {
         void read(Identifier id, JsonObject o);
