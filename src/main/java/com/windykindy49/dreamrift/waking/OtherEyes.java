@@ -73,6 +73,8 @@ public final class OtherEyes extends Scene {
     private boolean knowsPets, key = true, out, called;
     private double stride;
     private Stop at;
+    /** Wherever he can get to at all: found out while the home was looked over. */
+    private Set<BlockPos> ground = Set.of();
 
     // ------------------------------------------------------------------------------------------------ before it
 
@@ -84,6 +86,7 @@ public final class OtherEyes extends Scene {
         this.door = from == null ? null : Passage.find(this.home, from, m.random);
         if (from != null) {
             this.stops(m, from);
+            this.ground = Way.reach(this.home, from, q -> true, true, 96).keySet();
         }
         // within the house every door stands open: a cat opens none. The way out is shut, and stays so
         for (Home.Door d : this.home.doors) {
@@ -253,6 +256,10 @@ public final class OtherEyes extends Scene {
 
     /** Sets out for this spot; false if there is no way there. */
     private boolean goes(Morning m, BlockPos to, double pace) {
+        if (!this.ground.contains(to)) {
+            // under the roof, on a cupboard: it is known without looking all about the house for a way
+            return false;
+        }
         List<BlockPos> way = Way.find(this.home, this.here, to, true, 4000);
         if (way.isEmpty()) {
             return false;
