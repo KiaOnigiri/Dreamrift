@@ -315,8 +315,6 @@ public final class Stay {
                 for (Lodger l : this.lodgers.values()) {
                     ServerPlayerEntity p = l.player();
                     p.playSound(HotelSounds.CLOCK_STRIKES, SoundCategory.AMBIENT, 0.8F, 1.0F);
-                    // (his name is what time it is)
-                    com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(p, "five_to");
                 }
             }
         }

@@ -30,7 +30,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -123,7 +122,6 @@ public final class Loom {
         d.bump("isles_woven", 1);
         player.getWorld().playSound(null, player.getBlockPos(), ModSounds.ISLE_WOVEN, SoundCategory.PLAYERS, 1.0F, 1.0F);
         ((ServerWorld)player.getWorld()).spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.6, 0.6, 0.6, 0.03);
-        player.sendMessage(Text.translatable("message.dreamrift.loom.isle_woven", isles.size(), ISLES), false);
         Sonnik.learn(player, "woven_island");
         return true;
     }
@@ -359,9 +357,6 @@ public final class Loom {
         }
         d.memory.put(ISLES_KEY, isles);
         d.wovenAt.clear();
-        if (unravelled > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.unravelled", unravelled), false);
-        }
         // the woven things about the bed
         NbtList home = new NbtList();
         for (BlockPos p : BlockPos.iterate(o.add(-HOME_R, -HOME_DOWN, -HOME_R), o.add(HOME_R, HOME_UP, HOME_R))) {
@@ -423,7 +418,6 @@ public final class Loom {
         d.loomAt = pos.toImmutable();
         d.wove = true;
         player.getWorld().playSound(null, pos, ModSounds.LOOM_SET, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        player.sendMessage(Text.translatable("message.dreamrift.loom.set"), false);
         Sonnik.learn(player, "loom");
     }
 
@@ -435,7 +429,6 @@ public final class Loom {
                 d.loomAt = null;
                 d.memory.remove(LOOM_KEY);
                 d.memory.remove(LOOM_ITEMS);
-                player.sendMessage(Text.translatable("message.dreamrift.loom.raised"), true);
             }
         }
     }
@@ -463,14 +456,13 @@ public final class Loom {
         return player != null && SleepManager.isAsleep(player) ? player : null;
     }
 
-    private static void tellHost(ServerWorld world, UUID host, String key, String counter) {
+    private static void tellHost(ServerWorld world, UUID host, String counter) {
         Dreamer hd = DreamerState.peek(world.getServer(), host);
         if (hd != null) {
             hd.bump(counter, 1);
         }
         ServerPlayerEntity player = host(world, host);
         if (player != null) {
-            player.sendMessage(Text.translatable(key), true);
             player.playSound(ModSounds.SNARE_SNAPS, SoundCategory.PLAYERS, 0.6F, 1.3F);
             Sonnik.learn(player, "traps");
         }
@@ -493,12 +485,11 @@ public final class Loom {
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, SNARE_HOLDS, 0, false, false, false));
             p.setVelocity(Vec3d.ZERO);
             p.velocityModified = true;
-            p.sendMessage(Text.translatable("message.dreamrift.loom.snared").formatted(Formatting.RED), true);
         } else if (entity instanceof UninvitedEntity u) {
             u.hold(SNARE_HOLDS);
             u.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, SNARE_HOLDS, 0, false, false, false));
         }
-        tellHost(world, host, "message.dreamrift.loom.snare_has", "snares_sprung");
+        tellHost(world, host, "snares_sprung");
     }
 
     /** Someone steps into a loop. One who has come unasked stands where they came in again. */
@@ -531,12 +522,11 @@ public final class Loom {
                     world.spawnParticles(ModParticles.DREAM_DUST, back.x, back.y + 1.0, back.z, 20, 0.3, 0.6, 0.3, 0.02);
                 }
             });
-            p.sendMessage(Text.translatable("message.dreamrift.loom.looped").formatted(Formatting.RED), true);
         } else if (entity instanceof UninvitedEntity u) {
             u.pose(0, 1);
             world.spawnParticles(ModParticles.DREAM_DUST, entity.getX(), entity.getY() + 1.0, entity.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
         }
-        tellHost(world, host, "message.dreamrift.loom.loop_has", "loops_turned");
+        tellHost(world, host, "loops_turned");
     }
 
     /** Someone stands on a false floor. Under one who has come unasked it gives way a moment later. */
@@ -554,7 +544,7 @@ public final class Loom {
                 hd.bump("uninvited_trapped", 1);
             }
         }
-        tellHost(world, host, "message.dreamrift.loom.floor_has", "floors_given");
+        tellHost(world, host, "floors_given");
     }
 
     /** A false floor that was stepped on by a stranger opens, and some breaths later it is whole again. */
@@ -613,7 +603,6 @@ public final class Loom {
         ServerWorld world = (ServerWorld)guard.getWorld();
         ServerPlayerEntity player = guard.getOwner() == null ? null : host(world, guard.getOwner());
         if (player != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.loom.guardian_seized"), true);
             Sonnik.learn(player, "guardians");
         }
     }

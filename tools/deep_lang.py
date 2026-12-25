@@ -33,32 +33,22 @@ t(f'key.{M}.deep_way', 'Show the way out (Deep Sleep)', 'Показать дор
 for _i, (_en, _ru) in enumerate([('names', 'имена'), ('numbers', 'числа'), ('colours', 'цвета'), ('faces', 'лица'), ('own appearance', 'свой облик'), ('way home', 'дорога домой')]):
     t(f'memory.{M}.deep.{_i}', _en, _ru)
 
+t(f'sonnik.{M}.deep_memory.note', 'Your bundle lies on the bottom, at %s. Descents it will still wait: %s', 'Твой узел лежит на дне, на глубине %s. Спусков он ещё подождёт: %s')
 # ---- what the game says: in the chat, and (short) over the hotbar
 for _k, _en, _ru in [
-        # in the chat
-        ('gone', 'Memory ran out. You woke up', 'Память закончилась. Вы проснулись'),
-        ('gone.way', 'Memory ran out. You woke up. Your items are kept: the photograph of your bed on the shelf of the bell has worked', 'Память закончилась. Вы проснулись. Предметы сохранены: сработал снимок вашей кровати на полке колокола'),
-        ('bundle', 'The items you collected are on the bottom at a depth of %s. Descents left to pick them up: %s', 'Собранные предметы остались на дне, глубина %s. Спусков, чтобы их забрать: %s'),
-        ('gift.0', 'Twilight completed. You now see twice as far in water and in the dark. Maximum memory: %s', 'Сумерки пройдены. В воде и в темноте теперь видно вдвое дальше. Максимум памяти: %s'),
-        ('gift.1', 'Street completed. Once per sleep you can show the way out (key: %2$s). Maximum memory: %1$s', 'Улица пройдена. Раз за сон можно показать дорогу к выходу (клавиша: %2$s). Максимум памяти: %1$s'),
-        ('gift.2', "Whales' Graveyard completed. You now fall slower in dreams. Maximum memory: %s", 'Кладбище китов пройдено. Во снах вы теперь падаете медленнее. Максимум памяти: %s'),
-        ('diver.named', 'Name given to the diver: %s. Received: %s', 'Водолаз получил имя: %s. Получено: %s'),
         # over the hotbar
         ('way.used', 'The way out can only be shown once per sleep', 'Дорогу к выходу можно показать раз за сон'), ('way.none', "The way out can't be shown here", 'Здесь нельзя показать дорогу к выходу'),
         ('no_waking', "You can't wake up in water. Get to a bell, dome or house", 'В воде проснуться нельзя. Нужен колокол, купол или дом'),
-        ('buoy', 'Buoy placed, depth %s. A descent can start here', 'Буй установлен, глубина %s. Спуск можно начать отсюда'),
-        ('find', 'Too heavy to carry. The arm of the bell is required', 'Слишком тяжело. Нужна рука колокола'),
-        ('hull', 'Hull limit: %s. The Ferrywoman sells a better one', 'Предел корпуса: %s. Новый корпус есть у Паромщицы'),
-        ('hull.dark', "Hull limit: %s. You can't go deeper yet", 'Предел корпуса: %s. Глубже пока нельзя'),
+        ('find', 'Too heavy to carry', 'Слишком тяжело'),
+        ('hull', 'Hull limit: %s', 'Предел корпуса: %s'),
         ('dome.where', 'A dome can only be placed on the bottom of the deep', 'Купол можно поставить только на дне'), ('dome.near', 'Too close to another dome', 'Слишком близко к другому куполу'),
         ('dome.many', 'Domes per player: %s at most', 'Куполов у одного игрока: не больше %s'), ('dome.room', 'Not enough space', 'Недостаточно места'),
         ('dome.floor', 'Solid level ground is required, away from the shaft', 'Нужна твёрдая ровная поверхность вдали от шахты'), ('dome.not_yours', 'This dome belongs to another player', 'Это купол другого игрока'),
-        ('dome.crouch', 'Sneak and touch it to fold the dome', 'Присядьте и коснитесь, чтобы сложить купол'), ('dome.empty', 'Remove everything from the dome first', 'Сначала уберите всё из купола'),
+        ('dome.empty', 'Remove everything from the dome first', 'Сначала уберите всё из купола'),
         ('passage.where', 'Use it on the wall of a dome', 'Используйте на стене купола'), ('passage.none', 'No other dome ahead within %s blocks', 'Впереди нет другого купола в пределах %s блоков'),
         ('passage.blocked', 'The way is blocked', 'Путь перекрыт'), ('passage.whole', 'This passage is already built', 'Этот переход уже построен'),
-        ('diver.blank', 'The tag is blank. Write a name on it first', 'Бирка пустая. Сначала напишите на ней имя'), ('diver.asks', 'A tag with a name is required', 'Нужна бирка с именем'),
-        ('whale.sings', 'Memory is restored near the singing whale', 'Рядом с поющим китом память восстанавливается'), ('whale.bare', 'Ribs without grass: %s. Plant deep grass on them', 'Рёбер без травы: %s. Посадите глубинную траву'),
-        ('name_gone', 'The name of an item was stolen. Catch letter fish with a net', 'Название предмета украдено. Поймайте рыб-букв сачком'), ('name_back', 'Name returned: %s', 'Название возвращено: %s'),
+        ('diver.blank', 'The tag is blank. Write a name on it first', 'Бирка пустая. Сначала напишите на ней имя'), 
+        
         ('shell.silent', 'The shell can only be used once a day', 'Раковину можно использовать раз в день')]:
     t(f'message.{M}.deep.{_k}', _en, _ru)
 for _k, _en, _ru in [

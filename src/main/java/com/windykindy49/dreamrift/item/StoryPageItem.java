@@ -70,7 +70,6 @@ public class StoryPageItem extends Item {
             if (fresh) {
                 Sonnik.learn(player, "story");
                 if (read(d) == PAGES) {
-                    player.sendMessage(Text.translatable("message.dreamrift.story.whole"), false);
                     com.windykindy49.dreamrift.core.FirstDreamer.whole(player);
                 }
             }

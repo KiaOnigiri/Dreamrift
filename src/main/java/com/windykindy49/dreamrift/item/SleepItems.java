@@ -88,7 +88,6 @@ public final class SleepItems {
                 if (d.badDream) {
                     d.badDream = false;
                     d.badRule = "";
-                    player.sendMessage(Text.translatable("message.dreamrift.moon_water.cured"), true);
                 }
                 player.removeStatusEffect(ModEffects.BAD_DREAM);
                 ((ServerWorld)world).spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getBodyY(0.7), player.getZ(), 14, 0.3, 0.4, 0.3, 0.01);
@@ -294,8 +293,8 @@ public final class SleepItems {
                 String potion = unknown.get(0);
                 d.known.add("potion." + potion);
                 Sonnik.learn(player, "potions");
-                player.sendMessage(Text.translatable("message.dreamrift.potion_learnt", Text.translatable("item.minecraft.potion.effect." + potion),
-                    Text.translatable("potion.dreamrift." + potion + ".recipe")), false);
+                com.windykindy49.dreamrift.net.Net.sheet(player, List.of(Text.translatable("item.minecraft.potion.effect." + potion).formatted(net.minecraft.util.Formatting.BOLD), Text.empty(),
+                    Text.translatable("potion.dreamrift." + potion + ".recipe")));
                 world.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PAGE_TURN, SoundCategory.PLAYERS, 0.8F, 1.1F);
                 if (!user.getAbilities().creativeMode) {
                     stack.decrement(1);

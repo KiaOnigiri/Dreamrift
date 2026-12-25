@@ -1152,8 +1152,7 @@ def potion_page():
 ''', {'w': ('wood', 4), 'g': ('glass', 6), 'G': ('glass', 1), 'v': ('violet', 4), 'V': ('glass', 2), 'u': ('violet', 6), 't': ('violet', 2)})
 
 
-@it
-def sonnik():
+def sonnik_(ribbon):
     # the book of dreams: violet boards with gold at the corners, a moon on it, the leaves showing below and to the right
     img = draw({'c': P('violet', both(sheet(0.3), level(0.55)), lo=1, hi=5, line=(0, 0, 1)), 's': P('violet', rod(90), lo=0, hi=4), 'p': P('paper', fade(1, 0, 0.9, 0.3), lo=3, hi=8)}, '''
 ................
@@ -1176,7 +1175,21 @@ def sonnik():
     dots(img, 'gold', [(3, 2, 6), (4, 2, 5), (3, 3, 5), (13, 2, 5), (12, 2, 6), (13, 3, 4), (3, 10, 5), (4, 10, 4), (3, 9, 4), (13, 10, 3), (12, 10, 4), (13, 9, 4)])
     dots(img, 'gold', [(8, 4, 7), (7, 5, 7), (6, 5, 5), (6, 6, 6), (7, 6, 6), (7, 7, 5), (6, 7, 5), (8, 8, 5), (7, 8, 4), (9, 4, 5), (9, 8, 4), (10, 6, 7)])
     dots(img, 'paper', [(4, 13, 4), (7, 13, 4), (10, 13, 3), (5, 12, 7), (9, 12, 6)])
-    return dots(img, 'red', [(10, 12, 4), (10, 13, 3), (10, 14, 2)])                                          # the ribbon
+    if not ribbon:
+        return dots(img, 'red', [(10, 12, 4), (10, 13, 3), (10, 14, 2)])                                      # the ribbon
+    # something has been written in it that was not read: the ribbon hangs far out, and shines
+    dots(img, 'gold', [(9, 11, 5), (10, 11, 6), (9, 12, 6), (10, 12, 7), (9, 13, 6), (10, 13, 7), (9, 14, 5), (10, 14, 6), (9, 15, 4), (11, 15, 5), (11, 14, 5), (11, 13, 4), (11, 12, 3)])
+    return dots(img, 'gold', [(14, 0, 6), (13, 1, 6), (14, 1, 7), (15, 1, 6), (14, 2, 6)])
+
+
+@it
+def sonnik():
+    return sonnik_(False)
+
+
+@it
+def sonnik_ribbon():
+    return sonnik_(True)
 
 
 # ------------------------------------------------------------------ lights

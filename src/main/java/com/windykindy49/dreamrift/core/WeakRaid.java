@@ -52,7 +52,6 @@ public final class WeakRaid {
             return false;
         }
         host.addCommandTag(SEEDED);
-        player.sendMessage(Text.translatable("message.dreamrift.seed.captain"), false);
         Sonnik.learn(player, "seed");
         return true;
     }
@@ -85,7 +84,6 @@ public final class WeakRaid {
         }
         s.putBoolean(player.getServerWorld().getRegistryKey().getValue() + "#" + raid.getRaidId(), true);
         DreamerState.of(server).markDirty();
-        player.sendMessage(Text.translatable("message.dreamrift.raid.weak"), false);
     }
 
     /** A raider joins a raid: one of a weak raid comes with less life, weak and slow. */
@@ -104,7 +102,6 @@ public final class WeakRaid {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (seeded(entity) && captain(entity) && source.getAttacker() instanceof ServerPlayerEntity killer) {
                 DreamerState.of(killer).memory.putBoolean("weak_omen", true);
-                killer.sendMessage(Text.translatable("message.dreamrift.raid.omen"), true);
             }
         });
     }

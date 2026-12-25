@@ -144,6 +144,11 @@ public final class Seam {
         return crossing;
     }
 
+    /** Whether what sounds is to be heard a while yet when the world is changed now: with the lids shut, or behind the crack of a rift. (Whoever falls or is struck is torn out of it.) */
+    public static boolean carries() {
+        return crossing && (stage == Stage.UNDER && !sewn && (way == Passage.ASLEEP || way == Passage.AWAKE) || stage == Stage.NONE && ClientDream.fold > 0);
+    }
+
     /** The game is told to go to another world. */
     public static void leaving(RegistryKey<World> to) {
         crossing = CLIENT.world != null && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()));
@@ -272,6 +277,8 @@ public final class Seam {
         sinkBefore = sink;
         boolean held = HeldFrame.holding();
         crossing &= loading(client.currentScreen);
+        // (a dream that hangs before the true room a while yet is heard a while yet too, as from under a pillow)
+        Hearing.carries(held || stage == Stage.UNDER || stage == Stage.COMING && way == Passage.AWAKE && ticks < 44);
         if (held) {
             // (what is pressed is not to walk one off an edge that is not to be seen yet)
             KeyBinding.unpressAll();

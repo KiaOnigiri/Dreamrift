@@ -82,7 +82,6 @@ def bed_words():
             ('squad_full', 'Tin soldiers in your squad: %s at most', 'Оловянных солдатиков в отряде: не больше %s'),
             ('soldier_holds', 'The tin soldier stays here', 'Оловянный солдатик остаётся здесь'),
             ('soldier_follows', 'The tin soldier follows you', 'Оловянный солдатик следует за вами'),
-            ('soldier_took_it', 'The tin soldier blocked the hit. He returns in your next sleep', 'Оловянный солдатик принял удар. Он вернётся в следующем сне'),
             ('train_key', 'A Clockwork Key is required', 'Нужен заводной ключ'),
             ('friend_wet', 'The drawing is wet. It will dry by the next night', 'Рисунок промок. Он высохнет к следующей ночи'),
             ('friend_wet_awake', 'The drawing is wet. It will dry by the morning', 'Рисунок промок. Он высохнет к утру'),

@@ -930,7 +930,11 @@ public final class DevDeep3 {
             p.getInventory().insertStack(new ItemStack(DeepThings.BRASS, 3));
             put(p, 50.5, 390, 40.5);
             BundleEntity b = Lost.sink(p);
+            Lost.tell(p, b);
             spot = b.getBlockPos();
+            java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
+            Lost.notes(DreamerState.of(p), notes);
+            check("where it lies, and how long it will, is in the dream book", () -> notes.containsKey("deep_memory"));
             for (int i = 0; i < Lost.WAITS; i++) {
                 d().newNight(p);
             }
@@ -938,6 +942,9 @@ public final class DevDeep3 {
         after(230, () -> {
             check("through three more descents it lies there", () -> all(BundleEntity.class, p, 200.0).size() == 1);
             d().newNight(p);
+            java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
+            Lost.notes(DreamerState.of(p), notes);
+            check("and after that the book says nothing of it", () -> notes.isEmpty());
         });
         after(230, () -> check("after the fourth it is gone", () -> all(BundleEntity.class, p, 200.0).isEmpty()));
         after(5, () -> {

@@ -20,6 +20,10 @@ public final class DevClientShots {
             com.windykindy49.dreamrift.deep.DevDeepShots.init();
             return;
         }
+        if ("stage".equals(System.getProperty("dreamrift.selftest"))) {
+            DevStage.init();
+            return;
+        }
         if ("afar".equals(System.getProperty("dreamrift.selftest"))) {
             DevAfarClient.init();
             return;
@@ -191,7 +195,7 @@ public final class DevClientShots {
                     Dreamrift.LOG.info("AIR {} {}", DevGallery.now(), now);
                 }
             }
-            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens", "wonders", "bed").contains(System.getProperty("dreamrift.selftest", ""))) {
+            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens", "wonders", "greats", "bed").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d_%05d.png", shot++, DevGallery.now()), client.getFramebuffer(), text -> { });

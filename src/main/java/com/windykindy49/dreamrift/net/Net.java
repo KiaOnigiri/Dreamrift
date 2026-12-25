@@ -217,6 +217,22 @@ public final class Net {
         send(player, LETTER, buf);
     }
 
+    public static final Identifier SHEET = Dreamrift.id("sheet");
+
+    /** What is written on something is read as it lies: a sheet of paper opens before the reader, with these lines on it. */
+    public static void sheet(ServerPlayerEntity player, List<net.minecraft.text.Text> lines) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeCollection(lines, (b, line) -> b.writeText(ink(line)));
+        send(player, SHEET, buf);
+    }
+
+    /** Colours chosen for the dark are not to be read on paper. */
+    private static net.minecraft.text.Text ink(net.minecraft.text.Text line) {
+        net.minecraft.text.MutableText out = line.copyContentOnly().setStyle(line.getStyle().withColor((net.minecraft.text.TextColor)null));
+        line.getSiblings().forEach(s -> out.append(ink(s)));
+        return out;
+    }
+
     public static final Identifier GAZE = Dreamrift.id("gaze"), WATCHED = Dreamrift.id("watched");
 
     /** The dreamer's sight has gone into the waking world, or come back. */

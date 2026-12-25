@@ -6,7 +6,6 @@ import static com.windykindy49.dreamrift.DevSelfTest.check;
 import static com.windykindy49.dreamrift.DevSelfTest.ow;
 import static com.windykindy49.dreamrift.DevSelfTest.until;
 import static com.windykindy49.dreamrift.hotel.HotelTests.checkIn;
-import static com.windykindy49.dreamrift.hotel.HotelTests.checkOut;
 import static com.windykindy49.dreamrift.hotel.HotelTests.d;
 import static com.windykindy49.dreamrift.hotel.HotelTests.foot;
 import static com.windykindy49.dreamrift.hotel.HotelTests.guest;
@@ -38,7 +37,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -143,6 +141,11 @@ final class HotelTest12 {
 
     private static int now() {
         return server.getTicks();
+    }
+
+    private static boolean visitor() {
+        ItemStack s = HotelTest1.find(tilda, HotelItems.GUEST_CARD);
+        return s.hasNbt() && s.getNbt().contains("Visitor");
     }
 
     static void script() {
@@ -415,15 +418,21 @@ final class HotelTest12 {
 
         // ---- the Porter keeps an eye on the bed of a golden guest
         after(2, () -> {
+            tilda.p.getInventory().insertStack(Things.GuestCard.of(GuestCards.GOLD));
             tilda.told.clear();
             urs.p.teleport(ow, foot(tilda).getX() + 40.5, Y, foot(tilda).getZ() + 0.5, 0.0F, 0.0F);
         });
-        after(20, () -> {
-            check("far from the bed nobody is told of", !tilda.porterSaid("visitor"));
+        after(40, () -> {
+            check("nobody is near the bed, and there is nothing on the card", !visitor());
             urs.p.teleport(ow, foot(tilda).getX() + 6.5, Y, foot(tilda).getZ() + 0.5, 0.0F, 0.0F);
         });
-        until("somebody comes near it, and the Porter says who", 60, () -> tilda.porterSaid("visitor"));
-        after(30, () -> check("once, and not again and again", tilda.told.stream().filter(t -> HotelBot.key(t).equals("chat.type.text")).count() == 1));
+        until("somebody comes near it, and the name is on the card", 60, HotelTest12::visitor);
+        after(1, () -> {
+            check("whose it is", HotelTest1.find(tilda, HotelItems.GUEST_CARD).getNbt().getString("Visitor").contains("Urs"));
+            check("and not a word of it is said", tilda.told.isEmpty());
+            urs.p.teleport(ow, foot(tilda).getX() + 40.5, Y, foot(tilda).getZ() + 0.5, 0.0F, 0.0F);
+        });
+        until("gone again, and so is the name", 60, () -> !visitor());
 
         // ---- and lets a silver guest and better stay a minute longer
         after(2, () -> {

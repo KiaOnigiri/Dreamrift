@@ -73,8 +73,8 @@ public final class OniriteItems {
                 return TypedActionResult.success(stack, true);
             }
             String result = Onirite.pin(player);
-            player.sendMessage(Text.translatable("message.dreamrift.fastener." + result), true);
             if (!result.equals("done")) {
+                player.sendMessage(Text.translatable("message.dreamrift.fastener." + result), true);
                 return TypedActionResult.fail(stack);
             }
             if (!player.getAbilities().creativeMode) {
@@ -115,8 +115,9 @@ public final class OniriteItems {
                 return super.use(world, user, hand);
             }
             if (user instanceof ServerPlayerEntity player) {
-                boolean took = capture(player, stack);
-                player.sendMessage(Text.translatable("message.dreamrift.globe." + (took ? "taken" : "empty")), true);
+                if (!capture(player, stack)) {
+                    player.sendMessage(Text.translatable("message.dreamrift.globe.empty"), true);
+                }
             }
             return TypedActionResult.success(stack, world.isClient());
         }

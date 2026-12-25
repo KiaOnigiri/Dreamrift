@@ -81,6 +81,7 @@ public final class Plane {
             STEPPED.clear();
             OWN.clear();
             SLEEPERS.clear();
+            COMING.clear();
         });
         // whether the plane rises and falls is settled as the upper world opens, before the plane itself is: every chunk of it is then laid one way
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((server, world) -> {
@@ -116,6 +117,24 @@ public final class Plane {
         ServerWorld plane = world(server);
         if (plane == null) {
             return;
+        }
+        for (java.util.Iterator<Coming> it = COMING.values().iterator(); it.hasNext();) {
+            Coming c = it.next();
+            if (server.getTicks() > c.until) {
+                c.ground.letGo();
+                it.remove();
+            } else {
+                c.ground.tick();
+            }
+        }
+        if (server.getTicks() % 20 == 7 && DreamWorld.world(server) != null) {
+            // whoever comes near the way out of their dream is on their way to the plane
+            for (ServerPlayerEntity player : DreamWorld.world(server).getPlayers()) {
+                if (!DreamWorld.world(server).getEntitiesByClass(RiftEntity.class, player.getBoundingBox().expand(28.0), r -> r.getKind() == RiftEntity.RETURN && !r.isFading() && player.getUuid().equals(r.getOwner())).isEmpty()) {
+                    Dreamer d = DreamerState.of(player);
+                    ahead(player, d, d.viaAnchor);
+                }
+            }
         }
         if (server.getTicks() % 40 == 0) {
             for (ServerPlayerEntity player : plane.getPlayers()) {
@@ -337,6 +356,71 @@ public final class Plane {
         return null;
     }
 
+    /** The ground a dreamer will come out on, asked for before they do: where it was reckoned from, the place itself (null for a maze or an anchor), and until when it is held for them. */
+    private static final class Coming {
+        private final int fromX, fromZ;
+        private final Place place;
+        private final com.windykindy49.dreamrift.core.Ground ground;
+        private int until;
+
+        private Coming(int fromX, int fromZ, Place place, com.windykindy49.dreamrift.core.Ground ground) {
+            this.fromX = fromX;
+            this.fromZ = fromZ;
+            this.place = place;
+            this.ground = ground;
+        }
+    }
+
+    private static final Map<UUID, Coming> COMING = new HashMap<>();
+    private static final net.minecraft.server.world.ChunkTicketType<UUID> AHEAD = net.minecraft.server.world.ChunkTicketType.create("dreamrift_ahead", UUID::compareTo);
+    /** (and this one lets go of itself: the ground under a thread) */
+    private static final net.minecraft.server.world.ChunkTicketType<net.minecraft.util.math.ChunkPos> THREAD = net.minecraft.server.world.ChunkTicketType.create("dreamrift_thread",
+        java.util.Comparator.comparingLong(net.minecraft.util.math.ChunkPos::toLong), 900);
+
+    /**
+     * Whoever is about to step onto the plane finds it there: the ground they will come out on is laid while they are still on their way, tearing the edge, walking up to their rift or lying down. Asked
+     * for only as they step it is laid all at once, and meanwhile the whole server waits.
+     */
+    public static void ahead(ServerPlayerEntity player, Dreamer d, boolean byAnchor) {
+        MinecraftServer server = player.getServer();
+        ServerWorld plane = world(server);
+        if (plane == null || d.onPlane) {
+            return;
+        }
+        Coming known = COMING.get(player.getUuid());
+        BlockPos at = d.away || d.guestOf != null ? d.planeAt : byAnchor && Anchor.at(d) != null ? Anchor.at(d) : OWN.get(player.getUuid());
+        int bx = at != null ? at.getX() : (int)Math.floor(d.bodyX), bz = at != null ? at.getZ() : (int)Math.floor(d.bodyZ);
+        if (known != null && known.fromX == bx && known.fromZ == bz) {
+            known.until = server.getTicks() + 200;
+            return;
+        }
+        if (known != null) {
+            known.ground.letGo();
+        }
+        Place place = at != null || Maze.at(bx, bz) != null ? null : place(plane, bx, bz);
+        net.minecraft.util.math.ChunkPos spot = place == null ? new net.minecraft.util.math.ChunkPos(bx >> 4, bz >> 4) : new net.minecraft.util.math.ChunkPos(place.x >> 4, place.z >> 4);
+        Coming coming = new Coming(bx, bz, place, com.windykindy49.dreamrift.core.Ground.keep(plane, AHEAD, spot, spot, 3, player.getUuid()));
+        coming.until = server.getTicks() + 200;
+        COMING.put(player.getUuid(), coming);
+        if (place != null) {
+            net.minecraft.util.math.ChunkPos last = spot;
+            for (BlockPos p : place.thread) {
+                net.minecraft.util.math.ChunkPos c = new net.minecraft.util.math.ChunkPos(p);
+                if (!c.equals(last)) {
+                    plane.getChunkManager().addTicket(THREAD, c, 1, c);
+                    last = c;
+                }
+            }
+        }
+    }
+
+    /** Whether the ground this dreamer will come out on is there already. (For checks.) */
+    public static boolean awaited(ServerPlayerEntity player) {
+        Coming c = COMING.get(player.getUuid());
+        ServerWorld plane = world(player.getServer());
+        return c != null && plane.getChunkManager().getWorldChunk((c.place == null ? c.fromX : c.place.x) >> 4, (c.place == null ? c.fromZ : c.place.z) >> 4) != null;
+    }
+
     /** Puts the dreamer on the plane, by their own rift: it hangs where their body lies in the waking world. */
     public static boolean enter(ServerPlayerEntity player, Dreamer d) {
         MinecraftServer server = player.getServer();
@@ -382,7 +466,6 @@ public final class Plane {
         plane.playSound(null, stand, ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "plane");
         if (first) {
-            player.sendMessage(Text.translatable("message.dreamrift.plane.first"), false);
             Sonnik.learn(player, "walker");
             Sonnik.learn(player, "streams");
         }
@@ -421,6 +504,46 @@ public final class Plane {
      * Where no stream is near enough to lay a thread to, the rift opens at the nearest stream instead.
      */
     public static RiftEntity open(ServerWorld plane, UUID owner, String name, int x, int z) {
+        Coming coming = COMING.get(owner);
+        Place place = coming != null && coming.place != null && coming.fromX == x && coming.fromZ == z ? coming.place : place(plane, x, z);
+        if (place == null) {
+            return null;
+        }
+        x = place.x;
+        z = place.z;
+        List<BlockPos> thread = place.thread;
+        int base = PlaneField.level(x, z);
+        BlockPos at = new BlockPos(x, base + 1, z);
+        plane.getChunk(at);
+        long[] laid = new long[thread.size()], all = new long[thread.size()];
+        int n = 0;
+        for (int i = 0; i < thread.size(); i++) {
+            BlockPos p = thread.get(i);
+            all[i] = p.asLong();
+            if (plane.getBlockState(p).isAir()) {
+                plane.setBlockState(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.still(p), 3);
+                laid[n++] = p.asLong();
+            }
+        }
+        // a rift needs air to hang in: over an island it rises above whatever stands there
+        while (at.getY() < base + 12 && !(plane.getBlockState(at).getCollisionShape(plane, at).isEmpty() && plane.getBlockState(at.up()).getCollisionShape(plane, at.up()).isEmpty())) {
+            at = at.up();
+        }
+        RiftEntity rift = ModEntities.RIFT.create(plane);
+        rift.setup(owner, name, RiftEntity.TO_DREAM);
+        rift.setThread(java.util.Arrays.copyOf(laid, n));
+        rift.setPath(all);
+        rift.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        plane.spawnEntity(rift);
+        return rift;
+    }
+
+    /** Where a rift comes to hang, and the thread that leads from it to the plane itself. */
+    private record Place(int x, int z, List<BlockPos> thread) {
+    }
+
+    /** Where a rift over (x, z) would hang: all of it is reckoned, and nothing of the plane has to be there for it but a maze. Null if there is nowhere. */
+    private static Place place(ServerWorld plane, int x, int z) {
         // over a maze a rift hangs in the nearest passage, not on top of a wall
         BlockPos passage = Maze.passage(plane, x, z);
         if (passage != null) {
@@ -453,30 +576,7 @@ public final class Plane {
             z = near.getZ();
             thread = List.of();
         }
-        int base = PlaneField.level(x, z);
-        BlockPos at = new BlockPos(x, base + 1, z);
-        plane.getChunk(at);
-        long[] laid = new long[thread.size()], all = new long[thread.size()];
-        int n = 0;
-        for (int i = 0; i < thread.size(); i++) {
-            BlockPos p = thread.get(i);
-            all[i] = p.asLong();
-            if (plane.getBlockState(p).isAir()) {
-                plane.setBlockState(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.still(p), 3);
-                laid[n++] = p.asLong();
-            }
-        }
-        // a rift needs air to hang in: over an island it rises above whatever stands there
-        while (at.getY() < base + 12 && !(plane.getBlockState(at).getCollisionShape(plane, at).isEmpty() && plane.getBlockState(at.up()).getCollisionShape(plane, at.up()).isEmpty())) {
-            at = at.up();
-        }
-        RiftEntity rift = ModEntities.RIFT.create(plane);
-        rift.setup(owner, name, RiftEntity.TO_DREAM);
-        rift.setThread(java.util.Arrays.copyOf(laid, n));
-        rift.setPath(all);
-        rift.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
-        plane.spawnEntity(rift);
-        return rift;
+        return new Place(x, z, thread);
     }
 
     private record Node(int x, int z, int cost, int score) {
@@ -802,33 +902,19 @@ public final class Plane {
         if (!d.away) {
             return false;
         }
-        player.sendMessage(Text.translatable("message.dreamrift.rift.thrown"), true);
         back(player, d);
         return true;
     }
 
-    /** Someone looks into a rift without stepping in: whose dream it is, and what kind. */
+    /** Someone looks into a rift without stepping in: whose dream it is stands over the hotbar. What kind it is, they see. */
     public static void peek(ServerPlayerEntity player, RiftEntity rift) {
         if (rift.getKind() == RiftEntity.DEEPER || rift.getKind() == RiftEntity.SHALLOWER) {
-            player.sendMessage(Text.translatable(rift.getKind() == RiftEntity.DEEPER ? "message.dreamrift.rift.deeper" : "message.dreamrift.rift.shallower"), true);
             com.windykindy49.dreamrift.core.Sonnik.learn(player, "inner_dream");
             return;
         }
-        String look = switch (rift.getLook()) {
-            case RiftEntity.RAGGED -> "ragged";
-            case RiftEntity.SEALED -> "sealed";
-            case RiftEntity.FADING -> "fading";
-            default -> "quiet";
-        };
-        boolean own = player.getUuid().equals(rift.getOwner());
-        net.minecraft.text.MutableText text = Text.translatable(rift.getKind() == RiftEntity.RETURN ? "message.dreamrift.rift.back" : own ? "message.dreamrift.rift.own" : "message.dreamrift.rift.of",
-            rift.getOwnerName(), Text.translatable("message.dreamrift.rift." + look));
-        if (rift.getKind() == RiftEntity.TO_DREAM) {
-            List<String> inside = inside(player.getServer(), rift.getOwner());
-            inside.remove(player.getGameProfile().getName());
-            text.append(". ").append(inside.isEmpty() ? Text.translatable("message.dreamrift.rift.empty") : Text.translatable("message.dreamrift.rift.inside", String.join(", ", inside)));
+        if (rift.getKind() == RiftEntity.TO_DREAM && !player.getUuid().equals(rift.getOwner())) {
+            player.sendMessage(Text.translatable("message.dreamrift.rift.of", rift.getOwnerName()), true);
         }
-        player.sendMessage(text, true);
         Sonnik.learn(player, "rifts");
     }
 

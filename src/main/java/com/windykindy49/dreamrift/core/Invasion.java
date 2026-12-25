@@ -28,8 +28,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -207,11 +205,6 @@ public final class Invasion {
             plane.spawnEntity(beast);
             great = beast;
             plane.playSound(null, beast.getBlockPos(), ModSounds.GREAT_ROAR, SoundCategory.HOSTILE, 3.0F, 0.8F);
-            for (ServerPlayerEntity p : walkers) {
-                if (p.squaredDistanceTo(beast) < 128.0 * 128.0) {
-                    p.sendMessage(Text.translatable("message.dreamrift.invasion.near").formatted(Formatting.RED), true);
-                }
-            }
         }
     }
 
@@ -225,7 +218,6 @@ public final class Invasion {
         Dreamrift.LOG.info("Dreamrift: an invasion of nightmares has begun ({} unsolved)", s.getInt("unsolved"));
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (SleepManager.isAwakened(p)) {
-                p.sendMessage(Text.translatable("message.dreamrift.invasion.begins").formatted(Formatting.RED), false);
                 p.playSound(ModSounds.INVASION_BEGINS, SoundCategory.AMBIENT, 0.9F, 1.0F);
                 Sonnik.learn(p, "invasion");
             }
@@ -266,7 +258,6 @@ public final class Invasion {
             share(player);
         }
         if (abroad(player.getServer())) {
-            player.sendMessage(Text.translatable("message.dreamrift.invasion.abroad").formatted(Formatting.RED), false);
             Sonnik.learn(player, "invasion");
         }
     }
@@ -336,7 +327,6 @@ public final class Invasion {
             give(p, DreamEssenceItem.of(rare.isEmpty() ? EntityType.ENDERMAN : rare.get(p.getRandom().nextInt(rare.size()))));
         }
         d.bump("great_nightmares", 1);
-        p.sendMessage(Text.translatable(essence ? "message.dreamrift.invasion.share_essence" : "message.dreamrift.invasion.share", DREAMS, TROPHIES), false);
         if (d.known.add("starred.boss.great")) {
             Stars.earn(p, "great");
         }
@@ -374,11 +364,6 @@ public final class Invasion {
             great = null;
         }
         world.playSound(null, beast.getBlockPos(), ModSounds.INVASION_ENDS, SoundCategory.HOSTILE, 3.0F, 1.0F);
-        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            if (SleepManager.isAwakened(p)) {
-                p.sendMessage(Text.translatable("message.dreamrift.invasion.ends", String.join(", ", shared)), false);
-            }
-        }
         Dreamrift.LOG.info("Dreamrift: the Great Nightmare has fallen to {}", shared);
     }
 }

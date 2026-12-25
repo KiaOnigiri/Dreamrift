@@ -48,6 +48,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -243,6 +244,25 @@ public final class Hotel {
                 keepCard(p);
             }
         }
+    }
+
+    /** How the last night in the hotel ended, as the dream book words it: the bill is written there, and nowhere else. */
+    public static void notes(Dreamer d, Map<String, Text> notes) {
+        if (!d.memory.contains("hotel") || !HotelGuest.of(d).raw().contains("bill")) {
+            return;
+        }
+        NbtCompound bill = HotelGuest.of(d).raw().getCompound("bill");
+        MutableText note = Text.translatable("sonnik.dreamrift.hotel_out.note." + bill.getString("how"));
+        if (bill.contains("number")) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.bill", bill.getInt("number"), bill.getInt("kept"), bill.getInt("lost")));
+        }
+        if (bill.getInt("tips") > 0) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.supper", bill.getInt("tips")));
+        }
+        if (bill.getBoolean("called")) {
+            note.append(" ").append(Text.translatable("sonnik.dreamrift.hotel_out.note.called"));
+        }
+        notes.put("hotel_out", note);
     }
 
     /** A guest who has lost the card finds another in the pocket after a day. */
@@ -729,9 +749,7 @@ public final class Hotel {
             d.pending.add(stack.writeNbt(new NbtCompound()));
         }
         g.addTips(bill.tips());
-        if (l != null) {
-            RoomService.settle(l, g);
-        }
+        int uneaten = l == null ? 0 : RoomService.settle(l, g);
         for (ItemStack stack : g.forBed()) {
             if (!stack.isEmpty()) {
                 d.pending.add(Found.clean(stack.copy()).writeNbt(new NbtCompound()));
@@ -742,6 +760,7 @@ public final class Hotel {
             g.raw().remove("cardIn");
             d.pending.add(new ItemStack(HotelItems.CARD).writeNbt(new NbtCompound()));
         }
+        boolean forfeit = o == Found.Outcome.EVICTED && g.deposit() > 0;
         if (o != Found.Outcome.EVICTED) {
             refund(p.getInventory(), g, g.deposit());
         }
@@ -758,6 +777,21 @@ public final class Hotel {
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket(Text.empty()));
         // how it ended is heard: the bell of the desk, the hour, or a door that is shut behind one
         p.playSound(o == Found.Outcome.CHECKED_OUT ? HotelSounds.BELL : o == Found.Outcome.DAWN ? HotelSounds.CLOCK_STRIKES : HotelSounds.DOOR_CLOSES, SoundCategory.PLAYERS, 0.8F, o == Found.Outcome.EVICTED ? 0.8F : 1.0F);
+        NbtCompound written = new NbtCompound();
+        written.putString("how", switch (o) {
+            case CHECKED_OUT -> "checked_out";
+            case DAWN -> "dawn";
+            default -> forfeit ? "evicted_deposit" : "evicted";
+        });
+        int number = l == null ? g.landing() : l.number;
+        if (number > 0 || bill.kept() + bill.lost() > 0) {
+            written.putInt("number", number);
+            written.putInt("kept", bill.kept());
+            written.putInt("lost", bill.lost());
+        }
+        written.putInt("tips", uneaten);
+        g.raw().put("bill", written);
+        Sonnik.call(p, "hotel_out");
         if (s != null) {
             if (o == Found.Outcome.EVICTED && s.lodgers.size() > 1) {
                 s.evicted.add(p.getUuid());
@@ -771,7 +805,8 @@ public final class Hotel {
         HotelGuest.of(p).setRecalled(s.id);
         p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         p.playSound(HotelSounds.PHONE_RINGS, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(p, "called_back");
+        HotelGuest.of(p).raw().getCompound("bill").putBoolean("called", true);
+        Sonnik.call(p, "hotel_out");
     }
 
     // ------------------------------------------------------------------------------------------------ progress

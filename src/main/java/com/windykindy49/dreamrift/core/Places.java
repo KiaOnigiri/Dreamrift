@@ -159,7 +159,7 @@ public final class Places {
             sw.spawnParticles(ModParticles.DREAM_DUST, here.getX() + 0.5, here.getY() + 1.0, here.getZ() + 0.5, 24, 0.4, 0.5, 0.4, 0.02);
             world.playSound(null, here, com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARE_FADE, SoundCategory.BLOCKS, 0.8F, 1.3F);
             sp.sendMessage(best == null ? Text.translatable("message.dreamrift.well.silent")
-                : Text.translatable("message.dreamrift.well.whisper", whereabouts(here, best)), false);
+                : Text.translatable("message.dreamrift.well.whisper", whereabouts(here, best)), true);
             Sonnik.learn(sp, "places");
             return TypedActionResult.success(held);
         });

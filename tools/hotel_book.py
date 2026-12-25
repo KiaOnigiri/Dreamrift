@@ -199,7 +199,7 @@ Every card adds nine places to the cloakroom, and each comes in place of the one
 
 **Silver**, on the landing after No. 40. At dawn the hotel lets you stay a minute longer than other guests.
 
-**Gold**, on the landing after No. 60. While you dream, wherever that is, the Porter looks after the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, he rings and tells you who it is.''',
+**Gold**, on the landing after No. 60. While you dream, wherever that is, the house looks after the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, you hear a desk bell. Look at the card: the name is on it.''',
    '''На площадке после номера 20 Портье вручает бронзовую карту гостя. Она действует в любом сне: в своём, в чужом, на плане.
 
 **Раз за ночь** используй её во сне и выбери, что принести. Коридорный выйдет у тебя из-за спины, отдаст целую стопку из твоей камеры хранения и поклонится ([[hotel_cloakroom]]). Еда, оружие, тотем: всё, что ты заранее туда положил. Найденное в отеле вернётся с тобой домой и из этого сна.
@@ -208,7 +208,7 @@ Every card adds nine places to the cloakroom, and each comes in place of the one
 
 **Серебряная**, на площадке после номера 40. На рассвете отель даёт тебе на минуту больше, чем другим гостям.
 
-**Золотая**, на площадке после номера 60. Пока ты видишь сон, где бы то ни было, Портье присматривает за кроватью, в которой ты лежишь. Если к твоему телу подойдёт игрок ближе шестнадцати блоков или монстр ближе восьми, он позвонит и скажет, кто это.''')
+**Золотая**, на площадке после номера 60. Пока ты видишь сон, где бы то ни было, отель присматривает за кроватью, в которой ты лежишь. Если к твоему телу подойдёт игрок ближе шестнадцати блоков или монстр ближе восьми, услышишь звонок. Наведи курсор на карту: на ней имя.''')
 
 bch('hotel_tips', 'hotel', 'hotel_tip', 'Give a tip to the Bellhop', 'Дайте чаевые коридорному', title=('Tips', 'Чаевые'), items=['hotel_tip'])
 tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitcases, and the Bellhop adds two or three of his own when he has been caught ([[hotel_bellhop]]). They cannot be taken home, but what is left of them waits at the desk for the next night.

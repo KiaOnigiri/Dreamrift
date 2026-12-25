@@ -518,10 +518,6 @@ public final class DevHotelShots {
         });
         seen("m_more", 30, () -> {
             clear();
-            for (String line : List.of("five_to", "called_back")) {
-                com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(viewer, line);
-            }
-            com.windykindy49.dreamrift.hotel.room.Anchors.Desk.say(viewer, "visitor", viewer.getDisplayName());
             net.minecraft.text.Text who = net.minecraft.text.Text.translatable("hotel.dreamrift.phone.voice", viewer.getDisplayName());
             viewer.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", who, "кто-нибудь здесь есть?"), false);
             for (String side : List.of("left", "right", "ahead", "behind")) {

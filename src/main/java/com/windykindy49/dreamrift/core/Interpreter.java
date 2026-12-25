@@ -63,7 +63,7 @@ public final class Interpreter {
     }
 
     /** What a scrap of a nightmare says on the table: the rule of the nightmare that waits for the dreamer, or of one not yet beaten. */
-    public static Text hint(ServerPlayerEntity player, Dreamer d) {
+    public static List<Text> hint(ServerPlayerEntity player, Dreamer d) {
         Fear fear = d.badDream ? Fear.byId(d.badRule) : null;
         if (fear == null) {
             List<Fear> open = new ArrayList<>();
@@ -80,12 +80,12 @@ public final class Interpreter {
                 }
             }
             if (open.isEmpty()) {
-                return Text.translatable("message.dreamrift.hint.none");
+                return null;
             }
             fear = open.get(player.getRandom().nextInt(open.size()));
         }
         d.known.add("hint." + fear.id);
         Sonnik.learn(player, "fears");
-        return Text.translatable("message.dreamrift.hint", Text.translatable("fear.dreamrift." + fear.id), Text.translatable("fear.dreamrift." + fear.id + ".hint"));
+        return List.of(Text.translatable("fear.dreamrift." + fear.id).formatted(net.minecraft.util.Formatting.BOLD), Text.empty(), Text.translatable("fear.dreamrift." + fear.id + ".hint"));
     }
 }

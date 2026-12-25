@@ -467,7 +467,6 @@ public final class PlaneLife {
         }
         d.memory.putLong("whale_called", d.sleepStart + 1);
         d.bump("whales_called", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.whale.called"), true);
         return true;
     }
 }

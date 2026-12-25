@@ -105,14 +105,14 @@ public final class NeedleItems {
                     return;
                 }
                 Plane.noise(player);
-                player.sendMessage(Text.translatable("message.dreamrift.needle.working", done * 100 / Plane.BREACH_TICKS), true);
+                Plane.ahead(player, com.windykindy49.dreamrift.core.DreamerState.of(player), false);
             }
         }
 
         @Override
         public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-            if (!world.isClient() && user instanceof ServerPlayerEntity player && !Plane.breach(player)) {
-                player.sendMessage(Text.translatable("message.dreamrift.needle.failed"), true);
+            if (!world.isClient() && user instanceof ServerPlayerEntity player) {
+                Plane.breach(player);
             }
             return stack;
         }

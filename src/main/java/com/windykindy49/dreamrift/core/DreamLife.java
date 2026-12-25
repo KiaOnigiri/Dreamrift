@@ -152,7 +152,6 @@ public final class DreamLife {
             if (gaps != null && gaps.isEmpty()) {
                 GAPS.remove(sp.getUuid());
                 DreamerState.of(sp).earned.add(Gifts.INSPIRATION);
-                sp.sendMessage(Text.translatable("message.dreamrift.built.done"), false);
                 world.playSound(null, pos, com.windykindy49.dreamrift.registry.ModSounds.NIGHTMARE_SOLVED, SoundCategory.PLAYERS, 0.8F, 1.2F);
                 Sonnik.learn(sp, "diary_more");
             }
@@ -543,7 +542,7 @@ public final class DreamLife {
                     if (s != null && !s.solved && !s.driven) {
                         for (Fear f : s.rules) {
                             if (!s.done.contains(f)) {
-                                player.sendMessage(Text.translatable("message.dreamrift.parrot", pet.getDisplayName(), Text.translatable("fear.dreamrift." + f.id + ".hint")), false);
+                                player.sendMessage(Text.translatable("chat.type.text", pet.getDisplayName(), Text.translatable("fear.dreamrift." + f.id + ".hint")), false);
                                 pet.playAmbientSound();
                                 break;
                             }
@@ -639,7 +638,7 @@ public final class DreamLife {
         if (told == null) {
             told = Text.translatable("omen.dreamrift.nothing");
         }
-        player.sendMessage(Text.translatable("message.dreamrift.omen", told), false);
+        player.sendMessage(told, true);
         ServerWorld dreams = player.getServerWorld();
         dreams.spawnParticles(ModParticles.DREAM_DUST, prop.getX(), prop.getY() + 0.3, prop.getZ(), 40, 0.4, 0.5, 0.4, 0.05);
         dreams.playSound(null, prop.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.2F, 0.8F);

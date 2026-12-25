@@ -47,6 +47,7 @@ for n, en, ru in [('porter', 'Mr Five-To', 'Господин Без Пяти'), 
     t(f'entity.{M}.hotel_{n}', en, ru)
 t(f'effect.{M}.hotel_tremble', 'Tremble', 'Дрожь')
 t(f'tooltip.{M}.hotel_key', 'No. %s', '№ %s')
+t(f'tooltip.{M}.hotel_guest_card', 'At your bed: %s', 'У вашей кровати: %s')
 
 # ---------------------------------------------------------------- what is heard
 # As the game words it: who or what, and what it does ("Door creaks", "Guardian hurts").
@@ -138,6 +139,16 @@ for _l in _HEARD.strip().split('\n'):
     t(f'subtitles.{M}.{_k}', _e, _r)
 
 # ---------------------------------------------------------------- what is said
+# how the last night there ended: written under its chapter in the dream book, and said nowhere
+for _k, _en, _ru in [
+        ('checked_out', 'Last night you checked out.', 'Прошлой ночью ты выписался.'),
+        ('dawn', 'Last night the hotel checked you out itself.', 'Прошлой ночью отель выписал тебя сам.'),
+        ('evicted', 'Last night you were evicted.', 'Прошлой ночью тебя выселили.'),
+        ('evicted_deposit', 'Last night you were evicted, and the deposit is gone.', 'Прошлой ночью тебя выселили, и задаток пропал.'),
+        ('bill', 'The last number: %s. Things brought out: %s, left there: %s.', 'Последний номер: %s. Вынесено вещей: %s, осталось там: %s.'),
+        ('supper', 'Supper was not brought, tips given back: %s.', 'Ужин не принесли, чаевых вернули: %s.'),
+        ('called', 'Your party has paid for you: you are awaited till dawn.', 'Компания заплатила за тебя: тебя ждут до рассвета.')]:
+    t(f'sonnik.{M}.hotel_out.note.{_k}', _en, _ru)
 # By the game itself, over the hotbar and nowhere else: a short refusal right after what somebody has tried to do, when without it the thing would seem broken; a warning before a loss for good;
 # and what is read off a thing that is there to be read. What has happened is seen and heard, and why it has is for the guest to find out, or in the book.
 _HSAID = '''
@@ -160,7 +171,7 @@ radio.storm | Forecast: thunderstorm for about %s min | Прогноз: гроз
 for _l in _HSAID.strip().split('\n'):
     _k, _e, _r = _l.split(' | ')
     t(f'message.{M}.hotel.{_k}', _e, _r)
-# By those who speak: a line in the chat under their own name, few and short. The Porter, and a voice on the telephone.
+# By those who speak and are there: a line in the chat under their own name, few and short. The Porter behind his desk, and a voice on the telephone.
 for k, en, ru in [
         ('porter.expected', 'Good evening. This way to the desk, please.', 'Добрый вечер. Прошу к стойке.'),
         ('porter.welcome', 'Your card, and the house rules. Pleasant dreams.', 'Ваша визитка и правила проживания. Приятных снов.'),
@@ -170,9 +181,6 @@ for k, en, ru in [
         ('porter.polite', 'This is for you.', 'Это вам.'),
         ('porter.supper', 'The Bellhop always knocks twice.', 'Коридорный всегда стучит два раза.'),
         ('porter.supper.coming', 'Your supper is already on its way.', 'Ваш ужин уже заказан.'),
-        ('porter.five_to', 'Five to. The management asks its guests to hurry.', 'Без пяти. Дирекция просит поторопиться.'),
-        ('porter.called_back', 'Your room is held for you until dawn.', 'Ваш номер ждёт вас до рассвета.'),
-        ('porter.visitor', 'You have a visitor: %s.', 'К вам посетитель: %s.'),
         ('phone.voice', '%s (on the phone)', '%s (по телефону)'),
         ('phone.key.left', 'The key is on the left: %s.', 'Ключ слева: %s.'), ('phone.key.right', 'The key is on the right: %s.', 'Ключ справа: %s.'),
         ('phone.key.ahead', 'The key is in front of you: %s.', 'Ключ впереди: %s.'), ('phone.key.behind', 'The key is behind you: %s.', 'Ключ сзади: %s.')]:

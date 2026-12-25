@@ -231,7 +231,6 @@ public class ForgeBlock extends BlockWithEntity {
             Forge.set(thing, combo, this.items.get(CRYSTAL), this.items.get(FIRST), this.items.get(SECOND));
             this.markDirty();
             this.rang(ModSounds.FORGE_DONE);
-            sleeper.sendMessage(Text.translatable("message.dreamrift.forge.done", thing.getName(), Text.translatable("forge.dreamrift.property." + combo.property())), false);
             DreamerState.of(sleeper).bump("properties_forged", 1);
             Sonnik.learn(sleeper, combo.big() ? "big_properties" : combo.essence().isEmpty() ? "small_properties" : "essence_properties");
             return true;

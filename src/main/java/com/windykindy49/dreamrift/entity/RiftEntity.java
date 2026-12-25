@@ -181,9 +181,7 @@ public class RiftEntity extends Entity {
         if (!this.getWorld().isClient() && hand == Hand.MAIN_HAND) {
             if (this.getKind() == REMAINS || this.getKind() == MAW) {
                 com.windykindy49.dreamrift.plane.Nest.look((ServerPlayerEntity)player, this);
-            } else if (this.getKind() == WAY_OUT) {
-                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.nest.way_out"), true);
-            } else {
+            } else if (this.getKind() != WAY_OUT) {
                 Plane.peek((ServerPlayerEntity)player, this);
             }
         }

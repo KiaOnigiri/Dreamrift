@@ -271,7 +271,6 @@ public final class ForgeEffects {
             ServerWorld world = player.getServerWorld();
             world.spawnParticles(ModParticles.DREAM_DUST, player.getX(), player.getBodyY(0.5), player.getZ(), 40, 0.5, 0.8, 0.5, 0.05);
             world.playSound(null, player.getBlockPos(), ModSounds.FORGE_SAVED, SoundCategory.PLAYERS, 1.0F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.forge.saved"), false);
             Slumber.putToSleep(player);
             return false;
         }
@@ -341,7 +340,6 @@ public final class ForgeEffects {
 
     private static void opened(ServerPlayerEntity player, ItemStack stack, int socket) {
         Forge.open(stack, socket);
-        player.sendMessage(Text.translatable("message.dreamrift.forge.opened." + socket, stack.getName()), false);
         player.getWorld().playSound(null, player.getBlockPos(), ModSounds.FORGE_NOTCH, SoundCategory.PLAYERS, 0.8F, 1.2F);
         Sonnik.learn(player, "sockets");
     }
@@ -501,7 +499,6 @@ public final class ForgeEffects {
                     PlayerEntity near = body.getWorld().getClosestPlayer(body.getX(), body.getY(), body.getZ(), 6.0,
                         e -> !e.isSpectator() && e != player && !(e instanceof ServerPlayerEntity other && (SleepManager.agreed(other, player) || SleepManager.agreed(player, other))));
                     if (near != null) {
-                        player.sendMessage(Text.translatable("message.dreamrift.forge.light_sleep"), false);
                         SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
                     }
                 }

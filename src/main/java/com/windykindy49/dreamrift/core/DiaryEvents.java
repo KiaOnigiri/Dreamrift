@@ -29,7 +29,6 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.BlockPos;
@@ -55,8 +54,7 @@ import net.minecraft.util.math.Vec3d;
  *     "blocks": [ {"at": [0, 0, 0], "block": "minecraft:lantern"} ],     or block by block: east, up, south of the middle of the floor
  *     "mob": { "type": "minecraft:witch", "count": 1 },                  shades in that shape, 1 to 4
  *     "dreams": 3                                   dreams lying there, 0 to 12
- *   },
- *   "line": "diary.mymod.witch"                     what the dreamer is told as the dream opens: a key of a language file, or the words themselves
+ *   }
  * }
  * </pre>
  */
@@ -71,7 +69,7 @@ public final class DiaryEvents {
     }
 
     public record Event(Identifier id, String when, String what, int weight, boolean once, BlockState floor, int radius, List<Put> blocks, EntityType<?> mob, int mobs,
-                        int dreams, String line) {
+                        int dreams) {
         boolean matches(Identifier thing, java.util.function.Predicate<Identifier> inTag) {
             return this.what.startsWith("#") ? inTag.test(new Identifier(this.what.substring(1))) : thing.toString().equals(this.what);
         }
@@ -166,7 +164,7 @@ public final class DiaryEvents {
             mobs = Math.max(1, Math.min(4, JsonHelper.getInt(m, "count", 1)));
         }
         return new Event(id, kind, what, Math.max(1, Math.min(100, JsonHelper.getInt(json, "weight", 50))), JsonHelper.getBoolean(json, "once", false) || kind.equals(ADVANCEMENT),
-            floor, radius, List.copyOf(blocks), mob, mobs, Math.max(0, Math.min(12, JsonHelper.getInt(puts, "dreams", 0))), JsonHelper.getString(json, "line", ""));
+            floor, radius, List.copyOf(blocks), mob, mobs, Math.max(0, Math.min(12, JsonHelper.getInt(puts, "dreams", 0))));
     }
 
     public static void init() {
@@ -303,9 +301,6 @@ public final class DiaryEvents {
         for (int k = 0; k < e.dreams(); k++) {
             BlockPos s = spots.isEmpty() ? at.up(top) : spots.get(plan.random.nextInt(spots.size()));
             DreamWorld.mote(plan, Vec3d.ofBottomCenter(s).add(0.0, 0.9 + plan.random.nextDouble() * 0.8, 0.0));
-        }
-        if (player != null && !e.line().isEmpty()) {
-            player.sendMessage(Text.translatable(e.line()), false);
         }
         return 0.9;
     }

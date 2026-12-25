@@ -16,8 +16,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.TradeOffer;
@@ -76,7 +74,6 @@ public final class VillageStory {
             lost.setNeverDespawn();
             lost.setPickupDelay(10);
             plan.world.spawnEntity(lost);
-            player.sendMessage(Text.translatable("message.dreamrift.story.seeks"), false);
         } else if (d.story == 3) {
             for (int[] c : new int[][]{{-3, 1}, {3, 1}, {-3, 5}, {3, 5}}) {
                 BlockPos at = o.add(c[0], 0, c[1]);
@@ -85,9 +82,6 @@ public final class VillageStory {
                     plan.set(at.up(), Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, false));
                 }
             }
-            player.sendMessage(Text.translatable("message.dreamrift.story.finds"), false);
-        } else if (d.story == 2) {
-            player.sendMessage(Text.translatable("message.dreamrift.story.fears").formatted(Formatting.RED), false);
         }
     }
 
@@ -113,7 +107,6 @@ public final class VillageStory {
             held.decrement(1);
             setStage(v, 1, day);
             d.story = 0;
-            player.sendMessage(Text.translatable("message.dreamrift.story.found"), false);
         } else if (d.story == 3) {
             setStage(v, 3, day);
             d.story = 0;
@@ -122,7 +115,6 @@ public final class VillageStory {
             // the first of what it will sell from now on is a gift, handed over on waking
             ItemStack gift = offer.getSellItem().copy();
             d.pending.add(gift.writeNbt(new net.minecraft.nbt.NbtCompound()));
-            player.sendMessage(Text.translatable("message.dreamrift.story.told", gift.getName()), false);
             d.bump("stories", 1);
         } else {
             return false;
@@ -137,7 +129,6 @@ public final class VillageStory {
         if (d.story == 2) {
             setStage(v, 2, player.getServer().getOverworld().getTimeOfDay() / 24000L);
             d.story = 0;
-            player.sendMessage(Text.translatable("message.dreamrift.story.calmed"), false);
         }
     }
 

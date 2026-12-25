@@ -89,9 +89,31 @@ public final class Things {
             return s;
         }
 
+        /** Writes on the golden card in somebody's pocket who is at their bed; null: nobody is. */
+        public static void visitor(ServerPlayerEntity p, Text name) {
+            for (int i = 0; i < p.getInventory().size(); i++) {
+                ItemStack s = p.getInventory().getStack(i);
+                if (s.isOf(HotelItems.GUEST_CARD)) {
+                    if (name == null) {
+                        s.removeSubNbt("Visitor");
+                    } else {
+                        s.getOrCreateNbt().putString("Visitor", Text.Serializer.toJson(name));
+                    }
+                }
+            }
+        }
+
         @Override
         public Text getName(ItemStack stack) {
             return Text.translatable("item.dreamrift.hotel_guest_card." + step(stack));
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
+            Text name = stack.hasNbt() && stack.getNbt().contains("Visitor") ? Text.Serializer.fromJson(stack.getNbt().getString("Visitor")) : null;
+            if (name != null) {
+                lines.add(Text.translatable("tooltip.dreamrift.hotel_guest_card", name).formatted(Formatting.GRAY));
+            }
         }
 
         @Override

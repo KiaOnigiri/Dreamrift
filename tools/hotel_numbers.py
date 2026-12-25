@@ -110,8 +110,8 @@ OWN.update({
     'Phones.RINGS': ('hotel.phone_rings', 'For how long a telephone rings, in ticks.'),
     'Phones.CORD': ('hotel.phone_cord', 'How far one can go from a telephone while speaking, in blocks.'),
     'Lifts.CELLS': ('hotel.lift_cabin_largest', 'The most blocks of floor the cabin of a lift can have.'),
-    'Watch.NEAR': ('hotel.gold_card_near', 'How near a player has to come to the body of a guest with a golden card for the Porter to ring, in blocks.'),
-    'Watch.AGAIN': ('hotel.gold_card_again', 'And for how long he says nothing more of the same visitor, in ticks.'),
+    'Watch.NEAR': ('hotel.gold_card_near', 'How near a player has to come to the body of a guest with a golden card for the bell to ring, in blocks.'),
+    'Watch.AGAIN': ('hotel.gold_card_again', 'And for how long it does not ring again for the same visitor, in ticks.'),
 })
 BOUNDS.update({
     'Hotel.DEPOSIT': (0, 64), 'Hotel.COMPANY': (1, 8), 'Hotel.COMPANY_REACH': (1, 64), 'Hotel.DAY_STAY': (1200, 240000), 'Hotel.CLOCK_WARNS': (100, 12000), 'Hotel.LATE_CHECKOUT': (0, 12000),
