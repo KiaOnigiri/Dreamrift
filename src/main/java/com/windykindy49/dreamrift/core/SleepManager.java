@@ -236,6 +236,7 @@ public final class SleepManager {
     }
 
     private static void tick(MinecraftServer server) {
+        DreamWorld.tickHolds();
         for (Iterator<Map.Entry<UUID, Integer>> it = LYING.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Integer> e = it.next();
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(e.getKey());

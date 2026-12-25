@@ -30,7 +30,7 @@ public final class Stay {
     /** Ticks a curtain takes to close over the eyes before anything moves behind it. */
     static final int CLOSING = 5;
     /** The longest a guest waits behind a curtain, or at a door, for a room that is not up yet, in ticks. After that it is finished at once, and the server waits for its ground. */
-    private static final int WAITS = 140;
+    static final int WAITS = 140;
     private static final List<Stay> ALL = new ArrayList<>();
 
     public final ServerWorld world;
@@ -47,6 +47,8 @@ public final class Stay {
     /** How many chains have been laid. */
     int laid;
     private boolean warned, met;
+    /** For how long it has been waiting for its first guest. */
+    int idle;
     /** Till when nothing in the hotel moves: somebody of the company has come to themselves in the middle of the dream. */
     long lucidUntil;
     public int ticks;
@@ -284,8 +286,8 @@ public final class Stay {
             return p == null || !Hotel.is(p.getWorld()) || !SleepManager.isAsleep(p);
         });
         if (this.lodgers.isEmpty()) {
-            // (a lobby made ready for somebody who is falling asleep waits for them a little)
-            if (this.met || this.ticks > 300) {
+            // (a lobby made ready for somebody who is falling asleep, or stands before the lone door, waits for them a little)
+            if (this.met || ++this.idle > 300) {
                 this.end();
             }
             return;

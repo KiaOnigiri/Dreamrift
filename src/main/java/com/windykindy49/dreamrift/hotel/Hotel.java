@@ -133,6 +133,8 @@ public final class Hotel {
             Stay.forget();
             Works.forget();
             ENTRIES.clear();
+            READY.clear();
+            ASKED.clear();
             // what was left standing when the server went down is taken away before anybody comes
             for (int[] box : new ArrayList<>(HotelState.of(server).dirty)) {
                 Works.add(new Works.Clear(box));
@@ -142,6 +144,8 @@ public final class Hotel {
             Stay.forget();
             Works.forget();
             ENTRIES.clear();
+            READY.clear();
+            ASKED.clear();
         });
         ServerTickEvents.END_SERVER_TICK.register(Hotel::tick);
         EntitySleepEvents.START_SLEEPING.register((entity, pos) -> {
@@ -225,6 +229,7 @@ public final class Hotel {
         Works.tick(world, HotelState.of(server));
         Stay.tickAll();
         entries(server);
+        asked(server);
         if (server.getTicks() % 100 == 11) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 keepCard(p);
@@ -389,12 +394,30 @@ public final class Hotel {
     /** Somebody has lain down on a card: the lobby is made ready while they fall asleep. */
     private static void prepare(ServerPlayerEntity p, BlockPos bed) {
         Dreamer d = DreamerState.peek(p.getServer(), p.getUuid());
-        if (d == null || !claims(p, d, p.getServerWorld(), bed) || joins(p, d, p.getPos()) != null || READY.containsKey(p.getUuid()) && Stay.all().contains(READY.get(p.getUuid()))) {
-            return;
+        if (d != null && claims(p, d, p.getServerWorld(), bed)) {
+            lobby(p, d, p.getPos());
         }
-        Stay s = Stay.open(world(p.getServer()), p.getUuid().getLeastSignificantBits() ^ p.getServer().getOverworld().getTime());
-        s.anchor(0);
-        READY.put(p.getUuid(), s);
+    }
+
+    /** The lobby somebody is about to come to: that of their company, or one of their own, which is put up from now on and waits for them a while. */
+    private static Room lobby(ServerPlayerEntity p, Dreamer d, Vec3d body) {
+        Stay s = joins(p, d, body);
+        if (s == null) {
+            s = READY.get(p.getUuid());
+            if (s == null || !Stay.all().contains(s)) {
+                s = Stay.open(world(p.getServer()), p.getUuid().getLeastSignificantBits() ^ p.getServer().getOverworld().getTime());
+                READY.put(p.getUuid(), s);
+            }
+            s.idle = 0;
+        }
+        return s.anchor(0);
+    }
+
+    /** The stay somebody comes to now. */
+    private static Stay house(ServerPlayerEntity p, Dreamer d) {
+        Stay s = lobby(p, d, new Vec3d(d.bodyX, d.bodyY, d.bodyZ)).stay;
+        READY.remove(p.getUuid());
+        return s;
     }
 
     /** The company this sleeper belongs to: whose bodies lie near, or who has called them back. */
@@ -403,6 +426,8 @@ public final class Hotel {
         if (g.recalled() != 0) {
             return Stay.byId(g.recalled());
         }
+        // (whoever comes by the lone door is asleep already, and their body lies elsewhere)
+        String where = d.asleep ? d.bodyWorld : p.getWorld().getRegistryKey().getValue().toString();
         for (Stay s : Stay.all()) {
             if (s.lodgers.isEmpty() || s.lodgers.size() >= COMPANY) {
                 continue;
@@ -410,7 +435,7 @@ public final class Hotel {
             for (Lodger l : s.lodgers.values()) {
                 ServerPlayerEntity o = l.player();
                 Dreamer od = o == null ? null : DreamerState.of(o);
-                if (od != null && od.bodyWorld.equals(p.getWorld().getRegistryKey().getValue().toString())
+                if (od != null && od.bodyWorld.equals(where)
                     && new Vec3d(od.bodyX, od.bodyY, od.bodyZ).squaredDistanceTo(at) <= COMPANY_REACH * COMPANY_REACH) {
                     return s;
                 }
@@ -422,14 +447,8 @@ public final class Hotel {
     /** One who falls asleep on the card comes to the lobby. Called by the falling asleep itself, with the dream inventory already in the pockets. */
     public static DreamWorld.Built enter(MinecraftServer server, ServerPlayerEntity p, Dreamer d) {
         HotelGuest g = HotelGuest.of(d);
-        Stay s = joins(p, d, new Vec3d(d.bodyX, d.bodyY, d.bodyZ));
-        boolean recalled = g.recalled() != 0 && s != null;
-        if (s == null) {
-            s = READY.remove(p.getUuid());
-            if (s == null || !Stay.all().contains(s)) {
-                s = Stay.open(world(server), p.getUuid().getLeastSignificantBits() ^ d.sleepStart);
-            }
-        }
+        boolean recalled = g.recalled() != 0 && Stay.byId(g.recalled()) != null;
+        Stay s = house(p, d);
         g.setRecalled(0);
         if (g.pillowed()) {
             g.clearPillow();
@@ -553,17 +572,52 @@ public final class Hotel {
                 g.setOpen();
                 learn(p, "hotel_door");
             }
-            if (!dreams.getBlockState(at).get(DoorBlock.OPEN) && server.getTicks() / 20 % 9 == Math.floorMod(at.hashCode(), 9)) {
+            if (dreams.getBlockState(at).get(DoorBlock.OPEN)) {
+                if (p.getBlockPos().isWithinDistance(at, 14.0)) {
+                    // (it stands open, and what is behind it stays there while anybody is near)
+                    lobby(p);
+                }
+            } else if (server.getTicks() / 20 % 9 == Math.floorMod(at.hashCode(), 9)) {
                 dreams.playSound(null, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, HotelSounds.KNOCK, SoundCategory.BLOCKS, 1.4F, 0.95F);
                 dreams.addSyncedBlockEvent(at, dreams.getBlockState(at).getBlock(), HotelDoorBlock.SHAKE, 2);
             }
         }
     }
 
-    /** A hand is laid on the lone door. */
+    /** Who has laid a hand on the lone door, where it stands, and for how long they have been waiting for it to give way. */
+    private static final Map<UUID, Asked> ASKED = new HashMap<>();
+
+    private static final class Asked {
+        final BlockPos door;
+        int waited;
+
+        Asked(BlockPos door) {
+            this.door = door;
+        }
+    }
+
+    /** A hand is laid on the lone door. A key is turned on its other side, and it gives way as soon as there is something behind it. */
     public static void touchEntry(ServerPlayerEntity p, BlockPos pos, HotelDoorBlock.Entity door) {
         ServerWorld w = p.getServerWorld();
-        boolean open = !w.getBlockState(pos).get(DoorBlock.OPEN);
+        learn(p, "hotel_door");
+        if (w.getBlockState(pos).get(DoorBlock.OPEN)) {
+            swing(w, pos, false);
+        } else if (enabled(p.getServer()) && !lobby(p).ready()) {
+            if (ASKED.putIfAbsent(p.getUuid(), new Asked(pos.toImmutable())) == null) {
+                w.playSound(null, pos, HotelSounds.KEY_TURNS, SoundCategory.BLOCKS, 0.9F, 0.9F);
+                w.addSyncedBlockEvent(pos, w.getBlockState(pos).getBlock(), HotelDoorBlock.SHAKE, 1);
+            }
+        } else {
+            swing(w, pos, true);
+        }
+    }
+
+    private static Room lobby(ServerPlayerEntity p) {
+        Dreamer d = DreamerState.of(p);
+        return lobby(p, d, new Vec3d(d.bodyX, d.bodyY, d.bodyZ));
+    }
+
+    private static void swing(ServerWorld w, BlockPos pos, boolean open) {
         for (BlockPos b : new BlockPos[]{pos, pos.up()}) {
             BlockState st = w.getBlockState(b);
             if (st.getBlock() instanceof HotelDoorBlock) {
@@ -571,12 +625,27 @@ public final class Hotel {
             }
         }
         w.playSound(null, pos, open ? HotelSounds.DOOR_OPENS : HotelSounds.DOOR_CLOSES, SoundCategory.BLOCKS, 0.9F, 1.0F);
-        learn(p, "hotel_door");
+    }
+
+    private static void asked(MinecraftServer server) {
+        if (ASKED.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, Asked> e : new ArrayList<>(ASKED.entrySet())) {
+            ServerPlayerEntity p = server.getPlayerManager().getPlayer(e.getKey());
+            Asked a = e.getValue();
+            if (p == null || !DreamWorld.isDreamWorld(p.getWorld()) || !(p.getWorld().getBlockState(a.door).getBlock() instanceof HotelDoorBlock) || p.getWorld().getBlockState(a.door).get(DoorBlock.OPEN)) {
+                ASKED.remove(e.getKey());
+            } else if (lobby(p).ready() || ++a.waited > Stay.WAITS) {
+                ASKED.remove(e.getKey());
+                swing(p.getServerWorld(), a.door, true);
+            }
+        }
     }
 
     /** Somebody has gone through the lone door: behind it is the lobby. */
     public static void throughEntry(ServerPlayerEntity p, BlockPos pos) {
-        if (!enabled(p.getServer()) || !SleepManager.isDreaming(p) || Stay.of(p.getUuid()) != null) {
+        if (!enabled(p.getServer()) || p.isDisconnected() || !SleepManager.isDreaming(p) || !DreamWorld.isDreamWorld(p.getWorld()) || Stay.of(p.getUuid()) != null) {
             return;
         }
         Dreamer d = DreamerState.of(p);
@@ -588,10 +657,7 @@ public final class Hotel {
                 }
             }
         }
-        Stay s = joins(p, d, new Vec3d(d.bodyX, d.bodyY, d.bodyZ));
-        if (s == null) {
-            s = Stay.open(world(p.getServer()), p.getUuid().getLeastSignificantBits() ^ p.getServer().getOverworld().getTime());
-        }
+        Stay s = house(p, d);
         HotelGuest g = HotelGuest.of(d);
         g.setOpen();
         ENTRIES.remove(p.getUuid());

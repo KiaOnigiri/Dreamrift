@@ -1163,7 +1163,9 @@ public final class DevSelfTest {
             guardHealth = p.getHealth();
             ow.getEntitiesByClass(SleeplessEntity.class, new Box(home).expand(64), e -> true).forEach(Entity::discard);
         }
-        if (t == 30) {
+        if (t == 30 && System.getProperty("dreamrift.held") != null) {
+            DevHeld.script(server);
+        } else if (t == 30) {
             String only = System.getProperty("dreamrift.selftest", "");
             if (DevDeepDoor.only()) {
                 DevDeepDoor.quick(server);
