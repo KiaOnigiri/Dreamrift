@@ -66,7 +66,18 @@ public final class DevBedDoor {
     }
 
     static void script(MinecraftServer server, Set<String> skip) {
+        // (the sittings before may have left neither bed nor headboard where they were, and somebody ill-disposed near them)
+        after(1, () -> {
+            bed(DevSelfTest.ow);
+            DevSelfTest.ow.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, new net.minecraft.util.math.Box(DevSelfTest.bedHead).expand(16.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
+        });
         DevBedTest.script(server, skip);
+    }
+
+    private static void bed(ServerWorld ow) {
+        ow.setBlockState(DevSelfTest.bedFoot, Blocks.RED_BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH).with(BedBlock.PART, BedPart.FOOT));
+        ow.setBlockState(DevSelfTest.bedHead, Blocks.RED_BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH).with(BedBlock.PART, BedPart.HEAD));
+        ow.setBlockState(DevSelfTest.bedHead.north(), com.windykindy49.dreamrift.registry.ModBlocks.DREAMER_HEADBOARD.getDefaultState());
     }
 
     /** Only the sittings of the chapter, on the least of a stage: -Ddreamrift.selftest=bedtest. */
@@ -100,9 +111,7 @@ public final class DevBedDoor {
             }
             DevSelfTest.p = DevSelfTest.fake(server, "Dreamer");
             DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
-            ow.setBlockState(DevSelfTest.bedFoot, Blocks.RED_BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH).with(BedBlock.PART, BedPart.FOOT));
-            ow.setBlockState(DevSelfTest.bedHead, Blocks.RED_BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH).with(BedBlock.PART, BedPart.HEAD));
-            ow.setBlockState(DevSelfTest.bedHead.north(), com.windykindy49.dreamrift.registry.ModBlocks.DREAMER_HEADBOARD.getDefaultState());
+            bed(ow);
             DevSelfTest.night();
         });
         DevBedTest.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
