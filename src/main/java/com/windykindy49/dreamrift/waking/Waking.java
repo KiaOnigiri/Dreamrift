@@ -194,7 +194,8 @@ public final class Waking {
     }
 
     private static void tick(MinecraftServer server) {
-        long t = System.nanoTime();
+        int were = Morning.all().size();
+        long t = Morning.clock.getAsLong();
         Morning.tick(server);
         Coin.tick(server);
         Lucid.tick(server);
@@ -206,9 +207,12 @@ public final class Waking {
         Errand.tick(server);
         Note.tick(server);
         WakingBook.tick(server);
-        t = (System.nanoTime() - t) / 1000L;
+        t = (Morning.clock.getAsLong() - t) / 1000L;
         Morning.spent += t;
-        if (t > Morning.longest) {
+        if (Morning.all().size() < were) {
+            // (one has gone out of it into another world, and the game lays that world about him)
+            Morning.left = Math.max(Morning.left, t);
+        } else if (t > Morning.longest) {
             Morning.longest = t;
             Morning.longestAt = Morning.all().stream().map(m -> "state " + m.state + " tick " + m.ticks).toList().toString();
         }

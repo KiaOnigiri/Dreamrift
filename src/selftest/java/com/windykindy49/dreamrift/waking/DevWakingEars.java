@@ -86,10 +86,11 @@ final class DevWakingEars {
                 case "nobody" -> nobody();
                 case "eyes" -> eyes();
                 case "table" -> table();
+                case "below" -> below();
                 default -> {
                 }
             }
-            if (List.of("halls", "nobody", "eyes", "table").contains(id)) {
+            if (List.of("halls", "nobody", "eyes", "table", "below").contains(id)) {
                 continue;
             }
             DevWakingShots.under(true);
@@ -251,6 +252,35 @@ final class DevWakingEars {
         pause(70);
         mark("end");
         up();
+    }
+
+    /** In a dream like any other: what is heard of a fight about one's own body, five blows of it, and that he who fought there has fallen. */
+    private static void below() {
+        DevWakingShots.under(false);
+        DevWakingShots.sleep();
+        DevWakingShots.step("asleep", c -> { }, () -> {
+            net.minecraft.client.world.ClientWorld w = MinecraftClient.getInstance().world;
+            return w != null && !w.getRegistryKey().equals(net.minecraft.world.World.OVERWORLD);
+        }, 900, 30, null);
+        DevWakingShots.settled(30);
+        still();
+        pause(60);
+        mark("a dream");
+        pause(60);
+        mark("end");
+        mark("the fight below");
+        for (int k = 0; k < 5; k++) {
+            DevWakingShots.server("strikes", 1, p -> Guard.below(p, WakingThings.FAR_FIGHT, 0.7F, 0.92F + p.getRandom().nextFloat() * 0.16F));
+            pause(16);
+        }
+        pause(20);
+        mark("end");
+        mark("he has fallen");
+        DevWakingShots.server("falls", 1, p -> Guard.below(p, WakingThings.APART, 1.0F, 0.72F));
+        pause(50);
+        mark("end");
+        DevWakingShots.server("wakes", 5, p -> com.windykindy49.dreamrift.core.SleepManager.wake(p, com.windykindy49.dreamrift.core.SleepManager.Wake.SELF, 0.0F, null));
+        DevWakingShots.settled(20);
     }
 
     /** He at his work, with the key at his belt; and what is heard when it is taken from him, when he finds it gone, when he has it back, and when it turns in the lock. */

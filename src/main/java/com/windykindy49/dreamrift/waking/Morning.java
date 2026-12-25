@@ -96,8 +96,11 @@ public final class Morning {
     private java.util.concurrent.CompletableFuture<Void> work;
     /** For checks: the game waits for that work, and does not look in again a tick later; and the home is looked over in as many ticks on a slow machine as on a quick one. */
     static boolean waits;
-    /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; and coming to the last morning. */
-    static long spent, longest, counted, came;
+    /** For checks: how much of the server's time a whole tick of this chapter took, all together and at the most, in millionths of a second, over so many ticks; coming to the last morning, and
+     * going out of one. */
+    static long spent, longest, counted, came, left;
+    /** By what clock: a check asks how long the server has worked, and not how long it has waited for its turn on a crowded machine. */
+    static java.util.function.LongSupplier clock = System::nanoTime;
     static String longestAt = "";
     /** The world it is laid out in. */
     ServerWorld into;

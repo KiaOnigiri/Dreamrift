@@ -532,9 +532,13 @@ public final class Guard implements WakingDoubleEntity.Mind {
     private void below(ServerWorld world, net.minecraft.sound.SoundEvent what, float volume, float pitch) {
         ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(this.owner);
         if (p != null) {
-            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.entry.RegistryEntry.of(what), SoundCategory.PLAYERS, p.getX(), p.getY() - 3.0, p.getZ(), volume, pitch,
-                p.getRandom().nextLong()));
+            below(p, what, volume, pitch);
         }
+    }
+
+    static void below(ServerPlayerEntity p, net.minecraft.sound.SoundEvent what, float volume, float pitch) {
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.entry.RegistryEntry.of(what), SoundCategory.PLAYERS, p.getX(), p.getY() - 3.0, p.getZ(), volume, pitch,
+            p.getRandom().nextLong()));
     }
 
     /** For checks. */
