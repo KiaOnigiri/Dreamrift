@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.entity.SleepwalkerEntity;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -367,7 +368,8 @@ public final class Guard implements WakingDoubleEntity.Mind {
         if (m.getTarget() == self) {
             return true;
         }
-        if (!(m instanceof Monster) || m instanceof CreeperEntity || m instanceof FlyingEntity || m instanceof Angerable || m instanceof AbstractPiglinEntity || m.getMaxHealth() > 60.0F) {
+        if (!(m instanceof Monster) || m instanceof CreeperEntity || m instanceof FlyingEntity || m instanceof Angerable || m instanceof AbstractPiglinEntity || m.getMaxHealth() > 60.0F
+            || m instanceof SleepwalkerEntity walks && !walks.isAwake()) {
             return false;
         }
         // (he may be out in the field: what could see whoever sleeps there he knows of, wherever he is)
