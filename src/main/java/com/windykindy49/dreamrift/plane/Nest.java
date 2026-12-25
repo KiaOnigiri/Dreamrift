@@ -149,7 +149,7 @@ public final class Nest {
         if (spot == null) {
             return false;
         }
-        if (spot.far(pos.getX(), pos.getZ()) <= RADIUS + 2.5 && Math.abs(pos.getY() - spot.middle().getY()) <= 12) {
+        if (spot.far(pos.getX(), pos.getZ()) <= RADIUS + 4.5 && Math.abs(pos.getY() - spot.middle().getY()) <= 12) {
             return true;
         }
         NestRun run = NestRun.at(spot);
@@ -330,12 +330,46 @@ public final class Nest {
         net.minecraft.util.BlockRotation turn = NestRun.turn(out);
         NestGate.build(PlaneField.salt + 77 + spot.index() * 31L, RADIUS, (a, c, u, state) -> {
             int x = mx + out.getOffsetX() * a + side.getOffsetX() * c, z = mz + out.getOffsetZ() * a + side.getOffsetZ() * c;
-            if (spot.covers(x, z) && !PlaneField.stream(x, z) || u > 6) {
+            // (the head hangs out over the far rim)
+            if (spot.covers(x, z) && !PlaneField.stream(x, z) || u > 6 || a > NestGate.MAW + 2) {
                 puts.add(new Hidden.Put(x, level + u, z, NestRun.word(state).rotate(turn)));
             }
         });
         puts.add(new Hidden.Put(mx, top, mz, ModBlocks.OFFERING_BOWL.getDefaultState()));
         return puts;
+    }
+
+    /**
+     * A threshold that was laid before nests were woven stood ringed with bone and dripstone: whoever comes to it again finds it as the others are. Only what the old one was made of goes, and only
+     * into air does the new one come. False while part of it is not there yet.
+     */
+    public static boolean renew(ServerWorld plane, Spot spot) {
+        BlockPos m = spot.middle();
+        int wide = RADIUS + 5;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (!plane.isChunkLoaded(m.getX() + dx * wide >> 4, m.getZ() + dz * wide >> 4)) {
+                    return false;
+                }
+            }
+        }
+        if (!plane.getBlockState(m.offset(spot.out(), 5).offset(spot.out().rotateYClockwise(), 2).up()).isOf(Blocks.BONE_BLOCK)) {
+            return true;
+        }
+        int flags = net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE;
+        for (BlockPos p : BlockPos.iterate(m.add(-RADIUS - 1, -14, -RADIUS - 1), m.add(RADIUS + 1, 9, RADIUS + 1))) {
+            BlockState is = plane.getBlockState(p);
+            if (is.isOf(Blocks.BONE_BLOCK) || is.isOf(Blocks.POINTED_DRIPSTONE)) {
+                plane.setBlockState(p, Blocks.AIR.getDefaultState(), flags);
+            }
+        }
+        for (Hidden.Put put : puts(spot)) {
+            BlockPos p = new BlockPos(put.x(), put.y(), put.z());
+            if (plane.getBlockState(p).isAir()) {
+                plane.setBlockState(p, put.state(), flags);
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the trail
@@ -430,7 +464,7 @@ public final class Nest {
             if (spot != null && spot.far(p.getX(), p.getZ()) < 112.0) {
                 RiftEntity maw = MAWS.get(spot.index());
                 Vec3d at = spot.maw();
-                if ((maw == null || maw.isRemoved()) && plane.isChunkLoaded(MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4)) {
+                if ((maw == null || maw.isRemoved()) && plane.isChunkLoaded(MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4) && renew(plane, spot)) {
                     maw = ModEntities.RIFT.create(plane);
                     maw.setup(null, Integer.toString(spot.index()), RiftEntity.MAW);
                     maw.setLook(RiftEntity.BITTEN);

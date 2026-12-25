@@ -3,6 +3,24 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## Next
+
+**The nest of the Eater of Dreams.** It was a row of plain islands with a plain floor at the end. Now it is a nest, and it has been stocked for a long time.
+
+- **The threshold**: about its far side goes a brim of wattle with teeth in it, and beyond the bowl stands a woven head with horns and a lamp on a chain. Its maw has no picture painted in it any more. It goes in,
+  ring behind ring of teeth, and swallows. A threshold laid by an older version is woven like the others when somebody comes to it again.
+- **The way in** runs over pieces of other people's ways, a railway, a footbridge, the passage of a house, with a step missing here and there, and past ten places somebody will be looking for. In each room
+  hangs something that was bitten off.
+- **Before the last stretch** there is somebody's cloakroom, where nothing falls: a barrel for the dreams you had better not have on you, and a pale rift for whoever thinks better of it.
+- **The floor** lies in a basket of wattle twelve blocks deep, and nine teeth as tall as trees bend over it. What was carried off out of other people's dreams is caught in the brim: a door, a bed, a house with a light
+  in its window. The Eater bites through all of it, brim and basket, down to the void.
+- **From the long teeth hang lamps and mobiles.** An arrow brings a lamp down: whom it hits loses 20 life through any hide, and is stunned. A mobile rings as it breaks, and the Eater listens.
+- **Whoever is swallowed** finds one of four small rooms in there, each somebody else's.
+- **Once it is beaten the nest is yours** to take apart. Wattle, matted dream, teeth and twigs are blocks to build with.
+- The dust that comes off the Eater, off the Great Nightmare and out of their places is violet now.
+
+**Mended.** A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.

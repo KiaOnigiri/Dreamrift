@@ -82,6 +82,40 @@ public final class NestGate {
                 }
             }
         }
+        // and it is a head and not a door frame: behind the gullet it is closed, and rounds off like a cocoon
+        double[] round = {1.05, 0.86, 0.52};
+        for (int k = 0; k < round.length; k++) {
+            int a = m + 2 + k;
+            for (int c = -5; c <= 5; c++) {
+                for (int u = k; u <= 8; u++) {
+                    double q = Math.hypot(c / 4.3, (u - 0.6 - 0.5 * k) / 6.0);
+                    if (q < round[k] && (u > 0 || Math.abs(c) < 4 - k)) {
+                        double h = this.hash(a, u, c);
+                        this.set(a, c, u, h > 0.93 ? "dreamrift:sleep_log[axis=" + (h > 0.965 ? "z" : "y") + "]" : h < 0.05 ? FLEECE : WATTLE);
+                    }
+                }
+            }
+        }
+        // a crest down the nape of it, and what sticks out of the weave beside it
+        for (int u = 8; u >= 2; u--) {
+            for (int c = -3; c <= 3; c++) {
+                int a = m + 5;
+                while (a > m + 1 && !this.has(a - 1, c, u)) {
+                    a--;
+                }
+                if (a <= m + 1) {
+                    continue;
+                }
+                if (c == 0 && u % 2 == 0) {
+                    int tall = u == 8 ? 2 : u == 6 ? 3 : u == 4 ? 3 : 2;
+                    for (int k = 0; k < tall; k++) {
+                        this.set(a + k, 0, u, fang("east", tall - 1 - k));
+                    }
+                } else if (Math.abs(c) >= 2 && this.hash(c, u, 77) < 0.30) {
+                    this.add(a, c, u, twigs("east"));
+                }
+            }
+        }
         // the teeth of it: long ones at the corners of the mouth, short ones between
         for (int c = -2; c <= 2; c++) {
             // (the arch is found from below: the first block of it over the head)
@@ -139,7 +173,8 @@ public final class NestGate {
         for (int a = -this.radius; a <= this.radius; a++) {
             for (int c = -this.radius; c <= this.radius; c++) {
                 double d = Math.hypot(a, c);
-                if (a < -2 && Math.abs(c) <= 4 || d < this.radius - 2.0 || d > this.radius - 0.7) {
+                // (nothing of it stands in the gullet)
+                if (a < -2 && Math.abs(c) <= 4 || a >= MAW && Math.abs(c) <= 4 || d < this.radius - 2.0 || d > this.radius - 0.7) {
                     continue;
                 }
                 double h = this.hash(a, 3, c), ang = Math.atan2(c, a);

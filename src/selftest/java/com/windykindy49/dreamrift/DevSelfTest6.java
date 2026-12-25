@@ -255,6 +255,41 @@ final class DevSelfTest6 {
             check("the threshold is a floor of gnawed dreamstone with the bowl in the middle of it and teeth about it", plane.getBlockState(spot.bowl()).isOf(ModBlocks.OFFERING_BOWL)
                 && plane.getBlockState(m.offset(spot.out(), 2)).isOf(ModBlocks.GNAWED_DREAMSTONE) && plane.getBlockState(m.down(2)).isOf(ModBlocks.DREAMSTONE) && teeth >= 8);
             check("it is walked onto from its stream: to the bowl, round it, and on to where the maw hangs", walked.contains(beforeBowl) && walked.contains(beforeMaw) && walked.contains(BlockPos.ofFloored(spot.back())));
+            // the head over the maw: hollow where the gullet runs, closed behind it
+            Direction across = spot.out().rotateYClockwise();
+            boolean hollow = true, closed = true;
+            for (int c = -2; c <= 2; c++) {
+                for (int u = 1; u <= 3; u++) {
+                    for (int a = 5; a <= 7; a++) {
+                        hollow &= Math.abs(c) == 2 && a == 5 || plane.getBlockState(m.offset(spot.out(), a).offset(across, c).up(u)).isAir();
+                    }
+                    closed &= !plane.getBlockState(m.offset(spot.out(), 8).offset(across, c).up(u)).isAir();
+                }
+            }
+            check("nothing stands in the gullet of its maw, and the head about it is closed from behind", hollow && closed);
+            // one laid by an older version, of bone and dripstone
+            int flags = net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE;
+            for (com.windykindy49.dreamrift.plane.Hidden.Put laid : Nest.puts(spot)) {
+                String made = net.minecraft.registry.Registries.BLOCK.getId(laid.state().getBlock()).getPath();
+                if (made.startsWith("nest_") || made.equals("matted_dream")) {
+                    plane.setBlockState(new BlockPos(laid.x(), laid.y(), laid.z()), Blocks.AIR.getDefaultState(), flags);
+                }
+            }
+            for (int c = -2; c <= 2; c += 4) {
+                for (int u = 1; u <= 6; u++) {
+                    plane.setBlockState(m.offset(spot.out(), 5).offset(across, c).up(u), Blocks.BONE_BLOCK.getDefaultState(), flags);
+                }
+                plane.setBlockState(m.offset(spot.out(), 5).offset(across, c).up(7), Blocks.POINTED_DRIPSTONE.getDefaultState(), flags);
+            }
+            boolean done = Nest.renew(plane, spot), like = true;
+            for (com.windykindy49.dreamrift.plane.Hidden.Put laid : Nest.puts(spot)) {
+                like &= plane.getBlockState(new BlockPos(laid.x(), laid.y(), laid.z())).isOf(laid.state().getBlock());
+            }
+            int bones = 0;
+            for (BlockPos q : BlockPos.iterate(m.add(-Nest.RADIUS, -12, -Nest.RADIUS), m.add(Nest.RADIUS, 9, Nest.RADIUS))) {
+                bones += plane.getBlockState(q).isOf(Blocks.BONE_BLOCK) || plane.getBlockState(q).isOf(Blocks.POINTED_DRIPSTONE) ? 1 : 0;
+            }
+            check("a threshold that an older version laid is woven like the others when somebody comes to it again", done && like && bones == 0);
 
             // ---- the trail
             int cells = 0, on = 0, towards = 0;
