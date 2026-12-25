@@ -796,6 +796,11 @@ public final class Vigil {
         do {
             next = all[deep.getRandom().nextInt(all.length)];
         } while (next == this.lastDone);
+        this.attack(deep, target, next);
+    }
+
+    /** She goes for this one, in this way. */
+    public void attack(ServerWorld deep, ServerPlayerEntity target, int next) {
         this.lastDone = next;
         if (next == Rig.DUST) {
             Vec3d over = target.getPos().add(this.up().multiply(9.0)), way = over.subtract(this.at);

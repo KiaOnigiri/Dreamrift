@@ -349,10 +349,17 @@ public final class DevDeep1 {
             Diver.of(p).parts |= Diver.HULL_3;
         });
         until("the bell has the last of its hulls", 60, () -> bell.limit() == 900);
-        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 725, bell.getZ()));
+        after(1, () -> bell.setPosition(bell.getX(), Deep.SURFACE - 875, bell.getZ()));
         after(260, () -> {
-            check("with the last of them to the bottom of the Silence, and no further, though it would bear more", () -> Deep.depth(bell.getY()) == Deep.END && bell.limit() == 900);
-            check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), Deep.LOW + 5, ocean.z())).isOf(DeepThings.CHAIN));
+            check("with the last of them it goes to the end of the chain", () -> Deep.depth(bell.getY()) == Deep.END && bell.limit() == 900);
+            check("and there a hand holds it", () -> {
+                int skin = 0;
+                for (BlockPos b : BlockPos.iterate(new BlockPos(ocean.x() - 9, Deep.SURFACE - Deep.END - 34, ocean.z() - 9), new BlockPos(ocean.x() + 9, Deep.SURFACE - Deep.END - 2, ocean.z() + 9))) {
+                    skin += deep.getBlockState(b).isOf(DeepThings.SKIN) ? 1 : 0;
+                }
+                note("of the hand there are " + skin + " blocks under the bell");
+                return skin > 300;
+            });
         });
         after(100, () -> {
             check("what the end of the chain is said to be is said, and the ferrywoman has a word about it", () -> (Diver.of(p).talk & 64) != 0);
