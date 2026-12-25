@@ -22,19 +22,12 @@ final class DevBedSeam {
         DevSeam.add("a_home", 60, false, DevSeam::home);
         DevSeam.add("b_sleep", 260, false, DevSeam::sleep);
         DevSeam.add("c_before", 70, false, DevBedSeam::before);
-        DevSeam.add("d_in", 190, true, v -> crawl(v));
-        // (toys that lie about, by the way: how each of them lies)
-        DevSeam.add("e_finds", 60, true, v -> {
-            DevBedScenes.run("finds", new String[]{"scene", "finds", "164", "0", "200"}, v, DevBedShots.MADE);
-            Vec3d at = Rooms.at(Rooms.plotAt(v.getX()), 173.0, 4.4, 201.4);
-            v.networkHandler.requestTeleport(at.x, at.y, at.z, 0.0F, 36.0F);
-            v.setNoGravity(true);
-        });
-        DevSeam.add("f_out", 60, true, v -> {
-            v.setNoGravity(false);
-            Rooms.leave(v);
-        });
-        DevSeam.add("g_in", 230, false, v -> crawl(v));
+        DevSeam.add("d_in", 130, true, v -> crawl(v));
+        // (-Ddreamrift.seam.bed=2: from here at once to the morning)
+        boolean all = !"2".equals(System.getProperty("dreamrift.seam.bed"));
+        if (all) {
+            there();
+        }
         DevSeam.add("h_dawn", 170, true, v -> at(v, NightRun.Phase.DAWN, NightRun.DAWN - 8, 0.0F));
         DevSeam.add("i_sleep", 260, false, DevSeam::sleep);
         DevSeam.add("j_in", 230, false, v -> crawl(v));
@@ -52,6 +45,21 @@ final class DevBedSeam {
                 then.run();
             }
         });
+    }
+
+    private static void there() {
+        // (toys that lie about, by the way: how each of them lies)
+        DevSeam.add("e_finds", 60, true, v -> {
+            DevBedScenes.run("finds", new String[]{"scene", "finds", "164", "0", "200"}, v, DevBedShots.MADE);
+            Vec3d at = Rooms.at(Rooms.plotAt(v.getX()), 173.0, 4.4, 201.4);
+            v.networkHandler.requestTeleport(at.x, at.y, at.z, 0.0F, 36.0F);
+            v.setNoGravity(true);
+        });
+        DevSeam.add("f_out", 60, true, v -> {
+            v.setNoGravity(false);
+            Rooms.leave(v);
+        });
+        DevSeam.add("g_in", 230, false, v -> crawl(v));
     }
 
     private static int in;
