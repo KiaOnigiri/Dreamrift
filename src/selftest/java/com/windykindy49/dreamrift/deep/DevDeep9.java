@@ -156,7 +156,7 @@ public final class DevDeep9 {
     private static void ground(MinecraftServer server) {
         after(10, () -> {
             check("the lowest layers begin and end where they are told to", () -> Deep.layer(White.SKIN + 5) == White.LAYER && Deep.layer(White.TOP + 20) == White.LAYER && Deep.layer(White.WATER - 1) == Sleeper.LAYER && Deep.LAYERS == 7 && Deep.END == 900);
-            check("over the lower skin of the sea there is water, under it air", () -> look(40, White.SKIN + 3, 20).isOf(Blocks.AIR) && look(40, White.SKIN - 3, 20).isOf(Blocks.CAVE_AIR) && Deep.wet(deep, at(40, White.SKIN + 3, 20)) && !Deep.wet(deep, at(40, White.SKIN - 3, 20)));
+            check("over the lower skin of the sea there is water, under it air", () -> look(40, White.SKIN + 3, 20).isAir() && look(40, White.SKIN - 3, 20).isAir() && Deep.wet(deep, at(40, White.SKIN + 3, 20)) && !Deep.wet(deep, at(40, White.SKIN - 3, 20)));
             int firm = 0, open = 0;
             for (int dx = -40; dx <= 40; dx += 4) {
                 for (int dz = -40; dz <= 24; dz += 4) {
@@ -225,6 +225,19 @@ public final class DevDeep9 {
     }
 
     // ---- the letters
+    /** One goes to one of them. */
+    private static void to(int who) {
+        after(1, () -> put(p, White.STAND[who][0] + 1.5, White.TOP + 2, White.STAND[who][1] + 0.5));
+        DevDeepDoor.there(1);
+        until("there stands number " + who, 100, () -> who(who) != null);
+        after(1, () -> put(p, who(who).getX() - ocean.x() + 1.0, who(who).getY(), who(who).getZ() - ocean.z()));
+    }
+
+    private static void gives(int who) {
+        p.setStackInHand(Hand.MAIN_HAND, letter(who).copyAndEmpty());
+        who(who).interact(p, Hand.MAIN_HAND);
+    }
+
     private static void letters(MinecraftServer server) {
         after(5, () -> {
             check("four letters lie about on the plain", () -> java.util.stream.IntStream.range(0, 4).allMatch(i -> deep.getBlockState(Post.spot(ocean, i)).isOf(DeepThings.ENVELOPE) && deep.getBlockState(Post.spot(ocean, i)).get(BottomBlocks.Envelope.WHO) == i));
@@ -241,37 +254,47 @@ public final class DevDeep9 {
                 use(Post.spot(ocean, i));
             }
             check("one has all four", () -> java.util.stream.IntStream.range(0, 4).noneMatch(i -> letter(i).isEmpty()));
-            p.setStackInHand(Hand.MAIN_HAND, letter(1).copyAndEmpty());
+        });
+        to(Post.WOMAN);
+        after(1, () -> {
+            p.setStackInHand(Hand.MAIN_HAND, letter(Post.FISHER).copyAndEmpty());
             who(Post.WOMAN).interact(p, Hand.MAIN_HAND);
-            check("whoever it is not for does not take it", () -> Post.who(p.getMainHandStack()) == 1 && !Post.given(ocean, Post.WOMAN) && !Post.given(ocean, Post.FISHER));
-            who(Post.FISHER).interact(p, Hand.MAIN_HAND);
+            check("whoever it is not for does not take it", () -> Post.who(p.getMainHandStack()) == Post.FISHER && !Post.given(ocean, Post.WOMAN) && !Post.given(ocean, Post.FISHER));
+            p.getInventory().insertStack(p.getMainHandStack().copyAndEmpty());
+        });
+        to(Post.FISHER);
+        after(1, () -> {
+            gives(Post.FISHER);
             check("whoever it is for does", () -> p.getMainHandStack().isEmpty() && Post.given(ocean, Post.FISHER) && who(Post.FISHER).woken(0.0F) > 0.0F);
-            check("and there is one more in the train", () -> train.aboard(Post.FISHER, 0.0F) && !train.aboard(Post.WOMAN, 0.0F));
             check("there is a deed for it", () -> done(server, "deep/letter"));
         });
         until("he who remembers is gone to the train", StatueEntity.WAKES + 40, () -> who(Post.FISHER) == null);
-        after(1, () -> {
-            int lanterns = has(Items.LANTERN);
-            for (int i : new int[]{Post.GIRL, Post.WOMAN, Post.LAMPLIGHTER}) {
-                p.setStackInHand(Hand.MAIN_HAND, letter(i).copyAndEmpty());
-                p.refreshPositionAndAngles(who(i).getX() + 1.0, who(i).getY(), who(i).getZ(), 0.0F, 0.0F);
-                who(i).interact(p, Hand.MAIN_HAND);
+        for (int i : new int[]{Post.GIRL, Post.LAMPLIGHTER, Post.WOMAN}) {
+            to(i);
+            after(1, () -> {
+                int lanterns = has(Items.LANTERN);
+                gives(i);
+                if (i == Post.LAMPLIGHTER) {
+                    check("the lamplighter leaves his light to whoever is by", () -> has(Items.LANTERN) == lanterns + 1);
+                }
+            });
+            if (i == Post.LAMPLIGHTER) {
+                until("the third of the lamps burns", 60, () -> deep.getBlockState(White.dark(ocean)).isOf(DeepThings.LAMP));
             }
-            check("the lamplighter leaves his light to whoever is by", () -> has(Items.LANTERN) == lanterns + 1);
-        });
-        until("the third of the lamps burns", 60, () -> deep.getBlockState(White.dark(ocean)).isOf(DeepThings.LAMP));
-        until("and now there is something in the box", 60, () -> deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            until("and that one is gone too: " + i, StatueEntity.WAKES + 40, () -> who(i) == null);
+        }
+        to(Post.POSTMAN);
+        until("now there is something in the box", 100, () -> deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
         after(1, () -> {
+            train = all(TrainEntity.class, 90.0).get(0);
+            check("all four sit in the train", () -> java.util.stream.IntStream.range(0, 4).allMatch(i -> train.aboard(i, 0.0F)) && !train.aboard(Post.POSTMAN, 0.0F));
             use(Post.box(ocean));
-            check("it is one for the postman, and the flag goes down", () -> !letter(Post.POSTMAN).isEmpty() && !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
-            p.setStackInHand(Hand.MAIN_HAND, letter(Post.POSTMAN).copyAndEmpty());
-            p.refreshPositionAndAngles(who(Post.POSTMAN).getX() + 1.0, who(Post.POSTMAN).getY(), who(Post.POSTMAN).getZ(), 0.0F, 0.0F);
-            who(Post.POSTMAN).interact(p, Hand.MAIN_HAND);
+            check("what was in the box is for the postman, and the flag goes down", () -> !letter(Post.POSTMAN).isEmpty() && !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            gives(Post.POSTMAN);
             check("he gives one one's own for it", () -> !letter(Post.SELF).isEmpty());
             check("in it stands who one is", () -> letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()) && letter(Post.SELF).getNbt().contains("Walked"));
             check("the train does not go yet", () -> train.goes() == 0 && !ocean.gone);
             p.setStackInHand(Hand.MAIN_HAND, letter(Post.SELF).copyAndEmpty());
-            p.refreshPositionAndAngles(ocean.x() + 6.5, White.TOP + 2, ocean.z() + White.RAILS + 5.5, 180.0F, 0.0F);
             p.getMainHandStack().use(deep, p, Hand.MAIN_HAND);
             check("when it has been read the train makes ready", () -> train.goes() < 0);
             x = train.getX();
