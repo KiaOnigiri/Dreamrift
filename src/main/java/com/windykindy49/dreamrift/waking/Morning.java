@@ -391,7 +391,7 @@ public final class Morning {
             }
         }
         Net.nightmare(player, false);
-        Net.dreamState(player, false, false, this.reason);
+        Net.dreamState(player, false, false, this.reason, false);
         this.scene.begin(this, player);
         for (Odd o : this.odd) {
             o.what.begin(this, o, player);

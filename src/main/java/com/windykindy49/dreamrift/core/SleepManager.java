@@ -422,6 +422,8 @@ public final class SleepManager {
     // two who have agreed to share a dream: each has touched the other, crouching, with an empty hand
     private static final Map<UUID, long[]> ASKED = new HashMap<>();
     private static final Map<UUID, UUID> ASKED_WHOM = new HashMap<>();
+    /** Kept of one who has woken by their own will before. */
+    private static final String WOKE = "woke";
     private static final Map<UUID, UUID> AGREED = new HashMap<>();
     private static final Map<UUID, Long> AGREED_UNTIL = new HashMap<>();
     public static int AGREEMENT = 2400;
@@ -813,7 +815,8 @@ public final class SleepManager {
         player.setHealth(player.getMaxHealth());
         player.getHungerManager().setFoodLevel(20);
         player.extinguish();
-        Net.dreamState(player, true, built.stormy(), Wake.SELF);
+        // (how one wakes is said until one has done it once)
+        Net.dreamState(player, true, built.stormy(), Wake.SELF, !d.known.contains(WOKE));
         if (hotel) {
             com.windykindy49.dreamrift.hotel.Hotel.arrived(player);
             com.windykindy49.dreamrift.waking.Morning.onSleep(player, d);
@@ -1168,7 +1171,10 @@ public final class SleepManager {
         } else if (reason == Wake.FALL) {
             player.addStatusEffect(new StatusEffectInstance(ModEffects.WEARINESS, Stars.has(d, "guardian", 5) ? 900 : 1800, 0, false, false, true));
         }
-        Net.dreamState(player, false, false, reason);
+        Net.dreamState(player, false, false, reason, false);
+        if (reason.own) {
+            d.known.add(WOKE);
+        }
         Uninvited.onWake(player, d);
         Loom.onWake(player, d);
         Inner.onWake(player, d);

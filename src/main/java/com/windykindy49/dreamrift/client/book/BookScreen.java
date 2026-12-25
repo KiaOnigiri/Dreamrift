@@ -61,6 +61,7 @@ public class BookScreen extends Screen {
     private final Set<String> known, read;
     private final List<String> marks;
     private final Map<String, Text> notes;
+    private static final java.util.Set<String> NEWS = java.util.Set.of("guests", "hotel_out", "deep_memory");
     private BookData data;
     private View view = new View(HOME, "", 0);
     private final Deque<View> history = new ArrayDeque<>();
@@ -379,6 +380,12 @@ public class BookScreen extends Screen {
         List<Piece> flow = new ArrayList<>();
         // the log of the deep has holes in it where its writer was forgetting already
         int holes = com.windykindy49.dreamrift.deep.client.DeepLog.holes(c.id());
+        // what the last night has added to a chapter stands at its head: that is what the ribbon calls one to; what the book has counted stands at its end
+        Text note = this.notes.get(c.id());
+        if (note != null && NEWS.contains(c.id())) {
+            flow.add(new Piece(null, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
+            note = null;
+        }
         for (BookData.Block b : c.blocks()) {
             String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(I18n.translate(b.key()), b.key(), holes);
             flow.add(new Piece(b.type().equals("text") ? null : b, BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
@@ -386,7 +393,6 @@ public class BookScreen extends Screen {
         if (holes > 0) {
             flow.add(new Piece(null, BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.deep_holes"), PW, this::titleOf), 0, true));
         }
-        Text note = this.notes.get(c.id());
         if (note != null) {
             flow.add(new Piece(null, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
         }
