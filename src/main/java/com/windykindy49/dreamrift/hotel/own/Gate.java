@@ -216,6 +216,7 @@ final class Gate {
             this.over = true;
             return;
         }
+        Fitters.mend(this.suite, room);
         // the inner side is that of this very door, hung the same way as seen by whoever comes through
         wear(room, door, st, this.in, this.suite, true);
         this.room = Sight.room(room, this.suite);

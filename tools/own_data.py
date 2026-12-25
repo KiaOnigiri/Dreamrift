@@ -17,6 +17,16 @@ for _n, _r in _on['OWN'].items():
 for _n, _v in _on['DECORS'].items():
     w(f'{D}/{M}/dreamrift_hotel_decor/{_n}.json', _v)
 
+# ---------------------------------------------------------------- and what stands beyond the hundredth number
+_wi = {'__name__': 'own_wing', '__file__': os.path.join(_OWN_TOOLS, 'own_wing.py')}
+exec(open(os.path.join(_OWN_TOOLS, 'own_wing.py'), encoding='utf-8').read(), _wi)
+for _n, _r in _wi['WING'].items():
+    _packed(f'{D}/{M}/dreamrift_hotel_rooms/{_n}.json', _r.data())
+for _n, _v in _wi['DECORS'].items():
+    w(f'{D}/{M}/dreamrift_hotel_decor/{_n}.json', _v)
+for _n, _v in _wi['FLOORS'].items():
+    w(f'{D}/{M}/dreamrift_hotel_floors/{_n}.json', _v)
+
 # ---------------------------------------------------------------- tags
 _ours = lambda *names: [f'{M}:{n}' for n in names]
 # (the keys and the plate go through every sleep: they belong to whoever has them, wherever that one is)

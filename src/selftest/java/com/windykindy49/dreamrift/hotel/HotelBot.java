@@ -107,7 +107,7 @@ public final class HotelBot {
         pipe.pipeline().addLast("ears", new ChannelOutboundHandlerAdapter() {
             @Override
             public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) {
-                if (msg instanceof CustomPayloadS2CPacket c && c.getChannel().getNamespace().equals("dreamrift") && c.getChannel().getPath().startsWith("hotel_")) {
+                if (msg instanceof CustomPayloadS2CPacket c && c.getChannel().getNamespace().equals("dreamrift") && c.getChannel().getPath().matches("(hotel|own|wing)_.*")) {
                     PacketByteBuf b = c.getData();
                     byte[] all = new byte[b.readableBytes()];
                     b.getBytes(b.readerIndex(), all);
@@ -130,6 +130,9 @@ public final class HotelBot {
         PacketByteBuf names = PacketByteBufs.create();
         StringBuilder all = new StringBuilder();
         for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS, HotelNet.PLACE, HotelNet.FLIP, HotelNet.FLOORS, HotelNet.WHOM}) {
+            all.append(all.length() == 0 ? "" : "\0").append(id);
+        }
+        for (Identifier id : HotelOpen.CHANNELS) {
             all.append(all.length() == 0 ? "" : "\0").append(id);
         }
         names.writeBytes(all.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));

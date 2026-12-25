@@ -28,6 +28,8 @@ public final class FloorPlan {
         /** How often one of the staff turns up in a room that is not about them, of a hundred. */
         final int staff;
         final List<String> who = new ArrayList<>();
+        /** How many things are untrue in a room of this floor besides its own; only beyond the hundredth number. */
+        final int twists;
 
         Floor(JsonObject o) {
             JsonArray numbers = JsonHelper.getArray(o, "numbers");
@@ -48,6 +50,7 @@ public final class FloorPlan {
             }
             this.staff = JsonHelper.getInt(o, "staff", 30);
             JsonHelper.getArray(o, "who", new JsonArray()).forEach(p -> this.who.add(p.getAsString()));
+            this.twists = JsonHelper.getInt(o, "twists", 0);
         }
     }
 
@@ -59,6 +62,8 @@ public final class FloorPlan {
         long seed;
         boolean key;
         String visitor = "";
+        /** What is untrue in it besides its own (wing/Twists). */
+        final List<String> twists = new ArrayList<>();
 
         Choice(int number, RoomPlan plan) {
             this.number = number;
@@ -78,6 +83,10 @@ public final class FloorPlan {
     }
 
     static Floor floor(int number) {
+        Floor own = Further.floor(FLOORS.values(), number);
+        if (own != null) {
+            return own;
+        }
         int n = number > 100 ? (number - 1) % 100 + 1 : number;
         for (Floor f : FLOORS.values()) {
             if (n >= f.from && n <= f.to) {
@@ -106,7 +115,7 @@ public final class FloorPlan {
     /** So many numbers back, but never past a landing: the first door after it is as far back as anybody is taken. */
     public static int back(int number, int by) {
         int first = first(number), n = number;
-        for (int i = 0; i < by && n > first; i++) {
+        for (int i = Further.dearer(number, by); i > 0 && n > first; i--) {
             n = before(n);
         }
         return n;
@@ -136,6 +145,9 @@ public final class FloorPlan {
         Floor f = floor(from);
         if (f == null) {
             return out;
+        }
+        if (Further.beyond(f.from)) {
+            return Further.draw(from, f, met, lately, seed);
         }
         List<List<String>> places = new ArrayList<>(f.places);
         for (int[] s : f.shuffle) {

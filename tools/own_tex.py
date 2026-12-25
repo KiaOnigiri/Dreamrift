@@ -298,6 +298,19 @@ def own_sheet():
             for i, ch in enumerate(row):
                 if ch == '#':
                     put(img, ox + 2 + i, 2 + j, ink)
+    # ---- the little board by the inner door: its head (21), one row (23), its foot (7)
+    planks(img, 352, 0, 160, 51, MAH, 4.2, 31, 23)
+    for j in range(51):
+        for i, t in ((0, 1.0), (1, 7.0), (2, 5.5), (157, 2.5), (158, 1.5), (159, 0.5)):
+            put(img, 352 + i, j, tone(MAH, t))
+    for i in range(160):
+        put(img, 352 + i, 0, tone(MAH, 1.0)); put(img, 352 + i, 50, tone(MAH, 0.5))
+        if 0 < i < 159:
+            put(img, 352 + i, 1, tone(MAH, 8.0)); put(img, 352 + i, 49, tone(MAH, 1.5))
+    brass_line(img, 354, 17, 156)
+    for x, y in ((356, 4), (506, 4)):
+        stud(img, x, y)
+    round_off(img, 352, 0, 160, 51)
     # ---- the slip on which the Porter answers
     for j in range(19):
         for i in range(168):

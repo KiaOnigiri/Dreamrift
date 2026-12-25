@@ -15,13 +15,32 @@ import com.windykindy49.dreamrift.Dreamrift;
 /** What is said between the server and those who stand before a door of somebody's own, or before the desk about one. */
 public final class OwnNet {
     /** To the player: what there is to be seen behind a door; that it stands open; that it has fallen shut; that they go through it now; what hangs outside of the windows. */
-    public static final Identifier SIGHT = Dreamrift.id("own_sight"), OPEN = Dreamrift.id("own_open"), SHUT = Dreamrift.id("own_shut"), CROSS = Dreamrift.id("own_cross"), SKY = Dreamrift.id("own_sky");
+    public static final Identifier SIGHT = Dreamrift.id("own_sight"), OPEN = Dreamrift.id("own_open"), SHUT = Dreamrift.id("own_shut"), CROSS = Dreamrift.id("own_cross"), SKY = Dreamrift.id("own_sky"), DOORS = Dreamrift.id("own_doors");
+    /** From the guest: this of their doors it is to be. */
+    public static final Identifier LEAVE = Dreamrift.id("own_leave");
 
     private OwnNet() {
     }
 
     static void init() {
         OwnDesk.init();
+        ServerPlayNetworking.registerGlobalReceiver(LEAVE, (server, player, handler, buf, sender) -> {
+            int which = buf.readVarInt();
+            server.execute(() -> Own.leaveBy(player, which));
+        });
+    }
+
+    /** By which of their doors do they want to go? {@code here} is the one they have come by. */
+    static void doors(ServerPlayerEntity p, Suite s, Suite.Hung here) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(s.doors.size());
+        for (Suite.Hung h : s.doors) {
+            buf.writeString(h.world);
+            buf.writeBlockPos(h.pos);
+            buf.writeBoolean(h.settled);
+            buf.writeBoolean(h == here);
+        }
+        send(p, DOORS, buf);
     }
 
     static void send(ServerPlayerEntity p, Identifier id, PacketByteBuf buf) {

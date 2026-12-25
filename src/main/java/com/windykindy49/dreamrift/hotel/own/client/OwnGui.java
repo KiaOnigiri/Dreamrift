@@ -28,6 +28,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.HotelItems;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.own.OwnDesk;
+import com.windykindy49.dreamrift.hotel.own.OwnNet;
 import com.windykindy49.dreamrift.hotel.own.OwnThings;
 import com.windykindy49.dreamrift.hotel.own.Suite;
 import com.windykindy49.dreamrift.registry.ModItems;
@@ -70,6 +71,13 @@ public final class OwnGui {
                     client.setScreen(new SheetScreen(s));
                 }
             });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(OwnNet.DOORS, (client, handler, buf, sender) -> {
+            List<Way> ways = new ArrayList<>();
+            for (int i = buf.readVarInt(); i > 0; i--) {
+                ways.add(new Way(new Hung(buf.readString(), buf.readBlockPos(), buf.readBoolean()), buf.readBoolean()));
+            }
+            client.execute(() -> client.setScreen(new DoorsScreen(ways)));
         });
     }
 
@@ -323,11 +331,25 @@ public final class OwnGui {
 
     // ------------------------------------------------------------------------------------------------ the sheet
 
+    /** What the world is called a door stands in. */
+    private static Text world(String id) {
+        Identifier i = Identifier.tryParse(id);
+        if (i == null) {
+            return Text.literal(id);
+        }
+        for (String key : new String[]{"screen.dreamrift.own.world." + i.getPath(), "dimension." + i.getNamespace() + "." + i.getPath()}) {
+            if (net.minecraft.client.resource.language.I18n.hasTranslation(key)) {
+                return Text.translatable(key);
+            }
+        }
+        return Text.literal(i.getPath().replace('_', ' '));
+    }
+
     record Hung(String world, BlockPos pos, boolean settled) {
     }
 
     /** What the house knows of a number, and what it takes for this and that. */
-    record Sheet(int number, int size, int nextTips, int nextDreams, int tips, int dreams, int plate, int second, int key, int renumber, int doorsMost, int keysMost, List<Hung> doors, List<String> keys, boolean service) {
+    record Sheet(int number, int size, int nextTips, int nextDreams, int tips, int dreams, int plate, int second, int key, int renumber, int doorsMost, int keysMost, List<Hung> doors, List<String> keys) {
         static Sheet read(PacketByteBuf buf) {
             int[] n = new int[12];
             n[0] = buf.readVarInt();
@@ -343,7 +365,7 @@ public final class OwnGui {
             for (int i = buf.readVarInt(); i > 0; i--) {
                 keys.add(buf.readString());
             }
-            return new Sheet(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11], doors, keys, buf.readBoolean());
+            return new Sheet(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11], doors, keys);
         }
     }
 
@@ -512,19 +534,6 @@ public final class OwnGui {
             }
         }
 
-        private static Text world(String id) {
-            Identifier i = Identifier.tryParse(id);
-            if (i == null) {
-                return Text.literal(id);
-            }
-            for (String key : new String[]{"screen.dreamrift.own.world." + i.getPath(), "dimension." + i.getNamespace() + "." + i.getPath()}) {
-                if (net.minecraft.client.resource.language.I18n.hasTranslation(key)) {
-                    return Text.translatable(key);
-                }
-            }
-            return Text.literal(i.getPath().replace('_', ' '));
-        }
-
         private void cross(DrawContext c, int x, int y, boolean over, boolean asked) {
             c.drawTexture(SHEET, x, y, 312.0F + (asked ? 24.0F : over ? 12.0F : 0.0F), 0.0F, 11, 11, 512, 256);
         }
@@ -570,10 +579,83 @@ public final class OwnGui {
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ which door is it to be?
+
+    record Way(Hung door, boolean here) {
+    }
+
+    /** The board beside the inner door for those who may use the ways of the staff: every door of theirs hangs on it, and the one they came by is marked. */
+    static final class DoorsScreen extends Screen {
+        private static final int W = 160;
+        private final List<Way> ways;
+        private int left, top, high;
+
+        DoorsScreen(List<Way> ways) {
+            super(Text.translatable("screen.dreamrift.own.staff"));
+            this.ways = ways;
+        }
+
+        @Override
+        protected void init() {
+            this.high = 28 + 23 * this.ways.size();
+            this.left = (this.width - W) / 2;
+            this.top = (this.height - this.high) / 2;
+            for (int i = 0; i < this.ways.size(); i++) {
+                Way w = this.ways.get(i);
+                int which = i;
+                BlockPos at = w.door.pos;
+                Key k = new Key(320, 0, 35, 20, this.left + 6, this.top + 22 + 23 * i, W - 12, 20, Text.translatable("screen.dreamrift.own.where", world(w.door.world), at.getX(), at.getY(), at.getZ()), HotelSounds.KEYS, () -> {
+                    PacketByteBuf buf = PacketByteBufs.create();
+                    buf.writeVarInt(which);
+                    ClientPlayNetworking.send(OwnNet.LEAVE, buf);
+                    this.close();
+                });
+                k.stack = new ItemStack(w.here ? OwnThings.KEY : OwnThings.PLATE);
+                k.active = w.door.settled;
+                if (w.here || !w.door.settled) {
+                    k.setTooltip(Tooltip.of(Text.translatable(w.here ? "screen.dreamrift.own.staff.here" : "screen.dreamrift.own.fresh")));
+                }
+                this.addDrawableChild(k);
+            }
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int modifiers) {
+            if (this.client.options.inventoryKey.matchesKey(key, scan)) {
+                this.close();
+                return true;
+            }
+            return super.keyPressed(key, scan, modifiers);
+        }
+
+        @Override
+        public boolean shouldPause() {
+            return false;
+        }
+
+        @Override
+        public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+            this.renderBackground(c);
+            // its head, as many rows as there are doors, and its foot
+            c.drawTexture(SHEET, this.left, this.top, 352.0F, 0.0F, W, 21, 512, 256);
+            for (int i = 0; i < this.ways.size(); i++) {
+                c.drawTexture(SHEET, this.left, this.top + 21 + 23 * i, 352.0F, 21.0F, W, 23, 512, 256);
+            }
+            c.drawTexture(SHEET, this.left, this.top + this.high - 7, 352.0F, 44.0F, W, 7, 512, 256);
+            fit(c, this.textRenderer, this.title, this.left + W / 2.0F, this.top + 7, W - 24, 0, GILT, true);
+            super.render(c, mouseX, mouseY, delta);
+        }
+    }
+
+    public static Screen ways() {
+        return new DoorsScreen(List.of(new Way(new Hung("minecraft:overworld", new BlockPos(128, 71, -342), true), true), new Way(new Hung("minecraft:the_nether", new BlockPos(16, 40, -44), true), false),
+            new Way(new Hung("minecraft:the_end", new BlockPos(-812, 64, 1290), false), false)));
+    }
+
     /** For whoever takes pictures. */
     public static Screen shown(int number, int size) {
         return new SheetScreen(new Sheet(number, size, 40, 64, 57, 71, 4, 6, 10, 13, 3, 3, List.of(new Hung("minecraft:overworld", new BlockPos(128, 71, -342), true), new Hung("minecraft:the_nether", new BlockPos(16, 40, -44), false)),
-            List.of("Alex", ""), true));
+            List.of("Alex", "")));
     }
 
     public static Screen asked(String number, int said) {

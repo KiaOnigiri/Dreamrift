@@ -187,7 +187,7 @@ public class NeighbourEntity extends Entity {
                 }
             }
             case LISTENS -> {
-                boolean over = this.answers > 0 ? this.since - this.last > PAUSE : this.since > WAITS;
+                boolean over = this.answers > 0 ? this.since - this.last > PAUSE : this.since > com.windykindy49.dreamrift.hotel.Further.patience(WAITS, this);
                 if (over) {
                     this.judge();
                 }

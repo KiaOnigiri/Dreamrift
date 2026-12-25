@@ -33,6 +33,7 @@ wrong_key | The key does not fit | Ключ не подходит
 stuck | The key does not turn | Ключ не поворачивается
 fresh | The plate has not settled yet | Табличка ещё не прижилась
 day | This door only opens at night | Эта дверь открывается только ночью
+served | The staff door opens once a night | Служебный ход открывается раз за ночь
 blow | The key does not turn right after a blow | Сразу после удара ключ не поворачивается
 '''.strip().split('\n'):
     _k, _e, _r = _l.split(' | ')
@@ -55,6 +56,7 @@ for k, en, ru in [
         ('own.doors', 'Own doors', 'Свои двери'), ('own.keys', 'Second keys', 'Вторые ключи'), ('own.of', '%s/%s', '%s/%s'), ('own.where', '%s: %s, %s, %s', '%s: %s, %s, %s'),
         ('own.world.overworld', 'Overworld', 'Верхний мир'), ('own.world.the_nether', 'Nether', 'Незер'), ('own.world.the_end', 'The End', 'Край'),
         ('own.unhang', 'Take the plate off?', 'Снять табличку?'), ('own.revoke', 'Take the key back?', 'Отозвать ключ?'), ('own.unused', 'not used yet', 'ещё не использован'),
+        ('own.staff', 'Staff door', 'Служебный ход'), ('own.staff.here', 'The door you came by', 'Дверь, в которую вы вошли'),
         ('own.fresh', 'The plate settles overnight', 'Табличка приживается за ночь')]:
     t(f'screen.{M}.{k}', en, ru)
 for k, en, ru in [('on', 'Own numbers are enabled. On this server: %s', 'Свои номера включены. На сервере: %s'), ('off', 'Own numbers are disabled. On this server: %s', 'Свои номера отключены. На сервере: %s'),

@@ -252,7 +252,6 @@ public final class OwnDesk {
         for (Suite.Second k : s.seconds) {
             buf.writeString(k.who);
         }
-        buf.writeBoolean(s.service);
         OwnNet.send(p, SHEET, buf);
     }
 

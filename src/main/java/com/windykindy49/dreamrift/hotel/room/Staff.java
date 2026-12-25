@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.room;
 
+import com.windykindy49.dreamrift.hotel.Further;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
@@ -81,7 +82,7 @@ public final class Staff {
                 send(r, who, false);
             }
         }
-        if (r.run != null && !r.run.over) {
+        for (int i = r.run == null ? 0 : Further.steps(r, r.age); i > 0 && !r.run.over; i--) {
             switch (r.run.who) {
                 case "bellhop" -> bellhop(r, r.run);
                 case "cart" -> cart(r, r.run);

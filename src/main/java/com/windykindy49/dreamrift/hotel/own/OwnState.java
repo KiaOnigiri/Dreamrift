@@ -68,7 +68,7 @@ public final class OwnState extends PersistentState {
         return n;
     }
 
-    private static OwnState read(NbtCompound n) {
+    static OwnState read(NbtCompound n) {
         OwnState st = new OwnState();
         st.nextKey = Math.max(1, n.getInt("nextKey"));
         for (NbtElement e : n.getList("suites", NbtElement.COMPOUND_TYPE)) {

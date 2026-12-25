@@ -115,6 +115,7 @@ public final class Lane {
         Room next = new Room(this.stay, this, r.order + 1, number, plan, decor, flip, at, seed);
         next.wantsKey = key;
         next.visitor = visitor;
+        next.twist(this.floor.choices.get(number));
         this.rooms.add(next);
         next.build(false);
         return next;

@@ -140,8 +140,7 @@ public final class Suite {
     final Map<UUID, Visit> awake = new HashMap<>(), dreaming = new HashMap<>();
     /** What somebody had in their pockets who left in their sleep: it does not go into a dream, and waits by the threshold. */
     final Map<UUID, NbtList> left = new HashMap<>();
-    /** Whether one may leave by another of one's doors, and the last night one has. */
-    public boolean service;
+    /** The last night its owner has left by another of their doors than the one they came by. */
     long served = -1L;
     /** The papers and woods it is dressed in, and what hangs outside of its windows tonight. */
     public String decor = "";
@@ -251,7 +250,6 @@ public final class Suite {
         n.putString("decor", this.decor);
         n.putInt("sky", this.sky);
         n.putLong("skyNight", this.skyNight);
-        n.putBoolean("service", this.service);
         n.putLong("served", this.served);
         NbtList keys = new NbtList();
         for (Second s : this.seconds) {
@@ -299,7 +297,6 @@ public final class Suite {
         s.decor = n.getString("decor");
         s.sky = n.getInt("sky");
         s.skyNight = n.getLong("skyNight");
-        s.service = n.getBoolean("service");
         s.served = n.getLong("served");
         for (NbtElement e : n.getList("seconds", NbtElement.COMPOUND_TYPE)) {
             Second k = new Second(((NbtCompound)e).getInt("serial"));

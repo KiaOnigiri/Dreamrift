@@ -544,7 +544,41 @@ public final class Own {
             return;
         }
         p.getWorld().playSound(null, low, HotelSounds.KEY_TURNS, SoundCategory.BLOCKS, 0.7F, 1.1F);
+        if (p.getMainHandStack().getItem() instanceof OwnThings.Key && serves(p, s, v)) {
+            // (with the key in hand, and not by the handle: whoever may use the ways of the staff is asked where to)
+            OwnNet.doors(p, s, v.hung);
+            return;
+        }
         Gate.ask(at, v.in, p, true, false);
+    }
+
+    /** Whether they may leave by another of their doors than the one they came by: awake, out of their own number, and when the thousandth lies behind them. */
+    private static boolean serves(ServerPlayerEntity p, Suite s, Suite.Visit v) {
+        return !v.dream && !SleepManager.isAsleep(p) && s.owner.equals(p.getUuid()) && s.doors.size() > 1 && com.windykindy49.dreamrift.hotel.wing.Wing.staff(p);
+    }
+
+    /** They have named the door it is to be. Once a night. */
+    static void leaveBy(ServerPlayerEntity p, int which) {
+        Suite s = inside(p);
+        Suite.Visit v = visit(p, s);
+        MinecraftServer server = p.getServer();
+        if (v == null || which < 0 || which >= s.doors.size() || !night(server) || !serves(p, s, v) || p.squaredDistanceTo(s.door().toCenterPos()) > 64.0) {
+            return;
+        }
+        Suite.Hung h = s.doors.get(which);
+        if (h == v.hung) {
+            Place at = byVisit(server, s, v);
+            if (at != null) {
+                Gate.ask(at, v.in, p, true, false);
+            }
+            return;
+        }
+        ServerWorld w = byId(server, h.world);
+        if (s.served == nightOf(server) || !h.settled || w == null) {
+            refuse(p, s.served == nightOf(server) ? "served" : "stuck", s.door());
+            return;
+        }
+        Gate.ask(new Place(s, h, w, h.pos, Kind.TRUE), h.side.getOpposite(), p, true, true);
     }
 
     /** The door a visitor has come by, if it is still there as far as is known. */

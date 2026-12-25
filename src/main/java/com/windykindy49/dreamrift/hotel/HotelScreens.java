@@ -323,7 +323,7 @@ public final class HotelScreens {
         if (landing >= LIFT_PLAN) {
             offers.add(new Offer(new ItemStack(HotelItems.PLAN_LIFT), PLAN_PRICE));
         }
-        if (RoomService.serves(landing)) {
+        if (Stay.lodger(p) != null && RoomService.serves(Stay.lodger(p).stay, landing)) {
             offers.add(new Offer(new ItemStack(HotelItems.SUPPER), SUPPER_PRICE));
         }
         List<String> away = new ArrayList<>();

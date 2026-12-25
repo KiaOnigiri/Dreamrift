@@ -62,6 +62,8 @@ public final class Room {
     public com.windykindy49.dreamrift.hotel.room.Staff.Run run;
     /** Whoever is at the door with a supper, or is thought to be; null as long as nobody has come. */
     RoomService service;
+    /** What is untrue here besides the room's own; only beyond the hundredth number. */
+    public final List<com.windykindy49.dreamrift.hotel.wing.Twist> twists = new ArrayList<>();
     /** Whether the way on is locked and the key lies here. */
     public boolean wantsKey;
     boolean ready, visited, closed;
@@ -89,6 +91,12 @@ public final class Room {
 
     public ServerWorld world() {
         return this.stay.world;
+    }
+
+    void twist(FloorPlan.Choice c) {
+        if (c != null && c.plan == this.plan) {
+            com.windykindy49.dreamrift.hotel.wing.Twists.put(this, c.twists);
+        }
     }
 
     int[] box() {
@@ -305,6 +313,7 @@ public final class Room {
             Stash.hideKey(this);
         }
         com.windykindy49.dreamrift.hotel.room.Staff.settle(this);
+        this.twists.forEach(t -> t.built());
         for (RoomDoor d : this.doors) {
             d.show();
         }
@@ -336,6 +345,7 @@ public final class Room {
         }
         this.closed = true;
         this.kind.closed();
+        this.twists.forEach(t -> t.closed());
         if (this.service != null) {
             this.service.end();
         }

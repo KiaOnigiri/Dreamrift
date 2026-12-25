@@ -138,7 +138,7 @@ public final class Stay {
     public Room anchor(int number) {
         Room r = this.anchors.get(number);
         if (r == null) {
-            RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : RoomPlans.plan("landing_" + number);
+            RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : Further.landing(number);
             if (plan == null) {
                 plan = RoomPlans.plan("landing");
             }
@@ -206,7 +206,7 @@ public final class Stay {
             return "*";
         }
         int next = FloorPlan.after(r.number);
-        return r.lane == null && !FloorPlan.exists(next) ? "" : Integer.toString(next);
+        return r.lane == null && !Further.leads(this, next) ? "" : Integer.toString(next);
     }
 
     /** The rooms somebody went through on the last nights. */
@@ -355,6 +355,7 @@ public final class Stay {
             if (!lucid && (anybody || r.exit != null && r.exit.open)) {
                 r.kind.tick();
                 if (anybody && r.lane != null) {
+                    r.twists.forEach(t -> t.tick());
                     com.windykindy49.dreamrift.hotel.room.Staff.tick(r);
                     com.windykindy49.dreamrift.hotel.room.Scares.tick(r);
                     RoomService.tick(r);
@@ -416,6 +417,7 @@ public final class Stay {
             l.room = r;
             if (before != null) {
                 before.kind.left(l);
+                before.twists.forEach(t -> t.left(l));
             }
             this.entered(l, p, r);
         }
@@ -559,7 +561,7 @@ public final class Stay {
                 this.landed(l, p, r);
                 RoomService.late(l, r);
             }
-            if (FloorPlan.exists(FloorPlan.after(r.number))) {
+            if (Further.leads(this, FloorPlan.after(r.number))) {
                 this.lane(FloorPlan.after(r.number), false);
             }
         }
@@ -570,6 +572,7 @@ public final class Stay {
             com.windykindy49.dreamrift.hotel.room.Staff.ahead(r);
         }
         r.kind.entered(l, first);
+        r.twists.forEach(t -> t.entered(l, first));
     }
 
     private void landed(Lodger l, ServerPlayerEntity p, Room landing) {
@@ -619,6 +622,11 @@ public final class Stay {
             }
             d.rattle();
             return;
+        }
+        for (com.windykindy49.dreamrift.hotel.wing.Twist t : r.twists) {
+            if (!t.opens(l, d)) {
+                return;
+            }
         }
         if (d.locked) {
             ItemStack key = key(p.getInventory(), d.number);
