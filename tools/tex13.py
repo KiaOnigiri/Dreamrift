@@ -426,6 +426,7 @@ def mote(ramp, r, core, soft):
 for _k, (_r, _c, _s) in enumerate(((2.9, 8.4, 1.1), (2.4, 8.2, 1.2), (1.7, 7.6, 1.1), (1.1, 7.0, 1.1))):
     MADE['particle/dream_dust_%d' % _k] = (lambda r, c, s: lambda: mote('gold', r, c, s))(_r, _c, _s)
     MADE['particle/nightmare_dust_%d' % _k] = (lambda r, c, s: lambda: mote('red', r, c - 2.9, s))(_r, _c, _s)
+    MADE['particle/night_dust_%d' % _k] = (lambda r, c, s: lambda: mote('violet', r, c - 2.6, s))(_r, _c, _s)
 
 
 def zzz(k):
@@ -746,41 +747,6 @@ def tear(path):
 
 MADE['entity/rift'] = lambda: tear('entity/rift')
 MADE['entity/rift_bitten'] = lambda: tear('entity/rift_bitten')
-
-
-@made('entity/rift_maw')
-def rift_maw():
-    """The tear as a mouth: its throat black, the flesh lighter toward the lips, the teeth lit."""
-    a = old('entity/rift_maw')
-    img = Image.new('RGBA', a.size, CLEAR)
-    f = tones('08020a', '1c0612', '380b1e', '5a122a', '842038', 'b23c46', 'e06c58', 'ffa47c', n=12)
-    b = M['bone']
-    W, H = a.size
-    for y in range(H):
-        for x in range(W):
-            c = a.getpixel((x, y))
-            if not c[3]:
-                continue
-            r_, g_, b_ = c[:3]
-            light = (r_ + g_ + b_) / 3.0
-            if g_ > 150 and b_ > 120:                                          # a tooth: which way it points tells where its light is
-                left = x < W / 2
-                k = 0
-                while 0 <= x + k * (1 if left else -1) < W and k < 6:
-                    q = a.getpixel((x + k * (1 if left else -1), y))
-                    if not (q[3] and q[1] > 150 and q[2] > 120):
-                        break
-                    k += 1
-                below = y + 1 < H and a.getpixel((x, y + 1))[1] > 150 and a.getpixel((x, y + 1))[3]
-                t = 8 - min(3, k) * 0.6 - (0 if below else 1.6)
-                img.putpixel((x, y), b[max(3, min(8, int(t + 0.5)))])
-            elif g_ > 100:                                                      # the lips, glowing
-                img.putpixel((x, y), (*f[max(8, min(11, int(9.4 + (_hash(x // 2, y, 331) - 0.5) * 2.6 + 0.5)))][:3], c[3]))
-            else:
-                t = light / 62.0 * 6.6 - 0.35
-                t += (nz(x, y, 333, 6, 4, 48, 48) - 0.5) * min(2.0, t * 0.7)                # the throat itself stays black
-                img.putpixel((x, y), (*f[max(0, min(7, int(t + 0.5)))][:3], c[3]))
-    return img
 
 
 @made('entity/dream_firefly')
@@ -1207,7 +1173,7 @@ def worn_cloud():
 if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
-        was = old(n)
+        was = old(n) if os.path.exists(os.path.join(TEX, n + '.png')) else img
         if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')

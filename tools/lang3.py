@@ -168,7 +168,6 @@ item('villager_keepsake', 'Keepsake', 'Памятная вещица', 'Someone 
 t('item.dreamrift.sleepwalker_spawn_egg', 'Sleepwalker Spawn Egg', 'Яйцо призыва спящего стража')
 t('item.dreamrift.treasure_memory', 'Memory of a Buried Chest', 'Память о зарытом сундуке')
 t('entity.dreamrift.sleepwalker', 'Sleepwalking Keeper', 'Спящий страж')
-t('hud.dreamrift.window', 'The room where you lie', 'Комната, где ты лежишь')
 t('message.dreamrift.spindle.loud', 'It hears you. Come on a quiet step.', 'Оно слышит тебя. Подойди тихим шагом.')
 t('message.dreamrift.whereabouts', 'to the %s, some %s blocks away', 'на %s, блоков %s отсюда')
 for k, en, ru in [('north', 'north', 'север'), ('north_east', 'north-east', 'северо-восток'), ('east', 'east', 'восток'), ('south_east', 'south-east', 'юго-восток'),

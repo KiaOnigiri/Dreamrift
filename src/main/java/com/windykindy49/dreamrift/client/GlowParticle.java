@@ -16,6 +16,8 @@ public class GlowParticle extends SpriteBillboardParticle {
         DREAM(40, 0.09F, -0.004F, true, 0.0F),
         /** Dark red dust that sinks. */
         NIGHTMARE(34, 0.11F, 0.01F, false, 0.0F),
+        /** Dust of the night itself: it hangs, and sinks slowly. */
+        NIGHT(42, 0.11F, 0.006F, true, 0.0F),
         /** A pale puff that spreads as it thins. */
         SAND(36, 0.22F, 0.02F, false, 0.012F),
         /** A z over a sleeper: up, growing, gone. */

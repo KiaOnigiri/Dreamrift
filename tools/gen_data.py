@@ -238,7 +238,7 @@ dream('raiders', entities=[mc(x) for x in ('pillager', 'vindicator', 'evoker', '
       scatter=[{'block': mc('white_carpet'), 'chance': 0.05}], motes=16, shades=3, shade=mc('iron_golem'), dark=True)
 
 # ---------------------------------------------------------------- particles
-PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
+PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'night_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
 for name, n in PARTICLES.items():
     w(f'{A}/particles/{name}.json', {'textures': [f'{M}:{name}_{i}' for i in range(n)]})
 
@@ -289,6 +289,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_data.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data16.py'), encoding='utf-8').read())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_sounds                                                                       # (brings in every chapter of tools/sound, so that the families are known)
 from sound import events
@@ -346,6 +347,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py
 RU.update(_RU)
 EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
+for _b, (_en, _ru) in _NEST_NAMES.items():
+    EN[f'block.{M}.{_b}'], RU[f'block.{M}.{_b}'] = _en, _ru
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_mend.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:

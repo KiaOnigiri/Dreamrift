@@ -123,8 +123,6 @@ public final class Hud {
             }
             // the body itself, in the middle
             context.fill(x0 + 8 * cell + 1, y0 + 8 * cell + 1, x0 + 9 * cell - 1, y0 + 9 * cell - 1, alpha | 0xFFD966);
-            Text title = Text.translatable("hud.dreamrift.window");
-            context.drawTextWithShadow(client.textRenderer, title, x0 + size - client.textRenderer.getWidth(title), y0 - 14, alpha | 0xF2E6C0);
         }
         if (ClientDream.gazing) {
             // a look into the waking world out of a dream: a pale veil over everything, thicker towards the edges, that breathes

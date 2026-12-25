@@ -191,7 +191,7 @@ public class WanderingNightmareEntity extends HostileEntity {
         // the great one smokes: the dark comes off it as it stands, and falls behind it as it walks
         if (this.getWorld().isClient() && this.isGreat() && this.isAlive()) {
             for (int n = 0; n < 2; n++) {
-                this.getWorld().addParticle(com.windykindy49.dreamrift.registry.ModParticles.NIGHTMARE_DUST, this.getParticleX(0.6), this.getY() + this.random.nextDouble() * this.getHeight(),
+                this.getWorld().addParticle(com.windykindy49.dreamrift.registry.ModParticles.NIGHT_DUST, this.getParticleX(0.6), this.getY() + this.random.nextDouble() * this.getHeight(),
                     this.getParticleZ(0.6), 0.0, 0.02 + this.random.nextDouble() * 0.03, 0.0);
             }
         }

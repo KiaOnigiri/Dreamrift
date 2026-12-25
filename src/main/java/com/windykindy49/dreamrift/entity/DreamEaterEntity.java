@@ -173,7 +173,7 @@ public class DreamEaterEntity extends HostileEntity {
             }
             this.jawNow += (want - this.jawNow) * 0.25F;
             if (this.stunned() && this.age % 2 == 0) {
-                this.getWorld().addParticle(ModParticles.NIGHTMARE_DUST, this.getParticleX(0.6), this.getY() + 2.5 + this.random.nextDouble(), this.getParticleZ(0.6), 0.0, 0.03, 0.0);
+                this.getWorld().addParticle(ModParticles.NIGHT_DUST, this.getParticleX(0.6), this.getY() + 2.5 + this.random.nextDouble(), this.getParticleZ(0.6), 0.0, 0.03, 0.0);
             } else if (!this.asleep() && this.age % 4 == 0) {
                 this.getWorld().addParticle(ModParticles.DREAM_DUST, this.getParticleX(0.5), this.getY() + 0.3 + this.random.nextDouble() * 3.0, this.getParticleZ(0.5), 0.0, 0.01, 0.0);
             }

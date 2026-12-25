@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "dreamrift:block/nest_wattle_2",
+    "end": "dreamrift:block/nest_wattle_top"
+  }
+}

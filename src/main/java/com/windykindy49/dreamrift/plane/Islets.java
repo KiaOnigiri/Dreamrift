@@ -99,6 +99,13 @@ public final class Islets {
                 islet = new Islet(x, y + lift[0], z, radius, kind, h);
             }
         }
+        // nor in the air a nest of the Eater hangs in while someone is in it
+        if (Math.max(Math.abs(x), Math.abs(z)) > Nest.NEAR / 2) {
+            Nest.Spot nest = Nest.nearest(x, z);
+            if (nest != null && NestRun.air(nest, x, islet.y(), z, radius + far + 4.0, 16.0, 24.0)) {
+                return null;
+            }
+        }
         return islet;
     }
 

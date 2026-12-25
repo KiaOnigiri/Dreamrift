@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.plane;
 
+import com.windykindy49.dreamrift.block.NestBlocks;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
@@ -25,8 +26,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PointedDripstoneBlock;
-import net.minecraft.block.enums.Thickness;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
@@ -150,7 +149,7 @@ public final class Nest {
         if (spot == null) {
             return false;
         }
-        if (spot.far(pos.getX(), pos.getZ()) <= RADIUS + 2.5 && Math.abs(pos.getY() - spot.middle().getY()) <= 12) {
+        if (spot.far(pos.getX(), pos.getZ()) <= RADIUS + 4.5 && Math.abs(pos.getY() - spot.middle().getY()) <= 12) {
             return true;
         }
         NestRun run = NestRun.at(spot);
@@ -299,13 +298,6 @@ public final class Nest {
         return out;
     }
 
-    private static void tooth(List<Hidden.Put> puts, int x, int top, int z, int height) {
-        for (int y = 0; y < height; y++) {
-            puts.add(new Hidden.Put(x, top + y, z, Blocks.BONE_BLOCK.getDefaultState()));
-        }
-        puts.add(new Hidden.Put(x, top + height, z, Blocks.POINTED_DRIPSTONE.getDefaultState().with(PointedDripstoneBlock.VERTICAL_DIRECTION, Direction.UP).with(PointedDripstoneBlock.THICKNESS, Thickness.TIP)));
-    }
-
     private static List<Hidden.Put> build(Spot spot) {
         List<Hidden.Put> puts = new ArrayList<>();
         int level = spot.middle().getY(), top = level + 1, mx = spot.middle().getX(), mz = spot.middle().getZ();
@@ -325,41 +317,64 @@ public final class Nest {
                 // under it the nest is a jaw too: teeth of bone hang from the stone, long ones in the middle, short ones at the rim
                 long h = PlaneField.hash(PlaneField.salt + 79, x, z);
                 if ((h >>> 3 & 7) == 0 && depth >= 2) {
-                    int fang = 1 + (int)(h >>> 6 & 1) + depth / 2;
+                    int fang = 2 + (int)(h >>> 6 & 1) + depth / 2;
                     for (int d = 0; d < fang; d++) {
-                        puts.add(new Hidden.Put(x, level - depth - d, z, Blocks.BONE_BLOCK.getDefaultState()));
+                        int left = fang - 1 - d;
+                        puts.add(new Hidden.Put(x, level - depth - d, z, ModBlocks.NEST_FANG.getDefaultState().with(NestBlocks.Pointed.FACING, Direction.DOWN)
+                            .with(NestBlocks.Fang.THICK, left == 0 ? NestBlocks.Thick.TIP : left == 1 ? NestBlocks.Thick.MIDDLE : left == 2 ? NestBlocks.Thick.BASE : NestBlocks.Thick.ROOT)));
                     }
-                    puts.add(new Hidden.Put(x, level - depth - fang, z, Blocks.POINTED_DRIPSTONE.getDefaultState().with(PointedDripstoneBlock.VERTICAL_DIRECTION, Direction.DOWN)
-                        .with(PointedDripstoneBlock.THICKNESS, Thickness.TIP)));
                 }
             }
         }
-        // a ring of teeth about the rim, open towards the stream
-        for (int n = 0; n < 14; n++) {
-            double a = n * Math.PI * 2.0 / 14.0 + 0.2;
-            int dx = (int)Math.round(Math.cos(a) * (RADIUS - 1.6)), dz = (int)Math.round(Math.sin(a) * (RADIUS - 1.6));
-            int along = dx * out.getOffsetX() + dz * out.getOffsetZ(), across = dx * side.getOffsetX() + dz * side.getOffsetZ();
-            if (along < -2 && Math.abs(across) <= 4 || !spot.covers(mx + dx, mz + dz) || PlaneField.stream(mx + dx, mz + dz)) {
-                continue;
+        // what stands on it: a brim woven about its far side, and the jaw over the maw
+        net.minecraft.util.BlockRotation turn = NestRun.turn(out);
+        NestGate.build(PlaneField.salt + 77 + spot.index() * 31L, RADIUS, (a, c, u, state) -> {
+            int x = mx + out.getOffsetX() * a + side.getOffsetX() * c, z = mz + out.getOffsetZ() * a + side.getOffsetZ() * c;
+            // (the head hangs out over the far rim)
+            if (spot.covers(x, z) && !PlaneField.stream(x, z) || u > 6 || a > NestGate.MAW + 2) {
+                puts.add(new Hidden.Put(x, level + u, z, NestRun.word(state).rotate(turn)));
             }
-            tooth(puts, mx + dx, top, mz + dz, 2 + (int)(PlaneField.hash(PlaneField.salt + 77, mx + dx, mz + dz) & 3));
-        }
-        // the jaws about the maw: two great fangs, a lintel of bone across them, and smaller teeth hanging from it
-        BlockPos maw = spot.middle().offset(out, 5);
-        for (int s : new int[]{-2, 2}) {
-            BlockPos foot = maw.offset(side, s);
-            tooth(puts, foot.getX(), top, foot.getZ(), 6);
-        }
-        for (int s = -1; s <= 1; s++) {
-            BlockPos over = maw.offset(side, s);
-            puts.add(new Hidden.Put(over.getX(), top + 5, over.getZ(), Blocks.BONE_BLOCK.getDefaultState()));
-            if (s != 0) {
-                puts.add(new Hidden.Put(over.getX(), top + 4, over.getZ(), Blocks.POINTED_DRIPSTONE.getDefaultState().with(PointedDripstoneBlock.VERTICAL_DIRECTION, Direction.DOWN)
-                    .with(PointedDripstoneBlock.THICKNESS, Thickness.TIP)));
-            }
-        }
+        });
         puts.add(new Hidden.Put(mx, top, mz, ModBlocks.OFFERING_BOWL.getDefaultState()));
-        return puts;
+        // (one block to a place, the last that was said of it: the chin of the head goes into the floor)
+        Map<BlockPos, Hidden.Put> last = new java.util.LinkedHashMap<>();
+        for (Hidden.Put p : puts) {
+            last.put(new BlockPos(p.x(), p.y(), p.z()), p);
+        }
+        return new ArrayList<>(last.values());
+    }
+
+    /**
+     * A threshold that was laid before nests were woven stood ringed with bone and dripstone: whoever comes to it again finds it as the others are. Only what the old one was made of goes, and only
+     * into air does the new one come. False while part of it is not there yet.
+     */
+    public static boolean renew(ServerWorld plane, Spot spot) {
+        BlockPos m = spot.middle();
+        int wide = RADIUS + 5;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (!plane.isChunkLoaded(m.getX() + dx * wide >> 4, m.getZ() + dz * wide >> 4)) {
+                    return false;
+                }
+            }
+        }
+        if (!plane.getBlockState(m.offset(spot.out(), 5).offset(spot.out().rotateYClockwise(), 2).up()).isOf(Blocks.BONE_BLOCK)) {
+            return true;
+        }
+        int flags = net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE;
+        for (BlockPos p : BlockPos.iterate(m.add(-RADIUS - 1, -14, -RADIUS - 1), m.add(RADIUS + 1, 9, RADIUS + 1))) {
+            BlockState is = plane.getBlockState(p);
+            if (is.isOf(Blocks.BONE_BLOCK) || is.isOf(Blocks.POINTED_DRIPSTONE)) {
+                plane.setBlockState(p, Blocks.AIR.getDefaultState(), flags);
+            }
+        }
+        for (Hidden.Put put : puts(spot)) {
+            BlockPos p = new BlockPos(put.x(), put.y(), put.z());
+            if (plane.getBlockState(p).isAir()) {
+                plane.setBlockState(p, put.state(), flags);
+            }
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the trail
@@ -454,10 +469,11 @@ public final class Nest {
             if (spot != null && spot.far(p.getX(), p.getZ()) < 112.0) {
                 RiftEntity maw = MAWS.get(spot.index());
                 Vec3d at = spot.maw();
-                if ((maw == null || maw.isRemoved()) && plane.isChunkLoaded(MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4)) {
+                if ((maw == null || maw.isRemoved()) && plane.isChunkLoaded(MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4) && renew(plane, spot)) {
                     maw = ModEntities.RIFT.create(plane);
                     maw.setup(null, Integer.toString(spot.index()), RiftEntity.MAW);
                     maw.setLook(RiftEntity.BITTEN);
+                    maw.setBearing(spot.out().asRotation());
                     maw.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
                     plane.spawnEntity(maw);
                     MAWS.put(spot.index(), maw);
@@ -534,7 +550,7 @@ public final class Nest {
     private static void taken(ServerPlayerEntity player, BlockPos bowl, String what) {
         ServerWorld world = player.getServerWorld();
         world.playSound(null, bowl, ModSounds.OFFERING_TAKEN, SoundCategory.BLOCKS, 0.9F, 1.0F);
-        world.spawnParticles(ModParticles.NIGHTMARE_DUST, bowl.getX() + 0.5, bowl.getY() + 0.6, bowl.getZ() + 0.5, 24, 0.2, 0.3, 0.2, 0.03);
+        world.spawnParticles(ModParticles.NIGHT_DUST, bowl.getX() + 0.5, bowl.getY() + 0.6, bowl.getZ() + 0.5, 24, 0.2, 0.3, 0.2, 0.03);
     }
 
     /** What was held over the bowl is not what it is for. */

@@ -15,14 +15,14 @@ The nests are far: between 3300 and 4200 blocks from the middle of the plane, wh
 
 at('nest')
 tx('''## The threshold
-A round floor of gnawed dreamstone, eighteen blocks across, lying against a stream with a ring of teeth about it. In the middle is the bowl ([[offerings]]). Beyond the bowl, between two great fangs, hangs the maw: a rift of dull red, far wider than any other.
+A round floor of gnawed dreamstone, eighteen blocks across, lying against a stream. About its far side goes a brim of wattle with teeth in it. In the middle is the bowl ([[offerings]]). Beyond the bowl a head is woven of the same withies, with horns, and a lamp on a chain before it. That is the **maw**. It is open, and there is no end to be seen in it.
 
 The maw lets in one who has filled the bowl, and no one else. Each who goes in fills the bowl for themselves.
 
 ## Going in together
 The nest behind a maw is one nest for all who go in while it stands. One who comes in after others comes out beside the foremost of them, since the way behind is already gone. Once the Eater is awake the maw lets no one else in until it is over.''',
    '''## Порог
-Круглая площадка из обглоданного дрёмокамня, восемнадцать блоков в поперечнике, примыкает к потоку и обнесена кольцом зубов. Посередине стоит чаша ([[offerings]]). За чашей, между двумя большими клыками, висит пасть: тускло-красный разлом, намного шире любого другого.
+Круглая площадка из обглоданного дрёмокамня, восемнадцать блоков в поперечнике, примыкает к потоку. С дальней стороны её огибает плетень, и из него торчат зубы. Посередине стоит чаша ([[offerings]]). За чашей из тех же прутьев сплетена голова, с рогами и с фонарём на цепи. Это **пасть**. Она открыта, и конца в ней не видно.
 
 Пасть впускает того, кто наполнил чашу, и больше никого. Каждый входящий наполняет чашу сам за себя.
 
@@ -33,7 +33,7 @@ From the start to the hall is about a hundred blocks, in a straight line.
 
 **Four rooms.** Each is fifteen blocks across and made of a piece of some creature's dream: its ground, what grew on it, a tree or a pillar. Three bites are gone out of each, but a strip two blocks wide through the middle is always whole. In every room but the first one of the small nightmares that nest in ruins has moved in ([[forgotten_dreams]]).
 
-**The ways between** are two blocks wide, with no rail. In each but the first one step is missing and has to be leapt.
+**The ways between** are pieces of other people's ways: a path over a field, a railway, a footbridge, the passage of a house. They are two blocks wide. In each but the first one step is missing and has to be leapt.
 
 **Behind you it falls.** Whatever is more than ten blocks behind the foremost walker who has their feet on the ground drops into the void, five columns a tick. Standing still is safe; going back is not possible.
 
@@ -43,27 +43,40 @@ A fall is a fall out of sleep, with the dreams of that sleep lost ([[edge]]), un
 
 **Четыре комнаты.** Каждая пятнадцать блоков в поперечнике и сложена из куска чьего-то сна: его земля, то, что на ней росло, дерево или столб. Из каждой выкушено три куска, но полоса в два блока шириной через середину всегда цела. Во всех комнатах, кроме первой, поселился один из мелких кошмаров, которые гнездятся в руинах ([[forgotten_dreams]]).
 
-**Переходы** между комнатами шириной в два блока, без перил. В каждом, кроме первого, не хватает одного шага, и его надо перепрыгнуть.
+**Переходы** между комнатами это куски чужих дорог: тропинка через поле, железная дорога, мостик, чей-то коридор. Они шириной в два блока. В каждом, кроме первого, не хватает одного шага, и его надо перепрыгнуть.
 
 **За спиной всё осыпается.** Всё, что дальше десяти блоков позади того, кто идёт первым и стоит ногами на земле, падает в пустоту, по пять столбцов за тик. Стоять на месте безопасно; вернуться нельзя.
 
 Упасть значит выпасть из сна и потерять грёзы этого сна ([[edge]]), если только ты не спишь в мантии ткача ([[eater_things]]).''')
 tx('''## The hall
-A round floor eleven blocks across where nothing falls. Here:
+Somebody's cloakroom, eleven blocks across. Nothing falls here. In it:
 
-**A barrel.** The Eater feeds on dreams that are on you, and they heal it. Put them in the barrel before you go on. When the Eater is beaten the way between the floor and the hall is whole again, and you come back for them. A nest that everyone has left is gone, barrel and all.
+**A barrel** in the counter. The Eater feeds on dreams that are on you, and they heal it. Put them in the barrel before you go on. When the Eater is beaten the way between the floor and the hall is whole again, and you come back for them. A nest that everyone has left is gone, barrel and all.
 
-**A pale rift.** It leads back to the threshold, for one who thinks better of it. What was put into the bowl is not given back.
+**A pale rift** in the doorway across from it. It leads back to the threshold, for one who thinks better of it. What was put into the bowl is not given back.
 
 Beyond the hall a short way, three blocks wide, leads onto the round floor. To set foot on it is to wake the Eater. Five seconds later that way is gone.''',
    '''## Зал
-Круглая площадка в одиннадцать блоков, где ничего не осыпается. Здесь:
+Чей-то гардероб, одиннадцать блоков в поперечнике. Здесь ничего не осыпается. В нём:
 
-**Бочка.** Пожиратель кормится грёзами, которые при тебе, и они его лечат. Положи их в бочку, прежде чем идти дальше. Когда Пожиратель побеждён, переход между ареной и залом снова цел, и ты возвращаешься за ними. Гнездо, из которого все ушли, исчезает вместе с бочкой.
+**Бочка** в прилавке. Пожиратель кормится грёзами, которые при тебе, и они его лечат. Положи их в бочку, прежде чем идти дальше. Когда Пожиратель побеждён, переход между ареной и залом снова цел, и ты возвращаешься за ними. Гнездо, из которого все ушли, исчезает вместе с бочкой.
 
-**Бледный разлом.** Он ведёт обратно на порог, для того, кто передумал. Положенное в чашу не возвращается.
+**Бледный разлом** в дверном проёме напротив. Он ведёт обратно на порог, для того, кто передумал. Положенное в чашу не возвращается.
 
 За залом короткий переход в три блока шириной ведёт на круглую арену. Ступить на него значит разбудить Пожирателя. Через пять секунд перехода уже нет.''')
+
+spot(['nest_wattle', 'matted_dream', 'nest_fang', 'nest_twigs'], '''## The nest itself
+The floor is twenty-nine blocks across. A basket of **wattle** hangs under it, twelve blocks deep, and its brim stands about it. What the Eater has carried off out of other people's dreams is caught in the brim: a door, a bed, a house with a light in its window, a tree with a swing. Nine teeth as tall as trees bend over all of it.
+
+It bites the brim as it bites the floor, so there is no sitting it out up there. A bite goes through everything down to the void, and whoever comes down inside the basket finds that it gives way under them. The long teeth it leaves alone.
+
+**Once the Eater is beaten the nest can be taken apart.** The wattle, the fleece of old dreams it is lined with, the teeth and whatever is caught in it are yours to break and carry off. Five seconds after the last of you has gone the nest is gone too.''',
+     '''## Само гнездо
+Арена двадцать девять блоков в поперечнике. Под ней висит корзина из **плетня**, двенадцать блоков в глубину, а её край поднимается вокруг. В краю застряло то, что Пожиратель унёс из чужих снов: дверь, кровать, дом с огнём в окне, дерево с качелями. Над всем этим склоняются девять зубов высотой с дерево.
+
+Край он кусает так же, как пол, и отсидеться там не выйдет. Укус уходит насквозь, до самой пустоты, а корзина под тем, кто в неё спустился, осыпается. Длинные зубы он не трогает.
+
+**Когда Пожиратель побеждён, гнездо можно разобрать.** Плетень, лежалый сон, которым оно выстлано, зубы и всё, что в нём застряло, можно ломать и уносить. Через пять секунд после того, как уйдёт последний из вас, исчезнет и гнездо.''')
 
 at('offerings')
 spot(['mature_onirite', 'dream_vial'], '''## What to bring, in short
@@ -108,18 +121,22 @@ tx('''## What it does
 **Кормится.** Каждые пять секунд он забирает у одного из вас до восьми грёз, сначала россыпью, потом из фиала, и лечится на 5 за каждую. Это 40 за глоток: больше, чем снимает с него почти любой удар.
 
 **Глотает.** Примерно каждые двадцать пять секунд (потом двадцать две и восемнадцать) он втягивает воздух, подтаскивает ближайшего из вас и глотает, если тот окажется в девяти блоках, когда челюсти сомкнутся.''')
-tx('''## The two openings
+tx('''## When to strike
 **A seed of nightmare** ([[seed]]). Use it on the Eater: it chokes, and for **eight seconds** it does nothing and every blow lands whole, four times what its hide lets through. It will not take a second seed while it chokes, nor for five seconds after. While it is stunned the little moon before its mouth is out.
 
 **From inside.** Swallowed, you stand in a small shut dream. Three places in its walls give light: the seams. Break all three, by hand if need be, and the small dream bursts. You are out on the floor beside it; it loses **60** life, hide or no hide, and is stunned for five seconds.
 
-Do not linger in there. After ten seconds inside it begins to digest you, two points of life a second.''',
-   '''## Два окна для удара
+Do not linger in there. After ten seconds inside it begins to digest you, two points of life a second.
+
+**From above.** Lamps hang from the long teeth on chains. An arrow cuts a chain, and the lamp falls. If the Eater is under it, it loses **20** life, hide or no hide, and is stunned for three seconds. A mobile of toys rings as it breaks: the Eater listens for three seconds, wherever it is.''',
+   '''## Когда бить
 **Семя кошмара** ([[seed]]). Используй его на Пожирателе: он давится, и **восемь секунд** ничего не делает, а каждый удар проходит целиком, вчетверо против того, что пропускает шкура. Второе семя он не возьмёт, пока давится, и ещё пять секунд после. Пока он оглушён, маленькая луна перед его пастью не горит.
 
 **Изнутри.** Проглоченный, ты стоишь в маленьком закрытом сне. В его стенках светятся три места: швы. Сломай все три, хоть рукой, и маленький сон лопнет. Ты снова на арене рядом с ним; он теряет **60** здоровья, какая бы ни была шкура, и оглушён на пять секунд.
 
-Не задерживайся там. Через десять секунд он начинает тебя переваривать, по две единицы здоровья в секунду.''')
+Не задерживайся там. Через десять секунд он начинает тебя переваривать, по две единицы здоровья в секунду.
+
+**Сверху.** С длинных зубов на цепях свисают фонари. Стрела перебивает цепь, и фонарь падает. Если Пожиратель под ним, он теряет **20** здоровья, какая бы ни была шкура, и оглушён на три секунды. Подвеска с игрушками, разбиваясь, звенит: Пожиратель слушает её три секунды, где бы он ни был.''')
 
 at('eater_things')
 spot(['eater_heart', 'story_page', 'mature_onirite'], '''## What is certain

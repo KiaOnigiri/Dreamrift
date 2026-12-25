@@ -5,6 +5,22 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**The nest of the Eater of Dreams.** It was a row of plain islands with a plain floor at the end. Now it is a nest, and it has been stocked for a long time.
+
+- **The threshold**: about its far side goes a brim of wattle with teeth in it, and beyond the bowl stands a woven head with horns and a lamp on a chain. Its maw has no picture painted in it any more. It goes in,
+  ring behind ring of teeth, and swallows. A threshold laid by an older version is woven like the others when somebody comes to it again.
+- **The way in** runs over pieces of other people's ways, a railway, a footbridge, the passage of a house, with a step missing here and there, and past ten places somebody will be looking for. In each room
+  hangs something that was bitten off.
+- **Before the last stretch** there is somebody's cloakroom, where nothing falls: a barrel for the dreams you had better not have on you, and a pale rift for whoever thinks better of it.
+- **The floor** lies in a basket of wattle twelve blocks deep, and nine teeth as tall as trees bend over it. What was carried off out of other people's dreams is caught in the brim: a door, a bed, a house with a light
+  in its window. The Eater bites through all of it, brim and basket, down to the void.
+- **From the long teeth hang lamps and mobiles.** An arrow brings a lamp down: whom it hits loses 20 life through any hide, and is stunned. A mobile rings as it breaks, and the Eater listens.
+- **Whoever is swallowed** finds one of four small rooms in there, each somebody else's.
+- **Once it is beaten the nest is yours** to take apart. Wattle, matted dream, teeth and twigs are blocks to build with.
+- The dust that comes off the Eater, off the Great Nightmare and out of their places is violet now.
+
+**Mended.** A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
+
 **Under the bed, the later nights.** The child's room had three nights; now it has seven, and more of it stands open each time. Whoever has watched three through already goes on with the fourth.
 
 - The **fourth**: the doll's house, three floors and an attic of rooms just one's own size. Its mistress is of china and has one eye. In the dark she goes from room to room and feels for the other; she hears whoever
@@ -47,8 +63,10 @@ good, and the words of whoever speaks.
 - The dream book writes by itself. While there is something new in it a ribbon hangs out of it. What went on in the night is under its chapter: who came, how the hotel made out the bill, where a bundle was
   left on the bottom.
 - Where words used to tell the way, there is a map now.
+- How one wakes is said over the hotbar until one has done it once.
 
-**Mended besides.** A letter let down a stream is no longer caught at a corner of the bank.
+**Mended besides.** The curtain of the hotel took half a gigabyte of a player's memory for nothing, whether they had ever been there or not: it does no more. A letter let down a stream is no longer
+caught at a corner of the bank.
 
 ## 1.2.0
 

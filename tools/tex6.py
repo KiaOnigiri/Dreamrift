@@ -201,46 +201,6 @@ def bitten():
     return img
 MISC['entity/rift_bitten'] = bitten()
 
-def maw():
-    """The rift over the threshold of a nest: not a crack but a mouth held open, a torn rim that smoulders, teeth down both lips and the dark of a throat between them."""
-    size = 48
-    img = Image.new('RGBA', (size, size), T)
-    px = img.load()
-    rnd = random.Random(977)
-    rag = [0.05 * math.sin(y * 1.3) + 0.04 * math.sin(y * 0.47 + 1.0) + (rnd.random() - 0.5) * 0.05 for y in range(size)]
-    for y in range(size):
-        v = (y + 0.5) / size * 2.0 - 1.0
-        if abs(v) >= 0.96:
-            continue
-        half = 0.80 * (1.0 - abs(v) ** 1.8) ** 0.62 + rag[y]
-        # a tooth to every six rows, long in the middle of the lips and short towards the corners
-        phase = (y % 6) / 5.0
-        tooth = (1.0 - abs(phase * 2.0 - 1.0)) * (0.30 * (1.0 - abs(v)) + 0.05)
-        for x in range(size):
-            u = (x + 0.5) / size * 2.0 - 1.0
-            inside = half - abs(u)
-            if inside < -0.05:
-                continue
-            if inside < 0.0:
-                if rnd.random() < 0.45:
-                    px[x, y] = (255, 120, 90, 150)                                   # the rim frays outwards
-                continue
-            if inside < 0.07:
-                c = mix(rgb('ff5a4a'), rgb('ffd9a0'), 0.35 + 0.4 * rnd.random())        # the rim itself
-                px[x, y] = c[:3] + (255,)
-            elif inside < 0.07 + tooth:
-                k = (inside - 0.07) / max(tooth, 0.001)
-                c = ramp(BONE, quantize(0.95 - k * 0.55, 4))
-                px[x, y] = c[:3] + (255,)
-            else:
-                deep = min(1.0, inside / max(half, 0.001))
-                c = mix(rgb('8e1d3a'), rgb('0b0308'), min(1.0, deep * 1.25))
-                if rnd.random() < 0.05 * (1.0 - deep):
-                    c = mix(c, rgb('ff6a5a'), 0.4)
-                px[x, y] = c[:3] + (255 if deep > 0.25 else 235,)
-    return img
-MISC['entity/rift_maw'] = maw()
-
 # ---------------------------------------------------------------- the Eater
 def eater():
     img, glow = Image.new('RGBA', (128, 128), T), Image.new('RGBA', (128, 128), T)
@@ -375,5 +335,5 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 's
 os.makedirs(out, exist_ok=True)
 sheet([MISC[k] for k in MISC if k.startswith('item/') or k.startswith('block/') and 'belly' not in k], cols=5, scale=10).save(os.path.join(out, 'sheet6.png'))
 sheet([MISC['entity/dream_eater'], MISC['entity/dream_eater_glow']], cols=2, scale=5).save(os.path.join(out, 'sheet6_eater.png'))
-sheet([MISC['block/belly_wall'], MISC['block/belly_seam'], MISC['entity/rift_bitten'], MISC['entity/rift_maw']], cols=4, scale=6).save(os.path.join(out, 'sheet6_more.png'))
+sheet([MISC['block/belly_wall'], MISC['block/belly_seam'], MISC['entity/rift_bitten']], cols=3, scale=6).save(os.path.join(out, 'sheet6_more.png'))
 print('textures 6:', len(MISC))
