@@ -38,13 +38,13 @@ public final class Seam {
 
     private static Stage stage = Stage.NONE;
     private static Passage way = Passage.ASLEEP;
-    private static int ticks, heavyFor;
+    private static int ticks, heavyFor, there;
     private static float lids, lidsBefore, tint, tintBefore, up = 1.0F, upBefore = 1.0F, over, overBefore;
     private static int colour;
     /** Where the eye is while one lies, or null. */
     private static Vec3d pillow;
     /** A false morning has been seen through: the picture comes apart by itself, and nothing else is to be seen of the change. */
-    private static boolean sewn, keys;
+    private static boolean sewn, keys, lay;
 
     private Seam() {
     }
@@ -121,9 +121,18 @@ public final class Seam {
     public static void begin(Passage p, Vec3d at, int n) {
         ticks = 0;
         way = p;
+        if (p == Passage.DROWSY && n <= 0) {
+            // sleep has not come after all
+            if (stage == Stage.HEAVY) {
+                stage = Stage.COMING;
+                pillow = null;
+            }
+            return;
+        }
         if (p == Passage.DROWSY) {
             stage = Stage.HEAVY;
             heavyFor = Math.max(1, n);
+            lay = false;
             pillow = null;
             return;
         }
@@ -131,6 +140,10 @@ public final class Seam {
         if (!sewn) {
             // (behind lids that are shut any picture will do)
             HeldFrame.take(false, lids < 0.99F);
+        }
+        ClientDream.fade = 0;
+        if (p == Passage.FALL && !sewn) {
+            HeldFrame.nearer(0.016F);
         }
         stage = Stage.UNDER;
         pillow = at;
@@ -164,16 +177,21 @@ public final class Seam {
         return u < 0.22F ? MathHelper.lerp(smooth(u / 0.22F), 1.0F, 0.66F) : u < 0.42F ? MathHelper.lerp(smooth((u - 0.22F) / 0.20F), 0.66F, 0.90F) : MathHelper.lerp(smooth((u - 0.42F) / 0.58F), 0.90F, 0.0F);
     }
 
-    /** Whether the other world is there to be seen: not only the ground one stands on, but what is about it. */
-    public static boolean ready(int waited) {
+    /** Whether the other world is there to be seen: not only the ground one stands on, but, if that does not take long, what is about it. Asked once a tick. */
+    public static boolean ready() {
         if (CLIENT.world == null || CLIENT.player == null || loading(CLIENT.currentScreen)) {
+            there = 0;
             return false;
         }
         BlockPos at = CLIENT.player.getBlockPos();
         if (!CLIENT.worldRenderer.isRenderingReady(at)) {
+            there = 0;
             return false;
         }
-        for (int dx = -1; dx <= 1 && waited < 40; dx++) {
+        there++;
+        // (whoever is being struck does not wait for the view)
+        int most = stage == Stage.UNDER && way == Passage.START ? 0 : 12;
+        for (int dx = -1; dx <= 1 && there <= most; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (!CLIENT.worldRenderer.isRenderingReady(at.add(dx * 16, 0, dz * 16))) {
                     return false;
@@ -206,7 +224,9 @@ public final class Seam {
         switch (stage) {
             case HEAVY -> {
                 boolean lies = client.player != null && client.player.isSleeping();
-                if (!lies && ticks > 5 || ticks > heavyFor + 40) {
+                lay |= lies;
+                // (that one lies is told a moment after; and once the lids are down they stay so while the dream is being laid out)
+                if (!lies && (lay || ticks > 30) && ticks < heavyFor - 1 || ticks > heavyFor + 160) {
                     // got up again, or sleep did not come
                     stage = Stage.COMING;
                     way = Passage.DROWSY;
@@ -215,6 +235,13 @@ public final class Seam {
                     up = upBefore = 1.0F;
                 } else {
                     lids = falling(ticks / (float)heavyFor);
+                    if (lies && ticks > heavyFor * 0.36F && ticks % 2 == 0) {
+                        // when the lids lift again there is already something in the room that was not there
+                        Vec3d eye = client.gameRenderer.getCamera().getPos();
+                        double turn = Math.toRadians(client.gameRenderer.getCamera().getYaw()), away = 1.6 + client.world.random.nextDouble() * 3.4, side = (client.world.random.nextDouble() - 0.5) * away * 1.1;
+                        client.world.addParticle(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, eye.x - Math.sin(turn) * away + Math.cos(turn) * side, eye.y - 0.5 + client.world.random.nextDouble() * 1.5,
+                            eye.z + Math.cos(turn) * away + Math.sin(turn) * side, 0.0, 0.012, 0.0);
+                    }
                 }
             }
             case UNDER -> between(held);
@@ -380,8 +407,17 @@ public final class Seam {
         context.fillGradient(half, 0, Math.min(w / 2, half + 10), h, glow << 24 | 0xFFE9B0, glow << 24 | 0xC9B8F4);
         context.fillGradient(Math.max(w / 2, w - half - 10), 0, w - half, h, glow << 24 | 0xC9B8F4, glow << 24 | 0xFFE9B0);
         if (shut > 0.9F) {
-            // the crack itself
-            int line = (int)((shut - 0.9F) * 10.0F * (200.0F + 40.0F * MathHelper.sin((CLIENT.player == null ? 0 : CLIENT.player.age + delta) * 0.6F)));
+            // the crack itself, and its light on what the sight is folded into: it breathes for as long as one is on the way through
+            float in = (shut - 0.9F) * 10.0F, breath = 0.5F + 0.5F * MathHelper.sin((ClientDream.folded + delta) * 0.21F);
+            int line = (int)(in * (205.0F + 50.0F * breath)), soft = (int)(in * (52.0F + 46.0F * breath)), wide = (int)(w * (0.05F + 0.035F * breath));
+            for (int k = 0; k < wide; k += 2) {
+                float f = 1.0F - k / (float)wide;
+                int a = (int)(soft * f * f);
+                if (a > 1) {
+                    context.fillGradient(w / 2 + k, 0, w / 2 + k + 2, h, a << 24 | 0xFFDFA6, a << 24 | 0xB9A2F0);
+                    context.fillGradient(w / 2 - k - 2, 0, w / 2 - k, h, a << 24 | 0xFFDFA6, a << 24 | 0xB9A2F0);
+                }
+            }
             context.fillGradient(w / 2 - 1, 0, w / 2 + 1, h, line << 24 | 0xFFF3D6, line << 24 | 0xD9CCFF);
         }
         context.draw();

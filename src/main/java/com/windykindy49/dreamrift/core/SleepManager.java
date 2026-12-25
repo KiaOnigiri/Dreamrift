@@ -238,7 +238,9 @@ public final class SleepManager {
                 it.remove();
             } else if (e.getValue() >= FALLING_ASLEEP) {
                 it.remove();
-                fallAsleep(player, true);
+                if (!fallAsleep(player, true)) {
+                    Passage.DROWSY.send(player, null, 0);
+                }
             } else {
                 e.setValue(e.getValue() + 1);
             }

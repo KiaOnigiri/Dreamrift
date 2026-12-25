@@ -18,6 +18,9 @@ final class NumbersTable {
         Numbers.expose("sleep.sleepwalk_mob_speed", com.windykindy49.dreamrift.core.SleepWalk.class, "MOB_SPEED", "How fast a sleepwalking creature walks, in blocks a tick.", 0.01, 0.5);
         Numbers.expose("sleep.diary_events_per_dream", com.windykindy49.dreamrift.core.DayDiary.class, "PER_DREAM", "How many events of the day come into one dream, the brightest first.", 1.0, 6.0);
         Numbers.expose("sleep.deeper_rift_one_in", com.windykindy49.dreamrift.core.Inner.class, "ONE_IN", "One creature's dream in so many has a second rift, into a dream within the dream.");
+        Numbers.expose("wonders.small_most", com.windykindy49.dreamrift.core.Wonders.class, "SMALL_MOST", "How many small wonders one dream has at the most.", 1.0, 12.0);
+        Numbers.expose("wonders.great_chance", com.windykindy49.dreamrift.core.Wonders.class, "GREAT_CHANCE", "In how many dreams of a hundred something great is to be seen far off.", 0.0, 100.0);
+        Numbers.expose("wonders.first_gift", com.windykindy49.dreamrift.core.Wonders.class, "FIRST_GIFT", "Dreams one has of a wonder met for the first time.", 0.0, 64.0);
         Numbers.expose("night.sleepless_every", com.windykindy49.dreamrift.core.TimeRules.class, "SLEEPLESS_EVERY", "While the dawn is held back a Sleepless comes every so many ticks.", 100.0, 240000.0);
         Numbers.expose("night.sleepless_most", com.windykindy49.dreamrift.core.TimeRules.class, "SLEEPLESS_MOST", "And no more than so many of them in one held night.", 1.0, 32.0);
         Numbers.expose("night.looks_every", com.windykindy49.dreamrift.core.NightSpawns.class, "EVERY", "Every so many ticks the night looks whether moths and Drowsers should come.", 20.0, 20000.0);

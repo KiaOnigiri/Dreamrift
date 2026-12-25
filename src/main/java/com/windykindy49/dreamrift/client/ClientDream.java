@@ -47,6 +47,8 @@ public final class ClientDream {
     /** Counts down after a rift is passed: the sight folds shut to a crack, then opens on the other side. */
     public static int fold;
     public static final int FOLD = 26;
+    /** How long it has been so far, however long it stands shut. */
+    public static int folded;
     /** The part of that in which it shuts. */
     public static final float SHUT = 0.22F;
     /** Counts down after falling asleep or waking; drives the fade on the screen. */
@@ -357,6 +359,7 @@ public final class ClientDream {
         if (fade > 0) {
             fade--;
         }
+        folded = fold > 0 ? folded + 1 : 0;
         if (fold > 0 && !foldStands()) {
             fold--;
         }

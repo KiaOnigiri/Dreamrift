@@ -268,8 +268,8 @@ public final class DevSelfTest {
     }
 
     public static void init() {
-        if (System.getProperty("dreamrift.waking.shots") != null) {
-            // pictures of false awakenings are staged by their own script (waking/DevWakingShots)
+        if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null) {
+            // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;
         }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {

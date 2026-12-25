@@ -198,9 +198,9 @@ final class Airs {
             // it comes and goes, as rain does
             float falls = smooth(MathHelper.sin(this.time() * 0.004F + (this.a.seed & 7L)) * 1.4F + 0.7F);
             this.hum = Hum.keep(this.hum, ModSounds.WONDER_RAIN_UP, player.getEyePos().add(0.0, -1.0, 0.0), falls * 0.7F);
-            int many = (int)(falls * 22.0F);
+            int many = (int)(falls * 48.0F);
             for (int k = 0; k < many; k++) {
-                double x = player.getX() + (world.random.nextDouble() - 0.5) * 34.0, z = player.getZ() + (world.random.nextDouble() - 0.5) * 34.0;
+                double wide = k % 3 == 0 ? 13.0 : 36.0, x = player.getX() + (world.random.nextDouble() - 0.5) * wide, z = player.getZ() + (world.random.nextDouble() - 0.5) * wide;
                 // from the ground, where there is any; else out of the mist
                 BlockPos.Mutable p = new BlockPos.Mutable(MathHelper.floor(x), MathHelper.floor(player.getY()) + 6, MathHelper.floor(z));
                 double y = player.getY() - 14.0 + world.random.nextDouble() * 8.0;
@@ -242,7 +242,7 @@ final class Airs {
         private final double[][] at = new double[MOST][3], was = new double[MOST][3], v = new double[MOST][3];
         private List<float[]> shape = List.of();
         private int turn = -1, unseen = 100, seen;
-        private float yaw, size = 0.17F;
+        private float yaw, turned, size = 0.17F;
         private Vec3d mid;
 
         Swarm(Active a, boolean moths) {
@@ -291,6 +291,12 @@ final class Airs {
             // while nobody looks, or for long, they are only a cloud of small things
             boolean hold = this.unseen < 30 && !this.shape.isEmpty();
             this.held = hold ? this.held + 1 : 0;
+            this.turned = this.yaw;
+            if (hold) {
+                Vec3d me = player.getEyePos().subtract(this.mid);
+                float want = (float)Math.atan2(me.x, me.z), by = MathHelper.wrapDegrees((want - this.yaw) * 57.29578F) / 57.29578F;
+                this.yaw += MathHelper.clamp(by * 0.06F, -0.05F, 0.05F);
+            }
             double c = Math.cos(this.yaw), s = Math.sin(this.yaw), t = this.time();
             for (int i = 0; i < MOST; i++) {
                 double[] p = this.at[i], w = this.was[i], u = this.v[i];
@@ -345,17 +351,30 @@ final class Airs {
                 });
                 return;
             }
+            float near = smooth((this.held + (this.held > 0 ? pen.delta() : 0.0F) - 14.0F) / 40.0F), turn = MathHelper.lerp(pen.delta(), this.turned, this.yaw);
             Light.cover(MOTH, b -> {
                 for (int i = 0; i < many; i++) {
                     double x = MathHelper.lerp(pen.delta(), this.was[i][0], this.at[i][0]) - e.x, y = MathHelper.lerp(pen.delta(), this.was[i][1], this.at[i][1]) - e.y, z = MathHelper.lerp(pen.delta(), this.was[i][2], this.at[i][2]) - e.z;
                     // two wings that beat, about a body that turns slowly
-                    double g = i * 1.9 + Math.sin(t * 0.03 + i) * 0.7, beat = 0.25 + 0.85 * Math.abs(Math.sin(t * 0.55 + i * 1.3)), c = Math.cos(g), s = Math.sin(g), w = 0.21, h = 0.17;
+                    boolean of = i < this.shape.size();
+                    float set = of ? near : 0.0F;
+                    double g = i * 1.9 + Math.sin(t * 0.03 + i) * 0.7, beat = 0.25 + 0.85 * Math.abs(Math.sin(t * (0.55 - 0.30 * set) + i * 1.3)), w = 0.21 + 0.03 * set, h = 0.17 + 0.05 * set;
+                    // those that are part of a shape sit in the air as on a wall, their backs to the eye; the others fly level, each its own way
+                    double la = MathHelper.lerp(set, -Math.sin(g), 0.0), lb = set, lc = MathHelper.lerp(set, Math.cos(g), 0.0), ll = Math.sqrt(la * la + lb * lb + lc * lc);
+                    la /= ll;
+                    lb /= ll;
+                    lc /= ll;
+                    double c = MathHelper.lerp(set, Math.cos(g), Math.cos(turn)), s = MathHelper.lerp(set, Math.sin(g), -Math.sin(turn)), cl = Math.max(0.2, Math.hypot(c, s));
+                    c /= cl;
+                    s /= cl;
+                    // (which way the wings lift: away from what they sit on)
+                    double nx = set * Math.sin(turn), ny = 1.0 - set, nz = set * Math.cos(turn), lift = MathHelper.lerp(set, 1.0F, 0.55F);
                     for (int side = -1; side <= 1; side += 2) {
-                        double ox = c * side * w * Math.cos(beat), oy = w * Math.sin(beat), oz = s * side * w * Math.cos(beat), lx = -s * h, lz = c * h;
-                        corner(b, f, x + lx, y, z + lz, 0.0F, 0.0F);
-                        corner(b, f, x - lx, y, z - lz, 0.0F, 1.0F);
-                        corner(b, f, x + ox - lx, y + oy, z + oz - lz, 1.0F, 1.0F);
-                        corner(b, f, x + ox + lx, y + oy, z + oz + lz, 1.0F, 0.0F);
+                        double out = side * w * Math.cos(beat * lift), high = w * Math.sin(beat * lift), ox = c * out + nx * high, oy = ny * high, oz = s * out + nz * high, lx = la * h, ly = lb * h, lz = lc * h;
+                        corner(b, f, x + lx, y + ly, z + lz, 0.0F, 0.0F);
+                        corner(b, f, x - lx, y - ly, z - lz, 0.0F, 1.0F);
+                        corner(b, f, x + ox - lx, y + oy - ly, z + oz - lz, 1.0F, 1.0F);
+                        corner(b, f, x + ox + lx, y + oy + ly, z + oz + lz, 1.0F, 0.0F);
                     }
                 }
             });

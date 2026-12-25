@@ -20,6 +20,10 @@ public final class DevClientShots {
             DevViewers.init();
             return;
         }
+        if (System.getProperty("dreamrift.seam.shots") != null) {
+            DevSeam.init();
+            return;
+        }
         if (System.getProperty("dreamrift.waking.shots") != null) {
             DevWakingDoor.shots();
             return;

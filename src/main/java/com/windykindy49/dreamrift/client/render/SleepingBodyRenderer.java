@@ -42,11 +42,9 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
     @Override
     public Identifier getTexture(SleepingBodyEntity body) {
         PlayerListEntry entry = entry(body);
-        if (entry != null) {
-            return entry.getSkinTexture();
-        }
         UUID owner = body.getOwner();
-        return owner == null ? DefaultSkinHelper.getTexture() : DefaultSkinHelper.getTexture(owner);
+        // (their eyes are closed)
+        return com.windykindy49.dreamrift.client.wonder.Skins.asleep(entry != null ? entry.getSkinTexture() : owner == null ? DefaultSkinHelper.getTexture() : DefaultSkinHelper.getTexture(owner));
     }
 
     @Override

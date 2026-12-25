@@ -950,8 +950,8 @@ final class Small {
                 double r = this.far(w, t) + 0.05;
                 Vec3d glint = new Vec3d(cx + w[0] * r, cy + w[1] * r, cz + w[2] * r);
                 Light.glow(Light.HALO, b -> {
-                    Light.facing(b, f, glint, 1.5, 0.95F, 0.93F, 1.0F, 0.75F);
-                    Light.facing(b, f, glint, 0.55, 1.0F, 1.0F, 1.0F, 0.9F);
+                    Light.facing(b, f, glint, 1.25, 0.95F, 0.93F, 1.0F, 0.34F);
+                    Light.facing(b, f, glint, 0.42, 1.0F, 1.0F, 1.0F, 0.55F);
                 });
             }
         }

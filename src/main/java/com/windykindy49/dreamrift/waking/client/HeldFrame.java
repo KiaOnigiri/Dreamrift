@@ -39,6 +39,8 @@ public final class HeldFrame {
     private static float gone, goneBefore;
     /** When it does not come apart: how much of it is to be seen as it begins to go, and how long that takes. */
     private static float thick = 1.0F, lasts = 14.0F;
+    /** How much nearer the picture draws with every tick it is held, for whoever was falling when it was taken. */
+    private static float nearer;
     private static final float[][] X = new float[WIDE + 1][TALL + 1], Y = new float[WIDE + 1][TALL + 1];
     private static final Piece[] PIECES = new Piece[WIDE * TALL];
 
@@ -72,6 +74,11 @@ public final class HeldFrame {
             thick = from;
             lasts = ticks;
         }
+    }
+
+    /** The picture that is held goes on drawing nearer by so much every tick. */
+    public static void nearer(float by) {
+        nearer = by;
     }
 
     /** The world as it is before the eyes at this moment, with nothing written over it. */
@@ -119,6 +126,12 @@ public final class HeldFrame {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.fbo);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, kept.fbo);
         GlStateManager._glBlitFrameBuffer(0, 0, main.textureWidth, main.textureHeight, 0, 0, kept.textureWidth, kept.textureHeight, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST);
+        // (light that was added to a picture leaves it thinner there than elsewhere: the whole of it is made as thick as a picture is)
+        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, kept.fbo);
+        RenderSystem.colorMask(false, false, false, true);
+        RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
+        RenderSystem.clear(GL30.GL_COLOR_BUFFER_BIT, MinecraftClient.IS_SYSTEM_MAC);
+        RenderSystem.colorMask(true, true, true, true);
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
         main.beginWrite(true);
         holding = true;
@@ -128,6 +141,7 @@ public final class HeldFrame {
         gone = goneBefore = 0.0F;
         thick = 1.0F;
         lasts = BLINK;
+        nearer = 0.0F;
         cut(new Random(System.nanoTime()));
     }
 
@@ -179,7 +193,7 @@ public final class HeldFrame {
         if (holding) {
             // the word that one is going somewhere comes a moment before one goes: a little is waited for it, and no more than ten seconds in all
             waited++;
-            if (waited > 6 && com.windykindy49.dreamrift.client.seam.Seam.ready(waited) || waited > 200) {
+            if (waited > 6 && com.windykindy49.dreamrift.client.seam.Seam.ready() || waited > 200) {
                 holding = false;
                 going = true;
                 gone = goneBefore = 0.0F;
@@ -214,7 +228,7 @@ public final class HeldFrame {
         if (!seams || holding) {
             float a = holding ? 1.0F : thick * (1.0F - smooth(t / lasts));
             // (what lingers draws a little nearer as it goes)
-            float in = holding || thick >= 1.0F ? 0.0F : 0.022F * smooth(t / lasts);
+            float in = holding ? 0.5F - 0.5F / (1.0F + nearer * Math.min(60.0F, waited + delta)) : thick >= 1.0F ? 0.0F : 0.022F * smooth(t / lasts);
             picture();
             BufferBuilder b = Tessellator.getInstance().getBuffer();
             b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);

@@ -13,16 +13,36 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
-/** One's own face with the eyes closed. A skin has none of that, so it is made of the skin one wears: the eyes are found by what is not the colour of the face, and lids are laid over them. */
-final class Skins {
+/** A face with the eyes closed. A skin has none of that, so it is made of the skin that is worn: the eyes are found by what is not the colour of the face, and lids are laid over them. */
+public final class Skins {
     private static final Map<Identifier, Identifier> ASLEEP = new HashMap<>();
+    /** Skins that could not be read yet, and when to try again. */
+    private static final Map<Identifier, Long> LATER = new HashMap<>();
 
     private Skins() {
     }
 
     static Identifier asleep(AbstractClientPlayerEntity player) {
-        Identifier skin = player.getSkinTexture();
-        return ASLEEP.computeIfAbsent(skin, Skins::make);
+        return asleep(player.getSkinTexture());
+    }
+
+    /** This skin with its eyes closed; the skin itself while it has not come yet, or if it is of a kind of its own. */
+    public static Identifier asleep(Identifier skin) {
+        Identifier made = ASLEEP.get(skin);
+        if (made != null) {
+            return made;
+        }
+        long now = net.minecraft.util.Util.getMeasuringTimeMs();
+        if (LATER.getOrDefault(skin, 0L) > now) {
+            return skin;
+        }
+        made = make(skin);
+        if (made == null) {
+            LATER.put(skin, now + 1500L);
+            return skin;
+        }
+        ASLEEP.put(skin, made);
+        return made;
     }
 
     private static Identifier make(Identifier skin) {
@@ -30,8 +50,8 @@ final class Skins {
             AbstractTexture texture = MinecraftClient.getInstance().getTextureManager().getTexture(skin);
             RenderSystem.bindTexture(texture.getGlId());
             int w = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH), h = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-            if (w < 64 || h != w) {
-                return skin;
+            if (w < 64 || h != w && h * 2 != w) {
+                return null;
             }
             NativeImage image = new NativeImage(w, h, false);
             image.loadFromTextureImage(0, false);
@@ -40,7 +60,7 @@ final class Skins {
             MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(image));
             return id;
         } catch (RuntimeException e) {
-            Dreamrift.LOG.warn("the skin could not be read, so its eyes stay open", e);
+            Dreamrift.LOG.warn("the skin {} could not be read, so its eyes stay open", skin, e);
             return skin;
         }
     }

@@ -98,7 +98,9 @@ public final class Wonders {
 
     public static final Identifier LIST = Dreamrift.id("wonders"), SEEN = Dreamrift.id("wonder_seen");
     /** How many small ones a dream has at most, how often (in a hundred) a great one, how many dreams the first meeting with one gives. */
-    public static int SMALL_MOST = 3, GREAT_CHANCE = 65, FIRST_GIFT = 3;
+    public static int SMALL_MOST = 3;
+    public static int GREAT_CHANCE = 65;
+    public static int FIRST_GIFT = 3;
     /** Whether dreams have wonders at all: the keeper of a server may say no. */
     public static boolean on = true;
     /** For the tests and the walk: these and no others, for the next dream that is built. */

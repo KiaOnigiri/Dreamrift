@@ -32,7 +32,7 @@ final class DevWonders {
     }
 
     /** A cottage with a garden to sleep in, and three places round about to have been in. */
-    private static void home(ServerWorld w, BlockPos o) {
+    static void home(ServerWorld w, BlockPos o) {
         for (BlockPos p : BlockPos.iterate(o.add(-40, -2, -40), o.add(40, 14, 40))) {
             int y = p.getY() - o.getY();
             w.setBlockState(p, y < -1 ? Blocks.DIRT.getDefaultState() : y == -1 ? Blocks.GRASS_BLOCK.getDefaultState() : Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
