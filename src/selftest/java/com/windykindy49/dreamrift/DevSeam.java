@@ -97,7 +97,12 @@ final class DevSeam {
 
     private static void body(ServerPlayerEntity v, boolean inBed, int k) {
         ServerWorld w = v.getServerWorld();
-        com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, w);
+        // (nobody owns it, and it would be gone in a tick: here it stays)
+        com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, w) {
+            @Override
+            public void tick() {
+            }
+        };
         body.setOwner(new java.util.UUID(5L, 71L * k + 3L), "Sleeper" + k);
         body.setInBed(inBed);
         body.refreshPositionAndAngles(inBed ? HOME.getX() + 0.5 : HOME.getX() - 2.4 + k * 0.9, HOME.getY() + (inBed ? 0.5625 : 0.0), inBed ? HOME.getZ() + 0.5 : HOME.getZ() + 2.4, 180.0F, 0.0F);

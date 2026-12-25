@@ -87,9 +87,9 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - MathHelper.lerpAngleDegrees(tickDelta, body.prevYaw, body.getYaw())));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.175F) * 2.5F));
         } else {
-        // lay the figure on its back, head where the pillow is
+        // lay the figure on its back, head where the pillow is: in a bed the body is at the half with the pillow, and its feet reach over the other; on the ground it lies about the middle of where it is
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - body.getYaw()));
-        matrices.translate(0.0F, 0.14F + breath * 0.008F, body.isInBed() ? -0.55F : -0.9F);
+        matrices.translate(0.0F, 0.14F + breath * 0.008F, body.isInBed() ? 1.5F : 0.92F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         }

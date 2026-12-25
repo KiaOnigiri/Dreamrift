@@ -292,7 +292,8 @@ final class DevSelfTest6 {
             BlockPos near = trail != null ? trail : BlockPos.ofFloored(spot.back());
             // the nearest of the trail may lie beyond what is held about the nest
             force(near.getX(), near.getZ(), 2, true);
-            stand(near.getX() + 2.5, level + 1.0, near.getZ() + 0.5);
+            // (on the stream itself, as high as it runs there: where the plane rises and falls that may be thirty blocks above its level)
+            stand(near.getX() + 0.5, near.getY(), near.getZ() + 0.5);
         });
         after(95, () -> {
             if (!ok) {

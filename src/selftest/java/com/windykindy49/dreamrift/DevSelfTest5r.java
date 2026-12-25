@@ -121,11 +121,11 @@ public final class DevSelfTest5r {
             }
             Dreamrift.LOG.info("SELFTEST note: relief: " + streams + " spots of stream looked at, from " + low + " to " + high + ", the worst step between neighbours " + worst + ", steps of more than two " + cliffs);
             check("the streams climb and fall by a good many blocks, and nowhere does a stream step more than two blocks between neighbours", streams > 2000 && high - low >= 10 && cliffs == 0);
-            int islands = 0, level = 0, shore = 0, far = 0;
+            int islands = 0, level = 0, shore = 0, far = 0, onto = 0;
             for (PlaneField.Island i : PlaneField.islands(-1500, -1500, 1500, 1500)) {
                 islands++;
                 int top = PlaneField.level(i);
-                boolean flat = true, meets = true;
+                boolean flat = true, meets = true, some = false, walked = false;
                 for (int dz = -i.radius() - 3; dz <= i.radius() + 3; dz++) {
                     for (int dx = -i.radius() - 3; dx <= i.radius() + 3; dx++) {
                         int x = i.x() + dx, z = i.z() + dz;
@@ -135,15 +135,20 @@ public final class DevSelfTest5r {
                         } else if (PlaneField.stream(x, z) && Math.sqrt(dx * dx + dz * dz) - i.reach(dx, dz) <= 2.0) {
                             int step = Math.abs(PlaneField.level(x, z) - top);
                             far = Math.max(far, step);
-                            meets &= step <= 1 || !PlaneField.alone(i, 16);
+                            // (a backwater lies level too, at a height of its own: a stream that runs between it and an island is drawn to both)
+                            meets &= step <= 1 || !PlaneField.alone(i, 16) || PlaneField.backwaterNear(x + 0.5, z + 0.5, 16.0) != null;
+                            some = true;
+                            walked |= step <= 1;
                         }
                     }
                 }
                 level += flat ? 1 : 0;
                 shore += meets ? 1 : 0;
+                onto += !some || walked ? 1 : 0;
             }
             Dreamrift.LOG.info("SELFTEST note: relief: islands " + islands + ", level all over " + level + ", meeting their stream within a block " + shore + ", the furthest a stream lies from its island's height " + far);
             check("every island lies level at a height of its own, and the stream beside an island that stands alone lies within a block of it", islands > 150 && level == islands && shore == islands);
+            check("and there is none with a stream beside it from which one cannot walk onto it", onto == islands);
             // ---- the islets off the ways
             int islets = 0, clear = 0, kinds = 0;
             for (com.windykindy49.dreamrift.plane.Islets.Islet i : com.windykindy49.dreamrift.plane.Islets.islets(-1000, -1000, 1000, 1000)) {
