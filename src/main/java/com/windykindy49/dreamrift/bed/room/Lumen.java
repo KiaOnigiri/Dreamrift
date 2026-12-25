@@ -2,7 +2,7 @@ package com.windykindy49.dreamrift.bed.room;
 
 /** How much light the materials of the room give, in one place: the blocks ask here, and so does the camera that looks at the room without the game. */
 public final class Lumen {
-    public static final int LIT = 11, STAR = 5, STREET = 11;
+    public static final int LIT = 11, STAR = 5, STREET = 11, CAMPHOR = 4;
 
     private Lumen() {
     }
@@ -25,9 +25,17 @@ public final class Lumen {
         if (state.contains("bed_street_lamp")) {
             return STREET;
         }
+        if (state.contains("bed_camphor")) {
+            return CAMPHOR;
+        }
         if (state.contains("star=true")) {
             return STAR;
         }
-        return state.contains("lit=true") ? LIT : 0;
+        return !state.contains("lit=true") ? 0 : state.contains("bed_doll_") ? doll(state) : LIT;
+    }
+
+    /** What burns in the doll's house: a lamp under the ceiling, candles, a fire of paper, the window of the house in the nursery. */
+    public static int doll(String name) {
+        return name.contains("lamp") ? 14 : name.contains("sconce") || name.contains("candles") ? 11 : name.contains("hearth") ? 10 : name.contains("stove") ? 8 : 7;
     }
 }

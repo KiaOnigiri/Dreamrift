@@ -56,6 +56,8 @@ public final class Rooms {
     /** Rooms whose ground is kept ready, and how long yet. */
     private static final Map<Integer, Integer> KEPT = new HashMap<>();
     private static final Map<Integer, Ground> GROUND = new HashMap<>();
+    /** What is being laid open in which room. */
+    private static final Map<Integer, Openings> OPENING = new HashMap<>();
     private static final Map<UUID, int[]> CRAWLING = new HashMap<>();
     private static final Map<Integer, UUID> LIGHTS = new HashMap<>();
 
@@ -121,6 +123,7 @@ public final class Rooms {
         }
         RUNS.clear();
         KEPT.clear();
+        OPENING.clear();
         GROUND.clear();
         CRAWLING.clear();
         LIGHTS.clear();
@@ -164,12 +167,14 @@ public final class Rooms {
             lights(server);
         }
         GROUND.values().forEach(Ground::tick);
+        OPENING.values().removeIf(Openings::tick);
         for (Iterator<Map.Entry<Integer, Integer>> it = KEPT.entrySet().iterator(); it.hasNext();) {
             Map.Entry<Integer, Integer> e = it.next();
             if (RUNS.containsKey(e.getKey())) {
                 e.setValue(60);
             } else if (e.setValue(e.getValue() - 1) <= 0) {
                 it.remove();
+                OPENING.remove(e.getKey());
                 GROUND.remove(e.getKey()).letGo();
             }
         }
@@ -193,13 +198,22 @@ public final class Rooms {
 
     /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. */
     public static void keep(MinecraftServer server, int plot, int ticks) {
-        KEPT.merge(plot, ticks, Math::max);
+        boolean anew = KEPT.merge(plot, ticks, Math::max) == ticks && !GROUND.containsKey(plot);
         GROUND.computeIfAbsent(plot, p -> Ground.keep(world(server), HELD, entry(p), middle(p), RADIUS, p));
+        if (anew) {
+            Openings o = Openings.of(server, plot);
+            if (o != null) {
+                OPENING.put(plot, o);
+            }
+        }
     }
 
-    /** Whether one can be set down in the room: the ground by the foot of the bed is there. */
+    /** Whether one can be set down in the room: the ground by the foot of the bed is there, and what this night has open is open. */
     static boolean ready(ServerWorld rooms, int plot) {
         keep(rooms.getServer(), plot, 100);
+        if (OPENING.containsKey(plot)) {
+            return false;
+        }
         ChunkPos c = entry(plot);
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {

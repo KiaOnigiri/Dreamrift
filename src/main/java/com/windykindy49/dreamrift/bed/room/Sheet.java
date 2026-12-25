@@ -7,17 +7,53 @@ import java.util.Map;
 
 /**
  * What the child's room is drawn on: one number for each spot of it, and beside it the list of what the numbers stand for, written as the
- * game writes a block with its properties. It knows nothing of the game, so that the room can be drawn and looked at without it.
+ * game writes a block with its properties. It knows nothing of the game, so that the room can be drawn and looked at without it. A lesser
+ * sheet holds one place of the room only, or a place beyond its walls; it is told where on the same measure it lies.
  */
 public final class Sheet {
     /** How far the sheet goes beyond the room itself on each side: the thickness of its walls, and a little air. */
     public static final int PAD = 4, X = Room.W + PAD * 2, Z = Room.L + PAD * 2, Y = 140, BELOW = 4;
-    private final short[] at = new short[X * Z * Y];
+    /** The two corners of what this sheet holds, both counted in. */
+    public final int x0, y0, z0, x1, y1, z1;
+    private final int wide, deep;
+    private final short[] at;
     private final List<String> names = new ArrayList<>();
     private final Map<String, Integer> index = new HashMap<>();
 
+    /** The sheet of the whole room. */
     public Sheet() {
+        this(-PAD, -BELOW, -PAD, X - PAD - 1, Y - BELOW - 1, Z - PAD - 1);
+    }
+
+    public Sheet(int x0, int y0, int z0, int x1, int y1, int z1) {
+        this.x0 = x0;
+        this.y0 = y0;
+        this.z0 = z0;
+        this.x1 = x1;
+        this.y1 = y1;
+        this.z1 = z1;
+        this.wide = x1 - x0 + 1;
+        this.deep = z1 - z0 + 1;
+        this.at = new short[this.wide * this.deep * (y1 - y0 + 1)];
         this.of("minecraft:air");
+    }
+
+    /** Takes over what another sheet has where the two lie over each other. */
+    public Sheet over(Sheet other) {
+        int[] as = new int[other.names.size()];
+        java.util.Arrays.fill(as, -1);
+        for (int y = Math.max(this.y0, other.y0); y <= Math.min(this.y1, other.y1); y++) {
+            for (int z = Math.max(this.z0, other.z0); z <= Math.min(this.z1, other.z1); z++) {
+                for (int x = Math.max(this.x0, other.x0); x <= Math.min(this.x1, other.x1); x++) {
+                    int n = other.get(x, y, z);
+                    if (as[n] < 0) {
+                        as[n] = this.of(other.names.get(n));
+                    }
+                    this.set(x, y, z, as[n]);
+                }
+            }
+        }
+        return this;
     }
 
     /** The number of a block written as {@code bed_wood[tone=honey,axis=x]}; without a namespace it is one of the mod's. */
@@ -36,21 +72,26 @@ public final class Sheet {
         return this.names;
     }
 
-    public static boolean inside(int x, int y, int z) {
-        return x >= -PAD && x < X - PAD && z >= -PAD && z < Z - PAD && y >= -BELOW && y < Y - BELOW;
+    public boolean inside(int x, int y, int z) {
+        return x >= this.x0 && x <= this.x1 && z >= this.z0 && z <= this.z1 && y >= this.y0 && y <= this.y1;
     }
 
-    private static int spot(int x, int y, int z) {
-        return ((y + BELOW) * Z + z + PAD) * X + x + PAD;
+    private int spot(int x, int y, int z) {
+        return ((y - this.y0) * this.deep + z - this.z0) * this.wide + x - this.x0;
+    }
+
+    /** What stands on a spot, as it is written. */
+    public String name(int x, int y, int z) {
+        return this.names.get(this.get(x, y, z));
     }
 
     public int get(int x, int y, int z) {
-        return inside(x, y, z) ? this.at[spot(x, y, z)] & 0xFFFF : 0;
+        return this.inside(x, y, z) ? this.at[this.spot(x, y, z)] & 0xFFFF : 0;
     }
 
     public void set(int x, int y, int z, int what) {
-        if (inside(x, y, z)) {
-            this.at[spot(x, y, z)] = (short)what;
+        if (this.inside(x, y, z)) {
+            this.at[this.spot(x, y, z)] = (short)what;
         }
     }
 

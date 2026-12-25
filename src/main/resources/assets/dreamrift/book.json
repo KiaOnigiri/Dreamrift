@@ -10152,6 +10152,43 @@
         {
           "k": "",
           "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_scrap"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            {
+              "item": "dreamrift:bed_thread"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bed_blanket",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
           "wide": 2,
           "grid": [
             {

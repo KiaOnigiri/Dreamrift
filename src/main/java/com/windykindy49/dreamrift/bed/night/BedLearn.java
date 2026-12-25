@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.bed.draw.CrayonItem;
 import com.windykindy49.dreamrift.bed.entity.BranchEntity;
 import com.windykindy49.dreamrift.bed.entity.BrokenEntity;
 import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
+import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
@@ -38,6 +39,11 @@ public final class BedLearn {
                 m.put(i, "bed_mending");
             }
             m.put(BedItems.TORCH, "bed_flashlight");
+            for (Item i : new Item[]{BedItems.CUP, BedItems.COCOA, BedItems.NEEDLE, BedItems.SCRAP}) {
+                m.put(i, "bed_doll_house");
+            }
+            m.put(BedItems.BLACK_BUTTON, "bed_doll");
+            m.put(BedItems.RAPIER, "bed_rapier");
             m.put(BedItems.YOYO, "bed_yoyo");
             m.put(BedItems.SLINGSHOT, "bed_slingshot");
             m.put(BedItems.PISTOL, "bed_water_pistol");
@@ -99,6 +105,9 @@ public final class BedLearn {
         if (run.night() >= 3) {
             learn(player, "bed_desk");
         }
+        if (run.night() >= 4) {
+            learn(player, "bed_doll_house");
+        }
         DreamerState.of(player).bump("bed_visits", 1);
     }
 
@@ -133,13 +142,16 @@ public final class BedLearn {
         if (e != null) {
             learn(player, e);
         }
-        if (DreamerState.of(player).known.add("bed.mended." + net.minecraft.registry.Registries.ITEM.getId(toy.getItem()).getPath()) && DreamerState.of(player).bump("bed_mended", 1) >= com.windykindy49.dreamrift.bed.item.Mending.ALL.size()) {
+        if (!com.windykindy49.dreamrift.bed.item.Mending.toy(toy)) {
+            return;
+        }
+        if (DreamerState.of(player).known.add("bed.mended." + net.minecraft.registry.Registries.ITEM.getId(toy.getItem()).getPath()) && DreamerState.of(player).bump("bed_mended", 1) >= com.windykindy49.dreamrift.bed.item.Mending.toys()) {
             grant(player, "bed_toymaker");
         }
     }
 
     private static String entry(Foe foe) {
-        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : null;
+        return foe instanceof DustEntity ? "bed_dust" : foe instanceof SockEntity ? "bed_sock_snake" : foe instanceof BrokenEntity ? "bed_broken" : foe instanceof BranchEntity ? "bed_branch" : foe instanceof DollEntity ? "bed_doll" : null;
     }
 
     public static void met(ServerPlayerEntity player, Foe foe) {

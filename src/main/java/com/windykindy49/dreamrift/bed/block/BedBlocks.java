@@ -62,6 +62,11 @@ public final class BedBlocks {
     public static final Block TAPE_ROLL = add("bed_tape_roll", Mats.mat(room(MapColor.YELLOW, BedSounds.WOOL)));
     public static final Block STREET_LAMP = add("bed_street_lamp", Mats.make(() -> new Shaped(room(MapColor.GOLD, BedSounds.TIN).nonOpaque().luminance(s -> Lumen.STREET), true, s -> Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0))));
     public static final Block PIN = add("bed_pin", Mats.make(() -> new Shaped(room(MapColor.GOLD, BedSounds.TIN).nonOpaque(), true, s -> Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0))));
+    // ---------------------------------------------------------------- what there is in the wardrobe only
+    /** Camphor: it lies there like snow, and gives a little light, as snow does. */
+    public static final Block CAMPHOR = add("bed_camphor", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.SNOW).luminance(s -> Lumen.CAMPHOR))), CAMPHOR_SNOW = add("bed_camphor_snow", Mats.make(() -> new Shaped(room(MapColor.OFF_WHITE, BlockSoundGroup.SNOW).nonOpaque()
+        .luminance(s -> Lumen.CAMPHOR), true, s -> Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, s.get(Mats.DEEP) == 3 ? 4.0 : s.get(Mats.DEEP), 16.0)), Mats.DEEP));
+    public static final Block LOOKING_GLASS = add("bed_looking_glass", Mats.mat(room(MapColor.LIGHT_BLUE, BlockSoundGroup.GLASS), Mats.GLINT));
     /** The dark behind the crack in the skirting board: whoever goes into it comes out by the bed of their dream. */
     public static final Block CRACK = add("bed_crack", Mats.make(() -> new Shaped(room(MapColor.BLACK, BlockSoundGroup.STONE).noCollision(), false, s -> VoxelShapes.fullCube()) {
         @Override
@@ -106,5 +111,6 @@ public final class BedBlocks {
         CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE));
         GLASS.add(PANE);
         BedThings.init();
+        Doll.init();
     }
 }

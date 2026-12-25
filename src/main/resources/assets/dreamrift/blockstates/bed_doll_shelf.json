@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,kind=jars": {
+      "model": "dreamrift:block/bed_doll_shelf_jars",
+      "y": 0
+    },
+    "facing=north,kind=plates": {
+      "model": "dreamrift:block/bed_doll_shelf_plates",
+      "y": 0
+    },
+    "facing=north,kind=spools": {
+      "model": "dreamrift:block/bed_doll_shelf_spools",
+      "y": 0
+    },
+    "facing=east,kind=jars": {
+      "model": "dreamrift:block/bed_doll_shelf_jars",
+      "y": 90
+    },
+    "facing=east,kind=plates": {
+      "model": "dreamrift:block/bed_doll_shelf_plates",
+      "y": 90
+    },
+    "facing=east,kind=spools": {
+      "model": "dreamrift:block/bed_doll_shelf_spools",
+      "y": 90
+    },
+    "facing=south,kind=jars": {
+      "model": "dreamrift:block/bed_doll_shelf_jars",
+      "y": 180
+    },
+    "facing=south,kind=plates": {
+      "model": "dreamrift:block/bed_doll_shelf_plates",
+      "y": 180
+    },
+    "facing=south,kind=spools": {
+      "model": "dreamrift:block/bed_doll_shelf_spools",
+      "y": 180
+    },
+    "facing=west,kind=jars": {
+      "model": "dreamrift:block/bed_doll_shelf_jars",
+      "y": 270
+    },
+    "facing=west,kind=plates": {
+      "model": "dreamrift:block/bed_doll_shelf_plates",
+      "y": 270
+    },
+    "facing=west,kind=spools": {
+      "model": "dreamrift:block/bed_doll_shelf_spools",
+      "y": 270
+    }
+  }
+}

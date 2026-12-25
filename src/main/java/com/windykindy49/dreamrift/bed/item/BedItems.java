@@ -32,6 +32,11 @@ public final class BedItems {
     public static final Item KEY = add("bed_key", new Toys.Part(new FabricItemSettings().maxCount(1)));
     public static final Item SOCK = add("bed_sock", new Toys.Sock(new FabricItemSettings().maxCount(1)));
 
+    // ---------------------------------------------------------------- out of the doll's house
+    public static final Item CUP = add("bed_cup", new Toys.Part(new FabricItemSettings().maxCount(16))), NEEDLE = part("bed_needle"), SCRAP = part("bed_scrap"), BLACK_BUTTON = add("bed_black_button", new Toys.Part(new FabricItemSettings().maxCount(16).rarity(Rarity.UNCOMMON)));
+    public static final Item COCOA = add("bed_cocoa", new Toys2.Cocoa(new FabricItemSettings().maxCount(1)));
+    public static final Item RAPIER = add("bed_rapier", new Toys2.Rapier(new FabricItemSettings().maxDamage(420)));
+
     // ---------------------------------------------------------------- toys, broken and whole
     public static final Item BROKEN_YOYO = broken("yoyo"), BROKEN_SLINGSHOT = broken("slingshot"), BROKEN_PISTOL = broken("water_pistol"), BROKEN_TOP = broken("top"), BROKEN_CAR = broken("car"), BROKEN_BEAR = broken("bear"),
         BROKEN_SOLDIER = broken("soldier");
@@ -84,6 +89,8 @@ public final class BedItems {
         Mending.add(BROKEN_CAR, CAR, SPRING, 2, COG, 2);
         Mending.add(BROKEN_BEAR, BEAR, COTTON, 3, THREAD, 2, BUTTON, 1);
         Mending.add(BROKEN_SOLDIER, SOLDIER, SPRING, 1);
+        // (and what was never whole before)
+        Mending.make(NEEDLE, RAPIER, THREAD, 2, BUTTON, 1);
     }
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("bed"), FabricItemGroup.builder().displayName(Text.translatable("itemGroup.dreamrift.bed"))

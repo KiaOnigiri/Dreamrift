@@ -12,7 +12,7 @@ import java.lang.ref.SoftReference;
 public final class Room {
     public static final int W = 200, L = 250, H = 130;
     /** Raised when the room is changed, so that rooms laid before may be mended. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     // where things are; the rest of the chapter asks here
     public static final int CRACK_Z = 134, CRACK_WIDE = 3, CRACK_HIGH = 3;
@@ -148,67 +148,9 @@ public final class Room {
     }
 
     /** Draws the room, piece by piece, from the walls inward. */
-    private static final class Painter {
-        private final Sheet s;
-
+    private static final class Painter extends Brush {
         Painter(Sheet s) {
-            this.s = s;
-        }
-
-        private int m(String state) {
-            return this.s.of(state);
-        }
-
-        private int wood(String tone, char axis) {
-            return this.m("bed_wood[tone=" + tone + ",axis=" + axis + "]");
-        }
-
-        private int paint(String color) {
-            return this.m("bed_paint[color=" + color + ",cut=false]");
-        }
-
-        private int groove(String color) {
-            return this.m("bed_paint[color=" + color + ",cut=true]");
-        }
-
-        private int cloth(String color) {
-            return this.m("bed_cloth[color=" + color + "]");
-        }
-
-        private int knit(String color) {
-            return this.m("bed_knit[color=" + color + "]");
-        }
-
-        private int plush(String color) {
-            return this.m("bed_plush[color=" + color + "]");
-        }
-
-        private int tin(String color) {
-            return this.m("bed_tin[color=" + color + "]");
-        }
-
-        private int rubber(String color) {
-            return this.m("bed_rubber[color=" + color + "]");
-        }
-
-        private int glow(String kind) {
-            return this.m("bed_glow[kind=" + kind + "]");
-        }
-
-        private int metal(String kind) {
-            return this.m("bed_metal[kind=" + kind + "]");
-        }
-
-        private int card() {
-            return this.m("bed_card");
-        }
-
-        private int pages(char axis) {
-            return this.m("bed_pages[axis=" + axis + "]");
-        }
-
-        private static double chance(int a, int b, int c, int seed) {
-            return Sheet.chance(a, b, c, seed);
+            super(s);
         }
 
         void all() {
@@ -226,7 +168,7 @@ public final class Room {
             this.basket();
             this.desk();
             this.chair();
-            this.house();
+            new House(this.s).shut();
             this.horse();
             this.wardrobe();
             this.eastWall();
@@ -981,75 +923,6 @@ public final class Room {
             }
             this.s.box(x0 + 3, 23, z1 - 6, x0 + 16, 25, z1 - 3, jean);
             this.s.box(x0 + 8, 25, z1 - 3, x0 + 11, 25, z1 - 3, this.metal("brass"));
-        }
-
-        // ------------------------------------------------------------------ the doll's house, shut for now
-        private void house() {
-            int wall = this.paint("pink"), trim = this.paint("white"), roof = this.paint("purple"), lit = this.glow("window"), inside = this.m("bed_dark");
-            int x0 = 158, x1 = 191, z0 = 3, z1 = 21, mid = 174;
-            this.s.box(x0 - 1, 0, z0, x1 + 1, 1, z1 + 5, this.wood("pine", 'x'));
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                for (int z = z1 + 1; z <= z1 + 5; z++) {
-                    this.s.set(x, 1, z, x > mid - 3 && x < mid + 4 ? this.paint("light_gray") : this.plush("lime"));
-                }
-            }
-            this.s.box(x0, 2, z0, x1, 26, z1, wall);
-            this.s.box(x0 + 1, 2, z0 + 1, x1 - 1, 25, z1 - 1, inside);
-            for (int[] c : new int[][]{{x0, z1}, {x1, z1}, {x0, z0}, {x1, z0}}) {
-                this.s.box(c[0], 2, c[1], c[0], 26, c[1], trim);
-            }
-            for (int y : new int[]{13, 26}) {
-                this.s.box(x0 - 1, y, z0 - 1, x1 + 1, y, z1 + 1, trim);
-            }
-            // windows with crosses, a light behind each; the shutters are green
-            for (int floor = 0; floor < 2; floor++) {
-                for (int[] w : new int[][]{{x0 + 4, x0 + 9}, {x1 - 9, x1 - 4}}) {
-                    int y = 4 + floor * 12;
-                    this.s.box(w[0] - 1, y - 1, z1, w[1] + 1, y + 7, z1, trim);
-                    this.s.box(w[0], y, z1, w[1], y + 6, z1, lit);
-                    this.s.box(w[0], y + 3, z1, w[1], y + 3, z1, trim);
-                    this.s.box(w[0] - 3, y - 1, z1 + 1, w[0] - 2, y + 7, z1 + 1, this.paint("green"));
-                    this.s.box(w[1] + 2, y - 1, z1 + 1, w[1] + 3, y + 7, z1 + 1, this.paint("green"));
-                    this.s.box(w[0] - 1, y - 2, z1 + 1, w[1] + 1, y - 2, z1 + 2, trim);
-                    for (int x = w[0] - 1; x <= w[1] + 1; x++) {
-                        this.s.set(x, y - 1, z1 + 2, this.plush(x % 3 == 0 ? "red" : x % 3 == 1 ? "lime" : "yellow"));
-                    }
-                }
-            }
-            // the door, a step before it, and over it a balcony
-            this.s.box(mid - 3, 2, z1, mid + 3, 11, z1, trim);
-            this.s.box(mid - 2, 2, z1, mid + 2, 10, z1, this.paint("cyan"));
-            this.s.box(mid - 1, 7, z1, mid + 1, 9, z1, lit);
-            this.s.set(mid + 1, 5, z1 + 1, this.metal("brass"));
-            this.s.box(mid - 3, 2, z1 + 1, mid + 3, 2, z1 + 2, trim);
-            this.s.box(mid - 5, 13, z1 + 1, mid + 5, 13, z1 + 4, trim);
-            for (int x = mid - 5; x <= mid + 5; x += 2) {
-                this.s.box(x, 14, z1 + 4, x, 16, z1 + 4, trim);
-            }
-            this.s.box(mid - 5, 17, z1 + 4, mid + 5, 17, z1 + 4, trim);
-            this.s.box(mid - 5, 2, z1 + 4, mid - 5, 12, z1 + 4, trim);
-            this.s.box(mid + 5, 2, z1 + 4, mid + 5, 12, z1 + 4, trim);
-            this.s.box(mid - 2, 15, z1, mid + 2, 23, z1, lit);
-            this.s.box(mid, 15, z1, mid, 23, z1, trim);
-            // the roof, with a round window in its gable
-            for (int k = 0; k <= 11; k++) {
-                this.s.box(x0 - 2 + k, 27 + k, z0 - 1, x1 + 2 - k, 27 + k, z1 + 1, k == 11 ? trim : wall);
-                this.s.box(x0 - 2 + k, 27 + k, z0 - 2, x0 - 1 + k, 27 + k, z1 + 2, roof);
-                this.s.box(x1 + 1 - k, 27 + k, z0 - 2, x1 + 2 - k, 27 + k, z1 + 2, roof);
-                if (k < 10) {
-                    this.s.box(x0 + k, 27 + k, z0, x1 - k, 27 + k, z1, k < 10 ? inside : wall);
-                }
-                this.s.box(x0 - 2 + k, 27 + k, z1 + 1, x1 + 2 - k, 27 + k, z1 + 1, wall);
-                this.s.box(x0 - 2 + k, 27 + k, z1 + 2, x0 - 1 + k, 27 + k, z1 + 2, trim);
-                this.s.box(x1 + 1 - k, 27 + k, z1 + 2, x1 + 2 - k, 27 + k, z1 + 2, trim);
-            }
-            this.s.box(x0 + 9, 38, z0 - 2, x1 - 9, 38, z1 + 2, roof);
-            this.s.form(mid - 3, 29, z1 + 1, mid + 4, 35, z1 + 1, (x, y, z) -> {
-                double a = x - mid - 0.5, b = y - 32, q = a * a + b * b;
-                return q < 5.0 ? lit : q < 12.0 ? trim : -1;
-            });
-            this.s.box(x1 - 8, 30, z0 + 5, x1 - 5, 43, z0 + 8, this.paint("red"));
-            this.s.box(x1 - 9, 44, z0 + 4, x1 - 4, 44, z0 + 9, trim);
         }
 
         private void horse() {

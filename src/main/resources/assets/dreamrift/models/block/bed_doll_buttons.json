@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "buttons": "dreamrift:block/bed_doll_buttons",
+    "bed_card": "dreamrift:block/bed_card",
+    "particle": "dreamrift:block/bed_card"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0.5,
+        15.4
+      ],
+      "to": [
+        15.5,
+        15.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#buttons",
+          "uv": [
+            0,
+            0,
+            15.0,
+            15.0
+          ]
+        },
+        "south": {
+          "texture": "#bed_card",
+          "uv": [
+            0,
+            0,
+            15.0,
+            15.0
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#bed_card",
+          "uv": [
+            0,
+            0,
+            0.5999999999999996,
+            15.0
+          ]
+        },
+        "west": {
+          "texture": "#bed_card",
+          "uv": [
+            0,
+            0,
+            0.5999999999999996,
+            15.0
+          ]
+        },
+        "up": {
+          "texture": "#bed_card",
+          "uv": [
+            0,
+            0,
+            15.0,
+            0.5999999999999996
+          ]
+        },
+        "down": {
+          "texture": "#bed_card",
+          "uv": [
+            0,
+            0,
+            15.0,
+            0.5999999999999996
+          ]
+        }
+      }
+    }
+  ]
+}

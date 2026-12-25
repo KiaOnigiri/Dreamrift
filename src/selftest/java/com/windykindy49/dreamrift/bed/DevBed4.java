@@ -72,7 +72,7 @@ final class DevBed4 {
             }
             List<FoundEntity> shut = all.stream().filter(f -> {
                 Vec3d l = Rooms.local(f.getPos());
-                return !Field.free((int)Math.floor(l.x), (int)Math.floor(l.z));
+                return !Field.free(0, (int)Math.floor(l.x), (int)Math.floor(l.z));
             }).toList();
             if (!shut.isEmpty()) {
                 note("lie where one cannot walk: " + shut.stream().map(f -> f.stack() + " " + Rooms.local(f.getPos())).toList());

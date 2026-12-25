@@ -115,10 +115,10 @@ public final class Gifts {
     /** A night has been watched through till morning: it counts, and there is a gift for it. */
     public static void lived(NightRun run, ServerPlayerEntity player, Dreamer d) {
         CaptainEntity.calm(run, player);
-        int n = d.bump("bed_nights", 1);
+        int n = Bed.lived(d);
         player.playSound(BedSounds.BADGE, net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
         BedLearn.learn(player, "bed_badges");
-        if (n <= BedItems.BADGES.length) {
+        if (n > 0) {
             wait(d, new ItemStack(BedItems.BADGES[n - 1]));
             BedLearn.grant(player, "bed_night_" + n);
         }

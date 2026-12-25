@@ -5,14 +5,16 @@ def bed_heard():
     for n in ('crawl stir dawn lamp_on child_cries door_opens door_creaks door_shuts breath_in breath_out sigh floorboard car clock lullaby lullaby_sour wind_up evening_far night_far pick put mend mended brick_on '
               'brick_off domino paper cloth bundle gift badge torch_on torch_off torch_dying yoyo sling_pull sling_shot marble squirt splash top_spin top_fall plane car_wind car_go bear bear_hurt bear_gone '
               'soldier_step soldier_shot soldier_hurt soldier_down captain train_go train_whistle crayon rub giggle hole_opens hole_shuts friend_rises friend_wet friend_hurt friend_gone dust_idle dust_hop dust_hurt '
-              'dust_gone dust_merge sock_idle sock_slide sock_bite sock_sleep sock_no sock_hurt sock_gone broken_idle broken_step broken_stab broken_hurt broken_falls branch_scratch branch_grab branch_burns').split():
+              'doll_idle doll_up doll_feels doll_grab doll_no doll_hurt doll_falls seamstress sews thread_snaps pour toy_piano knock rapier '
+            'dust_gone dust_merge sock_idle sock_slide sock_bite sock_sleep sock_no sock_hurt sock_gone broken_idle broken_step broken_stab broken_hurt broken_falls branch_scratch branch_grab branch_burns').split():
         SOUNDS['bed.' + n] = ([other.get(n, 'bed_' + n)], False)
     # what never ceases has no words to it; and steps, and what blocks say, have the game's own
     for n in ('evening', 'night', 'fear', 'blanket', 'under'):
         events.NEW['bed.air_' + n] = ('air_bed_' + n, None, None)
     for n in ('evening', 'dark'):
         events.NEW['bed.music_' + n] = ('mus_bed_' + n, None, None)
-    events.NEW['bed.friend_step'] = ('bed_friend_step', events.G, 'footsteps')
+    for n in ('friend', 'doll'):
+        events.NEW[f'bed.{n}_step'] = (f'bed_{n}_step', events.G, 'footsteps')
     for n in ('board', 'wool', 'card', 'plastic', 'tin', 'fluff'):
         for e, f, words in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
             events.NEW[f'block.bed_{n}.{e}'] = (f'bed_{n}_{f}', events.G if words else None, words)

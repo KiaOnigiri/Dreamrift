@@ -40,6 +40,7 @@ final class Look {
         layer("parcel", BedForms::parcel);
         layer("musicbox", BedForms::musicbox);
         layer("branch", BedForms::branch);
+        layer("doll", BedForms::doll);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {

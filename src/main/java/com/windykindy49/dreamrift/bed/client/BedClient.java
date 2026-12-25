@@ -80,6 +80,8 @@ public final class BedClient {
         EntityRendererRegistry.register(BedEntities.CAPTAIN, Creatures.Captain::new);
         EntityRendererRegistry.register(BedEntities.BEAR, Creatures.Bear::new);
         EntityRendererRegistry.register(BedEntities.FRIEND, Papers.Friend::new);
+        EntityRendererRegistry.register(BedEntities.DOLL, Creatures2.Doll::new);
+        EntityRendererRegistry.register(BedEntities.SEAMSTRESS, Creatures2.Seamstress::new);
     }
 
     /** How a thing in the hand or in a slot shows the state it is in. */

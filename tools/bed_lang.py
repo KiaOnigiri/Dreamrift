@@ -203,3 +203,4 @@ branch_burns | Shadow of the Branches fades | Тень веток тает
 
 
 bed_words()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_lang2.py'), encoding='utf-8').read())

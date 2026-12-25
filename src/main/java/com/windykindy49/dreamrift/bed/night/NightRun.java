@@ -46,8 +46,8 @@ public final class NightRun {
     public static int CRYING = 100;
     /** How long the door takes to be set ajar when one comes in. */
     public static final int OPENS = 50;
-    /** The nights that are told so far: the later ones are like the last of them. */
-    public static final int TOLD = 3;
+    /** The nights that have something of their own: the later ones are like the last of them. */
+    public static final int TOLD = 7;
 
     public enum Phase {
         EVENING, DARK, DAWN, CRY, OVER
@@ -66,6 +66,7 @@ public final class NightRun {
     public final Foes foes;
     public final Child child;
     public final Field field;
+    public final DollHouse house;
 
     private NightRun(MinecraftServer server, int plot) {
         this.server = server;
@@ -76,6 +77,7 @@ public final class NightRun {
         this.foes = new Foes(this);
         this.child = new Child(this);
         this.field = new Field(this);
+        this.house = new DollHouse(this);
     }
 
     /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
@@ -83,7 +85,7 @@ public final class NightRun {
         NightRun run = new NightRun(server, plot);
         Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
         long sleep = host == null ? 0L : host.getValue().sleepStart;
-        run.night = Math.min(TOLD, (host == null ? 0 : Bed.nights(host.getValue())) + 1);
+        run.night = Math.min(TOLD, (host == null ? 0 : Bed.story(host.getValue())) + 1);
         if (run.save.getLong("sleep") == sleep && run.save.contains("phase") && !run.save.getBoolean("over")) {
             run.phase = Phase.values()[Math.max(0, Math.min(1, run.save.getInt("phase")))];
             run.ticks = run.save.getInt("ticks");
@@ -125,6 +127,11 @@ public final class NightRun {
     /** How many nights have been begun in this room, whatever came of them. */
     public int count() {
         return this.save.getInt("nights");
+    }
+
+    /** Which places of the room stand open: see {@link com.windykindy49.dreamrift.bed.room.Opened}. */
+    public int opened() {
+        return this.save.getInt("opened");
     }
 
     public NbtCompound record() {
@@ -212,6 +219,7 @@ public final class NightRun {
             this.laid = true;
             this.child.lay();
             this.foes.lay();
+            this.house.lay();
             Gifts.pets(this);
             if (this.fresh) {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
@@ -327,6 +335,7 @@ public final class NightRun {
         this.field.tick();
         this.foes.tick();
         this.finds.tick();
+        this.house.tick();
         this.child.always();
         if (this.ticks % 10 == 0) {
             this.tell();
@@ -477,8 +486,10 @@ public final class NightRun {
 
     public void setNight(int night) {
         this.night = night;
+        com.windykindy49.dreamrift.bed.Openings.now(this.server, this.plot, com.windykindy49.dreamrift.bed.room.Opened.by(night));
         this.foes.clear();
         this.foes.lay();
+        this.house.lay();
         this.tell();
     }
 }

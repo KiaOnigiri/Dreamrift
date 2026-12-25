@@ -35,7 +35,7 @@ public final class Mats {
         SEAM = Words.of("seam", "none", "side", "end", "both"), METAL = Words.of("kind", "brass", "steel", "copper"), GLOW = Words.of("kind", "corridor", "bulb", "moon", "window"),
         PRINT = Words.of("print", "white", "fold", "red", "house0", "house1", "house2", "house3", "house4", "house5", "house6", "house7", "house8"),
         PENCIL = Words.of("part", "body", "end", "cone", "tip"), STICK = Words.of("part", "body", "end", "tip"), PILE = Words.of("part", "low", "mid", "top");
-    public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip");
+    public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip"), GLINT = BooleanProperty.of("glint");
     public static final IntProperty TONE = IntProperty.of("tone", 0, 2), DEEP = IntProperty.of("deep", 1, 3), CX = IntProperty.of("cx", 0, 1), CY = IntProperty.of("cy", 0, 1), CZ = IntProperty.of("cz", 0, 1),
         PIC = IntProperty.of("pic", 0, 7), PIPS = IntProperty.of("pips", 0, 6);
     public static final EnumProperty<Direction.Axis> AXIS = Properties.AXIS;

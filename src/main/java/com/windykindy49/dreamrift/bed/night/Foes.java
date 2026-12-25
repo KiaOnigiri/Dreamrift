@@ -4,11 +4,13 @@ import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.BranchEntity;
 import com.windykindy49.dreamrift.bed.entity.BrokenEntity;
 import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
+import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.entity.TrainEntity;
 import com.windykindy49.dreamrift.bed.item.Toys;
+import com.windykindy49.dreamrift.bed.room.House;
 import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.bed.room.Track;
 import java.util.ArrayList;
@@ -122,6 +124,16 @@ public final class Foes {
                 this.spawn(b);
             }
         }
+        if (night >= 4 && this.run.house.open() && !this.run.house.sewn() && !this.down.contains(400)) {
+            DollEntity d = new DollEntity(BedEntities.DOLL, world);
+            d.wakes = NightRun.DARKNESS / 12 + dice.nextInt(200);
+            Vec3d at = this.run.at(House.ARMCHAIR[0], House.ARMCHAIR[1], House.ARMCHAIR[2]);
+            d.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+            d.bodyYaw = d.headYaw = 0.0F;
+            d.sit();
+            this.places.put(d.getId(), 400);
+            this.spawn(d);
+        }
         // the train stands where it stopped
         for (int k = 0; k < this.train.length; k++) {
             TrainEntity t = new TrainEntity(BedEntities.TRAIN, world);
@@ -184,6 +196,15 @@ public final class Foes {
                 if (e.isRemoved()) {
                     this.here.remove(e);
                 }
+            }
+        }
+    }
+
+    /** Something was loud somewhere: those who go by their ears turn to it. */
+    void hear(Vec3d where, float loud) {
+        for (Entity e : this.here) {
+            if (e instanceof DollEntity d) {
+                d.hears(where, loud);
             }
         }
     }

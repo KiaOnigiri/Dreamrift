@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "dreamrift:block/bed_doll_clock_low",
+      "y": 0
+    },
+    "facing=north,half=upper": {
+      "model": "dreamrift:block/bed_doll_clock_high",
+      "y": 0
+    },
+    "facing=east,half=lower": {
+      "model": "dreamrift:block/bed_doll_clock_low",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "dreamrift:block/bed_doll_clock_high",
+      "y": 90
+    },
+    "facing=south,half=lower": {
+      "model": "dreamrift:block/bed_doll_clock_low",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "dreamrift:block/bed_doll_clock_high",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "dreamrift:block/bed_doll_clock_low",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "dreamrift:block/bed_doll_clock_high",
+      "y": 270
+    }
+  }
+}

@@ -5,189 +5,15 @@ the geometry the game builds (client/BedForms.java, written by this) and the ski
 import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
+import bed_form
+from bed_form import *
+from bed_form import _hash, _smooth
 from px import rgb
 from skin import Skin, cols, plain, cloth, fur, stone, soft, thread, plates, smoke, _hash, _smooth
 from bed_tex import DYES, WOODS, METALS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'bed', 'client', 'BedForms.java')
-MODELS = {}
-
-
-def D(name):
-    return cols(*DYES[name])
-
-
-def Wd(name):
-    return cols(*WOODS[name])
-
-
-def Mt(name):
-    return cols(*METALS[name])
-
-
-class Model:
-    def __init__(self, name, w, h, skins=1):
-        self.name, self.w, self.h = name, w, h
-        self.parts, self.order, self.boxes = {}, [], []
-        self.used = [[False] * w for _ in range(h)]
-        self.at = {}
-        self.paints = []
-        MODELS[name] = self
-
-    def part(self, name, parent=None, pivot=(0, 0, 0), rot=(0, 0, 0)):
-        self.parts[name] = {'parent': parent, 'pivot': pivot, 'rot': tuple(math.radians(a) for a in rot), 'boxes': []}
-        self.order.append(name)
-        return name
-
-    def _room(self, w, h):
-        for v in range(0, self.h - h + 1):
-            u = 0
-            while u + w <= self.w:
-                hit = None
-                for y in range(v, v + h):
-                    row = self.used[y]
-                    for x in range(u + w - 1, u - 1, -1):
-                        if row[x]:
-                            hit = x
-                            break
-                    if hit is not None:
-                        break
-                if hit is None:
-                    for y in range(v, v + h):
-                        for x in range(u, u + w):
-                            self.used[y][x] = True
-                    return u, v
-                u = hit + 1
-        if w > self.w:
-            raise SystemExit(f'{self.name}: a box {w} wide on a skin of {self.w}')
-        self.h += 32                                                    # the skin grows downward until it is enough
-        self.used += [[False] * self.w for _ in range(32)]
-        return self._room(w, h)
-
-    def box(self, part, name, at, size, ramp=None, grain=plain, grow=0.0, like=None, mirror=False, **kw):
-        w, h, d = size
-        if like:
-            u, v = self.at[like]
-        else:
-            u, v = self._room(2 * (w + d), h + d)
-            self.at[name] = (u, v)
-            self.boxes.append((name, u, v, w, h, d, ramp, grain, kw))
-        self.parts[part]['boxes'].append((name, at, size, (u, v), grow, mirror))
-        return name
-
-    def paint(self, f):
-        """What is drawn by hand over the lit boxes: f(skin, variant)."""
-        self.paints.append(f)
-        return f
-
-    def skin(self, variant=0, ramps=None):
-        s = Skin(self.w, self.h)
-        for i, (name, u, v, w, h, d, ramp, grain, kw) in enumerate(self.boxes):
-            r = ramp(variant) if callable(ramp) else ramp
-            s.box(name, u, v, w, h, d, r, grain, seed=kw.get('seed', 3 + i * 7), **{k: q for k, q in kw.items() if k != 'seed'})
-        for f in self.paints:
-            f(s, variant)
-        return s
-
-    # ---- as the game builds it
-    def java(self):
-        out = [f'    static TexturedModelData {self.name}() {{', '        ModelData data = new ModelData();', '        ModelPartData root = data.getRoot();']
-        for n in self.order:
-            p = self.parts[n]
-            b = 'ModelPartBuilder.create()'
-            for (name, at, size, (u, v), grow, mirror) in p['boxes']:
-                b += f'.uv({u}, {v})' + ('.mirrored()' if mirror else '') + f'.cuboid({at[0]:.4g}F, {at[1]:.4g}F, {at[2]:.4g}F, {size[0]}.0F, {size[1]}.0F, {size[2]}.0F' + (f', new Dilation({grow}F)' if grow else '') + ')' + ('.mirrored(false)' if mirror else '')
-            r = p['rot']
-            t = f"ModelTransform.of({p['pivot'][0]:.4g}F, {p['pivot'][1]:.4g}F, {p['pivot'][2]:.4g}F, {r[0]:.6g}F, {r[1]:.6g}F, {r[2]:.6g}F)"
-            parent = 'root' if p['parent'] is None else 'p_' + p['parent']
-            out.append(f'        ModelPartData p_{n} = {parent}.addChild("{n}", {b}, {t});')
-        out.append(f'        return TexturedModelData.of(data, {self.w}, {self.h});')
-        out.append('    }')
-        return '\n'.join(out)
-
-    # ---- as the preview draws it
-    def tree(self, pose=None):
-        pose = pose or {}
-        def node(n):
-            p = self.parts[n]
-            q = pose.get(n, {})
-            quads = []
-            for (name, at, size, (u, v), g, mirror) in p['boxes']:
-                x0, y0, z0 = at[0] - g, at[1] - g, at[2] - g
-                x1, y1, z1 = at[0] + size[0] + g, at[1] + size[1] + g, at[2] + size[2] + g
-                w, h, d = size
-                if mirror:
-                    x0, x1 = x1, x0
-                U = lambda a: a / self.w
-                V = lambda a: a / self.h
-                def quad(a, b, c, e, u0, v0, u1, v1):
-                    quads.append([[*a, U(u1), V(v0)], [*b, U(u0), V(v0)], [*c, U(u0), V(v1)], [*e, U(u1), V(v1)]])
-                quad((x1, y0, z1), (x0, y0, z1), (x0, y0, z0), (x1, y0, z0), u + d, v, u + d + w, v + d)
-                quad((x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1), u + d + w, v + d, u + d + w + w, v)
-                quad((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0), u, v + d, u + d, v + d + h)
-                quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0), u + d, v + d, u + d + w, v + d + h)
-                quad((x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1), u + d + w, v + d, u + d + w + d, v + d + h)
-                quad((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1), u + d + w + d, v + d, u + d + w + d + w, v + d + h)
-            rot = [p['rot'][i] + math.radians(q.get('rot', (0, 0, 0))[i]) for i in range(3)]
-            piv = [p['pivot'][i] + q.get('move', (0, 0, 0))[i] for i in range(3)]
-            return {'name': n, 'pivot': piv, 'rot': rot, 'scale': list(q.get('scale', (1, 1, 1))), 'visible': q.get('show', True), 'quads': quads, 'children': [node(c) for c in self.order if self.parts[c]['parent'] == n]}
-        return {'name': 'root', 'pivot': [0, 0, 0], 'rot': [0, 0, 0], 'scale': [1, 1, 1], 'visible': True, 'quads': [], 'children': [node(n) for n in self.order if self.parts[n]['parent'] is None]}
-
-
-def plush(depth=0.07):
-    """short pile: soft blots and a faint nap, no strokes"""
-    def f(sx, y, face, seed):
-        return (_smooth(sx, y, seed, 3.4) - 0.5) * depth * 1.6 + (_hash(sx, y, seed) - 0.5) * depth * 0.8
-    return f
-
-
-def lint(depth=0.10):
-    """matted fluff: large soft clumps, hairs lying across them"""
-    def f(sx, y, face, seed):
-        v = (_smooth(sx, y, seed, 3.0) - 0.5) * depth * 2.0
-        if _hash(sx // 3 + y, y, seed + 9) > 0.80:
-            v += depth * 0.7
-        return v
-    return f
-
-
-def round_boxes(r):
-    """half-sizes of the three boxes a disc of radius r (whole or half) is laid from"""
-    d = int(round(r * 2))
-    a = int(round(d * 0.42)); a += (d - a) % 2
-    b = int(round(d * 0.74)); b += (d - b) % 2
-    return ((d, a), (b, b), (a, d))
-
-
-def slab(m, part, name, r, y, h, ramp, grain=plain, at=(0, 0), **kw):
-    """a round slab lying flat"""
-    for i, (w, d) in enumerate(round_boxes(r)):
-        m.box(part, f'{name}{i}', (at[0] - w / 2, y, at[1] - d / 2), (w, h, d), ramp, grain, grow=0.012 * i, **kw)
-
-
-def wheel(m, part, name, r, thick, ramp, grain=plain, x=0.0, **kw):
-    """a round slab standing on its rim, its axle along x"""
-    for i, (h, d) in enumerate(round_boxes(r)):
-        m.box(part, f'{name}{i}', (x - thick / 2, -h / 2, -d / 2), (thick, h, d), ramp, grain, grow=0.012 * i, **kw)
-
-
-def on_slab(s, name, r, f, faces=('top',)):
-    """f(distance, angle, x, y) -> colour or None, over the flat of a slab"""
-    for i, (w, d) in enumerate(round_boxes(r)):
-        for face in faces:
-            fx, fy, fw, fh = s.faces(f'{name}{i}')[face]
-            for y in range(fh):
-                for x in range(fw):
-                    a, b = x - (fw - 1) / 2, y - (fh - 1) / 2
-                    c = f(math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360, a, b)
-                    if c:
-                        s.px[fx + x, fy + y] = c
-
-
-def on_wheel(s, name, r, f):
-    on_slab(s, name, r, f, ('left', 'right'))
-
 
 # ================================================================== dust
 DUST = cols('57515f', '6c6673', '837d88', '9a949d', 'b0abb1', 'c6c2c4')
@@ -1004,6 +830,9 @@ def _(s, v):
 m_branch = m
 
 
+import bed_mobs2                                                        # those of the later nights
+
+
 # ------------------------------------------------------------------ what it all comes to
 def write_java():
     body = '\n\n'.join(MODELS[n].java() for n in MODELS)
@@ -1043,6 +872,8 @@ def skins():
             s = m.skin(v)
             s.save(f'entity/bed/{name}' + (f'_{v}' if getattr(m, 'variants', 1) > 1 else '') + '.png')
             n += 1
+            if getattr(m, 'whole', None) and s.glow.img.getbbox():
+                s.glow.save(f'entity/bed/{name}' + (f'_{v}' if v else '') + '_glow.png'); n += 1
         if hasattr(m, 'glow'):
             m.glow(m.skin(getattr(m, 'variants', 1) - 1)).save(f'entity/bed/{name}_glow.png')
             n += 1
@@ -1060,7 +891,8 @@ def look(out, names):
         name, _, v = spec.partition(':')
         m = MODELS[name]
         v = int(v or 0)
-        tex = [(m.skin(v).img, False)] + ([(m.glow(m.skin(v)).img, True)] if hasattr(m, 'glow') and v == getattr(m, 'variants', 1) - 1 else [])
+        sk = m.skin(v)
+        tex = [(sk.img, False)] + ([(sk.glow.img, True)] if getattr(m, 'whole', None) else [(m.glow(sk).img, True)] if hasattr(m, 'glow') and v == getattr(m, 'variants', 1) - 1 else [])
         poses = POSES.get(name, [{}])
         ims = []
         for p in poses:
@@ -1079,16 +911,15 @@ def look(out, names):
     o.save(out); print(out, o.size)
 
 
-SCALE = {'engine': 4, 'wagon': 4, 'car': 5, 'bear': 5, 'tin': 6, 'captain': 6, 'branch': 4, 'musicbox': 7, 'sock': 7}
-H = {'show': False}
-POSES = {
+SCALE.update({'engine': 4, 'wagon': 4, 'car': 5, 'bear': 5, 'tin': 6, 'captain': 6, 'branch': 4, 'musicbox': 7, 'sock': 7})
+POSES.update({
     'sock': [{'length': {'move': (0, 0, 9)}, 'tail': {'move': (0, 0, 20)}, 'pair': {'move': (26, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}}],
     'tin': [{'arm_r': {'rot': (-52, 0, 0)}, 'rifle': {'rot': (52, 0, 0)}, 'arm_l': {'rot': (-60, 24, 0)}, 'spring': H}, {'arm_r': {'rot': (-80, 0, 0)}, 'rifle': {'rot': (80, 0, 0)}, 'arm_l': {'rot': (-80, 30, 0)}, 'leg_l': {'rot': (40, 0, 0)}, 'leg_r': {'rot': (-40, 0, 0)}, 'key': H}],
     'captain': [{'arm_r': {'rot': (0, 0, 8)}, 'arm_l': {'rot': (0, 0, -8)}}],
     'car': [{'wheel': {'move': (12, 19, -16)}}],
     'engine': [{'wheel': {'move': (13, 16, 6)}, 'small': {'move': (13, 19, -22)}, 'rod': {'move': (15, 16, 6)}}],
     'wagon': [{'wheel': {'move': (13, 18, -18)}}],
-}
+})
 
 if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[1] == 'look':

@@ -1,0 +1,125 @@
+package com.windykindy49.dreamrift.bed;
+
+import com.windykindy49.dreamrift.bed.block.Mats;
+import com.windykindy49.dreamrift.bed.room.Opened;
+import com.windykindy49.dreamrift.bed.room.Sheet;
+import com.windykindy49.dreamrift.core.Dreamer;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.math.BlockPos;
+
+/**
+ * Lays what has come open in a room over what stood there before: some thousands of blocks a tick, while whoever is coming still creeps in under the
+ * edge of the bed. So nobody sees it done, and nobody waits for it; and a room laid long ago comes by the same way to what a new one has.
+ */
+public final class Openings {
+    /** How many blocks are set in a tick at the most, and how many are looked at. */
+    private static final int SETS = 6000, LOOKS = 90000;
+    private static final Map<Integer, BlockState[]> STATES = new HashMap<>();
+    private final ServerWorld world;
+    private final int plot;
+    /** What is left: a place, and one column of chunks of it. */
+    private final ArrayDeque<int[]> todo = new ArrayDeque<>();
+    private int at;
+
+    private Openings(ServerWorld world, int plot, int places) {
+        this.world = world;
+        this.plot = plot;
+        for (int place : Opened.ALL) {
+            if ((places & place) != 0) {
+                Sheet s = Opened.sheet(place);
+                for (int cz = Rooms.Z0 + s.z0 >> 4; cz <= Rooms.Z0 + s.z1 >> 4; cz++) {
+                    for (int cx = this.x(s.x0) >> 4; cx <= this.x(s.x1) >> 4; cx++) {
+                        this.todo.add(new int[]{place, cx, cz});
+                    }
+                }
+            }
+        }
+    }
+
+    private int x(int local) {
+        return this.plot * Rooms.PLOT + Rooms.X0 + local;
+    }
+
+    /** Which places of this room stand open. */
+    public static int open(MinecraftServer server, int plot) {
+        return BedState.of(server).has(plot) ? BedState.of(server).room(plot).getInt("opened") : 0;
+    }
+
+    /** What there is to do in a room before it is gone into, or null: some place of it has its night now, and is still shut. */
+    static Openings of(MinecraftServer server, int plot) {
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(server, plot);
+        int lacks = host == null ? 0 : Opened.by(Bed.story(host.getValue()) + 1) & ~open(server, plot);
+        return lacks == 0 ? null : new Openings(Rooms.world(server), plot, lacks);
+    }
+
+    private static BlockState[] states(int place) {
+        return STATES.computeIfAbsent(place, p -> {
+            List<String> names = Opened.sheet(p).names();
+            BlockState[] all = new BlockState[names.size()];
+            for (int i = 0; i < all.length; i++) {
+                all[i] = Mats.state(names.get(i));
+            }
+            return all;
+        });
+    }
+
+    /** Goes on with it. True when all of it is done. */
+    boolean tick() {
+        int sets = 0, looks = 0, waits = 0;
+        while (!this.todo.isEmpty() && sets < SETS && looks < LOOKS && waits < this.todo.size()) {
+            int[] c = this.todo.peek();
+            if (this.world.getChunkManager().getWorldChunk(c[1], c[2]) == null) {
+                // (this one is not there yet: another first)
+                this.todo.add(this.todo.poll());
+                waits++;
+                continue;
+            }
+            Sheet s = Opened.sheet(c[0]);
+            BlockState[] states = states(c[0]);
+            int x0 = Math.max(s.x0, (c[1] << 4) - this.x(0)), x1 = Math.min(s.x1, (c[1] << 4) + 15 - this.x(0)), z0 = Math.max(s.z0, (c[2] << 4) - Rooms.Z0), z1 = Math.min(s.z1, (c[2] << 4) + 15 - Rooms.Z0);
+            int w = x1 - x0 + 1, l = z1 - z0 + 1, all = w * l * (s.y1 - s.y0 + 1);
+            BlockPos.Mutable p = new BlockPos.Mutable();
+            for (; this.at < all && sets < SETS && looks < LOOKS; this.at++, looks++) {
+                int x = x0 + this.at % w, z = z0 + this.at / w % l, y = s.y0 + this.at / (w * l);
+                BlockState want = states[s.get(x, y, z)], is = this.world.getBlockState(p.set(this.x(x), Rooms.Y0 + y, Rooms.Z0 + z));
+                if (is == want || !is.isAir() && is.getHardness(this.world, p) >= 0.0F || is.isOf(want.getBlock()) && is.contains(Properties.LIT) && is.with(Properties.LIT, want.get(Properties.LIT)) == want) {
+                    // it is so already, or somebody has built there, or it is only the light of the door that has fallen on it
+                    continue;
+                }
+                this.world.setBlockState(p.toImmutable(), want, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+                sets++;
+            }
+            if (this.at >= all) {
+                this.at = 0;
+                this.todo.poll();
+                if (this.todo.stream().noneMatch(o -> o[0] == c[0])) {
+                    BedState.of(this.world.getServer()).room(this.plot).putInt("opened", open(this.world.getServer(), this.plot) | c[0]);
+                }
+            }
+        }
+        return this.todo.isEmpty();
+    }
+
+    /** For whoever stages a picture of a later night, and for the tests: all that a night has open is laid at once. */
+    public static void now(MinecraftServer server, int plot, int places) {
+        int lacks = places & ~open(server, plot);
+        if (lacks != 0) {
+            Openings o = new Openings(Rooms.world(server), plot, lacks);
+            for (int[] c : o.todo) {
+                Rooms.world(server).getChunk(c[1], c[2]);
+            }
+            while (!o.tick()) {
+                // (some thousands at a time)
+            }
+        }
+    }
+}

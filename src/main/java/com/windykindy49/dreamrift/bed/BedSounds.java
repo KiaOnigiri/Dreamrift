@@ -32,6 +32,10 @@ public final class BedSounds {
         SOCK_NO = add("sock_no"), SOCK_HURT = add("sock_hurt"), SOCK_GONE = add("sock_gone"), BROKEN_STEP = add("broken_step"), BROKEN_STAB = add("broken_stab"), BROKEN_HURT = add("broken_hurt"), BROKEN_FALLS = add("broken_falls"), BRANCH_SCRATCH = add("branch_scratch"), BRANCH_GRAB = add("branch_grab"),
         BRANCH_BURNS = add("branch_burns");
 
+    // the doll's house, and whoever is in it
+    public static final SoundEvent DOLL_IDLE = add("doll_idle"), DOLL_STEP = add("doll_step"), DOLL_UP = add("doll_up"), DOLL_FEELS = add("doll_feels"), DOLL_GRAB = add("doll_grab"), DOLL_NO = add("doll_no"), DOLL_HURT = add("doll_hurt"), DOLL_FALLS = add("doll_falls"),
+        SEAMSTRESS = add("seamstress"), SEWS = add("sews"), THREAD_SNAPS = add("thread_snaps"), POUR = add("pour"), TOY_PIANO = add("toy_piano"), KNOCK = add("knock"), RAPIER = add("rapier");
+
     // what the room is made of, when one walks on it, strikes it, takes it down and puts it up
     /** Boards of a floor on which one is as large as a thumb: broad, varnished, hollow underneath. */
     public static final BlockSoundGroup BOARD = group("board");

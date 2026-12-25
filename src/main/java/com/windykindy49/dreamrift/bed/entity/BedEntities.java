@@ -37,6 +37,10 @@ public final class BedEntities {
     public static final EntityType<BearEntity> BEAR = add("bed_bear", FabricEntityTypeBuilder.<BearEntity>create(SpawnGroup.MISC, BearEntity::new).dimensions(EntityDimensions.fixed(1.7F, 2.9F)).trackRangeBlocks(96));
     public static final EntityType<FriendEntity> FRIEND = add("bed_drawn_friend", FabricEntityTypeBuilder.<FriendEntity>create(SpawnGroup.MISC, FriendEntity::new).dimensions(EntityDimensions.fixed(0.8F, 1.7F)).trackRangeBlocks(96));
 
+    // those of the later nights
+    public static final EntityType<DollEntity> DOLL = add("bed_doll", FabricEntityTypeBuilder.<DollEntity>create(SpawnGroup.MONSTER, DollEntity::new).dimensions(EntityDimensions.changing(0.9F, 2.7F)).trackRangeBlocks(96));
+    public static final EntityType<SeamstressEntity> SEAMSTRESS = add("bed_seamstress", FabricEntityTypeBuilder.<SeamstressEntity>create(SpawnGroup.MISC, SeamstressEntity::new).dimensions(EntityDimensions.fixed(0.8F, 2.5F)).trackRangeBlocks(96).fireImmune());
+
     private BedEntities() {
     }
 
@@ -57,5 +61,7 @@ public final class BedEntities {
         FabricDefaultAttributeRegistry.register(CAPTAIN, CaptainEntity.attributes());
         FabricDefaultAttributeRegistry.register(BEAR, BearEntity.attributes());
         FabricDefaultAttributeRegistry.register(FRIEND, FriendEntity.attributes());
+        FabricDefaultAttributeRegistry.register(DOLL, DollEntity.attributes());
+        FabricDefaultAttributeRegistry.register(SEAMSTRESS, SeamstressEntity.attributes());
     }
 }

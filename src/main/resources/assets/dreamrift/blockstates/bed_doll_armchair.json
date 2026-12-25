@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/bed_doll_armchair",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "dreamrift:block/bed_doll_armchair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/bed_doll_armchair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/bed_doll_armchair",
+      "y": 270
+    }
+  }
+}

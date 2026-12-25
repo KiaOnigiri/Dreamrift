@@ -109,6 +109,7 @@ public final class Child {
 
     /** Something is loud here: a rifle, a whistle, clockwork, feet that run. By the bed it frightens the one who sleeps, the farther off the less. */
     public void noise(Vec3d where, float loud) {
+        this.run.foes.hear(where, loud);
         double far = fromBed(Rooms.local(where));
         if (far < 24.0 && this.run.phase() == NightRun.Phase.DARK) {
             this.noise += loud * (float)(1.0 - far / 24.0);

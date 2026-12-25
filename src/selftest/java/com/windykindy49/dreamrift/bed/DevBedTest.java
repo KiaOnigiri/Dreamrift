@@ -86,6 +86,9 @@ public final class DevBedTest {
         if (!skip.contains("b8")) {
             sit(DevBed8::script);
         }
+        if (!skip.contains("b9")) {
+            sit(DevBed9::script);
+        }
     }
 
     private static void sit(Runnable script) {
@@ -178,6 +181,7 @@ public final class DevBedTest {
             up();
             d().bump("nightmares_solved", 1);
             d().counters.put("bed_nights", night - 1);
+            d().memory.putInt("bed_story", Math.min(NightRun.TOLD, night - 1));
             sleep(p);
             Rooms.keep(server, d().home(), 1200);
         });

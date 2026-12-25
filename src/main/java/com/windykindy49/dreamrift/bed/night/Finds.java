@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.FoundEntity;
 import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.bed.item.Toys;
+import com.windykindy49.dreamrift.bed.room.House;
 import com.windykindy49.dreamrift.bed.room.Room;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -94,7 +95,7 @@ public final class Finds {
         // now and then one of those turns up a second time, as such things do
         if (!again.isEmpty() && dice.nextInt(2) == 0) {
             Toy t = again.get(dice.nextInt(again.size()));
-            int[] p = spot(dice, night);
+            int[] p = spot(dice, night, this.run.opened());
             this.later(t.what.get(), p[0] + 0.5, 0.0, p[1] + 0.5, dice.nextFloat() * 360.0F);
         }
         // the other sock of each of tonight's snakes
@@ -103,10 +104,25 @@ public final class Finds {
             int[] p = socks[Math.floorMod(this.run.count() * 3 + i * 4, socks.length)];
             this.later(Toys.Sock.of(Foes.sockOf(this.run, i)), p[0] + 0.5, 0.0, p[1] + 0.5, dice.nextFloat() * 360.0F);
         }
-        int n = SMALL + (night - 1) * SMALL_MORE;
+        int n = SMALL + (Math.min(night, 4) - 1) * SMALL_MORE;
         for (int i = 0; i < n; i++) {
-            int[] p = spot(dice, night);
+            int[] p = spot(dice, night, this.run.opened());
             this.later(small(dice, night), p[0] + 0.2 + dice.nextDouble() * 0.6, 0.0, p[1] + 0.2 + dice.nextDouble() * 0.6, dice.nextFloat() * 360.0F);
+        }
+        if (this.run.house.open()) {
+            // what lies about in the doll's house: cups on the tables, needles and scraps where she sews
+            for (int[] p : House.FINDS) {
+                if (dice.nextInt(4) > 0) {
+                    ItemStack what = switch (p[3]) {
+                        case 0 -> new ItemStack(BedItems.CUP);
+                        case 1 -> new ItemStack(BedItems.NEEDLE, 1 + dice.nextInt(2));
+                        case 2 -> new ItemStack(BedItems.SCRAP, 1 + dice.nextInt(3));
+                        case 3 -> new ItemStack(BedItems.BUTTON, 2 + dice.nextInt(3));
+                        default -> new ItemStack(dice.nextBoolean() ? BedItems.THREAD : BedItems.BEAD, 2 + dice.nextInt(2));
+                    };
+                    this.later(what, p[0] + 0.3 + dice.nextDouble() * 0.4, p[1] + 0.02, p[2] + 0.3 + dice.nextDouble() * 0.4, dice.nextFloat() * 360.0F);
+                }
+            }
         }
         if (night >= 3) {
             for (int i = 0; i < 8; i++) {
@@ -164,7 +180,7 @@ public final class Finds {
     }
 
     /** Somewhere on the floor where a thing may have rolled: into the carpet, under the edge of something, anywhere. */
-    static int[] spot(Random dice, int night) {
+    static int[] spot(Random dice, int night, int opened) {
         for (int tries = 0; tries < 400; tries++) {
             int x, z, how = dice.nextInt(10);
             if (how < 5) {
@@ -182,14 +198,14 @@ public final class Finds {
                 // near something that stands there, for the most part
                 boolean near = false;
                 for (int a = -3; a <= 3; a++) {
-                    near |= x + a > 0 && x + a < Room.W && !Field.free(x + a, z) || z + a > 0 && z + a < Room.L && !Field.free(x, z + a);
+                    near |= x + a > 0 && x + a < Room.W && !Field.free(opened, x + a, z) || z + a > 0 && z + a < Room.L && !Field.free(opened, x, z + a);
                 }
                 if (!near && dice.nextInt(4) > 0) {
                     continue;
                 }
             }
             // (not deep under the bed: there one does not go yet)
-            if (Field.free(x, z) && !(x < Room.BED_X1 - 7 && z > Room.BED_Z0 + 7) && x < Room.W - 3) {
+            if (Field.free(opened, x, z) && !(x < Room.BED_X1 - 7 && z > Room.BED_Z0 + 7) && x < Room.W - 3) {
                 return new int[]{x, z};
             }
         }
