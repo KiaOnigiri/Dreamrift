@@ -402,6 +402,7 @@ public final class DevDeep8 {
             check("the second at three hundred", () -> t.ready() && mine.choose(p, "herd") && Wake.memories(mine.lies).size() == 2);
             ServerPlayerEntity other = DevDeepDoor.fake(server, "Other");
             check("with the second it knows its owner: in another's hand it does nothing", () -> Wake.has(p, mine.lies, "undead") && !Wake.has(other, mine.lies, "undead") && !Wake.goes(other, mine.lies));
+            other.networkHandler.onDisconnected(net.minecraft.text.Text.literal("done"));
             t.weight = 70000;
             check("the third at seven hundred, and no more after that", () -> mine.choose(p, "night") && Wake.memories(mine.lies).size() == 3 && t.next() == 0 && !t.ready());
             mine.save();

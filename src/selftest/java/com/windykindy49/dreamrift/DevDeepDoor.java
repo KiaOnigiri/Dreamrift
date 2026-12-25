@@ -25,7 +25,12 @@ public final class DevDeepDoor {
 
     /** Waits till all that is within so many chunks of the sleeper is there and moves, however long this machine takes to lay it. */
     public static void there(int chunks) {
+        // (a player that nobody plays sends no steps, and the world does not wake about them where they have been put: it is told)
+        after(1, () -> player().getServerWorld().getChunkManager().updatePosition(player()));
         until("what is about one there has been laid", 6000, () -> {
+            // (meanwhile nothing is forgotten: a server that lays ground more slowly than it ticks would have the sleeper drowned before it is there)
+            com.windykindy49.dreamrift.deep.Diver diver = com.windykindy49.dreamrift.deep.Diver.of(player());
+            diver.memory = Math.max(diver.memory, diver.most());
             net.minecraft.util.math.BlockPos at = player().getBlockPos();
             for (int x = -chunks; x <= chunks; x++) {
                 for (int z = -chunks; z <= chunks; z++) {
@@ -42,6 +47,7 @@ public final class DevDeepDoor {
     public static void lives(ServerPlayerEntity who, boolean goes) {
         net.minecraft.util.math.Vec3d at = who.getPos();
         float yaw = who.getYaw(), pitch = who.getPitch();
+        who.age++;
         who.playerTick();
         if (!goes) {
             who.updatePositionAndAngles(at.x, at.y, at.z, yaw, pitch);

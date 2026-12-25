@@ -554,6 +554,10 @@ public final class DevDeep7 {
         });
     }
 
+    private static SculkSensorPhase phase(int x) {
+        return DevDeepDoor.overworld().getBlockState(new BlockPos(x, DevDeepDoor.ground(), 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE);
+    }
+
     // ---- what one takes from there
     private static void things(MinecraftServer server) {
         after(5, () -> {
@@ -594,6 +598,12 @@ public final class DevDeep7 {
             ServerWorld ow = DevDeepDoor.overworld();
             int y = DevDeepDoor.ground();
             check("a bottle of silence breaks where it falls", () -> Quiet.at(ow, new Vec3d(4.5, y + 0.5, 6.5)) && !Quiet.at(ow, new Vec3d(24.5, y + 0.5, 6.5)));
+        });
+        // (what they have heard of the waking before that has died away first)
+        until("the sculk has come to rest", 200, () -> phase(4) == SculkSensorPhase.INACTIVE && phase(24) == SculkSensorPhase.INACTIVE);
+        after(1, () -> {
+            ServerWorld ow = DevDeepDoor.overworld();
+            int y = DevDeepDoor.ground();
             for (int x : new int[]{4, 24}) {
                 ow.emitGameEvent(null, GameEvent.BLOCK_PLACE, new BlockPos(x, y, 9));
             }
@@ -601,9 +611,8 @@ public final class DevDeep7 {
         after(8, () -> {
             ServerWorld ow = DevDeepDoor.overworld();
             int y = DevDeepDoor.ground();
-            note("sculk where the bottle was broken: " + ow.getBlockState(new BlockPos(4, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) + ", elsewhere: " + ow.getBlockState(new BlockPos(24, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE));
-            check("sculk hears nothing there, and elsewhere it does", () -> ow.getBlockState(new BlockPos(4, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) == SculkSensorPhase.INACTIVE
-                && ow.getBlockState(new BlockPos(24, y, 6)).get(SculkSensorBlock.SCULK_SENSOR_PHASE) != SculkSensorPhase.INACTIVE);
+            note("sculk where the bottle was broken: " + phase(4) + ", elsewhere: " + phase(24));
+            check("sculk hears nothing there, and elsewhere it does", () -> phase(4) == SculkSensorPhase.INACTIVE && phase(24) != SculkSensorPhase.INACTIVE);
             for (int x : new int[]{4, 24}) {
                 ow.setBlockState(new BlockPos(x, y, 6), Blocks.AIR.getDefaultState());
             }

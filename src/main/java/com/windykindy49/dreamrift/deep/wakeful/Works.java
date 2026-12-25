@@ -48,8 +48,8 @@ public final class Works {
             return true;
         });
         PlayerBlockBreakEvents.CANCELED.register((world, player, pos, state, entity) -> digs = null);
+        // (what was in the block falls out of it only after this, so who has dug it is not forgotten before the tick is over)
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
-            digs = null;
             if (player instanceof ServerPlayerEntity p && world instanceof ServerWorld server && !p.isCreative()) {
                 broken(p, server, pos, state);
             }
@@ -74,6 +74,7 @@ public final class Works {
     }
 
     static void tick(MinecraftServer server) {
+        digs = null;
         if (TILLED.isEmpty()) {
             return;
         }

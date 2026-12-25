@@ -53,6 +53,7 @@ public final class DevDeep6 {
         who.teleport(deep, ocean.x() + dx, y, ocean.z() + dz, 0.0F, 0.0F);
         who.setVelocity(Vec3d.ZERO);
         who.fallDistance = 0.0F;
+        deep.getChunkManager().updatePosition(who);
     }
 
     static BlockPos at(int dx, int y, int dz) {
