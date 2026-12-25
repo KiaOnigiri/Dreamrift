@@ -170,7 +170,7 @@ public final class DevDeepDoor {
     private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
 
     static void script(MinecraftServer server, Set<String> skip) {
-        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8").anyMatch(s -> !skip.contains(s));
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8", "d9", "d10", "d11").anyMatch(s -> !skip.contains(s));
         if (any) {
             // no nightmare comes of itself into what is watched here
             after(1, () -> {
@@ -200,6 +200,15 @@ public final class DevDeepDoor {
         }
         if (!skip.contains("d8")) {
             com.windykindy49.dreamrift.deep.wakeful.DevDeep8.script(server);
+        }
+        if (!skip.contains("d9")) {
+            com.windykindy49.dreamrift.deep.DevDeep9.script(server);
+        }
+        if (!skip.contains("d10")) {
+            com.windykindy49.dreamrift.deep.DevDeep10.script(server);
+        }
+        if (!skip.contains("d11")) {
+            com.windykindy49.dreamrift.deep.wakeful.DevDeep11.script(server);
         }
         if (!skip.contains("d3")) {
             com.windykindy49.dreamrift.deep.DevDeep3.script(server);
