@@ -18,7 +18,7 @@ final class DevBedClient {
     /** Whether the one who looks is where they were put, and all that is to be seen from there has come over. */
     private static boolean there(MinecraftClient client) {
         net.minecraft.util.math.Vec3d at = DevBedShots.stands;
-        if (at == null || !client.player.isSpectator()) {
+        if (at == null || !client.player.isSpectator() || !com.windykindy49.dreamrift.bed.Rooms.is(client.world)) {
             return true;
         }
         if (client.player.squaredDistanceTo(at) > 4.0) {
@@ -27,9 +27,6 @@ final class DevBedClient {
         net.minecraft.util.math.ChunkPos c = client.player.getChunkPos();
         int r = Math.min(8, client.options.getClampedViewDistance() - 1);
         net.minecraft.util.math.BlockPos a = com.windykindy49.dreamrift.bed.Rooms.pos(0, 0, 0, 0), b = com.windykindy49.dreamrift.bed.Rooms.pos(0, com.windykindy49.dreamrift.bed.room.Room.W, 0, com.windykindy49.dreamrift.bed.room.Room.L);
-        if (!com.windykindy49.dreamrift.bed.Rooms.is(client.world)) {
-            return true;
-        }
         for (int x = Math.max(c.x - r, a.getX() >> 4); x <= Math.min(c.x + r, b.getX() >> 4); x++) {
             for (int z = Math.max(c.z - r, a.getZ() >> 4); z <= Math.min(c.z + r, b.getZ() >> 4); z++) {
                 // (a server sends what lies in a round about one, not in a square)

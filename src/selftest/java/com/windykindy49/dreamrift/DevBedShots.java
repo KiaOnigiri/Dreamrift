@@ -52,6 +52,8 @@ public final class DevBedShots {
     /** The time of the night at which everything stands still for the camera, or null. */
     private static String[] frozen;
     private static boolean enters;
+    /** Whoever is spoken to again and again while a picture is waited for, or null. */
+    private static Entity talker;
 
     private DevBedShots() {
     }
@@ -87,6 +89,10 @@ public final class DevBedShots {
         t++;
         if (frozen != null && t % 5 == 0 && night() != null) {
             night().set(NightRun.Phase.valueOf(frozen[1]), Integer.parseInt(frozen[2]), Float.parseFloat(frozen[3]));
+        }
+        if (want != null && talker != null && t % 90 == 1) {
+            // (a client that is slow has not taken its picture yet when he has done speaking)
+            viewer.interact(talker, Hand.MAIN_HAND);
         }
         if (want != null || asked != null) {
             // (how long a client is waited for, in ticks: more where the machine has much else to do)
@@ -279,6 +285,11 @@ public final class DevBedShots {
             case "mode" -> {
                 viewer.changeGameMode(GameMode.byName(w[1]));
                 return 5;
+            }
+            // talks <id>: from now on the nearest of a kind is spoken to while a picture is taken; "talks" alone: no more
+            case "talks" -> {
+                talker = w.length < 2 ? null : world.getEntitiesByType(net.minecraft.registry.Registries.ENTITY_TYPE.get(com.windykindy49.dreamrift.Dreamrift.id(w[1])), e -> true).stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(viewer))).orElse(null);
+                return 2;
             }
             case "touch" -> {
                 // the one who looks touches the nearest of a kind, with what they hold, as a player does
