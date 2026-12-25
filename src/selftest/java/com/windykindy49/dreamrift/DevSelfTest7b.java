@@ -62,6 +62,8 @@ final class DevSelfTest7b {
     private static ServerWorld ow, dreams;
     private static int Y;
     private static BlockPos home, o, loomAt, snareAt, loopAt, floorAt, post1, post2, post3, isle0;
+    private static Vec3d before;
+    private static boolean ownerStays, looped;
     private static List<BlockPos> spots = new ArrayList<>();
     private static boolean ok;
     private static NbtCompound memoryBefore;
@@ -370,17 +372,26 @@ final class DevSelfTest7b {
                 && q.hasStatusEffect(StatusEffects.SLOWNESS) && q.getStatusEffect(StatusEffects.SLOWNESS).getDuration() == Loom.SNARE_HOLDS && q.hasStatusEffect(StatusEffects.GLOWING)
                 && d.count("snares_sprung") == 1 && Sonnik.knows(d, "traps"));
             // ---- the loop
-            Vec3d came = dq().cameIn;
-            Vec3d before = p.getPos();
+            before = p.getPos();
             Loom.loop(dreams, loopAt, p);
-            boolean ownerStays = p.getPos().equals(before);
-            q.teleport(dreams, loopAt.getX() + 0.5, loopAt.getY(), loopAt.getZ() + 0.5, 0.0F, 0.0F);
-            Loom.loop(dreams, loopAt, q);
-            boolean back = q.getPos().distanceTo(came) < 0.6;
-            q.teleport(dreams, loopAt.getX() + 0.5, loopAt.getY(), loopAt.getZ() + 0.5, 0.0F, 0.0F);
-            Loom.loop(dreams, loopAt, q);
-            boolean rest = q.getPos().distanceTo(came) > 1.0;
-            check("a loop lets its owner be; a stranger it sets back where they came in, and leaves them be for a few breaths after", ownerStays && back && rest && d.count("loops_turned") == 1);
+            // (the stranger steps onto it as one who plays does: whoever is carried off in the middle of a step is put back by the server to where the step began)
+            check("there is a side to come to the loop from", DevSelfTest.stepOnto(q, dreams, loopAt));
+        });
+        after(2, () -> {
+            if (!ok) {
+                return;
+            }
+            ownerStays = p.getPos().distanceTo(before) < 0.6;
+            looped = q.getPos().distanceTo(dq().cameIn) < 0.6;
+            DevSelfTest.stepOnto(q, dreams, loopAt);
+        });
+        after(2, () -> {
+            if (!ok) {
+                return;
+            }
+            Dreamer d = d();
+            boolean rest = q.getPos().distanceTo(dq().cameIn) > 1.0;
+            check("a loop lets its owner be; a stranger it sets back where they came in, and leaves them be for a few breaths after", ownerStays && looped && rest && d.count("loops_turned") == 1);
             // ---- the false floor
             BlockState floor = dreams.getBlockState(floorAt);
             Loom.falseFloor(dreams, floorAt, floor, p);

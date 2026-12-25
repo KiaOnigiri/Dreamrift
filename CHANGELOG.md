@@ -14,7 +14,8 @@ What changed from version to version, the newest first. The in-game book says ho
   of a dream falls into their own bed. Whoever is struck is up at once.
 - Going through a rift one does not stop walking: the sight folds to a crack of light, and what is behind it is there when it opens.
 - Everyone who sleeps has their eyes closed, in a bed of the game's own as well. The bodies of dreamers lie
-  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall.
+  in their beds and on their backs, as they should have all along: they used to be drawn face down and two blocks beyond the pillow, in the wall. And whoever
+  goes from their bed into a dream is seen lying there to the last, not standing on the pillow while the dream is laid out.
 - `lids` in `dreamrift-waking.json`, or the game's slider for distortion effects at zero, changes the lids for a plain fading out and in.
 
 **The wonders of a dream.** A dream of one's own has things in it that no dream needs, and that nobody says a word about. There are forty: ten great ones, seen
@@ -88,6 +89,7 @@ the rest of the mod asks for it.
 **Mended.**
 
 - **A fair on the plane that is cut short by closing the game** no longer keeps its ground loaded for good, nor leaves its Sandmen standing there.
+- **The dream loop works on whoever plays in survival.** It said that a guest had been set back to where they came in, and left them standing where they were.
 - **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
 - A wandering nightmare that hunts one over a bridge a block wide no longer treads past its turns and falls. A blow throws it off as before.
 - In a game played alone going into a dream and out of it no longer pauses the game and makes it stop to save every world.
