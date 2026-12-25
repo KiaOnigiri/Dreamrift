@@ -379,6 +379,33 @@ final class DevLate {
             check("on bare canvas, with nothing about them", () -> !p.hasVehicle() && ww().getBlockState(BlockPos.ofFloored(p.getPos()).down()).isOf(WakingThings.BLANK) && t.told(m()).getBoolean("white") && t.he().distanceTo(p) < 14.0F);
             t.he().damage(p.getDamageSources().playerAttack(p), 6.0F);
             check("he waits till one has seen where one is", () -> t.he().getHealth() == t.he().getMaxHealth());
+            note("he has " + t.he().getMaxHealth() + " of life, and one strikes for 6");
+            check("he falls to ten blows of one's own sword, and to a little more for the heart he took", () -> Math.abs(t.he().getMaxHealth() - (Duel.HOLDS + Duel.HEART) * 6.0F) < 0.5F);
+            // through whatever one wears, and however hard the world is set, a blow of his takes the same
+            net.minecraft.entity.damage.DamageSource his = ww().getDamageSources().mobAttack(t.he());
+            net.minecraft.item.ItemStack[] best = {new net.minecraft.item.ItemStack(Items.NETHERITE_BOOTS), new net.minecraft.item.ItemStack(Items.NETHERITE_LEGGINGS), new net.minecraft.item.ItemStack(Items.NETHERITE_CHESTPLATE), new net.minecraft.item.ItemStack(Items.NETHERITE_HELMET)};
+            for (net.minecraft.item.ItemStack one : best) {
+                one.addEnchantment(net.minecraft.enchantment.Enchantments.PROTECTION, 4);
+            }
+            check("a blow of his takes as much through the best armour there is as through none", () -> {
+                boolean same = true;
+                for (Iterable<net.minecraft.item.ItemStack> worn : java.util.List.<Iterable<net.minecraft.item.ItemStack>>of(java.util.List.of(), p.getArmorItems(), java.util.List.of(best))) {
+                    for (net.minecraft.world.Difficulty hard : new net.minecraft.world.Difficulty[]{net.minecraft.world.Difficulty.EASY, net.minecraft.world.Difficulty.NORMAL, net.minecraft.world.Difficulty.HARD}) {
+                        float blow = Duel.blow(worn, his, Duel.TAKES, hard), comes = hard == net.minecraft.world.Difficulty.HARD ? blow * 1.5F : hard == net.minecraft.world.Difficulty.EASY ? Math.min(blow / 2.0F + 1.0F, blow) : blow;
+                        float takes = Duel.through(worn, his, comes), want = Duel.TAKES * (hard == net.minecraft.world.Difficulty.HARD ? 1.25F : hard == net.minecraft.world.Difficulty.EASY ? 0.8F : 1.0F);
+                        same &= Math.abs(takes - want) < 0.03F;
+                    }
+                }
+                return same;
+            });
+            p.hurtTime = 0;
+            p.timeUntilRegen = 0;
+            float had = p.getHealth();
+            Duel.hurts(p, his, Duel.TAKES);
+            float took = had - p.getHealth();
+            note("a blow of his takes " + took + " of one, in " + ww().getDifficulty());
+            check("and the game reckons as he does", () -> Math.abs(took - Duel.TAKES * (ww().getDifficulty() == net.minecraft.world.Difficulty.HARD ? 1.25F : ww().getDifficulty() == net.minecraft.world.Difficulty.EASY ? 0.8F : 1.0F)) < 0.05F);
+            p.setHealth(p.getMaxHealth());
         });
         after(60, () -> was[2] = table().duel().blows());
         for (int i = 0; i < 9; i++) {
@@ -388,7 +415,7 @@ final class DevLate {
                     float before = p.getHealth();
                     p.hurtTime = 0;
                     p.timeUntilRegen = 0;
-                    boolean struck = t.he().damage(p.getDamageSources().playerAttack(p), 4.0F);
+                    boolean struck = t.he().damage(p.getDamageSources().playerAttack(p), t.he().getMaxHealth() / 8.0F);
                     if (struck && p.getHealth() < before) {
                         was[3]++;
                     }

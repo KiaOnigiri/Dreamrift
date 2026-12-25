@@ -109,7 +109,7 @@ public final class Duel implements WakingDoubleEntity.Mind {
         return hard == Difficulty.HARD ? hi / 1.5F : hard == Difficulty.EASY && hi > 2.0F ? (hi - 1.0F) * 2.0F : hi;
     }
 
-    private static void hurts(ServerPlayerEntity p, DamageSource source, float takes) {
+    static void hurts(ServerPlayerEntity p, DamageSource source, float takes) {
         p.damage(source, blow(p.getArmorItems(), source, takes, p.getWorld().getDifficulty()));
     }
 

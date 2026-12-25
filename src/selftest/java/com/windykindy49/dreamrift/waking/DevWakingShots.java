@@ -689,15 +689,15 @@ public final class DevWakingShots {
                 step("the room gives", c -> { }, () -> table(player(MinecraftClient.getInstance())).told(m(player(MinecraftClient.getInstance()))).getBoolean("white"), 200, 10, "table_the_room_gives");
                 shot("duel_0", 60);
                 shot("duel_1", 16);
-                server("struck", 12, p -> table(p).he().damage(p.getDamageSources().playerAttack(p), 15.0F));
-                server("struck", 16, p -> table(p).he().damage(p.getDamageSources().playerAttack(p), 4.0F));
+                server("struck", 12, p -> table(p).he().damage(p.getDamageSources().playerAttack(p), table(p).he().getMaxHealth() * 0.5F));
+                server("struck", 16, p -> table(p).he().damage(p.getDamageSources().playerAttack(p), table(p).he().getMaxHealth() * 0.15F));
                 shot("duel_two_of_him", 6);
                 server("healed", 1, p -> p.setHealth(p.getMaxHealth()));
                 step("struck down", c -> c.getServer().execute(() -> {
                     ServerPlayerEntity p = player(c);
                     table(p).he().hurtTime = 0;
                     table(p).he().timeUntilRegen = 0;
-                    table(p).he().damage(p.getDamageSources().playerAttack(p), 60.0F);
+                    table(p).he().damage(p.getDamageSources().playerAttack(p), 600.0F);
                 }), () -> table(player(MinecraftClient.getInstance())).phase() != Table.Phase.FIGHTS, 200, 30, "duel_yields");
             }
             step("his hand", c -> { }, () -> table(player(MinecraftClient.getInstance())).phase() == Table.Phase.HAND, 300, 16, all ? "table_the_hand" : "duel_the_hand");
