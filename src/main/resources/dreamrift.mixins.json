@@ -54,6 +54,7 @@
     "client.SoundManagerMixin",
     "client.WorldWarningMixin",
     "client.seam.LeavingMixin",
+    "client.seam.NoPauseMixin",
     "client.seam.LyingEyeMixin",
     "client.seam.OverAllMixin",
     "client.seam.NoDuskMixin",

@@ -63,6 +63,7 @@ final class DevSeam {
         if (Boolean.getBoolean("dreamrift.seam.hear")) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (client.player != null && client.world != null && ticks % 6 == 0) {
+                    Dreamrift.LOG.info("SEAM rain at " + ticks);
                     client.world.playSound(client.player.getX(), client.player.getY() + 1.0, client.player.getZ() + 1.0, net.minecraft.sound.SoundEvents.WEATHER_RAIN, net.minecraft.sound.SoundCategory.WEATHER, 0.5F, 1.0F, false);
                 }
             });
@@ -259,7 +260,8 @@ final class DevSeam {
         if (s.shot) {
             Vec3d eye = client.gameRenderer.getCamera().getPos();
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
-            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d", name, Seam.state(), client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames));
+            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d %s", name, Seam.state(), client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames,
+                client.getSoundManager().getDebugString()));
             if (ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
                 shotAt = ticks;
                 number++;

@@ -52,6 +52,7 @@ public final class Seam {
     private static boolean down;
     /** How far the hearing has sunk. It goes down once, while the lids still rise and fall, and comes up as they open. */
     private static float deaf;
+    private static boolean crossing;
 
     private Seam() {
     }
@@ -128,8 +129,14 @@ public final class Seam {
         return world.getValue().getNamespace().equals(Dreamrift.ID);
     }
 
+    /** Whether the game is on its way from one world into another, and one of the two is of the mod. */
+    public static boolean crossing() {
+        return crossing;
+    }
+
     /** The game is told to go to another world. */
     public static void leaving(RegistryKey<World> to) {
+        crossing = CLIENT.world != null && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()));
         if (CLIENT.world != null && CLIENT.player != null && !HeldFrame.holding() && !covered() && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()))) {
             HeldFrame.take(false, true);
         }
@@ -239,6 +246,7 @@ public final class Seam {
         overBefore = over;
         sinkBefore = sink;
         boolean held = HeldFrame.holding();
+        crossing &= loading(client.currentScreen);
         if (held) {
             // (what is pressed is not to walk one off an edge that is not to be seen yet)
             KeyBinding.unpressAll();
