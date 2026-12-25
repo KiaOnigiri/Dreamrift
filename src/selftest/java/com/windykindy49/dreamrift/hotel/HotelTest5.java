@@ -42,6 +42,14 @@ import net.minecraft.util.math.Vec3d;
 
 /** How one comes to the hotel by one's own will and in no other way; every end a night can have; a company; what the hotel still does in other dreams. */
 final class HotelTest5 {
+    /** Whether the dream book has the bill of a guest's last night, as something new to read. */
+    private static boolean billed(HotelBot b, String how, int kept, int lost) {
+        net.minecraft.nbt.NbtCompound bill = record(b).raw().getCompound("bill");
+        java.util.Map<String, net.minecraft.text.Text> notes = new java.util.HashMap<>();
+        Hotel.notes(HotelTests.d(b), notes);
+        return bill.getString("how").equals(how) && bill.getInt("kept") == kept && bill.getInt("lost") == lost && notes.containsKey("hotel_out") && !HotelTests.d(b).known.contains("read.hotel_out");
+    }
+
     private static HotelBot ida, karl, olga;
     private static BlockPos door;
     private static int chance, was, seen;
@@ -171,8 +179,7 @@ final class HotelTest5 {
         after(3, () -> {
             check("alive", ida.p.isAlive() && ida.p.getHealth() > 0.0F);
             check("without the finds of the night and without the deposit", ida.count(Items.DIAMOND) == 0 && dreams(ida) == 12);
-            List<String> told = ida.told("result");
-            check("one is told so, and how many things are lost", ida.told("evicted_deposit") != null && told != null && told.get(1).equals("0") && told.get(2).equals("4"));
+            check("the bill of the night is in the dream book, with how many things are lost, and nothing is said of it", billed(ida, "evicted_deposit", 0, 4));
             check("but the parcel lies by the bed, and what is in the cloakroom is there", ida.count(Items.BREAD) == 3 && record(ida).store().get(3).isOf(Items.GOLDEN_CARROT));
             check("the card comes back all the same", ida.count(HotelItems.CARD) == 1);
         });
@@ -219,11 +226,7 @@ final class HotelTest5 {
             check("the deposit is back and the card too", ida.count(HotelItems.CARD) == 1 && dreams(ida) > was);
             check("and the hotel knows its guest", record(ida).known());
         });
-        until("back in the game, one is told how the night ended", 200, () -> ida.told("dawn") != null);
-        after(1, () -> {
-            List<String> told = ida.told("result");
-            check("and how many things were kept and how many lost", told != null && told.get(1).equals("4") && told.get(2).equals("9"));
-        });
+        after(1, () -> check("back in the game, one finds in the dream book how the night ended, how many things were kept and how many lost", billed(ida, "dawn", 4, 9)));
 
         // ------------------------------------------------------------------------------------------------ two of them
         after(2, () -> {
@@ -398,8 +401,7 @@ final class HotelTest5 {
             ida.told.clear();
             Hotel.checkOut(ida.p);
             check("she comes to in a morning that is none", SleepManager.isAsleep(ida.p) && ida.p.getWorld().getRegistryKey().getValue().getPath().equals("waking"));
-            List<String> told = ida.told("result");
-            check("and has left the hotel: the bill is made out", ida.told("checked_out") != null && told != null && told.get(1).equals("4") && told.get(2).equals("0") && record(ida).deposit() == 0 && Stay.lodger(ida.p) == null);
+            check("and has left the hotel: the bill is made out", billed(ida, "checked_out", 4, 0) && record(ida).deposit() == 0 && Stay.lodger(ida.p) == null);
         });
         after(20, () -> {
             check("the hotel has nothing more to do with her", Stay.byId(stay.id) == null && !ida.p.hasStatusEffect(HotelEffects.TREMBLE));
@@ -412,7 +414,7 @@ final class HotelTest5 {
         });
         after(3, () -> {
             check("awake in earnest she has what she carried out of it, the deposit and the card", !SleepManager.isAsleep(ida.p) && ida.count(Items.DIAMOND) == 4 && ida.count(HotelItems.CARD) == 1 && dreams(ida) == 20);
-            check("and is not sent away once more", ida.told("evicted") == null && ida.told("evicted_deposit") == null && ida.told("result") == null);
+            check("and is not sent away once more", billed(ida, "checked_out", 4, 0));
             coin(ida, "NONE");
         });
 

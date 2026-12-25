@@ -404,7 +404,7 @@ public class BellEntity extends Entity implements RideableInventory {
         }
         if (left < 0.5 && this.at(0) instanceof ServerPlayerEntity pilot && pilot.forwardSpeed > 0.0F && this.age % 40 == 0) {
             boolean last = this.has(Diver.HULL_2);
-            pilot.sendMessage(Text.translatable(last ? "message.dreamrift.deep.hull.dark" : "message.dreamrift.deep.hull", this.limit()), true);
+            pilot.sendMessage(Text.translatable("message.dreamrift.deep.hull", this.limit()), true);
             Diver diver = Diver.of(pilot);
             if (last && (diver.talk & 64) == 0) {
                 diver.talk |= 64;

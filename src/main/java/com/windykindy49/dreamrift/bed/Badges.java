@@ -19,7 +19,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -134,7 +133,6 @@ public final class Badges {
         world.spawnParticles(net.minecraft.particle.ParticleTypes.CRIT, p.getX(), p.getBodyY(0.5), p.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
         puff(s);
         s.discard();
-        p.sendMessage(Text.translatable("message.dreamrift.bed.soldier_took_it"), true);
         return true;
     }
 

@@ -386,6 +386,8 @@ public final class Sonnik {
             notes.put("first_island", Text.translatable("sonnik.dreamrift.first_island.note", d.count("first_visits")));
         }
         com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
+        com.windykindy49.dreamrift.hotel.Hotel.notes(d, notes);
+        com.windykindy49.dreamrift.deep.Lost.notes(d, notes);
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {
