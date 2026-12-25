@@ -248,7 +248,7 @@ final class DevSelfTest3 {
             int before = Interpreter.unknownPotions(d).size();
             ModItems.POTION_PAGE.use(ow, p, Hand.MAIN_HAND);
             check("the page teaches one potion", Interpreter.unknownPotions(d).size() == before - 1);
-            net.minecraft.text.Text hint = Interpreter.hint(p, d);
+            List<net.minecraft.text.Text> hint = Interpreter.hint(p, d);
             check("a scrap of a nightmare gives a rule away", hint != null && d.known.stream().anyMatch(k -> k.startsWith("hint.")));
             // a potion of sleep drunk: one lies down where one stands
             p.teleport(ow, home.getX() + 0.5, Y, home.getZ() + 0.5, 0.0F, 0.0F);
