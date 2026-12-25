@@ -456,6 +456,40 @@ public class WanderingNightmareEntity extends HostileEntity {
         return 2;
     }
 
+    /**
+     * Nor does it tread over an edge on its own feet. It is wider than a block, and on a bridge of the spool, which is one block wide, or on the tongue of a torn stream it goes with a
+     * part of itself over the void: where such a way turns it would go past the turn and be gone. So a step that would leave nothing under it is cut short, as the step of one who walks
+     * with care is, and it goes on along the edge. A blow may throw it off still, and so may its own leap.
+     */
+    @Override
+    protected Vec3d adjustMovementForSneaking(Vec3d movement, net.minecraft.entity.MovementType type) {
+        if (type != net.minecraft.entity.MovementType.SELF || movement.y > 0.0 || !this.isOnGround() || this.hurtTime > 0 || this.footing(movement.x, movement.z)) {
+            return movement;
+        }
+        double x = movement.x, z = movement.z;
+        while (x != 0.0 && !this.footing(x, 0.0)) {
+            x = shorter(x);
+        }
+        while (z != 0.0 && !this.footing(0.0, z)) {
+            z = shorter(z);
+        }
+        if (x != 0.0 && z != 0.0 && !this.footing(x, z)) {
+            // at the inside of a corner it goes on the way it has further to go, and not across
+            return Math.abs(movement.x) >= Math.abs(movement.z) ? new Vec3d(x, movement.y, 0.0) : new Vec3d(0.0, movement.y, z);
+        }
+        return new Vec3d(x, movement.y, z);
+    }
+
+    private static double shorter(double step) {
+        return Math.abs(step) <= 0.05 ? 0.0 : step - Math.copySign(0.05, step);
+    }
+
+    /** Whether there would be something under a part of it, a step up or no more than one terrace down, if it stood so far from where it stands. */
+    private boolean footing(double dx, double dz) {
+        Box now = this.getBoundingBox();
+        return !this.getWorld().isSpaceEmpty(this, new Box(now.minX + dx, now.minY - 4.5, now.minZ + dz, now.maxX + dx, now.minY + this.getStepHeight(), now.maxZ + dz));
+    }
+
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
         return false;
