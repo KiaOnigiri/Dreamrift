@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
  * The house with flaps. Five are hiding in it, and each is behind one of them. Whoever stands before a flap hears whether somebody is there: one of those knocks, and somebody else scratches. Behind
  * a flap where it scratches is a paw; it throws one off the walk, and one of those that had been found goes and hides again.
  */
-final class Flaps extends Tale {
+public final class Flaps extends Tale {
     static final int FRIENDS = 5, STRANGERS = 8;
     /** How near one has to stand to hear them. */
     static final double HEARD = 8.5;

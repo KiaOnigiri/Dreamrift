@@ -24,7 +24,7 @@ import net.minecraft.util.math.Vec3d;
  * The book that somebody has yet to colour in. What is only drawn is not there: one walks through it, and falls through a bridge. What has been coloured is as real as anything, and that goes for the wolf
  * as well. A rubber comes after whoever colours, and rubs it out again, the first thing first.
  */
-final class Outlines extends Tale {
+public final class Outlines extends Tale {
     /** How fast the rubber goes, how long it lies still at first, and how long it takes to rub out a thing. */
     static final double RUBS = 0.115;
     public static int WAITS = 500, TAKES = 70;

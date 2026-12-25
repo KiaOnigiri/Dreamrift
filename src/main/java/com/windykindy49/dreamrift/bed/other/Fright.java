@@ -9,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 /** What a child is afraid of, and by what rule it goes: what stands in the room for it, what comes in the dark, and what is to be done. */
-abstract class Fright {
+public abstract class Fright {
     /** What is told to all who are there at the moment it happens. */
     static final int TILE = 1, FLASH = 2, THUNDER = 3, FALLS = 4;
     final Visit v;

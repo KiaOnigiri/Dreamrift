@@ -37,6 +37,21 @@ What changed from version to version, the newest first. The in-game book says ho
 - **The room keeps silent too.** Nothing of it is written in the chat. What the captain asks for stands over his head while he says it.
 - **Mended.** From the third night on the tailor's tape hangs down from the desk to the floor, as the dream book has always said: without it there was no way up but by paper plane.
 
+**Under the bed, behind the back of the wardrobe.** With seven nights behind one, the chapter goes on, and with this it is whole.
+
+- **The rooms of other children.** In the back of the wardrobe there are doors somebody has drawn in chalk. One leads to a child one does not know, and each night it is another room: five kinds of them, a pirates' room, one in space,
+  a castle, one with dinosaurs and one at grandmother's in the country, each with its own bed, light, toys and view from the window, and never furnished the same way twice.
+- **What that child is afraid of** its drawings by the window tell: height, water, a storm or silence. None of the four can be fought. A heron stands in the dark under a floor that falls away, a pike as long as the carpet swims in the
+  flood, somebody comes a step nearer with every thunder, and somebody without a mouth lies down on whatever sounds. Each has a rule, and a way to be got the better of.
+- **One of its toys is awake and has lost something.** Whoever brings it back is told what to do, and helped in the dark.
+- **Five presents**, one from each kind of room: a ship in a bottle that sails almost twice as fast as a boat and takes her cargo back into the bottle; stars that glow on a ceiling; a cardboard shield behind which one passes for a
+  wall; a clockwork triceratops that ploughs a field and brings in the harvest; a jar of raspberry jam.
+- **By the same doors to a friend** who is asleep as well, and home again.
+- **Three open books on the shelf** can be gone into: one that folds, one with flaps, one to colour in. Each has a rule it does not tell and an end of its own. They give pages, to be read aloud by a bed, and bookmarks, which keep one's place
+  in the room.
+- **Twenty-four stickers**, for blocks, chests and armour, and a page for them in the album.
+- Ten more deeds, twenty-one more chapters in the dream book, with drawings.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.

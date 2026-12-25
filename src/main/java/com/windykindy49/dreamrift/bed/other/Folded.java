@@ -20,7 +20,7 @@ import net.minecraft.util.math.Vec3d;
  * The folded book. What is on a page stands up as one comes to it. Everything in it is flat, and one is so oneself: seen from the edge there is nothing of anybody. A wolf rides up and down in the slots, and
  * he comes along the way one goes: from before he is no more than a line. He takes whoever stands with their face to him; whoever turns their side to him is not there, and sees him go by.
  */
-final class Folded extends Tale {
+public final class Folded extends Tale {
     /** How fast the wolf rides, how near he has to come, and how far one may be turned towards him and still be nobody. */
     static final double RIDES = 0.36, NEAR = 1.5, EDGE = 0.55;
     /** How often he may take somebody before the book falls shut. */

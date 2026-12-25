@@ -29,7 +29,7 @@ import net.minecraft.world.RaycastContext;
  * and she takes the tile from under whoever looks down. Whoever falls falls for long, and comes out from under the ceiling, as one does in dreams of falling. But it is only height as long as it is hard
  * down there: with seven pillows it is a bed.
  */
-final class Heights extends Fright {
+public final class Heights extends Fright {
     /** How wide a tile is, how many pillows it takes. */
     static final int SIDE = 4, PILLOWS = 11;
     public static int NEED = 7;

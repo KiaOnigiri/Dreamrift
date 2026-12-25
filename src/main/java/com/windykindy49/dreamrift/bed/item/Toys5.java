@@ -43,6 +43,10 @@ import net.minecraft.world.World;
 
 /** What one brings home from the rooms of other children and out of the books, and what one is lent there. */
 public final class Toys5 {
+    /** How much of the fear a page takes when it is read aloud, and how near the bed one has to be for that; and from how far of what it would be otherwise one is noticed behind the shield. */
+    public static float TAKES = 14.0F;
+    public static double NEAR = 16.0, NOTICED = 0.12;
+
     private Toys5() {
     }
 
@@ -97,9 +101,6 @@ public final class Toys5 {
     // ------------------------------------------------------------------ out of the books
     /** A leaf out of a book. Read aloud by a bed where somebody sleeps badly, it takes some of the fear away; then it is worn out. */
     public static final class Page extends Item {
-        public static float TAKES = 14.0F;
-        public static double NEAR = 16.0;
-
         public Page(Settings settings) {
             super(settings);
         }
@@ -215,9 +216,6 @@ public final class Toys5 {
 
     /** A shield of cardboard, with a wall painted on it. Whoever crouches behind it is a wall, and nobody looks twice at a wall. */
     public static final class Shield extends ShieldItem {
-        /** From how far of what it would be otherwise one is noticed behind it. */
-        public static double NOTICED = 0.12;
-
         public Shield(Settings settings) {
             super(settings);
         }

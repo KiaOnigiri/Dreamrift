@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
  * A storm. There is a flash, one counts, and then it thunders. Whoever comes with it is seen in the flash only, and with every thunder he stands a step nearer to the bed. But a noise one has made oneself
  * frightens nobody: whoever strikes something loud after the flash and before the thunder has made that thunder theirs, and he goes a step back. The same thing twice running he does not believe.
  */
-final class Storms extends Fright {
+public final class Storms extends Fright {
     static final int STEPS = 8;
     public static int NEED = 7;
     static float A_SECOND = 0.10F, A_THUNDER = 8.0F, BY_THE_BED = 22.0F, OUT_OF_TIME = 4.0F, OWN = 5.0F;

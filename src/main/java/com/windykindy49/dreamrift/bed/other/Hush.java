@@ -20,7 +20,7 @@ import net.minecraft.util.math.Vec3d;
  * Silence. She is white and soft and has no mouth, and near her nothing whatever is to be heard. She goes to what sounds, and lies down on it till it is still. By the bed there must always be something
  * that ticks or sings; and somewhere else something that sings better. In the box she would have it quite to herself: and boxes have lids.
  */
-final class Hush extends Fright {
+public final class Hush extends Fright {
     /** How long something sings when it has been wound, how long she lies on it, and how long she stays in the box before she grows tired of it; in ticks. */
     public static int SINGS = 520, LIES = 150, IN_BOX = 170;
     /** How near the bed something has to sound for the child to hear it. */

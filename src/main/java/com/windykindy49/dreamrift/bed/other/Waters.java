@@ -29,7 +29,7 @@ import net.minecraft.util.math.Vec3d;
  * Water. In the evening a tap drips; in the dark it is open, and the room fills, a hand's breadth and another. In the water is he who lives where water goes out: a pike as long as the carpet. He comes to
  * whoever swims for longer than a breath or two; what floats he takes for a thing. Three plugs there are in the floor, each on its chain, and they come out only when there is water on them.
  */
-final class Waters extends Fright {
+public final class Waters extends Fright {
     /** How high it rises at the most, how long each step of it takes in ticks, and how long one may be in it before he comes. */
     static final int DEEP = 10;
     public static int A_STEP = 400, SWIMS = 60;
