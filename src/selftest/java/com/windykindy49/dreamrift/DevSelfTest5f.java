@@ -73,6 +73,7 @@ final class DevSelfTest5f {
     private static long whaleKey;
     private static boolean whaleMigrant;
     private static double slow;
+    private static BlockPos cut;
     private static int lostBefore, plainMoths, shutOffTotal;
 
     private DevSelfTest5f() {
@@ -955,6 +956,25 @@ final class DevSelfTest5f {
                 && plane.getEntitiesByClass(SandmanEntity.class, new Box(centre).expand(40.0), s -> s.getCommandTags().contains("dreamrift.fair")).isEmpty()
                 && plane.getBlockState(centre.up()).isAir());
             unforce(plane, 72.0, 72.0, 5);
+
+            // ---- a fair that the end of the game cuts short
+            boolean stood = Fair.open(plane, 4);
+            cut = stood ? Fair.centre() : null;
+            stood &= plane.getForcedChunks().contains(net.minecraft.util.math.ChunkPos.toLong(cut.getX() >> 4, cut.getZ() >> 4));
+            check("a fair keeps its ground awake while it stands", stood);
+            Fair.forget();
+            Fair.forced = 0;
+        });
+        after(102, () -> {
+            check("one that the end of the game cut short is taken down when it begins again, and its ground is kept awake no longer", cut != null && !Fair.up() && DreamerState.of(server).fair.length == 0
+                && !plane.getForcedChunks().contains(net.minecraft.util.math.ChunkPos.toLong(cut.getX() >> 4, cut.getZ() >> 4))
+                && plane.getEntitiesByClass(SandmanEntity.class, new Box(cut).expand(40.0), s -> s.getCommandTags().contains("dreamrift.fair")).isEmpty());
+            // (the middle of the plane, which the sittings keep awake for themselves, lies too near and has gone with it)
+            for (int cz = -4; cz <= 4; cz++) {
+                for (int cx = -4; cx <= 4; cx++) {
+                    plane.setChunkForced(cx, cz, true);
+                }
+            }
 
             // ---- what falls with its dreamer
             stand(pool.x() + 0.5, pool.z() + 0.5);
