@@ -199,6 +199,10 @@ public final class DevDeep6 {
                         y--;
                         links++;
                     }
+                    // (the last of them hangs in the ring, which is open in the middle)
+                    for (int open = 0; open < 3 && look(x, y, Anchorage.SHIP_Z).isAir(); open++) {
+                        y--;
+                    }
                     note("chain " + i + " of the ship has " + links + " links, under it " + look(x, y, Anchorage.SHIP_Z).getBlock());
                     all &= links > 25 && look(x, y, Anchorage.SHIP_Z).isOf(DeepThings.ANCHOR_IRON) && look(x, top, Anchorage.SHIP_Z).isOf(DeepThings.ANCHOR_IRON);
                 }
@@ -225,6 +229,9 @@ public final class DevDeep6 {
                 while (look(Anchorage.HOME_X, y, Anchorage.HOME_Z).isOf(DeepThings.CHAIN)) {
                     y--;
                     links++;
+                }
+                for (int open = 0; open < 3 && look(Anchorage.HOME_X, y, Anchorage.HOME_Z).isAir(); open++) {
+                    y--;
                 }
                 return links > 40 && look(Anchorage.HOME_X, y, Anchorage.HOME_Z).isOf(DeepThings.ANCHOR_IRON);
             });

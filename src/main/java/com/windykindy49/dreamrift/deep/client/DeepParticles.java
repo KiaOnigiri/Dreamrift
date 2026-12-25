@@ -122,7 +122,8 @@ final class DeepParticles {
             switch (this.habit) {
                 case MOTE -> {
                     this.alpha = in * out * 0.62F;
-                    this.move(this.velocityX + MathHelper.sin(this.age * 0.04F + this.phase) * 0.004, this.velocityY, this.velocityZ + MathHelper.cos(this.age * 0.035F + this.phase) * 0.004);
+                    Vec3d w = Sparks.wind;
+                    this.move(this.velocityX + w.x + MathHelper.sin(this.age * 0.04F + this.phase) * 0.004, this.velocityY + w.y, this.velocityZ + w.z + MathHelper.cos(this.age * 0.035F + this.phase) * 0.004);
                 }
                 case STEAM -> {
                     this.setSpriteForAge(this.sprites);

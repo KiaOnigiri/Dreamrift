@@ -153,6 +153,9 @@ public final class Deep {
         Downflow.init();
         Domes.init();
         DeepLife.init();
+        Stillness.init();
+        Quiet.init();
+        Sounding.init();
         Photos.init();
         DeepCommands.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

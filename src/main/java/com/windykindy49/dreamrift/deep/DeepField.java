@@ -50,6 +50,19 @@ public final class DeepField {
         return all;
     }
 
+    /** The clearings in the Forest of Anchors, told from the chain, and half of how wide the level ground in them is. */
+    public static final int[][] GLADES = {{34, -14}, {-32, -28}, {-18, 44}};
+    public static final double GLADE = 8.5;
+
+    /** How far off the middle of the nearest clearing is. */
+    static double glade(int dx, int dz) {
+        double near = Double.MAX_VALUE;
+        for (int[] g : GLADES) {
+            near = Math.min(near, Math.hypot(dx - g[0], dz - g[1]));
+        }
+        return near;
+    }
+
     /** The ground of a layer on this column: {top, underside}, the top being the highest block; null where there is none. */
     public static int[] ground(long seed, int layer, int dx, int dz) {
         double r = Math.sqrt((double)dx * dx + (double)dz * dz);
@@ -76,6 +89,8 @@ public final class DeepField {
         } else if (layer == 3) {
             // low swells, as sand lies where many anchors have been dragged over it
             top += hills * 4.0 * in - (1.0 - out) * (1.0 - out) * 12.0 - (1.0 - in) * 3.0 + (noise(s + 11, (dx + dz * 0.4) / 4.5, dz / 21.0) - 0.5) * 1.8;
+            // here and there lies a clearing, where nobody has made anything fast yet
+            top = MathHelper.lerp(MathHelper.clamp((glade(dx, dz) - GLADE) / 6.0, 0.0, 1.0), (double)GROUND[layer], top);
         } else {
             // the floor of the Silence has no hills and no hollows; it is as level as a floor
             return new int[]{GROUND[layer], GROUND[layer] - 2 - (int)Math.round(3.0 * out)};

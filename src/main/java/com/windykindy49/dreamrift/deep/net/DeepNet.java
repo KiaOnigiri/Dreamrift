@@ -25,9 +25,9 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepNet {
     // to the diver
     public static final Identifier VEIL = Dreamrift.id("deep_veil"), STATE = Dreamrift.id("deep_state"), TURN = Dreamrift.id("deep_turn"), FERRY = Dreamrift.id("deep_ferry"), EXPOSE = Dreamrift.id("deep_expose"),
-        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger");
+        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish");
     // from the diver
-    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), PAGE = Dreamrift.id("deep_page");
+    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
     public static final int USE = 0, FROM = 1, FIRE = 100, LISTEN = 101;
     /** No more pictures than this are sent to one player in a second. */
@@ -57,6 +57,14 @@ public final class DeepNet {
                     } else {
                         Ferry.trade(player, index);
                     }
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(ASK_FISH, (server, player, handler, buf, sender) -> {
+            int id = buf.readVarInt(), index = buf.readVarInt();
+            server.execute(() -> {
+                if (player.isAlive()) {
+                    com.windykindy49.dreamrift.deep.entity.GoldfishEntity.deal(player, id, index);
                 }
             });
         });
@@ -151,6 +159,27 @@ public final class DeepNet {
         buf.writeString(kept.owner());
         buf.writeBoolean(kept.moored());
         send(player, LEDGER, buf);
+    }
+
+    /** A bottle of silence has been broken there. */
+    public static void hush(net.minecraft.server.world.ServerWorld world, Vec3d at, int reach, int ticks) {
+        for (ServerPlayerEntity player : world.getPlayers(p -> p.squaredDistanceTo(at) < 96.0 * 96.0)) {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeDouble(at.x);
+            buf.writeDouble(at.y);
+            buf.writeDouble(at.z);
+            buf.writeVarInt(reach);
+            buf.writeVarInt(ticks);
+            send(player, HUSH, buf);
+        }
+    }
+
+    /** The goldfish shows what it has, for as long as it knows whom it shows it to. */
+    public static void goldfish(ServerPlayerEntity player, com.windykindy49.dreamrift.deep.entity.GoldfishEntity fish) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(fish.getId());
+        buf.writeVarInt(fish.left(player));
+        send(player, GOLDFISH, buf);
     }
 
     /** The last of it is gone. */

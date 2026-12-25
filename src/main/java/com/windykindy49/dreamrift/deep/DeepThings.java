@@ -4,16 +4,21 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.block.AnchorBlocks;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
 import com.windykindy49.dreamrift.deep.entity.AnchormanEntity;
+import com.windykindy49.dreamrift.deep.entity.AnglerEntity;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.entity.BundleEntity;
 import com.windykindy49.dreamrift.deep.entity.DiverEntity;
 import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
 import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
+import com.windykindy49.dreamrift.deep.entity.GoldfishEntity;
 import com.windykindy49.dreamrift.deep.entity.HarpoonEntity;
 import com.windykindy49.dreamrift.deep.entity.HookEntity;
 import com.windykindy49.dreamrift.deep.entity.LampJellyEntity;
 import com.windykindy49.dreamrift.deep.entity.LettersEntity;
 import com.windykindy49.dreamrift.deep.entity.LooseDreamEntity;
+import com.windykindy49.dreamrift.deep.entity.PassingEntity;
+import com.windykindy49.dreamrift.deep.entity.SilenceEntity;
+import com.windykindy49.dreamrift.deep.entity.SparkEntity;
 import com.windykindy49.dreamrift.deep.entity.TailorFishEntity;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import com.windykindy49.dreamrift.deep.item.DeepTools;
@@ -170,6 +175,12 @@ public final class DeepThings {
     public static final EntityType<HarpoonEntity> HARPOON = entity("harpoon", SpawnGroup.MISC, HarpoonEntity::new, 0.5F, 0.5F, 96, 1);
     public static final EntityType<LooseDreamEntity> LOOSE_DREAM = entity("loose_dream", SpawnGroup.MISC, LooseDreamEntity::new, 1.7F, LooseDreamEntity.LINKS + 1.9F, 160, 2);
 
+    public static final EntityType<AnglerEntity> ANGLER = entity("angler", SpawnGroup.MISC, AnglerEntity::new, 2.6F, 2.4F, 96, 2);
+    public static final EntityType<PassingEntity> PASSING = entity("passing", SpawnGroup.MISC, PassingEntity::new, 6.0F, 5.0F, 192, 1);
+    public static final EntityType<SparkEntity> SPARK = entity("spark", SpawnGroup.MISC, SparkEntity::new, 0.6F, 0.6F, 144, 2);
+    public static final EntityType<GoldfishEntity> GOLDFISH = entity("goldfish", SpawnGroup.MISC, GoldfishEntity::new, 0.8F, 1.45F, 96, 20);
+    public static final EntityType<SilenceEntity> SILENCE = entity("silence", SpawnGroup.MISC, SilenceEntity::new, 0.25F, 0.25F, 64, 10);
+
     // ---- things
     private static <T extends Item> T item(String name, T item) {
         Registry.register(Registries.ITEM, Dreamrift.id("deep_" + name), item);
@@ -216,6 +227,10 @@ public final class DeepThings {
         TALL_CLOCK_ITEM = of("tall_clock", TALL_CLOCK), SHIP_WHEEL_ITEM = of("ship_wheel", SHIP_WHEEL), PIANO_ITEM = of("piano", PIANO);
     public static final Item HARPOON_ITEM = item("harpoon", new DeepTools.Harpoon(one().maxDamage(180).rarity(Rarity.UNCOMMON)));
     public static final Item SHACKLE = item("shackle", new Item(new FabricItemSettings().rarity(Rarity.UNCOMMON)));
+    public static final Item LURE = item("lure", new Item(new FabricItemSettings().maxCount(16).rarity(Rarity.UNCOMMON)));
+    public static final Item SILENCE_BOTTLE = item("silence_bottle", new DeepTools.Silence(new FabricItemSettings().maxCount(16)));
+    public static final Item SOUNDER = item("sounder", new DeepTools.Sounder(one().maxDamage(120).rarity(Rarity.UNCOMMON)));
+    public static final Item BOWL = item("goldfish_bowl", new DeepTools.Bowl(one().rarity(Rarity.UNCOMMON)));
     public static final Item SILVER_SILT_ITEM = of("silver_silt", SILVER_SILT), BLACK_SILT_ITEM = of("black_silt", BLACK_SILT), ANCHOR_IRON_ITEM = of("anchor_iron", ANCHOR_IRON), TETHER_ITEM = of("tether", TETHER),
         ANCHOR_ITEM = of("anchor", ANCHOR), DREAM_ITEM = of("dream", DREAM), LEDGER_ITEM = of("ledger", LEDGER), PHONE_ITEM = of("phone", PHONE);
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
@@ -225,7 +240,8 @@ public final class DeepThings {
     }
 
     public static final Item JELLY_EGG = egg("lamp_jelly", LAMP_JELLY, 0xE8A85C, 0x5A3A6E), LETTERS_EGG = egg("letters", LETTERS, 0x20304C, 0xE8E0C8), DIVER_EGG = egg("diver", DIVER, 0xB86A3C, 0x2C4A5A),
-        TAILOR_EGG = egg("tailor_fish", TAILOR_FISH, 0x9AA6B4, 0x3A4454), ANCHORMAN_EGG = egg("anchorman", ANCHORMAN, 0x3E4A5C, 0x9C5434);
+        TAILOR_EGG = egg("tailor_fish", TAILOR_FISH, 0x9AA6B4, 0x3A4454), ANCHORMAN_EGG = egg("anchorman", ANCHORMAN, 0x3E4A5C, 0x9C5434),
+        ANGLER_EGG = egg("angler", ANGLER, 0x14161C, 0xF2E2B0);
 
     // ---- motes
     public static final DefaultParticleType MOTE = particle("mote"), STEAM = particle("steam"), SONG = particle("song"), TRAIL = particle("trail"), MOTH = particle("moth");
@@ -247,6 +263,7 @@ public final class DeepThings {
         FabricDefaultAttributeRegistry.register(DIVER, DiverEntity.attributes());
         FabricDefaultAttributeRegistry.register(TAILOR_FISH, TailorFishEntity.attributes());
         FabricDefaultAttributeRegistry.register(ANCHORMAN, AnchormanEntity.attributes());
+        FabricDefaultAttributeRegistry.register(ANGLER, AnglerEntity.attributes());
     }
 
     /** A pillar thinner than a block: a pipe, a chain. */

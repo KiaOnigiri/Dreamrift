@@ -131,7 +131,9 @@ public final class DeepSky {
             if (Deep.is(context.world())) {
                 DeepWater.render(context);
             }
+            Sparks.render(context);
         });
+        WorldRenderEvents.AFTER_ENTITIES.register(Sparks::solid);
     }
 
     // ---- the sphere about one

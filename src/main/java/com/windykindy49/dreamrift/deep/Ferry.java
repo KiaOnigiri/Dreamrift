@@ -189,11 +189,19 @@ public final class Ferry {
         return true;
     }
 
-    private static boolean pay(ServerPlayerEntity player, ItemStack[] cost) {
+    /** Whether they have it all. */
+    public static boolean pays(ServerPlayerEntity player, ItemStack[] cost) {
         for (ItemStack c : cost) {
             if (has(player.getInventory(), c.getItem()) < c.getCount()) {
                 return false;
             }
+        }
+        return true;
+    }
+
+    public static boolean pay(ServerPlayerEntity player, ItemStack[] cost) {
+        if (!pays(player, cost)) {
+            return false;
         }
         for (ItemStack c : cost) {
             take(player.getInventory(), c.getItem(), c.getCount());

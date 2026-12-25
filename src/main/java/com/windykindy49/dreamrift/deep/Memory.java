@@ -71,7 +71,7 @@ public final class Memory {
         boolean restores = restores(player), sheltered = restores || sheltered(player);
         if (restores) {
             diver.memory += SHELTER_GIVES * minute;
-        } else if (!sheltered && !player.isCreative() && !player.isSpectator()) {
+        } else if (!sheltered && !player.isCreative() && !player.isSpectator() && !Stillness.listens(player)) {
             int layer = Deep.layer(player.getEyeY());
             int takes = switch (Math.max(0, layer)) {
                 case 0 -> TWILIGHT_TAKES;

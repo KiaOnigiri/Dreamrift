@@ -8,14 +8,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.RailShape;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsage;
+import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.property.Properties;
+import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -39,6 +45,22 @@ public final class Stillness {
     public static int[] thing(long seed, int i) {
         double a = (i + DeepField.chance(seed + 401, i, 1) * 0.6) * Math.PI * 2.0 / THINGS + 0.35, far = 46.0 + DeepField.chance(seed + 401, i, 2) * 62.0;
         return new int[]{(int)(Math.cos(a) * far), (int)(Math.sin(a) * far)};
+    }
+
+    /** Whether the ground is bare here for a good way about: nothing stands there, and nothing real lies there. */
+    static boolean free(Ocean ocean, int x, int z) {
+        for (int[] at : new int[][]{{0, 0}, {DOOR_X, DOOR_Z}, {BED_X, BED_Z}, {CHAIRS_X, CHAIRS_Z}, {LAMP_X, LAMP_Z}, {SWING_X, SWING_Z}, {PHONE_X, PHONE_Z}, {BOWL_X, BOWL_Z}}) {
+            if (Math.hypot(at[0] - x, at[1] - z) < 16.0) {
+                return false;
+            }
+        }
+        for (int i = 0; i < THINGS; i++) {
+            int[] at = thing(ocean.seed, i);
+            if (Math.hypot(at[0] - x, at[1] - z) < 14.0) {
+                return false;
+            }
+        }
+        return (Math.abs(x - TRACK_X) > 40 || Math.abs(z - TRACK_Z) > 12) && Math.hypot(x, z) < Deep.PLOT / 2.0 - 40.0;
     }
 
     static void plan(List<Piece> all, Ocean ocean) {
@@ -110,6 +132,43 @@ public final class Stillness {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Stillness::tick);
+        // the water of the Silence can be taken up in a bottle, and the silence with it
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack held = player.getStackInHand(hand);
+            if (!held.isOf(Items.GLASS_BOTTLE) || !fills(player)) {
+                return TypedActionResult.pass(held);
+            }
+            if (world.isClient()) {
+                return TypedActionResult.success(held);
+            }
+            world.playSound(null, player.getBlockPos(), DeepSounds.SILENCE_FILL, SoundCategory.PLAYERS, 0.8F, 1.0F);
+            ItemStack left = ItemUsage.exchangeStack(held, player, new ItemStack(DeepThings.SILENCE_BOTTLE));
+            player.setStackInHand(hand, left);
+            if (player instanceof ServerPlayerEntity sp) {
+                DeepDeeds.give(sp, "silence_bottle");
+            }
+            return TypedActionResult.success(left);
+        });
+    }
+
+    /** Whether one is where a bottle fills with silence: out in the water of this layer. */
+    public static boolean fills(PlayerEntity player) {
+        return Deep.is(player.getWorld()) && !player.hasVehicle() && Deep.layer(player.getEyeY()) == LAYER && Deep.wet(player.getWorld(), BlockPos.ofFloored(player.getEyePos()));
+    }
+
+    // ---- the things that somebody has lost there
+    private static ItemStack[] losses(long seed) {
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        net.minecraft.item.EnchantedBookItem.addEnchantment(book, new net.minecraft.enchantment.EnchantmentLevelEntry(DeepField.chance(seed + 409, 1, 1) < 0.5 ? net.minecraft.enchantment.Enchantments.MENDING : net.minecraft.enchantment.Enchantments.SOUL_SPEED, 1));
+        return new ItemStack[]{new ItemStack(DeepThings.PEARL, 4), new ItemStack(DeepThings.SHACKLE, 2), book, new ItemStack(Items.GOLDEN_APPLE, 2), new ItemStack(Items.MUSIC_DISC_5), new ItemStack(DeepThings.HARPOON_ITEM), new ItemStack(Items.RECOVERY_COMPASS),
+            new ItemStack(DeepThings.TOY, 2), new ItemStack(Items.NAME_TAG, 2), new ItemStack(Items.SPYGLASS)};
+    }
+
+    /** Which thing it is that lies at the place of this number. */
+    public static ItemStack loss(long seed, int i) {
+        ItemStack[] all = losses(seed);
+        int from = (int)(DeepField.chance(seed + 407, 3, 5) * all.length), step = new int[]{1, 3, 7, 9}[(int)(DeepField.chance(seed + 407, 5, 3) * 4.0)];
+        return all[Math.floorMod(from + i * step, all.length)];
     }
 
     public static boolean listens(ServerPlayerEntity player) {

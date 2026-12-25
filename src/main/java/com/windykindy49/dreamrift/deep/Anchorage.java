@@ -44,9 +44,10 @@ public final class Anchorage {
     private Anchorage() {
     }
 
-    /** Whether something large stands here, or within so many blocks. */
+    /** Whether something large stands here, or within so many blocks, or it is a clearing. */
     static boolean taken(int dx, int dz, int room) {
-        return in(dx, dz, SHIP_X, SHIP_Z, 20 + room, 9 + room) || in(dx, dz, HOME_X, HOME_Z, 10 + room, 10 + room) || in(dx, dz, OFFICE_X, OFFICE_Z, 10 + room, 10 + room) || in(dx, dz, LONE_X, LONE_Z, 9 + room, 9 + room);
+        return in(dx, dz, SHIP_X, SHIP_Z, 20 + room, 9 + room) || in(dx, dz, HOME_X, HOME_Z, 10 + room, 10 + room) || in(dx, dz, OFFICE_X, OFFICE_Z, 10 + room, 10 + room) || in(dx, dz, LONE_X, LONE_Z, 9 + room, 9 + room)
+            || DeepField.glade(dx, dz) < DeepField.GLADE + room;
     }
 
     private static boolean in(int dx, int dz, int x, int z, int wide, int deep) {
@@ -277,25 +278,50 @@ public final class Anchorage {
     static void ship(Pen p, long seed) {
         BlockState rib = DeepBuild.along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y), plank = Blocks.DARK_OAK_PLANKS.getDefaultState(), pale = Blocks.SPRUCE_PLANKS.getDefaultState(), deck = Blocks.BIRCH_PLANKS.getDefaultState();
         int cx = SHIP_X, cz = SHIP_Z;
+        // first she is laid down on paper, cell by cell, and every seam looked over: a plank goes wherever the dry would touch the sea
+        int low = keel(-17), tall = keel(19) - low + 10;
+        BlockState[][][] hull = new BlockState[37][13][tall];
         for (int x = -17; x <= 19; x++) {
             double wide = beam(x);
-            int k = keel(x), high = x > 12 ? 8 : x < -9 ? 9 : 7;
+            int k = keel(x) - low, high = x > 12 ? 8 : x < -9 ? 9 : 7;
             for (int z = -6; z <= 6; z++) {
                 double off = Math.abs(z) / Math.max(0.7, wide);
                 if (off > 1.08) {
                     continue;
                 }
-                int hull = (int)Math.round(off * off * 4.0);
-                for (int y = hull; y <= high; y++) {
-                    boolean skin = y == hull || off > 0.84 || x == -17 || x == 19;
+                int bottom = (int)Math.round(off * off * 4.0);
+                for (int y = bottom; y <= high; y++) {
+                    boolean skin = y == bottom || off > 0.84 || x == -17 || x == 19;
                     int cabin = x < -9 ? 7 : 5;
+                    BlockState s = null;
                     if (skin) {
-                        p.set(cx + x, k + y, cz + z, y >= high - 1 && off > 0.84 ? y == high ? pale : plank : x % 5 == 0 ? rib : y == 5 ? pale : plank);
+                        s = y >= high - 1 && off > 0.84 ? y == high ? pale : plank : x % 5 == 0 ? rib : y == 5 ? pale : plank;
                     } else if (y == 5 || y == cabin) {
-                        p.set(cx + x, k + y, cz + z, y == 5 && Math.abs(z) < 2 && x >= 2 && x <= 4 ? DeepThings.FILM.getDefaultState() : deck);
+                        s = y == 5 && Math.abs(z) < 2 && x >= 2 && x <= 4 ? DeepThings.FILM.getDefaultState() : deck;
                     } else if (y < 5 || y < cabin && x < -9) {
-                        p.set(cx + x, k + y, cz + z, y == 1 || y == hull + 1 && y < 2 ? pale : DeepBuild.DRY);
+                        s = y == 1 || y == bottom + 1 && y < 2 ? pale : DeepBuild.DRY;
                     }
+                    if (s != null) {
+                        hull[x + 17][z + 6][k + y] = s;
+                    }
+                }
+            }
+        }
+        int[][] about = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (int x = 0; x < 37; x++) {
+            for (int z = 0; z < 13; z++) {
+                for (int y = 0; y < tall; y++) {
+                    BlockState s = hull[x][z][y];
+                    if (s == null) {
+                        continue;
+                    }
+                    for (int[] d : s == DeepBuild.DRY ? about : new int[0][]) {
+                        int i = x + d[0], j = z + d[1], h = y + d[2];
+                        if (i < 0 || i >= 37 || j < 0 || j >= 13 || h < 0 || h >= tall || hull[i][j][h] == null) {
+                            s = plank;
+                        }
+                    }
+                    p.set(cx - 17 + x, low + y, cz - 6 + z, s);
                 }
             }
         }
