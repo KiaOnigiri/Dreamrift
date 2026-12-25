@@ -2124,103 +2124,143 @@
   "waking.stitch": {
     "subtitle": "subtitles.dreamrift.waking.stitch",
     "sounds": [
-      "dreamrift:waking/stitch1",
-      "dreamrift:waking/stitch2"
+      "dreamrift:waking_stitch1",
+      "dreamrift:waking_stitch2",
+      "dreamrift:waking_stitch3",
+      "dreamrift:waking_stitch4"
     ]
   },
   "waking.seams": {
     "subtitle": "subtitles.dreamrift.waking.seams",
     "sounds": [
-      "dreamrift:waking/seams"
+      "dreamrift:waking_seams"
     ]
   },
   "waking.rooster": {
     "subtitle": "subtitles.dreamrift.waking.rooster",
     "sounds": [
-      "dreamrift:waking/rooster1",
-      "dreamrift:waking/rooster2"
+      "dreamrift:waking_rooster1",
+      "dreamrift:waking_rooster2",
+      "dreamrift:waking_rooster3"
     ]
   },
   "waking.check": {
     "subtitle": "subtitles.dreamrift.waking.check",
     "sounds": [
-      "dreamrift:waking/check"
+      "dreamrift:waking_check1",
+      "dreamrift:waking_check2"
     ]
   },
   "waking.lucid": {
     "subtitle": "subtitles.dreamrift.waking.lucid",
     "sounds": [
-      "dreamrift:waking/lucid"
+      "dreamrift:waking_lucid"
     ]
   },
   "waking.lucid_end": {
     "subtitle": "subtitles.dreamrift.waking.lucid_end",
     "sounds": [
-      "dreamrift:waking/lucid_end"
+      "dreamrift:waking_lucid_end"
     ]
   },
   "item.waking_coin.toss": {
     "subtitle": "subtitles.dreamrift.item.waking_coin.toss",
     "sounds": [
-      "dreamrift:waking/coin_toss"
+      "dreamrift:waking_coin_toss1",
+      "dreamrift:waking_coin_toss2",
+      "dreamrift:waking_coin_toss3"
     ]
   },
   "item.waking_coin.fall": {
     "subtitle": "subtitles.dreamrift.item.waking_coin.fall",
     "sounds": [
-      "dreamrift:waking/coin_fall1",
-      "dreamrift:waking/coin_fall2"
+      "dreamrift:waking_coin_fall1",
+      "dreamrift:waking_coin_fall2",
+      "dreamrift:waking_coin_fall3",
+      "dreamrift:waking_coin_fall4"
     ]
   },
   "item.waking_coin.edge": {
     "subtitle": "subtitles.dreamrift.item.waking_coin.edge",
     "sounds": [
-      "dreamrift:waking/coin_edge"
+      "dreamrift:waking_coin_edge1",
+      "dreamrift:waking_coin_edge2"
     ]
   },
   "item.waking_coin.pillow": {
     "subtitle": "subtitles.dreamrift.item.waking_coin.pillow",
     "sounds": [
-      "dreamrift:waking/coin_pillow"
+      "dreamrift:waking_coin_pillow1",
+      "dreamrift:waking_coin_pillow2",
+      "dreamrift:waking_coin_pillow3"
     ]
   },
   "waking.wary": {
     "subtitle": "subtitles.dreamrift.waking.wary",
     "sounds": [
-      "dreamrift:waking/wary"
+      "dreamrift:waking_wary1",
+      "dreamrift:waking_wary2",
+      "dreamrift:waking_wary3"
     ]
   },
   "waking.seen": {
     "subtitle": "subtitles.dreamrift.waking.seen",
     "sounds": [
-      "dreamrift:waking/seen"
+      "dreamrift:waking_seen1",
+      "dreamrift:waking_seen2"
     ]
   },
   "waking.held": {
     "subtitle": "subtitles.dreamrift.waking.held",
     "sounds": [
-      "dreamrift:waking/held"
+      "dreamrift:waking_held1",
+      "dreamrift:waking_held2",
+      "dreamrift:waking_held3",
+      "dreamrift:waking_held4"
+    ]
+  },
+  "waking.apart": {
+    "subtitle": "subtitles.dreamrift.waking.apart",
+    "sounds": [
+      "dreamrift:waking_apart1",
+      "dreamrift:waking_apart2",
+      "dreamrift:waking_apart3"
     ]
   },
   "waking.hall": {
     "subtitle": "subtitles.dreamrift.waking.hall",
     "sounds": [
       {
-        "name": "dreamrift:waking/hall",
+        "name": "dreamrift:air_waking_hall",
         "stream": true
       }
+    ]
+  },
+  "waking.hall_far": {
+    "subtitle": "subtitles.dreamrift.waking.hall_far",
+    "sounds": [
+      "dreamrift:waking_hall_far1",
+      "dreamrift:waking_hall_far2",
+      "dreamrift:waking_hall_far3",
+      "dreamrift:waking_hall_far4",
+      "dreamrift:waking_hall_far5",
+      "dreamrift:waking_hall_far6",
+      "dreamrift:waking_hall_far7",
+      "dreamrift:waking_hall_far8"
     ]
   },
   "item.waking_face.throw": {
     "subtitle": "subtitles.dreamrift.item.waking_face.throw",
     "sounds": [
-      "dreamrift:waking/face_throw"
+      "dreamrift:waking_face_throw1",
+      "dreamrift:waking_face_throw2"
     ]
   },
   "item.waking_face.stand": {
     "subtitle": "subtitles.dreamrift.item.waking_face.stand",
     "sounds": [
-      "dreamrift:waking/face_stand"
+      "dreamrift:waking_face_stand1",
+      "dreamrift:waking_face_stand2"
     ]
   },
   "deep.rise": {

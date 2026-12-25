@@ -18,30 +18,36 @@ import net.minecraft.util.math.Vec3d;
 /**
  * The way under the bed as it is seen. The edge of the blanket comes down over one's sight as one creeps in; and when one looks out on the
  * other side it is lifted, but now it is an edge as high as a house, and everything beyond it grows and grows till it is as large as it is.
+ * Going back one is in the dark of the crack at once, and comes out from under one's own bed, whose blanket is a blanket again.
  */
 public final class Crawl {
     private static final Identifier HEM = Dreamrift.id("textures/gui/bed_hem.png");
-    private static final int CLOSES = 12, RISES = 54;
+    private static final int CLOSES = 12, RISES = 54, RISES_HOME = 30;
     /** 0: nothing; 1: the edge comes down; 2: dark, and one waits for the room; 3: the edge goes up. */
     private static int state, at;
     private static boolean arrived;
+    /** One is on the way back, and grows. */
+    private static boolean home;
     private static int crept, asked;
 
     private Crawl() {
     }
 
-    static void hear(boolean in) {
-        if (in) {
+    static void hear(int how) {
+        if (how == BedNet.IN) {
             if (state == 0 || state == 3) {
                 state = 1;
                 at = 0;
+                home = false;
             }
             arrived = false;
         } else {
             arrived = true;
-            if (state == 0) {
+            // (on the way back nothing comes down first: it is dark in the crack)
+            if (state == 0 || how == BedNet.BACK) {
                 state = 2;
                 at = 0;
+                home = how == BedNet.BACK;
             }
         }
     }
@@ -65,13 +71,17 @@ public final class Crawl {
             at = 0;
         } else if (state == 2) {
             boolean ready = !(client.currentScreen instanceof DownloadingTerrainScreen) && client.worldRenderer.isTerrainRenderComplete();
-            if (arrived && at > 14 && ready || at > 160) {
+            if (arrived && at > (home ? 8 : 14) && ready || at > 160) {
                 state = 3;
                 at = 0;
             }
-        } else if (state == 3 && at >= RISES) {
+        } else if (state == 3 && at >= rises()) {
             state = 0;
         }
+    }
+
+    private static int rises() {
+        return home ? RISES_HOME : RISES;
     }
 
     /** One who crouches close before a bed with light under it, and looks to it, creeps in. */
@@ -106,17 +116,17 @@ public final class Crawl {
         context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), 0xFF05040A);
     }
 
-    /** By how much the sight is widened now: what is seen wide looks small, and grows as this goes to one. */
+    /** By how much the sight is widened now: what is seen wide looks small, and grows as this goes to one. On the way back it is the other way about. */
     public static double wide(float delta) {
         if (state == 0 || state == 1) {
             return 1.0;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        double most = 0.42 * client.options.getFovEffectScale().getValue();
+        double most = (home ? -0.28 : 0.42) * client.options.getFovEffectScale().getValue();
         if (state == 2) {
             return 1.0 + most;
         }
-        double t = MathHelper.clamp((at + delta) / RISES, 0.0, 1.0);
+        double t = MathHelper.clamp((at + delta) / rises(), 0.0, 1.0);
         double left = 1.0 - t * t * (3.0 - 2.0 * t);
         return 1.0 + most * left;
     }
@@ -137,10 +147,10 @@ public final class Crawl {
             scale = 0.75F;
         } else {
             // seen from beneath the edge is far larger, and goes up slowly, the more slowly the higher
-            float t = MathHelper.clamp((at + delta) / RISES, 0.0F, 1.0F);
+            float t = MathHelper.clamp((at + delta) / rises(), 0.0F, 1.0F);
             float left = 1.0F - t;
-            edge = (h + 128.0F * 1.6F) * left * left * (1.0F + 0.6F * t);
-            scale = 1.6F;
+            scale = home ? 0.75F : 1.6F;
+            edge = (h + 128.0F * scale) * left * left * (1.0F + 0.6F * t);
         }
         float high = 64.0F * scale;
         int top = Math.round(edge - high);

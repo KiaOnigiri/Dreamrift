@@ -829,6 +829,12 @@ public final class DevSelfTest {
             check("lantern sees flowers", MothLanternBlock.flowersNear(ow, lantern));
             ow.getBlockState(lantern).onUse(ow, p, Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(lantern.toCenterPos(), Direction.UP, lantern, false));
             check("lantern gives its pollen", countItem(ModItems.DREAM_POLLEN) == 2 && ow.getBlockState(lantern).get(MothLanternBlock.POLLEN) == 0);
+            // (on a flat world a village may lie here: its hedge between the two of them hides the one from the other, and it throws at whom it sees)
+            for (BlockPos q : BlockPos.iterate(-13, Y, -7, -6, Y + 5, 2)) {
+                if (!ow.getBlockState(q).isAir()) {
+                    ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+                }
+            }
             DrowserEntity dr = ModEntities.DROWSER.create(ow);
             dr.setAnchor(new BlockPos(-10, Y, -4));
             dr.refreshPositionAndAngles(-9.5, Y + 2.6, -3.5, 0.0F, 0.0F);
@@ -956,8 +962,8 @@ public final class DevSelfTest {
             undead = EntityType.ZOMBIE.create(ow);
             undead.refreshPositionAndAngles(home.getX() + 4.5, Y, home.getZ() + 0.5, 0.0F, 0.0F);
             undead.setPersistent();
-            // under a roof: by day the sun would set it alight, and nothing sleeps through that (the light under a roof changes a tick or two after the roof is put there, and
-            // in that tick one in twenty-five was alight already: so the fire does nothing to it either)
+            // under a roof: by day the sun would set it alight, and nothing sleeps through that. (It goes dark under a new roof only once the server has a moment to spare: on one that is
+            // behind it is as light there as before for a tick or two, and in each of them one zombie in twenty-five catches fire. So fire does nothing to this one)
             undead.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.FIRE_RESISTANCE, 6000, 0, false, false));
             ow.setBlockState(BlockPos.ofFloored(home.getX() + 4.5, Y + 3, home.getZ() + 0.5), Blocks.STONE.getDefaultState());
             ow.spawnEntity(undead);

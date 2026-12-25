@@ -52,6 +52,7 @@ public final class DevWakingShots {
 
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevWakingShots::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(DevWakingEars::tick);
         WorldRenderEvents.END.register(c -> frames++);
     }
 
@@ -279,6 +280,7 @@ public final class DevWakingShots {
                 case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
                 case "deeds" -> deeds();
                 case "words" -> words();
+                case "ears" -> DevWakingEars.all(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("steps_extra", "steps_early", "steps_other", "door_late", "voice_other", "rooster_low", "halls"));
                 default -> say("no such pictures: " + g);
             }
         }
@@ -396,7 +398,7 @@ public final class DevWakingShots {
         step("odd again", c -> Morning.forcedOdd = List.of(), null, 0, 1, null);
     }
 
-    private static void stage(int seen) {
+    static void stage(int seen) {
         under(true);
         server("so far", 1, p -> WakingData.stage(d(p), seen));
         sleep();

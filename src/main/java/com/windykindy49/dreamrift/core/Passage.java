@@ -14,7 +14,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** How one goes from waking into sleep and out of it, as the one who goes is to see it. The word of it comes just before the going. */
 public enum Passage {
-    /** Lies in bed, and the lids grow heavy: so many ticks yet. With none, sleep has not come after all. */
+    /** Lies in bed, and the lids grow heavy: so many ticks yet. With none, sleep has not come after all; with less than none it has, and the dream is being laid out. */
     DROWSY,
     /** Has fallen asleep. */
     ASLEEP,
