@@ -664,7 +664,9 @@ public final class OwnGui {
             @Override
             protected void init() {
                 super.init();
-                this.answered(Integer.parseInt(number), said, false);
+                if (!number.isEmpty()) {
+                    this.answered(Integer.parseInt(number), said, false);
+                }
             }
         };
     }

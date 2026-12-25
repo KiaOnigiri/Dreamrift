@@ -74,9 +74,11 @@ final class WingRenderers {
             return;
         }
         Vec3d eye = ctx.camera().getPos();
-        BEFORE.sort(Comparator.comparingDouble(v -> v.squaredDistanceTo(eye)));
+        List<ViewEntity> now = new ArrayList<>(BEFORE);
+        BEFORE.clear();
+        now.sort(Comparator.comparingDouble(v -> v.squaredDistanceTo(eye)));
         int n = 0;
-        for (ViewEntity v : BEFORE) {
+        for (ViewEntity v : now) {
             Direction f = v.getHorizontalFacing();
             Vec3d m = ViewEntity.middle(v.getDecorationBlockPos(), f);
             if (n < MOST && v.light > 0.02F && (eye.x - m.x) * f.getOffsetX() + (eye.z - m.z) * f.getOffsetZ() > 0.03) {
@@ -84,7 +86,6 @@ final class WingRenderers {
                 n++;
             }
         }
-        BEFORE.clear();
     }
 
     private static void corner(VertexConsumer buf, MatrixStack.Entry m, float x, float y, float z, float u, float v, int light, float nx, float ny, float nz, float l, float a) {
@@ -119,9 +120,12 @@ final class WingRenderers {
         /** The frame is two pixels wide and one and a half deep, and the panes lie a pixel behind its face. */
         @Override
         public void render(ViewEntity e, float yaw, float delta, MatrixStack m, VertexConsumerProvider consumers, int light) {
-            BEFORE.add(e);
             Direction f = e.getHorizontalFacing();
             World world = e.getWorld();
+            if (world.getEntityById(e.getId()) == e) {
+                // (a window that is only seen in the picture of another place shows none itself)
+                BEFORE.add(e);
+            }
             m.push();
             m.translate(-f.getOffsetX() * 0.03125F, 0.0F, -f.getOffsetZ() * 0.03125F);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - yaw));
