@@ -297,6 +297,10 @@ public final class DevSelfTest {
             // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;
         }
+        if ("afar".equals(System.getProperty("dreamrift.selftest"))) {
+            DevAfar.init();
+            return;
+        }
         if ("planemap".equals(System.getProperty("dreamrift.selftest"))) {
             net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(DevPlaneMap::run);
             return;
@@ -347,7 +351,36 @@ public final class DevSelfTest {
         pipe.pipeline().fireChannelActive();
         server.getPlayerManager().onPlayerConnect(wire, player);
         player.changeGameMode(GameMode.SURVIVAL);
+        PIPES.put(player.getUuid(), pipe);
         return player;
+    }
+
+    private static final java.util.Map<UUID, io.netty.channel.embedded.EmbeddedChannel> PIPES = new java.util.HashMap<>();
+
+    /** Makes a step the way the game of somebody who plays tells the server of one: it answers first for wherever it has been put. */
+    static void stride(ServerPlayerEntity who, double x, double y, double z) {
+        int put = -1;
+        for (Object sent : PIPES.get(who.getUuid()).outboundMessages()) {
+            put = sent instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket look ? look.getTeleportId() : put;
+        }
+        if (put >= 0) {
+            who.networkHandler.onTeleportConfirm(new net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket(put));
+        }
+        who.networkHandler.onPlayerMove(new net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket.PositionAndOnGround(x, y, z, true));
+    }
+
+    /** Stands them beside a thing that lies on the ground and has them step onto it. Returns whether there was a side to come from. */
+    static boolean stepOnto(ServerPlayerEntity who, ServerWorld world, BlockPos thing) {
+        for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+            BlockPos by = thing.offset(d);
+            if (world.getBlockState(by).getCollisionShape(world, by).isEmpty() && world.getBlockState(by.up()).getCollisionShape(world, by.up()).isEmpty() && !world.getBlockState(by.down()).getCollisionShape(world, by.down()).isEmpty()) {
+                double x = thing.getX() + 0.5, z = thing.getZ() + 0.5;
+                who.teleport(world, x + d.getOffsetX() * 0.85, thing.getY(), z + d.getOffsetZ() * 0.85, 0.0F, 0.0F);
+                stride(who, x + d.getOffsetX() * 0.62, thing.getY(), z + d.getOffsetZ() * 0.62);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** What belongs to the chapters beside the way: each counts its own. */

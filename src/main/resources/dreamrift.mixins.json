@@ -20,6 +20,7 @@
     "PotionOnBodyMixin",
     "QuietHandMixin",
     "SettingMixin",
+    "SlipOffMixin",
     "TameMixin",
     "TradeMixin",
     "UnseenMixin",
