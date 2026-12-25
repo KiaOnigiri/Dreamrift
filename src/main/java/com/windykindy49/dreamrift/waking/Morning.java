@@ -420,7 +420,7 @@ public final class Morning {
         // (as one wakes in earnest, so one wakes here: there is nothing to tell the one from the other by)
         boolean lay = lies.getBlock() instanceof BedBlock;
         com.windykindy49.dreamrift.core.Passage.AWAKE.send(player, lay ? com.windykindy49.dreamrift.core.Passage.pillow(bed) : null, 0);
-        SleepManager.move(player, into, at.x, at.y, at.z, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw, 0.0F);
+        SleepManager.move(player, into, at.x, at.y, at.z, this.scene.looks(this, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw), 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;

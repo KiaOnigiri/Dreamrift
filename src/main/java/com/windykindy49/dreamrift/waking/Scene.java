@@ -18,6 +18,11 @@ abstract class Scene {
         return true;
     }
 
+    /** Which way one looks when one comes to; {@code yaw} is as one lies down at home. */
+    float looks(Morning m, float yaw) {
+        return yaw;
+    }
+
     /** Whether the dreamer has copies of their things on them. */
     boolean pockets() {
         return true;

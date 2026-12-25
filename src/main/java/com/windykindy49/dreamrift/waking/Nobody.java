@@ -215,6 +215,25 @@ public final class Nobody extends Scene implements HomeShot.Ground {
         return by == null ? Vec3d.ofBottomCenter(this.shot.bed).add(0.0, 0.5625, 0.0) : Way.stand(this.home, by);
     }
 
+    /** One is to see at once that there is nothing: one looks to where there is no wall for the longest way. */
+    @Override
+    float looks(Morning m, float yaw) {
+        Vec3d eye = this.wakes(m).add(0.0, 1.62, 0.0);
+        double most = 0.0;
+        for (int k = 0; k < 24; k++) {
+            Vec3d way = Vec3d.fromPolar(0.0F, k * 15.0F - 180.0F);
+            double far = 0.0;
+            while (far < 12.0 && !full(this.home.at(BlockPos.ofFloored(eye.add(way.multiply(far)))))) {
+                far += 0.25;
+            }
+            if (far > most) {
+                most = far;
+                yaw = k * 15.0F - 180.0F;
+            }
+        }
+        return yaw;
+    }
+
     /** Nobody lives here. What hangs on a wall comes with the wall. */
     @Override
     boolean brings(Morning m, UUID id, NbtCompound one) {
