@@ -22,6 +22,7 @@ def bed_others():
     from bed_tex5 import PRINT
     F4 = ('north', 'south', 'east', 'west')
     states('bed_print', {f'ink={k}': cube(f'bed_print_{k}') for k in PRINT})
+    states('bed_cloud', {f'part={k}': cube(f'bed_cloud_{k}') for k in ('mid', 'rim')})
     # what is only drawn: a line runs where two sides meet that nothing of the same thing lies against (true: something does)
     v = {}
     for i in range(64):

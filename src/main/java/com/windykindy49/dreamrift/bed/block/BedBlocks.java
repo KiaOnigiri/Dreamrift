@@ -84,6 +84,8 @@ public final class BedBlocks {
     public static final Block TIDE = add("bed_tide", new Tide(FabricBlockSettings.create().mapColor(MapColor.WATER_BLUE).replaceable().noCollision().strength(100.0F).dropsNothing().liquid().allowsSpawning((s, w, p, t) -> false)));
     /** What the books are printed on. */
     public static final Block PRINT = add("bed_print", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.CARD).luminance(s -> s.get(Mats.PRINTED).equals("sun") || s.get(Mats.PRINTED).equals("lamp") ? 15 : 0), Mats.PRINTED));
+    /** The clouds of the colouring book, once they are something: cotton wool. Whoever jumps on one is thrown up as high as the next. */
+    public static final Block CLOUD = add("bed_cloud", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.FLUFF).jumpVelocityMultiplier(2.7F), Mats.PUFF));
     /** What has only been drawn: one walks through it. */
     public static final Block OUTLINE = add("bed_outline", Mats.make(() -> new Shaped(room(MapColor.CLEAR, BedSounds.CARD).nonOpaque().noCollision(), false, s -> VoxelShapes.fullCube()),
         net.minecraft.state.property.Properties.DOWN, net.minecraft.state.property.Properties.EAST, net.minecraft.state.property.Properties.NORTH, net.minecraft.state.property.Properties.SOUTH, net.minecraft.state.property.Properties.UP, net.minecraft.state.property.Properties.WEST));

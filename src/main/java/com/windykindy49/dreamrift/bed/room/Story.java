@@ -316,7 +316,8 @@ public final class Story extends Brush {
             int y = FLOORS[f] - 1, hole = LADDERS[f - 1];
             for (int z = HOUSE0; z <= HOUSE1; z++) {
                 for (int x = FRONT - 6; x < FRONT; x++) {
-                    if (x >= FRONT - 2 && Math.abs(z - hole) <= 1) {
+                    // (no wider than the ladder: from its top one steps on to the walk on either side)
+                    if (x >= FRONT - 2 && z == hole) {
                         continue;
                     }
                     this.s.set(x, y, z, this.print(x == FRONT - 6 ? "gold" : "cream"));
@@ -349,6 +350,10 @@ public final class Story extends Brush {
     /** Where in the third book the page is missing; where the cliff is and how high; where the ink has been spilt; and where the sun hangs. */
     public static final int HOLE0 = 24, HOLE1 = 38, CLIFF = 56, UP = 11, INK0 = 72, INK1 = 100;
     public static final int[] SUN = {148, 49, 186};
+    /** The clouds: the middle of each. */
+    public static final int[][] CLOUDS = {{120, UP, 184}, {126, UP + 5, 190}, {132, UP + 11, 182}, {138, UP + 16, 189}, {144, UP + 22, 181}, {148, UP + 28, 190}};
+    /** An ink that begins so is cotton wool. */
+    public static final String PUFF = "puff_";
 
     private Thing thing(String name) {
         Thing t = new Thing(name);
@@ -450,15 +455,15 @@ public final class Story extends Brush {
             }
         }
         t.done();
-        // ---- clouds one can go up by, once they are something
-        int[][] cl = {{120, UP + 3, 184}, {126, UP + 8, 190}, {132, UP + 13, 182}, {138, UP + 18, 189}, {144, UP + 23, 184}, {147, UP + 28, 187}};
-        for (int i = 0; i < cl.length; i++) {
+        // ---- clouds one can go up by, once they are something: the first lies on the page like a cushion, and each throws one up to the next
+        for (int i = 0; i < CLOUDS.length; i++) {
+            int[][] cl = CLOUDS;
             t = this.thing("cloud" + i);
             for (int x = -4; x <= 4; x++) {
                 for (int z = -4; z <= 4; z++) {
                     double q = Math.hypot(x, z * 0.9);
                     if (q < 4.2) {
-                        t.add(cl[i][0] + x, cl[i][1], cl[i][2] + z, q > 3.2 ? "sky" : "white");
+                        t.add(cl[i][0] + x, cl[i][1], cl[i][2] + z, PUFF + (q > 3.2 ? "rim" : "mid"));
                     }
                 }
             }

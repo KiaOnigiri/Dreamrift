@@ -80,7 +80,6 @@ public class StickerEntity extends Entity {
 
     @Override
     public void tick() {
-        this.age++;
         if (!this.getWorld().isClient() && this.age % 40 == 13 && this.getWorld().getBlockState(this.on).getOutlineShape(this.getWorld(), this.on).isEmpty()) {
             this.dropStack(Stickers.stack(this.which()));
             this.discard();
@@ -121,9 +120,18 @@ public class StickerEntity extends Entity {
         return attacker instanceof PlayerEntity p && this.damage(this.getDamageSources().playerAttack(p), 1.0F);
     }
 
+    /** It is in nobody's way: a chest with one on it opens as it did, and what flies goes by. For whoever crouches it is there. */
     @Override
     public boolean canHit() {
-        return !this.isRemoved();
+        if (this.isRemoved() || !this.getWorld().isClient()) {
+            return false;
+        }
+        for (PlayerEntity p : this.getWorld().getPlayers()) {
+            if (p.isMainPlayer() && p.isSneaking()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

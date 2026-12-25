@@ -34,11 +34,27 @@ final class DevOther {
 
     /** Whose room it is tonight. */
     static void choose(Theme t, Dread d, long seed) {
+        Away had = Elsewhere.at(d().home(), Elsewhere.ROOM);
+        if (had != null) {
+            // (whoever came near the door has had another one made ready)
+            had.ends();
+        }
         NbtCompound r = Elsewhere.tonight(server, d().home());
         r.putInt("theme", t.ordinal());
         r.putInt("dread", d.ordinal());
         r.putLong("seed", seed);
         r.putBoolean("done", false);
+    }
+
+    /** An empty hand, and nothing lost by it. */
+    static void bareHand() {
+        for (int i = 0; i < 9; i++) {
+            if (p.getInventory().getStack(i).isEmpty()) {
+                p.getInventory().selectedSlot = i;
+                return;
+            }
+        }
+        hold(ItemStack.EMPTY);
     }
 
     static Visit visit() {
@@ -82,6 +98,8 @@ final class DevOther {
                 there(in[0], in[1], in[2], (float)in[3], 0.0F);
             }
         });
+        // (what belongs to the place wakes with its corners)
+        after(1, () -> DevBedDoor.hold(() -> Elsewhere.at(p) == null || Elsewhere.at(p).whole()));
         after(20, () -> {
         });
     }

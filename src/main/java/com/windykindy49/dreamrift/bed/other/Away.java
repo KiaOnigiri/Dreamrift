@@ -40,6 +40,8 @@ public abstract class Away {
     private boolean laid, set, gone;
     private int alone, breath;
     private final List<Entity> kept = new ArrayList<>();
+    /** Those of them whose corner of the place is not awake yet: they are set down there as soon as it is, for what is set down where nobody looks is gone the next moment. */
+    private final List<Entity> late = new ArrayList<>();
 
     protected Away(MinecraftServer server, int plot, int strip, long sleep) {
         this.server = server;
@@ -151,9 +153,25 @@ public abstract class Away {
     public final <T extends Entity> T keep(T e, double x, double y, double z, float yaw) {
         Vec3d p = this.at(x, y, z);
         e.refreshPositionAndAngles(p.x, p.y, p.z, yaw, 0.0F);
-        this.world().spawnEntity(e);
         this.kept.add(e);
+        if (!this.wakes(e)) {
+            this.late.add(e);
+        }
         return e;
+    }
+
+    private boolean wakes(Entity e) {
+        return e.isRemoved() || this.world().shouldTickEntity(e.getBlockPos()) && this.world().spawnEntity(e);
+    }
+
+    /** Whether everything that belongs to the place is there. */
+    public final boolean whole() {
+        return this.set && this.late.isEmpty();
+    }
+
+    /** What somebody has thrown here goes with the place as well. */
+    public final void adopt(Entity e) {
+        this.kept.add(e);
     }
 
     // ------------------------------------------------------------------ in and out
@@ -184,6 +202,7 @@ public abstract class Away {
     void close() {
         this.kept.forEach(Entity::discard);
         this.kept.clear();
+        this.late.clear();
         this.set = false;
     }
 
@@ -198,6 +217,11 @@ public abstract class Away {
     private int stood;
 
     final void tick() {
+        if (this.set && !this.gone) {
+            // (all of it stays awake, to its farthest corner, and also while one has gone back for a moment)
+            Rooms.holds(this.server, this.plot, this.strip, 100);
+            this.late.removeIf(this::wakes);
+        }
         List<ServerPlayerEntity> in = this.players();
         if (in.isEmpty()) {
             this.alone++;

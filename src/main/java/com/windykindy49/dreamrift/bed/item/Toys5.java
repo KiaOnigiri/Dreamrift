@@ -68,6 +68,9 @@ public final class Toys5 {
                 g.refreshPositionAndAngles(user.getX() + look.x, user.getEyeY() - 0.6, user.getZ() + look.z, user.getYaw(), 0.0F);
                 g.setVelocity(look.multiply(0.62).add(0.0, 0.12, 0.0));
                 world.spawnEntity(g);
+                if (v != null) {
+                    v.adopt(g);
+                }
                 world.playSound(null, user.getBlockPos(), BedSounds.CLOTH, SoundCategory.PLAYERS, 0.7F, 0.9F);
                 stack.decrement(1);
             }

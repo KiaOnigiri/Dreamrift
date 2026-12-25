@@ -133,6 +133,12 @@ public final class DevBed14 {
             }
             Set<BlockPos> ways = ways(v);
             plugs = gadgets(GadgetEntity.Kind.PLUG);
+            StringBuilder where = new StringBuilder();
+            for (net.minecraft.entity.Entity e : rooms().getOtherEntities(null, v.box(), e -> e instanceof FloatEntity || e instanceof GadgetEntity)) {
+                Vec3d l = local(e);
+                where.append(e instanceof GadgetEntity g ? g.kind().name() : "FLOAT").append(String.format(java.util.Locale.ROOT, " %.1f %.1f %.1f%s; ", l.x, l.y, l.z, near(ways, e) ? "" : " (nobody gets there)"));
+            }
+            note("there is " + where);
             good("three plugs, a tap, and two things that float; one gets to all of them", plugs.size() == 3 && plugs.stream().allMatch(g -> near(ways, g)) && gadgets(GadgetEntity.Kind.TAP).size() == 1
                 && rooms().getEntitiesByClass(FloatEntity.class, v.box(), e -> near(ways, e)).size() == 2);
             hold(ItemStack.EMPTY);
@@ -158,7 +164,7 @@ public final class DevBed14 {
             });
         }
         after(5, () -> good("under water a plug comes out when it has been pulled five times", w != null && plugs.get(0).state() == 2 && w.stands()[1] == 1));
-        till("the water is two deep", () -> w == null || w.stands()[0] >= 3);
+        till("the water is two deep", () -> w == null || w.stands()[0] >= 2);
         after(5, () -> {
             if (w == null) {
                 return;

@@ -42,6 +42,20 @@ public final class DevBed16 {
         return null;
     }
 
+    private static double sq(double a) {
+        return a * a;
+    }
+
+    /** How high one comes who jumps from something with that much spring. */
+    private static double leap(float spring) {
+        double y = 0.0, v = 0.42 * spring;
+        while (v > 0.0) {
+            y += v;
+            v = (v - 0.08) * 0.98;
+        }
+        return y;
+    }
+
     private static void opens(int which) {
         after(5, () -> {
             BlockPos at = page(which);
@@ -51,7 +65,7 @@ public final class DevBed16 {
             }
             Vec3d l = com.windykindy49.dreamrift.bed.Rooms.local(Vec3d.ofBottomCenter(at));
             put(p, l.x, l.y + 1.0, l.z, -90.0F, 40.0F);
-            hold(ItemStack.EMPTY);
+            bareHand();
             went = System.nanoTime();
             good("a hand on the page of book " + which + " and one is in it", click(at, Direction.UP).isAccepted() && Elsewhere.goes(p));
         });
@@ -187,7 +201,7 @@ public final class DevBed16 {
                 can += q.flap(i) != null && near(ways, q.flap(i)) ? 1 : 0;
             }
             note(friends + " hide, " + paws + " paws, one gets to " + can + " flaps");
-            good("five hide behind the flaps, and one gets to all fourteen", friends == 5 && paws == Flaps.STRANGERS && can == 14 && paw >= 0);
+            good("five hide behind the flaps, and one gets to all of them", friends == 5 && paws == Flaps.STRANGERS && can == q.behind().length - 1 && paw >= 0);
             touch(q.door());
             good("the door is shut yet", q.door().state() == 0);
         });
@@ -247,7 +261,7 @@ public final class DevBed16 {
                 good("one is in the book to colour in", false);
                 return;
             }
-            hold(ItemStack.EMPTY);
+            bareHand();
             touch(o.wax());
             good("the wax lies at its beginning", count(BedItems.BOOK_WAX) == 1);
             Map<String, Story.Thing> things = o.story.things;
@@ -291,10 +305,25 @@ public final class DevBed16 {
                 return;
             }
             java.util.Set<BlockPos> ways = ways(o);
-            Vec3d sun = o.at(Story.SUN[0], Story.SUN[1], Story.SUN[2]);
-            double least = ways.stream().mapToDouble(w -> Vec3d.ofBottomCenter(w).add(0.0, 1.62, 0.0).distanceTo(sun)).min().orElse(999.0);
-            note("with everything coloured one comes to " + least + " from the sun; things done: " + o.story.things.keySet().stream().filter(o::real).toList());
-            good("with the rest coloured there is a way to where the sun can be reached", least < 7.0);
+            // ---- up by the clouds: on to the first from the page, from each to the next in one jump
+            int[][] c = Story.CLOUDS;
+            StringBuilder how = new StringBuilder();
+            boolean up = ways.stream().anyMatch(q -> q.equals(o.pos(c[0][0], c[0][1] + 1, c[0][2])));
+            double high = leap(BedBlocks.CLOUD.getJumpVelocityMultiplier());
+            for (int i = 1; i < c.length; i++) {
+                double gap = Math.hypot(c[i][0] - c[i - 1][0], c[i][2] - c[i - 1][2]) - 2.0 * 4.2;
+                int rise = c[i][1] - c[i - 1][1];
+                how.append(String.format(java.util.Locale.ROOT, " up %d over %.1f;", rise, gap));
+                // (not one over the other, or one would knock one's head on it; and there is time to get across)
+                up &= rise <= high - 0.8 && gap > -0.8 && gap < 2.5;
+            }
+            int[] last = c[c.length - 1];
+            double least = 99.0;
+            for (int[] s : o.story.things.get("sun").spots) {
+                least = Math.min(least, Math.sqrt(sq(s[0] - last[0] - 3.0) + sq(s[1] + 0.5 - last[1] - 2.62) + sq(s[2] - last[2])));
+            }
+            note("a cloud throws one " + String.format(java.util.Locale.ROOT, "%.2f", high) + " high;" + how + " from the last the sun is " + String.format(java.util.Locale.ROOT, "%.1f", least) + " off; things done: " + o.story.things.keySet().stream().filter(o::real).toList());
+            good("with the rest coloured one gets up by the clouds to where the sun can be reached", up && least < 6.5);
             int[] w = o.story.things.get("wolf").spots.get(0);
             Elsewhere.colours(p, o.pos(w[0], w[1], w[2]));
         });

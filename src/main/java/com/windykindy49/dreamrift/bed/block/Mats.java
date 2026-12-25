@@ -36,6 +36,8 @@ public final class Mats {
         PRINT = Words.of("print", "white", "fold", "red", "house0", "house1", "house2", "house3", "house4", "house5", "house6", "house7", "house8"),
         /** The inks of a picture book. */
         PRINTED = Words.of("ink", "white", "cream", "grass", "leaf", "gray", "red", "rose", "sky", "sea", "gold", "bark", "night", "orange", "violet", "sun", "lamp"),
+        /** Cotton wool: the middle of a cloud, and its rim. */
+        PUFF = Words.of("part", "mid", "rim"),
         PENCIL = Words.of("part", "body", "end", "cone", "tip"), STICK = Words.of("part", "body", "end", "tip"), PILE = Words.of("part", "low", "mid", "top");
     public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip"), GLINT = BooleanProperty.of("glint");
     public static final IntProperty TONE = IntProperty.of("tone", 0, 2), DEEP = IntProperty.of("deep", 1, 3), CX = IntProperty.of("cx", 0, 1), CY = IntProperty.of("cy", 0, 1), CZ = IntProperty.of("cz", 0, 1),

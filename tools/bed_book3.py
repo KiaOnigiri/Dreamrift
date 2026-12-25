@@ -324,14 +324,14 @@ tx('''Hills, trees and houses stand up out of the page as you come to them, and 
 **Конец:** последний язычок, у последней картинки.''')
 _ch('bed_book_2', mc('oak_trapdoor'), 'The book with flaps', 'Книга с окошками', 'Enter the second open book on the shelf', 'Войдите во вторую раскрытую книгу на полке')
 draw('book_2', 76, 'Knock, knock. Who is there?', 'Тук-тук. Кто там?')
-tx('''A house as high as the page, with fourteen flaps in it. **Five are hiding** here, and the door opens when all of them have been found.
+tx('''A house as high as the page, with twenty-four flaps in it. **Five are hiding** here, and the door opens when all of them have been found.
 
 Stand by a flap and listen. Somebody **knocks**: open it. Something **scratches**: leave it shut. Behind that one is a paw: it throws you off the walk, and one of those you have found goes and hides again, somewhere else. Where you hear nothing, there is nobody.
 
 On the ground floor there is one of each to learn on.
 
 **The end:** the door. All five wait for you before it.''',
-   '''Дом высотой со страницу, и в нём четырнадцать створок. Здесь **спрятались пятеро**, и дверь откроется, когда найдёшь всех.
+   '''Дом высотой со страницу, и в нём двадцать четыре створки. Здесь **спрятались пятеро**, и дверь откроется, когда найдёшь всех.
 
 Встань у створки и послушай. **Стучат**: открывай. **Скребутся**: не трогай. Там лапа, она сбросит тебя с карниза, а один из найденных убежит и спрячется снова, уже в другом месте. Где тихо, там никого.
 
@@ -342,7 +342,7 @@ _ch('bed_book_3', 'bed_book_wax', 'The book to colour in', 'Книга-раск�
 draw('book_3', 74, 'I have not coloured the wolf. And I am not going to.', 'Волка я не раскрасил. И не буду.')
 tx('''A white world of outlines. What is only drawn is not there: you walk through it, and fall through a bridge.
 
-On the first page lies a **crayon** of all colours. **Use** it on an outline from up to seven blocks away, and the thing is coloured in, and real: a bridge bears you, a ladder can be climbed, a lamp gives light.
+On the first page lies a **crayon** of all colours. **Use** it on an outline from up to seven blocks away, and the thing is coloured in, and real: a bridge bears you, a stair takes you up, a lamp gives light. **Clouds are springy:** jump on one, and it throws you up to the next.
 
 **So is the wolf**, if you colour him. Nobody makes you.
 
@@ -351,7 +351,7 @@ A little later a **rubber** wakes up. It goes to what was coloured first and rub
 **The end:** the sun. Colour it in.''',
    '''Белый мир из одних контуров. Чего только контур, того ещё нет: сквозь стены проходишь, сквозь мост падаешь.
 
-На первой странице лежит **мелок**, в котором все цвета. **Используй** его на контуре, хоть за семь блоков, и вещь раскрасится и станет настоящей: мост держит, по лестнице можно залезть, лампа светит.
+На первой странице лежит **мелок**, в котором все цвета. **Используй** его на контуре, хоть за семь блоков, и вещь раскрасится и станет настоящей: мост держит, лестница ведёт наверх, лампа светит. **Облака пружинят:** подпрыгни на одном, и оно забросит тебя на следующее.
 
 **Волк тоже**, если его раскрасить. Никто не заставляет.
 
@@ -383,12 +383,12 @@ tx('''There are **twenty-four**. Twenty for the rooms behind the wardrobe: five 
 Which of them you have had, you see in your **album**, on its last page ([[bed_album]]).
 
 ## Where they go
-**On anything you look at:** a block, a chest, a machine, on whatever side. A touch takes one off again.
+**On anything you look at:** a block, a chest, a machine, on whatever side. **Crouch** where your hand would open or start something. A chest with a sticker on it opens as before; to take the sticker off, crouch and touch it.
 **On armour:** in your inventory, take the sticker with the cursor and right-click the piece with it. Three to a piece, and everybody sees them on you. To take one off, right-click any sticker with the armour.''',
    '''Их **двадцать четыре**. Двадцать за комнаты за шкафом: пять видов комнат, четыре страха, и на каждый случай своя ([[bed_others]]). Три за книги, дочитанные до конца ([[bed_books]]). Одна за ночь, которую досмотрел до утра в комнате друга.
 
 Какие у тебя уже были, видно в **альбоме**, на последней странице ([[bed_album]]).
 
 ## Куда их клеить
-**На всё, на что смотришь:** на блок, сундук, машину, с любой стороны. Чтобы снять, тронь.
+**На всё, на что смотришь:** на блок, сундук, машину, с любой стороны. Там, где от руки что-то открывается или включается, **присядь**. Сундук с наклейкой открывается как раньше, а чтобы снять её, присядь и тронь.
 **На броню:** в инвентаре возьми наклейку курсором и щёлкни ею по вещи правой кнопкой. На одну вещь влезает три, и их видно всем. Чтобы снять, возьми броню и щёлкни ею правой кнопкой по любой наклейке.''')

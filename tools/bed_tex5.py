@@ -90,6 +90,26 @@ def outline():
     return lay(field(lambda x, y: 0.40 + (nz(x, y, 571, 3, 3) - 0.5) * 0.8 + (0.25 if _hash(x, y, 572) > 0.88 else 0.0)), r)
 
 
+def wool_puffs(rim):
+    """Cotton wool glued on a page: tufts that lie against one another, each round and lit from above; the rim of a cloud is in the shade of a sky."""
+    r = tones('7fa9c4', 'a9cbdc', 'd0e6ee', 'eef8f9', n=9) if rim else tones('a9b7ca', 'cfd8e2', 'ecf0f2', 'fffefa', n=9)
+    tufts = [(x * 4 + 2 + (_hash(x, y, 581 + rim) - 0.5) * 2.6, y * 4 + 2 + (_hash(x, y, 583 + rim) - 0.5) * 2.6, 2.9 + _hash(x, y, 585 + rim) * 2.0) for x in range(4) for y in range(4)]
+
+    def v(x, y):
+        best = 0.0
+        for cx, cy, q in tufts:
+            dx, dy = (x + 0.5 - cx + 8) % 16 - 8, (y + 0.5 - cy + 8) % 16 - 8
+            d = math.hypot(dx, dy) / q
+            if d < 1.0:
+                best = max(best, 0.40 + 0.54 * math.sqrt(1.0 - d * d) - 0.20 * (dx + dy) / q)
+        return max(best, 0.34) + (nz(x, y, 587 + rim, 1.6, 1.6) - 0.5) * 0.10
+    return lay(field(v), r)
+
+
+BLOCK['cloud_mid'] = (lambda: wool_puffs(0), ('cloud_mid',))
+BLOCK['cloud_rim'] = (lambda: wool_puffs(1), ('cloud_rim',))
+
+
 def leaf_of(which):
     """An open page: print, a drop cap, and a ribbon of ornament over it. A letter is a dot or two."""
     r = tones('cdb688', 'e2cfa2', 'f0e2bc', 'f9f0d6', n=9)

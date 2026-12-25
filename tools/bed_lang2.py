@@ -75,7 +75,7 @@ def bed_words_others():
             ('book1', 'Paper Wolf', 'Бумажный волк'), ('book2', 'Little House', 'Домик'), ('book3', 'Sun', 'Солнце'), ('friend', 'Two Stars', 'Две звезды')]:
         t('bed.sticker.' + k, en, ru)
     for k, en, ru in [
-            ('ceiling', 'Painted Ceiling', 'Крашеный потолок'), ('back', 'Darkness behind the Coats', 'Темнота за пальто'), ('tide', 'Water', 'Вода'), ('print', 'Printed Paper', 'Бумага с рисунком'), ('outline', 'Outline', 'Контур'),
+            ('ceiling', 'Painted Ceiling', 'Крашеный потолок'), ('back', 'Darkness behind the Coats', 'Темнота за пальто'), ('tide', 'Water', 'Вода'), ('print', 'Printed Paper', 'Бумага с рисунком'), ('outline', 'Outline', 'Контур'), ('cloud', 'Cotton Cloud', 'Облако из ваты'),
             ('open_page', 'Open Book', 'Открытая книга'), ('bookmark', 'Ribbon Bookmark', 'Ленточка-закладка'), ('glow_star', 'Glowing Star', 'Светящаяся звезда'), ('mark', 'Bookmark', 'Закладка')]:
         t(B + k, en, ru)
     for k, en, ru in [

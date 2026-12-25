@@ -81,7 +81,7 @@ public abstract class Tale extends Away {
     /** Prints a spot, or takes the paper away from it (with null). Nobody is shut into it. */
     protected final boolean print(int x, int y, int z, String ink) {
         BlockPos p = this.pos(x, y, z);
-        BlockState want = ink == null ? Blocks.AIR.getDefaultState() : BedBlocks.PRINT.getDefaultState().with(Mats.PRINTED, ink);
+        BlockState want = ink == null ? Blocks.AIR.getDefaultState() : ink.startsWith(Story.PUFF) ? BedBlocks.CLOUD.getDefaultState().with(Mats.PUFF, ink.substring(Story.PUFF.length())) : BedBlocks.PRINT.getDefaultState().with(Mats.PRINTED, ink);
         if (this.world().getBlockState(p) == want) {
             return true;
         }
