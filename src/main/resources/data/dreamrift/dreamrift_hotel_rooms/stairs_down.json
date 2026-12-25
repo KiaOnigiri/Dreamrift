@@ -1,0 +1,383 @@
+{
+ "kind": "stairs",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.clock",
+ "size": [
+  9,
+  27,
+  10
+ ],
+ "args": {
+  "part": "odd",
+  "rise": 8
+ },
+ "spots": [
+  [
+   "in",
+   4,
+   14,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   4,
+   2,
+   9,
+   "south"
+  ],
+  [
+   "turn",
+   4,
+   10,
+   7,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "{stairs}[facing=south]",
+  "x": "dreamrift:hotel_wallpaper_{paper}",
+  "a": "{stairs}[facing=north]",
+  "b": "dreamrift:hotel_umbrella_stand[facing=north]",
+  "c": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "d": "dreamrift:hotel_picture[facing=north,picture=7]",
+  "e": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "f": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "g": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "h": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########"
+  ],
+  [
+   ".........",
+   ".       .",
+   ".       .",
+   ".   .   .",
+   ".   .   .",
+   ".   .   .",
+   ".....ooo.",
+   ".#######.",
+   ".#######.",
+   "........."
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x       x",
+   "xb      x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x c d c x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x#######x",
+   "x#######x",
+   "xaaa....x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x e   e x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x....ooox",
+   "x#######x",
+   "x#######x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x       x",
+   "xb      x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x c d c x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x#######x",
+   "x#######x",
+   "xaaa....x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxx xxxx",
+   "xf      x",
+   "x       x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxx xxxx",
+   "xg      x",
+   "x       x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x e   e x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x....ooox",
+   "x#######x",
+   "x#######x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x       x",
+   "xb      x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x...x   x",
+   "xaaax   x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x c d c x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x#######x",
+   "x#######x",
+   "xaaa....x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x   x   x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x e   e x",
+   "x       x",
+   "x   x   x",
+   "x   x   x",
+   "x   xooox",
+   "x   x...x",
+   "x       x",
+   "x       x",
+   "xxxxxxxxx"
+  ],
+  [
+   "xxxxxxxxx",
+   "x       x",
+   "x       x",
+   "x   .   x",
+   "x   .   x",
+   "x   .   x",
+   "x....ooox",
+   "x#######x",
+   "x#######x",
+   "xxxxxxxxx"
+  ],
+  [
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh",
+   "hhhhhhhhh"
+  ]
+ ]
+}

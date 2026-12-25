@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_skirting_inner_left",
+  "textures": {
+    "t": "dreamrift:block/hotel_trim_mahogany",
+    "particle": "dreamrift:block/hotel_trim_mahogany"
+  }
+}

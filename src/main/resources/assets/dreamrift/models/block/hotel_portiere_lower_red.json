@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_portiere_lower",
+  "textures": {
+    "t": "dreamrift:block/hotel_portiere_lower_red",
+    "particle": "dreamrift:block/hotel_portiere_lower_red"
+  }
+}

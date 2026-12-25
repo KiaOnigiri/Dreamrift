@@ -36,7 +36,8 @@ public final class DreamTint {
         }
         boolean ours = current != null && EFFECT.toString().equals(current.getName());
         boolean onPlane = client.world != null && com.windykindy49.dreamrift.plane.Plane.is(client.world);
-        boolean wanted = !broken && client.world != null && client.player != null && (DreamWorld.isDreamWorld(client.world) || onPlane || DreamSky.preview >= 0 || gazing);
+        boolean inHotel = com.windykindy49.dreamrift.hotel.Hotel.is(client.world);
+        boolean wanted = !broken && client.world != null && client.player != null && (DreamWorld.isDreamWorld(client.world) || onPlane || inHotel || DreamSky.preview >= 0 || gazing);
         if (!wanted) {
             if (ours) {
                 renderer.disablePostProcessor();
@@ -68,6 +69,13 @@ public final class DreamTint {
         float saturation = MathHelper.lerp(dread, plane ? 1.1F : 1.16F - storm * 0.4F, 0.2F);
         float warm = (plane ? -0.5F : 1.0F - storm * 1.4F) * (1.0F - dread);
         float scale = MathHelper.lerp(dread, 1.0F, 0.9F);
+        if (inHotel) {
+            // lamplight; and what one is afraid in loses its colour
+            float shakes = com.windykindy49.dreamrift.hotel.client.HotelEyes.shaking(1.0F);
+            saturation = 1.06F - shakes * 0.62F;
+            warm = 0.85F * (1.0F - shakes);
+            scale = 1.0F - shakes * 0.06F;
+        }
         if (gazing) {
             saturation = 0.38F;
             warm = -0.6F;

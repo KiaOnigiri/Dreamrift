@@ -3,6 +3,8 @@ import re as _bed_re
 def bed_words():
     I, B, E, S = f'item.{M}.bed_', f'block.{M}.bed_', f'entity.{M}.bed_', f'message.{M}.bed.'
     t(f'itemGroup.{M}.bed', 'Dreamrift: Under the Bed', 'Разлом снов: под кроватью')
+    t(f'command.{M}.bed.on', 'Under the Bed is now enabled', '«Под кроватью» включено')
+    t(f'command.{M}.bed.off', 'Under the Bed is now disabled', '«Под кроватью» отключено')
     t(f'tag.item.{M}.bed_bricks', 'Toy bricks', 'Кубики конструктора')
     t(f'viewer.{M}.bed_pincushion', 'Place the toy on the pincushion and add the parts. An empty hand adds them all at once',
       'Положите игрушку на игольницу и добавьте детали. Пустой рукой добавляются все сразу')

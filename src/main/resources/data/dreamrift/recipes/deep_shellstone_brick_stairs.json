@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:deep_shellstone_bricks"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_shellstone_brick_stairs",
+    "count": 4
+  }
+}

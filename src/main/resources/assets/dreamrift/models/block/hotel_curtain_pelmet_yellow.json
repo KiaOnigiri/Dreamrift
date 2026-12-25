@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_curtain_pelmet",
+  "textures": {
+    "t": "dreamrift:block/hotel_curtain_pelmet_yellow",
+    "particle": "dreamrift:block/hotel_curtain_pelmet_yellow"
+  }
+}

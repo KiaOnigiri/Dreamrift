@@ -305,6 +305,8 @@ public final class Morning {
             || d.terror != null || Trials.running(d) || d.guestOf != null || !player.isAlive() || player.isSpectator()) {
             return false;
         }
+        // (whoever has been a guest of the hotel has left it with this, wherever they come to)
+        com.windykindy49.dreamrift.hotel.Hotel.left(player, d, reason);
         m.reason = reason;
         m.rise(player, d, true);
         return true;
@@ -365,8 +367,10 @@ public final class Morning {
         into.setThunderGradient(0.0F);
         into.getWorldBorder().setCenter(0.0, 0.0);
         into.getWorldBorder().setSize(5.9999968E7);
-        WakingNet.hold(player);
-        SleepManager.move(player, into, at.x, at.y, at.z, d.bodyYaw, 0.0F);
+        // (as one wakes in earnest, so one wakes here: there is nothing to tell the one from the other by)
+        boolean lay = lies.getBlock() instanceof BedBlock;
+        com.windykindy49.dreamrift.core.Passage.AWAKE.send(player, lay ? com.windykindy49.dreamrift.core.Passage.pillow(bed) : null, 0);
+        SleepManager.move(player, into, at.x, at.y, at.z, lay ? com.windykindy49.dreamrift.core.Passage.look(lies) : d.bodyYaw, 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;

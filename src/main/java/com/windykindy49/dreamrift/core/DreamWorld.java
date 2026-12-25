@@ -383,6 +383,11 @@ public final class DreamWorld {
                 world.spawnEntity(item);
             }
             com.windykindy49.dreamrift.block.BedsideBlocks.WatchMirror.reflect(world, player, d, centre, plan.random);
+            // the door with the number 1, for whoever has been out on the plane and not yet behind it. A nightmare is no time for it
+            BlockPos lone = d.nightmare.isEmpty() ? com.windykindy49.dreamrift.hotel.Hotel.furnish(world, player, d, centre, plan.spots, o) : null;
+            if (lone != null) {
+                plan.box(lone, lone.up());
+            }
         }
 
         // a nightmare adds its stage and what its rule needs
@@ -390,6 +395,11 @@ public final class DreamWorld {
         List<Fear> fears = Fear.parse(d.nightmare);
         if (!fears.isEmpty() && player != null) {
             elsewhere = Nightmares.build(plan, player, d, o, free + 0.5, fears, centre);
+        }
+
+        // what no waking place has: something great and calm far off, and a few small things that are not as they should be
+        if (player != null) {
+            free = Wonders.lay(plan, player, d, o, centre, free);
         }
 
         // dreams to gather

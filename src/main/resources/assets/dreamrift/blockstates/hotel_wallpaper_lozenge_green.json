@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "torn=false": {
+      "model": "dreamrift:block/hotel_wallpaper_lozenge_green"
+    },
+    "torn=true": {
+      "model": "dreamrift:block/hotel_wallpaper_lozenge_green_torn"
+    }
+  }
+}

@@ -31,6 +31,8 @@ public final class BedClient {
     }
 
     public static void init() {
+        // (whoever creeps under the edge of the blanket has it over their eyes, not the last picture)
+        com.windykindy49.dreamrift.client.seam.Seam.covers(Crawl::hides);
         BedBlocks.CUTOUT.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
         for (Block b : BedBlocks.GLASS) {
             BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());

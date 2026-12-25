@@ -115,7 +115,10 @@ public class DreamriftEmi implements EmiPlugin {
             }
             widgets.addTexture(EmiTexture.EMPTY_ARROW, Views.ARROW_X, Views.ARROW_Y);
             SlotWidget made = widgets.addSlot(EmiIngredient.of(this.out), Views.OUT_X - 4, Views.OUT_Y - 4).large(true).recipeContext(this);
-            widgets.addDrawable(0, 0, Views.WIDTH, Views.HEIGHT, (context, mouseX, mouseY, delta) -> ViewDraw.notes(context, this.view, 0, 0, 0xFF404040));
+            widgets.addDrawable(0, 0, Views.WIDTH, Views.HEIGHT, (context, mouseX, mouseY, delta) -> {
+                ViewDraw.part(context, this.view, Views.OUT_X + 1, Views.OUT_Y + 1);
+                ViewDraw.notes(context, this.view, 0, 0, 0xFF404040);
+            });
             if (ViewDraw.cut(this.view)) {
                 widgets.addTooltipText(this.view.notes(), 0, Views.NOTES_Y, Views.WIDTH, Views.HEIGHT - Views.NOTES_Y);
             }

@@ -56,6 +56,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.core.Seepage.init();
         com.windykindy49.dreamrift.core.Places.init();
         com.windykindy49.dreamrift.core.DreamLife.init();
+        com.windykindy49.dreamrift.core.Wonders.init();
         com.windykindy49.dreamrift.core.Highlights.init();
         com.windykindy49.dreamrift.core.PlaceDreams.init();
         com.windykindy49.dreamrift.core.GreatDreams.init();
@@ -92,10 +93,12 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.plane.Maze.init();
         com.windykindy49.dreamrift.core.FirstDreamer.init();
         com.windykindy49.dreamrift.plane.FirstDream.init();
+        com.windykindy49.dreamrift.hotel.Hotel.init();
         com.windykindy49.dreamrift.waking.Waking.init();
         com.windykindy49.dreamrift.bed.Bed.init();
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("moon_notch"), com.windykindy49.dreamrift.forge.MoonNotchRecipe.SERIALIZER);
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("setting"), com.windykindy49.dreamrift.item.OniriteItems.Setting.SERIALIZER);
+        com.windykindy49.dreamrift.deep.Deep.init();
         if (System.getProperty("dreamrift.selftest") != null) {
             try {
                 Class.forName("com.windykindy49.dreamrift.DevSelfTest").getMethod("init").invoke(null);

@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     "dreamrift:dreamstone",
-    "dreamrift:cloud_wool"
+    "dreamrift:cloud_wool",
+    "dreamrift:hotel_runner_white",
+    "dreamrift:hotel_runner_orange",
+    "dreamrift:hotel_runner_magenta",
+    "dreamrift:hotel_runner_light_blue",
+    "dreamrift:hotel_runner_yellow",
+    "dreamrift:hotel_runner_lime",
+    "dreamrift:hotel_runner_pink",
+    "dreamrift:hotel_runner_gray",
+    "dreamrift:hotel_runner_light_gray",
+    "dreamrift:hotel_runner_cyan",
+    "dreamrift:hotel_runner_purple",
+    "dreamrift:hotel_runner_blue",
+    "dreamrift:hotel_runner_brown",
+    "dreamrift:hotel_runner_green",
+    "dreamrift:hotel_runner_red",
+    "dreamrift:hotel_runner_black"
   ]
 }

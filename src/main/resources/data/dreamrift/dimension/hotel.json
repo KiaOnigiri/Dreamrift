@@ -1,0 +1,13 @@
+{
+  "type": "dreamrift:hotel",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "dreamrift:hotel",
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

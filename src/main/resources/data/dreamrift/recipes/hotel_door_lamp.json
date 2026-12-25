@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GDG",
+    " B "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "B": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_lights"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_door_lamp",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/hotel_sign_quiet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:tidy": 1
+      },
+      "model": "dreamrift:item/hotel_sign_tidy"
+    }
+  ]
+}

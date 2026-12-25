@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "dreamrift:deep_brass"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_brass_plating",
+    "count": 8
+  }
+}

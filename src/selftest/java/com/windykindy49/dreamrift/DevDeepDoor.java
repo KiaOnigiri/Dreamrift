@@ -1,0 +1,191 @@
+package com.windykindy49.dreamrift;
+
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
+
+/** Lets the checks of the chapter of deep sleep, which live beside its code, into the frame of the self-test. */
+public final class DevDeepDoor {
+    private DevDeepDoor() {
+    }
+
+    public static void after(int ticks, Runnable run) {
+        DevSelfTest.after(ticks, run);
+    }
+
+    public static void check(String name, BooleanSupplier ok) {
+        DevSelfTest.check(name, ok);
+    }
+
+    public static ServerPlayerEntity player() {
+        return DevSelfTest.p;
+    }
+
+    /** The player of the checks has left the game, and comes in again. */
+    public static ServerPlayerEntity again(MinecraftServer server) {
+        DevSelfTest.p = DevSelfTest.fake(server, "Dreamer");
+        return DevSelfTest.p;
+    }
+
+    public static ServerPlayerEntity fake(MinecraftServer server, String name) {
+        return DevSelfTest.fake(server, name);
+    }
+
+    /** What the game has put into the chat (or over the hotbar) of a player of the checks since this was last asked. */
+    public static java.util.List<String> told(ServerPlayerEntity player) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        try {
+            Object wire = part(player.networkHandler, net.minecraft.server.network.ServerPlayNetworkHandler.class, net.minecraft.network.ClientConnection.class);
+            Object pipe = part(wire, net.minecraft.network.ClientConnection.class, io.netty.channel.Channel.class);
+            for (Object o; (o = ((io.netty.channel.embedded.EmbeddedChannel)pipe).readOutbound()) != null; ) {
+                if (o instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket said) {
+                    all.add((said.overlay() ? "over the hotbar: " : "") + said.content().getString());
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            all.add(e.toString());
+        }
+        return all;
+    }
+
+    private static Object part(Object of, Class<?> in, Class<?> what) throws ReflectiveOperationException {
+        for (java.lang.reflect.Field f : in.getDeclaredFields()) {
+            if (what.isAssignableFrom(f.getType()) || f.getType() == what) {
+                f.setAccessible(true);
+                return f.get(of);
+            }
+        }
+        throw new NoSuchFieldException(what.getName());
+    }
+
+    /** What is in a player's pockets and on them lives for so many ticks: nobody at a keyboard does it for the player of the checks. */
+    public static void pockets(ServerPlayerEntity player, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            player.getInventory().updateItems();
+        }
+    }
+
+    public static ServerWorld overworld() {
+        return DevSelfTest.ow;
+    }
+
+    public static int ground() {
+        return DevSelfTest.Y;
+    }
+
+    public static void night() {
+        DevSelfTest.night();
+    }
+
+    public static void note(String words) {
+        Dreamrift.LOG.info("SELFTEST note: " + words);
+    }
+
+    /** Whether only the sittings of this chapter are asked for, without those of the mod itself. */
+    static boolean only() {
+        return "deep".equals(System.getProperty("dreamrift.selftest"));
+    }
+
+    private static boolean quiet;
+    private static net.minecraft.nbt.NbtList pockets;
+    private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
+
+    static void script(MinecraftServer server, Set<String> skip) {
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4").anyMatch(s -> !skip.contains(s));
+        if (any) {
+            // no nightmare comes of itself into what is watched here
+            after(1, () -> {
+                quiet = com.windykindy49.dreamrift.core.Nightmares.quiet;
+                com.windykindy49.dreamrift.core.Nightmares.quiet = true;
+            });
+        }
+        if (any && !only()) {
+            // among the sittings of the mod itself these leave everything of the player's as they found it
+            after(5, () -> {
+                awake();
+                pockets = player().getInventory().writeNbt(new net.minecraft.nbt.NbtList());
+                lived = new java.util.HashMap<>(com.windykindy49.dreamrift.core.DreamerState.of(player()).places);
+            });
+        }
+        if (!skip.contains("d1")) {
+            com.windykindy49.dreamrift.deep.DevDeep1.script(server);
+        }
+        if (!skip.contains("d2")) {
+            com.windykindy49.dreamrift.deep.DevDeep2.script(server);
+        }
+        if (!skip.contains("d3")) {
+            com.windykindy49.dreamrift.deep.DevDeep3.script(server);
+        }
+        if (!skip.contains("d4")) {
+            com.windykindy49.dreamrift.deep.DevDeep4.script(server);
+        }
+        if (only() && !skip.contains("d5")) {
+            com.windykindy49.dreamrift.deep.DevDeep5.script(server);
+        }
+        if (any) {
+            after(1, () -> com.windykindy49.dreamrift.core.Nightmares.quiet = quiet);
+        }
+        if (any && !only()) {
+            after(5, () -> {
+                awake();
+                player().clearStatusEffects();
+                player().getInventory().clear();
+                player().getInventory().readNbt(pockets);
+                var places = com.windykindy49.dreamrift.core.DreamerState.of(player()).places;
+                places.clear();
+                places.putAll(lived);
+            });
+        }
+    }
+
+    private static void awake() {
+        if (com.windykindy49.dreamrift.core.SleepManager.isAsleep(player())) {
+            com.windykindy49.dreamrift.core.SleepManager.wake(player(), com.windykindy49.dreamrift.core.SleepManager.Wake.WOKEN, 0.0F, null);
+        }
+    }
+
+    /** A player, a piece of ground kept awake, and to work. */
+    static void quick(MinecraftServer server) {
+        ServerWorld ow = DevSelfTest.ow = server.getOverworld();
+        ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, server);
+        ow.getGameRules().get(GameRules.DO_WEATHER_CYCLE).set(false, server);
+        com.windykindy49.dreamrift.plane.Nights.forced = 0;
+        com.windykindy49.dreamrift.plane.Fair.forced = 0;
+        com.windykindy49.dreamrift.plane.Ruins.paused = true;
+        com.windykindy49.dreamrift.core.Invasion.paused = true;
+        com.windykindy49.dreamrift.plane.Bottles.quiet = true;
+        com.windykindy49.dreamrift.core.Inner.forced = 0;
+        for (int cz = -4; cz <= 3; cz++) {
+            for (int cx = -4; cx <= 3; cx++) {
+                ow.setChunkForced(cx, cz, true);
+                com.windykindy49.dreamrift.plane.Plane.world(server).setChunkForced(cx, cz, true);
+            }
+        }
+        for (int cz = -1; cz <= 1; cz++) {
+            for (int cx = -1; cx <= 1; cx++) {
+                ow.getChunk(cx, cz);
+            }
+        }
+        DevSelfTest.Y = ow.getTopY(Heightmap.Type.WORLD_SURFACE, 0, 0);
+        DevSelfTest.home = new BlockPos(0, DevSelfTest.Y, 0);
+        note("the seed of this world is " + ow.getSeed());
+        after(1, () -> {
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                DevSelfTest.check("mixin audit", true);
+            } catch (Throwable e) {
+                Dreamrift.LOG.error("audit", e);
+                DevSelfTest.check("mixin audit", false);
+            }
+            DevSelfTest.p = fake(server, "Dreamer");
+            DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
+        });
+        script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        after(5, DevSelfTest::finish);
+    }
+}
