@@ -3,6 +3,20 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## Next
+
+**Deep Sleep goes on down.** With new hulls the bell sinks below the Graveyard of Whales to 750, and two more layers lie there. Oceans that were begun in 1.2.0 go on down by themselves.
+
+- **The Forest of Anchors, 450 to 600.** Over a thousand chains stand up out of the ground, and on each of them somebody's dream is moored in a ball of glass: touch it and you hear what is dreamt there.
+  A ship that would like to rise, an office where it is written down whose dream hangs on which chain, your own dream as the largest of all, and one that has come loose. The Anchorman, a crab with an
+  anchor on his back, throws a hook; break the weak link, and the anchor comes down on himself.
+- **The Silence, 600 to 750.** There is no sound at all but your own heart, and light gives out after six blocks. Your steps shine behind you. The Angler holds out a thing from your own pockets and
+  cannot spell its name; somebody very large goes by and is never seen whole; a telephone rings that nobody hears; and a goldfish keeps a shop in a bowl, and has forgotten you three seconds later.
+- **Things remember.** On a pearl table under a dome you wake a thing of yours with three pearls. It counts what you really do with it, and at the table you choose what it keeps: fifty-eight memories, each
+  offered only to a thing that has lived through what it is about. With a second memory it knows its owner, with a third it whispers. A woken thing that burns, breaks or falls into the void is not lost.
+- **For the bell**: hulls for 600 and 900, a harpoon and a sounder. **To take home**: a harpoon with a line, a hand sounder, a bottle of silence that sculk does not hear through, a goldfish in a bowl; and two
+  more gifts of the deep.
+
 ## 1.2.0
 
 **There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.
