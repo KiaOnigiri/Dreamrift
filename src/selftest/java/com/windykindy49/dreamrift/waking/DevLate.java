@@ -71,8 +71,18 @@ final class DevLate {
             look(180.0F, 5.0F);
         });
         after(30, () -> {
-            int[] north = bare(1, 0, 0, 5, 2, 0);
-            check("one's eyes open upon nothing at all", () -> north[0] == north[1] && north[1] >= 14 && nobody().got() == 0);
+            // (what is by the bed one has just got up from is there without being looked at, and goes when it goes)
+            Vec3d woke = nobody().wakes(m()).add(0.0, 0.9, 0.0);
+            int bare = 0, all = 0;
+            for (BlockPos q : BlockPos.iterate(home.o.add(1, 0, 0), home.o.add(5, 2, 0))) {
+                if (!ow.getBlockState(q).isAir() && Vec3d.ofCenter(q).distanceTo(woke) > 2.6) {
+                    all++;
+                    bare += nobody().bare(m(), ww(), q) ? 1 : 0;
+                }
+            }
+            int b = bare, a = all;
+            note("before one's eyes are open " + b + " of " + a + " are bare, looked at " + nobody().got() + ", at " + m().ticks + " ticks");
+            check("one's eyes open upon nothing at all", () -> b == a && a >= 5 && nobody().got() == 0);
             was[3] = Nobody.OPENS;
             Nobody.OPENS = 0;
         });

@@ -603,7 +603,7 @@ public final class DevWakingShots {
         crawl(who + "looks_down", p -> new Vec3d[]{at(4.5, 0.0, 4.6), at(4.5, 0.0, 4.1)}, 10);
         chest();
         crawl(who + "he_works", p -> {
-            Vec3d h = eyes(p).he().getPos(), b = eyes(p).spot(m(p), p, 1.6, 2.9, false);
+            Vec3d h = eyes(p).he().getPos(), b = spot(p, 1.6, 2.9, false);
             return new Vec3d[]{b == null ? h : b, h.add(0.0, 0.95, 0.0)};
         }, 5);
         chest();
@@ -629,18 +629,18 @@ public final class DevWakingShots {
         step("one's own eyes", c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON), null, 0, 2, null);
         step("he feels for it", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.FEELS || eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.HUNTS, 200, 14, null);
         crawl(who + "he_feels", p -> {
-            Vec3d b = eyes(p).spot(m(p), p, 2.4, 4.5, true);
+            Vec3d b = spot(p, 2.4, 4.5, true);
             return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.1, 0.0)};
         }, 3);
         step("he comes", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.HUNTS, 200, 1, null);
         crawl(who + "he_comes", p -> {
-            Vec3d b = eyes(p).spot(m(p), p, 3.0, 5.5, true);
+            Vec3d b = spot(p, 3.0, 5.5, true);
             return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.2, 0.0)};
         }, 5);
         step("caught", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).taken() > 0, 300, 26, who + "on_the_bed");
         step("he goes on with it", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.WORKS, 400, 6, null);
         crawl(null, p -> {
-            Vec3d b = eyes(p).spot(m(p), p, 2.2, 4.0, false);
+            Vec3d b = spot(p, 2.2, 4.0, false);
             return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.0, 0.0)};
         }, 3);
         server("calls him", 1, p -> eyes(p).says(m(p), p));
@@ -648,6 +648,26 @@ public final class DevWakingShots {
         crawl(who + "strokes", p -> new Vec3d[]{p.getPos(), eyes(p).he().getPos().add(0.0, 1.2, 0.0)}, 6);
         leave();
         owned(false, null);
+    }
+
+    /** A spot of the floor so far from him, where he can come to, and from which he is seen: from before, or from behind. */
+    private static Vec3d spot(ServerPlayerEntity p, double from, double to, boolean before) {
+        OtherEyes e = eyes(p);
+        Vec3d h = e.he().getPos(), way = Vec3d.fromPolar(0.0F, e.he().bodyYaw), best = null;
+        double most = -9.0;
+        for (BlockPos q : BlockPos.iterate(e.here().add(-6, -1, -6), e.here().add(6, 1, 6))) {
+            BlockPos at = q.toImmutable();
+            if (!e.home().stands(at) || e.home().housed() && !e.home().room(at) || Way.find(e.home(), e.here(), at, true, 4000).isEmpty()) {
+                continue;
+            }
+            Vec3d on = Way.stand(e.home(), at).add(m(p).shot.shift, 0.0, 0.0), out = on.subtract(h);
+            double far = out.horizontalLength(), good = far < 0.01 ? -9.0 : out.normalize().dotProduct(way) * (before ? 1.0 : -1.0);
+            if (far >= from && far <= to && good > most && Yesterday.clear(p.getServerWorld(), on.add(0.0, 0.44, 0.0), e.he().getEyePos(), p)) {
+                most = good;
+                best = on;
+            }
+        }
+        return best;
     }
 
     /** He has his head in a chest, and only just. */

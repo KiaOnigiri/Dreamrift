@@ -348,10 +348,12 @@ final class Table extends Scene {
         int what = (this.taken[0] + this.taken[1] + this.taken[2]) % 3;
         this.taken[what]++;
         this.changed(p);
-        Vec3d a = p.getEyePos().add(0.0, -0.5, 0.0), b = this.he.getEyePos().add(0.0, -0.5, 0.0);
-        for (int i = 1; i <= 5; i++) {
-            Vec3d at = a.lerp(b, i / 6.0);
-            w.spawnParticles(what == 0 ? net.minecraft.particle.ParticleTypes.HEART : what == 1 ? net.minecraft.particle.ParticleTypes.CLOUD : net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0.0);
+        // it goes from one's own chest, over the table, to him
+        Vec3d a = p.getEyePos().add(0.0, -0.75, 0.0), b = this.he.getEyePos().add(0.0, -0.45, 0.0);
+        for (int i = 2; i <= 6; i++) {
+            Vec3d at = a.lerp(b, i / 7.0);
+            m.later(1 + (i - 2) * 3, one -> w.spawnParticles(what == 0 ? net.minecraft.particle.ParticleTypes.HEART : what == 1 ? net.minecraft.particle.ParticleTypes.CLOUD : net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER,
+                at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0.0));
         }
         w.playSound(null, p.getX(), p.getEyeY(), p.getZ(), WakingThings.TAKEN_AWAY, SoundCategory.PLAYERS, 1.0F, 1.0F);
         return "wrong." + new String[]{"heart", "quick", "luck"}[what] + (this.taken[what] > 1 ? ".more" : "");

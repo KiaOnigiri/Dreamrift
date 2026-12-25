@@ -369,6 +369,7 @@ public final class OtherEyes extends Scene {
             w.spawnParticles(p, WakingThings.STITCH_PARTICLE, false, k.x, k.y, k.z, 1, 0.03, 0.03, 0.03, 0.0);
         }
         if (!this.key && this.does != Does.FEELS && this.does != Does.HUNTS && this.does != Does.TAKES && ++this.lost >= FEELS) {
+            this.leaves(m, w);
             this.does(Does.FEELS);
         }
         this.lock(m, p, w);
@@ -407,6 +408,9 @@ public final class OtherEyes extends Scene {
                     this.held = this.he.getMainHandStack();
                     this.he.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.BOOK));
                     this.he.swing();
+                } else if (t == lasts - 10) {
+                    this.back();
+                    this.he.swing();
                 } else if (t == 36 || t == 64) {
                     Doings.sound(w, there, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.7F, 1.0F);
                 }
@@ -419,17 +423,24 @@ public final class OtherEyes extends Scene {
         }
     }
 
-    private ItemStack held = ItemStack.EMPTY;
+    /** What he had in his hand before he took a book in it; null as long as there is no book in it. */
+    private ItemStack held;
 
     /** Whatever he was at, he leaves it: the lid falls to, the book goes back. */
     private void leaves(Morning m, ServerWorld w) {
         if (this.does == Does.WORKS && this.at.kind == 'c' && this.since > 12 && this.since < 94) {
             Doings.lid(w, m.shot.dreamt(this.at.at), false);
         }
-        if (this.he.getMainHandStack().isOf(Items.BOOK)) {
-            this.he.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, this.held);
-        }
+        this.back();
         this.he.crouch(false);
+    }
+
+    /** The book he has taken from a shelf goes back, and he has in his hand what he had there. */
+    private void back() {
+        if (this.held != null) {
+            this.he.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, this.held);
+            this.held = null;
+        }
     }
 
     /** He bends down to whoever has called him: strokes them, if one has ever stroked a beast; and if not, does not know what a cat is for, and looks at it from one side and from the other. */
@@ -649,23 +660,13 @@ public final class OtherEyes extends Scene {
         return this.since;
     }
 
-    /** A spot of the floor so far from him from which he is seen: from before, or from behind. */
-    Vec3d spot(Morning m, ServerPlayerEntity p, double from, double to, boolean before) {
-        Vec3d h = this.he.getPos(), way = Vec3d.fromPolar(0.0F, this.he.bodyYaw), best = null;
-        double most = -9.0;
-        BlockPos o = BlockPos.ofFloored(h.add(-m.shot.shift, 0.0, 0.0));
-        for (BlockPos q : BlockPos.iterate(o.add(-6, -1, -6), o.add(6, 1, 6))) {
-            if (!this.home.stands(q) || this.home.housed() && !this.home.room(q)) {
-                continue;
-            }
-            Vec3d at = Way.stand(this.home, q.toImmutable()).add(m.shot.shift, 0.0, 0.0), out = at.subtract(h);
-            double far = out.horizontalLength(), good = far < 0.01 ? -9.0 : out.normalize().dotProduct(way) * (before ? 1.0 : -1.0);
-            if (far >= from && far <= to && good > most && Yesterday.clear(p.getServerWorld(), at.add(0.0, 0.44, 0.0), this.he.getEyePos(), p)) {
-                most = good;
-                best = at;
-            }
-        }
-        return best;
+    Home home() {
+        return this.home;
+    }
+
+    /** By which spot of the floor at home he is now. */
+    BlockPos here() {
+        return this.here;
     }
 
     char at() {

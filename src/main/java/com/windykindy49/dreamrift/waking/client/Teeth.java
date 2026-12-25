@@ -45,10 +45,10 @@ final class Teeth<T extends LivingEntity, M extends EntityModel<T>> extends Feat
         matrices.push();
         float size = this.mouth(matrices, shape.kind());
         if (size > 0.0F) {
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-45.0F + MathHelper.sin(limbAngle * 0.6662F) * 9.0F * limbDistance + MathHelper.sin(age * 0.09F) * 1.5F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45.0F + MathHelper.sin(limbAngle * 0.6662F) * 9.0F * limbDistance + MathHelper.sin(age * 0.09F) * 1.5F));
             matrices.scale(size, -size, -size);
-            // the middle of its shaft is a little below the middle of the picture
-            matrices.translate(-0.10F, 0.10F, 0.0F);
+            // (it is drawn from corner to corner, and is held not by the middle of the picture but by that of its shaft)
+            matrices.translate(0.11F, 0.11F, 0.0F);
             MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(WakingThings.KEY), ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), 0);
         }
         matrices.pop();
