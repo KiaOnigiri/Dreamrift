@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_suit_boots"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.named.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.named.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/gift_1"
+}

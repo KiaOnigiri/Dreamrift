@@ -1,0 +1,109 @@
+package com.windykindy49.dreamrift.bed.block;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.bed.block.Mats.Clear;
+import com.windykindy49.dreamrift.bed.block.Mats.Climb;
+import com.windykindy49.dreamrift.bed.block.Mats.Pile;
+import com.windykindy49.dreamrift.bed.block.Mats.Shaped;
+import com.windykindy49.dreamrift.bed.room.Lumen;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.MapColor;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+
+/** Every block of the chapter «Under the bed». */
+public final class BedBlocks {
+    /** What is drawn with holes in it, and what is seen through: the client is told of them by these lists. */
+    public static final List<Block> CUTOUT = new ArrayList<>(), GLASS = new ArrayList<>();
+
+    // ---------------------------------------------------------------- the room
+    public static final Block BOARDS = add("bed_boards", Mats.mat(room(MapColor.OAK_TAN, BlockSoundGroup.WOOD).luminance(s -> s.get(Mats.LIT) ? Lumen.LIT : 0), Mats.LIT, Mats.SEAM, Mats.TONE));
+    public static final Block WALLPAPER = add("bed_wallpaper", Mats.mat(room(MapColor.PALE_YELLOW, BlockSoundGroup.WOOD), Mats.INK));
+    public static final Block PLASTER = add("bed_plaster", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BlockSoundGroup.CALCITE).nonOpaque().luminance(s -> s.get(Mats.STAR) ? Lumen.STAR : 0)), Mats.STAR));
+    public static final Block PAINT = add("bed_paint", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOD), Mats.COLOR, Mats.CUT));
+    public static final Block WOOD = add("bed_wood", Mats.mat(room(MapColor.OAK_TAN, BlockSoundGroup.WOOD), Mats.AXIS, Mats.WOOD));
+    public static final Block CLOTH = add("bed_cloth", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL), Mats.COLOR));
+    public static final Block KNIT = add("bed_knit", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL), Mats.COLOR));
+    public static final Block PLUSH = add("bed_plush", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL), Mats.COLOR));
+    public static final Block RUBBER = add("bed_rubber", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.HONEY), Mats.COLOR));
+    public static final Block TIN = add("bed_tin", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.LANTERN), Mats.COLOR));
+    public static final Block COVER = add("bed_cover", Mats.mat(room(MapColor.BROWN, BlockSoundGroup.WOOD), Mats.COLOR, Mats.GILT));
+    public static final Block METAL = add("bed_metal", Mats.mat(room(MapColor.GOLD, BlockSoundGroup.COPPER), Mats.METAL));
+    public static final Block GLOW = add("bed_glow", Mats.mat(room(MapColor.PALE_YELLOW, BlockSoundGroup.GLASS).luminance(Mats::glow), Mats.GLOW));
+    public static final Block SHADE = add("bed_shade", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL).luminance(s -> s.get(Mats.LIT) ? 15 : 0), Mats.LIT));
+    public static final Block PAGES = add("bed_pages", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL), Mats.AXIS));
+    public static final Block CARD = add("bed_card", Mats.mat(room(MapColor.OAK_TAN, BlockSoundGroup.SCAFFOLDING)));
+    public static final Block CRUMPLE = add("bed_crumple", Mats.mat(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL)));
+    public static final Block WICKER = add("bed_wicker", Mats.mat(room(MapColor.OAK_TAN, BlockSoundGroup.SCAFFOLDING)));
+    public static final Block DARK = add("bed_dark", Mats.mat(room(MapColor.BLACK, BlockSoundGroup.STONE)));
+    public static final Block PANE = add("bed_pane", Mats.make(() -> new Clear(room(MapColor.CLEAR, BlockSoundGroup.GLASS).nonOpaque().solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false))));
+    public static final Block CARPET = add("bed_carpet", Mats.mat(room(MapColor.DARK_RED, BlockSoundGroup.WOOL).luminance(s -> s.get(Mats.LIT) ? Lumen.LIT : 0), Mats.YARN, Mats.LIT));
+    public static final Block PILE = add("bed_pile", Mats.make(() -> new Pile(room(MapColor.DARK_RED, BlockSoundGroup.WOOL).nonOpaque().noCollision().offset(AbstractBlock.OffsetType.XZ).dynamicBounds()
+        .luminance(s -> s.get(Mats.LIT) ? Lumen.LIT - 2 : 0)), Mats.YARN, Mats.LIT, Mats.PILE));
+    public static final Block FRINGE = add("bed_fringe", flat(MapColor.OFF_WHITE, BlockSoundGroup.WOOL, 1.0, false, Mats.FLIP));
+    public static final Block DUST = add("bed_dust", Mats.make(() -> new Shaped(room(MapColor.GRAY, BlockSoundGroup.POWDER_SNOW).nonOpaque(), false,
+        s -> Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, s.get(Mats.DEEP) == 3 ? 5.0 : s.get(Mats.DEEP), 16.0)), Mats.DEEP));
+    public static final Block SHEET = add("bed_sheet", flat(MapColor.OFF_WHITE, BlockSoundGroup.WOOL, 1.0, true, Mats.PRINT));
+    public static final Block YARN = add("bed_yarn", flat(MapColor.YELLOW, BlockSoundGroup.WOOL, 3.0, false, Mats.THREAD));
+    public static final Block YARN_UP = add("bed_yarn_up", Mats.make(() -> new Shaped(room(MapColor.OFF_WHITE, BlockSoundGroup.WOOL).nonOpaque(), false, s -> Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)), Mats.THREAD));
+    public static final Block PENCIL = add("bed_pencil", stick(1.0, 14.0, Mats.COLOR, Mats.PENCIL));
+    public static final Block WAX = add("bed_wax", stick(2.0, 12.0, Mats.WAX, Mats.STICK));
+    public static final Block CUBE = add("bed_cube", Mats.mat(room(MapColor.OAK_TAN, BlockSoundGroup.WOOD), Mats.CX, Mats.CY, Mats.CZ, Mats.PIC));
+    public static final Block LOOPS = add("bed_loops", climb(MapColor.OFF_WHITE)), RIBBON = add("bed_ribbon", climb(MapColor.RED)), TAPE = add("bed_tape", climb(MapColor.YELLOW));
+    public static final Block TAPE_ROLL = add("bed_tape_roll", Mats.mat(room(MapColor.YELLOW, BlockSoundGroup.WOOL)));
+    public static final Block STREET_LAMP = add("bed_street_lamp", Mats.make(() -> new Shaped(room(MapColor.GOLD, BlockSoundGroup.LANTERN).nonOpaque().luminance(s -> Lumen.STREET), true, s -> Block.createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0))));
+    public static final Block PIN = add("bed_pin", Mats.make(() -> new Shaped(room(MapColor.GOLD, BlockSoundGroup.LANTERN).nonOpaque(), true, s -> Block.createCuboidShape(7.0, 0.0, 7.0, 9.0, 16.0, 9.0))));
+    /** The dark behind the crack in the skirting board: whoever goes into it comes out by the bed of their dream. */
+    public static final Block CRACK = add("bed_crack", Mats.make(() -> new Shaped(room(MapColor.BLACK, BlockSoundGroup.STONE).noCollision(), false, s -> VoxelShapes.fullCube()) {
+        @Override
+        public void onEntityCollision(net.minecraft.block.BlockState state, net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.entity.Entity entity) {
+            if (entity instanceof net.minecraft.server.network.ServerPlayerEntity player && !player.isSpectator()) {
+                com.windykindy49.dreamrift.bed.Rooms.leaves(player);
+            }
+        }
+    }));
+
+    private BedBlocks() {
+    }
+
+    static FabricBlockSettings room(MapColor color, BlockSoundGroup sounds) {
+        return FabricBlockSettings.create().mapColor(color).strength(-1.0F, 3600000.0F).sounds(sounds).dropsNothing().allowsSpawning((s, w, p, t) -> false);
+    }
+
+    private static Block flat(MapColor color, BlockSoundGroup sounds, double high, boolean firm, net.minecraft.state.property.Property<?>... has) {
+        VoxelShape shape = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, high, 16.0);
+        return Mats.make(() -> new Shaped(room(color, sounds).nonOpaque(), firm, s -> shape), has);
+    }
+
+    private static Block stick(double from, double high, Words color, Words part) {
+        VoxelShape x = Block.createCuboidShape(0.0, 0.0, from, 16.0, high, 16.0 - from), z = Block.createCuboidShape(from, 0.0, 0.0, 16.0 - from, high, 16.0), y = Block.createCuboidShape(from, 0.0, from, 16.0 - from, 16.0, 16.0 - from);
+        return Mats.make(() -> new Shaped(room(MapColor.OAK_TAN, BlockSoundGroup.WOOD).nonOpaque(), true, s -> s.get(Mats.AXIS) == Direction.Axis.X ? x : s.get(Mats.AXIS) == Direction.Axis.Z ? z : y), Mats.AXIS, color, part);
+    }
+
+    private static Block climb(MapColor color) {
+        return Mats.make(() -> new Climb(room(color, BlockSoundGroup.WOOL).nonOpaque().noCollision()), Mats.FACING);
+    }
+
+    /** For what of the chapter is a block but is not kept here. */
+    public static <T extends Block> T mine(String name, T block) {
+        return add(name, block);
+    }
+
+    static <T extends Block> T add(String name, T block) {
+        return Registry.register(Registries.BLOCK, Dreamrift.id(name), block);
+    }
+
+    public static void init() {
+        CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE));
+        GLASS.add(PANE);
+        BedThings.init();
+    }
+}

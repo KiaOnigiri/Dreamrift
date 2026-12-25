@@ -1,0 +1,283 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "night": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_post"
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_side"
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_side_alt"
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_side_alt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_noside"
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_noside_alt"
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_noside_alt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "night": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_rain_pane_noside",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "night": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_post"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_post"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_post"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_post"
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_side"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_side"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_side"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_side"
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_side",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_side",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_side",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_side",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_side_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_side_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_side_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_side_alt"
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_side_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_side_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_side_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_side_alt",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_noside"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_noside"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_noside"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_noside"
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_noside_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_noside_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_noside_alt"
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_noside_alt"
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_noside_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_noside_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_noside_alt",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_noside_alt",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "night": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_0_noside",
+          "y": 270
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_1_noside",
+          "y": 270
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_2_noside",
+          "y": 270
+        },
+        {
+          "model": "dreamrift:block/hotel_rain_pane_night_3_noside",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

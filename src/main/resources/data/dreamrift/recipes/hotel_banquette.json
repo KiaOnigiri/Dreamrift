@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PDP"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_banquette",
+    "count": 3
+  }
+}

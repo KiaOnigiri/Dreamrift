@@ -89,7 +89,6 @@ public final class WakingClient {
     public static void init() {
         lucidKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dreamrift.lucid", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.dreamrift"));
         WakingOptions.load();
-        ClientPlayNetworking.registerGlobalReceiver(WakingNet.HOLD, (client, handler, buf, sender) -> client.execute(() -> HeldFrame.take(false)));
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.SEAMS, (client, handler, buf, sender) -> client.execute(() -> HeldFrame.take(true)));
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.SCENE, (client, handler, buf, sender) -> {
             NbtCompound more = buf.readNbt();
@@ -155,7 +154,6 @@ public final class WakingClient {
         net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(com.windykindy49.dreamrift.Dreamrift.id("waking"), new WakingEffects());
         BeastView.init();
         TalkScreen.listen();
-        HeldFrame.init();
         Blink.init();
         Decals.init();
         LucidView.init();

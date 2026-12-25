@@ -4,7 +4,7 @@ A Fabric mod for Minecraft 1.20.1 about night and dreams. Fall asleep by a dream
 together from the places you live in and from what the day brought. Beyond the edge of the dream lies the plane of dreams, where
 every sleeper of the world has a rift. Nothing changes for a player who has not found the devices.
 
-Everything the mod does is written in its in-game book, the Sonnik: 188 chapters in 18 sections, in English and Russian. The book
+Everything the mod does is written in its in-game book, the Sonnik: 269 chapters in 21 sections, in English and Russian. The book
 is the documentation; this file only says how to install, set up and build the mod.
 
 ## Installing
@@ -21,18 +21,23 @@ Three files in `config`, written by the mod on first start:
 - `dreamrift.json`: how open the dreams of players are to one another (`mode`: peaceful, neighbourly or war, and each line of the
   table by itself), invasions, seepage, whether the night may be slept through while somebody dreams, which worlds have rifts on the
   plane, behaviour beside land-claim mods, whether the game's "experimental settings" question is passed over (`world_warning`), and
-  whether there is the side chapter of false awakenings (`false_awakening`).
-- `dreamrift-numbers.json`: 210 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+  whether the hotel of the side chapter "The Thirteenth Hour" stands in dreams (`hotel`: on, gentle or off), whether there are the
+  side chapters of false awakenings (`false_awakening`), of deep sleep (`deep_sleep`) and under the bed (`under_the_bed`), and whether
+  dreams have wonders in them (`wonders`).
+- `dreamrift-numbers.json`: 381 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
   each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
 - `dreamrift-sound.json`, on each player's own computer: whether dreams and the plane answer with an echo (`echo`), whether the mod plays its own
   music (`music`), whether something is heard far off now and then (`far_things`), whether one's heart is heard near a nightmare (`heart`).
   How loud all this is, the game's own sliders set.
 
-One more, `dreamrift-waking.json`, is each player's own as well: it switches off the picture coming apart at the seams (`seams`), the eyelids
-(`lids`) and the paling of a dream that stands still (`pale`). The game's slider for distortion effects at zero does the same.
+Two more are each player's own as well. `dreamrift-waking.json` switches off the picture coming apart at the seams (`seams`), the eyelids
+(`lids`) and the paling of a dream that stands still (`pale`); the game's slider for distortion effects at zero does the same.
+`dreamrift-deep.json` switches off what forgetting takes from the screen in the deep, one thing at a time (`forget_names`, `forget_numbers`,
+`forget_colours`, `forget_faces`, `forget_oneself`), the view turning over (`turn_over`), and the haze and the bubbles (`sway`).
 
 Commands, for operators: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
-`/dreamrift waking [on|off]`, `/dreamrift numbers`, `/dreamrift numbers reload`.
+`/dreamrift hotel [on|gentle|off]`, `/dreamrift waking [on|off]`, `/dreamrift deep [on|off|where|open|pier|layer|memory]`,
+`/dreamrift bed [on|off]`, `/dreamrift numbers`, `/dreamrift numbers reload`.
 
 ## Data packs
 
@@ -78,7 +83,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 где ты живёшь, и из того, что принёс день. За краем сна лежит план снов, где у каждого спящего в мире есть свой разлом. Для игрока,
 который не нашёл приборов, ничего не меняется.
 
-Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 188 глав в 18 разделах, на русском и английском. Книга и есть
+Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 269 глав в 21 разделе, на русском и английском. Книга и есть
 документация; здесь сказано только, как мод поставить, настроить и собрать.
 
 ## Установка
@@ -94,19 +99,23 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 
 - `dreamrift.json`: насколько сны игроков открыты друг другу (`mode`: peaceful, neighbourly или war, и каждая строка таблицы
   отдельно), нашествия, просачивание, можно ли проспать ночь, пока кто-то видит сон, у каких миров есть разломы на плане, поведение
-  рядом с модами привата, пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`) и есть ли боковая глава
-  о ложных пробуждениях (`false_awakening`).
-- `dreamrift-numbers.json`: 210 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+  рядом с модами привата, пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`), стоит ли в снах отель
+  боковой главы «Тринадцатый час» (`hotel`: on, gentle или off), есть ли боковые главы о ложных пробуждениях (`false_awakening`),
+  о глубоком сне (`deep_sleep`) и о том, что под кроватью (`under_the_bed`), и бывают ли в снах чудеса (`wonders`).
+- `dreamrift-numbers.json`: 381 число мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
   каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
 - `dreamrift-sound.json`, у каждого игрока на своём компьютере: отвечают ли сны и план эхом (`echo`), играет ли мод свою музыку (`music`),
   слышно ли иногда что-то вдалеке (`far_things`), слышно ли сердце рядом с кошмаром (`heart`). Насколько всё это громко, решают ползунки
   самой игры.
 
-Ещё один, `dreamrift-waking.json`, тоже у каждого игрока свой: он выключает расхождение картинки по швам (`seams`), веки (`lids`) и
-бледность замершего сна (`pale`). Ползунок игры «Эффекты укачивания» на нуле делает то же самое.
+Ещё два тоже у каждого игрока свои. `dreamrift-waking.json` выключает расхождение картинки по швам (`seams`), веки (`lids`) и бледность
+замершего сна (`pale`); ползунок игры «Эффекты укачивания» на нуле делает то же самое. `dreamrift-deep.json` выключает по отдельности то, что
+забывание делает в глубине с экраном (`forget_names`, `forget_numbers`, `forget_colours`, `forget_faces`, `forget_oneself`), переворот вида
+(`turn_over`), дымку и пузыри (`sway`).
 
 Команды для операторов: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
-`/dreamrift waking [on|off]`, `/dreamrift numbers`, `/dreamrift numbers reload`.
+`/dreamrift hotel [on|gentle|off]`, `/dreamrift waking [on|off]`, `/dreamrift deep [on|off|where|open|pier|layer|memory]`,
+`/dreamrift bed [on|off]`, `/dreamrift numbers`, `/dreamrift numbers reload`.
 
 ## Датапаки
 

@@ -1,0 +1,10 @@
+{
+  "type": "dreamrift:deep",
+  "generator": {
+    "type": "dreamrift:deep",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "dreamrift:deep"
+    }
+  }
+}

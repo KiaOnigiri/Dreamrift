@@ -13,8 +13,6 @@ import net.minecraft.util.math.Vec3d;
 
 /** What passes between the server and the game of a dreamer in this chapter. None of it is ever put into words for the one who plays. */
 public final class WakingNet {
-    /** The picture on the screen is to stay as it is until the world that is coming has come. */
-    public static final Identifier HOLD = Dreamrift.id("waking_hold");
     /** A false morning has begun, and this is wrong with it; or it is over. */
     public static final Identifier MORNING = Dreamrift.id("waking_morning"), OVER = Dreamrift.id("waking_over");
     /** It has been seen through: what is on the screen comes apart at the seams. */
@@ -90,10 +88,6 @@ public final class WakingNet {
         if (ServerPlayNetworking.canSend(player, id)) {
             ServerPlayNetworking.send(player, id, buf);
         }
-    }
-
-    static void hold(ServerPlayerEntity player) {
-        send(player, HOLD, PacketByteBufs.empty());
     }
 
     static void seams(ServerPlayerEntity player) {

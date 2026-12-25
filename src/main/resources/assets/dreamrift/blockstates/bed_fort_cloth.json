@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=1": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=2": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=3": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=4": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=5": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=6": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=7": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    },
+    "level=8": {
+      "model": "dreamrift:block/bed_fort_unseen"
+    }
+  }
+}

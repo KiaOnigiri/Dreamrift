@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "color=white,cut=false": {
+      "model": "dreamrift:block/bed_paint_white"
+    },
+    "color=white,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_white"
+    },
+    "color=light_gray,cut=false": {
+      "model": "dreamrift:block/bed_paint_light_gray"
+    },
+    "color=light_gray,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_light_gray"
+    },
+    "color=gray,cut=false": {
+      "model": "dreamrift:block/bed_paint_gray"
+    },
+    "color=gray,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_gray"
+    },
+    "color=black,cut=false": {
+      "model": "dreamrift:block/bed_paint_black"
+    },
+    "color=black,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_black"
+    },
+    "color=red,cut=false": {
+      "model": "dreamrift:block/bed_paint_red"
+    },
+    "color=red,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_red"
+    },
+    "color=orange,cut=false": {
+      "model": "dreamrift:block/bed_paint_orange"
+    },
+    "color=orange,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_orange"
+    },
+    "color=yellow,cut=false": {
+      "model": "dreamrift:block/bed_paint_yellow"
+    },
+    "color=yellow,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_yellow"
+    },
+    "color=lime,cut=false": {
+      "model": "dreamrift:block/bed_paint_lime"
+    },
+    "color=lime,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_lime"
+    },
+    "color=green,cut=false": {
+      "model": "dreamrift:block/bed_paint_green"
+    },
+    "color=green,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_green"
+    },
+    "color=cyan,cut=false": {
+      "model": "dreamrift:block/bed_paint_cyan"
+    },
+    "color=cyan,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_cyan"
+    },
+    "color=light_blue,cut=false": {
+      "model": "dreamrift:block/bed_paint_light_blue"
+    },
+    "color=light_blue,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_light_blue"
+    },
+    "color=blue,cut=false": {
+      "model": "dreamrift:block/bed_paint_blue"
+    },
+    "color=blue,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_blue"
+    },
+    "color=purple,cut=false": {
+      "model": "dreamrift:block/bed_paint_purple"
+    },
+    "color=purple,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_purple"
+    },
+    "color=magenta,cut=false": {
+      "model": "dreamrift:block/bed_paint_magenta"
+    },
+    "color=magenta,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_magenta"
+    },
+    "color=pink,cut=false": {
+      "model": "dreamrift:block/bed_paint_pink"
+    },
+    "color=pink,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_pink"
+    },
+    "color=brown,cut=false": {
+      "model": "dreamrift:block/bed_paint_brown"
+    },
+    "color=brown,cut=true": {
+      "model": "dreamrift:block/bed_paint_cut_brown"
+    }
+  }
+}

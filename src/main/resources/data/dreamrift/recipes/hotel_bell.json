@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GDG",
+    "III"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "I": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_service"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_bell",
+    "count": 1
+  }
+}

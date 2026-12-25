@@ -1,0 +1,120 @@
+package com.windykindy49.dreamrift.deep;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+
+/** The voices of the deep. */
+public final class DeepSounds {
+    public static final SoundEvent RISE = add("deep.rise");
+    public static final SoundEvent GIFT = add("deep.gift");
+    public static final SoundEvent PICK = add("deep.pick");
+    public static final SoundEvent GRASS = add("deep.grass");
+    public static final SoundEvent CLAM_OPEN = add("deep.clam_open");
+    public static final SoundEvent CLAM_SHUT = add("deep.clam_shut");
+    public static final SoundEvent PEARL = add("deep.pearl");
+    public static final SoundEvent FILM = add("deep.film");
+    public static final SoundEvent BUOY = add("deep.buoy");
+    public static final SoundEvent TRAY = add("deep.tray");
+    public static final SoundEvent DEVELOP = add("deep.develop");
+    public static final SoundEvent SHUTTER = add("deep.shutter");
+    public static final SoundEvent SHELL = add("deep.shell");
+    public static final SoundEvent UMBRELLA = add("deep.umbrella");
+    public static final SoundEvent TOY = add("deep.toy");
+    public static final SoundEvent DOME_UP = add("deep.dome_up");
+    public static final SoundEvent DOME_DOWN = add("deep.dome_down");
+    public static final SoundEvent PASSAGE = add("deep.passage");
+    public static final SoundEvent BELL_CLANG = add("entity.deep_bell.clang");
+    public static final SoundEvent BELL_CREAK = add("entity.deep_bell.creak");
+    public static final SoundEvent BELL_MOVE = add("entity.deep_bell.move");
+    public static final SoundEvent BELL_LEVER = add("entity.deep_bell.lever");
+    public static final SoundEvent BELL_LAMP = add("entity.deep_bell.lamp");
+    public static final SoundEvent BELL_ARM = add("entity.deep_bell.arm");
+    public static final SoundEvent CHAIN_RUN = add("deep.chain_run");
+    public static final SoundEvent CHAIN_FAR = add("deep.chain_far");
+    public static final SoundEvent FERRY_HUM = add("entity.deep_ferrywoman.hum");
+    public static final SoundEvent FERRY_TALK = add("entity.deep_ferrywoman.talk");
+    public static final SoundEvent FERRY_CROSS = add("entity.deep_ferrywoman.cross");
+    public static final SoundEvent FERRY_WORK = add("entity.deep_ferrywoman.work");
+    public static final SoundEvent NEEDLES = add("deep.needles");
+    public static final SoundEvent JELLY_AMBIENT = add("entity.deep_lamp_jelly.ambient");
+    public static final SoundEvent JELLY_STING = add("entity.deep_lamp_jelly.sting");
+    public static final SoundEvent LETTERS_RUSTLE = add("entity.deep_letters.rustle");
+    public static final SoundEvent LETTERS_BITE = add("entity.deep_letters.bite");
+    public static final SoundEvent LETTERS_WORD = add("entity.deep_letters.word");
+    public static final SoundEvent LETTERS_CAUGHT = add("entity.deep_letters.caught");
+    public static final SoundEvent DIVER_BREATH = add("entity.deep_diver.breath");
+    public static final SoundEvent DIVER_STEP = add("entity.deep_diver.step");
+    public static final SoundEvent DIVER_NAMED = add("entity.deep_diver.named");
+    public static final SoundEvent DIVER_HURT = add("entity.deep_diver.hurt");
+    public static final SoundEvent TAILOR_SNIP = add("entity.deep_tailor_fish.snip");
+    public static final SoundEvent TAILOR_SWIM = add("entity.deep_tailor_fish.swim");
+    public static final SoundEvent TAILOR_HURT = add("entity.deep_tailor_fish.hurt");
+    public static final SoundEvent WHALE_SIGH = add("entity.deep_whale.sigh");
+    public static final SoundEvent WHALE_SONG = add("entity.deep_whale.song");
+    public static final SoundEvent WHALE_PLANT = add("entity.deep_whale.plant");
+    public static final SoundEvent MEMORY_FADE = add("deep.memory_fade");
+    public static final SoundEvent MEMORY_BACK = add("deep.memory_back");
+    public static final SoundEvent MEMORY_GONE = add("deep.memory_gone");
+    public static final SoundEvent STREAM_FALL = add("deep.stream_fall");
+    public static final SoundEvent WAY = add("deep.way");
+    public static final SoundEvent HULL_GROAN = add("deep.hull_groan");
+    public static final SoundEvent BREATH = add("deep.breath");
+    public static final SoundEvent VEIL = add("deep.veil");
+    public static final SoundEvent FLAPS = add("deep.flaps");
+    public static final SoundEvent BUNDLE = add("deep.bundle");
+    public static final SoundEvent TICK = add("deep.tick");
+    public static final SoundEvent NET_SWING = add("deep.net_swing");
+    public static final SoundEvent NET_CATCH = add("deep.net_catch");
+
+    public static final SoundEvent FIND_BELL = add("block.deep_ship_bell.ring");
+    public static final SoundEvent FIND_CLOCK = add("block.deep_tall_clock.chime");
+    public static final SoundEvent FIND_WHEEL = add("block.deep_ship_wheel.turn");
+    public static final SoundEvent PIANO = add("block.deep_piano.note"), PIANO_STRINGS = add("block.deep_piano.strings");
+
+    // ---- hands
+    public static final SoundEvent STROKE = add("deep.stroke");
+    public static final SoundEvent UNDER = add("deep.under"), OUT = add("deep.out");
+    public static final SoundEvent SCRATCH = add("deep.scratch");
+    public static final SoundEvent LETTER = add("deep.letter");
+    public static final SoundEvent RAP = add("deep.rap");
+    public static final SoundEvent CUPS = add("deep.cups");
+    public static final SoundEvent SUIT = add("item.deep_suit.on");
+    public static final SoundEvent HATCH_OPEN = add("block.deep_hatch.open"), HATCH_SHUT = add("block.deep_hatch.shut");
+
+    // ---- the ends of those who live there
+    public static final SoundEvent JELLY_HURT = add("entity.deep_lamp_jelly.hurt"), JELLY_DEATH = add("entity.deep_lamp_jelly.death");
+    public static final SoundEvent LETTERS_HURT = add("entity.deep_letters.hurt");
+    public static final SoundEvent DIVER_DEATH = add("entity.deep_diver.death");
+    public static final SoundEvent TAILOR_DEATH = add("entity.deep_tailor_fish.death");
+
+    // ---- the places: their air, what is heard far off in them, their music
+    public static final SoundEvent AIR_PIER = add("ambient.deep.pier"), AIR_TWILIGHT = add("ambient.deep.twilight"), AIR_STREET = add("ambient.deep.street"), AIR_GRAVES = add("ambient.deep.graves");
+    public static final SoundEvent AIR_BELL = add("ambient.deep.bell"), AIR_ROOM = add("ambient.deep.room");
+    public static final SoundEvent FAR_PIER = add("ambient.deep.pier.far"), FAR_TWILIGHT = add("ambient.deep.twilight.far"), FAR_STREET = add("ambient.deep.street.far"), FAR_GRAVES = add("ambient.deep.graves.far");
+    public static final SoundEvent MUSIC_PIER = add("music.deep.pier"), MUSIC_TWILIGHT = add("music.deep.twilight"), MUSIC_STREET = add("music.deep.street"), MUSIC_GRAVES = add("music.deep.graves");
+
+    // ---- what the ground and the things down there sound of
+    public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china");
+    /** The skin of the water. */
+    public static final BlockSoundGroup SKIN = new BlockSoundGroup(0.7F, 1.0F, FILM, FILM, FILM, FILM, FILM);
+
+    private DeepSounds() {
+    }
+
+    private static BlockSoundGroup group(String matter) {
+        String at = "block.deep_" + matter + ".";
+        return new BlockSoundGroup(1.0F, 1.0F, add(at + "break"), add(at + "step"), add(at + "place"), add(at + "hit"), add(at + "fall"));
+    }
+
+    private static SoundEvent add(String name) {
+        Identifier id = Dreamrift.id(name);
+        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+    }
+
+    static void init() {
+    }
+}

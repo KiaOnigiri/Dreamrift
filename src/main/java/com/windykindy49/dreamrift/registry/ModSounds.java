@@ -294,6 +294,38 @@ public final class ModSounds {
     public static final SoundEvent MUSIC_TERROR = add("music.terror");
     public static final SoundEvent MUSIC_EATER = add("music.eater");
 
+    // the wonders of a dream
+    public static final SoundEvent WONDER_MET = add("wonder.met");
+    public static final SoundEvent WONDER_DOOR = add("wonder.door");
+    public static final SoundEvent WONDER_THREAD = add("wonder.thread");
+    public static final SoundEvent STAR_LANDS = add("wonder.star_lands");
+    public static final SoundEvent SWING_CREAK = add("wonder.swing");
+    public static final SoundEvent WONDER_WHALE = add("wonder.whale");
+    public static final SoundEvent WONDER_SLEEPER = add("wonder.sleeper");
+    public static final SoundEvent WONDER_HAND = add("wonder.hand");
+    public static final SoundEvent WONDER_HAND_SETS = add("wonder.hand_sets");
+    public static final SoundEvent WONDER_GIANT_DOOR = add("wonder.giant_door");
+    public static final SoundEvent WONDER_WALK = add("wonder.walk");
+    public static final SoundEvent WONDER_WALK_ANSWERS = add("wonder.walk_answers");
+    public static final SoundEvent WONDER_SHIP = add("wonder.ship");
+    public static final SoundEvent WONDER_TREE = add("wonder.tree");
+    public static final SoundEvent WONDER_TIDE = add("wonder.tide");
+    public static final SoundEvent WONDER_MOON = add("wonder.moon");
+    public static final SoundEvent WONDER_RAIN_UP = add("wonder.rain_up");
+    public static final SoundEvent WONDER_RAIN_ABOUT = add("wonder.rain_about");
+    public static final SoundEvent WONDER_WINGS = add("wonder.wings");
+    public static final SoundEvent WONDER_LANTERN = add("wonder.lantern");
+    public static final SoundEvent WONDER_RIPPLE = add("wonder.ripple");
+    public static final SoundEvent WONDER_BLOOM = add("wonder.bloom");
+    public static final SoundEvent WONDER_COLUMN = add("wonder.column");
+    public static final SoundEvent WONDER_CROWD = add("wonder.crowd");
+    public static final SoundEvent WONDER_MUSIC = add("wonder.music");
+    public static final SoundEvent WONDER_PET = add("wonder.pet");
+    public static final SoundEvent WONDER_BREATH = add("wonder.breath");
+    public static final SoundEvent WONDER_DAWN = add("wonder.dawn");
+    public static final SoundEvent WONDER_LETTERS = add("wonder.letters");
+    public static final SoundEvent WONDER_SNOW = add("wonder.snow");
+
     private ModSounds() {
     }
 

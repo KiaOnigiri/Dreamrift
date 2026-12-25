@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_spring"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.toymaker.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.toymaker.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/mending"
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:deep_silt",
+    "dreamrift:deep_pale_silt",
+    "dreamrift:deep_sod",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "#minecraft:dirt",
+    "dreamrift:garden_bed"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "star=false": {
+      "model": "dreamrift:block/bed_plaster"
+    },
+    "star=true": {
+      "model": "dreamrift:block/bed_plaster_star"
+    }
+  }
+}

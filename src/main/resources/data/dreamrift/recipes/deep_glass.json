@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GBG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "dreamrift:deep_brass"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_glass",
+    "count": 8
+  }
+}

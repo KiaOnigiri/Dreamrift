@@ -12,6 +12,7 @@ TABLE = [
     ('sleep', 'core/SleepWalk.java', 'BODY_SPEED MOB_SPEED'),
     ('sleep', 'core/DayDiary.java', 'PER_DREAM'),
     ('sleep', 'core/Inner.java', 'ONE_IN'),
+    ('wonders', 'core/Wonders.java', 'SMALL_MOST GREAT_CHANCE FIRST_GIFT'),
     ('night', 'core/TimeRules.java', 'SLEEPLESS_EVERY SLEEPLESS_MOST'),
     ('night', 'core/NightSpawns.java', 'EVERY MOTHS_NEAR DROWSERS_NEAR'),
     ('night', 'entity/SleeplessEntity.java', 'WAKE_RADIUS'),
@@ -85,6 +86,9 @@ OWN = {
     'DayDiary.PER_DREAM': ('sleep.diary_events_per_dream', 'How many events of the day come into one dream, the brightest first.'),
     'Inner.ONE_IN': ('sleep.deeper_rift_one_in', "One creature's dream in so many has a second rift, into a dream within the dream."),
     'Gifts.RESTED_DREAMS': (None, 'Dreams to gather in one sleep to wake rested.'),
+    'Wonders.SMALL_MOST': (None, 'How many small wonders one dream has at the most.'),
+    'Wonders.GREAT_CHANCE': (None, 'In how many dreams of a hundred something great is to be seen far off.'),
+    'Wonders.FIRST_GIFT': (None, 'Dreams one has of a wonder met for the first time.'),
     'TimeRules.SLEEPLESS_EVERY': (None, 'While the dawn is held back a Sleepless comes every so many ticks.'),
     'TimeRules.SLEEPLESS_MOST': (None, 'And no more than so many of them in one held night.'),
     'NightSpawns.EVERY': ('night.looks_every', 'Every so many ticks the night looks whether moths and Drowsers should come.'),
@@ -264,6 +268,7 @@ BOUNDS = {
     # how many there may be at once
     'NightSpawns.MOTHS_NEAR': (1, 40), 'NightSpawns.DROWSERS_NEAR': (1, 20), 'PlaneLife.FIREFLIES': (1, 60), 'PlaneLife.PASSERS': (1, 30),
     'Plane.RIFTS_NEAR': (1, 100), 'Invasion.PACK': (1, 12), 'TimeRules.SLEEPLESS_MOST': (1, 32), 'Fair.NEEDS': (1, 20), 'Seepage.MAX_STAINS': (1, 12),
+    'Wonders.SMALL_MOST': (1, 12), 'Wonders.GREAT_CHANCE': (0, 100), 'Wonders.FIRST_GIFT': (0, 64),
     'Forge.MOST': (1, 3), 'NestRun.SEAMS': (1, 8), 'DayDiary.PER_DREAM': (1, 6), 'SkyWhaleEntity.GARDEN_FULL': (1, 64), 'PlanePlaces.LOST_MOST': (1, 54),
     'Ruins.NOTES_MOST': (1, 64), 'FirstDreamer.SCRAP_IN_TEN': (1, 10),
     # how fast
@@ -281,7 +286,10 @@ BOUNDS = {
     'TimeRules.SLEEPLESS_EVERY': (100, 240000),
 }
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_numbers.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_numbers.py'), encoding='utf-8').read())      # the numbers of false awakenings
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_numbers.py'), encoding='utf-8').read())      # the numbers of deep sleep
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_numbers.py'), encoding='utf-8').read())      # the numbers of the room under the bed
 
 def clean(comment):
     text = re.sub(r'^\s*/\*\*?', '', comment.strip())

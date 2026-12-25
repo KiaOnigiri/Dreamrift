@@ -1,0 +1,36 @@
+# The deeds of the room under the bed: a tab of their own, which is not there till one has crawled in for the first time. The game grants them from
+# bed/night/BedLearn.java; none is earned by a trigger of its own. Run from gen_data.py after data9.py.
+def bed_deeds():
+    never = {'done': {'trigger': 'minecraft:impossible'}}
+    A_ = f'advancement.{M}.bed.'
+    for did, parent, icon, frame, en, ru, den, dru in [
+            ('root', None, 'bed_flashlight', 'task', 'Under the bed', 'Под кроватью', 'Crawl under the bed in your dream', 'Пролезьте под кровать в своём сне'),
+            ('finds', 'root', 'bed_button', 'task', 'Lost things', 'Потерянные вещи', 'Pick up any small item in the room under the bed', 'Подберите любой мелкий предмет в комнате под кроватью'),
+            ('mending', 'finds', 'bed_thread', 'task', 'It only wants a button', 'Ей просто нужна пуговица', 'Obtain a broken toy or mend one', 'Получите сломанную игрушку или почините её'),
+            ('toymaker', 'mending', 'bed_spring', 'goal', 'Toymaker', 'Игрушечный мастер', 'Mend all seven kinds of toys', 'Почините все семь видов игрушек'),
+            ('flashlight', 'root', 'bed_flashlight', 'task', 'Stronger than a sword', 'Сильнее меча', 'Obtain a flashlight', 'Получите фонарик'),
+            ('night_1', 'flashlight', 'bed_badge_1', 'goal', 'The first night', 'Первая ночь', 'Keep the child asleep until morning', 'Сохраните сон ребёнка до утра'),
+            ('night_2', 'night_1', 'bed_badge_2', 'goal', 'The second night', 'Вторая ночь', 'Complete two nights in the room', 'Пройдите в комнате две ночи'),
+            ('night_3', 'night_2', 'bed_badge_3', 'challenge', 'Not afraid of the dark', 'Не боюсь темноты', 'Complete three nights in the room', 'Пройдите в комнате три ночи'),
+            ('went_out', 'night_3', 'bed_door_wax', 'task', 'A door out of here', 'Дверь отсюда', 'Leave a dream through a drawn door', 'Выйдите из сна через нарисованную дверь'),
+            ('cried', 'flashlight', mc('ghast_tear'), 'task', 'It was not my fault', 'Это не я', 'Let the child wake up at night', 'Допустите, чтобы ребёнок проснулся ночью'),
+            ('fort_built', 'root', 'bed_blanket', 'task', 'Whoever is inside does not count', 'Я в домике', 'Cover clothes-pegs with a patchwork blanket', 'Накройте прищепки лоскутным одеялом'),
+            ('pair', 'flashlight', 'bed_sock', 'task', 'The other sock', 'Второй носок', 'Give a sock snake a sock of the same pattern', 'Отдайте носочнику носок с таким же узором'),
+            ('unsprung', 'flashlight', 'bed_broken_soldier', 'task', 'At ease', 'Вольно', 'Pull the spring out of a broken soldier', 'Выньте пружину из сломанного солдатика'),
+            ('captain', 'root', 'bed_key', 'task', 'One leg is enough', 'Хватит и одной ноги', 'Talk to the tin captain', 'Поговорите с оловянным капитаном'),
+            ('order', 'captain', 'bed_soldier', 'task', 'Orders are orders', 'Приказ есть приказ', 'Complete an order of the tin captain', 'Выполните приказ оловянного капитана'),
+            ('drew', 'root', 'bed_crayon_yellow', 'task', 'If I draw it, it is there', 'Нарисовал, значит есть', 'Draw something with a crayon', 'Нарисуйте что-нибудь мелком'),
+            ('all_waxes', 'drew', 'bed_crayon_pink', 'goal', 'The whole box', 'Вся коробка', 'Draw with each of the eight crayons', 'Порисуйте каждым из восьми мелков'),
+            ('friend', 'drew', 'bed_drawing', 'goal', 'A friend of paper', 'Бумажный друг', 'Place a drawing on the floor to bring it to life', 'Положите рисунок на пол, чтобы он ожил')]:
+        t(A_ + did + '.title', en, ru)
+        t(A_ + did + '.desc', den, dru)
+        d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,
+                         'show_toast': did != 'root', 'announce_to_chat': frame == 'challenge', 'hidden': False}, 'criteria': never}
+        if parent:
+            d['parent'] = f'{M}:bed/{parent}'
+        else:
+            d['display']['background'] = f'{M}:textures/block/bed_wallpaper_plain.png'
+        w(f'{D}/{M}/advancements/bed/{did}.json', d)
+
+
+bed_deeds()

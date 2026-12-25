@@ -1,0 +1,52 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "dreamrift:block/bed_wood_pine",
+    "e": "dreamrift:block/bed_wood_pine_end",
+    "particle": "dreamrift:block/bed_wood_pine"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#e",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#e",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#s",
+          "cullface": "north",
+          "rotation": 90
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south",
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#s",
+          "cullface": "east",
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#s",
+          "cullface": "west",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

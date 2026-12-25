@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "color=white": {
+      "model": "dreamrift:block/bed_yarn_white"
+    },
+    "color=yellow": {
+      "model": "dreamrift:block/bed_yarn_yellow"
+    },
+    "color=red": {
+      "model": "dreamrift:block/bed_yarn_red"
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "axis=x,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_wax_yellow_body"
+    },
+    "axis=z,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_wax_yellow_body",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_wax_yellow_body_up"
+    },
+    "axis=x,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_wax_yellow_end"
+    },
+    "axis=z,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_wax_yellow_end",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_wax_yellow_end_up"
+    },
+    "axis=x,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_wax_yellow_tip"
+    },
+    "axis=z,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_wax_yellow_tip",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_wax_yellow_tip_up"
+    },
+    "axis=x,color=brown,part=body": {
+      "model": "dreamrift:block/bed_wax_brown_body"
+    },
+    "axis=z,color=brown,part=body": {
+      "model": "dreamrift:block/bed_wax_brown_body",
+      "y": 90
+    },
+    "axis=y,color=brown,part=body": {
+      "model": "dreamrift:block/bed_wax_brown_body_up"
+    },
+    "axis=x,color=brown,part=end": {
+      "model": "dreamrift:block/bed_wax_brown_end"
+    },
+    "axis=z,color=brown,part=end": {
+      "model": "dreamrift:block/bed_wax_brown_end",
+      "y": 90
+    },
+    "axis=y,color=brown,part=end": {
+      "model": "dreamrift:block/bed_wax_brown_end_up"
+    },
+    "axis=x,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_wax_brown_tip"
+    },
+    "axis=z,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_wax_brown_tip",
+      "y": 90
+    },
+    "axis=y,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_wax_brown_tip_up"
+    },
+    "axis=x,color=blue,part=body": {
+      "model": "dreamrift:block/bed_wax_blue_body"
+    },
+    "axis=z,color=blue,part=body": {
+      "model": "dreamrift:block/bed_wax_blue_body",
+      "y": 90
+    },
+    "axis=y,color=blue,part=body": {
+      "model": "dreamrift:block/bed_wax_blue_body_up"
+    },
+    "axis=x,color=blue,part=end": {
+      "model": "dreamrift:block/bed_wax_blue_end"
+    },
+    "axis=z,color=blue,part=end": {
+      "model": "dreamrift:block/bed_wax_blue_end",
+      "y": 90
+    },
+    "axis=y,color=blue,part=end": {
+      "model": "dreamrift:block/bed_wax_blue_end_up"
+    },
+    "axis=x,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_wax_blue_tip"
+    },
+    "axis=z,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_wax_blue_tip",
+      "y": 90
+    },
+    "axis=y,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_wax_blue_tip_up"
+    },
+    "axis=x,color=green,part=body": {
+      "model": "dreamrift:block/bed_wax_green_body"
+    },
+    "axis=z,color=green,part=body": {
+      "model": "dreamrift:block/bed_wax_green_body",
+      "y": 90
+    },
+    "axis=y,color=green,part=body": {
+      "model": "dreamrift:block/bed_wax_green_body_up"
+    },
+    "axis=x,color=green,part=end": {
+      "model": "dreamrift:block/bed_wax_green_end"
+    },
+    "axis=z,color=green,part=end": {
+      "model": "dreamrift:block/bed_wax_green_end",
+      "y": 90
+    },
+    "axis=y,color=green,part=end": {
+      "model": "dreamrift:block/bed_wax_green_end_up"
+    },
+    "axis=x,color=green,part=tip": {
+      "model": "dreamrift:block/bed_wax_green_tip"
+    },
+    "axis=z,color=green,part=tip": {
+      "model": "dreamrift:block/bed_wax_green_tip",
+      "y": 90
+    },
+    "axis=y,color=green,part=tip": {
+      "model": "dreamrift:block/bed_wax_green_tip_up"
+    },
+    "axis=x,color=red,part=body": {
+      "model": "dreamrift:block/bed_wax_red_body"
+    },
+    "axis=z,color=red,part=body": {
+      "model": "dreamrift:block/bed_wax_red_body",
+      "y": 90
+    },
+    "axis=y,color=red,part=body": {
+      "model": "dreamrift:block/bed_wax_red_body_up"
+    },
+    "axis=x,color=red,part=end": {
+      "model": "dreamrift:block/bed_wax_red_end"
+    },
+    "axis=z,color=red,part=end": {
+      "model": "dreamrift:block/bed_wax_red_end",
+      "y": 90
+    },
+    "axis=y,color=red,part=end": {
+      "model": "dreamrift:block/bed_wax_red_end_up"
+    },
+    "axis=x,color=red,part=tip": {
+      "model": "dreamrift:block/bed_wax_red_tip"
+    },
+    "axis=z,color=red,part=tip": {
+      "model": "dreamrift:block/bed_wax_red_tip",
+      "y": 90
+    },
+    "axis=y,color=red,part=tip": {
+      "model": "dreamrift:block/bed_wax_red_tip_up"
+    },
+    "axis=x,color=black,part=body": {
+      "model": "dreamrift:block/bed_wax_black_body"
+    },
+    "axis=z,color=black,part=body": {
+      "model": "dreamrift:block/bed_wax_black_body",
+      "y": 90
+    },
+    "axis=y,color=black,part=body": {
+      "model": "dreamrift:block/bed_wax_black_body_up"
+    },
+    "axis=x,color=black,part=end": {
+      "model": "dreamrift:block/bed_wax_black_end"
+    },
+    "axis=z,color=black,part=end": {
+      "model": "dreamrift:block/bed_wax_black_end",
+      "y": 90
+    },
+    "axis=y,color=black,part=end": {
+      "model": "dreamrift:block/bed_wax_black_end_up"
+    },
+    "axis=x,color=black,part=tip": {
+      "model": "dreamrift:block/bed_wax_black_tip"
+    },
+    "axis=z,color=black,part=tip": {
+      "model": "dreamrift:block/bed_wax_black_tip",
+      "y": 90
+    },
+    "axis=y,color=black,part=tip": {
+      "model": "dreamrift:block/bed_wax_black_tip_up"
+    },
+    "axis=x,color=pink,part=body": {
+      "model": "dreamrift:block/bed_wax_pink_body"
+    },
+    "axis=z,color=pink,part=body": {
+      "model": "dreamrift:block/bed_wax_pink_body",
+      "y": 90
+    },
+    "axis=y,color=pink,part=body": {
+      "model": "dreamrift:block/bed_wax_pink_body_up"
+    },
+    "axis=x,color=pink,part=end": {
+      "model": "dreamrift:block/bed_wax_pink_end"
+    },
+    "axis=z,color=pink,part=end": {
+      "model": "dreamrift:block/bed_wax_pink_end",
+      "y": 90
+    },
+    "axis=y,color=pink,part=end": {
+      "model": "dreamrift:block/bed_wax_pink_end_up"
+    },
+    "axis=x,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_wax_pink_tip"
+    },
+    "axis=z,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_wax_pink_tip",
+      "y": 90
+    },
+    "axis=y,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_wax_pink_tip_up"
+    },
+    "axis=x,color=white,part=body": {
+      "model": "dreamrift:block/bed_wax_white_body"
+    },
+    "axis=z,color=white,part=body": {
+      "model": "dreamrift:block/bed_wax_white_body",
+      "y": 90
+    },
+    "axis=y,color=white,part=body": {
+      "model": "dreamrift:block/bed_wax_white_body_up"
+    },
+    "axis=x,color=white,part=end": {
+      "model": "dreamrift:block/bed_wax_white_end"
+    },
+    "axis=z,color=white,part=end": {
+      "model": "dreamrift:block/bed_wax_white_end",
+      "y": 90
+    },
+    "axis=y,color=white,part=end": {
+      "model": "dreamrift:block/bed_wax_white_end_up"
+    },
+    "axis=x,color=white,part=tip": {
+      "model": "dreamrift:block/bed_wax_white_tip"
+    },
+    "axis=z,color=white,part=tip": {
+      "model": "dreamrift:block/bed_wax_white_tip",
+      "y": 90
+    },
+    "axis=y,color=white,part=tip": {
+      "model": "dreamrift:block/bed_wax_white_tip_up"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:clock"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    },
+    {
+      "item": "dreamrift:hotel_plan_service"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:hotel_clock",
+    "count": 1
+  }
+}

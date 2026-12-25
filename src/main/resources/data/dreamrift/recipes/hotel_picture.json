@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:painting"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    },
+    {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:hotel_picture",
+    "count": 2
+  }
+}

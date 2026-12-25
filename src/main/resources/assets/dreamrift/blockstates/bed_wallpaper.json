@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "ink=plain": {
+      "model": "dreamrift:block/bed_wallpaper_plain"
+    },
+    "ink=stripe": {
+      "model": "dreamrift:block/bed_wallpaper_stripe"
+    },
+    "ink=gold": {
+      "model": "dreamrift:block/bed_wallpaper_gold"
+    },
+    "ink=white": {
+      "model": "dreamrift:block/bed_wallpaper_white"
+    },
+    "ink=blue": {
+      "model": "dreamrift:block/bed_wallpaper_blue"
+    },
+    "ink=rose": {
+      "model": "dreamrift:block/bed_wallpaper_rose"
+    }
+  }
+}

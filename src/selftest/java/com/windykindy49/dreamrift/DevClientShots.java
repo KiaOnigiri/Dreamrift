@@ -16,13 +16,27 @@ public final class DevClientShots {
     }
 
     public static void init() {
+        if (System.getProperty("dreamrift.deep.shots") != null) {
+            com.windykindy49.dreamrift.deep.DevDeepShots.init();
+            return;
+        }
         if ("viewers".equals(System.getProperty("dreamrift.selftest"))) {
             DevViewers.init();
             return;
         }
+        if (System.getProperty("dreamrift.seam.shots") != null) {
+            DevSeam.init();
+            return;
+        }
+        if ("bed".equals(System.getProperty("dreamrift.selftest"))) {
+            DevBedClient.init();
+        }
         if (System.getProperty("dreamrift.waking.shots") != null) {
             DevWakingDoor.shots();
             return;
+        }
+        if ("wonders".equals(System.getProperty("dreamrift.selftest"))) {
+            DevWonders.init();
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (DevGallery.over) {
@@ -56,7 +70,7 @@ public final class DevClientShots {
             // the one who stages the pictures says with a number that the sky of the plane is to be shown
             com.windykindy49.dreamrift.client.DreamSky.preview = client.player.experienceLevel == 77 ? com.windykindy49.dreamrift.client.DreamSky.PLANE : -1;
             // and with other numbers, that the dream book is to lie open at the constellations
-            if (!"screens".equals(System.getProperty("dreamrift.selftest")) && client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
+            if (!List.of("screens", "bed").contains(System.getProperty("dreamrift.selftest", "")) && client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
                 int level = client.player.experienceLevel;
                 if (level >= 80 && level <= 96) {
                     book.showSky(level - 81);
@@ -133,6 +147,10 @@ public final class DevClientShots {
                     letter.charTyped(c, 0);
                 }
             }
+            if ("hotel".equals(System.getProperty("dreamrift.selftest"))) {
+                com.windykindy49.dreamrift.hotel.DevHotelCamera.tick(client);
+                return;
+            }
             // the showroom of single things says when it wants a picture and under what name, and waits until it is taken
             if (DevCreatures.over) {
                 client.scheduleStop();
@@ -169,7 +187,7 @@ public final class DevClientShots {
                     Dreamrift.LOG.info("AIR {} {}", DevGallery.now(), now);
                 }
             }
-            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens").contains(System.getProperty("dreamrift.selftest", ""))) {
+            if (ticks % 60 == 0 && !List.of("creatures", "blocks", "screens", "wonders", "bed").contains(System.getProperty("dreamrift.selftest", ""))) {
                 Dreamrift.LOG.info("SHOT " + shot + " gloom=" + com.windykindy49.dreamrift.client.ClientDream.gloom + "/" + com.windykindy49.dreamrift.client.ClientDream.gloomShown + " dread="
                     + com.windykindy49.dreamrift.client.ClientDream.dread + " effects=" + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey()).toList());
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, String.format("shot_%03d_%05d.png", shot++, DevGallery.now()), client.getFramebuffer(), text -> { });
