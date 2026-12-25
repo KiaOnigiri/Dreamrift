@@ -79,6 +79,9 @@ final class DevSeam {
         com.windykindy49.dreamrift.hotel.HotelSeams.scenes((name, lasts, shot, act) -> SCENES.add(new Scene(name, lasts, shot, act)), HOME, DevSeam::sleep);
         String only = System.getProperty("dreamrift.seam.only", "");
         SCENES.removeIf(s -> only.isEmpty() ? s.name.startsWith("h") : java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
+        // (some may be gone through without a picture)
+        String quiet = System.getProperty("dreamrift.seam.quiet", "-");
+        SCENES.replaceAll(s -> java.util.Arrays.stream(quiet.split(",")).anyMatch(s.name::startsWith) ? new Scene(s.name, s.lasts, false, s.act) : s);
     }
 
     private static int drops;
