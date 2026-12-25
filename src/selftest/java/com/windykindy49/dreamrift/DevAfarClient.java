@@ -95,7 +95,7 @@ final class DevAfarClient {
         }
         String now = client.world.getRegistryKey().getValue().getPath();
         // (every step over a threshold is written down, and whatever stands before one's eyes meanwhile)
-        if (me && !now.equals(world) || client.currentScreen != null) {
+        if (me && (!now.equals(world) || scene.contains("_faces") && ticks < 14) || client.currentScreen != null) {
             Vec3d v = client.player.getVelocity();
             Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR OWN %s %d: %s -> %s at %.2f %.2f %.2f yaw %.0f, goes %.3f %.3f %.3f, screen %s, seam %s", scene, ticks, world, now, client.player.getX(), client.player.getY(), client.player.getZ(),
                 client.player.getYaw(), v.x, v.y, v.z, client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), Seam.state()));

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "dreamrift:dreamer_workbench",
-    "dreamrift:waypost"
+    "dreamrift:waypost",
+    "dreamrift:dream_anchor"
   ]
 }

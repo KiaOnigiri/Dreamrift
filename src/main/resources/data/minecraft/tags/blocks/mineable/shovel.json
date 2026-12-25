@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "dreamrift:garden_bed"
+    "dreamrift:garden_bed",
+    "dreamrift:deep_silt",
+    "dreamrift:deep_pale_silt",
+    "dreamrift:deep_sod",
+    "dreamrift:deep_silver_silt",
+    "dreamrift:deep_black_silt"
   ]
 }
