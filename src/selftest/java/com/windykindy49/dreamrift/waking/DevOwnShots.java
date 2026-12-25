@@ -91,6 +91,10 @@ final class DevOwnShots {
                 case "hotel" -> hotel();
                 case "screens" -> screens();
                 case "things" -> things();
+                case "views" -> {
+                    daylight();
+                    views();
+                }
                 case "plane" -> plane();
                 default -> throw new IllegalArgumentException(w);
             }
@@ -524,14 +528,18 @@ final class DevOwnShots {
 
     // ------------------------------------------------------------------------------------------------ at home
 
-    private static void things() {
-        // (late in the afternoon: at night one would see neither the brass nor the cat)
+    /** Late in the afternoon: at night one would see neither the brass nor the cat. */
+    private static void daylight() {
         server("by day", 6, p -> {
             ServerWorld w = p.getServer().getOverworld();
             w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 24000L + 9000L);
             w.setWeather(100000, 0, false, false);
         });
         server("creative", 4, p -> p.changeGameMode(net.minecraft.world.GameMode.CREATIVE));
+    }
+
+    private static void things() {
+        daylight();
         // the chain on the door of the bedroom
         server("a chain", 10, p -> {
             BlockPos d = home.door;
@@ -541,24 +549,7 @@ final class DevOwnShots {
         from(9.2, 1.62, 8.0, 9.6, 1.45, 9.2, 6, "chain_near");
         server("tried from outside", 1, p -> WingOpen.pull(p.getServerWorld(), home.door));
         shot("chain_taut", 2);
-        // two windows with a view: one over the yard, one in the living room
-        server("windows", 30, p -> {
-            ServerWorld w = p.getServerWorld();
-            for (BlockPos q : BlockPos.iterate(home.o.add(2, 0, 14), home.o.add(2, 3, 17))) {
-                w.setBlockState(q, Blocks.STONE_BRICKS.getDefaultState());
-            }
-            for (BlockPos q : BlockPos.iterate(home.o.add(3, 0, 13), home.o.add(6, 3, 18))) {
-                w.setBlockState(q, Blocks.AIR.getDefaultState());
-            }
-            List<ItemStack> two = WingOpen.windows();
-            hang(p, two.get(0), home.o.add(2, 1, 15), Direction.EAST);
-            hang(p, two.get(1), home.o.add(8, 2, 9), Direction.NORTH);
-            com.windykindy49.dreamrift.Dreamrift.LOG.info("WAKINGSHOT windows on the walls: " + w.getEntitiesByClass(com.windykindy49.dreamrift.hotel.wing.ViewEntity.class, new net.minecraft.util.math.Box(home.o).expand(40.0), e -> true).size());
-        });
-        from(5.6, 1.7, 15.2, 3.0, 1.9, 15.2, 80, "view_outside");
-        from(4.4, 1.7, 14.2, 3.0, 1.9, 15.4, 10, "view_outside_aslant");
-        from(8.0, 1.7, 5.4, 8.0, 2.6, 9.0, 80, "view_inside");
-        from(9.2, 1.7, 6.2, 8.0, 2.6, 9.0, 10, "view_inside_aslant");
+        views();
         // the sign over the way out, the cat on somebody's feet, and by himself
         server("a sign and a cat", 20, p -> {
             BlockState exit = WingThings.EXIT.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.NORTH);
@@ -596,6 +587,39 @@ final class DevOwnShots {
         from(5.6, 1.7, 15.2, 3.0, 1.9, 15.2, 240, "view_outside_night");
         from(8.0, 1.7, 5.4, 8.0, 2.6, 9.0, 240, "view_inside_night");
         server("the cat goes", 4, p -> WingOpen.gone());
+    }
+
+    /** Two windows with a view: one over the yard, one in the living room. */
+    private static void views() {
+        server("windows", 30, p -> {
+            ServerWorld w = p.getServerWorld();
+            for (BlockPos q : BlockPos.iterate(home.o.add(2, 0, 14), home.o.add(2, 3, 17))) {
+                w.setBlockState(q, Blocks.STONE_BRICKS.getDefaultState());
+            }
+            for (BlockPos q : BlockPos.iterate(home.o.add(3, 0, 13), home.o.add(6, 3, 18))) {
+                w.setBlockState(q, Blocks.AIR.getDefaultState());
+            }
+            List<ItemStack> two = WingOpen.windows();
+            hang(p, two.get(0), home.o.add(2, 1, 15), Direction.EAST);
+            hang(p, two.get(1), home.o.add(8, 2, 9), Direction.NORTH);
+            com.windykindy49.dreamrift.Dreamrift.LOG.info("WAKINGSHOT windows on the walls: " + w.getEntitiesByClass(com.windykindy49.dreamrift.hotel.wing.ViewEntity.class, new net.minecraft.util.math.Box(home.o).expand(40.0), e -> true).size());
+        });
+        from(5.6, 1.7, 15.2, 3.0, 1.9, 15.2, 80, "view_outside");
+        told("outside");
+        from(4.4, 1.7, 14.2, 3.0, 1.9, 15.4, 10, "view_outside_aslant");
+        from(8.0, 1.7, 5.4, 8.0, 2.6, 9.0, 80, "view_inside");
+        told("inside");
+        from(9.2, 1.7, 6.2, 8.0, 2.6, 9.0, 10, "view_inside_aslant");
+    }
+
+    /** What the eyes know of the two windows. */
+    private static void told(String when) {
+        step("told " + when, c -> c.world.getEntities().forEach(e -> {
+            if (e instanceof com.windykindy49.dreamrift.hotel.wing.ViewEntity v) {
+                com.windykindy49.dreamrift.Dreamrift.LOG.info("WAKINGSHOT window " + when + ": " + v.getId() + " at " + v.getDecorationBlockPos() + " shows " + v.shows() + ", shown " + v.shown + ", light " + v.light + ", here "
+                    + com.windykindy49.dreamrift.hotel.own.client.Beyond.has(v.shows()) + ", itself " + (c.world.getEntityById(v.getId()) == v));
+            }
+        }), null, 0, 1, null);
     }
 
     private static void use(ServerPlayerEntity p, Item what, BlockPos on, Direction side) {
