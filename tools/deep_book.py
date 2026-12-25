@@ -346,7 +346,7 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **The Silence.** Pick up the receiver and hear it out ([[deep_silence]]). Asleep and crouching, you are noticed by nightmares only from a fifth of the distance.
 
-**The sea under the sea.** See the train off ([[deep_white]]). If you die in a dream, one thing stays yours: something you have gathered in the deep, or what one vial took in this sleep. Which, you say when you are awake.
+**The sea under the sea.** See the train off ([[deep_white]]). If you die in a dream, one thing stays yours: something you have gathered in the deep, or what one vial took in this sleep. Which, you say when you are awake. What cannot pass into the day waits for you in your next dream.
 
 **The Sleeper.** Put to sleep the one who will not let him ([[deep_insomnia]]). He listens to you ([[deep_names]]).''',
    '''## На полях
@@ -364,7 +364,7 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **Безмолвие.** Сними трубку и дослушай ([[deep_silence]]). Когда крадёшься во сне, кошмары замечают тебя впятеро ближе, чем раньше.
 
-**Море под морем.** Проводи поезд ([[deep_white]]). Если погибнешь во сне, что-то одно останется твоим: вещь, собранная в глубине, или то, что набрал за этот сон один фиал. Что именно, скажешь, когда проснёшься.
+**Море под морем.** Проводи поезд ([[deep_white]]). Если погибнешь во сне, что-то одно останется твоим: вещь, собранная в глубине, или то, что набрал за этот сон один фиал. Что именно, скажешь, когда проснёшься. Что в явь не проходит, дождётся тебя в следующем сне.
 
 **Спящий.** Усыпи ту, что не даёт ему спать ([[deep_insomnia]]). Он прислушается к тебе ([[deep_names]]).''')
 spot(['deep_whale_shell'], '''## What comes along into the day

@@ -109,29 +109,40 @@ final class WithinRenderer extends EntityRenderer<WithinEntity> {
                 spot(b, m, n, on(o0, a1, in), 0.5F + w0 * MathHelper.sin(a1), 0.5F - w0 * MathHelper.cos(a1), il, 1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
-        this.gate(m, to.getBuffer(RenderLayer.getLightning()), to.getBuffer(RenderLayer.getDebugQuads()), pupil, r, open, t);
+        this.gate(m, n, to, pupil, r, open, t);
         this.sleepers(eye, matrices, to, r, t);
         super.render(eye, yaw, delta, matrices, to, light);
     }
 
     /** What one sees through the pupil: light, the lid that comes down over it, red with the light behind it, and its lashes; and what falls in through the gap. */
-    private void gate(Matrix4f m, VertexConsumer shine, VertexConsumer flat, float pupil, float r, float open, float t) {
+    private void gate(Matrix4f m, Matrix3f n, VertexConsumerProvider to, float pupil, float r, float open, float t) {
+        // (one layer after another: whichever is asked for next puts an end to the one before)
         float x = -r * MathHelper.cos(pupil) - 0.9F, wide = r * MathHelper.sin(pupil) + 1.2F, edge = wide * (2.0F * open - 1.0F) + 0.15F * MathHelper.sin(t * 0.8F) * open;
-        int cols = 18;
+        int cols = 18, glow = (int)(7.0F + 7.0F * open) << 4 | 4 << 20;
+        VertexConsumer skin = to.getBuffer(RenderLayer.getEntityCutoutNoCull(WALL));
+        for (int i = 0; i < cols; i++) {
+            // the lid from within: the same skin as all about, with the same veins in it, and the light behind it
+            float z0 = MathHelper.lerp(i / (float)cols, -wide, wide), z1 = MathHelper.lerp((i + 1) / (float)cols, -wide, wide), e0 = Math.max(-wide, edge - (z0 / wide) * (z0 / wide) * 2.2F), e1 = Math.max(-wide, edge - (z1 / wide) * (z1 / wide) * 2.2F);
+            float[][] c = {{e0, z0}, {wide, z0}, {wide, z1}, {e1, z1}};
+            for (float[] q : c) {
+                skin.vertex(m, x + 0.12F, q[0], q[1]).color(1.0F, 0.70F, 0.58F, 1.0F).texture(0.5F + q[1] / 34.0F, 0.42F - (q[0] - edge) / 44.0F).overlay(OverlayTexture.DEFAULT_UV).light(glow).normal(n, 0.4F, 0.9F, 0.0F).next();
+            }
+        }
+        VertexConsumer flat = to.getBuffer(RenderLayer.getDebugQuads());
         for (int i = 0; i < cols; i++) {
             float z0 = MathHelper.lerp(i / (float)cols, -wide, wide), z1 = MathHelper.lerp((i + 1) / (float)cols, -wide, wide), bend0 = (z0 / wide) * (z0 / wide) * 2.2F, bend1 = (z1 / wide) * (z1 / wide) * 2.2F;
             float e0 = Math.max(-wide, edge - bend0), e1 = Math.max(-wide, edge - bend1);
             // the light, whiter in the middle
             float c = 1.0F - 0.25F * Math.abs((z0 + z1) * 0.5F / wide);
             quad(flat, m, x, -wide, z0, x, e0, z0, x, e1, z1, x, -wide, z1, 1.0F, 0.97F * c, 0.80F * c, 1.0F);
-            // the lid over it
-            quad(flat, m, x + 0.12F, e0, z0, x + 0.12F, wide, z0, x + 0.12F, wide, z1, x + 0.12F, e1, z1, 0.46F, 0.15F, 0.09F, 1.0F);
+            // the edge of the lid over it, red where the light comes through
             quad(flat, m, x + 0.16F, e0, z0, x + 0.16F, Math.min(wide, e0 + 1.1F), z0, x + 0.16F, Math.min(wide, e1 + 1.1F), z1, x + 0.16F, e1, z1, 0.80F, 0.36F, 0.20F, 1.0F);
             if (i % 2 == 1) {
                 float lash = 2.6F + 0.4F * MathHelper.sin(i * 1.7F), z = (z0 + z1) * 0.5F;
                 quad(flat, m, x + 0.08F, e0 + 0.2F, z - 0.34F, x + 0.08F, e0 - lash, z - 0.10F + z * 0.06F, x + 0.08F, e0 - lash, z + 0.10F + z * 0.06F, x + 0.08F, e0 + 0.2F, z + 0.34F, 0.16F, 0.07F, 0.05F, 1.0F);
             }
         }
+        VertexConsumer shine = to.getBuffer(RenderLayer.getLightning());
         for (int i = 0; i < 9; i++) {
             float z = MathHelper.lerp(i / 8.0F, -wide * 0.8F, wide * 0.8F), top = edge, low = -wide * 0.9F, a = 0.16F * open * (0.75F + 0.25F * MathHelper.sin(t * 0.06F + i * 2.1F));
             if (top - low < 0.4F) {

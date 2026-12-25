@@ -495,6 +495,16 @@ public final class DeepClient {
         return 180.0F * t * t * (3.0F - 2.0F * t);
     }
 
+    /** He turns his head, and with it all there is leans over, before the haze closes on it; in degrees. */
+    public static float leans(float delta) {
+        com.windykindy49.dreamrift.deep.entity.InsomniaEntity she = DeepHud.she();
+        if (she == null || !DeepConfig.turning || she.state() != com.windykindy49.dreamrift.deep.vigil.Rig.STARTLED || she.getX() - oceanX > 520.0) {
+            return 0.0F;
+        }
+        float t = MathHelper.clamp((she.since() + delta - 14.0F) / 50.0F, 0.0F, 1.0F);
+        return 42.0F * t * t;
+    }
+
     public static net.minecraft.util.Identifier picture(String name) {
         return Dreamrift.id("textures/" + name + ".png");
     }

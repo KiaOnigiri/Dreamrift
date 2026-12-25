@@ -9,12 +9,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** When the last of memory goes, up and down change places. */
+/** When the last of memory goes, up and down change places; and when he who sleeps turns his head, it leans over. */
 @Mixin(GameRenderer.class)
 public abstract class TurnMixin {
     @Inject(method = "tiltViewWhenHurt", at = @At("HEAD"))
     private void dreamrift$turnsOver(MatrixStack matrices, float delta, CallbackInfo ci) {
-        float turned = DeepClient.turned(delta);
+        float turned = DeepClient.turned(delta) + DeepClient.leans(delta);
         if (turned > 0.0F) {
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(turned));
         }
