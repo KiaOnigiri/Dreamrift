@@ -4,7 +4,7 @@ A Fabric mod for Minecraft 1.20.1 about night and dreams. Fall asleep by a dream
 together from the places you live in and from what the day brought. Beyond the edge of the dream lies the plane of dreams, where
 every sleeper of the world has a rift. Nothing changes for a player who has not found the devices.
 
-Everything the mod does is written in its in-game book, the Sonnik: 269 chapters in 21 sections, in English and Russian. The book
+Everything the mod does is written in its in-game book, the Sonnik: 273 chapters in 21 sections, in English and Russian. The book
 is the documentation; this file only says how to install, set up and build the mod.
 
 ## Installing
@@ -83,7 +83,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 где ты живёшь, и из того, что принёс день. За краем сна лежит план снов, где у каждого спящего в мире есть свой разлом. Для игрока,
 который не нашёл приборов, ничего не меняется.
 
-Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 269 глав в 21 разделе, на русском и английском. Книга и есть
+Всё, что делает мод, написано во внутриигровой книге, «Соннике»: 273 главы в 21 разделе, на русском и английском. Книга и есть
 документация; здесь сказано только, как мод поставить, настроить и собрать.
 
 ## Установка

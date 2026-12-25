@@ -18,6 +18,11 @@ public final class DevDeepDoor {
         DevSelfTest.after(ticks, run);
     }
 
+    /** Goes on as soon as this is so; if it is not after so many ticks, that is a check that has failed. */
+    public static void until(String what, int most, BooleanSupplier ready) {
+        DevSelfTest.until(what, most, ready);
+    }
+
     public static void check(String name, BooleanSupplier ok) {
         DevSelfTest.check(name, ok);
     }
@@ -96,7 +101,7 @@ public final class DevDeepDoor {
     private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
 
     static void script(MinecraftServer server, Set<String> skip) {
-        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6").anyMatch(s -> !skip.contains(s));
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8").anyMatch(s -> !skip.contains(s));
         if (any) {
             // no nightmare comes of itself into what is watched here
             after(1, () -> {
@@ -120,6 +125,12 @@ public final class DevDeepDoor {
         }
         if (!skip.contains("d6")) {
             com.windykindy49.dreamrift.deep.DevDeep6.script(server);
+        }
+        if (!skip.contains("d7")) {
+            com.windykindy49.dreamrift.deep.DevDeep7.script(server);
+        }
+        if (!skip.contains("d8")) {
+            com.windykindy49.dreamrift.deep.wakeful.DevDeep8.script(server);
         }
         if (!skip.contains("d3")) {
             com.windykindy49.dreamrift.deep.DevDeep3.script(server);

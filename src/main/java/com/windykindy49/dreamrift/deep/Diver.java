@@ -148,7 +148,7 @@ public final class Diver {
     }
 
     /** They have come down again: photographs have developed anew, and one night more has passed over what they lost. */
-    void newNight(ServerPlayerEntity player) {
+    public void newNight(ServerPlayerEntity player) {
         this.nights++;
         this.memory = this.most();
         java.util.Arrays.fill(this.faded, 0);
