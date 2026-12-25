@@ -81,6 +81,8 @@ Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-n
 
 **Mended.**
 
+- **On a server whose settings do not allow flying** (they do not, unless somebody has changed `allow-flight`) whoever swam in Deep Sleep outside the bell was put out of the game after four seconds: the water there is
+  no block, and the server saw nothing but air about them. Nobody is put out for floating in a dream any more.
 - A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
 - Whoever looked along the bell's lantern straight at a chain had no light at all from it: the first link swallowed the whole beam. It shines past whatever is thinner than a post now.
 - Whoever rode a horse out of a dream onto the plane, or back, sometimes stood beside it. One is on it now.

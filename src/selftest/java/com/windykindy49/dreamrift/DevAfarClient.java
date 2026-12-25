@@ -43,6 +43,12 @@ final class DevAfarClient {
                 return;
             }
             ticks++;
+            // (in open water One swims on, level and a little upwards, as a diver on the way home does)
+            boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
+            client.options.forwardKey.setPressed(swims);
+            if (swims) {
+                client.player.setPitch(-8.0F);
+            }
             if (ticks % Integer.getInteger("dreamrift.seam.each", 4) == 0) {
                 number++;
                 Vec3d eye = client.gameRenderer.getCamera().getPos();
