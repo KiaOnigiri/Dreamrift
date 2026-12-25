@@ -44,8 +44,8 @@ public final class DeepCommands {
                 return 1;
             }))
             .then(CommandManager.literal("pier").executes(c -> go(c.getSource(), -1)))
-            .then(CommandManager.literal("layer").then(CommandManager.argument("n", IntegerArgumentType.integer(0, 2)).executes(c -> go(c.getSource(), IntegerArgumentType.getInteger(c, "n")))))
-            .then(CommandManager.literal("memory").then(CommandManager.argument("n", IntegerArgumentType.integer(1, 130)).executes(c -> {
+            .then(CommandManager.literal("layer").then(CommandManager.argument("n", IntegerArgumentType.integer(0, Deep.LAYERS - 1)).executes(c -> go(c.getSource(), IntegerArgumentType.getInteger(c, "n")))))
+            .then(CommandManager.literal("memory").then(CommandManager.argument("n", IntegerArgumentType.integer(1, 100 + Diver.LAYER_ADDS * Deep.LAYERS)).executes(c -> {
                 ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
                 Diver.of(p).memory = IntegerArgumentType.getInteger(c, "n");
                 Memory.sync(p);

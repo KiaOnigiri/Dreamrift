@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_lure"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.lure.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.lure.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/read_first"
+}

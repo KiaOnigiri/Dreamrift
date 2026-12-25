@@ -288,7 +288,7 @@ public final class DeepItems {
 
     private static ActionResult told(ServerPlayerEntity player, String no, ItemStack stack) {
         if (no != null) {
-            player.sendMessage(Text.translatable(no, no.endsWith(".dome.many") ? Domes.MOST : Domes.PASSAGE_REACHES), true);
+            player.sendMessage(Text.translatable(no), true);
             return ActionResult.FAIL;
         }
         if (!player.isCreative()) {
@@ -309,7 +309,7 @@ public final class DeepItems {
                 return ActionResult.SUCCESS;
             }
             if (ctx.getSide() != Direction.UP) {
-                return told(player, "message.dreamrift.deep.dome.floor", ctx.getStack());
+                return told(player, "message.dreamrift.deep.dome.where", ctx.getStack());
             }
             BlockPos on = ctx.getBlockPos();
             // what grows on the ground is not the ground

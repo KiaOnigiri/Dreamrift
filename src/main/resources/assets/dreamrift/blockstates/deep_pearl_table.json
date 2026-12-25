@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/deep_pearl_table"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/deep_pearl_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/deep_pearl_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/deep_pearl_table",
+      "y": 270
+    }
+  }
+}

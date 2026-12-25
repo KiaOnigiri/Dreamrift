@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Ocean;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
+import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
@@ -48,6 +49,11 @@ import net.minecraft.world.World;
 public class DiverEntity extends Drifter {
     private static final TrackedData<Integer> WHICH = DataTracker.registerData(DiverEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> NAMED = DataTracker.registerData(DiverEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** Told to those who look on: it is showing its tag. */
+    private static final byte SHOWS = 90;
+    /** How far it has its tag held out, for those who draw it. */
+    public float shown, prevShown;
+    private int shows;
     private BlockPos home;
     private UUID whose;
     private Vec3d seen, to;
@@ -109,6 +115,25 @@ public class DiverEntity extends Drifter {
 
     // ---- a name
     @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient()) {
+            this.prevShown = this.shown;
+            this.shown += ((this.shows > 0 ? 1.0F : 0.0F) - this.shown) * 0.18F;
+            this.shows = Math.max(0, this.shows - 1);
+        }
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if (status == SHOWS) {
+            this.shows = 60;
+        } else {
+            super.handleStatus(status);
+        }
+    }
+
+    @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         String name = stack.isOf(DeepThings.TAG) ? DeepItems.Tag.name(stack) : stack.isOf(Items.NAME_TAG) && stack.hasCustomName() ? stack.getName().getString() : "";
@@ -120,6 +145,7 @@ public class DiverEntity extends Drifter {
                 if (stack.isOf(DeepThings.TAG)) {
                     player.sendMessage(Text.translatable("message.dreamrift.deep.diver.blank"), true);
                 }
+                this.getWorld().sendEntityStatus(this, SHOWS);
                 this.playSound(DeepSounds.DIVER_BREATH, 1.0F, 0.9F);
             }
             return ActionResult.success(this.getWorld().isClient());
@@ -262,7 +288,8 @@ public class DiverEntity extends Drifter {
         if (this.age % 10 == 0) {
             this.to = null;
             List<TailorFishEntity> cut = world.getEntitiesByClass(TailorFishEntity.class, p.getBoundingBox().expand(8.0), e -> e.isAlive());
-            List<ItemEntity> lie = world.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(9.0), e -> e.isAlive() && !e.cannotPickup());
+            // (what one has put down oneself is meant to lie there, and a thing that is awake is waiting for its owner)
+            List<ItemEntity> lie = world.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(9.0), e -> e.isAlive() && !e.cannotPickup() && !(e.getOwner() instanceof PlayerEntity) && !Wake.awake(e.getStack()));
             if (!cut.isEmpty()) {
                 TailorFishEntity f = cut.get(0);
                 this.to = f.getPos();

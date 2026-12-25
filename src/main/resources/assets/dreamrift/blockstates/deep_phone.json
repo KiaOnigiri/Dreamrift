@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,pose=0": {
+      "model": "dreamrift:block/deep_phone"
+    },
+    "facing=north,pose=1": {
+      "model": "dreamrift:block/deep_phone_1"
+    },
+    "facing=north,pose=2": {
+      "model": "dreamrift:block/deep_phone_2"
+    },
+    "facing=north,pose=3": {
+      "model": "dreamrift:block/deep_phone_lifted"
+    },
+    "facing=east,pose=0": {
+      "model": "dreamrift:block/deep_phone",
+      "y": 90
+    },
+    "facing=east,pose=1": {
+      "model": "dreamrift:block/deep_phone_1",
+      "y": 90
+    },
+    "facing=east,pose=2": {
+      "model": "dreamrift:block/deep_phone_2",
+      "y": 90
+    },
+    "facing=east,pose=3": {
+      "model": "dreamrift:block/deep_phone_lifted",
+      "y": 90
+    },
+    "facing=south,pose=0": {
+      "model": "dreamrift:block/deep_phone",
+      "y": 180
+    },
+    "facing=south,pose=1": {
+      "model": "dreamrift:block/deep_phone_1",
+      "y": 180
+    },
+    "facing=south,pose=2": {
+      "model": "dreamrift:block/deep_phone_2",
+      "y": 180
+    },
+    "facing=south,pose=3": {
+      "model": "dreamrift:block/deep_phone_lifted",
+      "y": 180
+    },
+    "facing=west,pose=0": {
+      "model": "dreamrift:block/deep_phone",
+      "y": 270
+    },
+    "facing=west,pose=1": {
+      "model": "dreamrift:block/deep_phone_1",
+      "y": 270
+    },
+    "facing=west,pose=2": {
+      "model": "dreamrift:block/deep_phone_2",
+      "y": 270
+    },
+    "facing=west,pose=3": {
+      "model": "dreamrift:block/deep_phone_lifted",
+      "y": 270
+    }
+  }
+}

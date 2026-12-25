@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
@@ -26,11 +27,15 @@ import net.minecraft.util.math.Vec3d;
 
 /**
  * The gifts of the deep, one for each layer gone through, and they hold in every dream: one sees twice as far in water and in the dark (that is done on the
- * diver's own screen); once in a sleep one can call to mind the way, and a trail runs to the way out; and one falls slowly.
+ * diver's own screen); once in a sleep one can call to mind the way, and a trail runs to the way out; one falls slowly; one is pushed half as far; and whoever
+ * goes softly is not heard.
  */
 public final class Gifts {
     /** How long the trail to the way out is there, in ticks, and how fast one falls at most with the gift of the whales, in hundredths of a block a tick. */
     public static int WAY_LASTS = 1200, FALLS_AT = 32;
+    /** How far a blow pushes one in a dream with the gift of the Forest, and from how far off what hunts in dreams notices one who sneaks, with the gift of the Silence; in hundredths of what it is without. */
+    public static int PUSHED = 50, HEARD = 20;
+
     private record Trail(List<Vec3d> path, long until) {
     }
 
@@ -42,6 +47,25 @@ public final class Gifts {
     static void init() {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> TRAILS.clear());
         ServerTickEvents.END_SERVER_TICK.register(Gifts::tick);
+    }
+
+    /** Whether this one sleeps, and has the gift of this layer. */
+    private static boolean has(LivingEntity who, int layer) {
+        if (!(who instanceof ServerPlayerEntity player) || player.getServer() == null || !SleepManager.isAsleep(player)) {
+            return false;
+        }
+        Diver diver = Diver.peek(player);
+        return diver != null && diver.gift(layer);
+    }
+
+    /** What is left of a push. */
+    public static double pushed(LivingEntity who) {
+        return has(who, Anchorage.LAYER) ? PUSHED / 100.0 : 1.0;
+    }
+
+    /** Whether one goes so softly that what hunts in dreams does not hear it. */
+    public static boolean unheard(LivingEntity who) {
+        return who.isSneaking() && has(who, Stillness.LAYER);
     }
 
     /** Where one leaves the dream one is in: null if it has no way out that is a place. */

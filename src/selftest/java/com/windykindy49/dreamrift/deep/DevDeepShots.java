@@ -38,7 +38,8 @@ public final class DevDeepShots {
     private static int line, wait, inWorld, held;
     private static boolean ended, listening;
     private static String air = "";
-    private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "find", "hull", "dome.where", "dome.near", "dome.many", "dome.room", "dome.floor", "dome.not_yours", "dome.empty",
+    private static BlockPos dome = BlockPos.ORIGIN;
+    private static final List<String> BARS = List.of("way.used", "way.none", "no_waking", "find", "hull", "dome.where", "dome.near", "dome.many", "dome.room", "dome.not_yours", "dome.empty",
         "passage.where", "passage.none", "passage.blocked", "passage.whole", "diver.blank", "shell.silent");
     private static final java.util.Map<net.minecraft.client.option.KeyBinding, Integer> PRESSED = new java.util.HashMap<>();
 
@@ -48,6 +49,22 @@ public final class DevDeepShots {
     public static void init() {
         script = Path.of(System.getProperty("dreamrift.deep.shots"));
         ClientTickEvents.END_CLIENT_TICK.register(DevDeepShots::tick);
+    }
+
+    /** What stands in the chat, line by line. */
+    private static List<String> chat(net.minecraft.client.MinecraftClient client) {
+        List<String> all = new java.util.ArrayList<>();
+        try {
+            for (java.lang.reflect.Field f : net.minecraft.client.gui.hud.ChatHud.class.getDeclaredFields()) {
+                f.setAccessible(true);
+                if (f.get(client.inGameHud.getChatHud()) instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.client.gui.hud.ChatHudLine) {
+                    l.forEach(o -> all.add(((net.minecraft.client.gui.hud.ChatHudLine)o).content().getString()));
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            all.add(e.toString());
+        }
+        return all;
     }
 
     private static void say(String words) {
@@ -315,7 +332,55 @@ public final class DevDeepShots {
                     client.currentScreen.keyPressed(Integer.parseInt(a[1]), 0, 0);
                 }
             });
-            case "mouse" -> say("no mouse");
+            // the cursor stands there, and a click there, told from the middle of the screen in its own dots
+            case "cursor", "click" -> {
+                double x = client.getWindow().getScaledWidth() / 2 + Double.parseDouble(a[1]), z = client.getWindow().getScaledHeight() / 2 + Double.parseDouble(a[2]);
+                try {
+                    // (the first two numbers a mouse has are where it is; their names are others in the game as it is played)
+                    java.util.List<java.lang.reflect.Field> at = java.util.Arrays.stream(net.minecraft.client.Mouse.class.getDeclaredFields()).filter(f -> f.getType() == double.class).limit(2).toList();
+                    for (java.lang.reflect.Field f : at) {
+                        f.setAccessible(true);
+                        f.setDouble(client.mouse, (f == at.get(0) ? x : z) * client.getWindow().getScaleFactor());
+                    }
+                } catch (ReflectiveOperationException e) {
+                    say("no cursor: " + e);
+                }
+                if (a[0].equals("click") && client.currentScreen != null) {
+                    say("clicked: " + client.currentScreen.mouseClicked(x, z, 0));
+                }
+            }
+            // awake <table|hand|lost> <item> <deeds> <undead=40,night=120|-> [memories]: a woken thing with so much behind it; table: what lies there (nothing, or a thing asleep) and its screen
+            case "awake" -> server(client, (s, p) -> {
+                ItemStack thing = com.windykindy49.dreamrift.deep.wakeful.DevDeep8.show(p, Registries.ITEM.get(new Identifier(a[2])), Integer.parseInt(a[3]), a[4], java.util.Arrays.asList(a).subList(5, a.length));
+                if (a[1].equals("table")) {
+                    com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, thing, 5);
+                } else if (a[1].equals("lost")) {
+                    say("so many wait: " + com.windykindy49.dreamrift.deep.wakeful.DevDeep8.waits(p, thing) + ", the first at " + com.windykindy49.dreamrift.deep.wakeful.DevDeep8.first(ocean(p)));
+                } else {
+                    p.getInventory().setStack(p.getInventory().selectedSlot, thing);
+                }
+            });
+            // stir: the woken thing in the hand has lived through one thing more
+            case "stir" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.stir(p));
+            case "lay" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, a[1].equals("-") ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(new Identifier(a[1]))), Integer.parseInt(a[2])));
+            // table: a pearl table two blocks before one, and it is open
+            case "table" -> server(client, (s, p) -> {
+                BlockPos at = p.getBlockPos().offset(p.getHorizontalFacing(), 2);
+                if (!p.getWorld().getBlockState(at).isOf(DeepThings.PEARL_TABLE)) {
+                    p.getWorld().setBlockState(at, DeepThings.PEARL_TABLE.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, p.getHorizontalFacing().getOpposite()), 3);
+                }
+                if (a.length < 2) {
+                    com.windykindy49.dreamrift.deep.wakeful.PearlPanel.open(p, at);
+                }
+            });
+            // fish: the goldfish near by is greeted, and shows what it has
+            case "fish" -> server(client, (s, p) -> {
+                com.windykindy49.dreamrift.deep.entity.GoldfishEntity e = near(p, com.windykindy49.dreamrift.deep.entity.GoldfishEntity.class, 40.0);
+                say(e == null ? "no goldfish about" : "the goldfish is asked: " + e.interact(p, Hand.MAIN_HAND));
+            });
+            // passes <hundredths of a block a tick>: how fast the Passing One goes; pass <dx> <y> <dz> <yaw>: it is there now
+            case "passes" -> com.windykindy49.dreamrift.deep.entity.PassingEntity.GOES = Integer.parseInt(a[1]);
+            case "hush" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.Quiet.broken(p.getServerWorld(), p.getPos().add(Double.parseDouble(a[1]), 0.0, Double.parseDouble(a[2]))));
             // home: a cottage in the waking world, and one has lived in it (before the ocean is laid)
             case "home" -> server(client, (s, p) -> {
                 ServerWorld w = s.getOverworld();
@@ -410,11 +475,11 @@ public final class DevDeepShots {
                 all.selectTab(root, true);
                 say("the root of the deep: " + root);
             }
-            // bars: how wide each thing said over the hotbar is, in the language that is on; bar <key> [...]: one of them
+            // bars: how wide each thing said over the hotbar is, in the language that is on; bar <key> [...]: one of them; gifts <layer>: the gift of a layer is given (once more)
             case "bars" -> {
                 int widest = 0;
                 for (String key : BARS) {
-                    int wide = client.textRenderer.getWidth(net.minecraft.text.Text.translatable("message.dreamrift.deep." + key, "450", "3"));
+                    int wide = client.textRenderer.getWidth(net.minecraft.text.Text.translatable("message.dreamrift.deep." + key, "750", "3"));
                     widest = Math.max(widest, wide);
                     if (wide > 310) {
                         say("TOO WIDE for a window of 320: " + key + " " + wide);
@@ -423,6 +488,30 @@ public final class DevDeepShots {
                 say("the widest over the hotbar: " + widest);
             }
             case "bar" -> server(client, (s, p) -> p.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.deep." + a[1], (Object[])java.util.Arrays.copyOfRange(a, 2, a.length)), true));
+            case "gifts" -> server(client, (s, p) -> {
+                Diver d = Diver.of(p);
+                d.deeds &= ~7;
+                d.done(p, a.length > 1 ? Integer.parseInt(a[1]) : 0);
+            });
+            // words: everything that stands in the chat now, for the log
+            case "words" -> {
+                java.util.List<String> all = client.inGameHud.getChatHud().getMessageHistory();
+                say("typed: " + all + "; in the chat: " + chat(client));
+            }
+            // stolen: a school of letters eats the name of what is in the hand; caught: it is had back
+            case "stolen" -> server(client, (s, p) -> {
+                Diver d = Diver.of(p);
+                d.stolenSlot = d.stolenSlot < 0 ? p.getInventory().selectedSlot : -1;
+                d.stolenUntil = s.getTicks() + 2400;
+                com.windykindy49.dreamrift.deep.net.DeepNet.state(p, d);
+            });
+            // sunk: what was gathered is left on the ground here
+            case "sunk" -> server(client, (s, p) -> {
+                p.getInventory().offerOrDrop(new ItemStack(DeepThings.UMBRELLA));
+                com.windykindy49.dreamrift.deep.entity.BundleEntity b = Lost.sink(p);
+                Lost.tell(p, b);
+                say("a bundle: " + b);
+            });
             // inside <name of a piece> <which> [yaw] [pitch]: in the air under the roof of a house of the Street, as near to its middle as one can stand
             case "inside" -> server(client, (s, p) -> {
                 Ocean o = ocean(p);
@@ -482,11 +571,42 @@ public final class DevDeepShots {
                 p.sendAbilitiesUpdate();
                 p.teleport((ServerWorld)p.getWorld(), x, y - 1.62, z, yaw, pitch);
             });
+            // dome x y z: a dome there, or as near to there as there is room for one
             case "dome" -> server(client, (s, p) -> {
                 Domes.finish();
-                BlockPos at = BlockPos.ofFloored(ocean(p).x() + Double.parseDouble(a[1]), Double.parseDouble(a[2]), ocean(p).z() + Double.parseDouble(a[3]));
-                say("a dome: " + Domes.raise(p, at));
-                Domes.finish();
+                for (int r = 0; r < 40; r++) {
+                    for (int dx = -r; dx <= r; dx++) {
+                        for (int dz = -r; dz <= r; dz++) {
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                                continue;
+                            }
+                            int[] g = DeepField.nearGround(ocean(p).seed, Integer.parseInt(a[1]), (int)Double.parseDouble(a[2]) + dx, (int)Double.parseDouble(a[3]) + dz);
+                            BlockPos at = new BlockPos(ocean(p).x() + (int)Double.parseDouble(a[2]) + dx, g[2] + 1, ocean(p).z() + (int)Double.parseDouble(a[3]) + dz);
+                            if (Domes.raise(p, at) == null) {
+                                Domes.finish();
+                                dome = at;
+                                say("a dome at " + (at.getX() - ocean(p).x()) + " " + at.getY() + " " + (at.getZ() - ocean(p).z()));
+                                return;
+                            }
+                        }
+                    }
+                }
+                say("no room for a dome");
+            });
+            // by dx dy dz yaw pitch: to a place told from the middle of the last dome
+            case "by" -> server(client, (s, p) -> {
+                p.stopRiding();
+                p.getAbilities().flying = false;
+                p.sendAbilitiesUpdate();
+                p.teleport(Deep.world(s), dome.getX() + 0.5 + Double.parseDouble(a[1]), dome.getY() + Double.parseDouble(a[2]), dome.getZ() + 0.5 + Double.parseDouble(a[3]), Float.parseFloat(a[4]), Float.parseFloat(a[5]));
+                Memory.sync(p);
+            });
+            // notice: the one who goes by has noticed one
+            case "notice" -> server(client, (s, p) -> {
+                com.windykindy49.dreamrift.deep.entity.PassingEntity e = near(p, com.windykindy49.dreamrift.deep.entity.PassingEntity.class, 90.0);
+                if (e != null) {
+                    e.sees(p);
+                }
             });
             // two: two domes with a passage between them, wherever there is room for that, and one looks at them from aside
             case "two" -> server(client, (s, p) -> {
@@ -566,6 +686,37 @@ public final class DevDeepShots {
                 say("a passage: " + (hit instanceof net.minecraft.util.hit.BlockHitResult b ? Domes.lead(p, b.getBlockPos()) : "nothing there"));
             });
             // ground <layer> <dx> <dz> <up> <yaw> <pitch>: to stand over the ground of a layer
+            // dream <kind> <far> <side> <up>: before one of the dreams of the Forest, so far off, turned so much round it, and so much over it
+            case "dream" -> server(client, (s, p) -> {
+                Ocean o = ocean(p);
+                ServerWorld deep = Deep.world(s);
+                int kind = Integer.parseInt(a[1]);
+                for (int r = 4; r < 24; r++) {
+                    for (int cx = -r; cx <= r; cx++) {
+                        for (int cz = -r; cz <= r; cz++) {
+                            Anchorage.Chain c = Math.max(Math.abs(cx), Math.abs(cz)) == r ? Anchorage.chain(o.seed, cx, cz) : null;
+                            if (c == null || c.kind() != kind || c.tall() < 40) {
+                                continue;
+                            }
+                            BlockPos b = new BlockPos(o.x() + c.dx(), Anchorage.Y + c.tall() + 12, o.z() + c.dz());
+                            deep.getChunk(b);
+                            while (b.getY() > Anchorage.Y && !deep.getBlockState(b).isOf(DeepThings.DREAM)) {
+                                b = b.down();
+                            }
+                            double far = Double.parseDouble(a[2]), turn = Math.toRadians(Double.parseDouble(a[3])), up = Double.parseDouble(a[4]);
+                            double x = b.getX() + 0.5 - Math.sin(turn) * far, z = b.getZ() + 0.5 + Math.cos(turn) * far;
+                            p.stopRiding();
+                            p.getAbilities().flying = true;
+                            p.sendAbilitiesUpdate();
+                            p.teleport(deep, x, b.getY() + 0.5 + up - 1.62, z, (float)Math.toDegrees(turn) + 180.0F, (float)Math.toDegrees(Math.atan2(up, far)));
+                            Memory.sync(p);
+                            say("a dream of kind " + kind + " at " + (b.getX() - o.x()) + " " + b.getY() + " " + (b.getZ() - o.z()));
+                            return;
+                        }
+                    }
+                }
+                say("no dream of that kind");
+            });
             case "ground" -> server(client, (s, p) -> {
                 int[] g = DeepField.nearGround(ocean(p).seed, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
                 p.stopRiding();

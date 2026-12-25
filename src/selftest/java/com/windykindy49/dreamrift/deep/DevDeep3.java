@@ -324,7 +324,7 @@ public final class DevDeep3 {
             for (Ferry.Part part : Ferry.PARTS) {
                 check("she rivets on the " + part.id() + " only when its turn has come, and only for what it costs", () -> {
                     int index = List.of(Ferry.PARTS).indexOf(part);
-                    d().parts = part.bit() == Diver.HULL_2 ? Diver.HULL : 0;
+                    d().parts = part.needs();
                     d().deeds = 0;
                     p.getInventory().clear();
                     for (ItemStack c : part.cost()) {
@@ -345,14 +345,21 @@ public final class DevDeep3 {
                     return right && d().has(part.bit()) && !Ferry.part(p, index);
                 });
             }
-            check("the ribbed hull does not go on before the thicker one", () -> {
-                d().parts = 0;
-                d().deeds = 7;
-                p.getInventory().clear();
-                for (ItemStack c : Ferry.PARTS[1].cost()) {
-                    p.getInventory().insertStack(c.copy());
+            check("the hulls go on one after another, none before the one that is under it", () -> {
+                boolean right = true;
+                for (int i = 0; i < Ferry.PARTS.length; i++) {
+                    if (Ferry.PARTS[i].needs() == 0) {
+                        continue;
+                    }
+                    d().parts = 0;
+                    d().deeds = 31;
+                    p.getInventory().clear();
+                    for (ItemStack c : Ferry.PARTS[i].cost()) {
+                        p.getInventory().insertStack(c.copy());
+                    }
+                    right &= !Ferry.part(p, i);
                 }
-                return !Ferry.part(p, 1);
+                return right;
             });
             d().parts = 0;
             d().deeds = 0;
@@ -544,6 +551,11 @@ public final class DevDeep3 {
             check("the fallen whale lies there, bare, and does not sing", () -> lie.size() == 1 && lie.get(0).tufts() == 0 && !lie.get(0).sings());
             FallenWhaleEntity whale = lie.get(0);
             p.getInventory().selectedSlot = 0;
+            List<String> said = new ArrayList<>(), heard = new ArrayList<>();
+            DevDeepDoor.told(p);
+            whale.interact(p, Hand.MAIN_HAND);
+            DevDeepDoor.sent(p, said, heard);
+            check("touched, it sighs, and from each of its five bare ribs something rises; nobody says what it wants", () -> said.isEmpty() && heard.contains("dreamrift:entity.deep_whale.sigh") && heard.stream().filter(h -> h.startsWith("particles")).count() >= 5);
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(DeepThings.GRASS_ITEM, 7));
             for (int i = 0; i < 4; i++) {
                 whale.interact(p, Hand.MAIN_HAND);
@@ -788,7 +800,27 @@ public final class DevDeep3 {
             List<DiverEntity> near = all(DiverEntity.class, p, 40.0);
             check("he who has a name is with one again, wherever he was left, and there is one of him", () -> near.size() == 1 && near.get(0).named() && near.get(0).getCustomName().getString().equals("Ivan"));
         });
+        after(1, () -> {
+            // what one has put down oneself, and a thing that is awake and waits for its owner
+            p.getInventory().clear();
+            net.minecraft.entity.ItemEntity mine = lies(new ItemStack(Items.FEATHER));
+            mine.setThrower(p.getUuid());
+            lies(com.windykindy49.dreamrift.deep.wakeful.Wake.shown(new ItemStack(Items.IRON_SWORD)));
+        });
+        after(50, () -> check("what one has put down oneself he lets lie, and a thing that is awake as well", () -> count(p, Items.FEATHER) == 0 && count(p, Items.IRON_SWORD) == 0 && all(net.minecraft.entity.ItemEntity.class, p, 8.0).size() == 2));
+        after(1, () -> {
+            all(net.minecraft.entity.ItemEntity.class, p, 16.0).forEach(Entity::discard);
+            lies(new ItemStack(Items.BONE));
+        });
+        DevDeepDoor.until("what is lost and lies about he brings", 300, () -> count(p, Items.BONE) == 1);
         after(5, () -> alone(false));
+    }
+
+    /** This lies in the water two steps from one. */
+    private static net.minecraft.entity.ItemEntity lies(ItemStack what) {
+        net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(deep, p.getX() + 2.0, p.getY() + 1.0, p.getZ(), what, 0.0, 0.0, 0.0);
+        deep.spawnEntity(e);
+        return e;
     }
 
     private static float i(float health) {
