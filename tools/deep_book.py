@@ -706,12 +706,12 @@ Whatever you do with it is counted: whom it struck, what it dug, how far you fel
 
 **С третьим говорит.** Редко, шёпотом: что кто-то за спиной, что она износилась, что вы здесь уже были.''')
 tx('''## It forgets
-Leave it lying over a night in the water of the Forest of Anchors or deeper, and come for it on your next descent. The memories are washed out. What it has lived through remains, and you can choose anew.
+Leave it lying over a night in the water of the Forest of Anchors or deeper, and come for it on your next descent: it lies on the ground and shines for you. The memories are washed out. What it has lived through remains, and you can choose anew.
 
 ## It is not lost
 If it burns, falls into the void, lies about too long or breaks, you hear it go down into deep water. It waits for you on the floor of the Twilight by the chain, and shines. A broken one has a quarter of its strength.''',
    '''## Она забывает
-Оставь её на ночь в воде Леса якорей или глубже и приди за ней в следующий спуск. Воспоминания смоет. Прожитое останется, и выбрать можно заново.
+Оставь её на ночь в воде Леса якорей или глубже и приди за ней в следующий спуск: она лежит на дне и светится тебе. Воспоминания смоет. Прожитое останется, и выбрать можно заново.
 
 ## Она не пропадает
 Сгорит, упадёт в пустоту, пролежит слишком долго или сломается, и ты услышишь, как она уходит в глубокую воду. Она ждёт тебя на дне Сумерек у цепи и светится. У сломанной останется четверть прочности.''')

@@ -22,6 +22,7 @@ public abstract class WakeItemMixin {
                 Waits.vanished(self);
             }
         } else {
+            Waits.sinks(self);
             Waits.lies(self);
         }
     }

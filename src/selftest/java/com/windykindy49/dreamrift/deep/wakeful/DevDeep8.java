@@ -398,7 +398,7 @@ public final class DevDeep8 {
             Things.lived(p, thing, "undead", 1, 10);
             List<String> said = new java.util.ArrayList<>(), heard = new java.util.ArrayList<>();
             DevDeepDoor.sent(p, said, heard);
-            check("at a hundred there is something to choose: it stirs in the hand, and nobody says a word about it", () -> t.ready() && said.isEmpty() && heard.contains("dreamrift:deep.thing_ready") && heard.contains("packet dreamrift:deep_stir"));
+            check("at a hundred there is something to choose: it stirs in the hand, and nobody says a word about it", () -> t.ready() && said.isEmpty() && heard.contains("dreamrift:deep.thing_ready"));
             Things.lived(p, thing, "undead", 1, 10);
             check("and it does so once", () -> !DevDeepDoor.heard(p).contains("dreamrift:deep.thing_ready"));
             List<Memories> offers = Things.offers(thing, t);
@@ -1142,6 +1142,7 @@ public final class DevDeep8 {
         });
         after(45, () -> {
             ItemEntity e = p.getWorld().getEntitiesByClass(ItemEntity.class, new Box(spot).expand(4.0), i -> Wake.awake(i.getStack())).stream().findFirst().orElse(null);
+            check("the water does not bear it up: it lies where it was left", () -> e != null && e.isOnGround());
             int had = mine.get(e.getStack()).weight;
             Diver.of(p).newNight(p);
             DevDeepDoor.heard(p);

@@ -64,6 +64,13 @@ public final class Waits {
         }
     }
 
+    /** What water bears up otherwise: a thing that has lived is too heavy for that. It goes down to the ground, and stays where it was left. */
+    public static void sinks(ItemEntity item) {
+        if (Deep.is(item.getWorld()) && item.isTouchingWater() && Wake.awake(item.getStack())) {
+            item.setVelocity(item.getVelocity().x * 0.9, Math.max(-0.10, item.getVelocity().y - 0.006), item.getVelocity().z * 0.9);
+        }
+    }
+
     /** One that lies in the water of the deep: it does not go away, and it is written on it in which night it was left there. */
     public static void lies(ItemEntity item) {
         if (item.getWorld() instanceof ServerWorld world && Deep.is(world) && item.age % 20 == 0 && Wake.awake(item.getStack())) {

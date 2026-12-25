@@ -10,6 +10,7 @@ import com.windykindy49.dreamrift.deep.block.AnchorBlocks.Phone;
 import com.windykindy49.dreamrift.deep.client.model.SwingModel;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.entity.PassingEntity;
+import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Identifier;
@@ -282,6 +284,7 @@ public final class Sparks {
     /** After all else: the steps on the ground, the eyes that shine, and the sparks. */
     static void render(WorldRenderContext context) {
         float hush = DeepSky.hush();
+        left(context);
         if (!Deep.is(context.world()) || hush <= 0.0F && DOTS.isEmpty()) {
             DOTS.clear();
             SHEETS.clear();
@@ -319,6 +322,21 @@ public final class Sparks {
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
         dots();
         end();
+    }
+
+    /** A woken thing that its owner has left lying in the water shines for them, as what has been lost does. */
+    private static void left(WorldRenderContext context) {
+        PlayerEntity player = MinecraftClient.getInstance().player;
+        if (player == null || !Deep.is(context.world())) {
+            return;
+        }
+        Matrix4f m = context.matrixStack().peek().getPositionMatrix();
+        Vec3d cam = context.camera().getPos();
+        for (ItemEntity e : context.world().getEntitiesByClass(ItemEntity.class, player.getBoundingBox().expand(96.0), e -> Wake.awake(e.getStack()) && player.getUuid().equals(Wake.owner(e.getStack())))) {
+            Vec3d p = e.getLerpedPos(context.tickDelta()).add(0.0, 0.35, 0.0).subtract(cam);
+            Vector4f v = m.transform(new Vector4f((float)p.x, (float)p.y, (float)p.z, 1.0F));
+            own(v.x, v.y, v.z, (e.age + context.tickDelta()) * 0.09F);
+        }
     }
 
     private static void begin() {
