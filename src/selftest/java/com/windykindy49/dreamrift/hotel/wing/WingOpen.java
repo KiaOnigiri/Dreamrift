@@ -75,18 +75,22 @@ public final class WingOpen {
 
     /** A place on a stream of the plane that is wide enough for a door, not far from here; null if there is none. */
     public static int[] stream(int x, int z) {
-        for (int r = 0; r < 700; r += 5) {
-            for (int i = 0; i < 24; i++) {
-                double a = Math.PI * 2.0 * i / 24.0;
-                int sx = (int)Math.floor(x + Math.cos(a) * r), sz = (int)Math.floor(z + Math.sin(a) * r);
-                boolean wide = true;
-                for (int dx = -5; dx <= 5 && wide; dx++) {
-                    for (int dz = -5; dz <= 5 && wide; dz++) {
-                        wide = PlaneField.stream(sx + dx, sz + dz);
+        // (as wide as can be had: some rivers are broader than others)
+        for (int wide = 5; wide >= 3; wide--) {
+            for (int r = 0; r < 900; r += 4) {
+                int n = Math.max(12, r / 3);
+                for (int i = 0; i < n; i++) {
+                    double a = Math.PI * 2.0 * i / n;
+                    int sx = (int)Math.floor(x + Math.cos(a) * r), sz = (int)Math.floor(z + Math.sin(a) * r);
+                    boolean all = PlaneField.stream(sx, sz);
+                    for (int dx = -wide; dx <= wide && all; dx++) {
+                        for (int dz = -wide; dz <= wide && all; dz++) {
+                            all = PlaneField.stream(sx + dx, sz + dz);
+                        }
                     }
-                }
-                if (wide) {
-                    return new int[]{sx, sz};
+                    if (all) {
+                        return new int[]{sx, sz};
+                    }
                 }
             }
         }

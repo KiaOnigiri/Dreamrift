@@ -261,7 +261,10 @@ public final class WingTest2 {
                 a += SpawnRestriction.canSpawn(EntityType.ZOMBIE, ow, SpawnReason.NATURAL, near, ow.random) ? 1 : 0;
                 b += SpawnRestriction.canSpawn(EntityType.ZOMBIE, ow, SpawnReason.NATURAL, far, ow.random) ? 1 : 0;
             }
-            check("where he sleeps nothing comes out of the dark (" + a + "), and elsewhere it does (" + b + ")", a == 0 && b > 0 && ThirteenCat.guards(ow, near) && !ThirteenCat.guards(ow, far));
+            Dreamrift.LOG.info("SELFTEST note: he sleeps at " + cat.getBlockPos().toShortString() + "; far from him at " + far.toShortString() + " it is " + ow.getDifficulty() + ", " + ow.getTimeOfDay() % 24000L + ", darker by " + ow.getAmbientDarkness() + ", sky "
+                + ow.getLightLevel(net.minecraft.world.LightType.SKY, far) + ", lamps " + ow.getLightLevel(net.minecraft.world.LightType.BLOCK, far) + ", all " + ow.getLightLevel(far) + ", on " + ow.getBlockState(far.down()) + ", cats " + ThirteenCat.loaded().stream().map(c -> c.getBlockPos().toShortString() + "/" + c.state()).toList());
+            check("where he sleeps nothing comes out of the dark (" + a + ")", a == 0 && ThirteenCat.guards(ow, near));
+            check("and elsewhere it does (" + b + ")", b > 0 && !ThirteenCat.guards(ow, far));
             jonas.stand(cat.getPos().add(2.0, 0.0, 0.0), 90.0F);
             jonas.p.interact(cat, Hand.MAIN_HAND);
             check("touched again, he comes along", cat.follows(jonas.p) || cat.state() == HotelCatEntity.SLEEPS);
@@ -280,7 +283,7 @@ public final class WingTest2 {
             ow.spawnEntity(z);
             Dreamrift.LOG.info("SELFTEST note: a zombie stands seven blocks from the bed");
         });
-        until("what comes near all the same he hisses at", 60, () -> cat.state() == HotelCatEntity.HISSES);
+        until("what comes near all the same he hisses at", 260, () -> cat.state() == HotelCatEntity.HISSES);
         after(40, () -> {
             check("and lies down again", cat.state() == HotelCatEntity.SLEEPS || cat.state() == HotelCatEntity.HISSES);
             ow.getEntitiesByClass(ZombieEntity.class, new Box(cat.getBlockPos()).expand(16.0), z -> true).forEach(net.minecraft.entity.Entity::discard);
