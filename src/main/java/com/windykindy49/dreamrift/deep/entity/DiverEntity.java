@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Ocean;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
+import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
@@ -287,7 +288,8 @@ public class DiverEntity extends Drifter {
         if (this.age % 10 == 0) {
             this.to = null;
             List<TailorFishEntity> cut = world.getEntitiesByClass(TailorFishEntity.class, p.getBoundingBox().expand(8.0), e -> e.isAlive());
-            List<ItemEntity> lie = world.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(9.0), e -> e.isAlive() && !e.cannotPickup());
+            // (what one has put down oneself is meant to lie there, and a thing that is awake is waiting for its owner)
+            List<ItemEntity> lie = world.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(9.0), e -> e.isAlive() && !e.cannotPickup() && !(e.getOwner() instanceof PlayerEntity) && !Wake.awake(e.getStack()));
             if (!cut.isEmpty()) {
                 TailorFishEntity f = cut.get(0);
                 this.to = f.getPos();

@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 /** The pearl table: on the left the shell with the thing in it and the pearls beside it; on the right what it has lived through, what it remembers, and what it may remember next. */
 final class PearlScreen extends HandledScreen<PearlPanel> {
     static final Identifier SHEET = DeepClient.picture("gui/deep_pearl_table");
-    private static final int WIDE = 286, HIGH = 218, SIDE = 102, RIGHT = 172, CARD = 32, CARDS = 33, BUTTON_X = 14, BUTTON_Y = 94, BUTTON_W = 74, BUTTON_H = 15;
+    private static final int WIDE = 286, HIGH = 218, SIDE = 102, RIGHT = 172, CARD = 32, CARDS = 33, ROW = 19, BUTTON_X = 14, BUTTON_Y = 94, BUTTON_W = 74, BUTTON_H = 15;
 
     /** What the server last told of one's things. */
     static ItemStack lies = ItemStack.EMPTY;
@@ -28,8 +28,8 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
     static int deeds, next;
     static final List<int[]> OFFERS = new ArrayList<>();
     static final List<Object[]> ALL = new ArrayList<>();
-    /** One has asked to let it sleep, and is asked whether one means it. */
-    private int sure;
+    /** One has asked to let it sleep, and is asked whether one means it; and which of those in the list, or -1 for the one that lies here. */
+    private int sure, sureOf = -1;
 
     PearlScreen(PearlPanel panel, PlayerInventory pockets, Text title) {
         super(panel, pockets, title);
@@ -72,6 +72,27 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
             }
         }
         return -1;
+    }
+
+    /** Why what lies here is not to be woken, or null. */
+    private Text why() {
+        ItemStack thing = this.handler.thing();
+        return thing.isEmpty() ? null : Wake.awake(thing) ? say("strange") : ALL.size() < Wake.MOST && !works ? say("below") : null;
+    }
+
+    /** Where the list of those that are awake begins. */
+    private int listY() {
+        Text why = this.why();
+        return why == null ? 28 : 34 + 9 * Math.min(4, this.textRenderer.wrapLines(why, RIGHT - 4).size());
+    }
+
+    /** Which of those in the list one points at, or -1. There is a list as long as none of them lies here. */
+    private int row(double mx, double my) {
+        if (awake && !this.handler.thing().isEmpty() || mx < this.x + SIDE || mx >= this.x + SIDE + RIGHT) {
+            return -1;
+        }
+        int i = MathHelper.floor((my - this.y - this.listY() + 1.0) / ROW);
+        return i >= 0 && i < ALL.size() ? i : -1;
     }
 
     private boolean chooses() {
@@ -122,11 +143,11 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
         ItemStack thing = this.handler.thing();
         context.drawText(this.textRenderer, this.fit(this.title, 88), this.titleX, this.titleY, 0x3A4A56, false);
         int asks = this.asks();
-        Text button = asks == 2 ? say(this.sure > 0 ? "sure" : "sleep") : say("wake");
+        Text button = asks == 2 ? say(this.sure > 0 && this.sureOf < 0 ? "sure" : "sleep") : say("wake");
         context.drawText(this.textRenderer, this.fit(button, BUTTON_W - 4), BUTTON_X + (BUTTON_W - Math.min(BUTTON_W - 4, this.textRenderer.getWidth(button))) / 2, BUTTON_Y + 4, asks == 0 ? 0x8A969A : asks == 2 ? 0x7A2E34 : 0x1E4A46, false);
         int x = SIDE + 1;
         if (thing.isEmpty() || !awake) {
-            this.others(context, thing, x);
+            this.others(context, x, this.row(mouseX, mouseY));
             return;
         }
         context.drawText(this.textRenderer, this.fit(thing.getName(), RIGHT - 60), x, 14, 0x2A3A48, false);
@@ -159,18 +180,26 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
         }
     }
 
-    /** Nothing lies there, or something that is not awake: who is awake already, and why this one is not to be. */
-    private void others(DrawContext context, ItemStack thing, int x) {
-        Text why = thing.isEmpty() ? null : Wake.awake(thing) ? say("strange") : ALL.size() < Wake.MOST && !works ? say("below") : null;
-        int y = why == null ? 16 : this.lines(context, why, x, 16, RIGHT - 4, 0x3E4E58, 4) + 6;
-        context.drawText(this.textRenderer, say("awake", ALL.size(), Wake.MOST), x, y, 0x4A7A78, false);
-        y += 12;
-        for (Object[] one : ALL) {
+    /** Nothing lies there, or something that is not awake: who is awake already, and why this one is not to be. The one that is pointed at can be let sleep from here, wherever it is. */
+    private void others(DrawContext context, int x, int over) {
+        Text why = this.why();
+        if (why != null) {
+            this.lines(context, why, x, 16, RIGHT - 4, 0x3E4E58, 4);
+        }
+        int y = this.listY();
+        context.drawText(this.textRenderer, say("awake", ALL.size(), Wake.MOST), x, y - 12, 0x4A7A78, false);
+        for (int i = 0; i < ALL.size(); i++, y += ROW) {
+            Object[] one = ALL.get(i);
+            Text go = i == over ? say(this.sure > 0 && this.sureOf == i ? "sure" : "sleep") : null;
+            int w = go == null ? 0 : this.textRenderer.getWidth(go) + 7;
+            if (go != null) {
+                context.fill(x - 2, y - 1, SIDE + RIGHT, y + ROW - 2, 0x2A4A7A78);
+                context.drawText(this.textRenderer, go, SIDE + RIGHT - w + 3, y + 4, 0x7A2E34, false);
+            }
             ItemStack like = new ItemStack(Registries.ITEM.get(new Identifier((String)one[0])));
             context.drawItem(like, x, y);
-            context.drawText(this.textRenderer, this.fit(like.getName(), RIGHT - 26), x + 20, y, 0x2A3A48, false);
-            context.drawText(this.textRenderer, this.fit(say("one", one[1], one[2]), RIGHT - 26), x + 20, y + 9, 0x6E8A8C, false);
-            y += 19;
+            context.drawText(this.textRenderer, this.fit(like.getName(), RIGHT - 26 - w), x + 20, y, 0x2A3A48, false);
+            context.drawText(this.textRenderer, this.fit(say("one", one[1], one[2]), RIGHT - 26 - w), x + 20, y + 9, 0x6E8A8C, false);
         }
     }
 
@@ -202,11 +231,23 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
         if (this.overButton(mx, my) && this.asks() != 0) {
             if (this.asks() == 1) {
                 this.press(PearlPanel.WAKE);
-            } else if (this.sure > 0) {
+            } else if (this.sure > 0 && this.sureOf < 0) {
                 this.sure = 0;
                 this.press(PearlPanel.SLEEP);
             } else {
                 this.sure = 60;
+                this.sureOf = -1;
+            }
+            return true;
+        }
+        int row = this.row(mx, my);
+        if (row >= 0) {
+            if (this.sure > 0 && this.sureOf == row) {
+                this.sure = 0;
+                this.press(PearlPanel.LET_GO + row);
+            } else {
+                this.sure = 60;
+                this.sureOf = row;
             }
             return true;
         }

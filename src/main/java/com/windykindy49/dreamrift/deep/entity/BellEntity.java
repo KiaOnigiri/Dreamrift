@@ -650,6 +650,7 @@ public class BellEntity extends Entity implements RideableInventory {
             this.inClaw.addAll(lift(world, at, player));
             for (Entity e : world.getOtherEntities(this, new Box(at).expand(1.2), e -> e instanceof ItemEntity || e instanceof BundleEntity)) {
                 if (e instanceof ItemEntity item) {
+                    com.windykindy49.dreamrift.deep.wakeful.Waits.picked(item, player);
                     this.inClaw.add(item.getStack().copy());
                     item.discard();
                 } else if (e instanceof BundleEntity bundle) {

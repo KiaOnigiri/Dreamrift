@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.mixin.deep;
 
 import com.windykindy49.dreamrift.deep.wakeful.Lines;
+import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A thing that has lain on the anvil before costs half as much the next time. */
+/** A thing that has lain on the anvil before costs half as much the next time; and one that is awake is not hammered into another. */
 @Mixin(AnvilScreenHandler.class)
 public abstract class WakeAnvilMixin extends ForgingScreenHandler {
     @Shadow
@@ -30,6 +31,11 @@ public abstract class WakeAnvilMixin extends ForgingScreenHandler {
 
     @Inject(method = "updateResult()V", at = @At("RETURN"))
     private void dreamrift$asks(CallbackInfo ci) {
+        if (Wake.awake(this.input.getStack(1))) {
+            this.output.setStack(0, ItemStack.EMPTY);
+            this.levelCost.set(0);
+            return;
+        }
         int now = this.levelCost.get(), asks = Lines.asks(this.player, this.input.getStack(0), now);
         if (asks != now) {
             this.levelCost.set(asks);

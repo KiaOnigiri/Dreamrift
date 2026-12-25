@@ -19,6 +19,7 @@
     "WakeBobberMixin",
     "WakeCooldownMixin",
     "WakeFieldMixin",
+    "WakeGrindMixin",
     "WakeItemMixin",
     "WakeLivingMixin",
     "WakeOreMixin",

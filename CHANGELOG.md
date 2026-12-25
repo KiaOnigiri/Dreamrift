@@ -22,6 +22,7 @@ What changed from version to version, the newest first. The in-game book says ho
   thing that got lost stands in the dream book. The Ferrywoman keeps to what is on her mind, in half as many words.
 
 **Mended.** Whoever looked along the bell's lantern straight at a chain had no light at all from it: the first link swallowed the whole beam. It shines past whatever is thinner than a post now.
+A diver who has been given a name no longer brings back what one has thrown away oneself.
 
 ## 1.2.1
 

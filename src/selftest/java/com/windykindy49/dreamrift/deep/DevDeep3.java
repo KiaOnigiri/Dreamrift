@@ -800,7 +800,27 @@ public final class DevDeep3 {
             List<DiverEntity> near = all(DiverEntity.class, p, 40.0);
             check("he who has a name is with one again, wherever he was left, and there is one of him", () -> near.size() == 1 && near.get(0).named() && near.get(0).getCustomName().getString().equals("Ivan"));
         });
+        after(1, () -> {
+            // what one has put down oneself, and a thing that is awake and waits for its owner
+            p.getInventory().clear();
+            net.minecraft.entity.ItemEntity mine = lies(new ItemStack(Items.FEATHER));
+            mine.setThrower(p.getUuid());
+            lies(com.windykindy49.dreamrift.deep.wakeful.Wake.shown(new ItemStack(Items.IRON_SWORD)));
+        });
+        after(50, () -> check("what one has put down oneself he lets lie, and a thing that is awake as well", () -> count(p, Items.FEATHER) == 0 && count(p, Items.IRON_SWORD) == 0 && all(net.minecraft.entity.ItemEntity.class, p, 8.0).size() == 2));
+        after(1, () -> {
+            all(net.minecraft.entity.ItemEntity.class, p, 16.0).forEach(Entity::discard);
+            lies(new ItemStack(Items.BONE));
+        });
+        DevDeepDoor.until("what is lost and lies about he brings", 300, () -> count(p, Items.BONE) == 1);
         after(5, () -> alone(false));
+    }
+
+    /** This lies in the water two steps from one. */
+    private static net.minecraft.entity.ItemEntity lies(ItemStack what) {
+        net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(deep, p.getX() + 2.0, p.getY() + 1.0, p.getZ(), what, 0.0, 0.0, 0.0);
+        deep.spawnEntity(e);
+        return e;
     }
 
     private static float i(float health) {
