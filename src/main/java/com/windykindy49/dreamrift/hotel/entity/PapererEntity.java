@@ -59,7 +59,7 @@ public class PapererEntity extends HotelStaff {
     private boolean lesson;
     private Lodger held;
     private Vec3d heldAt;
-    private int pulls;
+    private int pulls, pulled;
     private boolean sneaked, swung;
     /** For the eyes: ticks in the present state, and how he leans into his way. */
     public int stateAge;
@@ -379,12 +379,10 @@ public class PapererEntity extends HotelStaff {
         if (p.squaredDistanceTo(this.heldAt) > 0.4) {
             p.networkHandler.requestTeleport(this.heldAt.x, this.heldAt.y, this.heldAt.z, p.getYaw(), p.getPitch(), java.util.EnumSet.of(net.minecraft.network.packet.s2c.play.PositionFlag.X_ROT, net.minecraft.network.packet.s2c.play.PositionFlag.Y_ROT));
         }
-        // every ducking and every blow is a pull
+        // every ducking and every blow is a pull; so is every other key, of which the guest's game tells
         boolean sneaks = p.isSneaking(), swings = p.handSwinging && p.handSwingTicks <= 1;
-        if (sneaks != this.sneaked && sneaks || swings && !this.swung) {
-            this.pulls++;
-            this.playSound(HotelSounds.PAPER_TEARS, 0.5F, 1.2F + this.pulls * 0.05F);
-            HotelNet.struggle(p, Math.min(100, this.pulls * 100 / PULLS));
+        if (sneaks && !this.sneaked || swings && !this.swung) {
+            this.pull(p);
         }
         this.sneaked = sneaks;
         this.swung = swings;
@@ -404,6 +402,17 @@ public class PapererEntity extends HotelStaff {
                 Hotel.grant(p, "tore_loose");
             }
         }
+    }
+
+    /** The guest he holds has thrown themselves to a side. */
+    public void pull(ServerPlayerEntity p) {
+        if (this.held == null || this.held.player() != p || this.state() != HOLDS || this.age - this.pulled < 3) {
+            return;
+        }
+        this.pulled = this.age;
+        this.pulls++;
+        this.playSound(HotelSounds.PAPER_TEARS, 0.5F, 1.2F + this.pulls * 0.05F);
+        HotelNet.struggle(p, Math.min(100, this.pulls * 100 / PULLS));
     }
 
     private void letGo(boolean push) {

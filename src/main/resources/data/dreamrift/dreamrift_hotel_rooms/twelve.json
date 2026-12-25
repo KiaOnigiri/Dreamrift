@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "twelve",
-  "sky": "stars"
+  "sky": "stars",
+  "air": "still"
  },
  "spots": [
   [

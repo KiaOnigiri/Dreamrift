@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "odd",
-  "rise": 8
+  "rise": 8,
+  "air": "stairs"
  },
  "spots": [
   [

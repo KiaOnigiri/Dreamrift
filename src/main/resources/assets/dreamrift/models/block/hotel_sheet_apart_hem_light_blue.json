@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_sheet_apart_hem",
+  "textures": {
+    "t": "dreamrift:block/hotel_sheet_apart_hem_light_blue",
+    "particle": "dreamrift:block/hotel_sheet_apart_hem_light_blue"
+  }
+}

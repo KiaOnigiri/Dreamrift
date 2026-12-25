@@ -558,7 +558,7 @@ def digit():
 
 def door_icon(wood):
     def make():
-        r = WOOD[wood]
+        r = FELLOW if wood == 'through' else WOOD[wood]
         img = draw({'w': P(r, fade(0.6, 1.0, 0.95, 0.2), lo=4, hi=7, line=(0, 1, 2)), 'b': P(BRASS, rod(0), lo=4, hi=8, line=(1, 2, 3))}, '''
 ...##########...
 ...#wwwwwwww#...
@@ -619,6 +619,8 @@ def effect():
     for x, y in ((1, 3), (0, 4), (1, 5), (0, 6), (14, 3), (15, 4), (14, 5), (15, 6), (14, 11), (15, 12), (14, 13), (2, 11), (1, 12), (2, 13)):
         img.putpixel((x, y), s)
     return img
+
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_items2.py'), encoding='utf-8').read(), 'hotel_items2.py', 'exec'))
 
 if __name__ == '__main__':
     for n, f in MADE.items():

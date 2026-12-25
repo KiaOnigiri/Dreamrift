@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_slippers"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.room_giant.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.room_giant.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/landing_50"
+}

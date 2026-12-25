@@ -80,7 +80,7 @@ public final class RoomService {
             l.guest().meet("supper");
             Anchors.Desk.say(p, "supper");
         } else {
-            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor", HotelScreens.SUPPER_PRICE), true);
+            p.sendMessage(Text.translatable("message.dreamrift.hotel.poor"), true);
         }
     }
 

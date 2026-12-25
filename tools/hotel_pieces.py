@@ -1346,3 +1346,6 @@ def umbrella_open(name):
     p.box((7.6, 1, 7.6), (8.4, 25, 8.4), st, skip=('up', 'down')); p.box((7.2, 20, 7.2), (8.8, 21.4, 8.8), brass)
     p.box((7.3, 0, 7.3), (8.7, 6, 8.7), st); p.box((7.3, -1.4, 7.3), (8.7, 0, 11.3), st); p.box((7.3, 0, 10), (8.7, 2, 11.3), st); p.box((7.2, 5.8, 7.2), (8.8, 6.6, 8.8), brass)
     return p
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_pieces2.py'), encoding='utf-8') as _f:           # the floors from the twenty-first number on
+    exec(compile(_f.read(), 'hotel_pieces2.py', 'exec'), {**globals(), '__name__': 'hotel_pieces2'})

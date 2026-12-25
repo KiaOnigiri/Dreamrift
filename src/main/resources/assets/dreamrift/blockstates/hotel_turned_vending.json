@@ -1,0 +1,80 @@
+{
+  "variants": {
+    "facing=north,half=lower,lit=true": {
+      "model": "dreamrift:block/hotel_vending_lower_lit",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=lower,lit=true": {
+      "model": "dreamrift:block/hotel_vending_lower_lit",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=lower,lit=true": {
+      "model": "dreamrift:block/hotel_vending_lower_lit",
+      "x": 180
+    },
+    "facing=east,half=lower,lit=true": {
+      "model": "dreamrift:block/hotel_vending_lower_lit",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=lower,lit=false": {
+      "model": "dreamrift:block/hotel_vending_lower_unlit",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=lower,lit=false": {
+      "model": "dreamrift:block/hotel_vending_lower_unlit",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=lower,lit=false": {
+      "model": "dreamrift:block/hotel_vending_lower_unlit",
+      "x": 180
+    },
+    "facing=east,half=lower,lit=false": {
+      "model": "dreamrift:block/hotel_vending_lower_unlit",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=upper,lit=true": {
+      "model": "dreamrift:block/hotel_vending_upper_lit",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=upper,lit=true": {
+      "model": "dreamrift:block/hotel_vending_upper_lit",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=upper,lit=true": {
+      "model": "dreamrift:block/hotel_vending_upper_lit",
+      "x": 180
+    },
+    "facing=east,half=upper,lit=true": {
+      "model": "dreamrift:block/hotel_vending_upper_lit",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,half=upper,lit=false": {
+      "model": "dreamrift:block/hotel_vending_upper_unlit",
+      "x": 180,
+      "y": 180
+    },
+    "facing=west,half=upper,lit=false": {
+      "model": "dreamrift:block/hotel_vending_upper_unlit",
+      "x": 180,
+      "y": 90
+    },
+    "facing=south,half=upper,lit=false": {
+      "model": "dreamrift:block/hotel_vending_upper_unlit",
+      "x": 180
+    },
+    "facing=east,half=upper,lit=false": {
+      "model": "dreamrift:block/hotel_vending_upper_unlit",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

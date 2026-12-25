@@ -85,7 +85,7 @@ public final class HotelSeams {
         stage.add("h4_room", 30, false, room, inside);
         stage.add("h5_sheet", 60, true, v -> {
             Lodger l = Stay.lodger(v);
-            l.stay.back(l, 1, HotelNet.SHEET, "cart", null);
+            l.stay.back(l, 1, HotelNet.SHEET, null);
         }, at);
         // by the lift, to a landing
         stage.add("h5_wait", 5, false, nothing, inside);
@@ -113,7 +113,7 @@ public final class HotelSeams {
         stage.add("h8_room", 30, false, room, inside);
         stage.add("h9_struck", 70, true, v -> {
             Lodger l = Stay.lodger(v);
-            l.stay.back(l, 1, HotelNet.SHEET, "cart", null);
+            l.stay.back(l, 1, HotelNet.SHEET, null);
             struck = 8;
         }, at);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {

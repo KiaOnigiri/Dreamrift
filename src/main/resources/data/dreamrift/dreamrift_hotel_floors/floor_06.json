@@ -1,0 +1,62 @@
+{
+ "numbers": [
+  51,
+  60
+ ],
+ "staff": 66,
+ "who": [
+  "oversleeper",
+  "matron",
+  "neighbour",
+  "bellhop",
+  "cart",
+  "paperer"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "key"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "key",
+   "plain"
+  ]
+ ],
+ "shuffle": [
+  [
+   2,
+   3
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   9,
+   10
+  ]
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "numbers": [
+  31,
+  40
+ ],
+ "staff": 60,
+ "who": [
+  "oversleeper",
+  "bellhop",
+  "cart"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "lesson_oversleeper|plain"
+  ],
+  [
+   "key"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "key"
+  ],
+  [
+   "plain"
+  ]
+ ],
+ "shuffle": [
+  [
+   3,
+   4
+  ],
+  [
+   7,
+   8,
+   9
+  ]
+ ]
+}

@@ -5,9 +5,12 @@ import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.Lodger;
 import com.windykindy49.dreamrift.hotel.Room;
+import com.windykindy49.dreamrift.hotel.RoomDoor;
 import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.Unseen;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
+import com.windykindy49.dreamrift.hotel.entity.HotelSeatEntity;
+import com.windykindy49.dreamrift.hotel.entity.NeighbourEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,15 +43,21 @@ public final class Scares {
     private Scares() {
     }
 
+    /** What may happen in a room of this number: from the twenty-first on there is worse than a lamp that blinks. */
+    private static int draw(Room r) {
+        return r.number > 20 && r.random.nextInt(100) < 58 ? 6 + r.random.nextInt(3) : r.random.nextInt(6);
+    }
+
     public static void tick(Room r) {
         if (r.kind.isSafe() || r.plan.kind.equals("passage")) {
             return;
         }
+        Linen.shades(r);
         Plan p = PLANS.get(r);
         if (p == null) {
             p = new Plan();
             p.at = r.random.nextInt(100) < CHANCE ? 50 + r.random.nextInt(220) : Integer.MAX_VALUE;
-            p.what = r.random.nextInt(6);
+            p.what = draw(r);
             PLANS.put(r, p);
         }
         if (p.t < 0) {
@@ -60,7 +69,7 @@ public final class Scares {
         if (step(r, p)) {
             p.t = -1;
             p.at = r.random.nextInt(3) == 0 ? r.age + 200 + r.random.nextInt(200) : Integer.MAX_VALUE;
-            p.what = r.random.nextInt(6);
+            p.what = draw(r);
         } else {
             p.t++;
         }
@@ -131,6 +140,82 @@ public final class Scares {
                 // a picture that nobody was looking at is another picture
                 return moved(r, p, false);
             }
+            case 6 -> {
+                // whoever lies in a bed feels its edge go down: somebody has sat there
+                if (p.t > 1200) {
+                    return true;
+                }
+                for (Lodger l : r.here()) {
+                    if (!l.lies() || l.player().getVehicle().age < 50) {
+                        continue;
+                    }
+                    Direction to = Direction.fromRotation(l.player().getVehicle().getYaw());
+                    Vec3d side = l.player().getPos().add(to.getOffsetX() * 0.9 + to.rotateYClockwise().getOffsetX() * 0.5, 0.0, to.getOffsetZ() * 0.9 + to.rotateYClockwise().getOffsetZ() * 0.5);
+                    r.sound(side, HotelSounds.SITS_DOWN, SoundCategory.AMBIENT, 1.0F, 1.0F);
+                    if (l.player().getVehicle() instanceof HotelSeatEntity seat) {
+                        seat.sink();
+                    }
+                    Tremble.fright(l, 11.0F);
+                    return true;
+                }
+                return false;
+            }
+            case 7 -> {
+                // somebody looks out through the spy hole of a door that is never opened
+                if (p.t > 400 && p.block == null) {
+                    return true;
+                }
+                if (p.block == null) {
+                    double near = 30.0;
+                    for (RoomDoor d : r.doors) {
+                        for (Lodger l : r.here()) {
+                            double q = l.player().squaredDistanceTo(d.middle());
+                            if (d.role == RoomDoor.Role.SHUT && d.hangs() && q < near && Unseen.sees(l.player(), new Box(d.pos).stretch(0.0, 1.0, 0.0))) {
+                                near = q;
+                                p.block = d.pos;
+                            }
+                        }
+                    }
+                    if (p.block == null) {
+                        return p.t > 400;
+                    }
+                    p.t = 1000;
+                    eye(r, p.block, 120);
+                    r.sound(p.block.up().toCenterPos(), HotelSounds.BLINKS, SoundCategory.AMBIENT, 0.7F, 1.0F);
+                    return false;
+                }
+                for (Lodger l : r.here()) {
+                    if (l.player().squaredDistanceTo(Vec3d.ofBottomCenter(p.block)) < 4.0) {
+                        // come up to, it is taken away
+                        eye(r, p.block, 0);
+                        r.sound(p.block.up().toCenterPos(), HotelSounds.KNOCK, SoundCategory.AMBIENT, 0.6F, 0.7F);
+                        Tremble.fright(l, 10.0F);
+                        return true;
+                    }
+                }
+                return p.t > 1120;
+            }
+            case 8 -> {
+                // hands in the wallpaper, after whoever goes by near it
+                if (p.t > 500) {
+                    return true;
+                }
+                for (Lodger l : r.here()) {
+                    BlockPos at = l.player().getBlockPos().up();
+                    for (Direction d : Direction.Type.HORIZONTAL) {
+                        for (int i = 1; i <= 2; i++) {
+                            BlockPos wall = at.offset(d, i);
+                            if (NeighbourEntity.fits(r.world(), wall, d.getOpposite())) {
+                                NeighbourEntity n = com.windykindy49.dreamrift.hotel.HotelEntities.NEIGHBOUR.create(r.world());
+                                r.world().spawnEntity(n.hands(r, wall, d.getOpposite()));
+                                Tremble.fright(l, 10.0F);
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
             default -> {
                 // the door they came by, which they shut, stands open
                 Room before = r.lane == null || r.order == 0 ? null : r.lane.room(r.order - 1);
@@ -151,6 +236,12 @@ public final class Scares {
                 fright(r, 6.0F);
                 return true;
             }
+        }
+    }
+
+    private static void eye(Room r, BlockPos door, int ticks) {
+        if (r.world().getBlockEntity(door) instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock.Entity e) {
+            e.eye(ticks);
         }
     }
 

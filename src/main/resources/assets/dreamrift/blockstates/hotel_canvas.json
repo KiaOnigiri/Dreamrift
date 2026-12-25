@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "at=0": {
+      "model": "dreamrift:block/hotel_canvas_0"
+    },
+    "at=1": {
+      "model": "dreamrift:block/hotel_canvas_1"
+    },
+    "at=2": {
+      "model": "dreamrift:block/hotel_canvas_2"
+    },
+    "at=3": {
+      "model": "dreamrift:block/hotel_canvas_3"
+    },
+    "at=4": {
+      "model": "dreamrift:block/hotel_canvas_4"
+    },
+    "at=5": {
+      "model": "dreamrift:block/hotel_canvas_5"
+    },
+    "at=6": {
+      "model": "dreamrift:block/hotel_canvas_6"
+    },
+    "at=7": {
+      "model": "dreamrift:block/hotel_canvas_7"
+    },
+    "at=8": {
+      "model": "dreamrift:block/hotel_canvas_8"
+    },
+    "at=9": {
+      "model": "dreamrift:block/hotel_canvas_9"
+    },
+    "at=10": {
+      "model": "dreamrift:block/hotel_canvas_10"
+    },
+    "at=11": {
+      "model": "dreamrift:block/hotel_canvas_11"
+    },
+    "at=12": {
+      "model": "dreamrift:block/hotel_canvas_12"
+    },
+    "at=13": {
+      "model": "dreamrift:block/hotel_canvas_13"
+    },
+    "at=14": {
+      "model": "dreamrift:block/hotel_canvas_14"
+    },
+    "at=15": {
+      "model": "dreamrift:block/hotel_canvas_15"
+    },
+    "at=16": {
+      "model": "dreamrift:block/hotel_canvas_16"
+    },
+    "at=17": {
+      "model": "dreamrift:block/hotel_canvas_17"
+    },
+    "at=18": {
+      "model": "dreamrift:block/hotel_canvas_18"
+    },
+    "at=19": {
+      "model": "dreamrift:block/hotel_canvas_19"
+    }
+  }
+}

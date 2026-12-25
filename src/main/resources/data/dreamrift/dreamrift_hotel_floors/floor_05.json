@@ -1,0 +1,59 @@
+{
+ "numbers": [
+  41,
+  50
+ ],
+ "staff": 64,
+ "who": [
+  "neighbour",
+  "bellhop",
+  "paperer"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "lesson_neighbour|plain"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "key"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "odd",
+   "key"
+  ]
+ ],
+ "shuffle": [
+  [
+   3,
+   4
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   9,
+   10
+  ]
+ ]
+}
