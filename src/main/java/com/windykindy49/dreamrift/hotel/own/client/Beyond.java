@@ -381,6 +381,52 @@ public final class Beyond {
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ for windows that show another place
+
+    /** Whether such a picture is here and can be drawn; as long as somebody asks for it, it is kept. */
+    public static boolean has(int id) {
+        Scene s = SCENES.get(id);
+        if (s == null) {
+            return false;
+        }
+        UNUSED.put(id, 0);
+        return s.ready() && gate != null && !OwnClient.foreign();
+    }
+
+    /** Lays a picture into a window that hangs here, looking this way, so many blocks from its middle to its edges: what one sees in it changes with where one stands, as in any window. */
+    public static void window(WorldRenderContext ctx, int id, Vec3d middle, Direction facing, double half, float light) {
+        Scene s = SCENES.get(id);
+        if (s == null || !has(id)) {
+            return;
+        }
+        Vec3d eye = ctx.camera().getPos();
+        float turn = MathHelper.wrapDegrees(s.way.asRotation() - facing.getOpposite().asRotation());
+        far = true;
+        paint(ctx, s, com.windykindy49.dreamrift.hotel.wing.ViewEntity.middle(s.door, s.way).add(turned(eye.subtract(middle), turn)), turn, true);
+        far = false;
+        Direction r = facing.getOpposite().rotateYClockwise();
+        Vec3d m = middle.subtract(eye).add(facing.getOffsetX() * 0.035, 0.0, facing.getOffsetZ() * 0.035);
+        Matrix4f p = ctx.matrixStack().peek().getPositionMatrix();
+        BufferBuilder buf = Tessellator.getInstance().getBuffer();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
+        RenderSystem.disableBlend();
+        RenderSystem.setShader(() -> gate);
+        RenderSystem.setShaderTexture(0, picture.getColorAttachment());
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        corner(buf, p, m, r, -half, -half, light, light, light, 1.0F);
+        corner(buf, p, m, r, half, -half, light, light, light, 1.0F);
+        corner(buf, p, m, r, half, half, light, light, light, 1.0F);
+        corner(buf, p, m, r, -half, half, light, light, light, 1.0F);
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+    }
+
+    /** One sees farther out of a window than out of a door. */
+    private static boolean far;
+
     // ------------------------------------------------------------------------------------------------ the picture
 
     private static VertexConsumerProvider.Immediate hands() {
@@ -423,8 +469,8 @@ public final class Beyond {
         target.run();
         RenderSystem.setShaderFogShape(FogShape.CYLINDER);
         if (s.size < 0) {
-            RenderSystem.setShaderFogStart(9.0F);
-            RenderSystem.setShaderFogEnd(26.0F);
+            RenderSystem.setShaderFogStart(far ? 14.0F : 9.0F);
+            RenderSystem.setShaderFogEnd(far ? 30.0F : 26.0F);
             RenderSystem.setShaderFogColor(rim[0], rim[1], rim[2], 1.0F);
         } else {
             RenderSystem.setShaderFogStart(Float.MAX_VALUE);

@@ -373,27 +373,60 @@ public final class HotelGui {
     /** The Liftman asks which floor. The highest is above, the lobby below, as in any lift. */
     public static final class LiftScreen extends Kept<HotelScreens.Lift> {
         private static final int FOOT = 28;
-        private final int floors, columns, rows;
+        /** Beyond the hundredth number the landings no longer go on one board: each hundred has a board of its own. */
+        private final int boards;
+        private int board, first, floors, columns, rows;
 
         public LiftScreen(HotelScreens.Lift handler, PlayerInventory inv, Text title) {
             super(handler, inv, title);
-            this.floors = handler.highest / 10 + 1;
+            this.boards = Math.max(1, (handler.highest + 99) / 100);
+            this.board = this.boards - 1;
+            this.lay();
+        }
+
+        private void lay() {
+            this.first = this.board == 0 ? 0 : this.board * 10 + 1;
+            this.floors = Math.min(this.handler.highest / 10, this.board * 10 + 10) - this.first + 1;
             this.columns = (this.floors + 5) / 6;
             this.rows = (this.floors + this.columns - 1) / this.columns;
             this.backgroundWidth = 132;
             this.backgroundHeight = 30 + this.rows * 24 + FOOT;
         }
 
+        private void turn(int by) {
+            this.board = Math.max(0, Math.min(this.boards - 1, this.board + by));
+            this.lay();
+            this.clearAndInit();
+        }
+
         @Override
         protected void init() {
             super.init();
             for (int i = 0; i < this.floors; i++) {
-                final int id = i;
+                final int id = this.first + i;
                 int col = i / this.rows, row = this.rows - 1 - i % this.rows;
-                Round k = new Round(LIFT, 140, 18, 20, this.x + 13 + col * (110 / this.columns), this.y + 30 + row * 24 + 2, Text.literal(i == 0 ? "L" : Integer.toString(i * 10)), HotelSounds.LAMP_CLICK, () -> this.press(id));
-                k.lit = i * 10 == this.handler.here;
+                Round k = new Round(LIFT, 140, 18, 20, this.x + 13 + col * (110 / this.columns), this.y + 30 + row * 24 + 2, Text.literal(id == 0 ? "L" : Integer.toString(id * 10)), HotelSounds.LAMP_CLICK, () -> this.ride(id));
+                k.lit = id * 10 == this.handler.here;
                 k.active = !k.lit;
                 this.addDrawableChild(k);
+            }
+            if (this.boards > 1) {
+                for (int d : new int[]{-1, 1}) {
+                    Round k = new Round(LIFT, 140, 18, 20, d < 0 ? this.x + 8 : this.x + 106, this.y + 7, Text.literal(d < 0 ? "<" : ">"), HotelSounds.LAMP_CLICK, () -> this.turn(d));
+                    k.active = this.board + d >= 0 && this.board + d < this.boards;
+                    this.addDrawableChild(k);
+                }
+            }
+        }
+
+        private void ride(int id) {
+            if (id < 100) {
+                this.press(id);
+            } else {
+                // (the game itself has no more than a byte for a button)
+                net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                buf.writeVarInt(id * 10);
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(com.windykindy49.dreamrift.hotel.wing.WingNet.LIFT, buf);
             }
         }
 
@@ -408,12 +441,12 @@ public final class HotelGui {
 
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
-            fit(c, this.textRenderer, this.title, 66, 14, 106, 0, INK, false);
+            fit(c, this.textRenderer, this.boards > 1 ? Text.literal(this.board * 100 + 1 + "–" + (this.board + 1) * 100) : this.title, 66, 14, this.boards > 1 ? 74 : 106, 0, INK, false);
             int wide = 110 / this.columns;
             for (int i = 0; i < this.floors; i++) {
-                int col = i / this.rows, row = this.rows - 1 - i % this.rows;
-                Text says = i == 0 ? Text.translatable("screen.dreamrift.hotel_lift.lobby") : this.columns > 1 ? Text.literal("№ " + i * 10) : Text.translatable("screen.dreamrift.hotel_lift.landing", i * 10);
-                fit(c, this.textRenderer, says, 13 + col * wide + 23, 30 + row * 24 + 7, wide - 26, -1, i * 10 == this.handler.here ? RED : INK, false);
+                int col = i / this.rows, row = this.rows - 1 - i % this.rows, n = (this.first + i) * 10;
+                Text says = n == 0 ? Text.translatable("screen.dreamrift.hotel_lift.lobby") : this.columns > 1 ? Text.literal("№ " + n) : Text.translatable("screen.dreamrift.hotel_lift.landing", n);
+                fit(c, this.textRenderer, says, 13 + col * wide + 23, 30 + row * 24 + 7, wide - 26, -1, n == this.handler.here ? RED : INK, false);
             }
             this.tips(c, 52, 30 + this.rows * 24 + 3, this.handler.tips(), INK);
         }

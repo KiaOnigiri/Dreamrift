@@ -584,6 +584,7 @@ public final class Stay {
             GuestCards.earned(p, g, landing.number / 20);
         }
         Hotel.landed(p, landing.number, news);
+        com.windykindy49.dreamrift.hotel.wing.Wing.landed(l, landing);
     }
 
     // ------------------------------------------------------------------------------------------------ doors

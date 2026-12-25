@@ -127,7 +127,7 @@ public class TwelveRoom extends RoomKind {
     private void put() {
         Room.Place w = this.room.spot("thirteen");
         if (this.door == null) {
-            this.door = this.room.door(w.pos(), w.facing(), RoomDoor.Role.SIDE, "13");
+            this.door = this.room.door(w.pos(), w.facing(), RoomDoor.Role.SIDE, Integer.toString(this.room.number + 1));
         } else {
             this.door.hang(com.windykindy49.dreamrift.hotel.HotelBlocks.DOOR_MAHOGANY.getDefaultState());
         }

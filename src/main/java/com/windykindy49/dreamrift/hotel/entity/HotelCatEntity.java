@@ -119,8 +119,7 @@ public class HotelCatEntity extends HotelStaff {
             }
             case HISSES -> {
                 if (this.since > 24) {
-                    ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.SMOKE, this.getX(), this.getBodyY(0.4), this.getZ(), 8, 0.2, 0.2, 0.2, 0.01);
-                    this.discard();
+                    this.gone();
                 }
             }
             case SLEEPS -> {
@@ -133,10 +132,19 @@ public class HotelCatEntity extends HotelStaff {
         }
     }
 
+    /** It has hissed, and is not there any more. */
+    protected void gone() {
+        ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.SMOKE, this.getX(), this.getBodyY(0.4), this.getZ(), 8, 0.2, 0.2, 0.2, 0.01);
+        this.discard();
+    }
+
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (hand != Hand.MAIN_HAND) {
             return ActionResult.PASS;
+        }
+        if (player.getStackInHand(hand).isOf(com.windykindy49.dreamrift.hotel.wing.WingThings.TAG)) {
+            return com.windykindy49.dreamrift.hotel.wing.ThirteenCat.tagged(this, player, hand);
         }
         if (player instanceof ServerPlayerEntity p && this.state() != HISSES) {
             this.playSound(HotelSounds.CAT_PURRS, 0.9F, 1.0F);

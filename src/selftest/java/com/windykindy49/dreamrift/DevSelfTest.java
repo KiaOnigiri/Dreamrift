@@ -393,7 +393,7 @@ public final class DevSelfTest {
     }
 
     /** What belongs to the chapters beside the way: each counts its own. */
-    static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
+    static final String APART = "(hotel|waking|deep|own|wing)_.*|bed_(?!leash).*";
 
     /** Whether a thing, a creature or a deed of this name is of a chapter apart. */
     static boolean chapter(String path) {

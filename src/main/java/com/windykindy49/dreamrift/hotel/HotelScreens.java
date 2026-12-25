@@ -497,6 +497,13 @@ public final class HotelScreens {
         }
     }
 
+    /** The same, for landings a button of the game has no number for (wing/WingNet). */
+    public static void rideTo(ServerPlayerEntity p, int landing) {
+        if (p.currentScreenHandler instanceof Lift lift && landing % 10 == 0) {
+            lift.onButtonClick(p, landing / 10);
+        }
+    }
+
     public static void openLift(ServerPlayerEntity p, int here) {
         int highest = HotelGuest.of(p).landing();
         p.openHandledScreen(new ExtendedScreenHandlerFactory() {

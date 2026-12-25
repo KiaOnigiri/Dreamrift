@@ -305,7 +305,7 @@ public final class Room {
         }
         for (Place p : this.spots("shut")) {
             // (a door may bear the number of the room itself)
-            this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg.equals("=") ? Integer.toString(this.number) : p.arg);
+            this.door(p.pos, p.facing, RoomDoor.Role.SHUT, p.arg.equals("=") ? Integer.toString(this.number) : Further.sign(this.number, p.arg));
         }
         Stash.fill(this);
         this.kind.built();
@@ -313,7 +313,7 @@ public final class Room {
             Stash.hideKey(this);
         }
         com.windykindy49.dreamrift.hotel.room.Staff.settle(this);
-        this.twists.forEach(t -> t.built());
+        com.windykindy49.dreamrift.hotel.wing.Wing.built(this);
         for (RoomDoor d : this.doors) {
             d.show();
         }

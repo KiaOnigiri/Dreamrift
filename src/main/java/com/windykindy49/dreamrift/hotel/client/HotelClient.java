@@ -67,6 +67,7 @@ public final class HotelClient {
         HotelWorn.register();
         HotelSky.init();
         com.windykindy49.dreamrift.hotel.own.client.OwnClient.init();
+        com.windykindy49.dreamrift.hotel.wing.client.WingClient.init();
         // the cloth of a thing in the pocket is that of the thing set down
         HotelItems.BLOCKS.forEach((block, item) -> {
             if (block.getDefaultState().contains(Furniture.COLOR)) {

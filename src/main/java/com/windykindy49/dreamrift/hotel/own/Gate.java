@@ -43,8 +43,8 @@ final class Gate {
     private static final ChunkTicketType<ChunkPos> HELD = ChunkTicketType.create("dreamrift_own_room", Comparator.comparingLong(ChunkPos::toLong), 60);
     /** How long it waits for the ground at the other end, how long it stands open when nobody goes, and when somebody has gone; in ticks. */
     static int PATIENCE = 200, STANDS = 100, BEHIND = 24;
-    /** So near to the door somebody is before it who may still go through. */
-    private static final double NEAR = 1.9;
+    /** So near to the door somebody is before it who may still go through; and so near whoever has gone through already is in its way. */
+    private static final double NEAR = 1.9, WITHIN = 0.95;
     /** From how far off the others see it stand open. */
     private static final double SEEN = 48.0;
     private static final List<Gate> ALL = new ArrayList<>();
@@ -65,7 +65,7 @@ final class Gate {
     private boolean passed, over;
     private int ticks, idle;
     private Sight room, yard;
-    private final Set<UUID> told = new HashSet<>(), light = new HashSet<>();
+    private final Set<UUID> told = new HashSet<>(), light = new HashSet<>(), gone = new HashSet<>();
     private Map<Integer, Vec3d> outside = new HashMap<>(), inside = new HashMap<>();
 
     private Gate(Own.Place place, Direction in, ServerPlayerEntity by, boolean within, boolean service) {
@@ -356,7 +356,8 @@ final class Gate {
                         this.close(true);
                         return false;
                     }
-                    near |= p.squaredDistanceTo(m) < NEAR * NEAR;
+                    double reach = this.gone.contains(p.getUuid()) ? WITHIN : NEAR;
+                    near |= p.squaredDistanceTo(m) < reach * reach;
                     if (through) {
                         this.pass(p, at.subtract(m), outer);
                         near = true;
@@ -407,6 +408,7 @@ final class Gate {
         boolean asleep = SleepManager.isAsleep(p);
         List<MobEntity> along = asleep ? List.of() : from.getEntitiesByClass(MobEntity.class, new Box(p.getBlockPos()).expand(6.0, 3.0, 6.0), m -> with(m, p));
         this.passed = true;
+        this.gone.add(p.getUuid());
         if (!this.told.contains(p.getUuid())) {
             this.tell();
         }
@@ -438,6 +440,6 @@ final class Gate {
 
     /** Whether an animal goes with this player: it is theirs and follows them, or they have it on a leash. */
     private static boolean with(MobEntity m, ServerPlayerEntity p) {
-        return m.isAlive() && !m.hasVehicle() && !m.hasPassengers() && (m.getHoldingEntity() == p || m instanceof TameableEntity t && t.isTamed() && p.getUuid().equals(t.getOwnerUuid()) && !t.isSitting() && !m.isLeashed());
+        return m.isAlive() && !m.hasVehicle() && !m.hasPassengers() && (m.getHoldingEntity() == p || m instanceof com.windykindy49.dreamrift.hotel.wing.ThirteenCat c && c.follows(p) || m instanceof TameableEntity t && t.isTamed() && p.getUuid().equals(t.getOwnerUuid()) && !t.isSitting() && !m.isLeashed());
     }
 }

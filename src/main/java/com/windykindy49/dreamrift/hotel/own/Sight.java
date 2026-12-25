@@ -61,6 +61,27 @@ public final class Sight {
             Math.max(a.getZ(), b.getZ())}, door, out, 0, -1);
     }
 
+    /** What lies before a wall, for a window that hangs elsewhere: so many blocks ahead of this cell, to each side of it, below and above. */
+    public static int[] before(ServerWorld world, BlockPos cell, Direction out, int ahead, int aside, int below, int above) {
+        Direction right = out.rotateYClockwise();
+        BlockPos a = cell.offset(out, ahead).offset(right, aside), b = cell.offset(right, -aside);
+        return new int[]{Math.min(a.getX(), b.getX()), Math.max(world.getBottomY(), cell.getY() - below), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.min(world.getTopY() - 1, cell.getY() + above), Math.max(a.getZ(), b.getZ())};
+    }
+
+    public static boolean stands(ServerWorld world, int[] b) {
+        return there(world, b);
+    }
+
+    /** What is in such a box, as one sees it who looks this way out of a window that hangs before this cell. */
+    public static Sight view(ServerWorld world, int[] b, BlockPos cell, Direction out) {
+        return take(world, b, cell, out, 0, -1);
+    }
+
+    /** Tells somebody of it. */
+    public void tell(net.minecraft.server.network.ServerPlayerEntity p) {
+        OwnNet.sight(p, this);
+    }
+
     /** {@code size} is that of the number, -1 for the world outside; {@code sky} what hangs outside of its windows; {@code way} the way one looks who comes through the door. */
     private static Sight take(ServerWorld world, int[] b, BlockPos door, Direction way, int sky, int size) {
         int sx = b[3] - b[0] + 1, sy = b[4] - b[1] + 1, sz = b[5] - b[2] + 1, all = sx * sy * sz;

@@ -23,8 +23,8 @@ import com.windykindy49.dreamrift.hotel.wing.Twists;
  * another as they come), what is untrue in them besides their own, and how much stricter the house is with those who have come so far.
  */
 public final class Further {
-    /** The last number of the house itself. */
-    public static final int HOUSE = 100;
+    /** The last number of the house itself; and that behind which there is the last of the doors that are not there. */
+    public static final int HOUSE = 100, LAST = 1312;
     /** Of a hundred plain rooms between the hundredth and the two hundredth number, how many have something untrue in them that is not their own. */
     public static int SINGLE = 45;
     /** By how much sooner than below the staff are at one's throat, and what it goes up to; and how many hundreds it takes for one more number back. */
@@ -110,6 +110,11 @@ public final class Further {
         return plan.to > 0 && JsonHelper.getBoolean(plan.args, "beyond", true);
     }
 
+    /** What stands on a door nobody opens: numbers are drawn into the plans as they are below the hundredth, and beyond it they are those of their own hundred. */
+    static String sign(int number, String said) {
+        return beyond(number) && said.matches("\\d{1,2}") ? Integer.toString(Integer.parseInt(said) + hundred(number) * 100) : said;
+    }
+
     /** The plan of the lobby or of a landing: beyond the hundredth number all landings are alike, unless one has a plan of its own. */
     static RoomPlan landing(int number) {
         RoomPlan own = RoomPlans.plan("landing_" + number);
@@ -142,7 +147,7 @@ public final class Further {
         Decor before = null;
         int climb = 0;
         for (int number = FloorPlan.first(from); ; number = FloorPlan.after(number)) {
-            RoomPlan plan = number % 100 == 12 ? RoomPlans.plan("twelve") : null;
+            RoomPlan plan = number == LAST ? RoomPlans.plan("twelve_last") : number % 100 == 12 ? RoomPlans.plan("twelve") : null;
             String part = "twelve";
             for (String p : plan != null ? List.<String>of() : places.get(Math.min(places.size() - 1, (number - 1) % 10))) {
                 plan = p.startsWith("=") ? RoomPlans.plan(p.substring(1)) : pick(p, used, lately, climb, random);
