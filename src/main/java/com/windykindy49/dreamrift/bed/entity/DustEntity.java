@@ -234,6 +234,17 @@ public class DustEntity extends Foe implements ShotEntity.Washed {
         this.fallDistance = 0.0F;
     }
 
+    /** What sniffs about in the dark; by day it is dust, and dust says nothing. */
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.thing() ? null : BedSounds.DUST_IDLE;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 160;
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return BedSounds.DUST_HURT;

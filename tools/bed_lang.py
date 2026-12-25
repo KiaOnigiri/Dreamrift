@@ -127,8 +127,8 @@ sigh | Child sighs | Ребёнок вздыхает
 floorboard | Floorboard creaks | Половица скрипит
 car | Car passes by | Машина проезжает
 clock | Clock ticks | Часы тикают
-air_evening | Voices behind the door | Голоса за дверью
-air_night | Low hum | Низкий гул
+evening_far | Noise behind the door | Шум за дверью
+night_far | Noise in the night | Ночной шум
 lullaby | Music box plays | Шкатулка играет
 lullaby_sour | Music box plays out of tune | Шкатулка фальшивит
 wind_up | Key turns | Ключ поворачивается
@@ -177,16 +177,19 @@ friend_rises | Drawing comes to life | Рисунок оживает
 friend_wet | Drawing washed away | Рисунок размыт
 friend_hurt | Drawn Friend hurts | Нарисованный друг ранен
 friend_gone | Drawn Friend dies | Нарисованный друг погибает
+dust_idle | Dust Bunny sniffles | Пыльник сопит
 dust_hop | Dust Bunny hops | Пыльник прыгает
 dust_hurt | Dust Bunny hurts | Пыльник ранен
 dust_gone | Dust Bunny dies | Пыльник погибает
 dust_merge | Dust Bunnies merge | Пыльники слипаются
+sock_idle | Sock Snake hisses | Носочник шипит
 sock_slide | Sock Snake slithers | Носочник ползёт
 sock_bite | Sock Snake bites | Носочник кусает
 sock_sleep | Sock Snake falls asleep | Носочник засыпает
 sock_no | Sock Snake whimpers | Носочник скулит
 sock_hurt | Sock Snake hurts | Носочник ранен
 sock_gone | Sock Snake dies | Носочник погибает
+broken_idle | Broken Soldier creaks | Сломанный солдатик скрипит
 broken_step | Broken Soldier steps | Шаги сломанного солдатика
 broken_stab | Broken Soldier attacks | Сломанный солдатик атакует
 broken_hurt | Broken Soldier hurts | Сломанный солдатик ранен

@@ -24,7 +24,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
@@ -46,7 +45,7 @@ public final class Doors {
     /** How long a drawn door stands, in ticks. */
     public static int STANDS = 1200;
     private static final Words PART = Words.of("part", "low", "high");
-    public static final Block DOOR = BedBlocks.mine("bed_drawn_door", new Drawn(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F).sounds(BlockSoundGroup.WOOL).nonOpaque().noCollision().dropsNothing()
+    public static final Block DOOR = BedBlocks.mine("bed_drawn_door", new Drawn(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F).sounds(BedSounds.CARD).nonOpaque().noCollision().dropsNothing()
         .pistonBehavior(PistonBehavior.BLOCK).luminance(s -> 6)));
     /** Which sleep each was given their stub in. */
     private static final Map<UUID, Long> GIVEN = new HashMap<>();

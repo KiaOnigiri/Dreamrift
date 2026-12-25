@@ -67,10 +67,10 @@ public final class Fort {
     public static int HOLDS = 30;
     static final IntProperty PART = IntProperty.of("part", 0, 2), LEVEL = IntProperty.of("level", 0, 8);
 
-    public static final Block PEG = BedBlocks.add("bed_peg", new Peg(BedThings.own(MapColor.OAK_TAN, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block CLOTH = BedBlocks.add("bed_fort_cloth", new Cloth(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().dropsNothing()));
-    public static final Block HUB = BedBlocks.add("bed_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().noCollision().dropsNothing(), false));
-    public static final Block TRAVEL = BedBlocks.add("bed_travel_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().noCollision().dropsNothing(), true));
+    public static final Block PEG = BedBlocks.add("bed_peg", new Peg(BedThings.own(MapColor.OAK_TAN, BedSounds.BOARD).nonOpaque()));
+    public static final Block CLOTH = BedBlocks.add("bed_fort_cloth", new Cloth(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().dropsNothing()));
+    public static final Block HUB = BedBlocks.add("bed_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().noCollision().dropsNothing(), false));
+    public static final Block TRAVEL = BedBlocks.add("bed_travel_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().noCollision().dropsNothing(), true));
     public static final BlockEntityType<FortEntity> TENT = BedThings.type("bed_fort", FortEntity::new, HUB, TRAVEL);
     private static final Map<World, Set<FortEntity>> STAND = Collections.synchronizedMap(new WeakHashMap<>());
 

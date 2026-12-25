@@ -203,6 +203,16 @@ public class SockEntity extends Foe {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return this.thing() || this.done() ? null : BedSounds.SOCK_IDLE;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 130;
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return BedSounds.SOCK_HURT;
     }

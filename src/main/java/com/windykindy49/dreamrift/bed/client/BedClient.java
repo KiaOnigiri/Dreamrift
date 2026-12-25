@@ -40,7 +40,7 @@ public final class BedClient {
         BlockRenderLayerMap.INSTANCE.putBlock(com.windykindy49.dreamrift.bed.Doors.DOOR, RenderLayer.getCutout());
         Look.init();
         RoomSky.init();
-        Answers.init();
+        BedPlaces.init();
         RoomLook.init();
         entities();
         BlockEntityRendererFactories.register(BedThings.HOLDER, Fixtures.Holder::new);
@@ -55,7 +55,6 @@ public final class BedClient {
             Shadows.tick(client);
             Crawl.tick(client);
             RoomLook.pushOff(client);
-            Airs.tick(client);
         });
         HudRenderCallback.EVENT.register(Crawl::draw);
     }
