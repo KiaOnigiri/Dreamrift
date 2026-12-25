@@ -22,6 +22,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 
 /**
  * The gathering. When many sleep at once, an island of a fair rises in the lower reaches of the plane: a floor of sleep wood about a
@@ -31,6 +32,8 @@ import net.minecraft.util.math.Box;
 public final class Fair {
     /** How many sleepers it takes, and how long after there are too few it stays. */
     public static int NEEDS = 3, LINGERS = 6;
+    /** A fair is held near this spot of the plane, on either axis, and never farther off than so many blocks. */
+    private static final int PLACE = 72, WITHIN = 160;
     private static boolean up;
     private static BlockPos centre;
     private static int size, idle;
@@ -43,13 +46,16 @@ public final class Fair {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Fair::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            up = false;
-            centre = null;
-            checked = false;
-            forced = -1;
-            TOLD.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> forget());
+    }
+
+    /** The server has stopped, whatever stood at that moment: what of it is written into the world is seen to when that is opened again. */
+    public static void forget() {
+        up = false;
+        centre = null;
+        checked = false;
+        forced = -1;
+        TOLD.clear();
     }
 
     public static boolean up() {
@@ -123,6 +129,9 @@ public final class Fair {
             if (state.fair.length > 0 && !up) {
                 clear(plane, state);
             }
+            if (!up) {
+                letGo(plane);
+            }
         }
         int n = sleepers(server);
         if (!up && n >= NEEDS) {
@@ -136,6 +145,19 @@ public final class Fair {
         }
     }
 
+    /**
+     * The ground of a fair is kept awake while it stands, and the game keeps that promise when it is opened again: of one that was cut short the chunks would be up, with ten rows of others about them,
+     * in every game to come. Nothing else of the mod keeps chunks of the plane, and there is but one place for a fair; so all that is still held there is let go of.
+     */
+    private static void letGo(ServerWorld plane) {
+        for (long at : plane.getForcedChunks().toLongArray()) {
+            int x = ChunkPos.getPackedX(at), z = ChunkPos.getPackedZ(at);
+            if (Math.abs((x << 4) + 8 - PLACE) < WITHIN && Math.abs((z << 4) + 8 - PLACE) < WITHIN) {
+                plane.setChunkForced(x, z, false);
+            }
+        }
+    }
+
     private static void set(ServerWorld plane, List<BlockPos> laid, BlockPos pos, BlockState state) {
         if (plane.getBlockState(pos).isAir()) {
             plane.setBlockState(pos, state, 3);
@@ -145,7 +167,7 @@ public final class Fair {
 
     /** Where it is held: on a stream of the plane itself (a fair that no one could walk to would be no fair), and near there on a reach that is level. */
     private static BlockPos site() {
-        BlockPos on = PlaneField.nearestWay(72, 72, 90);
+        BlockPos on = PlaneField.nearestWay(PLACE, PLACE, 90);
         if (on == null) {
             on = PlaneField.nearestWay(0, 0, 24);
         }

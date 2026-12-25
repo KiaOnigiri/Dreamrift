@@ -169,6 +169,10 @@ public class SandmanEntity extends MerchantEntity {
         super.mobTick();
         // he belongs to the night; on the plane of dreams it is always night
         if (this.stall != null) {
+            if (this.age % 20 == 0 && this.getCommandTags().contains("dreamrift.fair") && !com.windykindy49.dreamrift.plane.Fair.up()) {
+                this.vanish();                                               // the game was closed while the fair stood, and there is none now: his stall is gone
+                return;
+            }
             if (!this.hasCustomer() && this.age % 40 == 0 && !this.stall.isWithinDistance(this.getPos(), 3.5)) {
                 this.getNavigation().startMovingTo(this.stall.getX() + 0.5, this.stall.getY(), this.stall.getZ() + 0.5, 0.6);
             }
