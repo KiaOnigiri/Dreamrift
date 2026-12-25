@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.hotel.entity.CartEntity;
 import com.windykindy49.dreamrift.hotel.entity.DancerEntity;
 import com.windykindy49.dreamrift.hotel.entity.HotelCatEntity;
 import com.windykindy49.dreamrift.hotel.entity.LiftmanEntity;
+import com.windykindy49.dreamrift.hotel.entity.PapererEntity;
 import com.windykindy49.dreamrift.hotel.entity.PorterEntity;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
@@ -131,22 +132,22 @@ public final class HotelModels {
             leftArm.addChild("left_epaulette", ModelPartBuilder.create().uv(72, 39).cuboid(-1.9F, -0.8F, -2.5F, 4.0F, 1.0F, 5.0F).uv(0, 33).cuboid(1.5F, 0.0F, -2.5F, 1.0F, 2.0F, 5.0F, new Dilation(-0.03F)), ModelTransform.of(0.0F, -1.4F, 0.0F, 0.0F, 0.0F, 0.12F));
             ModelPartData leftFore = leftArm.addChild("left_fore", ModelPartBuilder.create().uv(34, 13).cuboid(-1.5F, -0.4F, -1.5F, 3.0F, 7.0F, 3.0F, new Dilation(-0.1F)).uv(66, 32).cuboid(-2.0F, 3.4F, -2.0F, 4.0F, 3.0F, 4.0F).uv(80, 45).cuboid(-1.5F, 6.4F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(0.1F)), ModelTransform.pivot(0.1F, 6.4F, 0.0F));
             ModelPartData leftHand = leftFore.addChild("left_hand", ModelPartBuilder.create().uv(0, 45).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 7.2F, 0.0F));
-            ModelPartData leftFinger0 = leftHand.addChild("left_finger0", ModelPartBuilder.create().uv(80, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-1.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.05F));
+            ModelPartData leftFinger0 = leftHand.addChild("left_finger0", ModelPartBuilder.create().uv(80, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-1.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.05F));
             leftFinger0.addChild("left_tip0", ModelPartBuilder.create().uv(84, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
-            ModelPartData leftFinger1 = leftHand.addChild("left_finger1", ModelPartBuilder.create().uv(88, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(0.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.0F));
+            ModelPartData leftFinger1 = leftHand.addChild("left_finger1", ModelPartBuilder.create().uv(88, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(0.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.0F));
             leftFinger1.addChild("left_tip1", ModelPartBuilder.create().uv(92, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
-            ModelPartData leftFinger2 = leftHand.addChild("left_finger2", ModelPartBuilder.create().uv(96, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(1.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.05F));
+            ModelPartData leftFinger2 = leftHand.addChild("left_finger2", ModelPartBuilder.create().uv(96, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(1.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.05F));
             leftFinger2.addChild("left_tip2", ModelPartBuilder.create().uv(100, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
             leftHand.addChild("left_thumb", ModelPartBuilder.create().uv(92, 45).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1.4F, 0.4F, -0.5F, -0.25F, 0.0F, 0.45F));
             ModelPartData rightArm = torso.addChild("right_arm", ModelPartBuilder.create().mirrored().uv(76, 0).cuboid(-1.6F, -1.2F, -2.0F, 3.0F, 8.0F, 4.0F), ModelTransform.pivot(-5.7F, -11.9F, 0.0F));
             rightArm.addChild("right_epaulette", ModelPartBuilder.create().mirrored().uv(72, 39).cuboid(-2.1F, -0.8F, -2.5F, 4.0F, 1.0F, 5.0F).uv(0, 33).cuboid(-2.5F, 0.0F, -2.5F, 1.0F, 2.0F, 5.0F, new Dilation(-0.03F)), ModelTransform.of(0.0F, -1.4F, 0.0F, 0.0F, 0.0F, -0.12F));
             ModelPartData rightFore = rightArm.addChild("right_fore", ModelPartBuilder.create().mirrored().uv(34, 13).cuboid(-1.5F, -0.4F, -1.5F, 3.0F, 7.0F, 3.0F, new Dilation(-0.1F)).uv(66, 32).cuboid(-2.0F, 3.4F, -2.0F, 4.0F, 3.0F, 4.0F).uv(80, 45).cuboid(-1.5F, 6.4F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(0.1F)), ModelTransform.pivot(-0.1F, 6.4F, 0.0F));
             ModelPartData rightHand = rightFore.addChild("right_hand", ModelPartBuilder.create().mirrored().uv(0, 45).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 7.2F, 0.0F));
-            ModelPartData rightFinger0 = rightHand.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(80, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(1.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.05F));
+            ModelPartData rightFinger0 = rightHand.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(80, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(1.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.05F));
             rightFinger0.addChild("right_tip0", ModelPartBuilder.create().mirrored().uv(84, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
-            ModelPartData rightFinger1 = rightHand.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(88, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-0.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.0F));
+            ModelPartData rightFinger1 = rightHand.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(88, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-0.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.0F));
             rightFinger1.addChild("right_tip1", ModelPartBuilder.create().mirrored().uv(92, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
-            ModelPartData rightFinger2 = rightHand.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(96, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-1.0F, 2.8F, 0.0F, 0.12F, 0.0F, -0.05F));
+            ModelPartData rightFinger2 = rightHand.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(96, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.of(-1.0F, 2.8F, 0.0F, 0.12F, 0.0F, 0.05F));
             rightFinger2.addChild("right_tip2", ModelPartBuilder.create().mirrored().uv(100, 49).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.06F)), ModelTransform.of(0.0F, 1.9F, 0.0F, 0.18F, 0.0F, 0.0F));
             rightHand.addChild("right_thumb", ModelPartBuilder.create().mirrored().uv(92, 45).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1.4F, 0.4F, -0.5F, -0.25F, 0.0F, -0.45F));
             ModelPartData watch = leftHand.addChild("watch", ModelPartBuilder.create().uv(110, 45).cuboid(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 1.0F).uv(48, 50).cuboid(-0.5F, -2.3F, -0.9F, 1.0F, 1.0F, 1.0F, new Dilation(-0.1F)), ModelTransform.pivot(-0.2F, 2.2F, -1.2F));
@@ -340,16 +341,16 @@ public final class HotelModels {
             ModelPartData leftArm = mid.addChild("left_arm", ModelPartBuilder.create().uv(120, 0).cuboid(-0.4F, -0.8F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(5.0F, -4.6F, -0.4F));
             ModelPartData leftFore = leftArm.addChild("left_fore", ModelPartBuilder.create().uv(120, 15).cuboid(-1.0F, -0.4F, -1.0F, 2.0F, 5.0F, 2.0F, new Dilation(-0.1F)).uv(8, 25).cuboid(-1.5F, 3.2F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(-0.1F)), ModelTransform.pivot(0.6F, 4.8F, 0.0F));
             ModelPartData leftHand = leftFore.addChild("left_hand", ModelPartBuilder.create().uv(84, 23).cuboid(-1.5F, -0.2F, -1.0F, 3.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 4.4F, 0.0F));
-            leftHand.addChild("left_finger0", ModelPartBuilder.create().uv(124, 27).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-1.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.06F));
-            leftHand.addChild("left_finger1", ModelPartBuilder.create().uv(46, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(0.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.0F));
-            leftHand.addChild("left_finger2", ModelPartBuilder.create().uv(50, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(1.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.06F));
+            leftHand.addChild("left_finger0", ModelPartBuilder.create().uv(124, 27).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-1.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.06F));
+            leftHand.addChild("left_finger1", ModelPartBuilder.create().uv(46, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(0.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.0F));
+            leftHand.addChild("left_finger2", ModelPartBuilder.create().uv(50, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(1.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.06F));
             leftHand.addChild("left_thumb", ModelPartBuilder.create().uv(88, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-1.4F, 0.3F, -0.5F, -0.25F, 0.0F, 0.5F));
             ModelPartData rightArm = mid.addChild("right_arm", ModelPartBuilder.create().mirrored().uv(120, 0).cuboid(-1.6F, -0.8F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(-5.0F, -4.6F, -0.4F));
             ModelPartData rightFore = rightArm.addChild("right_fore", ModelPartBuilder.create().mirrored().uv(120, 15).cuboid(-1.0F, -0.4F, -1.0F, 2.0F, 5.0F, 2.0F, new Dilation(-0.1F)).uv(8, 25).cuboid(-1.5F, 3.2F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(-0.1F)), ModelTransform.pivot(-0.6F, 4.8F, 0.0F));
             ModelPartData rightHand = rightFore.addChild("right_hand", ModelPartBuilder.create().mirrored().uv(84, 23).cuboid(-1.5F, -0.2F, -1.0F, 3.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 4.4F, 0.0F));
-            rightHand.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(124, 27).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(1.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.06F));
-            rightHand.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(46, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-0.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.0F));
-            rightHand.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(50, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-1.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.06F));
+            rightHand.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(124, 27).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(1.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.06F));
+            rightHand.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(46, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-0.0F, 2.6F, 0.0F, 0.15F, 0.0F, -0.0F));
+            rightHand.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(50, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.03F)), ModelTransform.of(-1.0F, 2.6F, 0.0F, 0.15F, 0.0F, 0.06F));
             rightHand.addChild("right_thumb", ModelPartBuilder.create().mirrored().uv(88, 28).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(1.4F, 0.3F, -0.5F, -0.25F, 0.0F, -0.5F));
             ModelPartData leftLeg = top.addChild("left_leg", ModelPartBuilder.create().uv(54, 22).cuboid(-1.0F, -0.4F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(0.15F)), ModelTransform.pivot(2.8F, 16.2F, 0.0F));
             ModelPartData leftShin = leftLeg.addChild("left_shin", ModelPartBuilder.create().uv(0, 25).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 3.6F, 0.0F));
@@ -693,24 +694,24 @@ public final class HotelModels {
             top.addChild("right_cuff", ModelPartBuilder.create().mirrored().uv(108, 11).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F, new Dilation(-0.08F)).uv(66, 21).cuboid(-1.5F, 4.4F, -1.5F, 3.0F, 1.0F, 3.0F, new Dilation(0.12F)), ModelTransform.pivot(-6.0F, 9.4F, 0.0F));
             ModelPartData leftHand = top.addChild("left_hand", ModelPartBuilder.create().uv(46, 14).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 3.0F, 2.0F).uv(78, 21).cuboid(-1.5F, -1.6F, -1.0F, 3.0F, 2.0F, 2.0F, new Dilation(0.25F)), ModelTransform.pivot(6.5F, 9.0F, -2.0F));
             ModelPartData leftFingers = leftHand.addChild("left_fingers", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
-            ModelPartData leftFinger0 = leftFingers.addChild("left_finger0", ModelPartBuilder.create().uv(100, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-1.35F, 0.0F, 0.0F, 0.0F, 0.0F, -0.075F));
+            ModelPartData leftFinger0 = leftFingers.addChild("left_finger0", ModelPartBuilder.create().uv(100, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-1.35F, 0.0F, 0.0F, 0.0F, 0.0F, 0.09F));
             leftFinger0.addChild("left_tip0", ModelPartBuilder.create().uv(60, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData leftFinger1 = leftFingers.addChild("left_finger1", ModelPartBuilder.create().uv(104, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-0.45F, 0.0F, 0.0F, 0.0F, 0.0F, -0.025F));
+            ModelPartData leftFinger1 = leftFingers.addChild("left_finger1", ModelPartBuilder.create().uv(104, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-0.45F, 0.0F, 0.0F, 0.0F, 0.0F, 0.03F));
             leftFinger1.addChild("left_tip1", ModelPartBuilder.create().uv(0, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData leftFinger2 = leftFingers.addChild("left_finger2", ModelPartBuilder.create().uv(4, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(0.45F, 0.0F, 0.0F, 0.0F, 0.0F, 0.025F));
+            ModelPartData leftFinger2 = leftFingers.addChild("left_finger2", ModelPartBuilder.create().uv(4, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(0.45F, 0.0F, 0.0F, 0.0F, 0.0F, -0.03F));
             leftFinger2.addChild("left_tip2", ModelPartBuilder.create().uv(8, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData leftFinger3 = leftFingers.addChild("left_finger3", ModelPartBuilder.create().uv(12, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(1.35F, 0.0F, 0.0F, 0.0F, 0.0F, 0.075F));
+            ModelPartData leftFinger3 = leftFingers.addChild("left_finger3", ModelPartBuilder.create().uv(12, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(1.35F, 0.0F, 0.0F, 0.0F, 0.0F, -0.09F));
             leftFinger3.addChild("left_tip3", ModelPartBuilder.create().uv(64, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
             leftHand.addChild("left_thumb", ModelPartBuilder.create().uv(96, 21).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1.5F, 0.4F, -0.3F, -0.2F, 0.0F, 0.55F));
             ModelPartData rightHand = top.addChild("right_hand", ModelPartBuilder.create().mirrored().uv(46, 14).cuboid(-1.5F, 0.0F, -1.0F, 3.0F, 3.0F, 2.0F).uv(78, 21).cuboid(-1.5F, -1.6F, -1.0F, 3.0F, 2.0F, 2.0F, new Dilation(0.25F)), ModelTransform.pivot(-6.5F, 9.0F, -2.0F));
             ModelPartData rightFingers = rightHand.addChild("right_fingers", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
-            ModelPartData rightFinger0 = rightFingers.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(100, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(1.35F, 0.0F, 0.0F, 0.0F, 0.0F, 0.075F));
+            ModelPartData rightFinger0 = rightFingers.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(100, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(1.35F, 0.0F, 0.0F, 0.0F, 0.0F, -0.09F));
             rightFinger0.addChild("right_tip0", ModelPartBuilder.create().mirrored().uv(60, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData rightFinger1 = rightFingers.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(104, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(0.45F, 0.0F, 0.0F, 0.0F, 0.0F, 0.025F));
+            ModelPartData rightFinger1 = rightFingers.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(104, 24).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(0.45F, 0.0F, 0.0F, 0.0F, 0.0F, -0.03F));
             rightFinger1.addChild("right_tip1", ModelPartBuilder.create().mirrored().uv(0, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData rightFinger2 = rightFingers.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(4, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-0.45F, 0.0F, 0.0F, 0.0F, 0.0F, -0.025F));
+            ModelPartData rightFinger2 = rightFingers.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(4, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-0.45F, 0.0F, 0.0F, 0.0F, 0.0F, 0.03F));
             rightFinger2.addChild("right_tip2", ModelPartBuilder.create().mirrored().uv(8, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
-            ModelPartData rightFinger3 = rightFingers.addChild("right_finger3", ModelPartBuilder.create().mirrored().uv(12, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-1.35F, 0.0F, 0.0F, 0.0F, 0.0F, -0.075F));
+            ModelPartData rightFinger3 = rightFingers.addChild("right_finger3", ModelPartBuilder.create().mirrored().uv(12, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.of(-1.35F, 0.0F, 0.0F, 0.0F, 0.0F, 0.09F));
             rightFinger3.addChild("right_tip3", ModelPartBuilder.create().mirrored().uv(64, 25).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 1.8F, 0.0F));
             rightHand.addChild("right_thumb", ModelPartBuilder.create().mirrored().uv(96, 21).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1.5F, 0.4F, -0.3F, -0.2F, 0.0F, -0.55F));
             top.addChild("left_shoe", ModelPartBuilder.create().uv(16, 14).cuboid(-1.5F, 0.0F, -4.0F, 3.0F, 2.0F, 6.0F).uv(34, 21).cuboid(-1.5F, -1.6F, -1.0F, 3.0F, 2.0F, 3.0F, new Dilation(-0.08F)), ModelTransform.pivot(2.4F, 22.2F, 0.0F));
@@ -788,12 +789,267 @@ public final class HotelModels {
             point(this.cuff[s], elbow, wrist);
         }
 
-        private static void point(ModelPart p, org.joml.Vector3f from, org.joml.Vector3f to) {
+        static void point(ModelPart p, org.joml.Vector3f from, org.joml.Vector3f to) {
             org.joml.Vector3f d = to.sub(from, new org.joml.Vector3f()).normalize();
             p.setPivot(from.x, from.y, from.z);
             p.pitch = (float)Math.asin(MathHelper.clamp(d.z, -1.0F, 1.0F));
             p.yaw = 0.0F;
             p.roll = (float)MathHelper.atan2(-d.x, d.y);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Paperer
+
+    /**
+     * What tears itself out of the wall: a long back, a head under a folded hat with a mouth cut from side to side, arms that reach across a corridor. He is papered like the
+     * wall he comes from; a skin is made for every paper (see HotelRenderers). The wall is where the depth is nothing, and he comes towards the negative.
+     */
+    public static final class Paperer extends net.minecraft.client.render.entity.model.EntityModel<PapererEntity> {
+        public static final EntityModelLayer LAYER = layer("hotel_paperer");
+        /** How long the halves of an arm are, in sixteenths. */
+        private static final float UPPER = 10.0F, FORE = 12.0F;
+        private final ModelPart root, spine, chest, neck, head, jaw, eyes, hole;
+        private final ModelPart[] arm = new ModelPart[2], fore = new ModelPart[2], hand = new ModelPart[2], thumb = new ModelPart[2], thumbB = new ModelPart[2], strand = new ModelPart[4], rag = new ModelPart[4], burst = new ModelPart[10], roll = new ModelPart[3];
+        private final ModelPart[][] finger = new ModelPart[2][4], mid = new ModelPart[2][4], tip = new ModelPart[2][4], shred = new ModelPart[2][3];
+
+        public Paperer(ModelPart root) {
+            super(net.minecraft.client.render.RenderLayer::getEntityCutoutNoCull);
+            this.root = root;
+            this.spine = root.getChild("spine");
+            this.chest = this.spine.getChild("chest");
+            this.neck = this.chest.getChild("neck");
+            this.head = this.neck.getChild("head");
+            this.jaw = this.head.getChild("jaw");
+            this.eyes = this.head.getChild("eyes");
+            this.hole = root.getChild("hole");
+            for (int i = 0; i < 10; i++) {
+                this.burst[i] = this.hole.getChild("burst" + i);
+            }
+            for (int i = 0; i < 4; i++) {
+                this.strand[i] = this.head.getChild("strand" + i);
+                this.rag[i] = this.chest.getChild("rag" + i);
+            }
+            for (int i = 0; i < 3; i++) {
+                this.roll[i] = this.chest.getChild("roll" + i);
+            }
+            for (int s = 0; s < 2; s++) {
+                this.arm[s] = root.getChild(SIDES[s] + "_arm");
+                this.fore[s] = root.getChild(SIDES[s] + "_fore");
+                this.hand[s] = root.getChild(SIDES[s] + "_hand");
+                this.thumb[s] = this.hand[s].getChild(SIDES[s] + "_thumb");
+                this.thumbB[s] = this.thumb[s].getChild(SIDES[s] + "_thumb_b");
+                for (int i = 0; i < 4; i++) {
+                    this.finger[s][i] = this.hand[s].getChild(SIDES[s] + "_finger" + i);
+                    this.mid[s][i] = this.finger[s][i].getChild(SIDES[s] + "_mid" + i);
+                    this.tip[s][i] = this.mid[s][i].getChild(SIDES[s] + "_tip" + i);
+                }
+                this.shred[s][0] = this.arm[s].getChild(SIDES[s] + "_shred0");
+                this.shred[s][1] = this.fore[s].getChild(SIDES[s] + "_shred1");
+                this.shred[s][2] = this.fore[s].getChild(SIDES[s] + "_shred2");
+            }
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            ModelPartData top = data.getRoot();
+            ModelPartData spine = top.addChild("spine", ModelPartBuilder.create().uv(80, 31).cuboid(-4.0F, -7.0F, -2.5F, 8.0F, 9.0F, 5.0F).uv(54, 34).cuboid(-3.4F, 1.0F, -2.0F, 7.0F, 8.0F, 4.0F), ModelTransform.pivot(0.0F, 10.0F, 3.0F));
+            ModelPartData chest = spine.addChild("chest", ModelPartBuilder.create().uv(80, 16).cuboid(-6.0F, -8.0F, -3.5F, 12.0F, 8.0F, 7.0F).uv(76, 45).cuboid(-7.0F, -10.6F, -3.0F, 14.0F, 4.0F, 6.0F, new Dilation(0.06F)).uv(12, 62).cuboid(-5.0F, -5.0F, -4.2F, 4.0F, 5.0F, 1.0F).uv(116, 53).cuboid(1.0F, -7.0F, -4.2F, 4.0F, 6.0F, 1.0F), ModelTransform.pivot(0.0F, -5.6F, 0.0F));
+            ModelPartData neck = chest.addChild("neck", ModelPartBuilder.create().uv(30, 47).cuboid(-1.5F, -4.0F, -1.5F, 3.0F, 5.0F, 3.0F).uv(56, 55).cuboid(-2.5F, -1.6F, -2.4F, 5.0F, 2.0F, 5.0F), ModelTransform.pivot(0.0F, -10.2F, -0.8F));
+            ModelPartData head = neck.addChild("head", ModelPartBuilder.create().uv(0, 20).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 7.0F, 8.0F).uv(76, 55).cuboid(-4.0F, -3.0F, 0.0F, 8.0F, 2.0F, 4.0F).uv(80, 71).cuboid(-4.0F, -10.0F, -5.0F, 8.0F, 2.0F, 1.0F).uv(98, 71).cuboid(-4.0F, -4.8F, -5.0F, 8.0F, 2.0F, 1.0F).uv(72, 62).cuboid(-4.0F, -8.0F, -5.0F, 1.0F, 4.0F, 1.0F, new Dilation(-0.02F)).uv(120, 65).cuboid(3.0F, -8.0F, -5.0F, 1.0F, 4.0F, 1.0F, new Dilation(-0.02F)).uv(120, 60).cuboid(-1.0F, -8.0F, -5.0F, 2.0F, 4.0F, 1.0F, new Dilation(-0.02F)), ModelTransform.pivot(0.0F, -3.4F, -0.4F));
+            head.addChild("left_fold", ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, 0.0F, -5.2F, 1.0F, 9.0F, 10.4F), ModelTransform.of(0.0F, -17.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+            head.addChild("right_fold", ModelPartBuilder.create().mirrored().uv(0, 0).cuboid(0.0F, 0.0F, -5.2F, 1.0F, 9.0F, 10.4F), ModelTransform.of(0.0F, -17.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+            head.addChild("peak", ModelPartBuilder.create().uv(100, 60).cuboid(-5.0F, -16.6F, -4.9F, 10.0F, 6.0F, 0.0F).uv(76, 61).cuboid(-5.0F, -16.6F, 4.9F, 10.0F, 6.0F, 0.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            head.addChild("brim", ModelPartBuilder.create().uv(0, 68).cuboid(-5.8F, -12.0F, -5.7F, 11.6F, 3.0F, 1.0F).uv(26, 68).cuboid(-5.8F, -12.0F, 4.7F, 11.6F, 3.0F, 1.0F).uv(106, 31).cuboid(-5.9F, -11.9F, -4.8F, 1.0F, 3.0F, 9.6F).uv(32, 34).cuboid(4.9F, -11.9F, -4.8F, 1.0F, 3.0F, 9.6F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            head.addChild("left_brow", ModelPartBuilder.create().uv(16, 72).cuboid(-1.9F, -0.9F, -0.5F, 4.0F, 1.0F, 1.0F), ModelTransform.of(2.0F, -8.0F, -5.0F, 0.0F, 0.0F, -0.3F));
+            head.addChild("right_brow", ModelPartBuilder.create().mirrored().uv(16, 72).cuboid(-2.1F, -0.9F, -0.5F, 4.0F, 1.0F, 1.0F), ModelTransform.of(-2.0F, -8.0F, -5.0F, 0.0F, 0.0F, 0.3F));
+            head.addChild("eyes", ModelPartBuilder.create().uv(26, 72).cuboid(-2.4F, -6.9F, -4.55F, 0.7F, 0.7F, 0.7F).uv(30, 72).cuboid(1.7F, -6.9F, -4.55F, 0.7F, 0.7F, 0.7F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            head.addChild("high_teeth", ModelPartBuilder.create().uv(76, 67).cuboid(-4.0F, -2.8F, -5.0F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(-3.76F, -1.48F, -4.76F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(-2.3F, -2.8F, -5.0F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(-2.06F, -1.48F, -4.76F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(-0.5F, -2.8F, -5.0F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(-0.26F, -1.48F, -4.76F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(1.3F, -2.8F, -5.0F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(1.54F, -1.48F, -4.76F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(2.8F, -2.8F, -5.0F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(3.04F, -1.48F, -4.76F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(-4.0F, -2.8F, -3.2F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(-3.76F, -1.48F, -2.96F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(2.8F, -2.8F, -3.2F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(3.04F, -1.48F, -2.96F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(-4.0F, -2.8F, -1.4F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(-3.76F, -1.48F, -1.16F, 0.72F, 1.08F, 0.72F).uv(76, 67).cuboid(2.8F, -2.8F, -1.4F, 1.2F, 1.32F, 1.2F).uv(116, 71).cuboid(3.04F, -1.48F, -1.16F, 0.72F, 1.08F, 0.72F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            ModelPartData jaw = head.addChild("jaw", ModelPartBuilder.create().uv(0, 47).cuboid(-3.9F, 0.0F, -7.0F, 7.8F, 2.0F, 7.0F).uv(0, 56).cuboid(-3.2F, 2.0F, -6.4F, 6.4F, 1.0F, 5.0F).uv(30, 55).cuboid(-3.5F, -0.2F, -6.4F, 7.0F, 1.0F, 6.0F), ModelTransform.pivot(0.0F, -2.6F, 2.4F));
+            jaw.addChild("low_teeth", ModelPartBuilder.create().uv(84, 67).cuboid(-3.2F, -1.1F, -6.9F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(-2.96F, -2.0F, -6.66F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(-1.4F, -1.1F, -6.9F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(-1.16F, -2.0F, -6.66F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(0.4F, -1.1F, -6.9F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(0.64F, -2.0F, -6.66F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(2.1F, -1.1F, -6.9F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(2.34F, -2.0F, -6.66F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(-3.8F, -1.1F, -5.1F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(-3.56F, -2.0F, -4.86F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(2.6F, -1.1F, -5.1F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(2.84F, -2.0F, -4.86F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(-3.8F, -1.1F, -3.3F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(-3.56F, -2.0F, -3.06F, 0.72F, 0.9F, 0.72F).uv(84, 67).cuboid(2.6F, -1.1F, -3.3F, 1.2F, 1.1F, 1.2F).uv(34, 72).cuboid(2.84F, -2.0F, -3.06F, 0.72F, 0.9F, 0.72F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            head.addChild("strand0", ModelPartBuilder.create().uv(0, 72).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.2F)), ModelTransform.pivot(-3.7F, -3.0F, -1.2F));
+            head.addChild("strand1", ModelPartBuilder.create().uv(4, 72).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.2F)), ModelTransform.pivot(-1.4F, -3.0F, -3.2F));
+            head.addChild("strand2", ModelPartBuilder.create().uv(8, 72).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.2F)), ModelTransform.pivot(1.8F, -3.0F, -3.4F));
+            head.addChild("strand3", ModelPartBuilder.create().uv(12, 72).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new Dilation(-0.2F)), ModelTransform.pivot(3.7F, -3.0F, -1.0F));
+            chest.addChild("roll0", ModelPartBuilder.create().uv(56, 0).cuboid(-1.5F, -11.0F, -1.5F, 3.0F, 15.0F, 3.0F), ModelTransform.of(-4.2F, -3.0F, 4.6F, -0.1F, 0.0F, -0.2F));
+            chest.addChild("roll1", ModelPartBuilder.create().uv(44, 0).cuboid(-1.5F, -13.0F, -1.5F, 3.0F, 17.0F, 3.0F), ModelTransform.of(0.2F, -3.0F, 4.6F, -0.1F, 0.0F, 0.05F));
+            chest.addChild("roll2", ModelPartBuilder.create().uv(68, 0).cuboid(-1.5F, -10.0F, -1.5F, 3.0F, 14.0F, 3.0F), ModelTransform.of(4.4F, -3.0F, 4.6F, -0.1F, 0.0F, 0.24F));
+            chest.addChild("rag0", ModelPartBuilder.create().uv(60, 18).cuboid(-1.5F, 0.0F, -0.1F, 3.0F, 13.0F, 0.0F), ModelTransform.pivot(-5.4F, -3.0F, -3.7F));
+            chest.addChild("rag1", ModelPartBuilder.create().uv(118, 0).cuboid(-1.5F, 0.0F, -0.1F, 3.0F, 15.0F, 0.0F), ModelTransform.pivot(-1.6F, -1.0F, -4.4F));
+            chest.addChild("rag2", ModelPartBuilder.create().uv(0, 35).cuboid(-1.5F, 0.0F, -0.1F, 3.0F, 12.0F, 0.0F), ModelTransform.pivot(2.0F, -2.0F, -4.4F));
+            chest.addChild("rag3", ModelPartBuilder.create().uv(118, 15).cuboid(-1.5F, 0.0F, -0.1F, 3.0F, 14.0F, 0.0F), ModelTransform.pivot(5.4F, -4.0F, -3.7F));
+            ModelPartData leftArm = top.addChild("left_arm", ModelPartBuilder.create().uv(68, 17).cuboid(-1.5F, -1.6F, -1.5F, 3.0F, 12.0F, 3.0F).uv(54, 46).cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(7.2F, -4.0F, 0.0F));
+            leftArm.addChild("left_shred0", ModelPartBuilder.create().uv(122, 44).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 8.0F, 0.0F), ModelTransform.of(0.0F, 1.6F, 1.6F, 0.3F, 0.0F, 0.0F));
+            ModelPartData leftFore = top.addChild("left_fore", ModelPartBuilder.create().uv(80, 0).cuboid(-1.5F, -0.6F, -1.5F, 3.0F, 13.0F, 3.0F, new Dilation(-0.12F)).uv(96, 66).cuboid(-1.5F, 9.6F, -1.5F, 3.0F, 2.0F, 3.0F, new Dilation(0.2F)), ModelTransform.pivot(7.2F, 6.0F, 0.0F));
+            leftFore.addChild("left_shred1", ModelPartBuilder.create().uv(116, 44).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 9.0F, 0.0F), ModelTransform.of(0.0F, 1.0F, 1.5F, 0.34F, 0.0F, 0.1F));
+            leftFore.addChild("left_shred2", ModelPartBuilder.create().uv(6, 35).cuboid(0.0F, 0.0F, -1.5F, 0.0F, 7.0F, 3.0F), ModelTransform.of(1.4F, 4.0F, 0.0F, 0.0F, 0.0F, -0.3F));
+            ModelPartData leftHand = top.addChild("left_hand", ModelPartBuilder.create().uv(0, 62).cuboid(-2.0F, -0.4F, -1.0F, 4.0F, 4.0F, 2.0F), ModelTransform.pivot(7.2F, 18.0F, 0.0F));
+            ModelPartData leftFinger0 = leftHand.addChild("left_finger0", ModelPartBuilder.create().uv(92, 67).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1.65F, 3.4F, 0.0F, 0.0F, 0.0F, 0.135F));
+            ModelPartData leftMid0 = leftFinger0.addChild("left_mid0", ModelPartBuilder.create().uv(52, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            leftMid0.addChild("left_tip0", ModelPartBuilder.create().uv(56, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            ModelPartData leftFinger1 = leftHand.addChild("left_finger1", ModelPartBuilder.create().uv(124, 65).cuboid(-0.5F, 0.0F, -0.44F, 1.0F, 4.0F, 1.0F), ModelTransform.of(-0.55F, 3.4F, 0.0F, 0.0F, 0.0F, 0.045F));
+            ModelPartData leftMid1 = leftFinger1.addChild("left_mid1", ModelPartBuilder.create().uv(108, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            leftMid1.addChild("left_tip1", ModelPartBuilder.create().uv(60, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData leftFinger2 = leftHand.addChild("left_finger2", ModelPartBuilder.create().uv(112, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), ModelTransform.of(0.55F, 3.4F, 0.0F, 0.0F, 0.0F, -0.045F));
+            ModelPartData leftMid2 = leftFinger2.addChild("left_mid2", ModelPartBuilder.create().uv(116, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            leftMid2.addChild("left_tip2", ModelPartBuilder.create().uv(64, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData leftFinger3 = leftHand.addChild("left_finger3", ModelPartBuilder.create().uv(68, 68).cuboid(-0.5F, 0.0F, -0.44F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1.65F, 3.4F, 0.0F, 0.0F, 0.0F, -0.135F));
+            ModelPartData leftMid3 = leftFinger3.addChild("left_mid3", ModelPartBuilder.create().uv(120, 70).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            leftMid3.addChild("left_tip3", ModelPartBuilder.create().uv(124, 70).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            ModelPartData leftThumb = leftHand.addChild("left_thumb", ModelPartBuilder.create().uv(72, 67).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), ModelTransform.of(-1.8F, 0.6F, -0.4F, -0.2F, 0.0F, 0.7F));
+            leftThumb.addChild("left_thumb_b", ModelPartBuilder.create().uv(76, 71).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData rightArm = top.addChild("right_arm", ModelPartBuilder.create().mirrored().uv(68, 17).cuboid(-1.5F, -1.6F, -1.5F, 3.0F, 12.0F, 3.0F).uv(54, 46).cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(-7.2F, -4.0F, 0.0F));
+            rightArm.addChild("right_shred0", ModelPartBuilder.create().mirrored().uv(122, 44).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 8.0F, 0.0F), ModelTransform.of(0.0F, 1.6F, 1.6F, 0.3F, 0.0F, 0.0F));
+            ModelPartData rightFore = top.addChild("right_fore", ModelPartBuilder.create().mirrored().uv(80, 0).cuboid(-1.5F, -0.6F, -1.5F, 3.0F, 13.0F, 3.0F, new Dilation(-0.12F)).uv(96, 66).cuboid(-1.5F, 9.6F, -1.5F, 3.0F, 2.0F, 3.0F, new Dilation(0.2F)), ModelTransform.pivot(-7.2F, 6.0F, 0.0F));
+            rightFore.addChild("right_shred1", ModelPartBuilder.create().mirrored().uv(116, 44).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 9.0F, 0.0F), ModelTransform.of(0.0F, 1.0F, 1.5F, 0.34F, 0.0F, -0.1F));
+            rightFore.addChild("right_shred2", ModelPartBuilder.create().mirrored().uv(6, 35).cuboid(0.0F, 0.0F, -1.5F, 0.0F, 7.0F, 3.0F), ModelTransform.of(-1.4F, 4.0F, 0.0F, 0.0F, 0.0F, 0.3F));
+            ModelPartData rightHand = top.addChild("right_hand", ModelPartBuilder.create().mirrored().uv(0, 62).cuboid(-2.0F, -0.4F, -1.0F, 4.0F, 4.0F, 2.0F), ModelTransform.pivot(-7.2F, 18.0F, 0.0F));
+            ModelPartData rightFinger0 = rightHand.addChild("right_finger0", ModelPartBuilder.create().mirrored().uv(92, 67).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1.65F, 3.4F, 0.0F, 0.0F, 0.0F, -0.135F));
+            ModelPartData rightMid0 = rightFinger0.addChild("right_mid0", ModelPartBuilder.create().mirrored().uv(52, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            rightMid0.addChild("right_tip0", ModelPartBuilder.create().mirrored().uv(56, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            ModelPartData rightFinger1 = rightHand.addChild("right_finger1", ModelPartBuilder.create().mirrored().uv(124, 65).cuboid(-0.5F, 0.0F, -0.44F, 1.0F, 4.0F, 1.0F), ModelTransform.of(0.55F, 3.4F, 0.0F, 0.0F, 0.0F, -0.045F));
+            ModelPartData rightMid1 = rightFinger1.addChild("right_mid1", ModelPartBuilder.create().mirrored().uv(108, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            rightMid1.addChild("right_tip1", ModelPartBuilder.create().mirrored().uv(60, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData rightFinger2 = rightHand.addChild("right_finger2", ModelPartBuilder.create().mirrored().uv(112, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), ModelTransform.of(-0.55F, 3.4F, 0.0F, 0.0F, 0.0F, 0.045F));
+            ModelPartData rightMid2 = rightFinger2.addChild("right_mid2", ModelPartBuilder.create().mirrored().uv(116, 66).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            rightMid2.addChild("right_tip2", ModelPartBuilder.create().mirrored().uv(64, 68).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData rightFinger3 = rightHand.addChild("right_finger3", ModelPartBuilder.create().mirrored().uv(68, 68).cuboid(-0.5F, 0.0F, -0.44F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1.65F, 3.4F, 0.0F, 0.0F, 0.0F, 0.135F));
+            ModelPartData rightMid3 = rightFinger3.addChild("right_mid3", ModelPartBuilder.create().mirrored().uv(120, 70).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            rightMid3.addChild("right_tip3", ModelPartBuilder.create().mirrored().uv(124, 70).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.12F)), ModelTransform.pivot(0.0F, 2.8F, 0.0F));
+            ModelPartData rightThumb = rightHand.addChild("right_thumb", ModelPartBuilder.create().mirrored().uv(72, 67).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), ModelTransform.of(1.8F, 0.6F, -0.4F, -0.2F, 0.0F, -0.7F));
+            rightThumb.addChild("right_thumb_b", ModelPartBuilder.create().mirrored().uv(76, 71).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.08F)), ModelTransform.pivot(0.0F, 3.8F, 0.0F));
+            ModelPartData hole = top.addChild("hole", ModelPartBuilder.create().uv(32, 20).cuboid(-7.0F, -7.0F, 0.0F, 14.0F, 14.0F, 0.0F).uv(24, 0).cuboid(-5.0F, -10.0F, 0.01F, 10.0F, 20.0F, 0.0F), ModelTransform.pivot(0.0F, 6.4F, -0.12F));
+            hole.addChild("burst0", ModelPartBuilder.create().uv(22, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(2.101F, -8.94F, -0.06F, -0.02F, 0.0F, 0.3142F));
+            hole.addChild("burst1", ModelPartBuilder.create().uv(32, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(5.501F, -5.525F, -0.08F, -0.02F, 0.0F, 0.9425F));
+            hole.addChild("burst2", ModelPartBuilder.create().uv(42, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(6.8F, -0.0F, -0.1F, -0.02F, 0.0F, 1.5708F));
+            hole.addChild("burst3", ModelPartBuilder.create().uv(52, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(5.501F, 5.525F, -0.12F, -0.02F, 0.0F, 2.1991F));
+            hole.addChild("burst4", ModelPartBuilder.create().uv(62, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(2.101F, 8.94F, -0.14F, -0.02F, 0.0F, 2.8274F));
+            hole.addChild("burst5", ModelPartBuilder.create().uv(22, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(-2.101F, 8.94F, -0.16F, -0.02F, 0.0F, -2.8274F));
+            hole.addChild("burst6", ModelPartBuilder.create().uv(32, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(-5.501F, 5.525F, -0.18F, -0.02F, 0.0F, -2.1991F));
+            hole.addChild("burst7", ModelPartBuilder.create().uv(42, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(-6.8F, 0.0F, -0.2F, -0.02F, 0.0F, -1.5708F));
+            hole.addChild("burst8", ModelPartBuilder.create().uv(52, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(-5.501F, -5.525F, -0.22F, -0.02F, 0.0F, -0.9425F));
+            hole.addChild("burst9", ModelPartBuilder.create().uv(62, 62).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F), ModelTransform.of(-2.101F, -8.94F, -0.24F, -0.02F, 0.0F, -0.3142F));
+            return TexturedModelData.of(data, 128, 128);
+        }
+
+        /**
+         * @param out  how far he is out of the wall, 0 to 1
+         * @param grip how far his arms are shut round somebody, 0 to 1
+         * @param low  how much lower than he the one stands whom he is after, in blocks
+         * @param go   how he leans into his way along the wall, -1 to 1
+         * @param sulks how far he has gone back in after losing somebody
+         */
+        public void pose(float t, float held, float out, float grip, float low, float go, boolean holds) {
+            this.root.traverse().forEach(ModelPart::resetTransform);
+            float breath = MathHelper.sin(t * 0.06F), k = soft(out), shake = holds ? MathHelper.sin(t * 1.35F) : 0.0F;
+            // in the wall he is no higher than two rolls of paper; out of it he straightens, and bends over whoever is there
+            this.spine.pivotY += MathHelper.lerp(k, 16.4F, 4.0F);
+            this.spine.pivotZ += MathHelper.lerp(k, 2.6F, 0.0F);
+            this.spine.pitch = k * (0.42F + grip * 0.10F) + breath * 0.02F * k;
+            this.spine.roll = go * -0.05F * (1.0F - k) + MathHelper.sin(t * 0.13F) * 0.03F * k;
+            this.chest.pitch = k * (0.16F + grip * 0.10F);
+            this.chest.yaw = MathHelper.sin(t * 0.09F) * 0.05F * k + shake * 0.02F;
+            this.neck.pitch = k * (0.10F + grip * 0.16F);
+            this.head.pitch = k * (-0.40F + grip * 0.16F - low * 0.12F) + breath * 0.02F;
+            this.head.roll = MathHelper.sin(t * 0.06F) * 0.05F * (1.0F - k) + MathHelper.sin(t * 0.17F) * 0.10F * k + shake * 0.05F;
+            this.head.yaw = go * 0.10F * (1.0F - k) + MathHelper.sin(t * 0.045F) * 0.10F * (1.0F - grip);
+            this.head.pivotX += MathHelper.sin(t * 0.06F) * 0.7F * (1.0F - k) + go * 1.1F * (1.0F - k);
+            // a mouth that hangs, and then does not end
+            float gape = 0.05F + 0.04F * breath + k * (0.62F + 0.10F * MathHelper.sin(t * 0.5F)) + grip * (0.22F + 0.10F * shake);
+            this.jaw.pitch = gape;
+            this.eyes.pivotX = go * 0.45F + MathHelper.sin(t * 0.05F) * 0.35F * (1.0F - k);
+            this.eyes.pivotY = k * 0.35F;
+            for (int i = 0; i < 4; i++) {
+                // threads of paste between the jaws
+                this.strand[i].yScale = 0.5F + gape * (i % 3 == 0 ? 1.6F : 3.1F);
+                this.strand[i].roll = MathHelper.sin(t * 0.3F + i) * 0.05F;
+                this.rag[i].pitch = -this.spine.pitch - this.chest.pitch + MathHelper.sin(t * 0.13F + i * 1.3F) * 0.07F + k * 0.03F;
+                this.rag[i].roll = MathHelper.sin(t * 0.10F + i * 0.8F) * 0.06F;
+            }
+            for (int i = 0; i < 3; i++) {
+                this.roll[i].roll += MathHelper.sin(t * 0.09F + i) * 0.02F * k;
+            }
+            // the paper of the wall opens round him like a letter
+            this.hole.visible = k > 0.03F;
+            float wide = soft(k * 1.6F);
+            this.hole.xScale = 0.25F + 0.75F * wide;
+            this.hole.yScale = 0.25F + 0.75F * wide;
+            for (int i = 0; i < 10; i++) {
+                this.burst[i].pitch = this.burst[i].getDefaultTransform().pitch - wide * (1.95F + 0.25F * MathHelper.sin(i * 2.3F)) + MathHelper.sin(t * 0.2F + i) * 0.05F * wide;
+            }
+            // the arms: on the wall they feel their way along it; before it they go for whoever is there
+            org.joml.Matrix4f body = new org.joml.Matrix4f();
+            MatrixStack m = new MatrixStack();
+            this.spine.rotate(m);
+            this.chest.rotate(m);
+            body.set(m.peek().getPositionMatrix());
+            for (int s = 0; s < 2; s++) {
+                float w = s == LEFT ? 1.0F : -1.0F;
+                org.joml.Vector3f shoulder = body.transformPosition(new org.joml.Vector3f(7.2F * w / 16.0F, -8.4F / 16.0F, -0.6F / 16.0F)).mul(16.0F);
+                // in the wall: one hand ahead of the other
+                float ahead = 10.4F + w * go * 2.6F, up = 24.0F - (22.0F + MathHelper.sin(t * 0.09F + w) * 1.9F + w * go * 0.8F);
+                org.joml.Vector3f wrist = new org.joml.Vector3f(w * ahead, up, -0.2F);
+                float sway = MathHelper.sin(t * 0.21F + w * 1.3F);
+                org.joml.Vector3f reach = new org.joml.Vector3f(w * MathHelper.lerp(grip, 6.6F, 3.4F), 24.0F - 16.0F * (low + MathHelper.lerp(grip, 1.36F + sway * 0.06F, 1.10F + w * 0.06F)) - shake * 0.4F, MathHelper.lerp(grip, -14.5F - sway * 1.1F, -12.4F));
+                wrist.lerp(reach, k);
+                org.joml.Vector3f way = wrist.sub(shoulder, new org.joml.Vector3f());
+                float far = MathHelper.clamp(way.length(), 4.0F, UPPER + FORE - 0.3F);
+                way.normalize();
+                wrist = way.mul(far, new org.joml.Vector3f()).add(shoulder);
+                float along = (far * far + UPPER * UPPER - FORE * FORE) / (2.0F * far), aside = MathHelper.sqrt(Math.max(0.0F, UPPER * UPPER - along * along));
+                // (the elbow: down along the wall, outward and up before it)
+                org.joml.Vector3f out3 = new org.joml.Vector3f(w * MathHelper.lerp(k, 0.35F, 0.95F), MathHelper.lerp(k, 0.9F, 0.15F), MathHelper.lerp(k, 0.12F, 0.10F));
+                out3.sub(way.mul(out3.dot(way), new org.joml.Vector3f())).normalize();
+                org.joml.Vector3f elbow = way.mul(along, new org.joml.Vector3f()).add(out3.mul(aside, new org.joml.Vector3f())).add(shoulder);
+                point(this.arm[s], shoulder, elbow);
+                point(this.fore[s], elbow, wrist);
+                this.hand[s].setPivot(wrist.x, wrist.y, wrist.z);
+                // flat on the paper with the fingers up and out; before it, stretched; round somebody, across their chest
+                this.hand[s].pitch = MathHelper.lerp(grip, MathHelper.lerp(k, 0.0F, -1.42F), -0.35F);
+                this.hand[s].yaw = MathHelper.lerp(grip, k * 0.15F * w, 0.0F);
+                this.hand[s].roll = MathHelper.lerp(grip, MathHelper.lerp(k, w * (-2.45F + go * w * 0.25F), w * -0.10F), w * 1.62F);
+                for (int i = 0; i < 4; i++) {
+                    float walk = Math.max(0.0F, MathHelper.sin(t * 0.34F + i * 1.1F + s * 2.0F)), claw = k * (0.16F + 0.16F * MathHelper.sin(t * 0.55F + i * 0.8F + s)) + grip * 0.55F;
+                    // on the wall they walk, one after another, lifted off the paper and set down again
+                    this.finger[s][i].pitch = MathHelper.lerp(k, -walk * 0.42F, claw);
+                    this.mid[s][i].pitch = MathHelper.lerp(k, walk * 0.75F, claw * 1.2F + 0.12F);
+                    this.tip[s][i].pitch = MathHelper.lerp(k, walk * 0.35F, claw * 1.1F + 0.10F);
+                    this.finger[s][i].roll *= 1.0F + k * 0.6F - grip * 0.9F;
+                }
+                this.thumb[s].pitch += -k * 0.25F + grip * 0.35F;
+                this.thumbB[s].pitch = k * 0.30F + grip * 0.35F;
+                for (int i = 0; i < 3; i++) {
+                    this.shred[s][i].pitch += MathHelper.sin(t * 0.17F + i * 1.7F + s) * 0.10F;
+                    this.shred[s][i].visible = k > 0.05F;
+                }
+            }
+        }
+
+        /** Lets it be known that the eyes are to be drawn alone. */
+        public void only(boolean eyes) {
+            this.root.traverse().forEach(p -> p.hidden = false);
+            if (eyes) {
+                for (ModelPart p : new ModelPart[]{this.spine, this.chest, this.neck, this.head}) {
+                    p.hidden = true;
+                }
+            }
+        }
+
+        private static void point(ModelPart p, org.joml.Vector3f from, org.joml.Vector3f to) {
+            Liftman.point(p, from, to);
+        }
+
+        @Override
+        public void setAngles(PapererEntity e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
+            this.pose(age, 40.0F, limbDistance, limbAngle, headPitch / 16.0F, headYaw, limbAngle > 0.5F);
+        }
+
+        @Override
+        public void render(MatrixStack m, net.minecraft.client.render.VertexConsumer buf, int light, int overlay, float r, float g, float b, float a) {
+            this.root.render(m, buf, light, overlay, r, g, b, a);
+        }
+
+        ModelPart root() {
+            return this.root;
         }
     }
 

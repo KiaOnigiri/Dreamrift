@@ -377,3 +377,132 @@ def liftman():
         return None
     f.over(trim)
     f.save('entity/hotel_liftman.png')
+
+# ------------------------------------------------------------------------------------------------ the Paperer
+@mob
+def paperer():
+    """His skin is the paper of the wall he comes out of. hotel_paperer.png holds what is always the same (black, teeth, torn edges, the plain back of the paper) and,
+    where the pattern comes, a sample of it; hotel_paperer_map.png says for each such texel which one of the wallpaper it is (red, green) and how light it is (blue)."""
+    f = Form.read(J, 'Paperer')
+    GREY = tones('101010', 'f8f8f8', n=60)
+    paper = Stuff(GREY, round=0.50, contrast=1.05, grain=hanging(0.05, 1.8, 0.10, 2.4), rise=0.10, shade=0.40, lift=0.02, rim=0.05)
+    f.lay('.*', paper)
+    f.lay(['strand', 'eyes', 'hole', 'burst', 'rag', 'left_shred', 'right_shred'], paper.but(solid=False, grain=None, shade=0.0, round=0.0))
+    f.lay(['low_teeth', 'high_teeth'], TEETH)
+    f.paint()
+    light = {}
+    for n in f.geo:
+        t = f.texels(n)
+        for i in range(len(t.u)):
+            light[int(t.u[i]), int(t.v[i])] = f.px[int(t.u[i]), int(t.v[i])][0] / 255.0
+    wall = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'block', 'hotel_wallpaper_damask_red.png')).convert('RGBA')
+    back_ = tones('4a3d2c', '7d6a4d', 'ab9672', 'd0be98', 'ebdfc0', 'faf4e2', n=24)                    # the back of the paper, where the paste has dried
+    where = Image.new('RGBA', (f.w, f.h), (0, 0, 0, 0))
+    ivory(f)
+    BLACK_ = (3, 2, 5, 255)
+    def dress(t):
+        p = t.part.split('.')[0]; side = t.face not in ('top', 'bottom'); L = light[t.u, t.v]
+        def plain(d=0.0):
+            stain = 0.10 * (_smooth(int(t.lx * 1.4) + 60, int(t.ly * 1.1 + t.lz) + 60, 17, 4) - 0.5)
+            return at(back_, max(0.0, min(1.0, 0.16 + 0.80 * L + stain + d)))
+        def printed(d=0.0):
+            b = f.geo[t.part]; lo, hi = b.at, b.at + np.array(b.size)
+            if t.face in ('front', 'top', 'bottom'):
+                u = t.x
+            elif t.face == 'left':
+                u = t.x + (t.lz - lo[2])
+            elif t.face == 'right':
+                u = t.x - (t.lz - lo[2])
+            else:
+                u = hi[0] + (hi[2] - lo[2]) + (hi[0] - t.lx)
+            v = t.y + (t.lz if not side else 0)
+            u, v = int(math.floor(u)) % 16, int(math.floor(v)) % 16
+            s = max(0.12, min(1.5, 0.34 + 1.05 * L + d))
+            where.putpixel((t.u, t.v), (u, v, int(min(255, s * 160)), 255))
+            c = wall.getpixel((u, v))
+            return tuple(int(min(255, q * s)) for q in c[:3]) + (255,)
+        if 'teeth' in t.part:
+            return None
+        if p == 'eyes':
+            return (255, 236, 176, 255)
+        if p == 'strand':
+            return at(back_, 0.62)
+        if p == 'hole':
+            r = math.hypot(t.lx / 7.4, t.ly / 10.4)
+            return BLACK_ if r < 0.90 + 0.12 * _hash(int(t.lx * 2) + 40, int(t.ly * 2) + 40, 7) else 'clear'
+        if p.startswith('burst'):
+            # a torn tongue of paper: wide at its foot, ragged at its point; the wall's pattern on one side, on the other its back
+            w = (1.0 - t.fy / 6.2) * 2.9 + 0.5 * _hash(t.fy, 3, 9)
+            if abs(t.fx - 2) > w:
+                return 'clear'
+            edge = abs(t.fx - 2) > w - 1.0
+            return plain(0.20 if edge else -0.05) if t.face == 'back' else (plain(0.25) if edge else printed(0.05))
+        if p.startswith('rag') or 'shred' in p:
+            far = t.fh - 1 - t.fy
+            if far < 3 and _hash(t.fx, 5, len(p) + ord(p[-1])) * 3.2 > far + 0.5:
+                return 'clear'                                                       # torn off
+            if far < 4 and _hash(t.fx, 5, len(p) + ord(p[-1])) * 3.2 > far - 0.6:
+                return plain(0.16)
+            if t.face == 'back' or 'shred' in p and t.face in ('left', 'top'):
+                return plain(-0.10)
+            return printed(-0.06 if t.fx % 3 == 1 else 0.02)
+        if p == 'jaw':
+            if t.part == 'jaw.2' or t.face == 'top':
+                return BLACK_
+            if side and t.fy == 0 and t.part == 'jaw':
+                return plain(0.12)                                                   # the cut edge
+            return printed()
+        if t.part == 'head.1' or t.part == 'head' and (t.face == 'bottom' or t.face == 'front'):
+            return BLACK_ if t.part == 'head' else (BLACK_ if t.face in ('front', 'bottom') else printed(-0.1))
+        if t.part in ('head.2', 'head.3', 'head.4', 'head.5', 'head.6'):
+            if t.face != 'front':
+                inner = t.face in ('left', 'right') and abs(t.lx) < 3.9 or t.face == 'bottom' and t.part == 'head.2' or t.face == 'top' and t.part == 'head.3' or t.face == 'back'
+                return plain(-0.45) if inner else (plain(0.12) if t.face == 'bottom' else printed(-0.04))
+            hx, hy = abs(t.lx) - 2.0, t.ly + 6.4
+            near = max(0.0, 1.0 - math.hypot(hx / 2.3, hy / 3.2))
+            if t.part in ('head.6', 'head.4', 'head.5') or near > 0.34:
+                return printed(-0.16 * near) if t.part == 'head.6' and abs(t.lx) < 0.6 else plain(0.10 - 0.30 * near)       # the paper is torn off about the eyes
+            if t.part == 'head.3' and t.fy == t.fh - 1 and _hash(t.fx, 9, 4) > 0.3:
+                return plain(0.04)
+            return printed(-0.05 if t.fy else 0.0)
+        if p in ('left_brow', 'right_brow'):
+            return printed(0.06 if t.face == 'top' else (-0.30 if t.face == 'bottom' else -0.05))
+        if p in ('left_fold', 'right_fold'):                                          # the hat: folded, with its white edges
+            inner = t.face == 'right'                                                  # (the other side is the mirror of this one, on the same place of the sheet)
+            return plain(-0.3) if inner else (plain(0.14) if t.face in ('top', 'front', 'back') or t.fy == 0 else printed(0.05 if t.fy < 5 else -0.03))
+        if p == 'peak':
+            w = (t.fy + 1.0) / 6.0 * 5.0
+            x = abs(t.fx - 4.5)
+            return 'clear' if x > w else (plain(0.14) if x > w - 1.0 else printed(-0.06 if t.fx == 4 else 0.0))
+        if p == 'brim':                                                               # turned up: the back of the paper, a hem of print along it
+            outer = {'brim': 'front', 'brim.1': 'back', 'brim.2': 'right', 'brim.3': 'left'}[t.part]
+            return plain(0.12 if t.fy == 0 else 0.02 if t.fy == 1 else -0.08) if t.face == outer else plain(0.14 if t.face == 'top' else -0.35)
+        if p.startswith('roll'):
+            if t.face == 'top':
+                return plain(-0.30) if t.fx == 1 and t.fy == 1 else plain(0.10)       # a roll seen from its end
+            return plain(0.05) if side and t.fy < 1 else printed(-0.10 if t.fx == 2 else 0.0)
+        if 'tip' in p or p.endswith('thumb_b'):
+            return plain(0.14 if t.fy > 0 else 0.0)                                  # the points of the fingers are worn to the white
+        if 'mid' in p:
+            return plain(0.02) if t.fy == t.fh - 1 else printed(0.04)
+        if t.part in ('left_fore.1', 'right_fore.1') or t.part == 'neck.1':
+            return plain(0.06 if t.fy == 0 else -0.08) if side else plain(-0.2)       # where one strip ends over another
+        if t.part in ('left_arm.1', 'right_arm.1') and side and t.fy == t.fh - 1:
+            return plain(0.12) if _hash(t.fx, 3, 5) > 0.35 else printed()
+        if t.part in ('chest.2', 'chest.3'):
+            return plain(0.10) if side and t.fy == t.fh - 1 else printed(0.05)
+        if p in ('chest', 'spine', 'left_arm', 'right_arm', 'left_fore', 'right_fore') and side and int(math.floor(t.x)) % 6 == 3:
+            return printed(-0.13)                                                    # seams between the strips
+        return printed()
+    f.over(dress)
+    # the plain texels are read again by the game as they are; those of the pattern from the map
+    f.save('entity/hotel_paperer.png')
+    save(where, 'entity/hotel_paperer_map.png')
+    g = Image.new('RGBA', (f.w, f.h), (0, 0, 0, 0))
+    for n in ('eyes', 'eyes.1'):
+        for face in FACES_:
+            x0, y0, w, h = f.faces(n)[face]
+            for y in range(h):
+                for x in range(w):
+                    g.putpixel((x0 + x, y0 + y), (226, 204, 150, 255))
+    save(g, 'entity/hotel_paperer_eyes.png')
