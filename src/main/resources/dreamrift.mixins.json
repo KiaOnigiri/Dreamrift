@@ -17,6 +17,7 @@
     "InversionMixin",
     "InversionSneakMixin",
     "LeavingMixin",
+    "LeavingGuestMixin",
     "MobSleepMixin",
     "PlaceMixin",
     "PotionOnBodyMixin",
