@@ -1,0 +1,612 @@
+package com.windykindy49.dreamrift.hotel.own.client;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.VertexSorter;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.ShaderProgram;
+import net.minecraft.client.gl.SimpleFramebuffer;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.FogShape;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Util;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.client.seam.Seam;
+import com.windykindy49.dreamrift.hotel.own.Own;
+import com.windykindy49.dreamrift.hotel.own.OwnNet;
+
+/**
+ * An open door that leads into another world, for whoever stands before it. What is behind it is drawn as it would be seen from where one stands, and laid into the doorway;
+ * one walks through, and for as long as the other world is still on its way that same picture is all round. No screen comes between, and nothing one was doing is broken off.
+ * Where the picture cannot be had there is light in the doorway.
+ */
+public final class Beyond {
+    /** A door that stands open, with both its ends. */
+    private static final class Door {
+        final int id;
+        final RegistryKey<World> outer;
+        final BlockPos door, inner;
+        final Direction in;
+        final int room, yard;
+        final float turn;
+        /** How far the light in it has come up, for whoever only sees that. */
+        float glow, glowBefore;
+
+        Door(int id, RegistryKey<World> outer, BlockPos door, Direction in, BlockPos inner, int room, int yard) {
+            this.id = id;
+            this.outer = outer;
+            this.door = door;
+            this.in = in;
+            this.inner = inner;
+            this.room = room;
+            this.yard = yard;
+            this.turn = MathHelper.wrapDegrees(Direction.SOUTH.asRotation() - in.asRotation());
+        }
+
+        /** Which end of it is in this world: 1 the outer, -1 the inner, 0 neither. */
+        int end(World world) {
+            return world.getRegistryKey() == this.outer ? 1 : Own.is(world) ? -1 : 0;
+        }
+
+        BlockPos here(int end) {
+            return end > 0 ? this.door : this.inner;
+        }
+
+        BlockPos there(int end) {
+            return end > 0 ? this.inner : this.door;
+        }
+
+        /** Which way one walks through it from this end. */
+        Direction way(int end) {
+            return end > 0 ? this.in : Direction.NORTH;
+        }
+
+        Scene scene(int end) {
+            return SCENES.get(end > 0 ? this.room : this.yard);
+        }
+
+        float turn(int end) {
+            return end > 0 ? this.turn : -this.turn;
+        }
+    }
+
+    /** Somebody is on their way from the one world to the other. */
+    private static final class Passing {
+        final Scene scene;
+        final int end;
+        final Door door;
+        int ticks, there;
+        boolean told, landed, placed;
+        float shown = 1.0F, shownBefore = 1.0F;
+        boolean fading;
+        // what the one who goes was doing
+        Vec3d at, was, velocity;
+        float yaw, pitch, bodyYaw, headYaw;
+
+        Passing(Door door, int end, Scene scene) {
+            this.door = door;
+            this.end = end;
+            this.scene = scene;
+        }
+    }
+
+    private static final Map<Integer, Scene> SCENES = new HashMap<>();
+    private static final Map<Integer, Integer> UNUSED = new HashMap<>();
+    private static final Map<Integer, Door> DOORS = new LinkedHashMap<>();
+    private static Passing passing;
+    private static Framebuffer picture;
+    private static ShaderProgram gate;
+    private static VertexConsumerProvider.Immediate hands;
+
+    private Beyond() {
+    }
+
+    static void init() {
+        CoreShaderRegistrationCallback.EVENT.register(ctx -> ctx.register(Dreamrift.id("own_gate"), VertexFormats.POSITION_COLOR, p -> gate = p));
+        WorldRenderEvents.AFTER_ENTITIES.register(Beyond::doorways);
+        WorldRenderEvents.LAST.register(Beyond::around);
+        Seam.covers(Beyond::passing);
+        ClientPlayNetworking.registerGlobalReceiver(OwnNet.SIGHT, (client, handler, buf, sender) -> {
+            int id = buf.readVarInt();
+            Scene s = Scene.read(id, buf.readByteArray());
+            client.execute(() -> {
+                if (s != null) {
+                    Scene old = SCENES.put(id, s);
+                    if (old != null) {
+                        old.close();
+                    }
+                    s.build();
+                }
+            });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(OwnNet.OPEN, (client, handler, buf, sender) -> {
+            Door d = new Door(buf.readVarInt(), buf.readRegistryKey(RegistryKeys.WORLD), buf.readBlockPos(), Direction.fromHorizontal(buf.readByte()), buf.readBlockPos(), buf.readVarInt(), buf.readVarInt());
+            client.execute(() -> DOORS.put(d.id, d));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(OwnNet.SHUT, (client, handler, buf, sender) -> {
+            int id = buf.readVarInt();
+            client.execute(() -> DOORS.remove(id));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(OwnNet.CROSS, (client, handler, buf, sender) -> {
+            int id = buf.readVarInt();
+            boolean inwards = buf.readBoolean();
+            client.execute(() -> cross(id, inwards));
+        });
+    }
+
+    static void forget() {
+        SCENES.values().forEach(Scene::close);
+        SCENES.clear();
+        UNUSED.clear();
+        DOORS.clear();
+        passing = null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ on the way
+
+    /** Whether one is on the way through a door just now, and the next world comes without any screen before it. */
+    public static boolean passing() {
+        return passing != null && passing.told && !passing.fading;
+    }
+
+    /** The server says that one goes through. */
+    private static void cross(int id, boolean inwards) {
+        Door d = DOORS.get(id);
+        int end = inwards ? 1 : -1;
+        Scene s = d == null ? null : d.scene(end);
+        if (s == null || !s.ready() || OwnClient.foreign()) {
+            // (then the last picture is held, as it is anywhere else on the way from one world to another)
+            passing = null;
+            return;
+        }
+        if (passing == null || passing.door != d || passing.end != end) {
+            passing = new Passing(d, end, s);
+        }
+        passing.told = true;
+        passing.ticks = 0;
+    }
+
+    /** The game is about to be told of the other world: what one is doing at this moment goes on there. */
+    public static void leaving(ClientPlayerEntity p) {
+        if (!passing() || p == null) {
+            return;
+        }
+        Passing g = passing;
+        g.at = p.getPos();
+        g.was = new Vec3d(p.prevX, p.prevY, p.prevZ);
+        g.velocity = p.getVelocity();
+        g.yaw = p.getYaw();
+        g.pitch = p.getPitch();
+        g.bodyYaw = p.bodyYaw;
+        g.headYaw = p.headYaw;
+        was = p;
+    }
+
+    private static ClientPlayerEntity was;
+
+    /** The other world is there, and one stands in it with nothing in one's hands yet: they are filled with what they held. */
+    public static void landed(ClientPlayerEntity p) {
+        ClientPlayerEntity old = was;
+        was = null;
+        if (!passing() || p == null || old == null || old == p) {
+            return;
+        }
+        p.getInventory().clone(old.getInventory());
+        p.getHungerManager().setFoodLevel(old.getHungerManager().getFoodLevel());
+        p.getHungerManager().setSaturationLevel(old.getHungerManager().getSaturationLevel());
+        p.experienceLevel = old.experienceLevel;
+        p.experienceProgress = old.experienceProgress;
+        p.horizontalSpeed = old.horizontalSpeed;
+        p.prevHorizontalSpeed = old.prevHorizontalSpeed;
+        p.strideDistance = old.strideDistance;
+        p.prevStrideDistance = old.prevStrideDistance;
+        p.age = old.age;
+        passing.landed = true;
+        passing.ticks = 0;
+        stand(p, passing, true);
+    }
+
+    /** One has been set down: the step one was in the middle of is finished on this side. */
+    public static void placed(ClientPlayerEntity p) {
+        Passing g = passing;
+        if (g == null || !g.landed || g.placed || p == null || g.at == null) {
+            return;
+        }
+        g.placed = true;
+        // (the server has set one down where it last knew one to be: that is a step behind)
+        stand(p, g, over(g.door, g.end, g.at).squaredDistanceTo(p.getPos()) < 2.25);
+    }
+
+    private static void stand(ClientPlayerEntity p, Passing g, boolean at) {
+        float turn = g.door.turn(g.end);
+        if (at) {
+            Vec3d to = over(g.door, g.end, g.at), was = over(g.door, g.end, g.was);
+            p.setPosition(to);
+            p.prevX = p.lastRenderX = was.x;
+            p.prevY = p.lastRenderY = was.y;
+            p.prevZ = p.lastRenderZ = was.z;
+        }
+        p.setYaw(g.yaw + turn);
+        p.setPitch(g.pitch);
+        p.prevYaw = p.getYaw();
+        p.prevPitch = p.getPitch();
+        p.setBodyYaw(g.bodyYaw + turn);
+        p.setHeadYaw(g.headYaw + turn);
+        p.prevBodyYaw = p.bodyYaw;
+        p.prevHeadYaw = p.headYaw;
+        p.renderYaw = p.lastRenderYaw = p.getYaw();
+        p.renderPitch = p.lastRenderPitch = p.getPitch();
+        p.setVelocity(turned(g.velocity, turn));
+    }
+
+    private static Vec3d turned(Vec3d v, float degrees) {
+        double a = Math.toRadians(degrees), c = Math.cos(a), s = Math.sin(a);
+        return new Vec3d(v.x * c - v.z * s, v.y, v.x * s + v.z * c);
+    }
+
+    private static Vec3d middle(BlockPos door) {
+        return new Vec3d(door.getX() + 0.5, door.getY(), door.getZ() + 0.5);
+    }
+
+    /** Where a point of this world is on the other side of a door. */
+    private static Vec3d over(Door d, int end, Vec3d at) {
+        return middle(d.there(end)).add(turned(at.subtract(middle(d.here(end))), d.turn(end)));
+    }
+
+    /** How far behind the threshold a point is, and how far from the middle of it to the side. */
+    private static double[] seen(Door d, int end, Vec3d at) {
+        Vec3d r = at.subtract(middle(d.here(end)));
+        Direction w = d.way(end);
+        return new double[]{r.x * w.getOffsetX() + r.z * w.getOffsetZ(), r.x * w.getOffsetZ() - r.z * w.getOffsetX(), r.y};
+    }
+
+    static void tick(MinecraftClient client) {
+        SCENES.values().forEach(Scene::tick);
+        for (Door d : DOORS.values()) {
+            d.glowBefore = d.glow;
+            d.glow = Math.min(1.0F, d.glow + 0.12F);
+        }
+        // what nobody looks at any more is let go of after a while
+        for (Iterator<Map.Entry<Integer, Scene>> it = SCENES.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<Integer, Scene> e = it.next();
+            boolean used = passing != null && passing.scene == e.getValue() || DOORS.values().stream().anyMatch(d -> d.room == e.getKey() || d.yard == e.getKey());
+            if (used) {
+                UNUSED.remove(e.getKey());
+            } else if (UNUSED.merge(e.getKey(), 1, Integer::sum) > 100) {
+                UNUSED.remove(e.getKey());
+                e.getValue().close();
+                it.remove();
+            }
+        }
+        if (client.world == null || client.player == null) {
+            return;
+        }
+        Passing g = passing;
+        if (g == null) {
+            ahead(client);
+            return;
+        }
+        g.shownBefore = g.shown;
+        g.ticks++;
+        if (!g.told) {
+            // one has stepped over it, and the server has not said so yet: if it does not, or one steps back, it was nothing
+            if (g.door.end(client.world) != g.end || seen(g.door, g.end, client.player.getPos())[0] < 0.0 || g.ticks > 30) {
+                passing = null;
+            }
+            return;
+        }
+        if (!g.landed) {
+            if (g.ticks > 100) {
+                passing = null;
+            }
+            return;
+        }
+        if (g.fading) {
+            g.shown -= g.scene.size < 0 ? 0.08F : 0.2F;
+            if (g.shown <= 0.0F) {
+                passing = null;
+            }
+            return;
+        }
+        boolean near = Seam.ready();
+        g.there = near ? g.there + 1 : 0;
+        boolean all = near && sections(client, g.scene);
+        if (all && g.there > 1 || g.there > 14 || g.ticks > 160) {
+            g.fading = true;
+        }
+    }
+
+    /** Whether so much of the ground as is before one's eyes has been drawn up. */
+    private static boolean sections(MinecraftClient client, Scene s) {
+        Vec3d eye = client.gameRenderer.getCamera().getPos();
+        double turn = Math.toRadians(client.gameRenderer.getCamera().getYaw()), lx = -Math.sin(turn), lz = Math.cos(turn);
+        for (BlockPos p : s.sections(eye, s.size < 0 ? 30.0 : 60.0)) {
+            Vec3d to = p.toCenterPos().subtract(eye);
+            if (to.x * lx + to.z * lz > -4.0 && !client.worldRenderer.isRenderingReady(p)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whoever steps over a threshold is over it at once, whatever the server says a moment later. */
+    private static void ahead(MinecraftClient client) {
+        ClientPlayerEntity p = client.player;
+        if (p.isSpectator() || p.hasVehicle() || OwnClient.foreign()) {
+            return;
+        }
+        for (Door d : DOORS.values()) {
+            int end = d.end(client.world);
+            Scene s = end == 0 ? null : d.scene(end);
+            if (s == null || !s.ready()) {
+                continue;
+            }
+            double[] now = seen(d, end, p.getPos()), before = seen(d, end, new Vec3d(p.prevX, p.prevY, p.prevZ));
+            if (before[0] < 0.0 && now[0] >= 0.0 && Math.abs(now[1]) < 0.5 && now[2] > -0.6 && now[2] < 1.6) {
+                passing = new Passing(d, end, s);
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the picture
+
+    private static VertexConsumerProvider.Immediate hands() {
+        if (hands == null) {
+            SortedMap<RenderLayer, BufferBuilder> own = new Object2ObjectLinkedOpenHashMap<>();
+            for (RenderLayer l : List.of(TexturedRenderLayers.getEntitySolid(), TexturedRenderLayers.getEntityCutout(), TexturedRenderLayers.getBannerPatterns(), TexturedRenderLayers.getShieldPatterns(), TexturedRenderLayers.getBeds(),
+                TexturedRenderLayers.getShulkerBoxes(), TexturedRenderLayers.getSign(), TexturedRenderLayers.getHangingSign(), TexturedRenderLayers.getChest(), RenderLayer.getArmorGlint(), RenderLayer.getArmorEntityGlint(),
+                RenderLayer.getGlint(), RenderLayer.getDirectGlint(), RenderLayer.getGlintTranslucent(), RenderLayer.getEntityGlint(), RenderLayer.getDirectEntityGlint(), RenderLayer.getWaterMask())) {
+                own.put(l, new BufferBuilder(l.getExpectedBufferSize()));
+            }
+            hands = VertexConsumerProvider.immediate(own, new BufferBuilder(1 << 15));
+        }
+        return hands;
+    }
+
+    /** Draws a piece of another world as it is seen by an eye that is there, into a picture as large as the window. */
+    private static void paint(WorldRenderContext ctx, Scene s, Vec3d eye, float turn, boolean whole) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        Framebuffer main = client.getFramebuffer();
+        if (picture == null) {
+            picture = new SimpleFramebuffer(main.textureWidth, main.textureHeight, true, MinecraftClient.IS_SYSTEM_MAC);
+        } else if (picture.textureWidth != main.textureWidth || picture.textureHeight != main.textureHeight) {
+            picture.resize(main.textureWidth, main.textureHeight, MinecraftClient.IS_SYSTEM_MAC);
+        }
+        float start = RenderSystem.getShaderFogStart(), end = RenderSystem.getShaderFogEnd();
+        FogShape shape = RenderSystem.getShaderFogShape();
+        float[] fog = RenderSystem.getShaderFogColor().clone();
+        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        Matrix4f view = new Matrix4f(ctx.matrixStack().peek().getPositionMatrix()).rotateY((float)Math.toRadians(turn));
+        float delta = ctx.tickDelta();
+        Runnable target = () -> picture.beginWrite(false);
+        float[] rim = Outlook.rim(s);
+        picture.setClearColor(rim[0], rim[1], rim[2], 1.0F);
+        picture.clear(MinecraftClient.IS_SYSTEM_MAC);
+        picture.beginWrite(true);
+        MatrixStack m = new MatrixStack();
+        m.peek().getPositionMatrix().set(view);
+        m.peek().getNormalMatrix().set(new Matrix3f(view));
+        Outlook.sky(ctx, s, m, eye, turn, projection);
+        target.run();
+        RenderSystem.setShaderFogShape(FogShape.CYLINDER);
+        if (s.size < 0) {
+            RenderSystem.setShaderFogStart(9.0F);
+            RenderSystem.setShaderFogEnd(26.0F);
+            RenderSystem.setShaderFogColor(rim[0], rim[1], rim[2], 1.0F);
+        } else {
+            RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+            RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
+        }
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        s.ground(view, projection, eye, whole, false, target);
+        DiffuseLighting.enableForLevel(view);
+        VertexConsumerProvider.Immediate to = hands();
+        s.things(m, to, eye, delta, whole);
+        to.draw();
+        target.run();
+        s.ground(view, projection, eye, whole, true, target);
+        DiffuseLighting.enableForLevel(ctx.matrixStack().peek().getPositionMatrix());
+        RenderSystem.setShaderFogStart(start);
+        RenderSystem.setShaderFogEnd(end);
+        RenderSystem.setShaderFogShape(shape);
+        RenderSystem.setShaderFogColor(fog[0], fog[1], fog[2], fog[3]);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        main.beginWrite(true);
+    }
+
+    private static void doorways(WorldRenderContext ctx) {
+        if (DOORS.isEmpty() || passing != null) {
+            return;
+        }
+        Vec3d eye = ctx.camera().getPos();
+        boolean foreign = OwnClient.foreign();
+        for (Door d : DOORS.values()) {
+            int end = d.end(ctx.world());
+            if (end == 0) {
+                continue;
+            }
+            double[] at = seen(d, end, eye);
+            if (at[0] > 0.48 || at[0] < -64.0 || Math.abs(at[1]) > 64.0 || !ctx.frustum().isVisible(new net.minecraft.util.math.Box(d.here(end)).stretch(0.0, 1.0, 0.0).expand(0.5))) {
+                continue;
+            }
+            Scene s = d.scene(end);
+            boolean clear = s != null && s.ready() && !foreign && gate != null;
+            if (clear) {
+                paint(ctx, s, over(d, end, eye), d.turn(end), false);
+            }
+            opening(ctx, d, end, eye, clear);
+            if (end > 0) {
+                spill(ctx, d, eye);
+            }
+        }
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
+    /** The doorway itself, at the far side of the frame: the picture as it is seen through it, or light. */
+    private static void opening(WorldRenderContext ctx, Door d, int end, Vec3d eye, boolean clear) {
+        Direction w = d.way(end), r = w.rotateYClockwise();
+        Vec3d m = middle(d.here(end)).subtract(eye).add(w.getOffsetX() * 0.494, 0.0, w.getOffsetZ() * 0.494);
+        Matrix4f p = ctx.matrixStack().peek().getPositionMatrix();
+        BufferBuilder buf = Tessellator.getInstance().getBuffer();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
+        RenderSystem.disableBlend();
+        if (clear) {
+            RenderSystem.setShader(() -> gate);
+            RenderSystem.setShaderTexture(0, picture.getColorAttachment());
+        } else {
+            RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        }
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        if (clear) {
+            corner(buf, p, m, r, -0.5, 0.0, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, m, r, 0.5, 0.0, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, m, r, 0.5, 2.0, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, m, r, -0.5, 2.0, 1.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            // it is brightest where one would look into the room, and warm at the edges
+            float t = Math.floorMod(Util.getMeasuringTimeMs(), 100000L) / 1000.0F, l = MathHelper.lerp(ctx.tickDelta(), d.glowBefore, d.glow) * (0.94F + 0.04F * MathHelper.sin(t * 2.3F) + 0.02F * MathHelper.sin(t * 7.1F));
+            int n = 8;
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n * 2; j++) {
+                    double x0 = -0.5 + i / (double)n, x1 = x0 + 1.0 / n, y0 = j / (double)n, y1 = y0 + 1.0 / n;
+                    lit(buf, p, m, r, x0, y0, l);
+                    lit(buf, p, m, r, x1, y0, l);
+                    lit(buf, p, m, r, x1, y1, l);
+                    lit(buf, p, m, r, x0, y1, l);
+                }
+            }
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.enableCull();
+    }
+
+    private static void corner(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y, float red, float green, float blue, float a) {
+        buf.vertex(p, (float)(m.x + r.getOffsetX() * x), (float)(m.y + y), (float)(m.z + r.getOffsetZ() * x)).color(red, green, blue, a).next();
+    }
+
+    private static void lit(BufferBuilder buf, Matrix4f p, Vec3d m, Direction r, double x, double y, float l) {
+        float far = MathHelper.clamp((float)(Math.sqrt(x * x * 3.0 + (y - 1.05) * (y - 1.05) * 0.8)), 0.0F, 1.0F), k = 1.0F - far * far * 0.55F;
+        corner(buf, p, m, r, x, y, l * MathHelper.lerp(far, 1.0F, 0.96F) * k, l * MathHelper.lerp(far, 0.93F, 0.66F) * k, l * MathHelper.lerp(far, 0.76F, 0.34F) * k, 1.0F);
+    }
+
+    /** What the light of the room throws on the ground before the door. */
+    private static void spill(WorldRenderContext ctx, Door d, Vec3d eye) {
+        Direction out = d.in.getOpposite(), r = out.rotateYClockwise();
+        BlockPos before = d.door.offset(out);
+        World world = ctx.world();
+        double floor = world.getBlockState(before).getCollisionShape(world, before).getMax(Direction.Axis.Y), y = floor > 0.0 && floor < 0.2 ? floor : 0.0;
+        if (!(floor > 0.0 && floor < 0.2) && !world.getBlockState(before.down()).isSideSolidFullSquare(world, before.down(), Direction.UP)) {
+            return;
+        }
+        Vec3d m = middle(d.door).subtract(eye).add(out.getOffsetX() * 0.5, y + 0.015, out.getOffsetZ() * 0.5);
+        Matrix4f p = ctx.matrixStack().peek().getPositionMatrix();
+        float l = 0.42F * MathHelper.lerp(ctx.tickDelta(), d.glowBefore, d.glow);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(770, 1, 1, 0);
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        BufferBuilder buf = Tessellator.getInstance().getBuffer();
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        int n = 6, k = 8;
+        double far = 3.4;
+        for (int i = 0; i < k; i++) {
+            for (int j = 0; j < n; j++) {
+                double z0 = far * j / n, z1 = far * (j + 1) / n, u0 = -1.0 + 2.0 * i / k, u1 = -1.0 + 2.0 * (i + 1) / k;
+                ray(buf, p, m, out, r, u0, z0, far, l);
+                ray(buf, p, m, out, r, u1, z0, far, l);
+                ray(buf, p, m, out, r, u1, z1, far, l);
+                ray(buf, p, m, out, r, u0, z1, far, l);
+            }
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+    }
+
+    private static void ray(BufferBuilder buf, Matrix4f p, Vec3d m, Direction out, Direction r, double u, double z, double far, float l) {
+        double x = u * (0.5 + z * 0.42);
+        float a = l * (float)(Math.pow(1.0 - z / far, 1.6) * (1.0 - Math.pow(Math.abs(u), 3.0)));
+        buf.vertex(p, (float)(m.x + out.getOffsetX() * z + r.getOffsetX() * x), (float)m.y, (float)(m.z + out.getOffsetZ() * z + r.getOffsetZ() * x)).color(1.0F, 0.74F, 0.40F, a).next();
+    }
+
+    /** On the way: the other world all round, till it is there itself. */
+    private static void around(WorldRenderContext ctx) {
+        Passing g = passing;
+        if (g == null || !g.scene.ready() || gate == null) {
+            return;
+        }
+        Vec3d eye = ctx.camera().getPos();
+        boolean there = g.landed || g.door.end(ctx.world()) == -g.end;
+        if (!there && g.door.end(ctx.world()) != g.end) {
+            return;
+        }
+        float shown = MathHelper.lerp(ctx.tickDelta(), g.shownBefore, g.shown);
+        if (shown <= 0.0F) {
+            return;
+        }
+        paint(ctx, g.scene, there ? eye : over(g.door, g.end, eye), there ? 0.0F : g.door.turn(g.end), true);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorter.BY_Z);
+        RenderSystem.setShader(() -> gate);
+        RenderSystem.setShaderTexture(0, picture.getColorAttachment());
+        BufferBuilder buf = Tessellator.getInstance().getBuffer();
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        for (float[] c : new float[][]{{-1.0F, -1.0F}, {1.0F, -1.0F}, {1.0F, 1.0F}, {-1.0F, 1.0F}}) {
+            buf.vertex(c[0], c[1], 0.0F).color(1.0F, 1.0F, 1.0F, shown).next();
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.restoreProjectionMatrix();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+    }
+}

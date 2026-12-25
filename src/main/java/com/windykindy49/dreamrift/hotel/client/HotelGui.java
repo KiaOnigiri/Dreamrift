@@ -274,6 +274,7 @@ public final class HotelGui {
                 this.addDrawableChild(k);
             }
             this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.x + LEFT + MID + 4, this.y + this.backgroundHeight - 32, 50, Text.translatable("screen.dreamrift.hotel_desk.out"), HotelSounds.BELL, () -> this.press(HotelScreens.CHECK_OUT)));
+            com.windykindy49.dreamrift.hotel.own.client.OwnGui.atDesk(this.x, this.y, this.backgroundHeight, this.handler.rows, b -> this.addDrawableChild(b));
         }
 
         @Override

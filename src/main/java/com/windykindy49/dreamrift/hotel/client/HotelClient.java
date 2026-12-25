@@ -66,6 +66,7 @@ public final class HotelClient {
         UpperRenderers.register();
         HotelWorn.register();
         HotelSky.init();
+        com.windykindy49.dreamrift.hotel.own.client.OwnClient.init();
         // the cloth of a thing in the pocket is that of the thing set down
         HotelItems.BLOCKS.forEach((block, item) -> {
             if (block.getDefaultState().contains(Furniture.COLOR)) {
@@ -168,7 +169,7 @@ public final class HotelClient {
 
     /** Rain is heard at a window, and the nearer the window the more of it. */
     private static void rain(MinecraftClient client) {
-        if (client.world == null || client.player == null || !Hotel.is(client.world)) {
+        if (client.world == null || client.player == null || !Hotel.is(client.world) && !com.windykindy49.dreamrift.hotel.own.Own.is(client.world)) {
             return;
         }
         if (client.player.age % 10 != 0) {
@@ -229,7 +230,7 @@ public final class HotelClient {
         @Override
         public void tick() {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.world == null || !Hotel.is(client.world)) {
+            if (client.world == null || !Hotel.is(client.world) && !com.windykindy49.dreamrift.hotel.own.Own.is(client.world)) {
                 this.want = 0.0F;
             }
             if (this.pane != null) {

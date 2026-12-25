@@ -101,6 +101,9 @@ public final class TimeRules {
     /** The held night notices who holds it: one of the Sleepless walks out of the dark towards the body. */
     public static SleeplessEntity summon(SleepingBodyEntity body) {
         ServerWorld world = (ServerWorld)body.getWorld();
+        if (com.windykindy49.dreamrift.hotel.own.Own.is(world)) {
+            return null;                                                     // round a number of somebody's own there is nothing they could come out of
+        }
         for (int tries = 0; tries < 12; tries++) {
             double a = world.random.nextDouble() * Math.PI * 2.0;
             double dist = 18.0 + world.random.nextDouble() * 8.0;

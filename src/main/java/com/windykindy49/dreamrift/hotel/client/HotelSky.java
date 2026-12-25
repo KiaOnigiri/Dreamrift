@@ -127,6 +127,21 @@ public final class HotelSky {
 
     // ------------------------------------------------------------------------------------------------ the drawing
 
+    /** The same, with this outside of the windows: for a number of somebody's own, and for whoever looks into one from elsewhere. */
+    public static void render(WorldRenderContext context, int what) {
+        int was = kind;
+        float d = dim, b = dimBefore;
+        kind = what;
+        dim = dimBefore = 1.0F;
+        try {
+            render(context);
+        } finally {
+            kind = was;
+            dim = d;
+            dimBefore = b;
+        }
+    }
+
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) {

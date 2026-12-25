@@ -1,0 +1,197 @@
+package com.windykindy49.dreamrift.hotel.own;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.Deflater;
+
+import io.netty.buffer.Unpooled;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.AbstractDecorationEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.LightType;
+import net.minecraft.world.chunk.WorldChunk;
+
+/**
+ * What is to be seen through an open door that leads into another world: a piece of that world as it stands at this moment, block by block with the light that
+ * falls on each, its signs and banners, its pictures and whoever lies by the fire. It is told to those before the door, and they see it as if they looked in.
+ */
+public final class Sight {
+    /** How far one sees out of one's number: before the door, to each side, behind the door, down and up. */
+    static int AHEAD = 28, ASIDE = 20, BEHIND = 5, BELOW = 6, ABOVE = 14;
+    /** The most of its creatures and pictures that are told, and the most that may be said of one, in signs. */
+    private static final int FIGURES = 64, WORDS = 6000;
+    private static int next = 1;
+
+    /** By what it is called between the server and those who look. */
+    public final int id = next++;
+    final byte[] told;
+
+    private Sight(byte[] told) {
+        this.told = told;
+    }
+
+    /** The number as one sees it from its door. */
+    static Sight room(ServerWorld world, Suite s) {
+        return take(world, s.shell(Math.max(0, s.laid)), s.door(), Direction.SOUTH, Own.sky(world.getServer(), s), Math.max(0, s.laid));
+    }
+
+    /** The world before a door, as one sees it who comes out: {@code out} is the way out of it. */
+    static Sight yard(ServerWorld world, BlockPos door, Direction out) {
+        Direction right = out.rotateYClockwise();
+        BlockPos a = door.offset(out, AHEAD).offset(right, ASIDE).up(ABOVE), b = door.offset(out, -BEHIND).offset(right, -ASIDE).down(BELOW);
+        int top = world.getTopY() - 1, foot = world.getBottomY();
+        return take(world, new int[]{Math.min(a.getX(), b.getX()), Math.max(foot, Math.min(a.getY(), b.getY())), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.min(top, Math.max(a.getY(), b.getY())),
+            Math.max(a.getZ(), b.getZ())}, door, out, 0, -1);
+    }
+
+    /** {@code size} is that of the number, -1 for the world outside; {@code sky} what hangs outside of its windows; {@code way} the way one looks who comes through the door. */
+    private static Sight take(ServerWorld world, int[] b, BlockPos door, Direction way, int sky, int size) {
+        int sx = b[3] - b[0] + 1, sy = b[4] - b[1] + 1, sz = b[5] - b[2] + 1, all = sx * sy * sz;
+        List<BlockState> palette = new ArrayList<>();
+        Map<BlockState, Integer> index = new HashMap<>();
+        byte[] cells = new byte[all * 2], light = new byte[all];
+        BlockPos.Mutable p = new BlockPos.Mutable();
+        List<BlockEntity> speaking = new ArrayList<>();
+        for (int cx = b[0] >> 4; cx <= b[3] >> 4; cx++) {
+            for (int cz = b[2] >> 4; cz <= b[5] >> 4; cz++) {
+                WorldChunk chunk = world.getChunkManager().getWorldChunk(cx, cz);
+                for (int z = Math.max(b[2], cz << 4); z <= Math.min(b[5], (cz << 4) + 15); z++) {
+                    for (int x = Math.max(b[0], cx << 4); x <= Math.min(b[3], (cx << 4) + 15); x++) {
+                        for (int y = b[1]; y <= b[4]; y++) {
+                            int i = x - b[0] + sx * (z - b[2] + sz * (y - b[1]));
+                            BlockState st = chunk == null ? Blocks.AIR.getDefaultState() : chunk.getBlockState(p.set(x, y, z));
+                            Integer k = index.get(st);
+                            if (k == null) {
+                                k = palette.size();
+                                palette.add(st);
+                                index.put(st, k);
+                            }
+                            cells[i * 2] = (byte)(k >> 8);
+                            cells[i * 2 + 1] = (byte)(int)k;
+                            light[i] = chunk == null ? (byte)0xF0 : (byte)(world.getLightLevel(LightType.SKY, p) << 4 | world.getLightLevel(LightType.BLOCK, p));
+                        }
+                    }
+                }
+                if (chunk != null) {
+                    for (Map.Entry<BlockPos, BlockEntity> e : chunk.getBlockEntities().entrySet()) {
+                        BlockPos q = e.getKey();
+                        if (q.getX() >= b[0] && q.getX() <= b[3] && q.getY() >= b[1] && q.getY() <= b[4] && q.getZ() >= b[2] && q.getZ() <= b[5]) {
+                            speaking.add(e.getValue());
+                        }
+                    }
+                }
+            }
+        }
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer(all / 2));
+        buf.writeByte(size);
+        buf.writeByte(sky);
+        buf.writeByte(way.getHorizontal());
+        buf.writeBlockPos(door);
+        for (int v : b) {
+            buf.writeVarInt(v);
+        }
+        buf.writeVarInt(palette.size());
+        palette.forEach(st -> buf.writeVarInt(Block.getRawIdFromState(st)));
+        buf.writeByteArray(pressed(cells));
+        buf.writeByteArray(pressed(light));
+        // the air of the place: what world it is, what hour, what weather, what the grass is like
+        buf.writeIdentifier(world.getDimensionEntry().value().effects());
+        buf.writeFloat(world.getDimension().ambientLight());
+        buf.writeLong(world.getTimeOfDay());
+        buf.writeFloat(world.getRainGradient(1.0F));
+        var biome = world.getBiome(door);
+        buf.writeIdentifier(biome.getKey().map(k -> k.getValue()).orElse(new net.minecraft.util.Identifier("plains")));
+        buf.writeInt(biome.value().getFogColor());
+        buf.writeInt(biome.value().getSkyColor());
+        buf.writeVarInt(speaking.size());
+        for (BlockEntity e : speaking) {
+            buf.writeBlockPos(e.getPos());
+            buf.writeVarInt(Registries.BLOCK_ENTITY_TYPE.getRawId((BlockEntityType<?>)e.getType()));
+            NbtCompound n = e.toInitialChunkDataNbt();
+            buf.writeNbt(n.toString().length() > WORDS ? new NbtCompound() : n);
+        }
+        List<NbtCompound> figures = new ArrayList<>();
+        for (Entity e : world.getOtherEntities(null, new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0), Sight::shown)) {
+            NbtCompound n = new NbtCompound();
+            n.putString("id", EntityType.getId(e.getType()).toString());
+            e.writeNbt(n);
+            n.remove("Items");
+            n.remove("Inventory");
+            if (n.toString().length() <= WORDS) {
+                figures.add(n);
+            }
+            if (figures.size() >= FIGURES) {
+                break;
+            }
+        }
+        buf.writeVarInt(figures.size());
+        figures.forEach(buf::writeNbt);
+        byte[] told = new byte[buf.readableBytes()];
+        buf.readBytes(told);
+        return new Sight(told);
+    }
+
+    /** Pictures, stands and creatures; nobody who plays, for they do not stand still. */
+    private static boolean shown(Entity e) {
+        return !(e instanceof PlayerEntity) && !e.isInvisible() && !e.hasVehicle() && (e instanceof AbstractDecorationEntity || e instanceof LivingEntity || e instanceof OwnPlateEntity || e instanceof net.minecraft.entity.ItemEntity
+            || e instanceof net.minecraft.entity.decoration.DisplayEntity || e instanceof net.minecraft.entity.vehicle.AbstractMinecartEntity || e instanceof net.minecraft.entity.vehicle.BoatEntity);
+    }
+
+    private static byte[] pressed(byte[] raw) {
+        Deflater d = new Deflater(Deflater.BEST_SPEED);
+        d.setInput(raw);
+        d.finish();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(raw.length / 8 + 64);
+        byte[] part = new byte[8192];
+        while (!d.finished()) {
+            out.write(part, 0, d.deflate(part));
+        }
+        d.end();
+        return out.toByteArray();
+    }
+
+    /** The other way about; the size is known to both. */
+    public static byte[] opened(byte[] pressed, int size) throws java.util.zip.DataFormatException {
+        java.util.zip.Inflater in = new java.util.zip.Inflater();
+        in.setInput(pressed);
+        byte[] raw = new byte[size];
+        int at = 0;
+        while (at < size && !in.finished()) {
+            int n = in.inflate(raw, at, size - at);
+            if (n == 0 && (in.needsInput() || in.needsDictionary())) {
+                break;
+            }
+            at += n;
+        }
+        in.end();
+        return raw;
+    }
+
+    /** Whether all the ground a sight takes in is there. */
+    static boolean there(ServerWorld world, int[] b) {
+        boolean all = true;
+        for (int cx = b[0] >> 4; cx <= b[3] >> 4; cx++) {
+            for (int cz = b[2] >> 4; cz <= b[5] >> 4; cz++) {
+                all &= world.getChunkManager().getWorldChunk(cx, cz) != null && world.isChunkLoaded(ChunkPos.toLong(cx, cz));
+            }
+        }
+        return all;
+    }
+}

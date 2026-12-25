@@ -126,6 +126,8 @@ public final class Hotel {
         RoomPlans.init();
         HotelNet.initServer();
         com.windykindy49.dreamrift.hotel.waking.Waking.init();
+        com.windykindy49.dreamrift.hotel.own.Own.init();
+        com.windykindy49.dreamrift.hotel.wing.Wing.init();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Stay.forget();

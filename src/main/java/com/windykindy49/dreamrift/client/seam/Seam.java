@@ -146,6 +146,9 @@ public final class Seam {
 
     /** Whether what sounds is to be heard a while yet when the world is changed now: with the lids shut, or behind the crack of a rift. (Whoever falls or is struck is torn out of it.) */
     public static boolean carries() {
+        if (com.windykindy49.dreamrift.hotel.own.client.Beyond.passing()) {
+            return true;                                                     // (through a door one hears what one has heard)
+        }
         return crossing && (stage == Stage.UNDER && !sewn && (way == Passage.ASLEEP || way == Passage.AWAKE) || stage == Stage.NONE && ClientDream.fold > 0);
     }
 
