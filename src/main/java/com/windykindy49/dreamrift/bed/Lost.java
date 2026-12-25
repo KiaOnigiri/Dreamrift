@@ -40,7 +40,8 @@ public final class Lost {
             return;
         }
         Dreamer d = DreamerState.peek(world.getServer(), whose);
-        if (d != null && d.awakened) {
+        // (a thing woken in the deep waits there, and is not in two places)
+        if (d != null && d.awakened && !com.windykindy49.dreamrift.deep.wakeful.Waits.keeps(world.getServer(), stack)) {
             keep(d, stack);
         }
     }
