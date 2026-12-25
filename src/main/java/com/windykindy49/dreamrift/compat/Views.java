@@ -37,7 +37,7 @@ import net.minecraft.util.Identifier;
 public final class Views {
     /** Where a thing is made. */
     public enum Kind {
-        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING, DEEP_FERRY, DEEP_BELL, DEEP_PHOTO_TABLE, BED_PINCUSHION;
+        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING, DEEP_FERRY, DEEP_BELL, DEEP_PHOTO_TABLE, DEEP_GOLDFISH, DEEP_PEARL_TABLE, BED_PINCUSHION;
 
         public String key() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -65,13 +65,15 @@ public final class Views {
                 case DEEP_FERRY -> com.windykindy49.dreamrift.deep.DeepThings.HER_UMBRELLA;
                 case DEEP_BELL -> com.windykindy49.dreamrift.deep.DeepThings.BUOY;
                 case DEEP_PHOTO_TABLE -> com.windykindy49.dreamrift.deep.DeepThings.PHOTO_TABLE;
+                case DEEP_GOLDFISH -> com.windykindy49.dreamrift.deep.DeepThings.BOWL;
+                case DEEP_PEARL_TABLE -> com.windykindy49.dreamrift.deep.DeepThings.PEARL_TABLE;
                 case BED_PINCUSHION -> com.windykindy49.dreamrift.bed.item.BedItems.THREAD;
             });
         }
 
         /** A station and the forge are called as their blocks are; the two tables of the game have a name that says whose recipes these are. */
         public Text title() {
-            return this == CRAFTING || this == SMITHING || this == DEEP_FERRY || this == DEEP_BELL ? Text.translatable("viewer.dreamrift." + this.key())
+            return this == CRAFTING || this == SMITHING || this == DEEP_FERRY || this == DEEP_BELL || this == DEEP_GOLDFISH ? Text.translatable("viewer.dreamrift." + this.key())
                 : this == BED_PINCUSHION ? com.windykindy49.dreamrift.bed.block.BedThings.PINCUSHION.getName() : this.icon().getName();
         }
     }

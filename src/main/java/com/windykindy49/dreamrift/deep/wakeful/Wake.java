@@ -193,6 +193,13 @@ public final class Wake {
         stack.setSubNbt(TAG, t);
     }
 
+    /** How such a thing looks once it is awake, for those who show how things are made: nobody's, and with nothing to remember yet. */
+    public static ItemStack shown(ItemStack stack) {
+        ItemStack awake = stack.copy();
+        awake.getOrCreateSubNbt(TAG).put("Memories", new NbtList());
+        return awake;
+    }
+
     static void memories(ItemStack stack, List<String> memories) {
         NbtCompound t = tag(stack);
         if (t != null) {

@@ -211,6 +211,27 @@ BBBbbbbbbBBB
 bBbdddddddBb
 .bb......bb.
 ............""", {'b': BRASS[5], 'B': BRASS[8], 'W': BRASS[11], 'd': BRASS[2]})
+    # the switch of the sounder: a plate with a lever and a glass; on, off
+    lit = tones('14504e', '2f9c92', '8fe6d4', 'f0fff8', n=8); out = tones('0c1a1a', '1a2e2c', '34504a', '6a8a80', n=8)
+    for k in range(2):
+        x0, y0 = 176, 32 + k * 16
+        yy, xx = np.mgrid[0:14, 0:24]
+        s.paint(x0, y0, 24, 14, BRASS, np.clip(0.60 - yy / 14.0 * 0.22 + (1 - xx / 24.0) * 0.10, 0, 1))
+        s.rect(x0, y0, 24, 1, BRASS[10]); s.rect(x0, y0, 1, 14, BRASS[9]); s.rect(x0, y0 + 13, 24, 1, BRASS[1]); s.rect(x0 + 23, y0, 1, 14, BRASS[2])
+        for qx, qy in ((0, 0), (23, 0), (0, 13), (23, 13)):
+            s.put(x0 + qx, y0 + qy, (0, 0, 0, 0))
+        # the slot and the lever in it: up and down
+        bone = tones('6a4a34', 'a8865c', 'd8bc8a', 'f6e8c4', n=8)
+        s.rect(x0 + 3, y0 + 2, 6, 10, BRASS[3]); s.rect(x0 + 4, y0 + 3, 4, 8, MAHOGANY[0]); s.rect(x0 + 3, y0 + 11, 6, 1, BRASS[10])
+        ky = y0 + (3 if k == 0 else 7)
+        s.rect(x0 + 4, ky, 4, 4, bone[5]); s.rect(x0 + 4, ky, 4, 1, bone[7]); s.rect(x0 + 4, ky + 3, 4, 1, bone[1]); s.put(x0 + 7, ky + 1, bone[3]); s.put(x0 + 7, ky + 2, bone[3])
+        # the glass
+        glass = lit if k == 0 else out
+        for y in range(8):
+            for x in range(8):
+                r = math.hypot(x - 3.5, y - 3.5)
+                if r < 4.2:
+                    s.put(x0 + 12 + x, y0 + 3 + y, BRASS[3] if r > 3.1 else glass[int(np.clip(6.4 - (x + y) * 0.55, 0, 7))])
     s.save('gui/deep_bell.png')
 
 

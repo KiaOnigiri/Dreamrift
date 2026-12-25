@@ -18,13 +18,17 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /** The board in the bell: the shelf with photographs and what they keep, and the buoys one may begin from while it hangs at the pier. */
 final class BellScreen extends HandledScreen<BellPanel> {
     static final Identifier SHEET = DeepClient.picture("gui/deep_bell");
+    /** The switch of the sounder: where it stands on the board, and how large it is. */
+    private static final int SWITCH_X = 145, SWITCH_Y = 7, SWITCH_W = 24, SWITCH_H = 14;
     private final List<ButtonWidget> buoys = new ArrayList<>();
+    private ButtonWidget listens;
 
     BellScreen(BellPanel panel, PlayerInventory pockets, Text title) {
         super(panel, pockets, title);
@@ -54,6 +58,20 @@ final class BellScreen extends HandledScreen<BellPanel> {
             }).dimensions(this.x + 33 + i * 27, this.y + 83, 26, 13).build();
             this.buoys.add(this.addDrawableChild(b));
         }
+        this.listens = this.addDrawableChild(new ButtonWidget(this.x + SWITCH_X, this.y + SWITCH_Y, SWITCH_W, SWITCH_H, Text.translatable("part.dreamrift.deep.sonar"), w -> {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeVarInt(DeepNet.LISTEN);
+            ClientPlayNetworking.send(DeepNet.BELL, buf);
+        }, say -> say.get()) {
+            @Override
+            protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+                BellEntity bell = BellScreen.this.bell();
+                context.drawTexture(SHEET, this.getX(), this.getY(), 176, bell != null && bell.listens() ? 32 : 48, SWITCH_W, SWITCH_H);
+                if (this.isSelected()) {
+                    context.drawBorder(this.getX(), this.getY(), SWITCH_W, SWITCH_H, 0xFFFFFFFF);
+                }
+            }
+        });
         this.told();
     }
 
@@ -63,6 +81,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
             int at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
             this.buoys.get(i).active = at > 0 && bell != null && bell.docked() && bell.at(0) == this.client.player && Deep.depth(at) <= bell.bottom();
         }
+        this.listens.visible = bell != null && bell.has(Diver.SONAR);
     }
 
     @Override
@@ -125,6 +144,10 @@ final class BellScreen extends HandledScreen<BellPanel> {
         this.renderBackground(context);
         super.render(context, mouseX, mouseY, delta);
         this.drawMouseoverTooltip(context, mouseX, mouseY);
+        if (this.listens.visible && this.listens.isMouseOver(mouseX, mouseY)) {
+            BellEntity bell = this.bell();
+            context.drawTooltip(this.textRenderer, ScreenTexts.composeGenericOptionText(this.listens.getMessage(), bell != null && bell.listens() ? ScreenTexts.ON : ScreenTexts.OFF), mouseX, mouseY);
+        }
         for (int i = 0; i < this.buoys.size(); i++) {
             int at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
             if (this.buoys.get(i).isMouseOver(mouseX, mouseY)) {

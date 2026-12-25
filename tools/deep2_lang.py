@@ -157,3 +157,8 @@ for _k, _en, _ru in [
         ('thing.waits', '%s is waiting for you on the floor of the Twilight', '%s ждёт вас на дне Сумерек'),
         ('thing.washed', '%s: memories washed away, what it lived through remains', '%s: воспоминания смыты, прожитое осталось')]:
     t(f'message.{M}.deep.{_k}', _en, _ru)
+# ---- in the mods that show recipes
+for _k, _en, _ru in [
+        ('deep_goldfish', 'Goldfish', 'Золотая рыбка'), ('deep_goldfish.note', 'In the Silence of the Deep Sleep, at depths from %s to %s', 'В Безмолвии Глубокого сна, на глубине от %s до %s'),
+        ('deep_pearl_table.note', 'Wakes things only in the Deep Sleep, in a dry place under water', 'Будит вещи только в Глубоком сне, в сухом месте под водой')]:
+    t(f'viewer.{M}.{_k}', _en, _ru)
