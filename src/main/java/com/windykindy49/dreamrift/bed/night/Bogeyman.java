@@ -52,7 +52,7 @@ public final class Bogeyman {
     /** For how long one has to make a face at him, in ticks; how long the dark of this night lasts at the most. */
     public static int LAUGHS = 46, LASTS = 9600;
     /** Where the switches are: x, y, z, which way they look, and of what kind. */
-    private static final int[][] SWITCH = {{1, 2, 128}, {134, 39, 11}, {53, 0, 229}, {139, 38, 6}};
+    private static final int[][] SWITCH = {{1, 2, 128}, {134, 39, 11}, {54, 0, 229}, {142, 39, 9}};
     private static final Direction[] LOOKS = {Direction.EAST, Direction.SOUTH, Direction.NORTH, Direction.SOUTH};
     private static final String[] KIND = {"rocker", "button", "box", "tassel"};
     /** Where each light is, for whoever looks at it; and where he sets his feet before it. */
@@ -126,7 +126,7 @@ public final class Bogeyman {
             }
         }
         // the cord of the coloured lights hangs in three bows over the long side of the bed
-        for (int z = 150; z <= 244; z++) {
+        for (int z = 150; z <= 247; z++) {
             double t = (z - 150) % 32 / 32.0;
             int y = 64 - (int)Math.round(Math.sin(t * Math.PI) * 9.0);
             if (s.get(1, y, z) == 0) {
@@ -199,10 +199,37 @@ public final class Bogeyman {
     }
 
     /** One has touched a switch. */
-    public void touched(ServerPlayerEntity by, BlockPos where) {
+    public void touched(ServerPlayerEntity by, String kind) {
         for (int i = 0; i < LAMPS; i++) {
-            if (this.run.pos(SWITCH[i][0], SWITCH[i][1], SWITCH[i][2]).equals(where)) {
+            if (KIND[i].equals(kind) && this.laid) {
                 this.set(i, !this.on[i], by);
+            }
+        }
+    }
+
+    /** The cords that lead from each light to where it is switched: one who follows them needs no telling. */
+    private void cords() {
+        this.cord(Direction.EAST, "down", "white", 1, 4, 128, 1, 8, 128);
+        // the coloured lights: down behind the foot of the bed, along the wall, and out to the leg of the little cupboard
+        this.cord(Direction.EAST, "start", "green", 1, 63, 248, 1, 63, 248);
+        this.cord(Direction.EAST, "down", "green", 1, 1, 248, 1, 62, 248);
+        this.cord(Direction.EAST, "foot", "green", 1, 0, 248, 1, 0, 248);
+        this.cord(Direction.EAST, "floor", "green", 2, 0, 248, 51, 0, 248);
+        this.cord(Direction.SOUTH, "turn", "green", 52, 0, 248, 52, 0, 248);
+        this.cord(Direction.NORTH, "floor", "green", 52, 0, 230, 52, 0, 247);
+        this.cord(Direction.NORTH, "turn", "green", 52, 0, 229, 52, 0, 229);
+        // the curtain is drawn with a rope
+        this.cord(Direction.SOUTH, "hang", "gold", 142, 41, 9, 142, 113, 9);
+    }
+
+    private void cord(Direction looks, String runs, String tone, int x0, int y0, int z0, int x1, int y1, int z1) {
+        ServerWorld world = this.run.world();
+        BlockState s = Switches.WIRE.getDefaultState().with(com.windykindy49.dreamrift.bed.block.Mats.FACING, looks).with(Switches.RUN, runs).with(Switches.TONE, tone);
+        for (BlockPos p : BlockPos.iterate(this.run.pos(x0, y0, z0), this.run.pos(x1, y1, z1))) {
+            BlockState is = world.getBlockState(p);
+            // (it lies on the dust, and what somebody has built there stays)
+            if (is.isAir() || is.isOf(com.windykindy49.dreamrift.bed.block.BedBlocks.DUST)) {
+                world.setBlockState(p, s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
         }
     }
@@ -246,11 +273,13 @@ public final class Bogeyman {
         look();
         if (!this.laid) {
             this.laid = true;
+            this.cords();
             for (int i = 0; i < LAMPS; i++) {
-                BlockPos s = this.run.pos(SWITCH[i][0], SWITCH[i][1], SWITCH[i][2]);
-                if (world.getBlockState(s).isAir() || world.getBlockState(s).isOf(Switches.SWITCH)) {
-                    world.setBlockState(s, Switches.SWITCH.getDefaultState().with(Switches.KIND, KIND[i]).with(com.windykindy49.dreamrift.bed.block.Mats.FACING, LOOKS[i]).with(Properties.LIT, true), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-                }
+                Switches.whole(this.run.pos(SWITCH[i][0], SWITCH[i][1], SWITCH[i][2]), LOOKS[i], KIND[i], true).forEach((at, s) -> {
+                    if (world.getBlockState(at).isAir() || world.getBlockState(at).isOf(Switches.SWITCH) || world.getBlockState(at).isOf(com.windykindy49.dreamrift.bed.block.BedBlocks.DUST)) {
+                        world.setBlockState(at, s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    }
+                });
                 // in the evening everything is lit
                 this.on[i] = false;
                 this.set(i, true, null);

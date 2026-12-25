@@ -729,29 +729,145 @@ def lights_out():
     return [moon, bulb]
 
 
-@block('switch_plate', 'switch_key', 'switch_key_lit', 'switch_button', 'switch_button_lit', 'switch_box', 'switch_cord')
+@block('switch_plate', 'switch_key', 'switch_key_lit', 'switch_button', 'switch_button_lit', 'switch_brass', 'switch_box', 'switch_tassel')
 def switches():
-    """The plate of a switch, its key (with a little lamp in it that burns while the thing does), the button of the lamp, the box on the cord of the coloured lights."""
-    ivory = ramp(('9a8c74', 'b8ab90', 'd2c7ac', 'e6ddc6', 'f6f0e0'), 13)
-    plate = lay(field(lambda x, y: 0.62 + (nz(x, y, 641, 7, 7) - 0.5) * 0.16 - 0.018 * (y - 8)), ivory)
-    for x, y in ((8, 1), (7, 1), (8, 14), (7, 14)):
-        plate.putpixel((x, y), rgb('8f8a86')); plate.putpixel((x, y + (0 if y == 1 else 0)), rgb('a8a4a0' if x == 7 else '6c6864'))
+    """What a hand of four texels has to find in the dark is large: a plate of forty-two by forty-four with a key in it, a button in a brass case, a box with a slide,
+    a tassel. Forty-eight texels a side, three blocks. In each a small lamp burns while the light that it is for does not."""
+    W = 48
+    ivory = ramp(('8f806a', 'b0a287', 'cdc1a4', 'e4dac0', 'f7f1e1'), 15)
+    glow_, dull = ('fff0b8', 'ffc860', 'ff9a34', 'e8701c'), ('8a6250', '74503f', '604036', '50342e')
 
-    def key(lit):
-        img = lay(field(lambda x, y: 0.70 + (nz(x, y, 643, 6, 6) - 0.5) * 0.12 - 0.020 * (y - 6)), ivory)
-        # (a window in it, two texels by five, with a lamp behind)
-        for y in range(2, 6):
-            for x in (3, 4):
-                img.putpixel((x, y), rgb(('ffd27a', 'ffb648', 'ff9a34', 'f2822a')[y - 2] if lit else ('6e4a3e', '603c34', '52322e', '482a2a')[y - 2]))
+    def tile(w, h, f, r, at_=(0, 0)):
+        return at_, lay(field(f, w, h), r)
+
+    def sheet_(*tiles):
+        img = Image.new('RGBA', (W, W), CLEAR)
+        for (x, y), t in tiles:
+            img.paste(t, (x, y))
         return img
 
+    # ---- the plate: 42 by 44, raised, a trough round the key, a screw above and one below
+    def plate(x, y):
+        k = 0.70 - 0.0050 * (y - 22) - 0.0018 * (x - 21) + (nz(x, y, 641, 11, 11, 44, 44) - 0.5) * 0.10
+        edge = min(x, y, 41 - x, 43 - y)
+        if edge < 2:
+            k += 0.20 if (y < 2 or x < 2) and not (y > 41 or x > 39) else -0.22
+        elif edge == 2:
+            k += 0.08 if y == 2 or x == 2 else -0.08
+        # (the trough: 26 by 30 round the key)
+        ix, iy = min(x - 8, 33 - x), min(y - 7, 36 - y)
+        if ix >= 0 and iy >= 0:
+            m = min(ix, iy)
+            k = 0.36 + 0.05 * m + (0.0 if y < 22 else 0.10) if m < 2 else 0.44
+        # (where fingers have missed the key)
+        k -= 0.10 * math.exp(-(((x - 36) / 4.0) ** 2 + ((y - 27) / 7.0) ** 2)) * (0.4 + nz(x, y, 642, 3, 3, 44, 44))
+        return k
+    _, front = tile(42, 44, plate, ivory)
+    for cy in (4, 39):
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                front.putpixel((20 + dx, cy + dy), rgb('d8d4cc' if dx + dy < 0 else 'a49e98' if dx + dy == 0 else '6e6864'))
+        for dx in (-1, 0, 1):
+            front.putpixel((20 + dx, cy), rgb('55504e'))
+    side = lambda x, y: 0.52 + (nz(x, y, 644, 7, 3, 44, 3) - 0.5) * 0.14 + (0.16 if y == 0 else 0.0)
+    plate_ = sheet_(((0, 0), front), tile(44, 3, side, ivory, (0, 45)))
+
+    # ---- the key: 24 by 28, dished, and the little lamp of it in a window near the upper edge
+    def key(lit):
+        def f(x, y):
+            k = 0.80 - 0.011 * abs(y - 5) - 0.0035 * abs(x - 10) + (nz(x, y, 643, 8, 8, 24, 28) - 0.5) * 0.07
+            if y < 1 or x < 1:
+                k += 0.16
+            if y > 26 or x > 22:
+                k -= 0.24
+            # (a mark in the lower half: a ring, that one feels with a finger)
+            r = math.hypot(x - 11.5, y - 19.5)
+            if 2.8 < r < 4.4:
+                k += -0.20 if y < 19.5 else 0.12
+            return k
+        _, img = tile(24, 28, f, ivory)
+        for y in range(4, 9):
+            for x in range(7, 17):
+                rim = x in (7, 16) or y in (4, 8)
+                if (x in (7, 16)) and (y in (4, 8)):
+                    continue
+                c = ('7a6a56' if y == 4 or x == 7 else 'c8bca2') if rim else (dull if lit else glow_)[max(0, min(3, (y - 5) + (0 if 9 <= x <= 13 else 1)))]
+                img.putpixel((x, y), rgb(c))
+        return sheet_(((0, 0), img), tile(28, 5, lambda x, y: 0.62 - 0.05 * y + (nz(x, y, 646, 6, 5, 28, 5) - 0.5) * 0.1, ivory, (0, 29)))
+
+    # ---- the button: a dome of 18 that is red while its lamp burns, and glows when it does not
     def button(lit):
-        r = ramp(('5c1414', '8a2222', 'b43634', 'd45a4c', 'f08a74'), 13) if not lit else ramp(('a83a22', 'd25e2c', 'f0863a', 'ffb25a', 'ffe09a'), 13)
-        return lay(field(lambda x, y: 0.62 - 0.05 * math.hypot(x - 2.5, y - 2.0) + (nz(x, y, 645, 5, 5) - 0.5) * 0.14), r)
-    g = ramp(('0f2a1c', '1a4029', '275838', '3a7449', '58925e'), 13)
-    box = lay(field(lambda x, y: 0.56 + (nz(x, y, 647, 6, 6) - 0.5) * 0.18 - 0.02 * (y - 6) + (0.16 if y in (0, 5) else 0.0)), g)
-    cord = lay(field(lambda x, y: 0.52 + (0.24 if (x + y) % 4 in (0, 1) else -0.14) + (nz(x, y, 649, 3, 3) - 0.5) * 0.1), g)
-    return [plate, key(False), key(True), button(False), button(True), box, cord]
+        r = ramp(('5c1414', '8a2222', 'b43634', 'd45a4c', 'f4a08a'), 15) if lit else ramp(('a8361e', 'd6602a', 'f48a38', 'ffbe62', 'fff0b4'), 15)
+
+        def f(x, y):
+            d = math.hypot(x - 8.5, y - 8.5)
+            k = 0.60 - 0.024 * (x - 8.5) - 0.030 * (y - 8.5) + (nz(x, y, 645, 6, 6, 18, 18) - 0.5) * 0.06
+            if d > 7.6:
+                k -= 0.20
+            h = math.hypot(x - 5.4, y - 5.0)
+            return k + 0.34 * math.exp(-(h / 2.1) ** 2) + (0.0 if lit else 0.10 * math.exp(-(d / 5.0) ** 2))
+        return sheet_(tile(18, 18, f, r), tile(4, 18, lambda x, y: 0.42 - 0.05 * x + 0.06 * math.sin(y * 0.5), r, (18, 0)), tile(18, 4, lambda x, y: 0.40 - 0.03 * y + 0.10 * math.sin(x * 0.35), r, (0, 19)))
+
+    # ---- the case of the button: 28 by 26 of brass, with a turned ring
+    brass_ = ramp(('4e3410', '7c5a1e', 'aa822e', 'd4ac50', 'f8e4a0'), 15)
+
+    def case(x, y):
+        d, edge = math.hypot(x - 13.5, y - 12.5), min(x, y, 27 - x, 25 - y)
+        k = 0.56 - 0.006 * (y - 13) + (nz(x, y, 648, 9, 3, 28, 26) - 0.5) * 0.16
+        if edge == 0:
+            k += 0.26 if y == 0 or x == 0 else -0.26
+        if 9.0 <= d < 11.6:
+            k = 0.62 + 0.22 * math.sin(math.atan2(-(y - 12.5), -(x - 13.5)) + 0.6) + (0.10 if d < 10.0 else -0.06)
+        elif 11.6 <= d < 12.4:
+            k -= 0.16
+        return k
+    _, fr = tile(28, 26, case, brass_)
+    case_ = sheet_(((0, 0), fr), tile(8, 26, lambda x, y: 0.44 + (nz(x, y, 654, 4, 6, 8, 26) - 0.5) * 0.16 + (0.18 if y == 0 else -0.16 if y == 25 else 0.0), brass_, (30, 0)), tile(28, 10, lambda x, y: 0.50 + (nz(x, y, 650, 8, 3, 28, 10) - 0.5) * 0.18 + (0.18 if y == 0 else -0.12 if y == 9 else 0.0), brass_, (0, 28)))
+
+    # ---- the box of the coloured lights: 28 by 14 from above, 13 high; ribs, a slot for the slide, a lid with a screw
+    g = ramp(('0c2418', '163823', '225032', '35704a', '5aa070'), 15)
+
+    def lid(x, y):
+        k = 0.56 + (nz(x, y, 647, 7, 5, 28, 14) - 0.5) * 0.12 - 0.010 * (y - 7)
+        if y == 0 or x == 0:
+            k += 0.24
+        if y == 13 or x == 27:
+            k -= 0.24
+        if 6 <= x <= 21 and 3 <= y <= 10:
+            k = 0.20 if y == 3 or x == 6 else 0.36 if y == 10 or x == 21 else 0.10
+        return k
+
+    def wall(x, y):
+        return 0.46 + (nz(x, y, 651, 7, 6, 28, 13) - 0.5) * 0.12 + (0.24 if y == 0 else -0.16 if y == 12 else 0.10 if x % 4 == 1 and 3 <= y <= 9 else -0.10 if x % 4 == 2 and 3 <= y <= 9 else 0.0)
+    box = sheet_(tile(28, 14, lid, g), tile(28, 13, wall, g, (0, 15)), tile(14, 13, lambda x, y: wall(x + 1, y), g, (29, 15)))
+    # (the lamp of the slide: dark, and burning)
+    for k, cols in enumerate((dull, glow_)):
+        for y in range(3):
+            for x in range(4):
+                box.putpixel((30 + x, 2 + y + 5 * k), rgb(cols[min(3, y + (1 if x in (0, 3) else 0))]))
+    # (the slide: 7 by 6, and its sides)
+    _, sl = tile(7, 6, lambda x, y: 0.78 + (0.16 if y == 0 or x == 0 else -0.24 if y == 5 or x == 6 else -0.18 if x % 2 == 0 and 1 <= y <= 4 else 0.0), ivory)
+    box.paste(sl, (36, 0)); box.paste(tile(7, 3, lambda x, y: 0.56 - 0.08 * y, ivory)[1], (36, 8))
+
+    # ---- the tassel: a turned bead, a collar wound with gold, a skirt of threads that hang unevenly
+    red = ramp(('4a0e1c', '74182a', '9c2638', 'c43e4a', 'ec7a72'), 15)
+
+    def skirt(x, y):
+        lie = 0.30 * math.sin(x * 1.9 + 0.5 * _hash(x, 3, 91)) + 0.14 * (_hash(x, y // 5, 93) - 0.5)
+        return None if y >= 24 - int(3.4 * _hash(x, 1, 95)) else 0.56 + 0.7 * lie - 0.007 * (y - 8) + (-0.24 if y < 2 else 0.0) + (nz(x, y, 652, 2, 7, 16, 24) - 0.5) * 0.12
+    tas = sheet_(tile(16, 24, skirt, red), tile(16, 6, lambda x, y: 0.52 + (0.26 if (x + 2 * y) % 5 in (0, 1) else -0.14) + (0.10 if y == 0 else -0.12 if y == 5 else 0.0), brass_, (0, 25)),
+                 tile(12, 9, lambda x, y: 0.66 - 0.034 * abs(x - 4) - 0.050 * abs(y - 3) + (0.30 if 2 <= x <= 4 and 2 <= y <= 3 else 0.0) + (-0.22 if y == 6 else 0.0), brass_, (18, 0)),
+                 tile(12, 12, lambda x, y: 0.62 - 0.035 * math.hypot(x - 5, y - 5), brass_, (18, 12)), tile(16, 16, lambda x, y: 0.30 + 0.10 * math.sin(x * 2.1) * math.cos(y * 1.9), red, (18, 26)))
+    return [plate_, key(False), key(True), button(False), button(True), case_, box, tas]
+
+
+@block('wire_green', 'wire_white', 'wire_gold')
+def wires():
+    """The cord of the coloured lights and of the moon, twisted; the rope of the curtain, laid of three strands."""
+    out = []
+    for cols, seed, by in ((('0c2418', '17402a', '27603e', '3f8458', '74b888'), 661, 4), (('8f806a', 'b8ab90', 'd8cdb2', 'eee6d2', 'fffaf0'), 663, 4), (('5c3c10', '8c6420', 'be9034', 'e4bc5c', 'fbe8a4'), 665, 5)):
+        out.append(lay(field(lambda x, y: 0.54 + (0.26 if (x + y) % by in (0, 1) else -0.18 if (x + y) % by == by - 1 else 0.0) + (nz(x, y, seed, 3, 3) - 0.5) * 0.10), ramp(cols, 13)))
+    return out
 
 
 HUES = (('7a1420', 'c4283a', 'f2566a', 'ffa4a8', 'ffe4dc'), ('7c3a08', 'd2700e', 'ffa02e', 'ffd074', 'fff2cc'), ('6a5a06', 'c4a812', 'f8dc3a', 'fff08a', 'fffbdc'),

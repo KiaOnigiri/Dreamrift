@@ -35,6 +35,7 @@ final class DevBed11 {
     private static SitterEntity sitter;
     private static HandEntity hand;
     private static float health;
+    private static double drawn;
     private static int long_, most;
     private static Vec3d was;
 
@@ -167,17 +168,23 @@ final class DevBed11 {
             put(p, Room.BED_X1 + 7.0, 0.0, 190.0, 90.0F, 0.0F);
             most = 0;
             health = 20.0F;
+            drawn = 99.0;
         });
-        for (int i = 0; i < 60; i++) {
-            after(3, () -> {
-                most += hand.held() != 0 ? 1 : 0;
+        for (int i = 0; i < 180; i++) {
+            after(1, () -> {
+                if (hand.held() != 0) {
+                    most++;
+                    // (the player of the script goes nowhere of themselves: here they go where they are pulled)
+                    p.move(net.minecraft.entity.MovementType.SELF, p.getVelocity());
+                    drawn = Math.min(drawn, Rooms.local(p.getPos()).x);
+                }
                 // (one mends quickly on a full stomach)
                 health = Math.min(health, p.getHealth());
             });
         }
         after(1, () -> {
-            note("the hand had one " + most + " times of 60");
-            check("bed: whoever comes nearer than ten is taken by it, and dragged, and let go", most > 0 && most < 25 && health < 20.0F && knows("bed_hand"));
+            note("the hand had one for " + most + " ticks of 180, and drew them to " + drawn + "; health " + health);
+            check("bed: whoever comes nearer than ten is taken by it, and dragged, and let go", most > 0 && most < 75 && drawn < Room.BED_X1 + 4.0 && health < 20.0F && knows("bed_hand"));
             p.setHealth(20.0F);
             hand.shoneFor(12);
         });

@@ -311,11 +311,11 @@ On the seventh night, when the door has shut, nothing happens for a while. Then 
 tx('''## Higher than the bed
 All you see of him is eyes and teeth. Each step he takes shakes the room, and books come down.
 
-**Light four lights.** Each has a switch of its own, and with each he is smaller at once:
-the **moon** over the crack where you came in: a switch in the skirting board beside it;
+**Light four lights.** Each has a switch of its own, and with each he is smaller at once. A cord leads from the light to the switch, and while the light is out, a small lamp burns in it.
+The **moon** over the crack where you came in: a switch on the skirting board under it;
 the **lamp on the desk**: a button on its foot;
-the **coloured lights** over the bed: a box on their cord, on the floor by the bed's long side;
-the **real moon** behind the curtain: the tassel of the curtain, up on the desk by the window.
+the **coloured lights** over the bed: a green box on the floor, by the leg of the bedside cabinet. Their cord comes down behind the bed and runs along the wall;
+the **real moon** behind the curtain: the red tassel on the rope, up on the desk by the window.
 
 ## As high as the wardrobe
 Now he goes from one light to the next and claps it out. Light it again, or **shine into his eyes**: he holds his hands before them and cannot clap.
@@ -324,11 +324,11 @@ Now he goes from one light to the next and claps it out. Light it again, or **sh
    '''## Выше кровати
 От него видны только глаза и зубы. От каждого шага трясётся комната и сверху падают книги.
 
-**Зажги четыре света.** У каждого свой выключатель, и с каждым он сразу меньше:
-**луна** над щелью, откуда ты вылез: выключатель в плинтусе рядом;
-**лампа на столе**: кнопка у неё на ножке;
-**гирлянда** над кроватью: коробочка на шнуре, на полу у длинного края кровати;
-**настоящая луна** за шторой: кисть шторы, на столе у окна.
+**Зажги четыре света.** У каждого свой выключатель, и с каждым он сразу меньше. От света к выключателю идёт шнур, а пока свет не горит, в выключателе светится огонёк.
+**Луна** над щелью, откуда ты вылез: выключатель под ней, на плинтусе;
+**лампа на столе**: кнопка у неё на подставке;
+**гирлянда** над кроватью: зелёная коробочка на полу, у ножки тумбочки. Шнур спускается за кроватью и идёт вдоль стены;
+**настоящая луна** за шторой: красная кисть на верёвке, на столе у окна.
 
 ## Ростом со шкаф
 Теперь он ходит от света к свету и гасит их хлопком в ладоши. Зажигай снова или **свети ему в глаза**: он закроет их руками и хлопнуть не сможет.

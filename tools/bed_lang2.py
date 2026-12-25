@@ -24,7 +24,7 @@ def bed_words_later():
             ('doll_lamp', "Doll's Lamp", 'Кукольная лампа'), ('doll_hearth', 'Paper Fire', 'Бумажный огонь'), ('doll_clock', "Doll's Clock", 'Кукольные часы'), ('doll_rack', "Doll's Coat Stand", 'Кукольная вешалка'),
             ('doll_piano', "Doll's Piano", 'Кукольное пианино'), ('doll_sewing', "Doll's Sewing Machine", 'Кукольная швейная машинка'), ('doll_cutting', 'Cut Cloth', 'Раскроенная ткань'), ('doll_pins', "Doll's Pincushion", 'Кукольная игольница'),
             ('doll_form', "Tailor's Dummy", 'Портновский манекен'), ('doll_mirror', "Doll's Mirror", 'Кукольное зеркало'), ('doll_tiny', "Doll's Doll's House", 'Кукольный дом кукольного дома'), ('doll_blocks', "Doll's Blocks", 'Кукольные кубики'),
-            ('doll_glass', 'Magnifying Glass', 'Увеличительное стекло'), ('switch', 'Switch', 'Выключатель'), ('fairy', 'Fairy Lights', 'Гирлянда'), ('star_lamp', 'Star Night Light', 'Ночник со звёздами')]:
+            ('doll_glass', 'Magnifying Glass', 'Увеличительное стекло'), ('switch', 'Switch', 'Выключатель'), ('fairy', 'Fairy Lights', 'Гирлянда'), ('wire', 'Cord', 'Шнур'), ('star_lamp', 'Star Night Light', 'Ночник со звёздами')]:
         t(B + k, en, ru)
     for k, en, ru in [('doll', 'Doll without an Eye', 'Кукла без глаза'), ('seamstress', 'Seamstress', 'Портниха'), ('moth', 'Moth', 'Моль'), ('hamster', 'Hamster', 'Хомяк'), ('hook', 'Bent Pin', 'Гнутая булавка'), ('sitter', 'The One on the Chair', 'Тот, кто на стуле'), ('hand', 'Hand', 'Рука'), ('bogey', 'Bogeyman', 'Бука')]:
         t(E + k, en, ru)

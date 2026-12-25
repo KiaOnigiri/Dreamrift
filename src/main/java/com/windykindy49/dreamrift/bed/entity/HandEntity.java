@@ -239,7 +239,9 @@ public class HandEntity extends Foe {
     private void drags(NightRun run) {
         LivingEntity who = this.held;
         if (!who.isAlive() || who.isRemoved() || who.squaredDistanceTo(this) > 16.0) {
+            // (whoever has torn free of it has a moment before it feels for them again)
             this.lets();
+            this.rests = 30;
             return;
         }
         this.out(-1.0, 0.34);

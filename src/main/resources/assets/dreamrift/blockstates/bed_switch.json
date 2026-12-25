@@ -1,132 +1,388 @@
 {
-  "variants": {
-    "facing=north,kind=rocker,lit=false": {
-      "model": "dreamrift:block/bed_switch_rocker",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "kind": "rocker",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker",
+        "y": 0
+      }
     },
-    "facing=east,kind=rocker,lit=false": {
-      "model": "dreamrift:block/bed_switch_rocker",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "rocker",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker",
+        "y": 90
+      }
     },
-    "facing=south,kind=rocker,lit=false": {
-      "model": "dreamrift:block/bed_switch_rocker",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "rocker",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker",
+        "y": 180
+      }
     },
-    "facing=west,kind=rocker,lit=false": {
-      "model": "dreamrift:block/bed_switch_rocker",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "rocker",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker",
+        "y": 270
+      }
     },
-    "facing=north,kind=button,lit=false": {
-      "model": "dreamrift:block/bed_switch_button",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "button",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button",
+        "y": 0
+      }
     },
-    "facing=east,kind=button,lit=false": {
-      "model": "dreamrift:block/bed_switch_button",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "button",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button",
+        "y": 90
+      }
     },
-    "facing=south,kind=button,lit=false": {
-      "model": "dreamrift:block/bed_switch_button",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "button",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button",
+        "y": 180
+      }
     },
-    "facing=west,kind=button,lit=false": {
-      "model": "dreamrift:block/bed_switch_button",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "button",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button",
+        "y": 270
+      }
     },
-    "facing=north,kind=box,lit=false": {
-      "model": "dreamrift:block/bed_switch_box",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "box",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box",
+        "y": 0
+      }
     },
-    "facing=east,kind=box,lit=false": {
-      "model": "dreamrift:block/bed_switch_box",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "box",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box",
+        "y": 90
+      }
     },
-    "facing=south,kind=box,lit=false": {
-      "model": "dreamrift:block/bed_switch_box",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "box",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box",
+        "y": 180
+      }
     },
-    "facing=west,kind=box,lit=false": {
-      "model": "dreamrift:block/bed_switch_box",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "box",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box",
+        "y": 270
+      }
     },
-    "facing=north,kind=tassel,lit=false": {
-      "model": "dreamrift:block/bed_switch_tassel",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "tassel",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel",
+        "y": 0
+      }
     },
-    "facing=east,kind=tassel,lit=false": {
-      "model": "dreamrift:block/bed_switch_tassel",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "tassel",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel",
+        "y": 90
+      }
     },
-    "facing=south,kind=tassel,lit=false": {
-      "model": "dreamrift:block/bed_switch_tassel",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "tassel",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel",
+        "y": 180
+      }
     },
-    "facing=west,kind=tassel,lit=false": {
-      "model": "dreamrift:block/bed_switch_tassel",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "tassel",
+        "lit": "false",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel",
+        "y": 270
+      }
     },
-    "facing=north,kind=rocker,lit=true": {
-      "model": "dreamrift:block/bed_switch_rocker_lit",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "rocker",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker_lit",
+        "y": 0
+      }
     },
-    "facing=east,kind=rocker,lit=true": {
-      "model": "dreamrift:block/bed_switch_rocker_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "rocker",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker_lit",
+        "y": 90
+      }
     },
-    "facing=south,kind=rocker,lit=true": {
-      "model": "dreamrift:block/bed_switch_rocker_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "rocker",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker_lit",
+        "y": 180
+      }
     },
-    "facing=west,kind=rocker,lit=true": {
-      "model": "dreamrift:block/bed_switch_rocker_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "rocker",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_rocker_lit",
+        "y": 270
+      }
     },
-    "facing=north,kind=button,lit=true": {
-      "model": "dreamrift:block/bed_switch_button_lit",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "button",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button_lit",
+        "y": 0
+      }
     },
-    "facing=east,kind=button,lit=true": {
-      "model": "dreamrift:block/bed_switch_button_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "button",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button_lit",
+        "y": 90
+      }
     },
-    "facing=south,kind=button,lit=true": {
-      "model": "dreamrift:block/bed_switch_button_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "button",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button_lit",
+        "y": 180
+      }
     },
-    "facing=west,kind=button,lit=true": {
-      "model": "dreamrift:block/bed_switch_button_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "button",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_button_lit",
+        "y": 270
+      }
     },
-    "facing=north,kind=box,lit=true": {
-      "model": "dreamrift:block/bed_switch_box_lit",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "box",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box_lit",
+        "y": 0
+      }
     },
-    "facing=east,kind=box,lit=true": {
-      "model": "dreamrift:block/bed_switch_box_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "box",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box_lit",
+        "y": 90
+      }
     },
-    "facing=south,kind=box,lit=true": {
-      "model": "dreamrift:block/bed_switch_box_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "box",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box_lit",
+        "y": 180
+      }
     },
-    "facing=west,kind=box,lit=true": {
-      "model": "dreamrift:block/bed_switch_box_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "box",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_box_lit",
+        "y": 270
+      }
     },
-    "facing=north,kind=tassel,lit=true": {
-      "model": "dreamrift:block/bed_switch_tassel_lit",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "kind": "tassel",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel_lit",
+        "y": 0
+      }
     },
-    "facing=east,kind=tassel,lit=true": {
-      "model": "dreamrift:block/bed_switch_tassel_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "tassel",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel_lit",
+        "y": 90
+      }
     },
-    "facing=south,kind=tassel,lit=true": {
-      "model": "dreamrift:block/bed_switch_tassel_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "tassel",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel_lit",
+        "y": 180
+      }
     },
-    "facing=west,kind=tassel,lit=true": {
-      "model": "dreamrift:block/bed_switch_tassel_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "tassel",
+        "lit": "true",
+        "part": "4"
+      },
+      "apply": {
+        "model": "dreamrift:block/bed_switch_tassel_lit",
+        "y": 270
+      }
     }
-  }
+  ]
 }

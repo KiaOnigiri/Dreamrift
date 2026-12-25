@@ -22,6 +22,7 @@ import com.windykindy49.dreamrift.core.Companions;
 import com.windykindy49.dreamrift.entity.CompanionEntity;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -113,6 +114,34 @@ final class DevBed12 {
                 all &= rooms().getBlockState(knob(i)).isOf(Switches.SWITCH) && rooms().getBlockState(knob(i)).get(Properties.LIT) && man().on(i);
             }
             check("bed: there are four lights, each with a switch of its own, and in the evening all of them burn", all);
+            // a switch is as large as what a hand has to find in the dark; whichever cell of it one touches, it is that switch
+            int cells = 0;
+            boolean each = true;
+            put(p, 100.5, 0.0, 100.5, 0.0F, 0.0F);
+            for (int i = 0; i < Bogeyman.LAMPS; i++) {
+                for (BlockPos q : Switches.whole(knob(i), looks(i), rooms().getBlockState(knob(i)).get(Switches.KIND), true).keySet()) {
+                    BlockState is = rooms().getBlockState(q);
+                    cells++;
+                    for (int twice = 0; twice < 2 && each; twice++) {
+                        boolean on = man().on(i);
+                        each = is.isOf(Switches.SWITCH) && is.onUse(rooms(), p, Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(q.toCenterPos(), looks(i), q, false)).isAccepted() && man().on(i) != on
+                            && rooms().getBlockState(knob(i)).get(Properties.LIT) != on;
+                    }
+                }
+            }
+            note("the switches stand in " + cells + " cells");
+            check("bed: a switch is larger than a block, and every cell of it switches", each && cells == 9 + 6 + 2 + 3 && man().burning() == 4);
+            // and a cord leads from each light to it
+            int cord = 0, gaps = 0;
+            int[][] runs = {{1, 4, 128, 1, 8, 128}, {1, 0, 248, 1, 63, 248}, {2, 0, 248, 52, 0, 248}, {52, 0, 229, 52, 0, 247}, {142, 41, 9, 142, 113, 9}};
+            for (int[] r : runs) {
+                for (BlockPos q : BlockPos.iterate(at(r[0], r[1], r[2]), at(r[3], r[4], r[5]))) {
+                    cord += rooms().getBlockState(q).isOf(Switches.WIRE) ? 1 : 0;
+                    gaps += rooms().getBlockState(q).isOf(Switches.WIRE) ? 0 : 1;
+                }
+            }
+            note("cords: " + cord + " cells, " + gaps + " missing");
+            check("bed: and a cord leads to it from the light that it is for", cord > 200 && gaps == 0);
             for (int i = 0; i < Bogeyman.LAMPS; i++) {
                 Vec3d by = Rooms.local(Vec3d.ofBottomCenter(knob(i).offset(looks(i), 2)));
                 // (from wherever one stands it has to be within the reach of an arm)

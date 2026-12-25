@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "d": "dreamrift:block/bed_wire_white",
+    "particle": "dreamrift:block/bed_wire_white"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        13
+      ],
+      "to": [
+        9,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#d",
+          "uv": [
+            3,
+            0,
+            5,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

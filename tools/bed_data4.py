@@ -341,28 +341,56 @@ def bed_later():
         if shade is not None:
             o['shade'] = shade
         return o
-    plug = {'p': f'{B}bed_switch_plate', 'k': f'{B}bed_switch_key', 'l': f'{B}bed_switch_key_lit', 'b': f'{B}bed_switch_button', 'c': f'{B}bed_switch_button_lit', 'x': f'{B}bed_switch_box', 'd': f'{B}bed_switch_cord', 'g': f'{B}bed_metal_brass', 's': f'{B}bed_cloth_red'}
-    v = {}
+    # (the switches: pictures of forty-eight texels a side, three blocks; a texel is a sixteenth of a block, as everywhere)
+    def big(a, b, t, at):
+        """{@code at}: for each side that shows, where on the sheet its upper left corner is, in texels."""
+        dx, dy, dz = (b[i] - a[i] for i in range(3))
+        f = {}
+        for s, (u, v) in at.items():
+            ww, hh = (dx, dz) if s in ('up', 'down') else (dx, dy) if s in ('north', 'south') else (dz, dy)
+            f[s] = {'texture': '#' + t, 'uv': [round(q / 3.0, 4) for q in (u, v, u + ww, v + hh)]}
+        return {'from': list(a), 'to': list(b), 'faces': f}
+    plug = {'p': f'{B}bed_switch_plate', 'k': f'{B}bed_switch_key', 'l': f'{B}bed_switch_key_lit', 'b': f'{B}bed_switch_button', 'c': f'{B}bed_switch_button_lit', 'g': f'{B}bed_switch_brass', 'x': f'{B}bed_switch_box', 't': f'{B}bed_switch_tassel', 'r': f'{B}bed_wire_gold', 'd': f'{B}bed_wire_green'}
+    parts = []
     for lit in ('false', 'true'):
         on, q = lit == 'true', '_lit' if lit == 'true' else ''
+        key, dome, y, press = 'l' if on else 'k', 'c' if on else 'b', -2 if on else 0, 5.5 if on else 4
+        # (the key in four steps: pressed in below while the light burns, above while it does not)
+        steps = (10.6, 11.4, 12.2, 13.0) if on else (13.0, 12.2, 11.4, 10.6)
         kinds = {
-            # a plate on the wall and a key in it that is tilted the one way or the other
-            'rocker': [box([1, 0, 15], [15, 14, 16], 'p'), box([4, 3, 13.6], [12, 11, 15.4], 'l' if on else 'k', rot={'origin': [8, 7, 15], 'axis': 'x', 'angle': 22.5 if on else -22.5}), box([3, 2, 14.4], [13, 12, 15.01], 'p')],
-            # the button on the foot of the lamp, in a ring of brass
-            'button': [box([2, 0, 14.6], [14, 12, 16], 'g'), box([3, 1, 14], [13, 11, 15], 'g', (3, 3)), box([5, 3, 13.4 if on else 12], [11, 9, 14.2], 'c' if on else 'b')],
-            # a box on the cord, and its slide
-            'box': [box([2, 0, 6], [14, 6, 15], 'x'), box([3, 6, 7], [13, 6.8, 14], 'x', (2, 2)), box([4.4 if on else 8.6, 6.6, 8.6], [7.4 if on else 11.6, 8.2, 12.4], 'c' if on else 'p'), box([-4, 1, 10], [2, 3, 12], 'd'), box([14, 1, 10], [20, 3, 12], 'd')],
-            # a cord with a tassel, and a bead over it
-            'tassel': [box([7, 9 if on else 5, 11], [9, 24, 13], 'd', (0, 0)), box([5.5, 6 if on else 2, 9.5], [10.5, 10 if on else 6, 14.5], 'g', (2, 2)), box([5, -3 if on else -7, 9], [11, 6 if on else 2, 15], 's', (1, 1)), box([4.6, 4 if on else 0, 8.6], [11.4, 5.4 if on else 1.4, 15.4], 'g', (5, 5))]}
+            # (its corners are cut: two boxes, one wide and one high)
+            'rocker': [big([-13 + c, -14 + d, 14], [29 - c, 30 - d, 16], 'p', {'north': (c, d), 'up': (0, 45), 'down': (0, 45), 'east': (0, d), 'west': (40, d)}) for c, d in ((2, 0), (0, 2))]
+            + [big([-4, 15 - 7 * i, z], [20, 22 - 7 * i, 14], key, {'north': (0, 7 * i), 'up': (0, 29), 'down': (0, 30), 'east': (0, 7 * i), 'west': (20, 7 * i)}) for i, z in enumerate(steps)],
+            'button': [big([-6 + c, d, 8], [22 - c, 26 - d, 16], 'g', {'north': (c, d), 'south': (c, d), 'up': (c, 28), 'down': (c, 28), 'east': (30, d), 'west': (30, d)}) for c, d in ((2, 0), (0, 2))]
+            + [big([x0, 13 - h, press], [x1, 13 + h, 8], dome, {'north': (16 - x1 + 1, 9 - h), 'up': (x0 + 1, 19), 'down': (x0 + 1, 19), 'east': (18, 9 - h), 'west': (18, 9 - h)}) for x0, x1, h in ((3, 13, 9), (1, 15, 7), (-1, 17, 5))],
+            'box': [big([-12, 0, 1], [16, 13, 15], 'x', {'up': (0, 0), 'down': (0, 0), 'north': (0, 15), 'south': (0, 15), 'east': (29, 15), 'west': (29, 15)}),
+                    big([2 if on else -5, 13, 5], [9 if on else 2, 15.6, 11], 'x', {'up': (36, 0), 'north': (36, 8), 'south': (36, 8), 'east': (36, 8), 'west': (36, 8)}),
+                    big([11, 13, 6], [15, 13.6, 9], 'x', {s: (30, 2 if on else 7) for s in F4 + ('up',)})],
+            'tassel': [big([1, y - 12, 1], [15, y + 12, 15], 't', {**{s: (1 if s in ('north', 'south') else 2, 0) for s in F4}, 'up': (18, 26)}), big([3, y - 9, 3], [13, y + 11, 13], 't', {**{s: (4, 2) for s in F4}, 'down': (18, 26)}),
+                       big([2, y + 12, 2], [14, y + 18, 14], 't', {**{s: (1, 25) for s in F4}, 'up': (18, 12), 'down': (18, 12)}),
+                       big([3, y + 18, 3], [13, y + 27, 13], 't', {**{s: (19, 0) for s in F4}, 'up': (18, 12)}), big([2, y + 20, 2], [14, y + 25, 14], 't', {**{s: (18, 2) for s in F4}, 'up': (18, 12), 'down': (18, 12)}),
+                       box([6.5, y + 27, 6.5], [9.5, 32, 9.5], 'r', (0, 0), F4)]}
         for kind, els in kinds.items():
             n = f'bed_switch_{kind}{q}'
             used = {e['texture'][1:] for x in els for e in x['faces'].values()}
-            w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {**{k: t for k, t in plug.items() if k in used}, 'particle': plug['p']}, 'elements': els})
+            w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {**{k: t for k, t in plug.items() if k in used}, 'particle': plug['r']}, 'elements': els})
             for d in TURN:
-                v[f'facing={d},kind={kind},lit={lit}'] = {'model': B + n, 'y': TURN[d]}
-    w(f'{A}/blockstates/bed_switch.json', {'variants': v})
+                parts.append({'when': {'facing': d, 'kind': kind, 'lit': lit, 'part': '4'}, 'apply': {'model': B + n, 'y': TURN[d]}})
+    w(f'{A}/blockstates/bed_switch.json', {'multipart': parts})
+    # the cords: two texels thick, the rope of the curtain three
     v = {}
-    cord = [box([1.4, 13, 0], [2.6, 14.2, 16], 'd', (0, 2)), box([1.0, 12.6, 5], [3.0, 14.6, 6], 'd', (3, 3)), box([1.0, 12.6, 11], [3.0, 14.6, 12], 'd', (3, 3))]
+    runs = {'down': [box([7, 0, 13], [9, 16, 15], 'd', (3, 0))], 'start': [box([7, 0, 13], [9, 15, 15], 'd', (3, 0)), box([0, 13, 13], [7, 15, 15], 'd', (0, 5))],
+            'foot': [box([7, 0, 13], [9, 16, 15], 'd', (3, 0)), box([7, 0, 0], [9, 2, 13], 'd', (3, 0))], 'floor': [box([7, 0, 0], [9, 2, 16], 'd', (3, 0))],
+            'turn': [box([7, 0, 7], [9, 2, 16], 'd', (3, 0)), box([9, 0, 7], [16, 2, 9], 'd', (0, 5))], 'hang': [box([6.5, 0, 6.5], [9.5, 16, 9.5], 'd', (3, 0))]}
+    for tone in ('green', 'white', 'gold'):
+        for run, els in runs.items():
+            n = f'bed_wire_{tone}_{run}'
+            w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': f'{B}bed_wire_{tone}', 'particle': f'{B}bed_wire_{tone}'}, 'elements': els})
+            for d in TURN:
+                v[f'facing={d},run={run},tone={tone}'] = {'model': B + n, 'y': TURN[d]}
+    w(f'{A}/blockstates/bed_wire.json', {'variants': v})
+    v = {}
+    cord = [box([1, 13, 0], [3, 15, 16], 'd', (0, 2)), box([0.6, 12.6, 5], [3.4, 15.4, 6], 'd', (3, 3)), box([0.6, 12.6, 11], [3.4, 15.4, 12], 'd', (3, 3))]
     w(f'{A}/models/block/bed_fairy_cord.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': plug['d'], 'particle': plug['d']}, 'elements': cord})
     for h in range(6):
         for lit in ('false', 'true'):
