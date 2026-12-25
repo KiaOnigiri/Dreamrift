@@ -50,6 +50,9 @@ public final class Seam {
     private static boolean sewn, keys, lay;
     /** One is lying down on the ground, where there is no bed: the eye goes down to it. */
     private static boolean down;
+    /** Sleep has come, and the lids stay shut till the dream is laid out; and for how long they have been waiting for it. */
+    private static boolean sure;
+    private static int sureFor;
     /** How far the hearing has sunk. It goes down once, while the lids still rise and fall, and comes up as they open. */
     private static float deaf;
     private static boolean crossing;
@@ -82,7 +85,7 @@ public final class Seam {
     private static void drop() {
         stage = Stage.NONE;
         lids = lidsBefore = tint = tintBefore = over = overBefore = sink = sinkBefore = 0.0F;
-        down = false;
+        down = sure = false;
         up = upBefore = 1.0F;
         pillow = null;
         keys = false;
@@ -159,9 +162,24 @@ public final class Seam {
     }
 
     public static void begin(Passage p, Vec3d at, int n) {
+        if (p == Passage.DROWSY && n < 0) {
+            if (stage != Stage.HEAVY && stage != Stage.UNDER) {
+                // (by a draught, or by sand thrown into one's eyes: they fall shut where one stands)
+                stage = Stage.HEAVY;
+                way = p;
+                ticks = 0;
+                heavyFor = 1;
+                down = false;
+                pillow = null;
+            }
+            sure = stage == Stage.HEAVY;
+            sureFor = 0;
+            return;
+        }
         ticks = 0;
         way = p;
-        if (p == Passage.DROWSY && n <= 0) {
+        sure = false;
+        if (p == Passage.DROWSY && n == 0) {
             // sleep has not come after all
             if (stage == Stage.HEAVY) {
                 stage = Stage.COMING;
@@ -272,6 +290,19 @@ public final class Seam {
         ticks++;
         switch (stage) {
             case HEAVY -> {
+                if (sure) {
+                    lids = to(lids, 1.0F, 0.2F);
+                    if (++sureFor > 300) {
+                        // no word of a dream for a quarter of a minute: something has gone wrong with it
+                        sure = false;
+                        stage = Stage.COMING;
+                        way = Passage.DROWSY;
+                        ticks = 0;
+                        pillow = null;
+                        up = upBefore = 1.0F;
+                    }
+                    break;
+                }
                 boolean lies = client.player != null && (client.player.isSleeping() || down && client.player.isUsingItem());
                 sink = down ? to(sink, 1.0F, 2.4F / heavyFor) : 0.0F;
                 lay |= lies;
@@ -309,7 +340,7 @@ public final class Seam {
             return 0.0F;
         }
         return switch (stage) {
-            case HEAVY -> Math.max(deaf, smooth((ticks / (float)heavyFor - 0.12F) / 0.82F));
+            case HEAVY -> sure ? to(deaf, 1.0F, 0.12F) : Math.max(deaf, smooth((ticks / (float)heavyFor - 0.12F) / 0.82F));
             case UNDER -> way == Passage.START || way == Passage.FALL ? to(deaf, 0.0F, 0.25F) : to(deaf, 1.0F, way == Passage.AWAKE ? 0.11F : 0.2F);
             case COMING -> switch (way) {
                 case ASLEEP -> Math.min(deaf, 1.0F - smooth(ticks / 46.0F));
