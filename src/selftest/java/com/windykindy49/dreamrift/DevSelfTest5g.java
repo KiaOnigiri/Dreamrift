@@ -490,6 +490,17 @@ final class DevSelfTest5g {
                 return;
             }
             check("a note does not fade as a mark does", plane.getEntitiesByClass(ChalkMarkEntity.class, boxOf(first), ChalkMarkEntity::isNote).size() == Ruins.NOTES_MOST);
+            if (Ruins.record(server, second) == null) {
+                // (here too another island of ruins may lie within sight of the walker and be come upon first: then the dream has come to rest on that one)
+                for (PlaneField.Island near : PlaneField.islands(p.getBlockX() - 64, p.getBlockZ() - 64, p.getBlockX() + 64, p.getBlockZ() + 64)) {
+                    if (near.kind() == PlaneField.RUIN && !near.equals(first) && Ruins.record(server, near) != null) {
+                        Dreamrift.LOG.info("SELFTEST note: the dream of the one who has gone came to rest on the ruin island at " + near.x() + "," + near.z() + ", not on the one at " + second.x() + "," + second.z());
+                        second = near;
+                        force(plane, second.x(), second.z(), 2);
+                        break;
+                    }
+                }
+            }
             NbtCompound record = Ruins.record(server, second);
             Dreamrift.LOG.info("SELFTEST note: second ruin island " + second.x() + "," + second.z() + " record " + (record == null ? null : record.getString("Kind") + " of " + record.getString("Name")));
             check("the dream of one who has gone comes to rest on an island of ruins, before any forgotten place of one's own", record != null && record.getString("Kind").equals(Ruins.DEPARTED)
