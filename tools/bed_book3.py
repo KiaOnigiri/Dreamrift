@@ -162,13 +162,13 @@ _ch('bed_dread_water', mc('water_bucket'), 'Afraid of water', 'Страх вод
 draw('water', 72, 'It is as long as the carpet. We measured the carpet.', 'Она длиной с ковёр. Ковёр мы мерили.')
 tx('''In the evening a tap drips by the window. In the dark it runs, and the water rises, a block every twenty seconds.
 
-**In it lives a pike.** Whoever swims for more than three seconds it goes for: a bite costs a heart and a half and throws you out of the water. What **floats** it does not touch: get in, and row. Furniture will do as well.
+**In it lives a pike.** Whoever swims for more than three seconds it goes for: a bite costs a heart and a half and throws you out of the water. What **floats** it does not touch: get in, and row. Furniture will do as well. From above you see where it is: a long shadow on the water, and a back that stands out of it.
 
 ## What helps
 **Three plugs in the floor, each on a chain.** They sit fast while they are dry. When there is water over one, dive to its chain and pull it **five times**. With each plug the water falls by a block and rises more slowly after that; with the third all of it runs out.''',
    '''Вечером у окна капает кран. В темноте он течёт, и вода поднимается: каждые двадцать секунд на блок.
 
-**В ней живёт щука.** Того, кто плывёт дольше трёх секунд, она находит: укус отнимает полтора сердца и вышвыривает из воды. То, что **плавает**, она не трогает: забирайся и греби. Мебель тоже годится.
+**В ней живёт щука.** Того, кто плывёт дольше трёх секунд, она находит: укус отнимает полтора сердца и вышвыривает из воды. То, что **плавает**, она не трогает: забирайся и греби. Мебель тоже годится. Сверху её видно: по воде идёт длинная тень, а спина торчит наружу.
 
 ## Что помогает
 **Три пробки в полу, каждая на цепочке.** Пока пробка сухая, её не вытащить. Когда над ней вода, нырни к цепочке и дёрни **пять раз**. С каждой пробкой вода опускается на блок и потом поднимается медленнее, а с третьей уходит вся.''')
