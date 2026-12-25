@@ -285,7 +285,7 @@ public final class HotelBot {
     }
 
     /** Makes a step the way the game of somebody who plays tells the server of one. */
-    public void step(Vec3d to) {
+    public void stride(Vec3d to) {
         this.answer();
         this.p.networkHandler.onPlayerMove(new net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket.PositionAndOnGround(to.x, to.y, to.z, true));
         this.put = this.p.getPos();

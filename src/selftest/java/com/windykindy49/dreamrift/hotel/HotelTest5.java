@@ -109,7 +109,7 @@ final class HotelTest5 {
             if (DreamWorld.isDreamWorld(ida.p.getWorld())) {
                 Vec3d a = ida.p.getPos(), v = there.subtract(a).multiply(1.0, 0.0, 1.0);
                 if (v.length() > 0.05) {
-                    ida.step(a.add(v.normalize().multiply(0.1)));
+                    ida.stride(a.add(v.normalize().multiply(0.1)));
                 }
                 return false;
             }
