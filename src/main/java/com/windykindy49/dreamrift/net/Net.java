@@ -70,11 +70,13 @@ public final class Net {
         }));
     }
 
-    public static void dreamState(ServerPlayerEntity player, boolean entered, boolean stormy, SleepManager.Wake reason) {
+    /** A dream begins or ends for a player; and whether they are to be told once more how one wakes. */
+    public static void dreamState(ServerPlayerEntity player, boolean entered, boolean stormy, SleepManager.Wake reason, boolean told) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBoolean(entered);
         buf.writeBoolean(stormy);
         buf.writeByte(reason.ordinal());
+        buf.writeBoolean(told);
         send(player, DREAM_STATE, buf);
     }
 

@@ -245,7 +245,6 @@ screen.dreamrift.star.lit | Lit | Зажжена
 screen.dreamrift.waypost | Name of the waypost | Название вешки
 hud.dreamrift.wake_hint | Bed or [%s]: wake up | Кровать или [%s]: проснуться
 hud.dreamrift.watched_by | %s is looking through your eyes | %s смотрит вашими глазами
-hud.dreamrift.window | Your room | Ваша комната
 death.attack.dreamrift.woven_guardian | %1$s was slain by a Woven Guardian | %1$s убит тканым стражем
 star.dreamrift.guardian.1.text | More damage in your own dream | Больше урона в своём сне
 star.dreamrift.guardian.2.text | Intruders in your dream are visible through walls at once | Посторонние в вашем сне сразу видны сквозь стены

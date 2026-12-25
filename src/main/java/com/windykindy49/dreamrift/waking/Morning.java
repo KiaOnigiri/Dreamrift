@@ -454,7 +454,7 @@ public final class Morning {
             }
         }
         Net.nightmare(player, false);
-        Net.dreamState(player, false, false, this.reason);
+        Net.dreamState(player, false, false, this.reason, false);
         this.scene.begin(this, player);
         for (Odd o : this.odd) {
             o.what.begin(this, o, player);
@@ -494,7 +494,7 @@ public final class Morning {
         this.time(guest);
         guest.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(this.into.getWorldBorder()));
         Net.nightmare(guest, false);
-        Net.dreamState(guest, false, false, SleepManager.Wake.SELF);
+        Net.dreamState(guest, false, false, SleepManager.Wake.SELF, false);
         WakingNet.morning(guest, this);
         Checks.tell(guest);
         this.into.playSound(null, guest.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);

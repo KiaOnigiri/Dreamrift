@@ -258,7 +258,7 @@ public final class DevDeep1 {
             check("spoken to, she begins to tell", () -> her.speaking() && her.topic().equals("meet") && her.line() == 0);
             List<String> told = DevDeepDoor.told(p);
             note("in the chat: " + told);
-            check("what she tells stands in the chat as well, with her name before it", () -> told.equals(List.of("<" + her.getDisplayName().getString() + "> " + Ferry.line("meet", 0).getString())));
+            check("what she tells is over her head, and nothing of it stands in the chat", () -> told.isEmpty());
         });
         after(195, () -> {
             FerrywomanEntity her = all(FerrywomanEntity.class, 40).get(0);
