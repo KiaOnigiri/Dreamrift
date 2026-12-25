@@ -26,8 +26,8 @@ public class SwingModel {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         root.addChild("board", ModelPartBuilder.create().uv(0, 0).cuboid(-10.0F, 0.0F, -3.5F, 20.0F, 1.0F, 7.0F), ModelTransform.NONE);
-        root.addChild("iron_left", ModelPartBuilder.create().uv(0, 8).cuboid(7.5F, -1.0F, -1.0F, 1.6F, 1.0F, 2.0F), ModelTransform.NONE);
-        root.addChild("iron_right", ModelPartBuilder.create().uv(0, 8).cuboid(-9.1F, -1.0F, -1.0F, 1.6F, 1.0F, 2.0F), ModelTransform.NONE);
+        root.addChild("iron_left", ModelPartBuilder.create().uv(54, 0).cuboid(7.5F, -1.0F, -1.0F, 1.6F, 1.0F, 2.0F), ModelTransform.NONE);
+        root.addChild("iron_right", ModelPartBuilder.create().uv(54, 0).cuboid(-9.1F, -1.0F, -1.0F, 1.6F, 1.0F, 2.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 16);
     }
 

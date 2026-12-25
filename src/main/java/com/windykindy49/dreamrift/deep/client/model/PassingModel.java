@@ -44,8 +44,8 @@ public class PassingModel extends SinglePartEntityModel<PassingEntity> {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(114, 0).cuboid(-11.0F, -9.5F, 2.0F, 22.0F, 17.0F, 34.0F).uv(156, 171).cuboid(-8.5F, -7.0F, -3.0F, 17.0F, 13.0F, 6.0F).uv(0, 100).cuboid(-9.5F, 5.5F, 1.0F, 19.0F, 6.0F, 33.0F), ModelTransform.pivot(0.0F, 11.0F, 0.0F));
-        head.addChild("lip", ModelPartBuilder.create().uv(142, 138).cuboid(-11.6F, 4.4F, -1.5F, 23.2F, 2.0F, 31.0F), ModelTransform.NONE);
-        head.addChild("brow", ModelPartBuilder.create().uv(156, 190).cuboid(-11.8F, -1.2F, 13.0F, 23.6F, 2.0F, 15.0F), ModelTransform.NONE);
+        head.addChild("lip", ModelPartBuilder.create().uv(142, 138).cuboid(-12.0F, 4.4F, -1.5F, 24.0F, 2.0F, 31.0F), ModelTransform.NONE);
+        head.addChild("brow", ModelPartBuilder.create().uv(156, 190).cuboid(-12.0F, -1.2F, 13.0F, 24.0F, 2.0F, 15.0F), ModelTransform.NONE);
         ModelPartData trunk = root.addChild("trunk", ModelPartBuilder.create().uv(0, 0).cuboid(-12.5F, -11.0F, 0.0F, 25.0F, 23.0F, 32.0F), ModelTransform.pivot(0.0F, 11.0F, 35.0F));
         trunk.addChild("ridge0", ModelPartBuilder.create().uv(0, 170).cuboid(-1.5F, -13.5F, 3.0F, 3.0F, 4.0F, 26.0F), ModelTransform.NONE);
         trunk.addChild("throat", ModelPartBuilder.create().uv(0, 139).cuboid(-9.0F, 11.0F, -2.0F, 18.0F, 3.0F, 28.0F), ModelTransform.NONE);

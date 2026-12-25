@@ -668,13 +668,15 @@ def card():
 
 
 # ------------------------------------------------------------------ motes
+def dot(n, f):
+    a = np.zeros((n, n, 4)); c = (n - 1) / 2
+    for y in range(n):
+        for x in range(n):
+            a[y, x] = f(x - c, y - c)
+    return image(a)
+
+
 def motes():
-    def dot(n, f):
-        a = np.zeros((n, n, 4)); c = (n - 1) / 2
-        for y in range(n):
-            for x in range(n):
-                a[y, x] = f(x - c, y - c)
-        return image(a)
     def soft(x, y, r, c, top=255):
         d = math.hypot(x, y) / r
         return c[:3] + (top * max(0.0, 1 - d) ** 0.9,) if d < 1 else (0, 0, 0, 0)
@@ -702,15 +704,84 @@ def motes():
         json.dump({'textures': [f'dreamrift:deep_{name}_{i}' for i in range(n)]}, open(os.path.join(where, f'deep_{name}.json'), 'w'), indent=2)
 
 
+def sparks():
+    """A spark in the Silence: hard and white in the middle, and about it a glow in four steps, no more, as a lamp has on a wet night. And the steps one leaves on the black ground: a boot, and beside it a bare foot."""
+    glow = ((1.5, (255, 255, 255, 255)), (2.6, (255, 246, 222, 210)), (4.1, (255, 224, 168, 104)), (6.0, (255, 196, 120, 44)), (7.8, (255, 170, 96, 17)))
+    def at(x, y):
+        r = math.hypot(x, y)
+        a = next((c for q, c in glow if r <= q), (0, 0, 0, 0))
+        # two fine rays, level and upright
+        if (abs(x) < 0.6 or abs(y) < 0.6) and 2.6 < r <= 7.0:
+            a = (255, 236, 200, 150 if r < 4.6 else 84)
+        return a
+    save(dot(16, at), 'environment/deep_spark.png')
+    a = np.zeros((16, 16, 4))
+    boot = ('..xxxx..', '.xxxxxx.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '..xxxx..', '........', '........', '..xxxx..', '..xoox..', '..xoox..', '..xxxx..', '...xx...', '........')
+    foot = ('.....x..', '.x.x.xx.', '.x.x.xx.', '........', '.xxxxxx.', '.xxxxxx.', '..xxxxx.', '...xxxx.', '....xxx.', '....xxx.', '....xx..', '...xxx..', '..xxxx..', '..xxxx..', '..xxxx..', '...xx...')
+    for k, rows in enumerate((boot, foot)):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != '.':
+                    edge = any(not (0 <= y + dy < 16 and 0 <= x + dx < 8) or rows[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    a[y, x + k * 8] = (255, 255, 255, 92 if c == 'o' else 255 if edge else 190)
+    save(image(a), 'environment/deep_prints.png')
+
+
+def goldfish():
+    """The counter of the goldfish: three places cut into a slab of green glass, water behind them; the bubbles of its memory at the top right, whole, bursting, gone."""
+    s = Sheet(256, 256)
+    w, h = 176, 92
+    glass = tones('0a2a30', '11404a', '1b5a62', '2a7a7e', '46a09c', '7cc8ba', 'c4eedc', n=14)
+    yy, xx = np.mgrid[0:h, 0:w]
+    n = tile_noise(w, h, 22, 9, 5) * 0.6 + tile_noise(w, h, 7, 5, 8) * 0.4
+    s.paint(0, 0, w, h, glass, np.clip(0.42 - yy / h * 0.22 + (n - 0.5) * 0.16, 0, 1))
+    # light that comes through water lies in a net over it
+    for y in range(3, h - 3):
+        for x in range(3, w - 3):
+            v = math.sin(x * 0.23 + math.sin(y * 0.19) * 1.7) + math.sin(y * 0.31 + math.sin(x * 0.11 + 1.0) * 2.0)
+            if abs(v) < 0.10 and y > 18:
+                c = s.a[y, x]
+                s.put(x, y, tuple(int(c[i] * 0.80 + glass[9][i] * 0.20) for i in range(3)) + (255,))
+    s.rect(0, 0, w, 1, glass[12]); s.rect(0, 0, 1, h, glass[11]); s.rect(0, h - 1, w, 1, glass[1]); s.rect(w - 1, 0, 1, h, glass[2])
+    s.rect(1, 1, w - 2, 1, glass[10]); s.rect(1, h - 2, w - 2, 1, glass[2]); s.rect(1, 1, 1, h - 2, glass[8]); s.rect(w - 2, 1, 1, h - 2, glass[3])
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        s.put(cx, cy, (0, 0, 0, 0))
+    for x in range(8, 100):                                                       # under its name a line of sand
+        s.put(x, 19, glass[4] if x % 5 else glass[6])
+    # a place on the counter: nothing to pay with, enough to pay with, under one's hand
+    for k in range(3):
+        x0, y0 = k * 52, 96
+        ramp = tones(*(('0c2026', '14323a', '1e464e', '2c5e64'), ('12383e', '1c5a5e', '2c7e7e', '54aaa0'), ('4a3414', '7c5a22', 'b4883a', 'f0cc7a'))[k], n=9)
+        nn = tile_noise(50, 54, 9, 7, 20 + k)
+        s.paint(x0, y0, 50, 54, ramp, np.clip(0.34 + (nn - 0.5) * 0.14 + (np.mgrid[0:54, 0:50][0] / 54.0) * 0.12, 0, 1))
+        s.rect(x0, y0, 50, 1, ramp[1]); s.rect(x0, y0, 1, 54, ramp[1]); s.rect(x0, y0 + 53, 50, 1, ramp[8]); s.rect(x0 + 49, y0, 1, 54, ramp[7])
+        # what it is stands in a round of light, what it costs in a trough under that
+        for y in range(32):
+            for x in range(50):
+                r = math.hypot(x - 24.5, y - 16.5)
+                if r < 14.0:
+                    s.put(x0 + x, y0 + y + 1, ramp[5 if r < 12.6 else 6 if y < 16 else 3])
+        s.rect(x0 + 5, y0 + 34, 40, 18, ramp[1]); s.rect(x0 + 5, y0 + 51, 40, 1, ramp[5]); s.rect(x0 + 5, y0 + 34, 40, 1, ramp[0])
+        for cx, cy in ((0, 0), (49, 0), (0, 53), (49, 53)):
+            s.put(x0 + cx, y0 + cy, (0, 0, 0, 0))
+    pal = {'o': (196, 240, 232, 255), 'w': (255, 255, 255, 255), 'i': (124, 200, 196, 120), 'x': (210, 246, 240, 200)}
+    for k, rows in enumerate(('..ooo../.oiiio./oiwiiio/oiiiiio/oiiiiio/.oiiio./..ooo..', 'x..o..x/.o...o./......./o..x..o/......./.o...o./x..o..x', '......./......./......./...x.../......./......./.......')):
+        for y, row in enumerate(rows.split('/')):
+            for x, c in enumerate(row):
+                if c != '.':
+                    s.put(180 + k * 8 + x, y, pal[c])
+    s.save('gui/deep_goldfish.png')
+
+
 def shader():
     d = {'targets': ['swap'], 'passes': [{'name': 'color_convolve', 'intarget': 'minecraft:main', 'outtarget': 'swap', 'uniforms': [{'name': 'Saturation', 'values': [1.0]}]}, {'name': 'blit', 'intarget': 'swap', 'outtarget': 'minecraft:main'}]}
     json.dump(d, open(os.path.join(ASSETS, 'shaders', 'post', 'deep.json'), 'w'), indent=2)
 
 
 def main():
-    for f in (skin_of_water, stream, bell, ferry, album, ledger, letter, tag, hud, card, motes, shader):
+    for f in (skin_of_water, stream, bell, ferry, album, ledger, letter, tag, hud, card, motes, sparks, goldfish, shader):
         f()
-    print('drawn flat 12')
+    print('drawn flat 14')
 
 
 if __name__ == '__main__':

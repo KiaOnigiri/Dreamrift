@@ -579,9 +579,10 @@ def bell():
     pane = Stuff(('6aa8b8', '9ad0d4', 'd0f0ec'), n=5, round=0.0, contrast=0.3, grain=None, rise=0.0, shade=0.0, alpha=40, solid=False)
     E = lambda *names: [m for n in names for m in _each(f, n)]
     made = {}
-    for stuff, names in ((iron, E('rim', 'skirt', 'weight', 'rib', 'ribbed', 'floor', 'ring', 'finger')), (hull, E('wall', 'dome', 'domed', 'crown')),
+    for stuff, names in ((iron, E('rim', 'skirt', 'weight', 'rib', 'ribbed', 'floor', 'ring', 'finger', 'guard', 'shoe')), (hull, E('wall', 'dome', 'domed', 'crown')),
                          (brass, E('sill', 'corner', 'cornes', 'head', 'cornice', 'post', 'band', 'strap', 'collar', 'dial', 'blade')), (wood, E('seat', 'locker', 'shelf')), (velvet, E('cushion')),
                          (lamp, E('bulb')), (pane, E('glass')), (brass.but(lift=-0.10, contrast=0.7), E('pipe')),
+                         (iron, ['gun', 'gun.3', 'sonar', 'sonar.1']), (brass, ['gun.1', 'gun.2', 'gun.4', 'dish', 'dish.1', 'dish.2']),
                          (iron, ['gland', 'stern', 'shoulder', 'claw', 'tong', 'axle', 'cheek', 'cheek.1', 'axle.1', 'shoulder.1', 'stern.1']),
                          (brass, ['limb0_wheel', 'bracket', 'fork', 'fork.1', 'fork.2', 'lamp', 'lamp.1', 'lamp.2', 'hub', 'hub.1', 'pin', 'valve', 'valve.1', 'left_lever.1']), (iron.but(lift=0.16), ['left_lever']),
                          (wood, ['board', 'board.1']), (lamp, ['lens'])):

@@ -132,6 +132,7 @@ public final class DeepSky {
                 DeepWater.render(context);
             }
             Sparks.render(context);
+            Sounded.render(context);
         });
         WorldRenderEvents.AFTER_ENTITIES.register(Sparks::solid);
     }

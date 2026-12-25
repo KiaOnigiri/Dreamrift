@@ -9,6 +9,7 @@ import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkRegion;
@@ -17,6 +18,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.Blender;
@@ -77,6 +79,50 @@ public class DeepChunkGenerator extends ChunkGenerator {
     @Override
     public void getDebugHudText(List<String> text, NoiseConfig noise, BlockPos pos) {
         text.add("Deep: " + Deep.depth(pos.getY()) + " m");
+    }
+
+    /** How far down the first oceans went: whatever lies under this height was not there when they were laid. */
+    private static final int ONCE = 0;
+
+    /** A stretch of an ocean that was laid when there were only three layers: the others are laid under it now, and what is over them stays as it was left. */
+    static void deepen(ServerWorld world, WorldChunk chunk) {
+        Ocean ocean = Deep.is(world) ? Ocean.at(chunk.getPos().getCenterX()) : null;
+        if (ocean == null) {
+            return;
+        }
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ(), floor = 0;
+        for (int i = 0; i < 4; i++) {
+            int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;
+            int[] g = DeepField.ground(ocean.seed, Stillness.LAYER, x - ocean.x(), z - ocean.z());
+            if (g != null) {
+                if (!chunk.getBlockState(new BlockPos(x, g[1], z)).isAir()) {
+                    return;
+                }
+                floor++;
+            }
+        }
+        if (floor > 0) {
+            DeepBuild.Canvas all = over(chunk);
+            fill(new DeepBuild.Canvas() {
+                @Override
+                public void lay(int x, int y, int z, BlockState state) {
+                    if (y < ONCE) {
+                        all.lay(x, y, z, state);
+                    }
+                }
+
+                @Override
+                public BlockEntity entity(int x, int y, int z) {
+                    return y < ONCE ? all.entity(x, y, z) : null;
+                }
+
+                @Override
+                public BlockState look(int x, int y, int z) {
+                    return all.look(x, y, z);
+                }
+            }, ocean, x0, z0);
+            chunk.setNeedsSaving(true);
+        }
     }
 
     /** A chunk as a sheet to lay things on: what falls beyond it is let fall. */

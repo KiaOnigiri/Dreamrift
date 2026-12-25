@@ -4,9 +4,12 @@
   "package": "com.windykindy49.dreamrift.mixin.deep",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "BlastMixin",
     "BreathMixin",
     "JumpingAccessor",
+    "SteadyMixin",
     "SuitMixin",
+    "UnheardMixin",
     "VibrationMixin",
     "WaterMixin"
   ],

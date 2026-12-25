@@ -205,3 +205,281 @@ def tether_drawn():
                 if c != '.':
                     s.px[8 + x, n * 5 + y] = pal[c]
     s.save('entity/deep/tether.png')
+
+
+# ================================================================ the Silence
+HIDE_ = Stuff(('06070b', '0d0f16', '161923', '222632', '303642', '434b56', '5b646c'), n=11, round=0.5, contrast=1.05, grain=(3.6, 0.09), rise=0.10, shade=0.34, rim=0.05)
+GUM = Stuff(('0c0407', '1c080d', '321016', '4c1c22', '682c30', '844444'), n=9, round=0.4, contrast=0.9, grain=(2.6, 0.08), rise=0.0, shade=0.30)
+FANG = Stuff(('2c2620', '52483a', '80745e', 'aea287', 'd8cfb4', 'f4efdc'), n=9, round=0.35, contrast=0.8, grain=None, rise=0.0, shade=0.26, lift=0.04)
+
+
+@skin
+def angler():
+    """Nothing about it is meant to be seen but the teeth: a hide as dark as the ground it lies on, thick with warts; gums like something long under water; teeth like stakes, brown where they go in and clear at the tips."""
+    f = Form.read(J % 'Angler')
+    f.lay(['jaw$', 'head$', 'head.', 'body', 'back', 'tail$', 'gullet'], HIDE_)
+    f.lay(['jaw.1', 'palate'], GUM)
+    f.lay(['stake', 'post', 'fang', 'tusk'], FANG)
+    f.lay('eye', Stuff(('4a5458', '7e8c8c', 'b4c0ba', 'dfe6da'), n=6, round=0.9, contrast=0.9, grain=None, rise=0.0, shade=0.1, lift=0.05))
+    f.lay('wart', HIDE_.but(lift=0.10))
+    f.lay(['rod', 'reach'], HIDE_.but(lift=0.12, round=0.3)); f.lay('line', Stuff(('8a9a9c', 'c4d2d0', 'eef6f0'), n=4, round=0.0, contrast=0.4, grain=None, rise=0.0, shade=0.0))
+    f.lay(['spine', 'fin', 'tail.1'], HIDE_.but(lift=0.05, round=0.1, grain=(2.0, 0.05)))
+    f.paint()
+
+    def teeth(t):
+        # brown and ringed at the root, clear at the end; each a little chipped
+        h = t.fh
+        if t.face in ('top', 'bottom'):
+            return None
+        root = t.fy / max(1.0, h - 1.0)
+        if t.part.startswith(('stake', 'post')):
+            root = 1.0 - root
+        k = 0.13 if root > 0.78 else 0.06 if root > 0.5 else -0.05 if root > 0.28 else -0.17
+        if root < 0.5 and t.fy % 2 == 0:
+            k -= 0.05
+        return k
+    f.over(teeth, ['stake', 'post', 'fang', 'tusk'])
+
+    def hide(t):
+        n = _hash(t.fx * 5 + 3, t.fy * 7 + len(t.part), 31)
+        if t.part in ('head', 'head.1', 'head.2') and t.face == 'bottom':
+            return moved(GUM.ramp[2], 0.0) if n < 0.8 else GUM.ramp[3]
+        # warts, each with a pale head and a shadow under it, sown thicker towards the brow
+        dense = 0.055 if t.part.startswith('head') else 0.035
+        if n < dense:
+            return 0.17
+        if t.fy > 0 and _hash(t.fx * 5 + 3, (t.fy - 1) * 7 + len(t.part), 31) < dense:
+            return -0.10
+        if t.part == 'jaw' and t.face == 'top':
+            # the rim of the lower lip, with pits along it
+            edge = min(t.fx, t.fw - 1 - t.fx, t.fy if t.fy < t.fh / 2 else 99)
+            return 0.12 if edge == 0 else -0.12 if edge == 1 else None
+        if t.part == 'head' and t.face in ('front', 'left', 'right') and t.fy == t.fh - 1:
+            return 0.14
+        if t.part in ('body', 'back') and t.face in ('left', 'right') and (t.fx + t.fy // 3) % 7 == 0:
+            return -0.07                                                     # skin that hangs in folds
+        return None
+    f.over(hide, ['jaw$', 'head$', 'head.', 'body', 'back', 'tail$'])
+
+    def mouth(t):
+        if t.part == 'gullet':
+            if t.face == 'front':
+                # the way down: rings of the throat, closer and darker towards the middle
+                dx, dy = (t.fx - (t.fw - 1) / 2) / t.fw * 2, (t.fy - (t.fh - 1) / 2) / t.fh * 2
+                r = math.hypot(dx, dy)
+                return GUM.ramp[max(0, min(4, int(r * 5.2 - 0.6 + (0.6 if int(r * 9) % 2 else 0.0))))] if r > 0.25 else rgb('020103')
+            return GUM.ramp[1]
+        if t.part == 'palate':
+            return (0.10 if t.fy % 4 == 0 else -0.05 if t.fy % 4 == 1 else None) if t.face == 'bottom' else None
+        if t.part == 'jaw.1':
+            return 0.08 if t.fx % 5 == 2 else None
+        return None
+    f.over(mouth, ['gullet', 'palate', 'jaw.1'])
+    f.over(lambda t: rgb('0a0a10') if t.face in ('front', 'left', 'right') and t.fx == 1 and t.fy == 1 else None, ['eye'])
+    f.over(lambda t: (0.045 if t.fx % 3 == 0 else -0.05) if t.face in ('top', 'bottom', 'left', 'right') else None, ['fin', 'tail.1'])
+
+    def ragged(t):
+        if t.part == 'tail.1' and t.face in ('left', 'right') and (t.fx == (t.fw - 1 if t.face == 'left' else 0)) and _hash(t.fy, 3, 8) < 0.5:
+            return 'clear'
+    f.over(ragged, ['tail.1'])
+    f.over(lambda t: 0.30 if t.part == 'reach' and t.fy < 2 else 0.10 if t.fy % 5 == 0 else None, ['rod', 'reach'])
+    f.save('entity/deep/angler.png')
+
+
+DEEP_HIDE = Stuff(('070c14', '0e1622', '182432', '253545', '344858', '486070', '627c8a', '86a0aa'), n=13, round=0.35, contrast=1.0, grain=(6.0, 0.05), rise=0.30, shade=0.34, lift=0.04, rim=0.03)
+
+
+@skin
+def passing():
+    """The hide of something that has been going by for a very long time: slate above and paler below, with long pleats along the throat, old scars, and down each side a row of small windows with a light in them."""
+    f = Form.read(J % 'Passing')
+    f.lay('', DEEP_HIDE)
+    f.lay(['fin', 'vane', 'flag'], DEEP_HIDE.but(rise=0.05, round=0.15, lift=0.08))
+    f.lay(['lip', 'brow', 'ridge'], DEEP_HIDE.but(lift=0.06, rise=0.1))
+    f.paint()
+    pale = tones('2c3c48', '4c6270', '7a929a', 'aebfc0', n=6)
+    warm = [rgb(c) for c in ('4a3420', '8a6234', 'e0a85c', 'fff0c8')]
+    HIGH = {'trunk': -2.0, 'waist': -1.6, 'loin': -1.4, 'stem': -1.0, 'stalk': -0.4}
+
+    def hide(t):
+        side = t.face in ('left', 'right')
+        if side and t.part in HIGH:
+            # the little windows, one every ten texels
+            for z in (6.0, 16.0, 26.0):
+                dz, dy = t.lz - z, t.ly - HIGH[t.part]
+                if abs(dz) <= 1.0 and abs(dy) <= 1.0:
+                    return warm[3] if abs(dz) <= 0.5 and abs(dy) <= 0.5 else warm[2]
+                if abs(dz) <= 2.0 and abs(dy) <= 2.0:
+                    return warm[1] if abs(dz) + abs(dy) < 3.0 else warm[0]
+        if t.part in ('throat', 'head.2', 'trunk') and t.face in ('bottom', 'left', 'right') and (t.part != 'trunk' or t.face == 'bottom' or t.fy > t.fh - 7):
+            # pleats that run the length of the throat
+            k = t.fx if t.face == 'bottom' else t.fy
+            return 0.09 if k % 3 == 0 else -0.09 if k % 3 == 1 else None
+        n = float(noise3(np.array([[t.x, t.y, t.z * 0.6]]), 5.0, 17)[0])
+        if side and n > 0.80:
+            return 0.07
+        if side and n < 0.18:
+            return -0.06
+        return None
+    f.over(hide, ['head$', 'head.', 'trunk', 'throat', 'waist', 'loin', 'stem', 'stalk$'])
+
+    def scars(t):
+        # four long scratches over one cheek, that closed a long time ago; and on its flank the mark of a ring
+        if t.part == 'head' and t.face == 'left':
+            for k in range(4):
+                if abs(t.fy - (4 + k * 2) - (t.fx - 8) * 0.35) < 0.5 and 8 <= t.fx <= 19:
+                    return pale[3 if (t.fx + k) % 5 else 4]
+        if t.part == 'waist' and t.face in ('left', 'right'):
+            r = math.hypot(t.fx - 11, (t.fy - 14))
+            if abs(r - 3.5) < 0.5 and (t.fx * 3 + t.fy) % 7:
+                return pale[2]
+        return None
+    f.over(scars, ['head$', 'waist'])
+
+    def rays(t):
+        if t.face in ('top', 'bottom') and t.part.startswith(('fin', 'vane')):
+            k = t.fy % 4
+            return 0.05 if k == 0 else -0.045 if k == 1 else None
+        if t.part.startswith('flag') and t.face in ('left', 'right'):
+            far = t.fx if t.face == 'right' else t.fw - 1 - t.fx
+            # rays that spread from the stalk to the edge, and an edge that has been torn often
+            out = t.fx if t.face == 'left' else t.fw - 1 - t.fx
+            if out > t.fw - 1 - int(_hash(t.fy // 2, 5, 2) * 3.4):
+                return 'clear'
+            mid = (t.fh - 1) * (0.86 if t.part == 'flag' else 0.14)
+            a = (t.fy - mid) / (3.0 + out * 0.5)
+            return 0.06 if abs(a * 2.0 - round(a * 2.0)) < 0.16 else -0.03 if out < 3 else None
+        return None
+    f.over(rays, ['fin', 'vane', 'flag'])
+    f.over(lambda t: -0.20 if t.part == 'lip' and t.face in ('left', 'right', 'front') and t.fy == 1 else 0.12 if t.part == 'lip' and t.fy == 0 and t.face != 'bottom' else None, ['lip'])
+    f.save('entity/deep/passing.png')
+
+
+@skin
+def passing_eye():
+    """The eye itself, as large as a man: a calm round eye, amber going to green at the rim. Beside it the pupil; and what is seen in the pupil when it has noticed somebody, which is them, quite small, with a light behind them."""
+    s = Skin(64, 32)
+    amber = tones('140d08', '3a2412', '6e4a1c', 'a8782c', 'd6aa4e', 'f2d68c', n=9); moss = tones('0c1410', '1e3226', '3a5a3c', '64885a', n=6)
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - 15.5, y - 15.5
+            r = math.hypot(dx, dy)
+            if r > 15.6:
+                continue
+            a = math.atan2(dy, dx)
+            ray = 0.5 + 0.5 * math.sin(a * 19 + math.sin(a * 5) * 2.0) * (0.6 + 0.4 * math.sin(a * 7 + 1.0))
+            if r > 14.4:
+                c = rgb('0a0c10')
+            elif r > 12.6:
+                c = moss[1 + int(ray * 2.2)]
+            elif r > 10.8:
+                c = moss[2 + int(ray * 2.4)]
+            else:
+                k = 2.2 + ray * 3.4 + (1.6 if 7.4 < r < 9.4 else 0.0) - (1.2 if r < 6.0 else 0.0)
+                c = amber[max(1, min(8, int(k)))]
+            # it lies under a heavy lid: darker towards the top, and wet, with one light on it
+            if dy < -8.0:
+                c = tuple(int(v * 0.62) for v in c[:3])
+            if math.hypot(dx + 6.5, dy + 6.0) < 1.8:
+                c = rgb('fff6dc')
+            elif math.hypot(dx - 6.0, dy - 7.0) < 1.1:
+                c = tuple(min(255, int(v * 1.35)) for v in c[:3])
+            s.px[x, y] = (c[0], c[1], c[2], 255)
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 7.9:
+                s.px[32 + x, y] = (6, 6, 10, 255) if r < 7.0 else (22, 16, 12, 230)
+    who = '''
+................
+.......gg.......
+.....gghhgg.....
+....gghhhhgg....
+....gghhhhgg....
+.....gg##gg.....
+....gg####gg....
+....g######g....
+....g#.##.#g....
+....g#.##.#g....
+....gg.##.gg....
+.....g.##.g.....
+.....g#..#g.....
+.....g#..#g.....
+.....g#..#g.....
+................'''.strip('\n').split('\n')
+    pal = {'g': (150, 186, 190, 120), 'h': (24, 26, 34, 255), '#': (16, 18, 26, 255)}
+    for y, row in enumerate(who):
+        for x, c in enumerate(row):
+            if c != '.':
+                s.px[48 + x, y] = pal[c]
+    s.save('entity/deep/passing_eye.png')
+
+
+@skin
+def goldfish():
+    """A kitchen stool, painted once in a colour that is hardly there any more; a bowl; and in it something that is orange, the only such thing within a hundred blocks."""
+    f = Form.read(J % 'Goldfish')
+    paint = Stuff(('1c2c30', '31484a', '4c6a68', '6e8f88', '97b4a6', 'c3d6c4'), n=9, round=0.35, contrast=0.85, grain=(2.6, 0.08), rise=0.05, shade=0.30)
+    f.lay(['stool', 'leg', 'rung'], paint)
+    f.lay('bed$', Stuff(('5a6e78', '88a0a4', 'b6cac4', 'dce8da'), n=6, round=0.1, contrast=0.7, grain=(1.2, 0.30), rise=0.0, shade=0.1)); f.lay('bed.1', Stuff(('a8b8c4', 'd4dede', 'fbfaf0'), n=5, round=0.9, contrast=0.9, grain=None, rise=0.0, shade=0.1, lift=0.1))
+    f.lay('water', Stuff(('2a7e88', '4aa6a8', '7cccc0'), n=4, round=0.0, contrast=0.4, grain=None, rise=0.2, shade=0.1, alpha=84, solid=False))
+    f.lay('bowl', Stuff(('9cc8cc', 'cfe8e4', 'ffffff'), n=4, round=0.0, contrast=0.2, grain=None, rise=0.0, shade=0.0, alpha=40, solid=False))
+    fish = Stuff(('7a2208', 'b43e0e', 'e4661a', 'f78f2c', 'ffb950', 'ffe09a'), n=9, round=0.7, contrast=0.9, grain=None, rise=0.0, shade=0.16, lift=0.08)
+    f.lay('fish', fish); f.lay('fish.1', fish.but(lift=-0.02)); f.lay('eye', Stuff(('f0ead8', 'ffffff'), n=2, grain=None)); f.lay(['tail', 'veil', 'arm'], fish.but(round=0.0, lift=0.16, alpha=226, solid=False))
+    f.paint()
+
+    def worn(t):
+        # the paint is gone where one sat and where one put one's feet
+        wood = tones('5c4632', '7c6246', '9c8060', n=4)
+        if t.part == 'stool' and t.face == 'top':
+            r = math.hypot(t.fx - 5.5, t.fy - 5.5)
+            if r + _hash(t.fx, t.fy, 5) * 2.4 < 4.6:
+                return wood[1 + (t.fx % 3 == 0) + (t.fy % 4 == 0)]
+            return 0.10 if t.fx in (0, 11) or t.fy in (0, 11) else None
+        if t.part.startswith('rung') and t.face in ('top', 'front', 'back') and 2 < t.fx < 7:
+            return wood[2]
+        if t.part.startswith('leg') and t.fy > t.fh - 3 and _hash(t.fx, t.fy, 6) < 0.6:
+            return wood[0]
+        return None
+    f.over(worn, ['stool', 'rung', 'leg'])
+
+    def glass(t):
+        if t.part == 'bowl' or t.part.startswith('bowl.'):
+            edge = t.fx in (0, t.fw - 1) or t.fy in (0, t.fh - 1)
+            if t.part == 'bowl.2':
+                return (226, 246, 242, 170) if t.face != 'bottom' and t.fy == 0 or t.face == 'top' and edge else ((190, 226, 226, 60) if t.face != 'top' else 'clear')
+            if t.face in ('top',):
+                return 'clear'
+            if t.face in ('left', 'front', 'right', 'back'):
+                if t.part == 'bowl' and t.fx == 2 and 1 <= t.fy <= 4 or t.part == 'bowl' and t.fx == 3 and t.fy == 1:
+                    return (255, 255, 255, 190)
+                if t.part == 'bowl' and t.fx == t.fw - 3 and t.fy == t.fh - 3:
+                    return (255, 255, 255, 120)
+            return (206, 238, 236, 96) if edge else (190, 230, 230, 26)
+        if t.part == 'water':
+            return (196, 246, 236, 150) if t.face == 'top' and (t.fx + t.fy) % 5 == 0 else None
+        return None
+    f.over(glass, ['bowl', 'water'])
+
+    def scales(t):
+        if t.part == 'fish':
+            if t.face == 'bottom' or t.face in ('left', 'right', 'front') and t.fy == t.fh - 1:
+                return rgb('fff0c8')
+            if t.face in ('left', 'right') and (t.fx + t.fy) % 2 == 0:
+                return 0.09
+        if t.part.startswith('eye'):
+            return rgb('1a1018') if t.face in ('left', 'right') else None
+        if t.part.startswith(('tail', 'veil', 'arm')):
+            return 0.12 if t.fy % 2 == 0 else -0.05
+        return None
+    f.over(scales, ['fish', 'eye', 'tail', 'veil', 'arm'])
+    f.save('entity/deep/goldfish.png')
+
+
+@skin
+def swing():
+    f = Form.read('deep/client/model/SwingModel.java')
+    f.lay('board', Stuff(('2c241e', '4a3e34', '6e6052', '968772', 'beb198'), n=9, round=0.2, contrast=0.8, grain=(2.4, 0.07), rise=0.05, shade=0.26)); f.lay('iron', ANCHOR_.but(lift=0.08)); f.paint()
+    # worn pale in the middle by whoever sat there; two grains of the wood run along it
+    f.over(lambda t: (0.14 if math.hypot(t.lx / 1.7, t.lz) < 3.0 else -0.09 if t.fy in (2, 5) and (t.fx * 7) % 11 > 2 else None) if t.face == 'top' else (-0.06 if t.face == 'bottom' and t.fy % 3 == 0 else None), ['board'])
+    f.save('entity/deep/swing.png')

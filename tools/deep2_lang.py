@@ -39,3 +39,18 @@ for _k, _en, _ru, _ten, _tru in [
          'Держит крупных существ 10 секунд, лёгких и сны тянет к колоколу, дальность 32 блока. Выстрел и отпускание: клавиша атаки'),
         ('sonar', 'Echo Sounder', 'Эхолот', 'Shows outlines of creatures and finds within 48 blocks on the glass, every 4 seconds', 'Раз в 4 секунды показывает на стекле силуэты существ и находок на расстоянии до 48 блоков')]:
     t(f'part.{M}.deep.{_k}', _en, _ru); t(f'part.{M}.deep.{_k}.tip', _ten, _tru)
+
+# ================================================================ the Silence
+for _k, _en, _ru in [
+        ('lure', "Angler's Light", 'Огонёк удильщика'), ('silence_bottle', 'Bottle of Silence', 'Бутылка тишины'), ('sounder', 'Hand Sounder', 'Ручной эхолот'), ('goldfish_bowl', 'Goldfish Bowl', 'Банка с золотой рыбкой'),
+        ('angler_spawn_egg', 'Angler Spawn Egg', 'Яйцо призыва удильщика')]:
+    t(f'item.{M}.deep_{_k}', _en, _ru)
+for _k, _en, _ru in [('angler', 'Angler', 'Удильщик'), ('passing', 'Passing One', 'Проплывающий'), ('goldfish', 'Goldfish', 'Золотая рыбка'), ('spark', 'Spark', 'Искра'), ('silence', 'Bottle of Silence', 'Бутылка тишины')]:
+    t(f'entity.{M}.deep_{_k}', _en, _ru)
+# what she says, word for word, every time
+for _k, _en, _ru in [
+        ('hello', 'Hello! Is this your first time here?', 'Здравствуйте! Вы у нас впервые?'),
+        ('called', "Someone rang for you. I don't remember who.", 'Вам звонили. Не помню кто.'),
+        ('sold', 'Thank you! What for?', 'Спасибо! А за что?'),
+        ('free', 'Is that yours? Take it, take it.', 'Это ваше? Забирайте, забирайте.')]:
+    t(f'goldfish.{M}.deep.{_k}', _en, _ru)

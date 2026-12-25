@@ -118,6 +118,11 @@ public final class Ferry {
     /** Spoken to. While she is speaking one had better not: she loses the thread and begins again. */
     public static void speak(ServerPlayerEntity player, FerrywomanEntity her) {
         Diver diver = Diver.of(player);
+        if (her.dozes()) {
+            her.doze(0);
+            her.say("doze", lines("doze"), player);
+            return;
+        }
         if (her.speaking()) {
             if (her.crossed()) {
                 player.getWorld().playSound(null, her.getBlockPos(), DeepSounds.FERRY_CROSS, SoundCategory.NEUTRAL, 1.0F, 1.0F);

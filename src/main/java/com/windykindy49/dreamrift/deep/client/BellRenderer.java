@@ -57,6 +57,7 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
         float by = (float)Math.toDegrees(Math.atan2(-beam.x, beam.z)), bp = (float)-Math.toDegrees(Math.asin(MathHelper.clamp(beam.y, -1.0, 1.0)));
         this.model.parts(parts);
         this.model.pose(MathHelper.lerp(delta, bell.prevLever, bell.lever), MathHelper.lerp(delta, bell.prevScrew, bell.screw), MathHelper.lerp(delta, bell.prevRun, bell.run), MathHelper.wrapDegrees(by - turn) * 0.017453292F, bp * 0.017453292F);
+        this.model.listens(bell.listens() ? t * 0.05F : 0.0F);
         light = Math.max(light & 0xFFFF, 0xB0) | light & 0xFFFF0000;
         matrices.push();
         // it hangs from the gland over its dome, and leans about it as it goes
@@ -81,6 +82,9 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
         if (bell.has(Diver.ARM)) {
             this.arm(bell, delta, turn, matrices, to, light);
         }
+        if (bell.has(Diver.HARPOON)) {
+            this.gun(bell, delta, matrices, to, light);
+        }
         Reflection.draw(bell, delta, matrices, to);
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - turn));
@@ -94,7 +98,9 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
                 z = MathHelper.lerp(delta, bell.prevZ, bell.getZ()) + Math.cos(a) * 2.06 + beam.z * 0.44;
             Vec3d from = new Vec3d(x, y, z);
             HitResult hit = bell.getWorld().raycast(new RaycastContext(from, from.add(beam.multiply(BellEntity.LIGHTS)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, bell));
-            BEAMS.add(new double[]{x, y, z, beam.x, beam.y, beam.z, hit.getType() == HitResult.Type.MISS ? BellEntity.LIGHTS : hit.getPos().distanceTo(from)});
+            // (in the Silence it gives out a few steps away, as all light does)
+            double far = MathHelper.lerp(DeepSky.hush(), BellEntity.LIGHTS, DeepSky.DARK_AT - 1.0);
+            BEAMS.add(new double[]{x, y, z, beam.x, beam.y, beam.z, hit.getType() == HitResult.Type.MISS ? far : Math.min(far, hit.getPos().distanceTo(from))});
         }
         super.render(bell, yaw, delta, matrices, to, light);
     }
@@ -117,6 +123,20 @@ final class BellRenderer extends EntityRenderer<BellEntity> {
             PhotoLab.lay(matrices, to, photos[i], i < faded.length ? faded[i] / 100.0F : 0.0F, light, -4.0F / 16.0F, -3.0F / 16.0F, 4.0F / 16.0F, 3.0F / 16.0F, 0.0F);
             matrices.pop();
         }
+    }
+
+    /** The gun runs round the bell on its rail to the side one looks to; while the harpoon is out it stays turned to that. */
+    private void gun(BellEntity bell, float delta, MatrixStack matrices, VertexConsumerProvider to, int light) {
+        Vec3d at = bell.getLerpedPos(delta), look = bell.aims(delta);
+        com.windykindy49.dreamrift.deep.entity.HarpoonEntity out = bell.harpoon();
+        Vec3d goal = out != null ? out.getLerpedPos(delta).add(0.0, out.getHeight() / 2.0, 0.0) : at.add(0.0, 3.3, 0.0).add(look.multiply(20.0)), from = bell.gun(goal, delta), way = goal.subtract(from).normalize();
+        matrices.push();
+        matrices.translate(from.x - at.x, from.y - at.y, from.z - at.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)Math.atan2(-way.x, -way.z)));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotation((float)Math.asin(MathHelper.clamp(way.y, -1.0, 1.0))));
+        matrices.scale(1.0F, -1.0F, 1.0F);
+        this.model.gun(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
+        matrices.pop();
     }
 
     private void arm(BellEntity bell, float delta, float turn, MatrixStack matrices, VertexConsumerProvider to, int light) {

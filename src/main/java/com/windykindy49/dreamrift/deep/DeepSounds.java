@@ -110,6 +110,7 @@ public final class DeepSounds {
     public static final SoundEvent HOOK_THROW = add("entity.deep_hook.throw"), HOOK_CATCH = add("entity.deep_hook.catch"), HOOK_CLANG = add("entity.deep_hook.clang"), HOOK_WIND = add("entity.deep_hook.wind"),
         HARPOON_SHOT = add("entity.deep_harpoon.shot"), HARPOON_THROW = add("entity.deep_harpoon.throw"), HARPOON_HIT = add("entity.deep_harpoon.hit"), HARPOON_WALL = add("entity.deep_harpoon.wall"), HARPOON_BACK = add("entity.deep_harpoon.back"),
         BELL_SONAR = add("entity.deep_bell.sonar"), LINK_HIT = add("entity.deep_hook.link"), LINK_SNAP = add("entity.deep_hook.snap");
+    public static final SoundEvent FERRY_DOZE = add("entity.deep_ferrywoman.doze");
     // ---- the Silence: the telephone and one's own heart are all there is to hear in it; what else sounds, sounds for whoever is in the dry or has taken it home
     public static final SoundEvent HEART = add("deep.heart"), SILENCE_FILL = add("item.deep_silence_bottle.fill"), SILENCE_BREAK = add("item.deep_silence_bottle.break"), SOUNDER = add("item.deep_sounder.call");
     public static final SoundEvent GOLDFISH = add("entity.deep_goldfish.talk"), BOWL_PUT = add("entity.deep_goldfish.put"), BOWL_TAKE = add("entity.deep_goldfish.take");

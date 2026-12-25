@@ -300,6 +300,11 @@ public class BellEntity extends Entity implements RideableInventory {
         }
         if (this.listens() && this.hasPassengers() && !this.docked() && this.age % CALLS == 0) {
             world.playSound(null, this.getBlockPos(), DeepSounds.BELL_SONAR, SoundCategory.NEUTRAL, 0.9F, 1.0F);
+            for (Entity e : this.getPassengerList()) {
+                if (e instanceof ServerPlayerEntity p) {
+                    com.windykindy49.dreamrift.deep.Sounding.call(p, this.getPos().add(0.0, 2.0, 0.0), HEARS, CALLS, true);
+                }
+            }
         }
         if (this.age % 10 == 0) {
             DeepBlocks.Glow.light(world, BlockPos.ofFloored(this.getX(), this.getY() + 2.0, this.getZ()), 11, 14);
@@ -446,6 +451,12 @@ public class BellEntity extends Entity implements RideableInventory {
     public Vec3d beam(float delta) {
         Entity who = this.at(1) != null ? this.at(1) : this.at(0);
         return who == null ? new Vec3d(-MathHelper.sin(this.getYaw() * 0.017453292F), -0.25, MathHelper.cos(this.getYaw() * 0.017453292F)).normalize() : who.getRotationVec(delta);
+    }
+
+    /** Where the gun is turned: whither the one by it looks. */
+    public Vec3d aims(float delta) {
+        Entity who = this.at(3) != null ? this.at(3) : this.at(0);
+        return who == null ? new Vec3d(MathHelper.sin(this.getYaw() * 0.017453292F), 0.0, -MathHelper.cos(this.getYaw() * 0.017453292F)) : who.getRotationVec(delta);
     }
 
     private void shine(ServerWorld world) {

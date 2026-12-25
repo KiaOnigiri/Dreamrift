@@ -32,6 +32,11 @@ def deep_deeds():
             ('harpoon', 'layer_3', 'deep_harpoon', 'task', 'Stay a while', 'Побудь тут', 'Hold a large creature with the harpoon of the bell', 'Удержите крупное существо гарпуном колокола'),
             ('gift_3', 'anchorman', 'deep_tether', 'challenge', 'Sleep well', 'Спи спокойно', "Bring the Ferrywoman's dream to its anchor", 'Приведите сон Паромщицы к его якорю'),
             ('layer_4', 'gift_3', 'deep_black_silt', 'task', 'Can you hear it?', 'Слышишь?', 'Leave the bell in the Silence', 'Выйдите из колокола в Безмолвии'),
+            ('silence_bottle', 'layer_4', 'deep_silence_bottle', 'task', 'Not a sound', 'Ни звука', 'Fill a bottle with silence', 'Наберите тишину в бутылку'),
+            ('goldfish', 'layer_4', 'deep_goldfish_bowl', 'task', 'Have we met?', 'Мы знакомы?', 'Buy something from the Goldfish before she forgets you', 'Купите что-нибудь у Золотой рыбки, пока она вас не забыла'),
+            ('read_first', 'layer_4', mc('name_tag'), 'goal', 'Mind the spelling', 'Проверяйте ошибки', "Come close to an Angler's light and leave unbitten", 'Подойдите к огоньку удильщика и уйдите неукушенным'),
+            ('lure', 'read_first', 'deep_lure', 'goal', 'Lights out', 'Погасили свет', "Knock the light off an Angler's rod", 'Сбейте огонёк с удочки удильщика'),
+            ('passed', 'layer_4', 'deep_lamp', 'goal', 'Nobody here', 'Никого нет дома', 'Let the Passing One go by without being noticed', 'Дайте Проплывающему пройти мимо и не заметить вас'),
             ('gift_4', 'layer_4', 'deep_phone', 'challenge', 'Wrong number', 'Ошиблись номером', 'Answer the telephone and listen to the end', 'Снимите трубку телефона и дослушайте до конца'),
             ('chain_end', 'layer_4', 'deep_chain', 'goal', 'The chain goes on', 'Цепь идёт дальше', 'Take the bell to a depth of 750 blocks', 'Опустите колокол на глубину 750 блоков')]:
         t(A_ + did + '.title', en, ru)

@@ -9,9 +9,9 @@ def more(kind, ns, name, values):
 
 more('blocks', M, 'deep_digs', _ids('silver_silt black_silt'))
 more('blocks', M, 'deep_grass_bed', _ids('silver_silt'))
-more('items', M, 'deep_found', _ids('shackle tether silver_silt black_silt anchor_iron anchor dream'))
-more('items', M, 'passes_to_waking', _ids('shackle tether silver_silt black_silt anchor_iron anchor dream ledger phone'))
-more('items', M, 'crosses_layers', _ids('harpoon'))
+more('items', M, 'deep_found', _ids('shackle tether silver_silt black_silt anchor_iron anchor dream lure silence_bottle sounder goldfish_bowl'))
+more('items', M, 'passes_to_waking', _ids('shackle tether silver_silt black_silt anchor_iron anchor dream ledger phone lure silence_bottle goldfish_bowl'))
+more('items', M, 'crosses_layers', _ids('harpoon sounder'))
 more('blocks', 'minecraft', 'mineable/pickaxe', _ids('anchor_iron tether anchor dream'))
 more('blocks', 'minecraft', 'mineable/axe', _ids('ledger phone'))
 more('blocks', 'minecraft', 'mineable/shovel', _ids('silver_silt black_silt'))
@@ -28,6 +28,7 @@ _chest('deep_office', pool([item(P_ + 'tag', [count(2, 4)])]), pool([item(P_ + '
        pool([item(_mc('paper'), [count(3, 8)], 4), item(_mc('ink_sac'), [count(1, 3)], 3), item(_mc('feather'), [count(1, 3)], 3), item(_mc('clock'), None, 1), item(_mc('name_tag'), None, 1), item(P_ + 'letter', [count(1, 2)], 3),
              item(P_ + 'tether', [count(3, 8)], 4), item(P_ + 'pearl', None, 2)], rolls=_some(2, 4)))
 
+entity_loot('deep_angler', [pool([item(P_ + 'lure')]), pool([item(P_ + 'pearl', [count(2, 4), LOOTING])]), pool([item(_mc('bone'), [count(1, 3), LOOTING])])])
 entity_loot('deep_anchorman', [pool([item(P_ + 'shackle', [count(2, 3), LOOTING])]), pool([item(P_ + 'tether', [count(3, 7)])]), pool([item(P_ + 'anchor')], conditions=[chance(0.5)]), pool([item(P_ + 'pearl', [count(1, 2)])], conditions=[chance(0.6)])])
 
 # ---------------------------------------------------------------- what can be made
@@ -69,10 +70,10 @@ _y = lambda m, d: dict({'model': _T + m}, **({'y': ROT[d]} if ROT[d] else {}))
 _states('anchor', {f'facing={d},free={f},lies={l}': _y('anchor_lies' if l == 'true' else 'anchor', d) for d in ROT for f in ('false', 'true') for l in ('false', 'true')})
 _as_block('anchor', gui=([20, 215, 0], [0, -1, 0], 0.72)); _states('ledger', {f'facing={d}': _y('ledger', d) for d in ROT}); _as_block('ledger', gui=([25, 35, 0], [0, -0.5, 0], 0.66))
 _states('phone', {f'facing={d},pose={k}': _y('phone' + s, d) for d in ROT for k, s in enumerate(('', '_1', '_2', '_lifted'))}); _as_block('phone', gui=([20, 30, 0], [0, -2, 0], 0.66))
-for _i in 'shackle'.split():
+for _i in 'shackle lure silence_bottle sounder goldfish_bowl'.split():
     _flat_item(_i)
 _it('harpoon', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/deep_harpoon'}})
-for _e in ('anchorman',):
+for _e in ('anchorman', 'angler'):
     _it(_e + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
 
 # ---------------------------------------------------------------- sounds
@@ -114,5 +115,16 @@ _events.NEW.update({
     'entity.deep_harpoon.hit': ('deep_harpoon_hit', 'Гарпун попадает', 'Harpoon hits'),
     'entity.deep_harpoon.wall': ('deep_harpoon_wall', 'Гарпун вонзается', 'Harpoon sticks'),
     'entity.deep_harpoon.back': ('deep_harpoon_back', 'Трос сматывается', 'Line reels in'),
+    'entity.deep_ferrywoman.doze': ('deep_ferry_doze', 'Паромщица посапывает', 'Ferrywoman snores softly'),
+    'deep.heart': ('deep_heart', None, None),
+    'item.deep_silence_bottle.fill': ('deep_silence_fill', 'Бутылка наполняется', 'Bottle fills'),
+    'item.deep_silence_bottle.break': ('deep_silence_break', 'Бутылка разбивается', 'Bottle breaks'),
+    'item.deep_sounder.call': ('deep_sounder', 'Эхолот подаёт сигнал', 'Echo sounder pings'),
+    'entity.deep_goldfish.talk': ('deep_goldfish_talk', 'Золотая рыбка говорит', 'Goldfish speaks'),
+    'entity.deep_goldfish.put': ('deep_bowl_put', 'Банка поставлена', 'Bowl is put down'),
+    'entity.deep_goldfish.take': ('deep_bowl_take', 'Банку подняли', 'Bowl is picked up'),
+    'entity.deep_angler.snap': ('deep_angler_snap', 'Пасть захлопывается', 'Jaws snap shut'),
+    'entity.deep_angler.hurt': ('deep_angler_hurt', 'Удильщик ранен', 'Angler hurts'),
+    'entity.deep_angler.death': ('deep_angler_death', 'Удильщик погибает', 'Angler dies'),
     'entity.deep_bell.sonar': ('deep_bell_sonar', 'Эхолот подаёт сигнал', 'Echo sounder pings'),
 })

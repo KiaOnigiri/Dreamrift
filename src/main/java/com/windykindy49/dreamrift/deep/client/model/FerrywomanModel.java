@@ -89,6 +89,35 @@ public class FerrywomanModel extends SinglePartEntityModel<FerrywomanEntity> {
     @Override
     public void setAngles(FerrywomanEntity entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         this.knit(age, headYaw, headPitch, entity.speaking(), entity.topic().equals("cross"), entity.works());
+        float nods = MathHelper.lerp(age - entity.age, entity.prevNods, entity.nods);
+        if (nods > 0.01F) {
+            this.nod(age, nods);
+        }
+    }
+
+    /** For the pictures: a moment of her asleep. */
+    public void asleep(float age) {
+        this.knit(age, 0.0F, 24.0F, false, false, false);
+        this.nod(age, 1.0F);
+    }
+
+    /** She has dropped off over her net: her chin is on her breast, the needles lie still, and it is only by her back that one sees her breathe. */
+    public void nod(float age, float k) {
+        k = k * k * (3.0F - 2.0F * k);
+        float breath = MathHelper.sin(age * 0.045F);
+        this.body.pitch = MathHelper.lerp(k, this.body.pitch, 0.25F + breath * 0.022F);
+        this.head.pitch = MathHelper.lerp(k, this.head.pitch, 0.86F + breath * 0.035F);
+        this.head.yaw = MathHelper.lerp(k, this.head.yaw, 0.14F);
+        this.head.roll = MathHelper.lerp(k, this.head.roll, 0.15F);
+        this.rightArm.pitch = MathHelper.lerp(k, this.rightArm.pitch, -0.45F - breath * 0.02F);
+        this.leftArm.pitch = MathHelper.lerp(k, this.leftArm.pitch, -0.45F - breath * 0.02F);
+        this.rightFore.pitch = MathHelper.lerp(k, this.rightFore.pitch, 0.31F);
+        this.leftFore.pitch = MathHelper.lerp(k, this.leftFore.pitch, 0.31F);
+        this.rightNeedle.yaw = MathHelper.lerp(k, this.rightNeedle.yaw, -0.86F);
+        this.rightNeedle.pitch = MathHelper.lerp(k, this.rightNeedle.pitch, -0.12F);
+        this.leftNeedle.yaw = MathHelper.lerp(k, this.leftNeedle.yaw, 0.80F);
+        this.plait.pitch = MathHelper.lerp(k, this.plait.pitch, -this.body.pitch - 0.30F);
+        this.leftShin.pitch *= 1.0F - k;
     }
 
     /** talks: she looks up and her needles slow; cross: she shakes her head over the thread she has lost; works: a hammer in her hand. */
