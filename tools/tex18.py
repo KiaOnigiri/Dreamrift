@@ -297,7 +297,64 @@ def belly_seam():
     return belly(True)
 
 
+# ------------------------------------------------------------------ the maw over its threshold
+def maw_throat():
+    """The gullet, to be wound into a tube: the same folds as inside, across it from the lip (above) to where nothing is to be seen any more (below), and stars on them."""
+    img = Image.new('RGBA', (48, 32), CLEAR)
+    for y in range(32):
+        for x in range(48):
+            w = x + math.sin((y + 3) * math.pi / 11.0) * 1.5
+            p = (w % 6.0) / 6.0
+            far = (y / 31.0) ** 0.75
+            v = 0.24 + 0.46 * math.sin(p * math.pi) ** 1.6 + (0.10 if p < 0.5 else -0.05) + (nz(x, y, 911, 5, 4, 48, 32) - 0.5) * 0.12
+            v = v * (1.0 - 0.96 * far)
+            if p < 0.10 or p > 0.94:
+                v = 0.0
+            img.putpixel((x, y), at(NIGHT_IN, max(0.0, min(1.0, v)))[:3] + (255,))
+    # the lip itself, lit from inside
+    for x in range(48):
+        p = ((x + math.sin(3 * math.pi / 11.0) * 1.5) % 6.0) / 6.0
+        if 0.10 <= p <= 0.94:
+            img.putpixel((x, 0), blend(img.getpixel((x, 0)), DREAM[12], 0.55)); img.putpixel((x, 1), blend(img.getpixel((x, 1)), DREAM[10], 0.30))
+    for x, y, kind in ((4, 9, 0), (15, 6, 1), (21, 14, 0), (30, 11, 2), (38, 7, 0), (44, 16, 1), (9, 19, 0), (26, 21, 0), (35, 24, 1), (17, 26, 0), (2, 27, 2), (46, 25, 0), (12, 13, 0), (41, 21, 0), (31, 29, 0), (7, 30, 0)):
+        img.putpixel((x, y), ((222, 214, 255, 255), CRYSTAL[10], DREAM[14])[kind])
+    return img
+
+
+def maw_night():
+    """Where the gullet ends it does not end: stars, and very far off somebody's light."""
+    S = 48
+    img = Image.new('RGBA', (S, S), CLEAR)
+    for y in range(S):
+        for x in range(S):
+            d = math.hypot(x - 23.5, y - 23.5) / 24.0
+            v = 0.015 + 0.10 * max(0.0, nz(x, y, 923, 9, 9, S, S) - 0.45) * (1.0 - d)
+            img.putpixel((x, y), at(NIGHT_IN, v)[:3] + (255,))
+    for k in range(46):
+        x, y = int(_hash(k, 1, 927) * S), int(_hash(k, 2, 927) * S)
+        c = ((222, 214, 255, 255), (150, 140, 210, 255), CRYSTAL[10], (110, 96, 160, 255))[int(_hash(k, 3, 927) * 4)]
+        if math.hypot(x - 23.5, y - 23.5) > 4:
+            img.putpixel((x, y), c)
+    # the light: a window, no bigger than that
+    glow = ((0, 0, 1.0), (1, 0, 0.9), (0, 1, 0.8), (1, 1, 0.7))
+    for j in range(-4, 6):
+        for i in range(-4, 6):
+            d = math.hypot(i - 0.5, j - 0.5)
+            if d < 4.4:
+                x, y = 23 + i, 25 + j
+                img.putpixel((x, y), blend(img.getpixel((x, y)), DREAM[9], max(0.0, 0.42 * (1.0 - d / 4.4))))
+    for i, j, a in glow:
+        img.putpixel((23 + i, 25 + j), blend(DREAM[11], (255, 232, 168, 255), a))
+    return img
+
+
+MADE_ALSO = {'entity/rift_throat': maw_throat, 'entity/rift_night': maw_night}
+
+
 if __name__ == '__main__':
-    for n in (sys.argv[1:] or list(MADE)):
+    for n in (sys.argv[1:] or list(MADE_ALSO)):
+        if n in MADE_ALSO:
+            save(MADE_ALSO[n](), n + '.png')
+    for n in ([a for a in sys.argv[1:] if a in MADE] if len(sys.argv) > 1 else list(MADE)):
         save(MADE[n](), 'block/%s.png' % n)
     print('the nest', len(MADE))

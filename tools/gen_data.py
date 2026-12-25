@@ -238,7 +238,7 @@ dream('raiders', entities=[mc(x) for x in ('pillager', 'vindicator', 'evoker', '
       scatter=[{'block': mc('white_carpet'), 'chance': 0.05}], motes=16, shades=3, shade=mc('iron_golem'), dark=True)
 
 # ---------------------------------------------------------------- particles
-PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
+PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'night_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
 for name, n in PARTICLES.items():
     w(f'{A}/particles/{name}.json', {'textures': [f'{M}:{name}_{i}' for i in range(n)]})
 

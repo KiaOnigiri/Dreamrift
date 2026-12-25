@@ -347,6 +347,12 @@ public final class NestRun {
         this.world.getChunkManager().addTicket(com.windykindy49.dreamrift.entity.SleepingBodyEntity.TICKET, end, 3, end);
     }
 
+    /** A block without the water that is in it; none if it is water, or grows in it. (A dream that has been bitten open would run out.) */
+    private static BlockState dry(BlockState state) {
+        BlockState out = state.contains(net.minecraft.state.property.Properties.WATERLOGGED) ? state.with(net.minecraft.state.property.Properties.WATERLOGGED, false) : state;
+        return out.getFluidState().isEmpty() ? out : null;
+    }
+
     private void build() {
         java.util.Random random = new java.util.Random(this.seed);
         this.hold();
@@ -389,11 +395,11 @@ public final class NestRun {
                     }
                     // (where it has been bitten the marks of teeth are still in it)
                     boolean marks = least < 1.0 && !way;
-                    this.column(mid + a, c, marks ? gnawed : t.ground(), marks ? gnawed : far > ROOM_R - 1.4 ? ModBlocks.CLOUD_WOOL.getDefaultState() : t.soil(), 2 + (int)Math.round((ROOM_R - far) * 0.55 + random.nextDouble() * 0.9));
+                    this.column(mid + a, c, marks || dry(t.ground()) == null ? gnawed : dry(t.ground()), marks ? gnawed : far > ROOM_R - 1.4 ? ModBlocks.CLOUD_WOOL.getDefaultState() : t.soil(), 2 + (int)Math.round((ROOM_R - far) * 0.55 + random.nextDouble() * 0.9));
                     if (!way && Math.abs(c) >= 2 && far < ROOM_R - 0.6) {
                         for (MobDreams.Scatter sc : t.scatter()) {
-                            if (random.nextFloat() < sc.chance() * 1.5F) {
-                                this.put(this.at(mid + a, c, 1), sc.block());
+                            if (random.nextFloat() < sc.chance() * 1.5F && dry(sc.block()) != null) {
+                                this.put(this.at(mid + a, c, 1), dry(sc.block()));
                                 break;
                             }
                         }
@@ -594,7 +600,7 @@ public final class NestRun {
             }
         }
         run.party.add(player.getUuid());
-        world.spawnParticles(ModParticles.NIGHTMARE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.04);
+        world.spawnParticles(ModParticles.NIGHT_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.04);
         player.teleport(world, to.x, to.y, to.z, spot.out().asRotation(), 0.0F);
         player.fallDistance = 0.0F;
         world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 0.6F);
@@ -693,7 +699,7 @@ public final class NestRun {
             } else if ((k & 1) == 0) {
                 this.world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, was), top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5, 24, 0.28, 0.28, 0.28, 0.05);
             }
-            this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
+            this.world.spawnParticles(ModParticles.NIGHT_DUST, top.getX() + 0.5, top.getY() + 0.2, top.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.01);
         }
     }
 
@@ -808,7 +814,7 @@ public final class NestRun {
                 BlockPos.Mutable up = top.mutableCopy();
                 while (!this.world.getBlockState(up.setY(up.getY() + 1)).isAir() && up.getY() < top.getY() + 12) {
                 }
-                this.world.spawnParticles(ModParticles.NIGHTMARE_DUST, up.getX() + 0.5, up.getY() + 0.05, up.getZ() + 0.5, 1, 0.3, 0.02, 0.3, 0.0);
+                this.world.spawnParticles(ModParticles.NIGHT_DUST, up.getX() + 0.5, up.getY() + 0.05, up.getZ() + 0.5, 1, 0.3, 0.02, 0.3, 0.0);
             }
         } else if (!idle && this.biteAt < 0 && now >= this.nextBite && !prey.isEmpty() && this.swallowAt < 0) {
             ServerPlayerEntity at = prey.get(this.world.random.nextInt(prey.size()));

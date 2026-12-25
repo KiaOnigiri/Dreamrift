@@ -434,6 +434,7 @@ public final class Nest {
                     maw = ModEntities.RIFT.create(plane);
                     maw.setup(null, Integer.toString(spot.index()), RiftEntity.MAW);
                     maw.setLook(RiftEntity.BITTEN);
+                    maw.setBearing(spot.out().asRotation());
                     maw.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
                     plane.spawnEntity(maw);
                     MAWS.put(spot.index(), maw);
@@ -510,7 +511,7 @@ public final class Nest {
     private static void taken(ServerPlayerEntity player, BlockPos bowl, String what) {
         ServerWorld world = player.getServerWorld();
         world.playSound(null, bowl, ModSounds.OFFERING_TAKEN, SoundCategory.BLOCKS, 0.9F, 1.0F);
-        world.spawnParticles(ModParticles.NIGHTMARE_DUST, bowl.getX() + 0.5, bowl.getY() + 0.6, bowl.getZ() + 0.5, 24, 0.2, 0.3, 0.2, 0.03);
+        world.spawnParticles(ModParticles.NIGHT_DUST, bowl.getX() + 0.5, bowl.getY() + 0.6, bowl.getZ() + 0.5, 24, 0.2, 0.3, 0.2, 0.03);
     }
 
     /** What was held over the bowl is not what it is for. */
