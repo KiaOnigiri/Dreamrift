@@ -101,7 +101,7 @@ public final class DeepHud {
                     continue;
                 }
                 // it comes up from below, a little too far, and settles; and shines while it is new
-                dy = Math.round(9.0F * (1.0F - t) * (1.0F - t) * MathHelper.cos(t * 16.0F));
+                dy = Math.round(9.0F * (1.0F - t) * (1.0F - t) * MathHelper.cos((t - 0.12F) * 16.0F));
                 float glow = 1.0F + 0.8F * (1.0F - t) * MathHelper.abs(MathHelper.sin(t * 12.0F));
                 context.setShaderColor(glow, glow, glow, bright);
             }
