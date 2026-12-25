@@ -613,7 +613,7 @@ _ch('bed_captain', 'bed_coin', 'The tin captain', 'Оловянный капит
 draw('captain', 72, 'He has one leg because there was not enough tin.', 'У него одна нога, потому что олова не хватило.')
 tx('''From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the **key** of the [[bed_town|engine]]. After that he has **one order** each night.
 
-**To bring:** 4 buttons, 3 cogwheels, 3 springs, 3 coins or 5 cotton wool; from the fourth night on 3 china cups, from the fifth 3 tufts of fur. Speak to him with them in your pockets.
+**To bring:** 4 buttons, 3 cogwheels, 3 springs, 3 coins or 5 wads of cotton wool; from the fourth night on 3 china cups, from the fifth 3 tufts of fur. Speak to him with them in your pockets.
 **To do:** pull the springs out of 2 broken soldiers, beat 6 dust bunnies, or see to it that the child is never much afraid. The last he counts by himself in the morning: fear must not have gone over 45 all night. From the fifth night on also 3 moths, in whatever way, and from the sixth 3 pieces of clothes into the laundry basket.
 
 For an order: a soldier (for the first one two), six marbles and a handful of bricks; for a quiet night the same without bricks.''',

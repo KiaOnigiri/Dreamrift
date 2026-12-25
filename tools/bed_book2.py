@@ -134,7 +134,7 @@ tx('''## What lies there
 **A sachet of lavender:** moths cannot bear it.
 **The stub of a candle:** moths cannot help it.
 
-All of it lies there anew each night, on the ground and in the pockets of the coats.''',
+All of it lies there anew each night, on the ground and in the pockets.''',
    '''## Что там лежит
 **Клочья меха** и **куски шёлка**: Портниха шьёт из них тапочки и парашют ([[bed_seamstress]]).
 **Гнутые булавки:** для катушки с булавкой ([[bed_grapple]]).
@@ -147,14 +147,14 @@ All of it lies there anew each night, on the ground and in the pockets of the co
 _ch('bed_moth', 'bed_lavender', 'Moths', 'Моль', 'Meet a moth in the dark or shine a flashlight at it', 'Встретьте моль в темноте или посветите на неё фонариком', ['bed_lavender', 'bed_candle'])
 draw('moth', 72, 'It ate my jumper. The one with the deer. I am not even cross.', 'Она съела мой свитер. С оленем. Я даже рад.')
 tx('''## What it wants
-By light it is a small brown butterfly on a sleeve. In the dark it is as large as a wolf, and hungry: it bites, and with each bite whatever you wear is worn a good deal thinner. When it finds a **blanket on its pegs**, it sits down on it and eats until there is a hole.
+By light it is a small brown butterfly on a sleeve. In the dark it is as large as a wolf, and hungry: each bite wears what you have on a good deal thinner. When it finds a **blanket on its pegs**, it sits down on it and eats until there is a hole.
 
 ## What stops it
-**Lavender.** While you have a sachet on you, moths do not come nearer than five blocks; one that lies on the floor keeps them eight blocks away. Little by little the scent goes out of it.
-**A candle.** Set it down: moths see it from eighteen blocks and think of nothing else. Whoever flies into the flame burns, and takes a quarter of the candle with it.
-**A flashlight**, as with everybody: in its beam it comes down like a leaf.''',
+**Lavender.** With a sachet on you, moths stay five blocks away; one that lies on the floor keeps them off for eight. Little by little the scent goes.
+**A candle.** Moths see it from eighteen blocks and fly to nothing else. Whoever flies into the flame burns, and takes a quarter of the candle with it.
+**A flashlight:** in its beam it comes down like a leaf.''',
    '''## Чего ей надо
-На свету это маленькая бурая бабочка на рукаве. В темноте она размером с волка и голодная: кусает, и одежда на тебе с каждым укусом сильно изнашивается. Найдёт **одеяло на прищепках** и будет есть, пока не будет дыры.
+На свету это маленькая бурая бабочка на рукаве. В темноте она размером с волка и голодная: кусает, и одежда на тебе с каждым укусом сильно изнашивается. **Одеяло на прищепках** она ест до дыр.
 
 ## Что её остановит
 **Лаванда.** Пока саше при тебе, моль не подлетит ближе пяти блоков, а от лежащего на полу держится за восемь. Понемногу запах выветривается.
@@ -168,9 +168,9 @@ Not a monster at all, but a hamster as large as a bear, and he is as frightened 
 
 He sits in one of his holes at the back of the wardrobe. Come **crouching**: from anybody who walks upright he runs. Hold out a **sunflower seed**. After **three** seeds he is yours, for good, and the scratching is over.''',
    '''## Кто скребётся
-Вовсе не чудовище, а хомяк размером с медведя, и он сам всего боится. Пока никто не знает, кто это, ребёнку от этого с каждым разом страшнее.
+Не чудовище, а хомяк размером с медведя, и он сам всего боится. Пока никто не знает, кто это, ребёнку с каждым разом страшнее.
 
-Он сидит в одной из нор в глубине шкафа. Подходи **присев**: от идущего в полный рост он удирает. Протяни **семечку**. После **трёх** он твой навсегда, и больше никто не скребётся.''')
+Он сидит в одной из нор в глубине шкафа. Подходи **присев**: от идущего в полный рост он удирает. Протяни **семечку**. После **трёх** он твой навсегда.''')
 tx('''## What he is good for
 **He carries you.** Use him with an empty hand and hold on: he runs faster than you, jumps higher, and does not hurt himself when he falls.
 **He has cheeks.** Crouch and use him: there is room for eighteen things in them, and they are still there the next night.
@@ -186,18 +186,18 @@ _ch('bed_grapple', 'bed_grapple', 'The spool with a pin', 'Катушка с б�
 draw('grapple', 60, 'I am a mountaineer. The mountain is the curtain.', 'Я альпинист. Гора это штора.')
 tx('**From:** the gift for the fifth night. Another can be made on the pincushion ([[bed_mending]]): lay a bent pin on it and give it a spool and 4 threads.',
    '**Откуда:** подарок за пятую ночь. Ещё одну можно сделать на игольнице ([[bed_mending]]): положи на неё гнутую булавку и отдай катушку и 4 нитки.')
-spot(['bed_grapple'], '''**Throw it** (use it): the pin flies up to **twenty-four blocks** and holds in whatever it strikes, and the thread draws you there. At an edge it sets you on top; under a ceiling you hang as long as you like.
+spot(['bed_grapple'], '''**Throw it** (use it): the pin flies up to **twenty-four blocks** and holds in what it strikes, and the thread draws you there. At an edge it sets you on top; under a ceiling you hang.
 **Crouch** to let go. Use it again, and the pin comes back.
 
-What is small it draws to you instead: things that lie about, and small creatures. In somebody large and hairy it holds as in a wall.
+Small things and small creatures it draws to you. In somebody large and hairy it holds as in a wall.
 
-It works awake: for cliffs, for caves, for getting out of a hole.''',
-     '''**Брось её** (используй): булавка летит до **двадцати четырёх блоков**, цепляется за то, во что попала, и нитка тянет тебя туда. У края ты окажешься наверху, а под потолком виси сколько хочешь.
+It works awake: for cliffs, caves and holes.''',
+     '''**Брось её** (используй): булавка летит до **двадцати четырёх блоков**, цепляется за то, во что попала, и нитка тянет тебя туда. У края ты окажешься наверху, а под потолком повиснешь.
 **Присядь**, чтобы отцепиться. Используй ещё раз, и булавка вернётся.
 
-Мелкое она притянет к тебе: вещи на полу и небольших существ. А в ком-нибудь большом и мохнатом держится, как в стене.
+Мелкие вещи и существ она притянет к тебе. В большом и мохнатом держится, как в стене.
 
-Работает и в яви: для скал, пещер и чтобы выбраться из ямы.''')
+Работает и в яви.''')
 
 # ================================================================ the sixth night
 _ch('bed_sitter', 'bed_wear_hat', 'The one on the chair', 'Тот, кто на стуле', 'Start the sixth night in the room under the bed and pull something off the chair', 'Начните шестую ночь в комнате под кроватью и стащите что-нибудь со стула',
@@ -264,7 +264,7 @@ You strike half as hard.
 
 Where there is no room for you as you were, you do not grow until there is. Milk ends it at once, wherever you may stand up.
 
-It works awake, in dreams and under the bed.''',
+It works awake and in dreams.''',
      '''**Шесть глотков**, каждый на **минуту**. Ты ростом в полблока.
 
 Пролезаешь в щель в полблока.
@@ -309,7 +309,7 @@ All you see of him is eyes and teeth. Each step he takes shakes the room, and bo
 **Light four lights.** Each has a switch of its own, and with each he is smaller at once. A cord leads from the light to the switch, and while the light is out, a small lamp burns in it.
 The **moon** over the crack where you came in: a switch on the skirting board under it;
 the **lamp on the desk**: a button on its foot;
-the **coloured lights** over the bed: a green box on the floor, by the leg of the bedside cabinet. Their cord comes down behind the bed and runs along the wall;
+the **coloured lights** over the bed: a green box on the floor, by the leg of the bedside cabinet (the cord comes down behind the bed);
 the **real moon** behind the curtain: the red tassel on the rope, up on the desk by the window.
 
 ## As high as the wardrobe
@@ -330,7 +330,7 @@ Now he goes from one light to the next and claps it out. Light it again, or **sh
 
 **Залезь на него.** Подойди, смотри на него и иди вперёд: шерсть не хуже лестницы. Булавка на нитке в ней тоже держится ([[bed_grapple]]). А потом **нарисуй ему что-нибудь на морде** любым мелком: усы, очки, цветочки. Он засмеётся, и ребёнок тоже. Когда он отряхивается, держись (присядь).''')
 tx('''## No larger than you
-He runs away under the bed: hurt, with horns made of pencils and a moustache of chalk. Go after him. After a while he is tired and sits down with his back to you.
+He runs away under the bed: hurt, with horns made of pencils and a moustache of chalk. Go after him. Soon he is tired and sits down with his back to you.
 
 **Do not strike him now**, that undoes everything. **Make a face at him:** come within five blocks, take the flashlight, switched on, and **crouch**, so that it shines on your face from below. He looks. Two seconds later he cannot help it any more.''',
    '''## Ростом с тебя
