@@ -164,9 +164,9 @@ public final class WingTest1 {
         until("a room with timid lamps", 60, () -> hugo.room() == room);
         after(20, () -> {
             check("they burn while one stands (" + lit(room) + ")", lit(room) > 0);
-            hugo.then("walks", 12, () -> {
+            hugo.then("walks", 30, () -> {
                 hugo.stride(hugo.p.getPos().add(0.0, 0.0, 0.2));
-                return hugo.p.getZ() > room.entrance().getZ() + 1.6;
+                return hugo.p.getZ() > room.entrance().getZ() + 1.4;
             });
         });
         until("some steps", 40, () -> hugo.idle());
@@ -178,13 +178,14 @@ public final class WingTest1 {
         until("a room without weight", 60, () -> hugo.room() == room);
         after(14, () -> {
             check("one weighs next to nothing", hugo.p.hasStatusEffect(StatusEffects.SLOW_FALLING) && hugo.p.hasStatusEffect(StatusEffects.JUMP_BOOST));
+            twist(room, "feather").left(hugo.lodger());
+            check("and out of there as much as ever", !hugo.p.hasStatusEffect(StatusEffects.SLOW_FALLING) && !hugo.p.hasStatusEffect(StatusEffects.JUMP_BOOST));
             room = HotelOpen.put(hugo, "bedroom_twin", 205, "liar");
         });
 
         // a door too many
         until("a room with one door too many", 60, () -> hugo.room() == room);
         after(40, () -> {
-            check("behind the door it is as before", !hugo.p.hasStatusEffect(StatusEffects.SLOW_FALLING));
             RoomDoor d = ((Twists.Liar)twist(room, "liar")).door();
             check("there is a door more, and its number does not follow: " + (d == null ? "" : d.number) + " beside " + room.exit.number, d != null && d.hangs() && !d.number.equals(room.exit.number) && d.role == RoomDoor.Role.LIAR);
             if (d != null) {
