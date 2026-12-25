@@ -101,6 +101,8 @@ public final class Morning {
     static long spent, longest, counted, came, left;
     /** By what clock: a check asks how long the server has worked, and not how long it has waited for its turn on a crowded machine. */
     static java.util.function.LongSupplier clock = System::nanoTime;
+    /** The ticks that took more than four thousandths of a second, if a check has asked for them. */
+    static List<String> slow;
     static String longestAt = "";
     /** The world it is laid out in. */
     ServerWorld into;
@@ -508,6 +510,7 @@ public final class Morning {
         if (e != null) {
             e.addCommandTag(FOLK);
             dressed(e, into);
+            this.scene.comes(this, e);
             if (into.spawnEntity(e)) {
                 this.folk.put(id, e.getUuid());
             }

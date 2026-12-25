@@ -23,6 +23,10 @@ abstract class Scene {
         return yaw;
     }
 
+    /** One of those who live by the house comes into the dream: it is about to be there. */
+    void comes(Morning m, net.minecraft.entity.Entity one) {
+    }
+
     /** Whether the dreamer has copies of their things on them. */
     boolean pockets() {
         return true;

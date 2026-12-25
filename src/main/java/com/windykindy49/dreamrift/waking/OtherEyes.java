@@ -195,6 +195,15 @@ public final class OtherEyes extends Scene {
 
     // ------------------------------------------------------------------------------------------------ he
 
+    /** A neighbour neither opens what is locked nor shuts it after himself once it has been opened: he goes round. */
+    @Override
+    void comes(Morning m, net.minecraft.entity.Entity one) {
+        if (one instanceof net.minecraft.entity.mob.MobEntity mob && mob.getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation nav) {
+            nav.setCanPathThroughDoors(false);
+            nav.setCanEnterOpenDoors(false);
+        }
+    }
+
     @Override
     void begin(Morning m, ServerPlayerEntity p) {
         ServerWorld w = p.getServerWorld();
@@ -623,19 +632,25 @@ public final class OtherEyes extends Scene {
         }
         double depth = this.door.depth(here), aside = this.door.aside(here), up = here.y - this.door.at().getY();
         boolean by = aside < 1.5 && up > -1.2 && up < 1.8;
-        if (!this.out) {
+        boolean leaf = this.door.leaf(), shut = leaf && !Doings.isOpen(w, m.shot.dreamt(this.door.at()));
+        if (!this.out || shut) {
+            // (and once more, should anything have shut it again)
             this.lock = by && depth < 0.0 && depth > -1.9 ? this.lock + 1 : 0;
-            if (this.lock == 2 && this.door.leaf()) {
+            if (this.lock == 2 && leaf) {
                 w.playSound(null, m.shot.dreamt(this.door.at()), WakingThings.KEY_TURNS, SoundCategory.BLOCKS, 0.9F, 1.0F);
             }
-            if (this.lock >= (this.door.leaf() ? LOCK : 1)) {
-                this.out = true;
-                WakingNet.scene(p, this.told(m));
-                if (this.door.leaf()) {
+            if (this.lock >= (leaf ? LOCK : 1)) {
+                this.lock = 0;
+                if (!this.out) {
+                    this.out = true;
+                    WakingNet.scene(p, this.told(m));
+                }
+                if (leaf) {
                     Doings.leaf(w, m.shot.dreamt(this.door.at()), true);
                 }
             }
-        } else if (this.over == 0 && by && depth > 0.3 && depth < 3.5) {
+        }
+        if (this.out && this.over == 0 && by && depth > 0.3 && depth < 3.5) {
             this.over = 1;
             m.later(5, m::seenThrough);
         }

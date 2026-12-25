@@ -147,6 +147,9 @@ public final class DevWaking {
     static void end() {
         long mean = Morning.spent / Math.max(1L, Morning.counted);
         note("the chapter took " + mean + " millionths of a second of a tick on the average and " + Morning.longest + " at the most (" + Morning.longestAt + "), over " + Morning.counted + " ticks; to come to a morning " + Morning.came + ", to go out of one " + Morning.left);
+        if (Morning.slow != null && !Morning.slow.isEmpty()) {
+            note("the ticks of more than four thousandths: " + Morning.slow);
+        }
         AWAKE.forEach((world, all) -> all.forEach(c -> world.setChunkForced(c.x, c.z, false)));
         AWAKE.clear();
         if (SleepManager.isAsleep(p)) {
@@ -185,6 +188,7 @@ public final class DevWaking {
         // (with -Ddreamrift.waking.live=true it does not, and what a tick costs here is what it costs in the game)
         Morning.waits = !LIVE;
         Morning.spent = Morning.longest = Morning.counted = Morning.left = 0L;
+        Morning.slow = LIVE ? new java.util.ArrayList<>() : null;
         java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
         if (threads.isCurrentThreadCpuTimeSupported()) {
             Morning.clock = threads::getCurrentThreadCpuTime;

@@ -326,7 +326,14 @@ final class DevLate {
             check("it can be taken again", () -> !eyes().key());
             to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.north())));
         });
-        after(OtherEyes.LOCK + 4, () -> check("the door opens to whoever has the key", () -> eyes().out() && Doings.isOpen(ww(), m().shot.dreamt(home.door))));
+        after(OtherEyes.LOCK + 4, () -> {
+            check("the door opens to whoever has the key", () -> eyes().out() && Doings.isOpen(ww(), m().shot.dreamt(home.door)));
+            List<net.minecraft.entity.ai.pathing.MobNavigation> go = m().folk.values().stream().map(ww()::getEntity).filter(e -> e instanceof net.minecraft.entity.mob.MobEntity mob && mob.getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation)
+                .map(e -> (net.minecraft.entity.ai.pathing.MobNavigation)((net.minecraft.entity.mob.MobEntity)e).getNavigation()).toList();
+            check("and nobody who lives there goes by it, to shut it after them: " + go.size(), () -> !go.isEmpty() && go.stream().noneMatch(net.minecraft.entity.ai.pathing.MobNavigation::canEnterOpenDoors));
+            Doings.leaf(ww(), m().shot.dreamt(home.door), false);
+        });
+        after(OtherEyes.LOCK + 4, () -> check("and if it has been shut it opens again", () -> eyes().out() && Doings.isOpen(ww(), m().shot.dreamt(home.door))));
         after(1, () -> to(Vec3d.ofBottomCenter(m().shot.dreamt(home.door.south()))));
         after(30, () -> {
             check("and outside one is awake, and oneself", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && WakingData.stage(d()) == 6 && Beast.of(p) == null && p.getHeight() > 1.7F);

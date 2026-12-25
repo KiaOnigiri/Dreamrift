@@ -217,6 +217,9 @@ public final class Waking {
             Morning.longestAt = Morning.all().stream().map(m -> "state " + m.state + " tick " + m.ticks).toList().toString();
         }
         Morning.counted++;
+        if (Morning.slow != null && t > 4000L) {
+            Morning.slow.add(t / 1000L + " ms at " + (Morning.all().size() < were ? "one's going, " : "") + Morning.all().stream().map(m -> (m.scene == null ? "none" : m.scene.getClass().getSimpleName()) + " " + m.state + "/" + m.ticks).toList());
+        }
     }
 
     /** Whether the dream of this one may know what is kept there: what stands by their bed, what they have opened with their own hands, and, where they play alone, everything. */
