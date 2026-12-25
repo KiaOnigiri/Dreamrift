@@ -44,6 +44,7 @@ for _i, (_en, _ru) in enumerate([
     t(f'letter.{M}.deep_addressed.{_i}', _en, _ru)
 for _k, _en, _ru in [
         ('to', 'To whoever reads this.', 'Тому, кто это читает.'), ('days', 'Days here: %s. Nights behind you: %s, and after each of them you get up.', 'Дней здесь: %s. Ночей за спиной: %s, и после каждой ты встаёшь.'),
+        ('days_only', 'Days here: %s.', 'Дней здесь: %s.'),
         ('walked', '%s km on foot, nearly all of it alone.', 'Пешком пройдено %s км, почти всё в одиночку.'), ('died', "Deaths: %s. You don't tell anybody about them.", 'Смертей: %s. Ты о них никому не говоришь.'), ('alive', 'No deaths so far.', 'Смертей пока ни одной.'),
         ('ate', 'Bread eaten: %s. Fish caught: %s.', 'Хлеба съедено: %s. Рыб поймано: %s.'), ('jumped', 'Jumps: %s, mostly for no reason.', 'Прыжков: %s, чаще всего просто так.'),
         ('end', 'If you forget me, never mind. I remember you.', 'Если ты меня забудешь, ничего. Я тебя помню.'), ('you', 'You', 'Ты')]:

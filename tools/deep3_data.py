@@ -34,7 +34,8 @@ for _i in ('', '_1', '_2'):
 _states('drift', {'': _turns('drift', 2) + _turns('drift_1', 4) + _turns('drift_2', 3)}); _as_block('drift')
 for _k in range(1, 8):
     _h = _k * 2
-    _model(f'drift_layer_{_k}', {'parent': 'minecraft:block/thin_block', 'textures': {'particle': _T + 'drift_1', 't': _T + 'drift_1', 's': _T + 'drift_2'}, 'elements': [{'from': [0, 0, 0], 'to': [16, _h, 16], 'faces': dict(
+    # (without the shadows of corners: a step of an eighth would have a black rim, and the dunes would be all lines)
+    _model(f'drift_layer_{_k}', {'parent': 'minecraft:block/thin_block', 'ambientocclusion': False, 'textures': {'particle': _T + 'drift_1', 't': _T + 'drift_1', 's': _T + 'drift_2'}, 'elements': [{'from': [0, 0, 0], 'to': [16, _h, 16], 'faces': dict(
         {'up': {'uv': [0, 0, 16, 16], 'texture': '#t'}, 'down': {'uv': [0, 0, 16, 16], 'texture': '#t', 'cullface': 'down'}}, **{f: {'uv': [0, 16 - _h, 16, 16], 'texture': '#s', 'cullface': f} for f in ('north', 'south', 'west', 'east')})}]})
 _states('drift_layer', {f'layers={k}': _turns(f'drift_layer_{k}' if k < 8 else 'drift_1') for k in range(1, 9)}); _as_block('drift_layer', 'drift_layer_1')
 for _n, _r in (('paper_ice', 'translucent'), ('paper_leaves', 'cutout_mipped')):

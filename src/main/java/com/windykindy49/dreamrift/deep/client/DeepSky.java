@@ -40,7 +40,7 @@ public final class DeepSky {
     /** The air over the water: the same three, and the light there. */
     private static final int[] OVER = {0x24505E, 0x0A0E28, 0x0C2C36, 0x5C7090};
     /** The air over the white plain; the second sea under it; the inside of his eye: level, up, down, and the light. */
-    private static final int[] PLAIN = {0xC6CBD1, 0x3E4852, 0xE6E4DE, 0xE4E6EA}, GOLD = {0x8A5A2C, 0xDCB474, 0x553016, 0xE6BE8A}, EYE = {0x3A1D0C, 0x4A2810, 0x1C0D07, 0xC79A66};
+    private static final int[] PLAIN = {0xC6CBD1, 0x3E4852, 0xE6E4DE, 0xE4E6EA}, GOLD = {0xB0803C, 0xF0CE8A, 0x74481C, 0xF0D0A2}, EYE = {0x3A1D0C, 0x4A2810, 0x1C0D07, 0xC79A66};
     /** How far the eye has come into each of the three: it takes a moment, as when one opens one's eyes under water. */
     private static final float[] IN = new float[3], WAS = new float[3];
     private static final float R = 100.0F;

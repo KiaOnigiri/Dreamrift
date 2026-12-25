@@ -28,7 +28,7 @@ public final class AddressedScreen extends Screen {
         NbtCompound n = letter.getNbt();
         String key = "letter.dreamrift.deep_addressed.own.";
         this.says.add(Text.translatable(key + "to"));
-        this.says.add(Text.translatable(key + "days", Math.max(1, n.getInt("Days")), n.getInt("Slept")));
+        this.says.add(n.getInt("Slept") > 0 ? Text.translatable(key + "days", Math.max(1, n.getInt("Days")), n.getInt("Slept")) : Text.translatable(key + "days_only", Math.max(1, n.getInt("Days"))));
         if (n.getInt("Walked") > 0) {
             this.says.add(Text.translatable(key + "walked", n.getInt("Walked")));
         }
@@ -51,16 +51,19 @@ public final class AddressedScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context);
-        int x = (this.width - WIDE) / 2, y = Math.max(2, (this.height - HIGH) / 2), at = y + 30;
+        int x = (this.width - WIDE) / 2, y = Math.max(2, (this.height - HIGH) / 2), many = this.says.stream().mapToInt(part -> this.textRenderer.wrapLines(part, WIDE - 44).size()).sum();
+        // it begins under the postmark; and whoever has much to say writes closer
+        boolean close = many * 10 + this.says.size() * 3 > HIGH - 60;
+        int at = y + (close ? 38 : 43);
         context.drawTexture(SHEET, x, y, 0, 0.0F, 0.0F, WIDE, HIGH, 256, 256);
         for (Text part : this.says) {
             for (OrderedText o : this.textRenderer.wrapLines(part, WIDE - 44)) {
-                if (at < y + HIGH - 18) {
+                if (at < y + HIGH - 14) {
                     context.drawText(this.textRenderer, o, x + 22, at, 0x3A3A52, false);
                 }
-                at += 10;
+                at += close ? 9 : 10;
             }
-            at += 3;
+            at += close ? 2 : 3;
         }
         super.render(context, mouseX, mouseY, delta);
     }

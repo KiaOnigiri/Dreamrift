@@ -110,7 +110,7 @@ public final class White {
 
     static void plan(List<Piece> all, Ocean ocean) {
         long seed = ocean.seed;
-        all.add(new Piece("rails", LAYER, -RAILS_FAR, RAILS - 2, RAILS_FAR, RAILS + 2, p -> rails(p, seed)));
+        all.add(new Piece("rails", LAYER, -RAILS_FAR, RAILS - 3, RAILS_FAR, RAILS + 2, p -> rails(p, seed)));
         all.add(new Piece("halt", LAYER, -24, RAILS + 3, 24, RAILS + 15, p -> halt(p, seed)));
         all.add(new Piece("third_lamp", LAYER, DARK_X - 1, DARK_Z - 1, DARK_X + 1, DARK_Z + 1, White::third));
         all.add(new Piece("paper_tree", LAYER, TREE_X - 5, TREE_Z - 5, TREE_X + 5, TREE_Z + 5, p -> tree(p, seed)));
@@ -141,11 +141,15 @@ public final class White {
             p.set(x, TOP + 1, RAILS, under ? DeepThings.DRIFT_LAYER.getDefaultState().with(Properties.LAYERS, 1 + (int)(DeepField.chance(seed + 522, x, 0) * 2.0)) : rail);
             // a pole every so often
             if (Math.floorMod(x, 26) == 11 && Math.abs(x) < 190 && sheet(seed, x, RAILS - 2) != null) {
-                for (int y = 1; y <= 6; y++) {
-                    p.set(x, TOP + y, RAILS - 2, Blocks.STRIPPED_BIRCH_WOOD);
+                BlockState post = Blocks.BIRCH_FENCE.getDefaultState();
+                p.set(x, TOP + 1, RAILS - 2, Blocks.STRIPPED_BIRCH_LOG);
+                for (int y = 2; y <= 7; y++) {
+                    p.set(x, TOP + y, RAILS - 2, y == 7 ? post.with(FenceBlock.NORTH, true).with(FenceBlock.SOUTH, true) : post);
                 }
-                p.set(x, TOP + 6, RAILS - 1, Blocks.BIRCH_FENCE.getDefaultState().with(FenceBlock.NORTH, true));
-                p.set(x, TOP + 7, RAILS - 2, DeepThings.DRIFT_LAYER.getDefaultState());
+                for (int side = -1; side <= 1; side += 2) {
+                    p.set(x, TOP + 7, RAILS - 2 + side, post.with(side < 0 ? FenceBlock.SOUTH : FenceBlock.NORTH, true));
+                    p.set(x, TOP + 8, RAILS - 2 + side, Blocks.WHITE_CANDLE);
+                }
             }
         }
     }

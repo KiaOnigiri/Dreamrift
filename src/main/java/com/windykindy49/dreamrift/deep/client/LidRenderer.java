@@ -153,7 +153,9 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
         this.lashes(pen, eye, o, t, lights);
         if (o > 0.004F) {
             this.ball(matrices, to, eye, o, look);
-            this.beams(matrices, to.getBuffer(RenderLayer.getLightning()), eye, o, t);
+            // (right in it one would see nothing but light)
+            float far = (float)this.dispatcher.camera.getPos().distanceTo(lid.getPos());
+            this.beams(matrices, to.getBuffer(RenderLayer.getLightning()), eye, o, t, MathHelper.clamp((far - 6.0F) / 34.0F, 0.30F, 1.0F));
         }
         matrices.pop();
         super.render(lid, yaw, delta, matrices, to, light);
@@ -206,7 +208,8 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
                     if (low >= h - 0.004F) {
                         continue;
                     }
-                    float d = Math.min(1.0F, h - low), shade = pen.lit(di, 0.0F, dk);
+                    // (where one column stands only a hair over the next, its side is no darker than its top: else the lid is full of cracks)
+                    float d = Math.min(1.0F, h - low), shade = MathHelper.lerp(MathHelper.clamp((h - low) / 0.22F, 0.0F, 1.0F), c, pen.lit(di, 0.0F, dk));
                     float ax = side == 0 ? x0 : side == 1 ? x1 : side == 2 ? x1 : x0, az = side == 0 ? z0 : side == 1 ? z1 : side == 2 ? z0 : z1, bx = side == 0 ? x0 : side == 1 ? x1 : side == 2 ? x0 : x1, bz = side == 0 ? z1 : side == 1 ? z0 : side == 2 ? z0 : z1;
                     pen.at(ax, h, az, 0.0F, 0.0F, shade);
                     pen.at(ax, low, az, 0.0F, d, shade);
@@ -303,7 +306,7 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
     }
 
     /** Light comes out from under it, in sheets, the farther the more it is open. */
-    private void beams(MatrixStack matrices, VertexConsumer b, int eye, float open, float t) {
+    private void beams(MatrixStack matrices, VertexConsumer b, int eye, float open, float t, float near) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         int many = 15;
         for (int i = 0; i < many; i++) {
@@ -311,7 +314,7 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
             if (gap < 0.05F) {
                 continue;
             }
-            float flick = 0.78F + 0.22F * MathHelper.sin(t * 0.07F + i * 2.3F), long_ = (7.0F + 20.0F * open) * (0.8F + 0.2F * MathHelper.sin(t * 0.045F + i * 1.7F)), y = high(eye, du, mid) - 1.2F, strong = MathHelper.clamp(0.16F + 0.42F * open, 0.0F, 0.42F) * flick;
+            float flick = 0.78F + 0.22F * MathHelper.sin(t * 0.07F + i * 2.3F), long_ = (7.0F + 20.0F * open) * (0.8F + 0.2F * MathHelper.sin(t * 0.045F + i * 1.7F)), y = high(eye, du, mid) - 1.2F, strong = MathHelper.clamp(0.14F + 0.30F * open, 0.0F, 0.32F) * flick * near;
             float ex = du * (1.0F + 0.035F * long_), ez = mid * (1.0F + 0.03F * long_) + 0.10F * long_, w0 = 1.15F, w1 = 2.4F + 0.05F * long_;
             // two sheets crosswise, so that from no side they are nothing but a line
             quad(b, m, du - w0, y, mid, du + w0, y, mid, ex + w1, y + long_, ez, ex - w1, y + long_, ez, strong);
@@ -319,19 +322,26 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
         }
     }
 
+    /** A sheet of light from its foot (0, 1) up to where it goes out (2, 3): strongest along its middle, and at its two sides nothing. */
     private static void quad(VertexConsumer b, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float a) {
+        float fx = (x0 + x1) * 0.5F, fy = (y0 + y1) * 0.5F, fz = (z0 + z1) * 0.5F, tx = (x2 + x3) * 0.5F, ty = (y2 + y3) * 0.5F, tz = (z2 + z3) * 0.5F;
+        half(b, m, x0, y0, z0, 0.0F, fx, fy, fz, a, tx, ty, tz, x3, y3, z3);
+        half(b, m, fx, fy, fz, a, x1, y1, z1, 0.0F, x2, y2, z2, tx, ty, tz);
+    }
+
+    private static void half(VertexConsumer b, Matrix4f m, float x0, float y0, float z0, float a0, float x1, float y1, float z1, float a1, float x2, float y2, float z2, float x3, float y3, float z3) {
+        // (this layer shows only one side of what is drawn in it)
         for (int back = 0; back < 2; back++) {
-            // (this layer shows only one side of what is drawn in it)
             if (back == 0) {
-                b.vertex(m, x0, y0, z0).color(1.0F, 0.95F, 0.76F, a).next();
-                b.vertex(m, x1, y1, z1).color(1.0F, 0.95F, 0.76F, a).next();
+                b.vertex(m, x0, y0, z0).color(1.0F, 0.95F, 0.76F, a0).next();
+                b.vertex(m, x1, y1, z1).color(1.0F, 0.95F, 0.76F, a1).next();
                 b.vertex(m, x2, y2, z2).color(1.0F, 0.86F, 0.55F, 0.0F).next();
                 b.vertex(m, x3, y3, z3).color(1.0F, 0.86F, 0.55F, 0.0F).next();
             } else {
                 b.vertex(m, x3, y3, z3).color(1.0F, 0.86F, 0.55F, 0.0F).next();
                 b.vertex(m, x2, y2, z2).color(1.0F, 0.86F, 0.55F, 0.0F).next();
-                b.vertex(m, x1, y1, z1).color(1.0F, 0.95F, 0.76F, a).next();
-                b.vertex(m, x0, y0, z0).color(1.0F, 0.95F, 0.76F, a).next();
+                b.vertex(m, x1, y1, z1).color(1.0F, 0.95F, 0.76F, a1).next();
+                b.vertex(m, x0, y0, z0).color(1.0F, 0.95F, 0.76F, a0).next();
             }
         }
     }

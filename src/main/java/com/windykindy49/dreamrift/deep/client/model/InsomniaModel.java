@@ -89,7 +89,7 @@ public class InsomniaModel {
         for (int i = 0; i < Rig.EYES_ALL; i++) {
             float[] e = Rig.eye(i);
             int w = Rig.wing(i), n = i % Rig.SIDE - (w == 0 ? 0 : Rig.FORE_HAS);
-            String kind = e[4] > 12.0F ? "x" : e[4] > 8.0F ? "l" : e[4] > 6.0F ? "m" : "s", side = SIDES[Rig.side(i)] + "_" + n;
+            String kind = e[4] > 12.0F ? "x" : e[4] > 8.0F ? "l" : e[4] > 5.0F ? "m" : "s", side = SIDES[Rig.side(i)] + "_" + n;
             ModelPart strip = this.wings[Rig.side(i)][w][(int)e[1]];
             this.look[i] = strip.getChild(WINGS[w] + "iris" + kind + side);
             this.lids[i] = strip.getChild(WINGS[w] + "lid" + kind + side);

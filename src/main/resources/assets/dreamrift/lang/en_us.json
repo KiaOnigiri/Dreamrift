@@ -2777,6 +2777,7 @@
   "letter.dreamrift.deep_addressed.4": "You brought me forty letters this winter and never once came in to get warm. And I thought: does anybody write to you?\nSo here, I'm writing. The tea is on the stove.",
   "letter.dreamrift.deep_addressed.own.to": "To whoever reads this.",
   "letter.dreamrift.deep_addressed.own.days": "Days here: %s. Nights behind you: %s, and after each of them you get up.",
+  "letter.dreamrift.deep_addressed.own.days_only": "Days here: %s.",
   "letter.dreamrift.deep_addressed.own.walked": "%s km on foot, nearly all of it alone.",
   "letter.dreamrift.deep_addressed.own.died": "Deaths: %s. You don't tell anybody about them.",
   "letter.dreamrift.deep_addressed.own.alive": "No deaths so far.",

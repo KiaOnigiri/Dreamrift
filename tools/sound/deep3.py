@@ -27,7 +27,7 @@ def _(n, i): return inside(mix((lev(puff(n, 0.20, 190 + 14 * i, 0.15), -26), 0),
 @sound('air_deep_white', 1, AIR - 6, **RING)
 def _(n, i):
     """It snows, and nothing that falls weighs anything. All round there is only the size of the place; from under the ground something very slow."""
-    d = 42 + S; return mix((lev(bed_(n, d, (120, -20), (400, -9), (1200, -4), (3000, -8), (7000, -20), slow=6.0, sway=0.5), -36), 0), (lev(strewn(n, d, 2.6, lambda k, r: paper(k, float(r.uniform(0.10, 0.22)), 0.25) * float(r.uniform(0.1, 0.7))), -41), 0),
+    d = 42 + S; return mix((lev(bed_(n, d, (120, -14), (400, -5), (1200, -7), (3000, -16), (7000, -30), slow=6.0, sway=0.6), -39), 0), (lev(strewn(n, d, 2.6, lambda k, r: paper(k, float(r.uniform(0.10, 0.22)), 0.25) * float(r.uniform(0.1, 0.7))), -41), 0),
         (lev(gale(n, d, 170, 0.5, 0.9, 8.0), -36), 0), (lev(hold(hz('F3'), d, (n, 1), 'u', 5, 0.10, 21, 0.9), -39), 0), (lev(hold(hz('C4'), d, (n, 2), 'u', 4, 0.12, 14, 1.0, 0.4), -42), 0), (lev(inside(bowls(n, d, ('C5', 'F5', 'A4', 'E5'), 15), 'sky', 0.8)[:, :int(SR * d)], -42), 0), d=d)
 @sound('deep_white_far', 7, SMALL - 3, fade=1.4)
 def _(n, i):
@@ -65,18 +65,21 @@ def _(n, i):
 def _(n, i):
     """The snow runs off; somebody draws the first breath in a long while and laughs a little, because now it comes back what it was called."""
     return halo(mix((lev(sand(n, 1.5, 0.25, 0.5), -28), 0), (lev(breath(n, 1.1, 'in', 820), -27), 0.55), (lev(babble(n, 1, 'soft', 'she', 1.0, 1.0, ipa='hˈɑ!'), -27), 1.65), *[(lev(bell(hz(q), 2.4, 'celesta', 1.9, 0.6, name=(n, k)), -24 - 0.6 * k), 0.8 + 0.22 * k) for k, q in enumerate(('A4', 'C5', 'E5', 'G5', 'A5'))]), 0.4, 'dream', 2.4)
+def steam(name, d, rise, open_=1.0):
+    """What a cylinder lets go: a push at the bottom, the hollow of a chimney over it, and a hiss that outlives them both."""
+    return paint(d, lambda t, f: hum(f, 240, 0.8) * np.interp(t, [0, rise, d * 0.35, d * 0.7, d], [0, 1, 0.42, 0.10, 0]) + 0.75 * hum(f, 760, 0.6) * np.interp(t, [0, rise * 1.2, d * 0.4, d], [0, 1, 0.35, 0])
+        + open_ * (0.55 * hum(f, 2300, 0.9) + 0.42 * hum(f, 5200, 0.7)) * np.interp(t, [0, rise * 1.6, d * 0.5, d], [0, 1, 0.45, 0]), (name, 'steam'), 1024)
 @sound('deep_train_breath', 3, WORK + 1, fade=0.5)
-def _(n, i):
-    d = 2.3; return inside(mix((lev(paint(d, lambda t, f: (hum(f, 300, 0.9) + 0.6 * hum(f, 1300, 0.9) + 0.2 * hum(f, 4200, 0.8)) * np.interp(t, [0, 0.10, 0.5, 1.3, d], [0, 1, 0.55, 0.25, 0]) ** 1.3, (n, 'steam'), 1024), -22), 0), (lev(plate(n, 260 + 30 * i, 0.5, 0.14), -30), 0.02), (lev(low(n, 0.7, 50), -26), 0)), 'far', 0.28, 1.6)
+def _(n, i): return inside(mix((lev(steam(n, 2.4, 0.16), -22), 0), (lev(steam((n, 2), 1.9, 0.5, 1.6) * 0.8, -29), 0.45), (lev(low(n, 0.9, 50), -30), 0.03)), 'far', 0.22, 1.4)
 @sound('deep_train_door', 2, THING + 1)
 def _(n, i): return inside(mix((lev(ratchet(n, 0.18, 22, 900, False), -28), 0), (lev(creak(n, 0.32, 40, 64, ((330, 11), (760, 12), (1500, 10))), -27), 0.12), (lev(knock(n, 130, 0.7, 0.16, 'wood', 1.0), -20), 0.52), (lev(plate(n, 420 + 40 * i, 0.8, 0.12), -25), 0.525)), 'far', 0.28)
 @sound('deep_train_goes', 1, CALL, fade=3.0)
 def _(n, i):
     """It draws together, link after link; then a stroke, and another, closer and closer; and it grows small. It does not whistle: nobody there is left to be warned."""
-    d = 17.0; x = [(lev(links(n, 1.1, 8, 480), -25), 0.0)]; t = 1.3; k = 0
+    d = 17.0; x = [(lev(steam((n, 0), 1.6, 0.35, 1.8), -27), 0.0), (lev(links(n, 1.1, 8, 480), -34), 0.35)]; t = 1.5; k = 0
     while t < d - 1.2:
-        far = float(np.interp(t, [0, 5, d], [1.0, 0.9, 0.08])); steam = paint(0.62, lambda q, f: (hum(f, 260, 0.9) + 0.6 * hum(f, 1000, 0.9)) * np.interp(q, [0, 0.03, 0.18, 0.62], [0, 1, 0.45, 0]), (n, 'st', k % 5), 512)
-        x.append((lev(steam, -22) * far, t)); x.append((lev(knock((n, k % 4), 120, 0.5, 0.14, 'wood', 1.0), -25) * far, t + 0.02)); k += 1; t += float(np.interp(k, [0, 6, 16, 30], [0.98, 0.70, 0.40, 0.27]))
+        gap = float(np.interp(k, [0, 6, 16, 30], [0.98, 0.70, 0.40, 0.27])); far = float(np.interp(t, [0, 5, d], [1.0, 0.9, 0.08])) * (1.0, 0.78, 0.9, 0.72)[k % 4]
+        x.append((lev(steam((n, k % 5), min(0.75, gap * 1.15), 0.05, 0.8), -21) * far, t)); x.append((lev(low((n, k % 4), 0.3, 58), -31) * far, t + 0.02)); k += 1; t += gap
     rails = paint(d, lambda t, f: (hum(f, 95, 0.8) + 0.4 * hum(f, 420, 0.7)) * np.interp(t, [0, 2.5, 7, d], [0, 0.4, 1, 0.05]), (n, 'rails'), 1024); y = mix(*x, (lev(rails, -26), 0), d=d); a = lp(y, 900, 1); w = np.interp(T(d), [0, 6, d], [0, 0.15, 1.0]); m = min(y.shape[-1], len(w)); return inside(y[..., :m] * (1 - w[:m]) + a[..., :m] * w[:m] * 1.4, 'far', 0.4, 3.0)
 
 # ------------------------------------------------------------------------------------------------------------------ the one who sleeps

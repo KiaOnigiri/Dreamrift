@@ -2777,6 +2777,7 @@
   "letter.dreamrift.deep_addressed.4": "За зиму ты принёс мне сорок писем и ни разу не зашёл погреться. Я и подумала: а тебе-то кто-нибудь пишет?\nВот, пишу. Чай на плите.",
   "letter.dreamrift.deep_addressed.own.to": "Тому, кто это читает.",
   "letter.dreamrift.deep_addressed.own.days": "Дней здесь: %s. Ночей за спиной: %s, и после каждой ты встаёшь.",
+  "letter.dreamrift.deep_addressed.own.days_only": "Дней здесь: %s.",
   "letter.dreamrift.deep_addressed.own.walked": "Пешком пройдено %s км, почти всё в одиночку.",
   "letter.dreamrift.deep_addressed.own.died": "Смертей: %s. Ты о них никому не говоришь.",
   "letter.dreamrift.deep_addressed.own.alive": "Смертей пока ни одной.",

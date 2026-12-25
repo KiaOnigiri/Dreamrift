@@ -247,6 +247,9 @@ public final class DevDeepDoor {
         if (only() && !skip.contains("d5")) {
             com.windykindy49.dreamrift.deep.DevDeep5.script(server);
         }
+        if (only() && !skip.contains("d12")) {
+            com.windykindy49.dreamrift.deep.DevDeep12.script(server);
+        }
         if (any) {
             after(1, () -> {
                 silent();

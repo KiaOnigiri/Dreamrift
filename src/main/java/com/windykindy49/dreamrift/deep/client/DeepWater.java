@@ -122,6 +122,11 @@ final class DeepWater {
         float px = (float)(x - cam.x), pz = (float)(z - cam.z), py = up + wave(x, z, ticks) - 0.02F;
         float far = MathHelper.sqrt(px * px + py * py + pz * pz), fade = MathHelper.clamp(1.0F - far / sees, 0.0F, 1.0F);
         fade = MathHelper.sqrt(fade);
+        if (of == SECOND && up < 0.0F) {
+            // (what lies far off under the plain is under it, whether the game has got to drawing the plain there or not)
+            float end = Math.max(40.0F, Math.min(104.0F, net.minecraft.client.MinecraftClient.getInstance().options.getClampedViewDistance() * 16.0F - 16.0F));
+            fade *= MathHelper.clamp((end - MathHelper.sqrt(px * px + pz * pz)) / 34.0F, 0.0F, 1.0F);
+        }
         // how steeply one looks at it here: 1 straight on, 0 along it
         float steep = Math.min(1.0F, Math.abs(py) / Math.max(0.5F, far));
         float r, g, b, a;

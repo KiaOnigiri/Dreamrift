@@ -115,7 +115,7 @@ final class BottomRenderers {
             Identifier white = skin("statue_" + WHO[who] + "_white"), own = skin("statue_" + WHO[who]);
             float in = MathHelper.clamp(woken * 1.5F, 0.0F, 1.0F), out = 1.0F - MathHelper.clamp((woken - 0.72F) / 0.28F, 0.0F, 1.0F);
             if (in < 1.0F) {
-                part.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(white)), light, OverlayTexture.DEFAULT_UV);
+                part.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(white)), light, SNOW);
             }
             if (in > 0.0F) {
                 part.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucent(own)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, in * out);
@@ -130,10 +130,13 @@ final class BottomRenderers {
                 ModelPart tail = this.kite.getChild("tail");
                 tail.resetTransform();
                 tail.roll = 0.16F + sway * 2.0F * MathHelper.sin(t * 0.3F);
-                this.kite.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(in > 0.5F ? skin("statue_kite") : skin("statue_kite_white"))), light, OverlayTexture.DEFAULT_UV);
+                this.kite.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(in > 0.5F ? skin("statue_kite") : skin("statue_kite_white"))), light, in > 0.5F ? OverlayTexture.DEFAULT_UV : SNOW);
                 matrices.pop();
             }
         }
+
+        /** The overlay that turns things white before they burst does for snow as well: whichever side of them one sees, they are the lightest there is on the plain. */
+        private static final int SNOW = OverlayTexture.getUv(0.42F, false);
 
         /** Oneself, or whoever let one of them stand behind them: the same face, with nothing in it but snow. */
         private void self(StatueEntity one, MatrixStack matrices, VertexConsumerProvider to, int light, float woken, float no) {

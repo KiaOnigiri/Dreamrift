@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/thin_block",
+  "ambientocclusion": false,
   "textures": {
     "particle": "dreamrift:block/deep_drift_1",
     "t": "dreamrift:block/deep_drift_1",
