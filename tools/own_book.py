@@ -151,9 +151,9 @@ craft('own_window', 'Glass in a brass frame, for this house or any other. In you
 bch('own_second', 'own', 'own_key_second', 'Order a second key at the desk', 'Закажите у стойки второй ключ', title=('A Key for a Friend', 'Ключ для друга'), items=['own_key_second'])
 tx('''For 6 tips the Porter cuts a second key to your number ([[own_key]]), three at the most.
 
-It opens your doors at night, whether you are in or not. In the room your friend can do whatever you can, but not take down a plate.
+It opens your doors at night, whether you are in or not. Inside, your friend can do all that you can, but not take down a plate.
 
-**To take a key back**, strike it out on the sheet at the desk; beside it is the name of whoever used it last. It fits nothing from then on; what its holder left at the threshold goes to the lost and found.''',
+**To take a key back**, strike it out on the sheet at the desk; beside it is the name of whoever used it last. It fits nothing any more; what its holder left at the threshold goes to the lost and found.''',
    '''За 6 чаевых Портье делает второй ключ к твоему номеру ([[own_key]]). Их может быть три.
 
 Ночью он открывает твои двери, дома ты или нет. В комнате друг может всё то же, что и ты, только не снять табличку.
