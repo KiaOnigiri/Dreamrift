@@ -45,7 +45,10 @@ public class LostDreamEntity extends PathAwareEntity {
     private UUID sleeper, leader;
     /** Where its rift is, once it has seen it and drifts over to it. */
     private net.minecraft.util.math.Vec3d home;
-    private int lonely;
+    /** Its leader waits at the rift and it comes no nearer: after so many ticks it takes the straight way. */
+    private static final int HELD_UP = 80;
+    private double nearest = Double.MAX_VALUE;
+    private int lonely, held;
 
     public LostDreamEntity(EntityType<? extends LostDreamEntity> type, World world) {
         super(type, world);
@@ -178,10 +181,24 @@ public class LostDreamEntity extends PathAwareEntity {
             this.setNoGravity(true);
         } else if (rift != null && by.squaredDistanceTo(rift) < 6.0 * 6.0) {
             this.getNavigation().startMovingTo(rift.getX(), rift.getY(), rift.getZ(), 1.0);
-        } else if (this.squaredDistanceTo(by) > 3.0 * 3.0) {
-            this.getNavigation().startMovingTo(by, 1.1);
+            // where a step of the stream or a gap in it holds it up, it does not stand there for ever: it sees its rift from there as well
+            double far = this.distanceTo(rift);
+            if (far < this.nearest - 0.5) {
+                this.nearest = far;
+                this.held = 0;
+            } else if ((this.held += 10) >= HELD_UP) {
+                this.home = rift.getPos();
+                this.getNavigation().stop();
+                this.setNoGravity(true);
+            }
         } else {
-            this.getNavigation().stop();
+            this.nearest = Double.MAX_VALUE;
+            this.held = 0;
+            if (this.squaredDistanceTo(by) > 3.0 * 3.0) {
+                this.getNavigation().startMovingTo(by, 1.1);
+            } else {
+                this.getNavigation().stop();
+            }
         }
     }
 
