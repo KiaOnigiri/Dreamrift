@@ -333,9 +333,9 @@ final class DevOwnShots {
 
     private static void desk() {
         screen("ask_empty", () -> OwnGui.asked("", 0), 4);
-        screen("ask_free", () -> OwnGui.asked("417", 1), 4);
-        screen("ask_taken", () -> OwnGui.asked("12", 2), 4);
-        screen("ask_none", () -> OwnGui.asked("1313", 0), 4);
+        screen("ask_free", () -> OwnGui.asked("417", 0), 4);
+        screen("ask_taken", () -> OwnGui.asked("12", 1), 4);
+        screen("ask_none", () -> OwnGui.asked("1313", 2), 4);
         screen("sheet_room", () -> OwnGui.shown(417, 0), 4);
         screen("sheet_suite", () -> OwnGui.shown(9999, 1), 4);
         screen("sheet_penthouse", () -> OwnGui.shown(13, 2), 4);

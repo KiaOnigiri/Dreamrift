@@ -436,7 +436,7 @@ public final class OwnGui {
 
         /** Which line has the little cross under this point: doors from 0, keys from 10; -1 for none. */
         private int cross(double x, double y) {
-            int right = this.left + W - 22;
+            int right = this.left + W - 24;
             if (x < right || x >= right + 11) {
                 return -1;
             }
@@ -501,7 +501,8 @@ public final class OwnGui {
             this.count(c, new ItemStack(HotelItems.TIP), s.tips, this.left + W - 92, this.top + 2);
             this.count(c, new ItemStack(ModItems.DREAM), s.dreams, this.left + W - 48, this.top + 2);
             this.plan(c);
-            int x = this.left + 8 + PLAN + 10, right = this.left + W - 12, over = this.cross(mouseX, mouseY);
+            // (in line with the red rules of the paper)
+            int x = this.left + 8 + PLAN + 14, right = this.left + W - 14, over = this.cross(mouseX, mouseY);
             fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.doors"), x, this.top + 25, 110, -1, RED, false);
             fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.of", s.doors.size(), s.doorsMost), right, this.top + 25, 40, 1, PALE, false);
             for (int i = 0; i < Math.max(s.doorsMost, s.doors.size()) && i < 4; i++) {
