@@ -99,13 +99,13 @@ The **carpet**, a forest of wool ([[bed_carpet]]). The **strip of light** from t
 tx('''## What here is yours
 **On the shelf** stand figurines of your pets, up to five: those that were near your bed when you fell asleep.
 
-**On the carpet**, in the round glade in the middle, stands a model of the room or house you sleep in.
+**On the carpet**, in the round glade in the middle, stands a model of the room or house you sleep in. It is only a model: nothing of it comes off, and nothing in it opens but doors. If you sleep in the open, a house of toy cubes stands there.
 
 **In the window** is the moon of the waking world, with the face it has tonight. When it is full, more light comes in through the window in the dark.''',
    '''## Что здесь твоё
 **На полке** стоят фигурки твоих питомцев, до пяти: тех, кто был недалеко от кровати, когда ты уснул.
 
-**На ковре**, на круглой поляне посередине, стоит макет комнаты или дома, где ты спишь.
+**На ковре**, на круглой поляне посередине, стоит макет комнаты или дома, где ты спишь. Это только макет: его не разобрать, и ничего, кроме дверей, в нём не открывается. А если ты спишь под открытым небом, там стоит домик из кубиков.
 
 **В окне** луна из яви, в той самой фазе, что сегодня. В полнолуние в темноте через окно падает больше света.''')
 

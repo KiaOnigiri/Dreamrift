@@ -11,7 +11,6 @@ import com.windykindy49.dreamrift.bed.night.BedLearn;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.core.Dreamer;
-import com.windykindy49.dreamrift.core.Snapshot;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.BedBlock;
@@ -210,29 +209,13 @@ public final class Gifts {
     }
 
     // ------------------------------------------------------------------ what in the room is one's own
-    /** Sets up what of the dreamer's own is in the room: their house, as small as such houses are, on the carpet; their pets, in a row on the shelf. */
+    /** Sets up what of the dreamer's own is in the room: their house, as small as such houses are, on the carpet. */
     public static void own(NightRun run) {
         java.util.Map.Entry<java.util.UUID, Dreamer> host = Rooms.owner(run.server, run.plot);
         if (host == null) {
             return;
         }
-        ServerWorld world = run.world();
-        Dreamer d = host.getValue();
-        int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
-        BlockPos mid = run.pos(Room.GLADE_X, 0, Room.GLADE_Z);
-        if (d.bedroom != null) {
-            for (BlockPos p : BlockPos.iterate(mid.add(-5, 0, -5), mid.add(5, 7, 5))) {
-                if (!world.getBlockState(p).isAir()) {
-                    world.setBlockState(p, Blocks.AIR.getDefaultState(), flags);
-                }
-            }
-            Snapshot.each(d.bedroom, (dx, dy, dz, state) -> {
-                // (the ground it stood on is left out: the carpet is its ground)
-                if (dy >= 0 && dy <= 6 && Math.abs(dx) <= 5 && Math.abs(dz) <= 5 && (Snapshot.dreamable(state) || state.getBlock() instanceof BedBlock) && state.getFluidState().isEmpty()) {
-                    world.setBlockState(mid.add(dx, dy, dz), state, flags);
-                }
-            });
-        }
+        LittleHouse.lay(run, host.getKey(), host.getValue().bedroom);
     }
 
     /** The likenesses of the dreamer's pets stand on their shelf. */

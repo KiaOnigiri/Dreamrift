@@ -136,6 +136,7 @@ public final class Rooms {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop());
         // the room is somebody's: nothing of it is broken. What is one's own there is told by its own blocks
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.getHardness(world, pos) >= 0.0F);
+        LittleHouse.init();
     }
 
     /** The server goes down. Whoever is in a room is about to be woken, and what they laid in the shoe box goes with them as it would on any other morning. */

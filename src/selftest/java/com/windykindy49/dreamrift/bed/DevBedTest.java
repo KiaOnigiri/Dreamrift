@@ -137,6 +137,11 @@ public final class DevBedTest {
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
+        // (the sittings before may have left them anywhere, in the deep and out at sea: they go to sleep by their own bed)
+        BlockPos bed = DevBedDoor.bedHead();
+        if (bed != null) {
+            stand(p, DevBedDoor.overworld(), bed.getX() - 1.5, DevBedDoor.ground(), bed.getZ() + 0.5, 0.0F, 0.0F);
+        }
         before = p.getInventory().writeNbt(new NbtList());
         quietWas = com.windykindy49.dreamrift.core.Nightmares.quiet;
         com.windykindy49.dreamrift.core.Nightmares.quiet = true;
