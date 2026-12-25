@@ -12,11 +12,14 @@ public final class DevHotelTour {
     private DevHotelTour() {
     }
 
-    /** Every room there is. */
+    /** Every room there is, but for the passages. */
     public static List<String> rooms() {
         List<String> ids = new ArrayList<>();
         for (RoomPlan p : RoomPlans.all()) {
-            ids.add(p.id.getPath());
+            // (a passage leads from a landing and to one, and has no number of its own)
+            if (!p.kind.equals("passage")) {
+                ids.add(p.id.getPath());
+            }
         }
         java.util.Collections.sort(ids);
         return ids;
@@ -51,7 +54,7 @@ public final class DevHotelTour {
             p.setHealth(p.getMaxHealth());
         }
         Room r = HotelTests.put(HotelBot.of(one), plan);
-        if (together(one, two)) {
+        if (one != two && together(one, two)) {
             Lodger l = Stay.lodger(two);
             l.room = null;
             l.crossing = null;
