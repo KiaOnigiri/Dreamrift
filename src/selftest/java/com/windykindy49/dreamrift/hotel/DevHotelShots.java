@@ -54,6 +54,8 @@ public final class DevHotelShots {
     public static volatile String now = "-";
     public static volatile int patience;
     public static volatile boolean hud, back;
+    /** The one who looks is where they have been put, and nothing is before their eyes any more. */
+    public static volatile boolean open;
     /** What whoever lies or sits is to look at; nobody can be told so by a teleport without getting up. */
     public static volatile Vec3d aim;
     static final int Y = 150;

@@ -49,6 +49,9 @@ public final class DevHotelCamera {
 
     public static void tick(MinecraftClient client) {
         listen(client);
+        net.minecraft.server.network.ServerPlayerEntity set = DevHotelShots.viewer;
+        DevHotelShots.open = set != null && client.world.getRegistryKey() == set.getWorld().getRegistryKey() && client.player.squaredDistanceTo(set.getX(), set.getY(), set.getZ()) < 4.0
+            && client.worldRenderer.isTerrainRenderComplete() && !Seam.busy() && !clothed();
         String want = DevHotelShots.want;
         if (want == null) {
             closed = false;

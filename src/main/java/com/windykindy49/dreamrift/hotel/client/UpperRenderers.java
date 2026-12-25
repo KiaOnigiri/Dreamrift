@@ -475,6 +475,13 @@ public final class UpperRenderers {
             return SKIN;
         }
 
+        /** The lamp beside the bed shines on him through its shade; what the blocks of the shade let by would leave him in the dark. */
+        private static int lamplight(net.minecraft.world.BlockRenderView world, BlockPos at) {
+            int light = WorldRenderer.getLightmapCoordinates(world, at);
+            return net.minecraft.client.render.LightmapTextureManager.pack(Math.min(15, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(light) + 4),
+                net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light));
+        }
+
         @Override
         public boolean shouldRender(GiantEntity e, net.minecraft.client.render.Frustum frustum, double x, double y, double z) {
             return true;
@@ -497,7 +504,7 @@ public final class UpperRenderers {
             m.multiplyPositionMatrix(on);
             m.peek().getNormalMatrix().mul(new Matrix3f(on));
             // (he himself stands in the middle of his pillow, where it is dark: the light on his face is that over it)
-            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), WorldRenderer.getLightmapCoordinates(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
+            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), lamplight(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
             m.pop();
             // the arm: out from under the blanket to the side, and down
             Direction side = to.rotateYClockwise();
@@ -514,7 +521,7 @@ public final class UpperRenderers {
             this.arm.fore.roll += awake * 0.22F * MathHelper.sin(t * 0.23F);
             this.arm.hand.pitch += -0.25F - awake * 0.55F;
             BlockPos by = BlockPos.ofFloored(e.getX() + elbow.x + side.getOffsetX(), e.getY() + elbow.y - 4.0, e.getZ() + elbow.z);
-            this.arm.upper.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARM)), WorldRenderer.getLightmapCoordinates(e.getWorld(), by), OverlayTexture.DEFAULT_UV);
+            this.arm.upper.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ARM)), lamplight(e.getWorld(), by), OverlayTexture.DEFAULT_UV);
             m.pop();
         }
     }
