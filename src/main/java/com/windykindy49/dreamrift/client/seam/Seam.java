@@ -497,6 +497,6 @@ public final class Seam {
 
     /** For whoever stages pictures. */
     public static String state() {
-        return stage + " " + way + " " + ticks + String.format(java.util.Locale.ROOT, " lids %.2f tint %.2f up %.2f over %.2f held %s", lids, tint, up, over, HeldFrame.holding());
+        return stage + " " + way + " " + ticks + String.format(java.util.Locale.ROOT, " lids %.2f tint %.2f up %.2f over %.2f deaf %.2f held %s", lids, tint, up, over, deaf, HeldFrame.holding());
     }
 }
