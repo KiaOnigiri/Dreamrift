@@ -16,5 +16,5 @@ for k, en, ru in [
         ('item.waking_coin.toss', 'Coin tossed', 'Монета подброшена'), ('item.waking_coin.fall', 'Coin falls', 'Монета падает'),
         ('item.waking_coin.edge', 'Coin spins on its edge', 'Монета крутится на ребре'), ('item.waking_coin.pillow', 'Coin clinks', 'Монета звякает'),
         ('waking.wary', 'Double takes notice', 'Двойник настораживается'), ('waking.seen', 'Double notices you', 'Двойник замечает вас'), ('waking.held', 'Door is held shut', 'Дверь не открывается'),
-        ('waking.hall', 'Halls hum', 'Залы гудят'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'), ('item.waking_face.stand', 'Double appears', 'Двойник появляется')]:
+        ('waking.apart', 'Double vanishes', 'Двойник исчезает'), ('waking.hall', 'Halls hum', 'Залы гудят'), ('waking.hall_far', 'Distant noise', 'Отдалённый шум'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'), ('item.waking_face.stand', 'Double appears', 'Двойник появляется')]:
     t(f'subtitles.{M}.{k}', en, ru)

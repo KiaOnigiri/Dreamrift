@@ -249,7 +249,7 @@ public class WakingDoubleEntity extends PathAwareEntity {
         if (this.getWorld() instanceof ServerWorld world && !this.isRemoved()) {
             world.spawnParticles(WakingThings.STITCH_PARTICLE, this.getX(), this.getY() + 0.95, this.getZ(), 26, 0.28, 0.55, 0.28, 0.0);
             world.spawnParticles(ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.25, 0.5, 0.25, 0.015);
-            world.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), WakingThings.STITCH, SoundCategory.NEUTRAL, 0.7F, 0.6F);
+            world.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), WakingThings.APART, SoundCategory.NEUTRAL, 0.8F, 0.95F + world.random.nextFloat() * 0.1F);
         }
         this.discard();
     }

@@ -514,7 +514,19 @@ final class DevScenes {
         });
         sleep();
         after(125, () -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
-        after(40, () -> {
+        // (whoever has only just come is found when the land they stand on is there, and a server that is hurried on makes its ticks faster than its land: here it is waited for)
+        after(20, () -> {
+            BlockPos from = m().shot.dreamt(home.o.add(-14, 0, -14)), to = m().shot.dreamt(home.o.add(28, 0, 24));
+            for (int x = from.getX() >> 4; x <= to.getX() >> 4; x++) {
+                for (int z = from.getZ() >> 4; z <= to.getZ() >> 4; z++) {
+                    ww().getChunk(x, z);
+                }
+            }
+        });
+        after(20, () -> {
+            if (!m().told) {
+                m().odd.forEach(o -> note("wrong: " + o.what.id + ", with " + o.whom.stream().map(id -> id + " " + ww().getEntity(id)).toList()));
+            }
             check("the game of the dreamer has been told of everybody something is wrong with", () -> m().told);
             check("in a false morning the book says nothing", () -> WakingWorld.is(p.getWorld()) && d().known.stream().noneMatch(k -> k.startsWith("entry.waking_")));
             m().leave(p);

@@ -122,7 +122,24 @@ final class DevSelfTest5f {
     /** Whether the island can be walked onto from the stream it lies against, as far as the given spot on it. */
     private static boolean walk(PlaneField.Island i, int dx, int dz) {
         BlockPos bank = DevSelfTest.bankOf(i);
-        return bank != null && DevSelfTest3b.walkable(plane, bank.up(), new BlockPos(i.x() + dx, com.windykindy49.dreamrift.plane.PlaneField.level(i.x() + dx, i.z() + dz) + 1, i.z() + dz));
+        if (bank == null) {
+            return false;
+        }
+        BlockPos to = new BlockPos(i.x() + dx, com.windykindy49.dreamrift.plane.PlaneField.level(i.x() + dx, i.z() + dz) + 1, i.z() + dz);
+        if (DevSelfTest3b.walkable(plane, bank.up(), to)) {
+            return true;
+        }
+        // (something may stand on that very spot of the bank: then one steps onto the place beside it)
+        StringBuilder there = new StringBuilder();
+        for (int dy = 3; dy >= -2; dy--) {
+            there.append(' ').append(net.minecraft.registry.Registries.BLOCK.getId(plane.getBlockState(bank.up(dy)).getBlock()).getPath());
+        }
+        boolean beside = false;
+        for (BlockPos from : BlockPos.iterateOutwards(bank.up(), 3, 0, 3)) {
+            beside |= PlaneField.stream(from.getX(), from.getZ()) && DevSelfTest3b.walkable(plane, from.toImmutable(), to);
+        }
+        Dreamrift.LOG.info("SELFTEST note: from the bank " + bank.toShortString() + " the place at " + i.x() + "," + i.z() + " is not come to: over the bank, from above," + there + "; from beside it: " + beside);
+        return beside;
     }
 
     /** How many places on the island where one could stand cannot be walked to from the stream it lies against. */
@@ -173,9 +190,9 @@ final class DevSelfTest5f {
             boolean heap = plane.getBlockState(pos).isOf(ModBlocks.LOST_HEAP);
             boolean standable = (heap || plane.getBlockState(pos).getCollisionShape(plane, pos).isEmpty()) && plane.getBlockState(pos.up()).getCollisionShape(plane, pos.up()).isEmpty()
                 && !plane.getBlockState(pos.down()).getCollisionShape(plane, pos.down()).isEmpty();
-            // a stream that runs by without touching the place is no part of it: only the place's own ground is asked about, and whatever of a stream lies inside its round
-            double px = pos.getX() - i.x(), pz = pos.getZ() - i.z();
-            boolean foreign = PlaneField.stream(pos.getX(), pos.getZ()) && px * px + pz * pz > (i.radius() + 0.5) * (i.radius() + 0.5);
+            // a stream that runs by without touching the place is no part of it: only the place's own ground is asked about, and whatever of a stream lies inside its rim
+            // (the rim is no circle: where it draws in, another stream may come nearer the middle than the place is wide, with a gap between the two)
+            boolean foreign = PlaneField.stream(pos.getX(), pos.getZ()) && !i.covers(pos.getX(), pos.getZ());
             // (a ledge by the wayside is not a spot of the place: it hangs on the stream, and what stands on it may leave a corner of it that is come to only aslant)
             if (standable && !foreign && !seen.contains(pos.toImmutable()) && !com.windykindy49.dreamrift.plane.Waysides.stands(pos.getX(), pos.getZ())) {
                 shut++;
@@ -198,7 +215,7 @@ final class DevSelfTest5f {
                         for (int dx = -22; dx <= 22; dx++) {
                             BlockPos q = new BlockPos(i.x() + dx, com.windykindy49.dreamrift.plane.PlaneField.level(i.x() + dx, i.z() + dz) + 1, i.z() + dz);
                             boolean ground = !plane.getBlockState(q.down()).isAir();
-                            boolean own = dx * dx + dz * dz <= (i.radius() + 0.5) * (i.radius() + 0.5);
+                            boolean own = i.covers(q.getX(), q.getZ());
                             boolean other = false;
                             for (PlaneField.Island o : PlaneField.islands(q.getX() - 20, q.getZ() - 20, q.getX() + 20, q.getZ() + 20)) {
                                 double ox = q.getX() - o.x(), oz = q.getZ() - o.z();
@@ -463,8 +480,14 @@ final class DevSelfTest5f {
                 && t.getKey().equals("entity.dreamrift.lost_trader") && traders.get(0).getBlockPos().getSquaredDistance(middle) <= 9.0);
             List<ItemStack> mine = PlanePlaces.lostOf(d());
             DreamerState state = DreamerState.of(server);
-            // some of what washed down may have been laid on the shoal already
-            int washed = state.lostDreams + dreamsNear(middle, 14.0);
+            // some of what washed down may have been laid on the shoal already; and some on another shoal, if one lies near enough to the walker: they wash up on whichever
+            java.util.Set<ItemEntity> ashore = new java.util.HashSet<>(plane.getEntitiesByClass(ItemEntity.class, new Box(middle).expand(14.0), e -> e.getStack().isOf(ModItems.DREAM)));
+            for (PlaneField.Island other : PlaneField.islands(p.getBlockX() - 90, p.getBlockZ() - 90, p.getBlockX() + 90, p.getBlockZ() + 90)) {
+                if (other.kind() == PlaneField.SHOAL) {
+                    ashore.addAll(plane.getEntitiesByClass(ItemEntity.class, new Box(new BlockPos(other.x(), PlaneField.level(other) + 1, other.z())).expand(14.0), e -> e.getStack().isOf(ModItems.DREAM)));
+                }
+            }
+            int washed = state.lostDreams + ashore.stream().mapToInt(e -> e.getStack().getCount()).sum();
             TradeOfferList offers = PlanePlaces.lostOffers(p);
             Dreamrift.LOG.info("SELFTEST note: lost things " + mine + " washed " + washed + " offers " + offers.size() + (offers.isEmpty() ? "" : " for " + offers.get(0).getOriginalFirstBuyItem())
                 + "; still to wash up " + state.lostDreams + ", the dreamer at " + p.getPos() + " holds " + p.getInventory().count(ModItems.DREAM) + " dreams, the shoal at " + middle + " r " + shoal.radius()
@@ -780,12 +803,12 @@ final class DevSelfTest5f {
                 return;
             }
             // (the stream carries what lies on it, a fallen star too: it is looked for a good way downstream as well)
-            // (the stream carries it on, and on a plane that rises and falls it may carry it down a terrace: it is looked for a few blocks lower too)
+            // (and on a plane that rises and falls it carries it down a terrace, or bears it up one: it is looked for a few blocks lower and a few higher too)
             List<ItemEntity> landed = plane.getEntitiesByClass(ItemEntity.class, new Box(star).expand(16.0, 6.0, 16.0), e -> e.getStack().isOf(ModItems.DREAM));
             Dreamrift.LOG.info("SELFTEST note: the star was to land at " + star + "; dreams lying near: " + landed.stream().map(e -> e.getPos().toString()).toList() + "; any dream within sixty blocks, high or low: "
                 + plane.getEntitiesByClass(ItemEntity.class, new Box(star).expand(60.0, 120.0, 60.0), e -> e.getStack().isOf(ModItems.DREAM)).stream().map(e -> e.getPos() + (e.isOnGround() ? " lying" : " falling")).toList()
                 + "; under where it was to land: " + plane.getBlockState(star.down()) + " / " + plane.getBlockState(star));
-            check("it lands on a stream, to be picked up by whoever gets there", !landed.isEmpty() && landed.get(0).getY() < star.getY() + 2.5 && landed.get(0).getY() >= star.getY() - 6.1
+            check("it lands on a stream, to be picked up by whoever gets there", !landed.isEmpty() && Math.abs(landed.get(0).getY() - star.getY()) <= 6.1
                 && PlaneField.stream(star.getX(), star.getZ()));
             plane.getEntitiesByClass(ItemEntity.class, new Box(lode).expand(48.0), e -> true).forEach(e -> e.discard());
             plane.setBlockState(lode, ModBlocks.DREAM_LODE.getDefaultState());

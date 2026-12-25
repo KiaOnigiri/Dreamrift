@@ -84,7 +84,11 @@ the rest of the mod asks for it.
   the rest of your dreams.
 - A section of the book, a tab of deeds and one of things. `/dreamrift bed off` or `under_the_bed` in the settings takes all of it away.
 
-**A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
+**Mended.**
+
+- **A vial draws dreams in on the plane**, too. It used to pour them out there, so what was gathered on the plane melted in the morning.
+- A wandering nightmare that hunts one over a bridge a block wide no longer treads past its turns and falls. A blow throws it off as before.
+- In a game played alone going into a dream and out of it no longer pauses the game and makes it stop to save every world.
 
 ## 1.1.0
 
