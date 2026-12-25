@@ -546,7 +546,7 @@ tx('''**Crouch** and use a thing on the pillow of a bed with a headboard. It lie
 **a hoe**: reaps, sows again, and sows the empty plots
 **a chest or a barrel**: sorts the chests, like to like
 **coal, charcoal**: smelts the ore from the chests in the furnaces
-**feed**: feeds the animals that eat it
+**feed**: feeds the animals that eat it, grown ones by twos
 **a fishing rod**: sits by the water with it
 
 One errand at a time.''',
@@ -555,7 +555,7 @@ One errand at a time.''',
 **мотыга**: убирает спелое, сеет заново и засевает пустые грядки
 **сундук или бочка**: раскладывает сундуки, каждую вещь к таким же
 **уголь или древесный уголь**: плавит в печах руду из сундуков
-**корм**: кормит животных, которые его едят
+**корм**: кормит животных, которые его едят, взрослых по двое
 **удочка**: сидит с ней у воды
 
 Поручение за ночь одно.''')

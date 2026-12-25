@@ -23,7 +23,7 @@ for k, en, ru in [
     ('chests.left', 'Chests not reached: %s', 'Не дошли руки до сундуков: %s'), ('chests.none', 'No chests nearby', 'Сундуков рядом нет'),
     ('ore.done', 'Smelted: %s', 'Переплавлено: %s'), ('ore.left', 'Still in the furnace: %s', 'Ещё в печи: %s'), ('ore.none', 'No ore in the chests', 'Руды в сундуках нет'),
     ('ore.no_fire', 'No free furnace nearby', 'Свободной печи рядом нет'), ('ore.no_coal', 'Out of fuel', 'Уголь кончился'),
-    ('herd.fed', 'Fed: %s', 'Накормлено: %s'), ('herd.not_hungry', 'No one was hungry', 'Никто не голоден'), ('herd.crowded', '%s: %s or more, not bred', '%s: уже не меньше %s, больше не надо'),
+    ('herd.fed', 'Fed: %s', 'Накормлено: %s'), ('herd.not_hungry', 'No one was hungry', 'Никто не голоден'), ('herd.apart', 'No mate nearby: %s', 'Без пары рядом: %s'), ('herd.crowded', '%s: %s or more, not bred', '%s: уже не меньше %s, больше не надо'),
     ('herd.none', 'No animals to feed', 'Кормить некого'), ('herd.no_feed', 'Out of feed', 'Корм кончился'), ('left_over', 'Left under the pillow: %s %s', 'Под подушкой осталось: %s %s'),
     ('rod.caught', 'Caught: %s', 'Поймано: %s'), ('rod.nothing', 'Nothing bit', 'Не клевало'), ('rod.none', 'No water nearby', 'Воды рядом нет'),
     ('where.chest', 'Put away in the chests', 'Сложено в сундуки'), ('where.bed', 'The chests are full, the rest is by the bed', 'Сундуки полны, остальное у кровати'),

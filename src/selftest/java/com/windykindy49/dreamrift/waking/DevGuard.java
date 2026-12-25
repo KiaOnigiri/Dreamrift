@@ -218,7 +218,7 @@ final class DevGuard {
 
     static void errands(MinecraftServer server) {
         int[] was = new int[6];
-        MobEntity[] who = new MobEntity[4];
+        MobEntity[] who = new MobEntity[6];
         after(5, () -> {
             begin();
             for (BlockPos at : new BlockPos[]{home.chest, home.o.add(LARGE), home.o.add(BARREL)}) {
@@ -379,9 +379,20 @@ final class DevGuard {
             check("and nothing is lost of it", () -> count(Items.COBBLESTONE) == 84);
         });
         after(130, () -> {
+            // two cows and two sheep in a pen, as they are kept; and two goats that do not leave their places, one at one end of the yard and one at the other
+            for (BlockPos q : BlockPos.iterate(home.o.add(15, 0, -1), home.o.add(21, 1, 5))) {
+                BlockPos in = q.subtract(home.o);
+                boolean fence = in.getY() == 0 && (in.getX() == 15 || in.getX() == 21 || in.getZ() == -1 || in.getZ() == 5);
+                ow.setBlockState(q, (fence ? Blocks.OAK_FENCE : Blocks.AIR).getDefaultState());
+            }
+            for (BlockPos q : BlockPos.iterate(home.o.add(15, 0, -1), home.o.add(21, 0, 5))) {
+                ow.setBlockState(q, net.minecraft.block.Block.postProcessState(ow.getBlockState(q), ow, q));
+            }
             for (int i = 0; i < 2; i++) {
-                who[i] = bring(EntityType.COW, 20.5, 2.5 + i * 2);
-                who[2 + i] = bring(EntityType.SHEEP, 16.5 + i * 2, 1.5);
+                who[i] = bring(EntityType.COW, 19.5, 1.5 + i * 2);
+                who[2 + i] = bring(EntityType.SHEEP, 16.5 + i * 2, 0.5);
+                who[4 + i] = bring(EntityType.GOAT, i == 0 ? -6.5 : 12.5, i == 0 ? 12.5 : 15.5);
+                who[4 + i].setAiDisabled(true);
             }
             was[1] = ow.getEntitiesByClass(CowEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size() + ow.getEntitiesByClass(SheepEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size();
             ask(new ItemStack(Items.WHEAT, 20));
@@ -393,8 +404,13 @@ final class DevGuard {
         after(1, () -> {
             int young = ow.getEntitiesByClass(CowEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size() + ow.getEntitiesByClass(SheepEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).size();
             note("the animals: young ones " + was[1] + " then, " + young + " now; feed left " + Errand.thing(d()));
-            check("they have been fed, and there are young ones", () -> Errand.thing(d()).getCount() < 20 && Errand.thing(d()).getCount() >= 12 && young > was[1]);
+            check("they have been fed over the fence, and there are young ones", () -> Errand.thing(d()).getCount() <= 16 && Errand.thing(d()).getCount() >= 12 && young >= was[1] + 2);
             wake("the animals");
+            check("two that are far from each other are not fed for nothing, and he says so", () -> WakingData.peek(d()).getCompound("note").getList("lines", NbtElement.STRING_TYPE).stream()
+                .anyMatch(e -> e.asString().contains("herd.apart") && e.asString().contains("entity.minecraft.goat")));
+            for (BlockPos q : BlockPos.iterate(home.o.add(15, 0, -1), home.o.add(21, 0, 5))) {
+                ow.setBlockState(q, Blocks.AIR.getDefaultState());
+            }
             ow.getEntitiesByClass(net.minecraft.entity.passive.AnimalEntity.class, new Box(home.head).expand(26.0), e -> e.isBaby()).forEach(Entity::discard);
             for (MobEntity m : who) {
                 m.discard();
