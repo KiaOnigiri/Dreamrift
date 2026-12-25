@@ -151,12 +151,11 @@ def own_plate():
         put(img, x, 4, tone(SHEEN, 10 if x < 9 else 9)); put(img, x, 11, tone(SHEEN, 4))
     for y in range(5, 11):
         put(img, 1, y, tone(SHEEN, 9.5 if y < 8 else 8)); put(img, 14, y, tone(SHEEN, 4.5))
-    cut = ((4, '#..#'), (5, '##.#'), (6, '#.##'), (7, '#..#'), (8, '#..#'))
-    for j, row in enumerate(('#..#....', '##.#.##.', '#.###..#', '#..##..#', '#..#.##.')):
+    for j, row in enumerate(('#..#.###', '##.#.#.#', '####.###', '#.##....', '#..#.###')):
         for i, ch in enumerate(row):
             if ch == '#':
                 put(img, 4 + i, 5 + j, tone(SHEEN, 1.0))
-                if j == 4 or (j < 4 and ('#..#....', '##.#.##.', '#.###..#', '#..##..#', '#..#.##.')[j + 1][i] != '#'):
+                if j == 4:
                     put(img, 4 + i, 6 + j, tone(SHEEN, 9.5))                         # the light on the lower lip of what is cut
     for x in (2, 13):                                                             # its screws
         put(img, x, 7, tone(SHEEN, 3)); put(img, x, 8, tone(SHEEN, 2))

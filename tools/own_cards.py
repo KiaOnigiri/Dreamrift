@@ -488,28 +488,137 @@ def stock():
             q = img.getpixel((int(x), int(y))); put(img, int(x), int(y), blend(q, (38, 34, 58, 255), 0.7) if q[3] else (60, 54, 76, 210))
     return img
 
-def small(im):
-    """The same in the pocket: a card seen a little askew, with the picture brought down to what is left of it at that size."""
-    img = new(); a = np.asarray(im.convert('RGB'), float)
+# The same cards in the pocket: fourteen pixels by eight are too few to bring a picture down to, so each is drawn anew from what one would remember of it.
+MINI = {
+1: ('''
+nnnnnnnnnnnnnn
+nnnnsyysyynnnn
+nnnbbbbbbbbnnn
+nnnbwblbwbbnnn
+lnnbbbbbbbbnnn
+pnnbwbwblbbnnn
+pnnbbbDDbbbnnn
+ggggdDDDDdgggg
+''', dict(n='1e1c34', s='6e4a56', y='f0c46c', b='5c3c4c', w='2c2640', l='ffd27a', p='4a4058', D='ffb858', d='7c4a3c', g='2c2438')),
+2: ('''
+WWVWWVWWVWWVWW
+WWlWWrrrrWWlWW
+VWLWVrRRrVWLWV
+WWWWWrRRrWWWWW
+WWVWWrRorWVWWW
+ddDddrRRrdDkdd
+ddDddrRRrdkkkd
+ffffyyyyyffkff
+''', dict(W='3c3a68', V='4c4a80', l='ffe6a0', L='c89c50', r='4c1c14', R='9a3c22', o='f0c860', d='5a2618', D='783622', f='7a1c28', y='f0a860', k='141018')),
+3: ('''
+bbbbbbbbbbbbbb
+swsLLLLLLLwsws
+swsLLLffLLwsws
+swsLLLffLLwsws
+swsLLFFFLLwsws
+sswLkFFFFLwssw
+swwtLFFFFLtsws
+ttttTFFFFTtttt
+''', dict(b='4a4470', s='f2f4fc', w='c4cae4', L='a4b8f4', f='fafaff', F='8288b8', k='5a5c90', t='6c74a8', T='565c90')),
+4: ('''
+ggGggGggGggGgg
+gpppggggcrbbrc
+gpwpgkkggrbBrg
+gpppRRRRgrBbrg
+ggGRRkkRRggGgg
+ggGRkvvkRccgyg
+wWwwwwwwwwWyYy
+uuUuuuuUuuuuUu
+''', dict(g='2c5c5e', G='245054', p='8a5c30', w='c8ece4', c='a88a5c', r='9c2c3c', b='16203c', B='4c7088', k='141a24', R='b83444', v='e8e0d0', y='ffe8a8', Y='f8f0c8', W='8cc8c4', u='164450', U='2c6470')),
+5: ('''
+oOooOooOooOooO
+yyrryyccyyrryy
+yppryyccyyrhyh
+ybpyyLccLyyhfh
+yppyLwyywLyyfy
+yyyLwwwwwwLuuu
+yyyyLLLLLLyuwu
+kkkkkKKKKkkkkk
+''', dict(o='5e2c14', O='7a4020', y='d0982c', r='8c2434', c='6a3c18', p='7a4a1c', b='4c7090', h='3c2010', L='ffd868', w='fff6d0', f='f4d0a4', u='4878a4', k='d8c8a0', K='fff0c0')),
+6: ('''
+nnnGGGgGnnnmmn
+nnGgGGGGGnsnmn
+nGGGGgGGGGnnnn
+nsnDnGtGnBnnsn
+nnnDnntnnBnnnn
+nnnnLLtnnnnnsn
+GnkkLLtGnGnnGn
+gGkkgGtgGggGgg
+''', dict(n='202a5c', G='347034', g='1c4c28', m='f4ecb8', s='c8d4f8', D='a04a28', B='4060a0', t='5c3c1c', L='e8f0a8', k='28484c')),
+7: ('''
+vvvvvvvvvvvvvv
+vlvvvvvwwwvvlv
+vLvkkvwwkwwvLv
+rrvkkvwwkkwvrr
+rrrkkvvwwwvrrr
+rrrRRRkbbbkrfr
+rrRRRRkbybkyff
+rRRRRRkkbkkkff
+''', dict(v='3c2c44', l='ffe8b0', L='c0506c', k='120c14', w='f8f0d8', r='5c241c', R='8c2030', b='7c401c', y='ffc860', f='e4d0c0')),
+8: ('''
+bhhbwcwbrrbttb
+hhhhbwbbrrbtTb
+SSSSSSSSSSSSSS
+bkbbbLLbbovvob
+kbbbLwwLbbvvbb
+SSSSSSSSSSSSSS
+bmmbbyybRRbggb
+bmcbyyyyRRbggb
+''', dict(b='2c1810', h='54447c', w='f8f0dc', c='e07038', r='c85838', t='4c8078', T='e8e0c0', S='8c5028', k='6c7088', L='c86a30', o='7c3c1c', v='c07030', m='9c6428', y='f09850', R='7c1c2c', g='5c9088')),
+9: ('''
+nnNnnnnnnnNnnn
+nngnnkkkknncnn
+nnfnnkddknnCnn
+nKaanndwknCCCn
+nKaaandwkncCCC
+nKKaannwnnCCCn
+rKrrarrwrrCrCr
+RRRRRRRRRRRRRR
+''', dict(n='1c3058', N='284470', g='d8dce0', f='c8a888', k='101c3c', d='24406c', w='e4f0fc', K='7c2c24', a='4c4058', c='a8d0f8', C='5c94d4', r='7c2434', R='942c3c')),
+10: ('''
+vVvvvvvvvvvVvv
+vvwwwwwwwwWvdd
+VvwnnsnmmwWWdD
+vvwsnnnmmwvWdD
+vvwnkkksnwvvdD
+vvwwkkwwwwVvdo
+ppsSssSfffffdD
+pppsSssFffffdD
+''', dict(v='545888', V='7078ac', w='f4f0e4', W='e8d8ec', n='1c2458', s='c8d8f8', S='88a4d8', m='fffade', k='181018', d='4c1c14', D='6c2c1c', o='e8b860', p='f8f0f4', f='6c3c24', F='7c4a2c')),
+11: ('''
+vvvvvvvvvvvvvv
+ppvpppPPpvqqqq
+yppyyyyyppbbbb
+yyyyrryyyybLbL
+yyrrrrrryybbbb
+gggggkggggbLbL
+ggGkkuugaabbbb
+gaakkuuaaaaWWb
+''', dict(v='8878ac', p='f0a0b0', P='f8c8c0', y='fce8a0', q='4c3050', b='845468', L='ffe08c', r='b82838', k='44304c', u='3c5094', g='7c9068', G='5c7450', a='d8b898', W='fff0c8')),
+}
+
+def small(n):
+    img = new(); art, pal = MINI[n]
     for j in range(12):
         for i in range(16):
-            e = min(i, j, 15 - i, 11 - j)
             put(img, i, 2 + j, tone(PAPER, 10 if (i == 0 or j == 0) else 4.5 if (i == 15 or j == 11) else 9.2))
-    for j in range(8):
-        for i in range(14):
-            b = a[j * 60 // 8:(j + 1) * 60 // 8, i * 96 // 14:(i + 1) * 96 // 14].reshape(-1, 3)
-            m = b.mean(axis=0); far = b[np.argmax(np.abs(b - m).sum(axis=1))]; v = m * 0.72 + far * 0.28
-            v = np.clip((v - 90) * 1.18 + 96, 0, 255)
-            put(img, 1 + i, 3 + j, tuple(int(q) for q in v) + (255,))
-    for i in range(3, 13):
+    for j, row in enumerate(art.strip('\n').split('\n')):
+        for i, ch in enumerate(row):
+            put(img, 1 + i, 3 + j, tuple(int(pal[ch][q:q + 2], 16) for q in (0, 2, 4)) + (255,))
+    for i in range(3, 13):                                                        # what is written on the edge of it
         if i % 4 != 2:
-            put(img, i, 12, tone(PAPER, 5.5))
+            put(img, i, 12, tone(PAPER, 6.5))
     return img
 
 if __name__ == '__main__':
     pick = [int(a) for a in sys.argv[1:] if a.isdigit()]
     sheet = new(384, 192, (0, 0, 0, 0))
     for n in sorted(CARDS):
-        im = CARDS[n](); sheet.paste(im, ((n - 1) % 4 * W, (n - 1) // 4 * H)); save(small(im), f'item/wing_postcard_{n}.png')
+        im = CARDS[n](); sheet.paste(im, ((n - 1) % 4 * W, (n - 1) // 4 * H)); save(small(n), f'item/wing_postcard_{n}.png')
     save(sheet, 'gui/wing_postcards.png'); save(stock(), 'gui/wing_postcard.png')
     print(len(CARDS), 'postcards')

@@ -83,57 +83,38 @@ def gift_in():
 
 # ------------------------------------------------------------------------------------------------ the way out
 RUNNER = '''
-..............................
-.....##.............########..
-.....##.............#......#..
-...####..#..........#......#..
-..#.###.#....#......#......#..
-.#..####.....##.....#......#..
-...###.....#####....#....#.#..
-..##.##......##.....#......#..
-.##...##.....#......#......#..
-.#.....#............########..
+....##...#####
+..##.....#...#
+.#.###...#...#
+#..#.....#...#
+..#.#....#...#
+##...#...#...#
 '''
-@pic('block/wing_exit.png')
-def exit_():
-    """32 wide by 16 high: the face of the sign is 16 of a block wide and 8 high, at twice the fineness of a block, or nobody would know him for a man."""
-    img = new(32, 32)
-    for j in range(16):
-        for i in range(32):
-            e = min(i, j, 31 - i, 15 - j)
-            t = 3.4 + 0.6 * math.sin(i * 0.2) if e > 1 else 1.0 if e == 0 else 2.0
-            put(img, i, j, tone(EXIT, round(t * 2) / 2))
-    art = RUNNER.strip('\n').split('\n')
-    for j, row in enumerate(art):
+def sign(img, x0, y0):
+    """The face of it, 16 by 8: somebody on their way, and the door they are on their way to."""
+    for j in range(8):
+        for i in range(16):
+            put(img, x0 + i, y0 + j, tone(EXIT, 1.0 if min(i, j, 15 - i, 7 - j) == 0 else 3.5 if (i * 5 + j * 3) % 11 else 3.9))
+    for j, row in enumerate(RUNNER.strip('\n').split('\n')):
         for i, ch in enumerate(row):
             if ch == '#':
-                put(img, 1 + i, 3 + j, tone(EXIT, 10))
-    for j, row in enumerate(art):                                                 # what glows has a rim of light
-        for i, ch in enumerate(row):
-            if ch != '#':
-                near = sum(1 for a in (-1, 0, 1) for b in (-1, 0, 1) if 0 <= j + b < len(art) and 0 <= i + a < len(row) and art[j + b][i + a] == '#')
-                if near:
-                    put(img, 1 + i, 3 + j, tone(EXIT, 4.5 + min(2, near * 0.4)))
-    for j in range(16, 32):                                                        # its case, of brass
-        for i in range(32):
-            put(img, i, j, tone(BRASS, 5.5 - (j - 16) * 0.12 + (1.5 if j == 16 else 0)))
+                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 10 if j < 4 else 9.4))
+            elif 9 < i < 13:
+                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 1.2 if j < 3 else 1.8))     # it is dark behind it
+
+@pic('block/wing_exit.png')
+def exit_():
+    img = new()
+    sign(img, 0, 0)
+    for j in range(8, 16):                                                         # its case, of brass
+        for i in range(16):
+            put(img, i, j, tone(BRASS, 7.0 if j == 8 else 5.5 - (j - 8) * 0.24))
     return img
 
 @pic('item/wing_exit.png')
 def exit_item():
     img = new()
-    for j in range(8):
-        for i in range(16):
-            e = min(i, j, 15 - i, 7 - j)
-            put(img, i, 4 + j, tone(EXIT, 1.0 if e == 0 else 3.5))
-    rows(img, 1, 5, '''
-..o.....ooooo.
-.oo..o..o...o.
-o.oo.oo.o...o.
-.oo..o..o..oo.
-o..o....o...o.
-o..o....ooooo.
-''', {'o': (EXIT, 10)})
+    sign(img, 0, 4)
     for i in range(16):
         put(img, i, 3, tone(BRASS, 7)); put(img, i, 12, tone(BRASS, 3))
     for x in (4, 11):
