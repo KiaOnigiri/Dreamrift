@@ -120,6 +120,9 @@ public final class DevBedTest {
         if (!skip.contains("b18")) {
             sit(com.windykindy49.dreamrift.bed.other.DevBed18::script);
         }
+        if (!skip.contains("b19")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed19::script);
+        }
     }
 
     private static void sit(Runnable script) {

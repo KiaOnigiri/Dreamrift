@@ -24,7 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 /** What the sittings of other children's rooms and of the books share. */
-final class DevOther {
+public final class DevOther {
     /** When one set out, for how long it took. */
     static long went;
     private static int began;
@@ -111,6 +111,44 @@ final class DevOther {
             DevBedDoor.hold(is);
         });
         after(1, () -> note(what + ": " + (is.getAsBoolean() ? "after " : "NOT after ") + (server.getTicks() - began) + " ticks"));
+    }
+
+    private static boolean timed, listens;
+    private static long from, work;
+    private static int ticks;
+
+    /** What this thread has worked till now, in nanoseconds: what the machine does for others meanwhile does not count. */
+    private static long worked() {
+        java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        return threads.isCurrentThreadCpuTimeSupported() ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+    }
+
+    /** Says what a tick of the whole server costs just now, measured over so many ticks. */
+    public static void costs(String what, int over) {
+        after(1, () -> {
+            if (!listens) {
+                listens = true;
+                net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(s -> from = worked());
+                net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+                    if (timed) {
+                        work += worked() - from;
+                        ticks++;
+                    }
+                });
+            }
+            work = 0L;
+            ticks = 0;
+            timed = true;
+        });
+        after(over, () -> {
+            timed = false;
+            note(String.format(java.util.Locale.ROOT, "cost of a tick of the server %s: %.2f ms (%d ticks)", what, work / 1.0e6 / Math.max(1, ticks), ticks));
+        });
+    }
+
+    /** What was measured last, in milliseconds a tick. */
+    static double cost() {
+        return work / 1.0e6 / Math.max(1, ticks);
     }
 
     static List<GadgetEntity> gadgets(GadgetEntity.Kind kind) {

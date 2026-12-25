@@ -11,6 +11,9 @@ import net.minecraft.util.Hand;
 final class DevBedClient {
     private static int ready, since, trace;
     private static long drawn, frames, counted;
+    /** What is being measured: how long a frame takes here, and what lies in memory for it. */
+    private static String cost;
+    private static long costFrom, costFrames;
 
     private DevBedClient() {
     }
@@ -26,7 +29,10 @@ final class DevBedClient {
         }
         net.minecraft.util.math.ChunkPos c = client.player.getChunkPos();
         int r = Math.min(8, client.options.getClampedViewDistance() - 1);
-        net.minecraft.util.math.BlockPos a = com.windykindy49.dreamrift.bed.Rooms.pos(0, 0, 0, 0), b = com.windykindy49.dreamrift.bed.Rooms.pos(0, com.windykindy49.dreamrift.bed.room.Room.W, 0, com.windykindy49.dreamrift.bed.room.Room.L);
+        // (the rooms of other children and the books lie beside one's own, and are less)
+        int strip = com.windykindy49.dreamrift.bed.Rooms.strip(client.player.getZ());
+        net.minecraft.util.math.BlockPos a = com.windykindy49.dreamrift.bed.Rooms.pos(0, strip, 0, 0, strip == 0 ? 0 : 122),
+            b = strip == 0 ? com.windykindy49.dreamrift.bed.Rooms.pos(0, com.windykindy49.dreamrift.bed.room.Wardrobe.X1, 0, com.windykindy49.dreamrift.bed.room.Room.L) : com.windykindy49.dreamrift.bed.Rooms.pos(0, strip, strip == 1 ? 119 : 160, 0, strip == 1 ? 249 : 240);
         for (int x = Math.max(c.x - r, a.getX() >> 4); x <= Math.min(c.x + r, b.getX() >> 4); x++) {
             for (int z = Math.max(c.z - r, a.getZ() >> 4); z <= Math.min(c.z + r, b.getZ() >> 4); z++) {
                 // (a server sends what lies in a round about one, not in a square)
@@ -69,6 +75,20 @@ final class DevBedClient {
                     Dreamrift.LOG.error("GALLERY no flash", e);
                     flash = -1;
                 }
+            }
+            if (cost != null && frames - costFrames >= 40) {
+                double ms = (System.nanoTime() - costFrom) / 1.0e6 / (frames - costFrames);
+                System.gc();
+                long heap = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory(), direct = 0L;
+                for (java.lang.management.BufferPoolMXBean b : java.lang.management.ManagementFactory.getPlatformMXBeans(java.lang.management.BufferPoolMXBean.class)) {
+                    direct += b.getMemoryUsed();
+                }
+                int all = 0;
+                for (net.minecraft.entity.Entity e : client.world.getEntities()) {
+                    all++;
+                }
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "GALLERY cost %s: %.1f ms a frame, heap %d MB, buffers %d MB, %d entities, %s", cost, ms, heap >> 20, direct >> 20, all, client.worldRenderer.getChunksDebugString()));
+                cost = null;
             }
             String want = DevBedShots.want;
             if (want == null) {
@@ -256,6 +276,12 @@ final class DevBedClient {
                 if (client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen c) {
                     c.getScreenHandler().scrollItems(Float.parseFloat(w[1]));
                 }
+            }
+            // client cost <what one calls it>
+            case "cost" -> {
+                cost = w[1];
+                costFrom = System.nanoTime();
+                costFrames = frames;
             }
             case "gamma" -> client.options.getGamma().setValue(Double.parseDouble(w[1]));
             default -> throw new IllegalArgumentException(w[0]);

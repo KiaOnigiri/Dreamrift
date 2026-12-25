@@ -102,6 +102,19 @@ public final class DevShots5 {
                 }
                 Dreamrift.LOG.info("GALLERY things " + b);
             }
+            // away face <blocks off> <blocks up> [turn]: before whoever has come in the dark, seen from the middle of the room (or so many degrees round)
+            case "face" -> {
+                com.windykindy49.dreamrift.bed.entity.DreadEntity e = a.world().getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.DreadEntity.class, a.box(), x -> true).get(0);
+                net.minecraft.util.math.Vec3d at = switch (v.dread) {
+                    case HEIGHT -> e.getPos().add(e.aim().x, e.aim().y, e.aim().z);
+                    case WATER -> e.getPos();
+                    case STORM -> e.getPos().add(0.0, 13.0, 0.0);
+                    case SILENCE -> e.getPos().add(0.0, 4.0, 0.0);
+                };
+                net.minecraft.util.math.Vec3d to = a.at(80.0, 0.0, 184.0).subtract(at).multiply(1.0, 0.0, 1.0);
+                to = (to.length() < 4.0 ? new net.minecraft.util.math.Vec3d(0.8, 0.0, -0.6) : to.normalize()).rotateY(w.length > 4 ? Float.parseFloat(w[4]) * 0.017453292F : 0.0F);
+                com.windykindy49.dreamrift.DevBedDoor.looks(p, at.add(to.multiply(Double.parseDouble(w[2]))).add(0.0, Double.parseDouble(w[3]), 0.0), at);
+            }
             // away tab <0|1>, away flap <n>|all, away colour <name>|all
             case "tab" -> ((Folded)a).touched(((Folded)a).tab(Integer.parseInt(w[2])), p);
             case "flap" -> {
