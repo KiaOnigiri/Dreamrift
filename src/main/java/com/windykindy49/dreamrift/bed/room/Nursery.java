@@ -30,8 +30,10 @@ public final class Nursery extends Brush {
     private final Random dice;
     /** Free places of the floor for whatever the night brings, in no order: x, z. */
     public final List<int[]> spots = new ArrayList<>();
-    /** Where on the furniture something may lie: x, y, z. */
+    /** Where on the furniture something may lie: x, y, z. One gets to each of them on foot, by whatever hangs down there. The last of them is the best to look for something on. */
     public final List<int[]> ledges = new ArrayList<>();
+    /** By each of those, where on the floor the way up to it begins: x, z. */
+    public final List<int[]> feet = new ArrayList<>();
     /** Which pieces stand here, for whoever wants to know. */
     public final List<String> pieces = new ArrayList<>();
 
@@ -74,6 +76,7 @@ public final class Nursery extends Brush {
         this.furniture();
         this.drawings();
         this.toys();
+        this.climbs();
     }
 
     // ------------------------------------------------------------------ the shell
@@ -696,7 +699,7 @@ public final class Nursery extends Brush {
             this.s.stamp(piece.s, p[0], p[1], 0, p[2]);
             this.pieces.add(n);
             for (int[] l : piece.ledges) {
-                this.ledges.add(new int[]{p[0] == 1 ? p[1] - l[2] : p[0] == 2 ? p[1] - l[0] : p[1] + l[0], l[1], p[0] == 1 ? p[2] + l[0] : p[0] == 2 ? p[2] - l[2] : p[2] + l[2]});
+                this.ledges.add(new int[]{p[0] == 1 ? p[1] - l[2] : p[0] == 2 ? p[1] - l[0] : p[1] + l[0], l[1], p[0] == 1 ? p[2] + l[0] : p[0] == 2 ? p[2] - l[2] : p[2] + l[2], p[0]});
             }
         }
         Collections.shuffle(this.ledges, this.dice);
@@ -732,6 +735,152 @@ public final class Nursery extends Brush {
             this.s.stamp(t, turn, at[0] + (turn == 0 || turn == 3 ? -half : half), 0, at[1] + (turn < 2 ? -half : half));
         }
         this.spots.addAll(free);
+    }
+
+    // ------------------------------------------------------------------ how one gets up there
+    /** How high something may lie that one is to look for. */
+    private static final int LOW = 4, HIGH = 26;
+    private static final int W = X1 + 1, L = Z1 - Z0 + 1;
+
+    /** What there is to climb by here: a mark of silk, or a tape measure. */
+    private int hangs(int turn) {
+        String way = turn == 0 ? "south" : turn == 1 ? "west" : "north";
+        return switch (this.theme) {
+            case PIRATES, CASTLE -> this.m("bed_bookmark[facing=" + way + ",which=1]");
+            case SPACE -> this.m("bed_bookmark[facing=" + way + ",which=2]");
+            case DINOS -> this.m("bed_bookmark[facing=" + way + ",which=3]");
+            case DACHA -> this.m("bed_tape[facing=" + way + "]");
+        };
+    }
+
+    /** From the furniture something hangs down to climb by, wherever one could not get up otherwise; what nobody gets to all the same is no place for anything. */
+    private void climbs() {
+        int[] back = this.walk();
+        for (int[] l : this.ledges) {
+            if (l[1] <= HIGH && this.nearest(back, l) < 0) {
+                this.hang(l);
+            }
+        }
+        back = this.walk();
+        List<int[]> good = new ArrayList<>(), rest = new ArrayList<>();
+        for (int[] l : this.ledges) {
+            if (this.nearest(back, l) >= 0) {
+                (l[1] >= LOW && l[1] <= HIGH ? good : rest).add(l);
+            }
+        }
+        this.ledges.clear();
+        this.ledges.addAll(rest);
+        this.ledges.addAll(good);
+        for (int[] l : this.ledges) {
+            int at = this.nearest(back, l);
+            while (at / (W * L) > 0 && back[at] >= 0) {
+                at = back[at];
+            }
+            this.feet.add(new int[]{at % W, Z0 + at / W % L});
+        }
+    }
+
+    /** Out from there to the edge, and from the edge down to the floor. */
+    private void hang(int[] l) {
+        int dx = l[3] == 1 ? -1 : 0, dz = l[3] == 0 ? 1 : l[3] == 2 ? -1 : 0, y = l[1];
+        for (int side = 0; side < 5; side++) {
+            // (if there is something in the way, a step or two aside)
+            int off = side == 0 ? 0 : (side + 1) / 2 * (side % 2 == 0 ? 1 : -1), x = l[0] + (dz != 0 ? off : 0), z = l[2] + (dx != 0 ? off : 0);
+            for (int k = 0; k < 26 && this.open(x, y, z) && this.open(x, y + 1, z); k++, x += dx, z += dz) {
+                if (!this.open(x, y - 1, z)) {
+                    continue;
+                }
+                boolean down = k > 0 && x > 0 && x < X1 && z > Z0 && z < Z1;
+                for (int q = 0; q < y && down; q++) {
+                    down = this.s.get(x, q, z) == 0;
+                }
+                if (down) {
+                    int rope = this.hangs(l[3]);
+                    this.s.box(x, 0, z, x, y - 1, z, rope);
+                    return;
+                }
+                break;
+            }
+        }
+    }
+
+    private static boolean passes(String n) {
+        return n.equals("minecraft:air") || n.startsWith("dreamrift:bed_back") || climb(n);
+    }
+
+    private static boolean climb(String n) {
+        return n.startsWith("dreamrift:bed_bookmark") || n.startsWith("dreamrift:bed_tape[") || n.startsWith("dreamrift:bed_loops") || n.startsWith("dreamrift:bed_ribbon");
+    }
+
+    private boolean open(int x, int y, int z) {
+        return this.s.inside(x, y, z) && passes(this.s.names().get(this.s.get(x, y, z)));
+    }
+
+    /** Every place one gets to on one's own feet from the wardrobe, and from where one gets there (-1 where it begins, -2 where nobody gets). */
+    private int[] walk() {
+        List<String> names = this.s.names();
+        boolean[] free = new boolean[names.size()], rope = new boolean[names.size()];
+        for (int i = 0; i < free.length; i++) {
+            free[i] = passes(names.get(i));
+            rope[i] = climb(names.get(i));
+        }
+        int[] back = new int[W * L * (H + 1)];
+        java.util.Arrays.fill(back, -2);
+        java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+        int from = ((int)ENTRY[2] - Z0) * W + (int)ENTRY[0];
+        back[from] = -1;
+        todo.add(from);
+        int[] wx = {1, -1, 0, 0}, wz = {0, 0, 1, -1};
+        while (!todo.isEmpty()) {
+            int at = todo.poll(), x = at % W, z = Z0 + at / W % L, y = at / (W * L);
+            boolean climbs = rope[this.s.get(x, y, z)], above = y + 2 < H && free[this.s.get(x, y + 2, z)];
+            if (climbs && above && rope[this.s.get(x, y + 1, z)]) {
+                this.step(back, todo, at, x, y + 1, z);
+            }
+            for (int k = 0; k < 4; k++) {
+                int nx = x + wx[k], nz = z + wz[k];
+                if (nx < 0 || nx > X1 || nz < Z0 || nz > Z1) {
+                    continue;
+                }
+                if (above && y + 2 < H && !free[this.s.get(nx, y, nz)] && free[this.s.get(nx, y + 1, nz)] && free[this.s.get(nx, y + 2, nz)]) {
+                    this.step(back, todo, at, nx, y + 1, nz);
+                }
+                if (free[this.s.get(nx, y, nz)] && free[this.s.get(nx, y + 1, nz)]) {
+                    int d = y;
+                    while (d > 0 && free[this.s.get(nx, d - 1, nz)] && !rope[this.s.get(nx, d, nz)]) {
+                        d--;
+                    }
+                    this.step(back, todo, at, nx, d, nz);
+                }
+            }
+        }
+        return back;
+    }
+
+    private void step(int[] back, java.util.ArrayDeque<Integer> todo, int from, int x, int y, int z) {
+        int to = (y * L + z - Z0) * W + x;
+        if (back[to] == -2) {
+            back[to] = from;
+            todo.add(to);
+        }
+    }
+
+    /** The place from which a hand gets to it, or -1. */
+    private int nearest(int[] back, int[] l) {
+        int best = -1;
+        double least = 2.7;
+        for (int y = Math.max(0, l[1] - 3); y <= Math.min(H - 1, l[1] + 2); y++) {
+            for (int z = Math.max(Z0, l[2] - 3); z <= Math.min(Z1, l[2] + 3); z++) {
+                for (int x = Math.max(0, l[0] - 3); x <= Math.min(X1, l[0] + 3); x++) {
+                    double up = y + 1.62 - l[1] - 0.4, far = Math.sqrt((x - l[0]) * (x - l[0]) + (z - l[2]) * (z - l[2]) + up * up);
+                    if (far < least && back[(y * L + z - Z0) * W + x] != -2) {
+                        least = far;
+                        best = (y * L + z - Z0) * W + x;
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     /** Whether nothing stands on this spot of the floor. */

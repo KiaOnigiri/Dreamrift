@@ -35,8 +35,8 @@ import net.minecraft.util.math.Vec3d;
 
 /** The sittings of the chapter «Under the bed», and what they share. */
 public final class DevBedTest {
-    static ServerPlayerEntity p;
-    static MinecraftServer server;
+    public static ServerPlayerEntity p;
+    public static MinecraftServer server;
     private static NbtList before;
     private static boolean quietWas;
     private static int carsWere;
@@ -45,7 +45,7 @@ public final class DevBedTest {
     }
 
     /** Those who live as somebody at a game of their own does: they hold what they hold, use what they use; but they do not walk of themselves. */
-    static final Set<ServerPlayerEntity> LIVE = new java.util.LinkedHashSet<>();
+    public static final Set<ServerPlayerEntity> LIVE = new java.util.LinkedHashSet<>();
 
     private static void live() {
         if (Rooms.waited() && DevBedDoor.goes()) {
@@ -102,6 +102,24 @@ public final class DevBedTest {
         if (!skip.contains("b12")) {
             sit(DevBed12::script);
         }
+        if (!skip.contains("b13")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed13::script);
+        }
+        if (!skip.contains("b14")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed14::script);
+        }
+        if (!skip.contains("b15")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed15::script);
+        }
+        if (!skip.contains("b16")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed16::script);
+        }
+        if (!skip.contains("b17")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed17::script);
+        }
+        if (!skip.contains("b18")) {
+            sit(com.windykindy49.dreamrift.bed.other.DevBed18::script);
+        }
     }
 
     private static void sit(Runnable script) {
@@ -111,7 +129,7 @@ public final class DevBedTest {
     }
 
     // ------------------------------------------------------------------ the stage
-    static void begin() {
+    public static void begin() {
         p = DevBedDoor.player();
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
@@ -129,7 +147,7 @@ public final class DevBedTest {
     }
 
     /** Gives the player of the script back what the other sittings count on, and leaves nothing of the chapter behind that could stir them. */
-    static void end() {
+    public static void end() {
         LIVE.clear();
         up();
         com.windykindy49.dreamrift.core.Nightmares.quiet = quietWas;
@@ -141,28 +159,28 @@ public final class DevBedTest {
         DreamerState.of(p).counters.put("nightmares_solved", 0);
     }
 
-    static Dreamer d() {
+    public static Dreamer d() {
         return DreamerState.of(p);
     }
 
-    static ServerWorld rooms() {
+    public static ServerWorld rooms() {
         return Rooms.world(server);
     }
 
-    static ServerWorld dreams() {
+    public static ServerWorld dreams() {
         return DreamWorld.world(server);
     }
 
-    static NightRun run() {
+    public static NightRun run() {
         return Rooms.run(d().home());
     }
 
-    static boolean inRoom(ServerPlayerEntity who) {
+    public static boolean inRoom(ServerPlayerEntity who) {
         return Rooms.is(who.getWorld());
     }
 
     /** Asleep at once, where one stands. */
-    static boolean sleep(ServerPlayerEntity who) {
+    public static boolean sleep(ServerPlayerEntity who) {
         who.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         boolean is = SleepManager.fallAsleep(who, false);
         if (is) {
@@ -172,7 +190,7 @@ public final class DevBedTest {
     }
 
     /** The middle of a dream is kept awake: the script's player does not walk, and the world does not wake about it of itself. */
-    static void awake(BlockPos o) {
+    public static void awake(BlockPos o) {
         ChunkPos c = new ChunkPos(o);
         for (int dz = -2; dz <= 2; dz++) {
             for (int dx = -2; dx <= 2; dx++) {
@@ -182,14 +200,14 @@ public final class DevBedTest {
         }
     }
 
-    static void up() {
+    public static void up() {
         if (SleepManager.isAsleep(p)) {
             SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
         }
     }
 
     /** Asleep, and into the room by the light under the bed. It takes the room a while to be there. */
-    static void into(int night) {
+    public static void into(int night) {
         after(3, () -> {
             up();
             d().bump("nightmares_solved", 1);
@@ -222,7 +240,7 @@ public final class DevBedTest {
     }
 
     /** Waits till every piece of the room is there. */
-    static void whole() {
+    public static void whole() {
         DevBedDoor.hold(DevBedTest::stirs);
         BlockPos a = at(-2, 0, -2), b = at(com.windykindy49.dreamrift.bed.room.Room.W + 2, 0, com.windykindy49.dreamrift.bed.room.Room.L + 2);
         for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) {
@@ -234,13 +252,13 @@ public final class DevBedTest {
 
     // ------------------------------------------------------------------ the hands
     /** Sets the player down in the room, in its own measure. */
-    static void put(ServerPlayerEntity who, double x, double y, double z, float yaw, float pitch) {
+    public static void put(ServerPlayerEntity who, double x, double y, double z, float yaw, float pitch) {
         Vec3d at = Rooms.at(SleepManager.plotOf(DreamerState.of(who)), x, y, z);
         stand(who, rooms(), at.x, at.y, at.z, yaw, pitch);
     }
 
     /** Sets a player down somewhere, looking somewhere. (Of one at a game of their own the head turns with the body as they tick; of these it is turned here.) */
-    static void stand(ServerPlayerEntity who, ServerWorld world, double x, double y, double z, float yaw, float pitch) {
+    public static void stand(ServerPlayerEntity who, ServerWorld world, double x, double y, double z, float yaw, float pitch) {
         who.teleport(world, x, y, z, yaw, pitch);
         world.getChunkManager().updatePosition(who);
         who.setVelocity(Vec3d.ZERO);
@@ -248,61 +266,61 @@ public final class DevBedTest {
         turn(who, yaw, pitch);
     }
 
-    static void turn(ServerPlayerEntity who, float yaw, float pitch) {
+    public static void turn(ServerPlayerEntity who, float yaw, float pitch) {
         who.setYaw(yaw);
         who.setPitch(pitch);
         who.prevYaw = who.headYaw = who.prevHeadYaw = who.bodyYaw = who.prevBodyYaw = yaw;
         who.prevPitch = pitch;
     }
 
-    static void put(double x, double y, double z) {
+    public static void put(double x, double y, double z) {
         put(p, x, y, z, 0.0F, 0.0F);
     }
 
-    static BlockPos at(int x, int y, int z) {
+    public static BlockPos at(int x, int y, int z) {
         return Rooms.pos(d().home(), x, y, z);
     }
 
-    static Vec3d vec(double x, double y, double z) {
+    public static Vec3d vec(double x, double y, double z) {
         return Rooms.at(d().home(), x, y, z);
     }
 
-    static BlockState state(int x, int y, int z) {
+    public static BlockState state(int x, int y, int z) {
         return rooms().getBlockState(at(x, y, z));
     }
 
-    static void hold(ItemStack stack) {
+    public static void hold(ItemStack stack) {
         p.getInventory().selectedSlot = 0;
         p.getInventory().setStack(0, stack);
     }
 
-    static ItemStack held() {
+    public static ItemStack held() {
         return p.getMainHandStack();
     }
 
     /** A click with what is in the hand on a side of a block, as the game takes it from a client. */
-    static ActionResult click(BlockPos pos, Direction side) {
+    public static ActionResult click(BlockPos pos, Direction side) {
         return click(p, pos, side);
     }
 
-    static ActionResult click(ServerPlayerEntity who, BlockPos pos, Direction side) {
+    public static ActionResult click(ServerPlayerEntity who, BlockPos pos, Direction side) {
         Vec3d hit = Vec3d.ofCenter(pos).add(side.getOffsetX() * 0.5, side.getOffsetY() * 0.5, side.getOffsetZ() * 0.5);
         return who.interactionManager.interactBlock(who, who.getWorld(), who.getMainHandStack(), Hand.MAIN_HAND, new BlockHitResult(hit, side, pos, false));
     }
 
     /** A click with what is in the hand at nothing. */
-    static ActionResult use() {
+    public static ActionResult use() {
         return p.interactionManager.interactItem(p, p.getWorld(), p.getMainHandStack(), Hand.MAIN_HAND);
     }
 
     /** Draws once from where the player is set down, the way they are made to look. True if anything was drawn. */
-    static boolean wax(com.windykindy49.dreamrift.bed.draw.CrayonItem.Wax wax, double x, double y, double z, float yaw, float pitch) {
+    public static boolean wax(com.windykindy49.dreamrift.bed.draw.CrayonItem.Wax wax, double x, double y, double z, float yaw, float pitch) {
         put(p, x, y, z, yaw, pitch);
         return wax(wax);
     }
 
     /** The same from where they stand. */
-    static boolean wax(com.windykindy49.dreamrift.bed.draw.CrayonItem.Wax wax) {
+    public static boolean wax(com.windykindy49.dreamrift.bed.draw.CrayonItem.Wax wax) {
         Item item = com.windykindy49.dreamrift.bed.item.BedItems.CRAYONS[wax.ordinal()];
         if (!held().isOf(item)) {
             hold(new ItemStack(item));
@@ -317,28 +335,28 @@ public final class DevBedTest {
         return held().isEmpty() || held().getDamage() > worn;
     }
 
-    static ActionResult touch(Entity e) {
+    public static ActionResult touch(Entity e) {
         return p.interact(e, Hand.MAIN_HAND);
     }
 
-    static int count(Item item) {
+    public static int count(Item item) {
         return p.getInventory().count(item);
     }
 
-    static <T extends Entity> List<T> about(Class<T> type, Predicate<T> which) {
+    public static <T extends Entity> List<T> about(Class<T> type, Predicate<T> which) {
         return rooms().getEntitiesByClass(type, Rooms.box(d().home()).expand(4.0), which);
     }
 
-    static <T extends Entity> List<T> about(Class<T> type) {
+    public static <T extends Entity> List<T> about(Class<T> type) {
         return about(type, e -> !e.isRemoved());
     }
 
-    static <T extends Entity> List<T> near(ServerWorld world, Class<T> type, Vec3d at, double reach) {
+    public static <T extends Entity> List<T> near(ServerWorld world, Class<T> type, Vec3d at, double reach) {
         return world.getEntitiesByClass(type, new Box(at, at).expand(reach), e -> !e.isRemoved());
     }
 
     /** Takes away whatever somebody has set up or drawn in this part of the room: the sittings before have been here too, and a light they left makes a thing of everything. */
-    static void bare(int x0, int y0, int z0, int x1, int y1, int z1) {
+    public static void bare(int x0, int y0, int z0, int x1, int y1, int z1) {
         for (BlockPos q : BlockPos.iterate(at(x0, y0, z0), at(x1, y1, z1))) {
             BlockState s = rooms().getBlockState(q);
             if (!s.isAir() && s.getHardness(rooms(), q) >= 0.0F) {
@@ -348,19 +366,19 @@ public final class DevBedTest {
     }
 
     /** The room without what gets up in it, for sittings that look at something else. */
-    static void quiet() {
+    public static void quiet() {
         for (Foe f : run().foes.up()) {
             f.discard();
         }
         run().foes.clear();
     }
 
-    static boolean deed(ServerPlayerEntity who, String id) {
+    public static boolean deed(ServerPlayerEntity who, String id) {
         Advancement a = server.getAdvancementLoader().get(Dreamrift.id("bed/" + id));
         return a != null && who.getAdvancementTracker().getProgress(a).isDone();
     }
 
-    static boolean knows(String entry) {
+    public static boolean knows(String entry) {
         return com.windykindy49.dreamrift.core.Sonnik.knows(d(), entry);
     }
 }

@@ -42,8 +42,8 @@ public final class Visit extends Away {
     public final Theme theme;
     public final Dread dread;
     public final long seed;
-    /** Places of the floor nothing stands on, and which of them have something on them now; and places on the furniture. */
-    List<int[]> spots = List.of(), ledges = List.of();
+    /** Places of the floor nothing stands on, and which of them have something on them now; places on the furniture, and where on the floor the way up to each of those begins. */
+    List<int[]> spots = List.of(), ledges = List.of(), feet = List.of();
     final List<int[]> taken = new ArrayList<>();
     final Fright fright;
     private HostEntity host;
@@ -67,6 +67,7 @@ public final class Visit extends Away {
         Nursery n = Nursery.of(this.theme, this.dread, this.seed);
         this.spots = List.copyOf(n.spots);
         this.ledges = List.copyOf(n.ledges);
+        this.feet = List.copyOf(n.feet);
         return n.sheet();
     }
 

@@ -104,8 +104,10 @@ public final class Heights extends Fright {
         // from the wardrobe there stays a way to the bed, to whoever lives here, and to each of the places something lies in: narrow, and not straight
         int from = tile(Nursery.ENTRY[0], Nursery.ENTRY[2]);
         List<Integer> to = new ArrayList<>(List.of(tile(62, 157), tile(56, 205), tile(Visit.HOST[0], Visit.HOST[2])));
-        for (int[] s : this.v.spots) {
-            to.add(tile(s[0], s[1]));
+        for (List<int[]> some : List.of(this.v.spots, this.v.feet)) {
+            for (int[] s : some) {
+                to.add(tile(s[0], s[1]));
+            }
         }
         for (int goal : to) {
             this.keeps(from, goal, dice);
@@ -424,5 +426,54 @@ public final class Heights extends Fright {
             n += g ? 1 : 0;
         }
         return new int[]{n, this.soft, this.heron == null ? -1 : this.heron.state()};
+    }
+
+    /** So many tiles at once. */
+    void drops(int n) {
+        for (int i = 0; i < n && !this.order.isEmpty(); i++) {
+            this.takes(this.order.poll());
+        }
+    }
+
+    boolean gone(int x, int z) {
+        int t = tile(x, z);
+        return t >= 0 && this.gone[t];
+    }
+
+    /** The hole nearest to there. */
+    int[] hole(int x, int z) {
+        int best = 0;
+        for (int t = 0; t < this.gone.length; t++) {
+            if (this.gone[t] && (!this.gone[best] || flat(midX(t), midZ(t), x, z) < flat(midX(best), midZ(best), x, z))) {
+                best = t;
+            }
+        }
+        return new int[]{(int)midX(best), (int)midZ(best)};
+    }
+
+    /** A place by a wide hole, near there, and the way one looks from it into the hole: x, z, yaw. */
+    int[] edge(int x, int z) {
+        int[] best = null;
+        double least = 1.0E9;
+        int[][] ways = {{0, 1, 0}, {-1, 0, 90}, {0, -1, 180}, {1, 0, -90}};
+        for (int t = 0; t < this.gone.length; t++) {
+            int i = t % NI, j = t / NI;
+            for (int[] w : ways) {
+                boolean wide = this.free[t] && !this.gone[t];
+                for (int k = 1; k <= 3 && wide; k++) {
+                    for (int side = -1; side <= 1; side++) {
+                        int a = i + w[0] * k + w[1] * side, b = j + w[1] * k + w[0] * side;
+                        wide &= a >= 0 && b >= 0 && a < NI && b < NJ && this.gone[b * NI + a];
+                    }
+                }
+                double far = flat(midX(t), midZ(t), x, z);
+                if (wide && far < least) {
+                    least = far;
+                    // (as near to the edge as one dares)
+                    best = new int[]{(int)Math.floor(midX(t) + w[0] * 1.5), (int)Math.floor(midZ(t) + w[1] * 1.5), w[2]};
+                }
+            }
+        }
+        return best == null ? new int[]{x, z, 0} : best;
     }
 }

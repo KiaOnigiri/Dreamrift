@@ -40,7 +40,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 /** b10: the fifth night. The wardrobe opens, and there is a wood in it; moths, what they eat, what they shun and what they fly into; whoever scratches there; the pin on its thread, the handkerchief, the slippers. */
-final class DevBed10 {
+public final class DevBed10 {
     private static MothEntity moth;
     private static HamsterEntity hamster;
     private static HookEntity hook;
@@ -71,7 +71,7 @@ final class DevBed10 {
     }
 
     /** All the places that one who walks, jumps a block high, climbs and does not fear a fall of six comes to from here. */
-    static Set<BlockPos> reach(BlockPos from) {
+    public static Set<BlockPos> reach(BlockPos from) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         todo.add(from);
@@ -110,7 +110,7 @@ final class DevBed10 {
         return seen;
     }
 
-    static boolean comes(Set<BlockPos> all, int x, int y, int z, int r) {
+    public static boolean comes(Set<BlockPos> all, int x, int y, int z, int r) {
         for (BlockPos q : BlockPos.iterate(at(x - r, y - 1, z - r), at(x + r, y + 1, z + r))) {
             if (all.contains(q)) {
                 return true;
