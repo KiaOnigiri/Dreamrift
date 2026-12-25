@@ -436,17 +436,19 @@ public final class Beyond {
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
-        RenderSystem.disableBlend();
+        // (it comes up through the haze on the panes)
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(() -> gate);
         RenderSystem.setShaderTexture(0, picture.getColorAttachment());
         buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        corner(buf, p, m, r, -half, -half, light, light, light, 1.0F);
-        corner(buf, p, m, r, half, -half, light, light, light, 1.0F);
-        corner(buf, p, m, r, half, half, light, light, light, 1.0F);
-        corner(buf, p, m, r, -half, half, light, light, light, 1.0F);
+        corner(buf, p, m, r, -half, -half, 1.0F, 1.0F, 1.0F, light);
+        corner(buf, p, m, r, half, -half, 1.0F, 1.0F, 1.0F, light);
+        corner(buf, p, m, r, half, half, 1.0F, 1.0F, 1.0F, light);
+        corner(buf, p, m, r, -half, half, 1.0F, 1.0F, 1.0F, light);
         BufferRenderer.drawWithGlobalProgram(buf.end());
         RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
     }
 
     /** One sees farther out of a window than out of a door. */

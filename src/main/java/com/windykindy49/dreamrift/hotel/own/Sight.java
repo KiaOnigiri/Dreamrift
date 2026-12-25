@@ -174,6 +174,10 @@ public final class Sight {
         }
         List<NbtCompound> figures = new ArrayList<>();
         for (Entity e : world.getOtherEntities(null, new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0), Sight::shown)) {
+            if (e instanceof com.windykindy49.dreamrift.hotel.wing.ViewEntity v && v.getDecorationBlockPos().equals(door) && v.getHorizontalFacing() == way) {
+                // (the very window one looks out of: one would see nothing but the back of its panes)
+                continue;
+            }
             NbtCompound n = new NbtCompound();
             n.putString("id", EntityType.getId(e.getType()).toString());
             e.writeNbt(n);
