@@ -37,10 +37,10 @@ public final class Hearing {
         return 1.0F - 0.11F * deep;
     }
 
-    /** What sounds of the passage itself is not of the world that sinks. */
+    /** What carries one over, the hum of the headboard and the sounds of falling asleep and waking, is not of the world that sinks. */
     public static boolean sinks(SoundInstance sound) {
         Identifier id = sound.getId();
-        return !id.getNamespace().equals(Dreamrift.ID) || !id.getPath().startsWith("dream.fall_asleep") && !id.getPath().startsWith("dream.wake_");
+        return !id.getNamespace().equals(Dreamrift.ID) || !id.getPath().startsWith("dream.fall_asleep") && !id.getPath().startsWith("dream.wake_") && !id.getPath().equals("block.headboard.hum");
     }
 
     /** Something that can be told how far the one who hears it has sunk: all that sounds, or one sound. */

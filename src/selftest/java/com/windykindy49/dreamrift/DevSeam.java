@@ -64,6 +64,14 @@ final class DevSeam {
         SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
         film();
+        // rain about the one who sleeps, with every pitch in it, to hear by what is left of it how far the hearing has sunk: -Ddreamrift.seam.hear=true
+        if (Boolean.getBoolean("dreamrift.seam.hear")) {
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (client.player != null && client.world != null && ticks % 6 == 0) {
+                    client.world.playSound(client.player.getX(), client.player.getY() + 1.0, client.player.getZ() + 1.0, net.minecraft.sound.SoundEvents.WEATHER_RAIN, net.minecraft.sound.SoundCategory.WEATHER, 0.5F, 1.0F, false);
+                }
+            });
+        }
         // (only some of them: the beginnings of their names, with commas between)
         String only = System.getProperty("dreamrift.seam.only", "");
         SCENES.removeIf(s -> !only.isEmpty() && java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));

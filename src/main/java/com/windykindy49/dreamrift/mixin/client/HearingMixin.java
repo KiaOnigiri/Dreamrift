@@ -32,7 +32,8 @@ public abstract class HearingMixin implements Hearing.Ears {
         }
     }
 
-    @Inject(method = "play(Lnet/minecraft/client/sound/SoundInstance;)V", at = @At("TAIL"))
+    /** (Before it is told to play, so that not even its first moment is heard as by one who is awake.) */
+    @Inject(method = "play(Lnet/minecraft/client/sound/SoundInstance;)V", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", ordinal = 1, shift = At.Shift.AFTER))
     private void dreamrift$begins(SoundInstance sound, CallbackInfo ci) {
         float deep = Hearing.deep();
         Channel.SourceManager manager = deep > 0.0F && Hearing.sinks(sound) ? this.sources.get(sound) : null;
