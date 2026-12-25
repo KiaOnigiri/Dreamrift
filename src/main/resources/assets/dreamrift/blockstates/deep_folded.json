@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/deep_folded"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/deep_folded",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/deep_folded",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/deep_folded",
+      "y": 270
+    }
+  }
+}

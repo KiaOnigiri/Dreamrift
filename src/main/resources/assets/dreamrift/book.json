@@ -9937,6 +9937,205 @@
       ]
     },
     {
+      "id": "deep_white",
+      "cat": "deep",
+      "icon": "dreamrift:deep_drift",
+      "title": "sonnik.dreamrift.deep_white.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_white.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_white.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_white.3"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_drift",
+            "dreamrift:deep_drift_layer",
+            "dreamrift:deep_paper_ice",
+            "dreamrift:deep_paper_leaves",
+            "dreamrift:deep_mailbox"
+          ],
+          "k": "book.dreamrift.deep_white.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "dreamrift:deep_drift_layer"
+            },
+            {
+              "item": "dreamrift:deep_drift_layer"
+            },
+            {
+              "item": "dreamrift:deep_drift_layer"
+            },
+            {
+              "item": "dreamrift:deep_drift_layer"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:deep_drift",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_mailbox",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_drift",
+        "dreamrift:deep_paper_ice",
+        "dreamrift:deep_paper_leaves",
+        "dreamrift:deep_mailbox"
+      ]
+    },
+    {
+      "id": "deep_sleeper",
+      "cat": "deep",
+      "icon": "dreamrift:deep_skin",
+      "title": "sonnik.dreamrift.deep_sleeper.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_sleeper.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_sleeper.2"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_lullaby_bell",
+            "dreamrift:deep_stitch",
+            "dreamrift:deep_hair",
+            "dreamrift:deep_skin"
+          ],
+          "k": "book.dreamrift.deep_sleeper.3"
+        }
+      ],
+      "items": [
+        "dreamrift:deep_skin",
+        "dreamrift:deep_linen",
+        "dreamrift:deep_flannel",
+        "dreamrift:deep_hair",
+        "dreamrift:deep_stitch",
+        "dreamrift:deep_piping",
+        "dreamrift:deep_lullaby_bell"
+      ]
+    },
+    {
+      "id": "deep_insomnia",
+      "cat": "deep",
+      "icon": "dreamrift:deep_lullaby_bell",
+      "title": "sonnik.dreamrift.deep_insomnia.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:deep_insomnia",
+          "s": 26,
+          "k": "book.dreamrift.deep_insomnia.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_insomnia.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_insomnia.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_insomnia.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_folded",
+            "dreamrift:deep_tin"
+          ],
+          "k": "book.dreamrift.deep_insomnia.5"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_tin",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_folded",
+        "dreamrift:deep_tin"
+      ]
+    },
+    {
       "id": "deep_things",
       "cat": "deep",
       "icon": "dreamrift:deep_pearl_table",
@@ -10069,6 +10268,72 @@
         }
       ],
       "items": []
+    },
+    {
+      "id": "deep_names",
+      "cat": "deep",
+      "icon": "dreamrift:deep_tin",
+      "title": "sonnik.dreamrift.deep_names.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_names.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_names.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_names.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.deep_names.4"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:deep_tin"
+          ],
+          "k": "book.dreamrift.deep_names.5"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null,
+            {
+              "item": "minecraft:string"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:deep_tin",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:deep_tin"
+      ]
     },
     {
       "id": "deep_dome",

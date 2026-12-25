@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/deep_paper_ice"
+      },
+      {
+        "model": "dreamrift:block/deep_paper_ice",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_paper_ice",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_paper_ice",
+        "y": 270
+      }
+    ]
+  }
+}

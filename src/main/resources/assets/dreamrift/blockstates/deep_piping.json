@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/deep_piping"
+      },
+      {
+        "model": "dreamrift:block/deep_piping",
+        "y": 90
+      }
+    ]
+  }
+}

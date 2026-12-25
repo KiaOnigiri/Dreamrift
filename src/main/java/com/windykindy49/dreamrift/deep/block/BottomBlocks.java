@@ -40,6 +40,9 @@ import net.minecraft.world.World;
 
 /** What the last two layers are made of: letters that have lain long, and somebody who sleeps. */
 public final class BottomBlocks {
+    /** How far from the folded one no phantom comes, in blocks. */
+    public static int KEEPS = 48;
+
     private BottomBlocks() {
     }
 
@@ -361,9 +364,6 @@ public final class BottomBlocks {
     public static class Folded extends HorizontalFacingBlock {
         private static final VoxelShape N = Block.createCuboidShape(0.0, 0.0, 11.0, 16.0, 16.0, 16.0), S = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 5.0), W = Block.createCuboidShape(11.0, 0.0, 0.0, 16.0, 16.0, 16.0),
             E = Block.createCuboidShape(0.0, 0.0, 0.0, 5.0, 16.0, 16.0);
-        /** How far from her no phantom comes, in blocks. */
-        public static int KEEPS = 48;
-
         /** Whether she hangs near enough to that spot. Asked once in a minute or two for each player: only those parts of the world are looked through in which she can be at all. */
         public static boolean keeps(ServerWorld world, BlockPos near) {
             for (int cx = near.getX() - KEEPS >> 4; cx <= near.getX() + KEEPS >> 4; cx++) {

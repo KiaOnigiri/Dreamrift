@@ -8,7 +8,8 @@ more('blocks', 'minecraft', 'mineable/hoe', _ids('paper_leaves'))
 more('blocks', 'minecraft', 'mineable/pickaxe', _ids('lullaby_bell mailbox'))
 more('blocks', 'minecraft', 'leaves', _ids('paper_leaves'))
 more('items', M, 'deep_found', _ids('drift drift_layer'))
-more('items', M, 'passes_to_waking', _ids('drift drift_layer paper_ice paper_leaves mailbox lullaby_bell folded ' + ' '.join(_BED)))
+more('items', M, 'crosses_layers', _ids('tin'))
+more('items', M, 'passes_to_waking', _ids('addressed drift drift_layer paper_ice paper_leaves mailbox lullaby_bell folded ' + ' '.join(_BED)))
 
 # ---------------------------------------------------------------- what is left, what lies in chests
 for _b in ['drift', 'mailbox', 'lullaby_bell', 'folded', 'paper_ice', 'paper_leaves'] + _BED:
@@ -22,6 +23,7 @@ _chest('deep_halt', pool([item(P_ + 'pearl', [count(2, 4)])]), pool([item(P_ + '
 # ---------------------------------------------------------------- what can be made
 _made('drift', ['LL', 'LL'], {'L': '@drift_layer'}, 1)
 _made('drift_layer', ['DDD'], {'D': '@drift'}, 6)
+_made('tin', ['n n', 'nin', ' s '], {'n': _mc('iron_nugget'), 'i': _mc('iron_ingot'), 's': _mc('string')})
 _made('mailbox', ['III', 'IRI', ' I '], {'I': _mc('iron_ingot'), 'R': _mc('red_dye')})
 
 # ---------------------------------------------------------------- how it all looks
@@ -62,3 +64,54 @@ _model('bears', {'textures': {'particle': _T + 'skin_0_5'}}); _states('bears', {
 _states('lullaby_bell', {f'sign={i}': {'model': _T + 'lullaby_yoke'} for i in range(7)}); _as_block('lullaby_bell', 'lullaby_whole', gui=([20, 30, 0], [0, -0.6, 0], 0.62))
 _states('folded', {f'facing={d}': _y('folded', d) for d in ROT}); _as_block('folded', gui=([0, 180, 0], [0, 0, 0], 0.92))
 _flat_item('tin'); _flat_item('addressed')
+
+# ---------------------------------------------------------------- sounds: the makers are in sound/deep3.py
+_events.NEW.update({
+    'ambient.deep.white': ('air_deep_white', None, None), 'music.deep.white': ('mus_deep_white', None, None), 'ambient.deep.bed': ('air_deep_bed', None, None), 'music.deep.bed': ('mus_deep_bed', None, None),
+    'music.deep.insomnia.lid': ('mus_deep_insomnia_lid', None, None), 'music.deep.insomnia.lashes': ('mus_deep_insomnia_lashes', None, None), 'music.deep.insomnia.within': ('mus_deep_insomnia_within', None, None),
+    'deep.warm_wind': ('air_deep_warm_wind', 'Дует тёплый ветер', 'Warm wind blows'),
+    'ambient.deep.white.far': ('deep_white_far', 'Звуки на белой равнине', 'Sounds on the white plain'),
+    'ambient.deep.bed.far': ('deep_bed_far', 'Кто-то огромный спит', 'Someone huge sleeps'),
+    'block.deep_mailbox.open': ('deep_mailbox', 'Почтовый ящик скрипит', 'Mailbox creaks'),
+    'entity.deep_statue.step': ('deep_statue_step', 'Снег шуршит за спиной', 'Snow rustles behind'),
+    'entity.deep_statue.no': ('deep_statue_no', 'Забытый качает головой', 'Forgotten one shakes its head'),
+    'entity.deep_statue.takes': ('deep_statue_takes', 'Холодное дыхание за спиной', 'Cold breath on the neck'),
+    'entity.deep_statue.wakes': ('deep_statue_wakes', 'Забытый вспоминает себя', 'Forgotten one remembers'),
+    'entity.deep_train.breath': ('deep_train_breath', 'Паровоз пыхтит', 'Engine lets off steam'),
+    'entity.deep_train.door': ('deep_train_door', 'Дверь вагона закрывается', 'Carriage door shuts'),
+    'entity.deep_train.goes': ('deep_train_goes', 'Поезд уходит', 'Train departs'),
+    'entity.deep_sleeper.in': ('deep_sleeper_in', 'Спящий вдыхает', 'Sleeper breathes in'),
+    'entity.deep_sleeper.out': ('deep_sleeper_out', 'Спящий выдыхает', 'Sleeper breathes out'),
+    'entity.deep_sleeper.sigh': ('deep_sleeper_sigh', 'Спящий вздыхает', 'Sleeper sighs'),
+    'entity.deep_sleeper.turns': ('deep_sleeper_turns', 'Спящий поворачивает голову', 'Sleeper turns his head'),
+    'entity.deep_sleeper.mutter': ('deep_sleeper_mutter', 'Спящий бормочет', 'Sleeper mutters'),
+    'entity.deep_lid.lift': ('deep_lid_lift', 'Веко поднимается', 'Eyelid lifts'),
+    'entity.deep_lid.open': ('deep_lid_open', 'Глаз открывается', 'Eye opens'),
+    'entity.deep_tear.drink': ('deep_tear_drink', 'Слеза возвращает память', 'Tear brings memory back'),
+    'entity.deep_insomnia.ambient': ('deep_insomnia_ambient', 'Бессонница шепчет', 'Insomnia whispers'),
+    'entity.deep_insomnia.wing': ('deep_insomnia_wing', 'Бессонница бьёт крыльями', "Insomnia's wings beat"),
+    'entity.deep_insomnia.hurt': ('deep_insomnia_hurt', 'Бессонница ранена', 'Insomnia hurts'),
+    'entity.deep_insomnia.shut': ('deep_insomnia_shut', 'Глаз на крыле закрывается', 'Eye on the wing shuts'),
+    'entity.deep_insomnia.startled': ('deep_insomnia_startled', 'Бессонница кричит', 'Insomnia shrieks'),
+    'entity.deep_insomnia.gust': ('deep_insomnia_gust', 'Порыв от крыльев', 'Gust from the wings'),
+    'entity.deep_insomnia.dust': ('deep_insomnia_dust', 'Пыльца сыплется', 'Dust falls from the wings'),
+    'entity.deep_insomnia.gaze': ('deep_insomnia_gaze', 'Крыло смотрит', 'Wing stares'),
+    'entity.deep_insomnia.flash': ('deep_insomnia_flash', 'Взгляд обжигает', 'Stare burns'),
+    'entity.deep_insomnia.sleeps': ('deep_insomnia_sleeps', 'Бессонница посапывает', 'Insomnia snores softly'),
+    'entity.deep_insomnia.folds': ('deep_insomnia_folds', 'Бессонница складывает крылья', 'Insomnia folds her wings'),
+    'entity.deep_thought.mutter': ('deep_thought', 'Мысль бормочет', 'Thought mutters'),
+    'block.deep_lullaby_bell.ring': ('deep_lullaby_ring', 'Колокол звонит', 'Bell rings'),
+    'block.deep_lullaby_bell.right': ('deep_lullaby_right', None, None),
+    'block.deep_lullaby_bell.wrong': ('deep_lullaby_wrong', 'Мелодия сбивается', 'Tune goes wrong'),
+    'block.deep_lullaby_bell.whole': ('deep_lullaby_whole', 'Звучит колыбельная', 'Lullaby sounds'),
+    'item.deep_tin.speak': ('deep_tin_speak', 'Шёпот в жестянку', 'Whisper into the tin'),
+    'item.deep_tin.answer': ('deep_tin_answer', 'Бормотание в жестянке', 'Muttering in the tin'),
+    'deep.thing_named': ('deep_thing_named', 'Вещь получает имя', 'Item is named'),
+    'deep.named_holds': ('deep_named_holds', 'Цель замирает', 'Target freezes'),
+    'deep.named_shoves': ('deep_named_shoves', 'Щит отдаёт удар', 'Shield strikes back'),
+    'deep.named_saves': ('deep_named_saves', 'Сердце бьётся снова', 'Heart beats again'),
+    'deep.named_leaps': ('deep_named_leaps', 'Прыжок в воздухе', 'Leap in the air'),
+})
+for _k in ('paper', 'velvet'):
+    for _e, _f, _w in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
+        _events.NEW[f'block.deep_{_k}.{_e}'] = (f'deep_{_k}_{_f}', _events.G if _w else None, _w)

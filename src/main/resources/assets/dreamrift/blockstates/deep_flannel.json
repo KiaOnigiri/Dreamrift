@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "tone=0": [
+      {
+        "model": "dreamrift:block/deep_flannel_0"
+      },
+      {
+        "model": "dreamrift:block/deep_flannel_0",
+        "y": 180
+      }
+    ],
+    "tone=1": [
+      {
+        "model": "dreamrift:block/deep_flannel_1"
+      },
+      {
+        "model": "dreamrift:block/deep_flannel_1",
+        "y": 180
+      }
+    ],
+    "tone=2": [
+      {
+        "model": "dreamrift:block/deep_flannel_2"
+      },
+      {
+        "model": "dreamrift:block/deep_flannel_2",
+        "y": 180
+      }
+    ]
+  }
+}

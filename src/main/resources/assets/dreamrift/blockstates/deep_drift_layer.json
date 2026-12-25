@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "layers=1": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_1"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_1",
+        "y": 270
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_2"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_2",
+        "y": 270
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_3"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_3",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_3",
+        "y": 270
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_4"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_4",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_4",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_4",
+        "y": 270
+      }
+    ],
+    "layers=5": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_5"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_5",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_5",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_5",
+        "y": 270
+      }
+    ],
+    "layers=6": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_6"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_6",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_6",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_6",
+        "y": 270
+      }
+    ],
+    "layers=7": [
+      {
+        "model": "dreamrift:block/deep_drift_layer_7"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_7",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_7",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_layer_7",
+        "y": 270
+      }
+    ],
+    "layers=8": [
+      {
+        "model": "dreamrift:block/deep_drift_1"
+      },
+      {
+        "model": "dreamrift:block/deep_drift_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_drift_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_drift_1",
+        "y": 270
+      }
+    ]
+  }
+}

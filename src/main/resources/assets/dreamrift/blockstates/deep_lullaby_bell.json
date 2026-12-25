@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "sign=0": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=1": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=2": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=3": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=4": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=5": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    },
+    "sign=6": {
+      "model": "dreamrift:block/deep_lullaby_yoke"
+    }
+  }
+}

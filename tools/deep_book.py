@@ -139,7 +139,7 @@ As it was made it bears 150 blocks. The rest is up to the ferrywoman ([[deep_fer
 
 **Hull for 600 m**: 12 ingots, 6 pearls, 4 anchor chains. The bell goes to 600. After a diver has been given back a name ([[deep_street]]).
 
-**Hull for 900 m**: 16 ingots, 8 pearls, 3 anchor shackles. After her dream is back where it belongs ([[deep_anchors]]). So far the bell stops at 750.
+**Hull for 900 m**: 16 ingots, 8 pearls, 3 anchor shackles. After her dream is back where it belongs ([[deep_anchors]]). With it the bell goes to the very end of the chain.
 
 **Lantern**: 3 ingots, 2 pearls. Shines 24 blocks to where the one sitting on the right of the levers looks, or, if that seat is empty, the one at the levers. Scissorfish are afraid of it. The use key puts it out and lights it.
 
@@ -161,7 +161,7 @@ These are yours and not the bell's: sit down in the bell of a friend, and it has
 
 **Корпус на 600 м**: 12 слитков, 6 жемчужин, 4 якорные цепи. Колокол пойдёт до 600. После того, как водолазу вернули имя ([[deep_street]]).
 
-**Корпус на 900 м**: 16 слитков, 8 жемчужин, 3 якорные скобы. После того, как её сон вернулся на место ([[deep_anchors]]). Пока колокол останавливается на 750.
+**Корпус на 900 м**: 16 слитков, 8 жемчужин, 3 якорные скобы. После того, как её сон вернулся на место ([[deep_anchors]]). С ним колокол идёт до самого конца цепи.
 
 **Фонарь**: 3 слитка, 2 жемчужины. Светит на 24 блока туда, куда смотрит сидящий справа от рычагов, а если там никого, то тот, кто у рычагов. Рыбы-закройщики его боятся. Клавиша использования гасит и зажигает его.
 
@@ -183,7 +183,7 @@ A buoy set down in the water marks its layer. While the bell hangs at the pier, 
 There is one bell to an ocean. If you came up without it, never mind: once there is nobody in the water any more, the ferrywoman winds it up.
 
 ## The last of the chain
-At 750 the bell stops, whatever has been riveted to it. The chain goes on down. It moves.''',
+At 900 the chain ends. Somebody holds it ([[deep_sleeper]]).''',
    '''## Буи
 Буй, поставленный в воде, отмечает слой. Пока колокол висит у причала, тот, кто у рычагов, может начать спуск прямо оттуда: глубины стоят на доске. На слой один буй, новый занимает место старого. Снятый забывается. Вода его качает, и он позванивает: по звону его и находят.
 
@@ -191,7 +191,7 @@ At 750 the bell stops, whatever has been riveted to it. The chain goes on down. 
 Колокол на весь океан один. Если ты поднялся без него, не беда: когда в воде никого не останется, Паромщица сама вытянет его наверх.
 
 ## Конец цепи
-На 750 колокол встаёт, что к нему ни приклепай. Цепь идёт дальше вниз. Она шевелится.''')
+На 900 цепь кончается. Её кто-то держит ([[deep_sleeper]]).''')
 
 # ================================================================ memory
 _log('deep_memory', 'deep_pearl', 'The water takes memory', 'Вода берёт память', 'Forget something in the water or take a pearl out of a memory clam', 'Забудьте что-нибудь в воде или достаньте жемчужину из моллюска памяти', 'pearl clam')
@@ -236,6 +236,7 @@ tx('''## How it comes back
 - near the whale that sings: **40%** in a minute ([[deep_whales]])
 - a whale shell blown nearby: **40%** ([[deep_gifts]])
 - the last note of the tune on the Street: **25%** ([[deep_street]])
+- in the golden water at the very bottom: **12%** in a minute ([[deep_sleeper]])
 
 In a house of the Street the water takes nothing, but nothing comes back there either.
 
@@ -252,6 +253,7 @@ If the water takes the last of it, or you are killed there, all that was gathere
 - рядом с китом, который поёт: **40%** в минуту ([[deep_whales]])
 - раковина кита, в которую подули рядом: **40%** ([[deep_gifts]])
 - последняя нота той мелодии, что играют на Улице: **25%** ([[deep_street]])
+- в золотой воде на самом дне: **12%** в минуту ([[deep_sleeper]])
 
 В доме на Улице вода ничего не берёт, но и вернуть там нечему.
 
@@ -342,7 +344,11 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **The Forest of Anchors.** Bring a dream back to its anchor ([[deep_anchors]]). Asleep, you are pushed half as far.
 
-**The Silence.** Pick up the receiver and hear it out ([[deep_silence]]). Asleep and crouching, you are noticed by nightmares only from a fifth of the distance.''',
+**The Silence.** Pick up the receiver and hear it out ([[deep_silence]]). Asleep and crouching, you are noticed by nightmares only from a fifth of the distance.
+
+**The sea under the sea.** See the train off ([[deep_white]]). If you die in a dream, one thing stays yours: something you have gathered in the deep, or what one vial took in this sleep. Which, you say when you are awake.
+
+**The Sleeper.** Put to sleep the one who will not let him ([[deep_insomnia]]). He listens to you ([[deep_names]]).''',
    '''## На полях
 Наверху темно, как было, а видно дальше.
 
@@ -356,7 +362,11 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 **Лес якорей.** Верни сон к его якорю ([[deep_anchors]]). Во сне тебя отталкивают вдвое слабее.
 
-**Безмолвие.** Сними трубку и дослушай ([[deep_silence]]). Когда крадёшься во сне, кошмары замечают тебя впятеро ближе, чем раньше.''')
+**Безмолвие.** Сними трубку и дослушай ([[deep_silence]]). Когда крадёшься во сне, кошмары замечают тебя впятеро ближе, чем раньше.
+
+**Море под морем.** Проводи поезд ([[deep_white]]). Если погибнешь во сне, что-то одно останется твоим: вещь, собранная в глубине, или то, что набрал за этот сон один фиал. Что именно, скажешь, когда проснёшься.
+
+**Спящий.** Усыпи ту, что не даёт ему спать ([[deep_insomnia]]). Он прислушается к тебе ([[deep_names]]).''')
 spot(['deep_whale_shell'], '''## What comes along into the day
 **The whale shell.** Blow into it once a day. For all within 12 blocks Weariness, slowness and weakness are over, four hearts come back at once and wounds go on closing for eight seconds. It is given to all who stood by when the whale began to sing.
 
@@ -671,6 +681,8 @@ I held the chain in my hand. It goes up and down by a finger's breadth, slowly, 
    '''## 750 м
 Цепь у меня в руке. Она ходит вверх и вниз на палец, медленно, будто на другом конце кто-то дышит.''')
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep3_book.py'), encoding='utf-8').read())                       # the last two layers
+
 # ================================================================ what things remember
 _log('deep_things', 'deep_pearl_table', 'What things remember', 'Память вещей', 'Wake an item at a pearl table', 'Разбудите вещь на жемчужном столе', 'pearl_table')
 tx('''## In the dome
@@ -739,6 +751,8 @@ tx("## The list\nBehind each stands what it comes of, and how much of that it ta
 for (_en, _ks), _ru in zip(_KINDS_EN, _KINDS_RU):
     for _i in range(0, len(_ks), 5):
         tx(f'## {_en}\n' + '\n\n'.join(_tells(EN, k) for k in _ks[_i:_i + 5]), f'## {_ru}\n' + '\n\n'.join(_tells(RU, k) for k in _ks[_i:_i + 5]))
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep3_names.py'), encoding='utf-8').read())                      # their true names
 
 # ================================================================ the dome, and what one builds with
 _log('deep_dome', 'deep_dome', 'A dome on the bottom', 'Купол на дне', 'Place a folded dome on the bottom', 'Поставьте сложенный купол на дне', 'dome passage')

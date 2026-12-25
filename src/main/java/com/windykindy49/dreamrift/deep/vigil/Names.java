@@ -194,7 +194,7 @@ public final class Names {
                     a.lies.setVelocity(way.multiply(0.11).add(0.0, 0.10, 0.0));
                     a.lies.velocityModified = true;
                     if (a.name != null) {
-                        DeepDeeds.give(who, "named");
+                        DeepDeeds.give(who, "true_name");
                         Diver.log(who, "deep_names");
                     }
                 }

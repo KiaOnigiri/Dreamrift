@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/deep_paper_leaves"
+      },
+      {
+        "model": "dreamrift:block/deep_paper_leaves",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_paper_leaves",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_paper_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

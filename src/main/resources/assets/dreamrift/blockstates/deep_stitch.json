@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "patch=0": [
+      {
+        "model": "dreamrift:block/deep_stitch_0"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_0",
+        "y": 180
+      }
+    ],
+    "patch=1": [
+      {
+        "model": "dreamrift:block/deep_stitch_1"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_1",
+        "y": 180
+      }
+    ],
+    "patch=2": [
+      {
+        "model": "dreamrift:block/deep_stitch_2"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_2",
+        "y": 180
+      }
+    ],
+    "patch=3": [
+      {
+        "model": "dreamrift:block/deep_stitch_3"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_3",
+        "y": 180
+      }
+    ],
+    "patch=4": [
+      {
+        "model": "dreamrift:block/deep_stitch_4"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_4",
+        "y": 180
+      }
+    ],
+    "patch=5": [
+      {
+        "model": "dreamrift:block/deep_stitch_5"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_5",
+        "y": 180
+      }
+    ],
+    "patch=6": [
+      {
+        "model": "dreamrift:block/deep_stitch_6"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_6",
+        "y": 180
+      }
+    ],
+    "patch=7": [
+      {
+        "model": "dreamrift:block/deep_stitch_7"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_7",
+        "y": 180
+      }
+    ],
+    "patch=8": [
+      {
+        "model": "dreamrift:block/deep_stitch_8"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_8",
+        "y": 180
+      }
+    ],
+    "patch=9": [
+      {
+        "model": "dreamrift:block/deep_stitch_9"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_9",
+        "y": 180
+      }
+    ],
+    "patch=10": [
+      {
+        "model": "dreamrift:block/deep_stitch_10"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_10",
+        "y": 180
+      }
+    ],
+    "patch=11": [
+      {
+        "model": "dreamrift:block/deep_stitch_11"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_11",
+        "y": 180
+      }
+    ],
+    "patch=12": [
+      {
+        "model": "dreamrift:block/deep_stitch_12"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_12",
+        "y": 180
+      }
+    ],
+    "patch=13": [
+      {
+        "model": "dreamrift:block/deep_stitch_13"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_13",
+        "y": 180
+      }
+    ],
+    "patch=14": [
+      {
+        "model": "dreamrift:block/deep_stitch_14"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_14",
+        "y": 180
+      }
+    ],
+    "patch=15": [
+      {
+        "model": "dreamrift:block/deep_stitch_15"
+      },
+      {
+        "model": "dreamrift:block/deep_stitch_15",
+        "y": 180
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "dreamrift:deep_drift"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_drift_layer",
+    "count": 6
+  }
+}
