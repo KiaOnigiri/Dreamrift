@@ -81,8 +81,8 @@ public class DeepChunkGenerator extends ChunkGenerator {
         text.add("Deep: " + Deep.depth(pos.getY()) + " m");
     }
 
-    /** How far down the first oceans went: whatever lies under this height was not there when they were laid. */
-    private static final int ONCE = 0;
+    /** How far down the first oceans went, and those after them: whatever lies under this height was not there when they were laid. */
+    private static final int ONCE = 0, THEN = -270;
 
     /** A stretch of an ocean that was laid when there were only three layers: the others are laid under it now, and what is over them stays as it was left. */
     static void deepen(ServerWorld world, WorldChunk chunk) {
@@ -90,30 +90,22 @@ public class DeepChunkGenerator extends ChunkGenerator {
         if (ocean == null) {
             return;
         }
-        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ(), floor = 0;
-        for (int i = 0; i < 4; i++) {
-            int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;
-            int[] g = DeepField.ground(ocean.seed, Stillness.LAYER, x - ocean.x(), z - ocean.z());
-            if (g != null) {
-                if (!chunk.getBlockState(new BlockPos(x, g[1], z)).isAir()) {
-                    return;
-                }
-                floor++;
-            }
-        }
-        if (floor > 0) {
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
+        boolean bed = missing(chunk, ocean, x0, z0, Sleeper.LAYER), floor = bed && missing(chunk, ocean, x0, z0, Stillness.LAYER);
+        int from = floor ? ONCE : THEN;
+        if (bed || Side.missing(chunk, ocean)) {
             DeepBuild.Canvas all = over(chunk);
             fill(new DeepBuild.Canvas() {
                 @Override
                 public void lay(int x, int y, int z, BlockState state) {
-                    if (y < ONCE) {
+                    if (y < from) {
                         all.lay(x, y, z, state);
                     }
                 }
 
                 @Override
                 public BlockEntity entity(int x, int y, int z) {
-                    return y < ONCE ? all.entity(x, y, z) : null;
+                    return y < from ? all.entity(x, y, z) : null;
                 }
 
                 @Override
@@ -123,6 +115,22 @@ public class DeepChunkGenerator extends ChunkGenerator {
             }, ocean, x0, z0);
             chunk.setNeedsSaving(true);
         }
+    }
+
+    /** Whether a layer that ought to be here has never been laid. */
+    private static boolean missing(WorldChunk chunk, Ocean ocean, int x0, int z0, int layer) {
+        boolean some = false;
+        for (int i = 0; i < 4; i++) {
+            int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;
+            int[] g = DeepField.stands(ocean.seed, layer, x - ocean.x(), z - ocean.z());
+            if (g != null) {
+                if (!chunk.getBlockState(new BlockPos(x, Math.min(g[0] - 1, g[1] + 1), z)).isAir()) {
+                    return false;
+                }
+                some = true;
+            }
+        }
+        return some;
     }
 
     /** A chunk as a sheet to lay things on: what falls beyond it is let fall. */
@@ -184,18 +192,31 @@ public class DeepChunkGenerator extends ChunkGenerator {
 
     public static void fill(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0) {
         int ox = ocean.x(), oz = ocean.z();
+        if (Side.near(x0 - ox, z0 - oz)) {
+            Side.lay(canvas, ocean, x0, z0);
+            pieces(canvas, ocean, x0, z0);
+            return;
+        }
         if (x0 + 16 - ox < -DeepField.REACH || x0 - ox > DeepField.REACH || z0 + 16 - oz < -DeepField.REACH || z0 - oz > DeepField.REACH) {
             return;
         }
         double[][] islets = DeepField.islets(ocean.seed);
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
-                for (int layer = 0; layer < Deep.LAYERS; layer++) {
+                for (int layer = 0; layer < DeepField.GROUND.length; layer++) {
                     DeepBuild.ground(canvas, ocean.seed, layer, x, z, x - ox, z - oz);
                 }
+                White.ground(canvas, ocean.seed, x, z, x - ox, z - oz);
+                Bed.column(canvas, ocean, x, z, x - ox, z - oz);
                 DeepBuild.islets(canvas, ocean.seed, islets, x, z, x - ox, z - oz);
             }
         }
+        Bed.hands(canvas, ocean, x0, z0);
+        pieces(canvas, ocean, x0, z0);
+    }
+
+    private static void pieces(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0) {
+        int ox = ocean.x(), oz = ocean.z();
         for (DeepBuild.Piece piece : ocean.pieces()) {
             if (piece.x1() + ox >= x0 && piece.x0() + ox < x0 + 16 && piece.z1() + oz >= z0 && piece.z0() + oz < z0 + 16) {
                 piece.how().lay(new DeepBuild.Pen(canvas, ox, oz));

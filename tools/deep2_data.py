@@ -144,6 +144,8 @@ _events.NEW.update({
 })
 
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep3_data.py'), encoding='utf-8').read())                       # the last stage
+
 # ---- nothing of the deep is shown without its picture: a model that asks for one that has not been painted stops the work here, and not in the game
 def _unpainted():
     import glob

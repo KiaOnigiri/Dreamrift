@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.block.AnchorBlocks;
+import com.windykindy49.dreamrift.deep.block.BottomBlocks;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
 import com.windykindy49.dreamrift.deep.entity.AnchormanEntity;
 import com.windykindy49.dreamrift.deep.entity.AnglerEntity;
@@ -13,13 +14,20 @@ import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
 import com.windykindy49.dreamrift.deep.entity.GoldfishEntity;
 import com.windykindy49.dreamrift.deep.entity.HarpoonEntity;
 import com.windykindy49.dreamrift.deep.entity.HookEntity;
+import com.windykindy49.dreamrift.deep.entity.InsomniaEntity;
 import com.windykindy49.dreamrift.deep.entity.LampJellyEntity;
 import com.windykindy49.dreamrift.deep.entity.LettersEntity;
+import com.windykindy49.dreamrift.deep.entity.LidEntity;
 import com.windykindy49.dreamrift.deep.entity.LooseDreamEntity;
 import com.windykindy49.dreamrift.deep.entity.PassingEntity;
 import com.windykindy49.dreamrift.deep.entity.SilenceEntity;
 import com.windykindy49.dreamrift.deep.entity.SparkEntity;
+import com.windykindy49.dreamrift.deep.entity.StatueEntity;
 import com.windykindy49.dreamrift.deep.entity.TailorFishEntity;
+import com.windykindy49.dreamrift.deep.entity.TearEntity;
+import com.windykindy49.dreamrift.deep.entity.ThoughtEntity;
+import com.windykindy49.dreamrift.deep.entity.TrainEntity;
+import com.windykindy49.dreamrift.deep.entity.WithinEntity;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import com.windykindy49.dreamrift.deep.item.DeepTools;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
@@ -158,6 +166,25 @@ public final class DeepThings {
     public static final Block LEDGER = block("ledger", new AnchorBlocks.Ledger(clear(of(MapColor.SPRUCE_BROWN, 1.5F, ModSoundGroups.DREAMWOOD))));
     public static final Block PHONE = block("phone", new AnchorBlocks.Phone(clear(of(MapColor.BLACK, 1.5F, ModSoundGroups.DREAMWOOD)).pistonBehavior(PistonBehavior.BLOCK)));
 
+    // ---- the sea under the sea: letters that nobody has read
+    public static final Block DRIFT = block("drift", new Block(of(MapColor.OFF_WHITE, 0.4F, DeepSounds.PAPER)));
+    public static final Block DRIFT_LAYER = block("drift_layer", new BottomBlocks.Layer(of(MapColor.OFF_WHITE, 0.1F, DeepSounds.PAPER).replaceable().notSolid().blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block PAPER_ICE = block("paper_ice", new GlassBlock(clear(of(MapColor.PALE_YELLOW, 0.5F, ModSoundGroups.CRYSTAL)).luminance(s -> 4)));
+    public static final Block PAPER_LEAVES = block("paper_leaves", new BottomBlocks.Leaves(clear(of(MapColor.OFF_WHITE, 0.2F, DeepSounds.PAPER)).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block ENVELOPE = block("envelope", new BottomBlocks.Envelope(clear(of(MapColor.OFF_WHITE, -1.0F, DeepSounds.PAPER)).noCollision().dropsNothing().luminance(s -> 7).pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block MAILBOX = block("mailbox", new BottomBlocks.Mailbox(clear(of(MapColor.BLUE, 1.5F, ModSoundGroups.BRASS)).luminance(s -> s.get(BottomBlocks.Mailbox.FULL) ? 6 : 0)));
+    // ---- the one who sleeps
+    public static final Block SKIN = block("skin", new BottomBlocks.Skin(of(MapColor.TERRACOTTA_YELLOW, 0.8F, DeepSounds.VELVET)));
+    public static final Block LINEN = block("linen", new BottomBlocks.Linen(of(MapColor.OFF_WHITE, 0.6F, DeepSounds.VELVET)));
+    public static final Block FLANNEL = block("flannel", new BottomBlocks.Flannel(of(MapColor.BLUE, 0.6F, DeepSounds.VELVET)));
+    public static final Block HAIR = block("hair", new BottomBlocks.Hair(of(MapColor.TERRACOTTA_BROWN, 0.6F, DeepSounds.VELVET)));
+    public static final Block STITCH = block("stitch", new BottomBlocks.Stitch(of(MapColor.GREEN, 0.6F, DeepSounds.VELVET)));
+    public static final Block PIPING = block("piping", new Block(of(MapColor.GOLD, 0.6F, DeepSounds.VELVET)));
+    public static final Block BEARS = block("bears", new BottomBlocks.Bears(clear(of(MapColor.CLEAR, -1.0F, DeepSounds.VELVET)).dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block LULLABY_BELL = block("lullaby_bell", new BottomBlocks.LullabyBell(clear(of(MapColor.GOLD, 2.0F, ModSoundGroups.BRASS)).luminance(s -> 5)));
+    public static final Block FOLDED = block("folded", new BottomBlocks.Folded(clear(of(MapColor.PURPLE, 0.6F, DeepSounds.VELVET)).luminance(s -> 7).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final BlockEntityType<BottomBlocks.Rung> RUNG = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("deep_lullaby_bell"), FabricBlockEntityTypeBuilder.create(BottomBlocks.Rung::new, LULLABY_BELL).build());
+
     // ---- creatures and what floats
     private static <T extends Entity> EntityType<T> entity(String name, SpawnGroup group, EntityType.EntityFactory<T> how, float wide, float high, int far, int every) {
         return Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("deep_" + name), FabricEntityTypeBuilder.create(group, how).dimensions(EntityDimensions.fixed(wide, high)).trackRangeBlocks(far).trackedUpdateRate(every)
@@ -183,6 +210,14 @@ public final class DeepThings {
     public static final EntityType<SparkEntity> SPARK = entity("spark", SpawnGroup.MISC, SparkEntity::new, 0.6F, 0.6F, 144, 2);
     public static final EntityType<GoldfishEntity> GOLDFISH = entity("goldfish", SpawnGroup.MISC, GoldfishEntity::new, 0.8F, 1.45F, 96, 20);
     public static final EntityType<SilenceEntity> SILENCE = entity("silence", SpawnGroup.MISC, SilenceEntity::new, 0.25F, 0.25F, 64, 10);
+
+    public static final EntityType<StatueEntity> STATUE = entity("statue", SpawnGroup.MISC, StatueEntity::new, 0.7F, 1.95F, 128, 5);
+    public static final EntityType<TrainEntity> TRAIN = entity("train", SpawnGroup.MISC, TrainEntity::new, 3.0F, 3.6F, 256, 2);
+    public static final EntityType<InsomniaEntity> INSOMNIA = entity("insomnia", SpawnGroup.MONSTER, InsomniaEntity::new, 4.4F, 3.2F, 224, 1);
+    public static final EntityType<LidEntity> LID = entity("lid", SpawnGroup.MISC, LidEntity::new, 2.0F, 1.0F, 256, 20);
+    public static final EntityType<ThoughtEntity> THOUGHT = entity("thought", SpawnGroup.MONSTER, ThoughtEntity::new, 0.7F, 0.7F, 96, 2);
+    public static final EntityType<TearEntity> TEAR = entity("tear", SpawnGroup.MISC, TearEntity::new, 2.6F, 2.6F, 160, 2);
+    public static final EntityType<WithinEntity> WITHIN = entity("within", SpawnGroup.MISC, WithinEntity::new, 1.0F, 1.0F, 128, 20);
 
     // ---- things
     private static <T extends Item> T item(String name, T item) {
@@ -237,6 +272,12 @@ public final class DeepThings {
     public static final Item BOWL = item("goldfish_bowl", new DeepTools.Bowl(one().rarity(Rarity.UNCOMMON)));
     public static final Item SILVER_SILT_ITEM = of("silver_silt", SILVER_SILT), BLACK_SILT_ITEM = of("black_silt", BLACK_SILT), ANCHOR_IRON_ITEM = of("anchor_iron", ANCHOR_IRON), TETHER_ITEM = of("tether", TETHER),
         ANCHOR_ITEM = of("anchor", ANCHOR), DREAM_ITEM = of("dream", DREAM), LEDGER_ITEM = of("ledger", LEDGER), PHONE_ITEM = of("phone", PHONE);
+    public static final Item DRIFT_ITEM = of("drift", DRIFT), DRIFT_LAYER_ITEM = of("drift_layer", DRIFT_LAYER), PAPER_ICE_ITEM = of("paper_ice", PAPER_ICE), PAPER_LEAVES_ITEM = of("paper_leaves", PAPER_LEAVES), MAILBOX_ITEM = of("mailbox", MAILBOX),
+        SKIN_ITEM = of("skin", SKIN), LINEN_ITEM = of("linen", LINEN), FLANNEL_ITEM = of("flannel", FLANNEL), HAIR_ITEM = of("hair", HAIR), STITCH_ITEM = of("stitch", STITCH), PIPING_ITEM = of("piping", PIPING),
+        LULLABY_BELL_ITEM = of("lullaby_bell", LULLABY_BELL);
+    public static final Item ADDRESSED = Registry.register(Registries.ITEM, Dreamrift.id("deep_addressed"), new DeepItems.Addressed(new FabricItemSettings().maxCount(1)));
+    public static final Item FOLDED_ITEM = item("folded", new BlockItem(FOLDED, new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
+    public static final Item TIN = item("tin", new DeepTools.Tin(one().rarity(Rarity.RARE)));
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
 
     private static Item egg(String name, EntityType<? extends MobEntity> type, int a, int b) {
@@ -248,7 +289,7 @@ public final class DeepThings {
         ANGLER_EGG = egg("angler", ANGLER, 0x14161C, 0xF2E2B0);
 
     // ---- motes
-    public static final DefaultParticleType MOTE = particle("mote"), STEAM = particle("steam"), SONG = particle("song"), TRAIL = particle("trail"), MOTH = particle("moth");
+    public static final DefaultParticleType MOTE = particle("mote"), STEAM = particle("steam"), SONG = particle("song"), TRAIL = particle("trail"), MOTH = particle("moth"), SCRAP_MOTE = particle("scrap_mote"), WARM = particle("warm"), DUST = particle("dust");
 
     private static DefaultParticleType particle(String name) {
         return Registry.register(Registries.PARTICLE_TYPE, Dreamrift.id("deep_" + name), FabricParticleTypes.simple());
@@ -268,6 +309,8 @@ public final class DeepThings {
         FabricDefaultAttributeRegistry.register(TAILOR_FISH, TailorFishEntity.attributes());
         FabricDefaultAttributeRegistry.register(ANCHORMAN, AnchormanEntity.attributes());
         FabricDefaultAttributeRegistry.register(ANGLER, AnglerEntity.attributes());
+        FabricDefaultAttributeRegistry.register(INSOMNIA, InsomniaEntity.attributes());
+        FabricDefaultAttributeRegistry.register(THOUGHT, ThoughtEntity.attributes());
     }
 
     /** A pillar thinner than a block: a pipe, a chain. */

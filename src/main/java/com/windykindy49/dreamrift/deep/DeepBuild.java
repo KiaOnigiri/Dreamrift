@@ -57,6 +57,11 @@ public final class DeepBuild {
         private final Canvas c;
         private final int ox, oz;
 
+        /** The sheet itself, for whoever reckons with the world and not from the chain. */
+        Canvas canvas() {
+            return this.c;
+        }
+
         public Pen(Canvas c, int ox, int oz) {
             this.c = c;
             this.ox = ox;
@@ -359,7 +364,7 @@ public final class DeepBuild {
         long seed = ocean.seed;
         List<Piece> all = new ArrayList<>();
         all.add(new Piece("chain", -1, -1, -1, 1, 1, p -> {
-            for (int y = Deep.LOW + 2; y < Deep.SURFACE + 11; y++) {
+            for (int y = Bed.CHAIN_ENDS; y < Deep.SURFACE + 11; y++) {
                 p.set(0, y, 0, along(DeepThings.CHAIN, Direction.Axis.Y));
             }
         }));
@@ -392,6 +397,8 @@ public final class DeepBuild {
         bones(all, seed);
         Anchorage.plan(all, ocean);
         Stillness.plan(all, ocean);
+        White.plan(all, ocean);
+        Side.plan(all, ocean);
         // one place of the dreamer's own lies in the meadows, whole in its film
         if (ocean.places.size() > 3) {
             int[] at = DeepField.nearGround(seed, 0, OWN_X, OWN_Z);

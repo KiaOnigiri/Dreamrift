@@ -295,6 +295,17 @@ public final class Sleeper {
         return d;
     }
 
+    /** Whether a hand could be over this column at all. */
+    static boolean handsNear(double u, double v) {
+        for (int i = 0; i < 2; i++) {
+            double x = u - (i == 0 ? FIST_U : PALM_U), z = v - (i == 0 ? FIST_V : PALM_V);
+            if (Math.abs(x) <= 52.0 && z >= -40.0 && z <= 122.0 && v <= edge(u) + 3.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The hands at this point, told from the middle of the face and from the bed: {how far outside, how light the skin is there, whether it is the sleeve}. Null if neither hand is near. */
     public static double[] hands(double u, double v, double y) {
         if (v > edge(u) + 3.0) {

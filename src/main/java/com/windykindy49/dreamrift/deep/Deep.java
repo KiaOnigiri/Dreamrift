@@ -50,11 +50,11 @@ import net.minecraft.world.World;
 public final class Deep {
     public static final RegistryKey<World> WORLD = RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id("deep"));
     /** The skin of the water lies here; a depth of one is a block under it. The ocean of each dreamer has a stretch of the world to itself. */
-    public static final int SURFACE = 480, PLOT = 4096, LAYER = 150, LAYERS = 5;
-    /** The lowest and the highest there is a block, and how many that makes. All seven layers find room in it, one under another. */
+    public static final int SURFACE = 480, PLOT = 4096, LAYER = 150, LAYERS = 7;
+    /** The lowest and the highest there is a block, and how many that makes. All seven layers find room in it, one under another: the last has no more than the thickness of a face. */
     public static final int LOW = -480, TOP = 511, HEIGHT = TOP - LOW + 1;
-    /** How deep there is anything as yet: under that the chain goes on into the dark. */
-    public static final int END = LAYER * LAYERS;
+    /** Where the chain ends: in somebody's hand. */
+    public static final int END = 900;
     /** Whose pier one comes out on: who followed whom down the stream within this many ticks goes with them; and how many go together. */
     public static int FOLLOWS = 200, TOGETHER = 4;
     private static final Map<UUID, Integer> CROSSED = new HashMap<>();
@@ -77,9 +77,9 @@ public final class Deep {
         return (int)Math.round(SURFACE - y);
     }
 
-    /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the Forest of Anchors, 4 the Silence, 5 the dark under them; -1 above the water. */
+    /** 0 the Twilight, 1 the Street, 2 the Whales' Graveyard, 3 the Forest of Anchors, 4 the Silence, 5 the sea under the sea, 6 the one who sleeps; -1 above the water. */
     public static int layer(double y) {
-        return y >= SURFACE ? -1 : Math.min(LAYERS, (int)((SURFACE - y) / LAYER));
+        return y >= SURFACE ? -1 : Math.min(LAYERS - 1, (int)((SURFACE - y) / LAYER));
     }
 
     /**
@@ -87,8 +87,8 @@ public final class Deep {
      * houses and wrecks are filled with, is air. What stands in either and fills no whole block goes by what is about it.
      */
     public static boolean wet(BlockView world, BlockPos pos) {
-        if (pos.getY() >= SURFACE) {
-            return false;
+        if (pos.getY() >= SURFACE || White.airy(pos.getY())) {
+            return false;                                                    // (over the water, and under the whole of it: that air is not laid, it is known by its height)
         }
         BlockState state = world.getBlockState(pos);
         if (state.isOf(Blocks.AIR)) {
@@ -117,7 +117,7 @@ public final class Deep {
             dry += by.isOf(Blocks.CAVE_AIR) ? 1 : 0;
             wet += by.isOf(Blocks.AIR) ? 1 : 0;
         }
-        return (dry > wet || pos.getY() >= SURFACE ? Blocks.CAVE_AIR : Blocks.AIR).getDefaultState();
+        return (dry > wet || pos.getY() >= SURFACE || White.airy(pos.getY()) ? Blocks.CAVE_AIR : Blocks.AIR).getDefaultState();
     }
 
     /** One may be there: whether the chapter is open to a dreamer. It is once they have beaten the Eater, if the server has the chapter at all. */
@@ -152,12 +152,15 @@ public final class Deep {
         BellPanel.init();
         Downflow.init();
         Domes.init();
+        Kept.init();
         DeepLife.init();
         Stillness.init();
         Quiet.init();
         Sounding.init();
         com.windykindy49.dreamrift.deep.wakeful.Wakeful.init();
         Photos.init();
+        com.windykindy49.dreamrift.deep.vigil.Vigil.init();
+        com.windykindy49.dreamrift.deep.vigil.Murmur.init();
         DeepCommands.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             CROSSED.clear();
@@ -226,7 +229,7 @@ public final class Deep {
                 player.velocityModified = true;
             }
             // and one who sinks past the last of the light is borne up again
-            if (player.getY() < SURFACE - END - 24) {
+            if (player.getY() < LOW + 3) {
                 player.setVelocity(player.getVelocity().multiply(0.6, 0.0, 0.6).add(0.0, 0.5, 0.0));
                 player.velocityModified = true;
             }
@@ -375,12 +378,16 @@ public final class Deep {
             diver.tuneEnded = false;
             diver.heard = 0;
         }
+        boolean dies = reason == SleepManager.Wake.DEATH || reason == SleepManager.Wake.FALL;
         if (!is(player.getWorld())) {
+            if (dies) {
+                Kept.dies(player);
+            }
             return;
         }
         player.stopRiding();
-        if (reason == SleepManager.Wake.DEATH || reason == SleepManager.Wake.FALL) {
-            Lost.tell(player, Lost.sink(player));
+        if (dies) {
+            Lost.tell(player, Lost.sink(player, true));
         }
         Memory.left(player);
         if (diver != null) {
