@@ -153,6 +153,7 @@ public final class DreamriftClient implements ClientModInitializer {
         Hud.init();
         com.windykindy49.dreamrift.client.wonder.WonderClient.init();
         com.windykindy49.dreamrift.waking.client.WakingClient.init();
+        com.windykindy49.dreamrift.deep.client.DeepClient.init();
         com.windykindy49.dreamrift.client.seam.Seam.init();
         if (System.getProperty("dreamrift.gallery") != null) {
             try {

@@ -37,7 +37,7 @@ import net.minecraft.util.Identifier;
 public final class Views {
     /** Where a thing is made. */
     public enum Kind {
-        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING;
+        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING, DEEP_FERRY, DEEP_BELL, DEEP_PHOTO_TABLE;
 
         public String key() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -57,16 +57,19 @@ public final class Views {
                 case FORGE -> ModBlocks.ONIRIC_FORGE;
                 case CRAFTING -> Blocks.CRAFTING_TABLE;
                 case SMITHING -> Blocks.SMITHING_TABLE;
+                case DEEP_FERRY -> com.windykindy49.dreamrift.deep.DeepThings.HER_UMBRELLA;
+                case DEEP_BELL -> com.windykindy49.dreamrift.deep.DeepThings.BUOY;
+                case DEEP_PHOTO_TABLE -> com.windykindy49.dreamrift.deep.DeepThings.PHOTO_TABLE;
             });
         }
 
         /** A station and the forge are called as their blocks are; the two tables of the game have a name that says whose recipes these are. */
         public Text title() {
-            return this == CRAFTING || this == SMITHING ? Text.translatable("viewer.dreamrift." + this.key()) : this.icon().getName();
+            return this == CRAFTING || this == SMITHING || this == DEEP_FERRY || this == DEEP_BELL ? Text.translatable("viewer.dreamrift." + this.key()) : this.icon().getName();
         }
     }
 
-    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in). */
+    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in; none, if it is no thing one could hold). */
     public record View(Identifier id, Kind kind, List<List<ItemStack>> in, List<ItemStack> out, List<Text> notes) {
     }
 
@@ -213,6 +216,7 @@ public final class Views {
             }
         }
         out.add(new View(Dreamrift.id("viewer/oniric_setting"), Kind.SMITHING, List.of(bare, List.of(new ItemStack(ModItems.MATURE_ONIRITE))), set, List.of(Text.translatable("viewer.dreamrift.setting"))));
+        com.windykindy49.dreamrift.compat.DeepViews.add(out);
         return out;
     }
 

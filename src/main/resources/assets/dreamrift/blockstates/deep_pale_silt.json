@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/deep_pale_silt"
+      },
+      {
+        "model": "dreamrift:block/deep_pale_silt",
+        "y": 180
+      }
+    ]
+  }
+}

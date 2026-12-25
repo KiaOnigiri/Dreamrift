@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:deep_scrap"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_brass",
+    "count": 1
+  }
+}

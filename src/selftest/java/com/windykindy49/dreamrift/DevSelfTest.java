@@ -151,6 +151,10 @@ public final class DevSelfTest {
         STEPS.add(new Step(cursor, run));
     }
 
+    static void finish() {
+        done = true;
+    }
+
     static void check(String name, boolean ok) {
         if (p != null && !SleepManager.isAsleep(p) && p.getInventory().count(Items.DIAMOND) != lastDiamonds) {
             lastDiamonds = p.getInventory().count(Items.DIAMOND);
@@ -317,6 +321,9 @@ public final class DevSelfTest {
         return player;
     }
 
+    /** What belongs to the chapters beside the way: each counts its own. */
+    static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
+
     /** Only the sittings of a large chapter, without those of the mod itself: a player, a piece of ground kept awake, and to work. */
     private static void quick(MinecraftServer server) {
         ow = server.getOverworld();
@@ -443,9 +450,9 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 135);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 80);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().startsWith("waking_")).count() == 36);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 135);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 80);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 36);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
@@ -996,6 +1003,7 @@ public final class DevSelfTest {
             DevSelfTest5w.script(server);
         }
         DevWakingDoor.script(server, skip);
+        DevDeepDoor.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }
@@ -1077,7 +1085,9 @@ public final class DevSelfTest {
             ow.getEntitiesByClass(SleeplessEntity.class, new Box(home).expand(64), e -> true).forEach(Entity::discard);
         }
         if (t == 30) {
-            if ("waking".equals(System.getProperty("dreamrift.selftest"))) {
+            if (DevDeepDoor.only()) {
+                DevDeepDoor.quick(server);
+            } else if ("waking".equals(System.getProperty("dreamrift.selftest"))) {
                 quick(server);
             } else {
                 script(server);

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_pearl"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.forgot.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.forgot.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/bell"
+}

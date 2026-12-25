@@ -376,9 +376,14 @@ public class BookScreen extends Screen {
 
     private List<Sheet> sheets(BookData.Chapter c) {
         List<Piece> flow = new ArrayList<>();
+        // the log of the deep has holes in it where its writer was forgetting already
+        int holes = com.windykindy49.dreamrift.deep.client.DeepLog.holes(c.id());
         for (BookData.Block b : c.blocks()) {
-            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : I18n.translate(b.key());
+            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(I18n.translate(b.key()), b.key(), holes);
             flow.add(new Piece(b.type().equals("text") ? null : b, BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
+        }
+        if (holes > 0) {
+            flow.add(new Piece(null, BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.deep_holes"), PW, this::titleOf), 0, true));
         }
         Text note = this.notes.get(c.id());
         if (note != null) {

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "open=false,pearl=false,facing=north": {
+      "model": "dreamrift:block/deep_clam"
+    },
+    "open=false,pearl=false,facing=east": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 90
+    },
+    "open=false,pearl=false,facing=south": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 180
+    },
+    "open=false,pearl=false,facing=west": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 270
+    },
+    "open=false,pearl=true,facing=north": {
+      "model": "dreamrift:block/deep_clam"
+    },
+    "open=false,pearl=true,facing=east": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 90
+    },
+    "open=false,pearl=true,facing=south": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 180
+    },
+    "open=false,pearl=true,facing=west": {
+      "model": "dreamrift:block/deep_clam",
+      "y": 270
+    },
+    "open=true,pearl=false,facing=north": {
+      "model": "dreamrift:block/deep_clam_open"
+    },
+    "open=true,pearl=false,facing=east": {
+      "model": "dreamrift:block/deep_clam_open",
+      "y": 90
+    },
+    "open=true,pearl=false,facing=south": {
+      "model": "dreamrift:block/deep_clam_open",
+      "y": 180
+    },
+    "open=true,pearl=false,facing=west": {
+      "model": "dreamrift:block/deep_clam_open",
+      "y": 270
+    },
+    "open=true,pearl=true,facing=north": {
+      "model": "dreamrift:block/deep_clam_pearl"
+    },
+    "open=true,pearl=true,facing=east": {
+      "model": "dreamrift:block/deep_clam_pearl",
+      "y": 90
+    },
+    "open=true,pearl=true,facing=south": {
+      "model": "dreamrift:block/deep_clam_pearl",
+      "y": 180
+    },
+    "open=true,pearl=true,facing=west": {
+      "model": "dreamrift:block/deep_clam_pearl",
+      "y": 270
+    }
+  }
+}

@@ -219,5 +219,38 @@ final class NumbersTable {
         Numbers.expose("waking.face_lasts", com.windykindy49.dreamrift.waking.SecondFace.class, "LASTS", "How long the copy left by the Second Face stands, in ticks.");
         Numbers.expose("waking.face_rests", com.windykindy49.dreamrift.waking.SecondFace.class, "REST", "Cooldown of the Second Face, in ticks.");
         Numbers.expose("waking.face_reach", com.windykindy49.dreamrift.waking.SecondFace.class, "REACH", "How far around the copy mobs that hunt the player attack it instead, in blocks.");
+        Numbers.expose("deep.follows_within", com.windykindy49.dreamrift.deep.Deep.class, "FOLLOWS", "For how long after one has gone down whoever steps off comes out on the same pier, in ticks.");
+        Numbers.expose("deep.together", com.windykindy49.dreamrift.deep.Deep.class, "TOGETHER", "How many may be in one ocean by that way.", 1.0, 16.0);
+        Numbers.expose("deep.bundle_waits", com.windykindy49.dreamrift.deep.Lost.class, "WAITS", "For so many more descents of its owner a bundle lies on the bottom where it was left.", 1.0, 1000.0);
+        Numbers.expose("deep.way_lasts", com.windykindy49.dreamrift.deep.Gifts.class, "WAY_LASTS", "How long the trail to the way out is there, in ticks.");
+        Numbers.expose("deep.falls_at", com.windykindy49.dreamrift.deep.Gifts.class, "FALLS_AT", "How fast one falls at the most with the gift of the whales, in hundredths of a block a tick.", 5.0, 200.0);
+        Numbers.expose("deep.twilight_takes", com.windykindy49.dreamrift.deep.Memory.class, "TWILIGHT_TAKES", "How much memory the open water takes in a minute, of a hundred: in the first layer.", 0.0, 1000.0);
+        Numbers.expose("deep.street_takes", com.windykindy49.dreamrift.deep.Memory.class, "STREET_TAKES", "The same in the second layer.", 0.0, 1000.0);
+        Numbers.expose("deep.whales_take", com.windykindy49.dreamrift.deep.Memory.class, "WHALES_TAKE", "The same in the third layer.", 0.0, 1000.0);
+        Numbers.expose("deep.shelter_gives", com.windykindy49.dreamrift.deep.Memory.class, "SHELTER_GIVES", "How much memory comes back in a minute in the bell, under a dome and over the water.", 1.0, 6000.0);
+        Numbers.expose("deep.song_gives", com.windykindy49.dreamrift.deep.Memory.class, "SONG_GIVES", "How much in a minute near the whale that sings, and at once from its shell.", 0.0, 6000.0);
+        Numbers.expose("deep.pearl_gives", com.windykindy49.dreamrift.deep.Memory.class, "PEARL_GIVES", "How much a pearl brings back, of a hundred.", 0.0, 100.0);
+        Numbers.expose("deep.look_gives", com.windykindy49.dreamrift.deep.Memory.class, "LOOK_GIVES", "How much a look at a photograph in the open water brings back, of a hundred.", 0.0, 100.0);
+        Numbers.expose("deep.layer_adds", com.windykindy49.dreamrift.deep.Diver.class, "LAYER_ADDS", "What the deed of a layer adds to memory, of a hundred.", 0.0, 100.0);
+        Numbers.expose("deep.photo_holds", com.windykindy49.dreamrift.deep.Diver.class, "PHOTO_HOLDS", "How long a photograph on the shelf holds in the open water before it is white, in ticks.", 200.0, 720000.0);
+        Numbers.expose("deep.domes", com.windykindy49.dreamrift.deep.Domes.class, "MOST", "How many domes one diver may have standing.", 0.0, 32.0);
+        Numbers.expose("deep.passage_reaches", com.windykindy49.dreamrift.deep.Domes.class, "PASSAGE_REACHES", "How far apart two domes may be for a passage to reach, from middle to middle, in blocks.", 11.0, 64.0);
+        Numbers.expose("deep.photos_loose", com.windykindy49.dreamrift.deep.Photos.class, "LOOSE", "How many loose photographs of one photographer the world keeps, the last ones.", 4.0, 1024.0);
+        Numbers.expose("deep.photos_kept", com.windykindy49.dreamrift.deep.Photos.class, "KEPT", "And how many of those that hang in frames, lie in albums or have stood on the shelf of the bell.", 4.0, 8192.0);
+        Numbers.expose("deep.stranger_one_in", com.windykindy49.dreamrift.deep.Photos.class, "STRANGER_ONE_IN", "One photograph in so many taken in a dream shows somebody who was not there.", 1.0, 100000.0);
+        Numbers.expose("deep.lamplighters", com.windykindy49.dreamrift.deep.DeepLife.class, "JELLIES", "How many lamplighters there are about one diver at the most.", 0.0, 16.0);
+        Numbers.expose("deep.scissorfish", com.windykindy49.dreamrift.deep.DeepLife.class, "TAILORS", "How many scissorfish there are about one diver at the most.", 0.0, 16.0);
+        Numbers.expose("deep.shell_reaches", com.windykindy49.dreamrift.deep.item.DeepItems.class, "REACHES", "How far the song of the whale shell reaches, in blocks.", 1.0, 64.0);
+        Numbers.expose("deep.shell_heals", com.windykindy49.dreamrift.deep.item.DeepItems.class, "HEALS", "How much it heals at once.", 0.0, 100.0);
+        Numbers.expose("deep.bell_down", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "DOWN", "How fast the bell goes along its chain, in hundredths of a block a tick.", 2.0, 80.0);
+        Numbers.expose("deep.bell_up", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "UP", "How fast it comes up with the jump held.", 4.0, 120.0);
+        Numbers.expose("deep.bell_aside", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "ASIDE", "How fast it goes aside with the screw.", 1.0, 60.0);
+        Numbers.expose("deep.bell_strays", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "STRAYS", "How far from the chain the screw takes it, in blocks.", 8.0, 160.0);
+        Numbers.expose("deep.bell_lights", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "LIGHTS", "How far its lantern lights, in blocks.", 4.0, 48.0);
+        Numbers.expose("deep.bell_reaches", com.windykindy49.dreamrift.deep.entity.BellEntity.class, "REACHES", "How far its arm reaches, in blocks.", 3.0, 24.0);
+        Numbers.expose("deep.name_gone", com.windykindy49.dreamrift.deep.entity.LettersEntity.class, "NAME_GONE", "How long a name the letter fish have eaten is gone unless it is caught, in ticks.");
+        Numbers.expose("deep.scissorfish_fear", com.windykindy49.dreamrift.deep.entity.TailorFishEntity.class, "FEARS", "From this much light on scissorfish keep away.", 1.0, 16.0);
+        Numbers.expose("deep.scissorfish_ties", com.windykindy49.dreamrift.deep.entity.TailorFishEntity.class, "TIES", "After this many ticks laces they have cut are tied again; till then none of them touches that diver.", 20.0, 72000.0);
+        Numbers.expose("deep.lamplighter_stings", com.windykindy49.dreamrift.deep.entity.LampJellyEntity.class, "STINGS", "How much memory the tentacles of a lamplighter take, of a hundred.", 0.0, 100.0);
     }
 }

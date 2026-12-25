@@ -138,7 +138,7 @@ public final class SleepManager {
             LYING.clear();
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
-            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to)) {
+            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to) && !com.windykindy49.dreamrift.deep.Deep.is(to)) {
                 finish(player, DreamerState.of(player), Wake.LEFT, false);
             }
         });
@@ -208,7 +208,7 @@ public final class SleepManager {
     }
 
     public static boolean isDreaming(ServerPlayerEntity player) {
-        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld())) && isAsleep(player);
+        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld())) && isAsleep(player);
     }
 
     public static boolean isAwakened(ServerPlayerEntity player) {
@@ -251,7 +251,7 @@ public final class SleepManager {
             }
             Dreamer d = DreamerState.of(player);
             long slept = server.getOverworld().getTime() - d.sleepStart;
-            if (player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
+            if (!com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) && player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
                 // the mantle of the weaver catches its wearer, on the plane, as often in a sleep as it has it in it
                 if (!Nightmares.onFall(player) && !com.windykindy49.dreamrift.item.EaterItems.caught(player, null)) {
                     wake(player, Wake.FALL, 0.0F, null);
@@ -845,7 +845,7 @@ public final class SleepManager {
         Dreamer d = DreamerState.of(player);
         if (player.getServer().getOverworld().getTime() - d.sleepStart < LOCK) {
             player.sendMessage(Text.translatable("message.dreamrift.too_deep"), true);
-        } else {
+        } else if (com.windykindy49.dreamrift.deep.Deep.mayWake(player)) {
             wake(player, Wake.SELF, 0.0F, null);
         }
     }
@@ -1003,6 +1003,7 @@ public final class SleepManager {
             Net.nightmare(player, false);
         }
         Crypt.onWake(player, d);
+        com.windykindy49.dreamrift.deep.Deep.onWake(player, reason);
         com.windykindy49.dreamrift.plane.Plane.onWake(player, d);
         Nightmares.end(player, d);
         FLIGHT.remove(player.getUuid());

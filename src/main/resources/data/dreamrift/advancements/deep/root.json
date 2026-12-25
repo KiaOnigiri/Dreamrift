@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_buoy"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.root.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "dreamrift:textures/block/deep_copper_plating.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

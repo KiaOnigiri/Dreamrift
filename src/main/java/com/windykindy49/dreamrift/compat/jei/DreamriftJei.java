@@ -94,6 +94,24 @@ public class DreamriftJei implements IModPlugin {
         byKind.forEach((kind, views) -> registration.addRecipes(TYPES.get(kind), views));
     }
 
+    /** Over the slot of what is made: the picture of a part of the diving bell, for which there is no thing to lie there. */
+    private record PartPicture(Views.View view) implements IDrawable {
+        @Override
+        public int getWidth() {
+            return 16;
+        }
+
+        @Override
+        public int getHeight() {
+            return 16;
+        }
+
+        @Override
+        public void draw(DrawContext context, int x, int y) {
+            ViewDraw.part(context, this.view, x, y);
+        }
+    }
+
     @SuppressWarnings("removal")
     private static final class Category implements IRecipeCategory<Views.View> {
         private final Views.Kind kind;
@@ -146,7 +164,7 @@ public class DreamriftJei implements IModPlugin {
                     in.addItemStacks(view.in().get(i));
                 }
             }
-            builder.addSlot(RecipeIngredientRole.OUTPUT, Views.OUT_X + 1, Views.OUT_Y + 1).setBackground(this.slot, -1, -1).addItemStacks(view.out());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, Views.OUT_X + 1, Views.OUT_Y + 1).setBackground(this.slot, -1, -1).addItemStacks(view.out()).setOverlay(new PartPicture(view), 0, 0);
         }
 
         @Override

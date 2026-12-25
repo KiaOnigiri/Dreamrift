@@ -50,7 +50,7 @@ public final class DevSelfTest5v {
     private static Difficulty difficultyBefore;
     /** The constants of the mod itself that are numbers; and of every chapter beside the way, which are kept under its own name and counted by themselves. */
     private static final int OWN = 191;
-    private static final Map<String, Integer> CHAPTERS = Map.of("waking", 22);
+    private static final Map<String, Integer> CHAPTERS = Map.of("waking", 22, "deep", 33);
 
     private DevSelfTest5v() {
     }
@@ -208,7 +208,7 @@ public final class DevSelfTest5v {
                 boolean sound = true;
                 for (com.windykindy49.dreamrift.compat.Views.View v : views) {
                     byKind.merge(v.kind(), 1, Integer::sum);
-                    sound &= ids.add(v.id()) && !v.in().isEmpty() && v.in().size() <= 6 && !v.out().isEmpty() && !v.notes().isEmpty() && v.out().stream().noneMatch(ItemStack::isEmpty)
+                    sound &= ids.add(v.id()) && !v.in().isEmpty() && v.in().size() <= 6 && v.out().isEmpty() == (v.kind() == com.windykindy49.dreamrift.compat.Views.Kind.DEEP_BELL) && !v.notes().isEmpty() && v.out().stream().noneMatch(ItemStack::isEmpty)
                         && v.in().stream().noneMatch(java.util.List::isEmpty);
                 }
                 Dreamrift.LOG.info("SELFTEST note: views for the mods that show recipes: " + views.size() + " " + byKind);

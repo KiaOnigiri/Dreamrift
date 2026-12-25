@@ -5,6 +5,9 @@ import com.windykindy49.dreamrift.client.ClientDream;
 import com.windykindy49.dreamrift.core.Passage;
 import com.windykindy49.dreamrift.waking.client.Blink;
 import com.windykindy49.dreamrift.waking.client.HeldFrame;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -100,13 +103,29 @@ public final class Seam {
         return screen instanceof DownloadingTerrainScreen || screen instanceof ProgressScreen;
     }
 
+    private static final List<BooleanSupplier> OTHERS = new ArrayList<>();
+
+    /** Something covers its passages in a way of its own: for as long as it does no picture is held here. */
+    public static void covers(BooleanSupplier now) {
+        OTHERS.add(now);
+    }
+
+    private static boolean covered() {
+        for (BooleanSupplier other : OTHERS) {
+            if (other.getAsBoolean()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean ours(RegistryKey<World> world) {
         return world.getValue().getNamespace().equals(Dreamrift.ID);
     }
 
     /** The game is told to go to another world. */
     public static void leaving(RegistryKey<World> to) {
-        if (CLIENT.world != null && CLIENT.player != null && !HeldFrame.holding() && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()))) {
+        if (CLIENT.world != null && CLIENT.player != null && !HeldFrame.holding() && !covered() && CLIENT.world.getRegistryKey() != to && (ours(to) || ours(CLIENT.world.getRegistryKey()))) {
             HeldFrame.take(false, true);
         }
     }
@@ -114,7 +133,7 @@ public final class Seam {
     /** One is set down elsewhere in the same world: if that is so far off that nothing of it is there yet, it is as if it were another. */
     public static void moved(double x, double y, double z) {
         ClientPlayerEntity p = CLIENT.player;
-        if (CLIENT.world != null && p != null && !HeldFrame.holding() && ours(CLIENT.world.getRegistryKey()) && p.squaredDistanceTo(x, y, z) > 40.0 * 40.0 && !loading(CLIENT.currentScreen)
+        if (CLIENT.world != null && p != null && !HeldFrame.holding() && !covered() && ours(CLIENT.world.getRegistryKey()) && p.squaredDistanceTo(x, y, z) > 40.0 * 40.0 && !loading(CLIENT.currentScreen)
             && !CLIENT.worldRenderer.isRenderingReady(BlockPos.ofFloored(x, y, z))) {
             HeldFrame.take(false, true);
         }

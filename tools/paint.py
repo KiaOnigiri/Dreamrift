@@ -12,7 +12,8 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex14 '                                         # what one wears, in forms of its own
           'tex15 '                                         # the streams, which run
           'wonder_tex '                                    # the wonders of a dream
-          'waking_tex').split()                            # the chapter «A false awakening»
+          'waking_tex '                                    # the chapter «A false awakening»
+          'deep_tex deep_mobs deep_gui').split()           # deep sleep: its grounds, things small and solid, creatures, screens
 
 if __name__ == '__main__':
     t = time.time()

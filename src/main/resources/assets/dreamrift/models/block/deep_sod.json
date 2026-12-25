@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "dreamrift:block/deep_sod_top",
+    "side": "dreamrift:block/deep_sod_side",
+    "bottom": "dreamrift:block/deep_silt"
+  }
+}
