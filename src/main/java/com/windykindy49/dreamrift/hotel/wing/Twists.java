@@ -30,6 +30,7 @@ import net.minecraft.util.math.Vec3d;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.FloorPlan;
+import com.windykindy49.dreamrift.hotel.Further;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelNet;
@@ -91,6 +92,14 @@ public final class Twists {
         bear("ward", "liar");
         bear("sleepers", "dark liar");
         bear("knocking", "dark liar");
+        bear("lights_out", "liar");
+        bear("cases", "dark");
+        bear("nested", "dark");
+        bear("watchers", "liar");
+        bear("two_times", "dark");
+        bear("cords", "dark");
+        bear("echo_hall", "dark");
+        bear("selves", "waltz");
     }
     /** Which two do not go together: the clock counts with the lamps the dark would put out; a waltz cannot be hurried, nor danced where one floats; and whoever looks for a key looks round. */
     private static final Set<Set<String>> NEVER = Set.of(Set.of("clock", "dark"), Set.of("clock", "waltz"), Set.of("waltz", "feather"), Set.of("steps", "locked"));
@@ -115,7 +124,19 @@ public final class Twists {
             }
             return out;
         }
-        return BEAR.getOrDefault(plan.kind, Set.of());
+        // (a piece of somewhere else, cut out of the world as it is, is hard enough to get through)
+        return plan.args.has("of") ? Set.of() : BEAR.getOrDefault(plan.kind, Set.of());
+    }
+
+    /** What a plan says of itself, or who comes, that does not go with this one: lamps that burn by a will of their own; something that has to be looked for all over the room; one's own steps, which are heard behind one anyway. */
+    private static boolean against(RoomPlan plan, String visitor, String t) {
+        return switch (t) {
+            case "dark" -> plan.args.has("lamps");
+            case "clock" -> plan.args.has("lamps") || Further.searched(plan);
+            case "liar" -> Further.searched(plan);
+            case "steps" -> Further.searched(plan) || List.of(visitor.split("\\+")).contains("echo");
+            default -> false;
+        };
     }
 
     /** Whether the way leads straight on here: whoever has something at their back must not have to turn round. */
@@ -134,7 +155,7 @@ public final class Twists {
 
     /** Whether this one goes with a room as it is tonight. */
     static boolean fits(RoomPlan plan, boolean key, String visitor, boolean hides, String t) {
-        if (!ALL.containsKey(t) || !bears(plan).contains(t)) {
+        if (!ALL.containsKey(t) || !bears(plan).contains(t) || against(plan, visitor, t)) {
             return false;
         }
         // (the cart is seen by the lamps, the matron by whoever lies still, and none of them waits for a waltz)

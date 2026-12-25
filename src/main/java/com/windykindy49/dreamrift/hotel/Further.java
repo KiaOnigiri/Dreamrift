@@ -115,6 +115,11 @@ public final class Further {
         return plan.to > 0 && JsonHelper.getBoolean(plan.args, "beyond", true);
     }
 
+    /** Whether something in it is not where it belongs, and has to be found before the door gives: that counts for one untruth. */
+    public static boolean searched(RoomPlan plan) {
+        return JsonHelper.getBoolean(plan.args, "misplaced", false);
+    }
+
     /** What stands on a door nobody opens: numbers are drawn into the plans as they are below the hundredth, and beyond it they are those of their own hundred. */
     static String sign(int number, String said) {
         return beyond(number) && said.matches("\\d{1,2}") ? Integer.toString(Integer.parseInt(said) + hundred(number) * 100) : said;
@@ -200,7 +205,7 @@ public final class Further {
                     c.visitor = can.get(random.nextInt(can.size()));
                 }
             }
-            boolean plain = part.equals("plain") || part.equals("key");
+            boolean plain = (part.equals("plain") || part.equals("key")) && !searched(plan);
             int many = f.twists > 0 ? f.twists - (plain ? 0 : 1) : plain && random.nextInt(100) < SINGLE ? 1 : 0;
             if (many > 0) {
                 Twists.choose(plan, c.key, c.visitor, hides(c), many, random).forEach(c.twists::add);
