@@ -409,7 +409,7 @@ final class DevOwnShots {
         check();
         landing(200);
         server("where things are", 1, p -> { });
-        hall(6.5, 2.2, 1.6, 6.5, 1.4, 12.0, 30, "landing_200");
+        hall(room -> new Vec3d[]{Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.9, 0.6), room.spot("gift").pos().toCenterPos()}, 30, "landing_200");
         step("the parcel", c -> c.getServer().execute(() -> {
             Vec3d g = room.spot("gift").pos().toCenterPos();
             place(player(c), g.add(1.7, 1.3, 1.9), g.add(0.0, -0.2, 0.0));
@@ -552,13 +552,13 @@ final class DevOwnShots {
             }
             List<ItemStack> two = WingOpen.windows();
             hang(p, two.get(0), home.o.add(2, 1, 15), Direction.EAST);
-            hang(p, two.get(1), home.o.add(7, 2, 9), Direction.NORTH);
+            hang(p, two.get(1), home.o.add(8, 2, 9), Direction.NORTH);
             com.windykindy49.dreamrift.Dreamrift.LOG.info("WAKINGSHOT windows on the walls: " + w.getEntitiesByClass(com.windykindy49.dreamrift.hotel.wing.ViewEntity.class, new net.minecraft.util.math.Box(home.o).expand(40.0), e -> true).size());
         });
         from(5.6, 1.7, 15.2, 3.0, 1.9, 15.2, 80, "view_outside");
         from(4.4, 1.7, 14.2, 3.0, 1.9, 15.4, 10, "view_outside_aslant");
-        from(7.0, 1.7, 5.8, 7.0, 2.6, 9.0, 80, "view_inside");
-        from(8.2, 1.7, 6.6, 7.0, 2.6, 9.0, 10, "view_inside_aslant");
+        from(8.0, 1.7, 5.4, 8.0, 2.6, 9.0, 80, "view_inside");
+        from(9.2, 1.7, 6.2, 8.0, 2.6, 9.0, 10, "view_inside_aslant");
         // the sign over the way out, the cat on somebody's feet, and by himself
         server("a sign and a cat", 20, p -> {
             BlockState exit = WingThings.EXIT.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.NORTH);
@@ -594,7 +594,7 @@ final class DevOwnShots {
         from(15.5, 1.7, 17.4, 15.5, 1.6, 14.0, 60, "glass_night");
         // and what one sees in the windows with a view by night
         from(5.6, 1.7, 15.2, 3.0, 1.9, 15.2, 240, "view_outside_night");
-        from(7.0, 1.7, 5.8, 7.0, 2.6, 9.0, 240, "view_inside_night");
+        from(8.0, 1.7, 5.4, 8.0, 2.6, 9.0, 240, "view_inside_night");
         server("the cat goes", 4, p -> WingOpen.gone());
     }
 

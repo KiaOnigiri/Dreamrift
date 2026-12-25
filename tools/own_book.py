@@ -146,7 +146,7 @@ In an ordinary bed the night passes as it does at home. By a dreamer's headboard
 
 ## Сон
 В обычной кровати ночь проходит так же, как дома. У изголовья сновидца ты засыпаешь и видишь сон, а тело остаётся в комнате. Если у хозяина карта постоянного гостя ([[hotel_guest_card]]), спящее там тело нельзя ни ударить, ни обокрасть, пока цела дверь. Точка возрождения не меняется.''')
-craft('own_window', 'The pane shows what the windows of your number show: rain, or stars. Out in the world it is rain by night and plain glass by day.', 'В этом стекле видно то же, что в окнах твоего номера: дождь или звёзды. Снаружи ночью в нём дождь, а днём это простое стекло.')
+craft('own_window', 'Glass in a brass frame, for this house or any other. In your number whatever glass you set into the outer wall is a window: behind it there is rain, or stars.', 'Стекло в латунной раме для этого дома и для любого другого. В номере окном становится любое стекло, вставленное во внешнюю стену: за ним дождь или звёзды.')
 
 bch('own_second', 'own', 'own_key_second', 'Order a second key at the desk', 'Закажите у стойки второй ключ', title=('A Key for a Friend', 'Ключ для друга'), items=['own_key_second'])
 tx('''For 6 tips the Porter cuts a second key to your number ([[own_key]]), three at the most.
