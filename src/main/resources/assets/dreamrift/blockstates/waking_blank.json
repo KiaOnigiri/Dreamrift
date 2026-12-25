@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "drawn=false": {
+      "model": "dreamrift:block/waking_blank"
+    },
+    "drawn=true": {
+      "model": "dreamrift:block/waking_blank_drawn"
+    }
+  }
+}

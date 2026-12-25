@@ -604,6 +604,37 @@ public final class HomeShot implements BlockView {
         this.over(chunk, home);
     }
 
+    /** Lays this chunk with something else in the place of whatever is there: with what, is asked once for each kind of block. What is kept in the blocks is left out. */
+    void otherwise(Chunk chunk, ChunkPos home, java.util.function.UnaryOperator<BlockState> as) {
+        Piece piece = this.pieces.get(home.toLong());
+        ChunkSection[] into = chunk.getSectionArray();
+        if (piece != null) {
+            Map<BlockState, BlockState> known = new java.util.IdentityHashMap<>();
+            for (int s = 0; s < this.sections && s < into.length; s++) {
+                if (piece.airs[s] == null) {
+                    continue;
+                }
+                PalettedContainer<BlockState> was = piece.blocks[s];
+                BlockState first = was == null ? Blocks.AIR.getDefaultState() : known.computeIfAbsent(was.get(0, 0, 0), as);
+                PalettedContainer<BlockState> now = new PalettedContainer<>(Block.STATE_IDS, first, PalettedContainer.PaletteProvider.BLOCK_STATE);
+                for (int i = 0; i < 4096 && was != null; i++) {
+                    BlockState st = known.computeIfAbsent(was.get(i & 15, i >> 8, i >> 4 & 15), as);
+                    if (st != first) {
+                        now.set(i & 15, i >> 8, i >> 4 & 15, st);
+                    }
+                }
+                into[s] = new ChunkSection(now, piece.airs[s]);
+            }
+        }
+        this.over(chunk, home);
+    }
+
+    /** What the block there keeps, as it is to be read where the dream lies; null if it keeps nothing. */
+    NbtCompound kept(BlockPos at) {
+        NbtCompound n = this.thingAt(at);
+        return n == null ? null : this.shifted(n);
+    }
+
     /** What the dream has changed in this chunk. */
     void over(Chunk chunk, ChunkPos home) {
         ChunkSection[] into = chunk.getSectionArray();

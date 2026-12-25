@@ -467,7 +467,7 @@ final class DevHindrance {
             DevScenes.ready(0);
         });
         DevWaking.sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             check("a false morning is made ready", () -> Morning.of(p.getUuid()) != null);
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "dreamrift waking off");
             check("switched off by the one who keeps the server: there is none any more", () -> Waking.ON == 0 && !Waking.open(d()) && Morning.of(p.getUuid()) == null);
@@ -489,7 +489,7 @@ final class DevHindrance {
         });
         after(25, () -> check("and the coin is where it was", () -> !ow.getEntitiesByType(WakingThings.COIN_ENTITY, e -> true).isEmpty()));
         DevWaking.sleep();
-        after(125, () -> {
+        DevWaking.laidOut(125, () -> {
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             check("in a false morning", () -> WakingWorld.is(p.getWorld()));
             Waking.turn(server, false);

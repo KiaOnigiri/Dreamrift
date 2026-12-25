@@ -33,6 +33,17 @@ final class Way {
         return new Vec3d(p.getX() + 0.5, feet(h, p), p.getZ() + 0.5);
     }
 
+    /** In which spot one is whose feet are here: on a rug it is the one over the rug. Null if in none, as in the middle of a leap. */
+    static BlockPos spot(Home h, Vec3d at) {
+        BlockPos in = BlockPos.ofFloored(at.x, at.y + 0.3, at.z);
+        for (BlockPos p : new BlockPos[]{in, in.up(), in.down()}) {
+            if ((h.stands(p) || leaf(h.at(p))) && Math.abs(feet(h, p) - at.y) < 0.6) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     /** Whether this is the lower half of a door, or a gate: something one goes through once it is open. */
     static boolean leaf(BlockState st) {
         return st.getBlock() instanceof DoorBlock && st.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER || st.getBlock() instanceof FenceGateBlock;
@@ -171,11 +182,13 @@ final class Way {
 
     /** Where one is at each tick who goes this way at so many blocks a tick: corners rounded, a hop up at a step, a drop down from one. */
     static List<Vec3d> walk(Home h, List<BlockPos> way, double pace) {
+        return way.isEmpty() ? new ArrayList<>() : walk(h, stand(h, way.get(0)), way, pace);
+    }
+
+    /** The same for one who is somewhere in the first spot of it, and not in the middle of it. */
+    static List<Vec3d> walk(Home h, Vec3d from, List<BlockPos> way, double pace) {
         List<Vec3d> raw = new ArrayList<>();
-        if (way.isEmpty()) {
-            return raw;
-        }
-        Vec3d at = stand(h, way.get(0));
+        Vec3d at = from;
         raw.add(at);
         double left = 0.0;
         for (int i = 1; i < way.size(); i++) {

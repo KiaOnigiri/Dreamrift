@@ -39,10 +39,12 @@ public final class Waking {
     /** Whether there is such a chapter on this server at all: 1 or 0. Without it there is no coin, nobody with one's face, and nothing to gain. */
     public static int ON = 1;
     /** How many of the seven false mornings there are to go through so far. */
-    static final int MORNINGS = 4;
+    static final int MORNINGS = 7;
 
     /** On the side of the one who plays: the doors that do not open this morning. */
     public static volatile java.util.Set<BlockPos> held = java.util.Set.of();
+    /** On the same side: whether somebody stands by this one while they sleep, and may be asked for something. */
+    public static volatile boolean stands;
 
     private Waking() {
     }
@@ -61,12 +63,17 @@ public final class Waking {
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("waking"), WakingGenerator.CODEC);
         WakingThings.init();
         WakingNet.initServer();
+        // (what lies under a pillow is felt before what might be found there)
+        Errand.init();
         Coin.init();
         Checks.init();
         Lucid.init();
         DayLog.init();
         Hindrance.init();
         SecondFace.init();
+        Questions.init();
+        Note.init();
+        Guest.init();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
             CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("waking").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.waking.on" : "command.dreamrift.waking.off"), false);
@@ -115,6 +122,12 @@ public final class Waking {
                 }
                 return ActionResult.SUCCESS;
             }
+            if (state.getBlock() instanceof WakingTableBlock || state.getBlock() instanceof WakingTableBlock.Chair) {
+                if (!world.isClient() && player instanceof ServerPlayerEntity sp && Morning.in(sp) != null && Morning.in(sp).scene instanceof Table t) {
+                    t.sit(Morning.in(sp), sp);
+                }
+                return ActionResult.SUCCESS;
+            }
             // yesterday nobody else opened this door
             if (state.getBlock() instanceof DoorBlock && (world.isClient() ? held.contains(hit.getBlockPos()) : player instanceof ServerPlayerEntity p && Morning.in(p) != null && Morning.in(p).scene.holds(Morning.in(p), hit.getBlockPos()))) {
                 if (!world.isClient()) {
@@ -129,10 +142,24 @@ public final class Waking {
             ItemStack held = player.getStackInHand(hand);
             return held.getItem() instanceof FilledMapItem || own(held) && !allowed(held) ? ActionResult.FAIL : ActionResult.PASS;
         });
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!WakingWorld.is(world) || !(entity instanceof WakingDoubleEntity he) || player.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp && Morning.in(sp) != null) {
+                Morning.in(sp).scene.touched(Morning.in(sp), sp, he);
+            }
+            return ActionResult.SUCCESS;
+        });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
             return WakingWorld.is(world) && !player.isSpectator() && own(held) && !allowed(held) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
         });
+    }
+
+    /** Somebody comes with a spindle to one who may be in a false morning. */
+    public static ActionResult joins(ServerPlayerEntity guest, ServerPlayerEntity host) {
+        return ON == 0 ? ActionResult.PASS : Guest.joins(guest, host);
     }
 
     /** Whoever keeps the server switches the whole chapter on or off. Off, whoever is in a false morning wakes from it, and what is made ready is taken down. */
@@ -167,20 +194,32 @@ public final class Waking {
     }
 
     private static void tick(MinecraftServer server) {
-        long t = System.nanoTime();
+        int were = Morning.all().size();
+        long t = Morning.clock.getAsLong();
         Morning.tick(server);
         Coin.tick(server);
         Lucid.tick(server);
         Hindrance.tick(server);
         SecondFace.tick(server);
+        Beast.tick(server);
+        Questions.tick(server);
+        Guard.tick(server);
+        Errand.tick(server);
+        Note.tick(server);
         WakingBook.tick(server);
-        t = (System.nanoTime() - t) / 1000L;
+        t = (Morning.clock.getAsLong() - t) / 1000L;
         Morning.spent += t;
-        if (t > Morning.longest) {
+        if (Morning.all().size() < were) {
+            // (one has gone out of it into another world, and the game lays that world about him)
+            Morning.left = Math.max(Morning.left, t);
+        } else if (t > Morning.longest) {
             Morning.longest = t;
             Morning.longestAt = Morning.all().stream().map(m -> "state " + m.state + " tick " + m.ticks).toList().toString();
         }
         Morning.counted++;
+        if (Morning.slow != null && t > 4000L) {
+            Morning.slow.add(t / 1000L + " ms at " + (Morning.all().size() < were ? "one's going, " : "") + Morning.all().stream().map(m -> (m.scene == null ? "none" : m.scene.getClass().getSimpleName()) + " " + m.state + "/" + m.ticks).toList());
+        }
     }
 
     /** Whether the dream of this one may know what is kept there: what stands by their bed, what they have opened with their own hands, and, where they play alone, everything. */

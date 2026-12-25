@@ -13,6 +13,8 @@ import net.minecraft.world.LightType;
  */
 public final class WakingEffects extends DimensionEffects.Overworld {
     public static final Vec3d DUSK = new Vec3d(0.155, 0.098, 0.050);
+    /** Where nobody is: the colour of bare canvas, the same as that of the blocks it is made of (tools/waking_tex.py, CANVAS), so that no edge of it is to be seen. */
+    public static final Vec3d WHITE = new Vec3d(244 / 255.0, 240 / 255.0, 232 / 255.0);
     private static float warm;
 
     static void tick(MinecraftClient client) {
@@ -26,8 +28,13 @@ public final class WakingEffects extends DimensionEffects.Overworld {
         return WakingClient.kind == 0 ? 0.0F : warm;
     }
 
+    /** Whether there is nothing to see but what one looks at. */
+    public static boolean white() {
+        return WakingClient.kind != 0 && WakingClient.scene.getBoolean("white");
+    }
+
     @Override
     public float[] getFogColorOverride(float skyAngle, float tickDelta) {
-        return warm > 0.5F ? null : super.getFogColorOverride(skyAngle, tickDelta);
+        return warm > 0.5F || white() ? null : super.getFogColorOverride(skyAngle, tickDelta);
     }
 }

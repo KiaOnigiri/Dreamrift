@@ -21,6 +21,12 @@ What changed from version to version, the newest first. The in-game book says ho
 
 **Mended.** A lost dream that something held up on the way to its rift stood there until its leader gave up. After a moment it takes the straight way now.
 
+**A False Awakening, to its end.** Three more false mornings follow on the first four: one in which the house is only there where you look, one in which you are your own cat while
+somebody with your face goes about the rooms with the key at his belt, and one at the kitchen table, where he asks you nine things about your own life in this world and fights you for
+the morning with whatever of yours he has left. After that he is on your side: he stands by your body while you sleep, does the errand you lay under the pillow (a hoe, a chest, coal,
+feed, a fishing rod) and leaves a note in your handwriting. A friend with a dream spindle can come into a false morning too, and one time in two there are two of that friend.
+Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.

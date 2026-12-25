@@ -41,6 +41,8 @@
     "waking.NoWayOutMixin",
     "waking.DreamtDeedsMixin",
     "waking.DreamtHonoursMixin",
+    "waking.BeastMixin",
+    "waking.BeastLeapMixin",
     "bed.FloatingAccessor"
   ],
   "injectors": {

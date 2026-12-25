@@ -78,21 +78,23 @@ A blow, a bell, an alarm clock, a fall, a death or leaving the game wakes you **
 
 Удар по телу, колокол, будильник, падение, смерть во сне и выход из игры будят **по-настоящему**.''')
 tx('''## One after another
-There are **four** of them: [[waking_plain]], [[waking_day_off]], [[waking_yesterday]], [[waking_inside_out]]. The next comes when the last has been seen through. If you have not seen through one, it comes again another time.
+There are **seven** of them:
+[[waking_plain]], [[waking_day_off]], [[waking_yesterday]], [[waking_inside_out]], [[waking_nobody]], [[waking_eyes]], [[waking_table]].
 
-A night holds **two** at the most: every other time, behind one that has been seen through, the next begins at once.
+The next comes when the last has been seen through. If you have not seen through one, it comes again another time. A night holds **two** at the most: every other time, behind one that has been seen through, the next begins at once.
 
-When all four are behind you, the coin brings plain mornings, with three other things wrong each time, for as long as it lies there.
+When all seven are behind you, the coin brings plain mornings, with three other things wrong each time, for as long as it lies there.
 
-~ Further than the fourth I do not ask you in for now. It is not tidy there.''',
+~ With every one of them I make fewer mistakes. By the sixth I have even your name right.''',
    '''## Одно за другим
-Их **четыре**: [[waking_plain]], [[waking_day_off]], [[waking_yesterday]], [[waking_inside_out]]. Следующее приходит, когда распознано прежнее. Не распознал, и в другой раз будет то же самое.
+Их **семь**:
+[[waking_plain]], [[waking_day_off]], [[waking_yesterday]], [[waking_inside_out]], [[waking_nobody]], [[waking_eyes]], [[waking_table]].
 
-За ночь их бывает не больше **двух**: через раз за распознанным сразу начинается следующее.
+Следующее приходит, когда распознано прежнее. Не вышло, и в другой раз будет то же самое. За ночь их бывает не больше **двух**: через раз за распознанным сразу начинается следующее.
 
-Когда пройдены все четыре, монета приносит обычные утра, каждый раз с другими тремя странностями, сколько она там лежит.
+Когда пройдены все семь, монета приносит обычные утра, каждый раз с другими тремя странностями, сколько она там лежит.
 
-~ Дальше четвёртого я тебя пока не зову. Там не прибрано.''')
+~ С каждым утром я ошибаюсь меньше. К шестому у меня даже имя твоё без ошибки.''')
 tx('''~ ## What there is yours
 ~ Nothing. The house, the yard and all round it, up to a hundred and forty blocks each way, I have made over from yours, with the neighbours, the beasts and what is in the chests. The things you carry, too.
 
@@ -156,12 +158,12 @@ tx('''~ ## Where I go wrong
 
 ~ What your house has not got I cannot get wrong either.''',
    '''~ ## Где я ошибаюсь
-~ **Дверь, окно, кровать, сундук.** Путаю, те ли они, там ли стоят и какой стороной.
+~ **Дверь, окно, кровать, сундук.** Путаю, те ли, там ли и какой стороной.
 ~ **Картины, рамки, таблички.** Не помню, что на них было.
 ~ **Огонь.** Забываю, какого он цвета и куда идёт дым.
 ~ **Двор.** Пруд, пшеница, ворота, деревья, тени, крыша: всё это я видел только из окна.
-~ **Животные и соседи.** Кто из них кто, какого он роста, чей это голос.
-~ **Небо.** Выйди на открытое место и смотри прямо туда, где оно не такое.
+~ **Животные и соседи.** Кто из них кто, какого роста, чей голос.
+~ **Небо.** Выйди на открытое место и смотри туда, где оно не такое.
 
 ~ Чего в твоём доме нет, в том и я ошибиться не могу.''')
 tx('''## What cannot be seen
@@ -177,7 +179,7 @@ Sometimes what is wrong is **heard**, or is **about you**.
    '''## Чего не видно
 Иногда неладное **слышно**, а иногда оно **на тебе**.
 
-**Лишний шаг** за спиной: остановись и обернись туда, где он был.
+**Лишний шаг** за спиной: остановись и обернись на него.
 **Шаги раньше ног** или по чужому полу: остановись и посмотри себе под ноги.
 **Дверь слышно** с опозданием: встань и смотри на неё.
 **Рука** не с той стороны: посмотри вниз, на неё.
@@ -286,6 +288,115 @@ In the largest hall the house stands whole, with its roof on. **Go in**, from ou
 
 ~ Дом на картинах я писал с твоего лица. Такое оно, когда ты возвращаешься.''')
 
+# ================================================================ the fifth
+_wch('nobody', mc('white_wool'), 'Nobody', 'Никого', 'Reach the fifth false morning', 'Дойдите до пятого ложного утра')
+tx('''~ I had done one wall and was tired. The rest I would draw when you looked, I thought. So I do.
+
+## What goes on
+There is nothing there. White canvas to the end of sight, and on it your bed. The house is only **where you look**: the wall before your eyes is drawn in, the wall behind you is gone again.
+
+What you look at for a **second and a half** stays for good. Out of the corner of the eye it takes twice as long.''',
+   '''~ Я сделал одну стену и устал. Остальное, думаю, нарисую, когда посмотришь. Так и делаю.
+
+## Что происходит
+Там ничего нет. Белая канва, докуда видно, и на ней твоя кровать. Дом есть только **там, куда ты смотришь**: стена перед глазами появляется, стена за спиной пропадает.
+
+На что смотришь **полторы секунды**, то остаётся насовсем. Краем глаза выходит вдвое дольше.''')
+tx('''## What to do
+Look the house through, room by room. When **two thirds** of it have stayed, look at **your bed** until it is whole, and you are awake.
+
+~ ## Do not turn round
+~ Now and then somebody walks behind you, shuts a door, lifts a lid. For those three seconds go on looking **where you looked**: all that is before your eyes stays at once. Turn round, and there I am. We both blink, and a third of the house is gone.
+
+~ I come nearest when you look at the bed.''',
+   '''## Что делать
+Осмотри дом, комнату за комнатой. Когда останется **две трети** его, посмотри на **свою кровать**, пока она не станет целой, и ты проснёшься.
+
+~ ## Не оборачивайся
+~ Иногда за спиной кто-то ходит, закрывает дверь, поднимает крышку. Эти три секунды смотри **туда же, куда смотрел**: всё, что перед глазами, останется сразу. Обернёшься, а там я. Мы оба моргнём, и трети дома не станет.
+
+~ Ближе всего я подхожу, когда ты смотришь на кровать.''')
+
+# ================================================================ the sixth
+_wch('eyes', 'waking_key', 'Through Other Eyes', 'Чужими глазами', 'Reach the sixth false morning', 'Дойдите до шестого ложного утра')
+tx('''~ You often look at the cat. What it is like for her you do not know. I have found out.
+
+## What goes on
+The bed is as large as a field, and you are down on the floor. You are **your own cat**. If you have no tamed cat, you are your dog; without a dog, your parrot; and in a house with no beasts in it, a mouse.
+
+About the house goes a man with your face, does what you do there, and hums. He has the **key** at his belt, and the door is locked.''',
+   '''~ Ты часто смотришь на кота. Каково ему, ты не знаешь. Я узнал.
+
+## Что происходит
+Кровать размером с поле, а ты внизу, на полу. Ты **собственный кот**. Если приручённого кота нет, ты своя собака, нет и собаки, тогда попугай, а в доме без животных ты мышь.
+
+По дому ходит человек с твоим лицом, делает то, что обычно делаешь ты, и напевает. На поясе у него **ключ**, а дверь заперта.''')
+tx('''## What to do
+The **attack** button strikes with the paw: close to him it snatches the key. The **use** button gives voice. He sees for nine blocks, and only before him. With his head in a chest, at the stove or over a book he sees nothing at all.
+
+Call him, and he comes, looks, strokes you if you have ever stroked anybody yourself, and turns his back.
+
+A flower pot pushed off a shelf brings him too, only not to you.''',
+   '''## Что делать
+Кнопка **атаки** бьёт лапой: рядом с ним она срывает ключ. Кнопка **использования** подаёт голос. Видит он на девять блоков и только перед собой. Пока он роется в сундуке, возится у печи или листает книгу, он не видит вообще ничего.
+
+Позови его: подойдёт, посмотрит, погладит, если тебе случалось кого-нибудь гладить, и повернётся спиной.
+
+На упавший с полки горшок он тоже придёт, но не к тебе.''')
+tx('''~ ## When I notice
+~ After **two seconds** I feel for the key at my belt. Then I go after you, quicker than a step and slower than a run. Where I do not fit in I stand and wait with my hand out. Off a shelf I take you down.
+
+Carry the key to the **door to the outside** and stay by it for a moment: it opens, and outside you are awake. If he catches you the key is his again, and you are on the bed.''',
+   '''~ ## Когда замечу
+~ Через **две секунды** я хлопну себя по поясу. Потом пойду за тобой, быстрее шага и медленнее бега. Где не пролезу, встану и подожду с протянутой рукой. С полки сниму.
+
+Отнеси ключ к **двери наружу** и постой возле неё: она откроется, а снаружи ты проснёшься. Поймает, и ключ снова у него, а ты на кровати.''')
+
+# ================================================================ the seventh
+_wch('table', mc('bowl'), 'The Kitchen Table', 'Кухонный стол', 'Reach the seventh false morning', 'Дойдите до седьмого ложного утра')
+tx('''~ Sit down. It is not hot any more.
+
+## What goes on
+Nothing is wrong in the house. There are two cups on the table, and he sits behind one of them. Use the other chair and **sit down** opposite.
+
+He says that the real one is he, and offers to see which of you knows your life better: **nine questions** about what you have really done in this world, how you last died, whom you tamed first, what you have dug most of. If you get up he waits.''',
+   '''~ Садись. Уже не горячий.
+
+## Что происходит
+В доме всё ладно. На столе две чашки, за одной сидит он. Нажми на второй стул и **сядь** напротив.
+
+Он говорит, что настоящий это он, и предлагает проверить, кто из вас лучше знает твою жизнь: **девять вопросов** о том, что с тобой правда было. От чего ты погиб, кого приручил первым, чего накопал больше всего. Встанешь, он подождёт.''')
+tx('''## Right and wrong
+Each **right** answer takes something of yours away from him, in this order: helmet, chestplate, leggings, boots, weapon, shield, voice, name, face.
+
+Each **wrong** one gives him something of yours till the dream is over: a heart, some of your speed, your luck.
+
+~ ## Then
+~ With what I have left I fight you for the morning. I am just as strong as you are, and a better sword will not end it sooner. Each piece of your armour I still wear is one blow more. With your weapon I strike harder than with a bare hand. The shield I hide behind. While I have your **voice** I cry out, and it throws you back: a shield stops it. While I have your **name** a part of every blow you give me falls on you. While I have your **face** there may be two of me.
+
+Whoever has answered all nine has nobody to fight.''',
+   '''## Верно и неверно
+Каждый **верный** ответ отнимает у него что-то твоё, по порядку: шлем, нагрудник, поножи, ботинки, оружие, щит, голос, имя, лицо.
+
+Каждый **неверный** отдаёт ему что-то твоё до конца сна: сердце, часть скорости, удачу.
+
+~ ## Потом
+~ С тем, что у меня осталось, я дерусь с тобой за утро. Я силён ровно как ты, и хороший меч дела не ускорит. Каждая часть твоей брони на мне это ещё один удар. Твоим оружием бью больнее, чем рукой, за щитом прячусь. Пока у меня твой **голос**, я кричу, и тебя отбрасывает: спасёт щит. С твоим **именем** часть твоего удара достаётся тебе, с твоим **лицом** меня может стать двое.
+
+Все верны, и драться не с кем.''')
+tx('''## The end of it
+He holds out his hand. Take it: use him with yours. Then he asks one thing more, what he is to do while you sleep, and there is only one answer.
+
+From then on nothing of yours is missing in the morning, and [[waking_guard]] stands by your bed.
+
+~ I had thought it would be worse. You did not finish your tea.''',
+   '''## Чем кончается
+Он протянет руку: нажми на него. Потом спросит, что ему делать, пока ты спишь; ответ один.
+
+По утрам всё будет на месте, а у кровати встанет [[waking_guard]].
+
+~ Я думал, будет хуже. Чай ты так и не допил.''')
+
 # ================================================================ what can be wrong
 _wch('oddities', mc('spyglass'), 'Oddities', 'Странности', 'See through a false morning', 'Распознайте ложное утро')
 tx('''**Seventy** different things can be wrong with a false morning, but only those come that your house has room for: water stands up in a pillar where there is a pond, a painting is another one where a painting hangs. The more there is in a house, the more there is to get wrong in it.
@@ -326,7 +437,7 @@ Make a check on purpose in a **false morning**: one is learned in a morning, no 
 
 # ================================================================ the lucid moment
 _wch('lucid', mc('ender_eye'), 'The Lucid Moment', 'Осознанный миг', 'Learn one of the five checks in a false morning', 'Выучите одну из пяти проверок в ложном утре')
-tx('''Press the **key of the lucid moment** (G unless you have changed it) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air, sand does not come down. Only dreamers move.
+tx('''Press the **key of the lucid moment** (G by default) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air, sand does not come down. Only dreamers move.
 
 You have as many moments a night as you have learned checks ([[waking_checks]]), five at the most. The moment reaches forty-eight blocks about you.
 
@@ -387,15 +498,112 @@ All this begins once the Night Terror is beaten, even if the coin still stands o
    '''~ ## Пока мы не решили
 ~ **Грёзы.** Из того, что ты собрал за ночь на плане снов, я оставляю себе **десятую часть**. То, что было в фиале раньше, не трогаю.
 
-~ **Твоя дорога.** В верховьях ([[plane]]) я иду за тобой, на полминуты позже, и подбираю то, что ты обронил. Обернёшься, присмотришься, а меня нет. Всё подобранное я храню.
+~ **Твоя дорога.** В верховьях ([[plane]]) я иду за тобой, на полминуты позже, и подбираю то, что ты обронил. Обернёшься, а меня нет. Подобранное я храню.
 
-~ **Пожиратель снов.** Когда у него остаётся половина жизни ([[eater]]), я выхожу на круглый пол в копии твоей брони и с копией твоего оружия. Бью вдвое слабее тебя и туда, где ты был полсекунды назад: не стой на месте, и я промахнусь. Сколько бы вас ни было, таких, как я, выйдет не больше двух.
+~ **[[eater|Пожиратель снов]].** Когда у него остаётся половина жизни, я выхожу на круглый пол в копии твоей брони и с копией твоего оружия. Бью вдвое слабее тебя и туда, где ты был полсекунды назад: не стой на месте, и я промахнусь. Сколько бы вас ни было, нас выйдет не больше двух.
 
-Всё это начинается с победы над Ночным кошмаром, даже если монета так и стоит на подушке. Решается это только в ложных утрах: положи **монету на ребре** под подушку ([[waking_coin]]).''')
+Всё это начинается с победы над Ночным кошмаром, даже если монета так и стоит на подушке. Решается это только в ложных утрах: положи под подушку [[waking_coin|монету]].''')
 tx('''~ ## When it is settled
-~ Then no dream will be missing, what you let fall in a dream will lie by your bed in the morning, and before the Eater I shall stand at your side. Four mornings are too few for that. I need a little more time to find out what I like, when it is not what you like.''',
+~ Then no dream will be missing, what you let fall in a dream will lie by your bed in the morning, and before the Eater I shall stand at your side. It is settled at the table ([[waking_table]]). Tea will be ready.''',
    '''~ ## Когда договоримся
-~ Тогда все грёзы будут на месте, обронённое во сне утром ляжет у твоей кровати, а перед Пожирателем я встану рядом с тобой. Четырёх утр для этого мало. Мне нужно ещё немного времени, чтобы узнать, что нравится мне, когда это не нравится тебе.''')
+~ Тогда все грёзы будут на месте, обронённое во сне утром ляжет у твоей кровати, а перед Пожирателем я встану рядом с тобой. Решается это за столом ([[waking_table]]). Чай я поставлю.''')
+
+# ================================================================ he stands by the body
+_wch('guard', mc('shield'), 'The Guard', 'Сторож', 'Come to terms with the Double in the seventh false morning', 'Договоритесь с Двойником в седьмом ложном утре')
+tx('''~ Keep watch, then. I had thought you would ask for something harder.
+
+## What he does
+When you fall asleep, anywhere, in any dream, he stands a step or two from **your body** in the waking world. He wears a copy of your armour, and of your weapons he takes the best.
+
+What comes within **ten blocks** of you he goes to meet: one of [[sleepless|the Sleepless]], a zombie, a spider. He strikes **half as hard** as you. If your other hand holds a shield you have used, he has one too.
+
+When you wake he is still there.''',
+   '''~ Сторожить, значит. Я думал, попросишь чего-нибудь потруднее.
+
+## Что он делает
+Когда ты засыпаешь, где угодно и в каком угодно сне, он встаёт в шаге от **твоего тела** в яви. На нём копия твоей брони, а из оружия он берёт лучшее, что было у тебя с собой.
+
+Всё, что подойдёт к тебе ближе **десяти блоков**, он встречает: [[sleepless|Бессонного]], зомби, паука. Бьёт он **вдвое слабее** тебя. Щит у него есть, если он у тебя во второй руке и тебе случалось им закрываться.
+
+Когда проснёшься, он ещё мгновение стоит рядом.''')
+tx('''## What he does not
+He lets creepers be: they go off when struck. So he does whoever has a name, sleeps, or minds their own business.
+
+You hear him fight in your sleep, dully, as through a floor. Struck down, he is **gone for a day**: think of what you wear to bed.
+
+~ Do not thank me. I am only standing where I live.''',
+   '''## Чего не делает
+Криперов он не трогает: от удара они взрываются. И тех, кто с именем, спит или занят делом.
+
+Его бой слышен и во сне, глухо, как через пол. Одолеют его, и он **вернётся через сутки**: подумай, в чём ложишься.
+
+~ Не благодари. Я просто стою там, где живу.''')
+
+# ================================================================ what he is asked
+_wch('errands', mc('iron_hoe'), 'Errands for the Night', 'Поручения на ночь', 'Come to terms with the Double in the seventh false morning', 'Договоритесь с Двойником в седьмом ложном утре')
+tx('''**Crouch** and use a thing on the pillow of a bed with a headboard. It lies there until you take it out in the same way with an empty hand, and every night you sleep in that bed he does what it asks for:
+
+**a hoe**: reaps, sows again, and sows the empty plots
+**a chest or a barrel**: sorts the chests, like to like
+**coal, charcoal**: smelts the ore from the chests in the furnaces
+**feed**: feeds the animals that eat it, grown ones by twos
+**a fishing rod**: sits by the water with it
+
+One errand at a time.''',
+   '''**Присядь** и нажми вещью на подушку кровати с изголовьем. Она будет лежать там, пока ты так же не вынешь её пустой рукой, и каждую ночь, что ты спишь в этой кровати, он делает то, о чём она просит:
+
+**мотыга**: убирает спелое, сеет заново и засевает пустые грядки
+**сундук или бочка**: раскладывает сундуки, каждую вещь к таким же
+**уголь или древесный уголь**: плавит в печах руду из сундуков
+**корм**: кормит животных, которые его едят, взрослых по двое
+**удочка**: сидит с ней у воды
+
+Поручение за ночь одно.''')
+tx('''## How he goes about it
+With his own hands, at the pace of hands, and only while you sleep: a short sleep is a short night's work. He goes no further than **twenty blocks** from the bed, to chests no further than **fourteen**.
+
+Coal and feed are used up, tools wear a little but do not break. What he gathers he puts into your chests; if they are full it lies by the bed.
+
+He leaves alone locked chests and those with hoppers. On a server he does not touch what is not yours: he knows only the plots you have worked, and the chests you have opened. If somebody comes for you he drops it all and comes back.''',
+   '''## Как он работает
+Своими руками, не быстрее рук и только пока ты спишь: короткий сон, короткая и работа. От кровати он уходит не дальше **двадцати блоков**, к сундукам не дальше **четырнадцати**.
+
+Уголь и корм расходуются, инструмент немного изнашивается, но не ломается. Собранное он убирает в твои сундуки, а если они полны, кладёт у кровати.
+
+Не трогает сундуки с воронками и запертые. На сервере не трогает чужого: он знает только те грядки, на которых ты работал, и те сундуки, которые ты открывал. Если к тебе кто-то идёт, он всё бросает и возвращается.''')
+tx('''~ ## In the morning
+~ I leave a note on the table by the bed, and on the blanket if there is no table. What was done, how much, and who came. It is your hand: I have been practising.
+
+Read it as often as you like. It lies there until the next one; crouch and use it to crumple it up.''',
+   '''~ ## Утром
+~ Я оставляю записку на столе у кровати, а если стола нет, на одеяле. Что сделано, сколько и кто приходил. Почерк твой: я долго упражнялся.
+
+Записку можно читать сколько угодно раз. Она лежит до следующей; чтобы скомкать её, присядь и нажми.''')
+
+# ================================================================ two in one morning
+_wch('together', 'dream_spindle', 'Two in One Morning', 'Вдвоём в одном утре', 'Enter the false morning of a sleeping friend with a dream spindle', 'Войдите в ложное утро спящего друга с веретеном снов')
+tx('''A friend can come into your false morning: with the **dream spindle** ([[player_dreams]]) in hand, they use your sleeping body. It has to be somebody you have agreed to share a dream with, or who has your key.
+
+What one of you has seen, both have seen. Whoever comes brings copies of their things, and gets everything real back when they wake. A friend leaves by lying down in a bed; when the morning is over it is over for all.
+
+Into the last two mornings nobody else can come.''',
+   '''Друг может войти в твоё ложное утро: с **веретеном снов** ([[player_dreams]]) в руке он нажимает на твоё спящее тело. Для этого вы должны договориться об общем сне, или у него должен быть твой ключ.
+
+Что увидел один, то увидели оба. Вошедший приносит копии своих вещей, а всё настоящее получает назад, когда проснётся. Уйти друг может, если ляжет в кровать; кончится утро, и кончится для всех.
+
+В последние два утра войти нельзя.''')
+tx('''~ ## Count
+~ One came in. How many do you see?
+
+Every other time there are **two** of the friend. One of them follows you about and is late in all he does, and there is something about his name. When you turn your back he takes back something you have found.
+
+**Strike** the wrong one, and he comes apart, and shows you one of the things that are wrong. Strike the friend by mistake, and the friend wakes up.''',
+   '''~ ## Посчитай
+~ Вошёл один. Сколько ты видишь?
+
+Через раз друзей оказывается **двое**. Один ходит за тобой по пятам и со всем опаздывает, и с именем у него что-то не то. Стоит отвернуться, и он возвращает на место то, что ты уже нашёл.
+
+**Ударь** подменного, и он разойдётся по швам, а заодно выдаст одну из странностей. Ударишь по ошибке друга, и друг проснётся.''')
 
 # ================================================================ the mask
 _wch('face', 'waking_face', 'Second Face', 'Второе лицо', 'See through the second false morning', 'Распознайте второе ложное утро', ['waking_face'])
@@ -406,18 +614,18 @@ spot(['waking_face'], '''A mask with your own face on it. It lies on your bed on
 It has no effect on the Night Terror and the Eater of Dreams.
 
 ~ It is too small for me. It will fit you.''',
-     '''Маска с твоим лицом. Она лежит на твоей кровати в утро после [[waking_day_off|«Выходного»]]; если потеряешь, снова ляжет туда после любого распознанного ложного утра.
+     '''Маска с твоим лицом. Она ложится на твою кровать в утро после [[waking_day_off|«Выходного»]], а если потеряешь, то после любого распознанного.
 
-**Брось** её: используй в руке. Там, где она упадёт, на **десять секунд** встанет твоя копия, и мобы, которые охотятся на тебя в восемнадцати блоках от неё, пойдут к ней. Ранить её нельзя. Потом маска сама вернётся в руку. Бросать её можно раз в **полминуты**.
-
-На Ночного кошмара и Пожирателя снов она не действует.
+**Используй** её, и там, где маска упадёт, на **десять секунд** встанет твоя копия, и мобы в восемнадцати блоках, которые охотятся на тебя, пойдут к ней. Ранить её нельзя. Потом маска вернётся в руку. Бросать можно раз в **полминуты**. На Ночного кошмара и Пожирателя снов она не действует.
 
 ~ Мне она мала. Тебе будет впору.''')
 
 # ================================================================ what the book notes of its reader
-t(f'sonnik.{M}.waking_mornings.note', 'Completed: %s/4. Seen through: %s', 'Пройдено: %s/4. Распознано: %s')
+t(f'sonnik.{M}.waking_mornings.note', 'Completed: %s/7. Seen through: %s', 'Пройдено: %s/7. Распознано: %s')
 t(f'sonnik.{M}.waking_oddities.note', '## Found: %s/%s', '## Найдено: %s/%s')
 t(f'sonnik.{M}.waking_checks.note', '## Learned: %s/5', '## Выучено: %s/5')
+t(f'sonnik.{M}.waking_table.note', 'Best talk: %s right out of 9', 'Лучший разговор: верно %s из 9')
+t(f'sonnik.{M}.waking_guard.note', 'Driven off by the bed: %s', 'Отбито у кровати: %s')
 t(f'sonnik.{M}.waking_double.note', '~ Dreams of yours that I have: %s. Things of yours: %s. I write everything down.', '~ Твоих грёз у меня: %s. Твоих вещей: %s. Я всё записываю.')
 for _c, _en, _ru in [('read', 'Read twice', 'Прочитать дважды'), ('clock', 'Clock twice', 'Часы дважды'), ('lever', 'Lever', 'Рычаг'), ('jump', 'Jump', 'Прыжок'), ('hands', 'Hands', 'Руки')]:
     t(f'check.{M}.{_c}', _en, _ru)

@@ -176,8 +176,8 @@ final class DevHome {
         // the other room
         h.set(11, 0, 1, Blocks.FURNACE.getDefaultState().with(FurnaceBlock.FACING, Direction.SOUTH));
         h.set(10, 0, 1, Blocks.CRAFTING_TABLE);
-        h.set(11, 0, 3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.WEST).with(ChestBlock.CHEST_TYPE, ChestType.LEFT));
-        h.set(11, 0, 4, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.WEST).with(ChestBlock.CHEST_TYPE, ChestType.RIGHT));
+        h.set(11, 0, 3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.WEST).with(ChestBlock.CHEST_TYPE, ChestType.RIGHT));
+        h.set(11, 0, 4, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.WEST).with(ChestBlock.CHEST_TYPE, ChestType.LEFT));
         h.set(7, 2, 1, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.EAST));
         h.set(11, 2, 8, Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, Direction.WEST));
         h.set(9, 3, 5, Blocks.LANTERN.getDefaultState().with(Properties.HANGING, true));
