@@ -135,6 +135,16 @@ public final class Crawl {
         if (state == 0) {
             return;
         }
+        // (over what is held and over the words above it, which lie nearer than the rest)
+        context.draw();
+        context.getMatrices().push();
+        context.getMatrices().translate(0.0F, 0.0F, 2000.0F);
+        edge(context, delta);
+        context.draw();
+        context.getMatrices().pop();
+    }
+
+    private static void edge(DrawContext context, float delta) {
         int w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
         if (state == 2) {
             dark(context);
