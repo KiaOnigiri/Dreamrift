@@ -61,7 +61,7 @@ public class BookScreen extends Screen {
     private final Set<String> known, read;
     private final List<String> marks;
     private final Map<String, Text> notes;
-    private static final java.util.Set<String> NEWS = java.util.Set.of("guests", "hotel_out", "deep_memory");
+    private static final java.util.Set<String> NEWS = java.util.Set.of("guests", "hotel_out", "deep_memory", "deep_things");
     private BookData data;
     private View view = new View(HOME, "", 0);
     private final Deque<View> history = new ArrayDeque<>();
