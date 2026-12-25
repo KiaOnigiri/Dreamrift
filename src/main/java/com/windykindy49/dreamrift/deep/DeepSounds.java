@@ -103,6 +103,13 @@ public final class DeepSounds {
     public static final SoundEvent[] DREAMS = {add("block.deep_dream.house"), add("block.deep_dream.tree"), add("block.deep_dream.boat"), add("block.deep_dream.bed"), add("block.deep_dream.lighthouse"), add("block.deep_dream.cat"),
         add("block.deep_dream.train"), add("block.deep_dream.mountain"), add("block.deep_dream.hers")};
     public static final SoundEvent LEDGER = add("block.deep_ledger.open");
+    public static final SoundEvent TETHER_TAKE = add("deep.tether"), TETHER_TIE = add("deep.tether_tie");
+    public static final SoundEvent ANCHORMAN_AMBIENT = add("entity.deep_anchorman.ambient"), ANCHORMAN_STEP = add("entity.deep_anchorman.step"), ANCHORMAN_AIM = add("entity.deep_anchorman.aim"), ANCHORMAN_PINCH = add("entity.deep_anchorman.pinch"),
+        ANCHORMAN_HEAVE = add("entity.deep_anchorman.heave"), ANCHORMAN_SHELL = add("entity.deep_anchorman.shell"), ANCHORMAN_HURT = add("entity.deep_anchorman.hurt"), ANCHORMAN_DEATH = add("entity.deep_anchorman.death"),
+        ANCHOR_FALL = add("entity.deep_anchorman.anchor");
+    public static final SoundEvent HOOK_THROW = add("entity.deep_hook.throw"), HOOK_CATCH = add("entity.deep_hook.catch"), HOOK_CLANG = add("entity.deep_hook.clang"), HOOK_WIND = add("entity.deep_hook.wind"),
+        HARPOON_SHOT = add("entity.deep_harpoon.shot"), HARPOON_THROW = add("entity.deep_harpoon.throw"), HARPOON_HIT = add("entity.deep_harpoon.hit"), HARPOON_WALL = add("entity.deep_harpoon.wall"), HARPOON_BACK = add("entity.deep_harpoon.back"),
+        BELL_SONAR = add("entity.deep_bell.sonar"), LINK_HIT = add("entity.deep_hook.link"), LINK_SNAP = add("entity.deep_hook.snap");
     // ---- the Silence: the only voice in it
     public static final SoundEvent PHONE_VOICE = add("block.deep_phone.voice"), PHONE_DOWN = add("block.deep_phone.down");
 

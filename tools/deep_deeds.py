@@ -25,7 +25,15 @@ def deep_deeds():
             ('layer_2', 'gift_1', mc('bone_block'), 'task', 'Where whales lie down', 'Где ложатся киты', "Leave the bell in the Whales' Graveyard", 'Выйдите из колокола на Кладбище китов'),
             ('gift_2', 'layer_2', 'deep_whale_shell', 'challenge', 'It remembered', 'Он вспомнил', 'Plant deep grass on all five ribs of the Fallen Whale', 'Посадите глубинную траву на все пять рёбер Падшего кита'),
             ('song', 'gift_2', 'deep_whale_shell', 'task', 'A song to take along', 'Песня с собой', 'Use a whale shell', 'Используйте китовую раковину'),
-            ('chain_end', 'layer_2', 'deep_chain', 'goal', 'The chain goes on', 'Цепь идёт дальше', 'Take the bell to a depth of 450 blocks', 'Опустите колокол на глубину 450 блоков')]:
+            ('layer_3', 'gift_2', 'deep_anchor', 'task', 'Balloons for grown-ups', 'Шарики для взрослых', 'Leave the bell in the Forest of Anchors', 'Выйдите из колокола в Лесу якорей'),
+            ('dreams', 'layer_3', 'deep_dream', 'goal', "Other people's dreams", 'Чужие сны', 'Listen to all eight kinds of tethered dreams in one sleep', 'Послушайте за один сон все восемь видов снов на привязи'),
+            ('anchorman', 'layer_3', 'deep_shackle', 'task', 'Weigh anchor', 'Якорь поднят', 'Defeat an anchorman', 'Победите якорника'),
+            ('own_anchor', 'anchorman', 'deep_anchor_iron', 'goal', 'Hoist with his own anchor', 'Свой же якорь', 'Break the link of the chain or strike while the anchor is lifted', 'Перебейте звено цепи или ударьте, пока якорь поднят'),
+            ('harpoon', 'layer_3', 'deep_harpoon', 'task', 'Stay a while', 'Побудь тут', 'Hold a large creature with the harpoon of the bell', 'Удержите крупное существо гарпуном колокола'),
+            ('gift_3', 'anchorman', 'deep_tether', 'challenge', 'Sleep well', 'Спи спокойно', "Bring the Ferrywoman's dream to its anchor", 'Приведите сон Паромщицы к его якорю'),
+            ('layer_4', 'gift_3', 'deep_black_silt', 'task', 'Can you hear it?', 'Слышишь?', 'Leave the bell in the Silence', 'Выйдите из колокола в Безмолвии'),
+            ('gift_4', 'layer_4', 'deep_phone', 'challenge', 'Wrong number', 'Ошиблись номером', 'Answer the telephone and listen to the end', 'Снимите трубку телефона и дослушайте до конца'),
+            ('chain_end', 'layer_4', 'deep_chain', 'goal', 'The chain goes on', 'Цепь идёт дальше', 'Take the bell to a depth of 750 blocks', 'Опустите колокол на глубину 750 блоков')]:
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)
         d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "link=0": {
+      "model": "dreamrift:block/deep_tether_none"
+    },
+    "link=1": {
+      "model": "dreamrift:block/deep_tether_three"
+    },
+    "link=2": {
+      "model": "dreamrift:block/deep_tether_none"
+    },
+    "link=3": {
+      "model": "dreamrift:block/deep_tether"
+    },
+    "link=4": {
+      "model": "dreamrift:block/deep_tether_open"
+    }
+  }
+}

@@ -37,8 +37,8 @@ public final class DevDeep5 {
                 DeepBuild.Canvas c = new DeepBuild.Canvas() {
                     @Override
                     public void lay(int x, int y, int z, BlockState s) {
-                        if (x >= bx && x < bx + 16 && z >= bz && z < bz + 16 && y >= 0 && y < Deep.HEIGHT) {
-                            sheet[(y * 16 + z - bz) * 16 + x - bx] = s;
+                        if (x >= bx && x < bx + 16 && z >= bz && z < bz + 16 && y >= Deep.LOW && y <= Deep.TOP) {
+                            sheet[((y - Deep.LOW) * 16 + z - bz) * 16 + x - bx] = s;
                         }
                     }
 
@@ -49,7 +49,7 @@ public final class DevDeep5 {
 
                     @Override
                     public BlockState look(int x, int y, int z) {
-                        BlockState s = x >= bx && x < bx + 16 && z >= bz && z < bz + 16 && y >= 0 && y < Deep.HEIGHT ? sheet[(y * 16 + z - bz) * 16 + x - bx] : null;
+                        BlockState s = x >= bx && x < bx + 16 && z >= bz && z < bz + 16 && y >= Deep.LOW && y <= Deep.TOP ? sheet[((y - Deep.LOW) * 16 + z - bz) * 16 + x - bx] : null;
                         return s == null ? Blocks.AIR.getDefaultState() : s;
                     }
                 };

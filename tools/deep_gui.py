@@ -180,9 +180,9 @@ def bell():
     rim(s, 0, 0, w, h, seed=3)
     # the tube at the side: three waters one under another, in a brass cage
     well(s, 10, 14, 12, 78, MAHOGANY)
-    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7)]
-    for k in range(3):
-        a, b = 16 + 74 * k // 3, 16 + 74 * (k + 1) // 3
+    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7), tones('4a5864', '7d8e9a', 'b8c6ce', n=7), tones('020306', '07080c', '14161e', n=7)]
+    for k in range(5):
+        a, b = 16 + 74 * k // 5, 16 + 74 * (k + 1) // 5
         for yy in range(a, b):
             for xx in range(12, 20):
                 t = {12: 5, 13: 6, 14: 4, 15: 3, 16: 3, 17: 2, 18: 2, 19: 1}[xx]
@@ -217,7 +217,7 @@ bBbdddddddBb
 # ------------------------------------------------------------------ the ferrywoman's bench
 def ferry():
     s = Sheet(512, 256)
-    w, h = 280, 178
+    w, h = 280, 220
     planks(s, 2, 2, w - 4, h - 4, DRIFT, 41, high=20, lie=0.34)
     rim(s, 0, 0, w, h, seed=9)
     # a strip of oilcloth for what stands above
@@ -230,17 +230,17 @@ def ferry():
         s.put(x, 4, oil[6])
     # two trays let into the bench, between them a groove
     dark = tones('0e1412', '18201d', '242e29', '34403a', '4a574d', n=10)
-    well(s, 6, 31, 118, 138, dark, deep=0.16); well(s, 126, 31, 148, 138, dark, deep=0.16)
+    well(s, 6, 31, 118, 185, dark, deep=0.16); well(s, 126, 31, 148, 185, dark, deep=0.16)
     for k, (x, ww) in enumerate(((284, 114), (400, 71))):
         for state in range(3):
             y = state * 20
             ramp = DRIFT if state == 0 else MAHOGANY
             lie = (0.16, 0.50, 0.62)[state]
-            nn = tile_noise(ww, 20, 16, 2, 50 + k * 3 + state)
-            s.paint(x, y, ww, 20, ramp, np.clip(lie + (nn - 0.5) * 0.14, 0, 1))
+            nn = tile_noise(ww, 19, 16, 2, 50 + k * 3 + state)
+            s.paint(x, y, ww, 19, ramp, np.clip(lie + (nn - 0.5) * 0.14, 0, 1))
             edge = (DRIFT[4], MAHOGANY[10], BRASS[9])[state]; low = (DRIFT[0], MAHOGANY[1], BRASS[4])[state]
-            s.rect(x, y, ww, 1, edge); s.rect(x, y, 1, 20, edge); s.rect(x, y + 19, ww, 1, low); s.rect(x + ww - 1, y, 1, 20, low)
-            for cx, cy in ((x, y), (x + ww - 1, y), (x, y + 19), (x + ww - 1, y + 19)):
+            s.rect(x, y, ww, 1, edge); s.rect(x, y, 1, 19, edge); s.rect(x, y + 18, ww, 1, low); s.rect(x + ww - 1, y, 1, 19, low)
+            for cx, cy in ((x, y), (x + ww - 1, y), (x, y + 18), (x + ww - 1, y + 18)):
                 s.put(cx, cy, (0, 0, 0, 0))
     ink = {'k': rgb('0e1218'), 'd': BRASS[2], 'm': BRASS[5], 'b': BRASS[7], 'l': BRASS[9], 'w': BRASS[11], 'g': rgb('3c4a58'), 'G': rgb('66798a'), 'H': rgb('9fb2bf'), 'y': rgb('ffe08a'), 'Y': rgb('fff6cf'), 'o': rgb('f0a83c'),
            'r': rgb('6a3a22'), 'R': rgb('94603a'), 'e': rgb('e9e3d2'), 't': rgb('4f9a94'), 'T': rgb('2b6470'), 'q': rgb('8fd0c0')}
@@ -277,6 +277,22 @@ def ferry():
 .kHGgkkkkkkHGgk.
 .kHGgk....kHGgk.
 ..kkk......kkk..""", """
+..kkkkkkkkkkkk..
+.kHGgkHHHHkHGgk.
+.kHGgkGGGGkHGgk.
+.kHGgkkkkkkHGgk.
+.kHGgwbbbbwHGgk.
+.kHGgbbbbbbHGgk.
+kkkkkkkkkkkkkkkk
+kHHHHHHHHHHHHHHk
+kGdGGGGddGGGGdGk
+kggggggggggggggk
+kkkkkkkkkkkkkkkk
+.kHGgbbbbbbHGgk.
+.kHGgwbbbbwHGgk.
+.kHGgkkkkkkHGgk.
+.kHGgkGGGGkHGgk.
+..kkkkkkkkkkkk..""", """
 ................
 .....kkkkk......
 ....klllbbk.....
@@ -340,7 +356,39 @@ kRRRRRRRRRRRRRrk
 krrrrrrrrrrrrrrk
 .kkmkkkkkkkkmkk.
 ..kbk......kbk..
-..kk........kk..""")
+..kk........kk..""", """
+............kkk.
+...........kHHGk
+.........kkkHGgk
+........kHHkGgk.
+.......kkkGGgk..
+........kGGgGk..
+.......kRrkkHk..
+......kRrk.kk...
+.....kRrk.......
+....kRrk.kkk....
+...kRrk.keeek...
+..kRrk.kekkkek..
+.kRrk..kekekek..
+.krk...kekkkek..
+..k.....keeek...
+.........kkk....""", """
+................
+.....kkkkkk.....
+...kkllllllkk...
+..klllTTTTbbbk..
+..klTTTqTTTTbk..
+.klTTTTTqTTTTbk.
+.klTTqTTTqTTTmk.
+.klTTTqTTqTTTmk.
+.kbTwTTqTqTTTmk.
+.kbTTTqTTqTTTmk.
+.kbTTqTTTqTTTdk.
+..kbTTTTqTTTmk..
+..kbbTTqTTTTdk..
+...kkmmmmmdkk...
+.....kkkkkk.....
+................""")
     for i, t in enumerate(icons):
         s.rows(284 + i * 16, 64, t, ink)
     for k, c in enumerate((rgb('5c645c'), BRASS[9])):
@@ -397,6 +445,54 @@ def album():
                 x, y = (300 + k % 2 * 10 + (9 - i if k % 2 else i)), (k // 2 * 10 + (9 - j if k // 2 else j))
                 s.put(x, y, dark[1 if i + j == 9 else 4 if i == 0 or j == 0 else 3])
     s.save('gui/deep_album.png')
+
+
+def ledger():
+    """The book of the office: bound in worn calf, its pages ruled in blue and red; on the right a strip that shows how a line has been torn out."""
+    s = Sheet(512, 256)
+    w, h = 292, 180
+    calf = tones('1c0f0c', '331a14', '4e2a1e', '6c3e2a', '8a573b', 'a97650', n=10)
+    n = tile_noise(w, h, 5, 5, 13) * 0.6 + tile_noise(w, h, 2, 2, 15) * 0.4
+    s.paint(0, 0, w, h, calf, np.clip(0.40 + (n - 0.5) * 0.36, 0, 1))
+    s.rect(0, 0, w, 1, calf[7]); s.rect(0, h - 1, w, 1, calf[0]); s.rect(0, 0, 1, h, calf[6]); s.rect(w - 1, 0, 1, h, calf[0])
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        s.put(cx, cy, (0, 0, 0, 0))
+    page = tones('86714e', 'a99068', 'c6b088', 'dccaa4', 'ebdfc0', 'f5edd6', n=12)
+    blue, red, faint = (150, 178, 190, 255), (196, 116, 100, 255), (196, 190, 164, 255)
+    for side in (0, 1):
+        x = 8 if side == 0 else w // 2
+        ww = w // 2 - 8
+        for k in range(3):
+            s.rect(x - (2 - k if side == 0 else 0), 6 + k, ww + 2 - k, h - 10 - k, page[2 + k * 2])
+        yy, xx = np.mgrid[0:h - 16, 0:ww]
+        near = (ww - 1 - xx) if side == 0 else xx
+        v = 0.84 - 0.55 * np.exp(-near / 7.0) - 0.10 * np.exp(-near / 26.0) + (tile_noise(ww, h - 16, 3, 3, 70 + side) - 0.5) * 0.07 + (tile_noise(ww, h - 16, 24, 24, 72 + side) - 0.5) * 0.12
+        s.paint(x, 8, ww, h - 16, page, np.clip(v, 0, 1))
+        s.rect(x, 8, ww, 1, page[11]); s.rect(x, h - 9, ww, 1, page[4])
+        # ruled by hand: a line under each entry, two red ones for the numbers and under the head of the page
+        px = 13 if side == 0 else 151
+        for r in range(8):
+            s.rect(px, 45 + r * 20 - 20, 128, 1, blue if r else red)
+        s.rect(px + 23, 14, 1, 151, red)
+        s.rect(px, 23, 128, 1, red)
+    s.rect(w // 2 - 1, 6, 2, h - 12, page[0])
+    # where the line was: the next page shows through, and the edge of what was left is torn
+    r = RNG(17)
+    top, low = 3, 16
+    for x in range(130):
+        top = int(np.clip(top + r.integers(-1, 2), 2, 5)); low = int(np.clip(low + r.integers(-1, 2), 14, 18))
+        whole = x < 24
+        for y in range(20):
+            if whole or y < top or y > low:
+                continue
+            c = page[4] if y == top else page[5] if y == top + 1 else page[10] if y == low else page[6]
+            s.put(292 + x, y, c)
+        if not whole and x % 9 == 4:
+            s.put(292 + x, (top + low) // 2, faint)
+    for y in range(3, 16):
+        if y % 3 != 1:
+            s.put(292 + 24, y, page[3])
+    s.save('gui/deep_ledger.png')
 
 
 def letter():
@@ -592,8 +688,17 @@ def motes():
         save(dot(16, lambda x, y: (190, 232, 255, 255 * max(0, 1 - abs(math.hypot(x, y) - r) / w))), f'particle/deep_song_{i}.png')
     save(dot(8, lambda x, y: (255, 226, 150, 255 if abs(x) + abs(y) < 1.6 else 150 if abs(x) + abs(y) < 2.6 else 60 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_0.png')
     save(dot(8, lambda x, y: (255, 240, 200, 255 if abs(x) + abs(y) < 1.6 else 110 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_1.png')
+    # a pale moth, its wings open and shut
+    pale = {'a': (206, 214, 222, 255), 'b': (236, 238, 232, 255), 'c': (255, 250, 226, 255), 'd': (150, 162, 178, 255)}
+    for i, rows in enumerate(('.a....a.\nabb..bba\nabbccbba\n.abccba.\n..dccd..\n.abddba.\n..a..a..\n........', '...aa...\n..abba..\n..abba..\n...cc...\n...cc...\n...dd...\n........\n........')):
+        a = np.zeros((8, 8, 4))
+        for y, row in enumerate(rows.split('\n')):
+            for x, c in enumerate(row):
+                if c != '.':
+                    a[y, x] = pale[c]
+        save(image(a), f'particle/deep_moth_{i}.png')
     where = os.path.join(ASSETS, 'particles')
-    for name, n in (('mote', 3), ('steam', 4), ('song', 4), ('trail', 2)):
+    for name, n in (('mote', 3), ('steam', 4), ('song', 4), ('trail', 2), ('moth', 2)):
         json.dump({'textures': [f'dreamrift:deep_{name}_{i}' for i in range(n)]}, open(os.path.join(where, f'deep_{name}.json'), 'w'), indent=2)
 
 
@@ -603,9 +708,9 @@ def shader():
 
 
 def main():
-    for f in (skin_of_water, stream, bell, ferry, album, letter, tag, hud, card, motes, shader):
+    for f in (skin_of_water, stream, bell, ferry, album, ledger, letter, tag, hud, card, motes, shader):
         f()
-    print('drawn flat 11')
+    print('drawn flat 12')
 
 
 if __name__ == '__main__':

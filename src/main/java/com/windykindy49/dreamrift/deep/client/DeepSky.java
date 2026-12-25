@@ -88,13 +88,13 @@ public final class DeepSky {
         float d = DeepClient.depth;
         float far = over() ? 190.0F : d < 150.0F ? MathHelper.lerp(MathHelper.clamp(d / 150.0F, 0.0F, 1.0F), 128.0F, 112.0F) : d < 440.0F ? MathHelper.lerp(MathHelper.clamp((d - 150.0F) / 290.0F, 0.0F, 1.0F), 112.0F, 84.0F)
             : MathHelper.lerp(MathHelper.clamp((d - 440.0F) / 60.0F, 0.0F, 1.0F), 84.0F, 104.0F);
-        // in the Silence light gives out a few steps away from whatever it comes of
+        if (DeepClient.gift(0)) {
+            far *= 2.0F;
+        }
+        // in the Silence light gives out a few steps away from whatever it comes of, and no gift helps against that
         float hush = hush();
         if (hush > 0.0F) {
             far = MathHelper.lerp((float)Math.sqrt(hush), far, DeepClient.inWater() ? DARK_AT : DARK_AT * 3.0F);
-        }
-        if (DeepClient.gift(0)) {
-            far *= 2.0F;
         }
         float turned = DeepClient.turned(DeepClient.delta()) / 180.0F;
         return MathHelper.lerp(turned, far, 9.0F);

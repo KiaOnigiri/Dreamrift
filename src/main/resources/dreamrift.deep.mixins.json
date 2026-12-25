@@ -22,6 +22,7 @@
     "client.LightMixin",
     "client.LoadingMixin",
     "client.OverlayMixin",
+    "client.ReachMixin",
     "client.SignMixin",
     "client.SkinMixin",
     "client.SpecksMixin",

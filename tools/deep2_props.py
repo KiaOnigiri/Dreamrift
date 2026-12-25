@@ -16,6 +16,7 @@ BEAM = _Late('ffe6a0', 'fff0c4', 'fffbe8', n=4, round=0.0, contrast=0.3, lift=0.
 RAIN = _Late('7fc4e0', 'a8dcee', 'd6f2fa', n=4, round=0.0, contrast=0.4, lift=0.2, grain=None, rise=0.0, shade=0.0, solid=False, alpha=190)
 SKIN = _Late('a8704e', 'c88f68', 'e2b28a', 'f2d2ae', n=6, round=0.5, contrast=0.7, grain=None, rise=0.05, shade=0.2)
 CLOTH = _Late('10204a', '1c3270', '2e4a98', '4a6cba', '7a9ad6', 'b4c8ec', n=8, round=0.5, contrast=0.9, grain=(3.0, 0.05), rise=0.12, shade=0.28)
+BAKELITE = _Late('22050b', '45090f', '6c1218', '922024', 'b63632', 'd4594a', 'f09c84', n=10, round=0.45, contrast=1.0, grain=None, rise=0.10, shade=0.32, rim=0.08)
 GLASSY = _Late('9fd0e6', 'c0e4f2', 'e2f6fc', 'ffffff', n=6, round=0.0, contrast=0.2, grain=None, rise=0.0, shade=0.0, solid=False, alpha=60)
 
 DREAMS = ('house', 'tree', 'boat', 'bed', 'lighthouse', 'cat', 'train', 'mountain', 'hers')
@@ -362,15 +363,15 @@ def _phone(pose):
     p.box('collar', (6, 8.6, 6), (10, 10, 10), WOOD)
     p.box('top', (1, 10, 3), (15, 11.6, 13), WOOD); p.box('top2', (3, 10.01, 1), (13, 11.61, 15), WOOD)
     p.box('lace', (3.4, 11.6, 3.4), (12.6, 12, 12.6), WHITE)
-    p.box('body', (4, 12, 4.6), (12, 14.4, 11.6), RED)
-    p.box('back', (4.8, 14.4, 7.2), (11.2, 16.4, 11.4), RED)
+    p.box('body', (4, 12, 4.6), (12, 14.4, 11.6), BAKELITE)
+    p.box('back', (4.8, 14.4, 7.2), (11.2, 16.4, 11.4), BAKELITE)
     p.box('dial', (6, 14.4, 4.9), (10, 15.2, 7.3), BRASS)
     p.box('fork', (4.6, 16.4, 8.4), (6, 17.8, 10.2), BRASS); p.box('fork2', (10, 16.4, 8.4), (11.4, 17.8, 10.2), BRASS, like='fork')
     p.box('cord', (12, 12.4, 9), (12.8, 13, 13.4), DARK); p.box('cord2', (12, 4, 13), (12.6, 13, 13.6), DARK)
     if pose < 3:
         dx, dy = ((0, 0), (-0.7, 1.1), (0.7, 0.6))[pose]
-        p.box('bar', (4 + dx, 17.4 + dy, 8.3), (12 + dx, 19 + dy, 10.3), RED)
-        p.box('ear', (2.6 + dx, 15.8 + dy, 7.9), (5.4 + dx, 18.6 + dy, 10.7), RED); p.box('mouth', (10.6 + dx, 15.8 + dy, 7.9), (13.4 + dx, 18.6 + dy, 10.7), RED, like='ear')
+        p.box('bar', (4 + dx, 17.4 + dy, 8.3), (12 + dx, 19 + dy, 10.3), BAKELITE)
+        p.box('ear', (2.6 + dx, 15.8 + dy, 7.9), (5.4 + dx, 18.6 + dy, 10.7), BAKELITE); p.box('mouth', (10.6 + dx, 15.8 + dy, 7.9), (13.4 + dx, 18.6 + dy, 10.7), BAKELITE, like='ear')
     p.mark('dial', 'u', 0, 0, 'k.kk\n.kk.', {'k': (74, 48, 20, 255)})
     p.mark('body', 'n', 0, 0, '........\n..wwww..', {'w': (236, 226, 204, 255)})
     return p

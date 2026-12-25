@@ -29,7 +29,7 @@ public final class DeepNet {
     // from the diver
     public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), PAGE = Dreamrift.id("deep_page");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
-    public static final int USE = 0, FROM = 1;
+    public static final int USE = 0, FROM = 1, FIRE = 100, LISTEN = 101;
     /** No more pictures than this are sent to one player in a second. */
     private static final int PICTURES = 12;
     private static final Map<UUID, int[]> SENT = new HashMap<>();
@@ -66,6 +66,12 @@ public final class DeepNet {
                 if (player.getVehicle() instanceof BellEntity bell) {
                     if (what == USE) {
                         bell.use(player);
+                    } else if (what == FIRE) {
+                        bell.fire(player);
+                    } else if (what == LISTEN) {
+                        if (bell.has(com.windykindy49.dreamrift.deep.Diver.SONAR)) {
+                            bell.listen(!bell.listens());
+                        }
                     } else {
                         bell.from(player, what - FROM);
                     }

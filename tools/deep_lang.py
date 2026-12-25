@@ -49,7 +49,7 @@ for _k, _en, _ru in [
         ('buoy', 'Buoy placed, depth %s. A descent can start here', 'Буй установлен, глубина %s. Спуск можно начать отсюда'),
         ('find', 'Too heavy to carry. The arm of the bell is required', 'Слишком тяжело. Нужна рука колокола'),
         ('hull', 'Hull limit: %s. The Ferrywoman sells a better one', 'Предел корпуса: %s. Новый корпус есть у Паромщицы'),
-        ('hull.dark', "Hull limit: %s. You can't go deeper yet", 'Предел корпуса: %s. Глубже пока нельзя'),
+        ('hull.dark', "Depth: %s. You can't go deeper yet", 'Глубина: %s. Глубже пока нельзя'),
         ('dome.where', 'A dome can only be placed on the bottom of the deep', 'Купол можно поставить только на дне'), ('dome.near', 'Too close to another dome', 'Слишком близко к другому куполу'),
         ('dome.many', 'Domes per player: %s at most', 'Куполов у одного игрока: не больше %s'), ('dome.room', 'Not enough space', 'Недостаточно места'),
         ('dome.floor', 'Solid level ground is required, away from the shaft', 'Нужна твёрдая ровная поверхность вдали от шахты'), ('dome.not_yours', 'This dome belongs to another player', 'Это купол другого игрока'),
@@ -72,15 +72,15 @@ t(f'hud.{M}.deep_forgot', 'Forgotten: %s', 'Забыто: %s')
 # ---- screens
 for _k, _en, _ru in [
         ('deep_bell', 'Bell panel', 'Панель колокола'), ('deep_bell.keeps', 'Protected: %s', 'Защищено: %s'), ('deep_bell.nothing', 'Photographs placed here protect memory', 'Снимки на этой полке защищают память'),
-        ('deep_bell.from', '%s m', '%s м'), ('deep_bell.none', 'none', 'нет'), ('deep_bell.from.tip', 'Start at the buoy in layer %s', 'Начать спуск у буя в слое %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
+        ('deep_bell.none', 'none', 'нет'), ('deep_bell.from.tip', 'Start at the buoy in layer %s, depth %s', 'Начать спуск у буя в слое %s, глубина %s'), ('deep_bell.none.tip', 'No buoy in layer %s', 'В слое %s нет буя'),
         ('deep_ferry', 'Ferrywoman', 'Паромщица'), ('deep_ferry.parts', 'Bell parts', 'Части колокола'), ('deep_ferry.deals', 'Trades', 'Обмен'), ('deep_ferry.there', 'Installed', 'Установлено'),
         ('deep_ferry.later', 'Locked', 'Недоступно'), ('deep_ferry.cost', '%s: %s/%s', '%s: %s/%s'), ('deep_ferry.after.0', "Return the Ferrywoman's umbrella", 'Верните Паромщице зонт'),
-        ('deep_ferry.after.1', 'Name a diver on the Street', 'Дайте имя водолазу на Улице'), ('deep_ferry.after_hull', 'Hull for 300 m is required', 'Нужен корпус на 300 м'), ('deep_album.take', 'Take', 'Забрать'),
+        ('deep_ferry.after.1', 'Name a diver on the Street', 'Дайте имя водолазу на Улице'), ('deep_album.take', 'Take', 'Забрать'),
         ('deep_album.empty', 'Empty. Right-click the album with a photograph in the inventory', 'Пусто. Кладите снимки правой кнопкой мыши в инвентаре'), ('deep_tag', 'Name on the tag', 'Имя на бирке')]:
     t(f'screen.{M}.{_k}', _en, _ru)
 for _k, _en, _ru, _ten, _tru in [
         ('hull', 'Hull for 300 m', 'Корпус на 300 м', 'Maximum depth: 300 blocks', 'Предельная глубина: 300 блоков'),
-        ('hull_2', 'Hull for 450 m', 'Корпус на 450 м', 'Maximum depth: 450 blocks', 'Предельная глубина: 450 блоков'),
+        ('hull_2', 'Hull for 600 m', 'Корпус на 600 м', 'Maximum depth: 600 blocks', 'Предельная глубина: 600 блоков'),
         ('lantern', 'Lantern', 'Фонарь', 'Lights 24 blocks in the direction of the right seat. Keeps scissorfish away. The use key turns it on and off', 'Светит на 24 блока, направляется с правого места. Отпугивает рыб-закройщиков. Включается клавишей использования'),
         ('screw', 'Screw', 'Винт', 'The bell can move up to 96 blocks away from the chain', 'Колокол может отходить от цепи на 96 блоков'),
         ('arm', 'Arm', 'Рука', 'Picks up heavy items and the contents of chests within 10 blocks', 'Поднимает тяжёлые предметы и содержимое сундуков на расстоянии до 10 блоков'),
@@ -119,12 +119,20 @@ _FERRY = {
     'street': [("There's a street in the second layer. It isn't on any map.", 'Во втором слое есть улица. На картах её нет.'), ('There is air in the houses. You can rest there.', 'В домах есть воздух. Там можно отдохнуть.'),
                ('Divers walk there. They have forgotten their names.', 'Там ходят водолазы. Они забыли свои имена.'), ('Write a name on a tag and give it to one of them.', 'Напиши имя на бирке и отдай одному из них.')],
     'named': [('So one of the divers has a name again. Good.', 'Значит, у одного водолаза снова есть имя. Хорошо.'), ('Once per sleep you can now see the way out.', 'Раз за сон ты теперь сможешь увидеть дорогу к выходу.'),
-              ('One more hull, and the bell will go to 450.', 'Ещё один корпус, и колокол пойдёт до четырёхсот пятидесяти.')],
+              ('One more hull, and the bell will go to 600.', 'Ещё один корпус, и колокол пойдёт до шестисот.')],
     'whales': [('Whales lie in the third layer. Most of them are bones by now.', 'В третьем слое лежат киты. От большинства остались кости.'), ('One is still alive.', 'Один ещё жив.'),
                ('Plant deep grass on its ribs. There are five of them.', 'Посади ему на рёбра глубинную траву. Рёбер пять.'), ('The fish with scissors are afraid of light. Take a lantern.', 'Рыбы с ножницами боятся света. Возьми фонарь.')],
     'sung': [("It hadn't sung for forty years.", 'Он не пел сорок лет.'), ('You will fall slower in dreams now.', 'Во снах ты теперь падаешь медленнее.'), ('Keep the shell. It works once a day.', 'Береги раковину. Она действует раз в день.')],
-    'hull': [("I won't let you go deeper. The hull for 600 isn't ready.", 'Глубже не пущу. Корпус на шестьсот ещё не готов.'), ("The chain goes on down. I didn't hang it.", 'Цепь идёт дальше вниз. Вешала её не я.'),
-             ("I'll tell you when the hull is ready.", 'Будет готов корпус, скажу.')],
+    'anchors': [("Under the whales there's a forest. Chains instead of trees.", 'Под китами лес. Вместо деревьев цепи.'), ("Each one holds somebody's dream, so that it won't float away.", 'Каждая держит чей-то сон, чтобы не уплыл.'),
+                ('Mine broke loose. A crab carried its anchor off, and I have not slept since.', 'Мой сорвался. Якорь утащил краб, и с тех пор я не сплю.'), ("Take the anchor from the crab. Then lead the dream to it, it will tie itself.", 'Отними у краба якорь. Потом приведи к нему сон, он привяжется сам.')],
+    'slept': [('I slept last night. Not for long, but I slept.', 'Я сегодня спала. Недолго, но спала.'), ('I dreamt of the boat. There were two in it, under an umbrella.', 'Снилась лодка. В ней двое под зонтом.'), ("In dreams you won't be so easy to push now.", 'Во снах тебя теперь труднее сдвинуть.'),
+              ('Bring me three shackles, and I will make a hull for 900.', 'Принеси три скобы, сделаю корпус на девятьсот.')],
+    'silence': [("Below the forest it's quiet. You will hear nothing but your heart.", 'Ниже леса тихо. Услышишь только своё сердце.'), ("If something big goes by, put the light out and don't move.", 'Если рядом проплывёт кто-то большой, погаси свет и не шевелись.'),
+                ('If you see a thing of yours there, read its name first.', 'Увидишь там свою вещь, сначала прочти, как она называется.'), ('And answer the telephone. I never get round to it.', 'И подойди к телефону. Мне всё некогда.')],
+    'called': [('Well, who was it?', 'Ну, кто звонил?'), ("He breathed? Then he's still asleep.", 'Дышал? Значит, ещё спит.'), ("Nightmares won't hear you sneak now.", 'Кошмары теперь не услышат, как ты крадёшься.')],
+    'hull': [("I won't let you go deeper yet. There is no water there.", 'Глубже пока не пущу. Там нет воды.'), ("The chain goes on down. I didn't hang it.", 'Цепь идёт дальше вниз. Вешала её не я.'),
+             ("I'll tell you when it can be done.", 'Будет можно, скажу.')],
+    'doze': [('Hm? No, I am not asleep.', 'М? Нет, я не сплю.'), ('I was in the boat again.', 'Опять была в лодке.')],
     'idle0': [('Fourteen, fifteen... a knot.', 'Четырнадцать, пятнадцать... узел.'), ("Somebody's name got caught again.", 'Опять чьё-то имя застряло.')],
     'idle1': [('There used to be a boat here.', 'Раньше тут была лодка.'), ('Everybody forgot about it.', 'Про неё все забыли.'), ("Now it's down there.", 'Теперь она внизу.')],
     'idle2': [('The river is bright tonight.', 'Река сегодня яркая.'), ('A lot of people are asleep.', 'Много народу спит.')],
@@ -189,3 +197,5 @@ for _k, _en, _ru in [
         ('deep_photo_table.fresh', 'Put a faded photograph into the tray and add a pearl to restore it', 'Положите выцветший снимок в кювету и добавьте жемчужину, чтобы восстановить его'),
         ('deep_photo_table.second', 'Put a photograph into the tray and add paper to make a copy', 'Положите снимок в кювету и добавьте бумагу, чтобы сделать копию')]:
     t(f'viewer.{M}.{_k}', _en, _ru)
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep2_lang.py'), encoding='utf-8').read())                       # the second stage

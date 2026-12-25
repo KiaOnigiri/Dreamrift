@@ -18,6 +18,7 @@ import net.minecraft.block.LanternBlock;
 import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -478,6 +479,39 @@ public final class Anchorage {
         Diver.log(player, "deep_anchors");
         if (Integer.bitCount(diver.heard & (1 << Dream.KINDS) - 1) == Dream.KINDS) {
             DeepDeeds.give(player, "dreams");
+        }
+    }
+
+    /** A crab has let go of the anchor it carried: it lies there on its side, holding nothing, till a dream is brought to it. */
+    public static void leave(ServerWorld world, Ocean ocean, BlockPos about) {
+        for (int r = 0; r <= 3; r++) {
+            for (BlockPos p : BlockPos.iterateOutwards(about, r, 3, r)) {
+                BlockPos under = p.down();
+                if (world.getBlockState(p).isOf(Blocks.AIR) && world.getBlockState(under).isSideSolidFullSquare(world, under, Direction.UP) && world.getBlockState(p.up()).isOf(Blocks.AIR)) {
+                    world.setBlockState(p, DeepThings.ANCHOR.getDefaultState().with(Anchor.FACING, Direction.fromHorizontal(world.getRandom().nextInt(4))).with(Anchor.LIES, true).with(Anchor.FREE, true));
+                    ocean.anchor = p.toImmutable();
+                    Ocean.dirty();
+                    return;
+                }
+            }
+        }
+    }
+
+    /** The ferrywoman's dream is on its chain again: she sleeps, and whoever brought it, and whoever was there, has the gift of the Forest. */
+    public static void moored(ServerWorld world, Ocean ocean, BlockPos at, ServerPlayerEntity by) {
+        ocean.moored = at.toImmutable();
+        ocean.anchor = null;
+        Ocean.dirty();
+        BlockState anchor = world.getBlockState(at);
+        if (anchor.isOf(DeepThings.ANCHOR)) {
+            world.setBlockState(at, anchor.with(Anchor.LIES, false).with(Anchor.FREE, false));
+        }
+        world.playSound(null, at.up(12), DeepSounds.DREAMS[Dream.HERS], net.minecraft.sound.SoundCategory.BLOCKS, 2.0F, 1.0F);
+        for (ServerPlayerEntity p : Deep.company(world, ocean)) {
+            if (p == by || p.getBlockPos().isWithinDistance(at, 40.0)) {
+                Diver.log(p, "deep_anchors");
+                Diver.of(p).done(p, LAYER);
+            }
         }
     }
 

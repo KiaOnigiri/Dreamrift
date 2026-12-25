@@ -1,12 +1,14 @@
 package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.deep.entity.AnchormanEntity;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.entity.DiverEntity;
 import com.windykindy49.dreamrift.deep.entity.FallenWhaleEntity;
 import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
 import com.windykindy49.dreamrift.deep.entity.LampJellyEntity;
 import com.windykindy49.dreamrift.deep.entity.LettersEntity;
+import com.windykindy49.dreamrift.deep.entity.LooseDreamEntity;
 import com.windykindy49.dreamrift.deep.entity.TailorFishEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,8 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepLife {
     /** How many jellyfish and how many scissor-fish there are about one diver at most. */
     public static int JELLIES = 4, TAILORS = 4;
+    /** How many crabs walk about one diver in the Forest of Anchors at most, and how long none comes after one has been beaten, in ticks. */
+    public static int CRABS = 2, CRABS_REST = 6000;
 
     private DeepLife() {
     }
@@ -168,9 +172,33 @@ public final class DeepLife {
         return bell;
     }
 
+    /** In the Forest: a crab or two on the ground, and as long as it is loose, the ferrywoman's dream over the tops of the chains. */
+    private static void anchors(ServerWorld deep, Ocean ocean, ServerPlayerEntity player) {
+        Vec3d at = player.getPos();
+        List<LooseDreamEntity> loose = near(deep, LooseDreamEntity.class, at, 220.0);
+        if (ocean.moored == null && !one(loose)) {
+            double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = 58.0;
+            BlockPos p = BlockPos.ofFloored(ocean.x() + Math.cos(a) * r, Anchorage.Y + LooseDreamEntity.FLOATS, ocean.z() + Math.sin(a) * r);
+            if (there(deep, p)) {
+                spawn(deep, DeepThings.LOOSE_DREAM, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0.0F);
+            }
+        }
+        if (deep.getTime() >= ocean.crabsRest && near(deep, AnchormanEntity.class, at, 90.0).size() < CRABS && deep.getRandom().nextInt(6) == 0) {
+            double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = 26.0 + deep.getRandom().nextDouble() * 24.0;
+            int[] g = DeepField.nearGround(ocean.seed, Anchorage.LAYER, (int)(at.x + Math.cos(a) * r) - ocean.x(), (int)(at.z + Math.sin(a) * r) - ocean.z());
+            BlockPos p = new BlockPos(ocean.x() + g[0], g[2] + 1, ocean.z() + g[1]);
+            if (there(deep, p) && !Anchorage.taken(g[0], g[1], 3) && p.getSquaredDistance(at) > 20.0 * 20.0 && deep.getBlockState(p).isOf(net.minecraft.block.Blocks.AIR) && deep.isSpaceEmpty(DeepThings.ANCHORMAN.getDimensions().getBoxAt(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) {
+                spawn(deep, DeepThings.ANCHORMAN, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, deep.getRandom().nextFloat() * 360.0F);
+            }
+        }
+    }
+
     /** Those who come by. */
     private static void passing(ServerWorld deep, Ocean ocean, ServerPlayerEntity player) {
         int layer = Deep.layer(player.getY());
+        if (layer == Anchorage.LAYER) {
+            anchors(deep, ocean, player);
+        }
         if (layer < 0 || layer > 2 || deep.getRandom().nextInt(4) != 0) {
             return;
         }

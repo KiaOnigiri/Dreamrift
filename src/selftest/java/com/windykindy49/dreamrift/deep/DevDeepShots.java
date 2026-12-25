@@ -414,7 +414,7 @@ public final class DevDeepShots {
             case "bars" -> {
                 int widest = 0;
                 for (String key : BARS) {
-                    int wide = client.textRenderer.getWidth(net.minecraft.text.Text.translatable("message.dreamrift.deep." + key, "450", "3"));
+                    int wide = client.textRenderer.getWidth(net.minecraft.text.Text.translatable("message.dreamrift.deep." + key, "750", "3"));
                     widest = Math.max(widest, wide);
                     if (wide > 310) {
                         say("TOO WIDE for a window of 320: " + key + " " + wide);

@@ -324,7 +324,7 @@ public final class DevDeep3 {
             for (Ferry.Part part : Ferry.PARTS) {
                 check("she rivets on the " + part.id() + " only when its turn has come, and only for what it costs", () -> {
                     int index = List.of(Ferry.PARTS).indexOf(part);
-                    d().parts = part.bit() == Diver.HULL_2 ? Diver.HULL : 0;
+                    d().parts = part.needs();
                     d().deeds = 0;
                     p.getInventory().clear();
                     for (ItemStack c : part.cost()) {
@@ -345,14 +345,21 @@ public final class DevDeep3 {
                     return right && d().has(part.bit()) && !Ferry.part(p, index);
                 });
             }
-            check("the ribbed hull does not go on before the thicker one", () -> {
-                d().parts = 0;
-                d().deeds = 7;
-                p.getInventory().clear();
-                for (ItemStack c : Ferry.PARTS[1].cost()) {
-                    p.getInventory().insertStack(c.copy());
+            check("the hulls go on one after another, none before the one that is under it", () -> {
+                boolean right = true;
+                for (int i = 0; i < Ferry.PARTS.length; i++) {
+                    if (Ferry.PARTS[i].needs() == 0) {
+                        continue;
+                    }
+                    d().parts = 0;
+                    d().deeds = 31;
+                    p.getInventory().clear();
+                    for (ItemStack c : Ferry.PARTS[i].cost()) {
+                        p.getInventory().insertStack(c.copy());
+                    }
+                    right &= !Ferry.part(p, i);
                 }
-                return !Ferry.part(p, 1);
+                return right;
             });
             d().parts = 0;
             d().deeds = 0;

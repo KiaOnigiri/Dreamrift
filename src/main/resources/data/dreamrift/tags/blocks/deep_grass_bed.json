@@ -8,6 +8,7 @@
     "minecraft:clay",
     "minecraft:sand",
     "#minecraft:dirt",
-    "dreamrift:garden_bed"
+    "dreamrift:garden_bed",
+    "dreamrift:deep_silver_silt"
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_phone"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.gift_4.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.gift_4.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/layer_4"
+}

@@ -847,6 +847,9 @@ def stranger():
     s.save('entity/deep/stranger.png')
 
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep2_mobs.py'), encoding='utf-8').read())                    # the fourth and the fifth layer
+
+
 if __name__ == '__main__':
     want = sys.argv[1:]
     for n, g in SKINS.items():

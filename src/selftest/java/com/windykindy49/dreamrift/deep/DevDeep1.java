@@ -163,7 +163,7 @@ public final class DevDeep1 {
         after(5, () -> {
             p = DevDeepDoor.player();
             deep = Deep.world(server);
-            check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == 0);
+            check("the deep is there", () -> deep != null && deep.getHeight() == Deep.HEIGHT && deep.getBottomY() == Deep.LOW);
             check("every line of both languages is one the game can read, and both have the same lines", DevDeep1::words);
             check("no block of the deep sounds of the game's own", DevDeep1::voiced);
             check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
@@ -305,10 +305,17 @@ public final class DevDeep1 {
             note("the bell with one hull is at " + bell.getY());
             check("with a second hull it goes to three hundred, past the hole in the meadows", () -> Deep.depth(bell.getY()) == 300);
             Diver.of(p).parts |= Diver.HULL_2;
+            bell.setPosition(bell.getX(), Deep.SURFACE - 575, bell.getZ());
         });
-        after(1100, () -> {
-            check("with a third to four hundred and fifty, and no further", () -> Deep.depth(bell.getY()) == 450 && bell.limit() == 450);
-            check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), 5, ocean.z())).isOf(DeepThings.CHAIN));
+        after(260, () -> {
+            note("the bell with two hulls is at " + bell.getY());
+            check("with a third to six hundred, among the anchors", () -> Deep.depth(bell.getY()) == 600 && bell.limit() == 600);
+            Diver.of(p).parts |= Diver.HULL_3;
+            bell.setPosition(bell.getX(), Deep.SURFACE - 725, bell.getZ());
+        });
+        after(260, () -> {
+            check("with the last of them to the bottom of the Silence, and no further, though it would bear more", () -> Deep.depth(bell.getY()) == Deep.END && bell.limit() == 900);
+            check("below that the chain goes on into the dark", () -> deep.getBlockState(new BlockPos(ocean.x(), Deep.LOW + 5, ocean.z())).isOf(DeepThings.CHAIN));
         });
         after(100, () -> {
             check("what the end of the chain is said to be is said, and the ferrywoman has a word about it", () -> (Diver.of(p).talk & 64) != 0);

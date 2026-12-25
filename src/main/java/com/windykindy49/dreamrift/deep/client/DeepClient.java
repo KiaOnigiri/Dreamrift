@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.deep.DeepConfig;
 import com.windykindy49.dreamrift.deep.DeepSounds;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Memory;
+import com.windykindy49.dreamrift.deep.client.model.AnchormanModel;
 import com.windykindy49.dreamrift.deep.client.model.BellModel;
 import com.windykindy49.dreamrift.deep.client.model.BundleModel;
 import com.windykindy49.dreamrift.deep.client.model.DiverModel;
@@ -15,6 +16,7 @@ import com.windykindy49.dreamrift.deep.client.model.FerrywomanModel;
 import com.windykindy49.dreamrift.deep.client.model.LampJellyModel;
 import com.windykindy49.dreamrift.deep.client.model.SuitModel;
 import com.windykindy49.dreamrift.deep.client.model.TailorFishModel;
+import com.windykindy49.dreamrift.deep.client.model.ThrownModels;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.item.DeepItems;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -138,6 +140,13 @@ public final class DeepClient {
         EntityModelLayerRegistry.registerModelLayer(BundleModel.LAYER, BundleModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SuitModel.LAYER, SuitModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(FallenWhaleModel.LAYER, FallenWhaleModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(AnchormanModel.LAYER, AnchormanModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ThrownModels.HOOK, ThrownModels.Hook::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ThrownModels.HARPOON, ThrownModels.Harpoon::texturedModelData);
+        EntityRendererRegistry.register(DeepThings.ANCHORMAN, AnchorRenderers.Crab::new);
+        EntityRendererRegistry.register(DeepThings.HOOK, AnchorRenderers::hook);
+        EntityRendererRegistry.register(DeepThings.HARPOON, AnchorRenderers::harpoon);
+        EntityRendererRegistry.register(DeepThings.LOOSE_DREAM, AnchorRenderers.Loose::new);
         EntityRendererRegistry.register(DeepThings.BELL, BellRenderer::new);
         EntityRendererRegistry.register(DeepThings.FERRYWOMAN, DeepRenderers.Ferrywoman::new);
         EntityRendererRegistry.register(DeepThings.LAMP_JELLY, DeepRenderers.Jelly::new);
@@ -258,12 +267,16 @@ public final class DeepClient {
 
     /** One press of what is at hand in the bell. */
     public static void use() {
+        inBell(DeepNet.USE);
+    }
+
+    static void inBell(int what) {
         PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(DeepNet.USE);
+        buf.writeVarInt(what);
         ClientPlayNetworking.send(DeepNet.BELL, buf);
     }
 
-    private static boolean pressed;
+    private static boolean pressed, fired;
 
     private static void tick(MinecraftClient client) {
         PhotoLab.tick(client);
@@ -323,6 +336,12 @@ public final class DeepClient {
             }
         }
         pressed = down;
+        boolean fires = client.options.attackKey.isPressed() && client.currentScreen == null;
+        if (bell != null && fires && !fired && bell.has(com.windykindy49.dreamrift.deep.Diver.HARPOON)) {
+            inBell(DeepNet.FIRE);
+            client.player.swingHand(Hand.MAIN_HAND);
+        }
+        fired = fires;
     }
 
     /** How the haze stands: 0 open, 1 shut. */

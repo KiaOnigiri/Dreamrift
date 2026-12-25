@@ -59,8 +59,8 @@ public final class Ferry {
         new Trade(new ItemStack[]{s(DeepThings.PEARL, 4), s(DeepThings.LETTER, 2)}, s(DeepThings.CAMERA, 1))};
 
     /** Her words, a topic a line of them; how many lines there are of each. */
-    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "cross"};
-    private static final int[] LINES = {6, 3, 4, 4, 3, 4, 3, 2, 3, 2, 2, 3, 3, 3};
+    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross"};
+    private static final int[] LINES = {6, 3, 4, 4, 3, 4, 3, 4, 4, 4, 3, 2, 3, 2, 2, 3, 3, 2, 3};
 
     private Ferry() {
     }
@@ -96,6 +96,18 @@ public final class Ferry {
         }
         if (diver.gift(2) && (diver.talk & 16) == 0) {
             return "sung";
+        }
+        if (diver.gift(2) && diver.has(Diver.HULL_2) && (diver.talk & 128) == 0) {
+            return "anchors";
+        }
+        if (diver.gift(3) && (diver.talk & 256) == 0) {
+            return "slept";
+        }
+        if (diver.gift(3) && diver.has(Diver.HULL_3) && (diver.talk & 512) == 0) {
+            return "silence";
+        }
+        if (diver.gift(4) && (diver.talk & 1024) == 0) {
+            return "called";
         }
         if ((diver.talk & 64) != 0 && (diver.talk & 32) == 0) {
             return "hull";
@@ -144,6 +156,10 @@ public final class Ferry {
             case "whales" -> diver.talk |= 8;
             case "sung" -> diver.talk |= 16;
             case "hull" -> diver.talk |= 32;
+            case "anchors" -> diver.talk |= 128;
+            case "slept" -> diver.talk |= 256;
+            case "silence" -> diver.talk |= 512;
+            case "called" -> diver.talk |= 1024;
             default -> {
             }
         }

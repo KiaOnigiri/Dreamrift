@@ -290,3 +290,4 @@ for _k in ('pier', 'twilight', 'street', 'graves'):
 for _k in ('silt', 'sod', 'shell', 'links', 'china'):
     for _e, _f, _w in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
         _events.NEW[f'block.deep_{_k}.{_e}'] = (f'deep_{_k}_{_f}', _events.G if _w else None, _w)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep2_data.py'), encoding='utf-8').read())                       # the second stage

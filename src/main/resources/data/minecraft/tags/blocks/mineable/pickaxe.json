@@ -56,6 +56,10 @@
     "dreamrift:deep_lamp",
     "dreamrift:deep_buoy",
     "dreamrift:deep_clam",
-    "dreamrift:deep_ship_bell"
+    "dreamrift:deep_ship_bell",
+    "dreamrift:deep_anchor_iron",
+    "dreamrift:deep_tether",
+    "dreamrift:deep_anchor",
+    "dreamrift:deep_dream"
   ]
 }

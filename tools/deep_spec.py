@@ -13,4 +13,8 @@ SPEC = {
     'bell': (M + 'BellModel', '-', ['deep/bell', 'deep/bell_glow'], ['pose:0,0,0,0,0', 'pose:-1,1,0.3,0.6,0.5']),
     'bundle': (M + 'BundleModel', '-', ['deep/bundle'], []),
     'suit': (M + 'SuitModel', '-', ['../models/armor/deep_suit'], []),
+    'anchorman': (M + 'AnchormanModel', '-', ['deep/anchorman', 'deep/anchorman_glow'], ['pose:%s,%s,%s,%s,%s' % p for p in ((0, 0, 0, 0, 0), (20, 0.4, 0, 0, 0), (30, 0.9, 0, 0, 0), (40, 0, 1, 10, 0), (46, 0, 1, 17, 0), (60, 0, 2, 40, 0),
+              (66, 0, 2, 46, 1), (70, 0, 3, 17, 0), (80, 0, 3, 24, 0), (90, 0, 3, 34, 0), (100, 0, 4, 40, 0), (110, 0, 4, 152, 0))]),
+    'hook': (M + 'ThrownModels$Hook', '-', ['deep/hook'], []),
+    'harpoon': (M + 'ThrownModels$Harpoon', '-', ['deep/harpoon'], []),
 }
