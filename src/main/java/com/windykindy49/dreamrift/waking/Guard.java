@@ -41,7 +41,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -81,7 +80,7 @@ public final class Guard implements WakingDoubleEntity.Mind {
     private Vec3d lay;
     private float gaze;
     private LivingEntity foe;
-    private int age, rest, lost, path, shield, broken, lookFor, away, parting = -1, unseen, told = -1000;
+    private int age, rest, lost, path, shield, broken, lookFor, away, parting = -1, unseen;
     /** Whether whoever has woken sees him by now. */
     private boolean seen;
 
@@ -359,10 +358,6 @@ public final class Guard implements WakingDoubleEntity.Mind {
                     this.errand.pause(self, world);
                 }
                 self.equipStack(EquipmentSlot.MAINHAND, WakingDoubleEntity.copy(this.weapon));
-                if (this.age - this.told > 400) {
-                    this.told = this.age;
-                    p.sendMessage(Text.translatable("message.dreamrift.waking.guard_fights", found.getDisplayName()), true);
-                }
             } else {
                 self.getNavigation().stop();
                 self.clearActiveItem();
@@ -423,6 +418,7 @@ public final class Guard implements WakingDoubleEntity.Mind {
                 }
             }
             world.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.PLAYERS, 0.8F, Morning.LOWER);
+            this.below(world, WakingThings.FAR_FIGHT, 0.7F, 0.92F + world.random.nextFloat() * 0.16F);
         }
     }
 
@@ -528,7 +524,16 @@ public final class Guard implements WakingDoubleEntity.Mind {
         if (p != null) {
             Dreamer d = Waking.dreamer(p);
             WakingData.of(d).putLong("guardBack", world.getServer().getOverworld().getTime() + BACK);
-            p.sendMessage(Text.translatable("message.dreamrift.waking.guard_fell"), false);
+            this.below(world, WakingThings.APART, 1.0F, 0.72F);
+        }
+    }
+
+    /** What goes on about the body is not told to whoever sleeps: it is heard, and by nobody else in the dream, dully and from below, as through a floor. */
+    private void below(ServerWorld world, net.minecraft.sound.SoundEvent what, float volume, float pitch) {
+        ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(this.owner);
+        if (p != null) {
+            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.entry.RegistryEntry.of(what), SoundCategory.PLAYERS, p.getX(), p.getY() - 3.0, p.getZ(), volume, pitch,
+                p.getRandom().nextLong()));
         }
     }
 

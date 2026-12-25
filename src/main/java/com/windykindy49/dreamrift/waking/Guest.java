@@ -5,6 +5,8 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
+import com.windykindy49.dreamrift.registry.ModParticles;
+import com.windykindy49.dreamrift.registry.ModSounds;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,7 +66,9 @@ public final class Guest {
             WakingDoubleEntity he = g.other;
             g.other = null;
             he.apart();
-            by.sendMessage(Text.translatable("message.dreamrift.waking.wrong_one", struck.getDisplayName()), true);
+            // (there is a breath drawn, and nobody where the friend was)
+            struck.getServerWorld().spawnParticles(ModParticles.DREAM_DUST, struck.getX(), struck.getY() + 0.9, struck.getZ(), 26, 0.25, 0.5, 0.25, 0.02);
+            struck.getServerWorld().playSound(null, struck.getBlockPos(), ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.8F, 1.1F);
             leaves(m, struck);
             return ActionResult.SUCCESS;
         });

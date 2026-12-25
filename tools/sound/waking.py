@@ -96,6 +96,13 @@ def _(n, i):
     """He was sewn, and the thread runs out of him: all of it, from the top down."""
     r = seed(n); q = ('E5', 'D5', 'B4', 'A4', 'G4', 'E4', 'D4', 'A3'); p = [(lev(pluck(hz(a), 0.6, 0.6, 0.45, (n, a)), -29 + 0.5 * k), 0.05 + 0.075 * k * float(r.uniform(0.85, 1.15))) for k, a in enumerate(q)]
     return halo(mix(*p, (lev(tear(n, 0.75, 0.15), -29), 0), (lev(cloth(n, 0.8, 0.7), -26), 0.35), (lev(breath(n, 0.9, 'out', 760), -31), 0.3)), 0.25, 'dream', 1.4)
+@sound('waking_far_fight', 5, VOICE - 3, fade=0.35)
+def _(n, i):
+    """He fights for you, and you sleep: a blow, and feet that shift, as they are heard through a pillow and a floor."""
+    r = seed(n); f = (150, 128, 168, 138, 118)[i]; late = float(r.uniform(0.26, 0.40))
+    x = mix((lev(whoosh(n, 0.20, 260, 760, 0.5, 0.6), -31), 0), (lev(burst(n, (f, 0.9, 0.10, 1.0), (f * 2.7, 0.9, 0.05, 0.5)), -18), 0.12), (lev(knock(n, f * 1.35, 0.45, 0.12, 'wood', 0.9), -24), 0.125), (lev(thud(n, 58, 0.22, 0.5), -23), 0.13),
+            (lev(foot((n, 'f')), -25), 0.12 + late), (lev(cloth(n, 0.26, 0.5), -29), 0.18), *([(lev(foot((n, 'g')), -28), 0.30 + late)] if i % 2 else []))
+    return inside(lp(x, 560, 2), 'well', 0.26)
 @sound('waking_held', 4, SMALL + 1)
 def _(n, i):
     """A door that is not locked, and does not open: the handle goes down, the leaf knocks in its frame, and that is all."""

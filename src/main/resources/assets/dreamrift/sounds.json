@@ -2227,6 +2227,16 @@
       "dreamrift:waking_apart3"
     ]
   },
+  "waking.far_fight": {
+    "subtitle": "subtitles.dreamrift.waking.far_fight",
+    "sounds": [
+      "dreamrift:waking_far_fight1",
+      "dreamrift:waking_far_fight2",
+      "dreamrift:waking_far_fight3",
+      "dreamrift:waking_far_fight4",
+      "dreamrift:waking_far_fight5"
+    ]
+  },
   "waking.hall": {
     "subtitle": "subtitles.dreamrift.waking.hall",
     "sounds": [

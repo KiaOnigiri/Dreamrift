@@ -168,7 +168,6 @@ public final class Errand {
         hide(player.getUuid());
         show(player.getServer(), player.getUuid(), d);
         player.getWorld().playSound(null, pillow, WakingThings.COIN_PILLOW, SoundCategory.BLOCKS, 0.7F, 0.8F);
-        player.sendMessage(Text.translatable("message.dreamrift.waking.errand", Text.translatable("errand.dreamrift." + kind.id)), true);
         com.windykindy49.dreamrift.core.Sonnik.learn(player, "waking_errands");
         return true;
     }

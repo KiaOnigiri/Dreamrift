@@ -1286,6 +1286,11 @@ waking_face_stand1
 waking_face_stand2
 waking_face_throw1
 waking_face_throw2
+waking_far_fight1
+waking_far_fight2
+waking_far_fight3
+waking_far_fight4
+waking_far_fight5
 waking_hall_far1
 waking_hall_far2
 waking_hall_far3

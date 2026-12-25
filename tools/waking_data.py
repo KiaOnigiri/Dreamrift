@@ -27,7 +27,7 @@ SOUNDS.update({
     'waking.lucid': (['waking_lucid'], False), 'waking.lucid_end': (['waking_lucid_end'], False),
     'item.waking_coin.toss': (['waking_coin_toss1'], False), 'item.waking_coin.fall': (['waking_coin_fall1'], False),
     'item.waking_coin.edge': (['waking_coin_edge1'], False), 'item.waking_coin.pillow': (['waking_coin_pillow1'], False),
-    'waking.wary': (['waking_wary1'], False), 'waking.seen': (['waking_seen1'], False), 'waking.held': (['waking_held1'], False), 'waking.apart': (['waking_apart1'], False),
+    'waking.wary': (['waking_wary1'], False), 'waking.seen': (['waking_seen1'], False), 'waking.held': (['waking_held1'], False), 'waking.apart': (['waking_apart1'], False), 'waking.far_fight': (['waking_far_fight1'], False),
     'waking.hall': (['air_waking_hall'], True), 'waking.hall_far': (['waking_hall_far1'], False),
     'waking.sew': (['waking_sew1'], False), 'waking.unsew': (['waking_unsew1'], False), 'waking.rooster_cut': (['waking_rooster_cut'], False), 'waking.behind': (['waking_behind1'], False),
     'waking.key_jingle': (['waking_key_jingle1'], False), 'waking.key_taken': (['waking_key_taken1'], False), 'waking.key_turns': (['waking_key_turns1'], False), 'waking.hums': (['waking_hums1'], False),

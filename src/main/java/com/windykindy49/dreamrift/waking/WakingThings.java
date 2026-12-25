@@ -74,6 +74,8 @@ public final class WakingThings {
     public static final SoundEvent HELD = sound("waking.held");
     /** He was sewn, and comes undone. */
     public static final SoundEvent APART = sound("waking.apart");
+    /** Somebody fights by one's body while one sleeps: as it is heard through a pillow and a floor. */
+    public static final SoundEvent FAR_FIGHT = sound("waking.far_fight");
     /** The quiet of the halls a home is when it is turned inside out; and what is heard in them now and then, a few halls away. */
     public static final SoundEvent HALL = sound("waking.hall");
     public static final SoundEvent HALL_FAR = sound("waking.hall_far");

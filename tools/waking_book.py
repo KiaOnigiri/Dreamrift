@@ -529,13 +529,13 @@ When you wake he is still there.''',
 tx('''## What he does not
 He lets creepers be: they go off when struck. So he does whoever has a name, sleeps, or minds their own business.
 
-If he is struck down he is **gone for a day**, and you are told of it. So think of what you wear to bed.
+You hear him fight in your sleep, dully, as through a floor. Struck down, he is **gone for a day**: think of what you wear to bed.
 
 ~ Do not thank me. I am only standing where I live.''',
    '''## Чего не делает
 Криперов он не трогает: от удара они взрываются. И тех, кто с именем, спит или занят делом.
 
-Если его одолеют, он **вернётся через сутки**, и тебе об этом скажут. Так что подумай, в чём ложишься спать.
+Его бой слышен и во сне, глухо, как через пол. Одолеют его, и он **вернётся через сутки**: подумай, в чём ложишься.
 
 ~ Не благодари. Я просто стою там, где живу.''')
 

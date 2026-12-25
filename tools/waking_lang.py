@@ -13,14 +13,7 @@ t('block.dreamrift.waking_blank', 'Bare Canvas', 'Голая канва')
 t('block.dreamrift.waking_blank_bed', 'Bed on the Canvas', 'Кровать на канве')
 t('block.dreamrift.waking_table', 'Kitchen Table', 'Кухонный стол')
 t('block.dreamrift.waking_chair', 'Chair', 'Стул')
-t('message.dreamrift.waking.guard_fights', 'Fight at your body: %s', 'У тела идёт бой: %s')
-t('message.dreamrift.waking.guard_fell', 'The Guard has been dispelled. Returns in one day', 'Сторож развеян. Вернётся через сутки')
 t('message.dreamrift.waking.alone', 'No one else can enter this false morning', 'В это ложное утро войти нельзя')
-t('message.dreamrift.waking.wrong_one', 'That was your friend. %s wakes up', 'Это был друг. %s просыпается')
-t('message.dreamrift.waking.errand', 'Errand for the night: %s', 'Поручение на ночь: %s')
-for k, en, ru in [('field', 'harvest and replant the field', 'убрать и засеять поле'), ('chests', 'sort the chests', 'разложить сундуки'), ('ore', 'smelt ore', 'переплавить руду'),
-                  ('herd', 'feed the animals', 'накормить животных'), ('rod', 'sit with a fishing rod', 'посидеть с удочкой')]:
-    t('errand.dreamrift.' + k, en, ru)
 # what is written on the sheet in the morning: short, in figures, as one writes to oneself
 for k, en, ru in [
     ('title', 'Note', 'Записка'),
@@ -41,11 +34,11 @@ t('command.dreamrift.waking.off', 'False awakenings are now disabled', 'Ложн
 t('key.dreamrift.lucid', 'Lucid moment', 'Осознанный миг')
 for k, en, ru in [
         ('waking.stitch', 'Thread twangs', 'Нить звенит'), ('waking.seams', 'Cloth tears', 'Ткань рвётся'), ('waking.rooster', 'Rooster crows', 'Петух кричит'),
-        ('waking.check', 'Check learned', 'Проверка выучена'), ('waking.lucid', 'Dream freezes', 'Сон замирает'), ('waking.lucid_end', 'Dream resumes', 'Сон продолжается'),
+        ('waking.check', 'Clear chime', 'Ясный звон'), ('waking.lucid', 'Dream freezes', 'Сон замирает'), ('waking.lucid_end', 'Dream resumes', 'Сон продолжается'),
         ('item.waking_coin.toss', 'Coin tossed', 'Монета подброшена'), ('item.waking_coin.fall', 'Coin falls', 'Монета падает'),
         ('item.waking_coin.edge', 'Coin spins on its edge', 'Монета крутится на ребре'), ('item.waking_coin.pillow', 'Coin clinks', 'Монета звякает'),
         ('waking.wary', 'Double takes notice', 'Двойник настораживается'), ('waking.seen', 'Double notices you', 'Двойник замечает вас'), ('waking.held', 'Door is held shut', 'Дверь не открывается'),
-        ('waking.apart', 'Double vanishes', 'Двойник исчезает'), ('waking.hall', 'Halls hum', 'Залы гудят'), ('waking.hall_far', 'Distant noise', 'Отдалённый шум'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'),
+        ('waking.apart', 'Double vanishes', 'Двойник исчезает'), ('waking.far_fight', 'Fighting somewhere', 'Где-то дерутся'), ('waking.hall', 'Halls hum', 'Залы гудят'), ('waking.hall_far', 'Distant noise', 'Отдалённый шум'), ('item.waking_face.throw', 'Mask flies', 'Маска летит'),
         ('waking.sew', 'Thread rustles', 'Нить шуршит'), ('waking.unsew', 'Thread slips out', 'Нить выскальзывает'), ('waking.rooster_cut', 'Rooster falls silent', 'Петух умолкает'),
         ('waking.key_jingle', 'Key jingles', 'Ключ звякает'), ('waking.key_taken', 'Key snatched', 'Ключ украден'), ('waking.key_turns', 'Lock turns', 'Замок щёлкает'),
         ('waking.hums', 'Double hums', 'Двойник напевает'), ('waking.squeak', 'Mouse squeaks', 'Мышь пищит'),
