@@ -65,7 +65,9 @@ public final class Fight {
     /** Within how many ticks how many knocks open the case, and how many ticks lie at least between two knocks of one hand. */
     public static int WITHIN = 20, KNOCKS = 3, ONE_HAND = 10;
     /** His life for one guest, and by how much of that it grows with every other. */
-    public static float LIFE = 240.0F, MORE = 0.85F;
+    public static float LIFE = 240.0F, MORE = 1.2F;
+    /** For how long he keeps a hand on the door of his case when he has got up again, in ticks; twice as long if there is more than one to knock. While he needs that hand for something else, nobody holds the door. */
+    public static int GUARDS = 100;
     /** For how long the case stands open in each of the three stages, and when he has been knocked down by one of his own. */
     public static int[] OPENS = {108, 92, 84};
     public static int FELLED = 96;
@@ -148,7 +150,7 @@ public final class Fight {
     private final List<Integer> knocks = new ArrayList<>();
     private final Map<UUID, Integer> swept = new HashMap<>();
     private float life, most;
-    private int time, clock, strokes, stage, openFor, stands, sinceStep, lastChange, opened, backs;
+    private int time, clock, strokes, stage, openFor, stands, sinceStep, lastChange, opened, backs, guards;
     private double x, z, h;
     private float yaw;
     // ---- the hall
@@ -287,9 +289,19 @@ public final class Fight {
         this.act(ManagerEntity.RINGS, 0);
     }
 
+    /** For checks: a knock of whoever it be. */
+    public void knocked(Object who) {
+        this.knock(who, this.where().add(0.0, 0.0, -2.0));
+    }
+
     /** For checks: who has been rung for. */
     public Entity staffed() {
         return this.staff;
+    }
+
+    /** For checks: how long it is since the last stroke. */
+    public int clock() {
+        return this.clock;
     }
 
     /** For checks: how many divisions of the dial are gone. */
@@ -406,7 +418,9 @@ public final class Fight {
             // (while his case stands open time does not go on)
             this.clock++;
             this.hour();
+            this.guards = Math.max(0, this.guards - 1);
         }
+        this.boss.guards(this.guarded());
         this.place();
         this.ghostly();
         this.rings();
@@ -684,7 +698,7 @@ public final class Fight {
                 return;
             }
         }
-        if (this.stage == 0 && this.strokes % 2 == 1 && this.rang != this.strokes && this.clock > 34 && this.clock < 120) {
+        if (this.stage == 0 && this.strokes % 2 == 1 && this.rang != this.strokes && this.clock > 34 && this.clock < 90) {
             this.rang = this.strokes;
             this.act(ManagerEntity.RINGS, 0);
             return;
@@ -896,6 +910,13 @@ public final class Fight {
         this.knock(p.getUuid(), from);
     }
 
+    /** Whether his hand lies on the door now: then it stays shut, whoever knocks. */
+    public boolean guarded() {
+        int act = this.boss.act();
+        // (to throw his bills, to ring and to wind his watch he needs it)
+        return this.guards > 0 && this.replay == null && (act == ManagerEntity.STANDS || act == ManagerEntity.STEPS || act == ManagerEntity.SWEEPS || act == ManagerEntity.STAMPS || act == ManagerEntity.COUNTS);
+    }
+
     private void knock(Object who, Vec3d from) {
         int act = this.boss.act();
         if (act == ManagerEntity.OPEN || act == ManagerEntity.RISES || act == ManagerEntity.BOWS || act == ManagerEntity.STOPS) {
@@ -906,6 +927,10 @@ public final class Fight {
             return;
         }
         this.hands.put(who, this.time);
+        if (this.guarded()) {
+            this.sound(this.where().add(0.0, 2.0, 0.0), HotelSounds.MANAGER_KNOCKED, 0.9F, 0.55F);
+            return;
+        }
         this.knocks.add(this.time);
         this.knocks.removeIf(k -> this.time - k >= WITHIN);
         int n = Math.min(KNOCKS, this.knocks.size());
@@ -982,6 +1007,7 @@ public final class Fight {
 
     private void shut() {
         this.act(ManagerEntity.RISES, 0);
+        this.guards = GUARDS * (this.guests.size() > 1 ? 2 : 1) + this.length(ManagerEntity.RISES);
         this.sound(this.where().add(0.0, 2.0, 0.0), HotelSounds.MANAGER_SHUTS, 1.5F, 1.0F);
         // (he does not put back at once what has just been done to him: only what was done to him last)
         this.tape.clear();
@@ -1348,6 +1374,14 @@ public final class Fight {
             Collections.shuffle(this.called, this.random);
         }
         this.comes = this.called.remove(0);
+        if (this.turned && this.comes.equals("matron")) {
+            // (there are no beds on the ceiling: she comes another time)
+            if (this.called.isEmpty()) {
+                this.called.add(this.random.nextBoolean() ? "cart" : "bellhop");
+            }
+            this.called.add("matron");
+            this.comes = this.called.remove(0);
+        }
         Lodger l = this.nearest();
         Vec3d m = this.middle(), g = l == null ? m : l.player().getPos(), b = this.where();
         Vec3d d = g.subtract(b).multiply(1.0, 0.0, 1.0);
@@ -1688,6 +1722,7 @@ public final class Fight {
         this.called.clear();
         this.wound = this.rang = this.drawn = -1;
         this.next = this.after = -1;
+        this.guards = 0;
         this.state = 0;
         if (this.boss == null || this.boss.isRemoved()) {
             this.boss = this.room.spawn(HotelEntities.MANAGER, this.up, 180.0F);

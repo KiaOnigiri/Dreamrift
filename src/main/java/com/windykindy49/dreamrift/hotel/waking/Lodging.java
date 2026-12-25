@@ -377,6 +377,9 @@ public final class Lodging {
                     show(l, e.getValue());
                     door((ServerWorld)l.getWorld(), l.getPos(), l.getYaw(), "", false);
                     weak(l);
+                } else if (!l.isInvisible()) {
+                    // (the game itself gives it its looks back whenever some effect on it begins or ends)
+                    l.setInvisible(true);
                 }
             }
         }

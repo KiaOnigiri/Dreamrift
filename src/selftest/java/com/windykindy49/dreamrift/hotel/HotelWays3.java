@@ -154,42 +154,71 @@ final class HotelWays3 {
         return null;
     }
 
-    /** Past the one who is on watch: on while she looks elsewhere, and into a bed when she comes. */
+    /** Past the one who is on watch: from bed to bed behind her back, and into the nearest when she comes. Whoever she finds up and gets hold of is put to bed for good. */
     private static void lightsOut(HotelBot b, Room r) {
         MatronEntity she = ((Night.LightsOut)r.kind).matron();
         Vec3d out = Vec3d.ofBottomCenter(r.exit.pos.offset(r.exit.facing.getOpposite()));
+        List<BlockPos> beds = new ArrayList<>();
+        for (BlockPos p : BlockPos.iterate(r.at, r.at.add(r.plan.sx - 1, r.plan.sy - 1, r.plan.sz - 1))) {
+            if (r.world().getBlockState(p).isOf(HotelBlocks.BED)) {
+                beds.add(p.toImmutable());
+            }
+        }
         int[] lay = {0};
+        Vec3d[] beside = new Vec3d[1];
+        BlockPos[] bed = new BlockPos[1];
         b.then("past the Matron on watch", 9000, () -> {
+            if (b.lodger() == null) {
+                b.trouble.add("the Matron has put them to bed");
+                return true;
+            }
             if (she == null || !she.isAlive()) {
                 b.trouble.add("nobody is on watch in " + r);
                 return true;
             }
             double d = Math.sqrt(she.squaredDistanceTo(b.p));
             Vec3d to = b.p.getPos().subtract(she.getPos()).multiply(1.0, 0.0, 1.0).normalize();
-            boolean looks = to.dotProduct(Vec3d.fromPolar(0.0F, she.getYaw())) > 0.0;
+            boolean looks = to.dotProduct(Vec3d.fromPolar(0.0F, she.getYaw())) > -0.1, comes = she.state() == MatronEntity.FINDS || looks && d < 14.0 || d < 5.0;
             if (b.lodger().lies()) {
                 lay[0]++;
-                if (lay[0] > 30 && she.state() == MatronEntity.WALKS && (d > 6.0 && !looks || d > 13.0) || lay[0] > 900) {
+                if (she.state() == MatronEntity.WALKS && lay[0] > 24 && (!looks && d > 5.0 || d > 15.0)) {
                     b.p.stopRiding();
                     b.gather();
-                    lay[0] = 0;
+                    bed[0] = null;
                 }
                 return false;
             }
-            if (b.lodger().heldBy != null) {
+            lay[0] = 0;
+            double left = b.p.getPos().distanceTo(out);
+            if (left < 1.0) {
+                return true;
+            }
+            if (left < 7.0 && !comes || left < 2.0) {
+                bed[0] = null;
+                b.step(out);
                 return false;
             }
-            boolean near = b.p.getPos().distanceTo(out) < 4.0;
-            if (!near && (she.state() == MatronEntity.FINDS || looks && d < 11.0)) {
-                HotelWays.Bed bed = HotelWays.bed(b, r);
-                if (bed.beside() != null && bed.beside().distanceTo(b.p.getPos()) < 7.0) {
-                    if (b.step(bed.beside()) != 0) {
-                        b.use(bed.pos());
+            // the next bed on the way; or, when she comes, whichever is nearest
+            if (bed[0] == null || comes && b.ticks() % 10 == 0) {
+                double best = 1.0E9;
+                for (BlockPos q : beds) {
+                    double far = q.toCenterPos().distanceTo(b.p.getPos()), k = comes ? far : q.getZ() < b.p.getZ() + 1.5 ? 1.0E9 : far;
+                    if (k < best) {
+                        Vec3d v = HotelBot.beside(r.world(), b.p.getPos(), q);
+                        if (v != null && v.squaredDistanceTo(q.toCenterPos()) < 9.0) {
+                            best = k;
+                            bed[0] = q;
+                            beside[0] = v;
+                        }
                     }
-                    return false;
                 }
             }
-            return b.step(out) == 1;
+            if (bed[0] == null) {
+                b.step(out);
+            } else if (b.step(beside[0]) != 0) {
+                b.use(bed[0]);
+            }
+            return false;
         });
         b.door(r, r.exit);
     }

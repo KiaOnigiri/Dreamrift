@@ -518,7 +518,7 @@ public final class Yesterday {
                 for (int i = 0; i < way.size(); i++) {
                     length += way.get(i).distanceTo(way.get((i + 1) % way.size()));
                 }
-                int many = Math.max(1, (int)(length / 26.0));
+                int many = Math.max(1, (int)(length / 22.0));
                 for (int i = 0; i < many; i++) {
                     Walker w = new Walker();
                     w.way.addAll(way);

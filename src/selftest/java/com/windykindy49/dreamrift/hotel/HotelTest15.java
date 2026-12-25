@@ -131,7 +131,9 @@ final class HotelTest15 {
         after(2, () -> enter(plan, from, how));
         inside("in " + plan, () -> {
             viggo.minds = true;
-            viggo.solve(room);
+            Room r = room;
+            // (some rules have one out of the room before one has got to its door)
+            viggo.onUntil("through " + plan, 9400, () -> viggo.lodger() == null || viggo.room() != null && viggo.room() != r && viggo.lodger().crossing == null);
         });
         HotelTests.done(() -> viggo, plan + ": who keeps its rule gets through", 9500);
         until("and is in the next room", 160, () -> viggo.lodger().crossing == null && viggo.room() != null && viggo.room() != room);
@@ -212,7 +214,7 @@ final class HotelTest15 {
             here = she.getPos();
         });
         until("a lamp comes on where somebody goes by", 60, () -> {
-            at(5.5, 1.0, Math.min(5.0, viggo.p.getZ() - room.at.getZ() + 0.2), 0.0F);
+            at(5.5, 1.0, Math.min(9.0, viggo.p.getZ() - room.at.getZ() + 0.2), 0.0F);
             return room.trail.dark() < at;
         });
         until("and brings her", 260, () -> {
@@ -293,19 +295,12 @@ final class HotelTest15 {
             one = all(EchoEntity.class).get(0);
             hold(viggo, new ItemStack(Items.IRON_SWORD));
             record(viggo).meet("echo");
-            here = one.getPos();
+            // (at a corner every one of them comes by who goes that way)
+            viggo.moveTo(Vec3d.ofBottomCenter(room.pos(20, 1, 9)), 0.0F, 0.0F);
+            viggo.lodger().brushed = -1000;
+            at = viggo.lodger().stay.ticks;
         });
-        until("whoever stands is gone through", 160, () -> {
-            // (in the way of one of them, and still)
-            if (viggo.lodger().still == 0 && one.getPos().distanceTo(viggo.p.getPos()) > 8.0) {
-                Vec3d by = one.getPos().subtract(here);
-                here = one.getPos();
-                if (by.horizontalLengthSquared() > 1.0E-4) {
-                    viggo.moveTo(one.getPos().add(by.normalize().multiply(6.0)), 0.0F, 0.0F);
-                }
-            }
-            return viggo.lodger().brushed > 0 && now() - at > 0 && viggo.room().stay.ticks - viggo.lodger().brushed < 3;
-        });
+        until("whoever stands is gone through", 340, () -> viggo.lodger().brushed > at + Echoes.STANDS);
         after(1, () -> {
             check("and is none the worse for it", viggo.p.getHealth() == 20.0F);
             viggo.lodger().brushed = -100;
@@ -358,8 +353,11 @@ final class HotelTest15 {
             spot = room.lamps.stream().filter(p -> HotelWays3.burns(room, p)).findFirst().orElse(null);
             check("and go on burning behind one", spot != null);
             viggo.stop();
+        });
+        after(6, () -> {
+            long burn = room.lamps.stream().filter(p -> HotelWays3.burns(room, p)).count();
             room.trail.passed(spot.toCenterPos());
-            check("the cart takes the light along", !HotelWays3.burns(room, spot));
+            check("the cart takes the light along", room.lamps.stream().filter(p -> HotelWays3.burns(room, p)).count() == burn - 1);
         });
 
         // ------------------------------------------------------------------------------------------------ out of one's own Book of fears
@@ -417,8 +415,11 @@ final class HotelTest15 {
             viggo.moveTo(e.getPos().add(0.0, 0.0, 0.5), 180.0F, 0.0F);
         });
         until("whoever goes to meet it is struck with it", 20, () -> viggo.p.getHealth() < 20.0F);
-        after(1, () -> check("and it is gone", viggo.lodger().echo == null && Echoes.follows(viggo.lodger())));
-        until("till it comes again", Trace.DELAY + 40, () -> viggo.lodger().echo != null);
+        after(1, () -> {
+            check("and it is gone", viggo.lodger().echo == null && Echoes.follows(viggo.lodger()));
+            viggo.go("a few steps on", 60, () -> viggo.p.getPos().add(0.0, 0.0, 4.0));
+        });
+        until("till it comes again", Trace.DELAY + 60, () -> viggo.lodger().echo != null);
         after(1, () -> {
             viggo.p.setHealth(20.0F);
             at = now();
@@ -484,9 +485,9 @@ final class HotelTest15 {
             check("and is its finder's for good", !HotelTest1.find(viggo, HotelItems.LUGGAGE_CART).isEmpty());
         });
         after(2, () -> {
-            RoomPlan with = RoomPlans.all().stream().sorted(java.util.Comparator.comparing(q -> q.id.getPath())).filter(p -> p.kind.equals("plain") && java.util.Arrays.stream(p.palette).anyMatch(q -> q.contains("hotel_note"))).findFirst().orElse(null);
+            RoomPlan with = RoomPlans.all().stream().sorted(java.util.Comparator.comparing(q -> q.id.getPath())).filter(p -> p.from > 60 && java.util.Arrays.stream(p.palette).anyMatch(q -> q.contains("hotel_note"))).findFirst().orElse(null);
             check("there are rooms with a letter in them", with != null);
-            enter(with == null ? "late_bedroom" : with.id.getPath(), 61);
+            enter(with == null ? "late_bedroom" : with.id.getPath(), FloorPlan.first(with == null ? 61 : with.from));
         });
         inside("in a room where somebody has written something", () -> {
             for (BlockPos p : BlockPos.iterate(room.at, room.at.add(room.plan.sx - 1, room.plan.sy - 1, room.plan.sz - 1))) {

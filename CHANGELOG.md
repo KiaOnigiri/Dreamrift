@@ -24,7 +24,7 @@ What changed from version to version, the newest first. The in-game book says ho
   you for one of its own. The black card for No. 80, which calls the staff's own door into any dream, and the card of a permanent guest for whoever has stopped the clock.
 - Marble, columns, crystal, balustrades, leather in five colours, suitcases to stack, shelves, latches, a clock as tall as a man, a row of coats and a cord to pull: all of it can be made at home.
 - In the cosy rooms up there a card lies on the table, in the Porter's own hand.
-- 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 30 numbers for a server to set.
+- 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
 
 ## 1.3.0
 

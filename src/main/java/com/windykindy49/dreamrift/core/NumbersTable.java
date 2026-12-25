@@ -291,6 +291,7 @@ final class NumbersTable {
         Numbers.expose("hotel.manager_one_hand", com.windykindy49.dreamrift.hotel.room.Fight.class, "ONE_HAND", "How many ticks lie at least between two knocks of one hand that count.", 1.0, 40.0);
         Numbers.expose("hotel.manager_life", com.windykindy49.dreamrift.hotel.room.Fight.class, "LIFE", "The health of the Manager for one guest.", 20.0, 2000.0);
         Numbers.expose("hotel.manager_life_more", com.windykindy49.dreamrift.hotel.room.Fight.class, "MORE", "And how much more of it he has for every other, as a part of that.", 0.0, 3.0);
+        Numbers.expose("hotel.manager_guards", com.windykindy49.dreamrift.hotel.room.Fight.class, "GUARDS", "For how long he keeps a hand on the door of his case when he has got up again, in ticks; twice as long if there is more than one guest.", 0.0, 1200.0);
         Numbers.expose("hotel.manager_felled", com.windykindy49.dreamrift.hotel.room.Fight.class, "FELLED", "For how long his case stands open when one of his own staff has knocked him down, in ticks.", 20.0, 400.0);
         Numbers.expose("hotel.manager_blow_most", com.windykindy49.dreamrift.hotel.room.Fight.class, "MOST", "The most one blow takes from him.", 1.0, 200.0);
         Numbers.expose("hotel.manager_sweep", com.windykindy49.dreamrift.hotel.room.Fight.class, "SWEEP", "What the sweep of his cane does, in halves of a heart.", 0.0, 40.0);

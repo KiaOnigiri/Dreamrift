@@ -68,6 +68,7 @@ public final class HotelBot {
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
+    private Vec3d goal;
     private int at;
     /** The way is one through water that hangs in a room, not one on foot. */
     private boolean swims;
@@ -197,6 +198,7 @@ public final class HotelBot {
             this.last = l.room;
             this.went.add(l.room.toString());
         }
+        this.diary(l);
         if (l != null && l.heldBy instanceof PapererEntity) {
             // tear loose
             this.p.setSneaking(!this.p.isSneaking());
@@ -212,7 +214,6 @@ public final class HotelBot {
             return;
         }
         if (this.minds && (HotelWays.minds(this) || HotelWays3.minds(this))) {
-            this.path = null;
             return;
         }
         this.inStep++;
@@ -232,6 +233,31 @@ public final class HotelBot {
             this.todo.poll();
             this.inStep = 0;
             this.path = null;
+        }
+    }
+
+    /** What they were about of late, to be read when somebody has put them out. */
+    private final Deque<String> diary = new ArrayDeque<>();
+
+    private void diary(Lodger l) {
+        if (l == null) {
+            if (!this.diary.isEmpty() && !this.todo.isEmpty()) {
+                Dreamrift.LOG.info("SELFTEST note: put out in the middle of '" + this.todo.peek().what + "':" + String.join("", this.diary));
+            }
+            this.diary.clear();
+            return;
+        }
+        if (l.room != null && l.stay.ticks % 5 == 0) {
+            Vec3d q = this.p.getPos().subtract(Vec3d.of(l.room.at));
+            StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "\n    %d %s %.1f %.1f %.1f%s%s%s '%s'", l.stay.ticks, l.room, q.x, q.y, q.z, l.lies() ? " lies" : "", l.heldBy != null ? " held" : "", l.crossing() ? " crosses" : "",
+                this.todo.isEmpty() ? "" : this.todo.peek().what));
+            for (Entity e : this.p.getWorld().getOtherEntities(this.p, l.room.space().expand(3.0), e -> e instanceof com.windykindy49.dreamrift.hotel.entity.MatronEntity || e instanceof com.windykindy49.dreamrift.hotel.entity.EchoEntity || e instanceof com.windykindy49.dreamrift.hotel.entity.NeighbourEntity)) {
+                b.append(e instanceof com.windykindy49.dreamrift.hotel.entity.MatronEntity m ? String.format(java.util.Locale.ROOT, "; she %.1f off, state %d", m.distanceTo(this.p), m.state()) : String.format(java.util.Locale.ROOT, "; %s %.1f off", e instanceof com.windykindy49.dreamrift.hotel.entity.EchoEntity ? "echo" : "neighbour", e.distanceTo(this.p)));
+            }
+            this.diary.addLast(b.toString());
+            while (this.diary.size() > 40) {
+                this.diary.removeFirst();
+            }
         }
     }
 
@@ -336,8 +362,10 @@ public final class HotelBot {
 
     /** One tick of walking there, or of swimming, if there is no way on foot. Returns 1 on arrival, 0 on the way, -1 if there is no way. */
     public int step(Vec3d to) {
-        if (this.put != null && this.p.getPos().squaredDistanceTo(this.put) > 0.01) {
+        if (this.put != null && this.p.getPos().squaredDistanceTo(this.put) > 0.01 || this.goal == null || this.goal.squaredDistanceTo(to) > 1.0E-4) {
+            // (somebody has put them elsewhere, or they have something else in mind now)
             this.path = null;
+            this.goal = to;
         }
         if (this.path == null) {
             this.path = path(this.p.getServerWorld(), this.p.getPos(), to, this.avoid);

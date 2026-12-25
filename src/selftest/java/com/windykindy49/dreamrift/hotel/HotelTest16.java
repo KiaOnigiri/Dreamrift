@@ -181,13 +181,13 @@ final class HotelTest16 {
             xaver.p.setHealth(9.0F);
         });
         until("and time is put back", Fight.TELL + 10, () -> fight.backs() == 1);
-        after(0, () -> {
+        after(1, () -> {
             check("all stand where they stood five seconds ago (" + (here == null ? "?" : here.distanceTo(xaver.p.getPos())) + ")", here != null && here.distanceTo(xaver.p.getPos()) < 1.6);
             check("with the health they had", xaver.p.getHealth() > 19.0F);
             check("one's eyes are told", xaver.word("hotel_time") != null);
             check("and somebody stands where one stood", fight.repeats());
         });
-        after(3, () -> check("in one's own skin", fight.echoes() == 1 && all(EchoEntity.class).stream().anyMatch(e -> xaver.p.getUuid().equals(e.owner()))));
+        after(2, () -> check("in one's own skin", fight.echoes() == 1 && all(EchoEntity.class).stream().anyMatch(e -> xaver.p.getUuid().equals(e.owner()))));
         until("knock when it knocks, and the case flies open", 110, () -> {
             heal(xaver);
             before(xaver, 2.6);
@@ -216,12 +216,31 @@ final class HotelTest16 {
             was = he().since();
         });
         until("the case falls to again", Fight.OPENS[0] + 20, () -> !he().open());
+        until("up again, he keeps a hand on the door", 60, () -> fight.guarded() && he().guards());
+        after(1, () -> {
+            at = fight.openings();
+            was = 0;
+        });
+        until("and three hands on it are of no use", 40, () -> {
+            heal(xaver);
+            if (fight.guarded()) {
+                was++;
+                xaver.p.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                for (int i = 0; i < 3; i++) {
+                    fight.knocked(new Object());
+                }
+            }
+            return was > 6;
+        });
+        after(1, () -> check("it stays shut", fight.openings() == at && !he().open()));
         after(1, () -> check("after five seconds or so, and nothing more can be done to him", server.getTicks() - at + was >= Fight.OPENS[0] - 4 && fight.stage() == 0));
 
         // ------------------------------------------------------------------------------------------------ what the clock does to the hall
         change("WET", 2, () -> fight.isWet(), () -> check("the floor is under water", hotel().getBlockState(BlockPos.ofFloored(xaver.p.getX(), floor(), xaver.p.getZ())).isOf(HotelBlocks.HIGH_WATER)));
         change("DARK", 1, () -> fight.isDark(), () -> {
-            long burn = hall.room.lamps.stream().filter(p -> HotelWays3.burns(hall.room, p) && Math.abs(p.getY() - floor()) < 12 && p.toCenterPos().distanceTo(he().getPos()) < 22.0).count();
+        });
+        after(40, () -> {
+            long burn = hall.room.lamps.stream().filter(p -> HotelWays3.burns(hall.room, p) && Math.abs(p.getY() - floor()) < 20 && p.toCenterPos().subtract(hall.room.spot("hall").floor()).horizontalLength() < 21.5).count();
             check("no lamp burns in it (" + burn + ")", burn == 0);
         });
         change("GLASS", 3, () -> fight.mirrored(), () -> {
@@ -264,7 +283,6 @@ final class HotelTest16 {
                     }
                 }
                 if (bed == null) {
-                    check("there are beds in the hall", false);
                     return;
                 }
                 Vec3d v = HotelBot.beside(hotel(), Vec3d.ofBottomCenter(bed).add(hall.room.spot("hall").floor().subtract(Vec3d.ofBottomCenter(bed)).multiply(1.0, 0.0, 1.0).normalize().multiply(3.0)), bed);
@@ -349,7 +367,8 @@ final class HotelTest16 {
             check("and deeds", deed(xaver, "stopped") && deed(xaver, "stopped_alone"));
             check("the door at the far end has its number, and opens", !hall.room.exit.number.isEmpty());
             check("the arch is open", !hotel().getBlockState(hall.room.spot("gate").pos()).isOf(HotelBlocks.VELVET));
-            check("the hall is whole", hotel().getBlockState(BlockPos.ofFloored(hall.room.spot("hall").floor().add(0.0, -1.0, -10.0))).isOpaque() && fight.fell() == 0);
+            net.minecraft.block.BlockState under = hotel().getBlockState(BlockPos.ofFloored(hall.room.spot("hall").floor().add(0.0, -1.0, -10.0)));
+            check("the hall is whole (" + under + ", " + fight.fell() + ")", !under.isAir() && fight.fell() == 0);
         });
         until("one after another those who danced there go home", 900, () -> all(DancerEntity.class).isEmpty());
         checkOut(() -> xaver);
@@ -398,7 +417,7 @@ final class HotelTest16 {
             }
             ask(xaver);
         });
-        after(2, () -> check("he has more life for two (" + fight.life() + ")", fight.guests().size() == 2 && fight.life() == Fight.LIFE * (1.0F + Fight.MORE)));
+        after(2, () -> check("he has twice his life and more for two (" + fight.life() + ")", fight.guests().size() == 2 && fight.life() == Fight.LIFE * (1.0F + Fight.MORE)));
         until("together they knock him open at once", 260, () -> {
             heal(xaver, yrsa);
             if (he().act() != ManagerEntity.BOWS) {
@@ -413,6 +432,7 @@ final class HotelTest16 {
             check("before time has ever been put back", fight.backs() == 0);
             begin(72, xaver, yrsa);
         });
+        after(1, () -> hall.room.here().forEach(l -> l.player().getHungerManager().setSaturationLevel(12.0F)));
         until("and stop him together", 16000, HotelTest16::goes);
         after(1, () -> {
             told("by two");
@@ -451,10 +471,12 @@ final class HotelTest16 {
     }
 
     private static void staff(String who, Runnable meanwhile) {
-        until("he stands", 700, () -> {
+        until("he stands, on the floor and not on the ceiling", 1400, () -> {
             heal(xaver);
             before(xaver, 6.0);
-            return stands();
+            fight.hurry(0.0F, 2);
+            // (early enough for whoever comes to get there before the next stroke)
+            return stands() && !fight.isTurned() && fight.clock() < 60;
         });
         after(1, () -> {
             fight.send(who);

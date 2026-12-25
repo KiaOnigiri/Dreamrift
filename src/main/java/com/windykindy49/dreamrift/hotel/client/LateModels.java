@@ -247,6 +247,7 @@ public final class LateModels {
                 default -> {
                 }
             }
+            this.guards(MathHelper.lerp(this.delta, e.guardBefore, e.guard));
             // a knock runs through all of him
             float k = e.knockAge + this.delta;
             if (k < 9.0F && act != ManagerEntity.OPEN) {
@@ -585,6 +586,18 @@ public final class LateModels {
             to(this.arm[LEFT], hand, -40.0F, 40.0F, 0.0F);
             to(this.fore[LEFT], hand, -84.0F, 0.0F, 20.0F);
             this.upright();
+        }
+
+        /** With his left hand flat on the door: he has learnt what comes of letting go of it. */
+        private void guards(float how) {
+            if (how > 0.01F) {
+                to(this.arm[LEFT], how, -24.0F, 34.0F, 0.0F);
+                to(this.fore[LEFT], how, -78.0F, 0.0F, 34.0F);
+                to(this.hand[LEFT], how, 14.0F, 0.0F, 0.0F);
+                this.spread(LEFT, how);
+                this.thumb[LEFT].roll *= 1.0F - how;
+                this.hood.pitch += 5.0F * how * DEG;
+            }
         }
 
         /** The last hour: in the middle of the floor, both arms out, and he beats time. */

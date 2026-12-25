@@ -50,13 +50,14 @@ public class ManagerEntity extends PathAwareEntity {
     private static final TrackedData<Boolean> GLASS = DataTracker.registerData(ManagerEntity.class, TrackedDataHandlerRegistry.BOOLEAN), BACK = DataTracker.registerData(ManagerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** How often the case has been knocked at in time: 0, 1 or 2, and every knock anew. */
     private static final TrackedData<Integer> KNOCKED = DataTracker.registerData(ManagerEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Boolean> GUARDS = DataTracker.registerData(ManagerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private final ServerBossBar bar = new ServerBossBar(Text.translatable("entity.dreamrift.hotel_manager"), BossBar.Color.YELLOW, BossBar.Style.NOTCHED_6);
     public Fight fight;
     private int act, since;
     /** For the eyes: ticks in this act; ticks since the last knock; how far his hands have run. */
     public int actAge, knockAge = 100;
     private int turnSeen = -1, knockSeen;
-    public float hands, handsBefore, swing, swingBefore, pace, paceBefore;
+    public float hands, handsBefore, swing, swingBefore, pace, paceBefore, guard, guardBefore;
     /** With which foot he steps now. */
     public boolean foot;
 
@@ -82,6 +83,7 @@ public class ManagerEntity extends PathAwareEntity {
         this.dataTracker.startTracking(STAGE, 0);
         this.dataTracker.startTracking(GLASS, false);
         this.dataTracker.startTracking(BACK, false);
+        this.dataTracker.startTracking(GUARDS, false);
         this.dataTracker.startTracking(KNOCKED, 0);
     }
 
@@ -170,6 +172,17 @@ public class ManagerEntity extends PathAwareEntity {
         return this.dataTracker.get(KNOCKED) % 4;
     }
 
+    /** Whether a hand of his lies on the door of the case. */
+    public void guards(boolean on) {
+        if (this.dataTracker.get(GUARDS) != on) {
+            this.dataTracker.set(GUARDS, on);
+        }
+    }
+
+    public boolean guards() {
+        return this.dataTracker.get(GUARDS);
+    }
+
     public boolean open() {
         return this.act() == OPEN;
     }
@@ -215,6 +228,8 @@ public class ManagerEntity extends PathAwareEntity {
             this.knockSeen = k;
             this.knockAge = 0;
         }
+        this.guardBefore = this.guard;
+        this.guard += ((this.guards() ? 1.0F : 0.0F) - this.guard) * 0.35F;
         this.handsBefore = this.hands;
         this.swingBefore = this.swing;
         this.paceBefore = this.pace;

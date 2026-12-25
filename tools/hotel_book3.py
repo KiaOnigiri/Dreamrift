@@ -150,7 +150,9 @@ The first time it only frightens.
 
 **So knock, and when time has been put back, knock at the same moment as your echo.**
 
-The open door gives you about five seconds, and time stands still meanwhile. He has 240 health, and 204 more for each further guest.''',
+The open door gives you about five seconds, and time stands still meanwhile. When he is up again he keeps **his left hand on the door**: till he takes it off, or needs it for his bills, his bell or his watch, knocking is no use.
+
+He has 240 health, and 288 more for each further guest.''',
        '''Ранить можно только маятник, а дверца перед ним закрыта.
 
 **Она распахивается от трёх ударов за одну секунду.** Одной рукой не успеть: удары одной руки засчитываются два раза в секунду. Вместе с тобой могут стучать друзья. А если ты один, напарника он даст тебе сам.
@@ -159,7 +161,9 @@ The open door gives you about five seconds, and time stands still meanwhile. He 
 
 **Поэтому бей, а когда время вернётся, бей одновременно с эхом.**
 
-Дверца открыта около пяти секунд, и всё это время часы стоят. У него 240 здоровья и ещё по 204 за каждого следующего гостя.''')
+Дверца открыта около пяти секунд, и всё это время часы стоят. Поднявшись, он прижимает её **левой ладонью**: пока не уберёт руку или пока она не понадобится ему для счетов, колокольчика или часов, стучать бесполезно.
+
+У него 240 здоровья и ещё по 288 за каждого следующего гостя.''')
     tx('''## What he does
 **He draws the cane back over his shoulder**: a sweep half round him, nearly five blocks wide. Step back, or behind him.
 **He goes down on his knees and leaps**: a ring runs out over the floor. Jump over it.
@@ -202,7 +206,7 @@ the hall applauds. Those who danced there go home. Everybody who was in it gets 
 
 He can be asked for again on any other night.''',
        '''## Если проиграть,
-пропадёт только ночь. Он снова станет часами посреди зала.
+пропадёт только эта ночь.
 
 ## Если он остановится,
 зал будет аплодировать, а танцоры отправятся домой. Каждый участник боя получит его часы ([[hotel_watch]]), ключ от чужого номера ([[hotel_strange_key]]), 13 чаевых, 13 грёз и карту постоянного гостя ([[hotel_guest_card]]), а дверь в дальнем конце зала отопрётся.
