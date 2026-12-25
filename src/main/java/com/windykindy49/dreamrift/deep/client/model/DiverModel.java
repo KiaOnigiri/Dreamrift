@@ -108,10 +108,10 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
         if (k <= 0.0F) {
             return;
         }
-        this.rightArm.pitch = MathHelper.lerp(k, this.rightArm.pitch, -1.05F);
-        this.rightArm.yaw = MathHelper.lerp(k, this.rightArm.yaw, -0.42F);
+        this.rightArm.pitch = MathHelper.lerp(k, this.rightArm.pitch, -1.24F);
+        this.rightArm.yaw = MathHelper.lerp(k, this.rightArm.yaw, -0.36F);
         this.rightArm.roll = MathHelper.lerp(k, this.rightArm.roll, 0.0F);
-        this.rightFore.pitch = MathHelper.lerp(k, this.rightFore.pitch, -0.62F);
+        this.rightFore.pitch = MathHelper.lerp(k, this.rightFore.pitch, -0.40F);
         this.head.pitch += k * 0.34F;
         this.head.yaw += k * (0.30F - this.head.yaw * 0.6F);
         // it hangs straight down from the mitt, whichever way that points

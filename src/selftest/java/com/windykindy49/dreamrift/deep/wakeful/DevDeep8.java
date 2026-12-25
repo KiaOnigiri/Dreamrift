@@ -214,6 +214,11 @@ public final class DevDeep8 {
         PearlPanel.tell(who);
     }
 
+    /** For the pictures: something happens to what is in their hand, and with that it has lived long enough to remember something. */
+    public static void stir(ServerPlayerEntity who) {
+        Things.lived(who, who.getMainHandStack(), "undead", 1, 100);
+    }
+
     /** For the pictures: where the first of those that wait lies, told from the chain. */
     public static String first(Ocean ocean) {
         BlockPos b = Waits.spot(ocean, 0);

@@ -344,6 +344,8 @@ public final class DevDeepShots {
                     p.getInventory().setStack(p.getInventory().selectedSlot, thing);
                 }
             });
+            // stir: the woken thing in the hand has lived through one thing more
+            case "stir" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.stir(p));
             case "lay" -> server(client, (s, p) -> com.windykindy49.dreamrift.deep.wakeful.DevDeep8.lay(p, a[1].equals("-") ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(new Identifier(a[1]))), Integer.parseInt(a[2])));
             // table: a pearl table two blocks before one, and it is open
             case "table" -> server(client, (s, p) -> {

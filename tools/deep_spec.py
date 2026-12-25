@@ -6,6 +6,7 @@ SPEC = {
     'diver': (M + 'DiverModel', '-', ['deep/diver', 'deep/diver_glow'], ['walk:%s,%s,%s,%s,%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 0, 0, 0, 'false', 0, 'false', 'false', 'false'), (2, 0.4, 20, 20, 0, 'false', 0, 'false', 'false', 'false'),
               (5.7, 0.4, 40, -20, 0, 'false', 0, 'false', 'false', 'false'), (9.4, 0.4, 60, 0, 0, 'false', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 10, 'true', 0, 'false', 'false', 'false'), (0, 0, 30, 0, 0, 'false', 0.4, 'false', 'false', 'false'),
               (0, 0, 30, 30, 0, 'false', 0, 'false', 'true', 'false'), (0, 0, 30, 0, -10, 'false', 0, 'false', 'true', 'true'))]),
+    'diver_shows': (M + 'DiverModel', 'com.windykindy49.dreamrift.deep.entity.DiverEntity', ['deep/diver', 'deep/diver_glow'], ['0,0,%s,%s,%s,0;shown:=%s;prevShown:=%s' % (a, y, p, k, k) for a, y, p, k in ((30, 0, 0, 0), (34, 10, 0, 0.4), (40, 20, 5, 1), (52, -30, 0, 1))]),
     'diver_named': (M + 'DiverModel', '-', ['deep/diver_named', 'deep/diver_named_glow'], ['walk:0,0,30,30,0,false,0,false,true,false']),
     'ferrywoman': (M + 'FerrywomanModel', '-', ['deep/ferrywoman'], ['knit:%s,%s,%s,%s,%s,%s' % p for p in ((0, 0, 24, 'false', 'false', 'false'), (4, 0, 24, 'false', 'false', 'false'), (8, 30, 10, 'true', 'false', 'false'), (13, -50, 0, 'true', 'false', 'false'),
               (20, 20, 5, 'true', 'true', 'false'), (30, 0, 20, 'false', 'false', 'true'), (34, 0, 20, 'false', 'false', 'true'))] + ['asleep:0', 'asleep:35']),

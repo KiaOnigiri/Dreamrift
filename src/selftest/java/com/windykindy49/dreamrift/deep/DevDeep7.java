@@ -148,6 +148,7 @@ public final class DevDeep7 {
 
     // ---- the anchorman
     private static void crab(MinecraftServer server) {
+        DevDeepDoor.there(2);
         after(10, () -> {
             well();
             put(p, GX + 0.5, Anchorage.Y + 2, GZ - 5.5);
