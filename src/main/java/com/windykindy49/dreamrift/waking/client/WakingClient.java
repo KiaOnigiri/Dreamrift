@@ -142,6 +142,7 @@ public final class WakingClient {
             LucidView.drop();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(WakingClient::tick);
+        com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(WakingPlaces::of);
         ParticleFactoryRegistry.getInstance().register(WakingThings.STITCH_PARTICLE, sprites -> new Stitches.Factory(sprites));
         ParticleFactoryRegistry.getInstance().register(WakingThings.LEAF_PARTICLE, sprites -> new RisingLeaf.Factory(sprites));
         EntityRendererRegistry.register(WakingThings.COIN_ENTITY, CoinRenderer::new);
@@ -243,7 +244,6 @@ public final class WakingClient {
         Reading.tick(client);
         DreamClock.tick(client);
         Decals.tick(client);
-        HallSound.tick(client);
         WakingEffects.tick(client);
     }
 
