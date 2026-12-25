@@ -129,7 +129,7 @@ public final class NestWay {
                     // a passage of somebody's house: the runner is still on its floor, and some of the wall beside it
                     for (int c = -1; c <= 0; c++) {
                         out.column(a, c, "minecraft:dark_oak_planks", "minecraft:oak_planks", 1);
-                        out.put(a, c, 1, "minecraft:red_carpet");
+                        out.put(a, c, 1, "minecraft:cyan_carpet");
                     }
                     int high = a == gap - 1 || a == to - 1 ? 1 : a == gap + 1 ? 2 : 3 + (a == from ? -1 : 0);
                     out.column(a, -2, "minecraft:dark_oak_planks", "minecraft:oak_planks", 1);
@@ -192,7 +192,7 @@ public final class NestWay {
                     }
                 }
                 if (Math.abs(c) <= 1 && a > -HALL_R && a < HALL_R) {
-                    out.put(a, c, 1, c == 0 ? "minecraft:purple_carpet" : "minecraft:magenta_carpet");
+                    out.put(a, c, 1, "minecraft:red_carpet");
                 }
             }
         }
@@ -203,31 +203,49 @@ public final class NestWay {
             }
         }
         out.put(0, 3, 1, "minecraft:barrel[facing=up]");
-        out.put(-1, 3, 2, "minecraft:bell[attachment=floor,facing=east]");
+        out.put(-1, 3, 2, "minecraft:bell[attachment=floor,facing=south]");
         out.put(2, 3, 2, "dreamrift:night_candle[lit=true]");
         out.put(1, 3, 2, "minecraft:potted_azure_bluet");
-        // behind it the wall with the pegs
-        for (int a = -2; a <= 2; a++) {
-            int high = a == 2 ? 2 : a == -2 ? 3 : 4;
+        // behind it a wall with pegs, and cloaks on two of them that nobody has come back for
+        for (int a = -3; a <= 3; a++) {
+            int high = a == 3 ? 2 : a == -3 ? 3 : a == 2 ? 4 : 5;
+            out.put(a, 5, 0, "minecraft:dark_oak_planks");
             for (int u = 1; u <= high; u++) {
-                out.put(a, 5, u, u == 1 ? "minecraft:stripped_dark_oak_log[axis=x]" : u == 4 ? "minecraft:dark_oak_slab[type=bottom]" : "minecraft:light_blue_terracotta");
-            }
-            if (a != 2) {
-                out.put(a, 4, 3, a == -2 ? "minecraft:tripwire_hook[facing=north]" : a == -1 ? "minecraft:purple_wall_banner[facing=north]" : a == 0 ? "minecraft:light_blue_wall_banner[facing=north]"
-                    : "minecraft:tripwire_hook[facing=north]");
+                out.put(a, 5, u, u == 1 ? "minecraft:stripped_dark_oak_log[axis=x]" : u == 5 ? "minecraft:dark_oak_slab[type=bottom]" : Math.floorMod(a, 2) == 0 ? "minecraft:light_blue_terracotta" : "minecraft:cyan_terracotta");
             }
         }
+        out.put(-2, 4, 3, "minecraft:tripwire_hook[facing=north]");
+        out.put(-1, 4, 3, "minecraft:purple_wall_banner[facing=north]");
+        out.put(0, 4, 3, "minecraft:light_blue_wall_banner[facing=north]");
+        out.put(1, 4, 3, "minecraft:tripwire_hook[facing=north]");
+        out.put(2, 4, 3, "minecraft:tripwire_hook[facing=north]");
         out.put(-1, 4, 1, "minecraft:dark_oak_stairs[facing=south,half=bottom]");
+        // what is left of its ceiling: a beam from the wall to a post, and a lamp that hangs from it over the runner
+        out.put(1, 4, 5, "minecraft:stripped_dark_oak_log[axis=z]");
+        for (int c = 3; c >= -3; c--) {
+            out.put(1, c, 5, "minecraft:stripped_dark_oak_log[axis=z]");
+        }
+        for (int a = 0; a >= -2; a--) {
+            out.put(a, 3, 6, "minecraft:dark_oak_slab[type=bottom]");
+            out.put(a, 4, 6, "minecraft:dark_oak_slab[type=bottom]");
+        }
+        out.put(1, 0, 4, "minecraft:chain");
+        out.put(1, 0, 3, "minecraft:lantern[hanging=true]");
         // on the other side the way out hangs in what was a door
         for (int s = -1; s <= 1; s += 2) {
             for (int u = 1; u <= 3; u++) {
-                out.put(2 * s, -4, u, "minecraft:stripped_spruce_log");
+                out.put(2 * s, -4, u, "minecraft:stripped_dark_oak_log");
             }
-            out.put(s, -4, 4, "minecraft:dark_oak_stairs[facing=" + (s < 0 ? "east" : "west") + ",half=bottom]");
-            out.put(2 * s, -4, 4, "minecraft:dark_oak_slab[type=bottom]");
+            out.put(2 * s, -4, 4, "minecraft:stripped_dark_oak_log");
+            out.put(s, -4, 5, "minecraft:dark_oak_stairs[facing=" + (s < 0 ? "east" : "west") + ",half=bottom]");
+            out.put(2 * s, -4, 5, "minecraft:dark_oak_slab[type=bottom]");
         }
-        out.put(0, -4, 4, "minecraft:dark_oak_planks");
-        out.put(3, -3, 1, "minecraft:dark_oak_stairs[facing=east,half=bottom]");
+        for (int a = -1; a <= 1; a++) {
+            out.put(a, -4, 4, "minecraft:stripped_dark_oak_log[axis=x]");
+            out.put(a, -3, 1, "minecraft:light_blue_carpet");
+        }
+        out.put(0, -4, 5, "minecraft:dark_oak_planks");
+        out.put(3, -3, 1, "minecraft:dark_oak_stairs[facing=south,half=bottom]");
         out.put(-3, -3, 1, "minecraft:dark_oak_fence");
         out.put(-3, -3, 2, "minecraft:dark_oak_fence");
         out.put(-3, -3, 3, "minecraft:lantern");

@@ -113,6 +113,7 @@ public final class NestRun {
     private final List<BlockPos> bitten = new ArrayList<>();
     private int phase = WAY, fallen, front, began, biteAt = -1, nextBite, nextSip, nextSwallow, empty, level = 1;
     private int swept;
+    private long took;
     private UUID swallowing;
     private int swallowAt = -1;
     private DreamEaterEntity eater;
@@ -501,9 +502,17 @@ public final class NestRun {
         }
     }
 
-    /** How many blocks were in the way of it when it was built. */
+    /** For checks: how many blocks were in the way of it when it was built, how many it is built of, and how long that took, in milliseconds. */
     public int swept() {
         return this.swept;
+    }
+
+    public int size() {
+        return this.placed.size();
+    }
+
+    public long took() {
+        return this.took;
     }
 
     private RiftEntity rift(BlockPos at) {
@@ -527,7 +536,9 @@ public final class NestRun {
         if (run == null) {
             run = new NestRun(spot, world);
             RUNS.put(spot.index(), run);
+            long from = System.nanoTime();
             run.build();
+            run.took = (System.nanoTime() - from) / 1000000L;
         }
         Vec3d to = run.start();
         // one who comes after others comes out beside the foremost of them: the way behind is gone

@@ -62,6 +62,7 @@ final class DevSelfTest6 {
     private static int Y, level;
     private static BlockPos home;
     private static Nest.Spot spot;
+    private static BlockPos hollow;
     private static NestRun run;
     private static DreamEaterEntity eater;
     private static RiftEntity remains, maw;
@@ -237,7 +238,7 @@ final class DevSelfTest6 {
             BlockPos beforeBowl = m.offset(spot.out(), -1).up(), beforeMaw = BlockPos.ofFloored(spot.maw());
             int teeth = 0;
             for (BlockPos q : BlockPos.iterate(m.add(-Nest.RADIUS, 1, -Nest.RADIUS), m.add(Nest.RADIUS, 7, Nest.RADIUS))) {
-                teeth += plane.getBlockState(q).isOf(Blocks.POINTED_DRIPSTONE) ? 1 : 0;
+                teeth += plane.getBlockState(q).isOf(ModBlocks.NEST_FANG) && plane.getBlockState(q).get(com.windykindy49.dreamrift.block.NestBlocks.Fang.THICK) == com.windykindy49.dreamrift.block.NestBlocks.Thick.TIP ? 1 : 0;
             }
             check("the threshold is a floor of gnawed dreamstone with the bowl in the middle of it and teeth about it", plane.getBlockState(spot.bowl()).isOf(ModBlocks.OFFERING_BOWL)
                 && plane.getBlockState(m.offset(spot.out(), 2)).isOf(ModBlocks.GNAWED_DREAMSTONE) && plane.getBlockState(m.down(2)).isOf(ModBlocks.DREAMSTONE) && teeth >= 8);
@@ -414,6 +415,8 @@ final class DevSelfTest6 {
             pale = !plane.getEntitiesByClass(RiftEntity.class, new Box(hall).expand(6.0), r -> r.getKind() == RiftEntity.WAY_OUT).isEmpty();
             int pests = plane.getEntitiesByClass(WanderingNightmareEntity.class, new Box(start, hall).expand(12.0), w -> w.isWeak()).size();
             Dreamrift.LOG.info("SELFTEST note: the way has " + run.columns().size() + " columns, " + way.size() + " spots walked, " + pests + " pests; the round floor " + run.floor().size());
+            Dreamrift.LOG.info("SELFTEST note: the nest was built in " + run.took() + " ms, of " + run.size() + " blocks, with " + run.swept() + " in the way of it");
+            check("the nest hangs in empty air: nothing of the plane was in the way of it", run.swept() == 0);
             check("behind the maw: a start, four rooms out of other dreams with ways between them, a hall with a barrel and a pale rift; all of it can be walked, leaping the steps that are missing",
                 way.contains(hall) && way.contains(mid) && barrel && pale && pests == NestRun.ROOMS - 1 && run.columns().size() > 500 && run.phase() == NestRun.WAY);
             check("at the end is the round floor, and on it the Eater, asleep, whom nothing wakes but a step onto its floor", eater != null && eater.asleep() && eater.getPos().distanceTo(run.middle()) < 0.5
@@ -540,11 +543,34 @@ final class DevSelfTest6 {
             BlockPos mid = BlockPos.ofFloored(run.middle()).down();
             boolean core = true;
             for (BlockPos q : BlockPos.iterate(mid.add(-2, 0, -2), mid.add(2, 0, 2))) {
-                core &= plane.getBlockState(q).isOf(ModBlocks.GNAWED_DREAMSTONE);
+                core &= !plane.getBlockState(q).isAir();
             }
+            boolean through = true;
+            for (int y = 1; y < 30; y++) {
+                through &= plane.getBlockState(p.getBlockPos().down(y)).isAir();
+            }
+            check("a bite goes through floor and basket: under it there is nothing down to the void", through);
             Dreamrift.LOG.info("SELFTEST note: the Eater bit " + bitten + " blocks of floor out from under the dreamer");
             check("then it is gone, floor and what was under it, a piece five blocks across; the middle of the floor it leaves", bitten >= 15 && bitten <= 25 && plane.getBlockState(p.getBlockPos().down()).isAir()
                 && plane.getBlockState(p.getBlockPos().down(2)).isAir() && core);
+            // ---- one who has come down inside the basket falls through it
+            d().mantled = 0;
+            BlockPos inside = null;
+            for (int y = -3; y > -14 && inside == null; y--) {
+                BlockPos q = BlockPos.ofFloored(run.spotAt(NestRun.FLOOR + 3, -3, y));
+                inside = plane.getBlockState(q).isAir() && !plane.getBlockState(q.down()).isAir() && y < -4 ? q : null;
+            }
+            hollow = inside;
+            if (inside != null) {
+                p.teleport(plane, inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, 0.0F, 0.0F);
+                p.setOnGround(true);
+            }
+        });
+        after(2, () -> {
+            if (!ok) {
+                return;
+            }
+            check("one who has come down inside the basket finds no floor there: it gives way", hollow != null && plane.getBlockState(hollow.down()).isAir() && SleepManager.isDreaming(p));
             // ---- it feeds on dreams
             Vec3d mid2 = run.middle();
             stand(mid2.x + spot.out().getOffsetX() * 6.0, mid2.y, mid2.z + spot.out().getOffsetZ() * 6.0);
@@ -574,10 +600,16 @@ final class DevSelfTest6 {
             }
             List<BlockPos> seams = run.seamsOf(p.getUuid());
             BlockPos at = p.getBlockPos();
+            boolean reached = true;
+            for (BlockPos seam : seams) {
+                reached &= java.util.Arrays.stream(Direction.values()).anyMatch(w -> plane.getBlockState(seam.offset(w)).isAir() && plane.getBlockState(seam.offset(w, 2)).getCollisionShape(plane, seam.offset(w, 2)).isEmpty()
+                    && Math.abs(seam.getX() - at.getX()) <= 3 && Math.abs(seam.getZ() - at.getZ()) <= 3);
+            }
+            check("nothing of what lies about in there stands before a seam", reached && open(at) && open(at.up()));
             boolean shut = true;
             for (Direction dir : Direction.values()) {
                 BlockPos q = at;
-                for (int n = 0; n < 8 && open(q); n++) {
+                for (int n = 0; n < 8 && !plane.getBlockState(q).isOf(ModBlocks.BELLY_WALL) && !plane.getBlockState(q).isOf(ModBlocks.BELLY_SEAM); n++) {
                     q = q.offset(dir);
                 }
                 shut &= plane.getBlockState(q).isOf(ModBlocks.BELLY_WALL) || plane.getBlockState(q).isOf(ModBlocks.BELLY_SEAM);
@@ -634,6 +666,11 @@ final class DevSelfTest6 {
                 hearts == 0 && masks == 0 && Math.abs(trophies - 600 - again) <= 30 && (hadMantle ? mantles == 0 : mantles >= 30 && mantles <= 72)
                     && (hadFang ? fangs == 0 : fangs >= 22 && fangs <= 60) && essences >= 38 && essences <= 84);
             p.getInventory().clear();
+            // ---- what is left of the nest may be taken apart; the threshold under it may not
+            BlockPos woven = BlockPos.ofFloored(run.spotAt(NestRun.FLOOR + NestRun.FLOOR_R + 1, 0, -2));
+            boolean stood = !plane.getBlockState(woven).isAir();
+            check("once the Eater is beaten its nest can be taken apart, and not before; the threshold cannot", stood && !Nest.kept(woven) && p.interactionManager.tryBreakBlock(woven) && plane.getBlockState(woven).isAir()
+                && Nest.kept(spot.middle()));
             // ---- and out
             List<RiftEntity> pale = plane.getEntitiesByClass(RiftEntity.class, new Box(BlockPos.ofFloored(run.middle())).expand(3.0), r -> r.getKind() == RiftEntity.WAY_OUT);
             boolean rift = pale.size() == 1;
