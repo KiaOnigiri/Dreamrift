@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.hotel.wing;
 import java.util.EnumSet;
 import java.util.UUID;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -30,6 +31,7 @@ import net.minecraft.world.World;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
@@ -158,7 +160,7 @@ public class ThirteenCat extends HotelCatEntity {
 
     /** Those of them that are anywhere in the worlds of this server as far as they are there. */
     public static java.util.List<ThirteenCat> loaded() {
-        ALL.removeIf(net.minecraft.entity.Entity::isRemoved);
+        ALL.removeIf(Entity::isRemoved);
         return new java.util.ArrayList<>(ALL);
     }
 
@@ -247,17 +249,13 @@ public class ThirteenCat extends HotelCatEntity {
             this.listen();
         }
         ServerPlayerEntity p = this.whose();
-        if (p != null && !this.stays && p.isSleeping() && p.getWorld() == this.getWorld() && this.squaredDistanceTo(p) < 256.0 && p.getSleepingPosition().isPresent()) {
-            // at the foot of the bed
-            BlockPos head = p.getSleepingPosition().get();
-            Direction to = p.getSleepingDirection();
-            BlockPos foot = to == null ? head : head.offset(to.getOpposite());
-            if (this.state() != SLEEPS) {
-                this.refreshPositionAndAngles(foot.getX() + 0.5, foot.getY() + 0.5625, foot.getZ() + 0.5, to == null ? 0.0F : to.asRotation(), 0.0F);
-                this.getNavigation().stop();
-                this.state(SLEEPS);
-            }
-        } else if (this.stays && this.state() == SITS) {
+        if (p != null && !this.stays && this.tuck(p)) {
+            return;
+        }
+        if (this.hasNoGravity()) {
+            this.setNoGravity(false);
+        }
+        if (this.stays && this.state() == SITS) {
             if (++this.sat > 200) {
                 this.state(SLEEPS);
             }
@@ -266,15 +264,50 @@ public class ThirteenCat extends HotelCatEntity {
         }
     }
 
-    /** What nobody has looked round for yet. */
+    /** Whoever he belongs to sleeps in this world, themselves or their body while they dream: he is asleep on their feet for as long as that lasts. */
+    private boolean tuck(ServerPlayerEntity p) {
+        Vec3d lies;
+        float head;
+        SleepingBodyEntity body = SleepManager.body(p.getUuid());
+        if (body != null && body.getWorld() == this.getWorld() && !body.isWalking()) {
+            lies = body.getPos();
+            head = body.getYaw();
+        } else if (p.isSleeping() && p.getWorld() == this.getWorld() && p.getSleepingPosition().isPresent()) {
+            BlockPos bed = p.getSleepingPosition().get();
+            Direction to = p.getSleepingDirection();
+            lies = new Vec3d(bed.getX() + 0.5, bed.getY() + 0.5625, bed.getZ() + 0.5);
+            head = to == null ? 0.0F : to.asRotation();
+        } else {
+            return false;
+        }
+        Vec3d feet = lies.subtract(Vec3d.fromPolar(0.0F, head)).add(0.0, 0.25, 0.0);
+        double off = this.squaredDistanceTo(feet);
+        if (off > 48.0 * 48.0) {
+            return false;
+        }
+        if (off > 0.01) {
+            this.getNavigation().stop();
+            this.refreshPositionAndAngles(feet.x, feet.y, feet.z, head, 0.0F);
+        }
+        this.setNoGravity(true);
+        this.setVelocity(Vec3d.ZERO);
+        this.state(SLEEPS);
+        return true;
+    }
+
+    /** What nobody has looked round for yet: behind the back of whoever he belongs to, or by their bed while they dream. */
     private void listen() {
         ServerPlayerEntity p = this.whose();
-        if (p == null || p.getWorld() != this.getWorld() || this.squaredDistanceTo(p) > 24.0 * 24.0 || this.warned > 0) {
+        if (p == null || this.warned > 0) {
             return;
         }
-        for (HostileEntity m : this.getWorld().getEntitiesByClass(HostileEntity.class, p.getBoundingBox().expand(12.0, 5.0, 12.0), m -> m.isAlive() && (m.getTarget() == p || m instanceof CreeperEntity))) {
-            Vec3d to = m.getEyePos().subtract(p.getEyePos()).normalize();
-            if (to.dotProduct(p.getRotationVec(1.0F)) > 0.35 && p.canSee(m)) {
+        SleepingBodyEntity body = SleepManager.body(p.getUuid());
+        Entity at = body != null ? body : p;
+        if (at.getWorld() != this.getWorld() || this.squaredDistanceTo(at) > 24.0 * 24.0) {
+            return;
+        }
+        for (HostileEntity m : this.getWorld().getEntitiesByClass(HostileEntity.class, at.getBoundingBox().expand(12.0, 5.0, 12.0), m -> m.isAlive() && (body != null || m.getTarget() == p || m instanceof CreeperEntity))) {
+            if (body == null && m.getEyePos().subtract(p.getEyePos()).normalize().dotProduct(p.getRotationVec(1.0F)) > 0.35 && p.canSee(m)) {
                 continue;
             }
             this.warned = 160;
@@ -282,6 +315,10 @@ public class ThirteenCat extends HotelCatEntity {
             this.state(HISSES);
             this.getNavigation().stop();
             this.playSound(HotelSounds.CAT_HISSES, 1.2F, 1.0F);
+            if (body != null && p.getWorld() != this.getWorld()) {
+                // (and it is heard wherever they are just now, as one hears such a thing in one's sleep)
+                p.playSound(HotelSounds.CAT_HISSES, SoundCategory.NEUTRAL, 0.7F, 0.9F);
+            }
             if (m instanceof CreeperEntity c && this.squaredDistanceTo(c) < 36.0) {
                 // (a creeper thinks better of it, as before any cat)
                 c.setTarget(null);

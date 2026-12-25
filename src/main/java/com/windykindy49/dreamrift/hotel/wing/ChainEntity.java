@@ -34,6 +34,7 @@ public class ChainEntity extends Entity {
     private static final TrackedData<BlockPos> DOOR = DataTracker.registerData(ChainEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
     /** For the eyes: how long ago it was pulled taut. */
     public int taut = 100;
+    private long pulled;
 
     public ChainEntity(EntityType<? extends ChainEntity> type, World world) {
         super(type, world);
@@ -107,7 +108,8 @@ public class ChainEntity extends Entity {
     /** The door was tried, and it holds. */
     public static void pull(World world, BlockPos door) {
         ChainEntity c = on(world, door);
-        if (c != null && !world.isClient()) {
+        if (c != null && !world.isClient() && world.getTime() - c.pulled > 9L) {
+            c.pulled = world.getTime();
             world.sendEntityStatus(c, (byte)13);
             world.playSound(null, door, WingThings.CHAIN_HOLDS, SoundCategory.BLOCKS, 0.9F, 0.95F + world.random.nextFloat() * 0.1F);
         }
