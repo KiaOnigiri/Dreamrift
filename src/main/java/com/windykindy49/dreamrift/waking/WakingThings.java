@@ -52,8 +52,11 @@ public final class WakingThings {
     public static final SoundEvent WARY = sound("waking.wary");
     public static final SoundEvent SEEN = sound("waking.seen");
     public static final SoundEvent HELD = sound("waking.held");
-    /** The quiet of the halls a home is when it is turned inside out. */
+    /** He was sewn, and comes undone. */
+    public static final SoundEvent APART = sound("waking.apart");
+    /** The quiet of the halls a home is when it is turned inside out; and what is heard in them now and then, a few halls away. */
     public static final SoundEvent HALL = sound("waking.hall");
+    public static final SoundEvent HALL_FAR = sound("waking.hall_far");
     public static final SoundEvent FACE_THROWN = sound("item.waking_face.throw");
     public static final SoundEvent FACE_STANDS = sound("item.waking_face.stand");
 

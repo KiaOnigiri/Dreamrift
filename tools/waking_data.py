@@ -20,13 +20,15 @@ _held('waking_coin', ([0, -28, 8], [-0.5, 3.4, -0.6], 0.32), ([0, 0, 0], [0, 2.4
 _held('waking_face', ([0, -24, 6], [-0.8, 3.9, -0.4], 0.56), ([0, 0, 0], [0, 3, 1], 0.5), ([0, 0, 0], [0, 2, 0], 0.5))
 
 # ---------------------------------------------------------------- sounds
+# (one file of a family is named: the family in tools/sound/waking.py says how many takes there are)
 SOUNDS.update({
-    'waking.stitch': (['waking/stitch1', 'waking/stitch2'], False), 'waking.seams': (['waking/seams'], False), 'waking.rooster': (['waking/rooster1', 'waking/rooster2'], False),
-    'waking.check': (['waking/check'], False), 'waking.lucid': (['waking/lucid'], False), 'waking.lucid_end': (['waking/lucid_end'], False),
-    'item.waking_coin.toss': (['waking/coin_toss'], False), 'item.waking_coin.fall': (['waking/coin_fall1', 'waking/coin_fall2'], False),
-    'item.waking_coin.edge': (['waking/coin_edge'], False), 'item.waking_coin.pillow': (['waking/coin_pillow'], False),
-    'waking.wary': (['waking/wary'], False), 'waking.seen': (['waking/seen'], False), 'waking.held': (['waking/held'], False), 'waking.hall': (['waking/hall'], True),
-    'item.waking_face.throw': (['waking/face_throw'], False), 'item.waking_face.stand': (['waking/face_stand'], False),
+    'waking.stitch': (['waking_stitch1'], False), 'waking.seams': (['waking_seams'], False), 'waking.rooster': (['waking_rooster1'], False), 'waking.check': (['waking_check1'], False),
+    'waking.lucid': (['waking_lucid'], False), 'waking.lucid_end': (['waking_lucid_end'], False),
+    'item.waking_coin.toss': (['waking_coin_toss1'], False), 'item.waking_coin.fall': (['waking_coin_fall1'], False),
+    'item.waking_coin.edge': (['waking_coin_edge1'], False), 'item.waking_coin.pillow': (['waking_coin_pillow1'], False),
+    'waking.wary': (['waking_wary1'], False), 'waking.seen': (['waking_seen1'], False), 'waking.held': (['waking_held1'], False), 'waking.apart': (['waking_apart1'], False),
+    'waking.hall': (['air_waking_hall'], True), 'waking.hall_far': (['waking_hall_far1'], False),
+    'item.waking_face.throw': (['waking_face_throw1'], False), 'item.waking_face.stand': (['waking_face_stand1'], False),
 })
 
 # ---------------------------------------------------------------- what is seen in the air

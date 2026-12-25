@@ -11,6 +11,7 @@ import static com.windykindy49.dreamrift.waking.DevWaking.p;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.Nightmares;
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.item.DreamVialItem;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.plane.NestRun;
@@ -52,6 +53,13 @@ final class DevHindrance {
         SleepManager.fallAsleep(p, false);
     }
 
+    /** As if nothing of him had been met with yet. */
+    private static void forget(String page) {
+        d().known.remove("entry." + page);
+        d().known.remove("read." + page);
+        WakingData.of(d()).remove("marks");
+    }
+
     private static int vial() {
         int n = 0;
         for (int i = 0; i < p.getInventory().size(); i++) {
@@ -75,6 +83,7 @@ final class DevHindrance {
             ItemStack vial = new ItemStack(ModItems.DREAM_VIAL);
             DreamVialItem.setDreams(vial, 10);
             p.getInventory().insertStack(vial);
+            forget("waking_double");
             p.teleport(ow, home.outside.getX() + 0.5, home.outside.getY(), home.outside.getZ() + 0.5, 0.0F, 0.0F);
             onPlane();
         });
@@ -98,6 +107,7 @@ final class DevHindrance {
             check("what was gathered is in the vial", () -> vial() == 44);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             check("in the morning a tenth of what was gathered on the plane is not there, and what one had before is", () -> vial() == 41 && WakingData.peek(d()).getInt("tithe") == 3 && WakingData.peek(d()).getInt("titheRest") == 40);
+            check("and the book has a page of who has them: it opens with the first that is missing, though no coin was ever laid", () -> Sonnik.knows(d(), "waking_double") && WakingData.stage(d()) == 0);
             WakingData.of(d()).putBoolean("passed", true);
             WakingData.of(d()).putInt("gathered", 30);
             for (int i = 0; i < p.getInventory().size(); i++) {
@@ -116,6 +126,7 @@ final class DevHindrance {
         after(5, () -> {
             Hindrance.BEHIND = 160;
             Hindrance.LOST = 40;
+            forget("waking_double");
             onPlane();
         });
         after(30, () -> {
@@ -179,6 +190,7 @@ final class DevHindrance {
         after(60, () -> check("whoever looks at him closely sees nobody", () -> Hindrance.behind(p) == null));
         after(5, () -> {
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+            check("whoever has lost something to him so finds the page too", () -> Sonnik.knows(d(), "waking_double"));
             check("he keeps it for as long as nothing is settled", () -> WakingData.peek(d()).getList("kept", NbtElement.COMPOUND_TYPE).size() == 2);
             WakingData.of(d()).putBoolean("passed", true);
             onPlane();
