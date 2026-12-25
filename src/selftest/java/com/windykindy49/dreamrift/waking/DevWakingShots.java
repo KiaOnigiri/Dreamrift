@@ -1025,10 +1025,11 @@ public final class DevWakingShots {
         see(9.5, 1.7, 22.0, 6.0, 2.0, 9.0, 34, "nobody_house_from_the_yard");
         see(9.5, 1.7, 13.0, 9.5, 0.8, 30.0, 34, "nobody_yard");
         // somebody behind one's back
-        see(2.6, 1.62, 7.6, 3.6, 1.3, 1.0, 40, null);
+        see(4.5, 1.62, 3.4, 3.2, 1.1, 1.0, 40, null);
         server("somebody comes", 40, p -> ((Nobody)m(p).scene).hush(1));
         shot("nobody_noise", 0);
-        step("turns round", c -> c.player.setYaw(c.player.getYaw() - 78.0F), null, 0, 3, "nobody_he_0");
+        // (down the length of the room, where there is room for him)
+        step("turns round", c -> c.player.setYaw(c.player.getYaw() + 158.0F), null, 0, 3, "nobody_he_0");
         shot("nobody_he_1", 3);
         shot("nobody_he_2", 3);
         settled(20);
