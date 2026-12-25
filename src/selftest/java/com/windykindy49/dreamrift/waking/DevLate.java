@@ -310,6 +310,14 @@ final class DevLate {
             note("where he never got one: " + safe);
             check("wherever in the house one sits down with it, he comes and has it", () -> safe.isEmpty());
         });
+        after(20, () -> {
+            was[2] = eyes().taken();
+            to(Vec3d.ofBottomCenter(m().shot.dreamt(home.o.add(8, 5, 4))));
+            eyes().hunted(m(), p);
+        });
+        after(70, () -> check("under the roof he does not come, and stands and waits with his hand held out", () -> eyes().does() == OtherEyes.Does.HUNTS && eyes().he().holdsOut() && eyes().taken() == was[2]));
+        after(1, () -> to(Way.stand(m().home, spots.get(0)).add(m().shot.shift, 0.0, 0.0)));
+        after(100, () -> check("and has it when one comes down", () -> eyes().taken() == was[2] + 1 && !eyes().he().holdsOut()));
         after(40, () -> {
             behind();
             eyes().paws(m(), p);

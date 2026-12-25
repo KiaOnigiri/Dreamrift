@@ -66,7 +66,7 @@ public final class OtherEyes extends Scene {
     private UUID self;
     private WakingDoubleEntity he;
     private Does does = Does.GOES;
-    private int since, step, next, hums, doubts, taken, lost, lock, saidAt = -100, inReach;
+    private int since, step, next, hums, doubts, taken, lost, lock, saidAt = -100, inReach, waits;
     private List<Vec3d> way = List.of();
     private BlockPos here;
     private Vec3d heard;
@@ -234,7 +234,8 @@ public final class OtherEyes extends Scene {
 
     private void does(Does what) {
         this.does = what;
-        this.since = 0;
+        this.since = this.waits = 0;
+        this.he.holdsOut(false);
     }
 
     private Vec3d dreamt(Morning m, Vec3d home) {
@@ -501,9 +502,12 @@ public final class OtherEyes extends Scene {
         }
         if (this.way.isEmpty() || this.step >= this.way.size()) {
             this.he.face(p.getEyePos(), 18.0F);
+            this.waits++;
         } else {
             this.walks(m, w);
+            this.waits = 0;
         }
+        this.he.holdsOut(this.waits > 12);
         double far = this.he.getPos().subtract(p.getPos()).horizontalLength(), up = p.getY() - this.he.getY();
         boolean near = up > -0.8 && (far < GRASP && up < 1.2 || this.he.getEyePos().add(0.0, -0.3, 0.0).distanceTo(p.getEyePos()) < STOOPS && up >= 0.4 && up < 2.4);
         this.inReach = near && Yesterday.clear(w, this.he.getEyePos(), p.getEyePos(), p) ? this.inReach + 1 : 0;
