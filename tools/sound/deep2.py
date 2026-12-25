@@ -4,8 +4,8 @@ from .foley import *
 from .speech import *
 from .made import *
 from .life import L, dust, foot, heart, song, wings
-from .things import shimmer, clink, click
-from .dread import plate, helm, bone
+from .things import shimmer, clink, click, cork
+from .dread import plate, helm, bone, gurgle, low
 from .air import both, gale, bed_, hold, bowls, strewn, spread, S
 from .music import Page, T1, T2, T3, far_pno, box, gls, bwl, hrp, bow, sing, SONG, _glide
 from .deep import links, running, ratchet, rising, wet, tune, RING, DARK
@@ -171,7 +171,7 @@ def _(n, i): p = lambda k, db: lev(bell(hz(('B6', 'A6')[i]), 0.9, 'glass', 0.55,
 def _(n, i):
     """A very small voice with its mouth full of water. It is always pleased."""
     v = babble(n, (5, 4, 6, 3)[i], 'soft', 'she', (0.62, 0.66, 0.60, 0.68)[i], 0.72); v = np.mean(np.atleast_2d(v), axis=0); d = len(v) / SR
-    w = 0.62 + 0.38 * np.sin(TAU * 11.0 * T(d))[:len(v)]; return inside(mix((lev(bp(v * w[:len(v)], 420, 3600), -21), 0), (lev(bubbles(n, d + 0.2, 13, 700, 2300), -29), 0), (lev(drop(n, 1250, 0.06, 0.5), -29), d + 0.05)), 'glass', 0.22, 0.8)
+    w = 0.62 + 0.38 * np.sin(TAU * 11.0 * T(d + 0.01))[:len(v)]; return inside(mix((lev(bp(v * w[:len(v)], 420, 3600), -21), 0), (lev(bubbles(n, d + 0.2, 13, 700, 2300), -29), 0), (lev(drop(n, 1250, 0.06, 0.5), -29), d + 0.05)), 'glass', 0.22, 0.8)
 @sound('deep_bowl_put', 2, THING)
 def _(n, i): return inside(mix((lev(knock(n, 250 + 20 * i, 0.5, 0.08, 'wood', 0.8), -21), 0), (clink(n, 1500, -27, 0.3), 0.09), (lev(splash(n, 0.5, 0.12), -30), 0.10)), 'room', 0.25)
 @sound('deep_bowl_take', 1, THING - 1)
@@ -179,7 +179,7 @@ def _(n, i): return inside(mix((clink(n, 1700, -27, 0.25), 0), (lev(splash(n, 0.
 @sound('deep_angler_snap', 2, CALL)
 def _(n, i): return wet(mix((lev(whoosh(n, 0.26, 180, 760, 0.8, 0.8, 0.1), -24), 0), (lev(burst(n, (64, 0.6, 0.30, 1.0), (170, 0.7, 0.12, 0.8), (820, 0.8, 0.04, 0.5)), -16), 0.20), (lev(clacks(n, 7, 0.09, 1250 - 120 * i), -23), 0.20), (lev(bone(n, 240, 0.9), -20), 0.21), (lev(bubbles(n, 0.8, 24, 200, 900), -28), 0.30)), 3400, 0.4, 1.8)
 @sound('deep_angler_hurt', 3, HURT)
-def _(n, i): return wet(mix((lev(beast(n, 0.62, (46, 52, 41)[i], 3.0, 0.5, 0.5, bend=-0.3), -20), 0), (lev(squelch(n, 0.3, 240), -25), 0), (lev(bubbles(n, 0.6, 18, 160, 700), -29), 0.15)), 2200, 0.4, 1.8)
+def _(n, i): return wet(mix((lev(beast(n, (0.9, 0.75, 1.05)[i], (72, 84, 64)[i], 2.3, 0.38, 0.45, bend=-0.35), -18), 0), (lev(squelch(n, 0.3, 240), -31), 0), (lev(bubbles(n, 0.6, 18, 160, 700), -31), 0.2)), 3000, 0.3, 1.4)
 @sound('deep_angler_death', 1, HURT + 1, fade=0.6)
 def _(n, i): return wet(mix((lev(beast(n, 2.4, 38, 3.3, 0.55, 0.6, bend=-0.6), -19), 0), (lev(gurgle(n, 2.2, 1.4), -25), 0.5), (lev(clacks(n, 5, 0.7, 700), -28), 1.2), (lev(low(n, 1.2, 40), -22), 1.7)), 2000, 0.5, 2.4)
 @sound('deep_ferry_doze', 2, VOICE - 9, fade=0.3)
