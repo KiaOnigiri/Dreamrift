@@ -90,6 +90,47 @@ public final class BedItems {
     public static final Item ALBUM = add("bed_album", new AlbumItem(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item DRAWING = add("bed_drawing", new DrawingItem(new FabricItemSettings().maxCount(1)));
 
+    // ---------------------------------------------------------------- out of other children's rooms, and out of books
+    /** What whoever lives in each of those rooms has lost: a ring, a lamp, a plume, a horn, a mouse. */
+    public static final Item[] ERRANDS = new Item[com.windykindy49.dreamrift.bed.room.Theme.values().length];
+
+    static {
+        for (com.windykindy49.dreamrift.bed.room.Theme t : com.windykindy49.dreamrift.bed.room.Theme.values()) {
+            ERRANDS[t.ordinal()] = add("bed_lost_" + t.id, new Item(new FabricItemSettings().maxCount(1)));
+        }
+    }
+
+    public static final Item PILLOW = add("bed_pillow", new Toys5.Pillow(new FabricItemSettings().maxCount(3))), BOOK_WAX = add("bed_book_wax", new Toys5.BookWax(new FabricItemSettings().maxCount(1)));
+    public static final Item PAGE = add("bed_page", new Toys5.Page(new FabricItemSettings().maxCount(16))), BOOKMARK = add("bed_mark", new Toys5.Mark(new FabricItemSettings().maxCount(4)));
+    public static final Item STICKER = add("bed_sticker", new com.windykindy49.dreamrift.bed.other.Stickers.StickerItem(new FabricItemSettings().maxCount(16)));
+    public static final Item SHIP = add("bed_ship_bottle", new Toys5.Ship(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item GLOW_STAR = add("bed_glow_star", new BlockItem(com.windykindy49.dreamrift.bed.block.GlowStar.STAR, new FabricItemSettings()));
+    public static final Item SHIELD = add("bed_shield", new Toys5.Shield(new FabricItemSettings().maxDamage(280).rarity(Rarity.UNCOMMON)));
+    public static final Item PLOUGH = add("bed_plough", new Toys5.Plough(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item JAM = add("bed_jam", new Toys5.Jam(new FabricItemSettings().maxDamage(Toys5.Jam.SPOONS)));
+
+    /** What each of the rooms is known for: it is given the first time one has watched there. */
+    public static ItemStack reward(com.windykindy49.dreamrift.bed.room.Theme t) {
+        return switch (t) {
+            case PIRATES -> new ItemStack(SHIP);
+            case SPACE -> new ItemStack(GLOW_STAR, 32);
+            case CASTLE -> new ItemStack(SHIELD);
+            case DINOS -> new ItemStack(PLOUGH);
+            case DACHA -> new ItemStack(JAM);
+        };
+    }
+
+    /** What there is for another night there. */
+    public static ItemStack[] small(com.windykindy49.dreamrift.bed.room.Theme t, net.minecraft.util.math.random.Random dice) {
+        return switch (t) {
+            case PIRATES -> new ItemStack[]{new ItemStack(net.minecraft.item.Items.GOLD_NUGGET, 24 + dice.nextInt(16)), new ItemStack(MARBLE, 8)};
+            case SPACE -> new ItemStack[]{new ItemStack(GLOW_STAR, 16)};
+            case CASTLE -> new ItemStack[]{Bricks.handful(dice), Bricks.handful(dice), new ItemStack(DOMINO, 12)};
+            case DINOS -> new ItemStack[]{new ItemStack(net.minecraft.item.Items.BONE_BLOCK, 6), new ItemStack(CRAYONS[dice.nextInt(CRAYONS.length)])};
+            case DACHA -> new ItemStack[]{new ItemStack(JAM)};
+        };
+    }
+
     // ---------------------------------------------------------------- what a night watched through leaves one
     public static final Item[] BADGES = new Item[com.windykindy49.dreamrift.bed.night.NightRun.TOLD];
 
@@ -121,6 +162,10 @@ public final class BedItems {
                 if (i == SOCK) {
                     for (int p = 0; p < Toys.Sock.PATTERNS; p++) {
                         entries.add(Toys.Sock.of(p));
+                    }
+                } else if (i == STICKER) {
+                    for (int n = 0; n < com.windykindy49.dreamrift.bed.other.Stickers.MANY; n++) {
+                        entries.add(com.windykindy49.dreamrift.bed.other.Stickers.stack(n));
                     }
                 } else {
                     entries.add(Toys.fresh(i));

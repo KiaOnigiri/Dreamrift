@@ -77,6 +77,13 @@ public final class RoomLook {
         if (!Night.in(ctx.world()) || ctx.consumers() == null) {
             return;
         }
+        if (!Night.own()) {
+            Abroad.things(ctx);
+            if (ctx.consumers() instanceof VertexConsumerProvider.Immediate now) {
+                now.draw();
+            }
+            return;
+        }
         Vec3d eye = ctx.camera().getPos();
         int plot = Rooms.plotAt(eye.x);
         Vec3d corner = Rooms.at(plot, 0.0, 0.0, 0.0);
@@ -231,7 +238,7 @@ public final class RoomLook {
 
     private static void lights(WorldRenderContext ctx) {
         MinecraftClient client = MinecraftClient.getInstance();
-        boolean room = Night.in(ctx.world());
+        boolean room = Night.in(ctx.world()) && !Abroad.book();
         if (light == null || client.player == null || foreign()) {
             return;
         }
@@ -262,26 +269,34 @@ public final class RoomLook {
                 // the night light: one warm spot in all that blue. The more afraid the child is, the less far it reaches; and it breathes a little, as a lamp does that is seen half asleep
                 float fear = Night.fear(delta), soft = 0.94F + 0.06F * MathHelper.sin(age * 0.045F);
                 light.getUniformOrDefault("Kind").set(4);
-                light.getUniformOrDefault("Place").set((float)(Room.NIGHT_LIGHT[0] + 3.0 - in.x), (float)(Room.NIGHT_LIGHT[1] - in.y), (float)(Room.NIGHT_LIGHT[2] - in.z), 58.0F - 24.0F * fear);
+                double[] lamp = Night.lamp();
+                com.windykindy49.dreamrift.bed.room.Theme whose = Abroad.theme();
+                light.getUniformOrDefault("Place").set((float)(lamp[0] - in.x), (float)(lamp[1] - in.y), (float)(lamp[2] - in.z), (whose == null ? 58.0F : 72.0F) - 24.0F * fear);
                 // (its shadows are those of a lamp that hangs lower)
-                light.getUniformOrDefault("Frame").set(0.0F, (float)-(Room.NIGHT_LIGHT[1] - Shade.hangs(Room.NIGHT_LIGHT[1], fear)), 0.0F, 0.0F);
+                light.getUniformOrDefault("Frame").set(0.0F, (float)-(lamp[1] - Shade.hangs(lamp[1], fear)), 0.0F, 0.0F);
                 float strong = dark * soft * (1.0F - 0.4F * fear);
-                light.getUniformOrDefault("Tint").set(1.30F * strong, 0.74F * strong, 0.02F * strong, 0.42F * strong);
+                light.getUniformOrDefault("Tint").set((whose == null ? 1.30F : whose.r) * strong, (whose == null ? 0.74F : whose.g) * strong, (whose == null ? 0.02F : whose.b) * strong, 0.42F * strong);
                 RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.DST_COLOR, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
                 over();
                 over();
                 over();
                 multiply();
             }
-            float moon = FULL[Night.moon() & 7] * Math.max(dark, late * 0.35F) * (1.0F - Night.dawn(delta));
+            float moon = Abroad.storm() ? 0.0F : FULL[Night.moon() & 7] * Math.max(dark, late * 0.35F) * (1.0F - Night.dawn(delta));
+            float flash = Abroad.flash(delta);
+            if (flash > 0.02F) {
+                // the flash comes in by the window, and throws the cross of it over floor and wall
+                window(in, new double[]{(frame()[0] + frame()[1]) * 0.5 - 260.0, 420.0, frame()[4] - 700.0}, 0.80F, 0.88F, 1.0F, flash, 0.0F, 0.0F, 0.0F, 2);
+            }
             // the branches before the window: they sway, and in the third night they reach
             boolean third = Night.number() >= 3 && Night.phase() == NightRun.Phase.DARK;
             float gust = MathHelper.sin(age * 0.013F) * 0.6F + MathHelper.sin(age * 0.031F + 2.0F) * 0.4F;
             float sx = gust * (third ? 0.05F : 0.022F) + MathHelper.sin(age * 0.11F) * 0.004F, sy = MathHelper.sin(age * 0.019F + 1.0F) * (third ? 0.03F : 0.012F);
             if (moon > 0.01F) {
-                window(in, new double[]{(WX0 + WX1) * 0.5 + MOON[0] * 3000.0, (WY0 + WY1) * 0.5 + MOON[1] * 3000.0, WZ + MOON[2] * 3000.0}, 0.50F, 0.66F, 1.0F, moon * 0.95F, sx, sy, 0.80F, 1);
+                double[] w = frame();
+                window(in, new double[]{(w[0] + w[1]) * 0.5 + MOON[0] * 3000.0, (w[2] + w[3]) * 0.5 + MOON[1] * 3000.0, w[4] + MOON[2] * 3000.0}, 0.50F, 0.66F, 1.0F, moon * 0.95F, sx, sy, Night.own() ? 0.80F : 0.0F, 1);
             }
-            if (dark > 0.01F) {
+            if (dark > 0.01F && Night.own()) {
                 window(in, LAMP, 1.0F, 0.66F, 0.36F, dark * 0.62F, sx * 1.5F, sy * 1.3F, 0.92F, 1);
             }
             if (Night.car >= 0) {
@@ -310,7 +325,7 @@ public final class RoomLook {
             }
         }
         end();
-        if (room) {
+        if (room && Night.own()) {
             motes(ctx, Rooms.at(Rooms.plotAt(eye.x), 0.0, 0.0, 0.0), delta);
         }
     }
@@ -359,12 +374,21 @@ public final class RoomLook {
         RenderSystem.enableCull();
     }
 
+    private static final double[] OWN = {WX0, WX1, WY0, WY1, WZ}, OTHER = {com.windykindy49.dreamrift.bed.room.Nursery.WX0, com.windykindy49.dreamrift.bed.room.Nursery.WX1 + 1, com.windykindy49.dreamrift.bed.room.Nursery.WY0,
+        com.windykindy49.dreamrift.bed.room.Nursery.WY1 + 1, com.windykindy49.dreamrift.bed.room.Nursery.Z0 - 1};
+
+    /** The window of the room one is in: its sides, its sill and its lintel, and how far north its glass is. */
+    private static double[] frame() {
+        return Night.own() ? OWN : OTHER;
+    }
+
     private static void window(Vec3d eye, double[] from, float r, float g, float b, float strong, float sx, float sy, float twigs, int times) {
         light.getUniformOrDefault("Kind").set(1);
         light.getUniformOrDefault("Place").set((float)(from[0] - eye.x), (float)(from[1] - eye.y), (float)(from[2] - eye.z), 1.0F);
-        light.getUniformOrDefault("Frame").set((float)(WX0 - eye.x), (float)(WX1 - eye.x), (float)(WY0 - eye.y), (float)(WY1 - eye.y));
+        double[] w = frame();
+        light.getUniformOrDefault("Frame").set((float)(w[0] - eye.x), (float)(w[1] - eye.x), (float)(w[2] - eye.y), (float)(w[3] - eye.y));
         light.getUniformOrDefault("Tint").set(r, g, b, strong);
-        light.getUniformOrDefault("Sway").set((float)(WZ - eye.z), sx, sy, twigs);
+        light.getUniformOrDefault("Sway").set((float)(w[4] - eye.z), sx, sy, twigs);
         for (int i = 0; i < times; i++) {
             over();
         }
@@ -454,7 +478,7 @@ public final class RoomLook {
 
     /** One does not walk through the leaf of the door, though it is not made of blocks: whoever comes to it is held off. */
     static void pushOff(MinecraftClient client) {
-        if (client.player == null || !Night.in(client.world) || client.player.isSpectator()) {
+        if (client.player == null || !Night.in(client.world) || !Night.own() || client.player.isSpectator()) {
             return;
         }
         PlayerEntity who = client.player;

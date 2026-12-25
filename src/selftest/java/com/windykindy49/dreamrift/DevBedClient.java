@@ -198,9 +198,12 @@ final class DevBedClient {
                 client.reloadResources();
             }
             case "album" -> {
-                AlbumScreen s = new AlbumScreen(Hand.MAIN_HAND, Integer.parseInt(w[1]));
+                AlbumScreen s = new AlbumScreen(Hand.MAIN_HAND, Integer.parseInt(w[1]), w.length > 3 ? Integer.parseInt(w[3]) : 0);
                 client.setScreen(s);
                 s.show(w.length > 2 && w[2].equals("somebody") ? DevBedScenes.somebody(5) : DevBedScenes.landscape(), 5, 1);
+                if (w.length > 3) {
+                    s.open(com.windykindy49.dreamrift.bed.draw.AlbumItem.LEAVES);
+                }
             }
             case "inventory" -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
             case "close" -> client.setScreen(null);

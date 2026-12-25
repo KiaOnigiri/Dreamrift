@@ -71,7 +71,7 @@ public final class Openings {
                     Opened.sheet(place);
                 }
             }
-            Field.known(p);
+            Field.known(p & Opened.WAYS);
             if ((p & Opened.HOUSE) != 0) {
                 DollHouse.known();
             }

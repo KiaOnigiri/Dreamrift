@@ -86,7 +86,7 @@ public final class Gifts {
         d.memory.put("bed_parcel", waits);
     }
 
-    static void wait(Dreamer d, ItemStack... all) {
+    public static void wait(Dreamer d, ItemStack... all) {
         NbtList waits = d.memory.getList("bed_parcel", NbtElement.COMPOUND_TYPE);
         for (ItemStack s : all) {
             waits.add(s.writeNbt(new NbtCompound()));

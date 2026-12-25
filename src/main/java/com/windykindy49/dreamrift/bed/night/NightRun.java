@@ -70,6 +70,7 @@ public final class NightRun {
     public final Closet closet;
     public final Chair chair;
     public final Bogeyman bogeyman;
+    public final Ways ways;
 
     private NightRun(MinecraftServer server, int plot) {
         this.server = server;
@@ -84,6 +85,7 @@ public final class NightRun {
         this.closet = new Closet(this);
         this.chair = new Chair(this);
         this.bogeyman = new Bogeyman(this);
+        this.ways = new Ways(this);
     }
 
     /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
@@ -174,7 +176,7 @@ public final class NightRun {
         List<ServerPlayerEntity> in = new ArrayList<>();
         if (world != null) {
             for (ServerPlayerEntity p : world.getPlayers()) {
-                if (Rooms.plotAt(p.getX()) == this.plot && p.isAlive()) {
+                if (Rooms.plotAt(p.getX()) == this.plot && Rooms.strip(p.getZ()) == 0 && p.isAlive()) {
                     in.add(p);
                 }
             }
@@ -228,6 +230,7 @@ public final class NightRun {
             this.house.lay();
             this.closet.lay();
             this.bogeyman.lay();
+            this.ways.lay();
             this.unrolls();
             Gifts.pets(this);
             if (this.fresh) {
@@ -346,6 +349,9 @@ public final class NightRun {
         this.house.tick();
         this.bogeyman.tick();
         this.child.always();
+        if (this.ticks % 30 == 0) {
+            this.ways.tick();
+        }
         if (this.ticks % 10 == 0) {
             this.tell();
         }

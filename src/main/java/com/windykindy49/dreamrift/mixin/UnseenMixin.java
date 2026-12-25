@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class UnseenMixin {
     @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)
     private void dreamrift$unseen(Entity entity, CallbackInfoReturnable<Double> cir) {
-        double k = MidnightItems.unseen((LivingEntity)(Object)this) * (com.windykindy49.dreamrift.bed.item.Small.is((LivingEntity)(Object)this) ? com.windykindy49.dreamrift.bed.item.Small.NOTICED : 1.0);
+        double k = MidnightItems.unseen((LivingEntity)(Object)this) * (com.windykindy49.dreamrift.bed.item.Small.is((LivingEntity)(Object)this) ? com.windykindy49.dreamrift.bed.item.Small.NOTICED : 1.0)
+            * (com.windykindy49.dreamrift.bed.item.Toys5.Shield.wall((LivingEntity)(Object)this) ? com.windykindy49.dreamrift.bed.item.Toys5.Shield.NOTICED : 1.0);
         if (k < 1.0) {
             cir.setReturnValue(cir.getReturnValue() * k);
         }

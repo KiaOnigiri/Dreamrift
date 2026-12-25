@@ -63,8 +63,14 @@ public final class BedNet {
     public static final int THERE = 0, IN = 1, BACK = 2;
 
     public static void crawl(ServerPlayerEntity player, int how) {
+        crawl(player, how, 0);
+    }
+
+    /** {@code what} comes over one's sight: 0 the edge of the blanket, 1 coats, 2 a leaf of a book. */
+    public static void crawl(ServerPlayerEntity player, int how, int what) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeByte(how);
+        buf.writeByte(what);
         send(player, CRAWL, buf);
     }
 
@@ -109,6 +115,39 @@ public final class BedNet {
         send(player, CHOICE, buf);
     }
 
+    /** Something has happened just now where one is, that is no longer to be seen a moment later: what, and what there is to say of it. */
+    public static final Identifier EVENT = Dreamrift.id("bed_event");
+
+    public static void event(ServerPlayerEntity player, int what, Consumer<PacketByteBuf> of) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeByte(what);
+        of.accept(buf);
+        send(player, EVENT, buf);
+    }
+
+    public static void outOf(ServerPlayerEntity player) {
+        out(player);
+    }
+
+    /** How it stands in the room of another child, or in a book: by the same words as in one's own room, and what there is to say of that place besides. */
+    public static void away(ServerPlayerEntity player, com.windykindy49.dreamrift.bed.other.Away at) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(at.plot);
+        buf.writeByte(at.phase().ordinal());
+        buf.writeVarInt(at.ticks());
+        for (int n : at.lasts()) {
+            buf.writeVarInt(n);
+        }
+        buf.writeByte(1);
+        buf.writeFloat(at.fear());
+        buf.writeVarInt(0);
+        buf.writeByte(net.minecraft.util.math.MathHelper.clamp((int)(player.getServer().getOverworld().getLunarTime() / 24000L % 8L), 0, 7));
+        buf.writeFloat(at.breathing());
+        buf.writeByte(at.kind());
+        at.told(buf);
+        send(player, NIGHT, buf);
+    }
+
     static void out(ServerPlayerEntity player) {
         send(player, OUT, PacketByteBufs.create());
     }
@@ -126,6 +165,7 @@ public final class BedNet {
         buf.writeVarInt(run.child.lullaby());
         buf.writeByte(net.minecraft.util.math.MathHelper.clamp((int)(player.getServer().getOverworld().getLunarTime() / 24000L % 8L), 0, 7));
         buf.writeFloat(run.child.breathing());
+        buf.writeByte(0);
         send(player, NIGHT, buf);
     }
 }
