@@ -60,7 +60,7 @@ public final class Guard implements WakingDoubleEntity.Mind {
     public static float SHARE = 0.5F;
     public static int BACK = 24000, REACH = 10;
     /** How long after one has fallen asleep he is there; and how long he is to be seen when one has woken. */
-    static final int COMES = 50, STAYS = 144, NODS = 96;
+    static final int COMES = 50, STAYS = 112, NODS = 66;
     private static final double NEAR = 2.7;
 
     /** Who stands by whom. */
@@ -81,7 +81,9 @@ public final class Guard implements WakingDoubleEntity.Mind {
     private Vec3d lay;
     private float gaze;
     private LivingEntity foe;
-    private int age, rest, lost, path, shield, broken, lookFor, away, parting = -1, told = -1000;
+    private int age, rest, lost, path, shield, broken, lookFor, away, parting = -1, unseen, told = -1000;
+    /** Whether whoever has woken sees him by now. */
+    private boolean seen;
 
     private Guard(ServerPlayerEntity p, PlayerInventory real) {
         this.owner = p.getUuid();
@@ -179,6 +181,14 @@ public final class Guard implements WakingDoubleEntity.Mind {
         WakingDoubleEntity he = by(p.getUuid());
         if (he != null && he.mind instanceof Guard g && he.getWorld() instanceof ServerWorld world) {
             g.over(he, world, p, d);
+        }
+    }
+
+    /** The morning has come before the eyes of this one: if he stands there still, he is seen from now on. */
+    static void opens(ServerPlayerEntity p) {
+        WakingDoubleEntity he = by(p.getUuid());
+        if (he != null && he.mind instanceof Guard g) {
+            g.seen = true;
         }
     }
 
@@ -460,8 +470,13 @@ public final class Guard implements WakingDoubleEntity.Mind {
             self.getNavigation().stop();
             self.clearActiveItem();
             self.setTarget(null);
+            this.seen = !WakingNet.tells(p);
         }
         boolean here = p.getWorld() == world && p.squaredDistanceTo(self) < 400.0;
+        if (here && !this.seen && this.unseen++ < Morning.UNSAID) {
+            // he takes his leave of one who sees him: till the morning is before one's eyes he stands there
+            this.parting = 1;
+        }
         self.setVelocity(self.getVelocity().multiply(0.4, 1.0, 0.4));
         // half a second late, as he always was
         if (this.parting > 10 && here) {

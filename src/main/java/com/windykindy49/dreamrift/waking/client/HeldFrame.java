@@ -65,10 +65,10 @@ public final class HeldFrame {
         return holding && seams;
     }
 
-    /** The morning is before one's eyes from now on, and nobody has been told of it yet. */
+    /** The other world is before one's eyes from now on, and nobody has been told of it yet. */
     private static boolean opens;
 
-    /** Whether a morning has come before one's eyes since this was last asked. */
+    /** Whether another world has come before one's eyes since this was last asked. */
     static boolean opens() {
         boolean now = opens;
         opens = false;
@@ -156,7 +156,9 @@ public final class HeldFrame {
         cut(new Random(System.nanoTime()));
     }
 
+    /** Nothing of it is to be seen any more: what is behind it is before one's eyes at once. */
     public static void drop() {
+        opens = true;
         holding = false;
         going = false;
     }

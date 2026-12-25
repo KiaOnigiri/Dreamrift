@@ -140,6 +140,7 @@ public final class WakingClient {
             open = false;
             asleep = false;
             HeldFrame.drop();
+            HeldFrame.opens();
             Blink.drop();
             LucidView.drop();
             BeastView.drop();

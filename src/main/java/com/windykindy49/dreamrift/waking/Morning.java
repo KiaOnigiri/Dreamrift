@@ -595,6 +595,7 @@ public final class Morning {
 
     /** The game of this one says that a morning has come before their eyes: the false one, or the true. */
     static void opens(ServerPlayerEntity player) {
+        Guard.opens(player);
         Morning own = ALL.get(player.getUuid());
         if (own != null && own.state == RISEN) {
             own.opened = own.opened < 0 ? own.ticks : own.opened;
@@ -612,7 +613,7 @@ public final class Morning {
     }
 
     /** For so long the word of it is waited for. */
-    private static final int UNSAID = 300;
+    static final int UNSAID = 300;
 
     /** Something is to be done so many ticks from now, if the morning is still there. */
     void later(int ticks, java.util.function.Consumer<ServerPlayerEntity> act) {

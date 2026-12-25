@@ -36,7 +36,7 @@ public final class WakingNet {
     /** From the player: they have noticed something their own game showed them; they have made a check; they want their moment. */
     public static final Identifier SAW = Dreamrift.id("waking_saw"), CHECK = Dreamrift.id("waking_check"), ASK_LUCID = Dreamrift.id("waking_ask_lucid");
 
-    /** From the player: the morning, whichever it is, has come before their eyes, and they are opening. */
+    /** From the player: the world they were on their way to, whichever it is, has come before their eyes, and they are opening. */
     public static final Identifier OPENS = Dreamrift.id("waking_opens");
     /** What is written on the sheet one has picked up. */
     public static final Identifier NOTE = Dreamrift.id("waking_note");
