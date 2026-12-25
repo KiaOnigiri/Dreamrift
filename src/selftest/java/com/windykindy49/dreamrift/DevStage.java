@@ -42,6 +42,12 @@ public final class DevStage {
         /** Something done on the client. */
         void client(Runnable what, int ticks);
 
+        /** Whether a screen that opens stays open, and what the game draws over the world stays drawn. */
+        void screens(boolean stay);
+
+        /** A photograph of the whole window as it is after so many ticks, screen and all, from wherever the viewer is. */
+        void snap(String name, int after);
+
         void say(String line);
     }
 
@@ -55,6 +61,7 @@ public final class DevStage {
     private static String play;
     private static CompletableFuture<Void> reading;
     private static volatile boolean built, moved, acted;
+    private static boolean screens;
     private static Step step;
     private static int idle, settled, waited, inWorld;
     private static long since;
@@ -93,6 +100,8 @@ public final class DevStage {
         SAID.setLength(0);
         play = null;
         built = false;
+        screens = false;
+        MinecraftClient.getInstance().options.hudHidden = true;
     }
 
     private static final class Loader extends ClassLoader {
@@ -137,6 +146,19 @@ public final class DevStage {
         @Override
         public void client(Runnable what, int ticks) {
             STEPS.add(new Step(null, null, null, ticks, what, true));
+        }
+
+        @Override
+        public void screens(boolean stay) {
+            this.client(() -> {
+                screens = stay;
+                MinecraftClient.getInstance().options.hudHidden = !stay;
+            }, 1);
+        }
+
+        @Override
+        public void snap(String name, int after) {
+            STEPS.add(new Step(name, null, null, after, null, false));
         }
 
         @Override
@@ -208,7 +230,7 @@ public final class DevStage {
         if (!built) {
             return;
         }
-        if (client.currentScreen != null && !(client.currentScreen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen)) {
+        if (!screens && client.currentScreen != null && !(client.currentScreen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen)) {
             client.setScreen(null);
         }
         if (step == null) {
@@ -222,7 +244,9 @@ public final class DevStage {
             moved = false;
             acted = false;
             Step s = step;
-            if (s.act != null) {
+            if (s.eye == null && s.act == null) {
+                moved = true;
+            } else if (s.act != null) {
                 Runnable run = () -> {
                     try {
                         s.act.run();
@@ -255,6 +279,12 @@ public final class DevStage {
             return;
         }
         waited++;
+        if (step.eye == null) {
+            if (waited >= step.settle) {
+                photograph(client);
+            }
+            return;
+        }
         Vec3d eye = client.gameRenderer.getCamera().getPos();
         boolean there = eye.squaredDistanceTo(step.eye) < 0.04 && client.currentScreen == null && client.world.getChunkManager().isChunkLoaded(MathHelper.floor(step.at.x) >> 4, MathHelper.floor(step.at.z) >> 4);
         settled = there && client.worldRenderer.isTerrainRenderComplete() ? settled + 1 : Math.max(0, settled - 1);
@@ -264,6 +294,10 @@ public final class DevStage {
         if (waited >= PATIENCE) {
             SAID.append(step.name).append(" was not waited for to the end: the eye is at ").append(eye).append(", wanted ").append(step.eye).append('\n');
         }
+        photograph(client);
+    }
+
+    private static void photograph(MinecraftClient client) throws IOException {
         Path out = DIR.resolve("out").resolve(play);
         Files.createDirectories(out);
         try (NativeImage image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {

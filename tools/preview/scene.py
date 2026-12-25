@@ -5,10 +5,10 @@
     s.creature('/tmp/dream_eater.json', [texture, glow], (x, y, z), yaw, scale)
     s.photo('out.png', eye=(..), at=(..), size=(1280, 720), sky='plane')
 From the command line: python3 tools/preview/scene.py blocks.txt out.png ex ey ez ax ay az   (blocks.txt: x y z state, a line each)
-VANILLA: the assets of the game's own jar, unpacked (vanilla/assets here)."""
+VANILLA: the assets of the game's own jar, unpacked; without it they are looked for in a folder (or a link) called vanilla beside this file."""
 import ctypes, math, os, re, subprocess, sys
 import numpy as np
-os.environ.setdefault('VANILLA', 'vanilla/assets')
+os.environ.setdefault('VANILLA', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vanilla'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks as B
 from PIL import Image
