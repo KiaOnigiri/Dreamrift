@@ -560,9 +560,10 @@ final class DevSelfTest6 {
             // ---- one who has come down inside the basket falls through it
             d().mantled = 0;
             BlockPos inside = null;
-            for (int y = -3; y > -14 && inside == null; y--) {
-                BlockPos q = BlockPos.ofFloored(run.spotAt(NestRun.FLOOR + 3, -3, y));
-                inside = plane.getBlockState(q).isAir() && !plane.getBlockState(q.down()).isAir() && y < -4 ? q : null;
+            // (there are holes in the basket: the first spot of its bottom that is none)
+            for (int n = 0; n < 60 && inside == null; n++) {
+                BlockPos q = BlockPos.ofFloored(run.spotAt(NestRun.FLOOR + 3 - n % 6, -5 + n / 6, -5 - n % 7));
+                inside = plane.getBlockState(q).isAir() && plane.getBlockState(q.up()).isAir() && !plane.getBlockState(q.down()).isAir() ? q : null;
             }
             hollow = inside;
             if (inside != null) {
