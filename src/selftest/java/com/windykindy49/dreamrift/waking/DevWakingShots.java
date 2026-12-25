@@ -1123,9 +1123,9 @@ public final class DevWakingShots {
         stage(4);
         server("nobody behind one yet", 1, p -> ((Nobody)m(p).scene).hush(100000));
         shot("nobody_first_sight", 0);
-        step("one's eyes are open", c -> { }, () -> m(player(MinecraftClient.getInstance())).ticks >= 66, 200, 0, "nobody_nothing");
+        step("one's eyes are open", c -> { }, () -> m(player(MinecraftClient.getInstance())).open(player(MinecraftClient.getInstance())) >= Nobody.OPENS - 4, 200, 0, "nobody_nothing");
         see(4.5, 1.62, 7.6, 3.4, 1.0, 1.0, 1, null);
-        step("and now one looks", c -> { }, () -> m(player(MinecraftClient.getInstance())).ticks >= Nobody.OPENS, 200, 2, "nobody_look_0");
+        step("and now one looks", c -> { }, () -> m(player(MinecraftClient.getInstance())).open(player(MinecraftClient.getInstance())) >= Nobody.OPENS, 200, 2, "nobody_look_0");
         shot("nobody_look_1", 4);
         shot("nobody_look_2", 6);
         shot("nobody_look_3", 12);

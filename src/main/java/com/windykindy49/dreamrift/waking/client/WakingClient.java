@@ -238,6 +238,9 @@ public final class WakingClient {
         if (client.world == null || client.player == null) {
             return;
         }
+        if (HeldFrame.opens() && ClientPlayNetworking.canSend(WakingNet.OPENS)) {
+            ClientPlayNetworking.send(WakingNet.OPENS, PacketByteBufs.empty());
+        }
         while (lucidKey.wasPressed()) {
             if (open && ClientPlayNetworking.canSend(WakingNet.ASK_LUCID)) {
                 ClientPlayNetworking.send(WakingNet.ASK_LUCID, PacketByteBufs.empty());

@@ -410,6 +410,8 @@ public final class Morning {
         this.state = RISEN;
         WakingBook.been(d, this.kind);
         this.ticks = 0;
+        this.opened = -1;
+        this.crowed = false;
         this.since = 0;
         this.began = 24000L * (server.getOverworld().getTimeOfDay() / 24000L + 1L);
         WakingWorld.time = this.began;
@@ -460,7 +462,6 @@ public final class Morning {
         Coin.put(into, bed, player.getUuid(), true);
         SleepBlocks.WindChimes.heard(into, player.getBlockPos());
         into.playSound(null, player.getBlockPos(), ModSounds.WAKE_UP, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        this.later(CROWS, p -> this.scene.crows(this, p));
         came = (System.nanoTime() - t) / 1000L;
         if (System.getProperty("dreamrift.selftest") != null) {
             Dreamrift.LOG.info("SELFTEST note: a false morning of kind " + this.kind + " at " + player.getPos() + ", settled in " + this.took + " ms by " + this.by + ", come to in " + came / 1000L + " ms, wrong in it "
@@ -585,9 +586,33 @@ public final class Morning {
 
     // ------------------------------------------------------------------------------------------------ what is done in it by all of them
 
-    /** How long after one has come to the rooster is heard, in ticks; and by how much lower than it should be. */
-    static final int CROWS = 26;
+    /** How long after one's eyes have begun to open the rooster is heard, in ticks; and by how much lower than it should be. */
+    static final int CROWS = 12;
     static final float LOWER = 0.944F;
+    /** When the morning came before the dreamer's eyes: from that on the server counts, and not from when it sent them there, for one game is there at once and another after five seconds. -1: not yet. */
+    private int opened = -1;
+    private boolean crowed;
+
+    /** The game of this one says that a morning has come before their eyes: the false one, or the true. */
+    static void opens(ServerPlayerEntity player) {
+        Morning own = ALL.get(player.getUuid());
+        if (own != null && own.state == RISEN) {
+            own.opened = own.opened < 0 ? own.ticks : own.opened;
+        } else if (TRUE.containsKey(player.getUuid())) {
+            TRUE.put(player.getUuid(), player.getServer().getTicks() + CROWS);
+        }
+    }
+
+    /** For how many ticks the dreamer has had the morning before their eyes by now; -1: not yet. Whoever's game says nothing of it has had it from the first. */
+    int open(ServerPlayerEntity player) {
+        if (this.opened < 0 && (this.ticks > UNSAID || !WakingNet.tells(player))) {
+            this.opened = this.ticks > UNSAID ? this.ticks : 0;
+        }
+        return this.opened < 0 ? -1 : this.ticks - this.opened;
+    }
+
+    /** For so long the word of it is waited for. */
+    private static final int UNSAID = 300;
 
     /** Something is to be done so many ticks from now, if the morning is still there. */
     void later(int ticks, java.util.function.Consumer<ServerPlayerEntity> act) {
@@ -701,6 +726,10 @@ public final class Morning {
             this.leave(player);
             return;
         }
+        if (!this.crowed && this.open(player) >= CROWS) {
+            this.crowed = true;
+            this.scene.crows(this, player);
+        }
         this.rim(player);
         this.still = player.getPos().subtract(this.stood).multiply(1.0, 0.0, 1.0).lengthSquared() < 4.0E-4 ? this.still + 1 : 0;
         this.stood = player.getPos();
@@ -798,7 +827,7 @@ public final class Morning {
         // the true rooster, for whoever has something to tell it from
         long time = player.getServerWorld().getTimeOfDay() % 24000L;
         if (reason.own && Waking.open(d) && WakingData.coin(d) == WakingData.UNDER && (time < 3000L || time > 23200L)) {
-            TRUE.put(player.getUuid(), player.getServer().getTicks() + CROWS);
+            TRUE.put(player.getUuid(), player.getServer().getTicks() + (WakingNet.tells(player) ? UNSAID : CROWS));
         }
     }
 

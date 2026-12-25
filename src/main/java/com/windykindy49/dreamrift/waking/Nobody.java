@@ -70,8 +70,8 @@ public final class Nobody extends Scene implements HomeShot.Ground {
     /** What a tick of looking counts for with the corner of the eye. */
     private static final float CORNER = 0.45F;
 
-    /** For so long after one has come to nothing is drawn, wherever one looks: one's eyes are only just opening, and what they open upon is nothing. */
-    static int OPENS = 84;
+    /** For so long nothing is drawn, wherever one looks: one's eyes are only just open, the last of the dream hangs before them yet, and what there is behind it is nothing. */
+    static int OPENS = 72;
 
     enum Noise { STEPS, DOOR, LID, BEAST, LAST }
 
@@ -286,7 +286,7 @@ public final class Nobody extends Scene implements HomeShot.Ground {
             return;
         }
         ServerWorld w = p.getServerWorld();
-        boolean stands = Lucid.active(p), dark = this.shut || m.ticks < OPENS;
+        boolean stands = Lucid.active(p), dark = this.shut || m.open(p) < OPENS;
         if (!dark) {
             this.listen(m, p, w, stands);
         }

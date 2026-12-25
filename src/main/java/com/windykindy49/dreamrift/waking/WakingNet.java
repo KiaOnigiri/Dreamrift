@@ -36,6 +36,8 @@ public final class WakingNet {
     /** From the player: they have noticed something their own game showed them; they have made a check; they want their moment. */
     public static final Identifier SAW = Dreamrift.id("waking_saw"), CHECK = Dreamrift.id("waking_check"), ASK_LUCID = Dreamrift.id("waking_ask_lucid");
 
+    /** From the player: the morning, whichever it is, has come before their eyes, and they are opening. */
+    public static final Identifier OPENS = Dreamrift.id("waking_opens");
     /** What is written on the sheet one has picked up. */
     public static final Identifier NOTE = Dreamrift.id("waking_note");
 
@@ -84,7 +86,13 @@ public final class WakingNet {
                 }
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(OPENS, (server, player, handler, buf, sender) -> server.execute(() -> Morning.opens(player)));
         ServerPlayNetworking.registerGlobalReceiver(ASK_LUCID, (server, player, handler, buf, sender) -> server.execute(() -> Lucid.ask(player)));
+    }
+
+    /** Whether the game of this one knows of the chapter, and will say when a morning has come before their eyes. */
+    static boolean tells(ServerPlayerEntity player) {
+        return ServerPlayNetworking.canSend(player, MORNING);
     }
 
     static void send(ServerPlayerEntity player, Identifier id, PacketByteBuf buf) {

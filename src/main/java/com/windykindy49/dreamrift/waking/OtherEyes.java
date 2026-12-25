@@ -358,7 +358,7 @@ public final class OtherEyes extends Scene {
             case TAKES -> this.takes(m, p, w);
         }
         if (this.does == Does.GOES || this.does == Does.WORKS) {
-            if (--this.hums <= 0) {
+            if (m.open(p) > 24 && --this.hums <= 0) {
                 // he hums at his work, and it is the tune one hums oneself
                 this.hums = 200 + m.random.nextInt(160);
                 w.playSoundFromEntity(null, this.he, WakingThings.HUMS, SoundCategory.PLAYERS, 0.75F, 1.0F);
@@ -654,6 +654,13 @@ public final class OtherEyes extends Scene {
 
     Does does() {
         return this.does;
+    }
+
+    /** The key is between one's teeth, and he knows it. */
+    void hunted(Morning m, ServerPlayerEntity p) {
+        this.leaves(m, p.getServerWorld());
+        this.has(p, false);
+        this.does(Does.HUNTS);
     }
 
     int since() {

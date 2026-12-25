@@ -14,6 +14,8 @@ import static com.windykindy49.dreamrift.waking.DevWaking.p;
 import static com.windykindy49.dreamrift.waking.DevWaking.sleep;
 
 import com.windykindy49.dreamrift.core.SleepManager;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -279,6 +281,34 @@ final class DevLate {
             note("caught " + eyes().taken() + " times, he does " + eyes().does() + ", one is at " + p.getPos() + ", the bed at " + m().shot.dreamt(home.head));
             check("whoever does not run is picked up and set down on the bed, and he has the key again", () -> eyes().taken() == 1 && eyes().key() && Beast.of(p) != null && !Beast.of(p).key()
                 && p.getPos().squaredDistanceTo(Vec3d.ofCenter(m().shot.dreamt(home.head))) < 2.5);
+        });
+        // wherever in the house one sits with it, he comes, and has it
+        List<BlockPos> spots = new ArrayList<>();
+        List<String> safe = new ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            int k = i;
+            after(20, () -> {
+                if (spots.isEmpty()) {
+                    List<BlockPos> all = new ArrayList<>(Way.reach(m().home, eyes().here(), q -> m().home.room(q) || Way.leaf(m().home.at(q)), true, 40).keySet());
+                    all.removeIf(q -> !Way.floor(m().home, q));
+                    note("spots of the floor in the house: " + all.size());
+                    for (int n = 0; n < 14; n++) {
+                        spots.add(all.get((all.size() - 1) * n / 13));
+                    }
+                }
+                was[2] = eyes().taken();
+                to(Way.stand(m().home, spots.get(k)).add(m().shot.shift, 0.0, 0.0));
+                eyes().hunted(m(), p);
+            });
+            after(100, () -> {
+                if (eyes().taken() != was[2] + 1) {
+                    safe.add(spots.get(k).subtract(home.o).toShortString() + ": he is by " + eyes().here().subtract(home.o).toShortString() + " and " + eyes().does());
+                }
+            });
+        }
+        after(1, () -> {
+            note("where he never got one: " + safe);
+            check("wherever in the house one sits down with it, he comes and has it", () -> safe.isEmpty());
         });
         after(40, () -> {
             behind();

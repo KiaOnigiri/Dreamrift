@@ -5,20 +5,11 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
-**A False Awakening, to its end.** Three more false mornings follow on the first four, and after the last of them the one with your face is on your side.
-
-- **Nobody.** There is only white canvas. The house is there where you look and nowhere else, and what you have looked at long enough stays. Do not turn round.
-- **Through other eyes.** You are your own cat, or your dog, or your parrot, or the mouse that lives in every house; and somebody with your face goes about the rooms with the
-  key to the door at his belt.
-- **The kitchen table.** Two cups. He asks you nine things about your own life in this world, as the game has counted it. For each you know he has to give something back, from the
-  helmet to the face; for each you do not he takes a heart, some of your speed, your luck. With what he has left he fights you for the morning, and he is just as strong as you are.
-- **The Guard.** From then on, whenever you sleep, he stands by your body and fights for it with a copy of your weapon, half as hard as you would. Struck down, he is back after a day.
-  Nothing of yours is missing in the morning any more, and before the Dream Eater he is on your side.
-- **An errand for the night.** Lay a hoe, a chest, coal, feed or a fishing rod under your pillow, and he harvests and sows, sorts the chests, smelts the ore, feeds the animals or sits by
-  the water, with his hands and no faster than hands do it. In the morning a note lies by the bed, in your handwriting.
-- **Not alone.** A friend with a dream spindle can come into your false morning, and one time in two there are two of that friend.
-- He learns. With every morning he is less late in what he does, and by the sixth he has your name right.
-- Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
+**A False Awakening, to its end.** Three more false mornings follow on the first four: one in which the house is only there where you look, one in which you are your own cat while
+somebody with your face goes about the rooms with the key at his belt, and one at the kitchen table, where he asks you nine things about your own life in this world and fights you for
+the morning with whatever of yours he has left. After that he is on your side: he stands by your body while you sleep, does the errand you lay under the pillow (a hoe, a chest, coal,
+feed, a fishing rod) and leaves a note in your handwriting. A friend with a dream spindle can come into a false morning too, and one time in two there are two of that friend.
+Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
 
 ## 1.2.0
 

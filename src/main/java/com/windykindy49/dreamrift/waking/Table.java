@@ -414,7 +414,7 @@ final class Table extends Scene {
                     this.he.swing();
                     w.playSound(null, this.he.getX(), this.he.getEyeY(), this.he.getZ(), SoundEvents.ENTITY_GENERIC_DRINK, SoundCategory.PLAYERS, 0.4F, 0.9F);
                 }
-                if (!this.called && p.squaredDistanceTo(this.he) < 26.0 && Yesterday.clear(w, this.he.getEyePos(), p.getEyePos(), p)) {
+                if (!this.called && m.open(p) > 34 && p.squaredDistanceTo(this.he) < 26.0 && Yesterday.clear(w, this.he.getEyePos(), p.getEyePos(), p)) {
                     this.called = true;
                     WakingNet.says(p, line("sit"));
                     this.murmur(w, line("sit"));

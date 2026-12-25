@@ -65,8 +65,19 @@ public final class HeldFrame {
         return holding && seams;
     }
 
+    /** The morning is before one's eyes from now on, and nobody has been told of it yet. */
+    private static boolean opens;
+
+    /** Whether a morning has come before one's eyes since this was last asked. */
+    static boolean opens() {
+        boolean now = opens;
+        opens = false;
+        return now;
+    }
+
     /** What has been held is let go of slowly: it hangs before the other world yet, so much of it to be seen at first, and is gone after so many ticks. */
     public static void linger(float from, float ticks) {
+        opens = true;
         if (kept != null && !seams) {
             holding = false;
             going = true;
@@ -136,7 +147,7 @@ public final class HeldFrame {
         main.beginWrite(true);
         holding = true;
         seams = sewn && WakingOptions.seams();
-        going = false;
+        going = opens = false;
         waited = 0;
         gone = goneBefore = 0.0F;
         thick = 1.0F;
@@ -199,6 +210,7 @@ public final class HeldFrame {
                 going = seams || com.windykindy49.dreamrift.client.ClientDream.fold <= 0;
                 gone = goneBefore = 0.0F;
                 if (seams) {
+                    opens = true;
                     WakingClient.sound(WakingThings.SEAMS, 0.9F, 1.0F);
                 }
             }
