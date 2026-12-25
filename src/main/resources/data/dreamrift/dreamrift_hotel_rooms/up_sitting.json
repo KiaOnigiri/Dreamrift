@@ -56,7 +56,7 @@
   "k": "dreamrift:hotel_rain_pane[night=true]",
   "l": "dreamrift:hotel_turned_sconce[facing=south,lit=true]",
   "m": "minecraft:bookshelf",
-  "n": "dreamrift:hotel_clock[facing=west]",
+  "n": "dreamrift:hotel_clock[facing=east]",
   "p": "dreamrift:hotel_turned_picture[facing=west,picture=5]",
   "q": "dreamrift:hotel_turned_picture[facing=east,picture=3]",
   "r": "dreamrift:hotel_turned_sconce[facing=north,lit=true]",

@@ -174,8 +174,17 @@ public final class Upper {
      * nothing beneath it. What it lets fall falls upwards.
      */
     public static class HighWater extends Block {
+        /** The rod of a chandelier that goes up through it to the ceiling: none, a length of it, its upper end. */
+        public static final IntProperty ROD = IntProperty.of("rod", 0, 2);
+
         public HighWater(Settings settings) {
             super(settings);
+            this.setDefaultState(this.getDefaultState().with(ROD, 0));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(ROD);
         }
 
         @Override
@@ -185,7 +194,7 @@ public final class Upper {
 
         @Override
         public BlockRenderType getRenderType(BlockState state) {
-            return BlockRenderType.INVISIBLE;
+            return state.get(ROD) > 0 ? BlockRenderType.MODEL : BlockRenderType.INVISIBLE;
         }
 
         @Override
