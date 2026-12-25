@@ -61,7 +61,7 @@ public class DeepChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getMinimumY() {
-        return 0;
+        return Deep.LOW;
     }
 
     @Override
@@ -71,7 +71,7 @@ public class DeepChunkGenerator extends ChunkGenerator {
 
     @Override
     public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noise) {
-        return new VerticalBlockSample(0, new BlockState[0]);
+        return new VerticalBlockSample(Deep.LOW, new BlockState[0]);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class DeepChunkGenerator extends ChunkGenerator {
         return new DeepBuild.Canvas() {
             @Override
             public void lay(int x, int y, int z, BlockState state) {
-                if (x >> 4 != at.x || z >> 4 != at.z || y < 0 || y >= Deep.HEIGHT) {
+                if (x >> 4 != at.x || z >> 4 != at.z || y < Deep.LOW || y > Deep.TOP) {
                     return;
                 }
                 BlockPos pos = new BlockPos(x, y, z);
@@ -108,7 +108,7 @@ public class DeepChunkGenerator extends ChunkGenerator {
 
             @Override
             public BlockState look(int x, int y, int z) {
-                return x >> 4 != at.x || z >> 4 != at.z || y < 0 || y >= Deep.HEIGHT ? Blocks.AIR.getDefaultState() : chunk.getBlockState(new BlockPos(x, y, z));
+                return x >> 4 != at.x || z >> 4 != at.z || y < Deep.LOW || y > Deep.TOP ? Blocks.AIR.getDefaultState() : chunk.getBlockState(new BlockPos(x, y, z));
             }
         };
     }

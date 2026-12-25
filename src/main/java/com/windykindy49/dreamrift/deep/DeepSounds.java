@@ -97,6 +97,15 @@ public final class DeepSounds {
     public static final SoundEvent FAR_PIER = add("ambient.deep.pier.far"), FAR_TWILIGHT = add("ambient.deep.twilight.far"), FAR_STREET = add("ambient.deep.street.far"), FAR_GRAVES = add("ambient.deep.graves.far");
     public static final SoundEvent MUSIC_PIER = add("music.deep.pier"), MUSIC_TWILIGHT = add("music.deep.twilight"), MUSIC_STREET = add("music.deep.street"), MUSIC_GRAVES = add("music.deep.graves");
 
+    // ---- the Forest of Anchors
+    public static final SoundEvent AIR_ANCHORS = add("ambient.deep.anchors"), FAR_ANCHORS = add("ambient.deep.anchors.far"), MUSIC_ANCHORS = add("music.deep.anchors");
+    /** What one hears in a dream one touches, in the order of their kinds; the last is the ferrywoman's. */
+    public static final SoundEvent[] DREAMS = {add("block.deep_dream.house"), add("block.deep_dream.tree"), add("block.deep_dream.boat"), add("block.deep_dream.bed"), add("block.deep_dream.lighthouse"), add("block.deep_dream.cat"),
+        add("block.deep_dream.train"), add("block.deep_dream.mountain"), add("block.deep_dream.hers")};
+    public static final SoundEvent LEDGER = add("block.deep_ledger.open");
+    // ---- the Silence: the only voice in it
+    public static final SoundEvent PHONE_VOICE = add("block.deep_phone.voice"), PHONE_DOWN = add("block.deep_phone.down");
+
     // ---- what the ground and the things down there sound of
     public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china");
     /** The skin of the water. */

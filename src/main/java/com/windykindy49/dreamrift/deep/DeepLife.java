@@ -33,6 +33,9 @@ public final class DeepLife {
         ServerTickEvents.END_SERVER_TICK.register(DeepLife::tick);
     }
 
+    /** The chapters of the log about the layers, from the uppermost down. */
+    public static final String[] LOG = {"deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence"};
+
     private static void tick(MinecraftServer server) {
         ServerWorld deep = Deep.world(server);
         if (deep == null || deep.getPlayers().isEmpty() || server.getTicks() % 20 != 0) {
@@ -58,8 +61,9 @@ public final class DeepLife {
         if (player.getServer().getTicks() % 100 == 0 && !(player.getVehicle() instanceof BellEntity)) {
             int layer = Deep.layer(player.getY());
             if (layer >= 0) {
-                Diver.log(player, layer == 0 ? "deep_twilight" : layer == 1 ? "deep_street" : "deep_whales");
-                DeepDeeds.give(player, "layer_" + Math.min(2, layer));
+                int known = Math.min(Deep.LAYERS - 1, layer);
+                Diver.log(player, LOG[known]);
+                DeepDeeds.give(player, "layer_" + known);
             }
         }
     }
@@ -141,7 +145,7 @@ public final class DeepLife {
 
     /** One bell to an ocean. If it was left where nobody is, the ferrywoman has another up from somewhere. */
     public static BellEntity bell(ServerWorld deep, Ocean ocean) {
-        List<BellEntity> all = deep.getEntitiesByClass(BellEntity.class, new Box(ocean.x() - 260, -20, ocean.z() - 260, ocean.x() + 260, 520, ocean.z() + 260), b -> !b.isRemoved());
+        List<BellEntity> all = deep.getEntitiesByClass(BellEntity.class, new Box(ocean.x() - 260, Deep.LOW, ocean.z() - 260, ocean.x() + 260, Deep.TOP + 12, ocean.z() + 260), b -> !b.isRemoved());
         if (!all.isEmpty()) {
             BellEntity best = all.get(0);
             for (BellEntity b : all) {

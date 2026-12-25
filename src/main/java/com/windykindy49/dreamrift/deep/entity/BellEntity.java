@@ -116,7 +116,12 @@ public class BellEntity extends Entity implements RideableInventory {
 
     /** How deep it can go with what it is made of. */
     public int limit() {
-        return this.has(Diver.HULL_2) ? Deep.LAYER * 3 : this.has(Diver.HULL) ? Deep.LAYER * 2 : Deep.LAYER;
+        return Diver.bears(this.parts());
+    }
+
+    /** And how deep that lets it go: no further than there is anything. */
+    public int bottom() {
+        return Math.min(this.limit(), Deep.END);
     }
 
     public boolean docked() {
@@ -200,7 +205,7 @@ public class BellEntity extends Entity implements RideableInventory {
         int parts = 0, n = 0;
         for (Entity e : this.getPassengerList()) {
             if (e instanceof ServerPlayerEntity p) {
-                parts |= p.isCreative() ? 63 : Diver.of(p).parts;
+                parts |= p.isCreative() ? Diver.EVERY : Diver.of(p).parts;
                 n++;
             }
         }
@@ -342,7 +347,7 @@ public class BellEntity extends Entity implements RideableInventory {
 
     private void move(double homeX, double homeZ) {
         double x = this.getX() + this.going.x, y = this.getY() + this.going.y, z = this.getZ() + this.going.z;
-        double floor = Deep.SURFACE - this.limit();
+        double floor = Deep.SURFACE - this.bottom();
         if (y < floor) {
             y = Math.max(floor, Math.min(this.getY(), y));
             this.going = new Vec3d(this.going.x, Math.max(0.0, this.going.y), this.going.z);
@@ -392,7 +397,7 @@ public class BellEntity extends Entity implements RideableInventory {
 
     /** The hull speaks: the nearer to what it can bear, the oftener; and at the last of it whoever has the levers is told. */
     private void groan(ServerWorld world) {
-        double left = this.getY() - (Deep.SURFACE - this.limit());
+        double left = this.getY() - (Deep.SURFACE - this.bottom());
         if (this.groaned > 0) {
             this.groaned--;
         }
@@ -403,8 +408,8 @@ public class BellEntity extends Entity implements RideableInventory {
             world.playSound(null, this.getBlockPos(), DeepSounds.BELL_CREAK, SoundCategory.NEUTRAL, 0.7F, 0.9F + this.random.nextFloat() * 0.2F);
         }
         if (left < 0.5 && this.at(0) instanceof ServerPlayerEntity pilot && pilot.forwardSpeed > 0.0F && this.age % 40 == 0) {
-            boolean last = this.has(Diver.HULL_2);
-            pilot.sendMessage(Text.translatable(last ? "message.dreamrift.deep.hull.dark" : "message.dreamrift.deep.hull", this.limit()), true);
+            boolean last = this.limit() > this.bottom();
+            pilot.sendMessage(Text.translatable(last ? "message.dreamrift.deep.hull.dark" : "message.dreamrift.deep.hull", this.bottom()), true);
             Diver diver = Diver.of(pilot);
             if (last && (diver.talk & 64) == 0) {
                 diver.talk |= 64;

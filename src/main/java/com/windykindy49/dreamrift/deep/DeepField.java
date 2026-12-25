@@ -3,17 +3,17 @@ package com.windykindy49.dreamrift.deep;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * The lie of the ground in an ocean: three wide shelves one under another, each with a hole in its middle through which the chain goes down, and in the
+ * The lie of the ground in an ocean: five wide shelves one under another, each with a hole in its middle through which the chain goes down, and in the
  * first layer small islands hanging over the meadows. Nothing but reckoning: a chunk, a map and a creature that looks for the floor all ask here.
  * Places are told from the chain: dx and dz.
  */
 public final class DeepField {
     /** The stair of light that comes down to the pier: its top, and how far from the chain that is. */
     public static final int STAIR_TOP = 506, STAIR_FAR = 60;
-    public static final int[] GROUND = {350, 196, 44};
-    public static final double[] SHAFT = {15.0, 11.0, 17.0};
+    public static final int[] GROUND = {350, 196, 44, -104, -256};
+    public static final double[] SHAFT = {15.0, 11.0, 17.0, 14.0, 12.0};
     /** How wide each shelf is, give or take. */
-    public static final double[] WIDE = {150.0, 158.0, 172.0};
+    public static final double[] WIDE = {150.0, 158.0, 172.0, 178.0, 186.0};
     public static final int REACH = 230;
 
     private DeepField() {
@@ -71,8 +71,14 @@ public final class DeepField {
             // the Street lies level; it is only beyond the backs of the houses that the ground rises and falls
             double off = Math.abs(dz - street(dx)), flat = r < 26.0 || Math.abs(dx) < 134.0 && off < 22.0 ? 0.0 : MathHelper.clamp(Math.min(Math.abs(dx) < 134.0 ? off - 22.0 : 99.0, r - 26.0) / 14.0, 0.0, 1.0);
             top += (hills * 6.0 - (1.0 - out) * (1.0 - out) * 10.0) * flat;
-        } else {
+        } else if (layer == 2) {
             top += hills * 5.5 * in - (1.0 - out) * (1.0 - out) * 14.0 - (1.0 - in) * 5.0 + Math.max(0.0, Math.sin(dx * 0.16 + hills * 2.0)) * 1.2;
+        } else if (layer == 3) {
+            // low swells, as sand lies where many anchors have been dragged over it
+            top += hills * 4.0 * in - (1.0 - out) * (1.0 - out) * 12.0 - (1.0 - in) * 3.0 + (noise(s + 11, (dx + dz * 0.4) / 4.5, dz / 21.0) - 0.5) * 1.8;
+        } else {
+            // the floor of the Silence has no hills and no hollows; it is as level as a floor
+            return new int[]{GROUND[layer], GROUND[layer] - 2 - (int)Math.round(3.0 * out)};
         }
         double thick = 4.0 + 13.0 * out * (0.35 + 0.65 * in) + (noise(s + 9, dx / 7.0, dz / 7.0) - 0.4) * 9.0 * out;
         int t = (int)Math.round(top);
@@ -84,7 +90,7 @@ public final class DeepField {
         return (int)Math.round(9.0 * Math.sin(dx / 25.0) * Math.min(1.0, Math.abs(dx) / 30.0));
     }
 
-    /** The floor under a height, whatever layer it is of: the top of the ground there, or -1 if it goes down into the dark. */
+    /** The floor under a height, whatever layer it is of: the top of the ground there, or the least number there is if it goes down into the dark. */
     public static int floorUnder(long seed, int dx, double y, int dz) {
         for (int layer = 0; layer < Deep.LAYERS; layer++) {
             int[] g = ground(seed, layer, dx, dz);
@@ -92,7 +98,7 @@ public final class DeepField {
                 return g[0];
             }
         }
-        return -1;
+        return Integer.MIN_VALUE;
     }
 
     /** The nearest column with ground in a layer to this one: {dx, dz, top}. */

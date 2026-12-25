@@ -18,11 +18,11 @@ import net.minecraft.text.Text;
 /** What the chapter knows of one who goes down: their memory, what they have done in each layer, their bell, buoys and photographs. Kept with the rest of what the mod remembers of a dreamer. */
 public final class Diver {
     /** The parts of the bell. */
-    public static final int HULL = 1, HULL_2 = 2, LANTERN = 4, SCREW = 8, ARM = 16, SHELF = 32;
+    public static final int HULL = 1, HULL_2 = 2, LANTERN = 4, SCREW = 8, ARM = 16, SHELF = 32, HULL_3 = 64, HARPOON = 128, SONAR = 256, EVERY = 511;
     public static final int SLOTS = 6;
     /** What a layer gone through adds to one's memory, and how long a photograph holds in the water, in ticks. */
     public static int LAYER_ADDS = 10, PHOTO_HOLDS = 12000;
-    private static final Map<UUID, Diver> ALL = new HashMap<>();
+    private static final Map<UUID, Diver> KNOWN = new HashMap<>();
 
     private final Dreamer d;
     public float memory = 100.0F;
@@ -38,6 +38,8 @@ public final class Diver {
     public final Map<String, Integer> holes = new HashMap<>();
     // for as long as one is there
     public transient boolean wayUsed, tuneEnded;
+    /** Which kinds of dreams they have listened to in this sleep. */
+    public transient int heard;
     public transient int losing, turnsWith;
     public transient int stolenSlot = -1, stolenUntil;
     public transient int bits, shown = -1;
@@ -74,10 +76,10 @@ public final class Diver {
 
     public static Diver of(ServerPlayerEntity player) {
         Dreamer d = DreamerState.of(player);
-        Diver diver = ALL.get(player.getUuid());
+        Diver diver = KNOWN.get(player.getUuid());
         if (diver == null || diver.d != d) {
             diver = new Diver(d);
-            ALL.put(player.getUuid(), diver);
+            KNOWN.put(player.getUuid(), diver);
         }
         return diver;
     }
@@ -85,11 +87,11 @@ public final class Diver {
     /** What is known of them if anything is; nothing is begun by asking. */
     public static Diver peek(ServerPlayerEntity player) {
         Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
-        return d == null || !d.memory.contains("deep") && !ALL.containsKey(player.getUuid()) ? null : of(player);
+        return d == null || !d.memory.contains("deep") && !KNOWN.containsKey(player.getUuid()) ? null : of(player);
     }
 
     static void forget() {
-        ALL.clear();
+        KNOWN.clear();
     }
 
     public void save() {
@@ -128,7 +130,12 @@ public final class Diver {
 
     /** How deep this diver's bell goes. */
     public int limit() {
-        return this.has(HULL_2) ? Deep.LAYER * 3 : this.has(HULL) ? Deep.LAYER * 2 : Deep.LAYER;
+        return bears(this.parts);
+    }
+
+    /** What a bell made of these parts bears: as it was built a hundred and fifty, and with each hull three hundred more, but for the first. */
+    public static int bears(int parts) {
+        return (parts & HULL_3) != 0 ? 900 : (parts & HULL_2) != 0 ? 600 : (parts & HULL) != 0 ? 300 : 150;
     }
 
     public int slots() {

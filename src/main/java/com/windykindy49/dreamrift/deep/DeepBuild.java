@@ -127,17 +127,34 @@ public final class DeepBuild {
     }
 
     // ---- the ground, and what grows and lies on it
+    /** What the ground of a layer is made of, under whatever grows on it. */
+    static Block soil(int layer) {
+        return switch (layer) {
+            case 2 -> DeepThings.PALE_SILT;
+            case 3 -> DeepThings.SILVER_SILT;
+            case 4 -> DeepThings.BLACK_SILT;
+            default -> DeepThings.SILT;
+        };
+    }
+
     static void ground(Canvas c, long seed, int layer, int x, int z, int dx, int dz) {
         int[] g = DeepField.ground(seed, layer, dx, dz);
         if (g == null) {
             return;
         }
         int top = g[0], under = g[1];
-        BlockState skin = (layer == 0 ? DeepThings.SOD : layer == 1 ? DeepThings.SILT : DeepThings.PALE_SILT).getDefaultState();
-        BlockState soil = (layer == 2 ? DeepThings.PALE_SILT : DeepThings.SILT).getDefaultState(), rock = DeepThings.SHELLSTONE.getDefaultState();
+        BlockState soil = soil(layer).getDefaultState(), skin = layer == 0 ? DeepThings.SOD.getDefaultState() : soil, rock = layer == 4 ? soil : DeepThings.SHELLSTONE.getDefaultState();
         int deepSoil = 2 + (int)(DeepField.noise(seed + 31, dx / 6.0, dz / 6.0) * 3.0);
         for (int y = under; y <= top; y++) {
             c.lay(x, y, z, y == top ? skin : y > top - deepSoil ? soil : rock);
+        }
+        if (layer == 4) {
+            // nothing grows there, and nothing lies there that has not been put there
+            return;
+        }
+        if (layer == 3) {
+            Anchorage.ground(c, seed, x, z, dx, dz, top, under);
+            return;
         }
         // roots and beards of weed hang from the underside
         if (layer < 2 && DeepField.chance(seed + 33 + layer, dx, dz) < 0.05) {
@@ -284,6 +301,8 @@ public final class DeepBuild {
                 for (double[] w : SKELETONS) {
                     taken |= Math.hypot(at[0] - w[0], at[1] - w[1]) < w[3] / 2.0 + 6.0;
                 }
+            } else if (layer == 3) {
+                taken = Anchorage.taken(at[0], at[1], 6);
             }
             int[] g = DeepField.ground(seed, layer, at[0] + 2, at[1]), h = DeepField.ground(seed, layer, at[0] - 2, at[1]);
             if (turn > 60 || !taken && g != null && h != null && Math.abs(g[0] - at[2]) < 3 && Math.abs(h[0] - at[2]) < 3) {
@@ -298,7 +317,7 @@ public final class DeepBuild {
         Block[] kinds = {DeepThings.SHIP_BELL, DeepThings.FIGUREHEAD, DeepThings.SHIP_WHEEL, DeepThings.TALL_CLOCK, DeepThings.PIANO};
         boolean piano = layer == 1 && i == 0;
         Block what = kinds[piano ? 4 : layer == 1 ? 3 - i % 2 * (int)(1 + DeepField.chance(seed + 821, i, 1) * 2.0) : (int)(DeepField.chance(seed + 822 + layer, i, 1) * 3.0 + i) % 3];
-        BlockState bed = (layer == 2 ? DeepThings.PALE_SILT : layer == 1 ? DeepThings.SILT : DeepThings.SOD).getDefaultState();
+        BlockState bed = (layer == 0 ? DeepThings.SOD : soil(layer)).getDefaultState();
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 int[] g = DeepField.ground(seed, layer, at[0] + dx, at[1] + dz);
@@ -340,7 +359,7 @@ public final class DeepBuild {
         long seed = ocean.seed;
         List<Piece> all = new ArrayList<>();
         all.add(new Piece("chain", -1, -1, -1, 1, 1, p -> {
-            for (int y = 2; y < Deep.SURFACE + 11; y++) {
+            for (int y = Deep.LOW + 2; y < Deep.SURFACE + 11; y++) {
                 p.set(0, y, 0, along(DeepThings.CHAIN, Direction.Axis.Y));
             }
         }));
@@ -361,7 +380,7 @@ public final class DeepBuild {
                 }
             }
         }));
-        for (int layer = 0; layer < Deep.LAYERS; layer++) {
+        for (int layer = 0; layer <= 3; layer++) {
             for (int i = 0; i < FINDS; i++) {
                 int l = layer, n = i;
                 int[] at = find(seed, layer, i);
@@ -371,6 +390,8 @@ public final class DeepBuild {
         square(all, seed);
         street(all, ocean);
         bones(all, seed);
+        Anchorage.plan(all, ocean);
+        Stillness.plan(all, ocean);
         // one place of the dreamer's own lies in the meadows, whole in its film
         if (ocean.places.size() > 3) {
             int[] at = DeepField.nearGround(seed, 0, OWN_X, OWN_Z);

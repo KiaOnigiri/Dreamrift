@@ -147,7 +147,8 @@ public final class DeepClient {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(DeepThings.HOLDER, PhotoRenderers.Held::new);
         PhotoRenderers.init();
         DeepRenderers.suit();
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), DeepThings.FILM, DeepThings.GLASS, DeepThings.PORTHOLE, DeepThings.WINDOW);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), DeepThings.FILM, DeepThings.GLASS, DeepThings.PORTHOLE, DeepThings.WINDOW, DeepThings.DREAM);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.TETHER, DeepThings.ANCHOR, DeepThings.LEDGER, DeepThings.PHONE);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), DeepThings.GRASS, DeepThings.RIBBON, DeepThings.CLAM, DeepThings.LOST, DeepThings.PIPE, DeepThings.CHAIN, DeepThings.HATCH, DeepThings.LAMP, DeepThings.SETTING,
             DeepThings.BUOY, DeepThings.DOME_HEART, DeepThings.PHOTO_TABLE, DeepThings.FRAME, DeepThings.FIGUREHEAD, DeepThings.SHIP_BELL, DeepThings.TALL_CLOCK, DeepThings.SHIP_WHEEL, DeepThings.PIANO);
         HandledScreens.register(BellPanel.TYPE, BellScreen::new);
@@ -196,6 +197,11 @@ public final class DeepClient {
                 oceanX = x;
                 seed = from;
             });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeepNet.LEDGER, (client, handler, buf, sender) -> {
+            String owner = buf.readString();
+            boolean moored = buf.readBoolean();
+            client.execute(() -> client.setScreen(new LedgerScreen(owner, moored)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.TURN, (client, handler, buf, sender) -> client.execute(() -> turning = 1));
         ClientPlayNetworking.registerGlobalReceiver(DeepNet.FERRY, (client, handler, buf, sender) -> {

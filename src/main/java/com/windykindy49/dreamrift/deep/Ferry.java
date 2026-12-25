@@ -14,20 +14,32 @@ import net.minecraft.text.Text;
 
 /** What the ferrywoman says, what she takes for what, and what she can do to the bell. */
 public final class Ferry {
-    /** A part of the bell: its bit (see {@link Diver}), its name, the layer whose deed must be done first (-1: none), and what it takes. */
-    public record Part(int bit, String id, int after, ItemStack... cost) {
+    /** A part of the bell: its bit (see {@link Diver}), its name, the layer whose deed must be done first (-1: none), the part that must be there before it (0: none), and what it takes. */
+    public record Part(int bit, String id, int after, int needs, ItemStack... cost) {
     }
 
     public record Trade(ItemStack[] in, ItemStack out) {
     }
 
     public static final Part[] PARTS = {
-        new Part(Diver.HULL, "hull", 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.PEARL, 3)),
-        new Part(Diver.HULL_2, "hull_2", 1, new ItemStack(DeepThings.BRASS, 12), new ItemStack(DeepThings.PEARL, 6), new ItemStack(DeepThings.CHAIN_ITEM, 4)),
-        new Part(Diver.LANTERN, "lantern", -1, new ItemStack(DeepThings.BRASS, 3), new ItemStack(DeepThings.PEARL, 2)),
-        new Part(Diver.SCREW, "screw", 0, new ItemStack(DeepThings.BRASS, 5), new ItemStack(DeepThings.PEARL, 2)),
-        new Part(Diver.ARM, "arm", 1, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.CHAIN_ITEM, 2)),
-        new Part(Diver.SHELF, "shelf", 0, new ItemStack(DeepThings.BRASS, 2), new ItemStack(DeepThings.LETTER, 3))};
+        new Part(Diver.HULL, "hull", 0, 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.PEARL, 3)),
+        new Part(Diver.HULL_2, "hull_2", 1, Diver.HULL, new ItemStack(DeepThings.BRASS, 12), new ItemStack(DeepThings.PEARL, 6), new ItemStack(DeepThings.CHAIN_ITEM, 4)),
+        new Part(Diver.HULL_3, "hull_3", 3, Diver.HULL_2, new ItemStack(DeepThings.BRASS, 16), new ItemStack(DeepThings.PEARL, 8), new ItemStack(DeepThings.SHACKLE, 3)),
+        new Part(Diver.LANTERN, "lantern", -1, 0, new ItemStack(DeepThings.BRASS, 3), new ItemStack(DeepThings.PEARL, 2)),
+        new Part(Diver.SCREW, "screw", 0, 0, new ItemStack(DeepThings.BRASS, 5), new ItemStack(DeepThings.PEARL, 2)),
+        new Part(Diver.ARM, "arm", 1, 0, new ItemStack(DeepThings.BRASS, 6), new ItemStack(DeepThings.CHAIN_ITEM, 2)),
+        new Part(Diver.SHELF, "shelf", 0, 0, new ItemStack(DeepThings.BRASS, 2), new ItemStack(DeepThings.LETTER, 3)),
+        new Part(Diver.HARPOON, "harpoon", 2, 0, new ItemStack(DeepThings.BRASS, 8), new ItemStack(DeepThings.CHAIN_ITEM, 6)),
+        new Part(Diver.SONAR, "sonar", 3, 0, new ItemStack(DeepThings.BRASS, 8), new ItemStack(DeepThings.PEARL, 4), new ItemStack(DeepThings.SHACKLE, 2))};
+
+    public static Part part(int bit) {
+        for (Part p : PARTS) {
+            if (p.bit == bit) {
+                return p;
+            }
+        }
+        return null;
+    }
 
     private static ItemStack s(Item i, int n) {
         return new ItemStack(i, n);
@@ -195,7 +207,7 @@ public final class Ferry {
             return false;
         }
         Part part = PARTS[index];
-        if (diver.has(part.bit) || part.after >= 0 && !diver.gift(part.after) || part.bit == Diver.HULL_2 && !diver.has(Diver.HULL) || !pay(player, part.cost)) {
+        if (diver.has(part.bit) || part.after >= 0 && !diver.gift(part.after) || part.needs != 0 && !diver.has(part.needs) || !pay(player, part.cost)) {
             return false;
         }
         diver.parts |= part.bit;

@@ -30,14 +30,16 @@ public final class DeepSky {
     private static final Identifier SKIN = Dreamrift.id("textures/environment/deep_skin.png"), STREAM = Dreamrift.id("textures/environment/deep_stream.png"), WHALE = Dreamrift.id("textures/environment/far_whale.png"),
         MOTE = Dreamrift.id("textures/environment/star_glint.png");
     /** At these depths the water has these colours: seen level, looking up, looking down; and this much light falls there on everything. */
-    private static final float[] AT = {0.0F, 45.0F, 110.0F, 160.0F, 230.0F, 300.0F, 380.0F, 450.0F, 600.0F};
-    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050C20, 0x010206};
-    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x020308};
-    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x020814, 0x000002};
-    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x223658, 0x0C1222};
+    private static final float[] AT = {0.0F, 45.0F, 110.0F, 160.0F, 230.0F, 300.0F, 380.0F, 440.0F, 482.0F, 545.0F, 588.0F, 624.0F, 900.0F};
+    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x2B3947, 0x36444F, 0x202A34, 0x000000, 0x000000};
+    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x1A2836, 0x4A5A66, 0x35424C, 0x000000, 0x000000};
+    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0A1420, 0x43525C, 0x27323C, 0x0C1116, 0x000000, 0x000000};
+    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x263A5C, 0x5C6C78, 0x64747E, 0x4C5862, 0x4A5058, 0x4A5058};
     /** The air over the water: the same three, and the light there. */
     private static final int[] OVER = {0x24505E, 0x0A0E28, 0x0C2C36, 0x5C7090};
     private static final float R = 100.0F;
+    /** How far one sees in the Silence, in blocks. */
+    static final float DARK_AT = 6.5F;
 
     /** The streams over the water: which way each runs, how far from overhead, how wide, how it bends, how fast. */
     private static final float[][] STREAMS = {{24.0F, 18.0F, 9.0F, 0.3F, 1.0F}, {52.0F, -54.0F, 6.5F, 1.9F, 0.8F}, {-12.0F, 74.0F, 7.0F, 3.4F, 0.7F}, {96.0F, -22.0F, 4.5F, 5.0F, 1.2F}, {140.0F, 118.0F, 8.0F, 0.9F, 0.6F}, {8.0F, -132.0F, 9.0F, 2.6F, 0.6F}};
@@ -84,12 +86,23 @@ public final class DeepSky {
     /** How far one sees. */
     public static float sees() {
         float d = DeepClient.depth;
-        float far = over() ? 190.0F : d < 150.0F ? MathHelper.lerp(MathHelper.clamp(d / 150.0F, 0.0F, 1.0F), 128.0F, 112.0F) : MathHelper.lerp(MathHelper.clamp((d - 150.0F) / 300.0F, 0.0F, 1.0F), 112.0F, 84.0F);
+        float far = over() ? 190.0F : d < 150.0F ? MathHelper.lerp(MathHelper.clamp(d / 150.0F, 0.0F, 1.0F), 128.0F, 112.0F) : d < 440.0F ? MathHelper.lerp(MathHelper.clamp((d - 150.0F) / 290.0F, 0.0F, 1.0F), 112.0F, 84.0F)
+            : MathHelper.lerp(MathHelper.clamp((d - 440.0F) / 60.0F, 0.0F, 1.0F), 84.0F, 104.0F);
+        // in the Silence light gives out a few steps away from whatever it comes of
+        float hush = hush();
+        if (hush > 0.0F) {
+            far = MathHelper.lerp((float)Math.sqrt(hush), far, DeepClient.inWater() ? DARK_AT : DARK_AT * 3.0F);
+        }
         if (DeepClient.gift(0)) {
             far *= 2.0F;
         }
         float turned = DeepClient.turned(DeepClient.delta()) / 180.0F;
         return MathHelper.lerp(turned, far, 9.0F);
+    }
+
+    /** How far into the Silence the eye is: 0 above it, 1 where there is nothing left but it. */
+    public static float hush() {
+        return over() ? 0.0F : MathHelper.clamp((DeepClient.depth - 588.0F) / 34.0F, 0.0F, 1.0F);
     }
 
     /** The light that is everywhere at this depth without coming from anything. */

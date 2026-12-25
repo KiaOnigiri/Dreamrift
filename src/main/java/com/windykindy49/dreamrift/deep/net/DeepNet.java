@@ -25,7 +25,7 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepNet {
     // to the diver
     public static final Identifier VEIL = Dreamrift.id("deep_veil"), STATE = Dreamrift.id("deep_state"), TURN = Dreamrift.id("deep_turn"), FERRY = Dreamrift.id("deep_ferry"), EXPOSE = Dreamrift.id("deep_expose"),
-        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open");
+        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger");
     // from the diver
     public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), PAGE = Dreamrift.id("deep_page");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
@@ -137,6 +137,14 @@ public final class DeepNet {
         buf.writeVarInt(what);
         buf.writeBoolean(hand == net.minecraft.util.Hand.MAIN_HAND);
         send(player, OPEN, buf);
+    }
+
+    /** The book of the office lies open. */
+    public static void ledger(ServerPlayerEntity player, com.windykindy49.dreamrift.deep.Anchorage.Kept kept) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeString(kept.owner());
+        buf.writeBoolean(kept.moored());
+        send(player, LEDGER, buf);
     }
 
     /** The last of it is gone. */

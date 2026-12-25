@@ -20,6 +20,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 /** Domes: a half ball of glass with air in it, nine blocks across, set down on the bottom. Up to three of one's own, and passages from one to another. */
 public final class Domes {
@@ -180,7 +181,7 @@ public final class Domes {
                 return "message.dreamrift.deep.dome.room";
             }
         }
-        if (firm < under * 0.6 || Math.hypot(at.getX() - ocean.x(), at.getZ() - ocean.z()) < DeepField.SHAFT[1] + R + 2) {
+        if (firm < under * 0.6 || Math.hypot(at.getX() - ocean.x(), at.getZ() - ocean.z()) < DeepField.SHAFT[MathHelper.clamp(Deep.layer(at.getY()), 0, Deep.LAYERS - 1)] + R + 2) {
             return "message.dreamrift.deep.dome.floor";
         }
         ocean.domes.add(dome);
@@ -256,7 +257,7 @@ public final class Domes {
         }
         for (BlockPos p : BlockPos.iterate(d.at.add(-R, -1, -R), d.at.add(R, -1, R))) {
             if (d.part(p) > 0) {
-                world.setBlockState(p, Deep.layer(p.getY()) == 2 ? DeepThings.PALE_SILT.getDefaultState() : DeepThings.SILT.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                world.setBlockState(p, DeepBuild.soil(Deep.layer(p.getY())).getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
         }
         ocean.domes.remove(d);

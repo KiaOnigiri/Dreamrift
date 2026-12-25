@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.deep.block.AnchorBlocks;
 import com.windykindy49.dreamrift.deep.block.DeepBlocks;
 import com.windykindy49.dreamrift.deep.entity.BellEntity;
 import com.windykindy49.dreamrift.deep.entity.BundleEntity;
@@ -134,6 +135,16 @@ public final class DeepThings {
         Block.createCuboidShape(-5.0, 0.0, 0.0, 21.0, 14.5, 14.0), Block.createCuboidShape(-3.0, 8.0, 14.0, 21.0, 14.5, 20.0), Block.createCuboidShape(1.0, 8.0, 20.0, 21.0, 14.5, 25.0), Block.createCuboidShape(6.0, 0.0, 25.0, 21.0, 14.5, 31.0))));
     public static final Block SHIP_WHEEL = find("ship_wheel", DeepBlocks.Find.WHEEL, MapColor.OAK_TAN, ModSoundGroups.DREAMWOOD, Block.createCuboidShape(1.0, 0.0, 4.0, 15.0, 20.0, 12.0));
 
+    // ---- the Forest of Anchors, and what stands alone in the Silence
+    public static final Block SILVER_SILT = block("silver_silt", new Block(of(MapColor.LIGHT_GRAY, 0.5F, DeepSounds.SILT)));
+    public static final Block BLACK_SILT = block("black_silt", new Block(of(MapColor.BLACK, 0.5F, DeepSounds.SILT)));
+    public static final Block ANCHOR_IRON = block("anchor_iron", new Block(of(MapColor.IRON_GRAY, 4.0F, DeepSounds.LINKS).requiresTool()));
+    public static final Block TETHER = block("tether", new AnchorBlocks.Tether(of(MapColor.IRON_GRAY, 1.5F, DeepSounds.LINKS).requiresTool().nonOpaque()));
+    public static final Block DREAM = block("dream", new AnchorBlocks.Dream(clear(of(MapColor.LIGHT_BLUE_GRAY, 0.6F, ModSoundGroups.CRYSTAL)).luminance(s -> 10).pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block ANCHOR = block("anchor", new AnchorBlocks.Anchor(of(MapColor.IRON_GRAY, 3.0F, DeepSounds.LINKS).requiresTool().nonOpaque().luminance(s -> s.get(AnchorBlocks.Anchor.FREE) ? 5 : 0)));
+    public static final Block LEDGER = block("ledger", new AnchorBlocks.Ledger(clear(of(MapColor.SPRUCE_BROWN, 1.5F, ModSoundGroups.DREAMWOOD))));
+    public static final Block PHONE = block("phone", new AnchorBlocks.Phone(clear(of(MapColor.BLACK, 1.5F, ModSoundGroups.DREAMWOOD)).pistonBehavior(PistonBehavior.BLOCK)));
+
     // ---- creatures and what floats
     private static <T extends Entity> EntityType<T> entity(String name, SpawnGroup group, EntityType.EntityFactory<T> how, float wide, float high, int far, int every) {
         return Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("deep_" + name), FabricEntityTypeBuilder.create(group, how).dimensions(EntityDimensions.fixed(wide, high)).trackRangeBlocks(far).trackedUpdateRate(every)
@@ -193,6 +204,9 @@ public final class DeepThings {
         COPPER_PLATING_ITEM = of("copper_plating", COPPER_PLATING), PORTHOLE_ITEM = of("porthole", PORTHOLE), WINDOW_ITEM = of("window", WINDOW), GLASS_ITEM = of("glass", GLASS), PIPE_ITEM = of("pipe", PIPE),
         CHAIN_ITEM = of("chain", CHAIN), LAMP_ITEM = of("lamp", LAMP), SETTING_ITEM = of("table_setting", SETTING), CLAM_ITEM = of("clam", CLAM), FIGUREHEAD_ITEM = of("figurehead", FIGUREHEAD), SHIP_BELL_ITEM = of("ship_bell", SHIP_BELL),
         TALL_CLOCK_ITEM = of("tall_clock", TALL_CLOCK), SHIP_WHEEL_ITEM = of("ship_wheel", SHIP_WHEEL), PIANO_ITEM = of("piano", PIANO);
+    public static final Item SHACKLE = item("shackle", new Item(new FabricItemSettings().rarity(Rarity.UNCOMMON)));
+    public static final Item SILVER_SILT_ITEM = of("silver_silt", SILVER_SILT), BLACK_SILT_ITEM = of("black_silt", BLACK_SILT), ANCHOR_IRON_ITEM = of("anchor_iron", ANCHOR_IRON), TETHER_ITEM = of("tether", TETHER),
+        ANCHOR_ITEM = of("anchor", ANCHOR), DREAM_ITEM = of("dream", DREAM), LEDGER_ITEM = of("ledger", LEDGER), PHONE_ITEM = of("phone", PHONE);
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
 
     private static Item egg(String name, EntityType<? extends MobEntity> type, int a, int b) {
@@ -203,7 +217,7 @@ public final class DeepThings {
         TAILOR_EGG = egg("tailor_fish", TAILOR_FISH, 0x9AA6B4, 0x3A4454);
 
     // ---- motes
-    public static final DefaultParticleType MOTE = particle("mote"), STEAM = particle("steam"), SONG = particle("song"), TRAIL = particle("trail");
+    public static final DefaultParticleType MOTE = particle("mote"), STEAM = particle("steam"), SONG = particle("song"), TRAIL = particle("trail"), MOTH = particle("moth");
 
     private static DefaultParticleType particle(String name) {
         return Registry.register(Registries.PARTICLE_TYPE, Dreamrift.id("deep_" + name), FabricParticleTypes.simple());

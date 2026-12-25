@@ -120,15 +120,15 @@ public final class DeepHud {
         if (alpha < 8) {
             return;
         }
-        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C};
+        int[] tones = {0x37A79C, 0x1D6794, 0x142C5C, 0x7D8E9A, 0x07080C};
         context.fill(x - 3, top - 2, x + 4, top + long_ + 2, (int)(a * 120.0F) << 24 | 0x0A0F1C);
         for (int i = 0; i < Deep.LAYERS; i++) {
-            int y0 = top + long_ * i / 3, y1 = top + long_ * (i + 1) / 3;
+            int y0 = top + long_ * i / Deep.LAYERS, y1 = top + long_ * (i + 1) / Deep.LAYERS;
             context.fill(x - 1, y0, x + 2, y1, alpha << 24 | tones[i]);
             context.fill(x - 3, y1 - 1, x + 4, y1, alpha << 24 | 0xC6A354);
         }
-        int limit = top + long_ * bell.limit() / deepest;
-        if (bell.limit() < deepest) {
+        int limit = top + long_ * bell.bottom() / deepest;
+        if (bell.bottom() < deepest) {
             context.fill(x - 1, limit, x + 2, top + long_, alpha << 24 | 0x16202C);
             context.fill(x - 4, limit - 1, x + 5, limit + 1, alpha << 24 | 0xC0392B);
         }
