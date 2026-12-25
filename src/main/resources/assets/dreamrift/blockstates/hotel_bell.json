@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "dreamrift:block/hotel_bell_up"
+    },
+    "powered=true": {
+      "model": "dreamrift:block/hotel_bell_down"
+    }
+  }
+}

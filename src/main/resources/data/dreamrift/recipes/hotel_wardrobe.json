@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_furniture"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_wardrobe",
+    "count": 1
+  }
+}

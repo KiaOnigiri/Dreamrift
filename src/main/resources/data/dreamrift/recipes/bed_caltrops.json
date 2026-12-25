@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "dreamrift:bed_bricks"
+    },
+    {
+      "tag": "dreamrift:bed_bricks"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_caltrops",
+    "count": 4
+  }
+}

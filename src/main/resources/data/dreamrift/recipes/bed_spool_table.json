@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_spool"
+    },
+    {
+      "item": "dreamrift:bed_coin"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_spool_table",
+    "count": 1
+  }
+}

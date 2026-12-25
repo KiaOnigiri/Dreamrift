@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/bed_boards_0_none2_lit"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "t": "dreamrift:block/bed_hole",
+    "particle": "dreamrift:block/bed_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "to": [
+        15.98,
+        15.98,
+        15.98
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "south"
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "west"
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "down"
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "cullface": "up"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

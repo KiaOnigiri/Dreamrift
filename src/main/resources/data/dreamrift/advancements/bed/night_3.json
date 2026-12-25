@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_badge_3"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.night_3.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.night_3.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/night_2"
+}

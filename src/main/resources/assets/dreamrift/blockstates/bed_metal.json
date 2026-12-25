@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=brass": {
+      "model": "dreamrift:block/bed_metal_brass"
+    },
+    "kind=steel": {
+      "model": "dreamrift:block/bed_metal_steel"
+    },
+    "kind=copper": {
+      "model": "dreamrift:block/bed_metal_copper"
+    }
+  }
+}

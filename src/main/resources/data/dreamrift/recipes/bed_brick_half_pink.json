@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "dreamrift:bed_brick_cube_pink"
+  },
+  "result": "dreamrift:bed_brick_half_pink",
+  "count": 2
+}

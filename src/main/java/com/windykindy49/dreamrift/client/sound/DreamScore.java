@@ -9,6 +9,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 
+import java.util.Arrays;
+
 /**
  * The music of the mod. In its places it plays its own, with rests between the pieces; when one of the two great ones fights, the piece
  * of that one, round and round. The music of the game itself waits until the place is left.
@@ -53,6 +55,9 @@ public final class DreamScore {
         boolean by = near != null && near.music.length > 0 && DreamAir.closeness() > (near.round ? 0.05F : 0.6F);
         Place now = fight != null ? fight : by ? near : ground != null && ground.music.length > 0 ? ground : null;
         Random random = client.world.random;
+        if (now != at && now != null && at != null && !now.round && !at.round && Arrays.equals(now.music, at.music)) {
+            at = now;                                       // a room and what is before its door may share their music: it goes on, and so does a rest
+        }
         if (now != at) {
             boolean sudden = fight != null || at != null && at.round;
             if (playing != null) {

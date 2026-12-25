@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dreamrift:block/deep_shellstone_brick_slab"
+    },
+    "type=top": {
+      "model": "dreamrift:block/deep_shellstone_brick_slab_top"
+    },
+    "type=double": {
+      "model": "dreamrift:block/deep_shellstone_bricks"
+    }
+  }
+}

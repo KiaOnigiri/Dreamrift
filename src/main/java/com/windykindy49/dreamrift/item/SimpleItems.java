@@ -95,6 +95,7 @@ public final class SimpleItems {
                 return TypedActionResult.fail(stack);
             }
             user.setCurrentHand(hand);
+            com.windykindy49.dreamrift.core.Passage.DROWSY.send(player, com.windykindy49.dreamrift.core.Passage.ground(player.getPos()), LIE_DOWN);
             return TypedActionResult.consume(stack);
         }
 

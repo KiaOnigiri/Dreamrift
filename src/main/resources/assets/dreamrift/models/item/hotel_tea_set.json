@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_tea_set_full",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        5.708,
+        0
+      ],
+      "scale": [
+        0.8839,
+        0.8839,
+        0.8839
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.286,
+        0
+      ],
+      "scale": [
+        0.2857,
+        0.2857,
+        0.2857
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -30,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.681,
+        -7.814
+      ],
+      "scale": [
+        0.7248,
+        0.7248,
+        0.7248
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3388,
+        0.3388,
+        0.3388
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3388,
+        0.3388,
+        0.3388
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.346,
+        0
+      ],
+      "scale": [
+        0.3457,
+        0.3457,
+        0.3457
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.346,
+        0
+      ],
+      "scale": [
+        0.3457,
+        0.3457,
+        0.3457
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.4714,
+        0.4714,
+        0.4714
+      ]
+    }
+  }
+}

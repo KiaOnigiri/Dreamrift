@@ -38,6 +38,19 @@ public final class Deeds {
         return told;
     }
 
+    /** One more kind of the wonders of a dream has been met; how many that makes. */
+    public static void wonders(ServerPlayerEntity player, int kinds) {
+        if (!real(player)) {
+            return;
+        }
+        if (kinds >= 10) {
+            grant(player, "wonders_10");
+        }
+        if (kinds >= Wonders.Wonder.values().length) {
+            grant(player, "wonders_all");
+        }
+    }
+
     /** One who is not there to be told has no tab to fill. */
     private static boolean real(ServerPlayerEntity player) {
         return player.networkHandler != null && player.getServer() != null && player.getServer().getPlayerManager().getPlayer(player.getUuid()) == player;
@@ -82,7 +95,7 @@ public final class Deeds {
     }
 
     /** Marks a deed done, if there is such a deed and it is not done yet; whether it did. */
-    private static boolean grant(ServerPlayerEntity player, String id) {
+    public static boolean grant(ServerPlayerEntity player, String id) {
         Advancement deed = player.getServer().getAdvancementLoader().get(Dreamrift.id("deeds/" + id));
         if (deed == null) {
             return false;

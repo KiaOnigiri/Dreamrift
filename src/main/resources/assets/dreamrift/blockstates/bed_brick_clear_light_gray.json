@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "studs=false": {
+      "model": "dreamrift:block/bed_brick_clear_light_gray"
+    },
+    "studs=true": {
+      "model": "dreamrift:block/bed_brick_clear_light_gray_studs"
+    }
+  }
+}

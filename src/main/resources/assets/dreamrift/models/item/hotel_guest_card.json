@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/hotel_guest_card_1"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:step": 0.2
+      },
+      "model": "dreamrift:item/hotel_guest_card_2"
+    },
+    {
+      "predicate": {
+        "dreamrift:step": 0.3
+      },
+      "model": "dreamrift:item/hotel_guest_card_3"
+    },
+    {
+      "predicate": {
+        "dreamrift:step": 0.4
+      },
+      "model": "dreamrift:item/hotel_guest_card_4"
+    },
+    {
+      "predicate": {
+        "dreamrift:step": 0.5
+      },
+      "model": "dreamrift:item/hotel_guest_card_5"
+    }
+  ]
+}

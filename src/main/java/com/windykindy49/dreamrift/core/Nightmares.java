@@ -1113,4 +1113,14 @@ public final class Nightmares {
             }
         }
     }
+
+    /** A door was drawn and shut behind one: the nightmare stays on the other side of it. It is not solved, but nothing of it comes along into the day. */
+    public static void shutOut(ServerPlayerEntity p, Dreamer d) {
+        Session s = SESSIONS.get(p.getUuid());
+        if (s != null) {
+            s.rules.forEach(f -> s.done.add(f));
+            s.driven = false;
+        }
+        end(p, d);
+    }
 }

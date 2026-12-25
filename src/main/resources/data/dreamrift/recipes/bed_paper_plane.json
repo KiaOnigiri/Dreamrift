@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_paper"
+    },
+    {
+      "item": "dreamrift:bed_paper"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_paper_plane",
+    "count": 1
+  }
+}

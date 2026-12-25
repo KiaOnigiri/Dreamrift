@@ -1,0 +1,188 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            0.0,
+            5.75,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            5.75,
+            0.0,
+            7.5,
+            2.0
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            7.5,
+            0.0,
+            9.5,
+            1.75
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        2,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            2.25
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            2.0,
+            2.125,
+            2.25
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            2.0,
+            2.125,
+            2.25
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            2.125,
+            2.0,
+            4.125,
+            2.125
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            4.125,
+            2.0,
+            6.125,
+            2.125
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        1
+      ],
+      "to": [
+        10,
+        5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            6.125,
+            2.0,
+            7.0,
+            2.125
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            7.0,
+            2.0,
+            7.125,
+            2.125
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            7.0,
+            2.0,
+            7.125,
+            2.125
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            7.125,
+            2.0,
+            8.0,
+            2.125
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            8.0,
+            2.0,
+            8.875,
+            2.125
+          ]
+        }
+      }
+    }
+  ],
+  "textures": {
+    "t": "dreamrift:block/hotel_vending_lower_unlit",
+    "particle": "dreamrift:block/hotel_vending_lower_unlit"
+  }
+}

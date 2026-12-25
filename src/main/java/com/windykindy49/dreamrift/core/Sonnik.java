@@ -20,7 +20,7 @@ public final class Sonnik {
     /** Every entry in the order the book shows them. */
     public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
         "body", "time", "long_night", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
-        "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
+        "wonders", "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
         "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
         "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
         "places", "omen", "window", "pets", "together", "diary_more", "villagers", "place_dreams", "great", "abode", "story",
@@ -35,12 +35,21 @@ public final class Sonnik {
         "forgotten_dreams", "riddles", "garden", "pair_orders",
         "constellations", "companions", "uninvited", "dream_of_you", "invasion", "bottles", "double", "inner_dream", "eater_trail", "offerings", "nest", "eater", "eater_things", "weaver", "anchor", "source", "loom", "woven_island", "traps", "guardians", "trials", "alien_memory", "page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9", "page_10", "page_11", "page_12",
         "last_pier", "first_island",
-        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face");
+        "hotel_door", "hotel_card", "hotel_lobby", "hotel_numbers", "hotel_landing", "hotel_out", "hotel_cloakroom", "hotel_guest_card", "hotel_tips", "hotel_tremble", "hotel_cozy",
+        "hotel_bellhop", "hotel_cart", "hotel_paperer", "hotel_liftman", "hotel_cat",
+        "hotel_room_long", "hotel_room_stairs", "hotel_room_two_doors", "hotel_room_behind", "hotel_room_dollhouse", "hotel_room_falling", "hotel_room_asleep", "hotel_room_party",
+        "hotel_room_wrong_lift", "hotel_room_void", "hotel_room_thirteen", "hotel_curios",
+        "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
+        "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_face",
+        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_dome", "deep_blocks",
+        "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
+        "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
+        "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
-    /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("waking_");
+    /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -169,7 +178,7 @@ public final class Sonnik {
         Dreamer d = DreamerState.of(player);
         d.known.add("entry." + entry);
         // (what the game has told of by an advancement of the same name is not told twice)
-        if (!Deeds.learned(player, entry) && carries(player)) {
+        if (!Deeds.learned(player, entry) && !com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, entry) && carries(player)) {
             player.sendMessage(Text.translatable("message.dreamrift.sonnik_new", Text.translatable("sonnik.dreamrift." + entry + ".title")), false);
         }
         return true;
@@ -242,6 +251,9 @@ public final class Sonnik {
             }
         }
         java.util.Map<String, Text> notes = new java.util.HashMap<>();
+        if (Wonders.count(d) > 0) {
+            notes.put("wonders", Wonders.note(d));
+        }
         if (d.count("rapids_best") > 0) {
             notes.put("rapids", Text.translatable("sonnik.dreamrift.rapids.note", com.windykindy49.dreamrift.plane.Rapids.clock(d.count("rapids_best")), d.count("rapids_runs")));
         }

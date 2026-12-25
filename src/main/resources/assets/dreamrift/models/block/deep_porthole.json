@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/deep_porthole"
+  },
+  "render_type": "minecraft:translucent"
+}

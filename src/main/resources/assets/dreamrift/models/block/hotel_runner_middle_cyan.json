@@ -1,0 +1,9 @@
+{
+  "parent": "dreamrift:block/hotel_runner_middle",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_cyan",
+    "f": "dreamrift:block/hotel_runner_cyan",
+    "e": "dreamrift:block/hotel_runner_cyan_edge",
+    "i": "dreamrift:block/hotel_runner_cyan_in"
+  }
+}

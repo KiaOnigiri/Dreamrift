@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_matchbox"
+    },
+    {
+      "item": "dreamrift:bed_clip"
+    },
+    {
+      "item": "dreamrift:bed_clip"
+    },
+    {
+      "item": "dreamrift:bed_button"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_pencil_case",
+    "count": 1
+  }
+}

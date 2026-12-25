@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/bed_book_pile",
+        "y": 0
+      },
+      {
+        "model": "dreamrift:block/bed_book_pile",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/bed_book_pile",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/bed_book_pile",
+        "y": 270
+      }
+    ]
+  }
+}

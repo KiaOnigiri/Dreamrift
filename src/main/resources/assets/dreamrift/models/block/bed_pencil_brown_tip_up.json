@@ -1,0 +1,158 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "t": "dreamrift:block/bed_pencil_brown_tip",
+    "e": "dreamrift:block/bed_pencil_cut",
+    "particle": "dreamrift:block/bed_pencil_brown_tip"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#e",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#e",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0,
+            2,
+            16,
+            6
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0,
+            7,
+            16,
+            11
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0,
+            11,
+            16,
+            15
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        5
+      ],
+      "to": [
+        9,
+        16,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#e",
+          "uv": [
+            7,
+            5,
+            9,
+            11
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#e",
+          "uv": [
+            7,
+            5,
+            9,
+            11
+          ],
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0,
+            2,
+            16,
+            6
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0,
+            7,
+            16,
+            11
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0,
+            11,
+            16,
+            15
+          ],
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}

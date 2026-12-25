@@ -1,0 +1,80 @@
+package com.windykindy49.dreamrift.hotel;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.block.Block;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BedItem;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.FoodComponent;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.text.Text;
+import net.minecraft.util.Rarity;
+
+/** Everything of the hotel that can be held in the hand. */
+public final class HotelItems {
+    private static final List<Item> SHOWN = new ArrayList<>();
+    public static final Map<Block, Item> BLOCKS = new LinkedHashMap<>();
+
+    // ---- the guest's own
+    public static final Item CARD = add("hotel_card", new Things.Card(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item GUEST_CARD = add("hotel_guest_card", new Things.GuestCard(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item BOOKLET = add("hotel_booklet", new Things.Booklet(new FabricItemSettings().maxCount(1)));
+    public static final Item TIP = add("hotel_tip", new Item(new FabricItemSettings()));
+    public static final Item KEY = add("hotel_key", new Things.Key(new FabricItemSettings().maxCount(1)));
+
+    // ---- what is taken home
+    public static final Item SIGN = add("hotel_sign", new Things.Sign(new FabricItemSettings().maxCount(16)));
+    public static final Item ROBE = add("hotel_robe", new Things.Worn(ArmorItem.Type.CHESTPLATE, new FabricItemSettings().maxCount(1)));
+    public static final Item SLIPPERS = add("hotel_slippers", new Things.Worn(ArmorItem.Type.BOOTS, new FabricItemSettings().maxCount(1)));
+    public static final Item TEA = add("hotel_tea", new Things.Drink(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(2).saturationModifier(0.4F).alwaysEdible().build()), 30.0F, false));
+    public static final Item COCOA = add("hotel_cocoa", new Things.Drink(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(4).saturationModifier(0.6F).alwaysEdible().build()), 45.0F, true));
+    public static final Item SUPPER = add("hotel_supper", new Things.Supper(new FabricItemSettings().maxCount(1).food(new FoodComponent.Builder().hunger(14).saturationModifier(0.9F).alwaysEdible().build())));
+    public static final Item UMBRELLA = add("hotel_umbrella", new Things.Umbrella(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item LIGHTER = add("hotel_lighter", new Things.Lighter(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item HAIRPIN = add("hotel_hairpin", new Things.Hairpin(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+
+    // ---- for builders
+    public static final Item PLAN_DOORS = add("hotel_plan_doors", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_WALLS = add("hotel_plan_walls", new Things.Plan(new FabricItemSettings().maxCount(1))),
+        PLAN_LIGHTS = add("hotel_plan_lights", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_FURNITURE = add("hotel_plan_furniture", new Things.Plan(new FabricItemSettings().maxCount(1))),
+        PLAN_SERVICE = add("hotel_plan_service", new Things.Plan(new FabricItemSettings().maxCount(1)));
+    public static final Item DIGIT = add("hotel_digit", new Item(new FabricItemSettings()));
+
+    static {
+        HotelBlocks.HELD.forEach((name, block) -> {
+            Item i = add(name, block == HotelBlocks.BED ? new BedItem(block, new FabricItemSettings().maxCount(1)) : block instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock
+                ? new Things.NumberedDoor(block, new FabricItemSettings()) : new BlockItem(block, new FabricItemSettings()));
+            BLOCKS.put(block, i);
+        });
+    }
+
+    public static final Item PORTER_EGG = add("hotel_porter_spawn_egg", new SpawnEggItem(HotelEntities.PORTER, 0x1B2340, 0xE0B34C, new FabricItemSettings()));
+    public static final Item BELLHOP_EGG = add("hotel_bellhop_spawn_egg", new SpawnEggItem(HotelEntities.BELLHOP, 0x7A4A2C, 0xA32634, new FabricItemSettings()));
+    public static final Item PAPERER_EGG = add("hotel_paperer_spawn_egg", new SpawnEggItem(HotelEntities.PAPERER, 0x7B2230, 0xE7C98A, new FabricItemSettings()));
+    public static final Item CAT_EGG = add("hotel_cat_spawn_egg", new SpawnEggItem(HotelEntities.CAT, 0x17151C, 0xD9A441, new FabricItemSettings()));
+
+    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("hotel"), FabricItemGroup.builder()
+        .displayName(Text.translatable("itemGroup.dreamrift.hotel")).icon(() -> new ItemStack(CARD))
+        .entries((context, entries) -> SHOWN.forEach(entries::add)).build());
+
+    private HotelItems() {
+    }
+
+    private static Item add(String name, Item item) {
+        SHOWN.add(item);
+        return Registry.register(Registries.ITEM, Dreamrift.id(name), item);
+    }
+
+    static void init() {
+    }
+}

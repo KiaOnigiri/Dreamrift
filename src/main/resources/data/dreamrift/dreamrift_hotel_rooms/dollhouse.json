@@ -1,0 +1,183 @@
+{
+ "kind": "dollhouse",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.clock",
+ "size": [
+  13,
+  7,
+  13
+ ],
+ "args": {
+  "part": "odd"
+ },
+ "spots": [
+  [
+   "in",
+   3,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   9,
+   1,
+   12,
+   "south"
+  ],
+  [
+   "model",
+   6,
+   2,
+   6,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_laid_{runner}",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "c": "dreamrift:hotel_bed[facing=east,part=foot,color={cloth}]",
+  "d": "dreamrift:hotel_bed[facing=east,part=head,color={cloth}]",
+  "e": "dreamrift:hotel_runner_{runner}",
+  "f": "dreamrift:hotel_nightstand[facing=west]",
+  "g": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "h": "dreamrift:hotel_table",
+  "i": "dreamrift:hotel_dresser[facing=east]",
+  "j": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=false]",
+  "k": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "l": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "m": "dreamrift:hotel_wallpaper_{paper}",
+  "n": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "p": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "q": "dreamrift:hotel_dollhouse[facing=north]",
+  "r": "dreamrift:hotel_curtain[facing=west,color={drape},open=true]",
+  "s": "dreamrift:hotel_rain_pane",
+  "t": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "u": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "v": "dreamrift:hotel_picture[facing=east,picture=0]",
+  "w": "dreamrift:hotel_picture[facing=north,picture=7]",
+  "y": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "z": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "A": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "B": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "C": "{ceiling}",
+  "D": "minecraft:glass"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "######.######",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "ooo ooooooooo",
+   "oxx xxxxxxxxo",
+   "oa         bo",
+   "oa        cdo",
+   "oa  eeeee  fo",
+   "oa  eeeee  bo",
+   "og  eehee  bo",
+   "oa  eeeee  bo",
+   "oi  eeeee  bo",
+   "oa         bo",
+   "oaj        fo",
+   "oklllllll llo",
+   "ooooooooooooo"
+  ],
+  [
+   "mmm mmmmmmmmm",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m          nm",
+   "m           m",
+   "mp    q     m",
+   "m          rs",
+   "mt         rs",
+   "m           m",
+   "m          nm",
+   "mu          m",
+   "mmmmmmmmmmmmm"
+  ],
+  [
+   "mmmmmmmmmmmmm",
+   "m           m",
+   "m           m",
+   "m           m",
+   "mv          m",
+   "m           m",
+   "m           m",
+   "m          rs",
+   "m          rs",
+   "m           m",
+   "m           m",
+   "m     w     m",
+   "mmmmmmmmmmmmm"
+  ],
+  [
+   "mmmmmmmmmmmmm",
+   "m     y     m",
+   "m           m",
+   "mz          m",
+   "m           m",
+   "m          Am",
+   "m           m",
+   "m          rs",
+   "m          rs",
+   "m           m",
+   "m           m",
+   "m  B        m",
+   "mmmmmmmmmmmmm"
+  ],
+  [
+   "mmmmmmmmmmmmm",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "m           m",
+   "mmmmmmmmmmmmm"
+  ],
+  [
+   "CCCCCCCCCCCCC",
+   "CCCCCCCCCCCCC",
+   "CCCCCCCCCCCCC",
+   "CCCDDDCDDDCCC",
+   "CCCDDDCDDDCCC",
+   "CCCDDDCDDDCCC",
+   "CCCCCCCCCCCCC",
+   "CCCDDDCDDDCCC",
+   "CCCDDDCDDDCCC",
+   "CCCDDDCDDDCCC",
+   "CCCCCCCCCCCCC",
+   "CCCCCCCCCCCCC",
+   "CCCCCCCCCCCCC"
+  ]
+ ]
+}

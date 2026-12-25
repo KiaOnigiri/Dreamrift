@@ -1,0 +1,644 @@
+{
+  "variants": {
+    "axis=x,color=white,part=body": {
+      "model": "dreamrift:block/bed_pencil_white_body"
+    },
+    "axis=z,color=white,part=body": {
+      "model": "dreamrift:block/bed_pencil_white_body",
+      "y": 90
+    },
+    "axis=y,color=white,part=body": {
+      "model": "dreamrift:block/bed_pencil_white_body_up"
+    },
+    "axis=x,color=white,part=end": {
+      "model": "dreamrift:block/bed_pencil_white_end"
+    },
+    "axis=z,color=white,part=end": {
+      "model": "dreamrift:block/bed_pencil_white_end",
+      "y": 90
+    },
+    "axis=y,color=white,part=end": {
+      "model": "dreamrift:block/bed_pencil_white_end_up"
+    },
+    "axis=x,color=white,part=cone": {
+      "model": "dreamrift:block/bed_pencil_white_cone"
+    },
+    "axis=z,color=white,part=cone": {
+      "model": "dreamrift:block/bed_pencil_white_cone",
+      "y": 90
+    },
+    "axis=y,color=white,part=cone": {
+      "model": "dreamrift:block/bed_pencil_white_cone_up"
+    },
+    "axis=x,color=white,part=tip": {
+      "model": "dreamrift:block/bed_pencil_white_tip"
+    },
+    "axis=z,color=white,part=tip": {
+      "model": "dreamrift:block/bed_pencil_white_tip",
+      "y": 90
+    },
+    "axis=y,color=white,part=tip": {
+      "model": "dreamrift:block/bed_pencil_white_tip_up"
+    },
+    "axis=x,color=light_gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_gray_body"
+    },
+    "axis=z,color=light_gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_gray_body",
+      "y": 90
+    },
+    "axis=y,color=light_gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_gray_body_up"
+    },
+    "axis=x,color=light_gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_gray_end"
+    },
+    "axis=z,color=light_gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_gray_end",
+      "y": 90
+    },
+    "axis=y,color=light_gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_gray_end_up"
+    },
+    "axis=x,color=light_gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_gray_cone"
+    },
+    "axis=z,color=light_gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_gray_cone",
+      "y": 90
+    },
+    "axis=y,color=light_gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_gray_cone_up"
+    },
+    "axis=x,color=light_gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_gray_tip"
+    },
+    "axis=z,color=light_gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_gray_tip",
+      "y": 90
+    },
+    "axis=y,color=light_gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_gray_tip_up"
+    },
+    "axis=x,color=gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_gray_body"
+    },
+    "axis=z,color=gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_gray_body",
+      "y": 90
+    },
+    "axis=y,color=gray,part=body": {
+      "model": "dreamrift:block/bed_pencil_gray_body_up"
+    },
+    "axis=x,color=gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_gray_end"
+    },
+    "axis=z,color=gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_gray_end",
+      "y": 90
+    },
+    "axis=y,color=gray,part=end": {
+      "model": "dreamrift:block/bed_pencil_gray_end_up"
+    },
+    "axis=x,color=gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_gray_cone"
+    },
+    "axis=z,color=gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_gray_cone",
+      "y": 90
+    },
+    "axis=y,color=gray,part=cone": {
+      "model": "dreamrift:block/bed_pencil_gray_cone_up"
+    },
+    "axis=x,color=gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_gray_tip"
+    },
+    "axis=z,color=gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_gray_tip",
+      "y": 90
+    },
+    "axis=y,color=gray,part=tip": {
+      "model": "dreamrift:block/bed_pencil_gray_tip_up"
+    },
+    "axis=x,color=black,part=body": {
+      "model": "dreamrift:block/bed_pencil_black_body"
+    },
+    "axis=z,color=black,part=body": {
+      "model": "dreamrift:block/bed_pencil_black_body",
+      "y": 90
+    },
+    "axis=y,color=black,part=body": {
+      "model": "dreamrift:block/bed_pencil_black_body_up"
+    },
+    "axis=x,color=black,part=end": {
+      "model": "dreamrift:block/bed_pencil_black_end"
+    },
+    "axis=z,color=black,part=end": {
+      "model": "dreamrift:block/bed_pencil_black_end",
+      "y": 90
+    },
+    "axis=y,color=black,part=end": {
+      "model": "dreamrift:block/bed_pencil_black_end_up"
+    },
+    "axis=x,color=black,part=cone": {
+      "model": "dreamrift:block/bed_pencil_black_cone"
+    },
+    "axis=z,color=black,part=cone": {
+      "model": "dreamrift:block/bed_pencil_black_cone",
+      "y": 90
+    },
+    "axis=y,color=black,part=cone": {
+      "model": "dreamrift:block/bed_pencil_black_cone_up"
+    },
+    "axis=x,color=black,part=tip": {
+      "model": "dreamrift:block/bed_pencil_black_tip"
+    },
+    "axis=z,color=black,part=tip": {
+      "model": "dreamrift:block/bed_pencil_black_tip",
+      "y": 90
+    },
+    "axis=y,color=black,part=tip": {
+      "model": "dreamrift:block/bed_pencil_black_tip_up"
+    },
+    "axis=x,color=red,part=body": {
+      "model": "dreamrift:block/bed_pencil_red_body"
+    },
+    "axis=z,color=red,part=body": {
+      "model": "dreamrift:block/bed_pencil_red_body",
+      "y": 90
+    },
+    "axis=y,color=red,part=body": {
+      "model": "dreamrift:block/bed_pencil_red_body_up"
+    },
+    "axis=x,color=red,part=end": {
+      "model": "dreamrift:block/bed_pencil_red_end"
+    },
+    "axis=z,color=red,part=end": {
+      "model": "dreamrift:block/bed_pencil_red_end",
+      "y": 90
+    },
+    "axis=y,color=red,part=end": {
+      "model": "dreamrift:block/bed_pencil_red_end_up"
+    },
+    "axis=x,color=red,part=cone": {
+      "model": "dreamrift:block/bed_pencil_red_cone"
+    },
+    "axis=z,color=red,part=cone": {
+      "model": "dreamrift:block/bed_pencil_red_cone",
+      "y": 90
+    },
+    "axis=y,color=red,part=cone": {
+      "model": "dreamrift:block/bed_pencil_red_cone_up"
+    },
+    "axis=x,color=red,part=tip": {
+      "model": "dreamrift:block/bed_pencil_red_tip"
+    },
+    "axis=z,color=red,part=tip": {
+      "model": "dreamrift:block/bed_pencil_red_tip",
+      "y": 90
+    },
+    "axis=y,color=red,part=tip": {
+      "model": "dreamrift:block/bed_pencil_red_tip_up"
+    },
+    "axis=x,color=orange,part=body": {
+      "model": "dreamrift:block/bed_pencil_orange_body"
+    },
+    "axis=z,color=orange,part=body": {
+      "model": "dreamrift:block/bed_pencil_orange_body",
+      "y": 90
+    },
+    "axis=y,color=orange,part=body": {
+      "model": "dreamrift:block/bed_pencil_orange_body_up"
+    },
+    "axis=x,color=orange,part=end": {
+      "model": "dreamrift:block/bed_pencil_orange_end"
+    },
+    "axis=z,color=orange,part=end": {
+      "model": "dreamrift:block/bed_pencil_orange_end",
+      "y": 90
+    },
+    "axis=y,color=orange,part=end": {
+      "model": "dreamrift:block/bed_pencil_orange_end_up"
+    },
+    "axis=x,color=orange,part=cone": {
+      "model": "dreamrift:block/bed_pencil_orange_cone"
+    },
+    "axis=z,color=orange,part=cone": {
+      "model": "dreamrift:block/bed_pencil_orange_cone",
+      "y": 90
+    },
+    "axis=y,color=orange,part=cone": {
+      "model": "dreamrift:block/bed_pencil_orange_cone_up"
+    },
+    "axis=x,color=orange,part=tip": {
+      "model": "dreamrift:block/bed_pencil_orange_tip"
+    },
+    "axis=z,color=orange,part=tip": {
+      "model": "dreamrift:block/bed_pencil_orange_tip",
+      "y": 90
+    },
+    "axis=y,color=orange,part=tip": {
+      "model": "dreamrift:block/bed_pencil_orange_tip_up"
+    },
+    "axis=x,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_pencil_yellow_body"
+    },
+    "axis=z,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_pencil_yellow_body",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=body": {
+      "model": "dreamrift:block/bed_pencil_yellow_body_up"
+    },
+    "axis=x,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_pencil_yellow_end"
+    },
+    "axis=z,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_pencil_yellow_end",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=end": {
+      "model": "dreamrift:block/bed_pencil_yellow_end_up"
+    },
+    "axis=x,color=yellow,part=cone": {
+      "model": "dreamrift:block/bed_pencil_yellow_cone"
+    },
+    "axis=z,color=yellow,part=cone": {
+      "model": "dreamrift:block/bed_pencil_yellow_cone",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=cone": {
+      "model": "dreamrift:block/bed_pencil_yellow_cone_up"
+    },
+    "axis=x,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_pencil_yellow_tip"
+    },
+    "axis=z,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_pencil_yellow_tip",
+      "y": 90
+    },
+    "axis=y,color=yellow,part=tip": {
+      "model": "dreamrift:block/bed_pencil_yellow_tip_up"
+    },
+    "axis=x,color=lime,part=body": {
+      "model": "dreamrift:block/bed_pencil_lime_body"
+    },
+    "axis=z,color=lime,part=body": {
+      "model": "dreamrift:block/bed_pencil_lime_body",
+      "y": 90
+    },
+    "axis=y,color=lime,part=body": {
+      "model": "dreamrift:block/bed_pencil_lime_body_up"
+    },
+    "axis=x,color=lime,part=end": {
+      "model": "dreamrift:block/bed_pencil_lime_end"
+    },
+    "axis=z,color=lime,part=end": {
+      "model": "dreamrift:block/bed_pencil_lime_end",
+      "y": 90
+    },
+    "axis=y,color=lime,part=end": {
+      "model": "dreamrift:block/bed_pencil_lime_end_up"
+    },
+    "axis=x,color=lime,part=cone": {
+      "model": "dreamrift:block/bed_pencil_lime_cone"
+    },
+    "axis=z,color=lime,part=cone": {
+      "model": "dreamrift:block/bed_pencil_lime_cone",
+      "y": 90
+    },
+    "axis=y,color=lime,part=cone": {
+      "model": "dreamrift:block/bed_pencil_lime_cone_up"
+    },
+    "axis=x,color=lime,part=tip": {
+      "model": "dreamrift:block/bed_pencil_lime_tip"
+    },
+    "axis=z,color=lime,part=tip": {
+      "model": "dreamrift:block/bed_pencil_lime_tip",
+      "y": 90
+    },
+    "axis=y,color=lime,part=tip": {
+      "model": "dreamrift:block/bed_pencil_lime_tip_up"
+    },
+    "axis=x,color=green,part=body": {
+      "model": "dreamrift:block/bed_pencil_green_body"
+    },
+    "axis=z,color=green,part=body": {
+      "model": "dreamrift:block/bed_pencil_green_body",
+      "y": 90
+    },
+    "axis=y,color=green,part=body": {
+      "model": "dreamrift:block/bed_pencil_green_body_up"
+    },
+    "axis=x,color=green,part=end": {
+      "model": "dreamrift:block/bed_pencil_green_end"
+    },
+    "axis=z,color=green,part=end": {
+      "model": "dreamrift:block/bed_pencil_green_end",
+      "y": 90
+    },
+    "axis=y,color=green,part=end": {
+      "model": "dreamrift:block/bed_pencil_green_end_up"
+    },
+    "axis=x,color=green,part=cone": {
+      "model": "dreamrift:block/bed_pencil_green_cone"
+    },
+    "axis=z,color=green,part=cone": {
+      "model": "dreamrift:block/bed_pencil_green_cone",
+      "y": 90
+    },
+    "axis=y,color=green,part=cone": {
+      "model": "dreamrift:block/bed_pencil_green_cone_up"
+    },
+    "axis=x,color=green,part=tip": {
+      "model": "dreamrift:block/bed_pencil_green_tip"
+    },
+    "axis=z,color=green,part=tip": {
+      "model": "dreamrift:block/bed_pencil_green_tip",
+      "y": 90
+    },
+    "axis=y,color=green,part=tip": {
+      "model": "dreamrift:block/bed_pencil_green_tip_up"
+    },
+    "axis=x,color=cyan,part=body": {
+      "model": "dreamrift:block/bed_pencil_cyan_body"
+    },
+    "axis=z,color=cyan,part=body": {
+      "model": "dreamrift:block/bed_pencil_cyan_body",
+      "y": 90
+    },
+    "axis=y,color=cyan,part=body": {
+      "model": "dreamrift:block/bed_pencil_cyan_body_up"
+    },
+    "axis=x,color=cyan,part=end": {
+      "model": "dreamrift:block/bed_pencil_cyan_end"
+    },
+    "axis=z,color=cyan,part=end": {
+      "model": "dreamrift:block/bed_pencil_cyan_end",
+      "y": 90
+    },
+    "axis=y,color=cyan,part=end": {
+      "model": "dreamrift:block/bed_pencil_cyan_end_up"
+    },
+    "axis=x,color=cyan,part=cone": {
+      "model": "dreamrift:block/bed_pencil_cyan_cone"
+    },
+    "axis=z,color=cyan,part=cone": {
+      "model": "dreamrift:block/bed_pencil_cyan_cone",
+      "y": 90
+    },
+    "axis=y,color=cyan,part=cone": {
+      "model": "dreamrift:block/bed_pencil_cyan_cone_up"
+    },
+    "axis=x,color=cyan,part=tip": {
+      "model": "dreamrift:block/bed_pencil_cyan_tip"
+    },
+    "axis=z,color=cyan,part=tip": {
+      "model": "dreamrift:block/bed_pencil_cyan_tip",
+      "y": 90
+    },
+    "axis=y,color=cyan,part=tip": {
+      "model": "dreamrift:block/bed_pencil_cyan_tip_up"
+    },
+    "axis=x,color=light_blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_blue_body"
+    },
+    "axis=z,color=light_blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_blue_body",
+      "y": 90
+    },
+    "axis=y,color=light_blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_light_blue_body_up"
+    },
+    "axis=x,color=light_blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_blue_end"
+    },
+    "axis=z,color=light_blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_blue_end",
+      "y": 90
+    },
+    "axis=y,color=light_blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_light_blue_end_up"
+    },
+    "axis=x,color=light_blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_blue_cone"
+    },
+    "axis=z,color=light_blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_blue_cone",
+      "y": 90
+    },
+    "axis=y,color=light_blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_light_blue_cone_up"
+    },
+    "axis=x,color=light_blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_blue_tip"
+    },
+    "axis=z,color=light_blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_blue_tip",
+      "y": 90
+    },
+    "axis=y,color=light_blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_light_blue_tip_up"
+    },
+    "axis=x,color=blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_blue_body"
+    },
+    "axis=z,color=blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_blue_body",
+      "y": 90
+    },
+    "axis=y,color=blue,part=body": {
+      "model": "dreamrift:block/bed_pencil_blue_body_up"
+    },
+    "axis=x,color=blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_blue_end"
+    },
+    "axis=z,color=blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_blue_end",
+      "y": 90
+    },
+    "axis=y,color=blue,part=end": {
+      "model": "dreamrift:block/bed_pencil_blue_end_up"
+    },
+    "axis=x,color=blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_blue_cone"
+    },
+    "axis=z,color=blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_blue_cone",
+      "y": 90
+    },
+    "axis=y,color=blue,part=cone": {
+      "model": "dreamrift:block/bed_pencil_blue_cone_up"
+    },
+    "axis=x,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_blue_tip"
+    },
+    "axis=z,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_blue_tip",
+      "y": 90
+    },
+    "axis=y,color=blue,part=tip": {
+      "model": "dreamrift:block/bed_pencil_blue_tip_up"
+    },
+    "axis=x,color=purple,part=body": {
+      "model": "dreamrift:block/bed_pencil_purple_body"
+    },
+    "axis=z,color=purple,part=body": {
+      "model": "dreamrift:block/bed_pencil_purple_body",
+      "y": 90
+    },
+    "axis=y,color=purple,part=body": {
+      "model": "dreamrift:block/bed_pencil_purple_body_up"
+    },
+    "axis=x,color=purple,part=end": {
+      "model": "dreamrift:block/bed_pencil_purple_end"
+    },
+    "axis=z,color=purple,part=end": {
+      "model": "dreamrift:block/bed_pencil_purple_end",
+      "y": 90
+    },
+    "axis=y,color=purple,part=end": {
+      "model": "dreamrift:block/bed_pencil_purple_end_up"
+    },
+    "axis=x,color=purple,part=cone": {
+      "model": "dreamrift:block/bed_pencil_purple_cone"
+    },
+    "axis=z,color=purple,part=cone": {
+      "model": "dreamrift:block/bed_pencil_purple_cone",
+      "y": 90
+    },
+    "axis=y,color=purple,part=cone": {
+      "model": "dreamrift:block/bed_pencil_purple_cone_up"
+    },
+    "axis=x,color=purple,part=tip": {
+      "model": "dreamrift:block/bed_pencil_purple_tip"
+    },
+    "axis=z,color=purple,part=tip": {
+      "model": "dreamrift:block/bed_pencil_purple_tip",
+      "y": 90
+    },
+    "axis=y,color=purple,part=tip": {
+      "model": "dreamrift:block/bed_pencil_purple_tip_up"
+    },
+    "axis=x,color=magenta,part=body": {
+      "model": "dreamrift:block/bed_pencil_magenta_body"
+    },
+    "axis=z,color=magenta,part=body": {
+      "model": "dreamrift:block/bed_pencil_magenta_body",
+      "y": 90
+    },
+    "axis=y,color=magenta,part=body": {
+      "model": "dreamrift:block/bed_pencil_magenta_body_up"
+    },
+    "axis=x,color=magenta,part=end": {
+      "model": "dreamrift:block/bed_pencil_magenta_end"
+    },
+    "axis=z,color=magenta,part=end": {
+      "model": "dreamrift:block/bed_pencil_magenta_end",
+      "y": 90
+    },
+    "axis=y,color=magenta,part=end": {
+      "model": "dreamrift:block/bed_pencil_magenta_end_up"
+    },
+    "axis=x,color=magenta,part=cone": {
+      "model": "dreamrift:block/bed_pencil_magenta_cone"
+    },
+    "axis=z,color=magenta,part=cone": {
+      "model": "dreamrift:block/bed_pencil_magenta_cone",
+      "y": 90
+    },
+    "axis=y,color=magenta,part=cone": {
+      "model": "dreamrift:block/bed_pencil_magenta_cone_up"
+    },
+    "axis=x,color=magenta,part=tip": {
+      "model": "dreamrift:block/bed_pencil_magenta_tip"
+    },
+    "axis=z,color=magenta,part=tip": {
+      "model": "dreamrift:block/bed_pencil_magenta_tip",
+      "y": 90
+    },
+    "axis=y,color=magenta,part=tip": {
+      "model": "dreamrift:block/bed_pencil_magenta_tip_up"
+    },
+    "axis=x,color=pink,part=body": {
+      "model": "dreamrift:block/bed_pencil_pink_body"
+    },
+    "axis=z,color=pink,part=body": {
+      "model": "dreamrift:block/bed_pencil_pink_body",
+      "y": 90
+    },
+    "axis=y,color=pink,part=body": {
+      "model": "dreamrift:block/bed_pencil_pink_body_up"
+    },
+    "axis=x,color=pink,part=end": {
+      "model": "dreamrift:block/bed_pencil_pink_end"
+    },
+    "axis=z,color=pink,part=end": {
+      "model": "dreamrift:block/bed_pencil_pink_end",
+      "y": 90
+    },
+    "axis=y,color=pink,part=end": {
+      "model": "dreamrift:block/bed_pencil_pink_end_up"
+    },
+    "axis=x,color=pink,part=cone": {
+      "model": "dreamrift:block/bed_pencil_pink_cone"
+    },
+    "axis=z,color=pink,part=cone": {
+      "model": "dreamrift:block/bed_pencil_pink_cone",
+      "y": 90
+    },
+    "axis=y,color=pink,part=cone": {
+      "model": "dreamrift:block/bed_pencil_pink_cone_up"
+    },
+    "axis=x,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_pencil_pink_tip"
+    },
+    "axis=z,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_pencil_pink_tip",
+      "y": 90
+    },
+    "axis=y,color=pink,part=tip": {
+      "model": "dreamrift:block/bed_pencil_pink_tip_up"
+    },
+    "axis=x,color=brown,part=body": {
+      "model": "dreamrift:block/bed_pencil_brown_body"
+    },
+    "axis=z,color=brown,part=body": {
+      "model": "dreamrift:block/bed_pencil_brown_body",
+      "y": 90
+    },
+    "axis=y,color=brown,part=body": {
+      "model": "dreamrift:block/bed_pencil_brown_body_up"
+    },
+    "axis=x,color=brown,part=end": {
+      "model": "dreamrift:block/bed_pencil_brown_end"
+    },
+    "axis=z,color=brown,part=end": {
+      "model": "dreamrift:block/bed_pencil_brown_end",
+      "y": 90
+    },
+    "axis=y,color=brown,part=end": {
+      "model": "dreamrift:block/bed_pencil_brown_end_up"
+    },
+    "axis=x,color=brown,part=cone": {
+      "model": "dreamrift:block/bed_pencil_brown_cone"
+    },
+    "axis=z,color=brown,part=cone": {
+      "model": "dreamrift:block/bed_pencil_brown_cone",
+      "y": 90
+    },
+    "axis=y,color=brown,part=cone": {
+      "model": "dreamrift:block/bed_pencil_brown_cone_up"
+    },
+    "axis=x,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_pencil_brown_tip"
+    },
+    "axis=z,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_pencil_brown_tip",
+      "y": 90
+    },
+    "axis=y,color=brown,part=tip": {
+      "model": "dreamrift:block/bed_pencil_brown_tip_up"
+    }
+  }
+}

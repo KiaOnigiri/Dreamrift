@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "dreamrift:block/deep_pipe"
+    },
+    "axis=z": {
+      "model": "dreamrift:block/deep_pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "dreamrift:block/deep_pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
