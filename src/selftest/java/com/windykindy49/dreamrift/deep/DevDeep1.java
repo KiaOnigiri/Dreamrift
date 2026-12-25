@@ -330,6 +330,22 @@ public final class DevDeep1 {
                 server.getPlayerManager().remove(q);
                 return in && first == p && second == q;
             });
+            // (the event that tells of a lost connection comes on the thread of the connection: there nothing may be done to the world)
+            check("whoever quits asleep is woken by the server, and not by the thread of their connection", () -> {
+                ServerPlayerEntity q = DevDeepDoor.fake(server, "Quitter");
+                sleep(q);
+                Thread wire = new Thread(() -> net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(q.networkHandler, server));
+                wire.setDaemon(true);
+                wire.start();
+                try {
+                    wire.join(4000L);
+                } catch (InterruptedException e) {
+                    return false;
+                }
+                boolean asleep = !wire.isAlive() && SleepManager.isAsleep(q);
+                q.networkHandler.onDisconnected(net.minecraft.text.Text.literal("gone"));
+                return asleep && !SleepManager.isAsleep(q) && server.getPlayerManager().getPlayer(q.getUuid()) == null;
+            });
         });
         after(900, () -> {
             check("as it was made it goes no deeper than a hundred and fifty", () -> Deep.depth(bell.getY()) == 150 && bell.limit() == 150);
