@@ -102,15 +102,6 @@ public final class Wardrobe extends Brush {
         // the wall to the west is the back of the room's own wall; between the two stands the wardrobe
         this.s.box(X0, FLOOR, Z0, X0, TOP, 66, board);
         this.s.box(X0, FLOOR, 107, X0, TOP, Z1, board);
-        // and the last wall: boards that run upward, with light in the cracks of them
-        this.s.box(X1 + 1, FLOOR, Z0, X1 + 1, TOP, Z1, this.wood("walnut", 'y'));
-        for (int y = FLOOR; y < FLOOR + 16; y++) {
-            this.s.set(X1 + 1, y, 81, this.glow("corridor"));
-            this.s.set(X1 + 1, y, 94, this.glow("corridor"));
-        }
-        this.s.box(X1 + 1, FLOOR + 16, 81, X1 + 1, FLOOR + 16, 94, this.glow("corridor"));
-        this.s.box(X1 + 1, FLOOR, 82, X1 + 1, FLOOR + 15, 93, this.wood("cherry", 'y'));
-        this.s.ball(X1 + 0.5, 14.5, 91.5, 1.3, 1.3, 1.3, this.metal("brass"));
         this.snow();
         // what hangs there, on rails that cannot be seen from below. First the far rows, then those by the way
         String[] of = {"brown", "blue", "gray", "red", "green", "black", "purple", "cyan"}, fur = {"brown", "gray", "white", "black"};
@@ -136,6 +127,15 @@ public final class Wardrobe extends Brush {
                 }
             }
         }
+        // and the last wall, against which the coats of the last row lie: boards that run upward, with light in the cracks of them
+        this.s.box(X1 + 1, FLOOR, Z0, X1 + 1, TOP, Z1, this.wood("walnut", 'y'));
+        for (int y = FLOOR; y < FLOOR + 16; y++) {
+            this.s.set(X1 + 1, y, 81, this.glow("corridor"));
+            this.s.set(X1 + 1, y, 94, this.glow("corridor"));
+        }
+        this.s.box(X1 + 1, FLOOR + 16, 81, X1 + 1, FLOOR + 16, 94, this.glow("corridor"));
+        this.s.box(X1 + 1, FLOOR, 82, X1 + 1, FLOOR + 15, 93, this.wood("cherry", 'y'));
+        this.s.ball(X1 + 0.5, 14.5, 91.5, 1.3, 1.3, 1.3, this.metal("brass"));
         // the glade: a street lamp, of a town nobody remembers
         this.s.box(LAMP[0], FLOOR, LAMP[2], LAMP[0], FLOOR + 5, LAMP[2], this.m("bed_pin"));
         this.s.set(LAMP[0], FLOOR + 6, LAMP[2], this.m("bed_street_lamp"));

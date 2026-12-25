@@ -21,29 +21,56 @@ DUST = cols('57515f', '6c6673', '837d88', '9a949d', 'b0abb1', 'c6c2c4')
 WARM, COOL = cols('5a5257', '706969', '887f7f', '9f9695', 'b5adaa', 'cbc4bf'), cols('525360', '676a76', '7e838e', '9599a1', 'acafb5', 'c3c5c9')
 m = Model('dust', 128, 64)
 m.part('body', None, (0, 24, 0))
-m.box('body', 'core', (-4, -8, -4), (8, 7, 8), DUST, lint(0.10), round=0.16)
-m.box('body', 'wide', (-5.5, -6.6, -3), (11, 4, 6), DUST, lint(0.10), light=-0.02, round=0.14)
-m.box('body', 'deep', (-3, -6.2, 3), (6, 4, 3), DUST, lint(0.10), light=-0.05, round=0.12)
-m.box('body', 'crown', (-3, -9.4, -2.6), (6, 2, 6), DUST, lint(0.10), light=0.06, round=0.06)
-m.box('body', 'foot', (-3, -1.3, -3.2), (6, 1, 6), DUST, lint(0.10), light=-0.16)
+# the lump itself: a flat front, for the face that comes with the dark, and behind it boxes turned against each other, so that no side of it is one plane and no corner stands above another
+m.box('body', 'core', (-4, -7.8, -4), (8, 7, 5), DUST, lint(0.10), round=0.10)
+m.part('ball', 'body', (0, 0, 1.3), (0, 45, 0))
+m.box('ball', 'ball', (-3.5, -7.3, -3.5), (7, 6, 7), DUST, lint(0.10), light=-0.01, round=0.14)
+m.part('belly', 'body', (0, 0, 0.9), (0, 20, 0))
+m.box('belly', 'belly', (-5, -5.9, -2.8), (10, 4, 6), DUST, lint(0.10), light=-0.03, round=0.12)
+m.part('crown', 'body', (-0.4, 0, 0.3), (0, 33, 0))
+m.box('crown', 'crown', (-2.5, -9.0, -2.5), (5, 2, 5), DUST, lint(0.10), light=-0.02, round=0.06)
+m.part('foot', 'body', (0, 0, 0.6), (0, 45, 0))
+m.box('foot', 'foot', (-3, -1.5, -3), (6, 1, 6), DUST, lint(0.10), light=-0.16)
 # two smaller lumps have rolled into it, and lie askew
-m.part('lump_a', 'body', (3.3, -3.0, 2.2), (18, 34, 12))
+m.part('lump_a', 'body', (3.5, -2.9, 2.0), (18, 34, 12))
 m.box('lump_a', 'lump_a', (-2.5, -2, -2.5), (5, 4, 5), WARM, lint(0.10), light=0.0, round=0.16)
-m.part('lump_b', 'body', (-2.8, -7.0, 1.6), (-14, 24, 24))
-m.box('lump_b', 'lump_b', (-2, -2, -2), (4, 4, 4), COOL, lint(0.10), light=0.03, round=0.16)
-# fluff all round it, in two skins, the outer one thinner: neither has a corner
-m.box('body', 'near', (-5, -9.4, -5), (10, 9, 10), DUST, plain, light=0.07)
-m.box('body', 'far', (-6, -10.4, -6), (12, 11, 12), DUST, plain, light=0.12)
-# single hairs that stand off, crosswise
+m.part('lump_b', 'body', (-3.0, -6.6, 1.8), (-14, 24, 24))
+m.box('lump_b', 'lump_b', (-2, -2, -2), (4, 4, 4), COOL, lint(0.10), light=0.0, round=0.16)
+# fluff that stands off it on every side, tuft beside tuft, each of two sheets set crosswise and lying a little aslant. What grows before the face is a part of its own: it is there while the lump lies, and
+# parts when it opens its eyes
+def tuft(k, name, on, at, to):
+    # (a part is turned about z after x: so its sheet, which grows upward, comes to stand along `to`)
+    far = math.sqrt(sum(c * c for c in to)); x, h, z = (c / far for c in to)
+    m.part(name, on, at, (math.degrees(-math.asin(z)), 0, math.degrees(math.atan2(x, h))))
+    for i, cross in enumerate((name, name + 'x')):
+        if i:
+            m.part(cross, name, (0, 0, 0), (0, 90, 0))
+        sheet = 'fluff_%d' % ((k + i) % 3)
+        if sheet in m.at:
+            m.box(cross, cross, (-3.5, -4, 0), (7, 5, 0), like=sheet, mirror=(k + i) % 2 == 1)
+        else:
+            m.box(cross, sheet, (-3.5, -4, 0), (7, 5, 0), DUST, plain)
+
+
+for k in range(30):
+    h = 0.97 - 1.66 * (k + 0.5) / 30
+    turn = k * 2.399963 + 0.4
+    r = math.sqrt(1.0 - h * h)
+    x, z = r * math.sin(turn), r * math.cos(turn)
+    if z < -0.22 and abs(x) < 0.84 and -0.5 < h < 0.74:
+        continue
+    a = 6.2832 * _hash(k, 1, 71)
+    tuft(k, 'tuft_%d' % k, 'body', (x * 3.7, -4.3 - h * 3.5, 0.7 + z * 3.9), (x + 0.55 * math.cos(a), h + 0.55 * math.sin(a), max(z, -0.2) + 0.25))
+m.part('veil', 'body', (0, 0, 0))
+for k, (x, y, dx, dy) in enumerate(((-2.4, -5.0, -0.8, 0.7), (0.2, -5.4, 0.15, 1.0), (2.6, -4.7, 0.9, 0.5), (-2.8, -2.8, -1.0, -0.2), (0.4, -3.6, -0.3, -0.8), (2.4, -2.6, 0.7, -0.6), (-0.9, -2.0, -0.2, -1.0))):
+    tuft(k, 'veil_%d' % k, 'veil', (x, y, -3.8), (dx, dy, -0.62))
+# two long hairs, and what else has been caught in it: a red thread that hangs out in a loop, a crumb
 m.part('slant_a', 'body', (0, -6, 0), (8, 40, 0))
-m.box('slant_a', 'haze_a', (-10, -7, 0), (20, 14, 0), DUST, plain, light=0.10)
-m.part('slant_b', 'body', (0, -6, 0), (-6, -52, 0))
-m.box('slant_b', 'haze_b', (-10, -7, 0), (20, 14, 0), DUST, plain, light=0.10)
-# what has been caught in it: a red thread that hangs out in a loop, a crumb
-m.part('thread', 'body', (4.0, -6.0, -4.9), (0, -48, 14))
+m.box('slant_a', 'haze_a', (-9, -6, 0), (18, 12, 0), DUST, plain, light=0.10)
+m.part('thread', 'body', (3.4, -5.4, -4.4), (0, -48, 14))
 m.box('thread', 'thread', (-1, -3, 0), (8, 6, 0), DUST, plain)
-m.part('crumb', 'body', (1.3, -10.4, -1.6), (10, 26, -8))
-m.box('crumb', 'crumb', (-1, -0.4, -1), (2, 1, 2), cols('7a4c22', '9c6630', 'c08a48', 'dcae6c'), plain, light=0.12)
+m.part('crumb', 'body', (1.3, -9.4, -1.0), (10, 26, -8))
+m.box('crumb', 'crumb', (-1, -0.4, -1), (2, 1, 2), cols('7a4c22', '9c6630', 'c08a48', 'dcae6c'), plain, light=0.02)
 m.part('ear_l', 'body', (2.2, -9.0, 0), (-10, 0, 16))
 m.box('ear_l', 'ear', (-1.5, -8, -1), (3, 9, 2), DUST, lint(0.07), light=0.05)
 m.box('ear_l', 'ear_haze', (-3.5, -11, 0), (7, 12, 0), DUST, plain, light=0.10)
@@ -61,8 +88,8 @@ def _(s, v):
     def other(x, y, seed):
         q = _smooth(x, y, seed, 3.4)
         return WARM if q > 0.60 else COOL if q < 0.38 else DUST
-    # the body: clumps of other greys, and no corners
-    for n in ('core', 'wide', 'deep', 'crown', 'foot', 'lump_a', 'lump_b'):
+    # the body: clumps of other greys, and no corners. (What looks up is not painted lighter: the game does that by itself)
+    for n in ('core', 'ball', 'belly', 'crown', 'foot', 'lump_a', 'lump_b'):
         for k, f in enumerate(SIDES):
             fx, fy, fw, fh = s.faces(n)[f]
             for y in range(fh):
@@ -71,41 +98,42 @@ def _(s, v):
                     if not c[3]:
                         continue
                     lum = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 - 84) / 110.0
+                    if f == 'top':
+                        lum = 0.40 + (lum - 0.62) * 0.6
                     if n.startswith('lump'):
                         lum = max(0.30, lum)                               # (they lie askew: their undersides are seen)
                     s.px[fx + x, fy + y] = s.shade(other(x + k * 9, y + len(n) * 5, 41), lum, x, y)
                     if n != 'foot' and min(x, fw - 1 - x) + min(y, fh - 1 - y) < 1:
                         s.px[fx + x, fy + y] = clear
-    # the two skins of fluff: round, whatever side one sees, and torn at the rim. Before the face it is open
-    for n, thick, seed in (('near', 0.72, 61), ('far', 0.46, 67)):
-        for k, f in enumerate(SIDES):
-            fx, fy, fw, fh = s.faces(n)[f]
-            up = {'top': 0.74, 'bottom': 0.16}.get(f, 0.50)
-            for y in range(fh):
-                for x in range(fw):
-                    r = math.hypot((x + 0.5 - fw / 2) / (fw / 2), (y + 0.5 - fh / 2) / (fh / 2))
-                    clump = _smooth(x + k * 17, y, seed, 2.0) * 0.6 + _hash(x, y + k * 23, seed + 1) * 0.4
-                    keep = r < (0.98 if n == 'near' else 0.84) + 0.10 * _hash(x + k, y, seed + 2) and clump > 1.0 - thick and not (f == 'front' and r < 0.80)
-                    side = 0.0 if f in ('top', 'bottom') else 0.16 * (1.0 - 2.0 * y / fh)
-                    s.px[fx + x, fy + y] = s.shade(other(x + k * 11, y + k * 3, seed + 5), up + side + (clump - 0.5) * 0.24 + (0.07 if n == 'far' else 0.0), x, y) if keep else clear
-    # hairs: they start in the ball and go out, each bending a little
-    for n in ('haze_a', 'haze_b', 'ear_haze'):
-        ear = n == 'ear_haze'
+    # tufts: a few short hairs from one root, no two alike, lighter to the ends
+    for n in ('fluff_0', 'fluff_1', 'fluff_2', 'haze_a', 'ear_haze'):
+        ear, long, seed = n == 'ear_haze', n == 'haze_a', len(n) + ord(n[-1])
         for f in ('front', 'back'):
             fx, fy, fw, fh = s.faces(n)[f]
-            keep, many = {}, 14 if ear else 11
+            keep = {}
+            many = 14 if ear else 5 if long else 6
             for k in range(many):
-                q = _hash(k, 3, len(n) + ord(n[-1])); q2 = _hash(k, 8, len(n) + ord(n[-1]))
-                a = 2 * math.pi * (k + 0.6 * q) / many
-                x, y = (fw - 1) / 2, (fh - 1) / 2 + (0.5 if not ear else 1.5)
-                n_steps = int((fw / 2 if not ear else 5.5) * (0.78 + 0.34 * q2))
-                for i in range(n_steps + 1):
+                q, q2 = _hash(k, 3, seed), _hash(k, 8, seed)
+                if ear or long:
+                    a = 2 * math.pi * (k + 0.6 * q) / many
+                    x, y = (fw - 1) / 2, (fh - 1) / 2 + (1.5 if ear else 0.5)
+                    steps, bend = int((5.5 if ear else fw / 2) * (0.78 + 0.34 * q2)), 0.34 if ear else 0.46
+                else:
+                    a = -math.pi / 2 + (k - (many - 1) / 2) * 0.36 + (q - 0.5) * 0.24
+                    x, y = (fw - 1) / 2 + (k - (many - 1) / 2) * 0.7, fh - 1.0
+                    steps, bend = 1 + int(3.9 * q2 * (1.0 - abs(k - (many - 1) / 2) * 0.12)), 0.6
+                for i in range(steps + 1):
                     if 0 <= int(round(x)) < fw and 0 <= int(round(y)) < fh:
                         # (not before the body itself: there one would see the sheet they are drawn on)
-                        if ear or math.hypot(x - (fw - 1) / 2, (y - (fh - 1) / 2) * 1.2) > 4.6:
-                            keep[(int(round(x)), int(round(y)))] = (k, 0.35 + 0.4 * i / max(1, n_steps))
-                    a += (q - 0.5) * (0.34 if ear else 0.46)
-                    x += math.cos(a); y += math.sin(a) * (fh / fw if not ear else 1.0)
+                        if not long or math.hypot(x - (fw - 1) / 2, (y - (fh - 1) / 2) * 1.2) > 4.8:
+                            keep[(int(round(x)), int(round(y)))] = (k, 0.34 + 0.30 * i / max(1, steps))
+                    a += (q - 0.5) * bend
+                    x += math.cos(a); y += math.sin(a) * (fh / fw if long else 1.0)
+            if not ear and not long:
+                for x in range(1, fw - 1):
+                    keep.setdefault((x, fh - 1), (x // 2 + ord(n[-1]), 0.36))
+                    if 1 < x < fw - 2:
+                        keep.setdefault((x, fh - 2), (x // 2 + ord(n[-1]), 0.42))
             for y in range(fh):
                 for x in range(fw):
                     if (x, y) in keep:
@@ -113,10 +141,10 @@ def _(s, v):
                         s.px[fx + x, fy + y] = s.shade((DUST, WARM, COOL, DUST)[k % 4], lum, x, y)
                     else:
                         s.px[fx + x, fy + y] = clear
-    # somebody's hair, dark and long, over the crown and down one side
-    for f, spots in (('top', ((1, 7), (2, 6), (3, 6), (4, 5), (5, 5), (6, 4), (7, 4), (8, 3))), ('left', ((2, 1), (3, 2), (3, 3), (4, 4), (4, 5), (5, 6)))):
+    # somebody's hair, dark and long, over the crown and down behind
+    for n, f, spots in (('ball', 'top', ((0, 5), (1, 4), (2, 4), (3, 3), (4, 2), (5, 2), (6, 1))), ('ball', 'left', ((1, 1), (2, 2), (2, 3), (3, 4))), ('belly', 'back', ((3, 0), (4, 1), (5, 1), (6, 2), (7, 2)))):
         for x, y in spots:
-            s.put('near', f, x, y, rgb('5c4c50'))
+            s.put(n, f, x, y, rgb('5c4c50'))
     # the thread: a loop, and its end
     red = D('red')
     fx, fy, fw, fh = s.faces('thread')['front']
@@ -128,7 +156,7 @@ def _(s, v):
         s.px[fx + x, fy + y] = red[2 + (i // 4) % 2]; s.px[bx + fw - 1 - x, fy + y] = red[2 + (i // 4) % 2]
     # and a shred of blue wool that has been felted in
     for x, y in ((3, 3), (4, 3), (4, 4), (5, 4), (6, 4)):
-        s.put('near', 'back', x, y, D('blue')[2 + (x + y) % 2])
+        s.put('ball', 'back', x, y, D('blue')[2 + (x + y) % 2])
     # where the face will be there is nothing by day but fluff that lies a little hollow
     for x, y in ((1, 3), (2, 3), (5, 3), (6, 3), (4, 5)):
         s.put('core', 'front', x, y, DUST[1])

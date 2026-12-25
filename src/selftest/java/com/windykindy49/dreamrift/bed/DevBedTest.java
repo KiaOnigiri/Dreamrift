@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.DevBedDoor;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.bed.entity.Foe;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.room.Opened;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
@@ -186,6 +187,39 @@ public final class DevBedTest {
 
     public static NightRun run() {
         return Rooms.run(d().home());
+    }
+
+    /** Lays all that ever comes open in the room of nobody, whose ground comes bit by bit and in no order at all. Gives how many spots are not as they are drawn. */
+    public static int laidAmiss(int plot, long seed) {
+        int places = Opened.WARDROBE | Opened.WOOD | Opened.BACK | Opened.BOOK1 | Opened.BOOK2 | Opened.BOOK3;
+        java.util.Random dice = new java.util.Random(seed);
+        Set<Long> there = new java.util.HashSet<>();
+        Openings o = new Openings(rooms(), plot, places, c -> there.contains(c) || dice.nextInt(12) == 0 && rooms().getChunk(ChunkPos.getPackedX(c), ChunkPos.getPackedZ(c)) != null && there.add(c));
+        long since = System.nanoTime();
+        while (!o.tick() && System.nanoTime() - since < 60_000_000_000L) {
+            Thread.onSpinWait();
+        }
+        int amiss = 0;
+        for (int place : Opened.ALL) {
+            if ((places & place) == 0) {
+                continue;
+            }
+            com.windykindy49.dreamrift.bed.room.Sheet s = Opened.sheet(place);
+            for (int y = s.y0; y <= s.y1; y++) {
+                for (int z = s.z0; z <= s.z1; z++) {
+                    for (int x = s.x0; x <= s.x1; x++) {
+                        BlockState want = com.windykindy49.dreamrift.bed.block.Mats.state(Opened.at(places, x, y, z)), is = rooms().getBlockState(Rooms.pos(plot, x, y, z));
+                        amiss += is == want || is.isOf(want.getBlock()) && is.contains(net.minecraft.state.property.Properties.LIT) ? 0 : 1;
+                    }
+                }
+            }
+        }
+        return amiss;
+    }
+
+    /** For the pictures: the little house of a dreamer around whom nothing stands. */
+    public static void toyHouse(NightRun run, java.util.UUID whose) {
+        LittleHouse.lay(run, whose, new net.minecraft.nbt.NbtCompound());
     }
 
     public static boolean inRoom(ServerPlayerEntity who) {

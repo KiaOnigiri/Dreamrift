@@ -52,6 +52,9 @@ public final class DevBed13 {
             d().memory.remove("bed_parcel");
             int all = Opened.BACK | Opened.BOOK1 | Opened.BOOK2 | Opened.BOOK3;
             good("with seven nights behind one the wardrobe has a back with doors in it, and three books lie open", inRoom(p) && (run().opened() & all) == all);
+            int amiss = com.windykindy49.dreamrift.bed.DevBedTest.laidAmiss(77, 5L);
+            note(amiss + " spots are not as they are drawn where the ground came in no order");
+            good("what lies over something else is laid after it, whichever ground is there first", amiss == 0);
             door = run().ways.child();
             good("one door is there for another child, and somebody waits behind it", door != null && !door.isRemoved() && door.kind() == WayEntity.CHILD && door.waits() && run().ways.friends().isEmpty());
             Set<BlockPos> ways = DevBed10.reach(at((int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));

@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -71,7 +72,8 @@ final class Things5 {
                     m.pop();
                 }
             } else {
-                // chalk on the boards: a door as a child draws one, and over it a face
+                // chalk on the boards: a door as a child draws one, and over it a face. It can be made out in the dark too: nobody has a lamp there
+                light = LightmapTextureManager.pack(Math.max(LightmapTextureManager.getBlockLightCoordinates(light), 10), LightmapTextureManager.getSkyLightCoordinates(light));
                 MatrixStack.Entry p = m.peek();
                 m.push();
                 m.translate(0.0, 0.0, 0.03 + turn * 0.02);
