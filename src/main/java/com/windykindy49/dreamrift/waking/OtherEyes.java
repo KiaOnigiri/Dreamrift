@@ -645,6 +645,29 @@ public final class OtherEyes extends Scene {
         return this.does;
     }
 
+    int since() {
+        return this.since;
+    }
+
+    /** A spot of the floor so far from him from which he is seen: from before, or from behind. */
+    Vec3d spot(Morning m, ServerPlayerEntity p, double from, double to, boolean before) {
+        Vec3d h = this.he.getPos(), way = Vec3d.fromPolar(0.0F, this.he.bodyYaw), best = null;
+        double most = -9.0;
+        BlockPos o = BlockPos.ofFloored(h.add(-m.shot.shift, 0.0, 0.0));
+        for (BlockPos q : BlockPos.iterate(o.add(-6, -1, -6), o.add(6, 1, 6))) {
+            if (!this.home.stands(q) || this.home.housed() && !this.home.room(q)) {
+                continue;
+            }
+            Vec3d at = Way.stand(this.home, q.toImmutable()).add(m.shot.shift, 0.0, 0.0), out = at.subtract(h);
+            double far = out.horizontalLength(), good = far < 0.01 ? -9.0 : out.normalize().dotProduct(way) * (before ? 1.0 : -1.0);
+            if (far >= from && far <= to && good > most && Yesterday.clear(p.getServerWorld(), at.add(0.0, 0.44, 0.0), this.he.getEyePos(), p)) {
+                most = good;
+                best = at;
+            }
+        }
+        return best;
+    }
+
     char at() {
         return this.at == null ? ' ' : this.at.kind;
     }

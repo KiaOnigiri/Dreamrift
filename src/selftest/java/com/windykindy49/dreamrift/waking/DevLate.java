@@ -52,7 +52,7 @@ final class DevLate {
     }
 
     static void nobody(MinecraftServer server) {
-        int[] was = new int[3];
+        int[] was = new int[4];
         after(5, () -> {
             DevWaking.begin();
             ready(4);
@@ -69,6 +69,12 @@ final class DevLate {
             Nobody.KEEP = 14;
             to(Vec3d.ofBottomCenter(m().shot.dreamt(home.o.add(3, 0, 5))));
             look(180.0F, 5.0F);
+        });
+        after(30, () -> {
+            int[] north = bare(1, 0, 0, 5, 2, 0);
+            check("one's eyes open upon nothing at all", () -> north[0] == north[1] && north[1] >= 14 && nobody().got() == 0);
+            was[3] = Nobody.OPENS;
+            Nobody.OPENS = 0;
         });
         after(40, () -> {
             Nobody n = nobody();
@@ -151,6 +157,7 @@ final class DevLate {
             check("whoever looks at it to the end is awake", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && WakingData.stage(d()) == 5);
             check("and the house at home is as it was", DevWaking::untouched);
             Nobody.KEEP = was[1];
+            Nobody.OPENS = was[3];
         });
         after(5, DevWaking::end);
     }

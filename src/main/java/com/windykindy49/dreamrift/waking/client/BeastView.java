@@ -51,6 +51,7 @@ public final class BeastView {
     static void init() {
         EntityModelLayerRegistry.registerModelLayer(MouseModel.LAYER, MouseModel::texturedModelData);
         EntityRendererRegistry.register(WakingThings.MOUSE, MouseRenderer::new);
+        Teeth.init();
         ClientPlayNetworking.registerGlobalReceiver(WakingNet.BEAST, (client, handler, buf, sender) -> {
             UUID who = buf.readUuid();
             Beast.Shape shape = null;
@@ -128,6 +129,18 @@ public final class BeastView {
             s.setSneaking(p.isSneaking());
         }
         return s;
+    }
+
+    /** Whose place this beast is drawn in, and so what is true of it; null for one that is nobody but itself. */
+    static Beast.Shape shape(LivingEntity drawn) {
+        if (!STAND_INS.isEmpty()) {
+            for (Map.Entry<UUID, LivingEntity> s : STAND_INS.entrySet()) {
+                if (s.getValue() == drawn) {
+                    return Beast.SEEN.get(s.getKey());
+                }
+            }
+        }
+        return null;
     }
 
     private static LivingEntity make(Beast.Shape shape, ClientWorld world) {

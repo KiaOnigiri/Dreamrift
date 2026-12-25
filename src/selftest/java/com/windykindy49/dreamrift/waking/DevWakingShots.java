@@ -276,7 +276,7 @@ public final class DevWakingShots {
                 case "inside" -> inside();
                 case "nobody" -> nobody();
                 case "eyes" -> eyes(g.endsWith("mouse"));
-                case "table" -> table();
+                case "table" -> table(!g.endsWith("right"), !g.endsWith("duel"));
                 case "guard" -> guard();
                 case "errands" -> errands();
                 case "pillow" -> pillow();
@@ -601,12 +601,14 @@ public final class DevWakingShots {
         shot(who + "first_sight", 6);
         crawl(who + "room", p -> new Vec3d[]{at(4.5, 0.0, 7.4), at(2.6, 0.8, 1.0)}, 10);
         crawl(who + "looks_down", p -> new Vec3d[]{at(4.5, 0.0, 4.6), at(4.5, 0.0, 4.1)}, 10);
+        chest();
         crawl(who + "he_works", p -> {
-            Vec3d h = eyes(p).he().getPos(), b = Vec3d.fromPolar(0.0F, eyes(p).he().bodyYaw + 142.0F).multiply(1.9);
-            return new Vec3d[]{new Vec3d(h.x + b.x, home.o.getY(), h.z + b.z), h.add(0.0, 0.95, 0.0)};
-        }, 7);
+            Vec3d h = eyes(p).he().getPos(), b = eyes(p).spot(m(p), p, 1.6, 2.9, false);
+            return new Vec3d[]{b == null ? h : b, h.add(0.0, 0.95, 0.0)};
+        }, 5);
+        chest();
         crawl(who + "the_key", p -> {
-            Vec3d h = eyes(p).he().getPos(), b = Vec3d.fromPolar(0.0F, eyes(p).he().bodyYaw + 150.0F).multiply(1.0);
+            Vec3d h = eyes(p).he().getPos(), b = Vec3d.fromPolar(0.0F, eyes(p).he().bodyYaw + 150.0F).multiply(1.05);
             return new Vec3d[]{new Vec3d(h.x + b.x, home.o.getY(), h.z + b.z), eyes(p).keyAt()};
         }, 5);
         step("a paw", c -> com.windykindy49.dreamrift.waking.client.BeastView.does(true), null, 0, 0, null);
@@ -626,20 +628,34 @@ public final class DevWakingShots {
         step("from before", c -> c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT), null, 0, 6, who + "from_before");
         step("one's own eyes", c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON), null, 0, 2, null);
         step("he feels for it", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.FEELS || eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.HUNTS, 200, 14, null);
+        crawl(who + "he_feels", p -> {
+            Vec3d b = eyes(p).spot(m(p), p, 2.4, 4.5, true);
+            return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.1, 0.0)};
+        }, 3);
+        step("he comes", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.HUNTS, 200, 1, null);
         crawl(who + "he_comes", p -> {
-            Vec3d h = eyes(p).he().getPos(), a = Vec3d.fromPolar(0.0F, eyes(p).he().bodyYaw).multiply(2.6);
-            return new Vec3d[]{new Vec3d(h.x + a.x, home.o.getY(), h.z + a.z), h.add(0.0, 1.3, 0.0)};
-        }, 4);
+            Vec3d b = eyes(p).spot(m(p), p, 3.0, 5.5, true);
+            return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.2, 0.0)};
+        }, 5);
         step("caught", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).taken() > 0, 300, 26, who + "on_the_bed");
-        server("calls him", 1, p -> {
-            Vec3d h = eyes(p).he().getPos();
-            p.networkHandler.requestTeleport(h.x + 1.2, home.o.getY(), h.z + 1.2, p.getYaw(), 0.0F);
-            eyes(p).says(m(p), p);
-        });
+        step("he goes on with it", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.WORKS, 400, 6, null);
+        crawl(null, p -> {
+            Vec3d b = eyes(p).spot(m(p), p, 2.2, 4.0, false);
+            return b == null ? null : new Vec3d[]{b, eyes(p).he().getPos().add(0.0, 1.0, 0.0)};
+        }, 3);
+        server("calls him", 1, p -> eyes(p).says(m(p), p));
         step("he bends down", c -> { }, () -> eyes(player(MinecraftClient.getInstance())).does() == OtherEyes.Does.STROKES, 200, 22, null);
         crawl(who + "strokes", p -> new Vec3d[]{p.getPos(), eyes(p).he().getPos().add(0.0, 1.2, 0.0)}, 6);
         leave();
         owned(false, null);
+    }
+
+    /** He has his head in a chest, and only just. */
+    private static void chest() {
+        step("he is at a chest", c -> { }, () -> {
+            OtherEyes e = eyes(player(MinecraftClient.getInstance()));
+            return e.does() == OtherEyes.Does.WORKS && e.at() == 'c' && e.since() > 12 && e.since() < 50;
+        }, 1500, 0, null);
     }
 
     static Table table(ServerPlayerEntity p) {
@@ -647,7 +663,7 @@ public final class DevWakingShots {
     }
 
     /** The seventh morning: the table, what he asks, what becomes of him, the fight, and how it ends. */
-    private static void table() {
+    private static void table(boolean duel, boolean right) {
         server("what one has", 1, p -> {
             p.getInventory().clear();
             p.getInventory().setStack(0, new ItemStack(Items.DIAMOND_SWORD));
@@ -659,6 +675,9 @@ public final class DevWakingShots {
         });
         for (int round = 0; round < 2; round++) {
             boolean all = round == 1;
+            if (!(all ? right : duel)) {
+                continue;
+            }
             server("it is not agreed yet", 1, p -> WakingData.of(p).remove("passed"));
             stage(6);
             if (!all) {
@@ -1084,7 +1103,9 @@ public final class DevWakingShots {
         stage(4);
         server("nobody behind one yet", 1, p -> ((Nobody)m(p).scene).hush(100000));
         shot("nobody_first_sight", 0);
-        see(4.5, 1.62, 7.6, 3.4, 1.0, 1.0, 1, "nobody_look_0");
+        step("one's eyes are open", c -> { }, () -> m(player(MinecraftClient.getInstance())).ticks >= 66, 200, 0, "nobody_nothing");
+        see(4.5, 1.62, 7.6, 3.4, 1.0, 1.0, 1, null);
+        step("and now one looks", c -> { }, () -> m(player(MinecraftClient.getInstance())).ticks >= Nobody.OPENS, 200, 2, "nobody_look_0");
         shot("nobody_look_1", 4);
         shot("nobody_look_2", 6);
         shot("nobody_look_3", 12);

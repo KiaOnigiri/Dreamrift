@@ -84,6 +84,13 @@ public final class MouseModel extends EntityModel<WakingMouseEntity> {
         this.body.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
 
+    /** To where it has its teeth. */
+    void mouth(MatrixStack matrices) {
+        this.body.rotate(matrices);
+        this.head.rotate(matrices);
+        matrices.translate(0.0F, 2.2F / 16.0F, -6.2F / 16.0F);
+    }
+
     /** One of its fore feet by itself, to be held before the eyes of whoever is it. */
     static ModelPart paw(ModelPart root, boolean right) {
         return root.getChild("body").getChild(right ? "fore_right" : "fore_left");
