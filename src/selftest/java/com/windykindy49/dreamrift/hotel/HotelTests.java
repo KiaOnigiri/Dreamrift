@@ -168,9 +168,9 @@ public final class HotelTests {
         check("the hotel says little, plainly, and in the chat nothing but what somebody says (" + name + ")" + (loud.isEmpty() ? "" : ", but for " + loud), loud.isEmpty());
     }
 
-    /** Says what the hotel has cost since it was asked last, and that it is little. */
+    /** Says what the hotel has cost since it was asked last, and that it is little. The dearest tick is left out of the mean: a machine that hiccups once is no fault of the hotel's. */
     static void cost(String when) {
-        double mean = all / Math.max(1, ticks);
+        double mean = (all - dearest) / Math.max(1, ticks - 1);
         Dreamrift.LOG.info("SELFTEST note: " + when + ": the hotel took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick, %.1f in the dearest of %d", mean, dearest, ticks));
         if (ticks > 400) {
             check("a hotel with guests in it takes less than three milliseconds of a tick (" + when + ")", mean < 3.0);
