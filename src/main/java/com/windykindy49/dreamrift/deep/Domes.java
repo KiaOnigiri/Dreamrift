@@ -237,7 +237,6 @@ public final class Domes {
             return true;
         }
         if (!player.isSneaking()) {
-            player.sendMessage(Text.translatable("message.dreamrift.deep.dome.crouch"), true);
             return true;
         }
         for (BlockPos p : BlockPos.iterate(d.at.add(-R, 0, -R), d.at.add(R, R, R))) {

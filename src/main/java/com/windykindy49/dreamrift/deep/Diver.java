@@ -157,9 +157,9 @@ public final class Diver {
         this.deeds |= 1 << layer;
         this.memory = this.most();
         this.save();
-        player.sendMessage(Text.translatable("message.dreamrift.deep.gift." + layer, Math.round(this.most()), Text.keybind("key.dreamrift.deep_way")), false);
         player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), DeepSounds.GIFT, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "deep_gifts");
+        Sonnik.call(player, "deep_gifts");
         DeepDeeds.give(player, "gift_" + layer);
         DeepNet.state(player, this);
         return true;

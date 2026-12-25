@@ -499,7 +499,6 @@ public final class ForgeEffects {
                     PlayerEntity near = body.getWorld().getClosestPlayer(body.getX(), body.getY(), body.getZ(), 6.0,
                         e -> !e.isSpectator() && e != player && !(e instanceof ServerPlayerEntity other && (SleepManager.agreed(other, player) || SleepManager.agreed(player, other))));
                     if (near != null) {
-                        player.sendMessage(Text.translatable("message.dreamrift.forge.light_sleep"), false);
                         SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
                     }
                 }

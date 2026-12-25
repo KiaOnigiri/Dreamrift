@@ -28,6 +28,18 @@ anchor. It used to be laid at the last moment, all at once, and a server stood s
 **What one hears does not break off either.** The game cuts every sound short when one goes from one world into another. Falling asleep, waking and going through a rift, what sounded goes on now, and sinks
 under the lids until the other world is heard.
 
+**The mod keeps silent.** Nothing is announced any more, neither in the chat nor over the hotbar: not that one has come onto the plane, nor what has been learnt, who was here in the night, what a thing
+does, or what comes next. The game says nothing of the kind of its own places either. What is left is a short refusal where a click would otherwise seem broken, a question before something is lost for
+good, and the words of whoever speaks.
+
+- What is written somewhere is read there, on a sheet of paper: the Sandman's orders, the board of the trials, the post by the rapids, a letter out of a bottle, a shard of memory, what the interpreter's
+  table makes of a scrap.
+- The dream book writes by itself. While there is something new in it a ribbon hangs out of it. What went on in the night is under its chapter: who came, how the hotel made out the bill, where a bundle was
+  left on the bottom.
+- Where words used to tell the way, there is a map now.
+
+**Mended besides.** A letter let down a stream is no longer caught at a corner of the bank.
+
 ## 1.2.0
 
 **There is no seam between waking and sleep.** Nothing says any more that a world is being loaded when one goes from one of the mod's worlds into another.

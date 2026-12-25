@@ -17,7 +17,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -85,10 +84,13 @@ public class BottleEntity extends Entity {
             double x = this.getX() + flow.x * PACE, z = this.getZ() + flow.z * PACE;
             // (over a tear it drifts on, and over what the stream has lost of its breadth before one: it is torn there, but what it carried it carries still)
             if (!PlaneField.stream(MathHelper.floor(x), MathHelper.floor(z)) && !PlaneField.tornAway(MathHelper.floor(x), MathHelper.floor(z))) {
-                BlockPos on = PlaneField.nearestStream(MathHelper.floor(x), MathHelper.floor(z), 4);
-                if (on != null) {
-                    x += (on.getX() + 0.5 - x) * 0.25;
-                    z += (on.getZ() + 0.5 - z) * 0.25;
+                // a bank has steps in it, and the bottle slides off a corner of one towards the middle of the stream: it is not drawn back to where it came from, and held there
+                double[] mid = PlaneField.centre(x, z);
+                double far = mid == null ? 0.0 : Math.hypot(mid[0] - x, mid[1] - z);
+                if (far > 1.0E-3) {
+                    double by = Math.min(0.16, far) / far;
+                    x += (mid[0] - x) * by;
+                    z += (mid[1] - z) * by;
                 }
             }
             // where the plane rises and falls the stream has steps in it: the bottle rides up and down them with the stream (over a tear it keeps the height it had)
