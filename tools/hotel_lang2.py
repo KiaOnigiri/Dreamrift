@@ -10,11 +10,11 @@ for n, en, ru in [
         ('bud', 'Door Bud', 'Бутон двери')]:
     tb('hotel_' + n, en, ru)
 # (what hangs head down, or floats, is called as it is called the right way up; what is flat is a colour out of a picture)
-for _k, _v in list(EN.items()):
-    if _k.startswith(f'block.{M}.hotel_') and not any(_k.startswith(f'block.{M}.hotel_{x}') for x in ('turned_', 'float_', 'climb_', 'laid_')):
-        _n = _k[len(f'block.{M}.hotel_'):]
-        tb('hotel_turned_' + _n, _v + ' Upside Down', RU[_k] + ' (вверх ногами)')
-        tb('hotel_float_' + _n, _v + ' Afloat', RU[_k] + ' (в воде)')
+from hotel_kit import TURNED, FLOATING
+for _n in TURNED:
+    tb('hotel_turned_' + _n, EN[f'block.{M}.hotel_{_n}'] + ' Upside Down', RU[f'block.{M}.hotel_{_n}'] + ' (вверх ногами)')
+for _n in FLOATING:
+    tb('hotel_float_' + _n, EN[f'block.{M}.hotel_{_n}'] + ' Afloat', RU[f'block.{M}.hotel_{_n}'] + ' (в воде)')
 
 for n, en, ru in [
         ('mint', 'Mint from the Pillow', 'Конфета с подушки'), ('livery_cap', 'Livery Cap', 'Фуражка ливреи'), ('livery_coat', 'Livery Coat', 'Китель ливреи'), ('watering_can', 'Watering Can', 'Лейка'), ('plan_lift', 'Drawing: Lift', 'Чертёж: лифт'),

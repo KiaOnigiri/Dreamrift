@@ -111,7 +111,7 @@ def watering_can():
 @it
 def through_door():
     """A door that stands ajar, and through it the dark of another place with a lamp in it."""
-    img = door_icon('navy')()
+    img = door_icon('through')()
     glow = {(6, 3): 'f8d890', (7, 3): '3a2a54', (6, 4): '2c1e44', (7, 4): '4a3868', (6, 5): '1c1230', (7, 5): '2c1e44', (6, 6): '140c24', (7, 6): '1c1230'}
     for y in range(1, 14):
         for x in range(4, 8):

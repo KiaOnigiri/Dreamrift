@@ -558,7 +558,7 @@ def digit():
 
 def door_icon(wood):
     def make():
-        r = WOOD[wood]
+        r = FELLOW if wood == 'through' else WOOD[wood]
         img = draw({'w': P(r, fade(0.6, 1.0, 0.95, 0.2), lo=4, hi=7, line=(0, 1, 2)), 'b': P(BRASS, rod(0), lo=4, hi=8, line=(1, 2, 3))}, '''
 ...##########...
 ...#wwwwwwww#...

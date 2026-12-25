@@ -134,7 +134,41 @@ def daub(r, base, seed, along='x', spread=1.0, motif=None):
             put(img, x, y, tone(r, max(0.0, min(10.0, round(t * 2) / 2))))
     return img
 
+# ================================================================================================ the door that has a fellow: a door in it, and a door in that, and at the end of them all a light
+def through_door():
+    big = new(16, 32)
+    for half in (0, 16):
+        img = new()
+        wood_piece(img, 0, 0, 16, 16, FELLOW, 5.0, 'y', 57 + half, (0, 0.9, 0, -1.0))
+        big.paste(img, (0, half))
+    for x in range(16):
+        put(big, x, 0, tone(FELLOW, 7.0 - (1.8 if x == 15 else 0)))
+    for y in range(3, 28):                                                         # one field from the head to the plate at the foot: there is room for a number in it
+        for x in range(3, 13):
+            t = 2.0 if x == 3 or y == 3 else 7.2 if x == 12 or y == 27 else 4.0 + grain_at(x, y, 91, 'y', amount=0.8)
+            put(big, x, y, tone(FELLOW, t))
+    # in it stands a doorway, and in that another, on the same threshold; each deeper than the one before
+    for x0, x1, y0, t, k in ((5, 10, 12, 1.6, 7.6), (6, 9, 15, 0.6, 5.6)):
+        for y in range(y0, 27):
+            for x in range(x0, x1 + 1):
+                if x in (x0, x1) or y == y0:
+                    put(big, x, y, tone(BRASS, k + (1.0 if y == y0 else 0.0) - (2.4 if x == x1 else 0.0) - (y - y0) * 0.10))
+                else:
+                    put(big, x, y, tone(FELLOW, t))
+    for y in range(17, 27):                                                        # and what stands in the last of them is light
+        for x in (7, 8):
+            d = abs(y - 22) / 5.0 + (0.12 if x == 8 else 0.0)
+            put(big, x, y, blend(tone(WARM, 9.0), tone(DYE['purple'], 3.0), min(1.0, d * 1.05)))
+    for x in range(1, 15):
+        k = 7.5 if x < 5 else 6.5 if x < 10 else 5.5
+        put(big, x, 29, tone(BRASS, k + 1.0)); put(big, x, 30, tone(BRASS, k - 0.5)); put(big, x, 31, tone(BRASS, k - 2.0))
+    put(big, 1, 29, tone(BRASS, 3)); put(big, 14, 29, tone(BRASS, 3))
+    top, low = big.crop((0, 0, 16, 16)), big.crop((0, 16, 16, 32))
+    handle(low, 11, 0)
+    return top, low
+
 def upper():
+    a, b = through_door(); block(a, 'door_through_top'); block(b, 'door_through_bottom')
     block(garden_glass(), 'garden_glass'); block(gilt_side(), 'gilt'); block(gilt_end(), 'gilt_end')
     big = canvas_all()
     for n in range(20):

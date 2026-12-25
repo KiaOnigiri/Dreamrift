@@ -1,9 +1,7 @@
 """Models and states of the blocks of the floors above the twentieth number. Run by hotel_data.py after hotel_models.py, in its names: what is turned over is made out of what that one has written."""
 
 # ================================================================================================ turned over: the same thing about the way it looks, so that it stands on the ceiling
-TURNED = ['armchair', 'banquette', 'bed', 'nightstand', 'dresser', 'wardrobe', 'table', 'tea_set', 'suitcase_small', 'suitcase_medium', 'suitcase_large', 'radiator', 'mirror', 'picture', 'plant', 'coat_rack', 'umbrella_stand',
-          'basin', 'bath', 'piano', 'table_lamp', 'sconce', 'chandelier', 'radio', 'hearth', 'mantel', 'curtain', 'portiere', 'phone', 'vending'] + [f'{k}_{x}' for k in ('skirting', 'cornice', 'counter', 'door') for x in WOODS_]
-FLOATING = ['armchair', 'bed', 'nightstand', 'table', 'suitcase_small', 'suitcase_medium', 'suitcase_large']
+from hotel_kit import TURNED, FLOATING
 _FLIP = {'east': 'west', 'west': 'east', 'ne': 'nw', 'nw': 'ne', 'se': 'sw', 'sw': 'se'}
 
 def _over(v):
@@ -120,6 +118,19 @@ for c in HD:
                 for on, look in (('true', 'joined'), ('false', 'open')):
                     parts.append({'when': {'facing': d, side: on, **when}, 'apply': variant(f'climb_{side}_{look}{label}_{c}', y)})
     hstate(f'climb_{c}', {'multipart': parts})
+
+# ================================================================================================ the door that has a fellow: like the other doors, in its own wood
+_leaves = {}
+for _part in ('bottom', 'top'):
+    for _side in ('left', 'right'):
+        for _o in ('', '_open'):
+            hmodel(f'door_through_{_part}_{_side}{_o}', {'parent': f'minecraft:block/door_{_part}_{_side}{_o}', 'render_type': 'minecraft:cutout', 'textures': {'bottom': _T('door_through_bottom'), 'top': _T('door_through_top')}})
+for _d, _y in {'east': 0, 'south': 90, 'west': 180, 'north': 270}.items():
+    for _half, _part in (('lower', 'bottom'), ('upper', 'top')):
+        for _hinge in ('left', 'right'):
+            for _o in (False, True):
+                _leaves[f'facing={_d},half={_half},hinge={_hinge},open={str(_o).lower()}'] = variant(f'door_through_{_part}_{_hinge}' + ('_open' if _o else ''), _y if not _o else (_y + (90 if _hinge == 'left' else 270)) % 360)
+hstate('through_door', {'variants': _leaves})
 
 # ================================================================================================ sheets, water, drops
 multi('sheet', [({'height': 'top|single'}, 'sheet_line')] + [(dict(color=c, **q), f'sheet_{k}_{c}') for c in HD for q, k in (
