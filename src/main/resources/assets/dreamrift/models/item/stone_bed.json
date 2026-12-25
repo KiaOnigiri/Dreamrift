@@ -1,22 +1,3 @@
 {
-  "parent": "dreamrift:block/stone_bed",
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        -0.0,
-        2.04,
-        0
-      ],
-      "scale": [
-        0.672,
-        0.672,
-        0.672
-      ]
-    }
-  }
+  "parent": "dreamrift:block/stone_bed"
 }

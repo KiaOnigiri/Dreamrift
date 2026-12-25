@@ -404,6 +404,8 @@ public final class SleepManager {
         moving = true;
         try {
             player.teleport(to, x, y, z, yaw, pitch);
+            // (a game that answers before the next tick would be taken for one that has leapt here from where it was, and be set back by a step)
+            player.networkHandler.syncWithPlayerPosition();
         } finally {
             moving = false;
         }

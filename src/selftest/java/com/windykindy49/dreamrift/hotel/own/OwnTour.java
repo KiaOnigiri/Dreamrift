@@ -81,6 +81,7 @@ public final class OwnTour {
         p.setStackInHand(Hand.MAIN_HAND, s.owner.equals(p.getUuid()) ? OwnThings.made(OwnThings.KEY, s, s.key) : second(p, s));
         Vec3d at = Vec3d.ofBottomCenter(way.at(home)).add(way.in.getOffsetX() * -2.2, 0.0, way.in.getOffsetZ() * -2.2);
         p.teleport(w, at.x, at.y, at.z, way.in.asRotation(), 12.0F);
+        p.networkHandler.syncWithPlayerPosition();
     }
 
     private static Suite suite(int door) {
@@ -117,6 +118,7 @@ public final class OwnTour {
         OwnOpen.shut(s);
         Vec3d at = Vec3d.ofBottomCenter(s.door()).add(0.0, 0.0, 2.2);
         p.networkHandler.requestTeleport(at.x, at.y, at.z, 180.0F, 12.0F);
+        p.networkHandler.syncWithPlayerPosition();
     }
 
     /** Somebody else is at home in theirs. There is nobody but One: then it is one who is not a game. */
@@ -131,6 +133,8 @@ public final class OwnTour {
         Way way = WAYS.get(DOORS);
         OwnOpen.hang(host.p, other, way.at(home), way.in.getOpposite(), true);
         OwnOpen.enter(host.p, other);
+        // (not in the way of whoever comes to see them)
+        host.stand(Vec3d.ofBottomCenter(other.door().add(3, 0, 7)), 180.0F);
     }
 
     public static boolean fitted(boolean solo) {

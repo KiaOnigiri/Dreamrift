@@ -144,9 +144,15 @@ final class DevAfarTour {
     private static void own() {
         BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> first = (one, two) -> one, guest = (one, two) -> two;
         add("own_doors", 1200, (one, two) -> OwnTour.doors(one, DevHome.HOME), (one, two) -> OwnTour.fitted(false));
+        // (own1, own2, own3: only that door, own4: only the visit; for machines on which a run may not be long)
         for (int k = 0; k < OwnTour.DOORS; k++) {
-            inwards("one", k + 1, first, k);
-            outwards("one", k + 1, first, k);
+            if (asked("own") || asked("own" + (k + 1))) {
+                inwards("one", k + 1, first, k);
+                outwards("one", k + 1, first, k);
+            }
+        }
+        if (!asked("own") && !asked("own4")) {
+            return;
         }
         // Two comes to see One, who is at home; if there is no Two, One goes to see somebody else
         String who = SOLO ? "one" : "two";
@@ -155,6 +161,8 @@ final class DevAfarTour {
         inwards(who, 4, guest, door);
         outwards(who, 4, guest, door);
         inwards(who, 5, guest, door);
+        // (whoever has strolled out meanwhile is let in once more: the morning is to find them there)
+        add("own_" + who + "_stays", 60, (one, two) -> OwnTour.face(guest.apply(one, two), door), null);
         add("own_dawn", 200, (one, two) -> OwnTour.dawn(one), (one, two) -> !OwnTour.in(one) && !OwnTour.in(two));
         add("own_morning", 60, (one, two) -> { }, null);
         add("own_over", 20, (one, two) -> OwnTour.over(one), null);
@@ -188,7 +196,7 @@ final class DevAfarTour {
     }
 
     private static void hotel() {
-        if (asked("own")) {
+        if (asked("own") || asked("own1") || asked("own2") || asked("own3") || asked("own4")) {
             own();
         }
         if (asked("things")) {
