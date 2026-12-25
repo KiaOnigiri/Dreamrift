@@ -59,7 +59,7 @@ public final class Compat {
             return;
         }
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> read(handler.player)));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> KNOWN.remove(handler.player.getUuid()));
+        Leaving.tell((player, server) -> KNOWN.remove(player.getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % 200 == 91) {
                 for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {

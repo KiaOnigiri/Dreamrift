@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ButtonBlock;
@@ -86,10 +85,10 @@ final class DayLog {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(DayLog::tick);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            keep(handler.player);
-            ALL.remove(handler.player.getUuid());
-            TOUCHED.remove(handler.player.getUuid());
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
+            keep(player);
+            ALL.remove(player.getUuid());
+            TOUCHED.remove(player.getUuid());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getPlayerManager().getPlayerList().forEach(DayLog::keep));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

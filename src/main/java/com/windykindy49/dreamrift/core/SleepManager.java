@@ -116,10 +116,10 @@ public final class SleepManager {
             }
             return true;
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            LYING.remove(handler.player.getUuid());
-            if (isAsleep(handler.player)) {
-                wake(handler.player, Wake.LEFT, 0.0F, null);
+        Leaving.tell((player, server) -> {
+            LYING.remove(player.getUuid());
+            if (isAsleep(player)) {
+                wake(player, Wake.LEFT, 0.0F, null);
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -404,6 +404,8 @@ public final class SleepManager {
         moving = true;
         try {
             player.teleport(to, x, y, z, yaw, pitch);
+            // (a game that answers before the next tick would be taken for one that has leapt here from where it was, and be set back by a step)
+            player.networkHandler.syncWithPlayerPosition();
         } finally {
             moving = false;
         }
