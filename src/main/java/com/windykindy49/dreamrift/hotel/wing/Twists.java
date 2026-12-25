@@ -138,7 +138,7 @@ public final class Twists {
             return false;
         }
         // (the cart is seen by the lamps, the matron by whoever lies still, and none of them waits for a waltz)
-        boolean alone = visitor.isEmpty() || !t.equals("waltz") && !t.equals("clock") && !(t.equals("dark") && visitor.equals("cart"));
+        boolean alone = visitor.isEmpty() || !t.equals("waltz") && !t.equals("clock") && !(t.equals("dark") && List.of(visitor.split("\\+")).contains("cart"));
         return alone && switch (t) {
             case "locked" -> !key && hides;
             case "steps" -> !key && straight(plan);

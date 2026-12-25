@@ -36,7 +36,7 @@ import com.windykindy49.dreamrift.registry.ModItems;
 /** What lies on the desk about a number of one's own: the board on which it is named, and the sheet with its plan, its doors and its keys. */
 public final class OwnGui {
     private static final Identifier DESK = Dreamrift.id("textures/gui/hotel_desk.png"), BOARD = Dreamrift.id("textures/gui/hotel_number.png"), DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), SHEET = Dreamrift.id("textures/gui/own_sheet.png");
-    private static final int INK = 0x4A2C1C, PALE = 0x9A7E62, GILT = 0xF4DDA6, RED = 0x8E2230, GREEN = 0x2F6B3A, CHALK = 0xDCE8F6;
+    private static final int INK = 0x4A2C1C, PALE = 0x9A7E62, GILT = 0xF4DDA6, RED = 0x8E2230, GREEN = 0x2F6B3A, SHORT = 0xF0705C, CHALK = 0xDCE8F6;
     /** The number of one's own, as far as the desk knows; 0 for none. */
     private static int known;
 
@@ -501,6 +501,9 @@ public final class OwnGui {
             this.count(c, new ItemStack(HotelItems.TIP), s.tips, this.left + W - 92, this.top + 2);
             this.count(c, new ItemStack(ModItems.DREAM), s.dreams, this.left + W - 48, this.top + 2);
             this.plan(c);
+            if (s.size < 2) {
+                this.takes(c, s);
+            }
             // (in line with the red rules of the paper)
             int x = this.left + 8 + PLAN + 14, right = this.left + W - 14, over = this.cross(mouseX, mouseY);
             fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.doors"), x, this.top + 25, 110, -1, RED, false);
@@ -542,6 +545,21 @@ public final class OwnGui {
         private void count(DrawContext c, ItemStack stack, int n, int x, int y) {
             c.drawItem(stack, x, y);
             fit(c, this.textRenderer, Text.literal(Integer.toString(n)), x + 18, y + 5, 26, -1, GILT, true);
+        }
+
+        /** What the next size takes, on the wood between the plan and the button; red is what one has too little of. */
+        private void takes(DrawContext c, Sheet s) {
+            String tips = Integer.toString(s.nextTips), dreams = Integer.toString(s.nextDreams);
+            int a = s.nextTips > 0 ? 18 + this.textRenderer.getWidth(tips) : 0, b = s.nextDreams > 0 ? 18 + this.textRenderer.getWidth(dreams) : 0, gap = a > 0 && b > 0 ? 12 : 0;
+            int x = this.left + 8 + (PLAN - a - b - gap) / 2, y = this.top + 24 + PLAN + 2;
+            if (a > 0) {
+                c.drawItem(new ItemStack(HotelItems.TIP), x, y);
+                c.drawTextWithShadow(this.textRenderer, tips, x + 18, y + 5, s.tips >= s.nextTips ? GILT : SHORT);
+            }
+            if (b > 0) {
+                c.drawItem(new ItemStack(ModItems.DREAM), x + a + gap, y);
+                c.drawTextWithShadow(this.textRenderer, dreams, x + a + gap + 18, y + 5, s.dreams >= s.nextDreams ? GILT : SHORT);
+            }
         }
 
         /** The three sizes one within another, as an architect draws them: the door is in the same place in all, and each grows away from it. */

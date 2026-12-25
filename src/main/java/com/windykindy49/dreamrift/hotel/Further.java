@@ -191,7 +191,8 @@ public final class Further {
             if (staff != null && random.nextInt(100) < f.staff) {
                 List<String> can = new ArrayList<>();
                 for (JsonElement e : staff) {
-                    if ((f.who.isEmpty() || f.who.contains(e.getAsString())) && met.contains(e.getAsString())) {
+                    // (two who come together are written "one+other", and both have to be known)
+                    if (java.util.Arrays.stream(e.getAsString().split("\\+")).allMatch(w -> (f.who.isEmpty() || f.who.contains(w)) && met.contains(w))) {
                         can.add(e.getAsString());
                     }
                 }
