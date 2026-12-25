@@ -21,8 +21,11 @@ import net.minecraft.world.World;
 /** The coin where it can be seen: on its edge on a pillow, its rim showing from under one, in the air, or lying where it fell. It is never saved: where the coin is, the dreamer's record says. */
 public class WakingCoinEntity extends Entity {
     public static final int PILLOW = 0, UNDER = 1, FLYING = 2, HEADS = 3, TAILS = 4, EDGE = 5;
+    /** Not a coin at all: something else that lies under a pillow; a sheet of paper on a table. */
+    public static final int THING = 6, NOTE = 7;
     private static final TrackedData<Integer> POSE = DataTracker.registerData(WakingCoinEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Optional<UUID>> OWNER = DataTracker.registerData(WakingCoinEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    private static final TrackedData<ItemStack> SHOWS = DataTracker.registerData(WakingCoinEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
     /** How long it lies where it fell before it is back in the hand it was tossed from, in ticks. */
     static final int LIES = 44;
     private ItemStack stack = ItemStack.EMPTY;
@@ -40,6 +43,7 @@ public class WakingCoinEntity extends Entity {
     protected void initDataTracker() {
         this.dataTracker.startTracking(POSE, PILLOW);
         this.dataTracker.startTracking(OWNER, Optional.empty());
+        this.dataTracker.startTracking(SHOWS, ItemStack.EMPTY);
     }
 
     public int pose() {
@@ -56,6 +60,21 @@ public class WakingCoinEntity extends Entity {
 
     void owner(UUID owner) {
         this.dataTracker.set(OWNER, Optional.ofNullable(owner));
+    }
+
+    /** What it is that lies there, if it is no coin. */
+    public ItemStack shows() {
+        return this.dataTracker.get(SHOWS);
+    }
+
+    void shows(ItemStack thing) {
+        this.pose(THING);
+        this.dataTracker.set(SHOWS, WakingDoubleEntity.copy(thing));
+    }
+
+    private boolean lies() {
+        int pose = this.pose();
+        return pose >= HEADS && pose <= EDGE;
     }
 
     /** Sends it up out of the hand. */
@@ -92,10 +111,10 @@ public class WakingCoinEntity extends Entity {
         } else if (pose == PILLOW) {
             this.turn += 0.8F;
         }
-        if (pose >= HEADS) {
+        if (this.lies()) {
             this.lain++;
         }
-        if (!this.getWorld().isClient() && pose >= HEADS && this.lain >= LIES) {
+        if (!this.getWorld().isClient() && this.lies() && this.lain >= LIES) {
             this.home();
         }
     }
@@ -133,18 +152,22 @@ public class WakingCoinEntity extends Entity {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.pose() > UNDER) {
+        if (!this.canHit()) {
             return ActionResult.PASS;
         }
         if (player instanceof ServerPlayerEntity sp && hand == Hand.MAIN_HAND) {
-            Coin.take(sp, this);
+            switch (this.pose()) {
+                case THING -> Errand.take(sp, this);
+                case NOTE -> Note.read(sp, this);
+                default -> Coin.take(sp, this);
+            }
         }
         return ActionResult.success(this.getWorld().isClient());
     }
 
     @Override
     public boolean canHit() {
-        return this.pose() <= UNDER;
+        return this.pose() <= UNDER || this.pose() >= THING;
     }
 
     @Override

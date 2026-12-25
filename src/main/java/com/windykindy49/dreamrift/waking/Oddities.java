@@ -1082,7 +1082,8 @@ public final class Oddities {
             @Override
             Odd make(Morning m, Home h, Random r) {
                 List<BlockPos> w = window(h, r);
-                if (w.isEmpty()) {
+                // (where whoever keeps the server lets no animals be, there is no fish either)
+                if (w.isEmpty() || m.into != null && !m.into.getServer().shouldSpawnAnimals()) {
                     return null;
                 }
                 Direction out = h.windows.get(w.get(0));

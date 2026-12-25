@@ -20,7 +20,7 @@ import org.joml.Matrix4f;
 
 /** The coin as a thing in the world: round, with two faces and a rim, a dot of its picture thick. */
 public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
-    private static final Identifier FACES = Dreamrift.id("textures/entity/waking_coin.png");
+    private static final Identifier FACES = Dreamrift.id("textures/entity/waking_coin.png"), SHEET = Dreamrift.id("textures/entity/waking_note.png");
     /** Which dots of the picture are the coin: the same for both faces. Read off the picture once. */
     private static boolean[][] round;
     private static final int DOTS = 12;
@@ -55,6 +55,14 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
 
     @Override
     public void render(WakingCoinEntity coin, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        if (coin.pose() == WakingCoinEntity.THING) {
+            thing(coin, matrices, consumers, light);
+            return;
+        }
+        if (coin.pose() == WakingCoinEntity.NOTE) {
+            sheet(coin, matrices, consumers, light);
+            return;
+        }
         float turn = MathHelper.lerp(delta, coin.turnBefore, coin.turn), half = SIZE / 2.0F;
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-coin.getYaw()));
@@ -89,6 +97,46 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
         draw(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(FACES)), light);
         matrices.pop();
         super.render(coin, yaw, delta, matrices, consumers, light);
+    }
+
+    /** What somebody has laid under a pillow: the one half of it is under it, the other looks out. */
+    private static void thing(WakingCoinEntity it, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        net.minecraft.item.ItemStack stack = it.shows();
+        if (stack.isEmpty()) {
+            return;
+        }
+        net.minecraft.client.render.item.ItemRenderer items = MinecraftClient.getInstance().getItemRenderer();
+        net.minecraft.client.render.model.BakedModel model = items.getModel(stack, it.getWorld(), null, it.getId());
+        boolean solid = model.hasDepth() || model.isBuiltin();
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-it.getYaw()));
+        if (solid) {
+            matrices.translate(0.0F, 0.06F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(24.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-14.0F));
+            matrices.scale(0.72F, 0.72F, 0.72F);
+        } else {
+            matrices.translate(0.0F, 0.075F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(118.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-71.0F));
+            matrices.scale(0.86F, 0.86F, 0.86F);
+        }
+        items.renderItem(stack, net.minecraft.client.render.model.json.ModelTransformationMode.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, consumers, it.getWorld(), it.getId());
+        matrices.pop();
+    }
+
+    /** A sheet of paper, lying flat, one corner of it a little up. */
+    private static void sheet(WakingCoinEntity it, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-it.getYaw()));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        Matrix3f n = matrices.peek().getNormalMatrix();
+        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SHEET));
+        float w = 0.21F, h = 0.28F;
+        for (float[] c : new float[][]{{-w, -h, 0.0F, 0.0F, 0.0F}, {-w, h, 0.0F, 1.0F, 0.0F}, {w, h, 0.75F, 1.0F, 0.028F}, {w, -h, 0.75F, 0.0F, 0.0F}}) {
+            v.vertex(m, c[0], c[4], c[1]).color(1.0F, 1.0F, 1.0F, 1.0F).texture(c[2], c[3]).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+        }
+        matrices.pop();
     }
 
     /** The coin upright about its middle, heads to the south. */

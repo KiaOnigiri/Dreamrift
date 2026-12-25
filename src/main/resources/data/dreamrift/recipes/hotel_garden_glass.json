@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "BDB",
+    "GBG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_garden_glass",
+    "count": 8
+  }
+}

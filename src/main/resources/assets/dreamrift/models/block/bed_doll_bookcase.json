@@ -1,0 +1,83 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "books": "dreamrift:block/bed_doll_books",
+    "bed_wood_cherry": "dreamrift:block/bed_wood_cherry",
+    "particle": "dreamrift:block/bed_wood_cherry"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#books",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bed_wood_cherry",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

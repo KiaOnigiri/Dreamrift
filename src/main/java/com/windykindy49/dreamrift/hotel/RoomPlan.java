@@ -129,6 +129,23 @@ public final class RoomPlan {
         return this.to > 0 && n >= this.from && n <= this.to;
     }
 
+    /** What it sounds of: its plan says so with "air", or it is what the room is like to be in. */
+    public String air() {
+        String said = JsonHelper.getString(this.args, "air", "");
+        if (!said.isEmpty()) {
+            return said;
+        }
+        return switch (this.kind) {
+            case "lobby", "landing" -> this.kind;
+            case "passage" -> "corridor";
+            default -> switch (this.mood) {
+                case "cozy" -> "cosy";
+                case "scary" -> "dread";
+                default -> "room";
+            };
+        };
+    }
+
     /** How much higher its exit is than its entrance. */
     public int climb() {
         return this.in == null || this.out == null ? 0 : this.out.y - this.in.y;

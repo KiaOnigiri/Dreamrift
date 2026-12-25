@@ -1,0 +1,8 @@
+{
+  "parent": "dreamrift:block/hotel_climb_right_joined_foot",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_black",
+    "f": "dreamrift:block/hotel_runner_black",
+    "e": "dreamrift:block/hotel_runner_black_edge"
+  }
+}

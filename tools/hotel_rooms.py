@@ -9,9 +9,44 @@ OPP = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
 STEP = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
 RIGHT = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}      # turned clockwise
 ROOMS = {}
+WALLS = ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane', 'garden_glass', 'gilt', 'moss_block', 'paint_', 'canvas', 'minecraft:glass')
+SOFT = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'sconce', 'plate', 'door_lamp', 'lift_door', 'torch', 'carpet', 'sheet', 'high_water', 'climb_', 'ivy', 'cave_vines', 'fern', 'grass', 'bluet', 'lily', 'allium',
+        'daisy', 'light[', 'drizzle')                                            # what one walks through
 
 def h(name, **props):
     return H + name + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else '')
+
+def settled(g):
+    """The same blocks without the skirting and the cornice that would run on straight with no wall behind them: a corner piece whose fellow has given way to a chest of drawers, to ivy or to a lamp
+    sticks out into the room (Furniture.Trim makes a corner only of two). And without vines that hang from nothing."""
+    g = dict(g)
+    wet = H + 'high_water'
+    for (x, y, z), v in list(g.items()):                                          # a chandelier under high water hangs from the ceiling all the same: its rod goes up through the water
+        while v.startswith(H + 'chandelier') and g.get((x, y + 1, z)) == wet:
+            y += 1
+            g[x, y, z] = wet + ('[rod=1]' if g.get((x, y + 1, z)) == wet else '[rod=2]')
+    kind = lambda p: next((k for k in ('skirting', 'cornice') if g.get(p, '').startswith(H + k + '_')), None)
+    front = lambda p: g[p].split('facing=')[1].split(',')[0].rstrip(']')
+    at = lambda p, d: (p[0] + STEP[d][0], p[1], p[2] + STEP[d][1])
+    along = lambda d: d in ('north', 'south')
+    while True:
+        loose = []
+        for p in g:
+            k = kind(p)
+            if 'cave_vines' in g[p] and not any(w in g.get((p[0], p[1] + 1, p[2]), '') for w in WALLS + ('cave_vines', 'leaves', '_log')):
+                loose.append(p)
+            if not k:
+                continue
+            f = front(p); b = at(p, OPP[f])
+            if any(w in g.get(b, '') for w in WALLS):
+                continue
+            side = at(p, front(b)) if kind(b) == k and along(front(b)) != along(f) else None
+            if not side or kind(side) == k and front(side) == f:
+                loose.append(p)
+        if not loose:
+            return g
+        for p in loose:
+            del g[p]
 
 class R:
     def __init__(s, name, sx, sy, sz, kind='plain', mood='uneasy', numbers=(1, 20), weight=10, part='plain', behind='', decor='', mirror=True, **args):
@@ -49,7 +84,7 @@ class R:
     def wall(s, x, y, z):
         """Whether something that fills its block stands there: a wall, not a piece of furniture."""
         v = s.g.get((x, y, z), '')
-        return any(k in v for k in ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane'))
+        return any(k in v for k in WALLS) and 'turned_' not in v
 
     def shell(s, paper=PAPER, panel=PANEL, floor=FLOOR, ceil=CEIL, x0=0, z0=0, x1=None, z1=None, y0=0, y1=None):
         """A box: floor, ceiling, walls papered over a panel."""
@@ -132,6 +167,10 @@ class R:
         s.put(x, 1, z, h('bed', facing=to, part='foot', color=colour)); s.put(x + dx, 1, z + dz, h('bed', facing=to, part='head', color=colour))
         return s
 
+    def linen(s, x, y, z, front, own=False):
+        """A block of folded linen; own: with sheets in the colour of the house among the white ones."""
+        return s.put(x, y, z, h('linen', facing=front, color='{linen}' if own else 'white'))
+
     def nightstand(s, x, z, front, lamp=True, y=1):
         s.put(x, y, z, h('nightstand', facing=front))
         if lamp:
@@ -213,7 +252,7 @@ class R:
 
     # ---- out
     def data(s):
-        keys, pal, g = {}, {}, s.laid()
+        keys, pal, g = {}, {}, settled(s.laid())
         chars = '#.oxabcdefghijklmnpqrstuvwyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!$%&*+-=/|~^<>?:;,@_'
         chars += ''.join(chr(c) for c in range(0xC0, 0x17F) if chr(c).isalpha())
         layers = []
@@ -246,8 +285,7 @@ class R:
         """Every cell one can walk to from the way in, by steps of at most one block up or down; for checking that the way out is among them."""
         def solid(x, y, z):
             v = s.g.get((x, y, z), '')
-            soft = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'sconce', 'plate', 'door_lamp', 'lift_door', 'torch', 'carpet')
-            return v != '' and not any(k in v for k in soft)
+            return v != '' and not any(k in v for k in SOFT)
         i = next(a for a in s.spots if a[0] == 'in')
         o = next(a for a in s.spots if a[0] == 'out')
         start, goal = (i[1], i[2], i[3]), (o[1], o[2], o[3] - 1)
@@ -294,7 +332,7 @@ r.picture(9, 3, 'west', 2); r.picture(9, 7, 'west', 7); r.case(6, 9, 'small', 'n
 r.sconce(3, 1, 'south'); r.sconce(1, 8, 'east'); r.sconce(9, 9, 'west')
 r.trims()
 
-r = near('corridor', 9, 6, 21, 4, 4, part='plain', behind='hotel.behind.steps', weight=14, staff=['cart', 'cart', 'paperer', 'bellhop'])
+r = near('corridor', 9, 6, 21, 4, 4, part='plain', behind='hotel.behind.steps', weight=14, staff=['cart', 'cart', 'paperer', 'bellhop'], air='corridor')
 r.fill(1, 1, 1, 2, 4, 19, PAPER); r.fill(6, 1, 1, 7, 4, 19, PAPER); r.fill(1, 1, 1, 2, 1, 19, PANEL); r.fill(6, 1, 1, 7, 1, 19, PANEL)
 for z, side in ((4, 0), (9, 1), (15, 0)):                                # niches to step into
     x0, x1 = (1, 2) if side == 0 else (6, 7)
@@ -311,7 +349,7 @@ r.shut(5 + 1, 5, 'east', '5'); r.shut(5 + 1, 14, 'east', '7'); r.shut(2, 11, 'we
 r.picture(3, 7, 'east', 0); r.picture(5, 17, 'west', 5)
 r.trims(skirt=False); r.go((4, 1), (4, 19))
 
-r = near('corridor_bend', 17, 6, 17, 3, 13, part='plain', behind='hotel.behind.steps', weight=12, staff=['cart', 'cart', 'paperer', 'bellhop'])
+r = near('corridor_bend', 17, 6, 17, 3, 13, part='plain', behind='hotel.behind.steps', weight=12, staff=['cart', 'cart', 'paperer', 'bellhop'], air='corridor')
 r.fill(1, 1, 1, 15, 4, 15, PAPER); r.fill(1, 1, 1, 15, 1, 15, PANEL)
 r.fill(2, 1, 1, 4, 4, 9, None); r.fill(2, 1, 7, 14, 4, 9, None); r.fill(12, 1, 7, 14, 4, 15, None)
 r.fill(7, 1, 5, 9, 4, 6, None); r.bench(7, 5, 9, 5, 'south'); r.picture(8, 5, 'south', 8)
@@ -323,7 +361,7 @@ r.sconce(7, 6, 'south') if r.free(7, 3, 6) and False else None
 r.shut(1, 5, 'west', '3'); r.shut(6, 10, 'south', '4'); r.shut(15, 11, 'east', '9'); r.picture(10, 7, 'south', 3); r.picture(2, 7, 'east', 9)
 r.trims(); r.go((3, 1), (3, 8), (13, 8), (13, 15))
 
-r = near('many_doors', 9, 6, 24, 4, 4, kind='many_doors', part='plain', behind='hotel.behind.steps', weight=10, staff=['bellhop'])
+r = near('many_doors', 9, 6, 24, 4, 4, kind='many_doors', part='plain', behind='hotel.behind.steps', weight=10, staff=['bellhop'], air='corridor')
 r.runner(cells((3, 1, 5, 22)))
 for z in (3, 7, 11, 15, 19):
     r.shut(0, z, 'west'); r.shut(8, z, 'east')
@@ -334,7 +372,7 @@ for z in (9, 17):
 r.shut(1, 23, 'south'); r.shut(7, 23, 'south'); r.picture(1, 1, 'south', 10); r.picture(7, 1, 'south', 6)
 r.trims(); r.go((4, 1), (4, 22))
 
-r = near('bathroom', 10, 6, 10, 3, 6, part='plain,key', behind='hotel.behind.water', weight=11, staff=['bellhop'])
+r = near('bathroom', 10, 6, 10, 3, 6, part='plain,key', behind='hotel.behind.water', weight=11, staff=['bellhop'], air='tiles')
 r.shell(paper=PAPER2, panel='{tile}', floor='{tile}'); r.way_in(3); r.fill(0, 2, 1, 0, 2, 8, '{tile}'); r.fill(9, 2, 1, 9, 2, 8, '{tile}')
 r.wide('bath', 8, 4, 'west'); r.put(8, 1, 2, h('basin', facing='west')); r.put(8, 3, 2, h('mirror', facing='west'))
 r.window(9, 6, 9, 7, front='west'); r.put(8, 1, 7, h('radiator', facing='west')) if r.free(8, 1, 7) else None
@@ -368,7 +406,7 @@ r.put(1, 2, 9, h('suitcase_small', facing='east')); r.tall('coat_rack', 1, 10, '
 r.runner(cells((5, 1, 5, 10))); r.chandelier(5, 5); r.sconce(3, 1, 'south'); r.sconce(8, 10, 'north'); r.sconce(1, 5, 'east'); r.shut(10, 6, 'east'); r.picture(9, 9, 'west', 11)
 r.trims()
 
-r = near('gallery', 9, 7, 19, 4, 4, part='plain', behind='hotel.behind.clock', weight=10, staff=['paperer', 'paperer', 'cart'])
+r = near('gallery', 9, 7, 19, 4, 4, part='plain', behind='hotel.behind.clock', weight=10, staff=['paperer', 'paperer', 'cart'], air='corridor')
 r.runner(cells((3, 1, 5, 17)))
 for i, z in enumerate((2, 4, 7, 9, 12, 14, 16)):
     r.picture(1, z, 'east', (i * 5) % 12); r.picture(7, z + (1 if i % 2 else 0), 'west', (i * 7 + 3) % 12)
@@ -378,16 +416,16 @@ r.bench(1, 5, 1, 6, 'east'); r.bench(7, 10, 7, 12, 'west'); r.put(1, 1, 10, h('t
 r.chandelier(4, 5); r.chandelier(4, 13)
 r.trims(); r.go((4, 1), (4, 17))
 
-r = near('linen_passage', 9, 6, 16, 2, 6, part='plain,key', behind='hotel.behind.steps', weight=9, staff=['bellhop', 'paperer'])
+r = near('linen_passage', 9, 6, 16, 2, 6, part='plain,key', behind='hotel.behind.steps', weight=9, staff=['bellhop', 'paperer'], air='corridor')
 r.shell(paper=PAPER2); r.way_in(2)
 for z, x0, x1 in ((3, 1, 4), (6, 4, 7), (9, 1, 5), (12, 3, 7)):                  # sheets hung across
     for x in range(x0, x1 + 1):
         for y in (2, 3, 4):
             r.put(x, y, z, h('curtain', facing='north', color='white', open='false'))
 for z in (1, 2, 4):
-    r.put(7, 1, z, 'minecraft:barrel[facing=west]'); r.put(7, 2, z, 'minecraft:white_wool'); r.put(7, 3, z, '{linen}')
+    r.put(7, 1, z, 'minecraft:barrel[facing=west]'); r.linen(7, 2, z, 'west'); r.linen(7, 3, z, 'west', own=True)
 r.dresser(1, 7, 'east'); r.dresser(1, 8, 'east', h('table_lamp', facing='east', color='{shade}', lit='true')); r.nightstand(7, 10, 'west'); r.wardrobe(1, 13, 'east'); r.put(3, 1, 14, h('basin', facing='north'))
-r.put(7, 1, 7, h('radiator', facing='west')); r.put(7, 1, 8, h('radiator', facing='west')); r.put(1, 1, 11, 'minecraft:white_wool'); r.put(1, 1, 10, '{linen}'); r.put(1, 2, 10, 'minecraft:white_wool')
+r.put(7, 1, 7, h('radiator', facing='west')); r.put(7, 1, 8, h('radiator', facing='west')); r.linen(1, 1, 11, 'east'); r.linen(1, 1, 10, 'east', own=True); r.linen(1, 2, 10, 'east')
 r.sconce(4, 1, 'south'); r.sconce(1, 5, 'east'); r.sconce(7, 11, 'west'); r.chandelier(4, 7); r.sconce(4, 14, 'north')
 r.trims(skirt=False)
 
@@ -414,7 +452,7 @@ r.fill(3, 1, 10, 3, 3, 10, 'minecraft:bricks'); r.fill(5, 1, 10, 5, 3, 10, 'mine
 r.put(4, 1, 11, 'minecraft:bricks'); r.sconce(3, 1, 'south'); r.chandelier(6, 6); r.sconce(10, 3, 'west', y=4)
 r.trims()
 
-r = near('rain_corridor', 8, 6, 20, 5, 3, part='plain', behind='hotel.behind.wind', weight=11, staff=['cart', 'cart', 'bellhop'])
+r = near('rain_corridor', 8, 6, 20, 5, 3, part='plain', behind='hotel.behind.wind', weight=11, staff=['cart', 'cart', 'bellhop'], air='corridor')
 r.runner(cells((3, 1, 5, 18)))
 for z in (2, 6, 10, 14):
     r.window(7, z, 7, z + 2, y0=1, y1=4, drape=False); r.put(6, 4, z, h('curtain', facing='west', color='{drape}', open='true')); r.put(6, 3, z, h('curtain', facing='west', color='{drape}', open='true'))
@@ -437,7 +475,7 @@ r.plant(1, 11); r.dresser(12, 6, 'west'); r.dresser(12, 7, 'west', h('table_lamp
 r.put(5, 3, 11, h('clock', facing='north')); r.picture(1, 6, 'east', 10); r.picture(3, 11, 'north', 4); r.chandelier(6, 6); r.sconce(8, 1, 'south', y=4); r.sconce(1, 9, 'east', y=4); r.sconce(8, 11, 'north', y=4)
 r.trims()
 
-r = near('wardrobe_corridor', 7, 6, 19, 3, 3, part='plain,key', behind='hotel.behind.steps', weight=10, staff=['cart', 'cart', 'bellhop'])
+r = near('wardrobe_corridor', 7, 6, 19, 3, 3, part='plain,key', behind='hotel.behind.steps', weight=10, staff=['cart', 'cart', 'bellhop'], air='corridor')
 r.runner(cells((2, 1, 4, 17)))
 for z in (2, 3, 7, 8, 12, 13):
     r.wardrobe(1, z, 'east')
@@ -451,7 +489,7 @@ r.put(1, 1, 5, h('umbrella_stand', facing='east')); r.tall('coat_rack', 5, 8, 'w
 r.trims(); r.go((3, 1), (3, 17))
 
 # stairs up: to a gallery and on
-r = R('stairs_up', 11, 12, 14, part='plain', behind='hotel.behind.clock', weight=9, staff=['bellhop'])
+r = R('stairs_up', 11, 12, 14, part='plain', behind='hotel.behind.clock', weight=9, staff=['bellhop'], air='stairs')
 r.shell(); r.way_in(3); r.way_out(7, 7)
 r.fill(1, 1, 1, 9, 10, 1, None)
 for i in range(6):                                                               # up along the right wall
@@ -505,7 +543,7 @@ r.put(1, 2, 4, h('table_lamp', facing='east', color='{shade}', lit='true')); r.c
 r.wardrobe(10, 6, 'west'); r.bench(2, 11, 4, 11, 'north'); r.window(2, 12, 4, 12, front='north'); r.tall('coat_rack', 1, 2, 'east'); r.plant(10, 11); r.put(10, 1, 1, h('umbrella_stand', facing='west')); r.chandelier(6, 4); r.chandelier(6, 9); r.sconce(3, 1, 'south'); r.sconce(9, 1, 'south'); r.sconce(8, 11, 'north')
 r.picture(1, 9, 'east', 7); r.picture(10, 3, 'west', 0); r.trims()
 
-r = near('lesson_cart', 9, 6, 23, 4, 4, kind='lesson_cart', part='lesson_cart', behind='hotel.behind.steps', numbers=(1, 100))
+r = near('lesson_cart', 9, 6, 23, 4, 4, kind='lesson_cart', part='lesson_cart', behind='hotel.behind.steps', numbers=(1, 100), air='corridor')
 r.fill(1, 1, 1, 2, 4, 21, PAPER); r.fill(6, 1, 1, 7, 4, 21, PAPER); r.fill(1, 1, 1, 2, 1, 21, PANEL); r.fill(6, 1, 1, 7, 1, 21, PANEL)
 for z, side in ((5, 0), (8, 1), (11, 0), (14, 1), (17, 0)):
     x0, x1 = (1, 2) if side == 0 else (6, 7)
@@ -522,7 +560,7 @@ r.bench(3, 6, 3, 8, 'west'); r.bench(9, 6, 9, 8, 'east'); r.chandelier(6, 3); r.
 r.trims()
 
 # ================================================================================================ rooms with one untruth
-r = R('long_corridor', 7, 6, 46, kind='long', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, period=4)
+r = R('long_corridor', 7, 6, 46, kind='long', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, period=4, air='corridor')
 r.shell(); r.way_in(3); r.way_out(3); r.runner(cells((2, 1, 4, 44)))
 for z in range(3, 45, 4):                                                        # every four steps the same
     r.chandelier(3, z); r.sconce(1, z + 1, 'east') if z < 44 else None; r.sconce(5, z + 1, 'west') if z < 44 else None
@@ -530,7 +568,7 @@ for z in range(3, 45, 4):                                                       
         r.shut(0, z, 'west', '='); r.shut(6, z, 'east', '=')
 r.spot('gate', 3, 1, 14); r.spot('gate_end', 3, 1, 38); r.trims()
 
-r = R('stairs_down', 9, 27, 10, kind='stairs', mood='uneasy', part='odd', behind='hotel.behind.clock', weight=10, rise=8)
+r = R('stairs_down', 9, 27, 10, kind='stairs', mood='uneasy', part='odd', behind='hotel.behind.clock', weight=10, rise=8, air='stairs')
 r.shell(); r.fill(1, 1, 1, 7, 25, 8, None)
 TOP = 13                                                                         # the floor of the landing one comes in by
 def step(x, y, z, spec):
@@ -560,7 +598,7 @@ for y in (TOP + 8, TOP, TOP - 8):
         r.put(1, y - 3, 8, h('umbrella_stand', facing='north'))
 r.put(1, TOP + 1, 1, h('plant', facing='south', half='lower')); r.put(1, TOP + 2, 1, h('plant', facing='south', half='upper'))
 
-r = R('falling', 13, 28, 14, kind='falling', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, period=9)
+r = R('falling', 13, 28, 14, kind='falling', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, period=9, air='stairs')
 for k in range(3):                                                               # the same room three times over
     y = k * 9
     r.shell(y0=y, y1=y + 9 if k < 2 else 27)
@@ -595,7 +633,7 @@ r.runner(cells((6, 1, 6, 6), (4, 6, 8, 6), (4, 7, 4, 9), (8, 7, 8, 9))); r.put(6
 r.sconce(2, 9, 'north'); r.sconce(10, 9, 'north'); r.chandelier(6, 4); r.bench(1, 3, 1, 5, 'east'); r.bench(11, 3, 11, 5, 'west'); r.plant(1, 9); r.plant(11, 9); r.picture(1, 4, 'east', 8); r.picture(11, 4, 'west', 8); r.sconce(3, 1, 'south'); r.sconce(9, 1, 'south')
 r.spot('cat', 6, 1, 7, 'north'); r.trims()
 
-r = R('behind_you', 15, 6, 13, kind='behind', mood='uneasy', part='odd', behind='', weight=10)
+r = R('behind_you', 15, 6, 13, kind='behind', mood='uneasy', part='odd', behind='', weight=10, air='still')
 r.shell(x0=1, x1=13); r.way_in(4); r.way_out(7)
 r.spot('wall', 1, 1, 6, 'west'); r.spot('wall', 13, 1, 6, 'east')
 for x, f in ((0, 'east'), (14, 'west')):
@@ -612,7 +650,7 @@ r.rug(4, 4, 8, 8); r.table(6, 6, h('dollhouse', facing='north')); r.spot('model'
 r.bed(10, 3, 'east'); r.nightstand(11, 4, 'west'); r.wardrobe(1, 6, 'east'); r.dresser(1, 8, 'east', h('table_lamp', facing='east', color='{shade}', lit='true')); r.chair(2, 10, 'north'); r.plant(1, 11); r.window(12, 7, 12, 8, front='west'); r.nightstand(11, 10, 'west')
 r.picture(1, 4, 'east', 0); r.picture(6, 11, 'north', 7); r.sconce(6, 1, 'south', y=4); r.sconce(1, 3, 'east', y=4); r.sconce(3, 11, 'north', y=4); r.sconce(11, 5, 'west', y=4); r.trims(corn=False)
 
-r = near('asleep', 12, 6, 15, 3, 9, kind='asleep', mood='scary', part='dread', behind='hotel.behind.snore', weight=10, sky='rising')
+r = near('asleep', 12, 6, 15, 3, 9, kind='asleep', mood='scary', part='dread', behind='hotel.behind.snore', weight=10, sky='rising', air='still')
 r.bed(5, 8, 'west'); r.spot('sleeper', 4, 1, 8, 'west'); r.nightstand(4, 7, 'east'); r.nightstand(4, 9, 'east', lamp=False)
 r.fill(1, 1, 7, 3, 4, 9, PAPER); r.fill(1, 1, 7, 3, 1, 9, PANEL)
 r.rug(6, 6, 8, 10); r.runner(cells((3, 1, 3, 3), (3, 3, 9, 3), (9, 3, 9, 5), (9, 11, 9, 13)))
@@ -620,7 +658,7 @@ r.wardrobe(10, 6, 'west'); r.dresser(10, 9, 'west'); r.put(10, 2, 9, h('table_la
 r.window(4, 14, 6, 14, front='north'); r.put(5, 1, 13, h('radiator', facing='north')); r.case(2, 12, 'large', 'east'); r.case(1, 11, 'medium', 'east'); r.plant(1, 13); r.put(6, 3, 1, h('clock', facing='south'))
 r.sconce(10, 3, 'west'); r.sconce(1, 3, 'east'); r.picture(10, 11, 'west', 11); r.trims()
 
-r = near('party', 19, 9, 28, 9, 9, kind='party', mood='scary', part='dread', behind='hotel.behind.music', weight=10)
+r = near('party', 19, 9, 28, 9, 9, kind='party', mood='scary', part='dread', behind='hotel.behind.music', weight=10, air='party')
 r.fill(1, 0, 6, 17, 0, 21, '{ballroom}'); r.spot('floor_from', 9, 1, 6); r.spot('floor_to', 9, 1, 21)
 r.spot('dance', 9, 1, 10, 'south', '6.0,3.0,3'); r.spot('dance', 9, 1, 17, 'south', '6.0,3.0,3'); r.spot('dance', 9, 1, 13, 'south', '2.6,1.6,1')
 for z in (4, 10, 16, 22):
@@ -647,7 +685,7 @@ r.put(6, 2, 10, h('lift_panel', facing='west')); r.put(4, 4, 10, h('chandelier',
 r.runner(cells((3, 1, 5, 7))); r.put(4, 4, 7, h('lift_dial', facing='north')); r.plant(1, 6); r.bench(8, 2, 8, 4, 'west'); r.case(7, 6, 'large', 'west'); r.case(8, 7, 'medium', 'north'); r.put(1, 1, 3, h('umbrella_stand', facing='east')); r.picture(8, 3, 'west', 4); r.picture(1, 4, 'east', 6)
 r.sconce(2, 7, 'north'); r.sconce(7, 7, 'north'); r.chandelier(4, 3); r.sconce(6, 1, 'south'); r.trims(z1=7)
 
-r = R('void_corridor', 31, 42, 26, kind='void', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, decor='void')
+r = R('void_corridor', 31, 42, 26, kind='void', mood='uneasy', part='odd', behind='hotel.behind.wind', weight=10, decor='void', air='void')
 # at either end the outside of the house goes up and down and to both sides farther than one sees: storeys of paper, and doors in it at heights where nobody can stand
 for wz, near_, look, hung in ((0, 1, 'north', ((7, 5, '404'), (22, 10, '31'), (4, 21, '52'), (24, 23, '1001'), (10, 28, '88'), (19, 34, '7'))),
                               (25, 24, 'south', ((9, 9, '99'), (25, 4, '205'), (6, 23, '1313'), (22, 21, '66'), (11, 33, '3'), (26, 29, '118')))):
@@ -666,7 +704,7 @@ r.put(13, 16, 3, h('plant', facing='south', half='lower')); r.put(13, 17, 3, h('
 for x, y, z, f, n in ((11, 18, 6, 'south', '88'), (19, 12, 8, 'south', '17'), (12, 11, 12, 'south', '41'), (19, 19, 13, 'south', '200'), (11, 15, 16, 'south', '7'), (18, 21, 18, 'south', '1313'), (19, 16, 19, 'south', '66'), (13, 20, 21, 'south', '9'), (13, 9, 5, 'south', '3')):
     r.spot('shut', x, y, z, f, n)
 
-r = near('twelve', 15, 6, 21, 3, 3, kind='twelve', part='twelve', behind='hotel.behind.clock', numbers=(12, 12), weight=10, sky='stars')
+r = near('twelve', 15, 6, 21, 3, 3, kind='twelve', part='twelve', behind='hotel.behind.clock', numbers=(12, 12), weight=10, sky='stars', air='still')
 r.fill(6, 1, 1, 13, 4, 19, PAPER); r.fill(6, 1, 1, 13, 1, 19, PANEL); r.runner(cells((2, 1, 4, 19)))
 r.fill(7, 1, 6, 12, 4, 13, None); r.spot('thirteen', 6, 1, 10, 'east')              # a room that is not there, beside the corridor
 for x, z in ((12, 7), (12, 10), (12, 12)):
@@ -803,8 +841,8 @@ r.sconce(6, 5, 'south'); r.sconce(10, 5, 'south'); r.sconce(6, 20, 'north'); r.s
 # ================================================================================================ decors: what a room is dressed in
 STAIRS = {'mahogany': 'minecraft:mangrove_stairs', 'walnut': 'minecraft:spruce_stairs', 'cream': 'minecraft:birch_stairs', 'navy': 'minecraft:dark_oak_stairs'}
 FENCE = {'mahogany': 'minecraft:mangrove_fence', 'walnut': 'minecraft:spruce_fence', 'cream': 'minecraft:birch_fence', 'navy': 'minecraft:dark_oak_fence'}
-def decor(paper, paper2, wood, door, floor, runner, cloth, drape, shade='white', ceiling=H + 'plaster', tile=H + 'tiles', numbers=None, linen='minecraft:white_wool', ballroom=H + 'parquet_star'):
-    d = {'values': {'paper': paper, 'paper2': paper2, 'wood': wood, 'door': door, 'floor': H + floor, 'runner': runner, 'cloth': cloth, 'drape': drape, 'shade': shade, 'ceiling': ceiling, 'tile': tile, 'linen': linen,
+def decor(paper, paper2, wood, door, floor, runner, cloth, drape, shade='white', ceiling=H + 'plaster', tile=H + 'tiles', numbers=None, linen=None, ballroom=H + 'parquet_star'):
+    d = {'values': {'paper': paper, 'paper2': paper2, 'wood': wood, 'door': door, 'floor': H + floor, 'runner': runner, 'cloth': cloth, 'drape': drape, 'shade': shade, 'ceiling': ceiling, 'tile': tile, 'linen': linen or cloth,
                     'stairs': STAIRS[wood], 'fence': FENCE[wood], 'ballroom': ballroom, 'liftfloor': H + 'parquet_star'}}
     if numbers:
         d['numbers'] = list(numbers)
@@ -842,12 +880,17 @@ FLOORS = {
                  'places': [['lesson_paperer|plain'], ['=twelve'], ['plain'], ['odd'], ['key'], ['dread'], ['plain'], ['cozy'], ['odd'], ['odd']], 'shuffle': [[4, 5, 6], [7, 8], [9, 10]]},
 }
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'tools') if os.path.isdir('tools') else os.getcwd(), 'hotel_rooms2.py'), encoding='utf-8') as _f:
+    exec(compile(_f.read(), 'hotel_rooms2.py', 'exec'))                          # the floors from the twenty-first number on
+
+AIRS = ('lobby', 'landing', 'corridor', 'room', 'tiles', 'stairs', 'dread', 'cosy', 'void', 'party', 'still', 'linen', 'flood', 'upside', 'garden')                    # what a room may sound of: hotel/client/HotelPlaces.java
+
 def problems():
-    out = []
+    out = [f'{name}: nobody knows what "{r.args["air"]}" sounds of' for name, r in ROOMS.items() if r.args.get('air', 'room') not in AIRS]
     for name, r in ROOMS.items():
         r.data()
         ids = [a[0] for a in r.spots]
-        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party'):
+        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party', 'flip', 'downpour', 'painting', 'door_tree') and 'flood' not in name:
             ok, seen = r.walk()
             if not ok:
                 out.append(f'{name}: the way out cannot be walked to ({len(seen)} cells can)')

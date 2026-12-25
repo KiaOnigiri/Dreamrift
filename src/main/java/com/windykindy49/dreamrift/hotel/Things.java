@@ -32,6 +32,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -44,6 +45,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** What the things of the hotel do. */
@@ -87,9 +89,31 @@ public final class Things {
             return s;
         }
 
+        /** Writes on the golden card in somebody's pocket who is at their bed; null: nobody is. */
+        public static void visitor(ServerPlayerEntity p, Text name) {
+            for (int i = 0; i < p.getInventory().size(); i++) {
+                ItemStack s = p.getInventory().getStack(i);
+                if (s.isOf(HotelItems.GUEST_CARD)) {
+                    if (name == null) {
+                        s.removeSubNbt("Visitor");
+                    } else {
+                        s.getOrCreateNbt().putString("Visitor", Text.Serializer.toJson(name));
+                    }
+                }
+            }
+        }
+
         @Override
         public Text getName(ItemStack stack) {
             return Text.translatable("item.dreamrift.hotel_guest_card." + step(stack));
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
+            Text name = stack.hasNbt() && stack.getNbt().contains("Visitor") ? Text.Serializer.fromJson(stack.getNbt().getString("Visitor")) : null;
+            if (name != null) {
+                lines.add(Text.translatable("tooltip.dreamrift.hotel_guest_card", name).formatted(Formatting.GRAY));
+            }
         }
 
         @Override
@@ -166,6 +190,29 @@ public final class Things {
             if (n != null && !n.getString("Number").isEmpty()) {
                 lines.add(Text.translatable("tooltip.dreamrift.hotel_key", n.getString("Number")).formatted(Formatting.GRAY));
             }
+        }
+    }
+
+    /** One of the two doors with one room behind them. The first that is hung tells the other which it belongs to. */
+    public static class PairedDoor extends TallBlockItem {
+        public PairedDoor(Block block, Settings settings) {
+            super(block, settings);
+        }
+
+        /** Both of them, new. */
+        public static ItemStack both() {
+            ItemStack s = new ItemStack(HotelBlocks.THROUGH_DOOR, 2);
+            s.getOrCreateNbt().putUuid("Pair", java.util.UUID.randomUUID());
+            return s;
+        }
+
+        @Override
+        public ActionResult place(net.minecraft.item.ItemPlacementContext ctx) {
+            ItemStack s = ctx.getStack();
+            if (!ctx.getWorld().isClient() && !(s.hasNbt() && s.getNbt().containsUuid("Pair"))) {
+                s.getOrCreateNbt().putUuid("Pair", java.util.UUID.randomUUID());
+            }
+            return super.place(ctx);
         }
     }
 
@@ -272,6 +319,120 @@ public final class Things {
 
         public static boolean robed(LivingEntity e) {
             return e.getEquippedStack(EquipmentSlot.CHEST).isOf(HotelItems.ROBE);
+        }
+    }
+
+    /** A sweet off a pillow: it calms, a little and at once. */
+    public static class Sweet extends Item {
+        private final float soothes;
+
+        public Sweet(Settings settings, float soothes) {
+            super(settings);
+            this.soothes = soothes;
+        }
+
+        @Override
+        public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+            if (!world.isClient() && user instanceof PlayerEntity p) {
+                Tremble.soothe(p, this.soothes);
+                if (!Hotel.is(world)) {
+                    p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 60, 0, true, false, true));
+                }
+            }
+            return super.finishUsing(stack, world, user);
+        }
+    }
+
+    /** A watering can. Three doors can be watered out of it, or, in the waking world, three beds of whatever grows there. */
+    public static class Can extends Item {
+        public static final int HOLDS = 3;
+
+        public Can(Settings settings) {
+            super(settings);
+        }
+
+        public static int water(ItemStack stack) {
+            return stack.hasNbt() ? stack.getNbt().getInt("Water") : 0;
+        }
+
+        /** Takes one watering out of it. Returns false if there is none left. */
+        public static boolean pour(ItemStack stack) {
+            int w = water(stack);
+            if (w <= 0) {
+                return false;
+            }
+            stack.getOrCreateNbt().putInt("Water", w - 1);
+            return true;
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            ItemStack stack = user.getStackInHand(hand);
+            net.minecraft.util.hit.BlockHitResult hit = raycast(world, user, net.minecraft.world.RaycastContext.FluidHandling.ANY);
+            if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK || !world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER) || water(stack) >= HOLDS) {
+                return TypedActionResult.pass(stack);
+            }
+            if (!world.isClient()) {
+                stack.getOrCreateNbt().putInt("Water", HOLDS);
+                world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_BUCKET_FILL, SoundCategory.PLAYERS, 0.7F, 1.3F);
+            }
+            return TypedActionResult.success(stack, world.isClient());
+        }
+
+        /** What grows there gets on a little: as if it had stood in the rain for a day. */
+        @Override
+        public ActionResult useOnBlock(net.minecraft.item.ItemUsageContext ctx) {
+            World world = ctx.getWorld();
+            ItemStack stack = ctx.getStack();
+            if (Hotel.is(world) || water(stack) <= 0 || ctx.getPlayer() == null || ctx.getPlayer().getItemCooldownManager().isCoolingDown(this)) {
+                return ActionResult.PASS;
+            }
+            boolean any = false;
+            for (BlockPos p : BlockPos.iterate(ctx.getBlockPos().add(-1, 0, -1), ctx.getBlockPos().add(1, 1, 1))) {
+                net.minecraft.block.BlockState st = world.getBlockState(p);
+                if (st.getBlock() instanceof net.minecraft.block.FarmlandBlock && st.get(net.minecraft.block.FarmlandBlock.MOISTURE) < 7) {
+                    any = true;
+                    if (!world.isClient()) {
+                        world.setBlockState(p, st.with(net.minecraft.block.FarmlandBlock.MOISTURE, 7), net.minecraft.block.Block.NOTIFY_LISTENERS);
+                    }
+                } else if (st.getBlock() instanceof net.minecraft.block.PlantBlock && st.hasRandomTicks()) {
+                    any = true;
+                    if (world instanceof ServerWorld w) {
+                        for (int i = 0; i < 3; i++) {
+                            net.minecraft.block.BlockState now = w.getBlockState(p);
+                            if (now.hasRandomTicks()) {
+                                now.randomTick(w, p.toImmutable(), w.random);
+                            }
+                        }
+                    }
+                }
+            }
+            if (!any) {
+                return ActionResult.PASS;
+            }
+            if (world instanceof ServerWorld w) {
+                pour(stack);
+                Vec3d at = ctx.getHitPos();
+                w.spawnParticles(net.minecraft.particle.ParticleTypes.SPLASH, at.x, at.y + 0.3, at.z, 30, 0.7, 0.1, 0.7, 0.05);
+                w.playSound(null, ctx.getBlockPos(), HotelSounds.WATERS, SoundCategory.PLAYERS, 0.8F, 1.0F);
+                ctx.getPlayer().getItemCooldownManager().set(this, 20);
+            }
+            return ActionResult.success(world.isClient());
+        }
+
+        @Override
+        public boolean isItemBarVisible(ItemStack stack) {
+            return water(stack) > 0;
+        }
+
+        @Override
+        public int getItemBarStep(ItemStack stack) {
+            return Math.round(13.0F * water(stack) / HOLDS);
+        }
+
+        @Override
+        public int getItemBarColor(ItemStack stack) {
+            return 0x5A9BD8;
         }
     }
 

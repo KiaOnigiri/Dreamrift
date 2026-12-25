@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "dread",
-  "sky": "rising"
+  "sky": "rising",
+  "air": "still"
  },
  "spots": [
   [
@@ -101,11 +102,11 @@
    ".a xxxxxxxb.",
    ".a       xb.",
    ".c       xb.",
-   ".dddd xxx e.",
+   ".ddd  xxx e.",
    "....f xxx b.",
    "....ghxxx b.",
    "....f xxx i.",
-   ".oooo xxx b.",
+   ".ooo  xxx b.",
    ".j       xb.",
    ".ak      xb.",
    ".ldddmdddxd.",

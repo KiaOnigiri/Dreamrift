@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
@@ -26,8 +28,11 @@ import net.minecraft.client.sound.MovingSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.item.Item;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -47,13 +52,18 @@ public final class HotelClient {
         HandledScreens.register(HotelScreens.CALL, HotelGui.CallScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.CURTAIN, HotelBlocks.CHANDELIER, HotelBlocks.COAT_RACK, HotelBlocks.PLANT, HotelBlocks.CLOCK, HotelBlocks.LIFT_DIAL, HotelBlocks.HEARTH);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.DOORS.toArray(new Block[0]));
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), HotelBlocks.RAIN_PANE, HotelBlocks.VOID_FLOOR);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), HotelBlocks.RAIN_PANE, HotelBlocks.VOID_FLOOR, HotelBlocks.DROP, HotelBlocks.DRIZZLE);
+        // and what is of the upper floors: leaves and panes, and everything that hangs there head down
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.SHEET, HotelBlocks.GARDEN_GLASS, HotelBlocks.IVY, HotelBlocks.BUD, HotelBlocks.FLAT, HotelBlocks.THROUGH_DOOR);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.TURNED.values().toArray(new Block[0]));
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.FLOATING.values().toArray(new Block[0]));
         BlockEntityRendererFactories.register(HotelBlocks.DOOR_ENTITY, HotelBlockRenderers.Doors::new);
         BlockEntityRendererFactories.register(HotelBlocks.NUMBERED, HotelBlockRenderers.Plates::new);
         BlockEntityRendererFactories.register(HotelBlocks.HOOKS, HotelBlockRenderers.Hooks::new);
         BlockEntityRendererFactories.register(HotelBlocks.FACE, HotelBlockRenderers.Faces::new);
         HotelBlockRenderers.register();
         HotelRenderers.register();
+        UpperRenderers.register();
         HotelWorn.register();
         HotelSky.init();
         // the cloth of a thing in the pocket is that of the thing set down
@@ -66,12 +76,27 @@ public final class HotelClient {
         predicate(HotelItems.GUEST_CARD, "step", stack -> Things.GuestCard.step(stack) / 10.0F);
         HudRenderCallback.EVENT.register(HotelEyes::render);
         com.windykindy49.dreamrift.client.seam.Seam.covers(HotelEyes::covers);
+        com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(HotelPlaces::here);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             HotelEyes.tick(client);
             HotelSky.tick(client);
             rain(client);
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(HotelEyes::forget));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            HotelEyes.forget();
+            UpperEyes.forget();
+        }));
+        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override
+            public Identifier getFabricId() {
+                return Dreamrift.id("hotel_papers");
+            }
+
+            @Override
+            public void reload(ResourceManager manager) {
+                Papers.forget();
+            }
+        });
     }
 
     private static void predicate(Item item, String name, java.util.function.ToDoubleFunction<net.minecraft.item.ItemStack> f) {
@@ -85,10 +110,6 @@ public final class HotelClient {
             boolean close = buf.readBoolean();
             client.execute(() -> HotelEyes.wipe(how, close));
         });
-        ClientPlayNetworking.registerGlobalReceiver(HotelNet.TAG, (client, handler, buf, sender) -> {
-            String number = buf.readString();
-            client.execute(() -> HotelEyes.tag(number));
-        });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.TREMBLE, (client, handler, buf, sender) -> {
             int how = buf.readByte();
             client.execute(() -> HotelEyes.tremble(how));
@@ -100,6 +121,10 @@ public final class HotelClient {
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.SKY, (client, handler, buf, sender) -> {
             int what = buf.readByte();
             client.execute(() -> HotelSky.tell(what));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.PLACE, (client, handler, buf, sender) -> {
+            String name = buf.readString();
+            client.execute(() -> HotelPlaces.tell(name));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.NUMBER, (client, handler, buf, sender) -> {
             BlockPos pos = buf.readBlockPos();
@@ -117,6 +142,21 @@ public final class HotelClient {
                 entries.add(new HotelGui.Entry(buf.readString(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readString()));
             }
             client.execute(() -> client.setScreen(new HotelGui.LedgerScreen(own, entries)));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.FLIP, (client, handler, buf, sender) -> {
+            boolean east = buf.readBoolean();
+            float rise = buf.readFloat();
+            client.execute(() -> UpperEyes.turn(east, rise));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.FLOORS, (client, handler, buf, sender) -> {
+            BlockPos panel = buf.readBlockPos();
+            List<String> names = buf.readList(PacketByteBuf::readString);
+            int here = buf.readVarInt();
+            client.execute(() -> client.setScreen(new HotelGui.FloorsScreen(panel, names, here)));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.WHOM, (client, handler, buf, sender) -> {
+            BlockPos set = buf.readBlockPos();
+            client.execute(() -> client.setScreen(HotelGui.NumberScreen.dial(set)));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.BUTTONS, (client, handler, buf, sender) -> {
             String wanted = buf.readString();

@@ -117,6 +117,12 @@ public final class Room {
             && p.z < this.at.getZ() + this.plan.sz;
     }
 
+    /** Whether a cell lies between the walls of the room, and not in them or behind them. */
+    public boolean within(BlockPos p) {
+        return p.getX() > this.at.getX() && p.getX() < this.at.getX() + this.plan.sx - 1 && p.getY() >= this.at.getY() && p.getY() < this.at.getY() + this.plan.sy && p.getZ() > this.at.getZ()
+            && p.getZ() < this.at.getZ() + this.plan.sz - 1;
+    }
+
     // ------------------------------------------------------------------------------------------------ from the plan to the world
 
     public BlockPos pos(int x, int y, int z) {
@@ -298,6 +304,7 @@ public final class Room {
         if (this.wantsKey && this.exit != null) {
             Stash.hideKey(this);
         }
+        com.windykindy49.dreamrift.hotel.room.Staff.settle(this);
         for (RoomDoor d : this.doors) {
             d.show();
         }

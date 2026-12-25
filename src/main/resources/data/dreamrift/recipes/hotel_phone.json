@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CDC",
+    "RNR"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "N": {
+      "item": "minecraft:note_block"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_service"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_phone",
+    "count": 2
+  }
+}

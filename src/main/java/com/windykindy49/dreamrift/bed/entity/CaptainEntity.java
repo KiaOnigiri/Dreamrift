@@ -12,6 +12,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,15 +32,17 @@ import net.minecraft.world.World;
  * The captain of the tin soldiers. There was not tin enough for his other leg, and he stands the firmer for it. His camp lies where the
  * light of the door falls. He speaks as captains do, and has an order for every night; whoever carries it out does not go away with nothing.
  */
-public class CaptainEntity extends PathAwareEntity implements Friendly {
+public class CaptainEntity extends PathAwareEntity implements Friendly, Speech.Speaks {
     /** What he may ask for: a thing and how many, or a deed (then the thing is null). */
     public enum Order {
-        BUTTONS(4), COGS(3), SPRINGS(3), COINS(3), COTTON(5), UNSPRUNG(2), DUST(6), CALM(1);
+        BUTTONS(4, 2), COGS(3, 2), SPRINGS(3, 2), COINS(3, 2), COTTON(5, 2), UNSPRUNG(2, 2), DUST(6, 2), CALM(1, 2), CUPS(3, 4), FUR(3, 5), MOTHS(3, 5), BASKET(3, 6);
 
-        public final int many;
+        /** How many, and from which night on he asks for it. */
+        public final int many, from;
 
-        Order(int many) {
+        Order(int many, int from) {
             this.many = many;
+            this.from = from;
         }
 
         public Item thing() {
@@ -47,6 +52,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
                 case SPRINGS -> BedItems.SPRING;
                 case COINS -> BedItems.COIN;
                 case COTTON -> BedItems.COTTON;
+                case CUPS -> BedItems.CUP;
+                case FUR -> BedItems.FUR;
                 default -> null;
             };
         }
@@ -58,6 +65,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
 
     /** How afraid the child may be at the most in a night when the captain asks for calm. */
     public static float CALM = 45.0F;
+    private static final TrackedData<java.util.Optional<Text>> SAYS = DataTracker.registerData(CaptainEntity.class, TrackedDataHandlerRegistry.OPTIONAL_TEXT_COMPONENT);
+    private final Speech speech = new Speech(this, SAYS);
     /** For the client: how his hand goes to his hat. */
     public float salute, saluteWas;
 
@@ -68,6 +77,26 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
 
     public static DefaultAttributeContainer.Builder attributes() {
         return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 100.0).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.0);
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.startTracking(SAYS, java.util.Optional.empty());
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        // (the first of these come before he is quite there)
+        if (this.speech != null) {
+            this.speech.heard(data);
+        }
+    }
+
+    @Override
+    public Speech speech() {
+        return this.speech;
     }
 
     @Override
@@ -82,6 +111,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         this.salute = Math.max(0.0F, this.salute - 0.025F);
         this.setVelocity(this.getVelocity().multiply(0.0, 1.0, 0.0));
         if (!this.getWorld().isClient()) {
+            this.speech.tick();
             PlayerEntity near = this.getWorld().getClosestPlayer(this, 12.0);
             if (near != null) {
                 float yaw = (float)(MathHelper.atan2(near.getZ() - this.getZ(), near.getX() - this.getX()) * 57.2957763671875) - 90.0F;
@@ -99,9 +129,17 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         }
     }
 
-    private void say(PlayerEntity to, Text what) {
-        to.sendMessage(Text.translatable("chat.type.text", this.getDisplayName(), what), false);
+    private void say(Text what) {
+        this.speech.say(what);
+        this.salutes(null);
+    }
+
+    /** His hand goes to his hat. {@code with}: what is to be heard beside that, or null. */
+    private void salutes(net.minecraft.sound.SoundEvent with) {
         this.playSound(BedSounds.CAPTAIN, 0.8F, 1.0F);
+        if (with != null) {
+            this.playSound(with, 0.6F, 1.1F);
+        }
         this.getWorld().sendEntityStatus(this, Signs.SALUTE);
     }
 
@@ -110,7 +148,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         NbtCompound r = run.record();
         if (r.getInt("order_night") != run.count()) {
             r.putInt("order_night", run.count());
-            Order[] all = Order.values();
+            // (of what lies behind a door that is still shut he does not speak)
+            Order[] all = java.util.Arrays.stream(Order.values()).filter(o -> o.from <= Math.max(2, run.night())).toArray(Order[]::new);
             // the very first is for buttons, which lie about everywhere; and none is given twice in a row
             boolean before = r.getBoolean("order_first");
             int last = before ? r.getInt("order") : -1, n = !before ? Order.BUTTONS.ordinal() : run.world().random.nextInt(all.length);
@@ -144,18 +183,19 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         if (!r.getBoolean("train_key")) {
             r.putBoolean("train_key", true);
             BedThings.give(player, new ItemStack(BedItems.KEY));
-            this.say(player, Text.translatable("message.dreamrift.bed.captain.key"));
+            this.salutes(BedSounds.PICK);
             return ActionResult.CONSUME;
         }
         switch (r.getInt("order_state")) {
             case 0 -> {
                 r.putInt("order_state", 1);
-                this.say(player, Text.translatable(order.key(), order.many));
+                this.say(Text.translatable(order.key(), order.many));
             }
             case 1 -> {
                 int has = r.getInt("order_done");
                 Item thing = order.thing();
-                if (thing != null) {
+                if (thing != null && player.getInventory().count(thing) >= order.many - has) {
+                    // (he takes all of it at once, or none)
                     for (int i = 0; i < player.getInventory().size() && has < order.many; i++) {
                         ItemStack s = player.getInventory().getStack(i);
                         if (s.isOf(thing)) {
@@ -169,13 +209,12 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
                 if (has >= order.many) {
                     r.putInt("order_state", 2);
                     this.reward(sp, r);
-                } else if (order == Order.CALM) {
-                    this.say(player, Text.translatable(order.key(), order.many));
                 } else {
-                    this.say(player, Text.translatable("message.dreamrift.bed.captain.not_yet", Text.translatable(order.key(), order.many), has, order.many));
+                    this.say(Text.translatable(order.key(), order.many));
                 }
             }
-            default -> this.say(player, Text.translatable("message.dreamrift.bed.captain.rest_" + (1 + this.random.nextInt(3))));
+            // he has said what he had to say
+            default -> this.salutes(null);
         }
         return ActionResult.CONSUME;
     }
@@ -186,7 +225,7 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         BedThings.give(player, new ItemStack(BedItems.SOLDIER, n == 1 ? 2 : 1));
         BedThings.give(player, new ItemStack(BedItems.MARBLE, 6));
         BedThings.give(player, Bricks.handful(this.random));
-        this.say(player, Text.translatable("message.dreamrift.bed.captain.done"));
+        this.salutes(BedSounds.BADGE);
         BedLearn.ordered(player);
     }
 

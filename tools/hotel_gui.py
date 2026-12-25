@@ -427,40 +427,6 @@ def digits():
                 put(img, x0 + i, 18, tone(BRASS, 10))
     return img
 
-def tag():
-    """The brass tag that hangs in the corner of the eye: 34 by 46 with its ring, struck with the bell of the house; and the same with a bell in place of a number."""
-    img = new(128, 64)
-    for k in range(2):
-        x0 = k * 40
-        for j in range(46):
-            for i in range(34):
-                # an oval, a little pear-shaped, with an ear above
-                a = 16.0 - max(0.0, (22 - j)) * 0.30
-                d = ((i - 16.5) / max(1.0, a)) ** 2 + ((j - 27.5) / 17.5) ** 2
-                ear = math.hypot(i - 16.5, j - 8.5) < 5.6
-                hole = math.hypot(i - 16.5, j - 7.5) < 2.4
-                if hole or not (d <= 1.0 or ear):
-                    continue
-                t = 6.8 - (i - 8) * 0.05 - (j - 14) * 0.06 + (_hash((i + 3 * (j % 3)) // 7, j, 12) - 0.5) * 0.6
-                if d > 0.90 and not ear or ear and math.hypot(i - 16.5, j - 8.5) > 4.6 and d > 0.9:
-                    t = 9.0 if i + j < 36 else 3.0
-                elif 0.76 < d <= 0.84:
-                    t = 3.0 if i + j < 40 else 8.5
-                put(img, x0 + i, j, tone(BRASS, round(t * 2) / 2))
-        for i, j in ((15, 38), (16, 37), (17, 37), (18, 38), (14, 39), (19, 39), (15, 39), (16, 39), (17, 39), (18, 39), (13, 40), (14, 40), (15, 40), (16, 40), (17, 40), (18, 40), (19, 40), (20, 40)):
-            put(img, x0 + i, j, tone(BRASS, 2.5))
-        if k == 1:
-            for j, row in enumerate(BELL_16.strip('\n').split('\n')):
-                for i, ch in enumerate(row):
-                    if ch != '.':
-                        put(img, x0 + 9 + i, 19 + j, tone(BRASS, 1.5 if ch in 'bk' else 9.0 if ch == 'W' else 3.0))
-    for j in range(64):                                                        # links of its chain, four of them repeat
-        c = j % 8
-        for i in range(5):
-            if (c in (0, 4) and 1 <= i <= 3) or (c in (1, 2, 3) and i in (0, 4)) or (c in (5, 6, 7) and i == 2):
-                put(img, 84 + i, j, tone(BRASS, 8 if i < 2 else 4.5 if i > 2 else 6.5))
-    return img
-
 # ================================================================================================ what closes over the eyes
 def velvet_folds(r, w, h, seed, hem=None, base=4.6):
     """Heavy cloth hanging in folds; repeats across."""
@@ -535,7 +501,7 @@ def held():
                 put(img, x, y, (40, 26, 30, 170))
     return img
 
-MADE = {'hotel_desk': desk, 'hotel_machine': machine, 'hotel_lift': lift, 'hotel_buttons': buttons, 'hotel_rules': rules, 'hotel_ledger': ledger, 'hotel_number': number, 'hotel_digits': digits, 'hotel_tag': tag,
+MADE = {'hotel_desk': desk, 'hotel_machine': machine, 'hotel_lift': lift, 'hotel_buttons': buttons, 'hotel_rules': rules, 'hotel_ledger': ledger, 'hotel_number': number, 'hotel_digits': digits,
         'hotel_curtain': lambda: velvet_folds(DYE['red'], 128, 128, 5, True), 'hotel_sheet': lambda: velvet_folds(LINEN, 128, 128, 9, None, 7.6), 'hotel_held': held}
 if __name__ == '__main__':
     for n, f in MADE.items():

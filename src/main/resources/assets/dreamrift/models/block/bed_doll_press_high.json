@@ -1,0 +1,220 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "door": "dreamrift:block/bed_doll_door",
+    "ivory": "dreamrift:block/bed_doll_ivory",
+    "garland": "dreamrift:block/bed_doll_garland",
+    "particle": "dreamrift:block/bed_doll_ivory"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            13,
+            13
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            13,
+            13
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.4,
+        13,
+        2.4
+      ],
+      "to": [
+        16.4,
+        16,
+        16.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            13.799999999999999,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            13.799999999999999,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            16,
+            13.799999999999999
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#garland",
+          "uv": [
+            0,
+            0,
+            16,
+            13.799999999999999
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        3
+      ],
+      "to": [
+        12,
+        18,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            12,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            12,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            6,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            6,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            12,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#garland",
+          "uv": [
+            4,
+            1,
+            12,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

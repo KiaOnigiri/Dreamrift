@@ -2,8 +2,8 @@ package com.windykindy49.dreamrift.bed.night;
 
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.room.Opened;
 import com.windykindy49.dreamrift.bed.room.Room;
-import com.windykindy49.dreamrift.bed.room.Sheet;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
  * round is taken, if there is one that is not much longer; where there is none, what has been built is taken apart, a piece at a time.
  */
 public final class Field {
-    private static byte[] ground;
+    private static final Map<Integer, byte[]> GROUND = new java.util.concurrent.ConcurrentHashMap<>();
     private final NightRun run;
     private int[] far;
     /** What has been found out: 0 nothing, 1 somebody has built there, 2 one got no further there, and nobody knows why. */
@@ -36,29 +36,34 @@ public final class Field {
         this.run = run;
     }
 
-    /** What one walks on: 0 nothing in the way, 1 a step up, 2 no way. */
-    private static synchronized byte[] ground() {
-        if (ground == null) {
-            Sheet s = Room.sheet();
-            boolean[] open = new boolean[s.names().size()];
-            for (int i = 0; i < open.length; i++) {
-                open[i] = open(s.names().get(i));
-            }
+    /** Has the ground of such a room reckoned before it is asked for. */
+    public static void known(int opened) {
+        ground(opened);
+    }
+
+    /** What one walks on in a room where these places stand open: 0 nothing in the way, 1 a step up, 2 no way. */
+    private static byte[] ground(int opened) {
+        byte[] had = GROUND.get(opened);
+        return had != null ? had : GROUND.computeIfAbsent(opened, o -> {
+            Map<String, Boolean> open = new HashMap<>();
             byte[] g = new byte[Room.W * Room.L];
             for (int z = 0; z < Room.L; z++) {
                 for (int x = 0; x < Room.W; x++) {
-                    boolean a = open[s.get(x, 0, z)], b = open[s.get(x, 1, z)], c = open[s.get(x, 2, z)];
+                    boolean a = open.computeIfAbsent(Opened.at(o, x, 0, z), Field::open), b = open.computeIfAbsent(Opened.at(o, x, 1, z), Field::open), c = open.computeIfAbsent(Opened.at(o, x, 2, z), Field::open);
                     g[z * Room.W + x] = (byte)(a && b ? 0 : b && c ? 1 : 2);
                 }
             }
-            ground = g;
-        }
-        return ground;
+            return g;
+        });
+    }
+
+    private byte[] ground() {
+        return ground(this.run.opened());
     }
 
     /** Whether one can walk through this material of the room. */
     public static boolean open(String state) {
-        for (String s : new String[]{"minecraft:air", "bed_pile", "bed_dust", "bed_fringe", "bed_sheet", "bed_yarn", "bed_loops", "bed_ribbon", "bed_tape[", "minecraft:light"}) {
+        for (String s : new String[]{"minecraft:air", "bed_pile", "bed_dust", "bed_fringe", "bed_sheet", "bed_yarn", "bed_loops", "bed_ribbon", "minecraft:light"}) {
             if (state.contains(s)) {
                 return true;
             }
@@ -67,8 +72,8 @@ public final class Field {
     }
 
     /** Whether something could be laid on this spot of the floor, and be come to. */
-    public static boolean free(int x, int z) {
-        return x > 0 && z > 0 && x < Room.W - 1 && z < Room.L - 1 && ground()[z * Room.W + x] == 0;
+    public static boolean free(int opened, int x, int z) {
+        return x > 0 && z > 0 && x < Room.W - 1 && z < Room.L - 1 && ground(opened)[z * Room.W + x] == 0;
     }
 
     private static boolean goal(int x, int z) {
@@ -97,7 +102,7 @@ public final class Field {
 
     // the usual way of flooding a floor from where one wants to get to, with steps that cost more kept back till their turn
     private void reckon() {
-        byte[] g = ground();
+        byte[] g = this.ground();
         int n = Room.W * Room.L;
         int[] d = new int[n];
         Arrays.fill(d, Integer.MAX_VALUE);
@@ -149,7 +154,7 @@ public final class Field {
 
     /** Whether something that is not of the room stands on this spot of the floor, so that there is no going over it. */
     private boolean built(int x, int z) {
-        return ground()[z * Room.W + x] < 2 && !(this.passes(x, 0, z) && this.passes(x, 1, z) || this.passes(x, 1, z) && this.passes(x, 2, z));
+        return this.ground()[z * Room.W + x] < 2 && !(this.passes(x, 0, z) && this.passes(x, 1, z) || this.passes(x, 1, z) && this.passes(x, 2, z));
     }
 
     private boolean passes(int x, int y, int z) {

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking.client;
 
+import com.windykindy49.dreamrift.waking.Beast;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.DoorBlock;
@@ -114,6 +115,13 @@ public final class Senses {
     public static boolean ownStep(ClientPlayerEntity p, BlockPos pos, BlockState state) {
         walked++;
         sinceSteps = 0;
+        Beast.Shape beast = Beast.of(p);
+        if (beast != null) {
+            // four small feet, and hardly to be heard
+            BlockSoundGroup g = state.getSoundGroup();
+            p.getWorld().playSound(p.getX(), p.getY(), p.getZ(), g.getStepSound(), SoundCategory.PLAYERS, g.getVolume() * (beast.kind() == Beast.Kind.DOG ? 0.09F : 0.05F), g.getPitch() * (beast.kind() == Beast.Kind.MOUSE ? 1.9F : 1.45F), false);
+            return true;
+        }
         if (p.isTouchingWater()) {
             return false;
         }

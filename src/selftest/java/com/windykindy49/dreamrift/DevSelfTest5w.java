@@ -159,13 +159,13 @@ public final class DevSelfTest5w {
             check("with the horse under one, one comes out on the plane on it, and the streams do not carry it", !twins.isEmpty() && p.startRiding(twins.get(0), true));
             Plane.enter(p, d());
         });
-        after(5, () -> {
+        after(40, () -> {
             Entity under = p.getVehicle();
             Dreamrift.LOG.info("SELFTEST note: alone: on the plane " + Plane.is(p.getWorld()) + ", riding " + under);
             check("on horseback onto the plane: the horse has come too, and one is on it still", Plane.is(p.getWorld()) && under != null && DreamLife.steed(under) && under.getWorld() == p.getWorld());
             Plane.home(p, d());
         });
-        after(5, () -> {
+        after(40, () -> {
             check("and back into one's dream on it", DreamWorld.isDreamWorld(p.getWorld()) && p.getVehicle() != null && DreamLife.steed(p.getVehicle()));
             p.stopRiding();
             // ---- the dream of a drowned

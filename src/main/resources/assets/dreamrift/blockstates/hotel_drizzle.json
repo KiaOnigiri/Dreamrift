@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/hotel_drizzle_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_c"
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_c",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_c",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_drizzle_c",
+        "y": 270
+      }
+    ]
+  }
+}

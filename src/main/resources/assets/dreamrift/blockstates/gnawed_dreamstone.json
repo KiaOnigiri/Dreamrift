@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "dreamrift:block/gnawed_dreamstone"
-    }
+    "": [
+      {
+        "model": "dreamrift:block/gnawed_dreamstone",
+        "weight": 3
+      },
+      {
+        "model": "dreamrift:block/gnawed_dreamstone_1",
+        "weight": 3
+      },
+      {
+        "model": "dreamrift:block/gnawed_dreamstone_2",
+        "weight": 3
+      },
+      {
+        "model": "dreamrift:block/gnawed_dreamstone_3",
+        "weight": 4
+      },
+      {
+        "model": "dreamrift:block/gnawed_dreamstone_4",
+        "weight": 6
+      }
+    ]
   }
 }

@@ -67,7 +67,10 @@ public final class GreatDreams {
                         player.velocityModified = true;
                     }
                 } else if (d.great.equals(WARDEN) && server.getTicks() % 40 == 0) {
-                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0, true, false, false));
+                    // (for whoever is not afraid of the dark any more it comes and goes)
+                    if (!com.windykindy49.dreamrift.bed.Badges.has(player, 5) || server.getTicks() % 240 == 0) {
+                        player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, com.windykindy49.dreamrift.bed.Badges.has(player, 5) ? 240 : 120, 0, true, false, false));
+                    }
                     player.addStatusEffect(new StatusEffectInstance(ModEffects.QUIET_STEP, 120, 0, true, false, false));
                 }
             }

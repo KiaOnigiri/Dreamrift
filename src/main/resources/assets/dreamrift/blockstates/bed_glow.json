@@ -11,6 +11,12 @@
     },
     "kind=window": {
       "model": "dreamrift:block/bed_glow_window"
+    },
+    "kind=moon_off": {
+      "model": "dreamrift:block/bed_glow_moon_off"
+    },
+    "kind=bulb_off": {
+      "model": "dreamrift:block/bed_glow_bulb_off"
     }
   }
 }

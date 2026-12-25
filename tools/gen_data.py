@@ -238,7 +238,7 @@ dream('raiders', entities=[mc(x) for x in ('pillager', 'vindicator', 'evoker', '
       scatter=[{'block': mc('white_carpet'), 'chance': 0.05}], motes=16, shades=3, shade=mc('iron_golem'), dark=True)
 
 # ---------------------------------------------------------------- particles
-PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
+PARTICLES = {'dream_dust': 4, 'nightmare_dust': 4, 'night_dust': 4, 'sand_cloud': 4, 'zzz': 3, 'rising_rain': 1, 'edge_shard': 3}
 for name, n in PARTICLES.items():
     w(f'{A}/particles/{name}.json', {'textures': [f'{M}:{name}_{i}' for i in range(n)]})
 
@@ -289,6 +289,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_data.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data16.py'), encoding='utf-8').read())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_sounds                                                                       # (brings in every chapter of tools/sound, so that the families are known)
 from sound import events
@@ -334,6 +335,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_book.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_book2.py'), encoding='utf-8').read())
 book_finish()
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data15.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data9.py'), encoding='utf-8').read())
@@ -345,6 +347,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_deeds.py
 RU.update(_RU)
 EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
+for _b, (_en, _ru) in _NEST_NAMES.items():
+    EN[f'block.{M}.{_b}'], RU[f'block.{M}.{_b}'] = _en, _ru
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_mend.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
@@ -360,3 +364,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pockets
 pockets.fit(A)
 print('data written:', len(EN), 'lang keys')
+# what the readme counts: the chapters of the book and the numbers a server may set
+import re as _re
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+_readme = open(os.path.join(_root, 'README.md'), encoding='utf-8').read()
+_nums = open(os.path.join(_root, 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'core', 'NumbersTable.java'), encoding='utf-8').read().count('Numbers.expose("')
+_many = lambda n, one, few, many: many if n % 100 // 10 == 1 else one if n % 10 == 1 else few if n % 10 in (2, 3, 4) else many
+_ch, _se = len(BOOK_CH), len(BOOK_CATS)
+_was = _readme
+for _of, _to in ((r'Sonnik: \d+ chapters in \d+ sections', f'Sonnik: {_ch} chapters in {_se} sections'), (r'numbers\.json`: \d+ numbers of the mod', f'numbers.json`: {_nums} numbers of the mod'),
+                 (r'«Соннике»: \d+ глав\w* в \d+ раздел\w+', f'«Соннике»: {_ch} {_many(_ch, "глава", "главы", "глав")} в {_se} {_many(_se, "разделе", "разделах", "разделах")}'),
+                 (r'numbers\.json`: \d+ чис\w+ мода', f'numbers.json`: {_nums} {_many(_nums, "число", "числа", "чисел")} мода')):
+    _readme, _n = _re.subn(_of, _to, _readme)
+    if _n != 1:
+        sys.exit('the readme does not say how many: ' + _of)
+if _readme != _was:
+    open(os.path.join(_root, 'README.md'), 'w', encoding='utf-8').write(_readme)

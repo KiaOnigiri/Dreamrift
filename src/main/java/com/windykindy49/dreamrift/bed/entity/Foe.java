@@ -83,6 +83,11 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
         return 1.0F;
     }
 
+    /** How much larger it is when the child is at its most afraid. */
+    protected float grows() {
+        return FEAR_GROWS;
+    }
+
     public NightRun run() {
         return Rooms.run(this);
     }
@@ -114,13 +119,18 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
         return false;
     }
 
+    /** Whether it does not mind the light of a lamp just now. The beam of a torch it always minds. */
+    protected boolean careless() {
+        return false;
+    }
+
     private boolean mayBeUp() {
         if (this.done() || this.beam > 0) {
             return false;
         }
         NightRun run = this.run();
         if (run != null) {
-            return run.dark() && run.ticks() >= this.wakes && !run.lit(this.getPos());
+            return run.dark() && run.ticks() >= this.wakes && (this.careless() || !run.lit(this.getPos()));
         }
         // outside the room, where only one who conjures it can bring it, it goes by the light there is
         return this.getWorld().getLightLevel(LightType.BLOCK, this.getBlockPos()) < NightRun.LIGHT && !(this.getWorld().isDay() && this.getWorld().isSkyVisible(this.getBlockPos()));
@@ -173,7 +183,7 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
                 this.dataTracker.set(FUNNY, funny);
             }
             NightRun run = this.run();
-            float want = this.own() * (thing ? 1.0F : 1.0F + (run == null ? 0.0F : run.fear() / 100.0F * FEAR_GROWS)) * (funny ? 0.6F : 1.0F) * (this.beam > 0 ? 0.72F : 1.0F);
+            float want = this.own() * (thing ? 1.0F : 1.0F + (run == null ? 0.0F : run.fear() / 100.0F * this.grows())) * (funny ? 0.6F : 1.0F) * (this.beam > 0 ? 0.72F : 1.0F);
             if (Math.abs(want - this.size()) > 0.02F) {
                 this.dataTracker.set(SIZE, this.size() + (want - this.size()) * 0.4F);
             }

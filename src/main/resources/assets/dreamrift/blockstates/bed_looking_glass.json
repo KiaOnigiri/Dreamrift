@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "glint=false": {
+      "model": "dreamrift:block/bed_looking_glass"
+    },
+    "glint=true": {
+      "model": "dreamrift:block/bed_looking_glass_glint"
+    }
+  }
+}

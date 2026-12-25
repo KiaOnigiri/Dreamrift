@@ -67,10 +67,10 @@ public final class Fort {
     public static int HOLDS = 30;
     static final IntProperty PART = IntProperty.of("part", 0, 2), LEVEL = IntProperty.of("level", 0, 8);
 
-    public static final Block PEG = BedBlocks.add("bed_peg", new Peg(BedThings.own(MapColor.OAK_TAN, BlockSoundGroup.WOOD).nonOpaque()));
-    public static final Block CLOTH = BedBlocks.add("bed_fort_cloth", new Cloth(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().dropsNothing()));
-    public static final Block HUB = BedBlocks.add("bed_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().noCollision().dropsNothing(), false));
-    public static final Block TRAVEL = BedBlocks.add("bed_travel_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BlockSoundGroup.WOOL).nonOpaque().noCollision().dropsNothing(), true));
+    public static final Block PEG = BedBlocks.add("bed_peg", new Peg(BedThings.own(MapColor.OAK_TAN, BedSounds.BOARD).nonOpaque()));
+    public static final Block CLOTH = BedBlocks.add("bed_fort_cloth", new Cloth(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().dropsNothing()));
+    public static final Block HUB = BedBlocks.add("bed_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().noCollision().dropsNothing(), false));
+    public static final Block TRAVEL = BedBlocks.add("bed_travel_fort", new Hub(BedThings.own(MapColor.LIGHT_BLUE, BedSounds.WOOL).nonOpaque().noCollision().dropsNothing(), true));
     public static final BlockEntityType<FortEntity> TENT = BedThings.type("bed_fort", FortEntity::new, HUB, TRAVEL);
     private static final Map<World, Set<FortEntity>> STAND = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -92,6 +92,11 @@ public final class Fort {
             }
         }
         return null;
+    }
+
+    /** Those that stand in this world just now. */
+    public static Iterable<FortEntity> standing(World world) {
+        return in(world);
     }
 
     /** Whether this one is out of sight: under a blanket, and in the room only if there is a light under it. */
@@ -190,7 +195,7 @@ public final class Fort {
                 PlayerEntity player = ctx.getPlayer();
                 String no = hinders(sw, foot);
                 if (no != null || !cover(sw, foot, player == null ? Direction.NORTH : player.getHorizontalFacing().getOpposite())) {
-                    if (player != null && no != null) {
+                    if (player != null && no != null && !no.isEmpty()) {
                         player.sendMessage(Text.translatable(no), true);
                     }
                     return ActionResult.FAIL;
@@ -230,12 +235,13 @@ public final class Fort {
     /** Why no blanket can be thrown over the post that stands here, as it is told; null when one can. */
     public static String hinders(ServerWorld world, BlockPos foot) {
         if (!world.getBlockState(foot.up(3)).isReplaceable()) {
-            return "message.dreamrift.bed.fort_space";
+            return "message.dreamrift.bed.no_space";
         }
         List<BlockPos> posts = posts(world, foot);
         for (FortEntity f : in(world)) {
             if (!f.isRemoved() && posts.stream().anyMatch(f::standsOn)) {
-                return "message.dreamrift.bed.fort_covered";
+                // (there lies one already, as anybody can see)
+                return "";
             }
         }
         return null;
@@ -344,7 +350,7 @@ public final class Fort {
             Direction door = ctx.getHorizontalPlayerFacing().getOpposite();
             if (ctx.getSide() == Direction.DOWN || !fits(world, at)) {
                 if (!world.isClient() && ctx.getPlayer() != null) {
-                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.tent_space"), true);
+                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.no_space"), true);
                 }
                 return ActionResult.FAIL;
             }
@@ -559,7 +565,7 @@ public final class Fort {
             if (by != null) {
                 BedThings.give(by, stack);
             } else {
-                world.spawnEntity(new ItemEntity(world, this.pos.getX() + 0.5, this.pos.getY() - this.down + 1.0, this.pos.getZ() + 0.5, stack));
+                world.spawnEntity(new ItemEntity(world, this.pos.getX() + 0.5, this.pos.getY() - this.down + 1.0, this.pos.getZ() + 0.5, this.gnawed ? new ItemStack(BedItems.SCRAP, 3 + world.random.nextInt(3)) : stack));
             }
             world.playSound(null, this.pos, BedSounds.CLOTH, SoundCategory.BLOCKS, 1.0F, 0.75F);
         }
@@ -577,12 +583,21 @@ public final class Fort {
             }
             if (this.travels() && player instanceof ServerPlayerEntity sp && this.covers(player.getPos()) && !SleepManager.isAsleep(sp)) {
                 if (!SleepManager.fallAsleep(sp, false)) {
-                    sp.sendMessage(Text.translatable(sp.hasStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS) ? "message.dreamrift.spindle.weary" : "message.dreamrift.spindle.already"), true);
+                    sp.sendMessage(Text.translatable("message.dreamrift.bed.no_sleep"), true);
                 }
                 return ActionResult.CONSUME;
             }
             return ActionResult.PASS;
         }
+
+        /** Something eats of it: when it comes down there is no blanket any more, but scraps. */
+        public void gnaw(float by) {
+            this.gnawed = true;
+            this.tug(by);
+            this.gnawed = false;
+        }
+
+        private boolean gnawed;
 
         /** Something tugs at it. */
         public void tug(float by) {

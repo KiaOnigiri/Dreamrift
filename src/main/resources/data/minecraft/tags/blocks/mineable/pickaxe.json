@@ -33,6 +33,11 @@
     "dreamrift:hotel_radiator",
     "dreamrift:hotel_hearth",
     "dreamrift:hotel_vending",
+    "dreamrift:hotel_gilt",
+    "dreamrift:hotel_phone",
+    "dreamrift:hotel_lift_door",
+    "dreamrift:hotel_lift_panel",
+    "dreamrift:hotel_lift_dial",
     "dreamrift:hotel_plate",
     "dreamrift:hotel_door_lamp",
     "dreamrift:hotel_sconce",
@@ -61,6 +66,7 @@
     "dreamrift:deep_tether",
     "dreamrift:deep_anchor",
     "dreamrift:deep_dream",
-    "dreamrift:deep_pearl_table"
+    "dreamrift:deep_pearl_table",
+    "dreamrift:nest_fang"
   ]
 }

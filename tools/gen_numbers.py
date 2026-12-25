@@ -70,7 +70,7 @@ TABLE = [
     ('doubles', 'plane/Doubles.java', 'PACE SHOWS REACHED DREAMS_MIN DREAMS_MAX LINGERS'),
     ('raid', 'core/WeakRaid.java', 'LESS DAZED'),
     ('eater', 'plane/Nest.java', 'DREAMS ASK'),
-    ('eater', 'plane/NestRun.java', 'LIFE LIFE_MORE HIDE BITE_WARNS BITE_R SIPS_EVERY SIP SIP_HEALS SEAMS DIGESTS_AFTER STUN_BURST STUN_SEED SEED_AGAIN BURST_HURTS SHUTS_AFTER'),
+    ('eater', 'plane/NestRun.java', 'LIFE LIFE_MORE HIDE BITE_WARNS BITE_R SIPS_EVERY SIP SIP_HEALS SEAMS DIGESTS_AFTER STUN_BURST STUN_SEED SEED_AGAIN BURST_HURTS SHUTS_AFTER LAMP_HURTS LAMP_STUNS MOBILE_STUNS'),
 ]
 
 # for some: the key by its own name, and what it is, where the source says it of several at once or not at all. 'Class.FIELD': (key or None, words or None)
@@ -235,6 +235,9 @@ OWN = {
     'NestRun.HIDE': (None, 'What part of a blow gets through its hide.'),
     'NestRun.BITE_WARNS': (None, 'With how much warning it bites the floor, in ticks.'),
     'NestRun.BITE_R': ('eater.bite_radius', 'How wide a piece it bites, in blocks.'),
+    'NestRun.LAMP_HURTS': (None, 'How much a lamp shot down onto it hurts it.'),
+    'NestRun.LAMP_STUNS': (None, 'And how long that stuns it, in ticks.'),
+    'NestRun.MOBILE_STUNS': (None, 'How long it listens to a mobile that is shot down, in ticks.'),
     'NestRun.SIPS_EVERY': (None, 'It sips the dreams of a fighter every so many ticks.'),
     'NestRun.SIP': (None, 'So many at once.'),
     'NestRun.SIP_HEALS': (None, 'And each dream sipped heals it this much.'),
@@ -256,7 +259,7 @@ BOUNDS = {
     'Invasion.DREAMS': (1, 64), 'Invasion.TROPHIES': (1, 64), 'Trials.SANDMAN_DREAMS': (1, 64), 'Figures.REWARD': (1, 64),
     'Uninvited.BUNDLE_DREAMS': (1, 64), 'Uninvited.CAUGHT_DREAMS': (1, 32), 'Uninvited.CAUGHT_SPAN': (1, 32), 'FirstBlocks.DREAMS': (1, 64),
     'Bottles.DREAMS_MIN': (1, 32), 'Bottles.DREAMS_SPAN': (1, 32), 'Doubles.DREAMS_MIN': (1, 64), 'Doubles.DREAMS_MAX': (1, 64),
-    'DreamVialItem.POUR': (1, 64), 'Garden.TUFTS': (1, 16), 'NestRun.SIP': (1, 64),
+    'DreamVialItem.POUR': (1, 64), 'Garden.TUFTS': (1, 16), 'NestRun.SIP': (1, 64), 'NestRun.LAMP_HURTS': (0, 1024),
     # what is looked through block by block, or creature by creature
     'Seepage.REACH': (1, 12), 'Hidden.REACH': (2, 24), 'Stars.ORE_REACH': (2, 20), 'PlanePlaces.CHARTS': (64, 1500), 'Plane.RIFT_REACH': (16, 256),
     'PlaneTools.LONGEST': (2, 64), 'PlaneLife.FERRY_MIN': (6, 64), 'Echoes.PLAYERS': (8, 256), 'Echoes.CREATURES': (4, 96), 'Echoes.MOST': (1, 96),

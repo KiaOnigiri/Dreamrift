@@ -16,11 +16,20 @@ final class WakingPlaces {
     /** In one's own rooms there, with the rain coming down into them: the halls are heard through the walls. */
     static final Place ROOMS = new Place("waking_rooms").air(WakingThings.HALL, 0.16F).echo(new Place.Echo(1.1F, 0.55F, 0.14F, 0.30F, 0.45F, 0.012F, 1.0F, 0.0F));
 
+    /** On bare canvas nothing answers: there is no wall there and no air, only one's own ears. */
+    static final Place WHITE = new Place("waking_white").air(WakingThings.WHITE, 0.55F);
+
     private WakingPlaces() {
     }
 
     static Place of(MinecraftClient client) {
-        if (WakingClient.kind != 4 || client.world == null || client.player == null) {
+        if (client.world == null || client.player == null) {
+            return null;
+        }
+        if (WakingEffects.white()) {
+            return WHITE;
+        }
+        if (WakingClient.kind != 4) {
             return null;
         }
         return client.world.isSkyVisible(BlockPos.ofFloored(client.player.getEyePos())) ? ROOMS : HALLS;

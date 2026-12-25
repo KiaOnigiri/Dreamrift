@@ -1,0 +1,174 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 8,
+ "mirror": true,
+ "numbers": [
+  21,
+  30
+ ],
+ "behind": "hotel.behind.linen",
+ "size": [
+  13,
+  6,
+  12
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "bellhop"
+  ],
+  "air": "linen"
+ },
+ "spots": [
+  [
+   "in",
+   6,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   9,
+   1,
+   11,
+   "south"
+  ],
+  [
+   "shade",
+   2,
+   1,
+   9,
+   "north",
+   "7,1,9"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_laid_{runner}",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "a": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "c": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "d": "minecraft:bookshelf",
+  "e": "dreamrift:hotel_sheet[facing=north,color={sheet}]",
+  "f": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "g": "dreamrift:hotel_runner_{runner}",
+  "h": "dreamrift:hotel_dresser[facing=west]",
+  "i": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=false]",
+  "j": "dreamrift:hotel_table",
+  "k": "dreamrift:hotel_armchair[facing=west,color={cloth},plaid=false]",
+  "l": "dreamrift:hotel_nightstand[facing=west]",
+  "m": "dreamrift:hotel_armchair[facing=north,color={cloth},plaid=true]",
+  "n": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "p": "dreamrift:hotel_banquette[facing=north,color={cloth}]",
+  "q": "dreamrift:hotel_wallpaper_{paper}",
+  "r": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "s": "minecraft:chiseled_bookshelf[facing=east,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]",
+  "t": "dreamrift:hotel_radio[facing=west]",
+  "u": "dreamrift:hotel_tea_set[facing=south,full=true]",
+  "v": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "w": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "y": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
+  "z": "dreamrift:hotel_rain_pane[night=true]",
+  "A": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "B": "dreamrift:hotel_clock[facing=west]",
+  "C": "dreamrift:hotel_picture[facing=east,picture=5]",
+  "D": "dreamrift:hotel_picture[facing=west,picture=3]",
+  "E": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "F": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "G": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "H": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "I": "dreamrift:hotel_chandelier[lit=true]",
+  "J": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "K": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "#############",
+   "####.#.#.####",
+   "#############",
+   "######.######",
+   "#############",
+   "#############",
+   "#############",
+   "#############"
+  ],
+  [
+   "oooooo oooooo",
+   "oxaaaa aaaaao",
+   "ob         co",
+   "odeeeeeeeeeeo",
+   "odf ggggg  ho",
+   "odf igjgk  co",
+   "oaa ggggg  lo",
+   "of  ggmgg  co",
+   "oneeeeeee  co",
+   "of         co",
+   "obbppppbb bxo",
+   "ooooooooooooo"
+  ],
+  [
+   "qqqqqq qqqqqq",
+   "qr          q",
+   "q           q",
+   "qdeeeeeeeeeeq",
+   "qs         tq",
+   "qd    u     q",
+   "q          vq",
+   "q           q",
+   "qweeeeeee   q",
+   "q           q",
+   "q  yyyy    rq",
+   "qqqzzzzqqqqqq"
+  ],
+  [
+   "qqqqqqqqqqqqq",
+   "q  A     A  q",
+   "q           q",
+   "qdeeeeeeeeeeq",
+   "qd          q",
+   "qd         Bq",
+   "qC          q",
+   "q           q",
+   "qeeeeeeee  Dq",
+   "q           q",
+   "q  yyyy E   q",
+   "qqqzzzzqqqqqq"
+  ],
+  [
+   "qqqqqqqqqqqqq",
+   "qFFFFFFFFFFFq",
+   "qG         Hq",
+   "qG         Hq",
+   "qG         Hq",
+   "qG    I    Hq",
+   "qG         Hq",
+   "qG         Hq",
+   "qG         Hq",
+   "qG         Hq",
+   "qJJyyyyJJJJJq",
+   "qqqzzzzqqqqqq"
+  ],
+  [
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK",
+   "KKKKKKKKKKKKK"
+  ]
+ ]
+}

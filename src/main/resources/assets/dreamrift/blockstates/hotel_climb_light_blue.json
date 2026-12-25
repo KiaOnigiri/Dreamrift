@@ -1,0 +1,617 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_foot_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_foot_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_foot_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_foot_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_foot_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_head_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_head_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_head_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_head_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_head_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_foot_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_foot_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_foot_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_foot_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_foot_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_head_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_head_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_head_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_head_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_head_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_foot_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_foot_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_foot_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_foot_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_foot_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_head_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_head_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_head_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_head_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_head_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_foot_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_foot_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_foot_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_foot_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "bend": "foot"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_foot_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_field_head_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_joined_head_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_left_open_head_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_joined_head_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "bend": "head"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_climb_right_open_head_light_blue",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -33,6 +33,7 @@ WOOD = {
     'cream': tones('8e7a5c', 'b09c7c', 'cebd9c', 'e2d5b8', 'f0e7d0', 'faf5e6', 'fffef8', n=11),
     'navy': tones('0a0f20', '141c36', '1f2b4c', '2d3d64', '40547e', '5a719a', '8098bc', n=11),
 }
+FELLOW = tones('0c081e', '1a1238', '2e2058', '4a347c', '6e54a0', '9c84c6', 'd4c8ee', n=11)                     # the wood of the doors that lead to each other
 BRASS = tones('3a1e08', '603a0e', '8a5c18', 'b48228', 'd6a83e', 'ecca66', 'fbe79c', 'fffadc', n=11)
 IRON = tones('0e0e14', '1c1d26', '2e3039', '44474f', '5e626b', '7e838c', 'a4a9b0', n=11)
 STEEL = tones('2e323c', '4a505c', '6a717e', '8e95a1', 'b0b6c0', 'd2d6dc', 'f4f6f8', n=11)
@@ -45,6 +46,11 @@ LEAF = tones('0a2010', '16381c', '27542a', '3e723a', '5e9250', '88b272', 'bcd49c
 WARM = tones('6a2c0a', '9e5214', 'd08426', 'f0b248', 'fcd880', 'fef2c0', 'fffdf0', n=11)      # what a lamp throws
 EMBER = tones('3a0a04', '7a1c06', 'bc420c', 'ec7a1a', 'fcb03c', 'fede7c', 'fffbd8', n=11)
 VELVET = DYE['red']
+
+# What of the hotel's furniture there is that hangs from a ceiling head down, and what of it floats in high water
+TURNED = ['armchair', 'banquette', 'bed', 'nightstand', 'dresser', 'wardrobe', 'table', 'tea_set', 'suitcase_small', 'suitcase_medium', 'suitcase_large', 'radiator', 'mirror', 'picture', 'plant', 'coat_rack', 'umbrella_stand',
+          'basin', 'bath', 'piano', 'table_lamp', 'sconce', 'chandelier', 'radio', 'hearth', 'mantel', 'curtain', 'portiere', 'phone', 'vending'] + [f'{k}_{x}' for k in ('skirting', 'cornice', 'counter', 'door') for x in WOOD]
+FLOATING = ['armchair', 'bed', 'nightstand', 'table', 'suitcase_small', 'suitcase_medium', 'suitcase_large']
 
 def new(w=16, h=16, c=CLEAR):
     return Image.new('RGBA', (w, h), c)

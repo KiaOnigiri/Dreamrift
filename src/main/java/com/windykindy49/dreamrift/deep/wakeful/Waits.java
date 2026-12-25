@@ -34,6 +34,13 @@ public final class Waits {
     private Waits() {
     }
 
+    /** Whether the deep sees to it that this is not lost: then nobody else has to. */
+    public static boolean keeps(MinecraftServer server, ItemStack stack) {
+        UUID owner = server == null || !Wake.awake(stack) ? null : Wake.owner(stack);
+        Things all = owner == null ? null : Things.peek(server, owner);
+        return all != null && all.get(stack) != null;
+    }
+
     /** It is gone from where it was: it is somewhere else now. */
     public static void lost(MinecraftServer server, ItemStack stack) {
         UUID owner = Wake.owner(stack);

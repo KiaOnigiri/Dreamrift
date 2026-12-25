@@ -15,7 +15,8 @@
  ],
  "args": {
   "part": "odd",
-  "period": 4
+  "period": 4,
+  "air": "corridor"
  },
  "spots": [
   [

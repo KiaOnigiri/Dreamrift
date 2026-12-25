@@ -623,6 +623,16 @@ def tape():
     return img
 
 
+@pic('bed_tape_wound')
+def tape_wound():
+    # the same tape where it goes round something and no edge of it is to be seen: no holes beside it
+    img, r = tape(), ramp(DYES['yellow'], 11)
+    for y in range(16):
+        for x, k in ((0, 3), (1, 4), (14, 4), (15, 2)):
+            img.putpixel((x, y), r[k + (y // 2 + x) % 2])
+    return img
+
+
 @pic('bed_tape_roll')
 def tape_roll():
     r = ramp(DYES['yellow'], 11)

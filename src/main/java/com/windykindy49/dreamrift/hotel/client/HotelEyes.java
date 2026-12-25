@@ -17,6 +17,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.GameRenderer;
@@ -28,18 +29,17 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
 
 /**
- * What a guest of the hotel sees with their own eyes and no other: the cloth that closes over them between one place and the next, the brass tag with the number,
- * the hands that shake, the arms of the Paperer, the slit between the doors of a wardrobe.
+ * What a guest of the hotel sees with their own eyes and no other: the cloth that closes over them between one place and the next, the hands that
+ * shake, the arms of the Paperer, the slit between the doors of a wardrobe.
  */
 public final class HotelEyes {
-    private static final Identifier CURTAIN = Dreamrift.id("textures/gui/hotel_curtain.png"), SHEET = Dreamrift.id("textures/gui/hotel_sheet.png"), TAG = Dreamrift.id("textures/gui/hotel_tag.png"),
+    private static final Identifier CURTAIN = Dreamrift.id("textures/gui/hotel_curtain.png"), SHEET = Dreamrift.id("textures/gui/hotel_sheet.png"),
         DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), HELD = Dreamrift.id("textures/gui/hotel_held.png"), VIGNETTE = Dreamrift.id("textures/gui/drowsy_vignette.png");
     /** For how long a cloth waits for the word to open before it opens by itself, in ticks; and for how long, once it may, for what is behind it to be there to be seen. */
     private static final int LONGEST = 600, WAITS = 100;
@@ -49,10 +49,6 @@ public final class HotelEyes {
     /** Whether it is to be shut; and whether it has been, altogether, since it was told to. */
     private static boolean shut, fell;
     private static float closed, closedBefore;
-    // ---- the tag
-    private static String number = "", was = "";
-    private static float tagDown, tagDownBefore, swing, swingBefore, swingSpeed;
-    private static int turned = 99;
     // ---- the hands
     private static int tremble;
     private static float shakes, shakesBefore;
@@ -60,6 +56,8 @@ public final class HotelEyes {
     private static double swayAt;
     // ---- held at a wall
     private static int struggle = -1;
+    /** The keys that were down a moment ago, a bit for each: whichever goes down next is one more jerk. */
+    private static int keys;
     private static float holds, holdsBefore, tornShown;
     // ---- hidden
     private static float hidden, hiddenBefore;
@@ -95,15 +93,6 @@ public final class HotelEyes {
         return cloth >= 0 && !MinecraftClient.getInstance().options.hudHidden;
     }
 
-    static void tag(String now) {
-        if (!now.equals(number)) {
-            was = number;
-            number = now;
-            turned = 0;
-            swingSpeed += now.isEmpty() ? 0.0F : 9.0F;
-        }
-    }
-
     static void tremble(int how) {
         tremble = how;
     }
@@ -120,7 +109,6 @@ public final class HotelEyes {
         cloth = -1;
         shut = false;
         closed = closedBefore = 0.0F;
-        number = was = "";
         tremble = 0;
         struggle = -1;
         toldFrom = -1;
@@ -136,8 +124,6 @@ public final class HotelEyes {
 
     static void tick(MinecraftClient client) {
         closedBefore = closed;
-        tagDownBefore = tagDown;
-        swingBefore = swing;
         shakesBefore = shakes;
         holdsBefore = holds;
         hiddenBefore = hidden;
@@ -175,20 +161,6 @@ public final class HotelEyes {
                 }
             }
         }
-        boolean shown = here && !number.isEmpty();
-        tagDown += ((shown ? 1.0F : 0.0F) - tagDown) * 0.18F;
-        if (!shown && tagDown < 0.01F) {
-            tagDown = 0.0F;
-        }
-        // it hangs on a chain, and swings when it has been turned over or when one runs
-        swingSpeed += -swing * 0.09F - swingSpeed * 0.07F + (float)(p.getVelocity().horizontalLength() * MathHelper.sin(p.age * 0.55F)) * 0.9F;
-        swing += swingSpeed;
-        if (turned < 99) {
-            turned++;
-            if (turned == 5 && shown && !number.equals("*")) {
-                p.playSound(HotelSounds.KEYS, SoundCategory.PLAYERS, 0.18F, 1.7F);
-            }
-        }
         float to = here ? tremble / 100.0F : 0.0F;
         shakes += (to - shakes) * 0.08F;
         if (here && tremble >= Tremble.MUCH) {
@@ -211,6 +183,7 @@ public final class HotelEyes {
             holds = 0.0F;
         }
         tornShown *= 0.8F;
+        jerk(client);
         boolean inside = p.getVehicle() instanceof HotelSeatEntity s && s.kind() == HotelSeatEntity.WARDROBE;
         hidden += ((inside ? 1.0F : 0.0F) - hidden) * 0.3F;
         if (!inside && hidden < 0.02F) {
@@ -221,6 +194,20 @@ public final class HotelEyes {
         } else {
             toldFrom = -1;
         }
+    }
+
+    /** Whoever is held throws themselves about, and it is all one which key they do it with. */
+    private static void jerk(MinecraftClient client) {
+        net.minecraft.client.option.GameOptions o = client.options;
+        KeyBinding[] all = {o.forwardKey, o.backKey, o.leftKey, o.rightKey, o.jumpKey, o.sneakKey, o.sprintKey, o.attackKey, o.useKey};
+        int down = 0;
+        for (int i = 0; i < all.length; i++) {
+            down |= all[i].isPressed() ? 1 << i : 0;
+        }
+        if (struggle >= 0 && (down & ~keys) != 0 && ClientPlayNetworking.canSend(HotelNet.JERK)) {
+            ClientPlayNetworking.send(HotelNet.JERK, PacketByteBufs.empty());
+        }
+        keys = down;
     }
 
     /** The house has to know what is looked at: how wide one looks, and from where. Told when it changes, and now and then in any case. */
@@ -269,10 +256,6 @@ public final class HotelEyes {
         float held = MathHelper.lerp(delta, holdsBefore, holds);
         if (held > 0.0F) {
             arms(client, context, w, h, held, t);
-        }
-        float down = MathHelper.lerp(delta, tagDownBefore, tagDown);
-        if (down > 0.0F && !client.options.hudHidden && !client.options.debugEnabled) {
-            tag(client, context, down, delta);
         }
         if (cloth >= 0) {
             cloth(context, w, h, MathHelper.lerp(delta, closedBefore, closed), t);
@@ -403,36 +386,6 @@ public final class HotelEyes {
         m.pop();
     }
 
-    private static void tag(MinecraftClient client, DrawContext context, float down, float delta) {
-        MatrixStack m = context.getMatrices();
-        m.push();
-        // it hangs from the upper edge of sight, a little to the right of the corner
-        m.translate(30.0F, -52.0F + soft(down) * 52.0F, 0.0F);
-        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.clamp(MathHelper.lerp(delta, swingBefore, swing), -24.0F, 24.0F)));
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        context.drawTexture(TAG, -2, -10, 84.0F, 0.0F, 5, 18, 128, 64);
-        // a new number: the tag turns over, edge on and round
-        float turn = turned + delta;
-        boolean old = turn < 5.0F;
-        float wide = turned >= 10 ? 1.0F : Math.abs(MathHelper.cos(turn / 10.0F * 3.1415927F));
-        String shown = old ? was : number;
-        m.translate(0.0F, 4.0F, 0.0F);
-        m.scale(Math.max(0.04F, wide), 1.0F, 1.0F);
-        boolean bell = shown.equals("*") || shown.isEmpty();
-        context.drawTexture(TAG, -17, 0, bell ? 40.0F : 0.0F, 0.0F, 34, 46, 128, 64);
-        if (!bell) {
-            int n = shown.length();
-            float big = n <= 2 ? 2.0F : n == 3 ? 1.5F : 1.15F;
-            m.push();
-            m.translate(0.0F, 27.0F, 0.0F);
-            m.scale(big, big, 1.0F);
-            digits(context, shown, 1, -(n * 6 - 1) / 2, -5);
-            m.pop();
-        }
-        m.pop();
-    }
-
     /** Draws a number out of the brass digits: row 0 cast, 1 struck in, 2 white. */
     static void digits(DrawContext context, String number, int row, int x, int y) {
         for (int i = 0; i < number.length(); i++) {
@@ -461,7 +414,7 @@ public final class HotelEyes {
         float r = (0.20F + (c >> 16 & 255) / 255.0F * 0.95F) * lit, g = (0.20F + (c >> 8 & 255) / 255.0F * 0.95F) * lit, b = (0.20F + (c & 255) / 255.0F * 0.95F) * lit;
         // the more is torn, the farther they slip
         float slip = Math.max(0, struggle) / 100.0F;
-        float in = soft(held) * (1.0F - slip * 0.45F);
+        float in = soft(held) * (1.0F - slip * 0.62F);
         MatrixStack m = context.getMatrices();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -481,27 +434,6 @@ public final class HotelEyes {
         }
         RenderSystem.enableCull();
         context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        if (struggle >= 0 && !client.options.hudHidden) {
-            // a strip of paper that is being torn along
-            int strip = 122, x = w / 2 - strip / 2, y = h - 68;
-            int done = (int)(strip * Math.max(0.0F, slip));
-            int paper = 0xFF000000 | (int)(Math.min(1.0F, r) * 230.0F) << 16 | (int)(Math.min(1.0F, g) * 230.0F) << 8 | (int)(Math.min(1.0F, b) * 230.0F);
-            context.fill(x - 1, y - 1, x + strip + 1, y + 8, 0xC0120A10);
-            for (int i = done; i < strip; i++) {
-                boolean spot = (i + 2) % 8 < 3;
-                context.fill(x + i, y, x + i + 1, y + 7, paper);
-                if (spot) {
-                    context.fill(x + i, y + 2, x + i + 1, y + 5, 0x30200010);
-                }
-            }
-            for (int i = 0; i < done; i++) {
-                int e = (i * 7 + i / 3) % 3;
-                context.fill(x + i, y, x + i + 1, y + 2 + e - 1, paper);
-                context.fill(x + i, y + 5 + e - 1, x + i + 1, y + 7, paper);
-            }
-            Text say = Text.translatable("screen.dreamrift.hotel_struggle", Text.keybind("key.sneak"), Text.keybind("key.attack"));
-            context.drawCenteredTextWithShadow(client.textRenderer, say, w / 2, y - 13, 0xF2E6C0);
-        }
     }
 
     /** Among the coats: two dark doors, and between them as much of the room as a finger is wide. */

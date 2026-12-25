@@ -54,12 +54,24 @@ public class WakingDoubleEntity extends PathAwareEntity {
         /** He has been struck down. */
         default void fell(WakingDoubleEntity self) {
         }
+
+        /** Struck down, whether he gives in and stays, instead of coming apart. */
+        default boolean yields(WakingDoubleEntity self) {
+            return false;
+        }
     }
 
     private static final TrackedData<Optional<UUID>> WHO = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
     private static final TrackedData<String> NAME = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.STRING);
     /** Which parts of the skin are worn over the others: as its owner wears them. */
     private static final TrackedData<Byte> PARTS = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.BYTE);
+    /** Whether he has the key at his belt. */
+    private static final TrackedData<Boolean> KEY = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** What he has had to give back, a bit for each {@link Table.Part}; and whether he holds out his hand. */
+    private static final TrackedData<Integer> LOST = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Boolean> HOLDS_OUT = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** Where the float of his rod lies, while he has cast it. */
+    private static final TrackedData<Optional<BlockPos>> LINE = DataTracker.registerData(WakingDoubleEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS);
     Mind mind;
     /** Whether it can be walked into, as a person can. */
     private boolean body;
@@ -81,6 +93,10 @@ public class WakingDoubleEntity extends PathAwareEntity {
         this.dataTracker.startTracking(WHO, Optional.empty());
         this.dataTracker.startTracking(NAME, "");
         this.dataTracker.startTracking(PARTS, (byte)127);
+        this.dataTracker.startTracking(KEY, false);
+        this.dataTracker.startTracking(LOST, 0);
+        this.dataTracker.startTracking(HOLDS_OUT, false);
+        this.dataTracker.startTracking(LINE, Optional.empty());
     }
 
     // ------------------------------------------------------------------------------------------------ whose face it is
@@ -104,9 +120,23 @@ public class WakingDoubleEntity extends PathAwareEntity {
 
     private static final TrackedData<Byte> PARTS_OF_PLAYER = PlayerParts.key();
 
-    /** What he is called: always the same for the same player, so that one can come to know it. */
+    /**
+     * What he is called: one's own name with two letters changed about, always the same two, so that one can come to know it. But he learns, and by the sixth morning he has it right.
+     * Whoever stands by one when all is settled is called as he was at first: other people have to tell the two apart.
+     */
     static String called(ServerPlayerEntity player) {
-        return Oddities.swapped(player.getGameProfile().getName(), new java.util.Random(player.getUuid().getLeastSignificantBits()));
+        com.windykindy49.dreamrift.core.Dreamer d = Waking.dreamer(player);
+        String name = player.getGameProfile().getName();
+        return d != null && !WakingData.passed(d) && WakingData.stage(d) >= LEARNT ? name : Oddities.swapped(name, new java.util.Random(player.getUuid().getLeastSignificantBits()));
+    }
+
+    /** After so many mornings he has one's name right. */
+    static final int LEARNT = 5;
+
+    /** By how much he is late in all he does, in ticks: half a second at first, and less with every morning he has had to learn in. */
+    static int late(ServerPlayerEntity player) {
+        com.windykindy49.dreamrift.core.Dreamer d = Waking.dreamer(player);
+        return MathHelper.clamp(12 - (d == null ? 0 : WakingData.stage(d)), 6, 10);
     }
 
     /** Puts on copies of what the player wears and holds now: the look of it, not the thing. */
@@ -115,6 +145,79 @@ public class WakingDoubleEntity extends PathAwareEntity {
             this.equipStack(slot, copy(player.getEquippedStack(slot)));
             this.setEquipmentDropChance(slot, 0.0F);
         }
+    }
+
+    /** The same after what one has at home, when one has nothing on one here. */
+    void wear(net.minecraft.entity.player.PlayerInventory real) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = switch (slot) {
+                case MAINHAND -> real.getStack(0);
+                case OFFHAND -> real.offHand.get(0);
+                default -> real.armor.get(slot.getEntitySlotId());
+            };
+            this.equipStack(slot, copy(stack));
+            this.setEquipmentDropChance(slot, 0.0F);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ what he has given back
+
+    boolean lost(Table.Part part) {
+        return this.lost(part.ordinal());
+    }
+
+    /** By number: 0 to 3 what he wears from the head down, 4 the weapon and the hand that held it, 5 the shield and the other hand, 6 the voice, 7 the name, 8 the face. */
+    public boolean lost(int part) {
+        return (this.dataTracker.get(LOST) & 1 << part) != 0;
+    }
+
+    public boolean holdsOut() {
+        return this.dataTracker.get(HOLDS_OUT);
+    }
+
+    void holdsOut(boolean yes) {
+        this.dataTracker.set(HOLDS_OUT, yes);
+    }
+
+    /** This was never his. */
+    void lose(Table.Part part) {
+        this.dataTracker.set(LOST, this.dataTracker.get(LOST) | part.bit());
+        switch (part) {
+            case HELMET -> this.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            case CHEST -> this.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            case LEGS -> this.equipStack(EquipmentSlot.LEGS, ItemStack.EMPTY);
+            case BOOTS -> this.equipStack(EquipmentSlot.FEET, ItemStack.EMPTY);
+            case WEAPON -> this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            case SHIELD -> this.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            case NAME -> this.setCustomNameVisible(false);
+            default -> {
+            }
+        }
+    }
+
+    void loseAll() {
+        for (Table.Part part : Table.Part.values()) {
+            this.lose(part);
+        }
+    }
+
+    /** Another who has lost the same. */
+    void lostAs(WakingDoubleEntity of) {
+        this.dataTracker.set(LOST, of.dataTracker.get(LOST));
+    }
+
+    /** He is given all of it back, by the one whose it is. */
+    void whole() {
+        this.dataTracker.set(LOST, 0);
+        this.setCustomNameVisible(true);
+    }
+
+    void key(boolean has) {
+        this.dataTracker.set(KEY, has);
+    }
+
+    public boolean hasKey() {
+        return this.dataTracker.get(KEY);
     }
 
     /** A thing as it looks: what it is, how it shines, how it is dyed and trimmed, and what it is enchanted with; not what is kept in it. */
@@ -173,6 +276,24 @@ public class WakingDoubleEntity extends PathAwareEntity {
         this.setInvulnerable(false);
         this.setNoGravity(false);
         this.body = true;
+    }
+
+    /** He goes about a house as whoever lives in it does: through its doors, and shuts them behind him. */
+    void goesIndoors() {
+        if (this.getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation ways) {
+            ways.setCanPathThroughDoors(true);
+            ways.setCanEnterOpenDoors(true);
+            this.goalSelector.add(1, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
+        }
+    }
+
+    /** He casts his rod out there, or, with null, has drawn it in. */
+    void casts(BlockPos into) {
+        this.dataTracker.set(LINE, Optional.ofNullable(into));
+    }
+
+    public BlockPos casting() {
+        return this.dataTracker.get(LINE).orElse(null);
     }
 
     // ------------------------------------------------------------------------------------------------ what he does
@@ -267,6 +388,10 @@ public class WakingDoubleEntity extends PathAwareEntity {
 
     @Override
     public void onDeath(DamageSource source) {
+        if (this.mind != null && this.mind.yields(this)) {
+            this.setHealth(1.0F);
+            return;
+        }
         // he does not lie down and die: he comes apart
         if (this.mind != null) {
             this.mind.fell(this);

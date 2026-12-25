@@ -295,7 +295,7 @@ public final class DeepThings {
         return Registry.register(Registries.PARTICLE_TYPE, Dreamrift.id("deep_" + name), FabricParticleTypes.simple());
     }
 
-    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("deep"), FabricItemGroup.builder().icon(() -> new ItemStack(SUIT_HELMET)).displayName(Text.translatable("itemGroup.dreamrift.deep"))
+    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("part_3_deep"), FabricItemGroup.builder().icon(() -> new ItemStack(SUIT_HELMET)).displayName(Text.translatable("itemGroup.dreamrift.deep"))
         .entries((context, entries) -> SHOWN.forEach(entries::add)).build());
 
     private DeepThings() {

@@ -27,6 +27,11 @@ public final class HotelGuest {
         return new HotelGuest(d.memory.getCompound("hotel"));
     }
 
+    /** Whether there is a record of this dreamer at all. To ask for the record itself begins one, and nobody is to have one who has never heard of the hotel. */
+    public static boolean written(Dreamer d) {
+        return d.memory.contains("hotel", NbtElement.COMPOUND_TYPE);
+    }
+
     public static HotelGuest of(PlayerEntity player) {
         return of(DreamerState.of(player));
     }

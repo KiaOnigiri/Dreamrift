@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "facing=north,bloom=false": [
+      {
+        "model": "dreamrift:block/hotel_ivy_thick"
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick"
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thin"
+      }
+    ],
+    "facing=north,bloom=true": [
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom"
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom"
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick"
+      }
+    ],
+    "facing=east,bloom=false": [
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thin",
+        "y": 90
+      }
+    ],
+    "facing=east,bloom=true": [
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 90
+      }
+    ],
+    "facing=south,bloom=false": [
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thin",
+        "y": 180
+      }
+    ],
+    "facing=south,bloom=true": [
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 180
+      }
+    ],
+    "facing=west,bloom=false": [
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thin",
+        "y": 270
+      }
+    ],
+    "facing=west,bloom=true": [
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_bloom",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_ivy_thick",
+        "y": 270
+      }
+    ]
+  }
+}

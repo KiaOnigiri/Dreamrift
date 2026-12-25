@@ -48,6 +48,10 @@ public final class DevBedTest {
     static final Set<ServerPlayerEntity> LIVE = new java.util.LinkedHashSet<>();
 
     private static void live() {
+        if (Rooms.waited() && DevBedDoor.goes()) {
+            // (how long a room takes is a matter of the machine, and at this pace that is many ticks)
+            DevBedDoor.hold(() -> !Rooms.waited());
+        }
         for (ServerPlayerEntity who : List.copyOf(LIVE)) {
             Vec3d at = who.getPos();
             float yaw = who.getYaw(), pitch = who.getPitch();
@@ -85,6 +89,18 @@ public final class DevBedTest {
         }
         if (!skip.contains("b8")) {
             sit(DevBed8::script);
+        }
+        if (!skip.contains("b9")) {
+            sit(DevBed9::script);
+        }
+        if (!skip.contains("b10")) {
+            sit(DevBed10::script);
+        }
+        if (!skip.contains("b11")) {
+            sit(DevBed11::script);
+        }
+        if (!skip.contains("b12")) {
+            sit(DevBed12::script);
         }
     }
 
@@ -178,6 +194,7 @@ public final class DevBedTest {
             up();
             d().bump("nightmares_solved", 1);
             d().counters.put("bed_nights", night - 1);
+            d().memory.putInt("bed_story", Math.min(NightRun.TOLD, night - 1));
             sleep(p);
             Rooms.keep(server, d().home(), 1200);
         });
@@ -318,6 +335,16 @@ public final class DevBedTest {
 
     static <T extends Entity> List<T> near(ServerWorld world, Class<T> type, Vec3d at, double reach) {
         return world.getEntitiesByClass(type, new Box(at, at).expand(reach), e -> !e.isRemoved());
+    }
+
+    /** Takes away whatever somebody has set up or drawn in this part of the room: the sittings before have been here too, and a light they left makes a thing of everything. */
+    static void bare(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (BlockPos q : BlockPos.iterate(at(x0, y0, z0), at(x1, y1, z1))) {
+            BlockState s = rooms().getBlockState(q);
+            if (!s.isAir() && s.getHardness(rooms(), q) >= 0.0F) {
+                rooms().setBlockState(q, net.minecraft.block.Blocks.AIR.getDefaultState());
+            }
+        }
     }
 
     /** The room without what gets up in it, for sittings that look at something else. */

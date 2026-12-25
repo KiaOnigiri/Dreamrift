@@ -137,6 +137,12 @@ public final class ModBlocks {
     public static final Block DREAM_ANCHOR = add("dream_anchor", new com.windykindy49.dreamrift.block.PlaneThings.DreamAnchor(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(2.0F, 1200.0F)
         .sounds(ModSoundGroups.CRYSTAL).nonOpaque().luminance(s -> 11).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block GNAWED_DREAMSTONE = add("gnawed_dreamstone", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sounds(ModSoundGroups.DREAMSTONE)));
+    /** What the Eater's nest is woven of, lined with and armed with. */
+    public static final Block NEST_WATTLE = add("nest_wattle", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.2F, 3.0F).sounds(ModSoundGroups.DREAMWOOD)));
+    public static final Block NEST_TWIGS = add("nest_twigs", new com.windykindy49.dreamrift.block.NestBlocks.Twigs(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(0.2F).sounds(ModSoundGroups.DREAMWOOD)
+        .noCollision().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block MATTED_DREAM = add("matted_dream", new com.windykindy49.dreamrift.block.NestBlocks.Matted(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(0.6F).sounds(ModSoundGroups.CLOUD)));
+    public static final Block NEST_FANG = add("nest_fang", new com.windykindy49.dreamrift.block.NestBlocks.Fang(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(1.5F, 4.0F).sounds(ModSoundGroups.BONE).nonOpaque()));
     public static final Block OFFERING_BOWL = add("offering_bowl", new com.windykindy49.dreamrift.block.NestBlocks.Bowl(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F)
         .sounds(ModSoundGroups.BONE).nonOpaque().dropsNothing().luminance(s -> 7).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block BELLY_WALL = add("belly_wall", new Block(FabricBlockSettings.create().mapColor(MapColor.DARK_CRIMSON).strength(-1.0F, 3600000.0F).sounds(ModSoundGroups.BELLY).dropsNothing()

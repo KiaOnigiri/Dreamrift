@@ -1,0 +1,172 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 9,
+ "mirror": true,
+ "numbers": [
+  51,
+  60
+ ],
+ "behind": "hotel.behind.garden",
+ "size": [
+  11,
+  6,
+  11
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "matron",
+   "oversleeper"
+  ],
+  "air": "garden",
+  "sky": "stars"
+ },
+ "spots": [
+  [
+   "in",
+   5,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   3,
+   1,
+   10,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "minecraft:moss_block",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_table",
+  "b": "dreamrift:hotel_runner_{runner}",
+  "c": "dreamrift:hotel_suitcase_large[facing=south]",
+  "d": "dreamrift:hotel_armchair[facing=east,color={cloth},plaid=true]",
+  "e": "minecraft:azalea",
+  "f": "minecraft:grass",
+  "g": "dreamrift:hotel_ivy[facing=west,bloom=false]",
+  "h": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "i": "dreamrift:hotel_bed[facing=east,part=foot,color={cloth}]",
+  "j": "dreamrift:hotel_bed[facing=east,part=head,color={cloth}]",
+  "k": "dreamrift:hotel_dresser[facing=east]",
+  "l": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "m": "minecraft:moss_carpet",
+  "n": "dreamrift:hotel_nightstand[facing=west]",
+  "p": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "q": "minecraft:fern",
+  "r": "minecraft:azure_bluet",
+  "s": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "t": "dreamrift:hotel_suitcase_small[facing=north]",
+  "u": "dreamrift:hotel_radiator[facing=north]",
+  "v": "dreamrift:hotel_wallpaper_{paper}",
+  "w": "dreamrift:hotel_ivy[facing=south,bloom=false]",
+  "y": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "z": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "A": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "B": "dreamrift:hotel_ivy[facing=west,bloom=true]",
+  "C": "dreamrift:hotel_curtain[facing=north,color={drape},open=true]",
+  "D": "dreamrift:hotel_rain_pane[night=true]",
+  "E": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "F": "dreamrift:hotel_picture[facing=west,picture=2]",
+  "G": "dreamrift:hotel_mirror[facing=east]",
+  "H": "dreamrift:hotel_picture[facing=west,picture=7]",
+  "I": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "J": "dreamrift:hotel_ivy[facing=north,bloom=true]",
+  "K": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "L": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "M": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "N": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "O": "minecraft:cave_vines_plant[berries=true]",
+  "P": "dreamrift:hotel_ivy[facing=east,bloom=false]",
+  "Q": "minecraft:cave_vines_plant[berries=false]",
+  "R": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "S": "dreamrift:hotel_ivy[facing=north,bloom=false]",
+  "T": "{ceiling}",
+  "U": "dreamrift:hotel_garden_glass"
+ },
+ "layers": [
+  [
+   "###########",
+   "#.####....#",
+   "#.#####...#",
+   "#.######..#",
+   "#.######..#",
+   "#..#####..#",
+   "#..##...###",
+   "#..##...###",
+   "#.###...###",
+   "#####...###",
+   "###########"
+  ],
+  [
+   "ooooo ooooo",
+   "oxaxxbxxxco",
+   "od   b efgo",
+   "oh   b  ijo",
+   "ok   b   lo",
+   "ohmbbb   no",
+   "opmb     go",
+   "oheb qr ijo",
+   "oh b fm  lo",
+   "ossbsstusso",
+   "ooooooooooo"
+  ],
+  [
+   "vvvvv vvvvv",
+   "v     ww  v",
+   "v         v",
+   "v        gv",
+   "vy       gv",
+   "v        zv",
+   "vA       gv",
+   "v        Bv",
+   "v         v",
+   "v      CC v",
+   "vvvvvvvDDvv"
+  ],
+  [
+   "vvvvvvvvvvv",
+   "v  E      v",
+   "v         v",
+   "v        Fv",
+   "vG       gv",
+   "v        gv",
+   "v        Bv",
+   "v        Hv",
+   "vI        v",
+   "v     JCCKv",
+   "vvvvvvvDDvv"
+  ],
+  [
+   "vvvvvvvvvvv",
+   "vwwLLLLLLLv",
+   "vM       Nv",
+   "vMO      Nv",
+   "vM       Nv",
+   "vM      Ogv",
+   "vPO  O  OBv",
+   "vP       gv",
+   "vM  Q    Nv",
+   "vRRRSJSCCJv",
+   "vvvvvvvDDvv"
+  ],
+  [
+   "TTTTTTTTTTT",
+   "TTTTTTTTTTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTUUUUUUUTT",
+   "TTTTTTTTTTT",
+   "TTTTTTTTTTT"
+  ]
+ ]
+}

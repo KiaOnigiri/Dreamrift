@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "bulb=false,hue=0,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=0,lit=false": {
+      "model": "dreamrift:block/bed_fairy_0"
+    },
+    "bulb=false,hue=0,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=0,lit=true": {
+      "model": "dreamrift:block/bed_fairy_0_lit"
+    },
+    "bulb=false,hue=1,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=1,lit=false": {
+      "model": "dreamrift:block/bed_fairy_1"
+    },
+    "bulb=false,hue=1,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=1,lit=true": {
+      "model": "dreamrift:block/bed_fairy_1_lit"
+    },
+    "bulb=false,hue=2,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=2,lit=false": {
+      "model": "dreamrift:block/bed_fairy_2"
+    },
+    "bulb=false,hue=2,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=2,lit=true": {
+      "model": "dreamrift:block/bed_fairy_2_lit"
+    },
+    "bulb=false,hue=3,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=3,lit=false": {
+      "model": "dreamrift:block/bed_fairy_3"
+    },
+    "bulb=false,hue=3,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=3,lit=true": {
+      "model": "dreamrift:block/bed_fairy_3_lit"
+    },
+    "bulb=false,hue=4,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=4,lit=false": {
+      "model": "dreamrift:block/bed_fairy_4"
+    },
+    "bulb=false,hue=4,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=4,lit=true": {
+      "model": "dreamrift:block/bed_fairy_4_lit"
+    },
+    "bulb=false,hue=5,lit=false": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=5,lit=false": {
+      "model": "dreamrift:block/bed_fairy_5"
+    },
+    "bulb=false,hue=5,lit=true": {
+      "model": "dreamrift:block/bed_fairy_cord"
+    },
+    "bulb=true,hue=5,lit=true": {
+      "model": "dreamrift:block/bed_fairy_5_lit"
+    }
+  }
+}

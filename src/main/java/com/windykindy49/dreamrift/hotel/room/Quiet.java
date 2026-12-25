@@ -32,7 +32,7 @@ public final class Quiet {
     }
 
     /** What hangs outside of the windows of a room, as its plan says. */
-    static void sky(Room r, Lodger l) {
+    public static void sky(Room r, Lodger l) {
         String s = net.minecraft.util.JsonHelper.getString(r.plan.args, "sky", "rain");
         HotelNet.sky(l.player(), switch (s) {
             case "stars" -> HotelNet.STARS;

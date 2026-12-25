@@ -28,6 +28,23 @@ public class PictureEntity extends Entity {
         this.setNoGravity(true);
     }
 
+    /** What the child drew before it fell asleep hangs by the crack where one comes in: what this night is afraid of. Yesterday's is not there any more. */
+    public static void tells(com.windykindy49.dreamrift.bed.night.NightRun run, String by) {
+        BlockPos at = run.pos(com.windykindy49.dreamrift.bed.room.Room.HINT[0], com.windykindy49.dreamrift.bed.room.Room.HINT[1], com.windykindy49.dreamrift.bed.room.Room.HINT[2]);
+        for (PictureEntity p : run.world().getEntitiesByClass(PictureEntity.class, new Box(at).expand(3.0), p -> p.tells)) {
+            p.discard();
+        }
+        // (after the seventh night it is afraid of one of them all, but no more of the last)
+        int night = run.night(), of = night <= Fears.count() ? night - 1 : new java.util.Random(run.count() * 31L + run.plot).nextInt(Fears.count() - 1);
+        PictureEntity p = hang(run.world(), at, Direction.EAST, DrawingItem.of(Fears.leaf(of), by));
+        if (p != null) {
+            p.tells = true;
+        }
+    }
+
+    /** It is the one of this evening, and will not be there in the next. */
+    public boolean tells;
+
     static PictureEntity hang(ServerWorld world, BlockPos at, Direction side, ItemStack leaf) {
         // it wants two blocks by two of bare wall: from the block that was looked at to one side or the other, up or down
         Direction right = side.rotateYCounterclockwise();
@@ -138,6 +155,7 @@ public class PictureEntity extends Entity {
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.dataTracker.set(LEAF, ItemStack.fromNbt(nbt.getCompound("leaf")));
         this.dataTracker.set(SIDE, nbt.getByte("side"));
+        this.tells = nbt.getBoolean("tells");
         this.setBoundingBox(this.calculateBoundingBox());
     }
 
@@ -145,6 +163,7 @@ public class PictureEntity extends Entity {
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.put("leaf", this.stack().writeNbt(new NbtCompound()));
         nbt.putByte("side", (byte)this.side().getId());
+        nbt.putBoolean("tells", this.tells);
     }
 
 }

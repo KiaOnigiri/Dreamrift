@@ -28,5 +28,20 @@ public final class Rooms {
         RoomKinds.add("wrong_lift", Untrue.WrongLift::new);
         RoomKinds.add("void", VoidRoom::new);
         RoomKinds.add("twelve", TwelveRoom::new);
+        // the floors above the twentieth number
+        for (String who : new String[]{"matron", "neighbour", "oversleeper"}) {
+            RoomKinds.add("lesson_" + who, () -> new Staff.Lesson(who));
+        }
+        RoomKinds.add("breathing", Linen.Breathing::new);
+        RoomKinds.add("mirror", Linen.Mirror::new);
+        RoomKinds.add("ward", Linen.Ward::new);
+        RoomKinds.add("downpour", Flooded.Downpour::new);
+        RoomKinds.add("sleepers", Flooded.Sleepers::new);
+        RoomKinds.add("flip", Upside.Flip::new);
+        RoomKinds.add("painting", Upside.Painting::new);
+        RoomKinds.add("knocking", Upside.Knocking::new);
+        RoomKinds.add("door_tree", Garden.DoorTree::new);
+        RoomKinds.add("giant", Garden.Giant::new);
+        RoomKinds.add("own", OwnRoom::new);
     }
 }

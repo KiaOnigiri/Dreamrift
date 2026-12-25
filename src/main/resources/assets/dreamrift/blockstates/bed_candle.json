@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "wax=1": {
+      "model": "dreamrift:block/bed_candle_1"
+    },
+    "wax=2": {
+      "model": "dreamrift:block/bed_candle_2"
+    },
+    "wax=3": {
+      "model": "dreamrift:block/bed_candle_3"
+    },
+    "wax=4": {
+      "model": "dreamrift:block/bed_candle_4"
+    }
+  }
+}

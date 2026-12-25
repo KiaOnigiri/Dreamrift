@@ -11,7 +11,6 @@ import static com.windykindy49.dreamrift.hotel.HotelTests.server;
 
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.block.Furniture;
@@ -31,7 +30,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.LeverBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
@@ -159,6 +157,8 @@ final class HotelTest6 {
         after(40, () -> check("for as long as it listens it has no mind for a quarry", zombie.getTarget() == null && Waking.blind(zombie, nora.p)));
         until("four seconds, and it remembers what it is", 400, () -> !Bell.minds(zombie) && zombie.getTarget() == nora.p);
         after(1, () -> {
+            // (while it had no mind for anybody it may have strolled out of earshot)
+            zombie.refreshPositionAndAngles(at.getX() + 3.5, Y, at.getZ() + 1.5, 0.0F, 0.0F);
             zombie.setTarget(nora.p);
             set(at.east(), Blocks.REDSTONE_BLOCK.getDefaultState());
             check("redstone rings it too", ow.getBlockState(at).get(Fittings.DeskBell.POWERED) && zombie.getTarget() == null);
