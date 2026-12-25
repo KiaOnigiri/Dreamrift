@@ -134,6 +134,13 @@ final class DevAfarTour {
         return k * of / n == i;
     }
 
+    /** An operator says /reload while somebody is there (-Ddreamrift.afar.reload=1): all that the mod reads from data is read anew under their feet. */
+    private static void reload(String where) {
+        if (System.getProperty("dreamrift.afar.reload") != null) {
+            add(where + "_reload", 160, (one, two) -> one.getServer().getCommandManager().executeWithPrefix(one.getServer().getCommandSource(), "reload"), null);
+        }
+    }
+
     /** What there is beside the rooms (own: a number of one's own; things: what comes home from the wing; odd: what is untrue in its rooms; river: the door on the plane): named among the rooms, or else with the first of them. */
     private static boolean asked(String what) {
         String only = System.getProperty("dreamrift.afar.rooms", "");
@@ -163,6 +170,7 @@ final class DevAfarTour {
         inwards(who, 5, guest, door);
         // (whoever has strolled out meanwhile is let in once more: the morning is to find them there)
         add("own_" + who + "_stays", 60, (one, two) -> OwnTour.face(guest.apply(one, two), door), null);
+        reload("own");
         add("own_dawn", 200, (one, two) -> OwnTour.dawn(one), (one, two) -> !OwnTour.in(one) && !OwnTour.in(two));
         add("own_morning", 60, (one, two) -> { }, null);
         add("own_over", 20, (one, two) -> OwnTour.over(one), null);
@@ -228,6 +236,7 @@ final class DevAfarTour {
                 add("hotel_" + room, Integer.getInteger("dreamrift.afar.each", 60), (one, two) -> DevHotelTour.room(one, two, room), null);
             }
         }
+        reload("hotel");
         each("hotel_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
@@ -244,6 +253,7 @@ final class DevAfarTour {
             each("bed" + (n + 1) + "_before", 300, DevBedSeam::before, null);
             each("bed" + (n + 1) + "_in", 300, DevBedSeam::crawl, p -> Rooms.run(p) != null);
             each("bed" + (n + 1) + "_evening", 160, p -> { }, null);
+            reload("bed" + (n + 1));
             each("bed" + (n + 1) + "_dark", 300, p -> phase(p, NightRun.Phase.DARK, 0, 50.0F), null);
             each("bed" + (n + 1) + "_dawn", 300, p -> phase(p, NightRun.Phase.DAWN, NightRun.DAWN - 8, 0.0F), p -> !SleepManager.isAsleep(p));
             each("bed" + (n + 1) + "_out", 100, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
@@ -278,6 +288,7 @@ final class DevAfarTour {
                 SleepManager.tryWake(p);
             }, DevCoinDoor::in);
             each("waking" + (n + 1) + "_there", 300, p -> { }, null);
+            reload("waking" + (n + 1));
             each("waking" + (n + 1) + "_out", 300, p -> {
                 if (DevCoinDoor.in(p)) {
                     DevCoinDoor.leave(p);
@@ -294,12 +305,14 @@ final class DevAfarTour {
             int layer = n;
             each("deep_layer" + (n + 1), 260, p -> DeepCommands.set(p, layer), null);
         }
+        reload("deep");
         each("deep_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
     private static void nest() {
         each("plane_sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
         each("plane", 300, p -> Plane.enter(p, DreamerState.of(p)), null);
+        reload("plane");
         each("nest_gate", 400, p -> {
             Dreamer d = DreamerState.of(p);
             NbtCompound n = d.memory.getCompound(Nest.KEY);
