@@ -37,3 +37,8 @@ mend(_b + 'diary_more.2', '**line**: what the dreamer is told: a key of a langua
 mend(_b + 'traps.2', 'glows through walls for as long; you are told at once.', 'glows through walls for as long; you hear it snap.', 'светится сквозь стены; тебе сразу сообщают.', 'светится сквозь стены; ты слышишь, как силок сработал.')
 mend(_s + 'guests.text', 'And you can always wake: then everyone is out.', 'And you can always wake: then everyone is out. What went on in the night the book writes down here by itself.',
      'И ты всегда можешь проснуться: тогда всех выбросит.', 'И ты всегда можешь проснуться: тогда всех выбросит. Что было ночью, книга записывает здесь сама.')
+# (the things say nothing of where they come from: only the book does)
+EN[_b + 'sonnik.2'] = """## Where a thing comes from
+A thing no recipe makes is looked for by its name on the first page: its chapter says who drops it, where it lies, who sells it, or how it is caught, dug or grown."""
+RU[_b + 'sonnik.2'] = """## Откуда берётся вещь
+Вещь, которую не делает ни один рецепт, ищи по названию на первой странице: в её главе сказано, с кого она падает, где лежит, кто её продаёт, как её ловят, добывают или выращивают."""
