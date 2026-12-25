@@ -37,7 +37,7 @@ import net.minecraft.world.World;
  */
 public class PassingEntity extends Entity {
     /** How long it is, in blocks; how fast it goes, in hundredths of a block a tick; how far from one its side goes by. */
-    public static final double LONG = 42.0;
+    public static final double LONG = 46.0;
     public static int GOES = 52;
     public static double ASIDE = 3.4, COMES_FROM = 78.0;
     /** How much memory is gone with whom it has noticed, in hundredths; for how many ticks in all one must have shone or moved for that. */
@@ -50,8 +50,9 @@ public class PassingEntity extends Entity {
     private boolean gave;
     private int steps;
     private double toX, toY, toZ;
-    /** For the picture: how far its eye has turned to whom it looks at. */
+    /** For the picture: how far its eye has turned to whom it looks at, and for how many ticks it has. */
     public float heeds, prevHeeds;
+    public int noticed;
 
     public PassingEntity(EntityType<? extends PassingEntity> type, World world) {
         super(type, world);
@@ -86,15 +87,15 @@ public class PassingEntity extends Entity {
         Vec3d on = Vec3d.fromPolar(0.0F, yaw), side = new Vec3d(-on.z, 0.0, on.x).multiply(world.getRandom().nextBoolean() ? 1.0 : -1.0);
         // no farther off than where whatever lives there still moves
         double from = Math.min(COMES_FROM, Math.max(24.0, world.getServer().getPlayerManager().getSimulationDistance() * 16.0 - 6.0));
-        Vec3d at = by.getEyePos().subtract(on.multiply(from)).add(side.multiply(ASIDE + HALF)).add(0.0, -1.2, 0.0);
-        e.refreshPositionAndAngles(at.x, Math.max(com.windykindy49.dreamrift.deep.Stillness.FLOOR + 1.6, at.y), at.z, yaw, 0.0F);
+        Vec3d at = by.getEyePos().subtract(on.multiply(from)).add(side.multiply(ASIDE + HALF)).add(0.0, -UNDER, 0.0);
+        e.refreshPositionAndAngles(at.x, Math.max(com.windykindy49.dreamrift.deep.Stillness.FLOOR + SKIMS, at.y), at.z, yaw, 0.0F);
         e.whom = by.getUuid();
         world.spawnEntity(e);
         return e;
     }
 
-    /** Half of how broad it is. */
-    public static final double HALF = 3.2;
+    /** Half of how broad it is; how far under one's eyes its belly is, and how little above the ground at the least. */
+    public static final double HALF = 3.2, UNDER = 2.4, SKIMS = 0.1;
 
     @Override
     public void tick() {
@@ -106,6 +107,7 @@ public class PassingEntity extends Entity {
             }
             this.prevHeeds = this.heeds;
             this.heeds += ((this.looks() >= 0 ? 1.0F : 0.0F) - this.heeds) * 0.08F;
+            this.noticed = this.looks() >= 0 ? this.noticed + 1 : 0;
             return;
         }
         ServerWorld world = (ServerWorld)this.getWorld();
@@ -121,11 +123,11 @@ public class PassingEntity extends Entity {
                 Vec3d off = whom.getEyePos().subtract(this.getPos()), cross = off.subtract(on.multiply(off.dotProduct(on)));
                 double flat = Math.sqrt(cross.x * cross.x + cross.z * cross.z), want = ASIDE + HALF;
                 if (flat > 0.01) {
-                    aside = new Vec3d(cross.x / flat, 0.0, cross.z / flat).multiply(MathHelper.clamp((flat - want) * 0.03, -0.10, 0.10)).add(0.0, MathHelper.clamp((cross.y - 1.2) * 0.02, -0.04, 0.04), 0.0);
+                    aside = new Vec3d(cross.x / flat, 0.0, cross.z / flat).multiply(MathHelper.clamp((flat - want) * 0.03, -0.10, 0.10)).add(0.0, MathHelper.clamp((cross.y - UNDER) * 0.02, -0.04, 0.04), 0.0);
                 }
             }
         }
-        double y = Math.max(com.windykindy49.dreamrift.deep.Stillness.FLOOR + 1.6, this.getY() + aside.y);
+        double y = Math.max(com.windykindy49.dreamrift.deep.Stillness.FLOOR + SKIMS, this.getY() + aside.y);
         this.setPosition(this.getX() + on.x * fast + aside.x, y, this.getZ() + on.z * fast + aside.z);
         for (ServerPlayerEntity p : world.getPlayers()) {
             this.notice(world, p);

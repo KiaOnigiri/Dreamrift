@@ -118,11 +118,11 @@ public final class Sparks {
         light(x, y, z, 0.13F + 0.22F * (1.0F - near), 0xFFEBC4, strong * near * (0.86F + 0.14F * MathHelper.sin(phase)), SEEN, true);
     }
 
-    /** A piece of a picture that shines by itself: where the matrices stand, the picture, the middle of it, half its size, which part of the picture, and from how far off it is seen. */
-    static void lay(MatrixStack matrices, Identifier skin, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float reach) {
+    /** A piece of a picture that shines by itself: where the matrices stand, the picture, the middle of it, half its size, which part of the picture, from how far off it is seen, and how strong it is. */
+    static void lay(MatrixStack matrices, Identifier skin, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float reach, float strong) {
         Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix());
         Vector4f p = m.transform(new Vector4f(x, y, z, 1.0F));
-        float far = MathHelper.sqrt(p.x * p.x + p.y * p.y + p.z * p.z), a = MathHelper.clamp((reach - far) / (reach * 0.55F), 0.0F, 1.0F);
+        float far = MathHelper.sqrt(p.x * p.x + p.y * p.y + p.z * p.z), a = strong * MathHelper.clamp((reach - far) / (reach * 0.55F), 0.0F, 1.0F);
         if (a > 0.01F) {
             SHEETS.add(new Sheet(m, skin, x, y, z, w, h, u0, v0, u1, v1, a));
         }
