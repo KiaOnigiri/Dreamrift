@@ -32,7 +32,8 @@ final class DevBedClient {
         }
         for (int x = Math.max(c.x - r, a.getX() >> 4); x <= Math.min(c.x + r, b.getX() >> 4); x++) {
             for (int z = Math.max(c.z - r, a.getZ() >> 4); z <= Math.min(c.z + r, b.getZ() >> 4); z++) {
-                if (client.world.getChunkManager().getChunk(x, z, net.minecraft.world.chunk.ChunkStatus.FULL, false) == null) {
+                // (a server sends what lies in a round about one, not in a square)
+                if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) <= (r - 1) * (r - 1) && client.world.getChunkManager().getChunk(x, z, net.minecraft.world.chunk.ChunkStatus.FULL, false) == null) {
                     return false;
                 }
             }

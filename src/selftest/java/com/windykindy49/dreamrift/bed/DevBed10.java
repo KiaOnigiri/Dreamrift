@@ -169,6 +169,8 @@ final class DevBed10 {
             }
             // (what is strewn is strewn a little at a time)
             note("from the carpet one comes to " + ways.size() + " places; not to" + lost);
+            // (the wood is far from the bed, and its corners wake one after another)
+            com.windykindy49.dreamrift.DevBedDoor.hold(() -> about(MothEntity.class).size() == com.windykindy49.dreamrift.bed.night.Foes.MOTHS);
             check("bed: by the scarf one comes on foot into the wardrobe, through it, and to every corner of the wood and up to its shelf", lost.length() == 0 && comes(ways, Wardrobe.LAMP[0] + 2, Wardrobe.LAMP[1], Wardrobe.LAMP[2], 1));
         });
         after(120, () -> {

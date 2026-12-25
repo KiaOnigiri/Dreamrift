@@ -165,6 +165,8 @@ final class DevBed11 {
         }
         after(1, () -> {
             check("bed: whoever stays fourteen blocks from the bed is left alone", most == 0 && p.getHealth() == 20.0F && !hand.thing());
+            // (it may be at the other end of the bed by now, and that would take it a while)
+            hand.lie(76.0);
             put(p, Room.BED_X1 + 7.0, 0.0, 190.0, 90.0F, 0.0F);
             most = 0;
             health = 20.0F;
