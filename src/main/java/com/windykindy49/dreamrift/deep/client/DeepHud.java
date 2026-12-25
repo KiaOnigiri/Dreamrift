@@ -14,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
 /** What the deep draws over the game: how much is remembered, where the bell hangs, the finder of the camera, and the haze. */
 public final class DeepHud {
     private static final Identifier SHEET = DeepClient.picture("gui/deep_hud"), HAZE = DeepClient.picture("environment/deep_skin"), VIGNETTE = DeepClient.picture("gui/drowsy_vignette");
-    private static int most, grew, rode;
+    private static int most, grew, rode, here;
     private static float shown = 100.0F, bright;
 
     private DeepHud() {
@@ -24,11 +24,11 @@ public final class DeepHud {
         HudRenderCallback.EVENT.register(DeepHud::render);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || !DeepClient.here()) {
-                most = grew = 0;
+                most = grew = here = 0;
                 return;
             }
-            // there is room for more than there was: the bubble that has come is seen to come
-            grew = most > 0 && DeepClient.most > most ? 90 : Math.max(0, grew - 1);
+            // there is room for more than there was: the bubble that has come is seen to come (what one has had for long is only told anew when one comes in)
+            grew = ++here > 60 && DeepClient.most > most ? 90 : Math.max(0, grew - 1);
             most = DeepClient.most;
             shown += (DeepClient.memory - shown) * 0.12F;
             boolean needed = grew > 0 || DeepClient.inWater() || DeepClient.memory < DeepClient.most;
@@ -80,9 +80,6 @@ public final class DeepHud {
             return;
         }
         int all = Math.max(10, Math.round(DeepClient.most / 10.0F)), x = w / 2 + 82, y = h - (client.interactionManager != null && client.interactionManager.hasStatusBars() ? 49 : 35);
-        if (client.interactionManager != null && client.interactionManager.hasStatusBars() && client.player.getArmor() > 0 && all > 10) {
-            y -= 0;
-        }
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         context.setShaderColor(1.0F, 1.0F, 1.0F, bright);
