@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 /** Hands on to the system of sounds how far the listener has sunk. */
 @Mixin(SoundManager.class)
-public abstract class SoundManagerMixin implements Hearing.Ears {
+public abstract class SoundManagerMixin implements Hearing.Ears, Hearing.Carrier {
     @Shadow
     @Final
     private SoundSystem soundSystem;
@@ -17,5 +17,15 @@ public abstract class SoundManagerMixin implements Hearing.Ears {
     @Override
     public void dreamrift$sink(float deep) {
         ((Hearing.Ears)this.soundSystem).dreamrift$sink(deep);
+    }
+
+    @Override
+    public void dreamrift$carry() {
+        ((Hearing.Carrier)this.soundSystem).dreamrift$carry();
+    }
+
+    @Override
+    public void dreamrift$letGo() {
+        ((Hearing.Carrier)this.soundSystem).dreamrift$letGo();
     }
 }

@@ -21,11 +21,11 @@ This chapter's note, on its first page, shows the count as it stands now.''',
 
 Заметка этой главы, на первой её странице, показывает счёт на сейчас.''')
 mob('wandering_nightmare', '''## The Great Nightmare
-A wandering nightmare ([[wanderers]]) more than twice the size. It has **300** points of life, which is 150 hearts, and its blow is 10 before armour. It walks a little slower than the common kind, sees a dreamer from forty blocks, and cannot be knocked back.
+A wandering nightmare ([[wanderers]]) grown old, more than twice the size of the others: nothing is left of its face but the skull, and its horns still glow at the ends. It has **300** points of life, which is 150 hearts, and its blow is 10 before armour. It walks a little slower than the common kind, sees a dreamer from forty blocks, and cannot be knocked back.
 
 Only a blow harms it: a fall, the void and the like do nothing to it. Its life is shown across the top of the screen while it is in sight.''',
     '''## Большой кошмар
-Блуждающий кошмар ([[wanderers]]), только больше чем вдвое крупнее. У него **300** единиц здоровья, то есть 150 сердец, а удар без брони снимает 10. Ходит он чуть медленнее обычного, сновидца видит за сорок блоков, и отбросить его нельзя.
+Состарившийся блуждающий кошмар ([[wanderers]]), больше чем вдвое крупнее прочих: от морды остался один череп, а концы рогов ещё тлеют. У него **300** единиц здоровья, то есть 150 сердец, а удар без брони снимает 10. Ходит он чуть медленнее обычного, сновидца видит за сорок блоков, и отбросить его нельзя.
 
 Вредит ему только удар: падение, пустота и прочее ему нипочём. Пока он на виду, его здоровье показано полосой вверху экрана.''', scale=13, variant=1)
 tx('''## Where it is

@@ -706,7 +706,7 @@ EMBER = cols('3a0a14', '7a1622', 'c23a34', 'ff7a4a', 'ffc890')
 HIDE = cols('08060e', '120d1e', '1d1532', '2b1e46', '3d2a5c', '553c78')
 HORN = cols('1c1430', '372e4e', '5d5474', '8d849c', 'bdb4c2', 'e6dfe4')
 COALS = cols('2a0610', '5e101a', 'a82c22', 'ea642e', 'ffb056', 'ffeab0')
-GUM = cols('1c0509', '3c0b14', '66141e', '8e2028', 'b83a38')
+GUM = cols('020105', '08040e', '100919', '1a1028', '2a1b3c')                        # (every nightmare's mouth is black: what is behind the teeth is not to be seen)
 
 def thorn(s, name, ramp, steps=(1, 2), light=0.0):
     """A plate that stands on edge: dark at the root, pale at the point, its hind edge cut back in steps."""
@@ -1141,20 +1141,19 @@ gGg....g
                 sh.px[x, y] = (int(8 + v * 40), int(5 + v * 24), int(16 + v * 62), min(a, 235))
     sh.save('entity/terror_shadow.png')
 
-# ------------------------------------------------------------------ the wandering nightmare, and the great one
-WANDERER = dict(chest=(0, 0, 10, 10, 12), horn=(0, 0, 3, 7, 3), tail=(32, 0, 4, 4, 6), fang=(32, 0, 1, 3, 1), core=(44, 0, 8, 8, 10), tusk=(46, 0, 1, 2, 1),
+# ------------------------------------------------------------------ the wandering nightmare (the great one is painted in tex17.py)
+WANDERER = dict(chest=(0, 0, 10, 10, 12), tail=(32, 0, 4, 4, 6), fang=(32, 0, 1, 3, 1), core=(44, 0, 8, 8, 10), tusk=(46, 0, 1, 2, 1),
     plate_7=(70, 0, 1, 7, 3), claws=(75, 0, 3, 1, 2), thigh_hind=(80, 0, 3, 10, 5), haunch=(96, 0, 8, 8, 6), neck=(88, 14, 5, 6, 8), plate_5=(106, 14, 1, 5, 3),
     thigh_front=(114, 14, 3, 10, 4), plate_4=(84, 15, 1, 4, 3), loin=(37, 18, 7, 6, 7), ear=(58, 18, 2, 2, 5), hump=(65, 21, 6, 3, 7), skull=(0, 22, 7, 6, 6),
-    paw=(20, 22, 3, 2, 3), thigh_mid=(26, 28, 3, 7, 3), shin=(91, 28, 2, 8, 2), jaw=(99, 28, 3, 2, 7), horn_tip=(119, 28, 2, 7, 2), snout=(38, 31, 4, 3, 6),
+    paw=(20, 22, 3, 2, 3), thigh_mid=(26, 28, 3, 7, 3), shin=(91, 28, 2, 8, 2), jaw=(99, 28, 3, 2, 7), snout=(38, 31, 4, 3, 6),
     tail_mid=(58, 31, 3, 3, 6), plate_6=(76, 31, 1, 6, 3), tail_tip=(0, 34, 2, 2, 6), shin_mid=(16, 34, 2, 6, 2), teeth=(96, 37, 4, 1, 3))
 
-def _wanderer(old=False):
+@creature
+def wandering_nightmare():
     s, glow = Skin(128, 64), Skin(128, 64)
     W = WANDERER
-    hide = HIDE if not old else cols('06050c', '0e0a1a', '17112a', '221839', '31224c', '463264')
-    coals = COALS if not old else cols('22062e', '56105a', 'a02a86', 'ee5a86', 'ffa88c', 'fff0d2')
-    horn = HORN if not old else cols('140f24', '2c2440', '564c68', '8f8698', 'c9c0c6', 'f2ece6')
-    pelt = fur(4, 0.06)
+    hide, coals, horn, pelt = HIDE, COALS, HORN, fur(4, 0.06)
+    maw = cols('020105', '06030b', '0c0614', '150b20', '22122e', '34203f')                  # its mouth is as black as that of the Night Terror
     # the fire inside, seen between the ribs: low and red at the top, hottest where it lies on the breastbone
     s.box('core', *W['core'], coals, plain, seed=3)
     for face in ('right', 'front', 'left', 'back', 'top', 'bottom'):
@@ -1223,9 +1222,9 @@ ddddddd
     s.put('snout', 'front', 0, 0, K); s.put('snout', 'front', 3, 0, K)
     for face, col, fw in flanks(s, 'snout'):
         for i in range(fw):
-            s.put('snout', face, col(i), 2, s.shade(GUM, 0.75 - i * 0.07, i, 2))         # the lip is drawn back from the gum
-    s.stamp('snout', 'front', 0, 2, 'gtgt', {'g': GUM[1], 't': BONE[4]})
-    s.rect('snout', 'bottom', 0, 0, 4, 6, GUM, push=0.1)
+            s.put('snout', face, col(i), 2, s.shade(maw, 0.75 - i * 0.07, i, 2))         # the lip is drawn back from the gum
+    s.stamp('snout', 'front', 0, 2, 'gtgt', {'g': maw[1], 't': BONE[4]})
+    s.rect('snout', 'bottom', 0, 0, 4, 6, maw, push=0.1)
     s.box('teeth', *W['teeth'], BONE, plain, seed=19, edges=0)
     s.clear('teeth')
     for face, col, fw in flanks(s, 'teeth'):
@@ -1242,10 +1241,10 @@ ddddddd
     s.box('jaw', *W['jaw'], hide, pelt, seed=23, light=-0.04)
     for z in range(7):
         for x in range(3):
-            s.put('jaw', 'top', x, z, s.shade(GUM, 0.55 + z * 0.05 + (0.25 if x == 1 and z > 1 else 0), x, z))
+            s.put('jaw', 'top', x, z, s.shade(maw, 0.55 + z * 0.05 + (0.25 if x == 1 and z > 1 else 0), x, z))
     for face in ('right', 'left', 'front'):
         for x in range(s.faces('jaw')[face][2]):
-            s.put('jaw', face, x, 0, s.shade(GUM, 0.30, x, 0))
+            s.put('jaw', face, x, 0, s.shade(maw, 0.30, x, 0))
     s.box('ear', *W['ear'], horn, plain, seed=25, edges=0)
     for face, col, fw in flanks(s, 'ear'):
         for i in range(fw):
@@ -1259,16 +1258,6 @@ ddddddd
     for name in ('plate_7', 'plate_6', 'plate_5', 'plate_4'):
         s.box(name, *W[name], horn, plain, seed=27, edges=0)
         thorn(s, name, horn, light=0.0 if name != 'plate_4' else -0.08)
-    for name in ('horn', 'horn_tip'):
-        s.box(name, *W[name], horn, plain, seed=29, edges=0)
-        h = W[name][3]
-        for face in ('right', 'front', 'left', 'back'):
-            fw = s.faces(name)[face][2]
-            for y in range(h):
-                for x in range(fw):
-                    v = (0.52 if name == 'horn' else 1.0) - y / (h - 1) * (0.42 if name == 'horn' else 0.45) - (0.12 if y % 3 == 1 and name == 'horn' else 0.0) + (0.10 if x == 0 else -0.05 if x == fw - 1 else 0.02)
-                    s.put(name, face, x, y, s.shade(horn, v, x, y))
-        s.rect(name, 'top', 0, 0, W[name][2], W[name][4], [horn[4], horn[5]] if name == 'horn_tip' else horn)
     # the tail: it thins out link by link, and its end is a coal
     for name, light in (('tail', 0.0), ('tail_mid', -0.02), ('tail_tip', -0.04)):
         s.box(name, *W[name], hide, pelt, seed=31, light=light)
@@ -1319,279 +1308,7 @@ ddddddd
         s.put('claws', 'front', x, 0, c)
     for face, col, fw in flanks(s, 'claws'):
         s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
-    return s, glow
-
-@creature
-def wandering_nightmare():
-    s, eyes = _wanderer()
-    s.save('entity/wandering_nightmare.png'); eyes.save('entity/wandering_nightmare_eyes.png')
-    # the great one: the same beast grown old, its hide darker, the fire in it gone from red to violet and white
-    s, eyes = _wanderer(old=True)
-    s.save('entity/great_nightmare.png'); eyes.save('entity/great_nightmare_eyes.png')
-
-# ------------------------------------------------------------------ the Eater of dreams
-EATER = dict(belly=(0, 0, 22, 19, 20), crystal_11=(0, 0, 4, 11, 4), point_1=(0, 0, 1, 2, 1), point_2=(12, 0, 2, 2, 2), tail_tip=(64, 0, 6, 5, 9), tusk=(64, 0, 2, 7, 2),
-    girth=(84, 0, 24, 13, 15), side_lid=(85, 0, 1, 2, 6), crystal_9=(147, 0, 3, 9, 3), crystal_7=(159, 0, 3, 7, 3), core=(162, 0, 8, 11, 12),
-    splinter_6=(190, 0, 2, 6, 2), wall=(202, 0, 21, 18, 1), splinter_5=(246, 0, 2, 5, 2), lid=(190, 8, 4, 3, 1),
-    claws=(0, 15, 7, 2, 2), pouch=(200, 19, 15, 5, 13), jaw=(145, 23, 19, 5, 17), head=(84, 28, 20, 10, 10),
-    tail=(209, 37, 12, 10, 8), thigh=(0, 39, 5, 10, 7), floor=(24, 39, 21, 1, 15), tongue=(130, 45, 8, 2, 14),
-    tail_mid=(174, 46, 9, 7, 9), side_teeth=(83, 48, 1, 3, 13), low_teeth=(98, 48, 11, 2, 1), low_side=(111, 49, 1, 2, 12), muzzle=(15, 55, 18, 6, 9),
-    fangs=(60, 55, 17, 4, 1), foot=(201, 55, 7, 4, 9), brow=(225, 60, 6, 4, 8), plate_b=(129, 62, 19, 3, 8), plate_a=(61, 64, 16, 3, 8), nose=(178, 68, 12, 3, 5),
-    house=(0, 80, 3, 3, 4), eaves=(16, 80, 4, 1, 6), roof=(38, 80, 4, 1, 4), ridge=(56, 80, 4, 1, 2), bed=(70, 80, 3, 2, 5), pillow=(88, 80, 2, 1, 2), headboard=(98, 80, 3, 4, 1),
-    footboard=(108, 80, 3, 3, 1), moon_end=(118, 80, 1, 1, 2), moon_mid=(126, 80, 1, 2, 1), star_bar=(132, 80, 1, 1, 3), star_post=(142, 80, 1, 3, 1))
-
-@creature
-def dream_eater():
-    s, glow = Skin(256, 128), Skin(256, 128)
-    W = EATER
-    hide = cols('0b0720', '150e30', '221848', '322262', '473080', '64489e')
-    skin = cols('1c1030', '32194a', '512a68', '774488', 'a066a4', 'c88cbc')               # where it is stretched thin
-    plate = cols('16102a', '2b2244', '4a4064', '736988', 'a198aa', 'd2c9ce')
-    maw = cols('14040a', '300814', '5a1020', '8c1c2c', 'c0383a')
-    tongue = cols('5a1424', '8c2436', 'c04450', 'e47a74')
-    tooth = cols('6e5c44', 'a8946c', 'dccfa4', 'f4ebcb', 'fffbe8')
-    dream = cols('38145c', '7a2e80', 'c8568a', 'f79a62', 'ffd47c', 'fff6d4')
-    crystal = cols('8a4a1a', 'c8822a', 'f2b544', 'ffdc7a', 'fff5c4')
-    pelt = plates(6, 0.05)
-
-    def far(i, y, ic, yc):
-        """In how wide a round of pixels a spot lies: 9, 11, 13 ... across."""
-        d = (i - ic) ** 2 + (y - yc) ** 2
-        return next(k for k in range(1, 60, 2) if d <= (k / 2) ** 2)
-    # the belly and the girth of it. In either flank a round window, nine pixels across, where the hide is worn away; the hole in the inner skin is wider, so
-    # that the window has an edge and not a second rim
-    s.box('belly', *W['belly'], hide, pelt, seed=3)
-    s.box('girth', *W['girth'], hide, pelt, seed=5, edges=0)
-    at_belly = {}
-    for face, col, fw in flanks(s, 'belly'):
-        at_belly[face] = col
-        for y in range(19):
-            for i in range(fw):
-                k = far(i, y, 11, 7)
-                if k <= 11:
-                    s.put('belly', face, col(i), y, (0, 0, 0, 0))
-                elif y > 13 or y == 13 and _smooth(i, 2, 4, 3) > 0.5:                        # the pale of its underside, with an uneven edge
-                    s.put('belly', face, col(i), y, s.shade(skin, s.value('belly', face, col(i), y) - (0.16 if y < 15 else 0.10), i, y))
-    for face, col, fw in flanks(s, 'girth'):
-        for y in range(13):
-            for i in range(fw):
-                k, dx, dy = far(i, y, 7, 6), i - 7, y - 6
-                v = s.value('belly', face, at_belly[face](i + 4), y + 1) + 0.03              # it goes on as the hide beside it does
-                up = -(dy * 0.8 - dx * 0.0) / max(1.0, math.hypot(dx, dy))                   # 1 at the top of the round, -1 at its foot
-                if k <= 9:
-                    s.put('girth', face, col(i), y, (0, 0, 0, 0))
-                elif k == 11:
-                    # the rim: a tight fold, lit from above, and from within at its foot
-                    c = s.shade(hide, 0.62 + up * 0.26, i, y) if up > -0.2 else mix(s.shade(hide, 0.52, i, y), dream[2], 0.45)
-                    shine(s, glow, 'girth', face, col(i), y, c, day=0.80, night=0.20 if up > -0.2 else 0.34)
-                elif k == 13:
-                    s.put('girth', face, col(i), y, s.shade(hide, v - (0.30 if up > 0 else 0.20), i, y))   # and the crease round it
-                else:
-                    s.put('girth', face, col(i), y, s.shade(hide, v + (0.05 if y == 0 else 0.0), i, y))
-    for face, h in (('front', 13), ('back', 13), ('top', 15), ('bottom', 15)):              # only its rim is outside the belly; the rest would show in the windows
-        s.rect('girth', face, 0, 0, 24, h, hide, push=-0.06 if face == 'top' else 0.0)
-        for y in range(h):
-            for x in range(2, 22):
-                s.put('girth', face, x, y, (0, 0, 0, 0))
-    for x in range(22):
-        for z in range(20):
-            s.put('belly', 'bottom', x, z, s.shade(skin, 0.40 + (0.10 if x % 4 == 1 else 0.0) - abs(x - 10.5) * 0.02, x, z))
-    # the gullet, behind the jaws: rings of wet flesh going down, and far down it something still shining
-    for y in range(19):
-        for x in range(22):
-            r = math.hypot((x - 10.5) / 8.4, (y - 8.5) / 6.6)
-            ring = 0.10 if int(r * 7) % 2 else -0.05
-            if r < 0.34:
-                shine(s, glow, 'belly', 'front', x, y, s.shade(dream, 1.0 - r * 1.5, x, y))
-            elif r < 1.0:
-                s.put('belly', 'front', x, y, s.shade(maw, 0.80 - r * 0.62 + ring, x, y))
-            else:
-                s.tone('belly', 'front', x, y, -0.30)
-    # what is inside: a sky of its own, violet at the walls, warm in the middle, with stars
-    for name in ('wall', 'floor'):
-        s.box(name, *W[name], dream, plain, seed=6)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    v = 0.36 + (_smooth(x, y, 8, 5) - 0.5) * 0.30 + (0.12 if face == 'top' else -0.06 if face == 'bottom' else 0.0)
-                    star = _hash(x, y, 10)
-                    shine(s, glow, name, face, x, y, dream[5] if star > 0.975 else dream[3] if star > 0.95 else s.shade(dream, max(0.04, v), x, y), night=0.62)
-    s.box('core', *W['core'], dream, plain, seed=7)
-    for face in ('right', 'left', 'front', 'back', 'top', 'bottom'):
-        fx, fy, fw, fh = s.faces('core')[face]
-        for y in range(fh):
-            for x in range(fw):
-                r = math.hypot(x - (fw - 1) / 2, y - (fh - 1) / 2 - 0.6) / 6.4
-                c = s.shade(dream, max(0.10, 0.84 - r * 0.72 if face in ('right', 'left') else 0.26), x, y)      # rings of light, warm in the middle, and no spots in them
-                if face in ('right', 'left') and (x, y) in ((1, 2), (10, 1), (9, 8), (2, 9)):
-                    c = dream[5]
-                shine(s, glow, 'core', face, x, y, c)
-    # and drifting in it, what was swallowed: a house with a light in its window and a moon over it, a bed and a star
-    roof, wall = cols('6a2030', '9a3442', 'c8504e', 'ea7c62'), cols('a88460', 'd2b080', 'f0dcac', 'fff4d4')
-    lit = lambda name, face, x, y, c: shine(s, glow, name, face, x, y, c, day=0.70, night=0.50)
-    def solid(name, ramp, base=0.62):
-        s.box(name, *W[name], ramp, plain, seed=13, edges=0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    lit(name, face, x, y, s.shade(ramp, base + {'top': 0.34, 'right': 0.10, 'left': 0.10, 'bottom': -0.45}.get(face, -0.10) - y * 0.10, x, y))
-    solid('house', wall, 0.72)
-    for name, v in (('eaves', 0.42), ('roof', 0.56), ('ridge', 0.72)):
-        solid(name, roof, v)
-    for face, col, fw in flanks(s, 'house'):
-        lit('house', face, col(1), 1, dream[4]); lit('house', face, col(3), 1, rgb('5a3424')); lit('house', face, col(3), 2, rgb('4a281c'))      # a window with a light in it, and a door
-    red, linen, wood = cols('8c2436', 'c03c4c', 'e8685e'), cols('c8bca8', 'f0e8d8', 'fffcf4'), cols('4a2e20', '7a5236', 'a87c50')
-    solid('bed', red, 0.70); solid('pillow', linen, 0.75); solid('headboard', wood, 0.62); solid('footboard', wood, 0.55)
-    for face, col, fw in flanks(s, 'bed'):
-        for i in range(fw):
-            lit('bed', face, col(i), 1, wood[0] if i % 4 else wood[1])                       # the frame under the blanket
-        lit('bed', face, col(fw - 1), 0, linen[1]); lit('bed', face, col(fw - 2), 0, linen[1])
-    for name, v in (('moon_end', 0.80), ('moon_mid', 0.92), ('star_bar', 0.94), ('star_post', 0.94)):
-        s.box(name, *W[name], crystal, plain, seed=17, edges=0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    shine(s, glow, name, face, x, y, s.shade(crystal, v, x, y), day=0.6, night=0.75)
-    # plates over its back, each lying on the next, their hind edges worn pale
-    for name in ('plate_a', 'plate_b'):
-        s.box(name, *W[name], plate, stone(4, 0.05), seed=19, light=0.0, contrast=0.9)
-        w, h, d = W[name][2:]
-        for x in range(w):
-            for z in range(d):                                                             # row 0 is the hind edge
-                v = 0.80 - z * 0.055 - abs(x - (w - 1) / 2) * 0.012 + (0.10 if z == 0 else 0.0) - (0.10 if x % 4 == 3 else 0.0)
-                s.put(name, 'top', x, z, s.shade(plate, v, x, z))
-            s.put(name, 'back', x, 0, s.shade(plate, 0.72 - (0.10 if x % 4 == 3 else 0.0), x, 0))
-    # crystals: the ends of dreams that would not go down
-    for name in ('crystal_9', 'crystal_11', 'crystal_7', 'splinter_6', 'splinter_5'):
-        s.box(name, *W[name], crystal, plain, seed=21, edges=0)
-        w, h = W[name][2:4]
-        for face in ('right', 'front', 'left', 'back'):
-            for y in range(h):
-                for x in range(w):
-                    v = 0.86 - y / (h - 1) * 0.72 + (0.12 if x == 0 else -0.10 if x == w - 1 else 0.0) - (0.10 if face in ('left', 'back') else 0.0) - (0.12 if (y + x) % 5 == 4 else 0.0)
-                    shine(s, glow, name, face, x, y, s.shade(crystal, max(0.0, min(1.0, v)), x, y), day=0.55, night=0.55)
-        for x in range(w):
-            for z in range(w):
-                shine(s, glow, name, 'top', x, z, crystal[4] if x + z < w else crystal[3], day=0.55, night=0.55)
-    for name in ('point_1', 'point_2'):
-        s.box(name, *W[name], crystal, plain, seed=22, edges=0)
-        for face, (fx, fy, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    shine(s, glow, name, face, x, y, crystal[4] if face == 'top' or y == 0 else crystal[3], day=0.55, night=0.6)
-    # the head: a brow that hangs over two eyes, a broad dip, a bump with the nostrils in it, lips drawn back from the gum
-    s.box('head', *W['head'], hide, pelt, seed=23, light=0.04)
-    s.box('muzzle', *W['muzzle'], hide, pelt, seed=25, light=0.05)
-    s.box('nose', *W['nose'], hide, soft(4, 0.05), seed=27, light=0.09)
-    s.stamp('nose', 'front', 0, 0, '............\n.kkk....kkk.\n..k......k..', {'k': rgb('0a0614')})
-    for x in (2, 9):
-        s.tone('nose', 'top', x, 4, -0.3)
-    s.box('brow', *W['brow'], hide, soft(4, 0.05), seed=29, light=0.10)
-    for x, y, v in ((1, 1, 0.90), (2, 1, 0.98), (1, 2, 0.74), (2, 2, 0.90), (3, 2, 0.70)):   # it looks out from under the brow, the inner corner shut
-        shine(s, glow, 'brow', 'front', x, y, s.shade(dream, v, x, y), night=0.8)
-    s.put('brow', 'front', 3, 1, s.shade(hide, 0.20, 3, 1))
-    for x in range(6):
-        s.tone('brow', 'front', x, 0, 0.10); s.tone('brow', 'front', x, 3, -0.30)
-    for face, col, fw in flanks(s, 'brow'):
-        for i in (2, 5):                                                                  # and a small eye or two behind, on the side
-            shine(s, glow, 'brow', face, col(i), 2, s.shade(dream, 0.66, i, 2), night=0.8)
-            s.tone('brow', face, col(i), 1, -0.35); s.tone('brow', face, col(i), 3, -0.2)
-    for name, y in (('muzzle', 5), ('head', 9)):
-        for face in ('right', 'front', 'left'):
-            for x in range(s.faces(name)[face][2]):
-                s.put(name, face, x, y, s.shade(maw, 0.80 if x % 4 else 0.62, x, y))
-                s.tone(name, face, x, y - 1, -0.18)
-    for name in ('muzzle', 'head'):
-        w, d = W[name][2], W[name][4]
-        for z in range(d):
-            for x in range(w):
-                s.put(name, 'bottom', x, z, s.shade(maw, 0.55 + (0.16 if z % 2 else 0.0) - abs(x - (w - 1) / 2) * 0.025, x, z))   # the ridged roof of the mouth
-    s.rect('head', 'back', 0, 5, 20, 5, maw, push=-0.35)
-    for name in ('lid', 'side_lid'):                                                       # shut when it sleeps
-        s.box(name, *W[name], hide, plain, seed=30, light=0.12, edges=0)
-        for face, x, y, sx in s.each(name):
-            if y == W[name][3] - 1:
-                s.put(name, face, x, y, hide[0])
-    # teeth: rows of them, no two neighbours alike, and two tusks that stand up over the lip from below
-    def row(name, face, cells, up):
-        h = W[name][3]
-        for x, n in enumerate(cells):
-            for y in range(h):
-                k = y if up else h - 1 - y                                                # counted from the gum
-                c = (0, 0, 0, 0) if k >= n else tooth[1] if k == 0 else tooth[4] if k == n - 1 else tooth[3]
-                s.put(name, face, x, y, c)
-    for name, up in (('fangs', True), ('side_teeth', True), ('low_teeth', False), ('low_side', False)):
-        s.box(name, *W[name], tooth, plain, seed=31, edges=0)
-        s.clear(name)
-        w, h, d = W[name][2:]
-        if name in ('fangs', 'low_teeth'):
-            cells = ([4, 3, 0, 3, 2, 0, 4, 3, 0, 3, 4, 0, 2, 3, 0, 3, 4] if name == 'fangs' else [2, 1, 0, 2, 2, 0, 1, 2, 0, 1, 2])
-            row(name, 'front', cells, up); row(name, 'back', cells[::-1], up)
-        else:
-            cells = [3, 2, 0, 2, 3, 0, 3, 2, 0, 2, 2, 0, 1] if name == 'side_teeth' else [2, 1, 0, 2, 1, 0, 1, 2, 0, 2, 1, 0]
-            for face, col, fw in flanks(s, name):
-                row(name, face, [cells[col(i)] for i in range(fw)], up)
-    s.box('tusk', *W['tusk'], tooth, plain, seed=33, edges=0)
-    for face in ('right', 'front', 'left', 'back'):
-        for y in range(7):
-            for x in range(2):
-                s.put('tusk', face, x, y, s.shade(tooth, 1.0 - y * 0.13 - x * 0.12 - (0.08 if face in ('left', 'back') else 0.0), x, y))
-    s.rect('tusk', 'top', 0, 0, 2, 2, [tooth[4], tooth[4]])
-    # the lower jaw and the pouch under it, pleated like the throat of a whale
-    s.box('jaw', *W['jaw'], hide, pelt, seed=35, light=-0.02)
-    for face in ('right', 'front', 'left'):
-        for x in range(s.faces('jaw')[face][2]):
-            s.put('jaw', face, x, 0, s.shade(maw, 0.80 if x % 4 else 0.62, x, 0))
-            s.tone('jaw', face, x, 1, 0.08)
-    for z in range(17):
-        for x in range(19):
-            s.put('jaw', 'top', x, z, s.shade(maw, 0.30 + z * 0.022 + (0.08 if (x // 2 + z // 3) % 2 else 0.0), x, z))
-    s.box('pouch', *W['pouch'], skin, plain, seed=37, light=-0.10)
-    for face, x, y, sx in s.each('pouch'):
-        if sx % 3 == 2:
-            s.tone('pouch', face, x, y, -0.32)
-        elif sx % 3 == 0:
-            s.tone('pouch', face, x, y, 0.08)
-    for x in range(15):
-        if x % 3 == 2:
-            for z in range(13):
-                s.tone('pouch', 'bottom', x, z, -0.3)
-    s.box('tongue', *W['tongue'], tongue, soft(3, 0.05), seed=39, light=-0.02)
-    for z in range(14):
-        s.tone('tongue', 'top', 3, z, -0.22); s.tone('tongue', 'top', 4, z, -0.12)
-    # legs and tail
-    s.box('thigh', *W['thigh'], hide, soft(4, 0.04), seed=41, light=0.05)
-    for face, x, y, sx in s.each('thigh'):                                                 # three rows of round scales over the shoulder, each lying on the next
-        if y < 8:
-            r, k = divmod(y, 3)
-            c = (sx + r * 2) % 4
-            fade = 1.0 - y * 0.09
-            s.tone('thigh', face, x, y, (0.07 if k == 0 and c in (1, 2) else -0.20 if k == 2 and c in (1, 2) or k < 2 and c == 0 and k == 1 else 0.02) * fade)
-    s.box('foot', *W['foot'], hide, pelt, seed=43, light=0.02)
-    s.box('claws', *W['claws'], tooth, plain, seed=45, edges=0)
-    gaps = (2, 4)
-    for x in range(7):
-        for face, n in (('front', 2), ('back', 2), ('top', 2), ('bottom', 2)):
-            for y in range(n):
-                if x in gaps:
-                    s.put('claws', face, x, y, (0, 0, 0, 0))
-                elif face == 'front':
-                    s.put('claws', face, x, y, tooth[3 if y == 0 else 2])
-                elif face == 'top':
-                    s.put('claws', face, x, y, tooth[2 if y == 0 else 4])
-    for name, light in (('tail', 0.02), ('tail_mid', 0.0), ('tail_tip', -0.02)):
-        s.box(name, *W[name], hide, pelt, seed=47, light=light)
-        w, h, d = W[name][2:]
-        for z in range(d):                                                                 # the plates of the back run on along it, smaller
-            for x in range(w // 2 - 2, w // 2 + 2):
-                s.put(name, 'top', x, z, s.shade(plate, 0.62 + (0.14 if z % 4 == 0 else -0.18 if z % 4 == 3 else 0.0) - abs(x - w / 2 + 0.5) * 0.06, x, z))
-        for x in range(w):
-            for z in range(d):
-                s.put(name, 'bottom', x, z, s.shade(skin, 0.32 + (0.08 if z % 3 == 0 else 0.0), x, z))
-        for face, col, fw in flanks(s, name):
-            for i in range(fw):
-                s.put(name, face, col(i), h - 1, s.shade(skin, 0.30, i, h))
-    s.save('entity/dream_eater.png'); glow.save('entity/dream_eater_glow.png')
+    s.save('entity/wandering_nightmare.png'); glow.save('entity/wandering_nightmare_eyes.png')
 
 # ------------------------------------------------------------------ the sky whale and the island on its back
 def _whale(withered):

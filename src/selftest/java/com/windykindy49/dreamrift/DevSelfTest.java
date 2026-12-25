@@ -356,6 +356,7 @@ public final class DevSelfTest {
     }
 
     private static final java.util.Map<UUID, io.netty.channel.embedded.EmbeddedChannel> PIPES = new java.util.HashMap<>();
+    private static ServerPlayerEntity looker;
 
     /** Makes a step the way the game of somebody who plays tells the server of one: it answers first for wherever it has been put. */
     static void stride(ServerPlayerEntity who, double x, double y, double z) {
@@ -600,11 +601,31 @@ public final class DevSelfTest {
             check("not awakened before first sleep", !SleepManager.isAwakened(p));
             DayDiary.note(p, DayDiary.FALL, "", 60);
             check("diary ignores one who does not dream", DreamerState.of(p).diary.isEmpty());
+            looker = fake(server, "Looker");
+            looker.teleport(ow, bedFoot.getX() + 3.5, bedFoot.getY(), bedFoot.getZ() + 0.5, 90.0F, 20.0F);
             bedSleep();
             check("lies down in bed", p.isSleeping());
         });
         after(30, () -> check("still only lying at 30 ticks", p.isSleeping() && !SleepManager.isDreaming(p)));
-        after(40, () -> {
+        after(1, () -> PIPES.get(looker.getUuid()).outboundMessages().clear());
+        after(39, () -> {
+            // what one who stands by the bed is told of all this
+            boolean rose = false, gone = false, body0 = false;
+            for (Object o : PIPES.get(looker.getUuid()).outboundMessages()) {
+                rose |= o instanceof net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket a && a.getAnimationId() == net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket.WAKE_UP;
+                gone |= o instanceof net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
+                body0 |= o instanceof net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket e && e.getEntityType() == ModEntities.SLEEPING_BODY;
+                if (o instanceof net.minecraft.network.packet.s2c.play.BundleS2CPacket all) {
+                    for (Object in : all.getPackets()) {
+                        body0 |= in instanceof net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket e && e.getEntityType() == ModEntities.SLEEPING_BODY;
+                    }
+                }
+            }
+            Dreamrift.LOG.info("SELFTEST note: the onlooker: " + PIPES.get(looker.getUuid()).outboundMessages().size() + " messages, rose " + rose + ", gone " + gone + ", body " + body0);
+            check("those about a sleeper see them go from their bed into the dream without getting up first, and their body lies there", !rose && gone && body0);
+            server.getPlayerManager().remove(looker);
+            PIPES.remove(looker.getUuid());
+            looker = null;
             check("in the dream after falling asleep", SleepManager.isDreaming(p));
             check("awakened now", SleepManager.isAwakened(p) && d().rank == Dreamer.RANK_SLEEPER);
             SleepingBodyEntity body = SleepManager.body(p.getUuid());
