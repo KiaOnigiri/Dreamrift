@@ -834,6 +834,8 @@ def hall():
             elif r >= 19.4:
                 g[x, ROOF - 1, z] = MARBLE_
     g = {p: v for p, v in g.items() if v}
+    inside_ = {(x, z) for x in range(47) for z in range(CZ - 23, CZ + 24) if _polar(x, z)[0] < 21.6}
+    edge_ = {(x, z) for x, z in inside_ if (lambda f: (x + STEP[OPP[f]][0], z + STEP[OPP[f]][1]) not in inside_)(_look(x, z))}             # where something hangs on the wall
     # ---- thirteen columns, each on the line between two hours
     for k in range(13):
         x, z = _round(k + 0.5, 17.6)
@@ -854,6 +856,22 @@ def hall():
             g[x + dx, ROOF - 2, z + dz] = h('crystal')
         x, z = _round(k, 19.7)
         g[x, FA + 7, z] = h('chandelier', lit='true')
+    # ---- heavy red curtains on both sides of the windows over the gallery
+    for k in range(13):
+        for s in (1, -1):
+            for w in (2.0, 2.9):
+                q = None
+                for x in range(47):
+                    for z in range(CZ - 23, CZ + 24):
+                        if (x, z) in edge_:
+                            r, a = _polar(x, z)
+                            d = (((a - k - 0.5 + 6.5) % 13) - 6.5) * r * 2 * math.pi / 13
+                            if abs(d - s * w) < 0.5 and (q is None or abs(d - s * w) < q[0]):
+                                q = (abs(d - s * w), x, z)
+                if q:
+                    x, z = q[1], q[2]
+                    for y in range(FA + 10, FA + 18):
+                        g.setdefault((x, y, z), h('curtain', facing=_look(x, z), color='{drape}', open='true'))
     # ---- what stands along the wall
     def by_wall(k, off=0.0, r=20.9):
         x, z = _round(k + off, r)
@@ -1044,7 +1062,7 @@ DECORS.update({
     'landing_70': _d('stripe_blue', 'moth_blue', 'navy', 'navy', 'parquet_dark', 'blue', 'blue', 'blue', shade='yellow', ceiling=H + 'ceiling'),
     'landing_80': _d('damask_brown', 'stripe_brown', 'mahogany', 'mahogany', 'parquet_dark', 'red', 'brown', 'red', ceiling=H + 'ceiling'),
     'landing_90': _d('fan_purple', 'lozenge_purple', 'navy', 'navy', 'parquet_dark', 'purple', 'magenta', 'purple', ceiling=H + 'ceiling'),
-    'ballroom': _d('damask_purple', 'moth_purple', 'navy', 'navy', 'parquet_star', 'red', 'purple', 'purple', ceiling=H + 'ceiling', ballroom=H + 'marble'),
+    'ballroom': _d('damask_purple', 'moth_purple', 'navy', 'navy', 'parquet_star', 'red', 'red', 'red', ceiling=H + 'ceiling', ballroom=H + 'marble'),
     'strange': _d('moth_purple', 'stripe_purple', 'mahogany', 'mahogany', 'parquet_dark', 'purple', 'purple', 'purple', ceiling=H + 'plaster'),
 })
 FLOORS.update({

@@ -57,6 +57,8 @@ public final class HotelClient {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.SHEET, HotelBlocks.GARDEN_GLASS, HotelBlocks.IVY, HotelBlocks.BUD, HotelBlocks.FLAT, HotelBlocks.THROUGH_DOOR);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.TURNED.values().toArray(new Block[0]));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.FLOATING.values().toArray(new Block[0]));
+        // of the floors above the sixtieth: coats, tassels, marble rails, glass, whatever lies about
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.COATS, HotelBlocks.CORD, HotelBlocks.RUBBLE, HotelBlocks.CRYSTAL, HotelBlocks.BALUSTRADE, HotelBlocks.GRAND_CLOCK);
         BlockEntityRendererFactories.register(HotelBlocks.DOOR_ENTITY, HotelBlockRenderers.Doors::new);
         BlockEntityRendererFactories.register(HotelBlocks.NUMBERED, HotelBlockRenderers.Plates::new);
         BlockEntityRendererFactories.register(HotelBlocks.HOOKS, HotelBlockRenderers.Hooks::new);
@@ -64,6 +66,7 @@ public final class HotelClient {
         HotelBlockRenderers.register();
         HotelRenderers.register();
         UpperRenderers.register();
+        LateRenderers.register();
         HotelWorn.register();
         HotelSky.init();
         // the cloth of a thing in the pocket is that of the thing set down

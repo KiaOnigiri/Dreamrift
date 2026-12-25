@@ -57,6 +57,8 @@ public class ManagerEntity extends PathAwareEntity {
     public int actAge, knockAge = 100;
     private int turnSeen = -1, knockSeen;
     public float hands, handsBefore, swing, swingBefore, pace, paceBefore;
+    /** With which foot he steps now. */
+    public boolean foot;
 
     public ManagerEntity(EntityType<? extends ManagerEntity> type, World world) {
         super(type, world);
@@ -91,6 +93,11 @@ public class ManagerEntity extends PathAwareEntity {
 
     public int act() {
         return this.getWorld().isClient() ? this.dataTracker.get(ACT) : this.act;
+    }
+
+    /** What he is seen to do. */
+    public int seen() {
+        return this.dataTracker.get(ACT);
     }
 
     /** Ticks in the present act. */
@@ -198,6 +205,7 @@ public class ManagerEntity extends PathAwareEntity {
         if (turn != this.turnSeen) {
             this.turnSeen = turn;
             this.actAge = this.dataTracker.get(FROM);
+            this.foot ^= this.dataTracker.get(ACT) == STEPS;
         } else {
             this.actAge++;
         }

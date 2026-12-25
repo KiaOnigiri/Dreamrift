@@ -257,6 +257,7 @@ def sign():
         save(img, f'entity/{name}.png')
 
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_mobs2.py'), encoding='utf-8').read(), 'hotel_mobs2.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_mobs3.py'), encoding='utf-8').read(), 'hotel_mobs3.py', 'exec'))
 
 if __name__ == '__main__':
     for n, f in MADE.items():
