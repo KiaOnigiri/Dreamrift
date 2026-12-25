@@ -88,6 +88,10 @@ public final class HotelTests {
         run(skip, "h14", HotelTest14::script);
         run(skip, "h15", HotelTest15::script);
         run(skip, "h16", HotelTest16::script);
+        String walk = System.getProperty("dreamrift.hotel.walk", "");
+        if (!walk.isEmpty()) {
+            run(skip, "hx", () -> HotelTest15.walk(walk));
+        }
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -335,7 +339,13 @@ public final class HotelTests {
 
     /** Waits till the bot has done all it was told, and says what troubled it. */
     static void done(Supplier<HotelBot> who, String what, int most) {
-        until(what, most, () -> who.get().idle());
+        int[] left = {most};
+        until(what, most, () -> {
+            if (--left[0] == 2) {
+                who.get().tell();
+            }
+            return who.get().idle();
+        });
         after(1, () -> {
             HotelBot b = who.get();
             for (String t : b.trouble) {

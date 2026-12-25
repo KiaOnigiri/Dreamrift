@@ -7770,6 +7770,44 @@
           "wide": 3,
           "grid": [
             {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "dreamrift:hotel_plan_walls"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:gold_nugget"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_brass",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
               "item": "minecraft:calcite"
             },
             {
@@ -8343,6 +8381,7 @@
         "dreamrift:hotel_marble_dark",
         "dreamrift:hotel_marble_column",
         "dreamrift:hotel_balustrade",
+        "dreamrift:hotel_brass",
         "dreamrift:hotel_wallpaper_damask_white",
         "dreamrift:hotel_wallpaper_damask_orange",
         "dreamrift:hotel_wallpaper_damask_magenta",
@@ -9229,6 +9268,44 @@
           "wide": 3,
           "grid": [
             {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "dreamrift:hotel_plan_furniture"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "tag": "minecraft:wool"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "tag": "minecraft:wool"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:hotel_quilted",
+            "count": 4
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
               "item": "minecraft:iron_ingot"
             },
             {
@@ -9539,7 +9616,8 @@
         "dreamrift:hotel_luggage",
         "dreamrift:hotel_coats",
         "dreamrift:hotel_latch",
-        "dreamrift:hotel_shelf"
+        "dreamrift:hotel_shelf",
+        "dreamrift:hotel_quilted"
       ]
     },
     {
@@ -9785,6 +9863,34 @@
             "item": "dreamrift:hotel_vending",
             "count": 1
           }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            {
+              "item": "dreamrift:hotel_plan_service"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:hotel_wire",
+            "count": 12
+          }
         }
       ],
       "items": [
@@ -9795,6 +9901,7 @@
         "dreamrift:hotel_clock",
         "dreamrift:hotel_grand_clock",
         "dreamrift:hotel_cord",
+        "dreamrift:hotel_wire",
         "dreamrift:hotel_counter_mahogany",
         "dreamrift:hotel_counter_walnut",
         "dreamrift:hotel_counter_cream",

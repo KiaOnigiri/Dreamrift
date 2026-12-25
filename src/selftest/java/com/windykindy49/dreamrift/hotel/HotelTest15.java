@@ -164,6 +164,35 @@ final class HotelTest15 {
         return viggo.lodger().crossing == null && viggo.p.squaredDistanceTo(Vec3d.ofBottomCenter(room.entrance())) < 2.0;
     }
 
+    /** Rooms by name, each as often as is said behind a colon, every time put together anew: for whoever has changed one of them (-Ddreamrift.hotel.walk=lights_out:3,own_place). */
+    static void walk(String rooms) {
+        after(1, () -> {
+            viggo = guest("Viggo", true);
+            HotelTest13.seasoned(viggo);
+        });
+        checkIn(() -> viggo, "Viggo");
+        for (String s : rooms.split(",")) {
+            String[] at = s.split(":");
+            for (int i = 0; i < (at.length > 1 ? Integer.parseInt(at[1]) : 1); i++) {
+                long k = i * 7919L;
+                after(2, () -> {
+                    enter(at[0], HotelTests.floor(at[0]), c -> c.seed += k);
+                    Dreamrift.LOG.info("SELFTEST note: " + room + ", seed " + room.seed);
+                });
+                inside("in " + at[0], () -> {
+                    viggo.minds = true;
+                    viggo.went.clear();
+                    Room r = room;
+                    viggo.onUntil("through " + at[0], 6000, () -> viggo.lodger() == null || viggo.room() != null && viggo.room() != r && viggo.lodger().crossing == null);
+                });
+                HotelTests.done(() -> viggo, "through " + at[0] + " " + k, 6100);
+                after(1, () -> Dreamrift.LOG.info("SELFTEST note: went through " + viggo.went));
+            }
+        }
+        checkOut(() -> viggo);
+        after(1, () -> viggo.leaveGame());
+    }
+
     static void script() {
         after(2, () -> {
             viggo = guest("Viggo", true);
@@ -684,6 +713,50 @@ final class HotelTest15 {
             check("three quarters as hard (" + (was - mob.getHealth()) + ")", was - mob.getHealth() > 1.0F && was - mob.getHealth() <= Echoes.weight(new ItemStack(Items.IRON_SWORD)) * PutBack.ECHOES + 0.1F);
             mob.discard();
         });
+
+        // ---- a cord, a wire round a corner, a lamp; a heap of plaster; cloth
+        after(2, () -> {
+            clean();
+            for (int i = 0; i < 7; i++) {
+                for (int y = 0; y < 5; y++) {
+                    ow.setBlockState(O.add(-1, y, i), Blocks.STONE.getDefaultState());
+                    ow.setBlockState(O.add(i, y, 6), Blocks.STONE.getDefaultState());
+                }
+            }
+            ow.setBlockState(O.add(0, 1, 1), HotelBlocks.CORD.getDefaultState().with(Late.Cord.FACING, Direction.EAST));
+            ow.setBlockState(O.add(4, 2, 5), HotelBlocks.DOOR_LAMP.getDefaultState().with(Late.Cord.FACING, Direction.NORTH));
+            List<BlockPos> along = new java.util.ArrayList<>(List.of(O.add(0, 2, 1)));
+            for (int z = 1; z < 6; z++) {
+                along.add(O.add(0, 3, z));
+            }
+            for (int x = 1; x < 5; x++) {
+                along.add(O.add(x, 3, 5));
+            }
+            for (BlockPos p : along) {
+                ow.setBlockState(p, net.minecraft.block.Block.postProcessState(HotelBlocks.WIRE.getDefaultState().with(Late.Wire.FACING, p.getX() == O.getX() ? Direction.EAST : Direction.NORTH), ow, p));
+            }
+            Late.Wire.Reach edge = Late.Wire.Reach.EDGE, further = Late.Wire.Reach.FURTHER;
+            BlockState foot = ow.getBlockState(along.get(0)), turn = ow.getBlockState(along.get(1)), corner = ow.getBlockState(along.get(5)), past = ow.getBlockState(along.get(6)), end = ow.getBlockState(along.get(9));
+            check("the wire goes up from the cord and turns", foot.get(Late.Wire.UP) && foot.get(Late.Wire.DOWN) == edge && turn.get(Late.Wire.DOWN) == edge && turn.get(Late.Wire.LEFT) == edge);
+            check("round the corner", corner.get(Late.Wire.RIGHT) == edge && corner.get(Late.Wire.LEFT) == further && past.get(Late.Wire.RIGHT) == edge && past.get(Late.Wire.LEFT) == edge);
+            check("and down to the lamp", end.get(Late.Wire.DOWN) == further && end.get(Late.Wire.LEFT) == Late.Wire.Reach.NONE);
+            check("which does not burn", !ow.getBlockState(O.add(4, 2, 5)).get(net.minecraft.state.property.Properties.LIT));
+            viggo.moveTo(Vec3d.ofBottomCenter(O.add(2, 0, 1)), 90.0F, 0.0F);
+            viggo.use(O.add(0, 1, 1));
+            check("pulled, the cord lights it at the other end", ow.getBlockState(O.add(4, 2, 5)).get(net.minecraft.state.property.Properties.LIT));
+            // a heap
+            hold(viggo, new ItemStack(HotelBlocks.RUBBLE, 2));
+            for (int i = 0; i < 2; i++) {
+                viggo.p.getMainHandStack().useOnBlock(new ItemUsageContext(viggo.p, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(O.add(5, i - 1, 1)).add(0.0, 0.5, 0.0), Direction.UP, O.add(5, i - 1, 1), false)));
+            }
+            check("plaster on plaster is a heap", ow.getBlockState(O.add(5, 0, 1)).isOf(HotelBlocks.RUBBLE) && ow.getBlockState(O.add(5, 0, 1)).get(Late.Rubble.HEAP) && ow.getBlockState(O.add(5, 1, 1)).isAir() && viggo.p.getMainHandStack().isEmpty());
+            ow.setBlockState(O.add(5, 0, 3), HotelBlocks.QUILTED.getDefaultState());
+            hold(viggo, new ItemStack(Items.BLUE_DYE));
+            viggo.use(O.add(5, 0, 3));
+            check("cloth takes a dye", ow.getBlockState(O.add(5, 0, 3)).get(Late.Quilted.COLOR) == net.minecraft.util.DyeColor.BLUE);
+        });
+        after(40, () -> check("the lamp still burns", ow.getBlockState(O.add(4, 2, 5)).get(net.minecraft.state.property.Properties.LIT)));
+        after(50, () -> check("and goes out after three seconds", !ow.getBlockState(O.add(4, 2, 5)).get(net.minecraft.state.property.Properties.LIT)));
 
         // ---- the cart
         after(2, () -> {

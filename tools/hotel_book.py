@@ -924,7 +924,7 @@ _family([f'hotel_door_{x}' for x in _WD], 'hotel_door_mahogany')
 
 bch('hotel_plan_walls', 'hotel', 'hotel_plan_walls', 'Obtain the drawing "Walls and Floors"', 'Получите чертёж «стены и полы»', title=('Drawing: Walls and Floors', 'Чертёж: стены и полы'),
     items=['hotel_plan_walls', 'hotel_parquet_light', 'hotel_parquet_dark', 'hotel_parquet_star', 'hotel_tiles', 'hotel_tiles_green', 'hotel_plaster', 'hotel_ceiling', 'hotel_column', 'hotel_velvet', 'hotel_rain_pane', 'hotel_mantel',
-           'hotel_lining', 'hotel_boards', 'hotel_rubble', 'hotel_marble', 'hotel_marble_dark', 'hotel_marble_column', 'hotel_balustrade'])
+           'hotel_lining', 'hotel_boards', 'hotel_rubble', 'hotel_marble', 'hotel_marble_dark', 'hotel_marble_column', 'hotel_balustrade', 'hotel_brass'])
 tx(_PL[0] + '''
 
 **Wallpaper** comes in six patterns and sixteen colours. The dye gives the colour, the thing in the lowest row the pattern: a gold nugget damask, string stripes, a small flower sprigs, flint diamonds, a feather fans, dream pollen moths. Shears tear it, and a sheet of paper mends it.
@@ -969,7 +969,7 @@ tx(_PL[0] + '''
 bch('hotel_plan_furniture', 'hotel', 'hotel_plan_furniture', 'Obtain the drawing "Furniture"', 'Получите чертёж «мебель»', title=('Drawing: Furniture', 'Чертёж: мебель'),
     items=['hotel_plan_furniture', 'hotel_armchair', 'hotel_banquette', 'hotel_bed', 'hotel_nightstand', 'hotel_dresser', 'hotel_wardrobe', 'hotel_table', 'hotel_tea_set', 'hotel_suitcase_small', 'hotel_suitcase_medium', 'hotel_suitcase_large',
            'hotel_curtain', 'hotel_portiere', 'hotel_radiator', 'hotel_mirror', 'hotel_picture', 'hotel_plant', 'hotel_coat_rack', 'hotel_umbrella_stand', 'hotel_bath', 'hotel_basin', 'hotel_piano',
-           'hotel_luggage', 'hotel_coats', 'hotel_latch', 'hotel_shelf'])
+           'hotel_luggage', 'hotel_coats', 'hotel_latch', 'hotel_shelf', 'hotel_quilted'])
 tx(_PL[0] + '''
 
 **To sit**: armchairs and banquettes. A red carpet laid over an armchair is a blanket; shears take it off again.
@@ -978,7 +978,7 @@ tx(_PL[0] + '''
 **To play**: the piano has twenty-four keys; it matters where you touch it.
 **To drink**: the tea service fills itself again after a while.
 
-The bed, the armchair, the banquette, curtains and the portière take any dye. Curtains are drawn by hand, and all of a window at once.''', _PL[1] + '''
+The bed, the armchair, the banquette, curtains, the portière and quilted cloth take any dye. Curtains are drawn by hand, and all of a window at once.''', _PL[1] + '''
 
 **Сидеть**: кресла и банкетки. Красный ковёр на кресле становится пледом, ножницы снимают его обратно.
 **Хранить**: в тумбе и маленьком чемодане 9 мест, в комоде и чемодане 18, в шкафу, большом чемодане и стопке чемоданов 27. Воронки работают со всеми.
@@ -986,10 +986,10 @@ The bed, the armchair, the banquette, curtains and the portière take any dye. C
 **Играть**: у пианино двадцать четыре клавиши, и важно, куда нажимаешь.
 **Пить**: чайный сервиз со временем наполняется снова.
 
-Кровать, кресло, банкетка, шторы и портьера берут любой краситель. Шторы задёргивают рукой, сразу всё окно.''')
+Кровать, кресло, банкетка, шторы, портьера и стёганая ткань берут любой краситель. Шторы задёргивают рукой, сразу всё окно.''')
 
 bch('hotel_plan_service', 'hotel', 'hotel_plan_service', 'Obtain the drawing "Reception"', 'Получите чертёж «стойка и служба»', title=('Drawing: Reception', 'Чертёж: стойка и служба'),
-    items=['hotel_plan_service', 'hotel_key_rack', 'hotel_vending', 'hotel_radio', 'hotel_clock', 'hotel_grand_clock', 'hotel_cord'])
+    items=['hotel_plan_service', 'hotel_key_rack', 'hotel_vending', 'hotel_radio', 'hotel_clock', 'hotel_grand_clock', 'hotel_cord', 'hotel_wire'])
 tx(_PL[0] + '''
 
 **The key rack** has nine hooks for keys and other small things, one on each; all of it is there to be seen.
@@ -998,7 +998,8 @@ tx(_PL[0] + '''
 **The clock** has thirteen hours on it and shows the true time all the same.
 **The guest book** and **the house rules** can be read at home too.
 **The grandfather clock** goes right as well, and strikes when it is touched.
-**The bell cord** is a button: when pulled it gives a redstone signal and rings the desk bells within sixteen blocks.''', _PL[1] + '''
+**The bell cord** is a button: when pulled it gives a redstone signal and rings the desk bells within sixteen blocks.
+**Bell wire** goes from the cord up the wall and round the corners. However long it is, a desk bell beside it rings, and a door lamp under its end lights for three seconds.''', _PL[1] + '''
 
 **На ключнице** девять крючков для ключей и мелких вещей, по одной на крючок; всё висит на виду.
 **Автомат с напитками** наливает чашку за кусочек золота: чай или какао, как ему вздумается.
@@ -1006,7 +1007,8 @@ tx(_PL[0] + '''
 **На часах** тринадцать делений, но время они показывают верно.
 **Гостевую книгу** и **правила проживания** можно читать и дома.
 **Напольные часы** тоже идут верно и бьют, если до них дотронуться.
-**Шнур звонка** это кнопка: дёрни, и он даст сигнал редстоуна, а звонки на стойках в шестнадцати блоках прозвенят.''')
+**Шнур звонка** это кнопка: дёрни, и он даст сигнал редстоуна, а звонки на стойках в шестнадцати блоках прозвенят.
+**Проволока звонка** тянется от шнура вверх по стене и заходит за углы. Какой бы длинной она ни была, звонок рядом с ней прозвенит, а лампа над дверью под её концом загорится на три секунды.''')
 craft('hotel_counter_mahogany', 'A desk in one of four woods; it turns corners.', 'Стойка одной из четырёх пород; умеет поворачивать за угол.')
 _family([f'hotel_counter_{x}' for x in _WD], 'hotel_counter_mahogany')
 

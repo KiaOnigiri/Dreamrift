@@ -229,21 +229,31 @@ public final class Late {
             }
         }
 
-        /** In the waking world it is a button, and rings the bells of the house within sixteen blocks. */
+        /** In the waking world it is a button, and rings the bells of the house within sixteen blocks; and along a wire that goes up from it those at its ends, however far. */
         @Override
         public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
             if (!world.isClient() && !state.get(PULLED)) {
                 pull(world, pos);
                 world.playSound(null, pos, HotelSounds.CORD, SoundCategory.BLOCKS, 0.9F, 1.0F);
-                int rung = 0;
-                for (BlockPos p : BlockPos.iterateOutwards(pos, 16, 8, 16)) {
-                    if (world.getBlockState(p).isOf(HotelBlocks.BELL)) {
-                        world.playSound(null, p, HotelSounds.BELL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                        if (++rung >= 4) {
-                            break;
+                java.util.Set<BlockPos> bells = new java.util.LinkedHashSet<>();
+                for (BlockPos w : Wire.along(world, pos.up(), state.get(FACING))) {
+                    for (Direction d : Direction.values()) {
+                        BlockPos p = w.offset(d);
+                        if (world.getBlockState(p).isOf(HotelBlocks.BELL)) {
+                            bells.add(p);
                         }
                     }
+                    if (world.getBlockState(w).get(Wire.DOWN) == Wire.Reach.FURTHER && world instanceof ServerWorld sw) {
+                        Fittings.DoorLamp.call(sw, w.down());
+                    }
                 }
+                int near = bells.size() + 4;
+                for (BlockPos p : BlockPos.iterateOutwards(pos, 16, 8, 16)) {
+                    if (world.getBlockState(p).isOf(HotelBlocks.BELL) && bells.add(p.toImmutable()) && bells.size() >= near) {
+                        break;
+                    }
+                }
+                bells.forEach(p -> world.playSound(null, p, HotelSounds.BELL, SoundCategory.BLOCKS, 1.0F, 1.0F));
             }
             return ActionResult.success(world.isClient());
         }
@@ -368,6 +378,43 @@ public final class Late {
             boolean hangs = below.getBlock() instanceof Furniture && below.contains(FACING) && below.get(FACING) == f;
             return st.with(UP, wire(world, pos.up(), f)).with(LEFT, aside(world, pos, f, f.rotateYClockwise())).with(RIGHT, aside(world, pos, f, f.rotateYCounterclockwise()))
                 .with(DOWN, hangs && (below.getBlock() instanceof Wire || below.getBlock() instanceof Cord) ? Reach.EDGE : hangs && below.getBlock() instanceof Fittings.DoorLamp ? Reach.FURTHER : Reach.NONE);
+        }
+
+        /** The longest wire a pull goes through. */
+        private static final int LONGEST = 512;
+
+        /** All of the wire that a pull at this end of it goes through. */
+        static java.util.Set<BlockPos> along(World world, BlockPos end, Direction facing) {
+            java.util.Set<BlockPos> all = new java.util.LinkedHashSet<>();
+            java.util.Deque<BlockPos> open = new java.util.ArrayDeque<>();
+            if (wire(world, end, facing)) {
+                open.add(end);
+                all.add(end);
+            }
+            while (!open.isEmpty() && all.size() < LONGEST) {
+                BlockPos p = open.poll();
+                BlockState st = world.getBlockState(p);
+                Direction f = st.get(FACING);
+                java.util.List<BlockPos> to = new java.util.ArrayList<>();
+                if (st.get(UP)) {
+                    to.add(p.up());
+                }
+                if (st.get(DOWN) == Reach.EDGE) {
+                    to.add(p.down());
+                }
+                if (st.get(LEFT) != Reach.NONE) {
+                    to.add(st.get(LEFT) == Reach.EDGE ? p.offset(f.rotateYClockwise()) : p.offset(f));
+                }
+                if (st.get(RIGHT) != Reach.NONE) {
+                    to.add(st.get(RIGHT) == Reach.EDGE ? p.offset(f.rotateYCounterclockwise()) : p.offset(f));
+                }
+                for (BlockPos q : to) {
+                    if (world.isChunkLoaded(q) && world.getBlockState(q).getBlock() instanceof Wire && all.add(q)) {
+                        open.add(q);
+                    }
+                }
+            }
+            return all;
         }
 
         @Override

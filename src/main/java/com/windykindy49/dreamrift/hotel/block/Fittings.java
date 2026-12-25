@@ -320,6 +320,32 @@ public final class Fittings {
             }
         }
 
+        /** Those that somebody has rung for along a wire, and till when they burn for it. */
+        private static final java.util.Map<net.minecraft.util.math.GlobalPos, Long> CALLED = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final int BURNS = 60;
+
+        /** Somebody has pulled the cord at the other end of its wire. */
+        static void call(ServerWorld world, BlockPos pos) {
+            BlockState st = world.getBlockState(pos);
+            if (st.getBlock() instanceof DoorLamp) {
+                CALLED.put(net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), pos.toImmutable()), world.getTime() + BURNS);
+                if (!st.get(LIT)) {
+                    world.setBlockState(pos, st.with(LIT, true), Block.NOTIFY_ALL);
+                    world.playSound(null, pos, HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.6F, 1.2F);
+                }
+            }
+        }
+
+        private static boolean called(ServerWorld world, BlockPos pos) {
+            net.minecraft.util.math.GlobalPos at = net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
+            Long till = CALLED.get(at);
+            if (till == null || world.getTime() < till) {
+                return till != null;
+            }
+            CALLED.remove(at);
+            return false;
+        }
+
         /** The room behind the wall the lamp hangs on: five blocks deep, five wide, as high as a door and a little over. */
         public static Box behind(BlockState state, BlockPos pos) {
             Direction in = state.get(FACING).getOpposite();
@@ -331,7 +357,7 @@ public final class Fittings {
         @Override
         public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
             if (!Hotel.is(world)) {
-                boolean somebody = !world.getEntitiesByClass(LivingEntity.class, behind(state, pos), e -> e.isAlive() && !e.isSpectator()).isEmpty();
+                boolean somebody = called(world, pos) || !world.getEntitiesByClass(LivingEntity.class, behind(state, pos), e -> e.isAlive() && !e.isSpectator()).isEmpty();
                 if (somebody != state.get(LIT)) {
                     world.setBlockState(pos, state.with(LIT, somebody), Block.NOTIFY_ALL);
                     world.playSound(null, pos, HotelSounds.LAMP_CLICK, SoundCategory.BLOCKS, 0.4F, somebody ? 1.2F : 1.0F);

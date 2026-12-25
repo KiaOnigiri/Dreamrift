@@ -192,6 +192,11 @@ public class MatronEntity extends HotelStaff {
         }
     }
 
+    /** For checks: what she has in mind while she is on watch. */
+    public String mind() {
+        return this.beat.isEmpty() ? "" : "for " + this.since + " leg " + this.leg + (this.back > 0 ? "+" : "-") + (this.lamp == null ? "" : " lamp " + this.light) + (this.getNavigation().isIdle() ? " idle" : " to " + this.getNavigation().getTargetPos());
+    }
+
     /** Up and down between the beds; and to every lamp that has come on, to see who is there. */
     private void patrol() {
         if (this.lamp != null) {
@@ -223,7 +228,9 @@ public class MatronEntity extends HotelStaff {
             }
         }
         Vec3d to = this.beat.get(this.leg);
-        if (this.squaredDistanceTo(to.x, this.getY(), to.z) < 1.4) {
+        double off = this.squaredDistanceTo(to.x, this.getY(), to.z);
+        // (a way is at its end up to a step and a half before what it leads to)
+        if (off < 1.4 || off < 4.5 && this.getNavigation().isIdle()) {
             if (this.beat.size() > 1) {
                 if (this.leg + this.back < 0 || this.leg + this.back >= this.beat.size()) {
                     this.back = -this.back;

@@ -239,6 +239,13 @@ public final class HotelBot {
     /** What they were about of late, to be read when somebody has put them out. */
     private final Deque<String> diary = new ArrayDeque<>();
 
+    /** Says what the last ten seconds were like, if there is still something to be done. */
+    void tell() {
+        if (!this.todo.isEmpty()) {
+            Dreamrift.LOG.info("SELFTEST note: still at '" + this.todo.peek().what + "':" + String.join("", this.diary));
+        }
+    }
+
     private void diary(Lodger l) {
         if (l == null) {
             if (!this.diary.isEmpty() && !this.todo.isEmpty()) {
@@ -252,7 +259,7 @@ public final class HotelBot {
             StringBuilder b = new StringBuilder(String.format(java.util.Locale.ROOT, "\n    %d %s %.1f %.1f %.1f%s%s%s '%s'", l.stay.ticks, l.room, q.x, q.y, q.z, l.lies() ? " lies" : "", l.heldBy != null ? " held" : "", l.crossing() ? " crosses" : "",
                 this.todo.isEmpty() ? "" : this.todo.peek().what));
             for (Entity e : this.p.getWorld().getOtherEntities(this.p, l.room.space().expand(3.0), e -> e instanceof com.windykindy49.dreamrift.hotel.entity.MatronEntity || e instanceof com.windykindy49.dreamrift.hotel.entity.EchoEntity || e instanceof com.windykindy49.dreamrift.hotel.entity.NeighbourEntity)) {
-                b.append(e instanceof com.windykindy49.dreamrift.hotel.entity.MatronEntity m ? String.format(java.util.Locale.ROOT, "; she %.1f off, state %d", m.distanceTo(this.p), m.state()) : String.format(java.util.Locale.ROOT, "; %s %.1f off", e instanceof com.windykindy49.dreamrift.hotel.entity.EchoEntity ? "echo" : "neighbour", e.distanceTo(this.p)));
+                b.append(e instanceof com.windykindy49.dreamrift.hotel.entity.MatronEntity m ? String.format(java.util.Locale.ROOT, "; she %.1f off at %.1f %.1f %.1f, state %d %s", m.distanceTo(this.p), m.getX() - l.room.at.getX(), m.getY() - l.room.at.getY(), m.getZ() - l.room.at.getZ(), m.state(), m.mind()) : String.format(java.util.Locale.ROOT, "; %s %.1f off", e instanceof com.windykindy49.dreamrift.hotel.entity.EchoEntity ? "echo" : "neighbour", e.distanceTo(this.p)));
             }
             this.diary.addLast(b.toString());
             while (this.diary.size() > 40) {

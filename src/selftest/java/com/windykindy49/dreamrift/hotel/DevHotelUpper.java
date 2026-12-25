@@ -118,6 +118,7 @@ final class DevHotelUpper {
             MatronEntity m = ((Night.LightsOut)room.kind).matron();
             Vec3d f = Vec3d.fromPolar(0.0F, m.getYaw());
             look(room.world(), m.getPos().add(f.multiply(2.5)).add(f.z * 0.6, 1.8, -f.x * 0.6), m.getPos().add(0.0, 1.7, 0.0));
+            m.setAiDisabled(true);
         }, () -> true);
         when("yu_maze", 8, false, () -> {
             guest();
@@ -170,24 +171,6 @@ final class DevHotelUpper {
             Vec3d v = b.getPos().add(room.flip ? 2.2 : -2.2, 0.0, -1.2), d = b.getPos().subtract(v);
             stand(v, (float)Math.toDegrees(Math.atan2(-d.x, d.z)), 24.0F);
         }, () -> true);
-        when("yu_watchers_creep", 2, false, () -> {
-            // (from behind the one they creep up to: nobody looks)
-            guest();
-            stand(in(9.5, 1.0, 14.0), 180.0F, 0.0F);
-            n = 0;
-        }, () -> {
-            if (((Luggage.Watchers)room.kind).all().stream().noneMatch(b -> b.peeks() && b.distanceTo(viewer) < 4.0F)) {
-                return false;
-            }
-            if (++n == 3) {
-                Entity b = ((Luggage.Watchers)room.kind).all().stream().filter(x -> x.peeks()).min(java.util.Comparator.comparingDouble(x -> x.distanceTo(viewer))).orElseThrow();
-                viewer.changeGameMode(GameMode.SPECTATOR);
-                Vec3d v = b.getPos().subtract(viewer.getPos()).normalize();
-                look(room.world(), b.getPos().add(-v.x * 2.4 - v.z, 1.2, -v.z * 2.4 + v.x), b.getPos().add(0.0, 0.7, 0.0));
-            }
-            return n > 4;
-        });
-
         // ---- yesterday
         when("yu_echo", 2, false, () -> {
             guest();
@@ -276,7 +259,8 @@ final class DevHotelUpper {
             Room first = room.lane.room(1);
             Vec3d c = first.exit.middle();
             look(room.world(), c.add(0.9, 0.5, -2.2), c.add(0.2, 0.25, 0.0));
-        }, () -> room.age > 30);
+            n = 0;
+        }, () -> ++n > 40);
         for (Fear f : Fear.values()) {
             when("yu_plate_" + f.id, 6, false, () -> {
                 Room first = room.lane.room(1);
