@@ -458,8 +458,8 @@ public final class NightRun {
         this.resting.clear();
         this.ticks = EVENING - 300;
         for (ServerPlayerEntity p : in) {
-            BedNet.crawl(p, true);
-            BedNet.crawl(p, false);
+            BedNet.crawl(p, BedNet.IN);
+            BedNet.crawl(p, BedNet.THERE);
         }
         this.tell();
     }

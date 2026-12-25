@@ -15,7 +15,7 @@ import net.minecraft.util.Identifier;
 public final class BedNet {
     /** How the night stands: sent to all who are in the room, twice a second. */
     public static final Identifier NIGHT = Dreamrift.id("bed_night");
-    /** The edge of the bed passes over one's sight (true), and one is on the other side (false). */
+    /** How one goes under the bed: the edge of the blanket comes down over one's sight, one is on the other side, or one is on the way back. */
     public static final Identifier CRAWL = Dreamrift.id("bed_crawl");
     /** One has gone out of the room. */
     public static final Identifier OUT = Dreamrift.id("bed_out");
@@ -51,9 +51,11 @@ public final class BedNet {
         }
     }
 
-    public static void crawl(ServerPlayerEntity player, boolean in) {
+    public static final int THERE = 0, IN = 1, BACK = 2;
+
+    public static void crawl(ServerPlayerEntity player, int how) {
         PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBoolean(in);
+        buf.writeByte(how);
         send(player, CRAWL, buf);
     }
 

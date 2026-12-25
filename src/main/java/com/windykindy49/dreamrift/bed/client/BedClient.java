@@ -103,8 +103,8 @@ public final class BedClient {
             });
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CRAWL, (client, handler, buf, sender) -> {
-            boolean in = buf.readBoolean();
-            client.execute(() -> Crawl.hear(in));
+            int how = buf.readByte();
+            client.execute(() -> Crawl.hear(how));
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(Night::forget));
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CAR, (client, handler, buf, sender) -> client.execute(() -> Night.car = 0));
