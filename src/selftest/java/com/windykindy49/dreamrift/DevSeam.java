@@ -39,9 +39,18 @@ final class DevSeam {
     private DevSeam() {
     }
 
+    static void add(String name, int lasts, boolean shot, Consumer<ServerPlayerEntity> act) {
+        SCENES.add(new Scene(name, lasts, shot, act));
+    }
+
     static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevSeam::tick);
         WorldRenderEvents.END.register(c -> frames++);
+        if (System.getProperty("dreamrift.seam.bed") != null) {
+            DevBedSeam.scenes();
+            film();
+            return;
+        }
         SCENES.add(new Scene("0_home", 60, false, DevSeam::home));
         SCENES.add(new Scene("1_sleep", 230, true, DevSeam::sleep));
         SCENES.add(new Scene("1_wait", 40, false, v -> { }));
@@ -54,11 +63,7 @@ final class DevSeam {
         SCENES.add(new Scene("5_sleep", 230, false, DevSeam::sleep));
         SCENES.add(new Scene("6_rift", 160, true, v -> com.windykindy49.dreamrift.plane.Plane.enter(v, DreamerState.of(v))));
         SCENES.add(new Scene("7_struck", 80, true, v -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic())));
-        // slowly, a picture for every tick, so that they can be put together into a film: -Ddreamrift.seam.film=<ms for a tick>, and the same for the pace of the server
-        int film = Integer.getInteger("dreamrift.seam.film", 0);
-        if (film > 0) {
-            ClientTickEvents.START_CLIENT_TICK.register(client -> slow(client, film));
-        }
+        film();
         // rain about the one who sleeps, with every pitch in it, to hear by what is left of it how far the hearing has sunk: -Ddreamrift.seam.hear=true
         if (Boolean.getBoolean("dreamrift.seam.hear")) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -73,14 +78,24 @@ final class DevSeam {
         SCENES.removeIf(s -> only.isEmpty() ? s.name.startsWith("h") : java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
     }
 
-    private static boolean slowed;
     private static int drops;
 
+    /** Slowly, a picture for every tick, so that they can be put together into a film: -Ddreamrift.seam.film=<ms for a tick>, and the same for the pace of the server. What is not looked at goes by as fast as ever. */
+    private static void film() {
+        int film = Integer.getInteger("dreamrift.seam.film", 0);
+        if (film > 0) {
+            ClientTickEvents.START_CLIENT_TICK.register(client -> slow(client, at >= 0 && at < SCENES.size() && SCENES.get(at).shot ? film : 50));
+        }
+    }
+
+    private static int slowed;
+
     private static void slow(MinecraftClient client, int ms) {
-        if (slowed) {
+        if (slowed == ms) {
             return;
         }
-        slowed = true;
+        slowed = ms;
+        System.setProperty("dreamrift.selftest.pace", String.valueOf(ms));
         try {
             for (java.lang.reflect.Field f : MinecraftClient.class.getDeclaredFields()) {
                 if (f.getType() == net.minecraft.client.render.RenderTickCounter.class) {
@@ -100,7 +115,7 @@ final class DevSeam {
         }
     }
 
-    private static void home(ServerPlayerEntity v) {
+    static void home(ServerPlayerEntity v) {
         ServerWorld over = v.getServer().getOverworld();
         over.setTimeOfDay(14500L);
         over.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(false, v.getServer());
@@ -205,7 +220,7 @@ final class DevSeam {
         set(w, o, 3, 1, 18, Blocks.LANTERN.getDefaultState());
     }
 
-    private static void sleep(ServerPlayerEntity v) {
+    static void sleep(ServerPlayerEntity v) {
         v.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
         v.setHealth(20.0F);
         v.trySleep(HOME).ifLeft(why -> Dreamrift.LOG.info("SEAM does not lie down: " + why));
@@ -261,8 +276,8 @@ final class DevSeam {
         if (s.shot) {
             Vec3d eye = client.gameRenderer.getCamera().getPos();
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
-            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d %s", name, Seam.state(), client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames,
-                client.getSoundManager().getDebugString()));
+            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SEAM %s: %s screen %s eye %.2f %.2f %.2f frame %d %s", name, Seam.state() + (com.windykindy49.dreamrift.bed.client.Crawl.hides() ? " under the edge" : "") + " in " + client.world.getRegistryKey().getValue().getPath(),
+                client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, frames, client.getSoundManager().getDebugString()));
             if (ticks - shotAt >= Integer.getInteger("dreamrift.seam.each", 4)) {
                 shotAt = ticks;
                 number++;

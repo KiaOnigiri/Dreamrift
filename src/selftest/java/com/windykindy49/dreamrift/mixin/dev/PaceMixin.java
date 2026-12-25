@@ -8,10 +8,9 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 /** Only in the self-test: how long a tick of the server lasts, -Ddreamrift.selftest.pace=<ms>. The steps of a sitting count ticks, so a shorter tick is a shorter sitting. */
 @Mixin(MinecraftServer.class)
 public class PaceMixin {
-    private static final long PACE = Math.max(1L, Long.getLong("dreamrift.selftest.pace", 50L));
-
     @ModifyConstant(method = "runServer", constant = @Constant(longValue = 50L))
     private long dreamrift$pace(long usual) {
-        return PACE;
+        // (asked every time: a film goes slowly only where it is looked at)
+        return Math.max(1L, Long.getLong("dreamrift.selftest.pace", 50L));
     }
 }
