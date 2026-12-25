@@ -92,6 +92,11 @@ public class NightmareEntity extends HostileEntity {
 
     /** Goes after {@code target} at this many times its own pace. */
     public void pursue(Entity target, double pace) {
+        if (com.windykindy49.dreamrift.bed.Badges.unnoticed(target)) {
+            // (it has not noticed them yet)
+            this.stand(false);
+            return;
+        }
         this.dataTracker.set(HELD, false);
         if (--this.moveIn <= 0 || this.getNavigation().isIdle()) {
             this.moveIn = 6;
@@ -118,7 +123,7 @@ public class NightmareEntity extends HostileEntity {
 
     /** Strikes if the victim is within reach and the last blow is far enough behind. */
     public boolean strike(LivingEntity victim, float damage) {
-        if (this.hitCooldown > 0 || this.squaredDistanceTo(victim) > 6.3 || !this.isAlive()) {
+        if (this.hitCooldown > 0 || this.squaredDistanceTo(victim) > 6.3 || !this.isAlive() || com.windykindy49.dreamrift.bed.Badges.unnoticed(victim)) {
             return false;
         }
         this.hitCooldown = 30;

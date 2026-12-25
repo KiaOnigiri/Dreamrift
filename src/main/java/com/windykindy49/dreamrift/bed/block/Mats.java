@@ -32,10 +32,10 @@ public final class Mats {
     public static final Words COLOR = Words.of("color", DYES), YARN = Words.of("color", Room.YARN), THREAD = Words.of("color", "white", "yellow", "red"),
         WAX = Words.of("color", "yellow", "brown", "blue", "green", "red", "black", "pink", "white"),
         WOOD = Words.of("tone", "pine", "honey", "walnut", "cherry"), INK = Words.of("ink", "plain", "stripe", "gold", "white", "blue", "rose"),
-        SEAM = Words.of("seam", "none", "side", "end", "both"), METAL = Words.of("kind", "brass", "steel", "copper"), GLOW = Words.of("kind", "corridor", "bulb", "moon", "window"),
+        SEAM = Words.of("seam", "none", "side", "end", "both"), METAL = Words.of("kind", "brass", "steel", "copper"), GLOW = Words.of("kind", "corridor", "bulb", "moon", "window", "moon_off", "bulb_off"),
         PRINT = Words.of("print", "white", "fold", "red", "house0", "house1", "house2", "house3", "house4", "house5", "house6", "house7", "house8"),
         PENCIL = Words.of("part", "body", "end", "cone", "tip"), STICK = Words.of("part", "body", "end", "tip"), PILE = Words.of("part", "low", "mid", "top");
-    public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip");
+    public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip"), GLINT = BooleanProperty.of("glint");
     public static final IntProperty TONE = IntProperty.of("tone", 0, 2), DEEP = IntProperty.of("deep", 1, 3), CX = IntProperty.of("cx", 0, 1), CY = IntProperty.of("cy", 0, 1), CZ = IntProperty.of("cz", 0, 1),
         PIC = IntProperty.of("pic", 0, 7), PIPS = IntProperty.of("pips", 0, 6);
     public static final EnumProperty<Direction.Axis> AXIS = Properties.AXIS;
@@ -165,6 +165,22 @@ public final class Mats {
         @Override
         public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
             return SHAPES.get(state.get(FACING));
+        }
+    }
+
+    /** The same with nothing behind it: whoever goes on is held by it, and so goes up, as at a ladder. */
+    public static final class Strap extends Climb {
+        private static final java.util.Map<Direction, VoxelShape> HOLDS = java.util.Map.of(Direction.NORTH, Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0),
+            Direction.SOUTH, Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0), Direction.WEST, Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0),
+            Direction.EAST, Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0));
+
+        Strap(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return HOLDS.get(state.get(FACING));
         }
     }
 

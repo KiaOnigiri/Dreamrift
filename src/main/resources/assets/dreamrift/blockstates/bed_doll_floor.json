@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "print=parquet": {
+      "model": "dreamrift:block/bed_doll_floor_parquet"
+    },
+    "print=tiles": {
+      "model": "dreamrift:block/bed_doll_floor_tiles"
+    },
+    "print=boards": {
+      "model": "dreamrift:block/bed_doll_floor_boards"
+    },
+    "print=red_0": {
+      "model": "dreamrift:block/bed_doll_floor_red_0"
+    },
+    "print=red_1": {
+      "model": "dreamrift:block/bed_doll_floor_red_1"
+    },
+    "print=red_2": {
+      "model": "dreamrift:block/bed_doll_floor_red_2"
+    },
+    "print=red_3": {
+      "model": "dreamrift:block/bed_doll_floor_red_3"
+    },
+    "print=red_4": {
+      "model": "dreamrift:block/bed_doll_floor_red_4"
+    },
+    "print=red_5": {
+      "model": "dreamrift:block/bed_doll_floor_red_5"
+    },
+    "print=red_6": {
+      "model": "dreamrift:block/bed_doll_floor_red_6"
+    },
+    "print=red_7": {
+      "model": "dreamrift:block/bed_doll_floor_red_7"
+    },
+    "print=red_8": {
+      "model": "dreamrift:block/bed_doll_floor_red_8"
+    },
+    "print=blue_0": {
+      "model": "dreamrift:block/bed_doll_floor_blue_0"
+    },
+    "print=blue_1": {
+      "model": "dreamrift:block/bed_doll_floor_blue_1"
+    },
+    "print=blue_2": {
+      "model": "dreamrift:block/bed_doll_floor_blue_2"
+    },
+    "print=blue_3": {
+      "model": "dreamrift:block/bed_doll_floor_blue_3"
+    },
+    "print=blue_4": {
+      "model": "dreamrift:block/bed_doll_floor_blue_4"
+    },
+    "print=blue_5": {
+      "model": "dreamrift:block/bed_doll_floor_blue_5"
+    },
+    "print=blue_6": {
+      "model": "dreamrift:block/bed_doll_floor_blue_6"
+    },
+    "print=blue_7": {
+      "model": "dreamrift:block/bed_doll_floor_blue_7"
+    },
+    "print=blue_8": {
+      "model": "dreamrift:block/bed_doll_floor_blue_8"
+    },
+    "print=green_0": {
+      "model": "dreamrift:block/bed_doll_floor_green_0"
+    },
+    "print=green_1": {
+      "model": "dreamrift:block/bed_doll_floor_green_1"
+    },
+    "print=green_2": {
+      "model": "dreamrift:block/bed_doll_floor_green_2"
+    },
+    "print=green_3": {
+      "model": "dreamrift:block/bed_doll_floor_green_3"
+    },
+    "print=green_4": {
+      "model": "dreamrift:block/bed_doll_floor_green_4"
+    },
+    "print=green_5": {
+      "model": "dreamrift:block/bed_doll_floor_green_5"
+    },
+    "print=green_6": {
+      "model": "dreamrift:block/bed_doll_floor_green_6"
+    },
+    "print=green_7": {
+      "model": "dreamrift:block/bed_doll_floor_green_7"
+    },
+    "print=green_8": {
+      "model": "dreamrift:block/bed_doll_floor_green_8"
+    }
+  }
+}

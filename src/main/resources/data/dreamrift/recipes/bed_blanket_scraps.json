@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_scrap"
+    },
+    {
+      "item": "dreamrift:bed_thread"
+    },
+    {
+      "item": "dreamrift:bed_thread"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:bed_blanket",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_wear_hat"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.undressed.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.undressed.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/night_5"
+}

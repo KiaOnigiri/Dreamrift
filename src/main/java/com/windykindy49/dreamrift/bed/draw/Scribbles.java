@@ -56,6 +56,8 @@ public final class Scribbles {
     /** How far a smile is seen by what goes about in the dark, in blocks. */
     public static double SMILED = 6.0;
     static final DirectionProperty FACE = Properties.FACING;
+    /** It is heard to be drawn and to be rubbed out; and one walks on it as on paper. */
+    private static final BlockSoundGroup DRAWN = new BlockSoundGroup(1.0F, 1.0F, BedSounds.RUB, BedSounds.CARD.getStepSound(), BedSounds.CRAYON, BedSounds.CARD.getHitSound(), BedSounds.CARD.getFallSound());
     static final Words WAX = Words.of("wax", "yellow", "blue", "green", "red", "pink");
 
     public static final Block SCRIBBLE = register("bed_scribble", new Scribble(drawn(MapColor.CLEAR).noCollision().luminance(s -> s.get(WAX).equals("yellow") ? 15 : 0)));
@@ -69,7 +71,7 @@ public final class Scribbles {
     }
 
     private static FabricBlockSettings drawn(MapColor color) {
-        return FabricBlockSettings.create().mapColor(color).strength(0.0F).sounds(BlockSoundGroup.WOOL).nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.DESTROY)
+        return FabricBlockSettings.create().mapColor(color).strength(0.0F).sounds(DRAWN).nonOpaque().dropsNothing().allowsSpawning((s, w, p, t) -> false).pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false);
     }
 

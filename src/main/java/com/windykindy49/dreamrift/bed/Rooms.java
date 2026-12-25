@@ -56,6 +56,8 @@ public final class Rooms {
     /** Rooms whose ground is kept ready, and how long yet. */
     private static final Map<Integer, Integer> KEPT = new HashMap<>();
     private static final Map<Integer, Ground> GROUND = new HashMap<>();
+    /** What is being laid open in which room. */
+    private static final Map<Integer, Openings> OPENING = new HashMap<>();
     private static final Map<UUID, int[]> CRAWLING = new HashMap<>();
     private static final Map<Integer, UUID> LIGHTS = new HashMap<>();
 
@@ -92,7 +94,7 @@ public final class Rooms {
     }
 
     public static Box box(int plot) {
-        return new Box(plot * PLOT + X0 - 4, Y0 - 4, Z0 - 4, plot * PLOT + X0 + Room.W + 4, Y0 + Room.H + 4, Z0 + Room.L + 4);
+        return new Box(plot * PLOT + X0 - 4, Y0 - 4, Z0 - 4, plot * PLOT + X0 + com.windykindy49.dreamrift.bed.room.Wardrobe.X1 + 5, Y0 + Room.H + 4, Z0 + Room.L + 4);
     }
 
     /** The night that goes on in the room this one is in, or null. */
@@ -121,6 +123,7 @@ public final class Rooms {
         }
         RUNS.clear();
         KEPT.clear();
+        OPENING.clear();
         GROUND.clear();
         CRAWLING.clear();
         LIGHTS.clear();
@@ -155,7 +158,8 @@ public final class Rooms {
                 if (player != null) {
                     BedNet.out(player);
                 }
-            } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200)) {
+            } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200 && now() - e.getValue()[2] > 240)) {
+                // (a machine that lags behind goes through its ticks in no time: so it is the clock that says how long they have waited)
                 it.remove();
                 enter(player, e.getValue()[0]);
             }
@@ -164,12 +168,14 @@ public final class Rooms {
             lights(server);
         }
         GROUND.values().forEach(Ground::tick);
+        OPENING.values().removeIf(Openings::tick);
         for (Iterator<Map.Entry<Integer, Integer>> it = KEPT.entrySet().iterator(); it.hasNext();) {
             Map.Entry<Integer, Integer> e = it.next();
             if (RUNS.containsKey(e.getKey())) {
                 e.setValue(60);
             } else if (e.setValue(e.getValue() - 1) <= 0) {
                 it.remove();
+                OPENING.remove(e.getKey());
                 GROUND.remove(e.getKey()).letGo();
             }
         }
@@ -191,15 +197,25 @@ public final class Rooms {
         return new ChunkPos(pos(plot, (int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
     }
 
-    /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. */
+    /** Has the ground of a room made ready, and keeps it so for a while. It is made off the main thread; nobody waits for it. What has come open since the last night in it is laid open meanwhile. */
     public static void keep(MinecraftServer server, int plot, int ticks) {
         KEPT.merge(plot, ticks, Math::max);
         GROUND.computeIfAbsent(plot, p -> Ground.keep(world(server), HELD, entry(p), middle(p), RADIUS, p));
+        NightRun run = RUNS.get(plot);
+        if ((run == null || run.players().isEmpty() && run.old()) && !OPENING.containsKey(plot)) {
+            Openings o = Openings.of(server, plot);
+            if (o != null) {
+                OPENING.put(plot, o);
+            }
+        }
     }
 
-    /** Whether one can be set down in the room: the ground by the foot of the bed is there. */
+    /** Whether one can be set down in the room: the ground by the foot of the bed is there, and what this night has open is open. */
     static boolean ready(ServerWorld rooms, int plot) {
         keep(rooms.getServer(), plot, 100);
+        if (OPENING.containsKey(plot) || !Openings.known(rooms.getServer(), plot)) {
+            return false;
+        }
         ChunkPos c = entry(plot);
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
@@ -284,16 +300,26 @@ public final class Rooms {
         }
         NightRun run = RUNS.get(plot);
         if (run != null && run.players().size() >= MOST) {
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.full", MOST), true);
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.full"), true);
             return false;
         }
-        CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL});
+        CRAWLING.put(player.getUuid(), new int[]{plot, CRAWL, now()});
         BedNet.crawl(player, BedNet.IN);
         player.getServerWorld().playSound(null, player.getBlockPos(), BedSounds.CRAWL, SoundCategory.PLAYERS, 0.8F, 1.0F);
         return true;
     }
 
-    private static void enter(ServerPlayerEntity player, int plot) {
+    /** Whether somebody is under the edge already, and the room is not quite there. */
+    static boolean waited() {
+        return CRAWLING.values().stream().anyMatch(c -> c[1] <= 0);
+    }
+
+    /** The clock on the wall, in twentieths of a second. */
+    private static int now() {
+        return (int)(net.minecraft.util.Util.getMeasuringTimeMs() / 50L);
+    }
+
+    static void enter(ServerPlayerEntity player, int plot) {
         MinecraftServer server = player.getServer();
         Dreamer d = DreamerState.of(player);
         NbtCompound back = new NbtCompound();
@@ -311,6 +337,9 @@ public final class Rooms {
             run = null;
         }
         if (run == null) {
+            // (what this night has open is open by now, unless the machine has had too much else to do: then it is done at once)
+            OPENING.remove(plot);
+            Openings.finish(server, plot);
             run = NightRun.begin(server, plot);
             RUNS.put(plot, run);
         }

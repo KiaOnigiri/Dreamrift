@@ -46,8 +46,7 @@ public final class Bricks {
     public static final Block[][] BLOCKS = new Block[Form.values().length][DyeColor.values().length];
     public static final Item[][] ITEMS = new Item[Form.values().length][DyeColor.values().length];
     public static final BooleanProperty STUDS = BooleanProperty.of("studs");
-    private static final BlockSoundGroup CLICK = new BlockSoundGroup(1.0F, 1.0F, BedSounds.BRICK_OFF, net.minecraft.sound.SoundEvents.BLOCK_BONE_BLOCK_STEP, BedSounds.BRICK_ON, net.minecraft.sound.SoundEvents.BLOCK_BONE_BLOCK_HIT,
-        net.minecraft.sound.SoundEvents.BLOCK_BONE_BLOCK_FALL);
+    private static final BlockSoundGroup CLICK = new BlockSoundGroup(1.0F, 1.0F, BedSounds.BRICK_OFF, BedSounds.PLASTIC.getStepSound(), BedSounds.BRICK_ON, BedSounds.PLASTIC.getHitSound(), BedSounds.PLASTIC.getFallSound());
 
     private Bricks() {
     }

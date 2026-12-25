@@ -1,0 +1,382 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "dreamrift:block/bed_doll_plate",
+    "china": "dreamrift:block/bed_doll_china",
+    "bed_metal_steel": "dreamrift:block/bed_metal_steel",
+    "particle": "dreamrift:block/bed_doll_china"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        11,
+        1,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        10,
+        0.9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#china",
+          "uv": [
+            0,
+            0,
+            8,
+            0.9
+          ]
+        },
+        "south": {
+          "texture": "#china",
+          "uv": [
+            0,
+            0,
+            8,
+            0.9
+          ]
+        },
+        "east": {
+          "texture": "#china",
+          "uv": [
+            0,
+            0,
+            8,
+            0.9
+          ]
+        },
+        "west": {
+          "texture": "#china",
+          "uv": [
+            0,
+            0,
+            8,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        10
+      ],
+      "to": [
+        15,
+        0.8,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            10,
+            7,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0.8,
+        11
+      ],
+      "to": [
+        14,
+        3.8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#china",
+          "uv": [
+            4,
+            0,
+            7,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        1.6,
+        12
+      ],
+      "to": [
+        15,
+        3.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2.6
+          ]
+        },
+        "south": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2.6
+          ]
+        },
+        "east": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2.6
+          ]
+        },
+        "west": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2.6
+          ]
+        },
+        "up": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#china",
+          "uv": [
+            4,
+            1,
+            5,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.4,
+        0,
+        2
+      ],
+      "to": [
+        13.2,
+        0.4,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            0.4
+          ]
+        },
+        "south": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            0.4
+          ]
+        },
+        "east": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            7,
+            0.4
+          ]
+        },
+        "west": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            7,
+            0.4
+          ]
+        },
+        "up": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            7
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        14.8,
+        0.4,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.8000000000000007,
+            0.4
+          ]
+        },
+        "south": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.8000000000000007,
+            0.4
+          ]
+        },
+        "east": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            7,
+            0.4
+          ]
+        },
+        "west": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            7,
+            0.4
+          ]
+        },
+        "up": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.8000000000000007,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#bed_metal_steel",
+          "uv": [
+            0,
+            0,
+            0.8000000000000007,
+            7
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

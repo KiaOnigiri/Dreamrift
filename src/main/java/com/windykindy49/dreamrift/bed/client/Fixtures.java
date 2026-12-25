@@ -369,4 +369,59 @@ final class Fixtures {
             return 128;
         }
     }
+
+    // ------------------------------------------------------------------ the stars of the night light
+    static final class Stars implements BlockEntityRenderer<com.windykindy49.dreamrift.bed.block.StarLamp.Stars> {
+        private static final Identifier SKIN = Look.skin("stars");
+        /** What there is to throw: a moon, a large star, a small one, a spark. Each: where it is in the picture, and its side in texels. */
+        private static final int[][] WHAT = {{16, 0, 9}, {0, 0, 9}, {10, 0, 5}, {26, 0, 3}};
+        private static final int[] TINTS = {0xFFE9B0, 0xBFD8FF, 0xFFF6DC, 0xFFC9D8, 0xC8F0E4};
+
+        Stars(BlockEntityRendererFactory.Context ctx) {
+        }
+
+        @Override
+        public void render(com.windykindy49.dreamrift.bed.block.StarLamp.Stars be, float delta, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
+            if (!be.getCachedState().get(net.minecraft.state.property.Properties.LIT)) {
+                return;
+            }
+            VertexConsumer v = to.getBuffer(RenderLayer.getEyes(SKIN));
+            BlockPos o = be.getPos();
+            float age = be.getWorld().getTime() % 24000L + delta, day = 1.0F - be.getWorld().getAmbientDarkness() / 11.0F;
+            for (int i = 0; i < be.at.length; i++) {
+                if (be.at[i] == null || be.was[i] == null || be.side[i] == null) {
+                    continue;
+                }
+                net.minecraft.util.math.Vec3d at = be.was[i].lerp(be.at[i], delta);
+                int[] w = WHAT[i == 7 ? 0 : i % 4 == 1 ? 1 : i % 3 == 0 ? 3 : 2];
+                BlockPos on = BlockPos.ofFloored(at);
+                float sky = be.getWorld().getLightLevel(net.minecraft.world.LightType.SKY, on) / 15.0F * day;
+                float shine = (0.35F + 0.65F * be.near[i]) * (0.80F + 0.20F * MathHelper.sin(age * 0.05F + i * 2.1F)) * (1.0F - 0.75F * sky);
+                int c = TINTS[i % TINTS.length], argb = 0xFF000000 | (int)((c >> 16 & 255) * shine) << 16 | (int)((c >> 8 & 255) * shine) << 8 | (int)((c & 255) * shine);
+                m.push();
+                m.translate(at.x - o.getX(), at.y - o.getY(), at.z - o.getZ());
+                m.multiply(be.side[i].getRotationQuaternion());
+                // (the picture lies on whatever it falls on, and turns there by itself)
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(w == WHAT[0] ? 20.0F : age * (i % 2 == 0 ? 0.35F : -0.35F) + i * 40.0F));
+                float h = w[2] / 32.0F * (1.15F - 0.25F * be.near[i]), u0 = w[0] / 32.0F, u1 = (w[0] + w[2]) / 32.0F, v0 = w[1] / 16.0F, v1 = (w[1] + w[2]) / 16.0F;
+                Matrix4f p = m.peek().getPositionMatrix();
+                Matrix3f n = m.peek().getNormalMatrix();
+                Look.corner(v, p, n, -h, 0.0F, -h, u0, v0, argb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
+                Look.corner(v, p, n, -h, 0.0F, h, u0, v1, argb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
+                Look.corner(v, p, n, h, 0.0F, h, u1, v1, argb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
+                Look.corner(v, p, n, h, 0.0F, -h, u1, v0, argb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
+                m.pop();
+            }
+        }
+
+        @Override
+        public boolean rendersOutsideBoundingBox(com.windykindy49.dreamrift.bed.block.StarLamp.Stars be) {
+            return true;
+        }
+
+        @Override
+        public int getRenderDistance() {
+            return 48;
+        }
+    }
 }

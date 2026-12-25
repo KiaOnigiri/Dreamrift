@@ -1,0 +1,152 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "door": "dreamrift:block/bed_doll_door",
+    "ivory": "dreamrift:block/bed_doll_ivory",
+    "ivory_dark": "dreamrift:block/bed_doll_ivory_dark",
+    "particle": "dreamrift:block/bed_doll_ivory"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door",
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            14
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            13,
+            14
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            13,
+            14
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#ivory",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.3,
+        0,
+        3.3
+      ],
+      "to": [
+        15.7,
+        2,
+        15.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            15.399999999999999,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            15.399999999999999,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            12.399999999999999,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            12.399999999999999,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            15.399999999999999,
+            12.399999999999999
+          ]
+        },
+        "down": {
+          "texture": "#ivory_dark",
+          "uv": [
+            0,
+            0,
+            15.399999999999999,
+            12.399999999999999
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

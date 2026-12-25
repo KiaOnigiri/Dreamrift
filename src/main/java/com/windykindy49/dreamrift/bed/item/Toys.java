@@ -216,7 +216,7 @@ public final class Toys {
         }
 
         private static void shine(ServerWorld world, LivingEntity holder) {
-            for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, holder.getBoundingBox().expand(REACH), e -> e != holder && e.isAlive() && (e instanceof Foe || e instanceof HostileEntity))) {
+            for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, holder.getBoundingBox().expand(REACH), e -> e != holder && e.isAlive() && (e instanceof Foe || e instanceof HostileEntity || e instanceof com.windykindy49.dreamrift.bed.entity.Shone))) {
                 Vec3d middle = e.getBoundingBox().getCenter();
                 if (!falls(holder, middle) && !falls(holder, e.getEyePos())) {
                     continue;
@@ -226,6 +226,8 @@ public final class Toys {
                 }
                 if (e instanceof Foe foe) {
                     foe.shoneOn(holder);
+                } else if (e instanceof com.windykindy49.dreamrift.bed.entity.Shone s) {
+                    s.shoneOn(holder);
                 } else {
                     // outside the room it only dazzles
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 15, 1, true, false, false));
@@ -537,7 +539,7 @@ public final class Toys {
             ItemStack stack = ctx.getStack();
             if (made instanceof SoldierEntity s) {
                 if (!SoldierEntity.room(ctx.getPlayer())) {
-                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.squad_full", SoldierEntity.most(world)), true);
+                    ctx.getPlayer().sendMessage(Text.translatable("message.dreamrift.bed.squad_full"), true);
                     return ActionResult.CONSUME;
                 }
                 s.of(ctx.getPlayer());

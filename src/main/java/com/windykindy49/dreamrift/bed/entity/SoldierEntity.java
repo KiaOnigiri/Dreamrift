@@ -262,7 +262,7 @@ public class SoldierEntity extends PathAwareEntity implements Friendly, Foe.Guar
             } else {
                 this.hold(!this.holds());
                 this.playSound(BedSounds.CAPTAIN, 0.5F, this.holds() ? 0.9F : 1.2F);
-                player.sendMessage(net.minecraft.text.Text.translatable(this.holds() ? "message.dreamrift.bed.soldier_holds" : "message.dreamrift.bed.soldier_follows"), true);
+                // (one sees which: the rifle goes to his shoulder, or its butt to the floor)
             }
         }
         return ActionResult.success(this.getWorld().isClient());

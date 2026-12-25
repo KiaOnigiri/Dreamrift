@@ -147,7 +147,7 @@ final class Playthings {
 
     /** Wheels are one part of a form, set where they belong as many times as there are. */
     static void wheels(Look.Form f, MatrixStack m, VertexConsumerProvider to, Identifier skin, int light, float[][] at, String part, float turned, float steer) {
-        VertexConsumer v = to.getBuffer(RenderLayer.getEntityCutoutNoCull(skin));
+        VertexConsumer v = to.getBuffer(RenderLayer.getEntityCutout(skin));
         ModelPart w = f.part(part);
         for (int i = 0; i < at.length; i++) {
             w.resetTransform();
@@ -448,7 +448,7 @@ final class Playthings {
                 f.draw(m, to, skin, light, OverlayTexture.DEFAULT_UV);
                 wheels(f, m, to, skin, light, BIG, "wheel", -turned, 0.0F);
                 wheels(f, m, to, skin, light, SMALL, "small", -turned * 1.6F, 0.0F);
-                VertexConsumer v = to.getBuffer(RenderLayer.getEntityCutoutNoCull(skin));
+                VertexConsumer v = to.getBuffer(RenderLayer.getEntityCutout(skin));
                 float a = -turned * 0.017453292F;
                 for (int side = -1; side <= 1; side += 2) {
                     // the rod that joins the great wheels goes round with them

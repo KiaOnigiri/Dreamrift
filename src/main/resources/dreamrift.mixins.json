@@ -43,7 +43,13 @@
     "waking.DreamtHonoursMixin",
     "waking.BeastMixin",
     "waking.BeastLeapMixin",
-    "bed.FloatingAccessor"
+    "bed.FloatingAccessor",
+    "bed.SmallMixin",
+    "bed.ClimbMixin",
+    "bed.StarsMixin",
+    "bed.CourageMixin",
+    "bed.LostMixin",
+    "bed.DropMixin"
   ],
   "injectors": {
     "defaultRequire": 1

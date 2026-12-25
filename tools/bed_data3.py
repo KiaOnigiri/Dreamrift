@@ -1,15 +1,26 @@
-# «Under the bed»: which file each sound of the chapter is (they are made in bed_sounds.py). Run from bed_data.py, before sounds.json is written.
+# «Under the bed»: which family of makers (tools/sound/bed.py) each sound event of the chapter takes. Run from bed_data.py, before sounds.json is written.
 def bed_heard():
-    many = {'breath_in': 2, 'breath_out': 2, 'floorboard': 2, 'clock': 2, 'brick_on': 2, 'brick_off': 2, 'domino': 3, 'paper': 2, 'cloth': 2, 'marble': 3, 'squirt': 2, 'soldier_step': 3, 'soldier_shot': 2, 'crayon': 4,
-            'giggle': 2, 'dust_hop': 3, 'dust_hurt': 2, 'sock_slide': 2, 'broken_step': 2, 'branch_scratch': 3}
-    for n in ('crawl stir dawn lamp_on child_cries door_opens door_creaks door_shuts breath_in breath_out sigh floorboard car clock air_evening air_night lullaby lullaby_sour wind_up pick put mend mended brick_on '
-              'brick_off domino paper cloth bundle gift badge torch_on torch_off torch_dying yoyo sling_pull sling_shot marble squirt splash top_spin top_fall plane car_wind car_go bear soldier_step soldier_shot '
-              'soldier_down captain train_go train_whistle crayon rub giggle hole_opens hole_shuts friend_rises friend_wet dust_hop dust_hurt dust_gone dust_merge sock_slide sock_bite sock_sleep sock_hurt '
-              'broken_step broken_stab broken_falls branch_scratch branch_grab branch_burns').split():
-        SOUNDS['bed.' + n] = ([f'bed_{n}{i + 1}' for i in range(many[n])] if n in many else ['bed_' + n], n in ('air_evening', 'air_night', 'lullaby', 'lullaby_sour'))
-    # pain and death have words of their own, though for now they are heard as something else is
-    for n, of in (('bear_hurt', 'bear'), ('bear_gone', 'cloth'), ('soldier_hurt', 'soldier_step'), ('friend_hurt', 'paper'), ('friend_gone', 'paper'), ('sock_no', 'sock_hurt'), ('sock_gone', 'sock_hurt'), ('broken_hurt', 'soldier_step')):
-        SOUNDS['bed.' + n] = SOUNDS['bed.' + of]
+    from sound import events
+    other = {'lullaby': 'mus_bed_box', 'lullaby_sour': 'mus_bed_box_sour'}
+    for n in ('crawl stir dawn lamp_on child_cries door_opens door_creaks door_shuts breath_in breath_out sigh floorboard car clock lullaby lullaby_sour wind_up evening_far night_far pick put mend mended brick_on '
+              'brick_off domino paper cloth bundle gift badge torch_on torch_off torch_dying yoyo sling_pull sling_shot marble squirt splash top_spin top_fall plane car_wind car_go bear bear_hurt bear_gone '
+              'soldier_step soldier_shot soldier_hurt soldier_down captain train_go train_whistle crayon rub giggle hole_opens hole_shuts friend_rises friend_wet friend_hurt friend_gone dust_idle dust_hop dust_hurt '
+              'doll_idle doll_up doll_feels doll_grab doll_no doll_hurt doll_falls seamstress sews thread_snaps pour toy_piano knock rapier '
+              'moth_flies moth_eats moth_hurt moth_falls moth_burns scratches hamster_squeaks hamster_sniffs hamster_eats hamster_cheeks hook_flies hook_holds reel wood_far '
+              'sitter_idle sitter_up sitter_step sitter_drags sitter_grabs sitter_throws sitter_torn sitter_hurt sitter_falls hand_step hand_grabs hand_shrinks shrinks '
+              'bogey_comes bogey_breath bogey_step bogey_growls bogey_idle bogey_claps bogey_shakes bogey_laughs bogey_grows bogey_shrinks bogey_sulks bogey_small star_lamp '
+            'dust_gone dust_merge sock_idle sock_slide sock_bite sock_sleep sock_no sock_hurt sock_gone broken_idle broken_step broken_stab broken_hurt broken_falls branch_scratch branch_grab branch_burns').split():
+        SOUNDS['bed.' + n] = ([other.get(n, 'bed_' + n)], False)
+    # what never ceases has no words to it; and steps, and what blocks say, have the game's own
+    for n in ('evening', 'night', 'fear', 'blanket', 'under', 'wood'):
+        events.NEW['bed.air_' + n] = ('air_bed_' + n, None, None)
+    for n in ('evening', 'dark', 'wood', 'bogey', 'bogey_large', 'bogey_small'):
+        events.NEW['bed.music_' + n] = ('mus_bed_' + n, None, None)
+    for n in ('friend', 'doll', 'hamster'):
+        events.NEW[f'bed.{n}_step'] = (f'bed_{n}_step', events.G, 'footsteps')
+    for n in ('board', 'wool', 'card', 'plastic', 'tin', 'fluff'):
+        for e, f, words in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
+            events.NEW[f'block.bed_{n}.{e}'] = (f'bed_{n}_{f}', events.G if words else None, words)
 
 
 bed_heard()

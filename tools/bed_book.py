@@ -68,14 +68,18 @@ One block is two centimetres. The room is 200 blocks by 250, and the ceiling is 
 The room is one and is always yours. What you built, set down and left lying stays till the next night. The room itself cannot be broken, only what was set up in it.
 
 ## By the wall, where you come out
-The **crack** that leads out, the **shoe box** ([[bed_shoebox]]), the **music box** ([[bed_child]]), the **pincushion** where toys are mended ([[bed_mending]]), and over them a **night light** like a moon. In the dark it is the one light nobody has to light.''',
+The **crack** that leads out, the **shoe box** ([[bed_shoebox]]), the **music box** ([[bed_child]]), the **pincushion** where toys are mended ([[bed_mending]]), and over them a **night light** like a moon. In the dark it is the one light nobody has to light.
+
+By the night light hangs a **drawing**, a new one every evening: what the child is afraid of tonight.''',
    '''## Какая она
 Один блок это два сантиметра. Комната 200 на 250 блоков, до потолка 130. У того, кто спит в большой кровати, твоё лицо: это ты сам, только давно.
 
 Комната одна и всегда твоя. Всё, что ты построил, расставил и оставил лежать, останется до следующей ночи. Саму комнату сломать нельзя, только то, что поставили в ней вы.
 
 ## У стены, где ты вылез
-Там **щель**, которая ведёт обратно, **коробка из-под обуви** ([[bed_shoebox]]), **шкатулка** ([[bed_child]]), **игольница**, на которой чинят игрушки ([[bed_mending]]), а над ними **ночник** в виде луны. В темноте это единственный свет, который не нужно зажигать.''')
+Там **щель**, которая ведёт обратно, **коробка из-под обуви** ([[bed_shoebox]]), **шкатулка** ([[bed_child]]), **игольница**, на которой чинят игрушки ([[bed_mending]]), а над ними **ночник** в виде луны. В темноте это единственный свет, который не нужно зажигать.
+
+Рядом с ночником висит **рисунок**, каждый вечер новый: то, чего ребёнок боится этой ночью.''')
 tx('''## Where to go
 The **carpet**, a forest of wool ([[bed_carpet]]). The **strip of light** from the door, and in it the camp of the tin soldiers ([[bed_captain]]). The **toy town** with its railway ([[bed_town]]). The **desk** by the window ([[bed_desk]]).
 
@@ -83,7 +87,7 @@ The **carpet**, a forest of wool ([[bed_carpet]]). The **strip of light** from t
 
 **Up onto the bookshelf** you climb by the red ribbon that hangs out of a book.
 
-The doll's house is locked, the wardrobe does not open, and under the great bed, however far you go, you come out where you went in.''',
+**Later** more comes open: the **doll's house** on the fourth night ([[bed_doll_house]]), the **wardrobe** on the fifth ([[bed_wardrobe]]), and on the seventh the dark **under the bed** itself ([[bed_below]]). Until then, however far you go in under it, you come out where you went in.''',
    '''## Куда идти
 **Ковёр**, лес из шерсти ([[bed_carpet]]). **Полоса света** от двери, в ней стоит лагерь оловянных солдатиков ([[bed_captain]]). **Игрушечный город** с железной дорогой ([[bed_town]]). **Стол** у окна ([[bed_desk]]).
 
@@ -91,7 +95,7 @@ The doll's house is locked, the wardrobe does not open, and under the great bed,
 
 **На книжную полку** залезают по красной ленте, которая свисает из книги.
 
-Кукольный дом заперт, шкаф не открывается, а под большой кроватью сколько ни иди, выйдешь там же, где вошёл.''')
+**Потом** откроется остальное: на четвёртую ночь **кукольный дом** ([[bed_doll_house]]), на пятую **шкаф** ([[bed_wardrobe]]), а на седьмую сама темнота **под кроватью** ([[bed_below]]). До тех пор, сколько туда ни иди, выйдешь там же, где вошёл.''')
 tx('''## What here is yours
 **On the shelf** stand figurines of your pets, up to five: those that were near your bed when you fell asleep.
 
@@ -140,7 +144,15 @@ tx('''## The nights
 
 **Third.** Crayons lie on the desk, and an album. On the wall over the pillow moves a shadow ([[bed_branch]]).
 
-The nights after are like the third. A night that was not watched through is not lost: the next one is the same night again.
+**Fourth.** The doll's house is open, and its mistress looks for her eye ([[bed_doll]]).
+
+**Fifth.** The wardrobe is open: moths, and somebody who scratches ([[bed_wardrobe]]).
+
+**Sixth.** The clothes on the chair get up, and a hand reaches out from under the bed ([[bed_sitter]], [[bed_hand]]).
+
+**Seventh.** He who lives under the bed comes out ([[bed_bogey]]).
+
+After that every night has something of all of them, but he does not come again. A night that was not watched through is not lost: the next one is the same night again.
 
 With company there are more of them: with each further person, by two fifths.''',
    '''## Ночи
@@ -150,9 +162,17 @@ With company there are more of them: with each further person, by two fifths.'''
 
 **Третья.** На столе лежат мелки и альбом. По стене над подушкой ползёт тень ([[bed_branch]]).
 
-Следующие ночи похожи на третью. Ночь, которую не удалось пережить, не пропала: следующая будет такой же.
+**Четвёртая.** Открыт кукольный дом, и хозяйка ищет в нём свой глаз ([[bed_doll]]).
 
-В компании чудовищ больше: на каждого нового человека на две пятых.''')
+**Пятая.** Открыт шкаф: моль и кто-то, кто скребётся ([[bed_wardrobe]]).
+
+**Шестая.** Одежда на стуле встаёт, а из-под кровати тянется рука ([[bed_sitter]], [[bed_hand]]).
+
+**Седьмая.** Выходит тот, кто живёт под кроватью ([[bed_bogey]]).
+
+Потом каждую ночь бывает понемногу всего, но он больше не приходит. Ночь, которую не удалось пережить, повторится.
+
+В компании чудовищ больше: с каждым человеком на две пятых.''')
 
 _ch('bed_child', 'bed_garland', "The child's fear", 'Страх ребёнка', *_DARK)
 draw('child', 76, 'When I am asleep, nothing is allowed to be loud.', 'Когда я сплю, шуметь нельзя.')
@@ -232,8 +252,8 @@ Falling costs you the sleep, as a death in any dream does, but never anything yo
 
 Падение, как и любая смерть во сне, стоит тебе этого сна, но ничего из того, что есть у тебя в яви.''')
 
-_ch('bed_badges', 'bed_badge_1', 'Badges of courage', 'Значки храбрости', 'Keep the child asleep until morning', 'Сохраните сон ребёнка до утра', ['bed_badge_1', 'bed_badge_2', 'bed_badge_3'])
-draw('badges', 60, 'This is for not being afraid. Or for being afraid and staying.', 'Это за то, что не испугался. Или испугался, но не ушёл.')
+_ch('bed_badges', 'bed_badge_1', 'Badges of courage', 'Значки храбрости', 'Keep the child asleep until morning', 'Сохраните сон ребёнка до утра', ['bed_badge_1', 'bed_badge_2', 'bed_badge_3', 'bed_badge_4', 'bed_badge_5', 'bed_badge_6', 'bed_badge_7'])
+draw('badges', 64, 'This is for not being afraid. Or for being afraid and staying.', 'Это за то, что не испугался. Или испугался, но не ушёл.')
 tx('''## What for
 For each night watched through till morning the child gives you a badge, and with it comes a gift. The badge is a keepsake; the courage is yours for good and works in the rest of your dreams, whether you carry the badge or not.
 
@@ -241,7 +261,9 @@ For each night watched through till morning the child gives you a badge, and wit
 
 **Two nights.** In a nightmare a small tin soldier stands beside you. He shoots at Shades, and the first blow the nightmare itself aims at you he takes instead and falls. In your next sleep he stands there again.
 
-**Three nights.** Once in a sleep you can draw a door and leave by it ([[bed_door]]).''',
+**Three nights.** Once in a sleep you can draw a door and leave by it ([[bed_door]]).
+
+**Four nights.** A nightmare does not notice you for its first ten seconds, and one that wanders about on the plane notices you from nearer by, at six tenths of the usual distance ([[fears]]).''',
    '''## За что
 За каждую ночь, пережитую до утра, ребёнок дарит значок, а с ним приходит подарок. Значок это память; храбрость остаётся с тобой навсегда и помогает в остальных снах, носишь ты его или нет.
 
@@ -249,13 +271,29 @@ For each night watched through till morning the child gives you a badge, and wit
 
 **Две ночи.** В кошмаре рядом с тобой стоит маленький оловянный солдатик. Он стреляет по Теням, а первый удар самого кошмара принимает вместо тебя и падает. В следующем сне он снова на посту.
 
-**Три ночи.** Раз за сон можно нарисовать дверь и выйти через неё ([[bed_door]]).''')
+**Три ночи.** Раз за сон можно нарисовать дверь и выйти через неё ([[bed_door]]).
+
+**Четыре ночи.** Кошмар не замечает тебя первые десять секунд, а те, что бродят по Плану, замечают с шести десятых обычного расстояния ([[fears]]).''')
+tx('''**Five nights.** The dark that falls over your eyes in the crypt and near great nightmares lasts half as long, and is half as thick.
+
+**Six nights.** In a dream you cannot be frightened: fear does not make your feet heavy, and your hands do not shake.
+
+**Seven nights.** The bogeyman is yours: a companion, or the guard of your sleep ([[bed_bogey_after]]).''',
+   '''**Пять ночей.** Темнота, которая застилает глаза в усыпальнице и рядом с большими кошмарами, держится вдвое меньше и вдвое реже.
+
+**Шесть ночей.** Во сне тебя нельзя напугать: от страха не тяжелеют ноги и не дрожат руки.
+
+**Семь ночей.** Бука теперь твой: спутник или сторож твоего сна ([[bed_bogey_after]]).''')
 tx('''## The gifts
 They lie in the parcel under your bed in the morning.
 
 **First night:** a travelling fort ([[bed_travel_fort]]).
 **Second:** three tin soldiers ([[bed_squad]]) and three handfuls of bricks ([[bed_bricks]]).
 **Third:** a black crayon and an album ([[bed_crayons]], [[bed_album]]).
+**Fourth:** a needle rapier and two cups of cocoa ([[bed_rapier]], [[bed_doll_house]]).
+**Fifth:** a spool with a pin ([[bed_grapple]]).
+**Sixth:** the vial «Small» ([[bed_vial]]).
+**Seventh:** a night light with stars ([[bed_star_lamp]]).
 **Every night after:** a handful of bricks and something small: marbles, a crayon, a soldier, paper planes, dominoes or more bricks.''',
    '''## Подарки
 Утром они лежат в посылке под твоей кроватью.
@@ -263,6 +301,10 @@ They lie in the parcel under your bed in the morning.
 **Первая ночь:** походная крепость ([[bed_travel_fort]]).
 **Вторая:** три оловянных солдатика ([[bed_squad]]) и три горсти кубиков ([[bed_bricks]]).
 **Третья:** чёрный мелок и альбом ([[bed_crayons]], [[bed_album]]).
+**Четвёртая:** шпага из иглы и две чашки какао ([[bed_rapier]], [[bed_doll_house]]).
+**Пятая:** катушка с булавкой ([[bed_grapple]]).
+**Шестая:** пузырёк «Маленький» ([[bed_vial]]).
+**Седьмая:** ночник со звёздами ([[bed_star_lamp]]).
 **Каждая следующая:** горсть кубиков и что-нибудь маленькое: шарики, мелок, солдатик, самолётики, домино или ещё кубики.''')
 
 # ================================================================ its places
@@ -571,14 +613,14 @@ _ch('bed_captain', 'bed_coin', 'The tin captain', 'Оловянный капит
 draw('captain', 72, 'He has one leg because there was not enough tin.', 'У него одна нога, потому что олова не хватило.')
 tx('''From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the **key** of the [[bed_town|engine]]. After that he has **one order** each night.
 
-**To bring:** 4 buttons, 3 cogwheels, 3 springs, 3 coins or 5 cotton wool. Speak to him with them in your pockets.
-**To do:** pull the springs out of 2 broken soldiers, beat 6 dust bunnies, or see to it that the child is never much afraid. The last he counts by himself in the morning: fear must not have gone over 45 all night.
+**To bring:** 4 buttons, 3 cogwheels, 3 springs, 3 coins or 5 wads of cotton wool; from the fourth night on 3 china cups, from the fifth 3 tufts of fur. Speak to him with them in your pockets.
+**To do:** pull the springs out of 2 broken soldiers, beat 6 dust bunnies, or see to it that the child is never much afraid. The last he counts by himself in the morning: fear must not have gone over 45 all night. From the fifth night on also 3 moths, in whatever way, and from the sixth 3 pieces of clothes into the laundry basket.
 
 For an order: a soldier (for the first one two), six marbles and a handful of bricks; for a quiet night the same without bricks.''',
    '''Со второй ночи он стоит в своём лагере, в полосе света между ковром и городом. Сначала он отдаст тебе **ключ** от [[bed_town|паровоза]]. А потом у него каждую ночь **один приказ**.
 
-**Принести:** 4 пуговицы, 3 шестерёнки, 3 пружины, 3 монеты или 5 клочков ваты. Поговори с ним, когда они у тебя в карманах.
-**Сделать:** вынуть пружины у 2 сломанных солдатиков, разбить 6 пыльников или последить, чтобы ребёнок сильно не пугался. Последнее он засчитает утром сам: страх за всю ночь не должен подняться выше 45.
+**Принести:** 4 пуговицы, 3 шестерёнки, 3 пружины, 3 монеты или 5 клочков ваты; с четвёртой ночи ещё 3 фарфоровые чашки, с пятой 3 клока меха. Поговори с ним, когда они у тебя в карманах.
+**Сделать:** вынуть пружины у 2 сломанных солдатиков, разбить 6 пыльников или последить, чтобы ребёнок сильно не пугался. Последнее он засчитает утром сам: страх за всю ночь не должен подняться выше 45. С пятой ночи ещё извести 3 моли, любым способом, а с шестой убрать 3 вещи в корзину для белья.
 
 За приказ: солдатик (за первый два), шесть шариков и горсть кубиков; за спокойную ночь то же, но без кубиков.''')
 

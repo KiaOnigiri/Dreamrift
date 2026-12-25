@@ -156,6 +156,16 @@ public class BrokenEntity extends Foe {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return this.thing() || this.done() ? null : BedSounds.BROKEN_IDLE;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 130;
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return BedSounds.BROKEN_HURT;
     }

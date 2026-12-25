@@ -44,6 +44,8 @@
     "bed.client.ShadeMixin",
     "bed.client.VeilMixin",
     "bed.client.SightMixin",
+    "bed.client.SmallLookMixin",
+    "bed.client.TremorMixin",
     "deep.client.CountMixin",
     "deep.client.EyesMixin",
     "deep.client.FogMixin",

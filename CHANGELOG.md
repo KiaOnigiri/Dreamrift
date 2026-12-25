@@ -27,6 +27,22 @@ the morning with whatever of yours he has left. After that he is on your side: h
 feed, a fishing rod) and leaves a note in your handwriting. A friend with a dream spindle can come into a false morning too, and one time in two there are two of that friend.
 Six more chapters in the book, seven deeds, sixteen more numbers in `dreamrift-numbers.json`.
 
+**Under the bed, the later nights.** The child's room had three nights; now it has seven, and more of it stands open each time. Whoever has watched three through already goes on with the fourth.
+
+- The **fourth**: the doll's house, three floors and an attic of rooms just one's own size. Its mistress is of china and has one eye. In the dark she goes from room to room and feels for the other; she hears whoever
+  runs. Bring it to her, and she is the Seamstress: she mends worn toys and trades for buttons.
+- The **fifth**: the wardrobe, which is larger inside than out. A wood of coats, mothballs for snow, moths as large as wolves that eat what one wears and one's blanket, and cannot help flying into a candle. And
+  somebody scratches there. He takes seeds, carries you on his back, and keeps your things in his cheeks.
+- The **sixth**: what lies on the chair gets up, up to twenty blocks high. It is made of seven things; whatever has been put into the laundry basket in time he has to do without. And a hand goes along the edge of the bed.
+- The **seventh**: the one who has lived under the bed all along. He is exactly as large as the child is afraid. Swords are of no use. There are four lights to be lit, a face to be drawn on, and a face to be made. Then you
+  are asked what is to become of him: he goes with you, or he stays there and guards your sleep. A cord leads from each light to its switch, and a small lamp burns in the switch while the light does not.
+- **Four more badges**, each with a courage that works in all the mod; seven new things for the room and for the waking world, among them a rapier made of a needle, a pin on a thread that pulls you twenty-four blocks, a
+  vial that makes you half a block high, and a night light under whose stars no monster comes out of the dark.
+- **What you have lost awake**, burnt or fallen into the void, is under the bed: one thing a night.
+- By the crack where one comes in hangs a drawing, a new one every evening: what the child is afraid of tonight. The captain has four more orders, and the dream book fifteen more chapters, with drawings.
+- **The room keeps silent too.** Nothing of it is written in the chat. What the captain asks for stands over his head while he says it.
+- **Mended.** From the third night on the tailor's tape hangs down from the desk to the floor, as the dream book has always said: without it there was no way up but by paper plane.
+
 ## 1.2.1
 
 **The great ones made anew.** The Eater of Dreams and the Great Nightmare were older than the rest of the mod, and it showed.
