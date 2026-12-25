@@ -147,6 +147,45 @@ public final class OwnTest1 {
             });
         });
         until(what + ": and is on the other side", 80, () -> who.get().idle() && (inwards.get() ? Own.is(who.get().p.getWorld()) : !Own.is(who.get().p.getWorld())));
+        // (whoever stops on the threshold holds the door)
+        after(1, () -> {
+            if (!inwards.get()) {
+                who.get().stand(who.get().p.getPos().add(0.0, 0.0, 2.0), 0.0F);
+            }
+        });
+    }
+
+    /** What the numbers cost, tick by tick: while a door stands open, while somebody is inside, and else. */
+    private static final double[][] COST = new double[3][3];
+    private static boolean measures;
+
+    static void measure() {
+        if (measures) {
+            return;
+        }
+        measures = true;
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+            if (suite == null) {
+                return;
+            }
+            double c = Own.cost(s);
+            double[] of = COST[Gate.all().isEmpty() ? suite.visits().isEmpty() ? 2 : 1 : 0];
+            of[0] += c;
+            of[1]++;
+            of[2] = Math.max(of[2], c);
+        });
+    }
+
+    static double cost(String when) {
+        String[] what = {"with a door open", "with somebody inside", "with nobody inside"};
+        for (int i = 0; i < 3; i++) {
+            Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "SELFTEST note: %s, %s: %.3f ms a tick, %.2f in the dearest of %d", when, what[i], COST[i][0] / Math.max(1.0, COST[i][1]), COST[i][2], (int)COST[i][1]));
+        }
+        double idle = (COST[1][0] + COST[2][0]) / Math.max(1.0, COST[1][1] + COST[2][1]);
+        for (double[] c : COST) {
+            java.util.Arrays.fill(c, 0.0);
+        }
+        return idle;
     }
 
     static void night(long at) {
@@ -166,6 +205,7 @@ public final class OwnTest1 {
             HotelOpen.record(frida).setKnown();
             house(DOOR);
             house(OTHER);
+            measure();
             check("there is a world for the numbers of one's own, and it is always night there", room() != null && !room().getDimension().hasSkyLight() && room().getDimension().natural() && room().getDimension().bedWorks());
         });
 
@@ -314,8 +354,7 @@ public final class OwnTest1 {
             net.minecraft.nbt.NbtCompound a = OwnState.of(server()).writeNbt(new net.minecraft.nbt.NbtCompound());
             net.minecraft.nbt.NbtCompound b = OwnState.read(a.copy()).writeNbt(new net.minecraft.nbt.NbtCompound());
             check("all of it is written down with the world and read again as it was", a.equals(b));
-            Dreamrift.LOG.info("SELFTEST note: a number of one's own took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick", Own.cost()));
-            check("and costs next to nothing", Own.cost() < 1.5);
+            check("and costs next to nothing", cost("the first sitting") < 0.5);
             olga.leaveGame();
             frida.leaveGame();
         });

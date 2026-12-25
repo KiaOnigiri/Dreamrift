@@ -331,7 +331,9 @@ public final class WingTest1 {
         }
         Dreamrift.LOG.info(String.format(Locale.ROOT, "SELFTEST note: of %d rooms drawn beyond the hundredth number, by floors %s; something untrue in %d of %d plain ones up to 200; fewer than two in %d plain ones after it; pairs %s", rooms, floors, odd, plain, none, pairs));
         check("every ten numbers have their rooms", wrong == 0);
-        check("rooms of every floor there is come there, and none crowds out the others", floors.size() >= 6 && floors.values().stream().mapToInt(n -> n).min().orElse(0) * 6 > floors.values().stream().mapToInt(n -> n).max().orElse(0));
+        // (the second floor has most of its rooms from the first; what is its own are the corridor behind number twelve and a few odd ones)
+        List<Integer> many = floors.values().stream().sorted().toList();
+        check("rooms of every floor there is come there, and none crowds out the others", floors.size() >= 6 && many.get(0) > 40 && many.get(1) * 4 > many.get(many.size() - 1) * 3);
         check("between the hundredth and the two hundredth something is untrue in nearly every second plain room", Math.abs(odd * 100 / Math.max(1, plain) - Further.SINGLE) < 9);
         check("nothing is drawn that a room cannot bear, and no two that do not go together", wild == 0);
         check("after the two hundredth there are two at a time in plain rooms, but for a few that bear no more (" + none + ")", none * 12 < rooms);

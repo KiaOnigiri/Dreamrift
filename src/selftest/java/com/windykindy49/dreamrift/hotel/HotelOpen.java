@@ -19,6 +19,12 @@ public final class HotelOpen {
     private HotelOpen() {
     }
 
+    /** For pictures: there is no sitting that has told us of the server. */
+    public static void serve(MinecraftServer server) {
+        HotelTests.server = server;
+        com.windykindy49.dreamrift.DevSelfTest.ow = server.getOverworld();
+    }
+
     public static MinecraftServer server() {
         return HotelTests.server;
     }

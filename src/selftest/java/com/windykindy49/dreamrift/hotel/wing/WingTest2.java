@@ -287,7 +287,7 @@ public final class WingTest2 {
         after(2, () -> Plane.enter(jonas.p, HotelOpen.dreamer(jonas)));
         until("Jonas is on the plane", 300, () -> Plane.is(jonas.p.getWorld()));
         after(5, () -> {
-            int[] at = stream(jonas.p.getBlockX(), jonas.p.getBlockZ());
+            int[] at = WingOpen.stream(jonas.p.getBlockX(), jonas.p.getBlockZ());
             check("there is a wide river somewhere (" + (at == null ? "none" : at[0] + ", " + at[1]) + ")", at != null);
             jonas.p.networkHandler.requestTeleport(at[0] + 0.5, PlaneField.fallBelow(at[0], at[1]) + 90.0, at[1] + 0.5, 0.0F, 0.0F);
             jonas.p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
@@ -505,26 +505,6 @@ public final class WingTest2 {
             }
         }
         return 0;
-    }
-
-    /** A place on a stream of the plane that is wide enough for a door, not far from here. */
-    private static int[] stream(int x, int z) {
-        for (int r = 0; r < 700; r += 5) {
-            for (int i = 0; i < 24; i++) {
-                double a = Math.PI * 2.0 * i / 24.0;
-                int sx = (int)Math.floor(x + Math.cos(a) * r), sz = (int)Math.floor(z + Math.sin(a) * r);
-                boolean wide = true;
-                for (int dx = -5; dx <= 5 && wide; dx++) {
-                    for (int dz = -5; dz <= 5 && wide; dz++) {
-                        wide = PlaneField.stream(sx + dx, sz + dz);
-                    }
-                }
-                if (wide) {
-                    return new int[]{sx, sz};
-                }
-            }
-        }
-        return null;
     }
 
     // ------------------------------------------------------------------------------------------------ rooms out of a data pack

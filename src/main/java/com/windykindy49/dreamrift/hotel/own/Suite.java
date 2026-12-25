@@ -55,6 +55,8 @@ public final class Suite {
         public boolean settled;
         /** Where on the common plane this door stands too, or null. */
         BlockPos plane;
+        /** When a place for it was looked for there last, by the ticks of the server. */
+        int sought = -1000;
         /** What the door looks like, as it was last seen. */
         BlockState look;
 

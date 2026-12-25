@@ -150,6 +150,8 @@ public final class OwnTest2 {
             OwnTest1.house(DOOR);
             OwnTest1.house(SECOND);
             suite = OwnDesk.give(vera.p, 902);
+            OwnTest1.suite = suite;
+            OwnTest1.measure();
             check("a number, a key and a plate", suite.number == 902 && OwnTest1.in(vera, OwnThings.KEY).getCount() == 1 && OwnTest1.in(vera, OwnThings.PLATE).getCount() == 1);
             vera.p.getInventory().insertStack(OwnThings.made(OwnThings.PLATE, suite, 0));
         });
@@ -259,6 +261,10 @@ public final class OwnTest2 {
         });
         wait("she dreams of a bedroom with her door in it", 300, () -> SleepManager.isDreaming(vera.p) && DreamWorld.isDreamWorld(vera.p.getWorld()));
         after(4, () -> {
+            com.windykindy49.dreamrift.core.Dreamer d = HotelOpen.dreamer(vera);
+            BlockPos o = DreamWorld.origin(d.plot), off = DOOR.subtract(BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ));
+            Dreamrift.LOG.info("SELFTEST note: she dreams in " + d.plot + " of '" + d.hostType + "', bedroom " + (d.bedroom != null) + ", body " + d.bodyWorld + " " + d.bodyX + " " + d.bodyY + " " + d.bodyZ + ", door off by " + off.toShortString() + ": " + vera.p.getWorld().getBlockState(o.add(off)) + ", awake "
+                + ow.getBlockState(DOOR) + ", " + suite.doors.stream().map(h -> h.world + " " + h.pos.toShortString() + " " + h.settled).toList());
             dreamt = Own.places(OwnTest1.server(), suite).stream().filter(p -> p.kind() == Own.Kind.DREAM).map(Own.Place::pos).findFirst().orElse(null);
             check("the door is there in the dream too, with its plate", dreamt != null && OwnPlateEntity.on(vera.p.getWorld(), dreamt) != null);
             check("and the key", OwnTest1.in(vera, OwnThings.KEY).getCount() == 1);
@@ -400,12 +406,12 @@ public final class OwnTest2 {
         wait("she sleeps by her door", 300, () -> SleepManager.isDreaming(vera.p));
         after(3, () -> Plane.enter(vera.p, HotelOpen.dreamer(vera)));
         wait("and goes out onto the plane", 300, () -> Plane.is(vera.p.getWorld()));
-        after(3, () -> vera.p.networkHandler.requestTeleport(DOOR.getX() + 0.5, vera.p.getY() + 1.0, DOOR.getZ() + 2.5, 180.0F, 0.0F));
-        wait("over the place where it stands there is her door", 400, () -> suite.doors.stream().anyMatch(h -> h.pos.equals(DOOR) && h.plane != null));
+        after(3, () -> Dreamrift.LOG.info("SELFTEST note: she is on the plane at " + vera.p.getPos() + ", her bed at " + HotelOpen.head(vera).toShortString()));
+        wait("not far from the place where it stands there is her door", 1200, () -> suite.doors.stream().anyMatch(h -> h.pos.equals(DOOR) && h.plane != null));
         after(3, () -> {
             BlockPos at = suite.doors.stream().filter(h -> h.pos.equals(DOOR)).findFirst().orElseThrow().plane;
             ServerWorld plane = Plane.world(OwnTest1.server());
-            check("with her number on it, and room before and behind it (" + at + ")", plane.getBlockState(at).getBlock() instanceof DoorBlock && OwnPlateEntity.on(plane, at) != null && Math.abs(at.getX() - DOOR.getX()) <= 7 && Math.abs(at.getZ() - DOOR.getZ()) <= 7);
+            check("with her number on it, and room before and behind it (" + at + ")", plane.getBlockState(at).getBlock() instanceof DoorBlock && OwnPlateEntity.on(plane, at) != null && Math.abs(at.getX() - DOOR.getX()) <= 36 && Math.abs(at.getZ() - DOOR.getZ()) <= 36);
             OwnTest1.key(vera, OwnThings.KEY);
             OwnTest1.turn(vera, at);
         });
@@ -428,6 +434,7 @@ public final class OwnTest2 {
             Own.plateTouched(vera.p, OwnPlateEntity.on(ow, DOOR));
             vera.p.setSneaking(false);
             check("taken down, the plate is in the hand, and the door on the plane is none any more", suite.doors.size() == 1 && vera.count(OwnThings.PLATE) == 1 && at != null && Plane.world(OwnTest1.server()).getBlockState(at).isAir());
+            OwnTest1.cost("the second sitting");
             vera.leaveGame();
             gleb.leaveGame();
         });

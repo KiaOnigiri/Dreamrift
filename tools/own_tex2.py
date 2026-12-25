@@ -298,6 +298,8 @@ def panelled(img, x0, y0, w, h, r, base, seed):
             n = _hash(i // 9 + j * 3, seed, 5)
             put(img, x0 + i, y0 + j, tone(r, round((base + (n - 0.5) * 1.1 - 0.02 * j) * 2) / 2))
 
+GLEAM = {(9 - k, 4 + k) for k in range(6)} | {(10 - k, 6 + k) for k in range(3)} | {(13 - k, 19 + k) for k in range(4)}
+
 @pic('entity/wing_door.png')
 def door():
     MAH = WOOD['mahogany']
@@ -357,13 +359,8 @@ def door():
                         ee = min(i - 2, w - 3 - i, j - 28, h - 3 - j)
                         c = tone(wood, 6.0 if ee == 1 and (i < w / 2 or j < 32) else 2.5 if ee == 1 else 4.2 + (_hash(i // 5, j, 4) - 0.5) * 0.8)
                     else:
-                        gleam = (i * 2 + j) % 23
-                        if gleam in (4, 5, 9):
-                            c = (226, 234, 250, 255)
-                        elif (i * 2 + j) % 2 == 0 and gleam in (3, 6, 10):
-                            c = (176, 190, 226, 255)
-                        else:
-                            c = CLEAR
+                        # (glass is what little shines on it: two strokes above, one below; on the one face only, for one sees either through the other)
+                        c = CLEAR if f != x0 + 1 else (226, 234, 250, 255) if (i, j) in GLEAM else CLEAR
                     put(img, f + i, y, c)
     leaf(0, 17, 44, MAH); leaf(36, 18, 43, MAH)
     for j in range(46):                                                           # the pole, and the posts
@@ -385,6 +382,12 @@ def door_light():
                 c = d.getpixel((f + i, 53 + j))
                 if c[0] > 150:
                     put(img, f + i, 53 + j, tuple(int(v * 0.8) for v in c[:3]) + (255,))
+    for x0, w in ((0, 17), (36, 18)):                                             # and in the glass the hall behind it: warm above, where the lamps hang
+        for f in (x0 + 1, x0 + 2 + w):
+            for j in range(2, 26):
+                for i in range(2, w - 2):
+                    k = 0.30 + 0.70 * (1.0 - j / 26.0) ** 1.6
+                    put(img, f + i, 59 + j, (int(58 * k), int(37 * k), int(15 * k), 255))
     for j in range(18):                                                           # the under side of the roof
         for i in range(44):
             k = max(0.0, 1.0 - math.hypot((i - 21.5) / 20.0, (j - 8.5) / 9.0))

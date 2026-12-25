@@ -84,7 +84,7 @@ The key does not turn by day, in a door whose plate has not taken root, or for 1
 The number on the door glows and light falls from under it. Anybody can see that, wait there and knock, and the knock is heard in the room. If the door is broken, you are thrown out in front of it, with all your things.
 
 ## Asleep
-A door of yours that stands within five blocks of your bed is in your own dream as well, and with the key on you, you find your doors on the common plane, over the places where they really stand ([[plane]]). They open there too.
+A door of yours that stands within five blocks of your bed is in your own dream as well, and with the key on you, you find your doors on the common plane, on firm ground not far from where they really stand ([[plane]]). They open there too.
 Out of a dream you can take into the room only what would wake up with you, and out of the room into a dream only what crosses between layers. Everything else waits at the threshold and is given back: the things of the dream when you return to it, the things of the room when you come in awake.''',
    '''## Табличка
 Используй табличку на любой двери наяву. Она приживается за ночь: если повесить до полуночи, к рассвету она срослась с дверью, если позже, понадобится и следующая ночь. Таких дверей у тебя может быть три.
@@ -100,7 +100,7 @@ Out of a dream you can take into the room only what would wake up with you, and 
 Число на двери светится, и из-под неё идёт свет. Это видно каждому: у двери можно ждать, в неё можно постучать, и в комнате это слышно. Если дверь сломают, тебя выбросит перед ней, со всеми вещами.
 
 ## Во сне
-Твоя дверь, которая стоит не дальше пяти блоков от кровати, есть и в твоём сне, а на общем плане, если ключ при тебе, свои двери находятся над теми местами, где стоят на самом деле ([[plane]]). Там они тоже открываются.
+Твоя дверь, которая стоит не дальше пяти блоков от кровати, есть и в твоём сне, а на общем плане, если ключ при тебе, свои двери стоят на твёрдой земле, недалеко от тех мест, где они на самом деле ([[plane]]). Там они тоже открываются.
 Из сна в номер можно внести только то, что проснулось бы вместе с тобой, а из номера в сон только то, что проходит между слоями. Остальное ждёт у порога, и его вернут: вещи сна, когда вернёшься в сон, вещи номера, когда придёшь наяву.''')
 
 bch('own_room', 'own', 'own_window', 'Enter a number of one of the guests', 'Войдите в чей-нибудь собственный номер', title=('Your Number', 'Твой номер'), items=['own_window'])

@@ -290,6 +290,8 @@ public final class DevWakingShots {
                 case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
                 case "deeds" -> deeds();
                 case "words" -> words();
+                case "own" -> DevOwnShots.own(List.of(g.substring(4).split("\\+")));
+                case "wing" -> DevOwnShots.wing(List.of(g.substring(5).split("\\+")));
                 case "ears" -> DevWakingEars.all(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("steps_extra", "steps_early", "steps_other", "door_late", "voice_other", "rooster_low", "halls"));
                 default -> say("no such pictures: " + g);
             }
@@ -901,7 +903,7 @@ public final class DevWakingShots {
         return home.o.add(x, 24 + y, 30 + z);
     }
 
-    private static void body(MinecraftClient c, Vec3d at, float yaw, boolean inBed, int k) {
+    static void body(MinecraftClient c, Vec3d at, float yaw, boolean inBed, int k) {
         com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, c.world);
         body.setOwner(new java.util.UUID(5L, 71L * k + 3L), "Sleeper" + k);
         body.setInBed(inBed);

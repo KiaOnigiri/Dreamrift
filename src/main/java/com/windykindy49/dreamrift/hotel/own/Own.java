@@ -1056,12 +1056,19 @@ public final class Own {
 
     // ------------------------------------------------------------------------------------------------ on the plane
 
-    /** Where somebody with a key walks on the common plane, their doors stand there too, each over the place where it stands in the waking world. */
+    /** How far from the place where a door stands in the waking world it may come to stand on the plane, and how often a place for it is looked for there, in ticks. */
+    private static final int ASTRAY_BY = 36, SEEKS = 200;
+
+    /**
+     * Where somebody with a key walks on the common plane, their doors stand there too, each as near to the place where it stands in the waking world as there is ground: on a
+     * stream or an island, never on a thread of light, which goes when the rift does.
+     */
     private static void twins(MinecraftServer server) {
         ServerWorld plane = Plane.world(server);
         if (plane == null || !enabled(server)) {
             return;
         }
+        int now = server.getTicks();
         for (ServerPlayerEntity p : plane.getPlayers()) {
             if (!SleepManager.isDreaming(p)) {
                 continue;
@@ -1071,7 +1078,8 @@ public final class Own {
                     continue;
                 }
                 for (Suite.Hung h : s.doors) {
-                    if (h.plane == null && h.settled && Rules.mirrors(h.world) && Math.abs(h.pos.getX() - p.getX()) < 40.0 && Math.abs(h.pos.getZ() - p.getZ()) < 40.0) {
+                    if (h.plane == null && h.settled && Rules.mirrors(h.world) && Math.abs(h.pos.getX() - p.getX()) < 40.0 && Math.abs(h.pos.getZ() - p.getZ()) < 40.0 && Math.abs(now - h.sought) >= SEEKS) {
+                        h.sought = now;
                         stand(plane, s, h);
                     }
                 }
@@ -1081,25 +1089,40 @@ public final class Own {
 
     private static void stand(ServerWorld plane, Suite s, Suite.Hung h) {
         BlockState look = h.look != null ? h.look : net.minecraft.block.Blocks.DARK_OAK_DOOR.getDefaultState();
-        for (BlockPos c : BlockPos.iterateOutwards(new BlockPos(h.pos.getX(), 0, h.pos.getZ()), 7, 0, 7)) {
-            if (!loaded(plane, c)) {
-                continue;
+        Direction f = look.get(DoorBlock.FACING);
+        BlockPos best = null;
+        double least = Double.MAX_VALUE;
+        for (int dx = -ASTRAY_BY; dx <= ASTRAY_BY; dx++) {
+            for (int dz = -ASTRAY_BY; dz <= ASTRAY_BY; dz++) {
+                int x = h.pos.getX() + dx, z = h.pos.getZ() + dz;
+                double off = dx * dx + dz * dz;
+                if (off >= least || !loaded(plane, new BlockPos(x, 0, z))) {
+                    continue;
+                }
+                BlockPos at = plane.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+                // (a stream carries off whoever stands before the door: an island is better, though it be farther)
+                off += plane.getBlockState(at.down()).isOf(com.windykindy49.dreamrift.registry.ModBlocks.DREAM_GLAZE) ? 400.0 : 0.0;
+                if (off < least && at.getY() > plane.getBottomY() + 1 && bears(plane, at) && bears(plane, at.offset(f)) && bears(plane, at.offset(f.getOpposite()))) {
+                    best = at;
+                    least = off;
+                }
             }
-            BlockPos at = plane.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c);
-            BlockState under = plane.getBlockState(at.down());
-            Direction f = look.get(DoorBlock.FACING);
-            if (at.getY() <= plane.getBottomY() + 1 || !under.isSideSolidFullSquare(plane, at.down(), Direction.UP) || under.isOf(com.windykindy49.dreamrift.registry.ModBlocks.DREAM_GLAZE) || !under.getFluidState().isEmpty()
-                || !plane.getBlockState(at).isAir() || !plane.getBlockState(at.up()).isAir() || !free(plane, at.offset(f)) || !free(plane, at.offset(f.getOpposite()))) {
-                continue;
-            }
-            BlockState st = look.with(DoorBlock.OPEN, false).with(DoorBlock.POWERED, false);
-            plane.setBlockState(at, st.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
-            plane.setBlockState(at.up(), st.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
-            h.plane = at.toImmutable();
-            OwnState.of(plane.getServer()).markDirty();
-            plate(new Place(s, h, plane, h.plane, Kind.PLANE));
+        }
+        if (best == null) {
             return;
         }
+        BlockState st = look.with(DoorBlock.OPEN, false).with(DoorBlock.POWERED, false);
+        plane.setBlockState(best, st.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
+        plane.setBlockState(best.up(), st.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
+        h.plane = best.toImmutable();
+        OwnState.of(plane.getServer()).markDirty();
+        plate(new Place(s, h, plane, h.plane, Kind.PLANE));
+    }
+
+    /** Whether one can stand here, on ground that stays. */
+    private static boolean bears(ServerWorld w, BlockPos at) {
+        BlockState under = w.getBlockState(at.down());
+        return (!under.isOf(com.windykindy49.dreamrift.registry.ModBlocks.DREAM_GLAZE) || com.windykindy49.dreamrift.plane.PlaneField.stream(at.getX(), at.getZ())) && under.isSideSolidFullSquare(w, at.down(), Direction.UP) && under.getFluidState().isEmpty() && free(w, at) && w.getBlockState(at).getFluidState().isEmpty();
     }
 
     private static boolean free(ServerWorld w, BlockPos at) {

@@ -119,13 +119,10 @@ public final class Further {
         return beyond(number) && said.matches("\\d{1,2}") ? Integer.toString(Integer.parseInt(said) + hundred(number) * 100) : said;
     }
 
-    /** The plan of the lobby or of a landing: beyond the hundredth number all landings are alike, unless one has a plan of its own. */
+    /** The plan of a landing: where one has none of its own, and beyond the hundredth number none has, it is like all the others. */
     static RoomPlan landing(int number) {
         RoomPlan own = RoomPlans.plan("landing_" + number);
-        if (own == null && beyond(number)) {
-            own = RoomPlans.plan("landing_beyond");
-        }
-        return own;
+        return own != null ? own : RoomPlans.plan("landing_beyond");
     }
 
     /** The decor a room is dressed in here: one of those it is dressed in where it comes from. */
