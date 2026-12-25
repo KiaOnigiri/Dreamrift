@@ -490,9 +490,6 @@ public final class Maze {
             if (m == null || !(world instanceof ServerWorld plane) || !laid(plane, m)) {
                 return true;
             }
-            if (player instanceof ServerPlayerEntity sp) {
-                sp.sendMessage(Text.translatable("message.dreamrift.maze.firm"), true);
-            }
             return false;
         });
     }
@@ -580,7 +577,6 @@ public final class Maze {
             } else if (SleepManager.isDreaming(player)) {
                 Long was = INSIDE.put(player.getUuid(), key(inside.island));
                 if (was == null || was != key(inside.island)) {
-                    player.sendMessage(Text.translatable("message.dreamrift.maze.enter"), true);
                     player.playSound(ModSounds.MAZE_ENTER, SoundCategory.AMBIENT, 0.9F, 1.0F);
                     Sonnik.learn(player, "alien_memory");
                 } else if (server.getTicks() % 160 == 0 && player.getRandom().nextInt(3) == 0) {
@@ -689,7 +685,6 @@ public final class Maze {
             item.setPickupDelay(10);
             plane.spawnEntity(item);
         }
-        player.sendMessage(Text.translatable("message.dreamrift.maze.heart"), true);
         // and a page of the story of the First Dreamer, of those that lie in such places
         FirstDreamer.find(player, FirstDreamer.MAZES);
         return true;

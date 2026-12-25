@@ -77,6 +77,14 @@ public class DreamerHeadboardBlock extends HorizontalFacingBlock {
                                                 net.minecraft.util.Hand hand, net.minecraft.util.hit.BlockHitResult hit) {
         net.minecraft.item.ItemStack held = player.getStackInHand(hand);
         if (!held.isOf(com.windykindy49.dreamrift.registry.ModItems.MOON_WATER)) {
+            // the note with the gifts of the morning lies here until one of them is taken
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp && hand == net.minecraft.util.Hand.MAIN_HAND && held.isEmpty()) {
+                com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.peek(sp.getServer(), sp.getUuid());
+                if (d != null && !d.gifts.isEmpty()) {
+                    com.windykindy49.dreamrift.core.Gifts.offer(sp, d);
+                    return net.minecraft.util.ActionResult.CONSUME;
+                }
+            }
             return net.minecraft.util.ActionResult.PASS;
         }
         if (world instanceof net.minecraft.server.world.ServerWorld sw) {
@@ -92,7 +100,6 @@ public class DreamerHeadboardBlock extends HorizontalFacingBlock {
             }
             sw.playSound(null, pos, net.minecraft.sound.SoundEvents.ITEM_BOTTLE_EMPTY, net.minecraft.sound.SoundCategory.BLOCKS, 1.0F, 1.2F);
             sw.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.02);
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.headboard.washed"), true);
         }
         return net.minecraft.util.ActionResult.success(world.isClient());
     }

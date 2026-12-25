@@ -375,7 +375,6 @@ public final class FirstDream {
                 player.teleport(plane, pier.getX() + 0.5, pier.getY() + 1.0, pier.getZ() + 0.5, player.getYaw(), player.getPitch());
                 player.setVelocity(Vec3d.ZERO);
                 player.velocityModified = true;
-                player.sendMessage(Text.translatable("message.dreamrift.first.veil"), true);
                 player.playSound(ModSounds.VEIL_TURN, SoundCategory.AMBIENT, 0.9F, 1.0F);
                 continue;
             }
@@ -446,9 +445,6 @@ public final class FirstDream {
         }
         if (laid > 0) {
             plane.playSound(null, stand, ModSounds.FIRST_BRIDGE, SoundCategory.BLOCKS, 1.2F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.first.bridge"), true);
-        } else {
-            player.sendMessage(Text.translatable("message.dreamrift.first.bridge_stands"), true);
         }
         return laid;
     }
@@ -475,7 +471,6 @@ public final class FirstDream {
             }
             plane.spawnParticles(ModParticles.DREAM_DUST, dreamer.getX(), dreamer.getY() + 0.8, dreamer.getZ(), 50, 0.4, 0.4, 0.4, 0.05);
             plane.playSound(null, dreamer.getBlockPos(), ModSounds.FIRST_GIFT, SoundCategory.NEUTRAL, 1.0F, 1.0F);
-            player.sendMessage(Text.translatable("message.dreamrift.first.gift"), false);
         }
         return true;
     }
@@ -497,7 +492,6 @@ public final class FirstDream {
             player.dropItem(dreams, false);
         }
         player.playSound(ModSounds.FIRST_GIFT, SoundCategory.BLOCKS, 0.8F, 1.2F);
-        player.sendMessage(Text.translatable("message.dreamrift.first.keep", FirstBlocks.DREAMS), true);
         return FirstBlocks.DREAMS;
     }
 }

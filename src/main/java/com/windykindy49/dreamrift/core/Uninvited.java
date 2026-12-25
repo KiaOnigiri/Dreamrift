@@ -35,7 +35,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -539,7 +538,6 @@ public final class Uninvited {
         hd.bump("uninvited_visits", 1);
         of(hd).remove("seeded");
         // the host is told, as of anyone who comes unasked
-        host.sendMessage(Text.translatable("message.dreamrift.enter.stranger").formatted(Formatting.RED), true);
         host.getWorld().playSound(null, host.getBlockPos(), ModSounds.STRANGER_NEAR, SoundCategory.PLAYERS, 0.8F, 1.0F);
         if (Rules.is(Rules.Row.NOTICE, "guest")) {
             PlayerDreams.note(hd, "guest");
@@ -603,7 +601,7 @@ public final class Uninvited {
     public static void took(UninvitedEntity walker) {
         ServerPlayerEntity host = hostOf(walker);
         if (host != null && SleepManager.isDreaming(host) && DreamWorld.isDreamWorld(host.getWorld()) && !DreamerState.of(host).away) {
-            host.sendMessage(Text.translatable("message.dreamrift.shard.missing").formatted(Formatting.RED), true);
+            host.playSound(ModSounds.SHARD_TAKE, SoundCategory.PLAYERS, 0.6F, 0.6F);
         }
     }
 
@@ -623,7 +621,6 @@ public final class Uninvited {
             hd.bump("uninvited_caught", 1);
             settleNext(hd, new java.util.Random(walker.getRandom().nextLong()), CAUGHT_AWAY);
         }
-        by.sendMessage(Text.translatable(walker.isCarrying() ? "message.dreamrift.uninvited.caught_with" : "message.dreamrift.uninvited.caught"), true);
         Sonnik.learn(by, "uninvited");
     }
 
@@ -748,12 +745,8 @@ public final class Uninvited {
             hd.bump("uninvited_woken", 1);
             hd.bump("uninvited_recovered", had);
             settleNext(hd, new java.util.Random(world.random.nextLong()), WOKEN_AWAY);
-            if (had > 0) {
-                host.sendMessage(Text.translatable("message.dreamrift.uninvited.returned"), false);
-            }
         }
         if (by != null) {
-            by.sendMessage(Text.translatable("message.dreamrift.uninvited.woken"), true);
             Sonnik.learn(by, "uninvited");
         }
     }
@@ -895,7 +888,6 @@ public final class Uninvited {
                 EntityType.CREEPER, EntityType.ENDERMAN, EntityType.PILLAGER, EntityType.DROWNED};
             give(player, DreamFragmentItem.of(whose[player.getRandom().nextInt(whose.length)]));
             d.bump("uninvited_bundles", 1);
-            player.sendMessage(Text.translatable("message.dreamrift.uninvited.bundle"), true);
             speak(player, keeper(player), "bundle");
         } else {
             String kind = data.getString("Kind");
@@ -908,7 +900,6 @@ public final class Uninvited {
             }
             u.put("stolen", stolen);
             d.bump("uninvited_recovered", 1);
-            player.sendMessage(Text.translatable("message.dreamrift.uninvited.taken_back", Text.translatable("item.dreamrift.memory_shard." + kind)), true);
             speak(player, keeper(player), "taken_back");
         }
         world.spawnParticles(ModParticles.DREAM_DUST, shard.getX(), shard.getY() + 0.3, shard.getZ(), 16, 0.2, 0.3, 0.2, 0.02);
@@ -937,22 +928,9 @@ public final class Uninvited {
         u.putBoolean("seeded", true);
         putOff(d, SEED_AWAY + player.getRandom().nextInt(3));
         d.bump("uninvited_seeded", 1);
-        player.sendMessage(Text.translatable("message.dreamrift.uninvited.seeded").formatted(Formatting.RED), true);
         speak(player, keeper(player), "seeded");
         Sonnik.learn(player, "uninvited");
         return true;
-    }
-
-    /** What is said in the morning of what he did in the night, beyond what is said of any guest. */
-    static void morning(ServerPlayerEntity host, Dreamer hd, List<String> notes) {
-        for (String s : notes) {
-            if (s.equals("uninvited_turned") || s.equals("uninvited_rung") || s.equals("uninvited_seized") || s.equals("uninvited_seed_failed")) {
-                host.sendMessage(Text.translatable("message.dreamrift.morning." + s), false);
-            }
-        }
-        if (robbed(hd)) {
-            host.sendMessage(Text.translatable("message.dreamrift.morning.robbed"), false);
-        }
     }
 
     public static void reset() {

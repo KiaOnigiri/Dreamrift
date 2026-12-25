@@ -1,7 +1,7 @@
 # Events of the day that are described by data (0.28.0): data/<namespace>/dreamrift_diary/*.json. These five come with the mod; a data pack or
 # another mod adds its own the same way. Run from gen_data.py after data10.py.
 def diary(name, when, weight, puts, once=False):
-    j = {'when': when, 'weight': weight, 'puts': puts, 'line': f'diary.{M}.{name}'}
+    j = {'when': when, 'weight': weight, 'puts': puts}
     if once:
         j['once'] = True
     w(f'{D}/{M}/dreamrift_diary/{name}.json', j)

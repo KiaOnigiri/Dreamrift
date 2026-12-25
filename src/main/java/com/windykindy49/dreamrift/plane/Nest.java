@@ -136,9 +136,6 @@ public final class Nest {
             if (!kept(pos)) {
                 return true;
             }
-            if (player instanceof ServerPlayerEntity sp) {
-                sp.sendMessage(Text.translatable("message.dreamrift.nest.kept"), true);
-            }
             return false;
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -489,11 +486,12 @@ public final class Nest {
     public static void look(ServerPlayerEntity player, RiftEntity rift) {
         if (rift.getKind() == RiftEntity.MAW) {
             NbtCompound n = DreamerState.of(player).memory.getCompound(KEY);
-            player.sendMessage(Text.translatable(n.getBoolean("open") ? "message.dreamrift.nest.maw_open" : "message.dreamrift.nest.maw_shut").formatted(Formatting.RED), true);
+            if (!n.getBoolean("open")) {
+                player.sendMessage(Text.translatable("message.dreamrift.nest.maw_shut"), true);
+            }
             Sonnik.learn(player, "nest");
             return;
         }
-        player.sendMessage(Text.translatable("message.dreamrift.nest.bitten", Text.translatable("message.dreamrift.wind." + wind(rift.getBearing()))).formatted(Formatting.RED), true);
         Sonnik.learn(player, "eater_trail");
     }
 
@@ -537,7 +535,13 @@ public final class Nest {
         ServerWorld world = player.getServerWorld();
         world.playSound(null, bowl, ModSounds.OFFERING_TAKEN, SoundCategory.BLOCKS, 0.9F, 1.0F);
         world.spawnParticles(ModParticles.NIGHTMARE_DUST, bowl.getX() + 0.5, bowl.getY() + 0.6, bowl.getZ() + 0.5, 24, 0.2, 0.3, 0.2, 0.03);
-        player.sendMessage(Text.translatable("message.dreamrift.nest.took_" + what).formatted(Formatting.RED), false);
+    }
+
+    /** What was held over the bowl is not what it is for. */
+    private static void refused(ServerPlayerEntity player, BlockPos bowl) {
+        ServerWorld world = player.getServerWorld();
+        world.playSound(null, bowl, net.minecraft.sound.SoundEvents.BLOCK_BONE_BLOCK_HIT, SoundCategory.BLOCKS, 0.9F, 0.5F);
+        world.spawnParticles(net.minecraft.particle.ParticleTypes.SMOKE, bowl.getX() + 0.5, bowl.getY() + 0.7, bowl.getZ() + 0.5, 6, 0.15, 0.1, 0.15, 0.01);
     }
 
     /** A dreamer uses the bowl with what they hold. */
@@ -549,7 +553,6 @@ public final class Nest {
         Sonnik.learn(player, "offerings");
         NbtCompound n = d.memory.getCompound(KEY);
         if (n.getBoolean("open")) {
-            player.sendMessage(Text.translatable("message.dreamrift.nest.maw_open").formatted(Formatting.RED), true);
             return;
         }
         ItemStack held = player.getStackInHand(hand);
@@ -575,11 +578,11 @@ public final class Nest {
             Visits.Place place = d.lastIsle == 0L ? null : d.places.get(d.lastIsle);
             long body = Visits.cell(d.bodyWorld, MathHelper.floor(d.bodyX) >> 4, MathHelper.floor(d.bodyZ) >> 4);
             if (place == null) {
-                player.sendMessage(Text.translatable("message.dreamrift.nest.no_island"), false);
+                refused(player, bowl);
                 return;
             }
             if (place.key() == body) {
-                player.sendMessage(Text.translatable("message.dreamrift.nest.island_home"), false);
+                player.sendMessage(Text.translatable("message.dreamrift.nest.island_home"), true);
                 return;
             }
             if (n.getLong("ask") != place.key() || now - n.getLong("ask_t") > ASK) {
@@ -599,16 +602,12 @@ public final class Nest {
             taken(player, bowl, "island");
             changed = true;
         } else {
-            List<String> owed = owed(d);
-            if (!owed.isEmpty()) {
-                player.sendMessage(Text.translatable("message.dreamrift.nest.wants_" + owed.get(0)), true);
-            }
+            refused(player, bowl);
         }
         if (changed) {
             if (n.getBoolean("onirite") && n.getBoolean("dreams") && n.getBoolean("island")) {
                 n.putBoolean("open", true);
                 player.getWorld().playSound(null, bowl, ModSounds.MAW_OPENS, SoundCategory.BLOCKS, 1.2F, 1.0F);
-                player.sendMessage(Text.translatable("message.dreamrift.nest.opens").formatted(Formatting.RED), false);
                 Sonnik.learn(player, "nest");
             }
             d.memory.put(KEY, n);
@@ -633,7 +632,7 @@ public final class Nest {
             return;
         }
         if (!n.getBoolean("open")) {
-            player.sendMessage(Text.translatable("message.dreamrift.nest.maw_shut").formatted(Formatting.RED), true);
+            player.sendMessage(Text.translatable("message.dreamrift.nest.maw_shut"), true);
             return;
         }
         if (NestRun.enter(player, spot)) {
