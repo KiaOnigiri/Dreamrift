@@ -31,7 +31,8 @@ good, and the words of whoever speaks.
 - Where words used to tell the way, there is a map now.
 - How one wakes is said over the hotbar until one has done it once.
 
-**Mended besides.** A letter let down a stream is no longer caught at a corner of the bank.
+**Mended besides.** The curtain of the hotel took half a gigabyte of a player's memory for nothing, whether they had ever been there or not: it does no more. A letter let down a stream is no longer
+caught at a corner of the bank.
 
 ## 1.2.0
 

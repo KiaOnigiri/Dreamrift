@@ -57,6 +57,7 @@ public final class HotelBlockRenderers {
 
     static void register() {
         ModelLoadingPlugin.register(context -> context.addModels(HOUR, MINUTE, SECOND, LIFT, HotelWorn.OPEN, HotelWorn.ROLLED));
+        Assembled.register();
     }
 
     /** Turns what is drawn next, as a model that looks north is turned by its block state. */
