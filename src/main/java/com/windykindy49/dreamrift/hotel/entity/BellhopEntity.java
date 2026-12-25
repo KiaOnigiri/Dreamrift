@@ -46,6 +46,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -75,6 +76,8 @@ public class BellhopEntity extends HotelStaff {
     private final SimpleInventory bag = new SimpleInventory(9);
     /** For the eyes: ticks in the present state. */
     public int stateAge;
+    /** And how far he has got up from among the luggage: 0 stands on the floor and is shut, 1 is on his feet and looks out. */
+    public float stood = 1.0F, stoodBefore = 1.0F;
     private int stateSeen;
 
     public BellhopEntity(EntityType<? extends BellhopEntity> type, World world) {
@@ -268,6 +271,9 @@ public class BellhopEntity extends HotelStaff {
             } else {
                 this.stateAge++;
             }
+            // up on his feet with a look round, or down among the cases with his lid shut
+            this.stoodBefore = this.stood;
+            this.stood = MathHelper.clamp(this.stood + (this.peeks() ? 0.34F : -0.5F), 0.0F, 1.0F);
             return;
         }
         if (this.frozen()) {

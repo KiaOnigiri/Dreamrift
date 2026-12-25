@@ -859,7 +859,7 @@ public final class Hotel {
     // ------------------------------------------------------------------------------------------------ progress
 
     /** The chapters about the floors above the twentieth number, each opened by the first door of its floor. */
-    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden"};
+    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_night", "hotel_luggage", "hotel_yesterday", "hotel_yours"};
 
     static void reached(ServerPlayerEntity p, int number) {
         learn(p, "hotel_numbers");

@@ -170,6 +170,12 @@ public final class Fight {
     private final Set<Integer> gone = new HashSet<>();
     private final Deque<BlockPos> falls = new ArrayDeque<>();
     private final Deque<BlockPos> rises = new ArrayDeque<>();
+    // ---- the great clocks, one under the ceiling and one in the floor of the hall that is turned over, and what they were last told; the tiles that shine, hour by hour
+    private final List<BlockPos> dials = new ArrayList<>();
+    private int[] dial = new int[0];
+    private List<List<BlockPos>> tiles;
+    private final Deque<List<BlockPos>> tilesTo = new ArrayDeque<>();
+    private boolean tilesLit = true;
     /** 0 while he is but a clock; 1 while it goes on; 2 when he has been stopped; 3 when it is over and he has won. */
     private int state;
     private int ending;
@@ -185,6 +191,11 @@ public final class Fight {
         String[] s = a.arg().split(",");
         this.wide = java.lang.Double.parseDouble(s[0]);
         this.high = java.lang.Double.parseDouble(s[1]);
+        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(this.up.x, this.down.y - 4.0, this.up.z), BlockPos.ofFloored(this.up.x, this.up.y + this.high + 4.0, this.up.z))) {
+            if (this.world.getBlockState(p).isOf(HotelBlocks.GREAT_CLOCK)) {
+                this.dials.add(p.toImmutable());
+            }
+        }
         this.boss = room.spawn(HotelEntities.MANAGER, this.up, 180.0F);
         this.boss.fight = this;
         this.x = this.z = 0.0;
@@ -344,6 +355,7 @@ public final class Fight {
         }
         this.time++;
         this.works();
+        this.dials();
         if (this.state == 2) {
             this.finale();
             return;
@@ -1123,6 +1135,60 @@ public final class Fight {
         this.lampsOn.clear();
         this.lampsOut.clear();
         (on ? this.lampsOn : this.lampsOut).addAll(all);
+        // and the hours in the floor with them
+        this.tilesTo.clear();
+        if (on || !this.turned) {
+            this.tilesLit = on;
+            this.tilesTo.addAll(this.tiles());
+        }
+    }
+
+    /** The tiles of the floor that shine, by the hour they belong to. */
+    private List<List<BlockPos>> tiles() {
+        if (this.tiles == null) {
+            this.tiles = new ArrayList<>();
+            for (int i = 0; i < 13; i++) {
+                this.tiles.add(new ArrayList<>());
+            }
+            BlockPos mid = BlockPos.ofFloored(this.up).down();
+            int r = (int)Math.ceil(this.wide);
+            for (BlockPos p : BlockPos.iterate(mid.add(-r, 0, -r), mid.add(r, 0, r))) {
+                if (this.world.getBlockState(p).getBlock() instanceof Late.Hour) {
+                    this.tiles.get(this.division(p.getX() - mid.getX(), p.getZ() - mid.getZ())).add(p.toImmutable());
+                }
+            }
+        }
+        return this.tiles;
+    }
+
+    private void shine(BlockPos p, boolean on) {
+        BlockState st = this.world.getBlockState(p);
+        if (st.getBlock() instanceof Late.Hour && st.get(Late.Hour.LIT) != on) {
+            this.world.setBlockState(p, st.with(Late.Hour.LIT, on), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+        }
+    }
+
+    /** The long hand of the great clocks goes round once from stroke to stroke, or from count to count, and stands still when time does; the short one shows how many there have been, or are left. */
+    private void dials() {
+        int[] d = {};
+        if (this.state == 1 && this.boss.act() != ManagerEntity.BOWS) {
+            boolean last = this.stage == 2;
+            int every = last ? COUNT_EVERY : PERIOD, done = last ? COUNT_EVERY - this.countIn : this.clock, hour = last ? this.count : this.strokes % 13;
+            d = this.boss.open() ? new int[]{0, done, every, hour} : new int[]{1, (int)(this.world.getTime() - done & 0x3FFFFFFFL), every, hour};
+        }
+        if (!java.util.Arrays.equals(d, this.dial)) {
+            this.dial = d;
+            for (BlockPos p : this.dials) {
+                if (this.world.getBlockEntity(p) instanceof com.windykindy49.dreamrift.hotel.block.Fittings.Face f) {
+                    f.set(d);
+                }
+            }
+        }
+    }
+
+    /** What the great clocks show, for checks. */
+    public int[] dial() {
+        return this.dial;
     }
 
     /** The free places on the floor, from the middle outwards. */
@@ -1200,6 +1266,9 @@ public final class Fight {
         }
         for (int i = 0; i < 2 && !this.lampsOn.isEmpty(); i++) {
             this.room.light(this.lampsOn.poll(), true);
+        }
+        if ((this.room.stay.ticks & 1) == 0 && !this.tilesTo.isEmpty()) {
+            this.tilesTo.poll().forEach(p -> this.shine(p, this.tilesLit));
         }
         for (int i = 0; i < 70 && !this.fill.isEmpty(); i++) {
             BlockPos p = this.fill.poll();
@@ -1423,7 +1492,8 @@ public final class Fight {
         for (BlockPos p : all) {
             BlockState st = this.world.getBlockState(p);
             if (!st.isAir()) {
-                this.hours.get(this.division(p.getX() - mid.getX(), p.getZ() - mid.getZ())).put(p, st);
+                // (as it is when it shines: it may have been dark a moment ago)
+                this.hours.get(this.division(p.getX() - mid.getX(), p.getZ() - mid.getZ())).put(p, st.getBlock() instanceof Late.Hour ? st.with(Late.Hour.LIT, true) : st);
             }
         }
     }
@@ -1464,10 +1534,7 @@ public final class Fight {
     private void blink(int hour, boolean on) {
         for (Map.Entry<BlockPos, BlockState> e : this.hours.get(hour).entrySet()) {
             if (e.getValue().getBlock() instanceof Late.Hour) {
-                BlockState st = this.world.getBlockState(e.getKey());
-                if (st.getBlock() instanceof Late.Hour && st.get(Late.Hour.LIT) != on) {
-                    this.world.setBlockState(e.getKey(), st.with(Late.Hour.LIT, on), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
-                }
+                this.shine(e.getKey(), on);
             }
         }
     }
@@ -1614,6 +1681,7 @@ public final class Fight {
         this.boss.stage(0);
         this.boss.count(-1);
         this.boss.act(ManagerEntity.CLOCK, 0);
+        this.dials();
         this.hall.gate(false);
         this.hall.again();
     }

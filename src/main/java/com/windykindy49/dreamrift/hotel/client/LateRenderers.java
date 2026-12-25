@@ -15,7 +15,6 @@ import com.windykindy49.dreamrift.hotel.entity.ServiceDoorEntity;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -664,6 +663,4 @@ public final class LateRenderers {
             m.pop();
         }
     }
-
-    static final Function<Identifier, RenderLayer> CUT = RenderLayer::getEntityCutoutNoCull;
 }

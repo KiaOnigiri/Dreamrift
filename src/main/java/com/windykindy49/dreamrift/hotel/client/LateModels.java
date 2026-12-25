@@ -468,9 +468,9 @@ public final class LateModels {
                 this.tail[s].pitch += (-6.0F * down + 62.0F * air + 20.0F * hit) * DEG;
                 this.tip[s].pitch += (40.0F * air - 14.0F * hit) * DEG;
             }
-            to(this.arm[RIGHT], air, -158.0F, 0.0F, 8.0F);
+            to(this.arm[RIGHT], air, -158.0F, 0.0F, -12.0F);
             to(this.fore[RIGHT], air, -16.0F, 0.0F, 0.0F);
-            to(this.arm[LEFT], Math.max(air, 0.4F * hit), -150.0F, 0.0F, -12.0F);
+            to(this.arm[LEFT], Math.max(air, 0.4F * hit), -150.0F, 0.0F, 16.0F);
             to(this.fore[LEFT], Math.max(air, hit), -14.0F, 0.0F, 0.0F);
             to(this.arm[RIGHT], hit, -80.0F, 0.0F, 10.0F);
             to(this.fore[RIGHT], hit, -14.0F, 0.0F, 0.0F);
@@ -502,8 +502,8 @@ public final class LateModels {
                 float d = t - at;
                 shake += d > -2.0F && d < 5.0F ? MathHelper.sin(d * 1.7F) * (1.0F - Math.abs(d) / 6.0F) : 0.0F;
             }
-            to(this.arm[LEFT], up, -152.0F, 0.0F, -40.0F);
-            to(this.fore[LEFT], up, -18.0F, 0.0F, 22.0F);
+            to(this.arm[LEFT], up, -146.0F, 0.0F, 30.0F);
+            to(this.fore[LEFT], up, -24.0F, 0.0F, 22.0F);
             this.hand[LEFT].pitch = (-24.0F * up + 40.0F * shake) * DEG;
             this.hand[LEFT].roll = 26.0F * shake * DEG;
             this.grip(LEFT, up);
@@ -590,7 +590,7 @@ public final class LateModels {
         /** The last hour: in the middle of the floor, both arms out, and he beats time. */
         private void counts(float t, float beat) {
             float up = in(t, 0.0F, 10.0F), b = MathHelper.sin(beat * PI / 5.0F), c = MathHelper.cos(beat * PI / 10.0F);
-            to(this.arm[RIGHT], up, -118.0F + 14.0F * b, 0.0F, 30.0F);
+            to(this.arm[RIGHT], up, -118.0F + 14.0F * b, 0.0F, -26.0F);
             to(this.fore[RIGHT], up, -28.0F - 14.0F * b, 0.0F, 0.0F);
             to(this.hand[RIGHT], up, -10.0F, 0.0F, 0.0F);
             this.cane.pitch = MathHelper.lerp(up, this.cane.pitch, (-20.0F - 16.0F * b) * DEG);
@@ -639,7 +639,7 @@ public final class LateModels {
             float air = 1.0F - in(t, 21.0F, 26.0F), hit = over(t, 23.0F, 26.0F, 29.0F, 40.0F), w = MathHelper.sin(t * 0.8F);
             for (int s = 0; s < 2; s++) {
                 float side = s == LEFT ? 1.0F : -1.0F;
-                to(this.arm[s], air, -130.0F + 30.0F * w * side, 0.0F, -side * 46.0F);
+                to(this.arm[s], air, -130.0F + 30.0F * w * side, 0.0F, side * 46.0F);
                 to(this.fore[s], air, -26.0F, 0.0F, 0.0F);
                 this.leg[s].pitch = (-26.0F * w * side * air - 40.0F * hit) * DEG;
                 this.shin[s].pitch = (30.0F * air + 80.0F * hit) * DEG;

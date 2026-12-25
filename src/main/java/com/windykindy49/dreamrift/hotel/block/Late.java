@@ -420,10 +420,22 @@ public final class Late {
     public static class GreatClock extends Block implements BlockEntityProvider {
         /** Whether it lies on the floor and looks up, in the hall that stands on its head. */
         public static final BooleanProperty OVER = BooleanProperty.of("over");
+        private static final VoxelShape ABOVE = Block.createCuboidShape(0.0, 14.0, 0.0, 16.0, 16.0, 16.0), BELOW = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
 
         public GreatClock(Settings settings) {
             super(settings);
             this.setDefaultState(this.getDefaultState().with(OVER, false));
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, net.minecraft.block.ShapeContext ctx) {
+            return state.get(OVER) ? BELOW : ABOVE;
+        }
+
+        /** One walks over it where it lies in the floor. */
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, net.minecraft.block.ShapeContext ctx) {
+            return net.minecraft.util.shape.VoxelShapes.empty();
         }
 
         @Override

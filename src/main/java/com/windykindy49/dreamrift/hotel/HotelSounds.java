@@ -140,6 +140,11 @@ public final class HotelSounds {
         HALL_FILLS = add("ambient.hotel.hall.fill"), HALL_GLASS = add("ambient.hotel.hall.glass"), HALL_CRACKS = add("ambient.hotel.hall.crack"), HALL_FALLS = add("ambient.hotel.hall.fall"), HALL_RETURNS = add("ambient.hotel.hall.return"),
         HALL_APPLAUSE = add("ambient.hotel.hall.applause"), AIR_HALL = add("ambient.hotel.air.hall");
     public static final SoundEvent MUSIC_RECEPTION = add("music.hotel.manager.reception"), MUSIC_RECKONING = add("music.hotel.manager.reckoning"), MUSIC_CHECKOUT = add("music.hotel.manager.checkout"), WALTZ_HALL = add("music.hotel.waltz_hall");
+    /** The floors above the sixtieth: a house whose lamps are out, leather and dust, a night that has been already, a room that is almost one's own. */
+    public static final SoundEvent AIR_NIGHT = add("ambient.hotel.air.night"), AIR_LUGGAGE = add("ambient.hotel.air.luggage"), AIR_YESTERDAY = add("ambient.hotel.air.yesterday"), AIR_HOME = add("ambient.hotel.air.home");
+    /** Somebody, behind a door; only one hears them. */
+    public static final SoundEvent CALLS = add("ambient.hotel.calls");
+    public static final SoundEvent MUSIC_YESTERDAY = add("music.hotel.yesterday"), MUSIC_HOME = add("music.hotel.home");
 
     private HotelSounds() {
     }

@@ -53,7 +53,7 @@ import org.lwjgl.glfw.GLFW;
 /** Everything of the hotel that is looked at on a screen: the desk, the machine, the lifts, the booklet, the guest book, and the board where numbers are made up. */
 public final class HotelGui {
     private static final Identifier DESK = picture("desk"), MACHINE = picture("machine"), LIFT = picture("lift"), BUTTONS = picture("buttons"), RULES = picture("rules"), LEDGER = picture("ledger"),
-        NUMBER = picture("number"), DIGITS = picture("digits");
+        NUMBER = picture("number"), DIGITS = picture("digits"), NOTE = picture("note");
     /** Ink on paper, a paler ink, gold on wood, red. */
     private static final int INK = 0x4A2C1C, PALE = 0x9A7E62, GILT = 0xF4DDA6, RED = 0x8E2230;
 
@@ -754,6 +754,64 @@ public final class HotelGui {
                     c.drawText(this.textRenderer, l.text, x + l.x, y + l.y, l.color, false);
                 }
             }
+        }
+    }
+
+    /** A card with a few words on it, held up to the light: whatever is pressed, it is put down again. */
+    public static final class NoteScreen extends Screen {
+        private static final int W = 176, H = 124;
+        private final int words;
+        private List<OrderedText> lines = List.of();
+
+        public NoteScreen(int words) {
+            super(Text.translatable("block.dreamrift.hotel_note"));
+            this.words = words;
+        }
+
+        @Override
+        protected void init() {
+            this.lines = this.textRenderer.wrapLines(Text.translatable("hotel.dreamrift.note." + this.words), 142);
+        }
+
+        @Override
+        public boolean mouseClicked(double x, double y, int button) {
+            this.close();
+            return true;
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int modifiers) {
+            this.close();
+            return true;
+        }
+
+        @Override
+        public void close() {
+            HotelEyes.rustle(this.client);
+            super.close();
+        }
+
+        @Override
+        public boolean shouldPause() {
+            return false;
+        }
+
+        @Override
+        public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+            this.renderBackground(c);
+            int left = (this.width - W) / 2, top = Math.max(2, (this.height - H) / 2);
+            c.drawTexture(NOTE, left, top, 0.0F, 0.0F, W, H, 256, 128);
+            // (each has its own little sign above the words)
+            int sign = Math.floorMod(this.words, 12);
+            c.drawTexture(NOTE, left + W / 2 - 12, top + 11, 180.0F + sign % 3 * 25, sign / 3 * 25.0F, 24, 24, 256, 128);
+            int tall = this.lines.size() * 10, y = top + 38 + Math.max(0, (58 - tall) / 2);
+            float k = tall > 60 ? 60.0F / tall : 1.0F;
+            for (OrderedText l : this.lines) {
+                fit(c, this.textRenderer, l, left + W / 2.0F - this.textRenderer.getWidth(l) * k / 2.0F, y, k, INK);
+                y += Math.round(10.0F * k);
+            }
+            fit(c, this.textRenderer, Text.translatable("hotel.dreamrift.note.from").formatted(Formatting.ITALIC), left + W - 17, top + H - 23, 120, 1, PALE, false);
+            super.render(c, mouseX, mouseY, delta);
         }
     }
 

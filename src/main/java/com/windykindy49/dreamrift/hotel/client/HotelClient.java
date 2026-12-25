@@ -67,6 +67,7 @@ public final class HotelClient {
         HotelRenderers.register();
         UpperRenderers.register();
         LateRenderers.register();
+        LateParticles.register();
         HotelWorn.register();
         HotelSky.init();
         // the cloth of a thing in the pocket is that of the thing set down
@@ -77,6 +78,8 @@ public final class HotelClient {
         });
         predicate(HotelItems.SIGN, "tidy", stack -> Things.Sign.tidy(stack) ? 1.0F : 0.0F);
         predicate(HotelItems.GUEST_CARD, "step", stack -> Things.GuestCard.step(stack) / 10.0F);
+        // (how far a watch has been wound again is written on it, and only by the time of the world it is in)
+        Things.PocketWatch.CLOCK = () -> MinecraftClient.getInstance().world;
         HudRenderCallback.EVENT.register(HotelEyes::render);
         com.windykindy49.dreamrift.client.seam.Seam.covers(HotelEyes::covers);
         com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(HotelPlaces::here);
@@ -88,6 +91,7 @@ public final class HotelClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             HotelEyes.forget();
             UpperEyes.forget();
+            LateEyes.forget();
         }));
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
@@ -150,6 +154,14 @@ public final class HotelClient {
             boolean east = buf.readBoolean();
             float rise = buf.readFloat();
             client.execute(() -> UpperEyes.turn(east, rise));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.TIME, (client, handler, buf, sender) -> {
+            boolean back = buf.readBoolean();
+            client.execute(() -> LateEyes.turns(back));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.NOTE, (client, handler, buf, sender) -> {
+            int words = buf.readByte();
+            client.execute(() -> client.setScreen(new HotelGui.NoteScreen(words)));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.FLOORS, (client, handler, buf, sender) -> {
             BlockPos panel = buf.readBlockPos();

@@ -49,6 +49,9 @@ public final class Untrue {
         if (all(l, "breathing", "mirror", "downpour", "flip", "painting", "door_tree", "giant", "own")) {
             Hotel.grant(l.player(), "all_rooms_60");
         }
+        if (all(l, "one_lamp", "lights_out", "cases", "nested", "watchers", "two_times", "cords", "echo_hall", "misplaced", "selves")) {
+            Hotel.grant(l.player(), "all_rooms_100");
+        }
     }
 
     private static boolean all(Lodger l, String... kinds) {

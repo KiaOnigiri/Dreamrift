@@ -552,12 +552,14 @@ public final class Things {
 
         @Override
         public boolean isItemBarVisible(ItemStack stack) {
-            return stack.hasNbt() && stack.getNbt().contains(USED) && CLOCK != null && rests(stack, CLOCK.get()) > 0L;
+            World world = CLOCK == null ? null : CLOCK.get();
+            return world != null && rests(stack, world) > 0L;
         }
 
         @Override
         public int getItemBarStep(ItemStack stack) {
-            return CLOCK == null ? 13 : Math.round(13.0F - 13.0F * rests(stack, CLOCK.get()) / com.windykindy49.dreamrift.hotel.waking.PutBack.RESTS);
+            World world = CLOCK == null ? null : CLOCK.get();
+            return world == null ? 13 : Math.round(13.0F - 13.0F * rests(stack, world) / com.windykindy49.dreamrift.hotel.waking.PutBack.RESTS);
         }
 
         @Override
