@@ -32,6 +32,18 @@ public final class Luggage {
     private Luggage() {
     }
 
+    /** In how many of a hundred rooms that have a place for it a cart stands which nobody needs any more. */
+    public static int FORGOTTEN = 9;
+
+    /** The room has just been laid. */
+    public static void settle(Room r) {
+        for (Room.Place p : r.spots("trolley")) {
+            if (r.random.nextInt(100) < FORGOTTEN) {
+                com.windykindy49.dreamrift.hotel.entity.LuggageCartEntity.still(r.world(), p.floor(), p.facing().asRotation());
+            }
+        }
+    }
+
     /** What stands on the labels: the number of the next door on the one that leads there, and numbers near it on the rest. */
     static void labels(Room r) {
         Set<String> used = new HashSet<>();

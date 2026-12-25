@@ -43,6 +43,13 @@
    1,
    0,
    "south"
+  ],
+  [
+   "trolley",
+   9,
+   1,
+   5,
+   "south"
   ]
  ],
  "track": [

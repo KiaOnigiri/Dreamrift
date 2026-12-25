@@ -78,8 +78,8 @@ public final class Stash {
         LootContextParameterSet ctx = new LootContextParameterSet.Builder(room.world()).add(LootContextParameters.ORIGIN, Vec3d.ofCenter(room.at)).build(LootContextTypes.CHEST);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack stack : t.generateLoot(ctx, room.random.nextLong())) {
-            // (of the doors that lead to each other there are always two)
-            out.add(Found.mark(stack.isOf(HotelBlocks.THROUGH_DOOR.asItem()) ? Things.PairedDoor.both() : stack, room.stay));
+            // (of the doors that lead to each other there are always two; and on the key to another's number there is a number)
+            out.add(Found.mark(stack.isOf(HotelBlocks.THROUGH_DOOR.asItem()) ? Things.PairedDoor.both() : stack.isOf(HotelItems.STRANGE_KEY) ? com.windykindy49.dreamrift.hotel.waking.Lodging.key(room.random) : stack, room.stay));
         }
         return out;
     }

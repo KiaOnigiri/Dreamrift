@@ -1039,6 +1039,26 @@ r.spot('door', 4, 1, 26, 'south'); r.put(4, 4, 25, h('clock', facing='north')); 
 r.keep |= {(x, 1, z + d) for x in (1, 7) for z in (3, 7, 11, 15, 19, 23) for d in (-1, 0, 1)}
 r.trims(corn=True)
 
+# ================================================================================================ a cart that somebody has left standing
+def left_cart(r, seed):
+    """Where a cart may stand which nobody needs any more: by a wall, away from the doors and out of everybody's way. One place to a room; whether it stands there is another matter."""
+    ok, seen = r.walk()
+    doors = [(q[1], q[3]) for q in r.spots if q[0] in ('in', 'out', 'shut', 'exit_door')]
+    way = {(x, z) for x, y, z in seen if y == 1}
+    out = []
+    for x, z in sorted(way):
+        if any(abs(x - a) + abs(z - c) < 4 for a, c in doors) or not all(r.free(x + i, y, z + j) for i in (-1, 0, 1) for j in (-1, 0, 1) for y in (1, 2) if (i, j) in ((0, 0), (0, 1), (0, -1))):
+            continue
+        for d, (dx, dz) in (('west', (-1, 0)), ('east', (1, 0))):
+            if not r.free(x + dx, 1, z) and all(r.free(x - dx * k, 1, z) for k in (1, 2)):
+                out.append((_h(x, 1, z, seed), x, z))
+    if out:
+        k, x, z = min(out)
+        r.spot('trolley', x, 1, z, 'south' if k * 97 % 1 < 0.5 else 'north')
+    return bool(out)
+for _n, _r in enumerate([_r for _r in ROOMS.values() if _r.meta['kind'] == 'plain' and tuple(_r.meta.get('numbers', ())) in (F7, F8)]):
+    left_cart(_r, 9300 + _n)
+
 # ================================================================================================ what they are dressed in, and what is given on which number
 DECORS.update({
     'moonless': _d('moth_black', 'stripe_gray', 'navy', 'navy', 'parquet_dark', 'purple', 'purple', 'black', shade='yellow', numbers=F7),

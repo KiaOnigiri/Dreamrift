@@ -328,6 +328,7 @@ public final class Room {
         com.windykindy49.dreamrift.hotel.room.Yesterday.settle(this);
         com.windykindy49.dreamrift.hotel.room.Fears.settle(this);
         com.windykindy49.dreamrift.hotel.room.Yours.settle(this);
+        com.windykindy49.dreamrift.hotel.room.Luggage.settle(this);
         for (RoomDoor d : this.doors) {
             d.show();
         }

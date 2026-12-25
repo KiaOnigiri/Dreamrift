@@ -43,6 +43,13 @@
    1,
    0,
    "south"
+  ],
+  [
+   "trolley",
+   1,
+   1,
+   4,
+   "south"
   ]
  ],
  "palette": {
