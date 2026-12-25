@@ -102,7 +102,18 @@ final class DevOwnShots {
         step("see " + shot, c -> c.getServer().execute(() -> {
             place(player(c), Vec3d.of(home.o).add(x, y, z), Vec3d.of(home.o).add(tx, ty, tz));
             done[0] = true;
-        }), () -> done[0], 200, wait, shot);
+        }), () -> done[0], 200, 6, null);
+        drawn(wait, shot);
+    }
+
+    /** Waits till what is before the camera has been drawn up, and takes the picture. */
+    private static void drawn(int wait, String shot) {
+        int[] still = new int[1];
+        step("is drawn " + shot, c -> { }, () -> {
+            MinecraftClient c = MinecraftClient.getInstance();
+            still[0] = c.world != null && c.worldRenderer.isTerrainRenderComplete() ? still[0] + 1 : 0;
+            return still[0] > 4;
+        }, 400, wait, shot);
     }
 
     /** The same in a room, from its inner door: x to the right as one comes in and z into the room. */
@@ -113,7 +124,8 @@ final class DevOwnShots {
             // (one comes in with the west on one's right)
             place(player(c), o.add(-x, y, z), o.add(-tx, ty, tz));
             done[0] = true;
-        }), () -> done[0], 200, wait, shot);
+        }), () -> done[0], 200, 6, null);
+        drawn(wait, shot);
     }
 
     private static void hall(double x, double y, double z, double tx, double ty, double tz, int wait, String shot) {
@@ -121,7 +133,8 @@ final class DevOwnShots {
         step("see " + shot, c -> c.getServer().execute(() -> {
             place(player(c), Vec3d.of(room.at).add(x, y, z), Vec3d.of(room.at).add(tx, ty, tz));
             done[0] = true;
-        }), () -> done[0], 200, wait, shot);
+        }), () -> done[0], 200, 6, null);
+        drawn(wait, shot);
     }
 
     private static void screen(String shot, java.util.function.Supplier<Screen> made, int wait) {
@@ -397,15 +410,16 @@ final class DevOwnShots {
         step("the parcel", c -> c.getServer().execute(() -> {
             Vec3d g = room.spot("gift").pos().toCenterPos();
             place(player(c), g.add(1.7, 1.3, 1.9), g.add(0.0, -0.2, 0.0));
-        }), null, 0, 14, "parcel");
+        }), null, 0, 6, null);
+        drawn(14, "parcel");
         step("opened", c -> c.getServer().execute(() -> player(c).interactionManager.interactBlock(player(c), player(c).getServerWorld(), ItemStack.EMPTY, Hand.MAIN_HAND, new BlockHitResult(room.spot("gift").pos().toCenterPos(), Direction.UP, room.spot("gift").pos(), false))), null, 0, 10, "parcel_open");
         // the lift has more floors than a board
         server("the lift", 4, p -> HotelScreens.openLift(p, 200));
         shot("lift_last", 6);
-        step("a board back", c -> scroll(c, 1.0), null, 0, 4, "lift_before");
+        step("a board back", c -> scroll(c, -1.0), null, 0, 4, "lift_before");
         step("the first", c -> {
             for (int i = 0; i < 14; i++) {
-                scroll(c, 1.0);
+                scroll(c, -1.0);
             }
         }, null, 0, 4, "lift_first");
         step("shut", c -> c.player.closeHandledScreen(), null, 0, 4, null);
@@ -485,7 +499,8 @@ final class DevOwnShots {
             Vec3d[] v = where.apply(room);
             place(player(c), v[0], v[1]);
             done[0] = true;
-        }), () -> done[0], 200, wait, shot);
+        }), () -> done[0], 200, 6, null);
+        drawn(wait, shot);
     }
 
     private static void scroll(MinecraftClient c, double by) {

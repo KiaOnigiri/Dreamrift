@@ -419,6 +419,20 @@ public final class HotelGui {
             }
         }
 
+        /** The wheel goes up and down as the lift does. */
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+            if (this.boards > 1 && amount != 0.0) {
+                int was = this.board;
+                this.turn(amount > 0.0 ? 1 : -1);
+                if (this.board != was) {
+                    this.client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(HotelSounds.LAMP_CLICK, 1.0F));
+                }
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, amount);
+        }
+
         private void ride(int id) {
             if (id < 100) {
                 this.press(id);
