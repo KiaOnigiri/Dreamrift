@@ -702,11 +702,11 @@ public final class HotelGui {
             this.rules = rules;
         }
 
-        /** The number a rule bears: there is no thirteenth, until there is. */
+        /** The number a rule bears. */
         private static String number(String rule) {
             for (int i = 0; i < Rulebook.LINES.length; i++) {
                 if (Rulebook.LINES[i].equals(rule)) {
-                    return rule.equals("thirteen") ? "13" : Integer.toString(i + 1 < 13 ? i + 1 : i + 2);
+                    return Integer.toString(i + 1);
                 }
             }
             return "";

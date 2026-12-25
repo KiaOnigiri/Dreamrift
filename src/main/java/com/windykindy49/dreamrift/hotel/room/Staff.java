@@ -359,6 +359,14 @@ public final class Staff {
             }
         }
 
+        /** Whoever has got past one who sleeps has met him too. */
+        @Override
+        protected void left(Lodger l) {
+            if (this.who.equals("oversleeper") && l.player() != null && l.room != null && l.room.order > this.room.order) {
+                met(l.player(), this.who);
+            }
+        }
+
         @Override
         protected void tick() {
             if (this.who.equals("oversleeper")) {

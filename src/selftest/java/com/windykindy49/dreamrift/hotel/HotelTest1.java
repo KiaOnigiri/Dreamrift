@@ -41,7 +41,7 @@ final class HotelTest1 {
             long first = RoomPlans.all().stream().filter(p -> p.to > 0 && p.from <= 20).count();
             Dreamrift.LOG.info("SELFTEST note: " + first + " rooms for the first twenty numbers, " + RoomPlans.decors().size() + " decors");
             check("there are no fewer than twenty-four rooms for the first twenty numbers", first >= 24);
-            check("each of the first twenty numbers has a floor to stand on, and the twenty-first has not yet", FloorPlan.exists(1) && FloorPlan.exists(20) && !FloorPlan.exists(21));
+            check("each of the first sixty numbers has a floor to stand on, and the sixty-first has not yet", java.util.stream.IntStream.rangeClosed(1, 60).allMatch(FloorPlan::exists) && !FloorPlan.exists(61));
             check("there is no thirteenth number, and one counts past it both ways", FloorPlan.after(12) == 14 && FloorPlan.before(14) == 12 && FloorPlan.back(15, 5) == 11 && FloorPlan.back(17, 3) == 14);
             long blocks = Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && i.getPath().startsWith("hotel_")).count();
             long items = Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && i.getPath().startsWith("hotel_")).count();

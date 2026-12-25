@@ -40,6 +40,9 @@ import net.minecraft.util.math.Vec3d;
 
 /** The winter garden: a tree doors grow on, and a bed as high as a house. */
 public final class Garden {
+    /** How much noise it takes to stir the giant, and to wake him; and what goes by of it in a tick. */
+    public static float STIRS = 45.0F, WAKES = 100.0F, QUIETS = 0.5F;
+
     private Garden() {
     }
 
@@ -259,8 +262,6 @@ public final class Garden {
 
     /** Somebody lies in a bed as high as a house, and the way out is on the other side of it. One goes under it. There are boards that creak. */
     public static final class Giant extends RoomKind {
-        /** How much noise it takes to stir him, and to wake him; and what goes by of it in a tick. */
-        public static float STIRS = 45.0F, WAKES = 100.0F, QUIETS = 0.5F;
         private GiantEntity giant;
         private float noise;
         private int awake = -1;

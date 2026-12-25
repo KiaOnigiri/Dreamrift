@@ -33,6 +33,11 @@ import net.minecraft.util.math.Vec3d;
 
 /** The floor that is upside down: a carpet that goes over the ceiling, a picture one can walk into, and a room without a way out but for whoever counts right. */
 public final class Upside {
+    /** For how long one may stand on wet paint before one sticks, and for how long one does, in ticks. */
+    public static int DRIES = 56, STICKS = 50;
+    /** How often the Neighbour has to be answered rightly before he breaks a way out of the room that has none. */
+    public static int ROUNDS = 3;
+
     private Upside() {
     }
 
@@ -104,8 +109,6 @@ public final class Upside {
 
     /** The corridor ends in a picture of a corridor. One walks into it. Inside everything is flat, and has not dried: whoever stands still sticks. */
     public static final class Painting extends RoomKind {
-        /** For how long one may stand on wet paint before one sticks, and for how long one does, in ticks. */
-        public static int DRIES = 56, STICKS = 50;
         private final Map<BlockPos, Unseen.Watch> gentlemen = new HashMap<>();
         private final Map<UUID, Integer> stands = new HashMap<>();
         private int steps;
@@ -202,7 +205,6 @@ public final class Upside {
 
     /** There is no second door here. There is somebody behind every wall, though, who knocks; who answers right three times has the way out broken for them. */
     public static final class Knocking extends RoomKind {
-        public static int ROUNDS = 3;
         private int right, wrong, rest = 70;
         private NeighbourEntity now;
         private BlockState low, high;

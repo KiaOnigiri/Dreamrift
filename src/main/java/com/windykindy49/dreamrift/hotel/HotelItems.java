@@ -64,6 +64,27 @@ public final class HotelItems {
         });
     }
 
+    /** Whoever has one of these in a pocket has the chapter about it in the book. */
+    static final java.util.Map<Item, String> TEACH = new java.util.HashMap<>();
+
+    static {
+        TEACH.put(HotelBlocks.BELL.asItem(), "hotel_bell");
+        TEACH.put(SIGN, "hotel_sign");
+        TEACH.put(ROBE, "hotel_robe");
+        TEACH.put(SLIPPERS, "hotel_robe");
+        TEACH.put(LIVERY_CAP, "hotel_livery");
+        TEACH.put(LIVERY_COAT, "hotel_livery");
+        TEACH.put(CAN, "hotel_watering_can");
+        TEACH.put(HotelBlocks.THROUGH_DOOR.asItem(), "hotel_through_door");
+        TEACH.put(HotelBlocks.PHONE.asItem(), "hotel_phone");
+        TEACH.put(PLAN_DOORS, "hotel_plan_doors");
+        TEACH.put(PLAN_WALLS, "hotel_plan_walls");
+        TEACH.put(PLAN_LIGHTS, "hotel_plan_lights");
+        TEACH.put(PLAN_FURNITURE, "hotel_plan_furniture");
+        TEACH.put(PLAN_SERVICE, "hotel_plan_service");
+        TEACH.put(PLAN_LIFT, "hotel_plan_lift");
+    }
+
     public static final Item PORTER_EGG = add("hotel_porter_spawn_egg", new SpawnEggItem(HotelEntities.PORTER, 0x1B2340, 0xE0B34C, new FabricItemSettings()));
     public static final Item BELLHOP_EGG = add("hotel_bellhop_spawn_egg", new SpawnEggItem(HotelEntities.BELLHOP, 0x7A4A2C, 0xA32634, new FabricItemSettings()));
     public static final Item PAPERER_EGG = add("hotel_paperer_spawn_egg", new SpawnEggItem(HotelEntities.PAPERER, 0x7B2230, 0xE7C98A, new FabricItemSettings()));

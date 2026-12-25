@@ -82,7 +82,7 @@ It is safe in the lobby, and hands stop shaking here ([[hotel_tremble]]). There 
 
 bch('hotel_numbers', 'hotel', 'hotel_plate', 'Enter room 1 of the hotel', 'Войдите в номер 1', title=('Numbers in Order', 'Номера по порядку'), items=['hotel_key'])
 tx('''## Always one more
-Behind the door of every room is the next number. The number of the last door hangs as a brass tag in the corner of your eye. What you have passed is not there any more: the door behind you shuts, and the rooms are cleared.
+Behind the door of every room is the next number, and the door on tells which. What you have passed is not there any more: the door behind you shuts, and the rooms are cleared.
 
 An opened door waits ten seconds for those of your party who are behind.
 
@@ -99,7 +99,7 @@ If the handle does not give way, the room is locked and its key lies in this sam
 ## What is found
 Drawers, wardrobes and suitcases may hold tips, dreams, brass digits, a robe, a drawing for the workbench ([[hotel_plan_walls]]), or nothing at all. What you have found comes home with you only if you leave in the right way ([[hotel_out]]).''',
    '''## Всегда на один больше
-За дверью каждой комнаты следующий номер. Число последней двери висит латунной биркой в углу зрения. Пройденного больше нет: дверь за спиной закрывается, и комнаты убирают.
+За дверью каждой комнаты следующий номер, и он на этой двери написан. Пройденного больше нет: дверь за спиной закрывается, и комнаты убирают.
 
 Открытая дверь десять секунд ждёт тех из компании, кто отстал.
 
@@ -127,7 +127,9 @@ This is the place to decide: on, or home.
 
 **The drinks machine** takes tips: tea for 1, cocoa for 2, a sign for a door for 3 ([[hotel_sign]]).
 
-Behind the landing after No. 20 the door does not open yet: the floors above are closed.''',
+The musical box on a landing runs down a little more on every floor.
+
+Behind the landing after No. 60 the door does not open yet: the floors above are closed.''',
    '''После каждого десятого номера стоит площадка: стойка с Портье, лифт, скамья и автомат с напитками. Здесь за тобой никто не придёт.
 
 Здесь решают: дальше или домой.
@@ -138,7 +140,9 @@ Behind the landing after No. 20 the door does not open yet: the floors above are
 
 **Автомат** берёт чаевые: чай за 1, какао за 2, табличка на дверь за 3 ([[hotel_sign]]).
 
-За площадкой после номера 20 дверь пока не открывается: верхние этажи закрыты.''')
+Чем выше площадка, тем медленнее играет на ней шкатулка.
+
+За площадкой после номера 60 дверь пока не открывается: верхние этажи закрыты.''')
 
 bch('hotel_out', 'hotel', 'hotel_suitcase_medium', 'Finish a night in the hotel', 'Завершите ночь в отеле', title=('Checking Out', 'Как выписаться'))
 tx('''How a night ends decides what comes home.
@@ -173,16 +177,16 @@ The others can call them back at the desk for 5 tips. A telephone rings in the h
 bch('hotel_cloakroom', 'hotel', 'hotel_suitcase_large', 'Open the reception desk of the hotel', 'Откройте стойку отеля', title=('The Cloakroom', 'Камера хранения'))
 tx('''The Porter keeps things at the desk of the lobby and of every landing, and it is one and the same cloakroom everywhere.
 
-**To the bed.** What you put here will lie by your bed when you wake, whatever becomes of you. One place at first, two from the landing after No. 20.
+**To the bed.** What you put here will lie by your bed when you wake, whatever becomes of you. One place at first, two from the landing after No. 20, three from the one after No. 50.
 
-**The cloakroom.** Nine places, and nine more with the bronze guest card ([[hotel_guest_card]]). What lies here lies here from night to night. It is a good place for what you want to have at hand in other dreams.
+**The cloakroom.** Nine places, and nine more with every step of the guest card ([[hotel_guest_card]]). What lies here lies here from night to night. It is a good place for what you want to have at hand in other dreams.
 
 **Lost and found.** What the Bellhop has run away with and you have not got back turns up here. It is given out for 2 tips ([[hotel_bellhop]]).''',
    '''Портье принимает вещи у стойки в холле и на каждой площадке, и это везде одна и та же камера хранения.
 
-**К кровати.** Что сюда положено, будет лежать у твоей кровати, когда проснёшься, что бы с тобой ни случилось. Сначала место одно, с площадки после номера 20 их два.
+**К кровати.** Что сюда положено, будет лежать у твоей кровати, когда проснёшься, что бы с тобой ни случилось. Сначала место одно, с площадки после номера 20 их два, с площадки после номера 50 три.
 
-**Камера хранения.** Девять мест и ещё девять с бронзовой картой гостя ([[hotel_guest_card]]). Вещи лежат здесь от ночи к ночи. Сюда удобно класть то, что хочется иметь под рукой в других снах.
+**Камера хранения.** Девять мест и ещё девять с каждой ступенью карты гостя ([[hotel_guest_card]]). Вещи лежат здесь от ночи к ночи. Сюда удобно класть то, что хочется иметь под рукой в других снах.
 
 **Бюро находок.** Сюда попадает то, с чем убежал Коридорный, если его не догнали. Выдают за 2 чаевых ([[hotel_bellhop]]).''')
 
@@ -191,16 +195,20 @@ tx('''On the landing after No. 20 the Porter hands you a bronze guest card. It i
 
 **Once a night** use it in a dream and choose what is to be brought. The Bellhop comes out from behind your back, lays one whole stack out of your cloakroom at your feet and bows ([[hotel_cloakroom]]). Food, a weapon, a totem: whatever you have left there beforehand. What was found in the hotel comes home with you from that dream too.
 
-It also adds nine places to the cloakroom.
+Every card adds nine places to the cloakroom, and each comes in place of the one before.
 
-Better cards are given on higher floors. Each comes in place of the one before.''',
+**Silver**, on the landing after No. 40. At dawn the hotel lets you stay a minute longer than other guests.
+
+**Gold**, on the landing after No. 60. While you dream, wherever that is, the Porter looks after the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, he rings and tells you who it is.''',
    '''На площадке после номера 20 Портье вручает бронзовую карту гостя. Она действует в любом сне: в своём, в чужом, на плане.
 
 **Раз за ночь** используй её во сне и выбери, что принести. Коридорный выйдет у тебя из-за спины, отдаст целую стопку из твоей камеры хранения и поклонится ([[hotel_cloakroom]]). Еда, оружие, тотем: всё, что ты заранее туда положил. Найденное в отеле вернётся с тобой домой и из этого сна.
 
-Ещё она прибавляет девять мест в камере хранения.
+Каждая карта прибавляет девять мест в камере хранения и приходит на смену прежней.
 
-Карты получше дают на верхних этажах. Каждая приходит на смену прежней.''')
+**Серебряная**, на площадке после номера 40. На рассвете отель даёт тебе на минуту больше, чем другим гостям.
+
+**Золотая**, на площадке после номера 60. Пока ты видишь сон, где бы то ни было, Портье присматривает за кроватью, в которой ты лежишь. Если к твоему телу подойдёт игрок ближе шестнадцати блоков или монстр ближе восьми, он позвонит и скажет, кто это.''')
 
 bch('hotel_tips', 'hotel', 'hotel_tip', 'Give a tip to the Bellhop', 'Дайте чаевые коридорному', title=('Tips', 'Чаевые'), items=['hotel_tip'])
 tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitcases, and the Bellhop adds two or three of his own when he has been caught ([[hotel_bellhop]]). They cannot be taken home, but what is left of them waits at the desk for the next night.
@@ -220,7 +228,7 @@ tx('''Tips are the money of the hotel. They lie in drawers, wardrobes and suitca
 **Коридорному**: 1. Донесёт вещи до площадки и покажет тайник.
 **Лифтёру**: 1. Поедет туда, куда сказано ([[hotel_liftman]]).
 **В автомат на площадке**: чай 1, какао 2, табличка на дверь 3.
-**У стойки**: звонок 8 ([[hotel_bell]]), любой из пяти чертежей для верстака 10, ужин в номер 3 ([[hotel_bellhop]]), вещь из бюро находок 2, вернуть товарища 5.''')
+**У стойки**: звонок 8 ([[hotel_bell]]), любой чертёж для верстака 10, ужин в номер 3 ([[hotel_bellhop]]), вещь из бюро находок 2, вернуть товарища 5.''')
 
 bch('hotel_tremble', 'hotel', 'hotel_tea', 'Get the Tremble effect in the hotel', 'Получите в отеле эффект «Дрожь»', title=('The Tremble', 'Дрожь'), items=['hotel_tea', 'hotel_cocoa'])
 tx('''Fright gathers in the hands. The more of it there is, the more they shake: aim wanders, steps grow shorter, blows slower, colours fade, and in the end you hear your own heart. There are three degrees of it, and each takes 6 %% of your speed and 10 %% of the speed of your blows.
@@ -265,6 +273,60 @@ One can stay as long as one likes. Only the night goes on.
 **Чай** из сервиза унимает дрожь и немного кормит; доливают его через полминуты.
 **Кресло с пледом** успокаивает быстрее всего остального.
 **Радио** говорит, сколько минут там, где лежит твоё тело, ещё будет ясно, дождь или гроза.''')
+
+# ---------------------------------------------------------------- the floors above the twentieth number
+bch('hotel_linen', 'hotel', 'hotel_sheet', 'Enter room 21 of the hotel', 'Войдите в номер 21', title=('The Linen Floor', 'Бельевой этаж'), items=['hotel_sheet'])
+tx('''Numbers 21 to 30. Instead of walls there are sheets here, hung up to dry and never taken in.
+
+**Walk into a sheet**: it opens before you and falls to behind your back. One cannot see through it, but one can see whose feet are under the hem.
+
+Now and then somebody walks behind the sheets. That is a shadow and nothing more: draw the cloth aside, and there is nobody.
+
+In the beds of this floor one had better be asleep when keys are heard ([[hotel_matron]]).''',
+   '''Номера с 21 по 30. Вместо стен здесь простыни: их повесили сушить и не сняли.
+
+**Иди прямо на простыню**: она расступится и сомкнётся у тебя за спиной. Сквозь неё ничего не видно, зато под нижним краем видны ноги.
+
+Иногда за простынями кто-то ходит. Это только тень: отодвинешь ткань, а там никого.
+
+Когда на этом этаже звенят ключи, лучше лежать в кровати и спать ([[hotel_matron]]).''')
+craft('hotel_sheet', 'Any dye colours it. Awake it parts for whoever walks through, too.', 'Берёт любой краситель. Наяву она тоже расступается перед тем, кто идёт.')
+
+bch('hotel_flood', 'hotel', 'hotel_bath', 'Enter room 31 of the hotel', 'Войдите в номер 31', title=('The Flooded Floor', 'Затопленный этаж'))
+tx('''Numbers 31 to 40. The water stands under the ceiling, with nothing beneath to hold it, and its drops fall upwards.
+
+**Dive up.** Climb on something or jump until your head is in the water, and swim: beds, armchairs and suitcases float up there. A suitcase that floats opens like any other. For a breath of air come down.
+
+The clocks have stopped on this floor, and so have some of the guests ([[hotel_oversleeper]]).''',
+   '''Номера с 31 по 40. Вода стоит под потолком, снизу её ничто не держит, а капли с неё падают вверх.
+
+**Ныряй вверх.** Залезь на что-нибудь или подпрыгни, чтобы голова оказалась в воде, и плыви: там плавают кровати, кресла и чемоданы. Плавающий чемодан открывается как обычный. За воздухом опускайся вниз.
+
+Часы на этом этаже стоят, и некоторые постояльцы тоже никуда не торопятся ([[hotel_oversleeper]]).''')
+
+bch('hotel_upside', 'hotel', 'hotel_chandelier', 'Enter room 41 of the hotel', 'Войдите в номер 41', title=('The Floor Upside Down', 'Этаж вверх дном'))
+tx('''Numbers 41 to 50. The furniture stands on the ceiling, the chandeliers grow out of the floor, and whoever furnished it saw nothing wrong with that.
+
+**Look up.** A drawer or a suitcase over your head opens too, if you can reach it. A key may hang there as well as lie below.
+
+Somebody lives behind the walls ([[hotel_neighbour]]).''',
+   '''Номера с 41 по 50. Мебель стоит на потолке, люстры растут из пола, и тот, кто всё это расставил, ничего странного не заметил.
+
+**Смотри вверх.** Ящик или чемодан над головой тоже открывается, если до него достать. Ключ может быть и там.
+
+За стенами кто-то живёт ([[hotel_neighbour]]).''')
+
+bch('hotel_garden', 'hotel', 'hotel_ivy', 'Enter room 51 of the hotel', 'Войдите в номер 51', title=('The Winter Garden', 'Зимний сад'), items=['hotel_ivy', 'hotel_garden_glass'])
+tx('''Numbers 51 to 60. Ivy has taken the wallpaper and roots have taken the floor. The roof is glass, and over it stands the night of the common plane.
+
+Everybody whom you know from the floors below may turn up here, one after another. Listen at the door twice.
+
+Doors grow in this garden, but not all of them are ripe ([[hotel_room_door_tree]]).''',
+   '''Номера с 51 по 60. Обои заняты плющом, полы корнями, крыша стеклянная, а над ней ночь общего плана.
+
+Здесь может встретиться каждый, кого ты знаешь по нижним этажам, один за другим. У двери прислушайся дважды.
+
+В этом саду растут двери, но зрелые не все ([[hotel_room_door_tree]]).''')
 
 # ---------------------------------------------------------------- who works there
 bch('hotel_bellhop', 'hotel', 'hotel_bellhop_spawn_egg', 'Meet the Bellhop', 'Встретьте коридорного', title=('The Bellhop', 'Коридорный'), items=['hotel_supper'])
@@ -330,7 +392,7 @@ He cannot leave the wall. If you come within a little more than a block of it wh
 
 **He does not cross torn paper.** Three blows tear a strip off a wall, one is enough with shears or a sword. A torn strip on either side of the door shuts him out of it for good.
 
-**If he has got you**: crouch and strike, nine times in all. The longer he holds you the more it hurts, half a heart every two seconds. When he lets go he sulks for a while.
+**If he has got you**: throw yourself about. Any key will do, and it takes nine jerks. The longer he holds you the more it hurts, half a heart every two seconds. When he lets go he sulks for a while.
 
 The first time he only frightens.''',
    '''Он плоский и живёт в обоях. Видно от него только рисунок: там, где он скользит по стене, узор идёт рябью и вспухает.
@@ -343,20 +405,20 @@ The first time he only frightens.''',
 
 **Через рваные обои он не проходит.** Полосу со стены срывают три удара, а ножницами или мечом хватает одного. Порви обои по обе стороны двери, и к ней он уже не подойдёт.
 
-**Если схватил**: приседай и бей, всего девять раз. Чем дольше держит, тем больнее: полсердца каждые две секунды. Отпустив, он какое-то время дуется.
+**Если схватил**: вырывайся. Годится любая клавиша, хватит девяти рывков. Чем дольше держит, тем больнее: полсердца каждые две секунды. Отпустив, он какое-то время дуется.
 
 В первый раз он только пугает.''')
 
 bch('hotel_liftman', 'hotel', 'minecraft:iron_door', 'Use the lift of the hotel', 'Воспользуйтесь лифтом отеля', title=('The Lift and the Liftman', 'Лифт и Лифтёр'))
-mob('hotel_liftman', 'A cap and two white gloves, and nobody between them.', 'Фуражка и две белые перчатки, а между ними никого.', scale=30)
+mob('hotel_liftman', 'A uniform with polished buttons stands to attention, and there is nobody in it.', 'Ливрея с начищенными пуговицами стоит навытяжку, а внутри никого.', scale=30)
 tx('''The lift stands in the lobby and on every landing. It goes to the lobby and to every landing you have been to, on this night or any other.
 
-Press the buttons, choose where to, and leave **one tip** for the Liftman: he goes where he is told. **Without a tip** he goes where he likes, to any of the places he may take you to but this one.
+Press the buttons, choose where to, and leave **one tip** for the Liftman: he goes where he is told. **Without a tip** he goes where he likes, to any of the places he may take you to but this one. From whoever wears the cap of the livery he takes nothing ([[hotel_livery]]).
 
 He never harms anybody. He only has preferences of his own.''',
    '''Лифт стоит в холле и на каждой площадке. Он ходит в холл и на любую площадку, где ты уже был, этой ночью или раньше.
 
-Нажми на кнопки, выбери, куда ехать, и оставь Лифтёру **одну монету**: поедет, куда сказано. **Без чаевых** он везёт, куда захочет сам, в любое из этих мест, кроме того, где вы стоите.
+Нажми на кнопки, выбери, куда ехать, и оставь Лифтёру **одну монету**: поедет, куда сказано. **Без чаевых** он везёт, куда захочет сам, в любое из этих мест, кроме того, где вы стоите. С того, на ком фуражка ливреи, он ничего не берёт ([[hotel_livery]]).
 
 Он никому не вредит. У него просто есть собственные предпочтения.''')
 
@@ -372,6 +434,92 @@ tx('''It is on nobody's staff. You find it asleep on landings and in warm rooms.
 **Где он спит, там безопасно.** Если проснулся, выгнул спину и шипит, значит, кто-то идёт, и ещё есть время найти место у стены.
 
 **Погладь его** (нажми пустой рукой), и он встанет и сядет у настоящей двери. Он не ошибается.''')
+
+bch('hotel_matron', 'hotel', 'hotel_matron_spawn_egg', 'Meet the Matron', 'Встретьте кастеляншу', title=('The Matron', 'Кастелянша'), items=['hotel_mint'])
+mob('hotel_matron', 'Almost three blocks of wet sheets, a pillowcase drawn smooth where a face would be, and at her belt the keys of the whole house.', 'Почти три блока мокрых простыней, гладкая наволочка на месте лица и связка ключей от всего дома.', scale=22)
+tx('''**What you hear**: keys. First two rooms ahead, then one, then at the door.
+
+After lights out everybody sleeps. She goes from one guest to the next and bends over each of them to see whether it is so.
+
+**What to do**: lie down in a bed or a bath (use it with an empty hand) and do not stir until she has gone. You may turn your head a little. If you have turned it too far she straightens up and listens: keep quite still for three seconds, and she is satisfied.
+
+**Whoever sleeps well** finds a mint on the pillow. It steadies the hands, and awake it heals a little.
+
+**Whoever is up** has not quite two seconds to lie down after all. Then she comes, wraps them in a sheet and tucks them in so tightly that they wake, and that is the same as being put out ([[hotel_out]]). A wardrobe is no help: she looks into wardrobes.
+
+**In the livery coat** you can also stand still: she takes you for one of the staff ([[hotel_livery]]).
+
+At first she only wags a finger.
+
+## The ward
+There is a room on her floor with a row of beds. Somebody sleeps in almost all of them; only as many are free as there are guests in your party. When you come in the lights go out, and the door on stays locked until she has made her round.''',
+   '''**Что слышно**: ключи. Сначала за две комнаты, потом за одну, потом у самой двери.
+
+После отбоя все спят. Она обходит постояльцев одного за другим и наклоняется над каждым: проверяет.
+
+**Что делать**: ляг в кровать или в ванну (нажми пустой рукой) и не шевелись, пока она не уйдёт. Чуть повернуть голову можно. Если повернул слишком сильно, она выпрямится и прислушается: замри на три секунды, и она успокоится.
+
+**Кто спит хорошо**, находит на подушке конфету. Она унимает дрожь, а наяву немного лечит.
+
+**Кто не спит**, у того есть неполные две секунды, чтобы всё-таки лечь. Потом она подходит, заворачивает в простыню и подтыкает одеяло так туго, что просыпаешься, а это то же самое, что выселение ([[hotel_out]]). Шкаф не поможет: в шкафы она заглядывает.
+
+**В кителе ливреи** можно просто стоять смирно: она примет тебя за своего ([[hotel_livery]]).
+
+В первый раз она только грозит пальцем.
+
+## Палата
+На её этаже есть комната с рядом кроватей. Почти во всех кто-то спит, свободных ровно столько, сколько вас пришло. Когда войдёшь, гаснет свет, а дверь дальше заперта, пока она не закончит обход.''')
+
+bch('hotel_oversleeper', 'hotel', 'hotel_oversleeper_spawn_egg', 'Meet an Oversleeper', 'Встретьте заспавшегося', title=('Those Who Have Overslept', 'Заспавшиеся'))
+mob('hotel_oversleeper', 'A guest who has slept for so long that he and his armchair have become one.', 'Постоялец, который спит так давно, что сросся со своим креслом.', scale=30)
+tx('''**What you hear**: snoring. Where it comes from, there he sits, or hangs in a bed that floats.
+
+He harms nobody as long as he sleeps.
+
+**What to do**: go by crouching or in the slippers of the hotel ([[hotel_robe]]), and with nothing in your hands that shines. Steps, running, a jump, a blow, a desk bell, a lamp lit close to him: he hears and sees it all, from up to twelve blocks away, and the nearer the better. First he mutters and turns over. Stand still then, and he settles down.
+
+**Awake** he gets up, chair and all, and goes to the light: to the one in your hand, or to the nearest lamp. If there is none, he comes to you. Each touch slows you down and closes your eyes for a moment. **The third** puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+
+**He falls asleep again** by a lamp that burns, if nobody makes a noise for three seconds.
+
+**Or fight him.** Nobody else in the hotel can be fought, but he can: he has 36 health and is slow. A few things are left of him, tips among them.''',
+   '''**Что слышно**: храп. Откуда он доносится, там кто-то и сидит, или висит в плавающей кровати.
+
+Пока он спит, он никому не вредит.
+
+**Что делать**: проходи крадучись или в тапочках отеля ([[hotel_robe]]), и чтобы в руках ничего не светилось. Шаги, бег, прыжок, удар, звонок, зажжённую рядом лампу он слышит и видит с двенадцати блоков, и чем ближе, тем лучше. Сначала он бормочет и ворочается. Тогда постой, и он успокоится.
+
+**Проснувшись**, он встаёт вместе с креслом и идёт на свет: к тому, что у тебя в руке, или к ближайшей лампе. Если света нет, идёт к тебе. От каждого касания ты идёшь медленнее, а глаза на миг закрываются. **Третье касание** усыпляет: придёшь в себя на три номера раньше, а ночь станет на минуту короче.
+
+**Снова он засыпает** у горящей лампы, если три секунды никто не шумит.
+
+**Или дерись с ним.** Больше в отеле драться не с кем, а с ним можно: у него 36 здоровья, и он медленный. От него кое-что остаётся, в том числе чаевые.''')
+
+bch('hotel_neighbour', 'hotel', 'hotel_wallpaper_stripe_blue', 'Be knocked at by the Neighbour', 'Дождитесь стука соседа', title=('The Neighbour', 'Сосед'))
+tx('''Nobody has seen him. He lives behind the wall, whichever wall it is, and likes to be answered.
+
+**What you hear and see**: the wall creaks, the wallpaper swells, and then he knocks, from one to five times.
+
+**What to do**: count, wait until he has finished, and strike the wall as many times. You have eight seconds for the first blow and a second and a half for each one after it.
+
+**If it is right**, he tears a hole in the paper and holds something out to you. Take it out of his hand.
+
+**If it is wrong**, he knocks again, harder, and another number. Wrong once more, and the wall gives way. Whoever stands before it loses three hearts, and an arm feels about in the room, three blocks from the hole. Then he calms down.
+
+## The room without a second door
+On his floor there is a room with one door only, the one you have come in by. Answer him rightly three times, and he breaks a way out through the wall from his side.''',
+   '''Его никто не видел. Он живёт за стеной, за какой именно, неважно, и любит, чтобы ему отвечали.
+
+**Что слышно и видно**: стена скрипит, обои вздуваются, и он стучит, от одного до пяти раз.
+
+**Что делать**: сосчитай, дождись, пока он закончит, и ударь по стене столько же раз. На первый удар есть восемь секунд, на каждый следующий полторы.
+
+**Если верно**, он прорвёт в обоях дыру и что-то протянет. Возьми это у него из руки.
+
+**Если неверно**, он постучит снова, сильнее и другое число раз. Ещё одна ошибка, и стена не выдержит. Кто стоит перед ней, теряет три сердца, а в комнату просунется рука и пошарит в трёх блоках от дыры. Потом он успокоится.
+
+## Комната без второй двери
+На его этаже есть комната, где дверь одна, та, через которую ты вошёл. Ответь ему верно три раза, и он проломит выход со своей стороны.''')
 
 # ---------------------------------------------------------------- rooms that cannot be
 bch('hotel_room_long', 'hotel', 'hotel_runner_red', 'Reach the end of the long corridor', 'Дойдите до конца длинного коридора', title=('The Long Corridor', 'Длинный коридор'))
@@ -490,6 +638,111 @@ Inside three things lie on three tables, left behind by three guests ([[hotel_cu
 
 Внутри на трёх столиках лежат три вещи, забытые тремя гостями ([[hotel_curios]]). Взять можно одну. Остальных уже нет, когда посмотришь снова, но в другие ночи номер будет на месте.''')
 
+bch('hotel_room_breathing', 'hotel', 'hotel_wallpaper_fan_red', 'Cross the room whose walls breathe', 'Пройдите комнату, стены которой дышат', title=('The Breathing Room', 'Дышащая комната'))
+tx('''The walls are not quite still. The room draws in its breath, and they come together until there is no space left between them. It breathes out, and they stand where they stood.
+
+**Go while it is quiet, wait in a niche while it breathes.** One hears the breath before the walls move. From the end of one to the beginning of the next you have two and a half seconds.
+
+Whoever is caught between the walls is breathed out at the door they came in by, two hearts poorer.''',
+   '''Стены здесь не совсем неподвижны. Комната вдыхает, и они сходятся, пока между ними не останется места. Выдыхает, и они снова там, где были.
+
+**Иди, пока тихо, а вдох пережидай в нише.** Вдох слышно раньше, чем сдвинутся стены. От конца одного до начала другого есть две с половиной секунды.
+
+Кого зажало, того комната выдыхает к двери, в которую он вошёл, без двух сердец.''')
+bch('hotel_room_mirror', 'hotel', 'hotel_mirror', 'Get the key that only your reflection can reach', 'Получите ключ, до которого достаёт только ваше отражение', title=('The Mirror Room', 'Зеркальный номер'))
+tx('''Behind the glass is the same room the other way round, and in it somebody with your face. Your door is locked. Theirs is open, and the key is on their table.
+
+**While you look at them they do as you do**, step for step, their left for your right. Lead them to the table without taking your eyes off them; mind the furniture, theirs stands as yours does. They pick the key up by themselves, come to the glass and hand it through to you.
+
+**If you look away** for longer than a second, they go back to what they were doing.
+
+**Do not lead them to their own door**: they will leave by it. They are back in six seconds, but the way to the table begins anew.''',
+   '''За стеклом та же комната наоборот, а в ней кто-то с твоим лицом. Твоя дверь заперта. Дверь отражения открыта, и ключ лежит у него на столе.
+
+**Пока ты на него смотришь, оно повторяет за тобой** шаг за шагом, только вправо вместо влево. Подведи его к столу, не отводя глаз; помни о мебели, она у него стоит так же, как у тебя. Ключ оно возьмёт само, подойдёт к стеклу и отдаст тебе.
+
+**Если отвернуться** больше чем на секунду, оно вернётся к своим делам.
+
+**К его двери не подводи**: оно выйдет в неё. Через шесть секунд вернётся, но вести к столу придётся сначала.''')
+bch('hotel_room_downpour', 'hotel', 'hotel_clock', 'Cross the yard over raindrops that hang still', 'Перейдите двор по застывшим каплям', title=('The Rain that Has Stopped', 'Застывший ливень'))
+tx('''It was raining in the yard when the clock stopped, and the rain stopped with it. Every drop hangs where it was.
+
+**The large drops bear your weight.** Step from one to another. Below is water: falling into it does no harm, and there is a ladder by the door you came in by.
+
+**The drops lead to the clock, and there they end.** Wind it: use it with your hand. For five seconds it rains in earnest, and then the drops hang otherwise, and lead to the door.''',
+   '''Во дворе шёл дождь, когда остановились часы, и дождь остановился вместе с ними. Каждая капля висит там, где была.
+
+**Крупные капли держат.** Переступай с одной на другую. Внизу вода: падать в неё не больно, а у двери, в которую ты вошёл, есть лестница.
+
+**Капли ведут к часам, и там кончаются.** Заведи часы: нажми на них. Пять секунд дождь будет идти по-настоящему, а потом капли повиснут иначе и приведут к двери.''')
+bch('hotel_room_flip', 'hotel', 'hotel_runner_blue', 'Leave the room by its ceiling', 'Выйдите из комнаты по потолку', title=('Where the Carpet Goes', 'Куда ведёт ковёр'))
+tx('''The door on is in the ceiling, and it stands the right way up, for the ceiling.
+
+**Follow the carpet.** It does not end at the wall but goes up it. Walk on where it does, straight into the wall: the room turns over, and what was the ceiling is the floor under your feet.
+
+The way back is the same.''',
+   '''Дверь дальше на потолке, и для потолка она висит правильно.
+
+**Иди по ковру.** У стены он не кончается, а поднимается по ней. Иди дальше, прямо в стену, в том же месте: комната перевернётся, и бывший потолок окажется полом у тебя под ногами.
+
+Обратно так же.''')
+bch('hotel_room_painting', 'hotel', 'hotel_picture', 'Walk into a picture and out of it again', 'Войдите в картину и выйдите из неё', title=('Oil on Canvas', 'Холст, масло'))
+tx('''The corridor ends in a picture as large as the wall, and in the picture there is a corridor.
+
+**Walk into it.** Inside everything is flat, and the paint has not dried: whoever stands still for three seconds sticks fast for a while. Keep moving. The painted corridor leads to the door on.
+
+The gentlemen without faces were painted too. When nobody looks, they are a little nearer. They do nothing else.''',
+   '''Коридор кончается картиной во всю стену, а на картине коридор.
+
+**Иди в неё.** Внутри всё плоское, и краска не высохла: кто простоит три секунды, на время прилипнет. Не останавливайся. Нарисованный коридор ведёт к двери дальше.
+
+Господа без лиц тоже нарисованы. Когда на них не смотрят, они оказываются чуть ближе. Больше они ничего не делают.''')
+bch('hotel_room_door_tree', 'hotel', 'hotel_watering_can', 'Grow a door and hang it in the doorway', 'Вырастите дверь и повесьте её в проём', title=('A Door of One\'s Own Growing', 'Дверь с дерева'))
+tx('''The doorway is there and the number over it, but no door. The doors grow on the tree, still green, and the numbers on them are too low.
+
+**Water them.** The can lies by the water; it holds enough for three. A door that has been watered grows, and so does its number, on every door by a step of its own, from one to four.
+
+**You need the one that comes out at the number over the doorway.** It falls down ripe. Pick it up and hang it: use it on the empty doorway. A door that has grown past its number falls to pieces, and another starts in its place.
+
+Water each of them once, look by how much it has grown, and count.''',
+   '''Проём есть, номер над ним есть, а двери нет. Двери растут на дереве, ещё зелёные, и числа на них слишком маленькие.
+
+**Поливай их.** Лейка лежит у воды, её хватает на три раза. Политая дверь растёт, и число на ней тоже, у каждой на своё: от одного до четырёх.
+
+**Нужна та, что придёт ровно к номеру над проёмом.** Созрев, она упадёт. Подними её и повесь: нажми ею на пустой проём. Та, что проскочила номер, рассыплется, а на её месте начнёт расти новая.
+
+Полей каждую по разу, посмотри, на сколько она выросла, и сосчитай.''')
+bch('hotel_room_giant', 'hotel', 'hotel_slippers', 'Cross the room of the sleeping giant', 'Пройдите через комнату спящего великана', title=('The Giant\'s Room', 'Номер великана'))
+tx('''The bed is as high as a house, somebody sleeps in it, and the door on is behind it.
+
+**Go under the bed, and go crouching.** Crouching steps are not heard, nor are those in the slippers of the hotel ([[hotel_robe]]). Walking is heard a little, running far more, a jump most of all.
+
+**Mind the light boards**: they creak under anybody. Go round them.
+
+If he turns over and dust falls from above, stand still until he is quiet. If he wakes, a hand as large as a cupboard puts you out at the door you came in by, and it is not gentle.''',
+   '''Кровать высотой с дом, в ней кто-то спит, а дверь дальше за ней.
+
+**Иди под кроватью, и крадучись.** Крадущихся шагов не слышно, как и шагов в тапочках отеля ([[hotel_robe]]). Обычный шаг слышно немного, бег куда сильнее, а прыжок сильнее всего.
+
+**Смотри на светлые доски**: они скрипят под кем угодно. Обходи их.
+
+Если он повернулся и сверху посыпалась пыль, постой, пока он не затихнет. Если проснулся, рука размером со шкаф выставит тебя к двери, в которую ты вошёл, и сделает это неласково.''')
+bch('hotel_room_own', 'hotel', 'minecraft:red_bed', 'Find what is wrong in your own bedroom', 'Найдите, что не так в вашей спальне', title=('Just Like Home', 'Совсем как дома'))
+tx('''Behind the curtain is your own bedroom as it is tonight, for nine blocks to every side of the bed, and you are asleep in it. The house has copied it well. It has only left out the door, and one thing is not as it is at home: it has another colour, is made of another wood, has been put in the place of something else, or looks the other way.
+
+**Find it and lay a hand on it.** It turns into what it was, and a door appears.
+
+After four wrong guesses the thing begins to creak.
+
+The hotel does not look into your chests, and nothing changes at home.''',
+   '''За занавесом твоя собственная спальня, какая она сегодня, на девять блоков вокруг кровати, и в кровати спишь ты. Дом скопировал её хорошо. Забыл только дверь, и одна вещь здесь не такая, как дома: другого цвета, из другого дерева, стоит вместо чего-то или повёрнута не туда.
+
+**Найди её и дотронься.** Она станет прежней, и появится дверь.
+
+После четырёх ошибок эта вещь начнёт поскрипывать.
+
+В сундуки отель не заглядывает, и дома от этого ничего не меняется.''')
+
 # ---------------------------------------------------------------- what comes home
 bch('hotel_curios', 'hotel', 'hotel_umbrella', 'Take an item from room 13', 'Возьмите предмет из номера 13', title=('Three Forgotten Things', 'Три забытые вещи'),
     items=['hotel_umbrella', 'hotel_lighter', 'hotel_hairpin'])
@@ -557,7 +810,74 @@ Both can be enchanted, and wool mends them.''',
 
 И то и другое можно зачаровать, а чинят их шерстью.''')
 
-# ---------------------------------------------------------------- the five drawings: how the hotel is built at home
+bch('hotel_livery', 'hotel', 'hotel_livery_cap', 'Obtain a livery cap or a livery coat', 'Получите фуражку или китель ливреи', title=('The Livery', 'Ливрея'), items=['hotel_livery_cap', 'hotel_livery_coat'])
+tx('''What the staff wears. It is forgotten in wardrobes: the cap on the floor from No. 21 to No. 30, the coat on the floor from No. 41 to No. 50. In a piece of it you pass for one of them.
+
+**The cap.** The Liftman takes no tips from his own people: he goes where he is told for nothing ([[hotel_liftman]]).
+
+**The coat.** The Matron does not mind whoever stands still in it ([[hotel_matron]]).
+
+It protects from nothing, but it can be enchanted.''',
+   '''То, что носит персонал. Её забывают в шкафах: фуражку на этаже с номерами от 21 до 30, китель на этаже с номерами от 41 до 50. В ней тебя принимают за своего.
+
+**Фуражка.** Со своих Лифтёр чаевых не берёт: везёт, куда сказано, даром ([[hotel_liftman]]).
+
+**Китель.** Кастелянша не обращает внимания на того, кто стоит в нём смирно ([[hotel_matron]]).
+
+Ни от чего не защищает, но зачаровать её можно.''')
+
+bch('hotel_through_door', 'hotel', 'hotel_through_door', 'Obtain a linked door', 'Получите сквозную дверь', title=('Linked Doors', 'Сквозные двери'), items=['hotel_through_door'])
+tx('''Two doors that are one. They come in pairs, and the two know each other.
+
+**Hang both**, no more than 128 blocks apart in the same world. When you open the one, the other opens too, and whoever goes in here comes out there. So do animals, monsters and things that are thrown.
+
+Through the open door you see doors behind doors; where it leads you see when you are there.
+
+A door whose other half is not hung, or hangs too far off, is only a door.''',
+   '''Две двери, которые на самом деле одна. Они идут парой и знают друг друга.
+
+**Повесь обе**, не дальше 128 блоков одну от другой, в одном мире. Откроешь одну, откроется и другая, и кто вошёл здесь, выйдет там. Животные, монстры и брошенные вещи тоже.
+
+В открытом проёме видны двери за дверями; куда он ведёт, увидишь, когда войдёшь.
+
+Дверь, пара которой не висит или висит слишком далеко, это просто дверь.''')
+craft('hotel_through_door', 'The drawing "Doors and Numbers" ([[hotel_plan_doors]]). They are found in suitcases, too.', 'Чертёж «двери и номера» ([[hotel_plan_doors]]). Ещё их находят в чемоданах.')
+
+bch('hotel_watering_can', 'hotel', 'hotel_watering_can', 'Obtain a watering can', 'Получите лейку', title=('The Watering Can', 'Лейка'), items=['hotel_watering_can'])
+tx('''Fill it at any water: it holds enough for three times. The blue bar shows how much is left.
+
+**Water a bed**: farmland three by three blocks grows wet, and what stands on it, crops, saplings, bushes, gets on a little.
+
+In the winter garden of the hotel doors are watered with it ([[hotel_room_door_tree]]).''',
+   '''Набери воды из любого источника: её хватает на три раза. Сколько осталось, показывает синяя полоска.
+
+**Полей грядку**: земля три на три блока станет влажной, а то, что на ней растёт, посевы, саженцы, кусты, немного подрастёт.
+
+В зимнем саду отеля из неё поливают двери ([[hotel_room_door_tree]]).''')
+craft('hotel_watering_can')
+
+bch('hotel_phone', 'hotel', 'hotel_phone', 'Obtain a telephone', 'Получите телефон', title=('The Telephone', 'Телефон'), items=['hotel_phone'])
+tx('''**Give each set a number**: use brass digits on it ([[hotel_plan_doors]]). No two sets have the same.
+
+**To call**, use the set and dial the number of another. It rings for twenty seconds, wherever it stands, in any world.
+
+**To answer**, use the set that rings. From then on what the two of you write in the chat goes down the line, and nobody else hears it. Stay within five blocks of the set. Use it once more to hang up.
+
+**Long tones** mean that it rings at the other end, **short tones** that the number is engaged or nobody has answered. If the tone dies away there is no such number.
+
+While a set rings it gives a redstone signal.''',
+   '''**Дай каждому аппарату номер**: нажми на него латунными цифрами ([[hotel_plan_doors]]). Одинаковых номеров не бывает.
+
+**Чтобы позвонить**, нажми на аппарат и набери номер другого. Он звонит двадцать секунд, где бы ни стоял, в любом мире.
+
+**Чтобы ответить**, нажми на аппарат, который звонит. С этой минуты всё, что вы двое пишете в чат, уходит в трубку, и больше никто этого не слышит. Не отходи от аппарата дальше пяти блоков. Нажми ещё раз, чтобы повесить трубку.
+
+**Долгие гудки**: там звонит. **Короткие**: занято или никто не ответил. Если гудок затухает, такого номера нет.
+
+Пока аппарат звонит, он даёт сигнал редстоуна.''')
+craft('hotel_phone')
+
+# ---------------------------------------------------------------- the six drawings: how the hotel is built at home
 _PL = ('A drawing lies in the grid of the workbench in the place shown and is not used up. It is found in suitcases, wardrobes and drawers, or bought from the Porter for 10 tips.',
        'Чертёж кладут в сетку верстака на показанное место, и он не расходуется. Чертежи находят в чемоданах, шкафах и ящиках или покупают у Портье за 10 чаевых.')
 def _family(names, *shown):
@@ -663,3 +983,33 @@ tx(_PL[0] + '''
 **Гостевую книгу** и **правила проживания** можно читать и дома.''')
 craft('hotel_counter_mahogany', 'A desk in one of four woods; it turns corners.', 'Стойка одной из четырёх пород; умеет поворачивать за угол.')
 _family([f'hotel_counter_{x}' for x in _WD], 'hotel_counter_mahogany')
+
+bch('hotel_plan_lift', 'hotel', 'hotel_plan_lift', 'Obtain the drawing "Lift"', 'Получите чертёж «лифт»', title=('Drawing: Lift', 'Чертёж: лифт'), items=['hotel_plan_lift', 'hotel_lift_panel', 'hotel_lift_door', 'hotel_lift_dial'])
+tx(_PL[0] + '''
+
+**A cabin** is any small room, up to 25 blocks of floor, with a lift panel on its wall and lift doors in it. Build another one straight above or below it, with the panel over the panel, facing the same way, and you have a lift. There can be any number of floors.
+
+**To ride** use the panel and press a button, or the digit on your keyboard. Whoever and whatever is in the cabin goes along.
+
+**To call it** use the shut doors from outside.
+
+**A number plate** in the cabin or beside its doors gives the floor its name ([[hotel_plan_doors]]).
+
+**The dial** over the doors shows where the lift is.
+
+This drawing lies in hiding places from No. 21 on, and the Porter sells it from the landing after No. 30 on.''', _PL[1] + '''
+
+**Кабина** это любая маленькая комната, до 25 блоков пола, с панелью лифта на стене и дверями лифта. Построй точно над ней или под ней ещё одну, чтобы панель была над панелью и смотрела туда же, и получится лифт. Этажей может быть сколько угодно.
+
+**Чтобы поехать**, нажми на панель и выбери кнопку или нажми цифру на клавиатуре. Едут все и всё, что есть в кабине.
+
+**Чтобы вызвать**, нажми снаружи на закрытые двери.
+
+**Табличка с номером** в кабине или у дверей даёт этажу название ([[hotel_plan_doors]]).
+
+**Указатель** над дверями показывает, где лифт.
+
+Этот чертёж попадается в тайниках с номера 21, а Портье продаёт его с площадки после номера 30.''')
+craft('hotel_lift_panel')
+craft('hotel_lift_door')
+craft('hotel_lift_dial')

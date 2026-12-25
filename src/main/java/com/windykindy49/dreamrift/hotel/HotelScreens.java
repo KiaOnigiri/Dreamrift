@@ -30,6 +30,8 @@ public final class HotelScreens {
     public static int BELL_PRICE = 8, PLAN_PRICE = 10, SIGN_PRICE = 3, TEA_PRICE = 1, COCOA_PRICE = 2, SUPPER_PRICE = 3;
     /** What the lost and found asks for a thing, what the lift costs, and what it costs to have a companion called back. */
     public static int LOST_PRICE = 2, LIFT_PRICE = 1, RECALL_PRICE = 5;
+    /** From which landing on the drawing of a lift is among the goods. */
+    public static int LIFT_PLAN = 30;
 
     public static final ScreenHandlerType<Desk> DESK = Registry.register(Registries.SCREEN_HANDLER, Dreamrift.id("hotel_desk"), new ExtendedScreenHandlerType<>(Desk::new));
     public static final ScreenHandlerType<Machine> MACHINE = Registry.register(Registries.SCREEN_HANDLER, Dreamrift.id("hotel_machine"), new ExtendedScreenHandlerType<>(Machine::new));
@@ -317,6 +319,9 @@ public final class HotelScreens {
         List<Offer> offers = new ArrayList<>(List.of(new Offer(new ItemStack(HotelBlocks.BELL), BELL_PRICE)));
         for (net.minecraft.item.Item plan : List.of(HotelItems.PLAN_DOORS, HotelItems.PLAN_WALLS, HotelItems.PLAN_LIGHTS, HotelItems.PLAN_FURNITURE, HotelItems.PLAN_SERVICE)) {
             offers.add(new Offer(new ItemStack(plan), PLAN_PRICE));
+        }
+        if (landing >= LIFT_PLAN) {
+            offers.add(new Offer(new ItemStack(HotelItems.PLAN_LIFT), PLAN_PRICE));
         }
         if (RoomService.serves(landing)) {
             offers.add(new Offer(new ItemStack(HotelItems.SUPPER), SUPPER_PRICE));

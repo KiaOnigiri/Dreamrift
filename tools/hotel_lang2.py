@@ -88,5 +88,19 @@ phone_line | No. %s, %s: %s | № %s, %s: %s
 '''.strip().split('\n'):
     _k, _e, _r = _l.split(' | ')
     t(f'message.{M}.hotel.{_k}', _e, _r)
+# ---- the booklet: a line for each rule of these floors
+for k, en, ru in [
+        ('matron', 'If you hear keys, lie down in a bed and do not move until the Matron has gone.', 'Если звенят ключи, лягте в кровать и не шевелитесь, пока кастелянша не уйдёт.'),
+        ('oversleeper', 'Do not wake those who have overslept: go sneaking and without a light in your hands. Once awake, they go to the light.', 'Не будите заспавшихся: проходите крадучись и без света в руках. Проснувшись, они идут на свет.'),
+        ('neighbour', 'If somebody knocks on the wall, hit the wall as many times.', 'Если стучат в стену, ударьте по ней столько же раз.'),
+        ('breathing', 'While the room is breathing in, stand in a niche.', 'Пока комната вдыхает, стойте в нише.'),
+        ('mirror', 'Your reflection copies you as long as you look at it. Lead it to the key.', 'Отражение повторяет за вами, пока вы на него смотрите. Подведите его к ключу.'),
+        ('downpour', 'The large drops hold your weight. When there is nowhere left to step, wind the clock.', 'Крупные капли держат ваш вес. Когда идти дальше некуда, заведите часы.'),
+        ('flip', 'Go where the carpet goes, even if it goes up the wall.', 'Идите туда, куда ведёт ковёр, даже если он поднимается по стене.'),
+        ('painting', 'Do not stand still on wet paint.', 'Не стойте на свежей краске.'),
+        ('door_tree', 'Water the door whose number will come to the one over the doorway. When it falls, hang it up.', 'Поливайте дверь, число которой придёт к номеру над проёмом. Когда она упадёт, повесьте её.'),
+        ('giant', 'Go under the bed sneaking and do not step on the light boards.', 'Идите под кроватью крадучись и не наступайте на светлые доски.'),
+        ('own', 'Find the thing that is not as it is at home, and touch it.', 'Найдите вещь, которая не такая, как дома, и дотроньтесь до неё.')]:
+    t(f'hotel.{M}.rule.{k}', en, ru)
 for n, en, ru in [('wall', 'Painted Wall', 'Нарисованная стена'), ('panel', 'Painted Panelling', 'Нарисованная панель'), ('floor', 'Painted Floor', 'Нарисованный пол'), ('carpet', 'Painted Carpet', 'Нарисованный ковёр'), ('ceiling', 'Painted Ceiling', 'Нарисованный потолок')]:
     tb('hotel_paint_' + n, en, ru)

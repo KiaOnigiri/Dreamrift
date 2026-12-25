@@ -227,6 +227,17 @@ public final class Hotel {
         Stay.tickAll();
         entries(server);
         asked(server);
+        if (server.getTicks() % 40 == 7) {
+            // a thing in the pocket opens the chapter about it
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                for (int i = 0; i < p.getInventory().size(); i++) {
+                    String entry = HotelItems.TEACH.get(p.getInventory().getStack(i).getItem());
+                    if (entry != null) {
+                        teach(p, entry);
+                    }
+                }
+            }
+        }
         if (server.getTicks() % 100 == 11) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 keepCard(p);
@@ -765,8 +776,14 @@ public final class Hotel {
 
     // ------------------------------------------------------------------------------------------------ progress
 
+    /** The chapters about the floors above the twentieth number, each opened by the first door of its floor. */
+    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden"};
+
     static void reached(ServerPlayerEntity p, int number) {
         learn(p, "hotel_numbers");
+        if (number > 20 && (number - 21) / 10 < FLOORS.length) {
+            learn(p, FLOORS[(number - 21) / 10]);
+        }
         if (number == 1 || number == 12 || number == 14 || number == 20) {
             grant(p, "number_" + number);
         }
@@ -776,6 +793,13 @@ public final class Hotel {
         p.playSound(HotelSounds.LIFT_DING, SoundCategory.AMBIENT, 0.6F, 1.0F);
         learn(p, "hotel_landing");
         grant(p, "landing_" + landing);
+    }
+
+    private static void teach(ServerPlayerEntity p, String entry) {
+        Dreamer d = DreamerState.peek(p.getServer(), p.getUuid());
+        if (d == null || !Sonnik.knows(d, entry)) {
+            learn(p, entry);
+        }
     }
 
     /** A chapter about the hotel is learnt. There are none before its door has stood in one's dream. */

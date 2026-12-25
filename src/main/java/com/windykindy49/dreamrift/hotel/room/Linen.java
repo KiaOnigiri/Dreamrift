@@ -38,6 +38,10 @@ public final class Linen {
 
     /** When somebody goes by there next, by the age of the room. */
     private static final Map<Room, Integer> NEXT = new WeakHashMap<>();
+    /** What being squeezed between breathing walls costs, in halves of a heart. */
+    public static float SQUEEZES = 4.0F;
+    /** For how many ticks one may look away before one's reflection has had enough. */
+    public static int PATIENCE = 26;
 
     /** In any room whose plan has a place for it, somebody walks behind the sheets now and then. Called every tick for a room with somebody in it. */
     static void shades(Room r) {
@@ -63,8 +67,6 @@ public final class Linen {
 
     /** The walls come in when the room draws breath, and stand back when it lets it out. Between breaths one walks; through a breath one waits in a niche. */
     public static final class Breathing extends RoomKind {
-        /** What being squeezed costs, in halves of a heart. */
-        public static float SQUEEZES = 4.0F;
         private BreathEntity breath;
         private int caught;
 
@@ -164,8 +166,6 @@ public final class Linen {
      * Their door stands open and the key lies on their table. One leads them to it, and they hand it through.
      */
     public static final class Mirror extends RoomKind {
-        /** For how many ticks one may look away before one's reflection has had enough. */
-        public static int PATIENCE = 26;
         private ReflectionEntity other;
         private ItemEntity key;
         private Lodger owner;

@@ -24,6 +24,9 @@ import net.minecraft.util.math.Vec3d;
 
 /** The flooded floor: a downpour that stands in the air as long as the clock does, and rooms full of those who have overslept. */
 public final class Flooded {
+    /** For how long the clock goes when it is wound, and with it the rain, in ticks. */
+    public static int GOES = 100;
+
     private Flooded() {
     }
 
@@ -31,8 +34,6 @@ public final class Flooded {
 
     /** It was raining indoors when the clock stopped, and every drop hangs where it was. One can step from one to the next. Whoever winds the clock has five seconds of rain, and then other drops. */
     public static final class Downpour extends RoomKind {
-        /** For how long the clock goes when it is wound, in ticks. */
-        public static int GOES = 100;
         /** Of a hundred cells of air, in how many small drops hang. */
         private static final int DENSE = 7;
         private boolean second;
