@@ -39,8 +39,9 @@ public final class Lost {
         if (n != null) {
             n.remove("Items");
             if (n.contains("BlockEntityTag", NbtElement.COMPOUND_TYPE)) {
-                n.getCompound("BlockEntityTag").remove("Items");
-                if (n.getCompound("BlockEntityTag").isEmpty()) {
+                NbtCompound box = n.getCompound("BlockEntityTag");
+                box.remove("Items");
+                if (box.isEmpty() || box.getSize() == 1 && box.contains("id")) {
                     n.remove("BlockEntityTag");
                 }
             }
