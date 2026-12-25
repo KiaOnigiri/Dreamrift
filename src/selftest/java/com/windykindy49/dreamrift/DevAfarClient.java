@@ -46,7 +46,10 @@ final class DevAfarClient {
             // (in open water One swims on, level and a little upwards, as a diver on the way home does)
             boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
             if (scene.startsWith("t_")) {
-                about(client);
+                // (nobody walks with their eyes closed: the seam lets go of all keys then)
+                if (!com.windykindy49.dreamrift.client.seam.Seam.busy()) {
+                    about(client);
+                }
             } else {
                 client.options.forwardKey.setPressed(swims);
                 if (swims) {
@@ -57,8 +60,10 @@ final class DevAfarClient {
                 number++;
                 Vec3d eye = client.gameRenderer.getCamera().getPos();
                 String name = String.format(java.util.Locale.ROOT, "%s_%s_%03d", client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), scene, ticks);
-                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
-                    client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z));
+                net.minecraft.util.math.BlockPos at = client.player.getBlockPos();
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f; stands at %.2f %.2f %.2f, chunk %s, on %s", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
+                    client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, client.player.getX(), client.player.getY(), client.player.getZ(),
+                    client.world.getChunkManager().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4), client.world.getBlockState(at.down()).getBlock()));
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
             }
         });
@@ -72,7 +77,8 @@ final class DevAfarClient {
         client.options.forwardKey.setPressed(walks);
         client.options.sprintKey.setPressed(t % 200 > 120);
         client.options.jumpKey.setPressed(swims ? t % 90 < 60 : t % 40 < 3);
-        client.options.sneakKey.setPressed(!swims && t % 170 > 150);
+        // (whoever crouches long in their own dream lets themselves wake)
+        client.options.sneakKey.setPressed(!swims && t % 170 > 150 && !client.world.getRegistryKey().getValue().getPath().equals("dreams"));
         client.player.setYaw(client.player.getYaw() + (walks ? 1.5F : 14.0F) * (one ? 1.0F : -1.0F));
         client.player.setPitch(swims ? -10.0F : 12.0F * net.minecraft.util.math.MathHelper.sin(t * 0.07F));
         if (client.currentScreen != null) {

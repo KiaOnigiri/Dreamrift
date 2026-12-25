@@ -39,13 +39,15 @@ import net.minecraft.world.GameMode;
 /**
  * All the chapters, one after another, on a server of its own with two real games joined to it (-Ddreamrift.afar.tour=hotel,bed,waking,deep,nest or all): what goes over the wire here is
  * written out and read in again, and whoever the server thinks to be flying is put out, neither of which happens to the players of a sitting. The two games walk about, turn, jump and
- * click ({@link DevAfarClient}). What matters is in the logs afterwards: nobody has left, nothing threw. Never shipped.
+ * click ({@link DevAfarClient}). What matters is in the logs afterwards: nobody has left, nothing threw. With -Ddreamrift.afar.solo=1 there is only One, and with
+ * -Ddreamrift.afar.part=2/4 only the second quarter of the rooms, nights and mornings, for machines on which a run may not be long. Never shipped.
  */
 final class DevAfarTour {
     /** What is done, how long it may take, and when it is through before that (null: when the time is up). */
     private record Step(String name, int most, BiConsumer<ServerPlayerEntity, ServerPlayerEntity> act, BiPredicate<ServerPlayerEntity, ServerPlayerEntity> till) {
     }
 
+    private static final boolean SOLO = Boolean.getBoolean("dreamrift.afar.solo") || "1".equals(System.getProperty("dreamrift.afar.solo"));
     private static final BlockPos SECOND = DevHome.HOME.add(-2, 0, 0);
     private static final List<Step> STEPS = new ArrayList<>();
     private static int at = -1, ticks, waited, late;
@@ -60,7 +62,9 @@ final class DevAfarTour {
     private static void each(String name, int most, Consumer<ServerPlayerEntity> act, Predicate<ServerPlayerEntity> till) {
         add(name, most, (one, two) -> {
             act.accept(one);
-            act.accept(two);
+            if (two != one) {
+                act.accept(two);
+            }
         }, till == null ? null : (one, two) -> till.test(one) && till.test(two));
     }
 
@@ -121,16 +125,26 @@ final class DevAfarTour {
         Dreamrift.LOG.info("AFAR TOUR " + STEPS.size() + " steps");
     }
 
+    /** Whether the k-th of n things belongs to the part that is asked for. */
+    private static boolean mine(int k, int n) {
+        String[] part = System.getProperty("dreamrift.afar.part", "1/1").split("/");
+        int i = Integer.parseInt(part[0]) - 1, of = Integer.parseInt(part[1]);
+        return k * of / n == i;
+    }
+
     private static void hotel() {
         add("hotel_card", 700, (one, two) -> {
-            Dreamrift.LOG.info("AFAR TOUR cards under the pillows: " + DevHotelTour.card(one, bed(one)) + " " + DevHotelTour.card(two, bed(two)));
+            Dreamrift.LOG.info("AFAR TOUR cards under the pillows: " + DevHotelTour.card(one, bed(one)) + " " + (SOLO || DevHotelTour.card(two, bed(two))));
             sleep(one);
         }, (one, two) -> DevHotelTour.in(one));
-        add("hotel_second", 700, (one, two) -> sleep(two), (one, two) -> DevHotelTour.in(two));
+        if (!SOLO) {
+            add("hotel_second", 700, (one, two) -> sleep(two), (one, two) -> DevHotelTour.in(two));
+        }
         add("hotel_lobby", 100, (one, two) -> Dreamrift.LOG.info("AFAR TOUR they are guests of one house: " + DevHotelTour.together(one, two)), null);
         String only = System.getProperty("dreamrift.afar.rooms", "");
-        for (String room : DevHotelTour.rooms()) {
-            if (only.isEmpty() || List.of(only.split(",")).contains(room)) {
+        List<String> rooms = DevHotelTour.rooms();
+        for (String room : rooms) {
+            if (only.isEmpty() ? mine(rooms.indexOf(room), rooms.size()) : List.of(only.split(",")).contains(room)) {
                 add("hotel_" + room, Integer.getInteger("dreamrift.afar.each", 60), (one, two) -> DevHotelTour.room(one, two, room), null);
             }
         }
@@ -140,6 +154,9 @@ final class DevAfarTour {
     private static void bed() {
         for (int n = 0; n < 7; n++) {
             int night = n;
+            if (!mine(n, 7)) {
+                continue;
+            }
             each("bed" + (n + 1) + "_sleep", 400, p -> {
                 DreamerState.of(p).counters.put("bed_nights", night);
                 sleep(p);
@@ -165,6 +182,9 @@ final class DevAfarTour {
     private static void waking() {
         for (int n = 0; n < 7; n++) {
             int stage = n;
+            if (!mine(n, 7)) {
+                continue;
+            }
             each("waking" + (n + 1) + "_sleep", 400, p -> {
                 p.setInvulnerable(true);
                 DevCoinDoor.lay(p, bed(p));
@@ -209,7 +229,9 @@ final class DevAfarTour {
             Dreamrift.LOG.info("AFAR TOUR the maw: " + maw);
             if (maw != null) {
                 Nest.step(one, maw);
-                Nest.step(two, maw);
+                if (!SOLO) {
+                    Nest.step(two, maw);
+                }
             }
         }, null);
         for (int k = 0; k < 4; k++) {
@@ -232,7 +254,7 @@ final class DevAfarTour {
     }
 
     static void tick(MinecraftServer server) {
-        ServerPlayerEntity one = server.getPlayerManager().getPlayer("One"), two = server.getPlayerManager().getPlayer("Two");
+        ServerPlayerEntity one = server.getPlayerManager().getPlayer("One"), two = SOLO ? one : server.getPlayerManager().getPlayer("Two");
         if (at < 0 && (one == null || two == null || ++waited < 60) || at == Integer.MAX_VALUE) {
             return;
         }
@@ -264,7 +286,7 @@ final class DevAfarTour {
             ticks = 0;
             boolean end = at >= STEPS.size();
             Dreamrift.LOG.info("AFAR " + (end ? "DONE, " + STEPS.size() + " steps, late " + late : "view " + STEPS.get(at).name));
-            for (ServerPlayerEntity p : List.of(one, two)) {
+            for (ServerPlayerEntity p : SOLO ? List.of(one) : List.of(one, two)) {
                 PacketByteBuf buf = PacketByteBufs.create();
                 buf.writeString(end ? "" : STEPS.get(at).name);
                 ServerPlayNetworking.send(p, DevAfar.SCENE, buf);
