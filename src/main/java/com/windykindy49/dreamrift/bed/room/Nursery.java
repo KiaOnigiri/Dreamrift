@@ -448,7 +448,7 @@ public final class Nursery extends Brush {
                     this.s.box(p[0], 71, p[1], p[0], 73, p[1], gold);
                 }
                 // the canopy, its frill, and the veils tied back at the posts
-                this.s.box(x0 + 4, 54, z0 + 4, x1 - 4, 54, z1 - 5, this.cloth("magenta"));
+                this.s.box(x0 + 4, 54, z0 + 4, x1 - 4, 54, z1 - 5, this.m("bed_awning[color=magenta]"));
                 for (int x = x0 + 5; x <= x1 - 5; x++) {
                     this.s.box(x, 50 + (int)(Math.abs(Math.sin(x * 0.45)) * 2.4), z0 + 2, x, 54, z0 + 2, x % 7 == 0 ? this.cloth("yellow") : veil);
                 }

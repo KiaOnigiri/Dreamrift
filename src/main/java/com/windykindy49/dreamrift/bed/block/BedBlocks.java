@@ -31,6 +31,8 @@ public final class BedBlocks {
     public static final Block PLASTER = add("bed_plaster", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BlockSoundGroup.CALCITE).nonOpaque().luminance(s -> s.get(Mats.STAR) ? Lumen.STAR : 0)), Mats.STAR));
     /** The ceilings of other children's rooms: painted, and let through what the plaster of one's own lets through. */
     public static final Block CEILING = add("bed_ceiling", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BlockSoundGroup.CALCITE).nonOpaque()), Mats.COLOR));
+    /** The canopy over a bed: cloth, and the light comes through it, or whoever lies under it lay in the dark. */
+    public static final Block AWNING = add("bed_awning", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BedSounds.WOOL).nonOpaque()), Mats.COLOR));
     public static final Block PAINT = add("bed_paint", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.BOARD), Mats.COLOR, Mats.CUT));
     public static final Block WOOD = add("bed_wood", Mats.mat(room(MapColor.OAK_TAN, BedSounds.BOARD), Mats.AXIS, Mats.WOOD));
     public static final Block CLOTH = add("bed_cloth", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.WOOL), Mats.COLOR));

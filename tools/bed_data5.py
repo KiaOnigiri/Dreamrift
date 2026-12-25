@@ -15,6 +15,7 @@ def bed_others():
         w(f'{A}/blockstates/{name}.json', {'variants': {k: (v if isinstance(v, (list, dict)) else {'model': B + v}) for k, v in variants.items()}})
 
     states('bed_ceiling', {f'color={c}': f'bed_paint_{c}' for c in DYES})
+    states('bed_awning', {f'color={c}': f'bed_cloth_{c}' for c in DYES})
     states('bed_glow', {f'kind={k}': cube(f'bed_glow_{k}') for k in ('corridor', 'bulb', 'moon', 'window', 'moon_off', 'bulb_off', 'ember', 'lava', 'amber', 'flame', 'crystal')})
     cube('bed_back', 'bed_dark')
     states('bed_back', {'': 'bed_back'})
