@@ -39,7 +39,23 @@ final class DevBedSeam {
         DevSeam.add("i_sleep", 260, false, DevSeam::sleep);
         DevSeam.add("j_in", 230, false, v -> crawl(v));
         DevSeam.add("k_cry", 150, true, v -> at(v, NightRun.Phase.CRY, NightRun.CRYING - 8, 100.0F));
+        DevSeam.add("l_sleep", 260, false, DevSeam::sleep);
+        DevSeam.add("m_before", 70, false, DevBedSeam::before);
+        // struck awake with the edge of the blanket half over one's eyes
+        DevSeam.add("n_struck", 80, true, v -> {
+            crawl(v);
+            in = 8;
+            then = () -> SleepManager.wake(v, SleepManager.Wake.DAMAGE, 1.0F, v.getDamageSources().generic());
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (in > 0 && --in == 0) {
+                then.run();
+            }
+        });
     }
+
+    private static int in;
+    private static Runnable then;
 
     /** To the foot of the bed of the dream, looking at it: there is light under it. */
     private static void before(ServerPlayerEntity v) {

@@ -149,6 +149,9 @@ public final class Rooms {
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(e.getKey());
             if (player == null || !SleepManager.isDreaming(player)) {
                 it.remove();
+                if (player != null) {
+                    BedNet.out(player);
+                }
             } else if (--e.getValue()[1] <= 0 && (ready(rooms, e.getValue()[0]) || e.getValue()[1] < -200)) {
                 it.remove();
                 enter(player, e.getValue()[0]);
@@ -352,7 +355,10 @@ public final class Rooms {
      * back into the dream, which then goes out as dreams do.
      */
     public static void beforeWake(ServerPlayerEntity player, Dreamer d, SleepManager.Wake reason) {
-        CRAWLING.remove(player.getUuid());
+        if (CRAWLING.remove(player.getUuid()) != null) {
+            // (woken half under the bed: the edge is over their eyes already, and nobody would lift it)
+            BedNet.out(player);
+        }
         if (!Pockets.aside(d)) {
             Doors.forget(player);
             return;

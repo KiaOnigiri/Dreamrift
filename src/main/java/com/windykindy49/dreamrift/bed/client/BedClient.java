@@ -106,7 +106,10 @@ public final class BedClient {
             int how = buf.readByte();
             client.execute(() -> Crawl.hear(how));
         });
-        ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(Night::forget));
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(() -> {
+            Night.forget();
+            Crawl.forget();
+        }));
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CAR, (client, handler, buf, sender) -> client.execute(() -> Night.car = 0));
         ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
             Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
