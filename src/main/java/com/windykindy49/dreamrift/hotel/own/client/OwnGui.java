@@ -514,8 +514,15 @@ public final class OwnGui {
 
         private static Text world(String id) {
             Identifier i = Identifier.tryParse(id);
-            String key = i == null ? "" : "dimension." + i.getNamespace() + "." + i.getPath();
-            return net.minecraft.client.resource.language.I18n.hasTranslation(key) ? Text.translatable(key) : Text.literal(i == null ? id : i.getPath().replace('_', ' '));
+            if (i == null) {
+                return Text.literal(id);
+            }
+            for (String key : new String[]{"screen.dreamrift.own.world." + i.getPath(), "dimension." + i.getNamespace() + "." + i.getPath()}) {
+                if (net.minecraft.client.resource.language.I18n.hasTranslation(key)) {
+                    return Text.translatable(key);
+                }
+            }
+            return Text.literal(i.getPath().replace('_', ' '));
         }
 
         private void cross(DrawContext c, int x, int y, boolean over, boolean asked) {

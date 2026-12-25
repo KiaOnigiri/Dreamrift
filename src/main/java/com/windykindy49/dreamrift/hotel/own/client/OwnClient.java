@@ -32,6 +32,7 @@ public final class OwnClient {
         Beyond.init();
         OwnGui.init();
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), OwnThings.DOOR);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), OwnThings.WINDOW);
         ClientPlayNetworking.registerGlobalReceiver(OwnNet.SKY, (client, handler, buf, sender) -> {
             int what = buf.readByte(), large = buf.readByte();
             client.execute(() -> {

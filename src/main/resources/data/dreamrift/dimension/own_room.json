@@ -1,0 +1,13 @@
+{
+  "type": "dreamrift:own_room",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "dreamrift:own_room",
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

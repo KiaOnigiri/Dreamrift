@@ -1,6 +1,6 @@
 # What the mod says by itself: in the chat, over the hotbar, in toasts and in its commands (1.1.0). It is said the way the game says such things: what has happened, what is
 # needed, how much of it; no more than that. Whoever writes a new message writes it here. One line each: key | English | Russian. What stands in the book stays the book's.
-_APART = ('hotel', 'bed', 'waking', 'deep')                                              # the chapters beside the way say theirs in files of their own, by the same rule
+_APART = ('hotel', 'bed', 'waking', 'deep', 'own')                                       # the chapters beside the way say theirs in files of their own, by the same rule
 _SAID = '''
 altar.not_midnight | The candles can only be lit at midnight | Свечи можно зажечь только в полночь
 anchor.adrift | This anchor has no owner | У этого якоря нет владельца
