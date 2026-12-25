@@ -11006,11 +11006,15 @@
           "k": "book.dreamrift.bed_grapple.1"
         },
         {
+          "t": "text",
+          "k": "book.dreamrift.bed_grapple.2"
+        },
+        {
           "t": "item",
           "items": [
             "dreamrift:bed_grapple"
           ],
-          "k": "book.dreamrift.bed_grapple.2"
+          "k": "book.dreamrift.bed_grapple.3"
         }
       ],
       "items": [
@@ -11080,11 +11084,15 @@
           "k": "book.dreamrift.bed_vial.1"
         },
         {
+          "t": "text",
+          "k": "book.dreamrift.bed_vial.2"
+        },
+        {
           "t": "item",
           "items": [
             "dreamrift:bed_vial"
           ],
-          "k": "book.dreamrift.bed_vial.2"
+          "k": "book.dreamrift.bed_vial.3"
         }
       ],
       "items": [
@@ -11173,11 +11181,15 @@
           "k": "book.dreamrift.bed_star_lamp.1"
         },
         {
+          "t": "text",
+          "k": "book.dreamrift.bed_star_lamp.2"
+        },
+        {
           "t": "item",
           "items": [
             "dreamrift:bed_star_lamp"
           ],
-          "k": "book.dreamrift.bed_star_lamp.2"
+          "k": "book.dreamrift.bed_star_lamp.3"
         }
       ],
       "items": [

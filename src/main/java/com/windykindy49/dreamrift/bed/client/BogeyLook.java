@@ -13,7 +13,7 @@ import net.minecraft.util.math.RotationAxis;
 
 /** How the Bogey looks, large and small: under the bed, and by the side of whoever took him along. */
 public final class BogeyLook {
-    private static final Identifier SKIN = Look.skin("bogey"), GLOW = Look.skin("bogey_glow"), LITTLE = Look.skin("bogle"), LITTLE_GLOW = Look.skin("bogle_glow");
+    private static final Identifier SKIN = Look.skin("bogey"), GLOW = Look.skin("bogey_glow"), TEETH = Look.skin("bogey_teeth"), LITTLE = Look.skin("bogle"), LITTLE_GLOW = Look.skin("bogle_glow");
     /** How high the large form is, in its own texels, and the small one with its horns. */
     public static final float HIGH = 234.0F, LOW = 26.0F;
     private static final String FACE = "body/upper/face";
@@ -42,6 +42,16 @@ public final class BogeyLook {
 
     private static float sin(float a) {
         return MathHelper.sin(a);
+    }
+
+    /** His eyelids come down in three steps; at the last there is nothing left to be seen of the eye. {@code laughs}: they are shut from below, by his cheeks, and an arch is left of each. */
+    private static void shuts(Look.Form f, String face, float lids, boolean laughs) {
+        for (String side : new String[]{"l", "r"}) {
+            String eye = face + "/eye_" + side + "/shut_" + side + "_";
+            f.part(eye + "a").visible = !laughs && lids > 0.22F;
+            f.part(eye + "b").visible = laughs || lids > 0.52F;
+            f.part(eye + "c").visible = laughs || lids > 0.84F;
+        }
     }
 
     // ------------------------------------------------------------------ large
@@ -84,15 +94,16 @@ public final class BogeyLook {
         ar.roll += 0.03F * breath;
         fl.pitch += 0.06F * sin(a * 0.043F);
         fr.pitch += 0.06F * sin(a * 0.047F + 0.8F);
-        float shut = 0.18F + 0.14F * sin(a * 0.06F), wild = 0.0F, lids = blink(a), kneads = 0.10F;
+        float shut = 0.18F + 0.14F * sin(a * 0.06F), wild = 0.0F, lids = blink(a), kneads = 0.10F, merry = 0.0F;
         switch (p.how) {
             case CLAPS -> {
                 // up they go, slowly; they wait there; and then they come together
                 float up_ = Look.ease(p.into / 26.0F), hits = Look.ease((p.into - 38.0F) / 5.0F), shakes = up_ * (1.0F - hits) * 0.05F * sin(a * 1.9F);
                 al.pitch = mix(up_, al.pitch, -2.25F + shakes);
                 ar.pitch = mix(up_, ar.pitch, -2.25F - shakes);
-                al.roll = mix(up_, al.roll, mix(hits, -0.85F, 0.44F));
-                ar.roll = mix(up_, ar.roll, mix(hits, 0.85F, -0.44F));
+                // (an arm that is held up goes the other way about: what turns it out below turns it in up there)
+                al.roll = mix(up_, al.roll, mix(hits, 0.62F, -0.50F));
+                ar.roll = mix(up_, ar.roll, mix(hits, -0.62F, 0.50F));
                 fl.pitch = mix(up_, fl.pitch, -0.35F);
                 fr.pitch = mix(up_, fr.pitch, -0.35F);
                 upper.pitch += -0.16F * up_ + 0.34F * hits;
@@ -103,14 +114,15 @@ public final class BogeyLook {
             case SHRINKS -> {
                 // a light in his eyes: he has both hands before them
                 float k = Look.ease(p.into / 7.0F), trembles = k * 0.03F * sin(a * 2.1F);
-                al.pitch = mix(k, al.pitch, -1.62F + trembles);
-                ar.pitch = mix(k, ar.pitch, -1.62F - trembles);
-                al.roll = mix(k, al.roll, 0.34F);
-                ar.roll = mix(k, ar.roll, -0.34F);
-                fl.pitch = mix(k, fl.pitch, -1.24F);
-                fr.pitch = mix(k, fr.pitch, -1.24F);
-                fl.roll = mix(k, fl.roll, 0.30F);
-                fr.roll = mix(k, fr.roll, -0.30F);
+                // (elbows out and down, the forearms folded back over them: so his hands come to lie on his eyes)
+                al.pitch = mix(k, al.pitch, -0.70F + trembles);
+                ar.pitch = mix(k, ar.pitch, -0.70F - trembles);
+                al.roll = mix(k, al.roll, -0.37F);
+                ar.roll = mix(k, ar.roll, 0.37F);
+                fl.pitch = mix(k, fl.pitch, -2.23F);
+                fr.pitch = mix(k, fr.pitch, -2.23F);
+                fl.roll = mix(k, fl.roll, -0.69F);
+                fr.roll = mix(k, fr.roll, 0.69F);
                 upper.pitch = mix(k, upper.pitch, -0.20F) + trembles;
                 body.yScale = 1.0F - 0.05F * k;
                 jaw.pitch += 0.10F * k;
@@ -134,21 +146,25 @@ public final class BogeyLook {
                 upper.pitch += k * (-0.20F + 0.10F * ha);
                 face.pitch -= 0.08F * k;
                 jaw.pitch += k * (0.22F + 0.26F * ha);
-                al.pitch = mix(k, al.pitch, -0.62F);
-                ar.pitch = mix(k, ar.pitch, -0.62F);
-                al.roll = mix(k, al.roll, 0.20F);
-                ar.roll = mix(k, ar.roll, -0.20F);
-                fl.pitch = mix(k, fl.pitch, -1.05F + 0.10F * ha);
-                fr.pitch = mix(k, fr.pitch, -1.05F + 0.10F * ha);
-                lids = Math.max(lids, 0.72F * k);
+                // (he holds his belly with both hands)
+                al.pitch = mix(k, al.pitch, 0.06F * ha);
+                ar.pitch = mix(k, ar.pitch, 0.06F * ha);
+                al.roll = mix(k, al.roll, -0.41F - 0.05F * ha);
+                ar.roll = mix(k, ar.roll, 0.41F + 0.05F * ha);
+                fl.pitch = mix(k, fl.pitch, -2.41F);
+                fr.pitch = mix(k, fr.pitch, -2.41F);
+                fl.roll = mix(k, fl.roll, -1.29F);
+                fr.roll = mix(k, fr.roll, 1.29F);
+                lids = 0.0F;
+                merry = k;
                 wild = 0.12F * k * ha;
             }
             case ROARS -> {
                 float k = Look.ease(p.into);
                 al.pitch = mix(k, al.pitch, -2.45F + 0.05F * sin(a * 1.3F));
                 ar.pitch = mix(k, ar.pitch, -2.45F - 0.05F * sin(a * 1.3F));
-                al.roll = mix(k, al.roll, -0.62F);
-                ar.roll = mix(k, ar.roll, 0.62F);
+                al.roll = mix(k, al.roll, 0.62F);
+                ar.roll = mix(k, ar.roll, -0.62F);
                 fl.pitch = mix(k, fl.pitch, -0.62F);
                 fr.pitch = mix(k, fr.pitch, -0.62F);
                 upper.pitch += 0.12F * k;
@@ -159,11 +175,13 @@ public final class BogeyLook {
             default -> {
             }
         }
-        ll.pivotY += 20.0F * lids;
-        lr.pivotY += 20.0F * lids;
+        ll.pivotY += 4.0F * lids - 5.0F * merry;
+        lr.pivotY += 4.0F * lids - 5.0F * merry;
+        shuts(f, FACE, lids, merry > 0.5F);
+        f.part(FACE + "/eye_l/lid_l/lash_l").visible = f.part(FACE + "/eye_r/lid_r/lash_r").visible = merry <= 0.5F;
         // when he is no friend of anybody's his brows are down; when somebody has drawn on him it does not look like much
-        ll.roll = p.drawn == 0 ? -0.10F : 0.06F;
-        lr.roll = p.drawn == 0 ? 0.10F : -0.06F;
+        ll.roll = (p.drawn == 0 ? -0.10F : 0.06F) + 0.14F * merry;
+        lr.roll = -ll.roll;
         for (int j = 0; j < 4; j++) {
             f.part("body/upper/arm_r/fore_r/hand_r/finger" + j).pitch += (j < 3 ? -1.0F : 1.0F) * (shut + kneads * sin(a * 0.09F + j * 1.3F));
         }
@@ -198,13 +216,10 @@ public final class BogeyLook {
         // ---- his eyes; and in the dark his teeth
         f.draw(m, to.getBuffer(RenderLayer.getEyes(GLOW)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         if (p.dark) {
-            f.root.traverse().forEach(q -> q.hidden = true);
-            face.hidden = jaw.hidden = false;
-            for (int i = 0; i < 5; i++) {
-                f.part(FACE + "/jaw/beard" + i).visible = false;
-            }
-            float t = 0.50F + 0.08F * breath;
-            f.draw(m, to.getBuffer(RenderLayer.getEyes(SKIN)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, t, t, t, 1.0F);
+            // (a hair's breadth before those that are there already: the two would fight for the same place)
+            float t = 0.62F + 0.08F * breath;
+            m.translate(0.0F, 0.0F, -0.3F / 16.0F);
+            f.draw(m, to.getBuffer(RenderLayer.getEyes(TEETH)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, t, t, t, 1.0F);
         }
         m.pop();
     }
@@ -282,10 +297,11 @@ public final class BogeyLook {
             al.roll = 0.35F;
             ar.roll = -0.35F;
             al.pitch = ar.pitch = -0.75F - 0.12F * ha;
-            lids = 0.62F;
+            lids = 0.0F;
         }
-        ll.pivotY += 5.2F * lids;
-        lr.pivotY += 5.2F * lids;
+        ll.pivotY += 0.8F * lids - (p.how == LAUGHS && whole ? 0.9F : 0.0F);
+        lr.pivotY += 0.8F * lids - (p.how == LAUGHS && whole ? 0.9F : 0.0F);
+        shuts(f, "body/face", lids, p.how == LAUGHS && whole);
         ll.roll = p.how == LAUGHS ? 0.0F : -0.20F * sad + 0.05F;
         lr.roll = p.how == LAUGHS ? 0.0F : 0.20F * sad - 0.05F;
         hl.roll += 0.05F * sin(a * 0.13F);

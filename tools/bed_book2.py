@@ -45,13 +45,13 @@ Whom she has caught she feels over, face first. It hurts, and a second later she
 
 She goes through her house for about two minutes. Then she comes out and goes to the bed, for there is somebody there who has two eyes.''',
    '''## На свету и в темноте
-Вечером в кресле у бумажного камина сидит фарфоровая кукла. В темноте она встаёт и ходит по комнатам, вытянув руки. Она совсем не видит: только слышит и трогает.
+Вечером в кресле у бумажного камина сидит фарфоровая кукла. В темноте она встаёт и ходит по комнатам, вытянув руки. Она не видит: только слышит и трогает.
 
 **Бег, прыжки и удары** она слышит за шестнадцать блоков, **шаги** за пять. Того, кто крадётся или стоит на месте, она не найдёт, если не наткнётся.
 
-Того, кого поймала, она ощупывает, начиная с лица. Это больно, но через секунду отпускает: не тот. Несколько секунд после этого ты ей не нужен.
+Того, кого поймала, она ощупывает, начиная с лица. Это больно, но через секунду отпускает: не тот. Потом несколько секунд ты ей не нужен.
 
-По дому она ходит около двух минут. Потом выходит и идёт к кровати: там лежит тот, у кого два глаза.''')
+По дому она ходит около двух минут, а потом идёт к кровати: там лежит тот, у кого два глаза.''')
 tx('''## What she wants
 **Her eye: a black button.** It hangs by one thread on the sleeve of a coat, high over the floor, by the wardrobe. On the fourth night the sleeve sticks out of the shut door; later the coat hangs inside.
 
@@ -63,7 +63,7 @@ If you would rather not go to her: a flashlight, a lamp or a smile on the floor 
 
 Сбей её из рогатки ([[bed_slingshot]]) или заберись и тронь рукой. Потом используй пуговицу на кукле. Больше она никого не напугает ([[bed_seamstress]]).
 
-Если идти к ней не хочется: фонарик, лампа или улыбка на полу держат её, как и всех. А в тапочках тебя вообще не слышно ([[bed_seamstress]]).''')
+Если идти к ней не хочется: фонарик, лампа или улыбка на полу держат её, как и всех. А в тапочках тебя не слышно ([[bed_seamstress]]).''')
 
 _ch('bed_seamstress', 'bed_needle', 'The seamstress', 'Портниха', "Give the doll without an eye her button", 'Отдайте кукле без глаза её пуговицу', ['bed_needle', 'bed_scrap', 'bed_slippers', 'bed_parachute'])
 draw('seamstress', 72, 'Now she can see me, and says I have grown.', 'Теперь она меня видит и говорит, что я вырос.')
@@ -154,12 +154,12 @@ By light it is a small brown butterfly on a sleeve. In the dark it is as large a
 **A candle.** Set it down: moths see it from eighteen blocks and think of nothing else. Whoever flies into the flame burns, and takes a quarter of the candle with it.
 **A flashlight**, as with everybody: in its beam it comes down like a leaf.''',
    '''## Чего ей надо
-На свету это маленькая бурая бабочка на рукаве. В темноте она размером с волка и голодная: кусает, и с каждым укусом то, что на тебе надето, сильно изнашивается. Если найдёт **одеяло на прищепках**, сядет на него и будет есть, пока не будет дыры.
+На свету это маленькая бурая бабочка на рукаве. В темноте она размером с волка и голодная: кусает, и одежда на тебе с каждым укусом сильно изнашивается. Найдёт **одеяло на прищепках** и будет есть, пока не будет дыры.
 
 ## Что её остановит
 **Лаванда.** Пока саше при тебе, моль не подлетит ближе пяти блоков, а от лежащего на полу держится за восемь. Понемногу запах выветривается.
-**Свеча.** Поставь её: моль видит огонь за восемнадцать блоков и больше ни о чём не думает. Кто влетел в пламя, сгорает, и четверти свечи как не бывало.
-**Фонарик**, как и для всех: в луче она падает, будто лист.''')
+**Свеча.** Моль видит её огонь за восемнадцать блоков и летит только к нему. Кто влетел в пламя, сгорает, а свечи становится на четверть меньше.
+**Фонарик:** в луче она падает, будто лист.''')
 
 _ch('bed_hamster', 'bed_seed', 'The hamster', 'Хомяк', 'Feed the one who scratches in the wardrobe', 'Накормите того, кто скребётся в шкафу', ['bed_seed'])
 draw('hamster', 72, 'He ran away in spring. We looked everywhere. He was in the wardrobe!', 'Он убежал весной. Мы везде искали. А он в шкафу!')
@@ -168,38 +168,36 @@ Not a monster at all, but a hamster as large as a bear, and he is as frightened 
 
 He sits in one of his holes at the back of the wardrobe. Come **crouching**: from anybody who walks upright he runs. Hold out a **sunflower seed**. After **three** seeds he is yours, for good, and the scratching is over.''',
    '''## Кто скребётся
-Вовсе не чудовище, а хомяк размером с медведя, и он сам всего боится. Пока никто не знает, кто это, ребёнку становится страшнее каждый раз, когда он скребётся в темноте.
+Вовсе не чудовище, а хомяк размером с медведя, и он сам всего боится. Пока никто не знает, кто это, ребёнку от этого с каждым разом страшнее.
 
-Он сидит в одной из своих нор в глубине шкафа. Подходи **присев**: от того, кто идёт в полный рост, он удирает. Протяни **семечку**. После **трёх** семечек он твой навсегда, и больше никто не скребётся.''')
+Он сидит в одной из нор в глубине шкафа. Подходи **присев**: от идущего в полный рост он удирает. Протяни **семечку**. После **трёх** он твой навсегда, и больше никто не скребётся.''')
 tx('''## What he is good for
 **He carries you.** Use him with an empty hand and hold on: he runs faster than you, jumps higher, and does not hurt himself when he falls.
 **He has cheeks.** Crouch and use him: there is room for eighteen things in them, and they are still there the next night.
 
 He waits where you left him. The monsters leave him alone.''',
    '''## Зачем он нужен
-**Он возит.** Используй его пустой рукой и держись: он бегает быстрее тебя, выше прыгает и не ушибается, когда падает.
-**У него есть щёки.** Присядь и используй его: в щёки влезает восемнадцать вещей, и на следующую ночь они всё ещё там.
+**Он возит.** Используй его пустой рукой и держись: он быстрее тебя, выше прыгает и не ушибается.
+**У него есть щёки.** Присядь и используй его: туда влезает восемнадцать вещей, и на следующую ночь они там.
 
-Он ждёт там, где ты его оставил. Чудовища его не трогают.''')
+Он ждёт там, где его оставили. Чудовища его не трогают.''')
 
 _ch('bed_grapple', 'bed_grapple', 'The spool with a pin', 'Катушка с булавкой', 'Receive the gift for the fifth night', 'Получите подарок за пятую ночь', ['bed_grapple'])
 draw('grapple', 60, 'I am a mountaineer. The mountain is the curtain.', 'Я альпинист. Гора это штора.')
+tx('**From:** the gift for the fifth night. Another can be made on the pincushion ([[bed_mending]]): lay a bent pin on it and give it a spool and 4 threads.',
+   '**Откуда:** подарок за пятую ночь. Ещё одну можно сделать на игольнице ([[bed_mending]]): положи на неё гнутую булавку и отдай катушку и 4 нитки.')
 spot(['bed_grapple'], '''**Throw it** (use it): the pin flies up to **twenty-four blocks** and holds in whatever it strikes, and the thread draws you there. At an edge it sets you on top; under a ceiling you hang as long as you like.
 **Crouch** to let go. Use it again, and the pin comes back.
 
 What is small it draws to you instead: things that lie about, and small creatures. In somebody large and hairy it holds as in a wall.
 
-It works awake: for cliffs, for caves, for getting out of a hole.
-
-**From:** the gift for the fifth night. Another can be made on the pincushion ([[bed_mending]]): lay a bent pin on it and give it a spool and 4 threads.''',
+It works awake: for cliffs, for caves, for getting out of a hole.''',
      '''**Брось её** (используй): булавка летит до **двадцати четырёх блоков**, цепляется за то, во что попала, и нитка тянет тебя туда. У края ты окажешься наверху, а под потолком виси сколько хочешь.
 **Присядь**, чтобы отцепиться. Используй ещё раз, и булавка вернётся.
 
 Мелкое она притянет к тебе: вещи на полу и небольших существ. А в ком-нибудь большом и мохнатом держится, как в стене.
 
-Работает и в яви: для скал, пещер и чтобы выбраться из ямы.
-
-**Откуда:** подарок за пятую ночь. Ещё одну можно сделать на игольнице ([[bed_mending]]): положи на неё гнутую булавку и отдай катушку и 4 нитки.''')
+Работает и в яви: для скал, пещер и чтобы выбраться из ямы.''')
 
 # ================================================================ the sixth night
 _ch('bed_sitter', 'bed_wear_hat', 'The one on the chair', 'Тот, кто на стуле', 'Start the sixth night in the room under the bed and pull something off the chair', 'Начните шестую ночь в комнате под кроватью и стащите что-нибудь со стула',
@@ -230,7 +228,7 @@ When all seven are gone, there is nobody. Each night they lie on the chair again
 
 A heap on the floor can be pulled to pieces too, but then a thing comes apart at the seams: two scraps of cloth, and it does not come back that night.''',
    '''## Разбери его
-Пока он просто одежда, **держи «использовать»** на вещи около секунды, и она у тебя в руках вместе с тем, что лежало в карманах. Отнеси её в **корзину для белья** под столом и используй там: что в корзине, то там и останется. Всё остальное уползёт обратно к нему, когда погаснет свет.
+Пока он просто одежда, **держи «использовать»** на вещи около секунды, и она у тебя вместе с тем, что было в карманах. Отнеси её в **корзину для белья** под столом и используй там: что в корзине, то там и останется. Всё остальное уползёт обратно к нему, когда погаснет свет.
 
 Чего у него нет, того нет:
 без **шляпы** он не видит,
@@ -240,7 +238,7 @@ A heap on the floor can be pulled to pieces too, but then a thing comes apart at
 
 Когда нет ни одной из семи, нет никого. Каждую ночь они снова лежат на стуле.
 
-Груду на полу тоже можно растащить, но тогда вещь расходится по швам: два лоскута, и в эту ночь она не вернётся.''')
+Груду на полу тоже можно растащить, но вещь расходится по швам: два лоскута, и этой ночью её больше нет.''')
 
 _ch('bed_hand', 'bed_wear_scarf', 'The hand', 'Рука', 'Get caught by the hand under the edge of the bed or shine a flashlight at it', 'Попадитесь руке у края кровати или посветите на неё фонариком')
 draw('hand', 70, 'That is why you must not let your foot hang out.', 'Вот поэтому ногу свешивать нельзя.')
@@ -257,6 +255,7 @@ It goes along the edge of the bed on its fingers and reaches for everybody who c
 
 _ch('bed_vial', 'bed_vial', 'The vial «Small»', 'Пузырёк «Маленький»', 'Receive the gift for the sixth night', 'Получите подарок за шестую ночь', ['bed_vial'])
 draw('vial', 58, 'It tastes of cough medicine. And then the cat is large.', 'На вкус как микстура. А потом кот большой.')
+tx('**From:** the gift for the sixth night.', '**Откуда:** подарок за шестую ночь.')
 spot(['bed_vial'], '''**Six sips**, each of them a **minute** long. You are half a block high.
 
 You get through a gap of half a block.
@@ -265,9 +264,7 @@ You strike half as hard.
 
 Where there is no room for you as you were, you do not grow until there is. Milk ends it at once, wherever you may stand up.
 
-It works awake, in dreams and under the bed.
-
-**From:** the gift for the sixth night.''',
+It works awake, in dreams and under the bed.''',
      '''**Шесть глотков**, каждый на **минуту**. Ты ростом в полблока.
 
 Пролезаешь в щель в полблока.
@@ -276,9 +273,7 @@ It works awake, in dreams and under the bed.
 
 Если там, где ты стоишь, тебе прежнему не хватит места, ты не вырастешь, пока не выберешься. Молоко снимает действие сразу.
 
-Работает в яви, во снах и под кроватью.
-
-**Откуда:** подарок за шестую ночь.''')
+Работает в яви, во снах и под кроватью.''')
 
 # ================================================================ the seventh night
 _ch('bed_below', 'bed_coin', 'Under the bed itself', 'Под самой кроватью', 'Start the seventh night in the room under the bed', 'Начните седьмую ночь в комнате под кроватью')
@@ -374,17 +369,14 @@ In your room under the bed you can ask him again, any night: use him where he li
 
 _ch('bed_star_lamp', 'bed_star_lamp', 'The night light with stars', 'Ночник со звёздами', 'Receive the gift for the seventh night', 'Получите подарок за седьмую ночь', ['bed_star_lamp'])
 draw('star_lamp', 66, 'If you wake up, there is a sky. Nobody comes when there is a sky.', 'Если проснёшься, там небо. Когда небо, никто не приходит.')
+tx('**From:** the gift for the seventh night.', '**Откуда:** подарок за седьмую ночь.')
 spot(['bed_star_lamp'], '''Set it down anywhere. Stars drift over the walls and the ceiling, whatever they are made of. Use it to switch it on or off.
 
 **While it burns, no monster comes out of the dark within twenty-four blocks of it.** Those that are there already do not mind it, and spawners and raids do not ask.
 
-A touch takes it up again.
-
-**From:** the gift for the seventh night.''',
+A touch takes it up again.''',
      '''Поставь его куда угодно. По стенам и потолку поплывут звёзды, из чего бы те ни были. Используй его, чтобы включить или выключить.
 
 **Пока он горит, ближе двадцати четырёх блоков от него монстры не появляются из темноты.** Тех, кто уже пришёл, он не прогонит, а рассадникам и набегам он не указ.
 
-Чтобы забрать, просто тронь его.
-
-**Откуда:** подарок за седьмую ночь.''')
+Чтобы забрать, просто тронь его.''')

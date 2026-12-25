@@ -480,7 +480,12 @@ for side, s, r in (('l', 1, 15), ('r', -1, 15)):
     m.box('eye_' + side, 'socket' + Q(s), (-18, -18, -3), (36, 36, 5), **K(s, 'socket'))
     m.part('lid_' + side, 'eye_' + side, (0, -17, -3), (0, 0, 0))
     m.box('lid_' + side, 'lid' + Q(s), (-19, -8, -7), (38, 14, 11), **K(s, 'lid'))
-    m.box('lid_' + side, 'lash' + Q(s), (-19, 6, -7.2), (38, 12, 0), **K(s, 'lash'))
+    m.part('lash_' + side, 'lid_' + side)
+    m.box('lash_' + side, 'lash' + Q(s), (-19, 6, -7.2), (38, 12, 0), **K(s, 'lash'))
+    # what comes down over the eye when he shuts it, in three steps, so that nothing of it is left open above
+    for n, y, h in (('a', -17, 13), ('b', -4, 12), ('c', 8, 9)):
+        m.part(f'shut_{side}_{n}', 'eye_' + side)
+        m.box(f'shut_{side}_{n}', f'shut_{n}' + Q(s), (-18, y, -8.6), (36, h, 2), **K(s, f'shut_{n}'))
 m.box('face', 'maw', (-42, 6, -13), (84, 30, 10))
 m.box('face', 'teeth_u', (-43, 3, -15), (86, 24, 0))
 m.box('face', 'teeth_ul', (43.4, 3, -15), (0, 24, 16)); m.box('face', 'teeth_ur', (-43.4, 3, -15), (0, 24, 16))
@@ -604,7 +609,7 @@ def lamps(f, g, name, r, pupil=0.20):
 def _(f, g, v):
     dark = Stuff(SOOT, round=0.7, contrast=0.55, grain=shag(4.0, 0.20), rise=0.10, shade=0.20, lift=-0.30)
     f.lay('.*', dark)
-    f.lay(['paw', 'limb', 'reach', 'fist', 'finger', 'lid', 'chin', 'mask'], dark.but(lift=-0.22))
+    f.lay(['paw', 'limb', 'reach', 'fist', 'finger', 'lid', 'shut', 'chin', 'mask'], dark.but(lift=-0.22))
     sheet = Stuff(SOOT, round=0.0, contrast=0.0, grain=None, rise=0.0, shade=0.0, solid=False)
     f.lay(['body_hair', 'upper_hair', 'sleeve_hair', 'fore_hair', 'beard', 'lash', 'teeth', 'chalk', 'lamp'], sheet)
     f.lay(['toe', 'fclaw'], Stuff(TOOTH, round=0.4, contrast=0.8, grain=None, rise=0.0, shade=0.1, solid=False))
@@ -626,6 +631,8 @@ def _(f, g, v):
     f.over(lambda t: at(TOOTH, max(0.05, min(1.0, 0.10 + t.ly / 15.0 * 0.88 - 0.12 * (t.face in ('left', 'back'))))), ['fclaw'])
     f.over(fang(TOOTH, 9, 12, 21, 901), ['teeth_u$', 'teeth_ul', 'teeth_ur'])
     f.over(fang(TOOTH, 8, 10, 18, 907), ['teeth_d$', 'teeth_dl', 'teeth_dr'])
+    # (the edge of a lid catches a little light)
+    f.over(lambda t: 0.16 if t.face == 'front' and t.fy >= t.fh - 2 else None, ['shut_a$', 'shut_b$', 'shut_c$'])
     g.boxes = dict(f.boxes)
     lamps(f, g, ['lamp$'], 15.0)
     f.over(lambda t: 'clear' if t.face in ('front', 'back') and math.hypot(t.fx - 17.5, t.fy - 17.5) > 18.2 else 'clear' if t.face not in ('front', 'back') else None, ['socket$'])
@@ -720,9 +727,23 @@ def _(f, g, v):
     f.over(chalk, ['chalk_'])
 
 
+def _teeth(s):
+    """His teeth and nothing else, the side of them that shows: with his eyes it is all one sees of him while he is higher than the bed."""
+    out = Skin(s.w, s.h)
+    side = {'teeth_u': 'front', 'teeth_d': 'front', 'teeth_ul': 'left', 'teeth_dl': 'left', 'teeth_ur': 'right', 'teeth_dr': 'right'}
+
+    def f(t):
+        if t.face == side[t.part] and s.px[t.u, t.v][3]:
+            out.px[t.u, t.v] = s.px[t.u, t.v]
+    s.over(f, list(side))
+    return out
+
+
+m.more = {'teeth': _teeth}
 SCALE['bogey'] = 2
-SHOWN = {'chalk_moustache': H, 'chalk_glasses': H, 'chalk_freckles': H}
-POSES['bogey'] = [{**SHOWN, 'jaw': {'rot': (10, 0, 0)}}, {'chalk_freckles': H, 'jaw': {'rot': (3, 0, 0)}, 'lid_l': {'move': (0, 9, 0)}, 'lid_r': {'move': (0, 9, 0)}}]
+SHUTS = {f'shut_{side}_{n}': H for side in 'lr' for n in 'abc'}
+SHOWN = {'chalk_moustache': H, 'chalk_glasses': H, 'chalk_freckles': H, **SHUTS}
+POSES['bogey'] = [{**SHOWN, 'jaw': {'rot': (10, 0, 0)}}, {'chalk_freckles': H, 'jaw': {'rot': (3, 0, 0)}, 'lid_l': {'move': (0, 3, 0)}, 'lid_r': {'move': (0, 3, 0)}, 'shut_l_b': H, 'shut_l_c': H, 'shut_r_b': H, 'shut_r_c': H}]
 
 
 # ================================================================== and what is left of him when nobody is afraid any more
@@ -738,6 +759,9 @@ for side, s in SIDES:
     m.box('eye_' + side, 'lamp' + Q(s), (-3, -3, -1), (6, 6, 2), **K(s, 'lamp'))
     m.part('lid_' + side, 'eye_' + side, (0, -3.2, -0.6))
     m.box('lid_' + side, 'lid' + Q(s), (-3.5, -2, -1.2), (7, 3, 2), **K(s, 'lid'))
+    for n, y, h in (('a', -3.2, 3), ('b', -0.2, 2), ('c', 1.8, 2)):
+        m.part(f'shut_{side}_{n}', 'eye_' + side)
+        m.box(f'shut_{side}_{n}', f'shut_{n}' + Q(s), (-3.5, y, -1.7), (7, h, 1), **K(s, f'shut_{n}'))
     m.part('horn_' + side, 'body', (4.2 * s, -11.6, -1), (-12, 0, 30 * s))
     m.box('horn_' + side, 'pencil_' + side, (-1, -7 if s > 0 else -6, -1), (2, 7 if s > 0 else 6, 2))
     m.box('horn_' + side, 'lead_' + side, (-0.5, (-7 if s > 0 else -6) - 2, -0.5), (1, 2, 1))
@@ -761,11 +785,12 @@ def _(f, g, v):
     f.lay('pencil_l', Stuff(WAXY, round=0.2, contrast=1.0, grain=None, rise=0.0, shade=0.1))
     f.lay('pencil_r', Stuff(REDP, round=0.2, contrast=1.0, grain=None, rise=0.0, shade=0.1))
     f.lay('lead', Stuff(LEAD, round=0.2, contrast=1.0, grain=None, rise=0.0, shade=0.0))
-    f.lay(['paw', 'limb', 'lid', 'chin', 'mask'], dark.but(lift=-0.16))
+    f.lay(['paw', 'limb', 'lid', 'shut', 'chin', 'mask'], dark.but(lift=-0.16))
     f.paint(only=set(f.first))
     f.over(furry(f), ['body_hair'])
     f.over(fang(TOOTH, 3, 2.0, 3.0, 931), ['teeth_u$'])
     f.over(fang(TOOTH, 3, 1.6, 2.8, 937), ['teeth_d$'])
+    f.over(lambda t: 0.16 if t.face == 'front' and t.fy == t.fh - 1 else None, ['shut_a$', 'shut_b$', 'shut_c$'])
     g.boxes = dict(f.boxes)
     lamps(f, g, ['lamp$'], 2.7, 0.16)
     f.over(lambda t: at(PINEW, 0.7) if t.fy < 2 and t.face not in ('top', 'bottom') else None, ['pencil_l', 'pencil_r'])
@@ -781,5 +806,5 @@ def _(f, g, v):
 
 
 SCALE['bogle'] = 10
-POSES['bogle'] = [{'lid_l': {'rot': (0, 0, -14)}, 'lid_r': {'rot': (0, 0, 14)}, 'jaw': {'move': (0, 1.4, 0)}},
-                  {'horn_l': H, 'horn_r': H, 'arm_l': H, 'arm_r': H, 'foot_l': H, 'foot_r': H, 'chalk': H, 'jaw': {'move': (0, -0.5, 0)}, 'lid_l': {'move': (0, -1, 0)}, 'lid_r': {'move': (0, -1, 0)}}]
+POSES['bogle'] = [{**SHUTS, 'lid_l': {'rot': (0, 0, -14)}, 'lid_r': {'rot': (0, 0, 14)}, 'jaw': {'move': (0, 1.4, 0)}},
+                  {**SHUTS, 'horn_l': H, 'horn_r': H, 'arm_l': H, 'arm_r': H, 'foot_l': H, 'foot_r': H, 'chalk': H, 'jaw': {'move': (0, -0.5, 0)}, 'lid_l': {'move': (0, -1, 0)}, 'lid_r': {'move': (0, -1, 0)}}]
