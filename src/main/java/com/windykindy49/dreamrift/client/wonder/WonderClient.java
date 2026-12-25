@@ -63,9 +63,10 @@ public final class WonderClient {
         });
         ClientTickEvents.END_CLIENT_TICK.register(WonderClient::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> set(List.of())));
-        // the water of a hanging ball is drawn as the one drop it is
-        net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(com.windykindy49.dreamrift.block.WonderFluid.WATER, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(
-            new net.minecraft.util.Identifier("block/water_still"), new net.minecraft.util.Identifier("block/water_still"), 0x5A86F0) {
+        // the water of a hanging ball is drawn as the one drop it is; to those who draw fluids themselves and do not ask (Sodium), it has a picture with nothing on it
+        net.minecraft.util.Identifier nothing = com.windykindy49.dreamrift.Dreamrift.id("block/wonder_clear");
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluid(com.windykindy49.dreamrift.block.WonderFluid.WATER, net.minecraft.client.render.RenderLayer.getCutout());
+        net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(com.windykindy49.dreamrift.block.WonderFluid.WATER, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(nothing, nothing, 0x5A86F0) {
             @Override
             public void renderFluid(net.minecraft.util.math.BlockPos pos, net.minecraft.world.BlockRenderView world, net.minecraft.client.render.VertexConsumer to, net.minecraft.block.BlockState block, net.minecraft.fluid.FluidState fluid) {
             }
