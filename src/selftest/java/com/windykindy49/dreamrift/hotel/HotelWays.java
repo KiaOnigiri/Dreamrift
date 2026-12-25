@@ -77,6 +77,9 @@ final class HotelWays {
         if (r == null || r.lane == null || b.lodger().crossing()) {
             return false;
         }
+        if (com.windykindy49.dreamrift.hotel.wing.WingOpen.still(r)) {
+            return true;
+        }
         ServerWorld w = b.p.getServerWorld();
         if (!r.plan.kind.equals("ward")) {
             boolean she = !w.getEntitiesByClass(MatronEntity.class, r.space().expand(3.0), e -> e.isAlive()).isEmpty();

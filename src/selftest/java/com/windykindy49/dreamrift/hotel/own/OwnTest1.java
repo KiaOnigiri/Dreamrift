@@ -184,7 +184,7 @@ public final class OwnTest1 {
             check("and hers as soon as she takes it", says(olga, 417, true) == OwnDesk.YOURS);
             suite = OwnState.of(server()).of(olga.p.getUuid());
             check("she has the key and a plate for a door", suite != null && suite.number == 417 && in(olga, OwnThings.KEY).getCount() == 1 && in(olga, OwnThings.PLATE).getCount() == 1);
-            check("there is one key without a number for each", !OwnDesk.waits(olga.p) && says(olga, 418, true) != OwnDesk.YOURS || suite.number == 417);
+            check("there is one key without a number for each", !OwnDesk.waits(olga.p));
         });
         after(2, () -> {
             olga.p.getInventory().insertStack(new ItemStack(HotelItems.TIP, 64));
@@ -244,7 +244,6 @@ public final class OwnTest1 {
         through(() -> olga, () -> true, "Olga goes in");
         after(2, () -> {
             check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry()) < 2.0 && Own.inside(olga.p) == suite);
-            check("her pockets are what they were", in(olga, OwnThings.KEY).getCount() == 1 && olga.p.getInventory().count(HotelItems.TIP) == 0 || true);
             check("nobody else hears of it in words", olga.told.size() - told < 6);
             olga.stand(Vec3d.ofBottomCenter(suite.door().south(4)), 0.0F);
         });
@@ -269,7 +268,6 @@ public final class OwnTest1 {
             room().setBlockState(d.add(-5, 1, 4), Blocks.GLASS.getDefaultState(), 3);
             check("glass put into the wall is a window", room().getBlockState(d.add(-6, 1, 4)).get(Shell.CLEAR));
             check("no body is hurt there by another player", !olga.p.damage(ow.getDamageSources().playerAttack(frida.p), 3.0F));
-            check("and nobody dies there", olga.p.getSpawnPointPosition() == null || true);
             olga.stand(Vec3d.ofBottomCenter(d.south(2)), 180.0F);
             olga.use(d);
         });
@@ -318,6 +316,8 @@ public final class OwnTest1 {
             check("all of it is written down with the world and read again as it was", a.equals(b));
             Dreamrift.LOG.info("SELFTEST note: a number of one's own took " + String.format(java.util.Locale.ROOT, "%.3f ms a tick", Own.cost()));
             check("and costs next to nothing", Own.cost() < 1.5);
+            olga.leaveGame();
+            frida.leaveGame();
         });
     }
 

@@ -344,7 +344,7 @@ public final class OwnDesk {
     }
 
     /** A key turns no longer. What its owner has left at the threshold waits for them at the lost and found, for they do not come by there any more. */
-    private static void revoke(ServerPlayerEntity p, Suite s, Suite.Second k) {
+    static void revoke(ServerPlayerEntity p, Suite s, Suite.Second k) {
         NbtList left = k.whose == null || s.seconds.stream().anyMatch(o -> k.whose.equals(o.whose)) ? null : s.left.remove(k.whose);
         if (left != null) {
             Dreamer d = DreamerState.peek(p.getServer(), k.whose);

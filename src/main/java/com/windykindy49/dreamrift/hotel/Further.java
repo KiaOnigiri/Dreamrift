@@ -69,7 +69,11 @@ public final class Further {
 
     /** How many ticks of whatever announces the staff go by in one tick of this room: more of them the farther one has come. */
     public static int steps(Room r, int tick) {
-        float k = brisk(r.number);
+        return steps(r.number, tick);
+    }
+
+    static int steps(int number, int tick) {
+        float k = brisk(number);
         return (int)Math.floor((tick + 1) * k) - (int)Math.floor(tick * k);
     }
 

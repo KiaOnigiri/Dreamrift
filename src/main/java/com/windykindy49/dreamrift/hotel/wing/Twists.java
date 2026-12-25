@@ -132,12 +132,25 @@ public final class Twists {
         return !a.equals(b) && !NEVER.contains(Set.of(a, b));
     }
 
+    /** Whether this one goes with a room as it is tonight. */
+    static boolean fits(RoomPlan plan, boolean key, String visitor, boolean hides, String t) {
+        if (!ALL.containsKey(t) || !bears(plan).contains(t)) {
+            return false;
+        }
+        // (the cart is seen by the lamps, the matron by whoever lies still, and none of them waits for a waltz)
+        boolean alone = visitor.isEmpty() || !t.equals("waltz") && !t.equals("clock") && !(t.equals("dark") && visitor.equals("cart"));
+        return alone && switch (t) {
+            case "locked" -> !key && hides;
+            case "steps" -> !key && straight(plan);
+            case "waltz", "feather", "liar" -> !wet(plan);
+            default -> true;
+        };
+    }
+
     /** Draws so many of them for a room: {@code key} when its door is locked anyway, {@code visitor} when one of the staff is to come, {@code hides} when there is a drawer in it. */
     public static List<String> choose(RoomPlan plan, boolean key, String visitor, boolean hides, int many, Random random) {
         List<String> can = new ArrayList<>(bears(plan)), out = new ArrayList<>();
-        can.removeIf(t -> !ALL.containsKey(t) || t.equals("locked") && (key || !hides) || t.equals("steps") && (key || !straight(plan)) || (t.equals("waltz") || t.equals("feather") || t.equals("liar")) && wet(plan)
-            // (the cart is seen by the lamps, the matron by whoever lies still, and none of them waits for a waltz)
-            || !visitor.isEmpty() && (t.equals("waltz") || t.equals("clock") || t.equals("dark") && visitor.equals("cart")));
+        can.removeIf(t -> !fits(plan, key, visitor, hides, t));
         while (out.size() < many && !can.isEmpty()) {
             String t = can.remove(random.nextInt(can.size()));
             if (out.stream().allMatch(o -> together(o, t)) && !(t.equals("steps") && out.contains("locked"))) {
