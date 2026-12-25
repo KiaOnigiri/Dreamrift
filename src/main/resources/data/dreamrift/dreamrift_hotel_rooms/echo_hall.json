@@ -1,0 +1,390 @@
+{
+ "kind": "echo_hall",
+ "mood": "scary",
+ "weight": 14,
+ "mirror": true,
+ "numbers": [
+  81,
+  99
+ ],
+ "behind": "hotel.behind.steps",
+ "size": [
+  25,
+  8,
+  29
+ ],
+ "args": {
+  "part": "dread",
+  "air": "dread",
+  "walks": [
+   [
+    [
+     4,
+     5
+    ],
+    [
+     20,
+     5
+    ],
+    [
+     20,
+     9
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   [
+    [
+     20,
+     12
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     4,
+     16
+    ],
+    [
+     20,
+     16
+    ]
+   ],
+   [
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     21
+    ],
+    [
+     16,
+     21
+    ],
+    [
+     16,
+     7
+    ]
+   ],
+   [
+    [
+     4,
+     19
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     20,
+     24
+    ],
+    [
+     4,
+     24
+    ]
+   ]
+  ]
+ },
+ "spots": [
+  [
+   "in",
+   12,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   12,
+   1,
+   28,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "dreamrift:hotel_plant[facing=south,half=lower]",
+  "x": "dreamrift:hotel_skirting_{wood}[facing=south]",
+  "a": "dreamrift:hotel_runner_{runner}",
+  "b": "dreamrift:hotel_skirting_{wood}[facing=east]",
+  "c": "dreamrift:hotel_skirting_{wood}[facing=north]",
+  "d": "dreamrift:hotel_skirting_{wood}[facing=west]",
+  "e": "dreamrift:hotel_column[axis=y]",
+  "f": "dreamrift:hotel_banquette[facing=east,color={cloth}]",
+  "g": "dreamrift:hotel_nightstand[facing=west]",
+  "h": "dreamrift:hotel_banquette[facing=west,color={cloth}]",
+  "i": "dreamrift:hotel_dresser[facing=east]",
+  "j": "dreamrift:hotel_wallpaper_{paper}",
+  "k": "dreamrift:hotel_plant[facing=south,half=upper]",
+  "l": "dreamrift:hotel_rain_pane",
+  "m": "dreamrift:hotel_curtain[facing=east,color={drape},open=true]",
+  "n": "dreamrift:hotel_curtain[facing=west,color={drape},open=true]",
+  "p": "dreamrift:hotel_mirror[facing=west]",
+  "q": "dreamrift:hotel_mirror[facing=east]",
+  "r": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "s": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "t": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "u": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "v": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "w": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "y": "dreamrift:hotel_chandelier[lit=true]",
+  "z": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################",
+   "#########################"
+  ],
+  [
+   "............ ............",
+   ".oxxxxxxxxxxaxxxxxxxxxxo.",
+   ".bcc ccc cccaccc ccc ccd.",
+   ".beb deb debadeb deb deb.",
+   ".bxx xxx xxxaxxx xxx xxd.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".f          a          g.",
+   ".f          a          d.",
+   ".fcc        a        ccd.",
+   ".beb        a        deb.",
+   ".bxx        a        xxh.",
+   ".b          a          h.",
+   ".i          a          h.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".b          a          d.",
+   ".bcc ccc cccaccc ccc ccd.",
+   ".beb deb debadeb deb deb.",
+   ".oxcccxcccxcacxcccxcccxo.",
+   "........................."
+  ],
+  [
+   "jjjjjjjjjjjj jjjjjjjjjjjj",
+   "jk                     kj",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e                   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "jk                     kj",
+   "jjjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjjjjjjjjjjjjjj",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                      pj",
+   "j                       j",
+   "j e                   e j",
+   "j                       j",
+   "jq                      j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "jjjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjjjjjjjjjjjjjj",
+   "j       r       r       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e                   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j       s       s       j",
+   "jjjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjjjjjjjjjjjjjj",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e                   e j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "lm                     nl",
+   "lm                     nl",
+   "lm                     nl",
+   "j                       j",
+   "j                       j",
+   "j                       j",
+   "j e   e   e   e   e   e j",
+   "j                       j",
+   "jjjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  [
+   "jjjjjjjjjjjjjjjjjjjjjjjjj",
+   "jtttttttttttttttttttttttj",
+   "juvv vvv vvv vvv vvv vvwj",
+   "jueu weu weu weu weu weuj",
+   "jutt ttt ttt ttt ttt ttwj",
+   "ju                     wj",
+   "ju                     wj",
+   "ju    y           y    wj",
+   "ju                     wj",
+   "ju                     wj",
+   "ju          y          wj",
+   "ju                     wj",
+   "ju                     wj",
+   "juvv                 vvwj",
+   "jueu  y           y  weuj",
+   "jutt                 ttwj",
+   "ju                     wj",
+   "ju                     wj",
+   "ju          y          wj",
+   "ju                     wj",
+   "ju                     wj",
+   "ju                     wj",
+   "ju    y           y    wj",
+   "ju                     wj",
+   "ju                     wj",
+   "juvv vvv vvv vvv vvv vvwj",
+   "jueu weu weu weu weu weuj",
+   "jvtvvvtvvvtvvvtvvvtvvvtvj",
+   "jjjjjjjjjjjjjjjjjjjjjjjjj"
+  ],
+  [
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz",
+   "zzzzzzzzzzzzzzzzzzzzzzzzz"
+  ]
+ ]
+}

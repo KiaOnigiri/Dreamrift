@@ -1,0 +1,25 @@
+{
+ "values": {
+  "paper": "damask_light_gray",
+  "paper2": "sprig_white",
+  "wood": "cream",
+  "door": "cream",
+  "floor": "dreamrift:hotel_parquet_light",
+  "runner": "light_gray",
+  "cloth": "gray",
+  "drape": "white",
+  "shade": "white",
+  "ceiling": "dreamrift:hotel_plaster",
+  "tile": "dreamrift:hotel_tiles",
+  "linen": "gray",
+  "stairs": "minecraft:birch_stairs",
+  "fence": "minecraft:birch_fence",
+  "ballroom": "dreamrift:hotel_parquet_star",
+  "liftfloor": "dreamrift:hotel_parquet_star",
+  "sheet": "white"
+ },
+ "numbers": [
+  81,
+  90
+ ]
+}

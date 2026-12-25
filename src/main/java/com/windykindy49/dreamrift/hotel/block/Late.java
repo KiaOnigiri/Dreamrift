@@ -104,6 +104,39 @@ public final class Late {
         }
     }
 
+    /** Suitcases put one upon another. Whoever looks into it looks into the uppermost. */
+    public static class Stack extends Furniture.Holder {
+        /** Which they are, from below: large, medium and small; large and medium; medium and small; two large ones and a medium; large and small; two large ones. */
+        public static final IntProperty LOOK = IntProperty.of("look", 0, 5);
+        private static final int[] HIGH = {23, 18, 12, 29, 16, 22};
+        private final java.util.List<java.util.Map<Direction, VoxelShape>> looks = new java.util.ArrayList<>();
+
+        public Stack(Settings settings) {
+            super(settings, 3, true, 0.0, 0.0, 2.0, 16.0, 16.0, 14.0);
+            for (int h : HIGH) {
+                this.looks.add(h == 12 ? Shapes.of(1.0, 0.0, 3.0, 15.0, h, 13.0) : Shapes.of(0.0, 0.0, 2.0, 16.0, h, 14.0));
+            }
+            this.setDefaultState(this.getDefaultState().with(LOOK, 0));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(FACING, OPEN, LOOK);
+        }
+
+        @Override
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return this.looks.get(state.get(LOOK)).get(state.get(FACING));
+        }
+
+        /** Never two alike side by side. */
+        @Override
+        public BlockState getPlacementState(ItemPlacementContext ctx) {
+            BlockPos p = ctx.getBlockPos();
+            return super.getPlacementState(ctx).with(LOOK, Math.floorMod(p.getX() * 2 + p.getZ() * 3 + p.getY(), HIGH.length));
+        }
+    }
+
     /** A rail with coats on it, two blocks high, so close that nobody sees what is behind them. One walks through. */
     public static class Coats extends Furniture.Tall {
         public Coats(Settings settings) {
@@ -118,6 +151,12 @@ public final class Late {
         @Override
         public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
             return true;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public long getRenderingSeed(BlockState state, BlockPos pos) {
+            return net.minecraft.util.math.MathHelper.hashCode(pos.getX(), base(state, pos).getY(), pos.getZ());
         }
 
         @Override
@@ -304,8 +343,18 @@ public final class Late {
 
     /** A baluster on a rail: a row of them runs along the edge of a gallery, and turns the corner with it. */
     public static class Balustrade extends net.minecraft.block.FenceBlock implements Connects {
+        /** Whether it hangs head down, in the hall that is turned over. */
+        public static final BooleanProperty OVER = BooleanProperty.of("over");
+
         public Balustrade(Settings settings) {
             super(settings);
+            this.setDefaultState(this.getDefaultState().with(OVER, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            super.appendProperties(builder);
+            builder.add(OVER);
         }
 
         @Override
@@ -342,10 +391,18 @@ public final class Late {
 
     /** Glass drops on wires, under a lamp or by themselves. */
     public static class Crystal extends Block {
+        /** Whether it stands up from the floor, in the hall that is turned over. */
+        public static final BooleanProperty OVER = BooleanProperty.of("over");
         private static final VoxelShape SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
 
         public Crystal(Settings settings) {
             super(settings);
+            this.setDefaultState(this.getDefaultState().with(OVER, false));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(OVER);
         }
 
         @Override

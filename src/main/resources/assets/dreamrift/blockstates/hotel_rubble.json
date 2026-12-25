@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "dreamrift:block/hotel_rubble_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_c"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "dreamrift:block/hotel_rubble_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_c",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "dreamrift:block/hotel_rubble_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_c",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "dreamrift:block/hotel_rubble_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_rubble_c",
+        "y": 270
+      }
+    ]
+  }
+}

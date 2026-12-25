@@ -672,6 +672,8 @@ def pieces():
 PARTS = {'walls': walls, 'woods': woods, 'carpets': carpets, 'pieces': pieces}
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_tex2.py'), encoding='utf-8') as _f:               # the floors from the twenty-first number on
     exec(compile(_f.read(), 'hotel_tex2.py', 'exec'))
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_tex3.py'), encoding='utf-8') as _f:               # the floors from the sixty-first number on
+    exec(compile(_f.read(), 'hotel_tex3.py', 'exec'))
 if __name__ == '__main__':
     for k in sys.argv[1:] or PARTS:
         PARTS[k]()

@@ -1,0 +1,238 @@
+{
+  "variants": {
+    "hour=1,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_1_lit"
+      }
+    ],
+    "hour=2,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_2_lit"
+      }
+    ],
+    "hour=3,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_3_lit"
+      }
+    ],
+    "hour=4,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_4_lit"
+      }
+    ],
+    "hour=5,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_5_lit"
+      }
+    ],
+    "hour=6,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_6_lit"
+      }
+    ],
+    "hour=7,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_7_lit"
+      }
+    ],
+    "hour=8,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_8_lit"
+      }
+    ],
+    "hour=9,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_9_lit"
+      }
+    ],
+    "hour=10,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_10_lit"
+      }
+    ],
+    "hour=11,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_11_lit"
+      }
+    ],
+    "hour=12,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_12_lit"
+      }
+    ],
+    "hour=13,lit=true": [
+      {
+        "model": "dreamrift:block/hotel_hour_c_lit",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_13_lit"
+      }
+    ],
+    "hour=1,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_1_out"
+      }
+    ],
+    "hour=2,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_2_out"
+      }
+    ],
+    "hour=3,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_3_out"
+      }
+    ],
+    "hour=4,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_4_out"
+      }
+    ],
+    "hour=5,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_5_out"
+      }
+    ],
+    "hour=6,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_6_out"
+      }
+    ],
+    "hour=7,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_7_out"
+      }
+    ],
+    "hour=8,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_8_out"
+      }
+    ],
+    "hour=9,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_9_out"
+      }
+    ],
+    "hour=10,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_10_out"
+      }
+    ],
+    "hour=11,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_b_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_11_out"
+      }
+    ],
+    "hour=12,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_a_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_12_out"
+      }
+    ],
+    "hour=13,lit=false": [
+      {
+        "model": "dreamrift:block/hotel_hour_c_out",
+        "weight": 5
+      },
+      {
+        "model": "dreamrift:block/hotel_hour_no_13_out"
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+ "numbers": [
+  91,
+  99
+ ],
+ "staff": 40,
+ "fears": 45,
+ "who": [
+  "echo",
+  "matron",
+  "neighbour",
+  "bellhop"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "key"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "last",
+   "odd"
+  ]
+ ],
+ "shuffle": [
+  [
+   2,
+   3
+  ],
+  [
+   6,
+   7,
+   8
+  ]
+ ]
+}

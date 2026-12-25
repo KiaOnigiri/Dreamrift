@@ -54,7 +54,7 @@ public final class Stash {
 
     private String table() {
         Block b = thing(this.room.world().getBlockState(this.pos));
-        return b instanceof Furniture.Wardrobe ? "wardrobe" : b == HotelBlocks.SUITCASE_SMALL || b == HotelBlocks.SUITCASE_MEDIUM || b == HotelBlocks.SUITCASE_LARGE ? "suitcase" : "drawer";
+        return b instanceof Furniture.Wardrobe ? "wardrobe" : b == HotelBlocks.SUITCASE_SMALL || b == HotelBlocks.SUITCASE_MEDIUM || b == HotelBlocks.SUITCASE_LARGE || b == HotelBlocks.LUGGAGE ? "suitcase" : "drawer";
     }
 
     /** Puts something, or nothing, into everything in the room that can hold anything. */

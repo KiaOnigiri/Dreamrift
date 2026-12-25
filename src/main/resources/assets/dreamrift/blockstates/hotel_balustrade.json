@@ -1,0 +1,86 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "west": "true",
+            "north": "true"
+          },
+          {
+            "north": "true",
+            "south": "false"
+          },
+          {
+            "south": "true",
+            "north": "false"
+          },
+          {
+            "east": "true",
+            "west": "false"
+          },
+          {
+            "west": "true",
+            "east": "false"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "dreamrift:block/hotel_balustrade_post"
+      }
+    }
+  ]
+}
