@@ -4,12 +4,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.bed.BedNet;
 import com.windykindy49.dreamrift.bed.entity.UnderlightEntity;
+import com.windykindy49.dreamrift.client.seam.Seam;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -23,12 +23,14 @@ import net.minecraft.util.math.Vec3d;
 public final class Crawl {
     private static final Identifier HEM = Dreamrift.id("textures/gui/bed_hem.png");
     private static final int CLOSES = 12, RISES = 54, RISES_HOME = 30;
+    /** For how long one goes on lying in the dark, when all that is near is there, for what is far off to be there too. */
+    private static final int WAITS = 24;
     /** 0: nothing; 1: the edge comes down; 2: dark, and one waits for the room; 3: the edge goes up. */
     private static int state, at;
     private static boolean arrived;
     /** One is on the way back, and grows. */
     private static boolean home;
-    private static int crept, asked;
+    private static int crept, asked, there;
 
     private Crawl() {
     }
@@ -70,8 +72,9 @@ public final class Crawl {
             state = 2;
             at = 0;
         } else if (state == 2) {
-            boolean ready = !(client.currentScreen instanceof DownloadingTerrainScreen) && client.worldRenderer.isTerrainRenderComplete();
-            if (arrived && at > (home ? 8 : 14) && ready || at > 160) {
+            // (the room is large: whoever has the game draw much, or has a slow machine, is not to lie in the dark till the last corner of it is laid out)
+            there = arrived && Seam.ready() ? there + 1 : 0;
+            if (at > (home ? 8 : 14) && there > 0 && (there > WAITS || client.worldRenderer.isTerrainRenderComplete()) || at > 160) {
                 state = 3;
                 at = 0;
             }

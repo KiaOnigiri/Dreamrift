@@ -21,12 +21,19 @@ final class DevBedSeam {
     static void scenes() {
         DevSeam.add("a_home", 60, false, DevSeam::home);
         DevSeam.add("b_sleep", 260, false, DevSeam::sleep);
-        DevSeam.add("c_before", 70, false, DevBedSeam::before);
+        // (so long that the room is laid out by then, as it is for whoever walks up to the light)
+        DevSeam.add("c_before", 300, false, DevBedSeam::before);
         DevSeam.add("d_in", 130, true, v -> crawl(v));
-        // (-Ddreamrift.seam.bed=2: from here at once to the morning)
-        boolean all = !"2".equals(System.getProperty("dreamrift.seam.bed"));
-        if (all) {
+        // (-Ddreamrift.seam.bed=2: from here at once to the morning; =3: only in and out)
+        String what = System.getProperty("dreamrift.seam.bed");
+        if (!"2".equals(what)) {
             there();
+        }
+        if ("3".equals(what)) {
+            return;
+        }
+        if (!"2".equals(what)) {
+            DevSeam.add("g_in", 230, false, v -> crawl(v));
         }
         DevSeam.add("h_dawn", 170, true, v -> at(v, NightRun.Phase.DAWN, NightRun.DAWN - 8, 0.0F));
         DevSeam.add("i_sleep", 260, false, DevSeam::sleep);
@@ -59,7 +66,6 @@ final class DevBedSeam {
             v.setNoGravity(false);
             Rooms.leave(v);
         });
-        DevSeam.add("g_in", 230, false, v -> crawl(v));
     }
 
     private static int in;
