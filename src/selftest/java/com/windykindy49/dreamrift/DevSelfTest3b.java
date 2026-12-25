@@ -404,7 +404,8 @@ final class DevSelfTest3b {
             DevSelfTest.night();
             BlockPos water = null;
             for (BlockPos w : BlockPos.iterate(new BlockPos(236, Y - 2, 176), new BlockPos(294, Y + 2, 229))) {
-                if (ow.getBlockState(w).isOf(Blocks.WATER)) {
+                // (a village may have grown up by the well, and has water of its own)
+                if (ow.getBlockState(w).isOf(Blocks.WATER) && Places.inside(ow, w, Places.SLEEPY_WELL)) {
                     water = w.toImmutable();
                 }
             }
