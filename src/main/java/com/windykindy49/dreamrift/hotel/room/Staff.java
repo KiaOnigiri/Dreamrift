@@ -293,7 +293,8 @@ public final class Staff {
                 for (int z = 0; z < r.plan.sz; z++) {
                     BlockPos p = new BlockPos(r.at.getX() + x, r.entrance().getY() + 1, r.at.getZ() + z);
                     for (Direction f : Direction.Type.HORIZONTAL) {
-                        if (NeighbourEntity.fits(r.world(), p, f)) {
+                        // (a wall has two sides, and from the one that looks out into nothing nobody would hear him)
+                        if (r.within(p.offset(f)) && NeighbourEntity.fits(r.world(), p, f)) {
                             double q = Math.abs(Math.sqrt(l.player().squaredDistanceTo(p.offset(f).toCenterPos())) - 3.0) + r.random.nextDouble();
                             if (q < d) {
                                 d = q;

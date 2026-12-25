@@ -132,7 +132,7 @@ final class HotelTest11 {
     private static Room.Place wall() {
         for (BlockPos p : BlockPos.iterate(room.at.up(2), room.at.add(room.plan.sx - 1, 2, room.plan.sz - 1))) {
             for (Direction f : Direction.Type.HORIZONTAL) {
-                if (NeighbourEntity.fits(HotelTests.hotel(), p, f) && !Double.isNaN(HotelBot.stand(HotelTests.hotel(), p.offset(f).down()))) {
+                if (room.within(p.offset(f)) && NeighbourEntity.fits(HotelTests.hotel(), p, f) && !Double.isNaN(HotelBot.stand(HotelTests.hotel(), p.offset(f).down()))) {
                     return new Room.Place(p.toImmutable(), f, "");
                 }
             }

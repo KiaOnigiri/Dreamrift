@@ -346,7 +346,7 @@ final class DevHotelHigh {
     private static void knocker(int times) {
         for (BlockPos p : BlockPos.iterate(room.at.up(2).add(0, 0, 3), room.at.add(room.plan.sx - 1, 2, room.plan.sz - 1))) {
             for (Direction f : Direction.Type.HORIZONTAL) {
-                if (NeighbourEntity.fits(room.world(), p, f) && room.world().isAir(p.offset(f, 3))) {
+                if (room.within(p.offset(f, 3)) && NeighbourEntity.fits(room.world(), p, f) && room.world().isAir(p.offset(f, 3))) {
                     Staff.neighbour(room, p.toImmutable(), f, times, false, null);
                     Direction s = f.rotateYClockwise();
                     Vec3d c = p.toCenterPos();

@@ -498,7 +498,8 @@ public final class UpperRenderers {
             m.multiplyPositionMatrix(on);
             m.peek().getNormalMatrix().mul(new Matrix3f(on));
             m.scale(HEAD, HEAD, HEAD);
-            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
+            // (he himself stands in the middle of his pillow, where it is dark: the light on his face is that over it)
+            head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), WorldRenderer.getLightmapCoordinates(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
             m.pop();
             // the arm: out from under the blanket to the side, and down
             Direction side = to.rotateYClockwise();

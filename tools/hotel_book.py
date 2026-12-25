@@ -436,7 +436,7 @@ tx('''It is on nobody's staff. You find it asleep on landings and in warm rooms.
 **Погладь его** (нажми пустой рукой), и он встанет и сядет у настоящей двери. Он не ошибается.''')
 
 bch('hotel_matron', 'hotel', 'hotel_matron_spawn_egg', 'Meet the Matron', 'Встретьте кастеляншу', title=('The Matron', 'Кастелянша'), items=['hotel_mint'])
-mob('hotel_matron', 'Almost three blocks of wet sheets, a pillowcase drawn smooth where a face would be, and at her belt the keys of the whole house.', 'Почти три блока мокрых простыней, гладкая наволочка на месте лица и связка ключей от всего дома.', scale=22)
+mob('hotel_matron', 'Almost three blocks of wet sheets, a pillowcase drawn in where eyes and a mouth would be, and at her belt the keys of the whole house.', 'Почти три блока мокрых простыней, наволочка, запавшая там, где быть глазам и рту, и связка ключей от всего дома.', scale=22)
 tx('''**What you hear**: keys. First two rooms ahead, then one, then at the door.
 
 After lights out everybody sleeps. She goes from guest to guest and bends over them to see whether it is so.
