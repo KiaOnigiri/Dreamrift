@@ -199,5 +199,8 @@ def breath():
                 if c != '.': p[n * 16 + x, y] = {'x': (232, 236, 252, 120), 'X': (250, 251, 255, 214), 'o': (196, 200, 232, 230)}[c]
     return im
 
-for name, f in (('entity/wonder_swing', swing), ('misc/wonder_feather', feather), ('misc/wonder_lantern', lantern), ('misc/wonder_paper', paper), ('misc/wonder_moth', moth), ('misc/wonder_breath', breath)):
+# (nothing at all: what the water of a hanging ball is given to those who draw fluids block by block; the ball itself is drawn whole)
+def clear(): return img(16, 16)
+
+for name, f in (('block/wonder_clear', clear), ('entity/wonder_swing', swing), ('misc/wonder_feather', feather), ('misc/wonder_lantern', lantern), ('misc/wonder_paper', paper), ('misc/wonder_moth', moth), ('misc/wonder_breath', breath)):
     save(f(), name + '.png')
