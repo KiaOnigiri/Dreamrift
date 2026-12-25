@@ -5,3 +5,4 @@ run/
 __pycache__/
 logs/
 tools/sound/voices
+tools/preview/vanilla
