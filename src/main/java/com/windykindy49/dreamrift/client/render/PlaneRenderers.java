@@ -200,7 +200,7 @@ public final class PlaneRenderers {
 
         @Override
         protected void scale(com.windykindy49.dreamrift.entity.DreamEaterEntity entity, MatrixStack matrices, float amount) {
-            matrices.scale(2.4F, 2.4F, 2.4F);
+            matrices.scale(1.25F, 1.25F, 1.25F);
         }
 
         @Override
