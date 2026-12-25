@@ -196,10 +196,10 @@ final class NumbersTable {
         Numbers.expose("eater.stun_seed", com.windykindy49.dreamrift.plane.NestRun.class, "STUN_SEED", "How long a seed of nightmare stuns it, in ticks.");
         Numbers.expose("eater.seed_again", com.windykindy49.dreamrift.plane.NestRun.class, "SEED_AGAIN", "How long before a seed takes on it again, in ticks.");
         Numbers.expose("eater.burst_hurts", com.windykindy49.dreamrift.plane.NestRun.class, "BURST_HURTS", "How much bursting out of it hurts it.", 1.0, 1024.0);
+        Numbers.expose("eater.shuts_after", com.windykindy49.dreamrift.plane.NestRun.class, "SHUTS_AFTER", "The way back out of the fight is gone so many ticks after it begins.");
         Numbers.expose("eater.lamp_hurts", com.windykindy49.dreamrift.plane.NestRun.class, "LAMP_HURTS", "How much a lamp shot down onto it hurts it.", 0.0, 1024.0);
         Numbers.expose("eater.lamp_stuns", com.windykindy49.dreamrift.plane.NestRun.class, "LAMP_STUNS", "And how long that stuns it, in ticks.");
         Numbers.expose("eater.mobile_stuns", com.windykindy49.dreamrift.plane.NestRun.class, "MOBILE_STUNS", "How long it listens to a mobile that is shot down, in ticks.");
-        Numbers.expose("eater.shuts_after", com.windykindy49.dreamrift.plane.NestRun.class, "SHUTS_AFTER", "The way back out of the fight is gone so many ticks after it begins.");
         Numbers.expose("hotel.deposit", com.windykindy49.dreamrift.hotel.Hotel.class, "DEPOSIT", "How many dreams are taken as a deposit when the card is put under the pillow.", 0.0, 64.0);
         Numbers.expose("hotel.company", com.windykindy49.dreamrift.hotel.Hotel.class, "COMPANY", "How many can stay together.", 1.0, 8.0);
         Numbers.expose("hotel.company_reach", com.windykindy49.dreamrift.hotel.Hotel.class, "COMPANY_REACH", "And how near one another their bodies have to lie, in blocks.", 1.0, 64.0);
