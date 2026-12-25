@@ -12,7 +12,7 @@ What changed from version to version, the newest first. The in-game book says ho
   its tail about it. While it is asleep or stunned the moon is out.
 - Its trophy is carved after it: the head on a cushion of night, the mouth open, the moon between its horns.
 - The Great Nightmare has a body of its own: a wandering nightmare grown old, with a bare skull for a face, horns like burnt branches whose ends still glow, and a fire behind its ribs that has burnt down
-  to violet and white. The mouths of the lesser ones are black now, like that of the Night Terror.
+  to violet and white. The mouths of the lesser ones, and of the nightmares one dreams, are black now, like that of the Night Terror.
 
 **Mended.** Whoever steps onto the plane for the first time finds it there: the ground they will come out on is laid while they still tear at the edge, walk up to their rift or lie down to sleep by an
 anchor. It used to be laid at the last moment, all at once, and a server stood still meanwhile.

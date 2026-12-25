@@ -706,7 +706,7 @@ EMBER = cols('3a0a14', '7a1622', 'c23a34', 'ff7a4a', 'ffc890')
 HIDE = cols('08060e', '120d1e', '1d1532', '2b1e46', '3d2a5c', '553c78')
 HORN = cols('1c1430', '372e4e', '5d5474', '8d849c', 'bdb4c2', 'e6dfe4')
 COALS = cols('2a0610', '5e101a', 'a82c22', 'ea642e', 'ffb056', 'ffeab0')
-GUM = cols('1c0509', '3c0b14', '66141e', '8e2028', 'b83a38')
+GUM = cols('020105', '08040e', '100919', '1a1028', '2a1b3c')                        # (every nightmare's mouth is black: what is behind the teeth is not to be seen)
 
 def thorn(s, name, ramp, steps=(1, 2), light=0.0):
     """A plate that stands on edge: dark at the root, pale at the point, its hind edge cut back in steps."""
