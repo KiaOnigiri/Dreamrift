@@ -26,13 +26,16 @@ import net.minecraft.world.GameMode;
 
 /** Falling asleep, waking, falling out of a dream and going through a rift, frame after frame, as the one who plays sees it (-Ddreamrift.seam.shots=1). Never shipped. */
 final class DevSeam {
-    /** What is done, for how many ticks it is looked at, and whether pictures are taken. */
-    private record Scene(String name, int lasts, boolean shot, Consumer<ServerPlayerEntity> act) {
+    /** What is done, for how many ticks it is looked at, whether pictures are taken, and what has to have come about before the ticks are counted. */
+    private record Scene(String name, int lasts, boolean shot, Consumer<ServerPlayerEntity> act, java.util.function.Predicate<ServerPlayerEntity> when) {
+        Scene(String name, int lasts, boolean shot, Consumer<ServerPlayerEntity> act) {
+            this(name, lasts, shot, act, v -> true);
+        }
     }
 
     private static final BlockPos HOME = new BlockPos(200, 120, 200);
     private static final List<Scene> SCENES = new ArrayList<>();
-    private static int inWorld, at = -1, ticks, frames, shotAt = -1, number;
+    private static int inWorld, at = -1, ticks, frames, shotAt = -1, number, late;
     private static boolean over;
     private static volatile boolean done;
 
@@ -68,7 +71,7 @@ final class DevSeam {
             });
         }
         // (only some of them: the beginnings of their names, with commas between; the hotel's, which begin with an h, are shown when they are asked for)
-        com.windykindy49.dreamrift.hotel.HotelSeams.scenes((name, lasts, shot, act) -> SCENES.add(new Scene(name, lasts, shot, act)), HOME, DevSeam::sleep);
+        com.windykindy49.dreamrift.hotel.HotelSeams.scenes((name, lasts, shot, act, when) -> SCENES.add(new Scene(name, lasts, shot, act, when)), HOME, DevSeam::sleep);
         String only = System.getProperty("dreamrift.seam.only", "");
         SCENES.removeIf(s -> only.isEmpty() ? s.name.startsWith("h") : java.util.Arrays.stream(only.split(",")).noneMatch(s.name::startsWith));
     }
@@ -231,6 +234,7 @@ final class DevSeam {
         if (at < 0 || ticks >= SCENES.get(at).lasts) {
             at++;
             ticks = 0;
+            late = 0;
             shotAt = -1;
             if (at >= SCENES.size()) {
                 over = true;
@@ -252,11 +256,11 @@ final class DevSeam {
             });
             return;
         }
-        if (!done) {
+        Scene s = SCENES.get(at);
+        if (!done || ticks == 0 && ++late < 1200 && !s.when.test(client.getServer().getPlayerManager().getPlayerList().get(0))) {
             return;
         }
         ticks++;
-        Scene s = SCENES.get(at);
         if (s.shot) {
             Vec3d eye = client.gameRenderer.getCamera().getPos();
             String name = String.format(java.util.Locale.ROOT, "s_%s_%03d", s.name, ticks);
