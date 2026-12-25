@@ -9,6 +9,7 @@ What changed from version to version, the newest first. The in-game book says ho
 
 - One lies in a bed with a headboard and the lids grow heavy; they fall shut in the one room and open in the other, and it is the same room, seen from the
   same pillow. Then one gets up.
+- One's hearing goes the same way: with the lids everything that sounds sinks, grows dull and runs a little slower, and it opens again with the eyes.
 - Whoever wakes by their own will wakes with the light on their lids, and the dream hangs before the true room for a while yet, and pales. Whoever falls out
   of a dream falls into their own bed. Whoever is struck is up at once.
 - Going through a rift one does not stop walking: the sight folds to a crack of light, and what is behind it is there when it opens.

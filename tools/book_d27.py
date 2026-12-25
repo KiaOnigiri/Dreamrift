@@ -31,12 +31,12 @@ On the common plane every kind of island sounds in its own way, and it is heard 
 tx('''## Louder and quieter
 How loud all this is, you set with the game's own sliders. **Ambient/Environment** is the air of the places, the heart and what is heard far off. **Music** is the lullaby and all the music of the mod. The rest goes by the sliders of blocks and creatures. With **Subtitles** on, everything the creatures and things of the mod do is written as well as heard.
 
-Four things may be turned off altogether, each with a line in **config/dreamrift-sound.json** on your own computer: **echo** (the echo of dreams and the dullness of the plane), **music**, **far_things** (what is heard far off), **heart**. Write **false** in place of **true** and start the game again.
+Four things may be turned off altogether, each with a line in **config/dreamrift-sound.json** on your own computer: **echo** (the echo of dreams, the dullness of the plane, and hearing that sinks as you fall asleep), **music**, **far_things** (what is heard far off), **heart**. Write **false** in place of **true** and start the game again.
 
 With Sound Physics installed the mod leaves echo to it.''',
    '''## Громче и тише
 Насколько всё это громко, решают ползунки самой игры. **Окружение** — это воздух мест, сердце и то, что слышно вдалеке. **Музыка** — колыбельная и вся музыка мода. Остальное слушается ползунков блоков и мобов. Если включены **Субтитры**, всё, что делают существа и вещи мода, ещё и пишется.
 
-Четыре вещи можно выключить совсем, для каждой есть строка в файле **config/dreamrift-sound.json** на твоём компьютере: **echo** (эхо снов и глухота плана), **music** (музыка), **far_things** (то, что слышно вдалеке), **heart** (сердце). Напиши **false** вместо **true** и запусти игру заново.
+Четыре вещи можно выключить совсем, для каждой есть строка в файле **config/dreamrift-sound.json** на твоём компьютере: **echo** (эхо снов, глухота плана и слух, который гаснет, пока ты засыпаешь), **music** (музыка), **far_things** (то, что слышно вдалеке), **heart** (сердце). Напиши **false** вместо **true** и запусти игру заново.
 
 Если стоит Sound Physics, эхо мод оставляет ему.''')

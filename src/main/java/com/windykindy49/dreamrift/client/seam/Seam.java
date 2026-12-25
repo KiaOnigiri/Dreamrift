@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.client.seam;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.ClientDream;
+import com.windykindy49.dreamrift.client.sound.Hearing;
 import com.windykindy49.dreamrift.core.Passage;
 import com.windykindy49.dreamrift.waking.client.Blink;
 import com.windykindy49.dreamrift.waking.client.HeldFrame;
@@ -49,6 +50,8 @@ public final class Seam {
     private static boolean sewn, keys, lay;
     /** One is lying down on the ground, where there is no bed: the eye goes down to it. */
     private static boolean down;
+    /** How far the hearing has sunk. It goes down once, while the lids still rise and fall, and comes up as they open. */
+    private static float deaf;
 
     private Seam() {
     }
@@ -82,6 +85,8 @@ public final class Seam {
         up = upBefore = 1.0F;
         pillow = null;
         keys = false;
+        deaf = 0.0F;
+        Hearing.sink(0.0F);
     }
 
     /** Whether something is still to be seen of a passage, so that whatever has to be read waits for it. */
@@ -245,6 +250,8 @@ public final class Seam {
             }
         }
         if (stage == Stage.NONE) {
+            // (through a rift one hears no more than one sees)
+            Hearing.sink(deaf = 0.9F * folded(0.0F));
             return;
         }
         ticks++;
@@ -277,6 +284,28 @@ public final class Seam {
             default -> {
             }
         }
+        if (stage != Stage.NONE) {
+            Hearing.sink(deaf = hears());
+        }
+    }
+
+    private static float hears() {
+        if (sewn && stage != Stage.HEAVY) {
+            return 0.0F;
+        }
+        return switch (stage) {
+            case HEAVY -> Math.max(deaf, smooth((ticks / (float)heavyFor - 0.12F) / 0.82F));
+            case UNDER -> way == Passage.START || way == Passage.FALL ? to(deaf, 0.0F, 0.25F) : to(deaf, 1.0F, way == Passage.AWAKE ? 0.11F : 0.2F);
+            case COMING -> switch (way) {
+                case ASLEEP -> Math.min(deaf, 1.0F - smooth(ticks / 46.0F));
+                case AWAKE -> Math.min(deaf, 1.0F - smooth(ticks / 34.0F));
+                case DROWSY -> to(deaf, 0.0F, 0.08F);
+                // (one's head has struck the pillow)
+                case FALL -> 0.75F * (1.0F - smooth(ticks / 14.0F));
+                case START -> 0.0F;
+            };
+            default -> 0.0F;
+        };
     }
 
     private static void between(boolean held) {
@@ -425,14 +454,22 @@ public final class Seam {
         }
     }
 
+    /** How far the sight is folded now, 0 to 1. */
+    private static float folded(float delta) {
+        if (ClientDream.fold <= 0) {
+            return 0.0F;
+        }
+        float t = 1.0F - (ClientDream.fold - (ClientDream.foldStands() ? 0.0F : delta)) / ClientDream.FOLD;
+        return smooth(t < ClientDream.SHUT ? t / ClientDream.SHUT : 1.0F - (t - ClientDream.SHUT) / (1.0F - ClientDream.SHUT));
+    }
+
     /** Through a rift: the sight folds from both sides to a crack of light, stays so until the other side is there, and opens again. */
     private static void fold(DrawContext context, float delta) {
         if (ClientDream.fold <= 0) {
             return;
         }
         int w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
-        float t = 1.0F - (ClientDream.fold - (ClientDream.foldStands() ? 0.0F : delta)) / ClientDream.FOLD;
-        float shut = smooth(t < ClientDream.SHUT ? t / ClientDream.SHUT : 1.0F - (t - ClientDream.SHUT) / (1.0F - ClientDream.SHUT));
+        float shut = folded(delta);
         int half = (int)(w / 2.0F * shut);
         if (half <= 0) {
             return;
