@@ -62,3 +62,6 @@ for k, en, ru in [
 for k, en, ru in [('on', 'Own numbers are enabled. On this server: %s', 'Свои номера включены. На сервере: %s'), ('off', 'Own numbers are disabled. On this server: %s', 'Свои номера отключены. На сервере: %s'),
                   ('line', 'No. %s, %s, %s: %s %s %s', '№ %s, %s, %s: %s %s %s')]:
     t(f'command.{M}.ownrooms.{k}', en, ru)
+
+# ---- and the wing
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'own_lang2.py'), encoding='utf-8').read())
