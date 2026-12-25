@@ -211,6 +211,21 @@ final class DevGuard {
         return WakingData.peek(d()).getCompound("note").getList("lines", NbtElement.STRING_TYPE).stream().map(e -> net.minecraft.text.Text.Serializer.fromJson(e.asString()).getString()).toList();
     }
 
+    /** Whether he comes to one of these, sooner or later: whoever is before them is passed by, as if he could not be got at. */
+    private static boolean turns(MobEntity[] to) {
+        for (int i = 0; i < 60; i++) {
+            Errand.Step step = guard().errand.work().next(he(), ow);
+            if (step == null) {
+                return false;
+            }
+            if (java.util.Arrays.stream(to).anyMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(step.at()) < 0.01)) {
+                return true;
+            }
+            step.missed();
+        }
+        return false;
+    }
+
     private static void wake(String which) {
         SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
         note("the note, " + which + ": " + said());
@@ -409,11 +424,9 @@ final class DevGuard {
             ItemStack left = Errand.thing(d()).copy();
             MobEntity[] late = {bring(EntityType.COW, 17.5, 3.5), bring(EntityType.COW, 18.5, 3.5)};
             Errand.thing(d(), new ItemStack(Items.WHEAT));
-            Errand.Step step = guard().errand.work().next(he(), ow);
-            check("the last piece of feed is not wasted on one of two", () -> step == null || java.util.Arrays.stream(late).noneMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(step.at()) < 0.01));
+            check("the last piece of feed is not wasted on one of two", () -> !turns(late));
             Errand.thing(d(), new ItemStack(Items.WHEAT, 2));
-            Errand.Step two = guard().errand.work().next(he(), ow);
-            check("but two pieces are for the two of them", () -> two != null && java.util.Arrays.stream(late).anyMatch(m -> m.getPos().add(0.0, m.getHeight() * 0.6, 0.0).squaredDistanceTo(two.at()) < 0.01));
+            check("but two pieces are for the two of them", () -> turns(late));
             for (MobEntity m : late) {
                 m.discard();
             }
