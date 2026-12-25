@@ -16,8 +16,8 @@ public final class Shelves extends Brush {
     void open(int which) {
         int y = BOOKS[which][0], z0 = BOOKS[which][1], z1 = BOOKS[which][2], fold = BOOKS[which][3];
         String[] cover = {"red", "blue", "yellow"}, mark = {"red", "blue", "green"};
-        // what stood there has been pushed aside
-        this.s.box(1, y, z0 - 1, EDGE, y + (which == 1 ? 13 : 14), z1 + 1, 0);
+        // what stood there has been pushed aside, up to the board above
+        this.s.box(1, y, z0 - 1, EDGE, y + 15, z1 + 1, 0);
         for (int z = z0; z <= z1; z++) {
             double off = Math.abs(z + 0.5 - fold - 0.5);
             this.s.box(2, y, z, EDGE, y, z, this.m("bed_cover[color=" + cover[which] + ",gilt=" + (z == z0 || z == z1) + "]"));

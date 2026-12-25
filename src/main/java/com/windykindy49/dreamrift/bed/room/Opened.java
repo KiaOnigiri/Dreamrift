@@ -27,7 +27,12 @@ public final class Opened {
     /** One of the places as it is once it has come open. */
     public static Sheet sheet(int place) {
         Sheet had = MADE.get(place);
-        return had != null ? had : MADE.computeIfAbsent(place, p -> {
+        if (had != null) {
+            return had;
+        }
+        // (what it lies over and has not drawn itself: the wood before its back, and each of the open books before the one above it. That is drawn first)
+        Sheet[] before = place == BACK ? new Sheet[]{sheet(WOOD)} : place == BOOK2 ? new Sheet[]{sheet(BOOK1)} : place == BOOK3 ? new Sheet[]{sheet(BOOK1), sheet(BOOK2)} : new Sheet[0];
+        return MADE.computeIfAbsent(place, p -> {
             Sheet s;
             switch (p) {
                 case HOUSE -> {
@@ -51,13 +56,16 @@ public final class Opened {
                     new Below(s).open();
                 }
                 case BACK -> {
-                    s = new Sheet(250, Wardrobe.FLOOR, 44, Wardrobe.X1 + 2, 36, 107).over(sheet(WOOD));
+                    s = new Sheet(250, Wardrobe.FLOOR, 44, Wardrobe.X1 + 2, 36, 107).over(before[0]);
                     new Wardrobe(s).back();
                 }
                 case BOOK1, BOOK2, BOOK3 -> {
                     int which = p == BOOK1 ? 0 : p == BOOK2 ? 1 : 2;
                     int[] at = Shelves.BOOKS[which];
-                    s = new Sheet(1, at[0] - 19, at[1] - 1, 15, at[0] + 14, at[2] + 1).over(Room.sheet());
+                    s = new Sheet(1, at[0] - 19, at[1] - 1, 15, at[0] + 15, at[2] + 1).over(Room.sheet());
+                    for (Sheet b : before) {
+                        s.over(b);
+                    }
                     new Shelves(s).open(which);
                 }
                 default -> throw new IllegalArgumentException("there is no such place: " + p);

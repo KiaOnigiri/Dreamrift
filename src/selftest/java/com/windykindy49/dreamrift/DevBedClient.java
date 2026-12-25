@@ -60,6 +60,16 @@ final class DevBedClient {
                 }
                 DevBedShots.asked = null;
             }
+            if (flash >= 0) {
+                try {
+                    java.lang.reflect.Field f = Class.forName("com.windykindy49.dreamrift.bed.client.Abroad").getDeclaredField("flash");
+                    f.setAccessible(true);
+                    f.setInt(null, flash);
+                } catch (ReflectiveOperationException e) {
+                    Dreamrift.LOG.error("GALLERY no flash", e);
+                    flash = -1;
+                }
+            }
             String want = DevBedShots.want;
             if (want == null) {
                 ready = 0;
@@ -168,6 +178,8 @@ final class DevBedClient {
         Dreamrift.LOG.info("LAYERS looked at " + n + " blocks");
     }
 
+    private static int flash = -1;
+
     private static void does(MinecraftClient client, String[] w) {
         switch (w[0]) {
             case "first" -> client.options.setPerspective(Perspective.FIRST_PERSON);
@@ -183,6 +195,8 @@ final class DevBedClient {
             // one click, as a finger makes it
             case "click" -> net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.util.InputUtil.fromTranslationKey(client.options.useKey.getBoundKeyTranslationKey()));
             case "trace" -> trace = Integer.parseInt(w[1]);
+            // the flash of a storm, held at that tick of it; -1: no more
+            case "flash" -> flash = Integer.parseInt(w[1]);
             case "layers" -> layers(client);
             case "look" -> {
                 client.player.setYaw(Float.parseFloat(w[1]));

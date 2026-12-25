@@ -369,13 +369,15 @@ public final class Elsewhere {
         parts(player);
         if (d.guestOf == null) {
             for (int strip : new int[]{ROOM, BOOK}) {
-                Away a = PLACES.get(key(d.home(), strip));
+                Away a = PLACES.remove(key(d.home(), strip));
                 if (a != null) {
                     for (ServerPlayerEntity p : a.players()) {
                         if (p != player) {
                             Rooms.leave(p);
                         }
                     }
+                    // (another sleep has another room behind that door, and the pages lie flat again)
+                    a.close();
                 }
             }
         }

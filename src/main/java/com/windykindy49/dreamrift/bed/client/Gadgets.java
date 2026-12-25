@@ -198,8 +198,11 @@ final class Gadgets extends EntityRenderer<GadgetEntity> {
                 // the clock from the wall, stood on a box: a cat's face, whose eyes go with the pendulum
                 float beat = on ? MathHelper.sin(go * 0.314F) : 0.0F;
                 k.box("wood_pine", -1.1, 0.0, -0.7, 1.1, 0.5, 0.7).box("wood_walnut", -0.9, 0.5, -0.4, 0.9, 2.9, 0.4);
-                k.push().move(0.0, 3.1, 0.0).turn('z', 45.0F).box("wood_cherry", -0.76, -0.76, -0.46, 0.76, 0.76, 0.46).pop();
-                k.box("wood_walnut", -0.92, 2.1, -0.42, 0.92, 2.95, 0.42);
+                k.push().move(0.0, 3.0, 0.0).turn('z', 45.0F).box("wood_walnut", -0.62, -0.62, -0.38, 0.62, 0.62, 0.38).pop();
+                for (int s = -1; s <= 1; s += 2) {
+                    // two boards for a roof, that meet at the top
+                    k.push().move(0.0, 4.08, 0.0).turn('z', s * -45.0F).box("wood_cherry", s < 0 ? -1.62 : -0.10, -0.18, -0.58 + s * 0.004, s < 0 ? 0.10 : 1.62, 0.0, 0.58 + s * 0.004).pop();
+                }
                 k.box("paint_white", -0.6, 1.5, 0.39, 0.6, 2.7, 0.44).box("paint_black", -0.03, 2.08, 0.43, 0.03, 2.58, 0.47);
                 k.push().move(0.0, 2.1, 0.46).turn('z', -go * 0.3F).box("paint_black", -0.03, 0.0, -0.01, 0.03, 0.34, 0.01).pop();
                 k.push().move(0.0, 1.5, 0.30).turn('z', beat * 20.0F).box("metal_brass", -0.03, -0.8, -0.02, 0.03, 0.0, 0.02).mid("metal_brass", 0.0, -0.84, 0.0, 0.18, 0.18, 0.05).pop();

@@ -179,6 +179,11 @@ public final class Storms extends Fright {
         buf.writeByte(this.own);
     }
 
+    void steps(int n) {
+        this.step = n;
+        this.stands();
+    }
+
     int[] standing() {
         return new int[]{this.step, this.own, this.since, this.count, this.next};
     }

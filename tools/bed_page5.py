@@ -672,6 +672,119 @@ def lug_coat():
     return img
 
 
+@pic('entity/bed/hush')
+def hush():
+    """She who is soft and says nothing: felt, cotton wool, and thread for her eyes. In the shadow it is blue, as snow is; where light falls it is almost warm."""
+    w, h = 304, 152
+    img = Image.new('RGBA', (w, h), CLEAR)
+    q = img.load()
+    c = tones('69718f', '8c94b0', 'b2b8cc', 'd2d6e2', 'e9e9ee', 'f7f4ef', 'fffdf8', n=21)
+    def put(x, y, k):
+        q[x, y] = c[max(0, min(20, int(k * 20 + 0.5)))]
+    felt = lambda x, y, s: (nz(x % 128, y % 128, 901 + s, 2, 3) - 0.5) * 0.10 + (nz(x % 128, y % 128, 902 + s, 9, 11) - 0.5) * 0.09
+    # ---- the shirt: folds that begin at the breast and widen to the hem; before is in the middle
+    for y in range(96):
+        v = y / 95.0
+        for x in range(176):
+            u = x / 176.0 * 2.0 * math.pi
+            f = math.sin(u * 7.0 + math.sin(v * 2.4) * 0.7) * (0.02 + 0.15 * v) + math.sin(u * 17.0 + v * 4.0) * (0.01 + 0.05 * v)
+            k = 0.80 + f + felt(x, y, 0) - 0.10 * v
+            k -= max(0.0, 0.20 - v) * 1.3
+            put(x, y, k)
+    # stitched round the hem, in a thread that hardly shows: the sign for a rest, over and over
+    rest = ('..x..', '...x.', '..xx.', '.xx..', '.xx..', '..xx.', '...x.', '.xxx.', 'x..x.', 'x....', '.x...')
+    thread, under = rgb('8ea6d2'), rgb('6f86b6')
+    for i in range(8):
+        for r, row in enumerate(rest):
+            for t, ch in enumerate(row):
+                if ch == 'x':
+                    x, y = 8 + i * 22 + t, 68 + r + (i % 2)
+                    q[x, y] = thread if (r + t) % 2 else under
+    for x in range(176):
+        # two running stitches, and below them the hem: it is teased out into wool
+        if x % 6 < 4:
+            q[x, 64] = q[x, 84] = rgb('b9c6e2')
+        ends = 89 + int(nz(x % 128, 5, 904, 2, 9) * 7.5 + _hash(x, 1, 905) * 2.4)
+        for y in range(86, 96):
+            if y > ends:
+                q[x, y] = CLEAR
+            elif y > 87:
+                put(x, y, 0.84 + (_hash(x, y, 906) - 0.5) * 0.34)
+    # ---- the shawl: cotton wool, tuft beside tuft; its edges are light
+    for y in range(96):
+        v = y / 95.0
+        for x in range(128):
+            u = x / 127.0
+            row = y // 7
+            a, b = (x + (row % 2) * 5) % 10 - 4.5, y % 7 - 3.0
+            tuft = 1.0 - min(1.0, math.hypot(a / 5.6, b / 4.4))
+            k = 0.60 + tuft * 0.34 + felt(x, y, 3) - 0.16 * math.sin(math.pi * u) * v
+            edge = min(x, 127 - x)
+            if edge < 9:
+                k = 0.92 + (_hash(x, y, 907) - 0.5) * 0.20 - (0.12 if edge == 8 else 0.0)
+                if edge < 1 + nz(y % 128, 9 if x < 64 else 21, 908, 3, 9) * 4.2:
+                    q[x + 176, y] = CLEAR
+                    continue
+            if y > 87 + nz(x % 128, 33, 909, 4, 9) * 7.0:
+                q[x + 176, y] = CLEAR
+                continue
+            put(x + 176, y, k)
+    # ---- the head: before is in the middle of it
+    for y in range(48):
+        b = (y - 23.5) / 24.0
+        for x in range(120):
+            a = (x - 59.5) / 60.0
+            k = 0.90 + felt(x, y + 40, 5) * 0.55 - max(0.0, b) ** 2 * 0.12 - max(0.0, abs(a) - 0.25) * 0.55 - max(0.0, -b - 0.45) * 0.5
+            put(x, y + 96, k)
+    def soft(cx, cy, r, colour, much):
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r * 1.3) - 1, int(cx + r * 1.3) + 2):
+                t = 1.0 - math.hypot((x - cx) / 1.3, y - cy) / r
+                if t > 0 and q[x, y][3]:
+                    q[x, y] = blend(q[x, y], rgb(colour), min(1.0, t * 1.4) * much)
+    lash, lid = rgb('4c587e'), rgb('7d88aa')
+    for s in (-1, 1):
+        ex, ey = 59.5 + s * 9.5, 121
+        soft(ex, ey - 1, 5.0, 'c6cbde', 0.45)
+        # the lid, a bow that hangs down, and five lashes of thread
+        for t in range(-5, 6):
+            y = ey + int(round(2.2 - t * t * 0.10))
+            q[int(round(ex + t * 0.95)), y] = lash
+            if abs(t) < 5:
+                q[int(round(ex + t * 0.95)), y - 1] = lid if t % 2 else lash
+        for t in (-4, -2, 0, 2, 4):
+            x0, y0 = ex + t * 0.95, ey + round(2.2 - t * t * 0.10)
+            for d in range(1, 4 if abs(t) < 4 else 3):
+                q[int(round(x0 + t * 0.16 * d)), int(y0 + d)] = lash
+        for t in range(-4, 4):
+            q[int(ex + t), ey - 9 + (1 if abs(t + 0.5) > 3 else 0)] = blend(q[int(ex + t), ey - 9], rgb('9aa4c0'), 0.55)
+        soft(59.5 + s * 15.5, 129, 4.6, 'f0aebb', 0.75)
+    # a nose, no more than a light and a shadow; and under it nothing at all, very smooth
+    for x, y, k in ((59, 124, 1.0), (60, 124, 1.0), (59, 125, 1.0), (60, 125, 0.96), (58, 126, 0.80), (59, 126, 0.86), (60, 126, 0.84), (61, 126, 0.78)):
+        put(x, y, k)
+    soft(59.5, 132, 5.5, 'fffdf8', 0.7)
+    # ---- a sleeve, and its cuff; a hand
+    for y in range(56):
+        v = y / 55.0
+        for x in range(40):
+            u = x / 40.0 * 2.0 * math.pi
+            k = 0.78 + math.sin(u * 3.0 + v * 5.0) * 0.07 * (0.4 + v) + math.sin(v * 19.0 + math.sin(u) * 1.6) * 0.05 + felt(x, y + 9, 7)
+            if v > 0.72:
+                k = 0.92 + (_hash(x, y, 911) - 0.5) * 0.22
+            put(x + 120, y + 96, k)
+    for y in range(32):
+        for x in range(32):
+            put(x + 160, y + 96, 0.88 + felt(x, y, 9) * 0.6 - y / 32.0 * 0.10)
+    # ---- flakes: three of them
+    for i in range(3):
+        for y in range(10):
+            for x in range(10):
+                r = math.hypot(x - 4.5, y - 4.5) + (nz(x + i * 11, y, 912, 2, 2) - 0.5) * 3.4
+                if r < 4.0:
+                    put(196 + i * 12 + x, 98 + y, 0.98 - r * 0.06)
+    return img
+
+
 @pic('entity/bed/lug_face')
 def lug_face():
     img = Image.new('RGBA', (192, 96), CLEAR)

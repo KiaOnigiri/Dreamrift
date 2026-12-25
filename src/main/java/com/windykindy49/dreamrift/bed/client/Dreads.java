@@ -16,7 +16,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** What other children are afraid of, as one sees it: she who stands in the dark under the floor, he who swims, he who is there in the flash only, and she who is soft and says nothing. */
 final class Dreads extends EntityRenderer<DreadEntity> {
-    private static final Identifier PIKE = Look.skin("pike"), FINS = Look.skin("pike_fins"), COAT = Look.skin("lug_coat"), FACE = Look.skin("lug_face");
+    private static final Identifier PIKE = Look.skin("pike"), FINS = Look.skin("pike_fins"), COAT = Look.skin("lug_coat"), FACE = Look.skin("lug_face"), HUSH = Look.skin("hush");
 
     Dreads(EntityRendererFactory.Context ctx) {
         super(ctx);
@@ -301,63 +301,177 @@ final class Dreads extends EntityRenderer<DreadEntity> {
     }
 
     // ------------------------------------------------------------------ she near whom nothing is to be heard
+    /** Her sheet: what she has on, seen all round; the shawl; her head; a sleeve; a hand. */
+    private static final float SW = 304.0F, SH = 152.0F;
+    private static final float[] ROBE = {0, 0, 176, 96}, SHAWL = {176, 0, 304, 96}, HEAD = {0, 96, 120, 144}, SLEEVE = {120, 96, 160, 152}, HAND = {160, 96, 192, 128};
+
     static void hush(MatrixStack m, VertexConsumerProvider to, int light, int state, float since, float age, float swing) {
         if (state == 3 || state == 4) {
             return;
         }
-        Kit k = new Kit(m, light);
         float gone = state == 5 ? MathHelper.clamp(1.0F - since / 50.0F, 0.0F, 1.0F) : 1.0F;
         if (gone <= 0.02F) {
             return;
         }
-        k.push().size(gone);
+        VertexConsumer c = to.getBuffer(RenderLayer.getEntityCutoutNoCull(HUSH));
+        m.push();
+        m.scale(gone, gone, gone);
         if (state == 1 || state == 2) {
-            // she lies: a heap of wool with a cheek on it
-            float down = Math.min(1.0F, since / 12.0F), breath = MathHelper.sin(age * 0.05F) * 0.12F;
-            k.egg("plush_white", 0.0, 0.5 + breath, -0.3, 2.7, 1.5 + (1.0F - down) * 2.0F + breath, 2.9).egg("plush_white", -1.3, 0.1, 1.0, 1.6, 0.9, 1.5).egg("plush_white", 1.5, 0.2, 0.6, 1.5, 0.9, 1.7);
-            for (int s = -1; s <= 1; s += 2) {
-                k.push().move(s * 1.7, 0.9, 1.0).turn('y', -s * 32.0F).turn('x', 34.0F).box("plush_white", -0.34, -0.3, 0.0, 0.34, 0.3, 2.8).egg("plush_white", 0.0, -0.1, 3.0, 0.46, 0.34, 0.6).pop();
-            }
-            k.push().move(0.2, 1.7 + breath, 1.3).turn('z', 72.0F * down).turn('y', 10.0F);
-            head(k, age, true);
-            k.pop().pop();
-            k.draw(to);
-            return;
+            lies(m, c, light, Math.min(1.0F, since / 14.0F), age);
+        } else {
+            goes(m, c, light, age, swing);
         }
-        float step = MathHelper.sin(swing * 0.9F), sway = MathHelper.sin(age * 0.04F) * 2.5F;
-        k.turn('z', sway).move(0.0, 0.1 + Math.abs(step) * 0.12, 0.0);
-        // a long shirt of felt: it does not touch the floor, and does not rustle
-        double[][] fold = {{0.1, 1.55}, {1.1, 1.38}, {2.2, 1.16}, {3.3, 0.96}, {4.3, 0.84}};
-        for (int i = 0; i < fold.length; i++) {
-            double by = i == 0 ? step * 0.22 : i == 1 ? step * 0.12 : 0.0;
-            k.push().move(0.0, 0.0, by).drum("plush_white", 0.0, fold[i][0], 0.0, fold[i][0] + 1.3, fold[i][1]).pop();
-        }
-        for (int i = 0; i < 7; i++) {
-            k.push().turn('y', i * 51.4F).box("plush_white", -0.34, 0.0 - i % 3 * 0.12, 1.1, 0.34, 0.8, 1.52 + step * 0.05).pop();
-        }
-        k.egg("plush_white", 0.0, 5.5, 0.0, 1.16, 0.8, 0.86);
-        // one arm hangs, down to her knees. The finger of the other lies where there might be a mouth
-        k.push().move(-1.0, 5.7, 0.0).turn('z', -7.0F).turn('x', step * 7.0F).box("plush_white", -0.30, -3.6, -0.30, 0.30, 0.1, 0.30).egg("plush_white", 0.0, -4.0, 0.0, 0.38, 0.6, 0.34).pop();
-        k.push().move(1.0, 5.6, 0.1).turn('z', 14.0F).turn('x', -44.0F).box("plush_white", -0.30, -1.9, -0.30, 0.30, 0.1, 0.30).move(0.0, -1.8, 0.0).turn('z', 46.0F).turn('x', -116.0F).box("plush_white", -0.27, -2.2, -0.27, 0.27, 0.1, 0.27).pop();
-        k.push().move(0.0, 6.5, 0.12).turn('z', MathHelper.sin(age * 0.03F) * 6.0F).turn('x', 4.0F);
-        head(k, age, false);
-        k.egg("plush_white", 0.30, 0.30, 1.16, 0.30, 0.34, 0.24).box("plush_white", -0.02, 0.28, 1.06, 0.16, 0.98, 1.24);
-        k.pop().pop();
         // flakes of cotton come off her, and fall as if there were no hurry
+        float high = state == 1 || state == 2 ? 3.4F : 7.6F;
         for (int i = 0; i < 9; i++) {
-            float t = (age * 0.006F + i / 9.0F) % 1.0F, turn = i * 2.4F + age * 0.012F, r = 1.2F + i % 3 * 0.7F;
-            double s = 0.07 + i % 3 * 0.03;
-            k.push().move(MathHelper.cos(turn) * r, 7.4 * (1.0F - t), MathHelper.sin(turn) * r).turn('y', turn * 80.0F).turn('x', age + i * 40.0F).box("plush_white", -s, -s * 0.5, -s, s, s * 0.5, s).pop();
+            float t = (age * 0.006F + i / 9.0F) % 1.0F, turn = i * 2.4F + age * 0.012F, r = 1.5F + i % 3 * 0.7F, h = 0.10F + i % 3 * 0.035F;
+            m.push();
+            m.translate(MathHelper.cos(turn) * r, high * (1.0F - t), MathHelper.sin(turn) * r);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(turn * 80.0F));
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.sin(age * 0.05F + i * 1.7F) * 50.0F));
+            quad(c, m.peek(), new float[]{-h, h, 0, -h, -h, 0, h, -h, 0, h, h, 0}, (196 + i % 3 * 12) / SW, 98 / SH, (206 + i % 3 * 12) / SW, 108 / SH, light, 0xFFFFFFFF, 0, 1, 0);
+            m.pop();
         }
-        k.draw(to);
+        m.pop();
     }
 
-    private static void head(Kit k, float age, boolean asleep) {
-        k.egg("plush_white", 0.0, 0.9, 0.0, 1.14, 1.16, 1.06).egg("plush_white", 0.0, 1.5, -0.36, 1.04, 0.8, 0.9);
+    /** She stands, or goes without a step to be seen: a long shirt of felt, a shawl of cotton wool over her head, and a finger where there might be a mouth. */
+    private static void goes(MatrixStack m, VertexConsumer c, int light, float age, float swing) {
+        float breath = MathHelper.sin(age * 0.045F), drift = MathHelper.sin(swing * 0.5F) * 0.12F;
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.031F) * 1.8F));
+        m.translate(0.0, 0.12 + breath * 0.05, 0.0);
+        float[][] robe = {{5.95F, 0.34F, 0.34F, 0, 0}, {5.62F, 0.78F, 0.56F, 0, 0}, {5.05F, 1.02F + breath * 0.02F, 0.74F + breath * 0.03F, 0, 0}, {4.1F, 0.94F, 0.76F, 0, 0}, {3.1F, 1.04F, 0.88F, 0, drift * 0.2F}, {2.1F, 1.26F, 1.10F, 0, drift * 0.5F}, {1.1F, 1.54F, 1.36F, 0, drift * 0.8F},
+            {0.35F, 1.80F, 1.62F, 0, drift}, {0.0F, 1.92F, 1.74F, 0, drift * 1.1F}};
+        loft(c, m.peek(), robe, 18, -3.14159F, 3.14159F, ROBE, light, age, 0.075F, 7, 1.0F);
+        // one arm hangs, and what is left over of the sleeve hangs from it
+        m.push();
+        m.translate(-0.86, 5.3, 0.02);
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-10.0F + breath * 1.2F));
+        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-4.0F + drift * 30.0F));
+        sleeve(c, m, light, 2.9F, 0.30F, 0.52F, age, 1.0F);
+        m.translate(0.0, -2.9, 0.06);
+        palm(c, m, light, false, 1.0F);
+        m.pop();
+        // the other is raised: its elbow is before her, and the finger where a mouth would be
+        float[] arm = {0.84F, 5.2F, 0.10F}, bow = {0.98F, 4.36F, 1.34F}, lips = {0.05F, 6.93F + breath * 0.02F, 1.30F};
+        m.push();
+        along(m, arm, bow);
+        sleeve(c, m, light, 1.5F, 0.30F, 0.34F, age, 1.0F);
+        m.pop();
+        m.push();
+        along(m, bow, lips);
+        sleeve(c, m, light, 1.66F, 0.32F, 0.44F, age, -1.0F);
+        m.translate(0.0, -1.72, 0.0);
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(200.0F));
+        palm(c, m, light, true, -1.0F);
+        m.pop();
+        m.push();
+        m.translate(0.0, 6.0, 0.06);
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.027F) * 5.0F));
+        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(5.0F + breath));
+        head(c, m, light, age, 1.0F);
+        m.pop();
+        // the shawl lies over her head, and hangs down behind her
+        float back = drift * 0.6F;
+        float[][] shawl = {{8.62F, 0.30F, 0.28F, 0, -0.10F}, {8.42F, 0.88F, 0.80F, 0, -0.10F}, {7.9F, 1.26F, 1.16F, 0, -0.08F}, {7.1F, 1.38F, 1.30F, 0, -0.10F}, {6.3F, 1.28F, 1.16F, 0, -0.16F}, {5.7F, 1.30F, 1.02F, 0, -0.10F}, {5.1F, 1.44F, 1.10F, 0, -0.08F + back * 0.2F},
+            {4.2F, 1.40F, 1.18F, 0, -0.14F + back * 0.5F}, {3.2F, 1.46F, 1.34F, 0, -0.20F + back}};
+        loft(c, m.peek(), shawl, 16, 0.82F, 5.463F, SHAWL, light, age, 0.05F, 5, 1.0F);
+    }
+
+    /** She lies on something, and has laid her cheek on it. */
+    private static void lies(MatrixStack m, VertexConsumer c, int light, float down, float age) {
+        float breath = MathHelper.sin(age * 0.05F) * 0.06F, up = 1.0F + (1.0F - down) * 1.6F;
+        float[][] heap = {{2.5F * up + breath, 0.4F, 0.4F, 0, -0.5F}, {2.3F * up + breath, 1.3F, 1.2F, 0, -0.5F}, {1.8F * up + breath, 2.0F, 1.9F, 0, -0.4F}, {1.1F * up, 2.5F, 2.4F, 0, -0.3F}, {0.4F, 2.9F, 2.8F, 0, -0.2F}, {-0.2F, 3.2F, 3.1F, 0, -0.1F}, {-0.8F, 3.4F, 3.3F, 0, 0}};
+        loft(c, m.peek(), heap, 18, -3.14159F, 3.14159F, ROBE, light, age, 0.06F, 7, 1.0F);
         for (int s = -1; s <= 1; s += 2) {
-            // her eyes are sewn: two stitches that look down
-            k.push().move(s * 0.46, 1.02, 0.98).turn('z', s * 9.0F).box("paint_gray", -0.24, -0.04, 0.0, 0.24, 0.04, 0.10).box("paint_gray", -0.17, -0.15, 0.0, -0.11, -0.02, 0.09).box("paint_gray", 0.0 - 0.03, -0.18, 0.0, 0.03, -0.02, 0.09).box("paint_gray", 0.11, -0.15, 0.0, 0.17, -0.02, 0.09).pop();
-            k.box("plush_pink", s * 0.70 - 0.16, 0.52, 0.84, s * 0.70 + 0.16, 0.74, 0.93);
+            m.push();
+            along(m, new float[]{s * 1.5F, 1.5F * up, 0.5F}, new float[]{s * 0.55F, 0.35F, 2.9F});
+            sleeve(c, m, light, 2.6F, 0.36F, 0.50F, age, 1.0F);
+            m.translate(0.0, -2.62, 0.0);
+            palm(c, m, light, false, 1.0F);
+            m.pop();
+        }
+        m.push();
+        m.translate(0.55 * down, 1.5 * up + breath + 0.35, 0.9);
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-66.0F * down));
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-8.0F));
+        head(c, m, light, age, 1.0F);
+        float[][] shawl = {{2.62F, 0.30F, 0.28F, 0, -0.10F}, {2.42F, 0.88F, 0.80F, 0, -0.10F}, {1.9F, 1.26F, 1.16F, 0, -0.08F}, {1.1F, 1.38F, 1.30F, 0, -0.10F}, {0.3F, 1.30F, 1.22F, 0, -0.18F}, {-0.4F, 1.5F, 1.3F, 0, -0.3F}};
+        loft(c, m.peek(), shawl, 16, 0.82F, 5.463F, new float[]{SHAWL[0], 0, SHAWL[2], 58}, light, age, 0.05F, 5, 1.0F);
+        m.pop();
+    }
+
+    /** Her head, its chin at nought: as smooth as an egg, with eyes that are shut. */
+    private static void head(VertexConsumer c, MatrixStack m, int light, float age, float k) {
+        int n = 9;
+        float[][] r = new float[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            float t = 1.0F - i * 2.0F / n, w = (float)Math.pow(Math.max(0.0, 1.0 - t * t), 0.42);
+            // (narrower where the chin is, fuller at the cheeks)
+            float in = t < -0.1F ? 1.0F + (t + 0.1F) * 0.34F : 1.0F;
+            r[i] = new float[]{(1.24F + t * 1.26F) * k, 1.10F * w * in * k + 0.02F, 1.06F * w * in * k + 0.02F, 0, 0.02F};
+        }
+        loft(c, m.peek(), r, 18, -3.14159F, 3.14159F, HEAD, light, age, 0.0F, 0, 1.0F);
+    }
+
+    /** From here to there: what is drawn downwards from nought lies along it. */
+    private static void along(MatrixStack m, float[] from, float[] to) {
+        m.translate(from[0], from[1], from[2]);
+        m.multiply(new org.joml.Quaternionf().rotationTo(0.0F, -1.0F, 0.0F, to[0] - from[0], to[1] - from[1], to[2] - from[2]));
+    }
+
+    private static void sleeve(VertexConsumer c, MatrixStack m, int light, float long_, float r0, float r1, float age, float lift) {
+        float[][] r = {{0.22F, r0 * 0.6F, r0 * 0.6F, 0, 0}, {0.0F, r0, r0, 0, 0}, {-long_ * 0.5F, (r0 + r1) * 0.48F, (r0 + r1) * 0.48F, 0, 0}, {-long_, r1, r1 * 0.9F, 0, 0}, {-long_ + 0.12F, r1 * 0.6F, r1 * 0.55F, 0, 0}};
+        loft(c, m.peek(), r, 10, -3.14159F, 3.14159F, SLEEVE, light, age, 0.03F, 4, lift);
+    }
+
+    /** A mitten of felt; with one finger up, or without. */
+    private static void palm(VertexConsumer c, MatrixStack m, int light, boolean finger, float lift) {
+        float[][] r = {{0.24F, 0.17F, 0.13F, 0, 0}, {0.0F, 0.25F, 0.16F, 0, 0}, {-0.34F, 0.28F, 0.17F, 0, 0}, {-0.58F, 0.20F, 0.13F, 0, 0}, {-0.66F, 0.04F, 0.03F, 0, 0}};
+        loft(c, m.peek(), r, 8, -3.14159F, 3.14159F, HAND, light, 0.0F, 0.0F, 0, lift);
+        m.push();
+        m.translate(0.24, -0.12, 0.0);
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(34.0F));
+        loft(c, m.peek(), new float[][]{{0.1F, 0.10F, 0.10F, 0, 0}, {-0.26F, 0.10F, 0.10F, 0, 0}, {-0.34F, 0.03F, 0.03F, 0, 0}}, 6, -3.14159F, 3.14159F, HAND, light, 0.0F, 0.0F, 0, lift);
+        m.pop();
+        if (finger) {
+            m.push();
+            m.translate(-0.10, -0.5, 0.0);
+            loft(c, m.peek(), new float[][]{{0.1F, 0.11F, 0.11F, 0, 0}, {-0.50F, 0.095F, 0.095F, 0, 0}, {-0.62F, 0.03F, 0.03F, 0, 0}}, 6, -3.14159F, 3.14159F, HAND, light, 0.0F, 0.0F, 0, lift);
+            m.pop();
+        }
+    }
+
+    /**
+     * A skin over rings: each ring is its height, its half width and half depth, and where its middle is (x, z). It goes round from one angle to another (nought is before her), and has its part of
+     * the sheet. {@code wave}: how far the last ring moves in and out, in so many folds; those above it less and less. {@code lift}: 1 where its top is above, -1 where it stands on its head.
+     */
+    private static void loft(VertexConsumer c, MatrixStack.Entry e, float[][] r, int n, float a0, float a1, float[] of, int light, float age, float wave, int folds, float lift) {
+        int k = r.length;
+        float[][][] p = new float[k][n + 1][6];
+        float whole = Math.abs(r[0][0] - r[k - 1][0]) < 0.01F ? 1.0F : r[0][0] - r[k - 1][0];
+        for (int i = 0; i < k; i++) {
+            float[] up = r[Math.max(0, i - 1)], low = r[Math.min(k - 1, i + 1)];
+            float dy = up[0] - low[0], slope = Math.abs(dy) < 0.001F ? (i == 0 ? 8.0F : -8.0F) : ((low[1] + low[2]) - (up[1] + up[2])) * 0.5F / dy, much = wave * i / (k - 1.0F);
+            for (int j = 0; j <= n; j++) {
+                float a = a0 + (a1 - a0) * j / n, sin = MathHelper.sin(a), cos = MathHelper.cos(a), w = 1.0F + (folds == 0 ? 0.0F : much * MathHelper.sin(a * folds + age * 0.04F + i * 0.6F));
+                float nx = sin * r[i][2], nz = cos * r[i][1], l = Math.max(1.0E-4F, MathHelper.sqrt(nx * nx + nz * nz)), ny = slope;
+                // (felt takes light softly: what looks down is not dark for all that)
+                ny = 0.42F * lift + MathHelper.clamp(ny, -3.0F, 3.0F) * 0.36F;
+                float all = MathHelper.sqrt(1.0F + ny * ny);
+                p[i][j] = new float[]{r[i][3] + sin * r[i][1] * w, r[i][0], r[i][4] + cos * r[i][2] * w, nx / l / all, ny / all, nz / l / all};
+            }
+        }
+        for (int i = 0; i + 1 < k; i++) {
+            float v0 = (of[1] + 0.5F + (r[0][0] - r[i][0]) / whole * (of[3] - of[1] - 1.0F)) / SH, v1 = (of[1] + 0.5F + (r[0][0] - r[i + 1][0]) / whole * (of[3] - of[1] - 1.0F)) / SH;
+            for (int j = 0; j < n; j++) {
+                float u0 = (of[0] + 0.5F + (of[2] - of[0] - 1.0F) * j / n) / SW, u1 = (of[0] + 0.5F + (of[2] - of[0] - 1.0F) * (j + 1) / n) / SW;
+                float[][] q = {p[i][j], p[i + 1][j], p[i + 1][j + 1], p[i][j + 1]};
+                float[][] uv = {{u0, v0}, {u0, v1}, {u1, v1}, {u1, v0}};
+                for (int h = 0; h < 4; h++) {
+                    Look.corner(c, e.getPositionMatrix(), e.getNormalMatrix(), q[h][0], q[h][1], q[h][2], uv[h][0], uv[h][1], 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV, q[h][3], q[h][4], q[h][5]);
+                }
+            }
         }
     }
 

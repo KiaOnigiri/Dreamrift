@@ -52,6 +52,8 @@ public final class DevBedShots {
     /** The time of the night at which everything stands still for the camera, or null. */
     private static String[] frozen;
     private static boolean enters;
+    /** What is waited for before the next line, or null. */
+    private static java.util.function.BooleanSupplier till;
     /** Whoever is spoken to again and again while a picture is waited for, or null. */
     private static Entity talker;
 
@@ -107,6 +109,15 @@ public final class DevBedShots {
         if (--wait > 0 || System.nanoTime() < clock) {
             return;
         }
+        if (till != null) {
+            if (!till.getAsBoolean() && t < 6000) {
+                return;
+            }
+            Dreamrift.LOG.info("GALLERY waited " + t + " ticks: " + till.getAsBoolean());
+            till = null;
+            wait = 20;
+            return;
+        }
         if (enters && night() == null && t < 3000) {
             // (one is still under the edge of the bed: on a machine that has much else to do that is a while)
             return;
@@ -139,7 +150,7 @@ public final class DevBedShots {
 
     static Vec3d at(String[] w, int i) {
         Vec3d v = new Vec3d(Double.parseDouble(w[i]), Double.parseDouble(w[i + 1]), Double.parseDouble(w[i + 2]));
-        return Rooms.is(viewer.getWorld()) ? Rooms.at(Rooms.plotAt(viewer.getX()), v.x, v.y, v.z) : v;
+        return Rooms.is(viewer.getWorld()) ? Rooms.at(Rooms.plotAt(viewer.getX()), Rooms.strip(viewer.getZ()), v.x, v.y, v.z) : v;
     }
 
     /** Does one line and says how many ticks to wait before the next. */
@@ -390,6 +401,11 @@ public final class DevBedShots {
             }
             case "scene" -> {
                 return DevBedScenes.run(w[1], w, viewer, MADE);
+            }
+            // visit <THEME> <DREAD> <seed>: into the room of another child; read <1-3>: into a book; away <what> ...: what is to happen there
+            case "visit", "read", "away" -> {
+                till = com.windykindy49.dreamrift.bed.other.DevShots5.run(w, viewer);
+                return 1;
             }
             case "list" -> {
                 int n = 0;

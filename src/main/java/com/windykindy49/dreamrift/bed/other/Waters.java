@@ -341,6 +341,13 @@ public final class Waters extends Fright {
         buf.writeByte(this.depth());
     }
 
+    /** So deep at once. */
+    void fills(int deep) {
+        while (this.depth() < deep && this.wet < this.cells.size()) {
+            this.pours(1000);
+        }
+    }
+
     int[] stands() {
         return new int[]{this.depth(), this.out(), this.pike == null ? -1 : this.pike.state(), this.wet};
     }

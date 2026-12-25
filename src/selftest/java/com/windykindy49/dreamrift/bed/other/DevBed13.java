@@ -78,7 +78,9 @@ public final class DevBed13 {
         comes();
         after(20, () -> {
             v = visit();
-            good("one is in the room of another child", v != null && v.theme == Theme.DACHA && v.dread == Dread.STORM && Rooms.strip(p.getZ()) == Elsewhere.ROOM && v.phase() == NightRun.Phase.EVENING && run().players().isEmpty());
+            good("one is in the room of another child", v != null && v.theme == Theme.DACHA && v.dread == Dread.STORM && Rooms.strip(p.getZ()) == Elsewhere.ROOM && v.phase() == NightRun.Phase.EVENING && (run() == null || run().players().isEmpty()));
+            stood = com.windykindy49.dreamrift.bed.BedState.of(server).room(d().home()).getInt("ticks");
+            note("one's own night stands at " + stood + ", kept " + (run() != null));
             if (v == null) {
                 return;
             }
@@ -117,12 +119,12 @@ public final class DevBed13 {
             }
             Vec3d l = Rooms.local(p.getPos());
             note("back in one's own room at " + l + ", one's own night at " + run().ticks() + " and it was " + stood);
-            good("one is where one was, and one's own night has stood still", Elsewhere.at(p) == null && Rooms.strip(p.getZ()) == 0 && l.distanceTo(from) < 0.5 && Rooms.run(p) == run() && run().ticks() - stood < 60);
+            good("one is where one was, and one's own night has stood still", Elsewhere.at(p) == null && Rooms.strip(p.getZ()) == 0 && l.distanceTo(from) < 0.5 && Rooms.run(p) == run() && Math.abs(run().ticks() - stood) < 60);
             good("one's own things one still has; what belongs there has stayed there", count(BedItems.BEAD) == 7 && count(BedItems.ERRANDS[Theme.DACHA.ordinal()]) == 0);
-            touch(door);
         });
-        after(30, () -> {
-            touch(door);
+        after(40, () -> {
+            // (while nobody was there the night was put by, and its doors have been hung anew)
+            door = run().ways.child();
             touch(door);
         });
         comes();
@@ -149,6 +151,7 @@ public final class DevBed13 {
             note("the parcel: " + parcel());
             good("one is among one's own coats, with a sticker and what that room is known for in the parcel", inRoom(p) && Rooms.strip(p.getZ()) == 0 && Stickers.has(d(), Stickers.of(Theme.DACHA, Dread.STORM)) && waits(BedItems.STICKER) == 1 && waits(BedItems.JAM) == 1);
             good("it is written down; what was only outlasted has not been got the better of", deed(p, "calmed") && knows("bed_others") && knows("bed_others_dacha") && knows("bed_gift_dacha") && !knows("bed_dread_storm"));
+            door = run().ways.child();
             good("tonight nobody waits behind that door any more", door != null && !door.waits() && !Elsewhere.goes(p, d().home()));
             // ---- twenty nights, one after another
             long was = d().sleepStart;
