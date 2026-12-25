@@ -26,6 +26,7 @@ import org.joml.Matrix4f;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.DreamSky;
+import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.client.HotelSky;
 import com.windykindy49.dreamrift.hotel.own.Own;
 
@@ -69,7 +70,129 @@ final class Outlook {
             DreamSky.render(new Elsewhere(context, context.matrixStack(), new Vec3d(8.0, 96.0, 8.0), context.camera().getYaw()), DreamSky.PLANE);
         } else {
             HotelSky.render(context, sky);
+            if (sky == HotelNet.STARS) {
+                roofs(context);
+            }
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ on a clear night
+
+    /** Two rows of roofs: each picture has the houses, and under them twice the windows of those who are up some of the time. */
+    private static final Identifier FAR = Dreamrift.id("textures/environment/own_roofs_far.png"), NEAR = Dreamrift.id("textures/environment/own_roofs_near.png"), DISC = Dreamrift.id("textures/environment/dream_moon.png"),
+        HALO = Dreamrift.id("textures/environment/moon_halo.png");
+    /** How much of the way round one pixel of them takes up. */
+    private static final float PIXEL = MathHelper.TAU / 1024.0F;
+
+    /** When it does not rain there is no house across the street: one looks out over the roofs of all the others, and the moon hangs over them. */
+    private static void roofs(WorldRenderContext context) {
+        Matrix4f m = context.matrixStack().peek().getPositionMatrix();
+        Vec3d eye = context.camera().getPos();
+        float t = Math.floorMod(context.world().getTime(), 240000L) + context.tickDelta();
+        // (they stand where they stand: whoever walks to the window sees the near ones move before the far ones)
+        double cell = com.windykindy49.dreamrift.hotel.own.Suite.CELL, x = Math.floorMod((long)Math.floor(eye.x), (long)cell) + MathHelper.fractionalPart(eye.x) - cell / 2.0 - 0.5, z = Math.floorMod((long)Math.floor(eye.z), (long)cell) + MathHelper.fractionalPart(eye.z) - cell / 2.0 - 5.5, y = eye.y - com.windykindy49.dreamrift.hotel.own.Suite.FLOOR - 1.6;
+        RenderSystem.depthMask(false);
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        BufferBuilder buf = Tessellator.getInstance().getBuffer();
+        // stars as large as the pixels of the roofs, some of them larger
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        for (int i = 0; i < STARS.length; i++) {
+            float[] q = STARS[i];
+            if (q[1] < 0.03F) {
+                continue;
+            }
+            float a = (0.35F + 0.65F * (q[3] - 0.14F) / 0.12F) * (0.78F + 0.22F * MathHelper.sin(t * 0.045F + q[4] * 5.0F)), wide = 0.18F;
+            float r = i % 5 == 0 ? 1.0F : 0.86F, g = i % 5 == 0 ? 0.86F : 0.90F, b = i % 5 == 0 ? 0.70F : 1.0F;
+            dot(buf, m, q, 0.0F, 0.0F, wide, r, g, b, a);
+            if (i % 9 == 0) {
+                for (int k = 0; k < 4; k++) {
+                    dot(buf, m, q, (k == 0 ? 2 : k == 1 ? -2 : 0) * wide, (k == 2 ? 2 : k == 3 ? -2 : 0) * wide, wide, r, g, b, a * 0.4F);
+                }
+            }
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        moon(buf, m, HALO, 17.0F, 0.72F, 0.80F, 1.0F, 0.55F, true);
+        moon(buf, m, DISC, 7.0F, 1.0F, 1.0F, 1.0F, 1.0F, false);
+        row(buf, m, FAR, 150.0F, 40, 34, x, y, z, t, 0x0F1230);
+        row(buf, m, NEAR, 58.0F, 72, 42, x, y, z, t, 0x0D0E26);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+    }
+
+    /** One pixel of light at a place of the sky, so far to the side of it and over it. */
+    private static void dot(BufferBuilder buf, Matrix4f m, float[] at, float side, float over, float wide, float r, float g, float b, float a) {
+        float flat = Math.max(1.0E-4F, MathHelper.sqrt(at[0] * at[0] + at[2] * at[2])), sx = -at[2] / flat, sz = at[0] / flat, ux = -at[1] * at[0] / flat, uy = flat, uz = -at[1] * at[2] / flat;
+        for (int k = 0; k < 4; k++) {
+            float u = side + (k == 0 || k == 3 ? -wide : wide), v = over + (k < 2 ? -wide : wide);
+            buf.vertex(m, at[0] * 100.0F + sx * u + ux * v, at[1] * 100.0F + uy * v, at[2] * 100.0F + sz * u + uz * v).color(r, g, b, a).next();
+        }
+    }
+
+    private static void moon(BufferBuilder buf, Matrix4f m, Identifier picture, float wide, float r, float g, float b, float a, boolean glows) {
+        if (glows) {
+            RenderSystem.blendFuncSeparate(770, 1, 1, 0);
+        } else {
+            RenderSystem.defaultBlendFunc();
+        }
+        RenderSystem.setShaderTexture(0, picture);
+        float az = 0.33F, el = 0.23F;
+        float[] at = {-MathHelper.sin(az) * MathHelper.cos(el), MathHelper.sin(el), MathHelper.cos(az) * MathHelper.cos(el)};
+        float flat = MathHelper.sqrt(at[0] * at[0] + at[2] * at[2]), sx = -at[2] / flat, sz = at[0] / flat, ux = -at[1] * at[0] / flat, uz = -at[1] * at[2] / flat;
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        for (int k = 0; k < 4; k++) {
+            float u = k == 0 || k == 3 ? -wide : wide, v = k < 2 ? -wide : wide;
+            buf.vertex(m, at[0] * 100.0F + sx * u + ux * v, at[1] * 100.0F + flat * v, at[2] * 100.0F + sz * u + uz * v).texture(u < 0.0F ? 0.0F : 1.0F, v < 0.0F ? 1.0F : 0.0F).color(r, g, b, a).next();
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+    }
+
+    /** One row of houses all the way round, {@code far} blocks off; {@code high} pixels of it, of which that many stand over the horizon. Under it there is mist. */
+    private static void row(BufferBuilder buf, Matrix4f m, Identifier picture, float far, int high, int over, double x, double y, double z, float t, int wall) {
+        int n = 64;
+        float up = far * PIXEL, top = over * up, foot = (over - high) * up;
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        float r = (wall >> 16 & 255) / 255.0F, g = (wall >> 8 & 255) / 255.0F, b = (wall & 255) / 255.0F;
+        for (int k = 0; k < n; k++) {
+            float a0 = k * MathHelper.TAU / n, a1 = (k + 1) * MathHelper.TAU / n;
+            around(buf, m, a0, far, foot + 0.05F, x, y, z).color(r, g, b, 1.0F).next();
+            around(buf, m, a1, far, foot + 0.05F, x, y, z).color(r, g, b, 1.0F).next();
+            around(buf, m, a1, far, foot - far * 0.75F, x, y, z).color(0.085F, 0.078F, 0.21F, 1.0F).next();
+            around(buf, m, a0, far, foot - far * 0.75F, x, y, z).color(0.085F, 0.078F, 0.21F, 1.0F).next();
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        RenderSystem.setShaderTexture(0, picture);
+        buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        for (int part = 0; part < 3; part++) {
+            for (int k = 0; k < n; k++) {
+                float a0 = k * MathHelper.TAU / n, a1 = (k + 1) * MathHelper.TAU / n, u0 = k * 2.0F / n, u1 = (k + 1) * 2.0F / n;
+                // (somebody goes to bed, and somebody else gets up)
+                float lit = part == 0 ? 1.0F : MathHelper.clamp(0.5F + 5.0F * MathHelper.sin(t * (part == 1 ? 0.0023F : 0.0031F) + k * 2.4F + part), 0.0F, 1.0F);
+                if (lit <= 0.0F) {
+                    continue;
+                }
+                float v0 = part / 3.0F, v1 = (part + 1) / 3.0F;
+                around(buf, m, a0, far, top, x, y, z).texture(u0, v0).color(1.0F, 1.0F, 1.0F, lit).next();
+                around(buf, m, a1, far, top, x, y, z).texture(u1, v0).color(1.0F, 1.0F, 1.0F, lit).next();
+                around(buf, m, a1, far, foot, x, y, z).texture(u1, v1).color(1.0F, 1.0F, 1.0F, lit).next();
+                around(buf, m, a0, far, foot, x, y, z).texture(u0, v1).color(1.0F, 1.0F, 1.0F, lit).next();
+            }
+        }
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+    }
+
+    private static net.minecraft.client.render.VertexConsumer around(BufferBuilder buf, Matrix4f m, float a, float far, float high, double x, double y, double z) {
+        return buf.vertex(m, (float)(-MathHelper.sin(a) * far - x), (float)(high - y), (float)(MathHelper.cos(a) * far - z));
     }
 
     // ------------------------------------------------------------------------------------------------ as seen through a door

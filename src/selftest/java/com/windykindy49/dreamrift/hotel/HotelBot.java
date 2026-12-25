@@ -751,7 +751,8 @@ public final class HotelBot {
             return this.go("out of the passage", 200, () -> Vec3d.ofBottomCenter(r.lane.next(r).entrance()));
         }
         this.go("to the door " + d.number, 1200, () -> Vec3d.ofBottomCenter(d.pos.offset(d.facing.getOpposite())));
-        this.then("opens the door " + d.number, 40, () -> {
+        // (a door gives when there is something behind it, and where the clock is made to run fast the builders are slow)
+        this.then("opens the door " + d.number, 240, () -> {
             if (d.open) {
                 return true;
             }

@@ -15,7 +15,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex18 '                                         # the nest of the Eater
           'wonder_tex '                                    # the wonders of a dream
           'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs '     # the chapter of the hotel
-          'own_tex own_tex2 own_cards '                    # a number of one's own, and the wing beyond the hundredth
+          'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
           'deep_tex deep_mobs deep_gui '                   # deep sleep: its grounds, things small and solid, creatures, screens
           'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_mobs bed_draw2 bed_leaves').split()  # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
