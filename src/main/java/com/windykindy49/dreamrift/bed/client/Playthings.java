@@ -133,6 +133,8 @@ final class Playthings {
                 f.part("body/key").visible = whole;
                 f.part("body/arm_r").visible = whole;
                 f.part("body/arm_l").pitch = -0.5F;
+                // (at his shoulder, or its barrel would stand in the floor)
+                f.part("body/arm_r/rifle").pitch = -1.5F;
                 f.draw(m, to, Look.skin(whole ? "tin_0" : "tin_1"), light, OverlayTexture.DEFAULT_UV);
             }
         }

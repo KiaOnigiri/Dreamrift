@@ -314,7 +314,8 @@ final class Creatures {
             r.pivotZ -= thrust * 4.0F;
             l.pitch = MathHelper.lerp(thrust, -1.0F * up, -1.5F) - twitch;
             l.yaw = 0.55F * up;
-            rifle.pitch = -r.pitch + (1.0F - thrust) * 0.18F;
+            // (lying he has it at his shoulder, or its barrel would stand in the floor)
+            rifle.pitch = MathHelper.lerp(up, -1.5F, -r.pitch + (1.0F - thrust) * 0.18F);
             f.part("body").pitch = 0.12F * up + thrust * 0.22F;
             if (e.funny()) {
                 // he presents arms, and his hat has slipped over his eyes
