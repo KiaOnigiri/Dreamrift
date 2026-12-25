@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bed_brick_dyed",
+  "pattern": [
+    "BBB",
+    "BDB",
+    "BBB"
+  ],
+  "key": {
+    "B": [
+      {
+        "item": "dreamrift:bed_brick_cube_light_gray"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_gray"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_black"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_red"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_orange"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_yellow"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_lime"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_green"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_cyan"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_light_blue"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_blue"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_purple"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_magenta"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_pink"
+      },
+      {
+        "item": "dreamrift:bed_brick_cube_brown"
+      }
+    ],
+    "D": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "result": {
+    "item": "dreamrift:bed_brick_cube_white",
+    "count": 8
+  }
+}

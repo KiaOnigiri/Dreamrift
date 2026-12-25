@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "top": "dreamrift:block/deep_hatch_top",
+    "bottom": "dreamrift:block/deep_hatch_bottom"
+  },
+  "render_type": "minecraft:cutout"
+}

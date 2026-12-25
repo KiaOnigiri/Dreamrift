@@ -15,7 +15,7 @@
     "rei_client": ["com.windykindy49.dreamrift.compat.rei.DreamriftRei"],
     "jei_mod_plugin": ["com.windykindy49.dreamrift.compat.jei.DreamriftJei"]
   },
-  "mixins": ["dreamrift.mixins.json"],
+  "mixins": ["dreamrift.mixins.json", "dreamrift.deep.mixins.json"],
   "accessWidener": "dreamrift.accesswidener",
   "depends": {
     "fabricloader": ">=0.15.0",

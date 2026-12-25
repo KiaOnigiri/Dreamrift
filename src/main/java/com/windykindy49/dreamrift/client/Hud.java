@@ -160,21 +160,6 @@ public final class Hud {
                 context.drawCenteredTextWithShadow(client.textRenderer, who, w / 2, 14, (int)(ClientDream.watchedShown * 255.0F) << 24 | 0xFF8A7A);
             }
         }
-        if (ClientDream.fold > 0) {
-            // through a rift: the sight folds from both sides to a crack of light, and opens again on the other side
-            float t = 1.0F - (ClientDream.fold - delta) / ClientDream.FOLD;
-            float shut = t < 0.22F ? t / 0.22F : 1.0F - (t - 0.22F) / 0.78F;
-            shut = MathHelper.clamp(shut, 0.0F, 1.0F);
-            shut = shut * shut * (3.0F - 2.0F * shut);
-            int half = (int)(w / 2.0F * shut);
-            if (half > 0) {
-                context.fill(0, 0, half, h, 0xFF0B0820);
-                context.fill(w - half, 0, w, h, 0xFF0B0820);
-                int glow = (int)(shut * 150.0F);
-                context.fillGradient(half, 0, Math.min(w / 2, half + 10), h, glow << 24 | 0xFFE9B0, glow << 24 | 0xC9B8F4);
-                context.fillGradient(Math.max(w / 2, w - half - 10), 0, w - half, h, glow << 24 | 0xC9B8F4, glow << 24 | 0xFFE9B0);
-            }
-        }
         if (ClientDream.fade > 0) {
             float f = (ClientDream.fade - delta) / ClientDream.fadeMax;
             f = MathHelper.clamp(f, 0.0F, 1.0F);

@@ -81,7 +81,7 @@ public final class Visits {
         }
         long day = server.getOverworld().getTimeOfDay() / 24000L;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            if (player.isSpectator() || !player.isAlive() || DreamWorld.isDreamWorld(player.getWorld())) {
+            if (player.isSpectator() || !player.isAlive() || DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld())) {
                 continue;
             }
             mark(player, DreamerState.of(player), day);

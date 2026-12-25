@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_flashlight"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.root.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.root.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "dreamrift:textures/block/bed_wallpaper_plain.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

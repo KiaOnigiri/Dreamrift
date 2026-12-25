@@ -93,6 +93,7 @@ public final class DreamriftClient implements ClientModInitializer {
             (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.MidnightItems.lit(stack) ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(ModItems.LETTER_BOTTLE, Dreamrift.id("written"),
             (stack, world, entity, seed) -> com.windykindy49.dreamrift.item.LetterBottleItem.written(stack) ? 1.0F : 0.0F);
+        EntityRendererRegistry.register(ModEntities.WONDER_SWING, com.windykindy49.dreamrift.client.render.SwingRenderer::new);
         EntityRendererRegistry.register(ModEntities.DREAM_BOBBER, com.windykindy49.dreamrift.client.render.ToolRenderers.Bobber::new);
         EntityRendererRegistry.register(ModEntities.RAFT, com.windykindy49.dreamrift.client.render.ToolRenderers.Raft::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.windykindy49.dreamrift.registry.ModBlockEntities.DREAM_GLOBE, com.windykindy49.dreamrift.client.render.ToolRenderers.Globe::new);
@@ -146,11 +147,16 @@ public final class DreamriftClient implements ClientModInitializer {
         ModelPredicateProviderRegistry.register(ModItems.DREAM_VIAL, Dreamrift.id("fill"),
             (stack, world, entity, seed) -> (float)DreamVialItem.dreams(stack) / DreamVialItem.CAPACITY);
 
+        com.windykindy49.dreamrift.bed.client.BedClient.init();
         com.windykindy49.dreamrift.client.sound.SoundSettings.read();
         ClientDream.init();
         DreamSky.init();
         Hud.init();
+        com.windykindy49.dreamrift.client.wonder.WonderClient.init();
+        com.windykindy49.dreamrift.hotel.client.HotelClient.init();
         com.windykindy49.dreamrift.waking.client.WakingClient.init();
+        com.windykindy49.dreamrift.deep.client.DeepClient.init();
+        com.windykindy49.dreamrift.client.seam.Seam.init();
         if (System.getProperty("dreamrift.gallery") != null) {
             try {
                 Class.forName("com.windykindy49.dreamrift.DevClientShots").getMethod("init").invoke(null);

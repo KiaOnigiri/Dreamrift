@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "axis=x,tone=pine": {
+      "model": "dreamrift:block/bed_wood_pine_x"
+    },
+    "axis=z,tone=pine": {
+      "model": "dreamrift:block/bed_wood_pine_x",
+      "y": 90
+    },
+    "axis=y,tone=pine": {
+      "model": "dreamrift:block/bed_wood_pine_y"
+    },
+    "axis=x,tone=honey": {
+      "model": "dreamrift:block/bed_wood_honey_x"
+    },
+    "axis=z,tone=honey": {
+      "model": "dreamrift:block/bed_wood_honey_x",
+      "y": 90
+    },
+    "axis=y,tone=honey": {
+      "model": "dreamrift:block/bed_wood_honey_y"
+    },
+    "axis=x,tone=walnut": {
+      "model": "dreamrift:block/bed_wood_walnut_x"
+    },
+    "axis=z,tone=walnut": {
+      "model": "dreamrift:block/bed_wood_walnut_x",
+      "y": 90
+    },
+    "axis=y,tone=walnut": {
+      "model": "dreamrift:block/bed_wood_walnut_y"
+    },
+    "axis=x,tone=cherry": {
+      "model": "dreamrift:block/bed_wood_cherry_x"
+    },
+    "axis=z,tone=cherry": {
+      "model": "dreamrift:block/bed_wood_cherry_x",
+      "y": 90
+    },
+    "axis=y,tone=cherry": {
+      "model": "dreamrift:block/bed_wood_cherry_y"
+    }
+  }
+}

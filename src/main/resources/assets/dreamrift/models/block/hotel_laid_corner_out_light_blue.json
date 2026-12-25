@@ -1,0 +1,9 @@
+{
+  "parent": "dreamrift:block/hotel_laid_corner_out",
+  "textures": {
+    "particle": "dreamrift:block/hotel_runner_light_blue",
+    "f": "dreamrift:block/hotel_runner_light_blue",
+    "e": "dreamrift:block/hotel_runner_light_blue_edge",
+    "i": "dreamrift:block/hotel_runner_light_blue_in"
+  }
+}

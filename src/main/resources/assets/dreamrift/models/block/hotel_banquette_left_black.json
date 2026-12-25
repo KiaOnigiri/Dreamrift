@@ -1,0 +1,7 @@
+{
+  "parent": "dreamrift:block/hotel_banquette_left",
+  "textures": {
+    "t": "dreamrift:block/hotel_banquette_left_black",
+    "particle": "dreamrift:block/hotel_banquette_left_black"
+  }
+}

@@ -42,11 +42,9 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
     @Override
     public Identifier getTexture(SleepingBodyEntity body) {
         PlayerListEntry entry = entry(body);
-        if (entry != null) {
-            return entry.getSkinTexture();
-        }
         UUID owner = body.getOwner();
-        return owner == null ? DefaultSkinHelper.getTexture() : DefaultSkinHelper.getTexture(owner);
+        // (their eyes are closed)
+        return com.windykindy49.dreamrift.client.wonder.Skins.asleep(entry != null ? entry.getSkinTexture() : owner == null ? DefaultSkinHelper.getTexture() : DefaultSkinHelper.getTexture(owner));
     }
 
     @Override
@@ -92,7 +90,8 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
         // lay the figure on its back, head where the pillow is
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - body.getYaw()));
         matrices.translate(0.0F, 0.14F + breath * 0.008F, body.isInBed() ? -0.55F : -0.9F);
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         }
         matrices.scale(-0.9375F, -0.9375F, 0.9375F);
         matrices.translate(0.0F, -1.501F, 0.0F);

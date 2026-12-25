@@ -1,0 +1,183 @@
+{
+ "kind": "plain",
+ "mood": "uneasy",
+ "weight": 9,
+ "mirror": true,
+ "numbers": [
+  1,
+  20
+ ],
+ "behind": "hotel.behind.steps",
+ "size": [
+  9,
+  6,
+  16
+ ],
+ "args": {
+  "part": "plain,key",
+  "staff": [
+   "bellhop",
+   "paperer"
+  ]
+ },
+ "spots": [
+  [
+   "in",
+   2,
+   1,
+   0,
+   "south"
+  ],
+  [
+   "out",
+   6,
+   1,
+   15,
+   "south"
+  ],
+  [
+   "in",
+   2,
+   1,
+   0,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_panel_{wood}",
+  "o": "minecraft:barrel[facing=west]",
+  "x": "dreamrift:hotel_dresser[facing=east]",
+  "a": "dreamrift:hotel_radiator[facing=west]",
+  "b": "{linen}",
+  "c": "dreamrift:hotel_nightstand[facing=west]",
+  "d": "minecraft:white_wool",
+  "e": "dreamrift:hotel_wardrobe[facing=east,half=lower]",
+  "f": "dreamrift:hotel_basin[facing=north]",
+  "g": "dreamrift:hotel_wallpaper_{paper2}",
+  "h": "dreamrift:hotel_curtain[facing=north,color=white,open=false]",
+  "i": "dreamrift:hotel_table_lamp[facing=east,color={shade},lit=true]",
+  "j": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+  "k": "dreamrift:hotel_wardrobe[facing=east,half=upper]",
+  "l": "dreamrift:hotel_sconce[facing=south,lit=true]",
+  "m": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "n": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "p": "dreamrift:hotel_sconce[facing=north,lit=true]",
+  "q": "dreamrift:hotel_cornice_{wood}[facing=south]",
+  "r": "dreamrift:hotel_cornice_{wood}[facing=east]",
+  "s": "dreamrift:hotel_cornice_{wood}[facing=west]",
+  "t": "dreamrift:hotel_chandelier[lit=true]",
+  "u": "dreamrift:hotel_cornice_{wood}[facing=north]",
+  "v": "{ceiling}"
+ },
+ "layers": [
+  [
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########",
+   "#########"
+  ],
+  [
+   ".. ......",
+   ".      o.",
+   ".      o.",
+   ".       .",
+   ".      o.",
+   ".       .",
+   ".       .",
+   ".x     a.",
+   ".x     a.",
+   ".       .",
+   ".b     c.",
+   ".d      .",
+   ".       .",
+   ".e      .",
+   ".  f    .",
+   "........."
+  ],
+  [
+   "gg gggggg",
+   "g      dg",
+   "g      dg",
+   "ghhhh   g",
+   "g      dg",
+   "g       g",
+   "g   hhhhg",
+   "g       g",
+   "gi      g",
+   "ghhhhh  g",
+   "gd     jg",
+   "g       g",
+   "g  hhhhhg",
+   "gk      g",
+   "g       g",
+   "ggggggggg"
+  ],
+  [
+   "ggggggggg",
+   "g   l  bg",
+   "g      bg",
+   "ghhhh   g",
+   "g      bg",
+   "gm      g",
+   "g   hhhhg",
+   "g       g",
+   "g       g",
+   "ghhhhh  g",
+   "g       g",
+   "g      ng",
+   "g  hhhhhg",
+   "g       g",
+   "g   p   g",
+   "ggggggggg"
+  ],
+  [
+   "ggggggggg",
+   "gqqqqqqqg",
+   "gr     sg",
+   "ghhhh  sg",
+   "gr     sg",
+   "gr     sg",
+   "gr  hhhhg",
+   "gr  t  sg",
+   "gr     sg",
+   "ghhhhh sg",
+   "gr     sg",
+   "gr     sg",
+   "gr hhhhhg",
+   "gr     sg",
+   "guuuuuuug",
+   "ggggggggg"
+  ],
+  [
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv",
+   "vvvvvvvvv"
+  ]
+ ]
+}

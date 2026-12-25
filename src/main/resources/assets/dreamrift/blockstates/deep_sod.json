@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/deep_sod",
+        "y": 0
+      },
+      {
+        "model": "dreamrift:block/deep_sod",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_sod",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_sod",
+        "y": 270
+      }
+    ]
+  }
+}

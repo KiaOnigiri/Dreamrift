@@ -37,7 +37,7 @@ import net.minecraft.util.Identifier;
 public final class Views {
     /** Where a thing is made. */
     public enum Kind {
-        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING;
+        SPINNING_WHEEL, DREAM_STILL, WORKBENCH, LOOM, FORGE, CRAFTING, SMITHING, DEEP_FERRY, DEEP_BELL, DEEP_PHOTO_TABLE, BED_PINCUSHION;
 
         public String key() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -47,7 +47,12 @@ public final class Views {
             return Dreamrift.id("viewer_" + this.key());
         }
 
-        /** The block it is made at. */
+        /** The block it is made at, as a thing; nothing where that block cannot be taken in the hand. */
+        public ItemStack station() {
+            return this == BED_PINCUSHION ? ItemStack.EMPTY : this.icon();
+        }
+
+        /** What stands for it: the block it is made at, or a thread for the pincushion, which stays where it is. */
         public ItemStack icon() {
             return new ItemStack(switch (this) {
                 case SPINNING_WHEEL -> ModBlocks.SPINNING_WHEEL;
@@ -57,16 +62,21 @@ public final class Views {
                 case FORGE -> ModBlocks.ONIRIC_FORGE;
                 case CRAFTING -> Blocks.CRAFTING_TABLE;
                 case SMITHING -> Blocks.SMITHING_TABLE;
+                case DEEP_FERRY -> com.windykindy49.dreamrift.deep.DeepThings.HER_UMBRELLA;
+                case DEEP_BELL -> com.windykindy49.dreamrift.deep.DeepThings.BUOY;
+                case DEEP_PHOTO_TABLE -> com.windykindy49.dreamrift.deep.DeepThings.PHOTO_TABLE;
+                case BED_PINCUSHION -> com.windykindy49.dreamrift.bed.item.BedItems.THREAD;
             });
         }
 
         /** A station and the forge are called as their blocks are; the two tables of the game have a name that says whose recipes these are. */
         public Text title() {
-            return this == CRAFTING || this == SMITHING ? Text.translatable("viewer.dreamrift." + this.key()) : this.icon().getName();
+            return this == CRAFTING || this == SMITHING || this == DEEP_FERRY || this == DEEP_BELL ? Text.translatable("viewer.dreamrift." + this.key())
+                : this == BED_PINCUSHION ? com.windykindy49.dreamrift.bed.block.BedThings.PINCUSHION.getName() : this.icon().getName();
         }
     }
 
-    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in). */
+    /** One thing made. {@code in}: for each thing that goes in, what may stand in its place. {@code out}: what comes out (several, if it follows what went in; none, if it is no thing one could hold). */
     public record View(Identifier id, Kind kind, List<List<ItemStack>> in, List<ItemStack> out, List<Text> notes) {
     }
 
@@ -213,6 +223,15 @@ public final class Views {
             }
         }
         out.add(new View(Dreamrift.id("viewer/oniric_setting"), Kind.SMITHING, List.of(bare, List.of(new ItemStack(ModItems.MATURE_ONIRITE))), set, List.of(Text.translatable("viewer.dreamrift.setting"))));
+        com.windykindy49.dreamrift.compat.DeepViews.add(out);
+        // ---- a broken toy made whole on the pincushion, in the room under the bed
+        for (com.windykindy49.dreamrift.bed.item.Mending mended : com.windykindy49.dreamrift.bed.item.Mending.ALL) {
+            List<List<ItemStack>> in = new ArrayList<>();
+            in.add(List.of(new ItemStack(mended.broken())));
+            mended.parts().forEach(part -> in.add(List.of(part.copy())));
+            out.add(new View(Dreamrift.id("viewer/" + Registries.ITEM.getId(mended.broken()).getPath()), Kind.BED_PINCUSHION, in, List.of(mended.result().copy()),
+                List.of(Text.translatable("viewer.dreamrift.bed_pincushion"))));
+        }
         return out;
     }
 

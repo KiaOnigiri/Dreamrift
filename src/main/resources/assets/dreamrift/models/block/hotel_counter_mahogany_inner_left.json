@@ -1,0 +1,11 @@
+{
+  "parent": "dreamrift:block/hotel_counter_inner_left",
+  "textures": {
+    "front": "dreamrift:block/hotel_counter_mahogany",
+    "top": "dreamrift:block/hotel_counter_top_mahogany",
+    "outer": "dreamrift:block/hotel_counter_top_outer_mahogany",
+    "inner": "dreamrift:block/hotel_counter_top_inner_mahogany",
+    "w": "dreamrift:block/hotel_wood_mahogany",
+    "particle": "dreamrift:block/hotel_wood_mahogany"
+  }
+}

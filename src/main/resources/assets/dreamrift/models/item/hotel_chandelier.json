@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_chandelier_lit",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.172,
+        0
+      ],
+      "scale": [
+        0.9038,
+        0.9038,
+        0.9038
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.789,
+        0
+      ],
+      "scale": [
+        0.2753,
+        0.2753,
+        0.2753
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -15,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.141,
+        -5.993
+      ],
+      "scale": [
+        0.7411,
+        0.7411,
+        0.7411
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3265,
+        0.3265,
+        0.3265
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3265,
+        0.3265,
+        0.3265
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -0.255,
+        0
+      ],
+      "scale": [
+        0.3331,
+        0.3331,
+        0.3331
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -0.255,
+        0
+      ],
+      "scale": [
+        0.3331,
+        0.3331,
+        0.3331
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.4542,
+        0.4542,
+        0.4542
+      ]
+    }
+  }
+}

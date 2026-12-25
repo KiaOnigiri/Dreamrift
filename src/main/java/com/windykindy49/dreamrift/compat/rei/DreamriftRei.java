@@ -43,7 +43,9 @@ public class DreamriftRei implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         for (Views.Kind kind : Views.Kind.values()) {
             registry.add(new Category(kind));
-            registry.addWorkstations(id(kind), EntryStacks.of(kind.icon()));
+            if (!kind.station().isEmpty()) {
+                registry.addWorkstations(id(kind), EntryStacks.of(kind.station()));
+            }
         }
     }
 
@@ -129,7 +131,10 @@ public class DreamriftRei implements REIClientPlugin {
             widgets.add(Widgets.createArrow(new Point(x + Views.ARROW_X, y + Views.ARROW_Y)));
             widgets.add(Widgets.createResultSlotBackground(new Point(x + Views.OUT_X + 1, y + Views.OUT_Y + 1)));
             widgets.add(Widgets.createSlot(new Point(x + Views.OUT_X + 1, y + Views.OUT_Y + 1)).entries(display.getOutputEntries().get(0)).disableBackground().markOutput());
-            widgets.add(Widgets.createDrawableWidget((context, mouseX, mouseY, delta) -> ViewDraw.notes(context, display.view, x, y, REIRuntime.getInstance().isDarkThemeEnabled() ? 0xFFBBBBBB : 0xFF404040)));
+            widgets.add(Widgets.createDrawableWidget((context, mouseX, mouseY, delta) -> {
+                ViewDraw.part(context, display.view, x + Views.OUT_X + 1, y + Views.OUT_Y + 1);
+                ViewDraw.notes(context, display.view, x, y, REIRuntime.getInstance().isDarkThemeEnabled() ? 0xFFBBBBBB : 0xFF404040);
+            }));
             if (ViewDraw.cut(display.view)) {
                 widgets.add(Widgets.createTooltip(new Rectangle(x, y + Views.NOTES_Y, Views.WIDTH, Views.HEIGHT - Views.NOTES_Y), display.view.notes()));
             }

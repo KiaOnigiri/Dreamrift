@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SPS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:deep_shellstone_bricks"
+    },
+    "P": {
+      "item": "dreamrift:deep_pearl"
+    }
+  },
+  "result": {
+    "item": "dreamrift:deep_pearl_tile",
+    "count": 8
+  }
+}

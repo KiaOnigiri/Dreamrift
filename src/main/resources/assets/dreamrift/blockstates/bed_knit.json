@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "color=white": {
+      "model": "dreamrift:block/bed_knit_white"
+    },
+    "color=light_gray": {
+      "model": "dreamrift:block/bed_knit_light_gray"
+    },
+    "color=gray": {
+      "model": "dreamrift:block/bed_knit_gray"
+    },
+    "color=black": {
+      "model": "dreamrift:block/bed_knit_black"
+    },
+    "color=red": {
+      "model": "dreamrift:block/bed_knit_red"
+    },
+    "color=orange": {
+      "model": "dreamrift:block/bed_knit_orange"
+    },
+    "color=yellow": {
+      "model": "dreamrift:block/bed_knit_yellow"
+    },
+    "color=lime": {
+      "model": "dreamrift:block/bed_knit_lime"
+    },
+    "color=green": {
+      "model": "dreamrift:block/bed_knit_green"
+    },
+    "color=cyan": {
+      "model": "dreamrift:block/bed_knit_cyan"
+    },
+    "color=light_blue": {
+      "model": "dreamrift:block/bed_knit_light_blue"
+    },
+    "color=blue": {
+      "model": "dreamrift:block/bed_knit_blue"
+    },
+    "color=purple": {
+      "model": "dreamrift:block/bed_knit_purple"
+    },
+    "color=magenta": {
+      "model": "dreamrift:block/bed_knit_magenta"
+    },
+    "color=pink": {
+      "model": "dreamrift:block/bed_knit_pink"
+    },
+    "color=brown": {
+      "model": "dreamrift:block/bed_knit_brown"
+    }
+  }
+}

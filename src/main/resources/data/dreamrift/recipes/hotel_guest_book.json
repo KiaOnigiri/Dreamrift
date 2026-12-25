@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:writable_book"
+    },
+    {
+      "tag": "minecraft:wooden_slabs"
+    },
+    {
+      "item": "dreamrift:hotel_plan_service"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:hotel_guest_book",
+    "count": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,studs=false": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue"
+    },
+    "axis=x,studs=false": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,studs=false": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue",
+      "x": 90
+    },
+    "axis=y,studs=true": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue_studs"
+    },
+    "axis=x,studs=true": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,studs=true": {
+      "model": "dreamrift:block/bed_brick_pillar_light_blue",
+      "x": 90
+    }
+  }
+}

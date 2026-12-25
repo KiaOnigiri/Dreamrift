@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "cx=0,cy=0,cz=0,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_000"
+    },
+    "cx=0,cy=0,cz=1,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_001"
+    },
+    "cx=0,cy=1,cz=0,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_010"
+    },
+    "cx=0,cy=1,cz=1,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_011"
+    },
+    "cx=1,cy=0,cz=0,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_100"
+    },
+    "cx=1,cy=0,cz=1,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_101"
+    },
+    "cx=1,cy=1,cz=0,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_110"
+    },
+    "cx=1,cy=1,cz=1,pic=0": {
+      "model": "dreamrift:block/bed_cube_0_111"
+    },
+    "cx=0,cy=0,cz=0,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_000"
+    },
+    "cx=0,cy=0,cz=1,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_001"
+    },
+    "cx=0,cy=1,cz=0,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_010"
+    },
+    "cx=0,cy=1,cz=1,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_011"
+    },
+    "cx=1,cy=0,cz=0,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_100"
+    },
+    "cx=1,cy=0,cz=1,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_101"
+    },
+    "cx=1,cy=1,cz=0,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_110"
+    },
+    "cx=1,cy=1,cz=1,pic=1": {
+      "model": "dreamrift:block/bed_cube_1_111"
+    },
+    "cx=0,cy=0,cz=0,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_000"
+    },
+    "cx=0,cy=0,cz=1,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_001"
+    },
+    "cx=0,cy=1,cz=0,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_010"
+    },
+    "cx=0,cy=1,cz=1,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_011"
+    },
+    "cx=1,cy=0,cz=0,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_100"
+    },
+    "cx=1,cy=0,cz=1,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_101"
+    },
+    "cx=1,cy=1,cz=0,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_110"
+    },
+    "cx=1,cy=1,cz=1,pic=2": {
+      "model": "dreamrift:block/bed_cube_2_111"
+    },
+    "cx=0,cy=0,cz=0,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_000"
+    },
+    "cx=0,cy=0,cz=1,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_001"
+    },
+    "cx=0,cy=1,cz=0,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_010"
+    },
+    "cx=0,cy=1,cz=1,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_011"
+    },
+    "cx=1,cy=0,cz=0,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_100"
+    },
+    "cx=1,cy=0,cz=1,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_101"
+    },
+    "cx=1,cy=1,cz=0,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_110"
+    },
+    "cx=1,cy=1,cz=1,pic=3": {
+      "model": "dreamrift:block/bed_cube_3_111"
+    },
+    "cx=0,cy=0,cz=0,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_000"
+    },
+    "cx=0,cy=0,cz=1,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_001"
+    },
+    "cx=0,cy=1,cz=0,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_010"
+    },
+    "cx=0,cy=1,cz=1,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_011"
+    },
+    "cx=1,cy=0,cz=0,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_100"
+    },
+    "cx=1,cy=0,cz=1,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_101"
+    },
+    "cx=1,cy=1,cz=0,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_110"
+    },
+    "cx=1,cy=1,cz=1,pic=4": {
+      "model": "dreamrift:block/bed_cube_4_111"
+    },
+    "cx=0,cy=0,cz=0,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_000"
+    },
+    "cx=0,cy=0,cz=1,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_001"
+    },
+    "cx=0,cy=1,cz=0,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_010"
+    },
+    "cx=0,cy=1,cz=1,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_011"
+    },
+    "cx=1,cy=0,cz=0,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_100"
+    },
+    "cx=1,cy=0,cz=1,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_101"
+    },
+    "cx=1,cy=1,cz=0,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_110"
+    },
+    "cx=1,cy=1,cz=1,pic=5": {
+      "model": "dreamrift:block/bed_cube_5_111"
+    },
+    "cx=0,cy=0,cz=0,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_000"
+    },
+    "cx=0,cy=0,cz=1,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_001"
+    },
+    "cx=0,cy=1,cz=0,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_010"
+    },
+    "cx=0,cy=1,cz=1,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_011"
+    },
+    "cx=1,cy=0,cz=0,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_100"
+    },
+    "cx=1,cy=0,cz=1,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_101"
+    },
+    "cx=1,cy=1,cz=0,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_110"
+    },
+    "cx=1,cy=1,cz=1,pic=6": {
+      "model": "dreamrift:block/bed_cube_6_111"
+    },
+    "cx=0,cy=0,cz=0,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_000"
+    },
+    "cx=0,cy=0,cz=1,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_001"
+    },
+    "cx=0,cy=1,cz=0,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_010"
+    },
+    "cx=0,cy=1,cz=1,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_011"
+    },
+    "cx=1,cy=0,cz=0,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_100"
+    },
+    "cx=1,cy=0,cz=1,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_101"
+    },
+    "cx=1,cy=1,cz=0,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_110"
+    },
+    "cx=1,cy=1,cz=1,pic=7": {
+      "model": "dreamrift:block/bed_cube_7_111"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_clock"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.thirteenth.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.thirteenth.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/number_12"
+}

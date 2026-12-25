@@ -65,7 +65,7 @@ public final class DayDiary {
                 return;
             }
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                if (!player.isAlive() || DreamWorld.isDreamWorld(player.getWorld())) {
+                if (!player.isAlive() || DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld())) {
                     continue;
                 }
                 if (player.getHealth() <= 2.0F) {

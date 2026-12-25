@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "kind=0,facing=north": {
+      "model": "dreamrift:block/deep_lost_umbrella"
+    },
+    "kind=0,facing=east": {
+      "model": "dreamrift:block/deep_lost_umbrella",
+      "y": 90
+    },
+    "kind=0,facing=south": {
+      "model": "dreamrift:block/deep_lost_umbrella",
+      "y": 180
+    },
+    "kind=0,facing=west": {
+      "model": "dreamrift:block/deep_lost_umbrella",
+      "y": 270
+    },
+    "kind=1,facing=north": {
+      "model": "dreamrift:block/deep_lost_letter"
+    },
+    "kind=1,facing=east": {
+      "model": "dreamrift:block/deep_lost_letter",
+      "y": 90
+    },
+    "kind=1,facing=south": {
+      "model": "dreamrift:block/deep_lost_letter",
+      "y": 180
+    },
+    "kind=1,facing=west": {
+      "model": "dreamrift:block/deep_lost_letter",
+      "y": 270
+    },
+    "kind=2,facing=north": {
+      "model": "dreamrift:block/deep_lost_toy"
+    },
+    "kind=2,facing=east": {
+      "model": "dreamrift:block/deep_lost_toy",
+      "y": 90
+    },
+    "kind=2,facing=south": {
+      "model": "dreamrift:block/deep_lost_toy",
+      "y": 180
+    },
+    "kind=2,facing=west": {
+      "model": "dreamrift:block/deep_lost_toy",
+      "y": 270
+    },
+    "kind=3,facing=north": {
+      "model": "dreamrift:block/deep_lost_scrap"
+    },
+    "kind=3,facing=east": {
+      "model": "dreamrift:block/deep_lost_scrap",
+      "y": 90
+    },
+    "kind=3,facing=south": {
+      "model": "dreamrift:block/deep_lost_scrap",
+      "y": 180
+    },
+    "kind=3,facing=west": {
+      "model": "dreamrift:block/deep_lost_scrap",
+      "y": 270
+    },
+    "kind=4,facing=north": {
+      "model": "dreamrift:block/deep_lost_her_umbrella"
+    },
+    "kind=4,facing=east": {
+      "model": "dreamrift:block/deep_lost_her_umbrella",
+      "y": 90
+    },
+    "kind=4,facing=south": {
+      "model": "dreamrift:block/deep_lost_her_umbrella",
+      "y": 180
+    },
+    "kind=4,facing=west": {
+      "model": "dreamrift:block/deep_lost_her_umbrella",
+      "y": 270
+    }
+  }
+}

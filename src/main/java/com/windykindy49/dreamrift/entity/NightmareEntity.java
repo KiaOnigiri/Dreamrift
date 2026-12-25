@@ -123,7 +123,9 @@ public class NightmareEntity extends HostileEntity {
         }
         this.hitCooldown = 30;
         this.swingHand(Hand.MAIN_HAND);
-        victim.damage(this.getDamageSources().mobAttack(this), damage);
+        if (!com.windykindy49.dreamrift.bed.Badges.takes(victim)) {
+            victim.damage(this.getDamageSources().mobAttack(this), damage);
+        }
         this.playSound(ModSounds.NIGHTMARE_STRIKE, 1.0F, 1.0F);
         return true;
     }

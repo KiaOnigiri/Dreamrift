@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "dreamrift:block/deep_grass_3"
+  },
+  "render_type": "minecraft:cutout"
+}

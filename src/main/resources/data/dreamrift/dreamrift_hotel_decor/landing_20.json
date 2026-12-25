@@ -1,0 +1,20 @@
+{
+ "values": {
+  "paper": "fan_cyan",
+  "paper2": "stripe_cyan",
+  "wood": "walnut",
+  "door": "mahogany",
+  "floor": "dreamrift:hotel_parquet_dark",
+  "runner": "red",
+  "cloth": "red",
+  "drape": "cyan",
+  "shade": "white",
+  "ceiling": "dreamrift:hotel_ceiling",
+  "tile": "dreamrift:hotel_tiles",
+  "linen": "minecraft:white_wool",
+  "stairs": "minecraft:spruce_stairs",
+  "fence": "minecraft:spruce_fence",
+  "ballroom": "dreamrift:hotel_parquet_star",
+  "liftfloor": "dreamrift:hotel_parquet_star"
+ }
+}

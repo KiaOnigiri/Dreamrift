@@ -1,0 +1,65 @@
+{
+ "kind": "passage",
+ "mood": "uneasy",
+ "weight": 10,
+ "mirror": true,
+ "size": [
+  5,
+  5,
+  4
+ ],
+ "args": {},
+ "spots": [
+  [
+   "in",
+   2,
+   1,
+   0,
+   "south"
+  ]
+ ],
+ "palette": {
+  "#": "{floor}",
+  ".": "dreamrift:hotel_laid_red",
+  "o": "dreamrift:hotel_panel_{wood}",
+  "x": "dreamrift:hotel_portiere[facing=north,half=lower,color=red]",
+  "a": "dreamrift:hotel_runner_red",
+  "b": "dreamrift:hotel_wallpaper_{paper}",
+  "c": "dreamrift:hotel_portiere[facing=north,half=upper,color=red]",
+  "d": "dreamrift:hotel_sconce[facing=east,lit=true]",
+  "e": "dreamrift:hotel_sconce[facing=west,lit=true]",
+  "f": "{ceiling}"
+ },
+ "layers": [
+  [
+   "##.##",
+   "#####",
+   "#####",
+   "#####"
+  ],
+  [
+   "ooxoo",
+   "o a o",
+   "o a o",
+   "o a o"
+  ],
+  [
+   "bbcbb",
+   "bd eb",
+   "b   b",
+   "b   b"
+  ],
+  [
+   "bbbbb",
+   "b   b",
+   "b   b",
+   "b   b"
+  ],
+  [
+   "fffff",
+   "fffff",
+   "fffff",
+   "fffff"
+  ]
+ ]
+}

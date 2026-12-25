@@ -68,8 +68,13 @@ public final class Blink {
         if (!on) {
             return;
         }
+        float t = MathHelper.lerp(delta, before, ticks);
+        lids(context, t < DOWN + shut ? smooth(t / DOWN) : 1.0F - smooth((t - DOWN - shut) / UP));
+    }
+
+    /** Draws the lids over everything, so far shut: not at all at nought, altogether at one. */
+    public static void lids(DrawContext context, float close) {
         context.draw();
-        float t = MathHelper.lerp(delta, before, ticks), close = t < DOWN + shut ? smooth(t / DOWN) : 1.0F - smooth((t - DOWN - shut) / UP);
         float w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
         Matrix4f m = context.getMatrices().peek().getPositionMatrix();
         RenderSystem.disableDepthTest();
