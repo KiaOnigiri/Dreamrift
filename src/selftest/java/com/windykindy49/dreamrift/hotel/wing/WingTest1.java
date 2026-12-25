@@ -164,12 +164,9 @@ public final class WingTest1 {
         until("a room with timid lamps", 60, () -> hugo.room() == room);
         after(20, () -> {
             check("they burn while one stands (" + lit(room) + ")", lit(room) > 0);
-            hugo.then("walks", 30, () -> {
-                hugo.stride(hugo.p.getPos().add(0.0, 0.0, 0.2));
-                return hugo.p.getZ() > room.entrance().getZ() + 1.4;
-            });
+            hugo.go("walks", 60, () -> Vec3d.ofBottomCenter(room.entrance()).add(0.0, 0.0, 2.0));
         });
-        until("some steps", 40, () -> hugo.idle());
+        until("some steps", 80, () -> hugo.idle());
         after(0, () -> check("and are out as soon as one walks", lit(room) == 0));
         after(20, () -> check("one stands a moment, and they burn again", lit(room) > 0));
 
