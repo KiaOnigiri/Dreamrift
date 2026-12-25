@@ -192,6 +192,11 @@ final class RoomCheck {
         return y >= this.plan.sy || this.top(d, x, y, z) <= 0.6;
     }
 
+    private boolean wet(Decor d, int x, int y, int z) {
+        BlockState st = this.state(d, x, y, z);
+        return st != null && !st.getFluidState().isEmpty();
+    }
+
     /** What one climbs or swims in, and stands on as if it were a floor. */
     private boolean bears(Decor d, int x, int y, int z) {
         BlockState st = this.state(d, x, y, z);
@@ -202,7 +207,7 @@ final class RoomCheck {
         return this.free(d, x, y, z) && this.free(d, x, y + 1, z) && (this.top(d, x, y, z) > 0.0 || this.top(d, x, y - 1, z) > 0.6 || this.bears(d, x, y, z) || this.bears(d, x, y - 1, z));
     }
 
-    /** Goes through the room as somebody would who can do no more than walk, climb a ladder and jump up one block. */
+    /** Goes through the room as somebody would who can do no more than walk, swim, climb a ladder and jump up one block. */
     private void walk(Decor d) {
         RoomPlan p = this.plan;
         Set<BlockPos> been = new HashSet<>();
@@ -222,6 +227,19 @@ final class RoomCheck {
             List<BlockPos> to0 = new ArrayList<>();
             if (this.bears(d, x, y, z) && this.free(d, x, y + 2, z)) {
                 to0.add(at.up());
+            }
+            // water that stands over one's head is jumped into, and out of water one lets oneself fall
+            for (int up = 1; up <= 3 && this.free(d, x, y + up + 1, z); up++) {
+                if (this.wet(d, x, y + up, z)) {
+                    to0.add(at.up(up));
+                    break;
+                }
+            }
+            for (int down = 1; y >= down && this.free(d, x, y - down, z); down++) {
+                if (this.stood(d, x, y - down, z)) {
+                    to0.add(at.down(down));
+                    break;
+                }
             }
             for (Direction side : Direction.Type.HORIZONTAL) {
                 int nx = x + side.getOffsetX(), nz = z + side.getOffsetZ();
