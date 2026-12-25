@@ -789,9 +789,10 @@ public final class Own {
         for (Suite s : OwnState.of(server).all()) {
             for (Suite.Hung h : s.doors) {
                 BlockPos off = h.pos.subtract(bed);
-                if (h.settled && h.world.equals(d.bodyWorld) && Math.abs(off.getX()) <= 5 && Math.abs(off.getZ()) <= 5 && off.getY() >= -1 && off.getY() <= 4) {
+                if (h.settled && h.world.equals(d.bodyWorld) && off.getX() * off.getX() + off.getZ() * off.getZ() <= 30 && off.getY() >= -1 && off.getY() <= 4) {
                     BlockPos at = origin.add(off);
-                    if (dreams.getBlockState(at).getBlock() instanceof DoorBlock) {
+                    // (a way out of the bedroom may have been broken just here: the door stands in it all the same)
+                    if (dreams.getBlockState(at).getBlock() instanceof DoorBlock || h.look != null && hung(dreams, at, h.look)) {
                         found.add(new Place(s, h, dreams, at, Kind.DREAM));
                     }
                 }
@@ -799,12 +800,9 @@ public final class Own {
             Suite.Visit v = d.bodyWorld.equals(WORLD.getValue().toString()) ? s.awake.get(p.getUuid()) : null;
             if (v != null && v.hung != null) {
                 // one sleeps in the number itself: the door of the room one dreams of leads to the room one lies in
-                BlockPos at = origin.add(s.door().subtract(bed));
-                if (dreams.getBlockState(at).isOf(OwnThings.DOOR)) {
-                    BlockState look = v.hung.look != null ? v.hung.look : net.minecraft.block.Blocks.DARK_OAK_DOOR.getDefaultState();
-                    look = look.with(DoorBlock.FACING, Direction.SOUTH).with(DoorBlock.OPEN, false);
-                    dreams.setBlockState(at, look.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
-                    dreams.setBlockState(at.up(), look.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
+                BlockPos off = s.door().subtract(bed), at = origin.add(off);
+                BlockState look = (v.hung.look != null ? v.hung.look : net.minecraft.block.Blocks.DARK_OAK_DOOR.getDefaultState()).with(DoorBlock.FACING, Direction.SOUTH);
+                if (off.getX() * off.getX() + off.getZ() * off.getZ() <= 30 && hung(dreams, at, look)) {
                     found.add(new Place(s, new Suite.Hung(id(dreams), at, Direction.SOUTH, 0L, 0L).asSettled(look), dreams, at, Kind.DREAM));
                 }
             }
@@ -813,6 +811,17 @@ public final class Own {
             DREAMT.put(p.getUuid(), found);
             found.forEach(Own::plate);
         }
+    }
+
+    /** Hangs a door in a dream, if there is anything there it could stand on. */
+    private static boolean hung(ServerWorld dreams, BlockPos at, BlockState look) {
+        if (dreams.getBlockState(at.down()).getCollisionShape(dreams, at.down()).isEmpty()) {
+            return false;
+        }
+        look = look.with(DoorBlock.OPEN, false).with(DoorBlock.POWERED, false);
+        dreams.setBlockState(at, look.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
+        dreams.setBlockState(at.up(), look.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), com.windykindy49.dreamrift.hotel.Plans.QUIETLY);
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ those who fit out the rooms

@@ -19,8 +19,8 @@ import com.windykindy49.dreamrift.hotel.Stay;
 
 /** The wing without end: whatever lies behind the hundredth number, and what one brings home from there. The hotel calls it where the two meet. */
 public final class Wing {
-    /** The numbers of the wing that are deeds in themselves. */
-    private static final int[] MARKS = {101, 200, 300, 500, 1000};
+    /** The landings of the wing that are deeds in themselves. */
+    private static final int[] MARKS = {200, 300, 500, 1000};
 
     private Wing() {
     }
@@ -75,17 +75,16 @@ public final class Wing {
         if (number > 200) {
             Hotel.learn(p, "wing_two");
         }
-        for (int m : MARKS) {
-            if (number >= m) {
-                Hotel.grant(p, "wing_" + m);
-            }
-        }
+        Hotel.grant(p, "wing_101");
     }
 
     /** Somebody has come to a landing. */
     public static void landed(Lodger l, Room landing) {
-        GuestBook.landed(l.player(), l.guest(), landing.number);
-        reached(l.player(), landing.number);
+        for (int m : MARKS) {
+            if (landing.number >= m) {
+                Hotel.grant(l.player(), "wing_" + m);
+            }
+        }
         Gifts.landed(l, landing);
     }
 

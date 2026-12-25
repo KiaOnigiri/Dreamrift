@@ -73,17 +73,6 @@ public final class GuestBook {
         line.night = Math.max(line.night, been.length);
     }
 
-    /** A guest stands on this landing: it counts for whoever has come to it on foot. */
-    public static void landed(ServerPlayerEntity p, HotelGuest g, int landing) {
-        for (int n : g.raw().getIntArray("tonight")) {
-            if (n == landing - 1) {
-                HotelState state = HotelState.of(p.getServer());
-                walked(g, state.line(p.getUuid()), landing);
-                return;
-            }
-        }
-    }
-
     // ------------------------------------------------------------------------------------------------ what is written
 
     /** What this guest has to say of the house. Nothing, and their words are taken out of the book. */

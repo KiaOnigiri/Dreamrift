@@ -216,6 +216,8 @@ public final class OwnTest2 {
         after(3, () -> {
             SleepingBodyEntity body = SleepManager.body(vera.p.getUuid());
             check("her body lies there", body != null && Own.is(body.getWorld()) && suite.contains(body.getPos()));
+            check("she comes to herself under the ceiling of her dream, by the bed, and not on its roof (" + vera.p.getPos() + ")", vera.p.getY() < DreamWorld.BASE_Y + 1.6 && vera.p.getPos().squaredDistanceTo(Vec3d.ofBottomCenter(DreamWorld.origin(HotelOpen.dreamer(vera).plot))) < 12.0);
+            check("and the door of the room is there, and leads to the room she lies in", Own.places(OwnTest1.server(), suite).stream().anyMatch(q -> q.kind() == Own.Kind.DREAM && q.world().getBlockState(q.pos()).getBlock() instanceof DoorBlock));
             check("and is as safe as in any other bed", body != null && !Own.shields(body));
             HotelOpen.record(vera).setCard(5);
             check("but for a permanent guest, behind her own door", Own.shields(body));
@@ -261,10 +263,6 @@ public final class OwnTest2 {
         });
         wait("she dreams of a bedroom with her door in it", 300, () -> SleepManager.isDreaming(vera.p) && DreamWorld.isDreamWorld(vera.p.getWorld()));
         after(4, () -> {
-            com.windykindy49.dreamrift.core.Dreamer d = HotelOpen.dreamer(vera);
-            BlockPos o = DreamWorld.origin(d.plot), off = DOOR.subtract(BlockPos.ofFloored(d.bodyX, d.bodyY, d.bodyZ));
-            Dreamrift.LOG.info("SELFTEST note: she dreams in " + d.plot + " of '" + d.hostType + "', bedroom " + (d.bedroom != null) + ", body " + d.bodyWorld + " " + d.bodyX + " " + d.bodyY + " " + d.bodyZ + ", door off by " + off.toShortString() + ": " + vera.p.getWorld().getBlockState(o.add(off)) + ", awake "
-                + ow.getBlockState(DOOR) + ", " + suite.doors.stream().map(h -> h.world + " " + h.pos.toShortString() + " " + h.settled).toList());
             dreamt = Own.places(OwnTest1.server(), suite).stream().filter(p -> p.kind() == Own.Kind.DREAM).map(Own.Place::pos).findFirst().orElse(null);
             check("the door is there in the dream too, with its plate", dreamt != null && OwnPlateEntity.on(vera.p.getWorld(), dreamt) != null);
             check("and the key", OwnTest1.in(vera, OwnThings.KEY).getCount() == 1);

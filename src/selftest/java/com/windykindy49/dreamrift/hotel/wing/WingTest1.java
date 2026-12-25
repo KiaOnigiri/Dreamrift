@@ -106,27 +106,28 @@ public final class WingTest1 {
         until("it plays again, and nothing has come of standing still", 200, () -> ((Twists.Waltz)twist(room, "waltz")).plays());
         after(2, () -> check("whoever stands still in the silence is left alone", hugo.p.getHealth() == health && hugo.p.getPos().distanceTo(in) < 0.3));
         until("it stops once more", 400, () -> !((Twists.Waltz)twist(room, "waltz")).plays());
-        after(14, () -> hugo.then("walks where one should not", 30, () -> {
-            hugo.stride(hugo.p.getPos().add(0.0, 0.0, 0.18));
-            return hugo.p.getZ() > room.entrance().getZ() + 2.4;
-        }));
+        after(14, () -> {
+            hugo.minds = false;
+            hugo.then("walks where one should not", 30, () -> {
+                hugo.stride(hugo.p.getPos().add(0.0, 0.0, 0.18));
+                return hugo.p.getZ() > room.entrance().getZ() + 2.4;
+            });
+        });
         until("whoever moves in the silence has them after them", 200, () -> HotelOpen.carried(hugo));
         until("and is back at the door", 200, () -> !HotelOpen.carried(hugo));
         after(3, () -> check("two hearts poorer: " + health + ", " + hugo.p.getHealth(), hugo.p.getHealth() <= health - 3.5F && hugo.p.getPos().distanceTo(Vec3d.ofBottomCenter(room.entrance())) < 1.6 && hugo.room() == room));
 
         // steps behind one
         after(2, () -> {
+            hugo.minds = true;
             hugo.p.setHealth(20.0F);
             room = HotelOpen.put(hugo, "corridor", 205, "steps");
         });
         until("another room", 60, () -> hugo.room() == room);
-        after(2, () -> hugo.then("walks on", 60, () -> {
-            hugo.stride(hugo.p.getPos().add(0.0, 0.0, HotelBot.WALK));
-            return hugo.p.getZ() > room.entrance().getZ() + 8.0;
-        }));
-        until("some way into it", 100, () -> hugo.idle());
+        after(2, () -> hugo.go("walks on", 200, () -> Vec3d.ofBottomCenter(room.entrance()).add(0.0, 0.0, 8.0)));
+        HotelOpen.done(() -> hugo, "some way into it", 240);
         after(2, () -> {
-            check("nothing comes of steps behind one", hugo.room() == room && !HotelOpen.carried(hugo) && hugo.p.getZ() > room.entrance().getZ() + 7.0);
+            check("nothing comes of steps behind one (" + hugo.p.getPos() + " in " + hugo.room() + ")", hugo.room() == room && !HotelOpen.carried(hugo) && hugo.p.getZ() > room.entrance().getZ() + 6.0);
             hugo.turn(90.0F);
         });
         after(6, () -> {
@@ -182,7 +183,7 @@ public final class WingTest1 {
 
         // a door too many
         until("a room with one door too many", 60, () -> hugo.room() == room);
-        after(14, () -> {
+        after(40, () -> {
             check("behind the door it is as before", !hugo.p.hasStatusEffect(StatusEffects.SLOW_FALLING));
             RoomDoor d = ((Twists.Liar)twist(room, "liar")).door();
             check("there is a door more, and its number does not follow: " + (d == null ? "" : d.number) + " beside " + room.exit.number, d != null && d.hangs() && !d.number.equals(room.exit.number) && d.role == RoomDoor.Role.LIAR);

@@ -36,7 +36,7 @@ import com.windykindy49.dreamrift.hotel.block.Fittings;
  */
 final class Fitters {
     /** So many blocks they lay or take away in one tick. */
-    static int PACE = 450;
+    static int PACE = 200;
 
     final Suite suite;
     private final ServerWorld world;
@@ -46,7 +46,7 @@ final class Fitters {
     /** What is somebody's own among the old walls; and what of the new furniture has no room because of it. */
     private final Set<BlockPos> theirs = new HashSet<>(), without = new HashSet<>();
     private final List<BlockPos> joints = new ArrayList<>();
-    private int cell;
+    private int cell, plaster;
     private boolean looked;
     boolean done;
 
@@ -111,14 +111,27 @@ final class Fitters {
         }
         int[] b = this.suite.shell(this.to);
         int sx = b[3] - b[0] + 1, sy = b[4] - b[1] + 1, sz = b[5] - b[2] + 1, all = sx * sy * sz, did = 0, seen = 0;
-        while (this.cell < all && did < budget && seen < budget * 20L) {
-            int i = this.cell++;
-            seen++;
-            BlockPos p = new BlockPos(b[0] + i % sx, b[1] + i / (sx * sz), b[2] + i / sx % sz);
-            did += this.lay(p) ? 1 : 0;
-        }
-        if (this.cell >= all) {
-            this.end();
+        // first everything is put up, then it is joined to what is beside it, and last the plaster round it is seen to
+        while (!this.done && did < budget && seen < budget * 20L) {
+            if (this.cell < all) {
+                int i = this.cell++;
+                seen++;
+                did += this.lay(new BlockPos(b[0] + i % sx, b[1] + i / (sx * sz), b[2] + i / sx % sz)) ? 1 : 0;
+            } else if (!this.joints.isEmpty()) {
+                BlockPos p = this.joints.remove(this.joints.size() - 1);
+                this.set(p, Plans.joined(this.world, p));
+                did++;
+            } else if (this.plaster < all) {
+                int i = this.plaster++;
+                seen++;
+                BlockPos p = new BlockPos(b[0] + i % sx, b[1] + i / (sx * sz), b[2] + i / sx % sz);
+                if (!in(this.suite.walls(this.to), p)) {
+                    BlockState st = this.world.getBlockState(p);
+                    did += st.isOf(OwnThings.SHELL) && this.set(p, Shell.among(this.world, p, st)) ? 1 : 0;
+                }
+            } else {
+                this.end();
+            }
         }
     }
 
@@ -248,18 +261,6 @@ final class Fitters {
     }
 
     private void end() {
-        for (BlockPos p : this.joints) {
-            this.set(p, Plans.joined(this.world, p));
-        }
-        int[] b = this.suite.shell(this.to), w = this.suite.walls(this.to);
-        for (BlockPos p : BlockPos.iterate(b[0], b[1], b[2], b[3], b[4], b[5])) {
-            if (!in(w, p)) {
-                BlockState st = this.world.getBlockState(p);
-                if (st.isOf(OwnThings.SHELL)) {
-                    this.set(p.toImmutable(), Shell.among(this.world, p, st));
-                }
-            }
-        }
         // whatever of theirs was fastened to a wall that is gone comes down, and waits for them with the rest
         for (BlockPos p : this.theirs) {
             BlockState st = this.world.getBlockState(p);

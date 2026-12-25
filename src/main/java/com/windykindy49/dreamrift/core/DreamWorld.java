@@ -157,6 +157,12 @@ public final class DreamWorld {
         List<BlockPos> centre = new ArrayList<>();
         if (d.bedroom != null) {
             island(plan, o, d.bedroom, 5, centre);
+            // under a roof one comes to oneself by the bed, and not on the roof
+            List<BlockPos> under = inside(plan, o, centre);
+            if (!under.isEmpty()) {
+                centre.clear();
+                centre.addAll(under);
+            }
         }
         if (centre.isEmpty()) {
             pad(plan, o.down(), 3, ModBlocks.DREAMSTONE.getDefaultState());
@@ -851,6 +857,30 @@ public final class DreamWorld {
                 }
             }
         }
+    }
+
+    /** Of a bedroom whose bed has a ceiling over it: the places to stand on that are as high as the bed, or nearly; none if one sleeps under the sky. */
+    private static List<BlockPos> inside(Plan plan, BlockPos bed, List<BlockPos> found) {
+        List<BlockPos> out = new ArrayList<>();
+        boolean roof = false;
+        for (int dy = 2; dy <= 5 && !roof; dy++) {
+            roof = plan.world.getBlockState(bed.up(dy)).isSolidBlock(plan.world, bed.up(dy));
+        }
+        if (!roof) {
+            return out;
+        }
+        for (BlockPos top : found) {
+            for (int dy : new int[]{0, -1, 1}) {
+                BlockPos p = new BlockPos(top.getX(), bed.getY() + dy, top.getZ());
+                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
+                    && plan.world.getFluidState(p).isEmpty()) {
+                    out.add(p);
+                    break;
+                }
+            }
+        }
+        // (a corner behind the bed is no room)
+        return out.size() < 3 ? List.of() : out;
     }
 
     static void pad(Plan plan, BlockPos middle, int r, BlockState state) {

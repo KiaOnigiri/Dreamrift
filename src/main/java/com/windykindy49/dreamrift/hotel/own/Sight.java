@@ -24,9 +24,13 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.LightType;
+import net.minecraft.world.chunk.ChunkNibbleArray;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.light.ChunkLightingView;
 
 /**
  * What is to be seen through an open door that leads into another world: a piece of that world as it stands at this moment, block by block with the light that
@@ -90,23 +94,43 @@ public final class Sight {
         byte[] cells = new byte[all * 2], light = new byte[all];
         BlockPos.Mutable p = new BlockPos.Mutable();
         List<BlockEntity> speaking = new ArrayList<>();
+        BlockState air = Blocks.AIR.getDefaultState(), last = air;
+        int k = 0;
+        palette.add(air);
+        index.put(air, 0);
+        ChunkLightingView above = world.getLightingProvider().get(LightType.SKY), about = world.getLightingProvider().get(LightType.BLOCK);
         for (int cx = b[0] >> 4; cx <= b[3] >> 4; cx++) {
             for (int cz = b[2] >> 4; cz <= b[5] >> 4; cz++) {
                 WorldChunk chunk = world.getChunkManager().getWorldChunk(cx, cz);
-                for (int z = Math.max(b[2], cz << 4); z <= Math.min(b[5], (cz << 4) + 15); z++) {
-                    for (int x = Math.max(b[0], cx << 4); x <= Math.min(b[3], (cx << 4) + 15); x++) {
-                        for (int y = b[1]; y <= b[4]; y++) {
-                            int i = x - b[0] + sx * (z - b[2] + sz * (y - b[1]));
-                            BlockState st = chunk == null ? Blocks.AIR.getDefaultState() : chunk.getBlockState(p.set(x, y, z));
-                            Integer k = index.get(st);
-                            if (k == null) {
-                                k = palette.size();
-                                palette.add(st);
-                                index.put(st, k);
+                int x0 = Math.max(b[0], cx << 4), x1 = Math.min(b[3], (cx << 4) + 15), z0 = Math.max(b[2], cz << 4), z1 = Math.min(b[5], (cz << 4) + 15);
+                // (piece by piece, as the ground is kept: a look takes in a hundred thousand cells, and most of them are air)
+                for (int cy = b[1] >> 4; cy <= b[4] >> 4; cy++) {
+                    ChunkSection part = chunk == null ? null : chunk.getSection(chunk.sectionCoordToIndex(cy));
+                    boolean empty = part == null || part.isEmpty();
+                    ChunkSectionPos where = ChunkSectionPos.from(cx, cy, cz);
+                    ChunkNibbleArray sun = chunk == null ? null : above.getLightSection(where), lamps = chunk == null ? null : about.getLightSection(where);
+                    int y0 = Math.max(b[1], cy << 4), y1 = Math.min(b[4], (cy << 4) + 15);
+                    for (int z = z0; z <= z1; z++) {
+                        for (int x = x0; x <= x1; x++) {
+                            // (where no light of the sky is written down it is the same from the top of the piece to its foot)
+                            int plain = chunk == null ? 15 : sun == null ? world.getLightLevel(LightType.SKY, p.set(x, y0, z)) : 0;
+                            for (int y = y0; y <= y1; y++) {
+                                int i = x - b[0] + sx * (z - b[2] + sz * (y - b[1]));
+                                BlockState st = empty ? air : part.getBlockState(x & 15, y & 15, z & 15);
+                                if (st != last) {
+                                    last = st;
+                                    Integer known = index.get(st);
+                                    if (known == null) {
+                                        known = palette.size();
+                                        palette.add(st);
+                                        index.put(st, known);
+                                    }
+                                    k = known;
+                                }
+                                cells[i * 2] = (byte)(k >> 8);
+                                cells[i * 2 + 1] = (byte)k;
+                                light[i] = (byte)((sun == null ? plain : sun.get(x & 15, y & 15, z & 15)) << 4 | (lamps == null ? 0 : lamps.get(x & 15, y & 15, z & 15)));
                             }
-                            cells[i * 2] = (byte)(k >> 8);
-                            cells[i * 2 + 1] = (byte)(int)k;
-                            light[i] = chunk == null ? (byte)0xF0 : (byte)(world.getLightLevel(LightType.SKY, p) << 4 | world.getLightLevel(LightType.BLOCK, p));
                         }
                     }
                 }
@@ -138,7 +162,7 @@ public final class Sight {
         buf.writeLong(world.getTimeOfDay());
         buf.writeFloat(world.getRainGradient(1.0F));
         var biome = world.getBiome(door);
-        buf.writeIdentifier(biome.getKey().map(k -> k.getValue()).orElse(new net.minecraft.util.Identifier("plains")));
+        buf.writeIdentifier(biome.getKey().map(key -> key.getValue()).orElse(new net.minecraft.util.Identifier("plains")));
         buf.writeInt(biome.value().getFogColor());
         buf.writeInt(biome.value().getSkyColor());
         buf.writeVarInt(speaking.size());
