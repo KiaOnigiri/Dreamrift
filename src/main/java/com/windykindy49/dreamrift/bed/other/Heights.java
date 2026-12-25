@@ -159,6 +159,29 @@ public final class Heights extends Fright {
         }
     }
 
+    /** Whether nothing stands beside this tile either. */
+    private boolean roomy(int t) {
+        for (int j = -1; j <= 1; j++) {
+            for (int i = -1; i <= 1; i++) {
+                int x = t % NI + i, z = t / NI + j;
+                if (x < 0 || z < 0 || x >= NI || z >= NJ || !this.free[z * NI + x]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Where she puts her head up the tiles about her neck come loose, those of the ways excepted. */
+    private void widens(int t, List<ServerPlayerEntity> in) {
+        for (int k = 0; k < 9 && t >= 0; k++) {
+            int x = t % NI + k % 3 - 1, z = t / NI + k / 3 - 1, n = z * NI + x;
+            if (x >= 0 && z >= 0 && x < NI && z < NJ && !this.kept[n] && !this.trodden(n, in)) {
+                this.takes(n);
+            }
+        }
+    }
+
     private void takes(int t) {
         if (t < 0 || this.gone[t] || !this.free[t]) {
             return;
@@ -274,7 +297,8 @@ public final class Heights extends Fright {
                     int[] best = null;
                     double least = 1.0E9;
                     for (int t = 0; t < this.gone.length; t++) {
-                        double far = flat(midX(t), midZ(t), l.x, l.z);
+                        // (rather a little farther off than between the legs of a table)
+                        double far = flat(midX(t), midZ(t), l.x, l.z) + (this.roomy(t) ? 0.0 : 60.0);
                         if (this.gone[t] && far > 5.0 && far < least) {
                             least = far;
                             best = new int[]{(int)midX(t), (int)midZ(t)};
@@ -287,10 +311,11 @@ public final class Heights extends Fright {
                 if (this.hole != null) {
                     // she goes there below, slowly, with steps one feels rather than hears
                     Vec3d to = new Vec3d(this.hole[0], at.y, this.hole[1]).subtract(at);
-                    if (to.length() < 3.0) {
+                    if (to.length() < 0.5) {
                         h.state(1);
                         h.aim(this.hole[0] - at.x, 16.0, this.hole[1] - at.z);
                         this.at = 0;
+                        this.widens(tile(this.hole[0], this.hole[1]), in);
                         this.v.sound(BedSounds.HERON_RISES, this.v.at(this.hole[0], 0, this.hole[1]), 3.0F, 1.0F);
                     } else {
                         Vec3d by = to.normalize().multiply(0.42);

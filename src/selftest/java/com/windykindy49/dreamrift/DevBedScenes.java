@@ -140,6 +140,8 @@ final class DevBedScenes {
                 world.spawnEntity(parcel);
                 made.add(parcel);
             }
+            // awake: what one brings home from other children and out of the books. gifts5 0 sets it up, gifts5 1..5 looks at a part of it
+            case "gifts5" -> com.windykindy49.dreamrift.bed.other.DevShots5.gifts(world, viewer, made, Integer.parseInt(w[2]));
             // awake, by night: a room of boards with a bed in it, and the night light on a barrel; the viewer in the corner by the door
             case "lamproom" -> {
                 for (int x = -5; x <= 5; x++) {
