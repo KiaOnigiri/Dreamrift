@@ -86,6 +86,7 @@ public final class ClientDream {
             boolean entered = buf.readBoolean();
             boolean storm = buf.readBoolean();
             int reason = buf.readByte();
+            boolean told = buf.readBoolean();
             client.execute(() -> {
                 dreaming = entered;
                 stormy = entered && storm;
@@ -94,7 +95,7 @@ public final class ClientDream {
                 fadeMax = entered ? 60 : lastWake.own ? 40 : 24;
                 // (one who passes without a seam sees it in another way)
                 fade = com.windykindy49.dreamrift.client.seam.Seam.busy() ? 0 : fadeMax;
-                hint = entered ? 160 : 0;
+                hint = entered && told ? 160 : 0;
                 slept = 0;
                 held = false;
                 sleepless = 0;
