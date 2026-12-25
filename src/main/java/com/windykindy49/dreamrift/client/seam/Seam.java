@@ -1,6 +1,5 @@
 package com.windykindy49.dreamrift.client.seam;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.ClientDream;
 import com.windykindy49.dreamrift.core.Passage;
@@ -382,15 +381,17 @@ public final class Seam {
     /** Everything that lies over the picture of the world while one goes from one into another. */
     public static void draw(DrawContext context, float delta) {
         HeldFrame.show(context, delta);
+        // (over the words in the corner as well, which lie a little nearer than the rest)
+        context.draw();
+        context.getMatrices().push();
+        context.getMatrices().translate(0.0F, 0.0F, 2000.0F);
         float t = MathHelper.lerp(delta, tintBefore, tint);
         if (t > 0.004F) {
-            context.draw();
-            RenderSystem.disableDepthTest();
             context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), (int)(t * 255.0F) << 24 | colour);
-            context.draw();
-            RenderSystem.enableDepthTest();
         }
         fold(context, delta);
+        context.draw();
+        context.getMatrices().pop();
         if (!(CLIENT.currentScreen instanceof net.minecraft.client.gui.screen.SleepingChatScreen)) {
             lids(context, delta);
         }
@@ -415,8 +416,6 @@ public final class Seam {
         if (half <= 0) {
             return;
         }
-        context.draw();
-        RenderSystem.disableDepthTest();
         context.fill(0, 0, half, h, 0xFF0B0820);
         context.fill(w - half, 0, w, h, 0xFF0B0820);
         int glow = (int)(shut * 150.0F);
@@ -436,8 +435,6 @@ public final class Seam {
             }
             context.fillGradient(w / 2 - 1, 0, w / 2 + 1, h, line << 24 | 0xFFF3D6, line << 24 | 0xD9CCFF);
         }
-        context.draw();
-        RenderSystem.enableDepthTest();
     }
 
     /** For whoever stages pictures. */

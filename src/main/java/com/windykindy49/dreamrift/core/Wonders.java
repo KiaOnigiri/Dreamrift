@@ -199,16 +199,21 @@ public final class Wonders {
             small = dreams == 0 ? 1 : Math.max(1, SMALL_MOST - random.nextInt(2));
         }
         double[] angle = {free};
-        for (Wonder w : want) {
-            if (!w.giant && small <= 0) {
-                break;
+        WonderWorks.walked = PlayerDreams.reach(plan.world, centre, o);
+        try {
+            for (Wonder w : want) {
+                if (!w.giant && small <= 0) {
+                    break;
+                }
+                Active a = WonderWorks.build(w, plan, player, d, o, centre, angle, random);
+                if (a != null) {
+                    a.data.putLong("t0", plan.world.getTime());
+                    list.add(a);
+                    small -= w.giant ? 0 : 1;
+                }
             }
-            Active a = WonderWorks.build(w, plan, player, d, o, centre, angle, random);
-            if (a != null) {
-                a.data.putLong("t0", plan.world.getTime());
-                list.add(a);
-                small -= w.giant ? 0 : 1;
-            }
+        } finally {
+            WonderWorks.walked = null;
         }
         if (!list.isEmpty()) {
             LIVE.put(player.getUuid(), list);

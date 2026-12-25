@@ -49,7 +49,7 @@ public final class DevSelfTest5v {
     private static final List<Entity> MADE = new ArrayList<>();
     private static Difficulty difficultyBefore;
     /** The constants of the mod itself that are numbers; and of every chapter beside the way, which are kept under its own name and counted by themselves. */
-    private static final int OWN = 188;
+    private static final int OWN = 191;
     private static final Map<String, Integer> CHAPTERS = Map.of("waking", 22);
 
     private DevSelfTest5v() {

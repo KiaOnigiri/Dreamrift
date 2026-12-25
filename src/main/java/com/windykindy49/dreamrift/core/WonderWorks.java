@@ -425,9 +425,12 @@ final class WonderWorks {
         return true;
     }
 
+    /** Where one can get to on foot in the dream that is being laid out: what has to be come up to is not put anywhere else. */
+    static java.util.Set<BlockPos> walked;
+
     private static boolean stands(DreamWorld.Plan plan, BlockPos p) {
         return plan.world.getBlockState(p).isAir() && plan.world.getBlockState(p.up()).isAir() && plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down())
-            && !(plan.world.getBlockState(p.down()).getBlock() instanceof BedBlock);
+            && !(plan.world.getBlockState(p.down()).getBlock() instanceof BedBlock) && (walked == null || walked.contains(p));
     }
 
     private static BlockPos near(DreamWorld.Plan plan, List<BlockPos> of, BlockPos o, double least, double most, Random random) {

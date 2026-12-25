@@ -195,7 +195,8 @@ public final class HeldFrame {
             waited++;
             if (waited > 6 && com.windykindy49.dreamrift.client.seam.Seam.ready() || waited > 200) {
                 holding = false;
-                going = true;
+                // (where the sight is folded shut in between, nothing of what was left is to be seen when it opens)
+                going = seams || com.windykindy49.dreamrift.client.ClientDream.fold <= 0;
                 gone = goneBefore = 0.0F;
                 if (seams) {
                     WakingClient.sound(WakingThings.SEAMS, 0.9F, 1.0F);

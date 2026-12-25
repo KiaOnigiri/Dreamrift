@@ -33,7 +33,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.TropicalFishEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
@@ -298,11 +297,11 @@ public final class DevSelfTest8 {
         after(3, () -> {
             a = one(10L, Wonder.WATER_BALL);
             n = DevSelfTest.blocksInPlot(ModBlocks.WONDER_WATER);
-            check("wonders: a ball of water hangs in the air with fish in it", n > 100 && dw.getFluidState(a.at).isOf(Fluids.WATER) && inPlot(TropicalFishEntity.class).size() >= 5);
+            check("wonders: a ball of water hangs in the air with fish in it", n > 100 && dw.getFluidState(a.at).isIn(net.minecraft.registry.tag.FluidTags.WATER) && inPlot(TropicalFishEntity.class).size() >= 5);
             stand(a.at);
         });
         after(40, () -> {
-            check("wonders: one swims in it", p.isTouchingWater() || dw.getFluidState(p.getBlockPos()).isOf(Fluids.WATER));
+            check("wonders: one swims in it", p.isTouchingWater() || dw.getFluidState(p.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER));
             int water = 0;
             for (BlockPos q : BlockPos.iterate(a.at.add(-9, -14, -9), a.at.add(9, 9, 9))) {
                 water += dw.getFluidState(q).isEmpty() ? 0 : 1;
