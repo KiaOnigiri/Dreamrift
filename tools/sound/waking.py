@@ -117,7 +117,7 @@ def _(n, i):
 @sound('air_waking_hall', 1, AIR - 4, loop=S, q=1)
 def _(n, i):
     """A house without an end. All its rooms are empty, and it is very large: one hears how large. It rains, but not here."""
-    d = 40 + S; rain = np.stack([lp(sand((n, s), d, 0.5, 0.4)[:int(SR * d)], 820, 2) for s in 'lr'])
+    d = 40 + S; wet = lambda t, f: curve(f, (50, -17), (125, -10), (300, -6), (700, -4.5), (1500, -3.6), (3000, -3), (5500, -1), (8000, -4), (14000, -13)); rain = np.stack([lp(paint(d, wet, (n, s, 'rain'), 256), 820, 2) for s in 'lr'])      # (as strong at its end as at its beginning: it goes round)
     return mix((lev(bed_(n, d, (45, -14), (75, -5), (130, 0), (260, -9), (500, -21), (1500, -37), (6000, -56), slow=7.0, sway=0.25), -30), 0), (lev(gale(n, d, 120, 0.35, 0.7, 7.0), -32), 0), (lev(rain * (0.6 + 0.4 * wander(d, 6.0, (n, 'rain'))), -41), 0), (lev(hold(hz('D2'), d, n, 'm', 5, 0.05, 20, 0.8), -39), 0), (lev(hold(hz('A2'), d, (n, 2), 'm', 4, 0.05, 14.7, 0.95, 0.4), -44), 0), d=d)
 @sound('waking_hall_far', 8, VOICE, fade=0.6)
 def _(n, i):

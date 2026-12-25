@@ -265,7 +265,8 @@ public final class OtherEyes extends Scene {
         }
         this.he.at(now, yaw, Way.turn(this.he.getPitch(), 8.0F, 3.0F));
         BlockPos cell = BlockPos.ofFloored(to.x, to.y + 0.3, to.z);
-        if (this.home.stands(cell)) {
+        if (this.home.stands(cell) || Way.leaf(this.home.at(cell))) {
+            // (a doorway too: whoever thinks his way anew in it would else start back each time, and never be through)
             this.here = cell;
         }
         this.stride += now.subtract(was).horizontalLength();
@@ -655,6 +656,10 @@ public final class OtherEyes extends Scene {
 
     Does does() {
         return this.does;
+    }
+
+    String hunt() {
+        return this.does + " " + this.since + ", at " + this.he.getPos() + ", step " + this.step + " of " + this.way.size() + ", within reach " + this.inReach;
     }
 
     /** The key is between one's teeth, and he knows it. */

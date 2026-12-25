@@ -302,7 +302,7 @@ final class DevLate {
             });
             after(100, () -> {
                 if (eyes().taken() != was[2] + 1) {
-                    safe.add(spots.get(k).subtract(home.o).toShortString() + ": he is by " + eyes().here().subtract(home.o).toShortString() + " and " + eyes().does());
+                    safe.add(spots.get(k).subtract(home.o).toShortString() + ": he is by " + eyes().here().subtract(home.o).toShortString() + " and " + eyes().hunt() + ", one is at " + p.getPos());
                 }
             });
         }
