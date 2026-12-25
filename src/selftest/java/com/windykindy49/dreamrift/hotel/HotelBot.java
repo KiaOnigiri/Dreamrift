@@ -723,7 +723,8 @@ public final class HotelBot {
             return d.length() < 0.14;
         });
         this.now("opens " + what, () -> this.use(s.pos));
-        this.rest(9);
+        // (what falls out of a drawer on the ceiling falls to whoever has opened it, and that takes its time)
+        this.then("waits for what was in " + what, 40, () -> this.inStep > 38 || this.inStep > 8 && this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(5.0, 5.0, 5.0), e -> !e.isOnGround() && !e.isTouchingWater()).isEmpty());
         this.now("takes what was in " + what, this::gather);
         return this.then("down again", 200, () -> {
             if (dive[0] == null) {
