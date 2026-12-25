@@ -453,7 +453,7 @@ After lights out everybody sleeps. She goes from guest to guest and bends over t
 At first she only wags a finger.
 
 ## The ward
-On her floor there is a room with a row of beds, as many of them free as there are guests in your party. The lights go out, and the door on stays locked until she has made her round.''',
+One room on her floor is a row of beds, as many free as there are guests in your party. The lights go out, and the door on stays locked until she has been round.''',
    '''**Что слышно**: ключи. Сначала за две комнаты, потом за одну, потом у самой двери.
 
 После отбоя все спят. Она обходит постояльцев одного за другим и наклоняется над каждым: проверяет.

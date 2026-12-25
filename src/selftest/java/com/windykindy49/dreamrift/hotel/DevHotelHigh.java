@@ -282,6 +282,13 @@ final class DevHotelHigh {
             GiantEntity g = ((Garden.Giant)room.kind).giant();
             look(room.world(), g.getPos().add(7.0, 9.0, -13.0), g.getPos().add(0.0, 1.0, 0.0));
         }, () -> true);
+        when("y_giant_wakes", 8, false, () -> {
+            GiantEntity g = ((Garden.Giant)room.kind).giant();
+            Vec3d on = Vec3d.of(Direction.fromRotation(g.getYaw()).getVector());
+            look(room.world(), g.getPos().add(on.multiply(-6.0)).add(room.flip ? 5.0 : -5.0, 7.5, 0.0), g.getPos().add(on.multiply(1.0)).add(0.0, 2.0, 0.0));
+            g.setState(GiantEntity.REACHES);
+            since = 0;
+        }, () -> ++since > 34);
         when("y_giant_under", 8, false, () -> {
             Vec3d c = room.space().getCenter();
             look(room.world(), new Vec3d(c.x, room.at.getY() + 2.2, room.at.getZ() + 9.0), new Vec3d(c.x + 2.0, room.at.getY() + 1.8, room.at.getZ() + 30.0));

@@ -446,7 +446,7 @@ public final class UpperModels {
             this.pose(state, place, t, limbAngle, limbDistance, age, e == null ? 0.0F : (e.getId() % 7) * 1.7F);
         }
 
-        /** The posture for a state; also for one who is no creature of the game but lies in a bed as high as a house. */
+        /** The posture for a state. */
         void pose(int state, int place, float t, float limbAngle, float limbDistance, float age, float own) {
             this.stand(state, place, t, limbAngle, limbDistance, age, own);
             if (place == OversleeperEntity.CHAIR || place == OversleeperEntity.GROUND) {
@@ -657,6 +657,165 @@ public final class UpperModels {
             }
             this.thumb.yaw += (1.0F - open) * 0.55F;
             this.thumbB.yaw += (1.0F - open) * 0.70F;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the giant
+
+    /** The head of somebody who sleeps in a bed as high as a house. A texel of it is no larger than one of the blocks about it: the crown is four blocks from the chin, and the beard goes on from there. */
+    public static final class GiantHead {
+        public static final EntityModelLayer LAYER = layer("hotel_giant");
+        final ModelPart head;
+        private final ModelPart nose, jaw, beard, beardB, beardC, cap, capB, capC, capD, pompon;
+        private final ModelPart[] lid = new ModelPart[2], eye = new ModelPart[2], brow = new ModelPart[2], cheek = new ModelPart[2], moustache = new ModelPart[2], moustacheB = new ModelPart[2], moustacheC = new ModelPart[2];
+
+        public GiantHead(ModelPart part) {
+            this.head = part.getChild("head");
+            this.nose = this.head.getChild("nose");
+            this.jaw = this.head.getChild("jaw");
+            this.beard = this.jaw.getChild("beard");
+            this.beardB = this.beard.getChild("beard_b");
+            this.beardC = this.beardB.getChild("beard_c");
+            this.cap = this.head.getChild("cap");
+            this.capB = this.cap.getChild("cap_b");
+            this.capC = this.capB.getChild("cap_c");
+            this.capD = this.capC.getChild("cap_d");
+            this.pompon = this.capD.getChild("pompon");
+            for (int s = 0; s < 2; s++) {
+                this.lid[s] = this.head.getChild(SIDES[s] + "_lid");
+                this.eye[s] = this.head.getChild(SIDES[s] + "_eye");
+                this.brow[s] = this.head.getChild(SIDES[s] + "_brow");
+                this.cheek[s] = this.head.getChild(SIDES[s] + "_cheek");
+                this.moustache[s] = this.head.getChild(SIDES[s] + "_moustache");
+                this.moustacheB[s] = this.moustache[s].getChild(SIDES[s] + "_moustache_b");
+                this.moustacheC[s] = this.moustacheB[s].getChild(SIDES[s] + "_moustache_c");
+            }
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            ModelPartData top = data.getRoot();
+            ModelPartData head = top.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-30.0F, -64.0F, -30.0F, 60.0F, 46.0F, 60.0F).uv(240, 0).cuboid(-32.0F, -60.0F, -27.0F, 64.0F, 39.0F, 54.0F).uv(272, 257).cuboid(-27.0F, -22.0F, -28.0F, 54.0F, 14.0F, 50.0F), ModelTransform.NONE);
+            head.addChild("left_brow", ModelPartBuilder.create().uv(132, 400).cuboid(-12.0F, -4.0F, -6.0F, 25.0F, 8.0F, 8.0F).uv(208, 348).cuboid(5.0F, -7.0F, -7.0F, 11.0F, 6.0F, 7.0F), ModelTransform.of(15.0F, -45.0F, -30.0F, 0.0F, 0.0F, 0.10F));
+            head.addChild("right_brow", ModelPartBuilder.create().mirrored().uv(132, 400).cuboid(-13.0F, -4.0F, -6.0F, 25.0F, 8.0F, 8.0F).uv(208, 348).cuboid(-16.0F, -7.0F, -7.0F, 11.0F, 6.0F, 7.0F), ModelTransform.of(-15.0F, -45.0F, -30.0F, 0.0F, 0.0F, -0.10F));
+            head.addChild("left_eye", ModelPartBuilder.create().uv(144, 160).cuboid(-9.0F, -6.0F, -2.0F, 18.0F, 12.0F, 4.0F), ModelTransform.pivot(15.0F, -36.0F, -29.0F));
+            head.addChild("right_eye", ModelPartBuilder.create().mirrored().uv(144, 160).cuboid(-9.0F, -6.0F, -2.0F, 18.0F, 12.0F, 4.0F), ModelTransform.pivot(-15.0F, -36.0F, -29.0F));
+            head.addChild("left_lid", ModelPartBuilder.create().uv(76, 400).cuboid(-11.0F, 0.0F, -5.0F, 22.0F, 12.0F, 6.0F), ModelTransform.pivot(15.0F, -42.0F, -28.0F));
+            head.addChild("right_lid", ModelPartBuilder.create().mirrored().uv(76, 400).cuboid(-11.0F, 0.0F, -5.0F, 22.0F, 12.0F, 6.0F), ModelTransform.pivot(-15.0F, -42.0F, -28.0F));
+            head.addChild("left_bag", ModelPartBuilder.create().uv(280, 415).cuboid(-10.0F, 0.0F, -4.0F, 20.0F, 6.0F, 5.0F), ModelTransform.pivot(15.0F, -30.5F, -28.6F));
+            head.addChild("right_bag", ModelPartBuilder.create().mirrored().uv(280, 415).cuboid(-10.0F, 0.0F, -4.0F, 20.0F, 6.0F, 5.0F), ModelTransform.pivot(-15.0F, -30.5F, -28.6F));
+            ModelPartData nose = head.addChild("nose", ModelPartBuilder.create().uv(190, 148).cuboid(-6.0F, -8.0F, -8.0F, 12.0F, 20.0F, 10.0F).uv(0, 400).cuboid(-10.0F, 7.0F, -16.0F, 20.0F, 15.0F, 18.0F), ModelTransform.pivot(0.0F, -36.0F, -30.0F));
+            nose.addChild("left_wing", ModelPartBuilder.create().uv(476, 73).cuboid(-1.0F, -5.0F, -8.0F, 6.0F, 10.0F, 10.0F), ModelTransform.pivot(9.0F, 16.0F, 0.0F));
+            nose.addChild("right_wing", ModelPartBuilder.create().mirrored().uv(476, 73).cuboid(-5.0F, -5.0F, -8.0F, 6.0F, 10.0F, 10.0F), ModelTransform.pivot(-9.0F, 16.0F, 0.0F));
+            head.addChild("left_cheek", ModelPartBuilder.create().uv(424, 155).cuboid(-8.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F), ModelTransform.pivot(20.0F, -20.0F, -27.0F));
+            head.addChild("right_cheek", ModelPartBuilder.create().mirrored().uv(424, 155).cuboid(-10.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F), ModelTransform.pivot(-20.0F, -20.0F, -27.0F));
+            head.addChild("left_ear", ModelPartBuilder.create().uv(356, 379).cuboid(-1.0F, -11.0F, -6.0F, 7.0F, 21.0F, 13.0F).uv(478, 155).cuboid(0.0F, 8.0F, -5.0F, 5.0F, 8.0F, 8.0F), ModelTransform.of(31.0F, -32.0F, 2.0F, 0.0F, 0.25F, 0.0F));
+            head.addChild("right_ear", ModelPartBuilder.create().mirrored().uv(356, 379).cuboid(-6.0F, -11.0F, -6.0F, 7.0F, 21.0F, 13.0F).uv(478, 155).cuboid(-5.0F, 8.0F, -5.0F, 5.0F, 8.0F, 8.0F), ModelTransform.of(-31.0F, -32.0F, 2.0F, 0.0F, -0.25F, 0.0F));
+            ModelPartData leftMoustache = head.addChild("left_moustache", ModelPartBuilder.create().uv(400, 235).cuboid(-3.0F, -5.0F, -6.0F, 21.0F, 11.0F, 10.0F), ModelTransform.of(2.0F, -13.0F, -31.0F, 0.0F, -0.10F, 0.16F));
+            ModelPartData leftMoustacheB = leftMoustache.addChild("left_moustache_b", ModelPartBuilder.create().uv(462, 235).cuboid(-2.0F, -4.0F, -5.0F, 17.0F, 9.0F, 8.0F), ModelTransform.of(17.0F, 1.0F, 0.0F, 0.0F, -0.22F, 0.42F));
+            leftMoustacheB.addChild("left_moustache_c", ModelPartBuilder.create().uv(208, 361).cuboid(-1.0F, -3.0F, -4.0F, 13.0F, 6.0F, 6.0F), ModelTransform.of(14.0F, 1.0F, 0.0F, 0.0F, -0.20F, -0.55F));
+            ModelPartData rightMoustache = head.addChild("right_moustache", ModelPartBuilder.create().mirrored().uv(400, 235).cuboid(-18.0F, -5.0F, -6.0F, 21.0F, 11.0F, 10.0F), ModelTransform.of(-2.0F, -13.0F, -31.0F, 0.0F, 0.10F, -0.16F));
+            ModelPartData rightMoustacheB = rightMoustache.addChild("right_moustache_b", ModelPartBuilder.create().mirrored().uv(462, 235).cuboid(-15.0F, -4.0F, -5.0F, 17.0F, 9.0F, 8.0F), ModelTransform.of(-17.0F, 1.0F, 0.0F, 0.0F, 0.22F, -0.42F));
+            rightMoustacheB.addChild("right_moustache_c", ModelPartBuilder.create().mirrored().uv(208, 361).cuboid(-12.0F, -3.0F, -4.0F, 13.0F, 6.0F, 6.0F), ModelTransform.of(-14.0F, 1.0F, 0.0F, 0.0F, 0.20F, 0.55F));
+            head.addChild("upper_teeth", ModelPartBuilder.create().uv(396, 379).cuboid(-19.0F, -1.0F, 0.0F, 8.0F, 6.0F, 6.0F).uv(480, 252).cuboid(-10.0F, -1.0F, -1.0F, 9.0F, 9.0F, 6.0F).uv(480, 282).cuboid(1.0F, -1.0F, -1.0F, 9.0F, 8.0F, 6.0F).uv(396, 391).cuboid(11.0F, -1.0F, 0.0F, 8.0F, 6.0F, 6.0F), ModelTransform.pivot(0.0F, -8.0F, -26.0F));
+            ModelPartData jaw = head.addChild("jaw", ModelPartBuilder.create().uv(248, 321).cuboid(-24.0F, 0.0F, -26.0F, 48.0F, 14.0F, 44.0F).uv(356, 413).cuboid(-15.0F, -2.0F, -29.0F, 30.0F, 6.0F, 6.0F), ModelTransform.of(0.0F, -9.0F, -2.0F, 0.06F, 0.0F, 0.0F));
+            jaw.addChild("lower_teeth", ModelPartBuilder.create().uv(480, 296).cuboid(-19.0F, -7.0F, 0.0F, 8.0F, 8.0F, 6.0F).uv(252, 415).cuboid(-5.0F, -5.0F, -1.0F, 8.0F, 6.0F, 6.0F).uv(480, 267).cuboid(11.0F, -8.0F, 0.0F, 8.0F, 9.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, -22.0F));
+            ModelPartData beard = jaw.addChild("beard", ModelPartBuilder.create().uv(0, 106).cuboid(-28.0F, -3.0F, -8.0F, 56.0F, 50.0F, 16.0F).uv(190, 106).cuboid(-26.0F, 0.0F, -11.0F, 17.0F, 36.0F, 6.0F).uv(144, 106).cuboid(-8.0F, 3.0F, -13.0F, 15.0F, 46.0F, 8.0F).uv(208, 379).cuboid(9.0F, 1.0F, -11.0F, 16.0F, 31.0F, 6.0F), ModelTransform.of(0.0F, 9.0F, -22.0F, 0.10F, 0.0F, 0.0F));
+            ModelPartData beardB = beard.addChild("beard_b", ModelPartBuilder.create().uv(400, 179).cuboid(-21.0F, -2.0F, -6.0F, 42.0F, 44.0F, 12.0F).uv(476, 0).cuboid(-15.0F, 0.0F, -9.0F, 13.0F, 36.0F, 5.0F).uv(476, 41).cuboid(3.0F, 0.0F, -8.0F, 12.0F, 28.0F, 4.0F), ModelTransform.of(0.0F, 46.0F, 0.0F, 0.10F, 0.0F, 0.0F));
+            beardB.addChild("beard_c", ModelPartBuilder.create().uv(432, 373).cuboid(-12.0F, -2.0F, -4.0F, 24.0F, 38.0F, 8.0F), ModelTransform.of(0.0F, 40.0F, 0.0F, 0.08F, 0.0F, 0.10F));
+            ModelPartData cap = head.addChild("cap", ModelPartBuilder.create().uv(0, 179).cuboid(-34.0F, -14.0F, -34.0F, 68.0F, 17.0F, 68.0F).uv(0, 264).cuboid(-31.0F, -34.0F, -31.0F, 62.0F, 22.0F, 62.0F), ModelTransform.of(0.0F, -60.0F, 1.0F, -0.08F, 0.0F, 0.05F));
+            ModelPartData capB = cap.addChild("cap_b", ModelPartBuilder.create().uv(240, 93).cuboid(-23.0F, -34.0F, -23.0F, 46.0F, 40.0F, 46.0F), ModelTransform.of(0.0F, -31.0F, 4.0F, 0.20F, 0.0F, 0.62F));
+            ModelPartData capC = capB.addChild("cap_c", ModelPartBuilder.create().uv(272, 179).cuboid(-16.0F, -40.0F, -16.0F, 32.0F, 46.0F, 32.0F), ModelTransform.of(0.0F, -31.0F, 0.0F, 0.22F, 0.0F, 0.66F));
+            ModelPartData capD = capC.addChild("cap_d", ModelPartBuilder.create().uv(424, 93).cuboid(-9.0F, -38.0F, -9.0F, 18.0F, 44.0F, 18.0F), ModelTransform.of(0.0F, -36.0F, 0.0F, 0.16F, 0.0F, 0.52F));
+            capD.addChild("pompon", ModelPartBuilder.create().uv(0, 348).cuboid(-13.0F, -25.0F, -13.0F, 26.0F, 26.0F, 26.0F).uv(432, 321).cuboid(-9.0F, -29.0F, -9.0F, 18.0F, 34.0F, 18.0F).uv(252, 379).cuboid(-17.0F, -21.0F, -9.0F, 34.0F, 18.0F, 18.0F).uv(104, 348).cuboid(-9.0F, -21.0F, -17.0F, 18.0F, 18.0F, 34.0F), ModelTransform.pivot(0.0F, -38.0F, 0.0F));
+            return TexturedModelData.of(data, 512, 512);
+        }
+
+        /** t: how long he has been breathing. stirs, awake: how far he has got with either. */
+        void pose(float t, float stirs, float awake) {
+            this.head.traverse().forEach(ModelPart::resetTransform);
+            float in = 0.5F + 0.5F * MathHelper.sin(t * 0.033F), out = 1.0F - in, shiver = MathHelper.sin(t * 0.6F);
+            // in through the nose, out through the moustache
+            this.jaw.pitch += 0.04F + out * 0.12F + awake * (0.34F + 0.05F * shiver) + stirs * 0.06F * MathHelper.sin(t * 0.22F);
+            this.nose.xScale = 1.0F + in * 0.04F;
+            this.beard.pitch += -0.06F - out * 0.05F - awake * 0.22F;
+            this.beardB.pitch += MathHelper.sin(t * 0.033F - 0.6F) * 0.03F;
+            this.beardC.pitch += MathHelper.sin(t * 0.033F - 1.2F) * 0.05F;
+            this.beardC.roll += MathHelper.sin(t * 0.021F) * 0.04F;
+            this.capB.roll += MathHelper.sin(t * 0.033F - 0.5F) * 0.03F;
+            this.capC.roll += MathHelper.sin(t * 0.033F - 1.0F) * 0.04F;
+            this.capD.roll += MathHelper.sin(t * 0.033F - 1.5F) * 0.06F;
+            this.pompon.roll += MathHelper.sin(t * 0.033F - 2.0F) * 0.08F;
+            for (int s = 0; s < 2; s++) {
+                float w = s == 0 ? 1.0F : -1.0F, blown = out * out;
+                this.lid[s].pitch -= awake * 1.25F + stirs * 0.10F * Math.max(0.0F, MathHelper.sin(t * 0.7F + s));
+                this.lid[s].pivotZ -= awake * 2.0F;
+                // whom he looks for is down beside the bed
+                this.eye[s].pivotX -= awake * (2.0F + 1.2F * MathHelper.sin(t * 0.23F));
+                this.brow[s].pivotY += -awake * 4.0F + stirs * 2.0F;
+                this.brow[s].roll += w * (stirs * 0.12F - awake * 0.16F);
+                this.cheek[s].zScale = 1.0F + out * 0.10F;
+                this.moustache[s].yaw -= w * blown * 0.05F;
+                this.moustacheB[s].yaw -= w * blown * (0.12F + 0.05F * MathHelper.sin(t * 0.9F + s));
+                this.moustacheC[s].yaw -= w * blown * (0.20F + 0.12F * MathHelper.sin(t * 0.9F + s + 0.8F));
+            }
+        }
+    }
+
+    /** His arm, from the elbow of the sleeve to the nails. Built like the Neighbour's, pointing north. */
+    public static final class GiantArm {
+        public static final EntityModelLayer LAYER = layer("hotel_giant_arm");
+        final ModelPart upper, fore, hand;
+        private final ModelPart thumb, thumbB;
+        private final ModelPart[] finger = new ModelPart[4], middle = new ModelPart[4], tip = new ModelPart[4];
+
+        public GiantArm(ModelPart part) {
+            this.upper = part.getChild("upper");
+            this.fore = this.upper.getChild("fore");
+            this.hand = this.fore.getChild("hand");
+            this.thumb = this.hand.getChild("thumb");
+            this.thumbB = this.thumb.getChild("thumb_b");
+            for (int i = 0; i < 4; i++) {
+                this.finger[i] = this.hand.getChild("finger" + i);
+                this.middle[i] = this.finger[i].getChild("middle" + i);
+                this.tip[i] = this.middle[i].getChild("tip" + i);
+            }
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            ModelPartData top = data.getRoot();
+            ModelPartData upper = top.addChild("upper", ModelPartBuilder.create().uv(0, 0).cuboid(-20.0F, -20.0F, -70.0F, 40.0F, 40.0F, 90.0F), ModelTransform.NONE);
+            ModelPartData fore = upper.addChild("fore", ModelPartBuilder.create().uv(260, 0).cuboid(-18.0F, -18.0F, -60.0F, 36.0F, 36.0F, 66.0F).uv(260, 102).cuboid(-21.0F, -21.0F, -72.0F, 42.0F, 42.0F, 15.0F).uv(374, 102).cuboid(-13.0F, -11.0F, -84.0F, 26.0F, 22.0F, 26.0F), ModelTransform.pivot(0.0F, 0.0F, -65.0F));
+            ModelPartData hand = fore.addChild("hand", ModelPartBuilder.create().uv(0, 130).cuboid(-19.0F, -9.0F, -36.0F, 38.0F, 18.0F, 38.0F).uv(348, 186).cuboid(-18.4F, -10.6F, -38.0F, 37.0F, 5.0F, 8.0F).uv(220, 159).cuboid(12.0F, -5.0F, -22.0F, 13.0F, 14.0F, 20.0F), ModelTransform.pivot(0.0F, 0.0F, -82.0F));
+            ModelPartData finger0 = hand.addChild("finger0", ModelPartBuilder.create().uv(286, 159).cuboid(-4.5F, -5.5F, -20.0F, 9.0F, 11.0F, 22.0F), ModelTransform.of(-14.4F, -1.0F, -34.0F, 0.10F, 0.14F, 0.0F));
+            ModelPartData middle0 = finger0.addChild("middle0", ModelPartBuilder.create().uv(464, 0).cuboid(-4.0F, -5.0F, -13.0F, 8.0F, 10.0F, 15.0F), ModelTransform.of(0.0F, 0.0F, -19.0F, 0.16F, 0.0F, 0.0F));
+            middle0.addChild("tip0", ModelPartBuilder.create().uv(464, 71).cuboid(-3.6F, -4.5F, -11.0F, 7.0F, 9.0F, 13.0F).uv(478, 127).cuboid(-2.6F, -5.4F, -12.0F, 5.0F, 2.0F, 8.0F), ModelTransform.of(0.0F, 0.0F, -12.4F, 0.16F, 0.0F, 0.0F));
+            ModelPartData finger1 = hand.addChild("finger1", ModelPartBuilder.create().uv(152, 130).cuboid(-4.5F, -5.5F, -23.0F, 9.0F, 11.0F, 25.0F), ModelTransform.of(-4.9F, -1.4F, -35.0F, 0.10F, 0.04F, 0.0F));
+            ModelPartData middle1 = finger1.addChild("middle1", ModelPartBuilder.create().uv(0, 186).cuboid(-4.0F, -5.0F, -16.0F, 8.0F, 10.0F, 18.0F), ModelTransform.of(0.0F, 0.0F, -22.0F, 0.16F, 0.0F, 0.0F));
+            middle1.addChild("tip1", ModelPartBuilder.create().uv(464, 25).cuboid(-3.6F, -4.5F, -12.0F, 7.0F, 9.0F, 14.0F).uv(478, 105).cuboid(-2.6F, -5.4F, -13.0F, 5.0F, 2.0F, 9.0F), ModelTransform.of(0.0F, 0.0F, -15.4F, 0.16F, 0.0F, 0.0F));
+            ModelPartData finger2 = hand.addChild("finger2", ModelPartBuilder.create().uv(374, 150).cuboid(-4.5F, -5.5F, -23.0F, 9.0F, 11.0F, 25.0F), ModelTransform.of(4.7F, -1.4F, -35.0F, 0.10F, -0.04F, 0.0F));
+            ModelPartData middle2 = finger2.addChild("middle2", ModelPartBuilder.create().uv(52, 186).cuboid(-4.0F, -5.0F, -15.0F, 8.0F, 10.0F, 17.0F), ModelTransform.of(0.0F, 0.0F, -22.0F, 0.16F, 0.0F, 0.0F));
+            middle2.addChild("tip2", ModelPartBuilder.create().uv(464, 48).cuboid(-3.6F, -4.5F, -12.0F, 7.0F, 9.0F, 14.0F).uv(478, 116).cuboid(-2.6F, -5.4F, -13.0F, 5.0F, 2.0F, 9.0F), ModelTransform.of(0.0F, 0.0F, -14.4F, 0.16F, 0.0F, 0.0F));
+            ModelPartData finger3 = hand.addChild("finger3", ModelPartBuilder.create().uv(152, 166).cuboid(-4.0F, -5.0F, -18.0F, 8.0F, 10.0F, 20.0F), ModelTransform.of(14.0F, -1.0F, -34.0F, 0.10F, -0.16F, 0.0F));
+            ModelPartData middle3 = finger3.addChild("middle3", ModelPartBuilder.create().uv(220, 130).cuboid(-3.5F, -4.5F, -11.0F, 7.0F, 9.0F, 13.0F), ModelTransform.of(0.0F, 0.0F, -17.0F, 0.16F, 0.0F, 0.0F));
+            middle3.addChild("tip3", ModelPartBuilder.create().uv(102, 186).cuboid(-3.1F, -4.0F, -10.0F, 6.0F, 8.0F, 12.0F).uv(478, 137).cuboid(-2.1F, -4.9F, -11.0F, 4.0F, 2.0F, 7.0F), ModelTransform.of(0.0F, 0.0F, -10.4F, 0.16F, 0.0F, 0.0F));
+            ModelPartData thumb = hand.addChild("thumb", ModelPartBuilder.create().uv(442, 150).cuboid(-5.0F, -6.0F, -20.0F, 11.0F, 12.0F, 23.0F), ModelTransform.of(20.0F, 2.0F, -14.0F, 0.10F, -0.75F, 0.0F));
+            thumb.addChild("thumb_b", ModelPartBuilder.create().uv(442, 185).cuboid(-4.6F, -5.5F, -16.0F, 10.0F, 11.0F, 18.0F).uv(478, 93).cuboid(-3.0F, -6.4F, -17.0F, 7.0F, 2.0F, 10.0F), ModelTransform.of(0.0F, 0.0F, -19.0F, 0.0F, 0.35F, 0.0F));
+            return TexturedModelData.of(data, 512, 256);
+        }
+
+        /** open: 0 a fist, 1 a palm held out flat; feel: how the fingers feel about. */
+        void pose(float open, float feel, float age) {
+            this.upper.traverse().forEach(ModelPart::resetTransform);
+            for (int i = 0; i < 4; i++) {
+                float f = MathHelper.sin(age * 0.4F + i * 0.9F) * feel, shut = 1.0F - open;
+                this.finger[i].pitch += shut * 1.20F + f * 0.26F;
+                this.middle[i].pitch += shut * 1.15F + f * 0.26F;
+                this.tip[i].pitch += shut * 0.75F + f * 0.20F;
+            }
+            this.thumb.yaw += (1.0F - open) * 0.55F;
+            this.thumbB.yaw += (1.0F - open) * 0.60F;
         }
     }
 }

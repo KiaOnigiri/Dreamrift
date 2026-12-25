@@ -55,6 +55,8 @@ SPEC.update({
     'hotel_oversleeper': (P + 'hotel.client.UpperModels$Oversleeper', HE + 'OversleeperEntity', ['hotel_oversleeper_0'], ['0,0,10,0,0,0;STATE~3', '1.5,0.7,20,0,0,0;STATE~3', '4.0,0.7,30,0,0,0;STATE~3', '0,0,20,0,0,0;STATE~0;PLACE~0', '0,0,20,0,0,0;STATE~0;PLACE~3', '0,0,20,0,0,0;STATE~0;PLACE~2',
                           '0,0,20,0,0,0;STATE~2;PLACE~3;stateAge:=12', '0,0,20,0,0,0;STATE~4;PLACE~3;stateAge:=11', '0,0,20,0,0,0;STATE~5;PLACE~3;stateAge:=14']),
     'hotel_neighbour': (P + 'hotel.client.UpperModels$Arm', '-', ['hotel_neighbour'], []),
+    'hotel_giant': (P + 'hotel.client.UpperModels$GiantHead', '-', ['hotel_giant'], []),
+    'hotel_giant_arm': (P + 'hotel.client.UpperModels$GiantArm', '-', ['hotel_giant_arm'], []),
     'hotel_robe': (P + 'hotel.client.HotelWorn$Robe', '-', ['hotel_robe'], []),
     'hotel_cover': (H + 'Cover', '-', ['hotel_cover'], []),
     'hotel_slippers': (P + 'hotel.client.HotelWorn$Slippers', '-', ['hotel_slippers'], []),

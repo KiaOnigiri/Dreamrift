@@ -212,8 +212,7 @@ def oversleeper():
 # ------------------------------------------------------------------------------------------------ an arm out of the wall
 @mob
 def neighbour():
-    for name, sleeve, cuff in (('hotel_neighbour', ('07070b', '101018', '1c1c28', '2d2d3c', '454558', '66667a'), ('6a6a78', '9a99a2', 'c5c3c4', 'e6e3dd', 'faf7ee')),
-                               ('hotel_giant_arm', ('17141c', '3a343c', '8b8478', 'b9b1a2', 'e4ddcc'), ('2b3a5c', '4e6590', '8ba0c0'))):
+    for name, sleeve, cuff in (('hotel_neighbour', ('07070b', '101018', '1c1c28', '2d2d3c', '454558', '66667a'), ('6a6a78', '9a99a2', 'c5c3c4', 'e6e3dd', 'faf7ee')),):
         f = Form.read(U, 'Arm')
         f.lay('.*', Stuff(('2a2429', '4c4145', '75676a', '9c8c89', 'c0b0a6', 'dccfc0', 'f0e6d6'), n=18, round=0.70, contrast=1.05, grain=(1.6, 0.04), rise=0.0, shade=0.34, lift=0.0))
         f.lay(['upper', 'fore$'], Stuff(sleeve, n=16, round=0.6, contrast=1.05, grain=(2.4, 0.06), rise=0.0, shade=0.30, lift=0.03)); f.lay(r'fore\.1', Stuff(cuff, n=12, round=0.5, contrast=1.0, grain=(2.0, 0.03), rise=0.0, shade=0.28, lift=0.04))
@@ -222,10 +221,8 @@ def neighbour():
             if t.part == 'fore.1':
                 if t.face == 'front':
                     return (8, 6, 10, 255) if 0 < t.fx < t.fw - 1 and 0 < t.fy < t.fh - 1 else None
-                if name == 'hotel_neighbour' and t.face == 'left' and t.fx == 1 and t.fy == 3:
+                if t.face == 'left' and t.fx == 1 and t.fy == 3:
                     return tone(BRASS, 8.5)
-            if name == 'hotel_giant_arm' and t.part in ('upper', 'fore') and t.face not in ('front', 'back') and t.fx % 3 == 0:
-                return blend(f.px[t.u, t.v], (78, 101, 144, 255), 0.65)
             if t.part.startswith('tip') or t.part == 'thumb_b':
                 if t.face == 'top' and t.lz < -2.0:
                     return blend(f.px[t.u, t.v], (232, 214, 206, 255), 0.55)           # the nail
@@ -236,6 +233,308 @@ def neighbour():
             return None
         f.over(hand)
         f.save('entity/%s.png' % name)
+
+# ------------------------------------------------------------------------------------------------ the giant. A texel of him is no larger than one of a block, so there is room for every wrinkle
+def strands(depth, along=1, fine=0.62, long=0.055, wave=3.0, way=11.0):
+    """Hair: long strokes that run down one axis of the body, sway, and part here and there."""
+    def g(t, seed):
+        p = t.p.copy()
+        q = np.empty_like(p)
+        run = p[:, along]
+        others = [k for k in range(3) if k != along]
+        sway = np.sin(run / way) * wave * 0.5 + (noise3(p, 17.0, seed + 5) - 0.5) * wave * 2.4
+        q[:, 0] = (p[:, others[0]] + sway) * fine; q[:, 1] = run * long; q[:, 2] = p[:, others[1]] * fine
+        locks = noise3(np.stack([(p[:, others[0]] + sway) * 0.16, run * 0.018, p[:, others[1]] * 0.16], 1), 1.0, seed + 9)
+        return (noise3(q, 1.0, seed) - 0.5) * 2 * depth + (locks - 0.5) * depth * 1.5
+    return g
+
+def folds_(depth, axis=2, every=9.0):
+    """Cloth on a bent arm: creases that run round it, close together where it bends and far apart where it does not."""
+    def g(t, seed):
+        run = t.p[:, axis] + (noise3(t.p, 15.0, seed) - 0.5) * 16.0
+        w = np.sin(run / every * 2.4) * (0.35 + 0.65 * noise3(t.p, 34.0, seed + 2))
+        return w * depth + (noise3(t.p, 6.0, seed + 3) - 0.5) * depth * 0.7
+    return g
+
+GSKIN = ('1a1216', '33222a', '50383a', '70504a', '926c5e', 'b18a76', 'cbaa92', 'e2c8ae', 'f2e2cc')
+VIOLET_, CREAM_ = tones('140a22', '2a1846', '43286a', '5f4388', '8062a6', 'a78cc6', 'd2bee4', n=24), tones('2c241f', '5a4c40', '8a7966', 'b3a288', 'd2c3a6', 'e8dcc2', 'f8f0de', n=24)
+
+def _lum(c):
+    return (0.30 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255.0
+
+@mob
+def giant():
+    import form
+    old = form.LIGHT
+    # ------------------------------------------------ the head. He lies on his back: what looks to the ceiling is his face, and there the light comes from
+    form.LIGHT = np.array([-0.22, -0.30, -0.93]) / np.linalg.norm([-0.22, -0.30, -0.93])
+    f = Form.read(U, 'GiantHead')
+    skin = Stuff(GSKIN, n=26, round=0.72, contrast=1.05, grain=(8.0, 0.05), rise=0.0, shade=0.40, lift=-0.02)
+    f.lay('.*', skin)
+    f.lay(['nose', 'left_wing', 'right_wing', 'left_cheek', 'right_cheek'], skin.but(ramp=('1c1016', '3a2028', '5e3438', '864c48', 'a96a5e', 'c68c78', 'dcae96', 'eeceb6', 'f8e4d0'), n=26, round=0.85))
+    f.lay(['left_ear', 'right_ear'], skin.but(ramp=('180e14', '321c24', '523034', '76463f', '98645a', 'b48474', 'cda48e', 'e0c2aa'), n=24))
+    f.lay(['left_lid', 'right_lid', 'left_bag', 'right_bag'], skin.but(ramp=('1a1018', '34222e', '523a46', '745660', '96767a', 'b49894', 'ceb8ac'), n=24, round=0.8))
+    hair = Stuff(('1c1a20', '38353a', '5a5654', '7f7a74', 'a49d90', 'c6bfac', 'e2dcc8', 'f6f1e0'), n=26, round=0.45, contrast=0.95, grain=strands(0.23), rise=0.0, shade=0.30, lift=0.0)
+    f.lay(['beard', 'beard_b', 'beard_c'], hair)
+    f.lay(['left_moustache', 'right_moustache', 'left_moustache_b', 'right_moustache_b', 'left_moustache_c', 'right_moustache_c'], hair.but(grain=strands(0.22, along=0), round=0.7, lift=0.03))
+    f.lay(['left_brow', 'right_brow'], hair.but(grain=strands(0.24, along=0, way=5.0), round=0.6, lift=-0.06))
+    f.lay(['upper_teeth', 'lower_teeth'], Stuff(('3a2a1c', '6a5236', '9a7f56', 'c4aa7a', 'e2d0a4', 'f5ead0'), n=22, round=0.45, contrast=0.8, grain=None, rise=0.0, shade=0.10, lift=0.02))
+    f.lay(['left_eye', 'right_eye'], Stuff(('5a4a48', '8c7c74', 'b8aa9a', 'd8ceba', 'f0e8d6'), n=20, round=0.8, contrast=0.8, grain=None, rise=0.0, shade=0.30))
+    wool = Stuff(('100818', '241440', '3e2662', '5a3e84', '7a5ca0', 'a084c2', 'ccb6e0'), n=26, round=0.62, contrast=1.0, grain=(11.0, 0.07), rise=0.0, shade=0.36, lift=0.02)
+    f.lay(['cap', 'cap_b', 'cap_c', 'cap_d'], wool)
+    f.lay('pompon', Stuff(('4a4038', '7a6c5c', 'a8987f', 'cdbd9f', 'e6d9bf', 'f8f0de'), n=24, round=0.9, contrast=1.05, grain=(3.4, 0.17), rise=0.0, shade=0.22, lift=0.05))
+    f.paint()
+    ring = {'cap.1': 0, 'cap_b': 7, 'cap_c': 3, 'cap_d': 9}
+    def cloth_(t):
+        side = t.face not in ('top', 'bottom')
+        if t.part in ring:
+            c = f.px[t.u, t.v]
+            y = t.ly + ring[t.part] + 200 + 1.2 * math.sin((t.lx + t.lz) / 9.0)
+            if side and int(y // 11) % 2 == 0:
+                c = at(CREAM_, min(1.0, _lum(c) * 1.55 + 0.16))
+            elif side and y % 11 < 1.0:
+                c = moved(c, -0.05)
+            # knitted: rows of little tongues
+            k = (t.fx + (t.fy // 3) * 2) % 4
+            c = moved(c, (-0.030 if k == 0 else 0.018 if k == 2 else 0.0) - (0.020 if t.fy % 3 == 2 else 0.0))
+            # a patch where the moths have been, with stitches round it
+            if t.part == 'cap.1' and t.face == 'front':
+                px_, py_ = t.fx - 12, t.fy - 3
+                if 0 <= px_ < 17 and 0 <= py_ < 15:
+                    edge = px_ in (0, 16) or py_ in (0, 14)
+                    return moved(tone(DYE['yellow'], 5.0 + ((px_ // 2 + py_ // 2) % 2) * 1.0), -0.05 if edge else 0.0)
+                if (-2 <= px_ < 19 and -2 <= py_ < 17) and (px_ + py_) % 4 < 2 and (px_ in (-2, -1, 17, 18) or py_ in (-2, -1, 15, 16)):
+                    return at(CREAM_, 0.80)
+            return c
+        if t.part == 'cap' and side:                                                  # the band: ribs, and it is turned up
+            c = at(CREAM_, min(1.0, _lum(f.px[t.u, t.v]) * 1.45 + 0.14))
+            r = t.fx % 5
+            c = moved(c, (0.05, 0.03, 0.0, -0.07, -0.13)[r])
+            return moved(c, -0.09) if t.fy >= t.fh - 2 else moved(c, 0.05) if t.fy < 1 else c
+        if t.part == 'cap' and t.face == 'bottom':
+            return -0.18
+        return None
+    f.over(cloth_)
+    wavy = lambda x, a, b, c: a * math.sin(x / b + c)
+    def face_(t):
+        p, x, y = t.part, t.lx, t.ly
+        base = p.split('.')[0]
+        if p == 'head' and t.face == 'front':
+            v = 0.0
+            for y0, w, a in ((-56.0, 25.0, 1.1), (-53.0, 27.0, 0.9), (-50.4, 20.0, 0.8)):          # three long furrows over the brows
+                d = y - (y0 + wavy(x, a, 7.0, y0) + abs(x) * 0.05)
+                if abs(x) < w:
+                    v += -0.17 if 0 <= d < 1 else 0.06 if -1 <= d < 0 else -0.05 if 1 <= d < 2 else 0.0
+            if -48 < y < -40 and abs(abs(x) - 2.6 - (y + 48) * 0.05) < 0.7:                        # and two that stand between them
+                v -= 0.16
+            for s in (-1, 1):                                                                       # hollows of the eyes
+                d = math.hypot((x - s * 15) / 13.5, (y + 36) / 9.5)
+                if d < 1.0:
+                    v -= 0.26 * (1.0 - d * 0.5)
+            return float(v) if abs(v) > 0.004 else None
+        if p == 'head.1' and t.face in ('left', 'right'):                                             # crow's feet, and a temple gone in
+            z = t.lz
+            v = 0.0
+            for k in range(4):
+                d = (y + 36.0) - (k - 1.5) * (2.0 + (z + 25.0) * 0.42)
+                if -25 < z < -25 + 13 - abs(k - 1.5) * 2 and abs(d) < 0.6:
+                    v -= 0.15
+            d = math.hypot((z + 12) / 9.0, (y + 45) / 6.0)
+            v -= max(0.0, 1.0 - d) * 0.12
+            for (sz, sy, r) in ((-4, -30, 2.6), (4, -36, 1.8), (-12, -27, 1.6), (10, -28, 2.2)):            # the spots of old age
+                if math.hypot(z - sz, (y - sy) * 1.2) < r:
+                    v -= 0.07
+            return float(v) if abs(v) > 0.004 else None
+        if p == 'head.2':
+            if t.face == 'bottom':
+                return (7, 5, 9, 255)                                                               # the roof of the mouth: nothing but dark
+            if t.face == 'front' and y > -11:
+                return (12, 8, 12, 255) if y > -9.5 else -0.20
+            return -0.05 if _hash(t.fx, t.fy, 71) > 0.80 else None                                   # stubble
+        if base in ('left_lid', 'right_lid'):
+            if t.face == 'front':
+                fy, fx = t.fy, t.fx
+                arc = 1.3 * ((fx - (t.fw - 1) / 2.0) / (t.fw / 2.0)) ** 2
+                if fy == t.fh - 1:
+                    return (22, 14, 20, 255)                                                        # shut, and grown shut
+                if fy == t.fh - 2:
+                    return (40, 26, 32, 255) if fx % 3 else -0.10
+                if abs(fy - 2.0 - arc) < 0.6 or abs(fy - 5.0 - arc * 0.7) < 0.5:
+                    return -0.13
+                if abs(fy - 3.2 - arc) < 0.6:
+                    return 0.05
+            if t.face == 'bottom':
+                return (24, 16, 22, 255)
+            return None
+        if base in ('left_eye', 'right_eye') and t.face == 'front':
+            ex, ey = t.fx - (t.fw - 1) / 2.0, t.fy - (t.fh - 1) / 2.0 - 0.5
+            d = math.hypot(ex, ey)
+            if d < 2.1:
+                return (6, 4, 7, 255)
+            if d < 4.9:
+                if math.hypot(ex + 1.6, ey + 1.8) < 1.0:
+                    return (255, 250, 232, 255)
+                return at(tones('2c1404', '6e3a0c', 'b0701c', 'dca23c', 'f4d47c', n=12), 0.30 + 0.40 * (d - 2.1) / 2.8 + 0.12 * (int(math.degrees(math.atan2(ey, ex)) / 24) % 2))
+            if d < 5.7:
+                return (34, 18, 14, 255)
+            if abs(ex) > 6 and (int(ex * 1.7 + ey * 2.3) % 5 == 0):
+                return blend(f.px[t.u, t.v], (150, 60, 54, 255), 0.40)                               # it has not been open for a long time
+            return None
+        if base in ('left_bag', 'right_bag') and t.face == 'front':
+            return -0.14 if t.fy == t.fh - 1 or t.fy == 2 and 2 < t.fx < t.fw - 3 else 0.05 if t.fy == 0 else None
+        if p == 'nose.1':
+            if t.face == 'bottom':
+                for s in (-1, 1):
+                    d = math.hypot((t.lx - s * 5.0) / 3.4, (t.lz + 8.0) / 4.6)
+                    if d < 1.0:
+                        return (10, 6, 9, 255)
+                    if d < 1.35:
+                        return -0.12
+            if t.face in ('front', 'left', 'right') and _hash(t.fx, t.fy, 77) > 0.955:
+                return -0.08                                                                        # pores
+            if t.face in ('front', 'left', 'right'):                                                  # and small veins
+                g = math.sin(t.fx * 0.9 + math.sin(t.fy * 0.7) * 1.6)
+                if g > 0.965 and t.fy > 3:
+                    return blend(f.px[t.u, t.v], (140, 44, 50, 255), 0.45)
+        if p == 'nose' and t.face == 'front':
+            return -0.12 if t.fy in (1, 4) else None
+        if base in ('left_wing', 'right_wing') and t.face == 'bottom':
+            return -0.18
+        if base in ('left_cheek', 'right_cheek') and t.face == 'front':
+            d = math.hypot((t.fx - t.fw / 2.0) / 7.0, (t.fy - t.fh / 2.0) / 5.0)
+            c = blend(f.px[t.u, t.v], (190, 84, 78, 255), max(0.0, 0.34 * (1.0 - d)))
+            return moved(c, -0.05) if _hash(t.fx, t.fy, 79) > 0.90 else c
+        if base in ('left_ear', 'right_ear'):
+            if not p.endswith('.1') and t.face in ('left', 'right') and (t.nx > 0.5) == (t.x > 0):                        # the shell of the ear
+                d = math.hypot((t.fx - t.fw / 2.0) / (t.fw / 2.0), (t.fy - t.fh / 2.0) / (t.fh / 2.0))
+                d2 = math.hypot((t.fx - t.fw * 0.60) / (t.fw * 0.16), (t.fy - t.fh * 0.60) / (t.fh * 0.13))
+                if d2 < 1.0:
+                    return (30, 16, 20, 255)
+                if d < 0.70:
+                    return -0.17 + 0.10 * abs(math.sin(d * 7.0))
+                if d < 0.88:
+                    return 0.08
+                if t.fy > t.fh * 0.35 and _hash(t.fx, t.fy // 3, 81) > 0.86:
+                    return (150, 146, 142, 255)                                                      # hair grows out of it
+            return None
+        if base in ('upper_teeth', 'lower_teeth'):
+            if t.face in ('top', 'bottom'):
+                return 0.06 if (t.face == 'bottom') == (base == 'upper_teeth') else (60, 40, 30, 255)
+            k = (t.fy + 0.5) / t.fh                                                                  # brown at the root and pale at the edge, evenly
+            k = k if base == 'upper_teeth' else 1.0 - k
+            c = at(tones('4a3018', '7a5a30', 'a8874e', 'cfb47c', 'eadcb0', 'f9f0d8', n=24), 0.10 + 0.85 * k)
+            return moved(c, -0.08) if t.fx in (0, t.fw - 1) else moved(c, 0.03) if t.fx == 1 else c
+        if p == 'jaw':
+            if t.face == 'top':
+                return (8, 6, 10, 255)
+            return -0.06 if t.face == 'front' and _hash(t.fx, t.fy, 83) > 0.80 else None
+        if p == 'jaw.1':                                                                              # the lip hangs
+            return blend(f.px[t.u, t.v], (96, 52, 54, 255), 0.55) if t.face != 'top' or t.fy > 1 else (46, 26, 30, 255)
+        return None
+    f.over(face_)
+    def frayed(t):
+        base = t.part.split('.')[0]
+        if base in ('beard', 'beard_b', 'beard_c'):
+            if t.face == 'bottom':
+                return 'clear'
+            if t.face in ('front', 'back', 'left', 'right'):                                          # it ends in points
+                long = 1 + int(7 * _hash(t.fx // 2, 5, 91 + len(t.part) * 3 + ord(t.part[-1])) * (1.4 if base == 'beard_c' else 1.0))
+                if t.fy >= t.fh - long:
+                    return 'clear'
+                if t.fy >= t.fh - long - 2:
+                    return -0.05
+            if t.face == 'front' and t.part == 'beard_b' and _hash(t.fx // 3, t.fy // 4, 97) > 0.975:
+                return (206, 188, 142, 255)                                                          # crumbs of some supper
+        if base.endswith('_moustache_c') and t.face not in ('left', 'right') and t.part.startswith('left') and t.fx >= t.fw - int(3 * _hash(t.fy, 3, 95)):
+            return 'clear' if t.face in ('front', 'back') else None
+        if base in ('left_brow', 'right_brow') and t.face == 'front' and (t.fy == 0 or t.fy == t.fh - 1) and _hash(t.fx, t.fy, 99) > 0.55:
+            return 'clear'
+        return None
+    f.over(frayed)
+    f.save('entity/hotel_giant.png')
+    # ------------------------------------------------ the arm: it is held out level, and the light comes from above
+    form.LIGHT = old
+    f = Form.read(U, 'GiantArm')
+    skin = Stuff(GSKIN, n=26, round=0.70, contrast=1.05, grain=(5.0, 0.05), rise=0.0, shade=0.36, lift=0.0)
+    f.lay('.*', skin)
+    f.lay(['upper', 'fore$'], Stuff(('2c241f', '5a4c40', '8a7966', 'b3a288', 'd2c3a6', 'e8dcc2', 'f8f0de'), n=26, round=0.66, contrast=1.0, grain=folds_(0.075), rise=0.0, shade=0.32, lift=0.02))
+    f.lay(r'fore\.1', Stuff(('100818', '241440', '3e2662', '5a3e84', '7a5ca0', 'a084c2', 'ccb6e0'), n=24, round=0.6, contrast=1.0, grain=(9.0, 0.05), rise=0.0, shade=0.26, lift=0.02))
+    f.paint()
+    def sleeve(t):
+        if t.part in ('upper', 'fore') and t.face not in ('front', 'back'):
+            a = math.atan2(t.lx, -t.ly) / math.pi * 8.0 + 0.5                                        # sixteen stripes, along the arm, and as wide on its edges as in the middle
+            if int(math.floor(a)) % 2 == 0:
+                return at(VIOLET_, min(1.0, _lum(f.px[t.u, t.v]) * 0.96))
+            if a - math.floor(a) < 0.09:
+                return -0.05
+            return None
+        if t.part == 'fore' and t.face == 'front' or t.part == 'upper' and t.face == 'back':
+            return (12, 9, 13, 255)
+        if t.part == 'fore.1':
+            if t.face == 'front':
+                e = min(t.fx, t.fy, t.fw - 1 - t.fx, t.fh - 1 - t.fy)
+                return (9, 6, 10, 255) if e > 3 else None
+            if t.face == 'back':
+                return -0.10
+            if t.face == 'left':                                                                     # a button as large as a plate
+                d = math.hypot(t.fx - 7.0, t.fy - 21.0)
+                if d < 5.2:
+                    if (abs(abs(t.fx - 7.0) - 1.5) < 0.8 and abs(abs(t.fy - 21.0) - 1.5) < 0.8):
+                        return tone(BRASS, 1.0)
+                    return tone(BRASS, 8.0 if d > 4.2 and t.fx + t.fy < 28 else 3.6 if d > 4.2 else 6.0 - (t.fx + t.fy - 28) * 0.22)
+            along = t.fy if t.face in ('top', 'bottom') else t.fx                                       # the seam at either end of the band
+            if along in (2, 12) and (t.fx + t.fy) % 3 < 2:
+                return 0.10
+        return None
+    f.over(sleeve)
+    def hand(t):
+        p = t.part
+        if p == 'hand.1':                                                                           # the knuckles, a hill each
+            near = min(abs(t.lx - x0) for x0 in (-14.4, -4.9, 4.7, 14.0))
+            return 0.07 if near < 2.4 else -0.10 if near > 3.8 else None
+        if p == 'hand' and t.face == 'top':
+            v = 0.0
+            for k, x0 in enumerate((-14.4, -4.9, 4.7, 14.0)):                                          # sinews from the wrist to the knuckles, and between them veins
+                w = 1.0 - (t.lz + 36.0) / 40.0
+                d = t.lx - x0 * (0.42 + 0.58 * w)
+                v += 0.05 if abs(d) < 1.6 else -0.035 if abs(d) < 3.0 else 0.0
+            c = moved(f.px[t.u, t.v], v)
+            for x0, bend in ((-9.0, 2.2), (6.0, -2.6)):
+                if abs(t.lx - x0 - bend * math.sin(t.lz * 0.16)) < 0.9:
+                    c = blend(c, (92, 90, 120, 255), 0.30)
+            for sx, sz, r in ((-6, -9, 1.9), (8, -14, 1.4), (-1, -20, 1.6), (13, -6, 1.7), (-13, -24, 1.4)):
+                if math.hypot(t.lx - sx, t.lz - sz) < r:
+                    c = moved(blend(c, (112, 72, 54, 255), 0.40), -0.01)
+            return c
+        if p == 'hand' and t.face == 'bottom':                                                          # the lines of the palm
+            x, z = t.lx, t.lz
+            v = 0.03
+            for d in (z + 26 - 0.012 * (x - 8) ** 2, z + 19 + 0.25 * x, abs(x - 7 + 0.03 * (z + 18) ** 2) - 0.2 if z > -20 else 9):
+                if abs(d) < 0.9:
+                    v -= 0.17
+            return float(v)
+        base = p.split('.')[0]
+        nail = base.startswith('tip') and p.endswith('.1') or p == 'thumb_b.1'
+        if nail:
+            if t.face == 'top':
+                k = t.fy / max(1.0, t.fh - 1.0)                                                       # (the picture of a top has its front at its foot)
+                c = at(tones('8a7258', 'b8a284', 'dccbaa', 'f0e6cc', 'fcf6e4', n=20), 0.70 + 0.14 * math.sin(k * 3.0) - (0.06 if t.fx % 2 else 0.0))
+                return blend(c, (206, 140, 124, 255), 0.30) if k < 0.62 else c
+            return (150, 128, 102, 255) if t.face == 'front' else (178, 154, 126, 255)
+        if base.startswith(('finger', 'middle', 'tip', 'thumb')):
+            if t.face == 'top':
+                z = t.fh - 1 - t.fy                                                                  # from the tip backwards
+                if base.startswith(('middle', 'tip')) and t.fy < 6 and t.fy % 2 == 1 or base in ('thumb_b',) and t.fy < 6 and t.fy % 2 == 1:
+                    return -0.13                                                                    # the skin over a joint
+                if base.startswith(('finger', 'thumb')) and z < 5:
+                    return 0.06
+                if base.startswith('finger') and 2 < t.fy < t.fh - 5 and _hash(t.fx, t.fy // 3, 107) > 0.92:
+                    return -0.09
+            if t.face == 'bottom':
+                return -0.12 if t.fy in (3, 4) else 0.04
+        return None
+    f.over(hand)
+    f.save('entity/hotel_giant_arm.png')
 
 # ------------------------------------------------------------------------------------------------ shadows on a sheet
 @mob

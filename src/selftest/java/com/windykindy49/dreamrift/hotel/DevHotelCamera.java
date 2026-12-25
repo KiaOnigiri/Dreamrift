@@ -63,6 +63,9 @@ public final class DevHotelCamera {
         if (DevHotelShots.patience-- <= 0) {
             ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
             DevHotelShots.want = null;
+            if (client.currentScreen != null && client.currentScreen.shouldPause()) {
+                client.setScreen(null);                                          // (a game that stands still will not say what comes next)
+            }
         }
     }
 }
