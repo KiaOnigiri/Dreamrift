@@ -1014,6 +1014,29 @@ public final class DevWakingShots {
         server("reads it", 12, p -> p.getServerWorld().getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.NOTE).forEach(e -> Note.read(p, e)));
         shot("note_read", 4);
         step("puts it down", c -> c.setScreen(null), null, 0, 3, null);
+        // the longest there can be: many kinds of animals, some of them too many, some of them alone, and a night full of guests
+        server("a long one", 1, p -> {
+            java.util.Map<Object, Integer> fed = new java.util.LinkedHashMap<>(), apart = new java.util.LinkedHashMap<>(), came = new java.util.LinkedHashMap<>();
+            net.minecraft.entity.EntityType<?>[] kinds = {net.minecraft.entity.EntityType.MOOSHROOM, net.minecraft.entity.EntityType.COW, net.minecraft.entity.EntityType.SHEEP, net.minecraft.entity.EntityType.GOAT};
+            for (int i = 0; i < kinds.length; i++) {
+                fed.put(kinds[i], 22 - i);
+                apart.put(kinds[i], 1);
+            }
+            came.put(com.windykindy49.dreamrift.registry.ModEntities.SLEEPLESS, 12);
+            came.put(net.minecraft.entity.EntityType.ZOMBIE_VILLAGER, 11);
+            came.put(net.minecraft.entity.EntityType.CAVE_SPIDER, 10);
+            came.put(net.minecraft.entity.EntityType.SKELETON, 3);
+            net.minecraft.nbt.NbtList lines = new net.minecraft.nbt.NbtList();
+            for (net.minecraft.text.Text t : new net.minecraft.text.Text[]{net.minecraft.text.Text.translatable("note.dreamrift.herd.fed", Errand.list(fed)), net.minecraft.text.Text.translatable("note.dreamrift.herd.apart", Errand.list(apart)),
+                net.minecraft.text.Text.translatable("note.dreamrift.herd.crowded", kinds[0].getName(), 24), net.minecraft.text.Text.translatable("note.dreamrift.herd.crowded", kinds[1].getName(), 24),
+                net.minecraft.text.Text.translatable("note.dreamrift.left_over", Items.WHEAT.getName(), 12), net.minecraft.text.Text.translatable("note.dreamrift.night.came", Errand.list(came))}) {
+                lines.add(net.minecraft.nbt.NbtString.of(net.minecraft.text.Text.Serializer.toJson(t)));
+            }
+            WakingData.of(p).getCompound("note").put("lines", lines);
+        });
+        server("reads the long one", 12, p -> p.getServerWorld().getEntitiesByType(WakingThings.COIN_ENTITY, e -> e.pose() == WakingCoinEntity.NOTE).forEach(e -> Note.read(p, e)));
+        shot("note_long", 4);
+        step("puts it down", c -> c.setScreen(null), null, 0, 3, null);
         server("the table is gone", 5, p -> p.getServerWorld().setBlockState(home.o.add(4, 0, 4), net.minecraft.block.Blocks.AIR.getDefaultState()));
         server("then it lies on the bed", 30, p -> {
             Vec3d at = Note.place(p.getServerWorld(), home.head, p);

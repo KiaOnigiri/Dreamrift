@@ -20,7 +20,7 @@ public final class NoteScreen extends Screen {
     private static final int WIDE = 176, EDGE = 18, LINE = 11, LEAST = 118;
     private final List<Text> says;
     private List<String> lines = List.of();
-    private int left, top, high;
+    private int left, top, high, wide;
 
     public NoteScreen(List<Text> says) {
         super(Text.translatable("note.dreamrift.title"));
@@ -36,12 +36,24 @@ public final class NoteScreen extends Screen {
 
     @Override
     protected void init() {
+        // (a long note is written on a wider sheet: it never runs over the edge of the screen)
+        this.wide = WIDE;
+        this.lay();
+        while (this.high > this.height - 12 && this.wide + 30 <= this.width - 12) {
+            this.wide += 30;
+            this.lay();
+        }
+        this.left = (this.width - this.wide) / 2;
+        this.top = (this.height - this.high) / 2;
+    }
+
+    private void lay() {
         List<String> out = new ArrayList<>();
         for (Text line : this.says) {
             if (!out.isEmpty()) {
                 out.add("");
             }
-            out.addAll(TalkScreen.wrapped(this.textRenderer, line, WIDE - EDGE * 2 - 4));
+            out.addAll(TalkScreen.wrapped(this.textRenderer, line, this.wide - EDGE * 2 - 4));
         }
         this.lines = out;
         int tall = 0;
@@ -49,14 +61,12 @@ public final class NoteScreen extends Screen {
             tall += l.isEmpty() ? LINE / 2 : LINE;
         }
         this.high = Math.max(LEAST, tall + EDGE * 2 + 8);
-        this.left = (this.width - WIDE) / 2;
-        this.top = (this.height - this.high) / 2;
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context);
-        context.drawNineSlicedTexture(SHEET, this.left, this.top, WIDE, this.high, 20, 20, 64, 64, 0, 0);
+        context.drawNineSlicedTexture(SHEET, this.left, this.top, this.wide, this.high, 20, 20, 64, 64, 0, 0);
         int y = this.top + EDGE + 4;
         for (String l : this.lines) {
             if (l.isEmpty()) {
