@@ -23,9 +23,10 @@ public final class DevBed19 {
         after(1, () -> good("a tick " + what + " takes the server less than " + (int)MOST + " ms", cost() < MOST));
     }
 
-    /** What comes of it when nobody does anything: how long the child holds out in each of the nights, without a light by the bed and with one; and in each kind of fear. (-Ddreamrift.bed.balance=1; it is no test.) */
-    private static void balance() {
-        for (int k = 0; k < NightRun.TOLD * 2; k++) {
+    /** What comes of it when nobody does anything: how long the child holds out in each of the nights, without a light by the bed and with one; and in each kind of fear. (-Ddreamrift.bed.balance=0-17: of fourteen
+     * nights, each without a light and with one, and four fears, those from the one number to the other; it is no test.) */
+    private static void balance(int first, int to) {
+        for (int k = first; k < NightRun.TOLD * 2 && k <= to; k++) {
             int night = k / 2 + 1;
             boolean lamp = k % 2 == 1;
             into(night);
@@ -41,6 +42,9 @@ public final class DevBed19 {
             after(1, () -> p.setInvulnerable(false));
         }
         for (Dread d : Dread.values()) {
+            if (NightRun.TOLD * 2 + d.ordinal() < first || NightRun.TOLD * 2 + d.ordinal() > to) {
+                continue;
+            }
             visiting(Theme.of(d.ordinal()), d, 13L);
             after(5, () -> {
                 p.setInvulnerable(true);
@@ -79,8 +83,9 @@ public final class DevBed19 {
     }
 
     public static void script() {
-        if (Boolean.getBoolean("dreamrift.bed.balance")) {
-            balance();
+        String[] some = System.getProperty("dreamrift.bed.balance", "").split("-");
+        if (some.length == 2) {
+            balance(Integer.parseInt(some[0]), Integer.parseInt(some[1]));
             return;
         }
         for (int n = 1; n <= NightRun.TOLD; n++) {

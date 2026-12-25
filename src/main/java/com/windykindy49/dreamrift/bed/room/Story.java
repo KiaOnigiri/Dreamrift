@@ -351,7 +351,7 @@ public final class Story extends Brush {
     public static final int HOLE0 = 24, HOLE1 = 38, CLIFF = 56, UP = 11, INK0 = 72, INK1 = 100;
     public static final int[] SUN = {148, 49, 186};
     /** The clouds: the middle of each. */
-    public static final int[][] CLOUDS = {{120, UP, 184}, {126, UP + 5, 190}, {132, UP + 11, 182}, {138, UP + 16, 189}, {144, UP + 22, 181}, {148, UP + 28, 190}};
+    public static final int[][] CLOUDS = {{118, UP, 183}, {126, UP + 5, 190}, {133, UP + 11, 182}, {140, UP + 16, 190}, {145, UP + 22, 181}, {149, UP + 28, 190}};
     /** An ink that begins so is cotton wool. */
     public static final String PUFF = "puff_";
 

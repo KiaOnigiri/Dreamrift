@@ -152,7 +152,7 @@ final class Things5 {
         /** Where on each piece: which part, x, y, z, how it is turned (degrees), how large; in the sixteenths of the model. */
         private static final float[][] HEAD = {{0, -1.9F, -6.6F, -5.12F, 0, 3.6F, -8}, {0, 5.12F, -5.4F, 0.4F, -90, 3.8F, 6}, {0, -5.12F, -5.6F, -0.6F, 90, 3.8F, -7}},
             CHEST = {{1, 2.0F, 3.4F, -3.12F, 0, 3.8F, 7}, {1, -2.1F, 7.8F, -3.12F, 0, 3.8F, -10}, {1, 0.0F, 4.6F, 3.12F, 180, 5.2F, 5}},
-            LEGS = {{2, -0.2F, 3.4F, -2.62F, 0, 3.2F, -9}, {3, 0.3F, 5.4F, -2.62F, 0, 3.2F, 8}, {2, -2.62F, 5.0F, 0.0F, 90, 3.2F, 4}}, FEET = {{2, -3.12F, 9.0F, 0.0F, 90, 3.0F, 8}, {3, 3.12F, 9.0F, 0.0F, -90, 3.0F, -8}, {2, 0.0F, 9.4F, -3.12F, 0, 3.0F, 6}};
+            LEGS = {{2, -0.2F, 3.0F, -2.62F, 0, 3.2F, -9}, {3, 0.3F, 4.5F, -2.62F, 0, 3.2F, 8}, {2, -2.62F, 4.4F, 0.0F, 90, 3.2F, 4}}, FEET = {{2, -0.6F, 9.4F, -3.12F, 0, 3.0F, 6}, {3, 0.7F, 9.0F, -3.12F, 0, 3.0F, -8}, {2, -3.12F, 9.0F, 0.0F, 90, 3.0F, 8}};
 
         Worn(FeatureRendererContext<T, M> context) {
             super(context);

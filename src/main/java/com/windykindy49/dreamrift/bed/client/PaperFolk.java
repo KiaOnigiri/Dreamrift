@@ -75,10 +75,10 @@ final class PaperFolk extends EntityRenderer<PaperEntity> {
             }
             case WAX -> {
                 Kit k = new Kit(m, light);
-                String[] c = {"wax_red", "wax_yellow", "wax_blue"};
+                String[] c = {"wax_red_", "wax_yellow_", "wax_blue_"};
                 for (int i = 0; i < 3; i++) {
                     k.push().move((i - 1) * 0.9, 0.35, (i - 1) * 0.2).turn('z', 90.0F).turn('y', i * 40.0F);
-                    k.box("wax_" + new String[]{"red", "yellow", "blue"}[i], -0.36, -1.6, -0.36, 0.36, 1.2, 0.36).box("wax_" + new String[]{"red", "yellow", "blue"}[i], -0.22, 1.2, -0.22, 0.22, 1.7, 0.22).box("print_cream", -0.38, -0.9, -0.38, 0.38, 0.6, 0.38).box("print_night", -0.385, -0.6, -0.385, 0.385, -0.45, 0.385).pop();
+                    k.box(c[i] + "body", -0.36, -1.6, -0.36, 0.36, 1.2, 0.36).box(c[i] + "tip", -0.22, 1.2, -0.22, 0.22, 1.7, 0.22).box("print_cream", -0.38, -0.9, -0.38, 0.38, 0.6, 0.38).box("print_night", -0.385, -0.6, -0.385, 0.385, -0.45, 0.385).pop();
                 }
                 k.draw(to);
             }
