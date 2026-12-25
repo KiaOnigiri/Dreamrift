@@ -28,6 +28,12 @@ public final class DevHotelCamera {
         if ((!client.world.getChunkManager().isChunkLoaded(cx, cz) || !client.world.getChunkManager().isChunkLoaded(cx, cz + 1) || !client.worldRenderer.isTerrainRenderComplete()) && ++stuck < 500) {
             return;
         }
+        net.minecraft.util.math.Vec3d aim = DevHotelShots.aim;
+        if (aim != null) {
+            net.minecraft.util.math.Vec3d d = aim.subtract(client.player.getEyePos());
+            client.player.setYaw((float)Math.toDegrees(Math.atan2(-d.x, d.z)));
+            client.player.setPitch((float)-Math.toDegrees(Math.atan2(d.y, d.horizontalLength())));
+        }
         client.options.hudHidden = !DevHotelShots.hud;
         client.options.setPerspective(DevHotelShots.back ? Perspective.THIRD_PERSON_FRONT : Perspective.FIRST_PERSON);
         if (!DevHotelShots.hud && client.currentScreen != null && !closed) {

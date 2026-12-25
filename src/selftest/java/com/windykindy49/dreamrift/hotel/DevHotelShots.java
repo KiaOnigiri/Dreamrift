@@ -52,6 +52,8 @@ public final class DevHotelShots {
     public static volatile String want;
     public static volatile int patience;
     public static volatile boolean hud, back;
+    /** What whoever lies or sits is to look at; nobody can be told so by a teleport without getting up. */
+    public static volatile Vec3d aim;
     static final int Y = 150;
     private static final List<View> VIEWS = new ArrayList<>();
     static ServerPlayerEntity viewer;
@@ -176,6 +178,7 @@ public final class DevHotelShots {
             // (over a showroom it does not dawn)
             guest.stay.lose(-6000);
         }
+        aim = null;
         try {
             v.set.run();
         } catch (RuntimeException e) {
@@ -191,7 +194,8 @@ public final class DevHotelShots {
     }
 
     private static void take(View v) {
-        hud = v.hud;
+        // (with the pocket and the chat over everything, to see that nothing is written there)
+        hud = v.hud || Boolean.getBoolean("dreamrift.gallery.hud");
         settle = 2;
         patience = v.settle;
         want = v.name;
@@ -585,6 +589,18 @@ public final class DevHotelShots {
 
         static void shut() {
             onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null));
+        }
+
+        /** The book, with everything in it told, open at a chapter. */
+        static void book(String chapter, int spread) {
+            onClient(() -> {
+                net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
+                if (!(c.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen)) {
+                    c.setScreen(new com.windykindy49.dreamrift.client.book.BookScreen(4, 40, 900, new ArrayList<>(com.windykindy49.dreamrift.client.book.BookData.load().chapters.keySet()), new java.util.HashMap<>(),
+                        new ArrayList<>(), new ArrayList<>()));
+                }
+                ((com.windykindy49.dreamrift.client.book.BookScreen)c.currentScreen).show(chapter, spread);
+            });
         }
 
         /** The screen of deeds, open at the tab of the hotel. */

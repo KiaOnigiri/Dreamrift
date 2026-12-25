@@ -50,6 +50,8 @@ final class DevHotelHigh {
         return room.world().getEntitiesByType(type, e -> e.isAlive() && room.space().expand(2.0).contains(e.getPos())).stream().findFirst().orElse(null);
     }
 
+    private static int bent;
+
     private static void ghost() {
         viewer.stopRiding();
         viewer.closeHandledScreen();
@@ -114,7 +116,16 @@ final class DevHotelHigh {
             room = HotelTests.put(eye, "linen_bedroom");
             lie();
             Staff.matron(room, false);
-        }, () -> find(HotelEntities.MATRON) != null && find(HotelEntities.MATRON).state() == MatronEntity.BENDS);
+        }, () -> {
+            MatronEntity m = find(HotelEntities.MATRON);
+            if (m == null || m.state() != MatronEntity.BENDS) {
+                bent = 0;
+                return false;
+            }
+            Vec3d to = m.getPos().subtract(viewer.getPos()).withAxis(Direction.Axis.Y, 0.0).normalize();
+            DevHotelShots.aim = viewer.getEyePos().add(to.multiply(0.30)).add(0.0, 0.40, 0.0);
+            return ++bent > 18;
+        });
         when("y_matron_finds", 14, false, () -> {
             guest();
             room = HotelTests.put(eye, "linen_twin");
@@ -338,6 +349,14 @@ final class DevHotelHigh {
             HotelNet.openRules(viewer);
         });
         seen("y_s_end", 10, DevHotelShots.Seen::shut);
+
+        // ---- the chapters of the book that tell of it, as they lie open
+        for (String c : List.of("linen", "linen/1", "flood", "upside", "garden", "matron", "matron/1", "oversleeper", "oversleeper/1", "neighbour", "room_breathing", "room_mirror", "room_downpour", "room_flip", "room_painting",
+            "room_door_tree", "room_giant", "room_own", "livery", "through_door", "watering_can", "phone", "plan_lift", "plan_lift/1", "guest_card", "out", "out/1", "cloakroom", "cloakroom/1", "cloakroom/2")) {
+            String[] at = c.split("/");
+            seen("b_" + c.replace('/', '_'), 6, () -> DevHotelShots.Seen.book("hotel_" + at[0], at.length > 1 ? Integer.parseInt(at[1]) : 0));
+        }
+        seen("b_zz_end", 5, DevHotelShots.Seen::shut);
     }
 
     private static int since;
