@@ -135,3 +135,133 @@ def _(n, i):
     p.play('cel', cel, line_, 6, pan=0.35).play('echo', gls, line_, 6.75, 0, g=0.45, pan=-0.6)
     p.play('air', sing('u', 1.6, 2.4, 4, 0.14), 'F4:6 F4+D4:6 D4:6 E4:6 A4:6 F4:6 G4:6 E4:3 C#4:3', 6, g=0.7, pan=-0.2).play('back', back, 'C7:7:.5 A6:9:.4 F6:12:.5 D6:12:.4', 12, ends=True, pan=0.5)
     return p.done(dict(walk=(-25, 'hall', 0.5), cel=(-25, 'hall', 0.55), echo=(-34, 'far', 0.7), air=(-31, 'far', 0.6), back=(-35, 'far', 0.6)), 56, 6.0, 1.2)
+
+# ------------------------------------------------------------------------------------------------------------------ the chair, and the edge of the bed
+
+def hanger(name, f=1.0, long=0.5):
+    """Wire on wire, wood on a rail: it swings, and strikes its neighbour."""
+    r = seed((name, 'hanger')); return mix((modes(long * 1.6, [(1480 * f, 1.0, long), (2630 * f, 0.7, long * 0.8), (4180 * f, 0.4, long * 0.5), (6350 * f, 0.2, long * 0.35)], 0.0012, name), 0), (knock((name, 'w'), 610 * f, 0.6, 0.05, 'wood', 0.4), float(r.uniform(0.004, 0.02)), 0.6))
+def rag(name, d=0.5, g=1.0): return add(cloth((name, 'rag'), d, 0.92), fluff((name, 'rag2'), d * 0.8, 130)) * g
+def hollow(x, wet=0.5): return inside(lp(eq(x, ('peak', 240, 5, 0.8)), 2600, 1), 'well', wet)      # a voice from inside a coat with nobody in it
+@sound('bed_sitter_idle', 5, CALL - 3, fade=0.6)
+def _(n, i):
+    """There is no throat there. It is the draught in his sleeves; but it has learnt a few words."""
+    d = (1.9, 1.5, 2.3, 1.7, 2.0)[i]; w = whispered(babble(n, (4, 3, 5, 2, 4)[i], 'harsh', 'he', 0.62, 1.5)); return room(mix((lev(hollow(breath(n, d, 'out', 300, 1.6)), -24), 0), (lev(hollow(w), -25), 0.25), (lev(hanger(n, 0.8 + 0.05 * i, 0.6), -36), 0.1), (lev(hanger((n, 2), 1.1, 0.4), -39), d * 0.7), (lev(rag(n, d * 0.6), -36), 0.2)), 0.3)
+@sound('bed_sitter_up', 2, BIG - 4, fade=0.9)
+def _(n, i):
+    """The heap draws a breath. Then the seat creaks, as it does when a weight is taken off it."""
+    return room(mix((lev(hollow(breath(n, 1.6, 'in', 260, 1.9)), -20), 0), (lev(rag(n, 1.7), -22), 0.5), (lev(groan(n, 1.4, (0, 40), (0.7, 66), (1.4, 51)), -22), 0.7), *[(lev(hanger((n, k), 0.78 + 0.09 * k, 0.7), -30 - k), 0.9 + 0.23 * k) for k in range(5)], (lev(thud(n, 41, 0.6, 0.8), -19), 2.1), (lev(rag((n, 2), 0.8), -24), 2.05), (lev(thud((n, 3), 45, 0.6, 0.8), -20), 2.75), (lev(hollow(breath((n, 4), 1.3, 'out', 230, 1.8)), -23), 2.6)), 0.32, 1.8)
+@sound('bed_sitter_step', 5, THING + 3, fade=0.5)
+def _(n, i): return room(mix((lev(thud(n, (44, 47, 42, 49, 45)[i], 0.5, 0.8), -19), 0.02), (lev(burst(n, (150, 0.7, 0.14, 1.0), (420, 0.9, 0.06, 0.35)), -25), 0.02), (lev(rag(n, 0.55), -25), 0), (lev(hanger(n, 0.85 + 0.06 * i, 0.4), -36), 0.12)), 0.3)
+@sound('bed_sitter_drags', 4, THING + 2, fade=0.5)
+def _(n, i): return room(mix((lev(rag(n, 1.0), -21), 0), (lev(paint_(n, 0.9, ((0, 0), (0.4, 1), (0.9, 0)), (190, 0.8, 1.0), (620, 0.8, 0.4)), -25), 0), *[(lev(tin((n, k), 1900 + 200 * k, 0.05, 0.6, 0.1), -32 - k), 0.02 + 0.03 * k) for k in range(3)], (lev(thud(n, 60, 0.3, 0.8), -25), 0.75)), 0.28)
+@sound('bed_sitter_grabs', 3, CALL, fade=0.5)
+def _(n, i): return room(mix((lev(whoosh(n, 0.36, 240, 900, 0.75, 1.0), -21), 0), *[(lev(modes(0.4, [(2300 + 260 * k, 1.0, 0.2), (3900 + 300 * k, 0.6, 0.14)], 0.001, (n, k)), -28), 0.30 + 0.018 * k) for k in range(3)], (lev(rag(n, 0.4), -23), 0.28), (lev(hollow(breath(n, 0.7, 'in', 340, 1.7)), -23), 0.36)), 0.3)
+@sound('bed_sitter_throws', 2, CALL - 1, fade=0.5)
+def _(n, i): return room(mix((lev(whoosh(n, 0.7, 180, 760, 0.35, 1.1), -20), 0), (lev(hollow(breath(n, 0.8, 'out', 380, 1.7)), -22), 0.02), (lev(rag(n, 0.6), -24), 0)), 0.3)
+@sound('bed_sitter_torn', 3, THING, fade=0.3)
+def _(n, i): return small(mix((lev(tear(n, 0.6, 0.35), -22), 0), (lev(rag(n, 0.5), -25), 0.1), *[(lev(plastic((n, k), 900 + 120 * k, 0.03), -31 - 2 * k), 0.5 + 0.11 * k) for k in range(3)]), 0.3)
+@sound('bed_sitter_hurt', 3, HURT, fade=0.3)
+def _(n, i): return room(mix((lev(rag(n, 0.4), -20), 0), (lev(thud(n, 88, 0.14), -23), 0), (lev(hanger(n, 0.9 + 0.1 * i, 0.35), -29), 0.01), (lev(hollow(whispered(babble((n, 'h'), 1, 'harsh', 'he', 0.6, 1.0))), -26), 0.03)), 0.25)
+@sound('bed_sitter_falls', 2, BIG - 5, fade=0.8)
+def _(n, i): return room(mix((lev(hollow(breath(n, 1.1, 'out', 280, 1.9)), -23), 0), (lev(rag(n, 1.0), -19), 0.1), *[(lev(hanger((n, k), 0.75 + 0.12 * k, 0.5), -24 - 1.2 * k), 0.35 + 0.09 * k * (1 + 0.2 * k)) for k in range(6)], (lev(rag((n, 2), 0.9), -21), 0.55), (lev(thud(n, 62, 0.3), -23), 0.6), (lev(knock(n, 260, 0.6, 0.12, 'wood', 0.8), -26), 0.95)), 0.3)
+@sound('bed_hand_step', 6, SMALL, fade=0.12)
+def _(n, i): return small(mix((lev(knock(n, (380, 420, 350, 405, 440, 365)[i], 0.75, 0.05, 'wood', 0.7), -27), 0), (lev(tick(n, 1800, 6500, 0.004), -32), 0), (lev(cloth(n, 0.1, 0.9), -37), 0.01)), 0.3)
+@sound('bed_hand_grabs', 3, CALL - 1, fade=0.4)
+def _(n, i): return small(mix((lev(whoosh(n, 0.2, 320, 1100, 0.8, 0.9), -23), 0), (lev(thud(n, 90, 0.16), -20), 0.17), (lev(cloth(n, 0.3, 0.8), -23), 0.15), (lev(paint_(n, 0.75, ((0, 0), (0.12, 1), (0.6, 0.8), (0.75, 0)), (((0, 420), (0.75, 240)), 0.7, 1.0), (1300, 0.7, 0.3)), -23), 0.26), (lev(creak(n, 0.6, 50, 90, ((480, 8), (1100, 9))), -31), 0.3)), 0.4)
+@sound('bed_hand_shrinks', 3, THING + 1, fade=0.4)
+def _(n, i): return small(mix((lev(reverse(whoosh(n, 0.5, 900, 220, 0.2, 0.9)), -23), 0), (lev(cloth(n, 0.6, 0.9), -25), 0), *[(lev(knock((n, k), 420 - 20 * k, 0.7, 0.04, 'wood', 0.6), -28 - k), 0.05 * k * (1 + 0.1 * k)) for k in range(7)], (lev(lp(breath(n, 0.5, 'in', 520, 1.5), 1200, 1), -28), 0.05)), 0.35)
+@sound('bed_shrinks', 2, THING - 1, fade=0.4)
+def _(n, i):
+    """One is poured into something smaller."""
+    d = 1.0; r = line(d, (0, 0.55), (d, 2.1)); x = faster(mix((bell(hz('A4'), 2.0, 'glass', 1.6, 0.7, name=n), 0), (bell(hz('E5'), 2.0, 'glass', 1.4, 0.5, name=(n, 2)), 0.05)), r); return halo(mix((lev(x, -25), 0), (lev(bubbles(n, 0.7, 24, 500, 1900), -31), 0), (lev(reverse(puff(n, 0.5, 500, 0.4)), -29), 0.1), (lev(drop(n, 900, 0.08, 0.9), -28), 0.72)), 0.25, 'wood', 0.8)
+
+# ------------------------------------------------------------------------------------------------------------------ him
+# He has no voice of his own. It is the child's, so slow that it is as deep as a cellar; the smaller he is, the more one hears whose it is.
+
+def his(x, deep=0.42, dark=2400): return warm(eq(lp(faster(x, deep), dark, 1), ('low', 120, 4)), 1.8, 0.05)
+def pelt(name, d=0.8, rate=0.0):
+    """Hair, a great deal of it, that goes against itself."""
+    y = add(cloth((name, 'pelt'), d, 0.95), paint_((name, 'hair'), d, ((0, 0), (d * 0.3, 1), (d, 0)), (240, 0.9, 1.0), (900, 0.9, 0.35)) * 0.6); return y * (0.35 + 0.65 * np.abs(np.sin(math.pi * rate * T(len(y) / SR)[:len(y)]))) if rate else y
+def lost(name, k=6, d=0.6, first=0.0):
+    """What has been lost, and is in there: a button, a spoon, a key, a coin; it knocks together."""
+    r = seed((name, 'lost')); return mix(*[((lambda j: tin((name, j), 1500 + 220 * (j % 5), 0.10, 0.6, 0.3) if j % 3 == 0 else plastic((name, j), 800 + 90 * j, 0.04) if j % 3 == 1 else china((name, j), 1700 + 60 * j, 0.06))(j), first + float(r.uniform(0, d)), float(r.uniform(0.35, 1.0))) for j in range(k)])
+def shelf_(name, k=5, d=0.5):
+    """Whatever stands on the shelves of the room, when the floor jumps."""
+    r = seed((name, 'shelf')); return mix(*[(add(china((name, 's', j), float(r.uniform(1100, 2300)), 0.09, 0.5), knock((name, 's', j), float(r.uniform(300, 700)), 0.5, 0.05, 'wood', 0.3) * 0.7), 0.05 + float(r.uniform(0, d)) ** 1.3, float(r.uniform(0.3, 1.0))) for j in range(k)])
+@sound('bed_bogey_comes', 1, HUGE, fade=1.2)
+def _(n, i):
+    """The house stops. Then somebody under the bed breathes in, and goes on breathing in, for much longer than there is room for."""
+    up = 3.4; b = breath(n, up, 'in', 210, 2.2); b = b * line(len(b) / SR, (0, 0.1), (up * 0.8, 1), (len(b) / SR, 0), curve=1.5)
+    v = his(kid(n, 1, 'sleepy', 0.80, 3.2, 0.0, 'ˈɑːːː.'), 0.26, 1900); return room(mix((lev(b, -22), 0.2), (lev(groan(n, 2.2, (0, 26), (1.4, 44), (2.2, 33)), -23), 0.7), *[(lev(tower((n, k), 0.9, 9 + 3 * k, 20, 1.0, 0.4), -28), 0.5 + 0.8 * k) for k in range(3)], (lev(lost(n, 7, 1.6), -33), 1.6), (lev(thud(n, 31, 1.6, 0.8), -14), 3.75), (lev(burst(n, (62, 0.6, 0.6, 1.0), (190, 0.8, 0.25, 0.5)), -19), 3.75), (lev(shelf_(n, 11, 1.3), -26), 3.85), (lev(v, -17), 4.0), (lev(beast(n, 2.6, 29, 3.4, 0.34, 0.2, None, 0.1) * swell(2.6, 0.3, 1.4), -20), 4.0)), 0.36, 2.4)
+@sound('bed_bogey_breath', 4, CALL + 1, fade=0.9)
+def _(n, i): d = (2.3, 2.6, 2.1, 2.4)[i]; w = 'in' if i % 2 == 0 else 'out'; return room(mix((lev(breath(n, d, w, 190 + 25 * i, 2.2), -21), 0), (lev(beast(n, d, 27 + 2 * i, 3.4, 0.30, 0.1) * swell(d, d * 0.4, d * 0.5), -25), 0), (lev(tower(n, 0.7, 10, 22, 0.9, 0.4), -34), d * 0.55), (lev(pelt(n, d * 0.8), -34), 0.1)), 0.36, 1.8)
+@sound('bed_bogey_step', 5, BIG - 3, fade=0.9)
+def _(n, i): return room(mix((lev(groan(n, 0.5, (0, 60), (0.5, 42)), -30), 0), (lev(thud(n, (35, 38, 33, 37, 36)[i], 1.1, 0.8), -13), 0.10), (lev(burst(n, (74, 0.6, 0.42, 1.0), (210, 0.8, 0.16, 0.6), (640, 0.9, 0.05, 0.2)), -18), 0.10), (lev(pelt(n, 0.7), -28), 0.05), (lev(shelf_(n, 6, 0.55), -30), 0.16), (lev(lost(n, 4, 0.4), -34), 0.14)), 0.34, 1.6)
+@sound('bed_bogey_growls', 4, BIG - 2, fade=0.7)
+def _(n, i):
+    d = (1.5, 1.9, 1.3, 1.7)[i]; v = his(kid(n, 1, 'harsh', 0.80, 1.5, 0.0, ('ɡɹˈɑːː!', 'hˈɔːː!', 'ˈʌːɹː!', 'mˈɑːː!')[i]), 0.36 + 0.02 * i, 2600); return room(mix((lev(v, -17), 0), (lev(beast(n, d, 41 + 3 * i, 2.8, 0.52, 0.4, [(0, 'm'), (0.3, 'o'), (d * 0.7, 'a'), (d, 'm')], 0.15, 0.4, 0.4) * swell(d, 0.10, 0.8), -20), 0.02), (lev(pelt(n, 0.8), -30), 0.1)), 0.30, 1.5)
+@sound('bed_bogey_idle', 5, CALL - 1, fade=0.6)
+def _(n, i):
+    """He mutters: whatever the child has said of him before it fell asleep."""
+    k = (3, 2, 4, 3, 2)[i]; v = his(kid(n, k, 'soft', 0.84, 0.95, 0.35), 0.44 + 0.02 * i, 2100); return room(mix((lev(v, -21), 0.1), (lev(pelt(n, 1.0), -31), 0), (lev(lost(n, 3, 0.8), -36), 0.3), (lev(breath(n, 0.9, 'out', 300, 1.8), -29), 0.2 + len(v) / SR)), 0.28, 1.2)
+@sound('bed_bogey_claps', 3, HUGE - 4, fade=0.9)
+def _(n, i): return room(mix((lev(whoosh(n, 0.42, 160, 620, 0.85, 1.2), -19), 0), (lev(burst(n, (96, 0.6, 0.30, 1.0), (260, 0.9, 0.14, 0.9), (880, 1.0, 0.05, 0.6), (2300, 1.0, 0.018, 0.3)), -11), 0.38), (lev(burst((n, 2), (120, 0.7, 0.2, 1.0), (520, 0.9, 0.08, 0.6)), -16), 0.395), (lev(fluff(n, 0.4, 150), -20), 0.38), (lev(puff(n, 0.7, 260, 0.6), -20), 0.44), (lev(whoosh((n, 3), 0.9, 700, 140, 0.12, 1.0, 0.5), -22), 0.42), (lev(shelf_(n, 5, 0.5), -30), 0.5)), 0.38, 1.9)
+@sound('bed_bogey_shakes', 3, CALL + 1, fade=0.5)
+def _(n, i): d = 1.5; e = line(d, (0, 0), (0.25, 1), (1.05, 0.9), (d, 0)); return room(mix((lev(fit(pelt(n, d, 8.4 + 0.6 * i), int(d * SR)) * e, -19), 0), (lev(fit(flutter(n, d, 9, 480, 1.4), int(d * SR)) * e, -24), 0), (lev(lost(n, 16, 1.15), -24), 0.15), (lev(his(kid(n, 1, 'soft', 0.84, 1.3, 0.5, 'bɹɹˈʌː.'), 0.5), -22), 0.2), (lev(thud(n, 48, 0.4), -23), 1.25)), 0.26, 1.1)
+@sound('bed_bogey_laughs', 4, BIG - 3, fade=0.6)
+def _(n, i):
+    """The child's own giggle, from the bottom of a well; and he is ticklish."""
+    v = his(titter(n, i, 1.0), (0.42, 0.46, 0.40, 0.44)[i], 2700); d = len(v) / SR; return room(mix((lev(v, -17), 0), (lev(fit(beast(n, d, 52, 2.4, 0.5, 0.2, [(0, 'a'), (d, 'o')], 0.2, 0.4, 0.2), len(v)) * lp(np.abs(v), 9, 1) / max(1e-6, float(np.max(lp(np.abs(v), 9, 1)))), -24), 0), (lev(pelt(n, d, 5.0), -31), 0), (lev(lost(n, 5, d * 0.8), -33), 0.1)), 0.28, 1.3)
+def slide_(x, *path): return faster(x, line(len(x) / SR, *path))
+@sound('bed_bogey_grows', 2, HUGE - 1, fade=0.9)
+def _(n, i): v = kid(n, 1, 'soft', 0.84, 3.4, 0.0, ('ˈɑːːː.', 'ˈɔːːː.')[i]); d = len(v) / SR; y = warm(lp(slide_(v, (0, 0.95), (d * 0.7, 0.42), (d, 0.32)), 2600, 1), 2.0); return room(mix((lev(y, -17), 0.1), (lev(whoosh(n, 1.7, 120, 520, 0.7, 1.2), -20), 0), (lev(groan(n, 1.8, (0, 84), (1.0, 40), (1.8, 28)), -21), 0.2), (lev(pelt(n, 1.8), -25), 0.2), (lev(thud(n, 34, 1.3, 0.8), -16), 1.7), (lev(shelf_(n, 8, 0.9), -28), 1.75)), 0.34, 1.9)
+@sound('bed_bogey_shrinks', 2, BIG - 2, fade=0.7)
+def _(n, i): v = kid(n, 1, 'soft', 0.84, 2.6, 0.0, ('ˈoʊːː.', 'ˈuːːː.')[i]); d = len(v) / SR; y = lp(slide_(v, (0, 0.34), (d * 0.5, 0.55), (d, 1.15)), 3800, 1); return room(mix((lev(y, -19), 0.05), (lev(whoosh(n, 1.3, 700, 180, 0.15, 0.9, 0.5), -21), 0), (lev(paint_(n, 1.2, ((0, 0), (0.1, 1), (1.2, 0)), (((0, 300), (1.2, 1300)), 0.35, 1.0), (2600, 0.8, 0.25)), -26), 0.05), (lev(pelt(n, 0.9), -26), 0.1), (lev(lost(n, 9, 0.9), -27), 0.35), (lev(fluff(n, 0.3, 180), -24), 1.2)), 0.28, 1.2)
+@sound('bed_bogey_sulks', 4, THING, fade=0.2)
+def _(n, i): v = lp(faster(kid(n, 1, 'small', 0.80, (0.8, 1.0, 0.7, 1.1)[i], (0.9, 0.2, 0.9, 0.5)[i], ('hˈʌmf.', 'nˈɑː!', 'hˈm.', 'ˈuːf.')[i]), 0.74), 3000, 1); return small(mix((lev(v, -22), 0.12), (lev(paint_(n, 0.16, ((0, 0), (0.05, 1), (0.16, 0)), (((0, 1500), (0.16, 2100)), 0.5, 1.0)), -31), 0), (lev(pelt(n, 0.4), -30), 0.05)), 0.3)
+@sound('bed_bogey_small', 5, SMALL + 2, fade=0.2)
+def _(n, i): v = lp(faster(kid(n, (1, 2, 1, 3, 2)[i], 'sleepy', 0.82, 0.85, 0.6), 0.80), 2800, 1); return small(mix((lev(v, -24), 0.05), (lev(pelt(n, 0.5), -33), 0), (lev(breath(n, 0.5, 'in', 1200, 0.8), -36), 0.05 + len(v) / SR)), 0.3)
+@sound('bed_star_lamp', 2, THING - 2, fade=0.8)
+def _(n, i):
+    """A click; and the stars go up one after another."""
+    q = (('E5', 'G5', 'E6', 'D6', 'G6', 'C7'), ('C5', 'E5', 'A5', 'G5', 'D6', 'E6'))[i]; return small(mix((lev(plastic(n, 1300, 0.03), -26), 0), (lev(ratchet(n, 5, 0.045, 1900, 0.2, 0.4), -36), 0.05), *[(lev(bell(hz(a), 1.8, 'celesta', 1.3, 0.6, name=(n, k)), -31 - 0.8 * k), 0.10 + 0.085 * k) for k, a in enumerate(q)]), 0.4)
+
+from .music import stab, drum, sour, flt as pip
+def tread(name, f=40, g=1.0): return add(thud((name, 't'), f, 0.8, 0.8), burst((name, 'tb'), (f * 2, 0.7, 0.30, 0.8), (240, 0.9, 0.09, 0.35), (900, 1.0, 0.03, 0.10)), shelf_(name, 3, 0.18) * 0.05) * g
+@sound('mus_bed_bogey', 1, BIG - 1, top=0.75, **SONG)
+def _(n, i):
+    """He Is as Large as You Are Afraid. Three to the bar, and on the first of them he sets down a foot. The tune is the lullaby, sung from the cellar."""
+    from .music import tol, organ, low_
+    p = Page(n, 66, 0.0, 0.006, loop=96); a, f, d, e, bb = 'A1:1.5:1.0 A1:.5:.5 E2:1:.7', 'F1:1.5:1.0 F1:.5:.5 C2:1:.7', 'D2:1.5:1.0 D2:.5:.5 A1:1:.7', 'E1:1.5:1.0 E1:.5:.5 G#1:1:.7', 'Bb1:1.5:1.0 Bb1:.5:.5 F2:1:.7'
+    bars = [a, a, bb, a, a, f, bb, e, a, a, d, a, f, d, e, e, d, d, a, a, bb, bb, e, e, a, f, d, bb, a, f, e, e]; p.play('ost', bow(0.9, 0.05, 0.3, 4), ' '.join(bars), 0, 12, spreadn=0.2).play('sub', low_, ' '.join(f'{b.split(":")[0]}:3' for b in bars), 0)
+    p.play('voice', sing('o', 0.25, 0.9, 7, 0.10), 'E3:3 G3:3 E3:3 D3:6 C3:3 A2:3 C3:3', 24, g=1.2, pan=-0.1).play('voice', sing('a', 0.25, 0.9, 6, 0.10), 'D3:3 E3:9 F3:3 E3:3 D3:3 C3:3', 48, g=1.2, pan=0.1).play('voice', sing('o', 0.25, 0.9, 7, 0.10), 'E3+A3:3 D3+F3:3 D3+F3:3 Bb2+D3:3 E3+A3:3 C3+F3:3 B2+E3:6', 72, g=1.0, spreadn=0.5)
+    p.play('high', bow(0.5, 1.6, 1.8, 4), 'E5:6 F5:3 E5:3 E5:6 F5:3 G#4:3', 0, g=0.7, spreadn=0.5).play('high', bow(0.7, 0.9, 1.2, 5), 'D5+F5:6 C5+E5:6 Bb4+D5:6 G#4+D5:6', 48, g=0.8, spreadn=0.6, swellto=1.3)
+    p.play('box', box, sour(T1, 7), 12, 0, 0.8, 0.45).play('box', box, sour('E5:1 G5:1 E5:1 D5:2 -:1 Eb5:1 D5:1 B4:4', 5), 72, 0, 0.9, -0.4).play('bell', tol, 'A1:12:1.0 A1:12:.8 A1:12:1.0 F1:6:.8 E1:6:.9 D2:12:.9 Bb1:6:.8 E1:6:.9 A1:12:1.0 A1:6:.8 E1:6:1.0', 0)
+    for b in range(32): p.put('foot', tread((n, b % 4), (41, 38)[b % 2], 1.0 if b % 2 == 0 else 0.8), p.sec(3 * b)); (p.put('foot', drum((n, 'x', b % 3), 62, 0.35, 0.3), p.sec(3 * b + 2)) if b >= 8 else None)
+    for b in range(28, 32): [p.put('foot', drum((n, 'r', j), 58 + 5 * j, 0.25 + 0.05 * (b - 28) + 0.05 * j, 0.25), p.sec(3 * b + 1 + 0.5 * j)) for j in range(4)]
+    for k, t in enumerate((8, 31, 55, 79)): p.put('house', inside(lp(groan((n, k), 1.6, (0, 40), (1.0, 62), (1.6, 45)), 1200, 1), 'far', 0.6), p.sec(t), 1.0, (0.6, -0.6)[k % 2])
+    return p.done(dict(ost=(-20, 'hall', 0.3), sub=(-24, 'hall', 0.0), voice=(-19, 'crypt', 0.4), high=(-27, 'hall', 0.5), box=(-27, 'far', 0.5), bell=(-23, 'crypt', 0.35), foot=(-17, 'hall', 0.3), house=(-32, 'far', 0.3)), 96, 6.0, 0.3, 0.6)
+@sound('mus_bed_bogey_large', 1, BIG - 1, top=0.72, **SONG)
+def _(n, i):
+    """Lights Out, Lights On. The same steps twice as fast, and somebody has let the toys play along: he does not like it, it makes him look a fool."""
+    from .music import organ
+    p = Page(n, 132, 0.0, 0.005, loop=144); o = lambda a, b, c: f'{a}:1:1.0 {b}:1:.55 {c}:1:.6'; a, e, d, f, g, c, q = o('A2', 'C4+E4', 'C4+E4'), o('E2', 'G#3+D4', 'B3+E4'), o('D3', 'F4+A4', 'F4+A4'), o('F2', 'A3+C4', 'C4+F4'), o('G2', 'B3+D4', 'D4+G4'), o('C3', 'E4+G4', 'E4+G4'), o('Bb2', 'D4+F4', 'D4+F4')
+    bars = [a, a, d, a, a, f, q, e] + [a, a, d, a, f, d, e, a] + [c, g, c, f, c, d, e, e] + [f, c, d, a, q, q, e, e] + [a, a, d, a, f, d, e, a] + [d, a, q, a, d, f, e, e]; p.play('pah', stab(0.8), ' '.join(bars), 0, spreadn=0.3).play('tuba', organ, ' '.join(f'{b.split(":")[0]}:1.4:1.0 -:1.6' for b in bars), 0, -12, 0.9)
+    p.play('low', bow(0.9, 0.03, 0.2, 4), 'E3:1 G3:1 E3:1 D3:2 C3:1 A2:1 C3:1 D3:1 E3:3 E3:1 G3:1 A3:1 G3:2 E3:1 F3:1 E3:1 D3:1 E3:3', 24, g=1.2).play('toy', toy, 'E5:1 G5:1 E5:1 D5:2 C5:1 E5:1 D5:1 C5:1 D5:3 E5:1 G5:1 A5:1 G5:2 E5:1 D5:1 C5:1 B4:1 G#4:3', 48, 12, pan=0.35).play('kal', kal, 'A4:2 C5:1 G4:3 F4:2 A4:1 E4:3 D4:1 F4:1 Bb4:1 A4:2 F4:1 E4:1 G#4:1 B4:1 E5:3', 72, 12, pan=-0.35)
+    p.play('low', bow(0.9, 0.03, 0.2, 4), 'E3:1 G3:1 E3:1 D3:2 C3:1 A2:1 C3:1 D3:1 E3:3 F3:1 A3:1 F3:1 D3:2 F3:1 E3:1 D3:1 B2:1 A2:3', 96, g=1.2).play('toy', toy, 'E5:1 G5:1 E5:1 D5:2 C5:1 A4:1 C5:1 D5:1 E5:3 F5:1 A5:1 F5:1 D5:2 F5:1 E5:1 D5:1 B4:1 A4:3', 96, 12, 0.8, 0.35).play('whistle', pip, 'D6:3 C6:3 Bb5:3 A5:3 D6:1 E6:1 F6:1 E6:2 D6:1 B5:3 G#5:3', 120, g=0.8, pan=0.2)
+    for b in range(144):
+        k, bar = b % 3, b // 3
+        if k == 0: p.put('drum', drum((n, bar % 4), 52 if bar % 2 == 0 else 47, 1.0, 0.35), p.sec(b))
+        elif bar >= 8: p.put('snare', add(tin((n, b % 5), 620, 0.05, 0.6, 0.4), burst((n, 'sn', b % 5), (420, 0.9, 0.05, 0.6), (2600, 1.2, 0.03, 0.35))), p.sec(b), 0.8 if k == 2 else 0.55, 0.3)
+        if bar % 8 == 7: [p.put('snare', burst((n, 'roll', j), (420, 0.9, 0.04, 0.6), (2600, 1.2, 0.025, 0.4)), p.sec(b + 0.25 * j), 0.35 + 0.05 * j, 0.3) for j in range(4)]
+    for k, t in enumerate((23, 47, 71, 119)): p.put('snare', ratchet((n, k), 14, 0.022, 1500, 0.25, 0.6), p.sec(t), 0.8, -0.4)
+    return p.done(dict(pah=(-22, 'room', 0.25), tuba=(-21, 'hall', 0.25), low=(-18, 'hall', 0.25), toy=(-21, 'room', 0.3), kal=(-22, 'room', 0.3), whistle=(-25, 'hall', 0.35), drum=(-18, 'hall', 0.2), snare=(-26, 'room', 0.25)), 144, 5.0, 0.0, 0.5)
+@sound('mus_bed_bogey_small', 1, TUNE + 1, top=0.75, **SONG)
+def _(n, i):
+    """Who Is Under the Bed. On tiptoe; whoever is looked for has his hands before his eyes, and thinks that nobody sees him."""
+    p = Page(n, 112, 0.03, 0.012, loop=96); w = lambda a, b, c: f'{a}:1:.9 -:.5 {b}:.5:.5 {c}:1:.6'; a, d, e, f, c, g = w('A2', 'E3', 'C4'), w('D3', 'A3', 'F4'), w('E2', 'B2', 'G#3'), w('F2', 'C3', 'A3'), w('C3', 'G3', 'E4'), w('G2', 'D3', 'B3')
+    p.play('tip', hrp, ' '.join([a, a, d, a, f, d, e, e, a, a, d, a, f, d, e, a, c, g, c, f, d, a, e, e, f, c, d, a, f, d, e, a]), 0, spreadn=0.3)
+    p.play('kal', kal, 'E5:1 G5:1 E5:1 D5:2 C5:1 A4:1 -:1 D5:1 E5:3 F5:1 A5:1 F5:1 D5:2 F5:1 E5:1 D5:1 B4:1 A4:3', 24, pan=0.3).play('pipe', pip, 'E5:1 G5:1 C6:1 B5:2 G5:1 E5:1 G5:1 C6:1 A5:3 F5:1 A5:1 D6:1 C6:2 A5:1 G#5:1 B5:1 D6:1 E5:3', 48, g=0.8, pan=-0.2).play('kal', kal, 'A5:2 F5:1 G5:2 E5:1 F5:2 D5:1 E5:3 F5:1 E5:1 D5:1 F5:2 D5:1 B4:1 C5:1 B4:1 A4:3', 72, pan=0.3)
+    for b in range(32): p.put('peep', tick((n, b % 6), 2500, 7000, 0.008), p.sec(3 * b + 1.5), 0.6, 0.4 * (-1) ** b); (p.put('peep', plastic((n, b % 5), 1000 + 90 * (b % 5), 0.03), p.sec(3 * b + 2.5), 0.7, -0.3) if b % 4 == 3 else None)
+    return p.done(dict(tip=(-20, 'room', 0.35), kal=(-20, 'room', 0.4), pipe=(-24, 'hall', 0.4), peep=(-33, 'room', 0.3)), 96, 5.0, 0.2, 0.8)

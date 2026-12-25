@@ -158,6 +158,12 @@ public class MothEntity extends Foe {
         }
     }
 
+    /** The light of what it flies into does not make a small thing of it. */
+    @Override
+    protected boolean careless() {
+        return this.flame != null;
+    }
+
     /** With a flame before its eyes it sees nobody; and whoever smells of lavender is not to be eaten. */
     @Override
     protected boolean hidden(LivingEntity who) {
@@ -201,6 +207,7 @@ public class MothEntity extends Foe {
         NightRun run = this.run();
         if (run != null) {
             run.foes.down(this);
+            CaptainEntity.did(run, CaptainEntity.Order.MOTHS);
         }
         for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 32.0 * 32.0)) {
             BedLearn.met(p, this);

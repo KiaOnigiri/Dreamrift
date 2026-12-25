@@ -80,6 +80,7 @@ public class WanderingNightmareEntity extends HostileEntity {
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, e -> e instanceof ServerPlayerEntity p && SleepManager.isDreaming(p)
             && PlaneField.backwaterNear(p.getX(), p.getZ(), 2.0) == null
             // one who has the fourth star of the Guardian is noticed from half as far
+            && this.distanceTo(p) <= this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE) * com.windykindy49.dreamrift.bed.Badges.noticed(p)
             && (!com.windykindy49.dreamrift.core.Stars.has(p, "guardian", 4) || this.squaredDistanceTo(p) <= this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)
                 * this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE) * 0.25)));
     }

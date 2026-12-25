@@ -32,12 +32,14 @@ import net.minecraft.world.World;
 public class CaptainEntity extends PathAwareEntity implements Friendly {
     /** What he may ask for: a thing and how many, or a deed (then the thing is null). */
     public enum Order {
-        BUTTONS(4), COGS(3), SPRINGS(3), COINS(3), COTTON(5), UNSPRUNG(2), DUST(6), CALM(1);
+        BUTTONS(4, 2), COGS(3, 2), SPRINGS(3, 2), COINS(3, 2), COTTON(5, 2), UNSPRUNG(2, 2), DUST(6, 2), CALM(1, 2), CUPS(3, 4), FUR(3, 5), MOTHS(3, 5), BASKET(3, 6);
 
-        public final int many;
+        /** How many, and from which night on he asks for it. */
+        public final int many, from;
 
-        Order(int many) {
+        Order(int many, int from) {
             this.many = many;
+            this.from = from;
         }
 
         public Item thing() {
@@ -47,6 +49,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
                 case SPRINGS -> BedItems.SPRING;
                 case COINS -> BedItems.COIN;
                 case COTTON -> BedItems.COTTON;
+                case CUPS -> BedItems.CUP;
+                case FUR -> BedItems.FUR;
                 default -> null;
             };
         }
@@ -110,7 +114,8 @@ public class CaptainEntity extends PathAwareEntity implements Friendly {
         NbtCompound r = run.record();
         if (r.getInt("order_night") != run.count()) {
             r.putInt("order_night", run.count());
-            Order[] all = Order.values();
+            // (of what lies behind a door that is still shut he does not speak)
+            Order[] all = java.util.Arrays.stream(Order.values()).filter(o -> o.from <= Math.max(2, run.night())).toArray(Order[]::new);
             // the very first is for buttons, which lie about everywhere; and none is given twice in a row
             boolean before = r.getBoolean("order_first");
             int last = before ? r.getInt("order") : -1, n = !before ? Order.BUTTONS.ordinal() : run.world().random.nextInt(all.length);

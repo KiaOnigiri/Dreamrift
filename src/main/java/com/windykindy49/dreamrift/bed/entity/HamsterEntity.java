@@ -47,7 +47,7 @@ import net.minecraft.world.World;
  * afraid than anybody else here. It runs from whoever comes striding, or with a torch; it stays for one who creeps up with a seed in the hand. After three
  * seeds it lets itself be ridden, and carries things in its cheeks.
  */
-public class HamsterEntity extends PathAwareEntity implements Mats.Small, JumpingMount, Friendly {
+public class HamsterEntity extends PathAwareEntity implements Mats.Small, JumpingMount, Friendly, Shone {
     private static final TrackedData<Integer> TRUST = DataTracker.registerData(HamsterEntity.class, TrackedDataHandlerRegistry.INTEGER), FULL = DataTracker.registerData(HamsterEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** After how many seeds it is one's own; how many things go into its cheeks. */
     public static int SEEDS = 3;
@@ -140,7 +140,8 @@ public class HamsterEntity extends PathAwareEntity implements Mats.Small, Jumpin
     }
 
     /** The beam of a torch is on it: that is too much. */
-    public void shoneOn() {
+    @Override
+    public void shoneOn(LivingEntity by) {
         if (!this.tame() && this.runs <= 0) {
             this.flees();
         }

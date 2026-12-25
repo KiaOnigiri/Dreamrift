@@ -89,6 +89,8 @@ public final class BedThings {
         BedBlocks.CUTOUT.addAll(List.of(CALTROPS, GARLAND, BOOK_PILE, MATCHBOX_BED, PINCUSHION, BUCKET));
         Fort.init();
         Candle.init();
+        Switches.init();
+        StarLamp.init();
         Bricks.init();
     }
 

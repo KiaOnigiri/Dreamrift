@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "c": "dreamrift:block/bed_switch_button_lit",
+    "g": "dreamrift:block/bed_metal_brass",
+    "particle": "dreamrift:block/bed_switch_plate"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        14.6
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            1.4000000000000004,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            1.4000000000000004,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            12,
+            1.4000000000000004
+          ]
+        },
+        "down": {
+          "texture": "#g",
+          "uv": [
+            0,
+            0,
+            12,
+            1.4000000000000004
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        14
+      ],
+      "to": [
+        13,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            4,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            4,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#g",
+          "uv": [
+            3,
+            3,
+            13,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        13.4
+      ],
+      "to": [
+        11,
+        9,
+        14.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            0.7999999999999989,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            6,
+            0.7999999999999989
+          ]
+        },
+        "down": {
+          "texture": "#c",
+          "uv": [
+            0,
+            0,
+            6,
+            0.7999999999999989
+          ]
+        }
+      }
+    }
+  ]
+}

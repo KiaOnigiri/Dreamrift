@@ -48,6 +48,10 @@ final class Look {
         layer("pin", BedForms::pin);
         layer("slipper", BedForms::slipper);
         layer("kerchief", BedForms::kerchief);
+        layer("sitter", BedForms::sitter);
+        layer("hand", BedForms::hand);
+        layer("bogey", BedForms::bogey);
+        layer("bogle", BedForms::bogle);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {
@@ -88,6 +92,7 @@ final class Look {
             this.root.traverse().forEach(p -> {
                 p.resetTransform();
                 p.visible = true;
+                p.hidden = false;
             });
             return this;
         }

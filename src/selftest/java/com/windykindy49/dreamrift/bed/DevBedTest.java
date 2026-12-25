@@ -92,6 +92,12 @@ public final class DevBedTest {
         if (!skip.contains("b10")) {
             sit(DevBed10::script);
         }
+        if (!skip.contains("b11")) {
+            sit(DevBed11::script);
+        }
+        if (!skip.contains("b12")) {
+            sit(DevBed12::script);
+        }
     }
 
     private static void sit(Runnable script) {

@@ -8,9 +8,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * what was there before: so it makes no difference how the room was drawn when it was first laid.
  */
 public final class Opened {
-    /** The doll's house (the fourth night); the wardrobe and the wood of coats in it, beyond the wall of the room (the fifth). Each is one bit. */
-    public static final int HOUSE = 1, WARDROBE = 2, WOOD = 4;
-    public static final int[] ALL = {HOUSE, WARDROBE, WOOD};
+    /** The doll's house (the fourth night); the wardrobe and the wood of coats in it, beyond the wall of the room (the fifth); the chair, bare, for what was on it gets up from it now (the sixth); what is under the bed (the seventh). Each is one bit. */
+    public static final int HOUSE = 1, WARDROBE = 2, WOOD = 4, CHAIR = 8, BELOW = 16;
+    public static final int[] ALL = {HOUSE, WARDROBE, WOOD, CHAIR, BELOW};
     private static final Map<Integer, Sheet> MADE = new ConcurrentHashMap<>();
 
     private Opened() {
@@ -18,7 +18,7 @@ public final class Opened {
 
     /** What is open in this night, whichever it is. */
     public static int by(int night) {
-        return (night >= 4 ? HOUSE : 0) | (night >= 5 ? WARDROBE | WOOD : 0);
+        return (night >= 4 ? HOUSE : 0) | (night >= 5 ? WARDROBE | WOOD : 0) | (night >= 6 ? CHAIR : 0) | (night >= 7 ? BELOW : 0);
     }
 
     /** One of the places as it is once it has come open. */
@@ -38,6 +38,14 @@ public final class Opened {
                 case WOOD -> {
                     s = new Sheet(Wardrobe.X0, 4, Wardrobe.Z0 - 2, Wardrobe.X1 + 3, Wardrobe.TOP + 2, Wardrobe.Z1 + 2);
                     new Wardrobe(s).wood();
+                }
+                case CHAIR -> {
+                    s = new Sheet(94, 0, 30, 126, 52, 60).over(Room.sheet());
+                    new Below(s).chair();
+                }
+                case BELOW -> {
+                    s = new Sheet(Room.BED_X0, 0, Room.BED_Z0, Room.BED_X1, Room.BED_UNDER - 1, Room.BED_Z1).over(Room.sheet());
+                    new Below(s).open();
                 }
                 default -> throw new IllegalArgumentException("there is no such place: " + p);
             }

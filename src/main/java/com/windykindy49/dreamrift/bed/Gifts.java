@@ -86,7 +86,7 @@ public final class Gifts {
         d.memory.put("bed_parcel", waits);
     }
 
-    private static void wait(Dreamer d, ItemStack... all) {
+    static void wait(Dreamer d, ItemStack... all) {
         NbtList waits = d.memory.getList("bed_parcel", NbtElement.COMPOUND_TYPE);
         for (ItemStack s : all) {
             waits.add(s.writeNbt(new NbtCompound()));
@@ -100,7 +100,7 @@ public final class Gifts {
         if (!found.isEmpty()) {
             BundleEntity b = new BundleEntity(BedEntities.BUNDLE, run.world());
             Vec3d at = Rooms.local(player.getPos());
-            Vec3d in = run.at(Math.max(1.0, Math.min(Room.W - 1.0, at.x)), Math.max(0.1, Math.min(Room.H - 2.0, at.y)), Math.max(1.0, Math.min(Room.L - 1.0, at.z)));
+            Vec3d in = run.at(Math.max(1.0, Math.min(com.windykindy49.dreamrift.bed.night.Closet.wood(player.getPos()) ? 262.0 : Room.W - 1.0, at.x)), Math.max(0.1, Math.min(Room.H - 2.0, at.y)), Math.max(1.0, Math.min(Room.L - 1.0, at.z)));
             b.refreshPositionAndAngles(in.x, in.y, in.z, player.getYaw(), 0.0F);
             b.of(found, player.getUuid(), false);
             run.world().spawnEntity(b);
@@ -115,7 +115,12 @@ public final class Gifts {
     /** A night has been watched through till morning: it counts, and there is a gift for it. */
     public static void lived(NightRun run, ServerPlayerEntity player, Dreamer d) {
         CaptainEntity.calm(run, player);
-        int n = Bed.lived(d);
+        // (as long as he who comes in the seventh night has not been laughed small, that night is still to come)
+        boolean his = run.bogeyman.his();
+        int n = his ? 0 : Bed.lived(d);
+        if (his) {
+            d.bump("bed_nights", 1);
+        }
         player.playSound(BedSounds.BADGE, net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
         BedLearn.learn(player, "bed_badges");
         if (n > 0) {
@@ -143,6 +148,14 @@ public final class Gifts {
             case 5 -> {
                 wait(d, new ItemStack(BedItems.GRAPPLE));
                 BedLearn.learn(player, "bed_grapple");
+            }
+            case 6 -> {
+                wait(d, new ItemStack(BedItems.VIAL));
+                BedLearn.learn(player, "bed_vial");
+            }
+            case 7 -> {
+                wait(d, new ItemStack(BedItems.STAR_LAMP));
+                BedLearn.learn(player, "bed_star_lamp");
             }
             default -> {
                 // a night like others: something small, and not always the same

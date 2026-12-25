@@ -176,6 +176,7 @@ public final class Child {
         if (smiles > 0) {
             this.why.put("smiles", -SMILE * smiles);
         }
+        this.run.bogeyman.fears(this.why);
         float sum = 0.0F;
         for (float f : this.why.values()) {
             sum += f;

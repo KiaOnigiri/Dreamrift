@@ -32,6 +32,7 @@ public final class Bed {
         com.windykindy49.dreamrift.bed.draw.Holes.init();
         Doors.init();
         Badges.init();
+        com.windykindy49.dreamrift.bed.item.Small.init();
         BedEntities.init();
         BedItems.init();
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("bed_room"), RoomChunkGenerator.CODEC);

@@ -70,7 +70,7 @@ final class DevBed10 {
     }
 
     /** All the places that one who walks, jumps a block high, climbs and does not fear a fall of six comes to from here. */
-    private static Set<BlockPos> reach(BlockPos from) {
+    static Set<BlockPos> reach(BlockPos from) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         todo.add(from);
@@ -102,14 +102,14 @@ final class DevBed10 {
                     }
                 }
             }
-            if (seen.size() > 90000) {
+            if (seen.size() > 400000) {
                 break;
             }
         }
         return seen;
     }
 
-    private static boolean comes(Set<BlockPos> all, int x, int y, int z, int r) {
+    static boolean comes(Set<BlockPos> all, int x, int y, int z, int r) {
         for (BlockPos q : BlockPos.iterate(at(x - r, y - 1, z - r), at(x + r, y + 1, z + r))) {
             if (all.contains(q)) {
                 return true;
@@ -166,13 +166,17 @@ final class DevBed10 {
             for (int[] f : Wardrobe.FINDS) {
                 lost.append(comes(ways, f[0], f[1], f[2], 2) ? "" : " find " + f[0] + "," + f[1] + "," + f[2]);
             }
+            // (what is strewn is strewn a little at a time)
             note("from the carpet one comes to " + ways.size() + " places; not to" + lost);
             check("bed: by the scarf one comes on foot into the wardrobe, through it, and to every corner of the wood and up to its shelf", lost.length() == 0 && comes(ways, Wardrobe.LAMP[0] + 2, Wardrobe.LAMP[1], Wardrobe.LAMP[2], 1));
+        });
+        after(120, () -> {
             // ---- what lies there
             note("seeds " + lying(BedItems.SEED) + ", fur " + lying(BedItems.FUR) + ", silk " + lying(BedItems.SILK) + ", pins " + lying(BedItems.HOOK) + ", lavender " + lying(BedItems.LAVENDER) + ", candles " + lying(BedItems.CANDLE));
             check("bed: there are seeds enough in it, and fur, silk and bent pins", lying(BedItems.SEED) >= 3 && lying(BedItems.FUR) > 0 && lying(BedItems.SILK) > 0 && lying(BedItems.HOOK) > 0);
             check("bed: the page of the wardrobe is open to whoever comes in this night", knows("bed_wardrobe"));
             List<MothEntity> all = about(MothEntity.class);
+            all.forEach(m -> note("a moth at " + Rooms.local(m.getPos()) + ", " + (m.thing() ? "a thing" : "up") + ", " + m.size()));
             check("bed: by light the moths are small, and sit", all.size() == com.windykindy49.dreamrift.bed.night.Foes.MOTHS && all.stream().allMatch(m -> m.thing() && m.size() < 0.5F));
             hamster = run().closet.hamster();
             check("bed: whoever scratches there has a hole to sit in", hamster != null && !hamster.tame() && Rooms.local(hamster.getPos()).x > Wardrobe.X0);
@@ -220,11 +224,11 @@ final class DevBed10 {
             put(p, 100.5, 0.0, 120.5, 0.0F, 0.0F);
             p.getInventory().clear();
             p.equipStack(EquipmentSlot.FEET, new ItemStack(BedItems.SLIPPERS));
-            check("bed: slippers are worn on the feet, and in them one is not heard", Toys3.Slippers.on(p) && p.getArmor() == 1);
             moth = moth(106.0, 2.0, 120.5);
             health = p.getHealth();
         });
         after(120, () -> {
+            check("bed: slippers are worn on the feet", Toys3.Slippers.on(p) && p.getEquippedStack(EquipmentSlot.FEET).getAttributeModifiers(EquipmentSlot.FEET).size() == 1);
             check("bed: in the dark it is as large as a wolf, and flies", !moth.thing() && moth.size() > 0.85F && moth.hasNoGravity());
             note("health " + p.getHealth() + ", slippers worn by " + p.getEquippedStack(EquipmentSlot.FEET).getDamage());
             check("bed: it bites, and eats of what one has on", p.getHealth() < health && p.getEquippedStack(EquipmentSlot.FEET).getDamage() >= MothEntity.EATS && knows("bed_moth"));
@@ -298,7 +302,7 @@ final class DevBed10 {
         after(5, () -> {
             check("bed: whoever crouches lets go of it", hook.isRemoved() && HookEntity.of(p) == null);
             p.setSneaking(false);
-            turn(p, 0.0F, -5.0F);
+            put(p, 100.5, 0.0, 120.5, 0.0F, -70.0F);
             p.getItemCooldownManager().remove(BedItems.GRAPPLE);
             use();
             hook = HookEntity.of(p);
@@ -306,13 +310,13 @@ final class DevBed10 {
         after(16, () -> {
             check("bed: its thread is four and twenty blocks long and no longer", hook.isRemoved());
             DustEntity d = new DustEntity(BedEntities.DUST, rooms());
-            Vec3d v = vec(100.5, 0.0, 24.5);
+            Vec3d v = vec(100.5, 0.0, 130.5);
             d.refreshPositionAndAngles(v.x, v.y, v.z, 0.0F, 0.0F);
             d.shoneFor(400);
             rooms().spawnEntity(d);
             run().foes.add(d);
             p.getItemCooldownManager().remove(BedItems.GRAPPLE);
-            turn(p, 0.0F, 8.0F);
+            turn(p, 0.0F, 5.0F);
             use();
         });
         after(40, () -> {

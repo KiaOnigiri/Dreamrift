@@ -45,6 +45,19 @@ public final class BedItems {
     public static final Item PARACHUTE = add("bed_parachute", new Toys3.Parachute(new FabricItemSettings().maxDamage(300)));
     public static final Item GRAPPLE = add("bed_grapple", new Toys3.Grapple(new FabricItemSettings().maxDamage(420).rarity(Rarity.UNCOMMON)));
 
+    // ---------------------------------------------------------------- off the chair
+    public static final Item[] WEAR = new Item[com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear.values().length];
+
+    static {
+        for (com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear w : com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear.values()) {
+            WEAR[w.ordinal()] = add("bed_wear_" + w.id, new Toys3.Garment(w, new FabricItemSettings().maxCount(1)));
+        }
+    }
+
+    /** What the child gives for the last of its nights: see {@link com.windykindy49.dreamrift.bed.block.StarLamp}. */
+    public static final Item STAR_LAMP = add("bed_star_lamp", new BlockItem(com.windykindy49.dreamrift.bed.block.StarLamp.LAMP, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item VIAL = add("bed_vial", new Small.Vial(new FabricItemSettings().maxDamage(6).rarity(Rarity.UNCOMMON)));
+
     // ---------------------------------------------------------------- toys, broken and whole
     public static final Item BROKEN_YOYO = broken("yoyo"), BROKEN_SLINGSHOT = broken("slingshot"), BROKEN_PISTOL = broken("water_pistol"), BROKEN_TOP = broken("top"), BROKEN_CAR = broken("car"), BROKEN_BEAR = broken("bear"),
         BROKEN_SOLDIER = broken("soldier");

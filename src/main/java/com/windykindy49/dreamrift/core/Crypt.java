@@ -83,6 +83,10 @@ public final class Crypt {
                         Sonnik.learn(player, "crypt");
                     }
                 }
+                if (com.windykindy49.dreamrift.bed.Badges.has(player, 5)) {
+                    // whoever has watched five nights through sees half as much of it
+                    gloom -= gloom / 2;
+                }
                 Integer was = GLOOM.put(player.getUuid(), gloom);
                 if (was == null || was != gloom) {
                     Net.gloom(player, gloom);

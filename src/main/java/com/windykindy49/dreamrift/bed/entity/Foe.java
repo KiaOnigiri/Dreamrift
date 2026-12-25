@@ -119,13 +119,18 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
         return false;
     }
 
+    /** Whether it does not mind the light of a lamp just now. The beam of a torch it always minds. */
+    protected boolean careless() {
+        return false;
+    }
+
     private boolean mayBeUp() {
         if (this.done() || this.beam > 0) {
             return false;
         }
         NightRun run = this.run();
         if (run != null) {
-            return run.dark() && run.ticks() >= this.wakes && !run.lit(this.getPos());
+            return run.dark() && run.ticks() >= this.wakes && (this.careless() || !run.lit(this.getPos()));
         }
         // outside the room, where only one who conjures it can bring it, it goes by the light there is
         return this.getWorld().getLightLevel(LightType.BLOCK, this.getBlockPos()) < NightRun.LIGHT && !(this.getWorld().isDay() && this.getWorld().isSkyVisible(this.getBlockPos()));

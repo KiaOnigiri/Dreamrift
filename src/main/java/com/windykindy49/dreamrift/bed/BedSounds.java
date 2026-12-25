@@ -41,6 +41,15 @@ public final class BedSounds {
         HAMSTER_SNIFFS = add("hamster_sniffs"), HAMSTER_EATS = add("hamster_eats"), HAMSTER_STEP = add("hamster_step"), HAMSTER_CHEEKS = add("hamster_cheeks"), HOOK_FLIES = add("hook_flies"), HOOK_HOLDS = add("hook_holds"), REEL = add("reel"),
         AIR_WOOD = add("air_wood"), WOOD_FAR = add("wood_far"), MUSIC_WOOD = add("music_wood");
 
+    // the chair, and what is under the edge of the bed
+    public static final SoundEvent SITTER_IDLE = add("sitter_idle"), SITTER_UP = add("sitter_up"), SITTER_STEP = add("sitter_step"), SITTER_DRAGS = add("sitter_drags"), SITTER_GRABS = add("sitter_grabs"), SITTER_THROWS = add("sitter_throws"), SITTER_TORN = add("sitter_torn"),
+        SITTER_HURT = add("sitter_hurt"), SITTER_FALLS = add("sitter_falls"), HAND_STEP = add("hand_step"), HAND_GRABS = add("hand_grabs"), HAND_SHRINKS = add("hand_shrinks"), SHRINKS = add("shrinks");
+
+    // he who lives under the bed
+    public static final SoundEvent BOGEY_COMES = add("bogey_comes"), BOGEY_BREATH = add("bogey_breath"), BOGEY_STEP = add("bogey_step"), BOGEY_GROWLS = add("bogey_growls"), BOGEY_IDLE = add("bogey_idle"), BOGEY_CLAPS = add("bogey_claps"), BOGEY_SHAKES = add("bogey_shakes"),
+        BOGEY_LAUGHS = add("bogey_laughs"), BOGEY_GROWS = add("bogey_grows"), BOGEY_SHRINKS = add("bogey_shrinks"), BOGEY_SULKS = add("bogey_sulks"), BOGEY_SMALL = add("bogey_small"), MUSIC_BOGEY = add("music_bogey"), MUSIC_BOGEY_LARGE = add("music_bogey_large"),
+        MUSIC_BOGEY_SMALL = add("music_bogey_small"), STAR_LAMP = add("star_lamp");
+
     // what the room is made of, when one walks on it, strikes it, takes it down and puts it up
     /** Boards of a floor on which one is as large as a thumb: broad, varnished, hollow underneath. */
     public static final BlockSoundGroup BOARD = group("board");

@@ -28,6 +28,8 @@ public class FoundEntity extends Entity {
     private static final TrackedData<Boolean> LOST = DataTracker.registerData(FoundEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** The night it was strewn for; what nobody picked up is gone when the next begins. 0: it was laid down by a hand and stays. */
     private int night;
+    /** It is no thing of the room but one that somebody lost while they were awake. */
+    private boolean own;
 
     public FoundEntity(EntityType<? extends FoundEntity> type, World world) {
         super(type, world);
@@ -37,6 +39,10 @@ public class FoundEntity extends Entity {
         this.dataTracker.set(WHAT, what);
         this.dataTracker.set(LOST, !laid);
         this.night = night;
+    }
+
+    public void own(boolean own) {
+        this.own = own;
     }
 
     public ItemStack stack() {
@@ -96,11 +102,32 @@ public class FoundEntity extends Entity {
     private void taken(PlayerEntity player) {
         ItemStack s = this.stack().copy();
         boolean lost = this.lost();
+        if (this.own) {
+            this.finds(player, s);
+            return;
+        }
         this.discard();
         BedThings.give(player, s.copy());
         this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.PICK, SoundCategory.PLAYERS, 0.7F, 0.95F + this.random.nextFloat() * 0.15F);
         if (lost && player instanceof ServerPlayerEntity sp) {
             BedLearn.found(sp, s);
+        }
+    }
+
+    /** Whoever lost it has it again: not here, where one has other pockets, but in the morning, under their own bed. */
+    private void finds(PlayerEntity player, ItemStack s) {
+        NightRun run = Rooms.run(this);
+        java.util.Map.Entry<java.util.UUID, com.windykindy49.dreamrift.core.Dreamer> host = run == null ? null : Rooms.owner(this.getWorld().getServer(), run.plot);
+        this.discard();
+        if (host == null) {
+            return;
+        }
+        com.windykindy49.dreamrift.bed.Lost.found(host.getValue(), s);
+        this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), BedSounds.PICK, SoundCategory.PLAYERS, 0.8F, 0.9F);
+        ((net.minecraft.server.world.ServerWorld)this.getWorld()).spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, this.getX(), this.getY() + 0.3, this.getZ(), 14, 0.3, 0.2, 0.3, 0.02);
+        if (player instanceof ServerPlayerEntity sp) {
+            sp.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.lost_found", s.toHoverableText()), true);
+            BedLearn.learn(sp, "bed_below");
         }
     }
 
@@ -121,6 +148,7 @@ public class FoundEntity extends Entity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         this.lie(ItemStack.fromNbt(nbt.getCompound("item")), !nbt.getBoolean("lost"), nbt.getInt("night"));
+        this.own = nbt.getBoolean("own");
     }
 
     @Override
@@ -128,5 +156,6 @@ public class FoundEntity extends Entity {
         nbt.put("item", this.stack().writeNbt(new NbtCompound()));
         nbt.putBoolean("lost", this.lost());
         nbt.putInt("night", this.night);
+        nbt.putBoolean("own", this.own);
     }
 }

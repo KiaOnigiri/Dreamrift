@@ -3589,6 +3589,223 @@
       "dreamrift:bed_wood_far7"
     ]
   },
+  "bed.sitter_idle": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_idle",
+    "sounds": [
+      "dreamrift:bed_sitter_idle1",
+      "dreamrift:bed_sitter_idle2",
+      "dreamrift:bed_sitter_idle3",
+      "dreamrift:bed_sitter_idle4",
+      "dreamrift:bed_sitter_idle5"
+    ]
+  },
+  "bed.sitter_up": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_up",
+    "sounds": [
+      "dreamrift:bed_sitter_up1",
+      "dreamrift:bed_sitter_up2"
+    ]
+  },
+  "bed.sitter_step": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_step",
+    "sounds": [
+      "dreamrift:bed_sitter_step1",
+      "dreamrift:bed_sitter_step2",
+      "dreamrift:bed_sitter_step3",
+      "dreamrift:bed_sitter_step4",
+      "dreamrift:bed_sitter_step5"
+    ]
+  },
+  "bed.sitter_drags": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_drags",
+    "sounds": [
+      "dreamrift:bed_sitter_drags1",
+      "dreamrift:bed_sitter_drags2",
+      "dreamrift:bed_sitter_drags3",
+      "dreamrift:bed_sitter_drags4"
+    ]
+  },
+  "bed.sitter_grabs": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_grabs",
+    "sounds": [
+      "dreamrift:bed_sitter_grabs1",
+      "dreamrift:bed_sitter_grabs2",
+      "dreamrift:bed_sitter_grabs3"
+    ]
+  },
+  "bed.sitter_throws": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_throws",
+    "sounds": [
+      "dreamrift:bed_sitter_throws1",
+      "dreamrift:bed_sitter_throws2"
+    ]
+  },
+  "bed.sitter_torn": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_torn",
+    "sounds": [
+      "dreamrift:bed_sitter_torn1",
+      "dreamrift:bed_sitter_torn2",
+      "dreamrift:bed_sitter_torn3"
+    ]
+  },
+  "bed.sitter_hurt": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_hurt",
+    "sounds": [
+      "dreamrift:bed_sitter_hurt1",
+      "dreamrift:bed_sitter_hurt2",
+      "dreamrift:bed_sitter_hurt3"
+    ]
+  },
+  "bed.sitter_falls": {
+    "subtitle": "subtitles.dreamrift.bed.sitter_falls",
+    "sounds": [
+      "dreamrift:bed_sitter_falls1",
+      "dreamrift:bed_sitter_falls2"
+    ]
+  },
+  "bed.hand_step": {
+    "subtitle": "subtitles.dreamrift.bed.hand_step",
+    "sounds": [
+      "dreamrift:bed_hand_step1",
+      "dreamrift:bed_hand_step2",
+      "dreamrift:bed_hand_step3",
+      "dreamrift:bed_hand_step4",
+      "dreamrift:bed_hand_step5",
+      "dreamrift:bed_hand_step6"
+    ]
+  },
+  "bed.hand_grabs": {
+    "subtitle": "subtitles.dreamrift.bed.hand_grabs",
+    "sounds": [
+      "dreamrift:bed_hand_grabs1",
+      "dreamrift:bed_hand_grabs2",
+      "dreamrift:bed_hand_grabs3"
+    ]
+  },
+  "bed.hand_shrinks": {
+    "subtitle": "subtitles.dreamrift.bed.hand_shrinks",
+    "sounds": [
+      "dreamrift:bed_hand_shrinks1",
+      "dreamrift:bed_hand_shrinks2",
+      "dreamrift:bed_hand_shrinks3"
+    ]
+  },
+  "bed.shrinks": {
+    "subtitle": "subtitles.dreamrift.bed.shrinks",
+    "sounds": [
+      "dreamrift:bed_shrinks1",
+      "dreamrift:bed_shrinks2"
+    ]
+  },
+  "bed.bogey_comes": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_comes",
+    "sounds": [
+      "dreamrift:bed_bogey_comes"
+    ]
+  },
+  "bed.bogey_breath": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_breath",
+    "sounds": [
+      "dreamrift:bed_bogey_breath1",
+      "dreamrift:bed_bogey_breath2",
+      "dreamrift:bed_bogey_breath3",
+      "dreamrift:bed_bogey_breath4"
+    ]
+  },
+  "bed.bogey_step": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_step",
+    "sounds": [
+      "dreamrift:bed_bogey_step1",
+      "dreamrift:bed_bogey_step2",
+      "dreamrift:bed_bogey_step3",
+      "dreamrift:bed_bogey_step4",
+      "dreamrift:bed_bogey_step5"
+    ]
+  },
+  "bed.bogey_growls": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_growls",
+    "sounds": [
+      "dreamrift:bed_bogey_growls1",
+      "dreamrift:bed_bogey_growls2",
+      "dreamrift:bed_bogey_growls3",
+      "dreamrift:bed_bogey_growls4"
+    ]
+  },
+  "bed.bogey_idle": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_idle",
+    "sounds": [
+      "dreamrift:bed_bogey_idle1",
+      "dreamrift:bed_bogey_idle2",
+      "dreamrift:bed_bogey_idle3",
+      "dreamrift:bed_bogey_idle4",
+      "dreamrift:bed_bogey_idle5"
+    ]
+  },
+  "bed.bogey_claps": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_claps",
+    "sounds": [
+      "dreamrift:bed_bogey_claps1",
+      "dreamrift:bed_bogey_claps2",
+      "dreamrift:bed_bogey_claps3"
+    ]
+  },
+  "bed.bogey_shakes": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_shakes",
+    "sounds": [
+      "dreamrift:bed_bogey_shakes1",
+      "dreamrift:bed_bogey_shakes2",
+      "dreamrift:bed_bogey_shakes3"
+    ]
+  },
+  "bed.bogey_laughs": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_laughs",
+    "sounds": [
+      "dreamrift:bed_bogey_laughs1",
+      "dreamrift:bed_bogey_laughs2",
+      "dreamrift:bed_bogey_laughs3",
+      "dreamrift:bed_bogey_laughs4"
+    ]
+  },
+  "bed.bogey_grows": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_grows",
+    "sounds": [
+      "dreamrift:bed_bogey_grows1",
+      "dreamrift:bed_bogey_grows2"
+    ]
+  },
+  "bed.bogey_shrinks": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_shrinks",
+    "sounds": [
+      "dreamrift:bed_bogey_shrinks1",
+      "dreamrift:bed_bogey_shrinks2"
+    ]
+  },
+  "bed.bogey_sulks": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_sulks",
+    "sounds": [
+      "dreamrift:bed_bogey_sulks1",
+      "dreamrift:bed_bogey_sulks2",
+      "dreamrift:bed_bogey_sulks3",
+      "dreamrift:bed_bogey_sulks4"
+    ]
+  },
+  "bed.bogey_small": {
+    "subtitle": "subtitles.dreamrift.bed.bogey_small",
+    "sounds": [
+      "dreamrift:bed_bogey_small1",
+      "dreamrift:bed_bogey_small2",
+      "dreamrift:bed_bogey_small3",
+      "dreamrift:bed_bogey_small4",
+      "dreamrift:bed_bogey_small5"
+    ]
+  },
+  "bed.star_lamp": {
+    "subtitle": "subtitles.dreamrift.bed.star_lamp",
+    "sounds": [
+      "dreamrift:bed_star_lamp1",
+      "dreamrift:bed_star_lamp2"
+    ]
+  },
   "bed.dust_gone": {
     "subtitle": "subtitles.dreamrift.bed.dust_gone",
     "sounds": [
@@ -5629,6 +5846,30 @@
     "sounds": [
       {
         "name": "dreamrift:mus_bed_wood",
+        "stream": true
+      }
+    ]
+  },
+  "bed.music_bogey": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_bed_bogey",
+        "stream": true
+      }
+    ]
+  },
+  "bed.music_bogey_large": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_bed_bogey_large",
+        "stream": true
+      }
+    ]
+  },
+  "bed.music_bogey_small": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_bed_bogey_small",
         "stream": true
       }
     ]

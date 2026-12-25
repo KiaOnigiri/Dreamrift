@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_crayon_white"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.bogey_laughed.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.bogey_laughed.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/night_6"
+}

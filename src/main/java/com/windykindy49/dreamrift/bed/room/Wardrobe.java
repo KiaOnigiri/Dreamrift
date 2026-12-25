@@ -12,10 +12,10 @@ public final class Wardrobe extends Brush {
     public static final int X0 = 200, X1 = 263, Z0 = 43, Z1 = 130, FLOOR = 7, TOP = 41;
     /** The glade with the street lamp; the nest of whoever scratches there, and the other places it hides in; and the hat shelf up in the branches. */
     public static final int[] LAMP = {226, 7, 88}, NEST = {253, 7, 116}, SHELF = {244, 32, 60};
-    public static final int[][] HIDES = {{253, 7, 116}, {210, 7, 120}, {251, 7, 54}, {216, 7, 52}};
+    public static final int[][] HIDES = {{253, 8, 116}, {204, 7, 121}, {256, 7, 101}, {213, 7, 58}};
     /** Where something may lie in it: x, y, z, and what (0 fur, 1 silk, 2 a hook, 3 a seed, 4 lavender, 5 the stub of a candle). */
-    public static final int[][] FINDS = {{182, 7, 72, 2}, {190, 7, 101, 0}, {186, 7, 86, 3}, {206, 7, 70, 0}, {212, 7, 95, 1}, {219, 7, 61, 2}, {224, 7, 84, 5}, {229, 7, 92, 3}, {233, 7, 74, 0}, {238, 7, 101, 1}, {221, 7, 112, 4}, {246, 7, 90, 2}, {240, 7, 56, 3},
-        {258, 7, 72, 1}, {256, 7, 104, 0}, {209, 7, 108, 3}, {214, 7, 80, 4}, {245, 33, 60, 1}, {247, 33, 63, 2}, {243, 33, 64, 3}, {250, 7, 121, 3}, {234, 7, 122, 0}, {203, 7, 86, 5}, {260, 7, 87, 3}, {227, 7, 50, 1}};
+    public static final int[][] FINDS = {{193, 7, 71, 2}, {190, 7, 101, 0}, {186, 7, 86, 3}, {206, 7, 70, 0}, {212, 7, 95, 1}, {219, 7, 61, 2}, {224, 7, 84, 5}, {229, 7, 92, 3}, {233, 7, 74, 0}, {238, 7, 101, 1}, {221, 7, 112, 4}, {246, 7, 90, 2}, {231, 7, 56, 3},
+        {258, 7, 72, 1}, {256, 7, 104, 0}, {209, 7, 108, 3}, {214, 7, 80, 4}, {245, 33, 60, 1}, {247, 33, 63, 2}, {243, 33, 64, 3}, {244, 7, 112, 3}, {234, 7, 122, 0}, {203, 7, 86, 5}, {260, 7, 87, 3}, {227, 7, 50, 1}};
 
     Wardrobe(Sheet s) {
         super(s);
@@ -144,7 +144,7 @@ public final class Wardrobe extends Brush {
             this.camphor(b[0], FLOOR, b[1], b[2]);
         }
         this.shoe(206, FLOOR, 112, "red");
-        this.shoe(236, FLOOR, 48, "black");
+        this.shoe(226, FLOOR, 102, "black");
         this.nest();
         this.shelf();
     }

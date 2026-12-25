@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.bed.entity.CaptainEntity;
 import com.windykindy49.dreamrift.bed.entity.DollEntity;
 import com.windykindy49.dreamrift.bed.entity.DustEntity;
 import com.windykindy49.dreamrift.bed.entity.Foe;
+import com.windykindy49.dreamrift.bed.entity.HandEntity;
 import com.windykindy49.dreamrift.bed.entity.MothEntity;
 import com.windykindy49.dreamrift.bed.entity.SockEntity;
 import com.windykindy49.dreamrift.bed.entity.TrainEntity;
@@ -81,6 +82,11 @@ public final class Foes {
         int night = this.run.night(), heads = Math.max(Math.max(1, r.getInt("foes_heads")), this.run.watchers());
         r.putInt("foes_heads", heads);
         double more = 1.0 + (heads - 1) * COMPANY / 100.0;
+        if (this.run.bogeyman.his()) {
+            // when he comes there is nobody else: they are as afraid of him as anybody. There is dust, which does not know any better
+            more *= 0.45;
+        }
+        boolean alone = this.run.bogeyman.his();
         int dust = (int)Math.round((night == 1 ? DUST_FIRST : DUST_LATER) * more);
         for (int i = 0; i < dust; i++) {
             DustEntity d = new DustEntity(BedEntities.DUST, world);
@@ -90,14 +96,14 @@ public final class Foes {
             d.wakes = 60 + wave * (NightRun.DARKNESS / 5) + dice.nextInt(200);
             this.put(d, DUST_AT[(i * 5 + this.run.count() * 3) % DUST_AT.length], i, dice);
         }
-        int socks = (int)Math.round((night >= 3 ? SOCKS_LATER : SOCKS) * more);
+        int socks = alone ? 0 : (int)Math.round((night >= 3 ? SOCKS_LATER : SOCKS) * more);
         for (int i = 0; i < socks; i++) {
             SockEntity s = new SockEntity(BedEntities.SOCK, world);
             s.pattern(sockOf(this.run, i));
             s.wakes = NightRun.DARKNESS / 3 + i * NightRun.DARKNESS / 4 + dice.nextInt(200);
             this.put(s, SOCK_AT[(i + this.run.count()) % SOCK_AT.length], 100 + i, dice);
         }
-        if (night >= 2) {
+        if (night >= 2 && !alone) {
             int soldiers = (int)Math.round(SOLDIERS * more);
             for (int i = 0; i < soldiers; i++) {
                 BrokenEntity b = new BrokenEntity(BedEntities.BROKEN, world);
@@ -105,7 +111,7 @@ public final class Foes {
                 this.put(b, SOLDIER_AT[(i + this.run.count()) % SOLDIER_AT.length], 200 + i, dice);
             }
         }
-        if (night >= 5 && this.run.closet.open()) {
+        if (night >= 5 && !alone && this.run.closet.open()) {
             int moths = (int)Math.round(MOTHS * more);
             for (int i = 0; i < moths; i++) {
                 MothEntity m = new MothEntity(BedEntities.MOTH, world);
@@ -124,7 +130,7 @@ public final class Foes {
             c.bodyYaw = c.headYaw = 130.0F;
             this.spawn(c);
         }
-        if (night >= 3) {
+        if (night >= 3 && !alone) {
             int k = 300;
             if (!this.down.contains(k)) {
                 BranchEntity b = new BranchEntity(BedEntities.BRANCH, world);
@@ -136,7 +142,7 @@ public final class Foes {
                 this.spawn(b);
             }
         }
-        if (night >= 4 && this.run.house.open() && !this.run.house.sewn() && !this.down.contains(400)) {
+        if (night >= 4 && !alone && this.run.house.open() && !this.run.house.sewn() && !this.down.contains(400)) {
             DollEntity d = new DollEntity(BedEntities.DOLL, world);
             d.wakes = NightRun.DARKNESS / 12 + dice.nextInt(200);
             Vec3d at = this.run.at(House.ARMCHAIR[0], House.ARMCHAIR[1], House.ARMCHAIR[2]);
@@ -145,6 +151,22 @@ public final class Foes {
             d.sit();
             this.places.put(d.getId(), 400);
             this.spawn(d);
+        }
+        if (night >= 6 && !alone) {
+            this.run.chair.lay(this.down.contains(600));
+            if (this.run.chair.sitter() != null && !this.down.contains(600)) {
+                this.places.put(this.run.chair.sitter().getId(), 600);
+                this.spawn(this.run.chair.sitter());
+            }
+            if (!this.down.contains(601)) {
+                HandEntity h = new HandEntity(BedEntities.HAND, world);
+                h.wakes = 200 + dice.nextInt(200);
+                Vec3d at = this.run.at(Room.BED_X1 + 2.0, 0.0, 180.0);
+                h.refreshPositionAndAngles(at.x, at.y, at.z, -90.0F, 0.0F);
+                this.places.put(h.getId(), 601);
+                this.spawn(h);
+                h.lie(58.0 + dice.nextInt(40));
+            }
         }
         // the train stands where it stopped
         for (int k = 0; k < this.train.length; k++) {

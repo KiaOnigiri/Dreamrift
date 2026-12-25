@@ -491,6 +491,183 @@ def star_lamp():
     return dots(img, [(2, 1, 'ffe9a4'), (13, 2, 'fff6d0'), (0, 4, 'c8d4ff'), (15, 5, 'c8d4ff'), (8, 0, 'fff6d0')], None)
 
 
+# ------------------------------------------------------------------ what comes off the one on the chair, folded or hung up
+PLAID, SATIN_ = tones('1c1834', '332c58', '4c447a', '6c649c', '948cba', 'bcb6d8', n=9), tones('2a4a4e', '447074', '6a9c98', '9cc6b8', 'cfe8d8', n=9)
+FELT_ = tones('2a1a10', '46301e', '664a30', '8a6a48', 'b2946c', 'd6bf98', n=9)
+JEAN = tones('14213c', '213658', '345078', '53749c', '86a4c2', 'b8cede', n=9)
+
+
+@item('wear_hat')
+def wear_hat():
+    return thing({'f': P(FELT_, ball(cy=5, ry=7), lo=3, hi=8), 'b': P(T('black'), rod(90), lo=2, hi=7), 'r': P(FELT_, level(0), lo=5, hi=7), 'u': P(FELT_, level(0), lo=1, hi=2)}, '''
+................
+................
+.....##..##.....
+....#ff##ff#....
+....#ffffff#....
+...#ffffffff#...
+...#ffffffff#...
+...#ffffffff#...
+...#bbbbbbbb#...
+...#bbbbbbbb#...
+.##rrrrrrrrrr##.
+#rrrrrrrrrrrrrr#
+.##uuuuuuuuuu##.
+...##########...
+................
+................
+''')
+
+
+@item('wear_scarf')
+def wear_scarf():
+    y, p = T('yellow'), T('purple')
+    return thing({'y': P(y, rod(90), lo=3, hi=7), 'p': P(p, rod(90), lo=3, hi=7), 'l': P(y, rod(0), lo=2, hi=7), 'm': P(p, rod(0), lo=2, hi=7)}, '''
+................
+...#########....
+..#llmmllmml#...
+.#lmmllmmllmm#..
+.#mml#####mll#..
+.#ml#.....#lm#..
+.#lmm####mmll#..
+..#lmmllmmll##..
+...#yyyy##yyy#..
+...#pppp##ppp#..
+...#pppp##ppp#..
+...#yyyy##yyy#..
+...#yyyy##pyp#..
+...#pppp#.#.#...
+...#y#p#........
+....#.#.........
+''')
+
+
+@item('wear_robe')
+def wear_robe():
+    img = thing({'p': P(PLAID, puff(3.0), lo=2, hi=7), 's': P(SATIN_, rod(90), lo=3, hi=7), 'd': P(T('black'), level(0), lo=1, hi=1), 'c': P(SATIN_, rod(0), lo=2, hi=6)}, '''
+.....##..##.....
+...##ps##sp##...
+..#pppsddsppp#..
+.#ppppsddspppp#.
+.#ppppsddspppp#.
+#pppppsddsppppp#
+#pp#ppsddspp#pp#
+#pp#ppsddspp#pp#
+#cc#cccccccc#cc#
+.##.#psddsp#.##.
+....#psddsp#....
+...#ppsddspp#...
+...#ppsddspp#...
+...#ppsddspp#...
+...#ppsddspp#...
+....########....
+''')
+    for y in range(16):
+        for x in range(16):
+            if (x % 4 == 1 or y % 4 == 3) and img.getpixel((x, y))[3] and img.getpixel((x, y))[:3] in [tuple(c[:3]) for c in PLAID]:
+                img.putpixel((x, y), blend(img.getpixel((x, y)), SATIN_[6], 0.28))
+    return img
+
+
+@item('wear_jumper')
+def wear_jumper():
+    r, w = T('red'), T('white')
+    return thing({'r': P(r, puff(3.0), lo=3, hi=7), 'w': P(w, puff(3.0), lo=4, hi=8), 'd': P(r, level(0), lo=1, hi=1), 'c': P(w, rod(0), lo=4, hi=7)}, '''
+................
+.....#cccc#.....
+...##rcddcr##...
+..#rrrrccrrrr#..
+.#wwwwwwwwwwww#.
+.#wwwwwwwwwwww#.
+#rrrrrrrrrrrrrr#
+#rr#rrrrrrrr#rr#
+#ww#wwwwwwww#ww#
+#ww#wwwwwwww#ww#
+#rr#rrrrrrrr#rr#
+#cc#rrrrrrrr#cc#
+.##.#wwwwww#.##.
+....#wwwwww#....
+....#cccccc#....
+.....######.....
+''')
+
+
+@item('wear_shirt')
+def wear_shirt():
+    w = T('white')
+    img = thing({'w': P(w, puff(3.0), lo=4, hi=8), 'c': P(w, facets(), lo=6, hi=8) if False else P(w, level(0), lo=7, hi=8), 'd': P(T('blue'), level(0), lo=2, hi=2), 'b': P(w, level(0), lo=2, hi=3)}, '''
+................
+....##....##....
+...#ccc##ccc#...
+..#wwccccccww#..
+.#wwwwcccwwwww#.
+#wwwwwwbwwwwwww#
+#www#wwwwww#www#
+#ww##wwbwww##ww#
+.##.#wwwwww#.##.
+....#wwbwww#....
+....#wwwwww#....
+....#wwbwww#....
+....#wwwwww#....
+....#wwwwww#....
+.....##ww##.....
+.......##.......
+''')
+    for y in range(16):
+        for x in range(1, 15, 3):
+            c = img.getpixel((x, y))
+            if c[3] and sum(c[:3]) > 420:
+                img.putpixel((x, y), blend(c, rgb('5a86c4'), 0.35))
+    return img
+
+
+@item('wear_belt')
+def wear_belt():
+    l = tones('1e100a', '382014', '583420', '805234', 'b08258', n=9)
+    return thing({'l': P(l, ball(), lo=2, hi=7), 'g': P(T('brass'), facets() if False else rod(0), lo=4, hi=8), 'd': P(l, level(0), lo=0, hi=0)}, '''
+................
+................
+....######......
+..##llllll##....
+.#lll####lll#...
+.#ll#....#ll#...
+#ll#......#ll#..
+#ll#......#ll#..
+#ll#....#gggg###
+#ll#....#gddgll#
+.#ll#...#gddgld#
+.#lll####gggg###
+..##llllllll#...
+....########....
+................
+................
+''')
+
+
+@item('wear_trousers')
+def wear_trousers():
+    img = thing({'j': P(JEAN, puff(3.0), lo=2, hi=7), 'c': P(JEAN, rod(0), lo=5, hi=8), 'p': P(T('purple'), level(0), lo=4, hi=5), 'b': P(JEAN, rod(0), lo=3, hi=6)}, '''
+................
+...##########...
+...#bbbbbbbb#...
+...#jjjjjjjj#...
+...#jjjjjjjj#...
+...#jjjjjjjj#...
+..#jjjj##jjjj#..
+..#jjjj##jjjj#..
+..#jjpp#.#jjj#..
+..#jjpp#.#jjj#..
+..#jjjj#.#jjjj#.
+..#jjj#..#jjjj#.
+..#jjj#..#jjjj#.
+..#ccc#..#cccc#.
+..#####..######.
+................
+''')
+    y = T('yellow')
+    return dots(img, [(7, 3, 5), (7, 4, 4), (8, 5, 4), (4, 4, 5), (5, 4, 5), (10, 4, 5), (11, 4, 5), (3, 8, 4), (3, 10, 4), (12, 8, 4), (12, 10, 4)], y)
+
+
 # ------------------------------------------------------------------ the later badges
 @item('badge_4', 'badge_5', 'badge_6', 'badge_7')
 def badges():
@@ -542,6 +719,134 @@ def candle_block():
     return [wax, f]
 
 
+@block('glow_moon_off', 'glow_bulb_off')
+def lights_out():
+    # the same things with nothing burning in them: milky plastic and grey glass
+    m = ramp(('6c6a76', '85828c', '9e9aa0', 'b6b0b0', 'cac2ba'), 11)
+    b = ramp(('5a6070', '727a8a', '8c94a2', 'a8b0ba', 'c8d0d4'), 11)
+    moon = lay(field(lambda x, y: 0.58 + (nz(x, y, 106, 6, 6) - 0.5) * 0.34), m)
+    bulb = lay(field(lambda x, y: 0.50 + (nz(x, y, 105, 6, 6) - 0.5) * 0.30 + (0.22 if (x + y) % 16 in (6, 7) else 0.0)), b)
+    return [moon, bulb]
+
+
+@block('switch_plate', 'switch_key', 'switch_key_lit', 'switch_button', 'switch_button_lit', 'switch_box', 'switch_cord')
+def switches():
+    """The plate of a switch, its key (with a little lamp in it that burns while the thing does), the button of the lamp, the box on the cord of the coloured lights."""
+    ivory = ramp(('9a8c74', 'b8ab90', 'd2c7ac', 'e6ddc6', 'f6f0e0'), 13)
+    plate = lay(field(lambda x, y: 0.62 + (nz(x, y, 641, 7, 7) - 0.5) * 0.16 - 0.018 * (y - 8)), ivory)
+    for x, y in ((8, 1), (7, 1), (8, 14), (7, 14)):
+        plate.putpixel((x, y), rgb('8f8a86')); plate.putpixel((x, y + (0 if y == 1 else 0)), rgb('a8a4a0' if x == 7 else '6c6864'))
+
+    def key(lit):
+        img = lay(field(lambda x, y: 0.70 + (nz(x, y, 643, 6, 6) - 0.5) * 0.12 - 0.020 * (y - 6)), ivory)
+        # (a window in it, two texels by five, with a lamp behind)
+        for y in range(2, 6):
+            for x in (3, 4):
+                img.putpixel((x, y), rgb(('ffd27a', 'ffb648', 'ff9a34', 'f2822a')[y - 2] if lit else ('6e4a3e', '603c34', '52322e', '482a2a')[y - 2]))
+        return img
+
+    def button(lit):
+        r = ramp(('5c1414', '8a2222', 'b43634', 'd45a4c', 'f08a74'), 13) if not lit else ramp(('a83a22', 'd25e2c', 'f0863a', 'ffb25a', 'ffe09a'), 13)
+        return lay(field(lambda x, y: 0.62 - 0.05 * math.hypot(x - 2.5, y - 2.0) + (nz(x, y, 645, 5, 5) - 0.5) * 0.14), r)
+    g = ramp(('0f2a1c', '1a4029', '275838', '3a7449', '58925e'), 13)
+    box = lay(field(lambda x, y: 0.56 + (nz(x, y, 647, 6, 6) - 0.5) * 0.18 - 0.02 * (y - 6) + (0.16 if y in (0, 5) else 0.0)), g)
+    cord = lay(field(lambda x, y: 0.52 + (0.24 if (x + y) % 4 in (0, 1) else -0.14) + (nz(x, y, 649, 3, 3) - 0.5) * 0.1), g)
+    return [plate, key(False), key(True), button(False), button(True), box, cord]
+
+
+HUES = (('7a1420', 'c4283a', 'f2566a', 'ffa4a8', 'ffe4dc'), ('7c3a08', 'd2700e', 'ffa02e', 'ffd074', 'fff2cc'), ('6a5a06', 'c4a812', 'f8dc3a', 'fff08a', 'fffbdc'),
+        ('0c4a22', '1c8a3e', '46c862', '9cf0a0', 'e6ffe4'), ('0e2a72', '2458c8', '4e94f8', '9accff', 'e6f6ff'), ('46127a', '8434c0', 'be6cf0', 'e4b0ff', 'faeaff'))
+
+
+@block('fairy_lit', 'fairy_dull')
+def fairies():
+    """Six bulbs, each on five texels by eight: with a light in them, and without."""
+    out = []
+    for lit in (True, False):
+        img = Image.new('RGBA', (16, 16), CLEAR)
+        for h, cols in enumerate(HUES):
+            r = ramp(cols if lit else [blend(rgb(c), rgb('1c1c2c'), 0.52) for c in cols[:4]] + [blend(rgb(cols[4]), rgb('5a5a72'), 0.4)], 13)
+            ox, oy = (h % 3) * 5, (h // 3) * 8
+            for y in range(8):
+                for x in range(5):
+                    k = 0.72 - 0.085 * math.hypot(x - 1.6, (y - 3.4) * 0.8) + (0.24 if lit and 1 <= x <= 3 and 2 <= y <= 5 else 0.0)
+                    if x == 1 and y in (1, 2):
+                        k = 1.0
+                    img.putpixel((ox + x, oy + y), r[max(0, min(12, int(k * 13)))])
+        out.append(img)
+    return out
+
+
+@block('star_lamp_dome', 'star_lamp_dome_off', 'star_lamp_foot')
+def star_lamp_block():
+    """A dome of dark blue tin with stars cut out of it, and the painted wood it stands on."""
+    blue = ramp(('16204a', '22306a', '32468c', '4a64ae', '7c96d0'), 13)
+
+    def dome(lit):
+        img = lay(field(lambda x, y: 0.50 + (nz(x, y, 651, 5, 5) - 0.5) * 0.20 - 0.018 * (y - 6) + (0.20 if y == 0 else 0.0)), blue)
+        a, b, c = ('ffffff', 'ffe9a4', 'f6b84a') if lit else ('5a5c70', '484a62', '3a3c56')
+        for x, y, big in ((3, 3, 1), (10, 2, 0), (13, 5, 1), (7, 6, 0), (1, 8, 0), (5, 11, 1), (11, 10, 0), (14, 12, 0), (8, 14, 0), (2, 14, 0), (15, 0, 0), (6, 1, 0), (0, 4, 0), (9, 5, 0), (4, 7, 0), (15, 8, 0), (9, 9, 0), (2, 11, 0)):
+            img.putpixel((x, y), rgb(a if big else b))
+            if big:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    img.putpixel(((x + dx) % 16, (y + dy) % 16), rgb(b))
+                for dx, dy in ((1, 1), (-1, -1)):
+                    img.putpixel(((x + dx) % 16, (y + dy) % 16), rgb(c))
+        return img
+    w = ramp(('8a7458', 'b09a78', 'd2c09c', 'ebdfc2', 'fbf5e4'), 13)
+    foot = lay(field(lambda x, y: 0.62 + (nz(x, y, 653, 9, 2) - 0.5) * 0.28 + (0.14 if y % 16 == 0 else 0.0)), w)
+    for x in range(16):
+        foot.putpixel((x, 3), at_brass(x)); foot.putpixel((x, 4), at_brass(x + 5, -2))
+    return [dome(True), dome(False), foot]
+
+
+def at_brass(x, d=0):
+    r = ramp(('5a3c10', '8a6420', 'b88c34', 'dcb658', 'f8e29a'), 13)
+    return r[max(0, min(12, 7 + d + (2 if x % 5 == 1 else -1 if x % 5 == 3 else 0)))]
+
+
+def stars():
+    """What the lamp throws on the walls: a large star, a small one, the moon, a spark. White: whoever draws them gives them their tint."""
+    img = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
+    big = ('....1....', '....2....', '...131...', '12.343.21', '.2344432.', '..34543..', '.2344432.', '.13...31.', '.2.....2.')
+    moon = ('..23331..', '.2443....', '2443.....', '344......', '344......', '344......', '2443.....', '.2443..1.', '..23332..')
+    little = ('..2..', '.242.', '24542', '.242.', '..2..')
+    spark = ('.2.', '242', '.2.')
+    for rows, ox in ((big, 0), (little, 10), (moon, 16), (spark, 26)):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != '.':
+                    v = (0, 70, 120, 170, 215, 255)[int(c)]
+                    img.putpixel((ox + x, y), (v, v, v, 255))
+    save(img, 'entity/bed/stars.png')
+
+
+def effects():
+    """The sign of being small, beside those of the other effects (18 by 18): somebody, and the same one again beside them, a good deal less of them."""
+    p = tones('3c1a50', '6c3a88', '9a62b4', 'c892d8', 'ecc8f4', 'ffffff', n=9)
+    img = draw({'b': P(p, ball(), lo=3, hi=7), 'h': P(p, ball(), lo=4, hi=8), 'a': P(T('yellow'), level(0), lo=6, hi=6)}, '''
+..................
+....####..........
+...#hhhh#.........
+...#hhhh#.........
+...#hhhh#...a.....
+....####....a.....
+...#bbbb#...a.....
+..#bbbbbb#.aaa....
+..#bbbbbb#..a.....
+..#b#bb#b#........
+..#b#bb#b#..##....
+..###bb###.#hh#...
+...#bbbb#..#hh#...
+...#b##b#..####...
+...#b##b#.#bbbb#..
+...#b##b#..#bb#...
+...#b##b#..#bb#...
+...##..##..####...
+''')
+    save(img, 'mob_effect/bed_small.png')
+
+
 def main(argv):
     done, n = set(), 0
     for table, folder in ((BLOCK, 'block'), (ITEM, 'item')):
@@ -556,6 +861,10 @@ def main(argv):
             for k, img in zip(group, q if isinstance(q, list) else [q]):
                 save(img, f'{folder}/bed_{k}.png')
                 n += 1
+    if not argv or 'small' in argv:
+        effects()
+    if not argv or 'stars' in argv:
+        stars()
     print(n, 'pictures of the later nights')
 
 

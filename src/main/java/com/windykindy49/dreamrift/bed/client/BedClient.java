@@ -52,6 +52,7 @@ public final class BedClient {
         BlockEntityRendererFactories.register(BedThings.MENDER, Fixtures.Mender::new);
         BlockEntityRendererFactories.register(BedThings.HANDS, Fixtures.Clock::new);
         BlockEntityRendererFactories.register(Fort.TENT, Fixtures.Blanket::new);
+        BlockEntityRendererFactories.register(com.windykindy49.dreamrift.bed.block.StarLamp.STARS, Fixtures.Stars::new);
         things();
         hear();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -59,6 +60,7 @@ public final class BedClient {
             Shadows.tick(client);
             Crawl.tick(client);
             RoomLook.pushOff(client);
+            Tremor.tick();
         });
         HudRenderCallback.EVENT.register(Crawl::draw);
     }
@@ -89,6 +91,9 @@ public final class BedClient {
         EntityRendererRegistry.register(BedEntities.MOTH, Creatures3.Moth::new);
         EntityRendererRegistry.register(BedEntities.HAMSTER, Creatures3.Hamster::new);
         EntityRendererRegistry.register(BedEntities.HOOK, Creatures3.Hook::new);
+        EntityRendererRegistry.register(BedEntities.SITTER, Creatures4.Sitter::new);
+        EntityRendererRegistry.register(BedEntities.HAND, Creatures4.Fist::new);
+        EntityRendererRegistry.register(BedEntities.BOGEY, Creatures5.Bogey::new);
         ArmorRenderer.register(new Creatures3.Slippers(), BedItems.SLIPPERS);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer instanceof PlayerEntityRenderer p) {
@@ -124,6 +129,14 @@ public final class BedClient {
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(Crawl::forget));
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CAR, (client, handler, buf, sender) -> client.execute(() -> Night.car = 0));
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.SHAKES, (client, handler, buf, sender) -> {
+            float hard = buf.readFloat();
+            client.execute(() -> Tremor.hear(hard));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.CHOICE, (client, handler, buf, sender) -> {
+            int known = buf.readByte(), with = buf.readByte();
+            client.execute(() -> client.setScreen(new ChoiceScreen(known, with)));
+        });
         ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
             Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
             int has = buf.readVarInt();
@@ -134,6 +147,7 @@ public final class BedClient {
 
     private static void forget() {
         Night.forget();
+        Tremor.forget();
         Crawl.forget();
         Sleeper.Child.forget();
     }

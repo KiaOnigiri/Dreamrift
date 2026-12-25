@@ -32,7 +32,7 @@ public final class Mats {
     public static final Words COLOR = Words.of("color", DYES), YARN = Words.of("color", Room.YARN), THREAD = Words.of("color", "white", "yellow", "red"),
         WAX = Words.of("color", "yellow", "brown", "blue", "green", "red", "black", "pink", "white"),
         WOOD = Words.of("tone", "pine", "honey", "walnut", "cherry"), INK = Words.of("ink", "plain", "stripe", "gold", "white", "blue", "rose"),
-        SEAM = Words.of("seam", "none", "side", "end", "both"), METAL = Words.of("kind", "brass", "steel", "copper"), GLOW = Words.of("kind", "corridor", "bulb", "moon", "window"),
+        SEAM = Words.of("seam", "none", "side", "end", "both"), METAL = Words.of("kind", "brass", "steel", "copper"), GLOW = Words.of("kind", "corridor", "bulb", "moon", "window", "moon_off", "bulb_off"),
         PRINT = Words.of("print", "white", "fold", "red", "house0", "house1", "house2", "house3", "house4", "house5", "house6", "house7", "house8"),
         PENCIL = Words.of("part", "body", "end", "cone", "tip"), STICK = Words.of("part", "body", "end", "tip"), PILE = Words.of("part", "low", "mid", "top");
     public static final BooleanProperty LIT = Properties.LIT, CUT = BooleanProperty.of("cut"), GILT = BooleanProperty.of("gilt"), STAR = BooleanProperty.of("star"), FLIP = BooleanProperty.of("flip"), GLINT = BooleanProperty.of("glint");

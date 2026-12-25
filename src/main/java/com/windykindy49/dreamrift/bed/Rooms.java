@@ -94,7 +94,7 @@ public final class Rooms {
     }
 
     public static Box box(int plot) {
-        return new Box(plot * PLOT + X0 - 4, Y0 - 4, Z0 - 4, plot * PLOT + X0 + Room.W + 4, Y0 + Room.H + 4, Z0 + Room.L + 4);
+        return new Box(plot * PLOT + X0 - 4, Y0 - 4, Z0 - 4, plot * PLOT + X0 + com.windykindy49.dreamrift.bed.room.Wardrobe.X1 + 5, Y0 + Room.H + 4, Z0 + Room.L + 4);
     }
 
     /** The night that goes on in the room this one is in, or null. */

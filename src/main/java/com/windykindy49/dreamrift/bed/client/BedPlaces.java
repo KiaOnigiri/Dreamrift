@@ -32,6 +32,9 @@ final class BedPlaces {
     /** Behind the coats: wool on every side, and it takes in whatever one says. In the dark there is no music there, and what there is comes nearer. */
     static final Place WOOD = new Place("bed_wood").air(BedSounds.AIR_WOOD, 0.85F).far(BedSounds.WOOD_FAR, 200, 620).farAway(8.0, 18.0, true).music(300, 1600, BedSounds.MUSIC_WOOD).echo(new Echo(0.9F, 0.16F, 0.10F, 0.35F, 0.55F, 0.016F, 0.60F, 0.0F)),
         WOOD_NIGHT = new Place("bed_wood_night").air(BedSounds.AIR_WOOD, 0.95F).far(BedSounds.WOOD_FAR, 130, 420).farAway(5.0, 13.0, true).quiet().echo(new Echo(0.9F, 0.16F, 0.10F, 0.35F, 0.55F, 0.016F, 0.60F, 0.0F));
+    /** With him who lives under the bed: the same tune three times, and it is less terrible each time, for so is he. */
+    private static final Place[] BOGEY = {new Place("bed_bogey").air(BedSounds.AIR_FEAR, 0.70F).round(BedSounds.MUSIC_BOGEY, 0.80F).echo(NEAR), new Place("bed_bogey_large").round(BedSounds.MUSIC_BOGEY_LARGE, 0.75F).echo(LARGE),
+        new Place("bed_bogey_small").round(BedSounds.MUSIC_BOGEY_SMALL, 0.75F).echo(LARGE)};
     /** The dark has come nearer; it goes back later than it came. */
     private static boolean afraid;
 
@@ -49,6 +52,10 @@ final class BedPlaces {
         }
         float fear = Night.fear(0.0F);
         afraid = fear > (afraid ? 0.45F : 0.58F);
+        com.windykindy49.dreamrift.bed.entity.BogeyEntity bogey = Night.phase() == NightRun.Phase.DARK ? com.windykindy49.dreamrift.bed.entity.BogeyEntity.here(client.world) : null;
+        if (bogey != null && bogey.stage() < BOGEY.length) {
+            return BOGEY[bogey.stage()];
+        }
         if (Fort.over(client.world, client.player.getPos()) != null) {
             return BLANKET;
         }

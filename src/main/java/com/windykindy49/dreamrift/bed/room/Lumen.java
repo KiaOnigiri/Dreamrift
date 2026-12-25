@@ -12,6 +12,7 @@ public final class Lumen {
             case "bulb", "corridor" -> 15;
             case "moon" -> 14;
             case "window" -> 9;
+            case "moon_off", "bulb_off" -> 0;
             default -> 12;
         };
     }

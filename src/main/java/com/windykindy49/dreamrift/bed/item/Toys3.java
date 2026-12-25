@@ -141,4 +141,37 @@ public final class Toys3 {
             return Toys.lay(ctx, ctx.getStack());
         }
     }
+
+    /** Something off the chair. In a basket it stays where it is; anywhere else it goes back when the light goes out. */
+    public static final class Garment extends Item {
+        public final com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear what;
+
+        Garment(com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear what, Settings settings) {
+            super(settings);
+            this.what = what;
+        }
+
+        @Override
+        public ActionResult useOnBlock(ItemUsageContext ctx) {
+            if (!ctx.getWorld().getBlockState(ctx.getBlockPos()).isOf(com.windykindy49.dreamrift.bed.block.BedBlocks.WICKER) || ctx.getPlayer() == null) {
+                return Toys.lay(ctx, ctx.getStack());
+            }
+            if (ctx.getWorld() instanceof ServerWorld world && ctx.getPlayer() instanceof net.minecraft.server.network.ServerPlayerEntity player) {
+                com.windykindy49.dreamrift.bed.night.NightRun run = com.windykindy49.dreamrift.bed.Rooms.run(player);
+                if (run == null || !run.chair.put(this.what)) {
+                    return ActionResult.FAIL;
+                }
+                ItemStack stack = ctx.getStack();
+                Vec3d at = ctx.getHitPos();
+                world.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM, stack.copy()), at.x, at.y + 0.4, at.z, 12, 0.3, 0.3, 0.3, 0.05);
+                world.playSound(null, at.x, at.y, at.z, BedSounds.BUNDLE, SoundCategory.PLAYERS, 0.9F, 1.1F);
+                stack.decrement(1);
+                player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.bed.wear_put", Integer.bitCount(run.chair.put()), com.windykindy49.dreamrift.bed.entity.SitterEntity.Wear.values().length), true);
+                if (run.chair.put() == com.windykindy49.dreamrift.bed.entity.SitterEntity.ALL) {
+                    com.windykindy49.dreamrift.bed.night.BedLearn.grant(player, "undressed");
+                }
+            }
+            return ActionResult.success(ctx.getWorld().isClient());
+        }
+    }
 }

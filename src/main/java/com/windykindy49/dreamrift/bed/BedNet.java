@@ -34,6 +34,15 @@ public final class BedNet {
                 }
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(CHOSEN, (server, player, handler, buf, sender) -> {
+            boolean with = buf.readBoolean();
+            server.execute(() -> {
+                NightRun run = Rooms.run(player);
+                if (run != null) {
+                    run.bogeyman.chosen(player, with);
+                }
+            });
+        });
         com.windykindy49.dreamrift.bed.draw.DrawNet.initServer();
     }
 
@@ -66,6 +75,42 @@ public final class BedNet {
         send(player, CAR, PacketByteBufs.create());
     }
 
+    /** Somebody very large has set down a foot: how hard, and where. */
+    public static final Identifier SHAKES = Dreamrift.id("bed_shakes");
+    /** What is to become of him who is afraid of the dark himself now: it is asked, and answered. */
+    public static final Identifier CHOICE = Dreamrift.id("bed_choice"), CHOSEN = Dreamrift.id("bed_chosen");
+
+    public static void shakes(ServerPlayerEntity player, float hard, net.minecraft.util.math.Vec3d where) {
+        for (ServerPlayerEntity p : player.getServerWorld().getPlayers()) {
+            float near = (float)Math.max(0.0, 1.0 - Math.sqrt(p.squaredDistanceTo(where)) / 24.0);
+            if (near > 0.0F) {
+                PacketByteBuf buf = PacketByteBufs.create();
+                buf.writeFloat(hard * near);
+                send(p, SHAKES, buf);
+            }
+        }
+    }
+
+    public static void shakes(NightRun run, float hard, net.minecraft.util.math.Vec3d where) {
+        for (ServerPlayerEntity p : run.players()) {
+            float near = (float)Math.max(0.0, 1.0 - Math.sqrt(p.squaredDistanceTo(where)) / (hard > 0.8F ? 190.0 : 60.0));
+            if (near > 0.0F) {
+                PacketByteBuf buf = PacketByteBufs.create();
+                buf.writeFloat(hard * near);
+                send(p, SHAKES, buf);
+            }
+        }
+    }
+
+    /** Asks what is to become of him. {@code known}: what became of him till now, see {@link com.windykindy49.dreamrift.bed.night.Bogeyman#known}. */
+    public static void choice(ServerPlayerEntity player, int known) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeByte(known);
+        // (who goes with them now, and would go no longer)
+        buf.writeByte(com.windykindy49.dreamrift.core.Companions.kind(com.windykindy49.dreamrift.core.DreamerState.of(player)));
+        send(player, CHOICE, buf);
+    }
+
     static void out(ServerPlayerEntity player) {
         send(player, OUT, PacketByteBufs.create());
     }
@@ -76,7 +121,7 @@ public final class BedNet {
         buf.writeByte(run.phase().ordinal());
         buf.writeVarInt(run.ticks());
         buf.writeVarInt(NightRun.EVENING);
-        buf.writeVarInt(NightRun.DARKNESS);
+        buf.writeVarInt(run.darkness());
         buf.writeVarInt(NightRun.DAWN);
         buf.writeByte(run.night());
         buf.writeFloat(run.fear());

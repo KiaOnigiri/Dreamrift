@@ -68,6 +68,8 @@ public final class NightRun {
     public final Field field;
     public final DollHouse house;
     public final Closet closet;
+    public final Chair chair;
+    public final Bogeyman bogeyman;
 
     private NightRun(MinecraftServer server, int plot) {
         this.server = server;
@@ -80,6 +82,8 @@ public final class NightRun {
         this.field = new Field(this);
         this.house = new DollHouse(this);
         this.closet = new Closet(this);
+        this.chair = new Chair(this);
+        this.bogeyman = new Bogeyman(this);
     }
 
     /** Begins the night of a room, or goes on with the one that was left in this same sleep. */
@@ -223,10 +227,13 @@ public final class NightRun {
             this.foes.lay();
             this.house.lay();
             this.closet.lay();
+            this.bogeyman.lay();
             Gifts.pets(this);
             if (this.fresh) {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
                 this.finds.scatter();
+                this.bogeyman.strews();
+                com.windykindy49.dreamrift.bed.draw.PictureEntity.tells(this, player.getGameProfile().getName());
                 Gifts.own(this);
             } else {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.recall(this);
@@ -308,11 +315,8 @@ public final class NightRun {
                 this.child.tick();
                 if (this.fear >= 100.0F) {
                     this.cry();
-                } else if (this.ticks >= DARKNESS) {
-                    this.phase = Phase.DAWN;
-                    this.ticks = 0;
-                    this.sound(BedSounds.DAWN, this.at(100, 40, 125), 8.0F, 1.0F);
-                    this.tell();
+                } else if (this.ticks >= this.darkness()) {
+                    this.dawns();
                 }
             }
             case DAWN -> {
@@ -339,6 +343,7 @@ public final class NightRun {
         this.foes.tick();
         this.finds.tick();
         this.house.tick();
+        this.bogeyman.tick();
         this.child.always();
         if (this.ticks % 10 == 0) {
             this.tell();
@@ -356,6 +361,10 @@ public final class NightRun {
      * they went in by.
      */
     private void under(List<ServerPlayerEntity> in) {
+        if ((this.opened() & com.windykindy49.dreamrift.bed.room.Opened.BELOW) != 0) {
+            // (from the seventh night on there is)
+            return;
+        }
         for (ServerPlayerEntity p : in) {
             Vec3d at = Rooms.local(p.getPos());
             if (at.y > Room.BED_UNDER || at.x < Room.BED_X0 || at.x > Room.BED_X1 || at.z < Room.BED_Z0 || at.z > Room.BED_Z1 || p.isSpectator()) {
@@ -371,6 +380,19 @@ public final class NightRun {
                 this.play(p, BedSounds.STIR, 0.35F, 0.7F);
             }
         }
+    }
+
+    /** How long the dark lasts tonight, in ticks. */
+    public int darkness() {
+        return this.bogeyman.lasts(DARKNESS);
+    }
+
+    /** It grows light: the night has been watched through. */
+    void dawns() {
+        this.phase = Phase.DAWN;
+        this.ticks = 0;
+        this.sound(BedSounds.DAWN, this.at(100, 40, 125), 8.0F, 1.0F);
+        this.tell();
     }
 
     /** The child has woken, and cries; the light goes on under the ceiling, and by it there is nothing there. */
@@ -495,6 +517,7 @@ public final class NightRun {
         this.foes.lay();
         this.house.lay();
         this.closet.lay();
+        this.bogeyman.lay();
         this.tell();
     }
 }

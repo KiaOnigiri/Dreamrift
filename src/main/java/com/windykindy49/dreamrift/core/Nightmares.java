@@ -80,7 +80,7 @@ public final class Nightmares {
         public boolean driven, solved;
         /** Thresholds are shorter for a rule the dreamer has beaten before. */
         public double ease = 1.0;
-        int ticks;
+        public int ticks;
         Vec3d prev;
         boolean jumped;
         // chase
@@ -252,6 +252,10 @@ public final class Nightmares {
                 chance += 0.15;
             }
             if (light) {
+                chance *= 0.5;
+            }
+            if (com.windykindy49.dreamrift.bed.night.Bogeyman.guards(d)) {
+                // somebody lies under the bed and sees to it
                 chance *= 0.5;
             }
         }
@@ -633,7 +637,7 @@ public final class Nightmares {
             s.struggle = MathHelper.clamp(s.struggle + (moving ? 1.0 + (p.isSprinting() ? 1.0 : 0.0) + (jumped ? 2.0 : 0.0) : -3.0), 0.0, 140.0);
             int amp = (int)(s.struggle / 20.0);
             if (amp > 0) {
-                p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 12, Math.min(amp - 1, 5), true, false, false));
+                if (!com.windykindy49.dreamrift.bed.Badges.bold(p)) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 12, Math.min(amp - 1, 5), true, false, false));
                 if (s.ticks % 6 == 0) {
                     world.spawnParticles(ModParticles.NIGHTMARE_DUST, p.getX(), p.getY() + 0.1, p.getZ(), 3, 0.25, 0.05, 0.25, 0.0);
                 }

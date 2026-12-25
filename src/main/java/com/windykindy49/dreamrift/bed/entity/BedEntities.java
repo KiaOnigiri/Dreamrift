@@ -45,6 +45,11 @@ public final class BedEntities {
     public static final EntityType<HamsterEntity> HAMSTER = add("bed_hamster", FabricEntityTypeBuilder.<HamsterEntity>create(SpawnGroup.MISC, HamsterEntity::new).dimensions(EntityDimensions.fixed(1.5F, 1.7F)).trackRangeBlocks(96));
     public static final EntityType<HookEntity> HOOK = add("bed_hook", FabricEntityTypeBuilder.<HookEntity>create(SpawnGroup.MISC, HookEntity::new).dimensions(EntityDimensions.fixed(0.3F, 0.3F)).trackRangeBlocks(96).trackedUpdateRate(1));
 
+    public static final EntityType<SitterEntity> SITTER = add("bed_sitter", FabricEntityTypeBuilder.<SitterEntity>create(SpawnGroup.MONSTER, SitterEntity::new).dimensions(EntityDimensions.changing(3.2F, 15.5F)).trackRangeBlocks(240).trackedUpdateRate(2).fireImmune());
+    public static final EntityType<HandEntity> HAND = add("bed_hand", FabricEntityTypeBuilder.<HandEntity>create(SpawnGroup.MONSTER, HandEntity::new).dimensions(EntityDimensions.changing(2.2F, 1.1F)).trackRangeBlocks(160).trackedUpdateRate(1).fireImmune());
+
+    public static final EntityType<BogeyEntity> BOGEY = add("bed_bogey", FabricEntityTypeBuilder.<BogeyEntity>create(SpawnGroup.MISC, BogeyEntity::new).dimensions(EntityDimensions.changing(6.0F, 12.0F)).trackRangeBlocks(320).trackedUpdateRate(1).fireImmune());
+
     private BedEntities() {
     }
 
@@ -69,5 +74,8 @@ public final class BedEntities {
         FabricDefaultAttributeRegistry.register(SEAMSTRESS, SeamstressEntity.attributes());
         FabricDefaultAttributeRegistry.register(MOTH, MothEntity.attributes());
         FabricDefaultAttributeRegistry.register(HAMSTER, HamsterEntity.attributes());
+        FabricDefaultAttributeRegistry.register(SITTER, SitterEntity.attributes());
+        FabricDefaultAttributeRegistry.register(HAND, HandEntity.attributes());
+        FabricDefaultAttributeRegistry.register(BOGEY, BogeyEntity.attributes());
     }
 }

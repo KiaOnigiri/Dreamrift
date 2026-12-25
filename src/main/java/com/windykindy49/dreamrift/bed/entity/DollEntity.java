@@ -41,7 +41,7 @@ public class DollEntity extends Foe {
     private static final TrackedData<Boolean> SITS = DataTracker.registerData(DollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> HOLDS = DataTracker.registerData(DollEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** How long she looks through her house before she goes out of it, in ticks. */
-    public static int SEARCHES = 2200;
+    public static int SEARCHES = 2600;
     /** From how far she hears one who runs, and one who walks upright, in blocks; and how near one has to be for her to touch them. */
     public static double RUNS = 16.0, WALKS = 5.0, TOUCHES = 1.0;
     /** How long she holds whom she has caught, in ticks; and for how long after that she does not want them. */
@@ -230,7 +230,7 @@ public class DollEntity extends Foe {
                 return;
             }
             double[] next = ROUND[this.been % ROUND.length];
-            if (this.gets(run.at(next[0], next[1], next[2]), 0.8)) {
+            if (this.gets(run.at(next[0], next[1], next[2]), 1.15)) {
                 this.been++;
                 if (this.random.nextInt(3) > 0) {
                     this.stands = 24 + this.random.nextInt(30);

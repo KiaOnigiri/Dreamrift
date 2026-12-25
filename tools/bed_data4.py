@@ -282,6 +282,8 @@ def bed_later():
 
     def flat(name, parent=FLAT, tex=None, **more):
         w(f'{A}/models/item/bed_{name}.json', {'parent': parent, 'textures': {'layer0': f'{I}bed_{tex or name}'}, **more})
+    for n in ('vial', *('wear_' + k for k in 'hat scarf robe jumper shirt belt trousers'.split())):
+        flat(n)
     for n in 'black_button cup cocoa scrap fur silk hook seed lavender badge_4 badge_5 badge_6 badge_7'.split():
         flat(n)
     for n in ('needle', 'rapier'):
@@ -322,6 +324,68 @@ def bed_later():
             side(2, 4, 14, 12, 0, 1.5, '#b', 4), side(4, 2, 12, 14, 0.02, 1.48, '#b', 4), side(5, 5, 11, 11, 1.4, h, '#w'), side(4.4, 7, 5.6, 9, 1.4, h - 2, '#w', 3), side(10.4, 6, 11.6, 8, 1.4, max(2.4, h - 3.4), '#w', 3), *fl]})
     w(f'{A}/blockstates/bed_candle.json', {'variants': {f'wax={k}': {'model': B + f'bed_candle_{k}'} for k in (1, 2, 3, 4)}})
     flat('candle')
+    # what is to be switched on, from the seventh night on; the coloured lights; the night light with stars
+    F4 = ('north', 'south', 'east', 'west')
+    F6 = F4 + ('up', 'down')
+
+    def box(a, b, t, uv=(0, 0), sides=F6, rot=None, shade=None, side=None):
+        dx, dy, dz = (b[i] - a[i] for i in range(3))
+        f = {}
+        for s in sides:
+            ww, hh = (dx, dz) if s in ('up', 'down') else (dx, dy) if s in ('north', 'south') else (dz, dy)
+            u, v = (side or {}).get(s, uv)
+            f[s] = {'texture': '#' + t, 'uv': [u, v, min(16, u + ww), min(16, v + hh)]}
+        o = {'from': list(a), 'to': list(b), 'faces': f}
+        if rot:
+            o['rotation'] = rot
+        if shade is not None:
+            o['shade'] = shade
+        return o
+    plug = {'p': f'{B}bed_switch_plate', 'k': f'{B}bed_switch_key', 'l': f'{B}bed_switch_key_lit', 'b': f'{B}bed_switch_button', 'c': f'{B}bed_switch_button_lit', 'x': f'{B}bed_switch_box', 'd': f'{B}bed_switch_cord', 'g': f'{B}bed_metal_brass', 's': f'{B}bed_cloth_red'}
+    v = {}
+    for lit in ('false', 'true'):
+        on, q = lit == 'true', '_lit' if lit == 'true' else ''
+        kinds = {
+            # a plate on the wall and a key in it that is tilted the one way or the other
+            'rocker': [box([1, 0, 15], [15, 14, 16], 'p'), box([4, 3, 13.6], [12, 11, 15.4], 'l' if on else 'k', rot={'origin': [8, 7, 15], 'axis': 'x', 'angle': 22.5 if on else -22.5}), box([3, 2, 14.4], [13, 12, 15.01], 'p')],
+            # the button on the foot of the lamp, in a ring of brass
+            'button': [box([2, 0, 14.6], [14, 12, 16], 'g'), box([3, 1, 14], [13, 11, 15], 'g', (3, 3)), box([5, 3, 13.4 if on else 12], [11, 9, 14.2], 'c' if on else 'b')],
+            # a box on the cord, and its slide
+            'box': [box([2, 0, 6], [14, 6, 15], 'x'), box([3, 6, 7], [13, 6.8, 14], 'x', (2, 2)), box([4.4 if on else 8.6, 6.6, 8.6], [7.4 if on else 11.6, 8.2, 12.4], 'c' if on else 'p'), box([-4, 1, 10], [2, 3, 12], 'd'), box([14, 1, 10], [20, 3, 12], 'd')],
+            # a cord with a tassel, and a bead over it
+            'tassel': [box([7, 9 if on else 5, 11], [9, 24, 13], 'd', (0, 0)), box([5.5, 6 if on else 2, 9.5], [10.5, 10 if on else 6, 14.5], 'g', (2, 2)), box([5, -3 if on else -7, 9], [11, 6 if on else 2, 15], 's', (1, 1)), box([4.6, 4 if on else 0, 8.6], [11.4, 5.4 if on else 1.4, 15.4], 'g', (5, 5))]}
+        for kind, els in kinds.items():
+            n = f'bed_switch_{kind}{q}'
+            used = {e['texture'][1:] for x in els for e in x['faces'].values()}
+            w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {**{k: t for k, t in plug.items() if k in used}, 'particle': plug['p']}, 'elements': els})
+            for d in TURN:
+                v[f'facing={d},kind={kind},lit={lit}'] = {'model': B + n, 'y': TURN[d]}
+    w(f'{A}/blockstates/bed_switch.json', {'variants': v})
+    v = {}
+    cord = [box([1.4, 13, 0], [2.6, 14.2, 16], 'd', (0, 2)), box([1.0, 12.6, 5], [3.0, 14.6, 6], 'd', (3, 3)), box([1.0, 12.6, 11], [3.0, 14.6, 12], 'd', (3, 3))]
+    w(f'{A}/models/block/bed_fairy_cord.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': plug['d'], 'particle': plug['d']}, 'elements': cord})
+    for h in range(6):
+        u, q = (h % 3) * 5, (h // 3) * 8
+        for lit in ('false', 'true'):
+            t = f'{B}bed_fairy_' + ('lit' if lit == 'true' else 'dull')
+            bulb = [box([0.6, 10, 6.6], [3.4, 13, 9.4], 'd', (5, 5)),
+                    {**box([-0.2, 4, 5.7], [4.4, 10.4, 10.3], 'b', shade=lit != 'true'), 'faces': {**{s: {'texture': '#b', 'uv': [u, q, u + 5, q + 7]} for s in F4}, 'down': {'texture': '#b', 'uv': [u, q + 3, u + 5, q + 8]}, 'up': {'texture': '#b', 'uv': [u, q + 3, u + 5, q + 8]}}},
+                    {**box([0.9, 2.4, 6.8], [3.3, 4, 9.2], 'b', shade=lit != 'true'), 'faces': {**{s: {'texture': '#b', 'uv': [u + 1, q + 5, u + 4, q + 7]} for s in F4}, 'down': {'texture': '#b', 'uv': [u + 1, q + 3, u + 4, q + 6]}}}]
+            n = f'bed_fairy_{h}' + ('_lit' if lit == 'true' else '')
+            w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': plug['d'], 'b': t, 'particle': t}, 'elements': cord + bulb})
+            for b in ('false', 'true'):
+                v[f'bulb={b},hue={h},lit={lit}'] = {'model': B + (n if b == 'true' else 'bed_fairy_cord')}
+    w(f'{A}/blockstates/bed_fairy.json', {'variants': v})
+    for lit in ('false', 'true'):
+        n = 'bed_star_lamp' + ('' if lit == 'true' else '_off')
+        s = None if lit == 'false' else False
+        w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': {'d': f'{B}bed_star_lamp_dome' + ('' if lit == 'true' else '_off'), 'f': f'{B}bed_star_lamp_foot', 'g': f'{B}bed_metal_brass', 'particle': f'{B}bed_star_lamp_foot'}, 'elements': [
+            box([3, 0, 4], [13, 3, 12], 'f'), box([4, 0, 3], [12, 3, 13], 'f', (2, 0)), box([3.6, 3, 4.6], [12.4, 3.8, 11.4], 'g', (2, 4)), box([4.6, 3, 3.6], [11.4, 3.8, 12.4], 'g', (2, 4)),
+            box([4, 3.8, 4], [12, 7.4, 12], 'd', (0, 0), side={'north': (0, 0), 'south': (8, 2), 'east': (3, 8), 'west': (7, 9)}), box([3.4, 3.8, 5], [12.6, 6.6, 11], 'd', (0, 1), F4 + ('up',)), box([5, 3.8, 3.4], [11, 6.6, 12.6], 'd', (9, 1), F4 + ('up',)),
+            box([5, 7.4, 5], [11, 9.2, 11], 'd', (2, 5)), box([6.4, 9.2, 6.4], [9.6, 10, 9.6], 'g', (3, 3))]})
+    w(f'{A}/blockstates/bed_star_lamp.json', {'variants': {'lit=true': {'model': B + 'bed_star_lamp'}, 'lit=false': {'model': B + 'bed_star_lamp_off'}}})
+    flat('star_lamp')
+    block_self('bed_star_lamp')
     w(f'{A}/blockstates/bed_sewn_button.json', {'variants': {f'facing={d}': {'model': B + 'bed_sewn_button', 'y': TURN[d]} for d in TURN}})
 
 
