@@ -349,6 +349,7 @@ public final class DeepClient {
             turning = 0;
             Shifting.forget();
             Sparks.leave();
+            Glows.leave();
             DeepLoops.stop();
             return;
         }
@@ -362,6 +363,7 @@ public final class DeepClient {
         DeepLoops.tick(client);
         Shifting.tick(client);
         Sparks.tick(client);
+        Glows.tick(client);
         DeepParticles.tick(client);
         // in the bell the button that uses things uses what the bell has
         BellEntity bell = bell();

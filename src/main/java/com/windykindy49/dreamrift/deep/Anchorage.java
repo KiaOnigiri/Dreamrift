@@ -143,7 +143,8 @@ public final class Anchorage {
         all.add(new Piece("office", LAYER, OFFICE_X - 10, OFFICE_Z - 11, OFFICE_X + 10, OFFICE_Z + 9, p -> office(p, seed, OFFICE_X, office, OFFICE_Z)));
     }
 
-    static int top(long seed, int dx, int dz) {
+    /** How high the ground lies there. */
+    public static int top(long seed, int dx, int dz) {
         int[] g = DeepField.ground(seed, LAYER, dx, dz);
         return g == null ? Y : g[0];
     }

@@ -31,10 +31,10 @@ public final class DeepSky {
         MOTE = Dreamrift.id("textures/environment/star_glint.png");
     /** At these depths the water has these colours: seen level, looking up, looking down; and this much light falls there on everything. */
     private static final float[] AT = {0.0F, 45.0F, 110.0F, 160.0F, 230.0F, 300.0F, 380.0F, 440.0F, 482.0F, 545.0F, 588.0F, 624.0F, 900.0F};
-    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x2B3947, 0x36444F, 0x202A34, 0x000000, 0x000000};
-    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x1A2836, 0x4A5A66, 0x35424C, 0x000000, 0x000000};
-    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0A1420, 0x43525C, 0x27323C, 0x0C1116, 0x000000, 0x000000};
-    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x263A5C, 0x5C6C78, 0x64747E, 0x4C5862, 0x4A5058, 0x4A5058};
+    private static final int[] LEVEL = {0x2F9C94, 0x23878C, 0x196A86, 0x145480, 0x0E3A6A, 0x0A2650, 0x071633, 0x050D22, 0x334350, 0x44545F, 0x26313B, 0x000000, 0x000000};
+    private static final int[] UP = {0xBDF4DC, 0x74D6CC, 0x3FA6B8, 0x2F83AE, 0x1F5C94, 0x153F74, 0x0E264E, 0x091630, 0x22323F, 0x5E707C, 0x404E58, 0x000000, 0x000000};
+    private static final int[] DOWN = {0x1C757A, 0x166673, 0x104E6C, 0x0C3E66, 0x092C50, 0x061C3C, 0x041024, 0x0C1824, 0x50616C, 0x2E3A44, 0x0C1116, 0x000000, 0x000000};
+    private static final int[] LIGHT = {0xA2CAC2, 0x80B0B2, 0x5A8EA2, 0x487698, 0x365A82, 0x2C4A72, 0x263E66, 0x2C4060, 0x6E7E8A, 0x7A8A94, 0x566470, 0x4A5058, 0x4A5058};
     /** The air over the water: the same three, and the light there. */
     private static final int[] OVER = {0x24505E, 0x0A0E28, 0x0C2C36, 0x5C7090};
     private static final float R = 100.0F;
@@ -131,6 +131,7 @@ public final class DeepSky {
             if (Deep.is(context.world())) {
                 DeepWater.render(context);
             }
+            Glows.render(context);
             Sparks.render(context);
             Sounded.render(context);
         });
