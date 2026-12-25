@@ -105,6 +105,9 @@ public final class HotelBot {
                     b.getBytes(b.readerIndex(), all);
                     bot.heard.computeIfAbsent(c.getChannel().getPath(), k -> new ArrayList<>()).add(all);
                 }
+                if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket l) {
+                    bot.sentTo = l.getTeleportId();
+                }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
                     bot.told.add(m.content());
                     TOLD.add(m.content());
@@ -261,6 +264,31 @@ public final class HotelBot {
         this.p.getServerWorld().getChunkManager().updatePosition(this.p);
         this.put = this.p.getPos();
         this.brush();
+    }
+
+    /** The last place the server has sent this one to, by its number, if that has not been answered yet; -1 if it has. */
+    private int sentTo = -1;
+
+    /** Stands somewhere, as the game of somebody who plays has it: whatever the server has said of where they are is answered first. */
+    public void stand(Vec3d at, float yaw) {
+        this.answer();
+        this.moveTo(at, yaw, 0.0F);
+        this.p.networkHandler.syncWithPlayerPosition();
+    }
+
+    private void answer() {
+        if (this.sentTo >= 0) {
+            int n = this.sentTo;
+            this.sentTo = -1;
+            this.p.networkHandler.onTeleportConfirm(new net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket(n));
+        }
+    }
+
+    /** Makes a step the way the game of somebody who plays tells the server of one. */
+    public void step(Vec3d to) {
+        this.answer();
+        this.p.networkHandler.onPlayerMove(new net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket.PositionAndOnGround(to.x, to.y, to.z, true));
+        this.put = this.p.getPos();
     }
 
     /** What one stands in notices it. A player's own steps see to that; nobody's steps move this one. */

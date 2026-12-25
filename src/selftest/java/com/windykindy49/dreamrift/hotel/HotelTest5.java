@@ -47,6 +47,7 @@ final class HotelTest5 {
     private static int chance, was, seen;
     private static float before;
     private static Stay stay;
+    private static int late;
     private static Vec3d there;
 
     private HotelTest5() {
@@ -95,24 +96,29 @@ final class HotelTest5 {
             check("it stands there again", door != null);
             Direction f = ida.p.getWorld().getBlockState(door).get(DoorBlock.FACING);
             there = Vec3d.ofBottomCenter(door.offset(f));
-            ida.moveTo(Vec3d.ofBottomCenter(door.offset(f.getOpposite())), f.asRotation(), 0.0F);
+            ida.stand(Vec3d.ofBottomCenter(door.offset(f.getOpposite())), f.asRotation());
         });
         after(25, () -> {
             check("near it, the book has a chapter about it", Sonnik.knows(d(ida), "hotel_door"));
             ida.use(door);
             check("it opens to a hand", ida.p.getWorld().getBlockState(door).get(DoorBlock.OPEN));
         });
+        // (step by step, as a game tells the server of them: the door takes one away in the middle of such a step)
+        after(1, () -> late = 0);
         until("whoever goes through it is in the lobby", 60, () -> {
             if (DreamWorld.isDreamWorld(ida.p.getWorld())) {
                 Vec3d a = ida.p.getPos(), v = there.subtract(a).multiply(1.0, 0.0, 1.0);
                 if (v.length() > 0.05) {
-                    ida.moveTo(a.add(v.normalize().multiply(0.1)), ida.p.getYaw(), 0.0F);
+                    ida.step(a.add(v.normalize().multiply(0.1)));
                 }
                 return false;
             }
+            late++;
             return Hotel.is(ida.p.getWorld()) && ida.room() != null;
         });
         after(3, () -> {
+            check("and is there at once, before its door, and frightened by nothing (" + late + ", " + ida.p.getBlockPos().toShortString() + ")", late <= 3 && ida.lodger().tremble < 1.0F
+                && ida.p.getPos().distanceTo(ida.room().spot("arrive").floor()) < 1.0);
             check("nothing has been taken for it", record(ida).deposit() == 0 && !record(ida).known());
             ((Anchors.Desk)ida.room().kind).rung(ida.lodger());
             check("the Porter hands over the card and the rules", ida.count(HotelItems.CARD) == 1 && ida.count(HotelItems.BOOKLET) == 1 && record(ida).known() && Sonnik.knows(d(ida), "hotel_card"));

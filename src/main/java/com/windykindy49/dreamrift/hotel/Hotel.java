@@ -576,7 +576,7 @@ public final class Hotel {
 
     /** Somebody has gone through the lone door: behind it is the lobby. */
     public static void throughEntry(ServerPlayerEntity p, BlockPos pos) {
-        if (!enabled(p.getServer()) || !SleepManager.isDreaming(p) || Stay.of(p.getUuid()) != null) {
+        if (!enabled(p.getServer()) || p.isDisconnected() || !SleepManager.isDreaming(p) || !DreamWorld.isDreamWorld(p.getWorld()) || Stay.of(p.getUuid()) != null) {
             return;
         }
         Dreamer d = DreamerState.of(p);
