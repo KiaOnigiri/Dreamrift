@@ -349,7 +349,6 @@ public final class Onirite {
             ItemEntity item = new ItemEntity(player.getServerWorld(), pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, new ItemStack(ModItems.MEMORY_FASTENER));
             item.setPickupDelay(0);
             player.getServerWorld().spawnEntity(item);
-            player.sendMessage(Text.translatable("message.dreamrift.fastener.out"), true);
         }
     }
 

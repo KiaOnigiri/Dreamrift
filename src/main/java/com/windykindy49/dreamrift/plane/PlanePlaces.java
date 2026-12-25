@@ -84,7 +84,6 @@ public final class PlanePlaces {
     public static boolean takeFire(ServerPlayerEntity player, BlockPos hearth) {
         ServerWorld world = player.getServerWorld();
         if (player.getInventory().count(ModItems.LIGHTHOUSE_FIRE) > 0) {
-            player.sendMessage(Text.translatable("message.dreamrift.lighthouse.burning"), true);
             return false;
         }
         ServerPlayerEntity keeper = null;
@@ -107,8 +106,6 @@ public final class PlanePlaces {
             return false;
         }
         world.playSound(null, hearth, ModSounds.LIGHTHOUSE_LIGHT, SoundCategory.BLOCKS, 0.8F, 1.5F);
-        player.sendMessage(Text.translatable("message.dreamrift.fire.taken", keeper.getGameProfile().getName()), false);
-        keeper.sendMessage(Text.translatable("message.dreamrift.fire.keep", player.getGameProfile().getName()), false);
         Sonnik.learn(player, "pair_orders");
         Sonnik.learn(keeper, "pair_orders");
         return true;
@@ -173,12 +170,10 @@ public final class PlanePlaces {
             ServerPlayerEntity kept = player.getServer().getPlayerManager().getPlayer(keeper);
             SandmanShop.paired(player);
             DreamerState.of(player).bump("fires_carried", 1);
-            player.sendMessage(Text.translatable("message.dreamrift.fire.brought"), false);
             Sonnik.learn(player, "pair_orders");
             if (kept != null) {
                 SandmanShop.paired(kept);
                 DreamerState.of(kept).bump("lighthouses_kept", 1);
-                kept.sendMessage(Text.translatable("message.dreamrift.fire.arrived", player.getGameProfile().getName()), false);
                 Sonnik.learn(kept, "pair_orders");
             }
         }
@@ -189,8 +184,7 @@ public final class PlanePlaces {
         }
         d.earned.add(Gifts.INSPIRATION);
         SandmanShop.lit(player);
-        int charted = chart(player, hearth);
-        player.sendMessage(Text.translatable("message.dreamrift.lighthouse.lit", charted), false);
+        chart(player, hearth);
         Sonnik.learn(player, "lighthouse");
         return true;
     }
@@ -378,7 +372,6 @@ public final class PlanePlaces {
             if (!player.getInventory().insertStack(new ItemStack(ModItems.SONNIK_PAGE))) {
                 player.dropItem(new ItemStack(ModItems.SONNIK_PAGE), false);
             }
-            player.sendMessage(Text.translatable("message.dreamrift.reading.full"), true);
             return "";
         }
         return entry;

@@ -34,7 +34,6 @@ public final class Weaver {
             return;
         }
         d.rank = Dreamer.RANK_WEAVER;
-        player.sendMessage(Text.translatable("message.dreamrift.rank.weaver"), false);
         player.playSound(ModSounds.WEAVER, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(player, "weaver");
         Sonnik.learn(player, "source");

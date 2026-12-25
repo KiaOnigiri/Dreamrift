@@ -54,7 +54,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -104,7 +103,7 @@ public final class NestRun {
     private final ServerWorld world;
     private final BlockPos origin;
     private final Direction out, side;
-    private final Set<UUID> party = new HashSet<>(), fighters = new HashSet<>(), told = new HashSet<>();
+    private final Set<UUID> party = new HashSet<>(), fighters = new HashSet<>();
     private final List<BlockPos> placed = new ArrayList<>();
     /** The columns of the way, nearest the start first: where each is and how far along. */
     private final List<int[]> columns = new ArrayList<>();
@@ -456,7 +455,7 @@ public final class NestRun {
         ServerWorld world = player.getServerWorld();
         NestRun run = RUNS.get(spot.index());
         if (run != null && run.phase != WAY) {
-            player.sendMessage(Text.translatable("message.dreamrift.nest.feeding").formatted(Formatting.RED), true);
+            player.sendMessage(Text.translatable("message.dreamrift.nest.feeding"), true);
             return false;
         }
         if (run == null) {
@@ -477,7 +476,6 @@ public final class NestRun {
         player.teleport(world, to.x, to.y, to.z, spot.out().asRotation(), 0.0F);
         player.fallDistance = 0.0F;
         world.playSound(null, player.getBlockPos(), ModSounds.RIFT_PASS, SoundCategory.PLAYERS, 0.9F, 0.6F);
-        player.sendMessage(Text.translatable("message.dreamrift.nest.inside").formatted(Formatting.RED), false);
         Sonnik.learn(player, "nest");
         return true;
     }
@@ -736,9 +734,6 @@ public final class NestRun {
                 Vec3d at = from.lerp(to, n / 10.0);
                 this.world.spawnParticles(ModParticles.DREAM_DUST, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0.0);
             }
-            if (this.told.add(p.getUuid())) {
-                p.sendMessage(Text.translatable("message.dreamrift.eater.sips").formatted(Formatting.RED), false);
-            }
         }
         return had;
     }
@@ -795,9 +790,6 @@ public final class NestRun {
             this.crumble(this.at(c[0], c[1], 0), c[2]);
         }
         this.world.playSound(null, this.eater.getBlockPos(), ModSounds.EATER_ROARS, SoundCategory.HOSTILE, 3.0F, 0.8F);
-        for (ServerPlayerEntity p : here) {
-            p.sendMessage(Text.translatable("message.dreamrift.eater.wakes").formatted(Formatting.RED), false);
-        }
     }
 
     /** A blow has landed on the Eater. */
@@ -848,7 +840,6 @@ public final class NestRun {
         who.fallDistance = 0.0F;
         who.setVelocity(Vec3d.ZERO);
         who.velocityModified = true;
-        who.sendMessage(Text.translatable("message.dreamrift.eater.swallowed").formatted(Formatting.RED), false);
         Sonnik.learn(who, "eater");
     }
 
@@ -1006,7 +997,6 @@ public final class NestRun {
             if (d.known.add("starred.boss.eater")) {
                 Stars.earn(p, "eater");
             }
-            p.sendMessage(Text.translatable("message.dreamrift.eater.beaten", Math.min(3, d.count(Nest.WINS))), false);
         }
         this.wayOut = this.rift(mid.up());
         this.world.playSound(null, mid, ModSounds.EATER_DIES, SoundCategory.HOSTILE, 3.0F, 1.0F);

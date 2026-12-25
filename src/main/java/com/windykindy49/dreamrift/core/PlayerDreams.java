@@ -40,7 +40,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -295,7 +294,6 @@ public final class PlayerDreams {
         }
         if (!letters.isEmpty()) {
             d.memory.remove("letters");
-            player.sendMessage(Text.translatable("message.dreamrift.mail.came", letters.size()), false);
             Sonnik.learn(player, "mail");
         }
         // the rag guardian by the bed walks in the dream
@@ -436,14 +434,12 @@ public final class PlayerDreams {
     /** A guest has come into a dream, by whichever way. */
     public static void arrived(ServerPlayerEntity guest, Dreamer gd, ServerPlayerEntity host) {
         if (gd.intruder) {
-            host.sendMessage(Text.translatable("message.dreamrift.enter.stranger").formatted(Formatting.RED), true);
             host.getWorld().playSound(null, host.getBlockPos(), ModSounds.STRANGER_NEAR, SoundCategory.PLAYERS, 0.8F, 1.0F);
             Dreamer hd = DreamerState.of(host);
             if (Rules.is(Rules.Row.NOTICE, "guest")) {
                 note(hd, "guest");
             }
         } else {
-            host.sendMessage(Text.translatable("message.dreamrift.together.joined", guest.getDisplayName()), false);
             // those who share a dream remember one another by it
             Figures.remember(DreamerState.of(host), guest, Figures.SHARED);
             Figures.remember(gd, host, Figures.SHARED);
@@ -467,7 +463,6 @@ public final class PlayerDreams {
     public static void expel(ServerPlayerEntity guest) {
         Dreamer gd = DreamerState.of(guest);
         if (gd.viaPlane && com.windykindy49.dreamrift.plane.Plane.world(guest.getServer()) != null) {
-            guest.sendMessage(Text.translatable("message.dreamrift.rift.thrown"), true);
             leave(guest, gd);
         } else {
             SleepManager.wake(guest, SleepManager.Wake.ENDED, 0.0F, null);
@@ -556,46 +551,51 @@ public final class PlayerDreams {
         host.memory.put("notes", notes);
     }
 
-    /** The host wakes: what happened in the night is told, as far as the server lets it be known. */
+    /** What happened in the last night, for the dream book: it is written there under the chapter of guests, and nowhere else. */
+    public static final String LAST_NIGHT = "last_night";
+
+    /** The host wakes: what happened in the night goes into their dream book, as far as the server lets it be known. */
     static void morning(ServerPlayerEntity host, Dreamer hd) {
-        NbtList notes = hd.memory.getList("notes", NbtElement.STRING_TYPE);
-        List<String> all = new ArrayList<>();
-        for (NbtElement e : notes) {
-            all.add(e.asString());
-        }
-        if (!Rules.is(Rules.Row.GUESTS, "off")) {
-            Uninvited.morning(host, hd, all);
-        }
-        if (notes.isEmpty()) {
-            return;
-        }
+        NbtList notes = hd.memory.getList("notes", NbtElement.STRING_TYPE), told = new NbtList();
         hd.memory.remove("notes");
+        hd.memory.remove(LAST_NIGHT);
         String rule = Rules.get(Rules.Row.NOTICE);
-        if (rule.equals("nothing")) {
-            return;
-        }
-        boolean guest = false;
-        List<String> taken = new ArrayList<>();
+        boolean something = false;
         for (NbtElement e : notes) {
             String s = e.asString();
-            if (s.equals("guest")) {
-                guest = true;
-            } else if (s.startsWith("taken.")) {
-                taken.add(s.substring(6));
-            } else if (s.equals("seed")) {
-                host.sendMessage(Text.translatable("message.dreamrift.morning.seed").formatted(Formatting.RED), false);
+            if (s.startsWith("uninvited_") ? Rules.is(Rules.Row.GUESTS, "off") : rule.equals("nothing") || s.equals("guest") && !rule.equals("guest")) {
+                continue;
+            }
+            if (s.startsWith("taken.") && !rule.equals("guest")) {
+                // only that something is gone, not what
+                if (something) {
+                    continue;
+                }
+                something = true;
+                s = "taken";
+            }
+            NbtString line = NbtString.of(s);
+            if (!told.contains(line)) {
+                told.add(line);
             }
         }
-        if (rule.equals("guest")) {
-            if (guest) {
-                host.sendMessage(Text.translatable("message.dreamrift.morning.guest").formatted(Formatting.RED), false);
-            }
-            for (String kind : taken) {
-                host.sendMessage(Text.translatable("message.dreamrift.morning.taken_what", Text.translatable("item.dreamrift.memory_shard." + kind)).formatted(Formatting.RED), false);
-            }
-        } else if (!taken.isEmpty()) {
-            host.sendMessage(Text.translatable("message.dreamrift.morning.taken").formatted(Formatting.RED), false);
+        if (!told.isEmpty()) {
+            hd.memory.put(LAST_NIGHT, told);
+            Sonnik.learn(host, "guests");
+            Sonnik.call(host, "guests");
         }
+    }
+
+    /** The same, as the book words it; null after a quiet night. */
+    public static Text lastNight(Dreamer d) {
+        net.minecraft.text.MutableText all = null;
+        for (NbtElement e : d.memory.getList(LAST_NIGHT, NbtElement.STRING_TYPE)) {
+            String s = e.asString();
+            Text one = s.startsWith("taken.") ? Text.translatable("sonnik.dreamrift.guests.night.taken_what", Text.translatable("item.dreamrift.memory_shard." + s.substring(6)))
+                : Text.translatable("sonnik.dreamrift.guests.night." + s);
+            all = all == null ? Text.translatable("sonnik.dreamrift.guests.note", one) : all.append(", ").append(one);
+        }
+        return all;
     }
 
     /** Someone reaches for a shard of memory lying in a dream. */
@@ -608,9 +608,7 @@ public final class PlayerDreams {
         }
         if (player.getUuid().equals(owner)) {
             // one's own memory: it is only looked at
-            for (Text line : DreamItems.Shard.read(data)) {
-                player.sendMessage(line, false);
-            }
+            com.windykindy49.dreamrift.net.Net.sheet(player, DreamItems.Shard.read(data));
             Sonnik.learn(player, "shards");
             return;
         }
@@ -660,12 +658,8 @@ public final class PlayerDreams {
         ((ServerWorld)shard.getWorld()).spawnParticles(ModParticles.DREAM_DUST, shard.getX(), shard.getY() + 0.3, shard.getZ(), 16, 0.2, 0.3, 0.2, 0.02);
         shard.getWorld().playSound(null, shard.getBlockPos(), ModSounds.SHARD_TAKE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         shard.discard();
-        player.sendMessage(Text.translatable("message.dreamrift.shard.taken", data.getString("Owner")), true);
         Sonnik.learn(player, "shards");
         gd.bump("shards_taken", 1);
-        if (host != null && SleepManager.isDreaming(host) && DreamWorld.isDreamWorld(host.getWorld()) && !hd.away) {
-            host.sendMessage(Text.translatable("message.dreamrift.shard.missing").formatted(Formatting.RED), true);
-        }
     }
 
     /** A seed of nightmare is left in the dream one is a guest in: the host's next dream will be a nightmare. */
@@ -692,7 +686,6 @@ public final class PlayerDreams {
         hd.badDream = true;
         hd.badRule = rule;
         note(hd, "seed");
-        guest.sendMessage(Text.translatable("message.dreamrift.seed.left").formatted(Formatting.RED), true);
         gd.bump("seeds_left", 1);
         Sonnik.learn(guest, "seed");
         return true;
@@ -713,7 +706,6 @@ public final class PlayerDreams {
         t.putLong("tied", server.getOverworld().getTime());
         threads.put(host.getUuid().toString(), t);
         gd.memory.put("threads", threads);
-        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getGameProfile().getName()), true);
         guest.getWorld().playSound(null, guest.getBlockPos(), ModSounds.THREAD_TIE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(guest, "sleep_thread");
         return true;
@@ -769,7 +761,6 @@ public final class PlayerDreams {
         t.putLong("at", host.getBlockPos().asLong());
         threads.put(host.getUuid().toString(), t);
         gd.memory.put("threads", threads);
-        guest.sendMessage(Text.translatable("message.dreamrift.thread.tied", host.getName()), true);
         guest.getWorld().playSound(null, guest.getBlockPos(), ModSounds.THREAD_TIE, SoundCategory.PLAYERS, 1.0F, 1.0F);
         Sonnik.learn(guest, "sleep_thread");
         return true;

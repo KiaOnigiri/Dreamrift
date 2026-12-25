@@ -8,7 +8,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -43,7 +42,6 @@ public class SleepHourglassBlock extends Block {
             int next = (state.get(SETTING) + 1) % 4;
             world.setBlockState(pos, state.with(SETTING, next), Block.NOTIFY_ALL);
             world.playSound(null, pos, ModSounds.HOURGLASS_TURN, SoundCategory.BLOCKS, 0.8F, 0.9F + next * 0.08F);
-            player.sendMessage(Text.translatable("message.dreamrift.hourglass." + next), true);
         }
         return ActionResult.success(world.isClient());
     }

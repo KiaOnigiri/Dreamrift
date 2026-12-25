@@ -73,7 +73,6 @@ public final class DreamItems {
             } else if (!player.getInventory().insertStack(one)) {
                 player.dropItem(one, false);
             }
-            player.sendMessage(Text.translatable("message.dreamrift.key.made"), true);
             Sonnik.learn(player, "key");
             return TypedActionResult.success(stack, false);
         }
@@ -346,9 +345,7 @@ public final class DreamItems {
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
             if (user instanceof ServerPlayerEntity player) {
-                for (Text line : read(data(stack))) {
-                    player.sendMessage(line, false);
-                }
+                com.windykindy49.dreamrift.net.Net.sheet(player, read(data(stack)));
                 Sonnik.learn(player, "shards");
             }
             return TypedActionResult.success(stack, world.isClient());

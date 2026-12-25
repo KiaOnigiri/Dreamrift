@@ -98,7 +98,6 @@ public final class Source {
                     BELOW.put(player.getUuid(), player.getPos());
                 }
                 if (!weaver && Math.sqrt(player.getX() * player.getX() + player.getZ() * player.getZ()) > PlaneField.UPPER - VEIL_SEEN) {
-                    veil(plane, player);
                     Sonnik.learn(player, "source");
                 }
                 continue;
@@ -108,8 +107,6 @@ public final class Source {
                 boolean shore = own != null && Math.hypot(own.getX() + 0.5 - player.getX(), own.getZ() + 0.5 - player.getZ()) <= SHORE;
                 if (!shore) {
                     turnBack(plane, player, own);
-                } else if (Math.hypot(own.getX() + 0.5 - player.getX(), own.getZ() + 0.5 - player.getZ()) > SHORE - 16) {
-                    tell(player, "message.dreamrift.source.shore");
                 }
                 Sonnik.learn(player, "source");
                 continue;
@@ -124,26 +121,11 @@ public final class Source {
             int reaches = Math.min(STARS, depth / REACH);
             for (int k = 1; k <= reaches; k++) {
                 if (d.known.add("starred.source." + k)) {
-                    player.sendMessage(Text.translatable("message.dreamrift.source.deeper", k * REACH), false);
                     player.playSound(ModSounds.SOURCE_DEEPER, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     Stars.earn(player, "source");
                 }
             }
         }
-    }
-
-    private static void tell(ServerPlayerEntity player, String key) {
-        int now = player.getServer().getTicks();
-        Integer last = TOLD.get(player.getUuid());
-        if (last == null || now - last > 100) {
-            TOLD.put(player.getUuid(), now);
-            player.sendMessage(Text.translatable(key), true);
-        }
-    }
-
-    /** One whom the veil will not let through has come near it: they are told what it is. The curtain of light itself is drawn by the client, for everyone. */
-    private static void veil(ServerWorld plane, ServerPlayerEntity player) {
-        tell(player, "message.dreamrift.source.veil");
     }
 
     /** One who is no Weaver has gone into the Source: they are set back where they last stood below it, or by their own rift. */
@@ -181,7 +163,6 @@ public final class Source {
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
         plane.playSound(null, player.getBlockPos(), ModSounds.SOURCE_VEIL, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        player.sendMessage(Text.translatable("message.dreamrift.source.turned_back"), false);
     }
 
     // ------------------------------------------------------------------------------------------------ its beasts

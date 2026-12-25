@@ -51,9 +51,6 @@ public final class Anchor {
                 if (owner != null) {
                     Dreamer d = DreamerState.peek(sp.getServer(), owner);
                     d.memory.remove(KEY);
-                    if (owner.equals(sp.getUuid())) {
-                        sp.sendMessage(Text.translatable("message.dreamrift.anchor.raised"), true);
-                    }
                 }
             }
         });
@@ -119,7 +116,6 @@ public final class Anchor {
         d.memory.putLong(KEY, pos.asLong());
         plane.playSound(null, pos, ModSounds.ANCHOR_SET, SoundCategory.BLOCKS, 1.0F, 1.0F);
         plane.spawnParticles(ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 24, 0.3, 0.5, 0.3, 0.02);
-        player.sendMessage(Text.translatable(was != null ? "message.dreamrift.anchor.moved" : "message.dreamrift.anchor.set"), false);
         Sonnik.learn(player, "anchor");
     }
 
@@ -141,7 +137,6 @@ public final class Anchor {
         }
         d.viaAnchor = true;
         Plane.home(player, d);
-        player.sendMessage(Text.translatable("message.dreamrift.anchor.home"), true);
     }
 
     /**
@@ -166,7 +161,6 @@ public final class Anchor {
         ServerWorld plane = Plane.world(server);
         plane.playSound(null, at, ModSounds.ANCHOR_PULL, SoundCategory.PLAYERS, 1.0F, 1.0F);
         plane.spawnParticles(ModParticles.DREAM_DUST, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 30, 0.4, 0.8, 0.4, 0.03);
-        player.sendMessage(Text.translatable("message.dreamrift.anchor.pulled"), true);
         d.bump("anchor_sleeps", 1);
         return true;
     }

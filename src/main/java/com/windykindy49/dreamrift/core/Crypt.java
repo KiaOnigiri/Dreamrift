@@ -118,7 +118,6 @@ public final class Crypt {
             world.spawnEntity(s);
             world.playSound(null, at, ModSounds.SANDMAN_AMBIENT, SoundCategory.NEUTRAL, 2.0F, 1.0F);
             world.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.SAND_CLOUD, s.getX(), s.getBodyY(0.5), s.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
-            player.sendMessage(Text.translatable("message.dreamrift.sandman.near"), true);
             return s;
         }
         return null;
@@ -180,7 +179,6 @@ public final class Crypt {
         d.candle = null;
         if (d.hostType.equals("dreamrift:crypt_guard")) {
             lay(plan, far, new ItemStack(ModItems.CRYPT_KEY));
-            player.sendMessage(Text.translatable("message.dreamrift.guard.dream"), false);
             return;
         }
         ServerWorld where = player.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(d.bodyWorld)));
@@ -196,7 +194,6 @@ public final class Crypt {
             }
             if (at != null) {
                 d.candle = lay(plan, at, new ItemStack(ModItems.NIGHT_CANDLE)).getUuid();
-                player.sendMessage(Text.translatable("message.dreamrift.candle.dream"), false);
             }
         }
     }
