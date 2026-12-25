@@ -1,12 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "dreamrift:block/cloud_wool"
-      },
-      {
-        "model": "dreamrift:block/cloud_wool_1"
-      }
-    ]
+    "": {
+      "model": "dreamrift:block/cloud_wool"
+    }
   }
 }

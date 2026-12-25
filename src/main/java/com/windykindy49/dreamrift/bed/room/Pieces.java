@@ -151,7 +151,8 @@ final class Pieces extends Brush {
                 double q = Math.hypot(x + 0.5 - 22.5, z + 0.5 - 10.5);
                 return q < 4.6 && q > 1.8 ? p.knit(Math.floorMod(x + z + y, 3) == 0 ? "white" : "yellow") : -1;
             });
-            p.ledge(22, 7, 10);
+            // (on the coil, and not in the hollow of it)
+            p.ledge(25, 7, 10);
         });
         piece(Theme.PIRATES, "palm", 60, p -> {
             p.s.drum(13.5, 0, 8.0, 8, 5.0, 6.6, p.paint("orange"));
@@ -681,7 +682,7 @@ final class Pieces extends Brush {
             p.s.set(8, 13, 8, p.paint("black"));
             p.s.set(11, 13, 8, p.paint("black"));
             p.s.box(7, 9, 9, 12, 9, 9, p.paint("white"));
-            p.ledge(23, 10, 12);
+            p.ledge(22, 10, 11);
         });
         piece(Theme.DINOS, "longneck", 60, p -> {
             int hide = p.plush("cyan"), belly = p.plush("light_blue"), spot = p.plush("blue");
