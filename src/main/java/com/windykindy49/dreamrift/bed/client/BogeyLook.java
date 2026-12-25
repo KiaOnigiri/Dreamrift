@@ -115,14 +115,14 @@ public final class BogeyLook {
                 // a light in his eyes: he has both hands before them
                 float k = Look.ease(p.into / 7.0F), trembles = k * 0.03F * sin(a * 2.1F);
                 // (elbows out and down, the forearms folded back over them: so his hands come to lie on his eyes)
-                al.pitch = mix(k, al.pitch, -0.70F + trembles);
-                ar.pitch = mix(k, ar.pitch, -0.70F - trembles);
+                al.pitch = mix(k, al.pitch, -0.50F + trembles);
+                ar.pitch = mix(k, ar.pitch, -0.50F - trembles);
                 al.roll = mix(k, al.roll, -0.37F);
                 ar.roll = mix(k, ar.roll, 0.37F);
-                fl.pitch = mix(k, fl.pitch, -2.23F);
-                fr.pitch = mix(k, fr.pitch, -2.23F);
-                fl.roll = mix(k, fl.roll, -0.69F);
-                fr.roll = mix(k, fr.roll, 0.69F);
+                fl.pitch = mix(k, fl.pitch, -2.26F);
+                fr.pitch = mix(k, fr.pitch, -2.26F);
+                fl.roll = mix(k, fl.roll, -0.78F);
+                fr.roll = mix(k, fr.roll, 0.78F);
                 upper.pitch = mix(k, upper.pitch, -0.20F) + trembles;
                 body.yScale = 1.0F - 0.05F * k;
                 jaw.pitch += 0.10F * k;
@@ -200,7 +200,7 @@ public final class BogeyLook {
         f.part(FACE + "/chalk_glasses").visible = (p.drawn & 2) != 0;
         f.part(FACE + "/chalk_freckles").visible = (p.drawn & 4) != 0;
         float dim = p.dark ? 0.34F : 1.0F;
-        f.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, overlay, dim, dim, Math.min(1.0F, dim * 1.06F), 1.0F);
+        f.draw(m, to.getBuffer(RenderLayer.getEntityCutout(SKIN)), light, overlay, dim, dim, Math.min(1.0F, dim * 1.06F), 1.0F);
         // ---- the glove on his left hand
         m.push();
         for (ModelPart q : new ModelPart[]{body, upper, al, fl, f.part("body/upper/arm_l/fore_l/hand_l")}) {
@@ -211,7 +211,7 @@ public final class BogeyLook {
         Look.Form g = this.glove.rest();
         g.part("arm").visible = false;
         Creatures4.Fist.fingers(g, "", a, Math.max(0.0F, shut * 0.8F), 1.0F, kneads);
-        g.draw(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(Creatures4.Fist.SKIN)), light, overlay, Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), 1.0F);
+        g.draw(m, to.getBuffer(RenderLayer.getEntityCutout(Creatures4.Fist.SKIN)), light, overlay, Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), 1.0F);
         m.pop();
         // ---- his eyes; and in the dark his teeth
         f.draw(m, to.getBuffer(RenderLayer.getEyes(GLOW)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);

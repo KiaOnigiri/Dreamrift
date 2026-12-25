@@ -98,7 +98,8 @@ final class Look {
         }
 
         void draw(MatrixStack m, VertexConsumerProvider to, Identifier skin, int light, int overlay) {
-            this.root.render(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(skin)), light, overlay);
+            // (what has no thickness has two sides in one place: only the one that is towards us is drawn, or the two fight for it)
+            this.root.render(m, to.getBuffer(RenderLayer.getEntityCutout(skin)), light, overlay);
         }
 
         void draw(MatrixStack m, VertexConsumer to, int light, int overlay, float r, float g, float b, float a) {
