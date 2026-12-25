@@ -94,6 +94,9 @@ public final class Guest {
             g.other = second(m, guest, into, spots.get(1));
         }
         WakingBook.mark(DreamerState.of(host), "together");
+        if (Waking.open(DreamerState.of(guest))) {
+            WakingBook.mark(DreamerState.of(guest), "together");
+        }
         return ActionResult.SUCCESS;
     }
 
