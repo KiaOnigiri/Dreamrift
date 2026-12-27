@@ -259,7 +259,11 @@ public final class DiaryEvents {
             return 0.0;
         }
         int r = e.radius();
-        BlockPos at = o.add((int)Math.round(Math.cos(free) * OUT), 0, (int)Math.round(Math.sin(free) * OUT));
+        int over = 2;
+        for (Put p : e.blocks()) {
+            over = Math.max(over, p.at().getY() + 1);
+        }
+        BlockPos at = DreamWorld.berth(plan, o, free, OUT, 0, r, 4, over + 1, true);
         // an islet: its top of the stuff the event names, rounded off under with dreamstone and hung with cloud wool
         DreamWorld.pad(plan, at.down(), r, e.floor());
         DreamWorld.pad(plan, at.down(2), r - 1, ModBlocks.DREAMSTONE.getDefaultState());

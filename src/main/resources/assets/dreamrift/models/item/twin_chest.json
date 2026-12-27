@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/twin_chest"
+  "parent": "dreamrift:block/twin_chest",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        1.11,
+        0
+      ],
+      "scale": [
+        0.717,
+        0.717,
+        0.717
+      ]
+    }
+  }
 }

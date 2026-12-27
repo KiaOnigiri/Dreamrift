@@ -199,6 +199,14 @@ public final class SleepManager {
             !DreamWorld.isDreamWorld(world) || player.isCreative() || state.isOf(ModBlocks.DREAM_LODE)
                 || player instanceof ServerPlayerEntity sp && lucid(sp, DreamerState.of(sp)) && !state.isOf(ModBlocks.DREAM_GAP));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            // what is kept in an End chest is the same everywhere, but it is of the waking world: in a dream one stands before it with other pockets, and it stays shut
+            if (player instanceof ServerPlayerEntity sp && !player.isCreative() && world.getBlockState(hit.getBlockPos()).isOf(net.minecraft.block.Blocks.ENDER_CHEST) && isDreaming(sp)) {
+                if (hand == net.minecraft.util.Hand.MAIN_HAND) {
+                    world.playSound(null, hit.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_CHEST_LOCKED, net.minecraft.sound.SoundCategory.BLOCKS, 0.7F, 1.0F);
+                    player.sendMessage(Text.translatable("message.dreamrift.ender_chest"), true);
+                }
+                return ActionResult.FAIL;
+            }
             if (world.isClient() || !DreamWorld.isDreamWorld(world) || !(player instanceof ServerPlayerEntity sp)) {
                 return ActionResult.PASS;
             }

@@ -145,6 +145,7 @@ together.agreed | Shared dream with %s | Общий сон с игроком %s
 together.asked | %s offers a shared dream | %s предлагает общий сон
 together.offered | Shared dream offered: %s | Предложен общий сон: %s
 too_deep | You can't wake up yet | Проснуться пока нельзя
+ender_chest | An End chest won't open in a dream | Сундук Края во сне не открывается
 trial.already | You already have a trial for your next sleep | На следующий сон уже назначено испытание
 trial.awake_only | Can only be drunk while awake | Можно выпить только наяву
 trial.flask_empty | The flask is empty | Флакон пуст

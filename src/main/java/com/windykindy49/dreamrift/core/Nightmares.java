@@ -295,11 +295,12 @@ public final class Nightmares {
      * Adds the stage of the nightmare to a dream that is being built, sets out what its rules need and opens the session.
      * Returns where the dreamer should find themselves if the rule wants them somewhere else than by the bed, else null.
      */
-    static Vec3d build(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, double angle, List<Fear> rules, List<BlockPos> centre) {
+    static Vec3d build(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, double toLie, List<Fear> rules, List<BlockPos> centre) {
         ServerWorld world = plan.world;
         Session s = new Session(rules);
         s.origin = o;
-        BlockPos stage = o.add((int)Math.round(Math.cos(angle) * STAGE_AT), 0, (int)Math.round(Math.sin(angle) * STAGE_AT));
+        BlockPos stage = DreamWorld.berth(plan, o, toLie, STAGE_AT, 0, STAGE_R, STAGE_R + 4, 7, true);
+        double angle = Math.atan2(stage.getZ() - o.getZ(), stage.getX() - o.getX());
         s.stage = stage;
         for (int dz = -STAGE_R; dz <= STAGE_R; dz++) {
             for (int dx = -STAGE_R; dx <= STAGE_R; dx++) {
