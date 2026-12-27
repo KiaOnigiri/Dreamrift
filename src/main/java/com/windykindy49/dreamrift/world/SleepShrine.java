@@ -2,23 +2,15 @@ package com.windykindy49.dreamrift.world;
 
 import com.mojang.serialization.Codec;
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.block.StoneBedBlock;
-import com.windykindy49.dreamrift.registry.ModBlocks;
 import java.util.Optional;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LanternBlock;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.enums.SlabType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.ShiftableStructurePiece;
 import net.minecraft.structure.StructureContext;
-import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
@@ -66,11 +58,6 @@ public class SleepShrine extends Structure {
         protected void writeNbt(StructureContext context, NbtCompound nbt) {
             super.writeNbt(context, nbt);
             nbt.putBoolean("Chest", this.chest);
-        }
-
-        private static BlockState brick(Random random) {
-            int k = random.nextInt(10);
-            return (k < 5 ? Blocks.STONE_BRICKS : k < 8 ? Blocks.MOSSY_STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS).getDefaultState();
         }
 
         @Override
