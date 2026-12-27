@@ -69,10 +69,11 @@ public class WatchCatEntity extends CatEntity {
     public void mobTick() {
         super.mobTick();
         ServerWorld world = (ServerWorld)this.getWorld();
-        if (this.post == null || !(world.getBlockEntity(this.post) instanceof CatPostBlock.Cushion c) || !c.taken()) {
-            if (this.post != null && !world.isChunkLoaded(this.post)) {
-                return;
-            }
+        if (this.post != null && !world.isChunkLoaded(this.post)) {
+            return;
+        }
+        // (and there is one of them to a cushion: if another has come in its place while it was away, that one is on duty)
+        if (this.post == null || !(world.getBlockEntity(this.post) instanceof CatPostBlock.Cushion c) || !c.taken() || !c.knows(this)) {
             this.discard();
             return;
         }

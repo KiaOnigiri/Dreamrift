@@ -131,6 +131,7 @@ public class CatPostBlock extends GuardBlock {
             w.post(this.pos);
             if (world.spawnEntity(w)) {
                 this.works = w.getUuid();
+                this.markDirty();
             }
         }
 
@@ -159,6 +160,11 @@ public class CatPostBlock extends GuardBlock {
                 c.away = 10;
                 c.comes(w, Vec3d.ofBottomCenter(pos).add(0.0, 0.25, 0.0), state.get(FACING).asRotation());
             }
+        }
+
+        /** Whether this is the one that does the work here. */
+        boolean knows(Entity who) {
+            return who.getUuid().equals(this.works);
         }
 
         boolean onDuty(ServerWorld world) {
