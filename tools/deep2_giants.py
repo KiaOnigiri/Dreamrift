@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from form import Form, FACES, LIGHT, noise3, read_model
 from tone import tones
-from px import rgb
+from px import rgb, calmed
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', 'deep')
@@ -130,7 +130,8 @@ class Giant(Form):
         return self
 
     def save(self, name):
-        Image.fromarray(self.img, 'RGBA').save(os.path.join(OUT, name + '.png'), optimize=True)
+        path = os.path.join(OUT, name + '.png')
+        calmed(Image.fromarray(self.img, 'RGBA'), path).save(path, optimize=True)
 
 
 # ================================================================ the one who goes by
