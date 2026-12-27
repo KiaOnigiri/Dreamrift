@@ -9,8 +9,8 @@ What changed from version to version, the newest first. The in-game book says ho
 
 - **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
   presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
-- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. The same story
-  holds nobody twice in one night, and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
+- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
+  night a story has no more places than that, and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
 - **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
   lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
   the ground closes, block for block.

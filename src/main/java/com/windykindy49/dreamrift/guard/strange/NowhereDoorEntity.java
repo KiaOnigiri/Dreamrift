@@ -34,13 +34,13 @@ import net.minecraft.world.World;
 
 /**
  * What a door to nowhere does. When it leads somewhere and is not locked there is light under it. Whoever comes for something hears three knocks from inside, and goes there, for that is where somebody seems to
- * be; it opens, they go in, and a long way off a door falls shut. They come out where the other one stands, and do not know any more what they came for. After that both are locked for a minute.
+ * be; it opens, they go in, and a long way off a door falls shut. They come out where the other one stands, and do not know any more what they came for. After that both are locked for half a minute.
  */
 public class NowhereDoorEntity extends StrangeBlockEntity {
     /** How far the door notices an enemy, in blocks. */
     public static double REACH = 12.0;
     /** How long it is locked after a guest, and after it has been set up, in ticks. */
-    public static int LOCKED = 1200;
+    public static int LOCKED = 600;
     /** Whoever is wider or taller than this does not go through a door. */
     static final double WIDEST = 1.2, HIGHEST = 3.0;
 

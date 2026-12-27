@@ -788,7 +788,7 @@ final class NumbersTable {
         Numbers.expose("guard.shadow_shoots", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "SHOOTS", "How far it shoots, in blocks.", 1.0, 48.0);
         Numbers.expose("guard.shadow_light", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "LIGHT", "Where the light is as strong as this no shadow can be pinned, and one that is there is wiped out.", 1.0, 16.0);
         Numbers.expose("guard.story_page", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "PAGE", "For how long a storyteller reads one page, in ticks.", 20.0, 2400.0);
-        Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most, and by that how many can listen at once.", 1.0, 16.0);
+        Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most: a story has as many places in a night as pages are read of it.", 1.0, 16.0);
         Numbers.expose("guard.story_heard_at", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "HEARS", "How far it is heard, in blocks.", 2.0, 32.0);
         Numbers.expose("guard.story_letters", com.windykindy49.dreamrift.guard.shade.Tales.class, "LETTERS", "A page with fewer letters than this holds nobody.", 1.0, 500.0);
         Numbers.expose("guard.star_falls_one_night_in", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "EVERY", "On one clear night of so many a star comes down near somebody; 0 and none ever does.", 0.0, 1000.0);

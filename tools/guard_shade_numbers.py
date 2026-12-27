@@ -8,7 +8,7 @@ OWN.update({
     'PinnedShadowEntity.SHOOTS': ('guard.shadow_shoots', 'How far it shoots, in blocks.'),
     'PinnedShadowEntity.LIGHT': ('guard.shadow_light', 'Where the light is as strong as this no shadow can be pinned, and one that is there is wiped out.'),
     'StorytellerEntity.PAGE': ('guard.story_page', 'For how long a storyteller reads one page, in ticks.'),
-    'StorytellerEntity.MOST': ('guard.story_pages', 'How many pages of a book it reads at the most, and by that how many can listen at once.'),
+    'StorytellerEntity.MOST': ('guard.story_pages', 'How many pages of a book it reads at the most: a story has as many places in a night as pages are read of it.'),
     'StorytellerEntity.HEARS': ('guard.story_heard_at', 'How far it is heard, in blocks.'),
     'Tales.LETTERS': ('guard.story_letters', 'A page with fewer letters than this holds nobody.'),
 })

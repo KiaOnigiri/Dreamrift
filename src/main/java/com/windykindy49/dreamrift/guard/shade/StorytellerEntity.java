@@ -39,7 +39,8 @@ import net.minecraft.world.World;
 
 /**
  * What the teller of tales does. When an enemy comes within hearing the book opens and reads itself aloud, page after page; they come and sit down round it, as many as it has pages. Whoever has heard enough of it by
- * the end goes home. But if one of them is struck, everybody has heard that, and the story is over. The same story is good for once a night, wherever it is told.
+ * the end goes home. But if one of them is struck, everybody has heard that, and the story is over. In one night a story is good for as many as it has pages, whether they come all at once or one by one, and
+ * wherever it is told.
  */
 public class StorytellerEntity extends BlockEntity {
     /** For how long it reads a page, in ticks. */
@@ -97,7 +98,6 @@ public class StorytellerEntity extends BlockEntity {
             this.telling = nbt.getBoolean("Telling");
             this.page = nbt.getInt("Page");
             this.pages = nbt.getInt("Pages");
-            this.fresh = nbt.getBoolean("Fresh");
             this.old = nbt.getBoolean("Old");
             this.text = nbt.getString("Text");
             this.listeners = nbt.getIntArray("Listeners");
@@ -129,7 +129,6 @@ public class StorytellerEntity extends BlockEntity {
         n.putBoolean("Telling", this.telling);
         n.putInt("Page", this.page);
         n.putInt("Pages", this.length());
-        n.putBoolean("Fresh", this.fresh);
         n.putBoolean("Old", old);
         if (this.telling && !old && this.page < this.story.pages().size()) {
             String s = this.story.pages().get(this.page).replaceAll("\\s+", " ").strip();
@@ -153,8 +152,8 @@ public class StorytellerEntity extends BlockEntity {
     @Override
     public void markRemoved() {
         super.markRemoved();
-        if (this.world != null && !this.world.isClient()) {
-            this.lets(null);
+        if (this.world instanceof ServerWorld w) {
+            this.lets(w, null, false);
         }
     }
 
@@ -184,7 +183,7 @@ public class StorytellerEntity extends BlockEntity {
             return false;
         }
         this.holds(what.copyWithCount(1));
-        this.fresh = this.world instanceof ServerWorld w && !this.heard(w);
+        this.fresh = this.world instanceof ServerWorld w && this.places(w) > 0;
         this.markDirty();
         this.tell();
         return true;
@@ -252,7 +251,7 @@ public class StorytellerEntity extends BlockEntity {
         return this.pages;
     }
 
-    /** Whether nobody has heard it yet tonight. */
+    /** Whether there is a place in its story yet tonight. */
     public boolean fresh() {
         return this.fresh;
     }
@@ -292,8 +291,22 @@ public class StorytellerEntity extends BlockEntity {
         }
     }
 
-    private boolean heard(ServerWorld w) {
-        return !this.oldStory() && Tales.told(w, this.story);
+    /** Which story it has. */
+    Tales.Story story() {
+        return this.story;
+    }
+
+    /** For how many more there is a place just now. */
+    private int places(ServerWorld w) {
+        return this.oldStory() ? this.length() - this.seats.size() : Tales.room(w, this.story);
+    }
+
+    /** So many more have heard it. */
+    private void heardBy(ServerWorld w, int more) {
+        if (!this.oldStory() && more > 0) {
+            Tales.heard(w, this.story, more);
+        }
+        this.fresh = this.places(w) > 0;
     }
 
     private void tick(ServerWorld w) {
@@ -301,11 +314,7 @@ public class StorytellerEntity extends BlockEntity {
         long now = w.getTime() + Grounds.turn(this.pos);
         if (now % 20L == 0L) {
             this.farther = Grounds.sight(w, this.pos, this.owner);
-            boolean fresh = this.length() > 0 && !this.heard(w);
-            if (fresh != this.fresh) {
-                this.fresh = fresh;
-                this.tell();
-            }
+            this.fresh = this.places(w) > 0;
         }
         if (now % 200L == 0L) {
             this.stands();
@@ -313,8 +322,8 @@ public class StorytellerEntity extends BlockEntity {
         if (now % 4L == 0L || hushed) {
             this.still = hushed || Grounds.alone(w, this.pos, this.owner) || w.isReceivingRedstonePower(this.pos) || Grounds.nightmare(w, this.pos);
             if (this.still && this.telling) {
+                this.lets(w, null, false);
                 this.shuts(w, ShadeGuards.STORY_SHUTS);
-                this.lets(null);
                 return;
             }
         }
@@ -359,15 +368,11 @@ public class StorytellerEntity extends BlockEntity {
 
     /** Begins to read; to its friends as well, if somebody has asked it to. */
     boolean begins(ServerWorld w, boolean friendly) {
-        if (this.telling || this.length() == 0 || this.heard(w) || this.still) {
+        if (this.telling || this.places(w) <= 0 || this.still) {
             return false;
-        }
-        if (!this.oldStory()) {
-            Tales.tells(w, this.story);
         }
         this.telling = true;
         this.friendly = friendly;
-        this.fresh = false;
         this.page = this.since = 0;
         w.setBlockState(this.pos, this.getCachedState().with(Storyteller.TELLS, true), Block.NOTIFY_LISTENERS);
         this.sounds(w, ShadeGuards.STORY_OPENS, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
@@ -385,8 +390,12 @@ public class StorytellerEntity extends BlockEntity {
         this.says();
     }
 
-    /** Everybody gets up; and if somebody has disturbed them, that is whom they are after. */
-    private void lets(LivingEntity after) {
+    /**
+     * Everybody gets up before the end; and if somebody has disturbed them, that is whom they are after. Whoever has heard how a story begins has heard it, so that their places are gone, and if it is {@code spoilt}
+     * nobody else wants to hear it tonight either.
+     */
+    private void lets(ServerWorld w, LivingEntity after, boolean spoilt) {
+        int sat = this.seats.size();
         for (MobEntity e : List.copyOf(this.seats.keySet())) {
             Tales.rises(e, this);
             if (after != null && Foes.monster(e) && e.canTarget(after)) {
@@ -394,12 +403,13 @@ public class StorytellerEntity extends BlockEntity {
             }
         }
         this.seats.clear();
+        this.heardBy(w, spoilt ? this.length() : sat);
     }
 
     /** It is broken off in the middle. */
     private void breaks(ServerWorld w, LivingEntity by) {
+        this.lets(w, by, true);
         this.shuts(w, ShadeGuards.STORY_BROKEN);
-        this.lets(by);
     }
 
     /** One of those who listen has been hurt. If somebody has struck them everybody has seen it. */
@@ -436,6 +446,8 @@ public class StorytellerEntity extends BlockEntity {
             }
         }
         this.seats.clear();
+        // (people remember it, and tell it to one another)
+        this.heardBy(w, this.friendly ? this.length() : home);
         this.shuts(w, ShadeGuards.STORY_SHUTS);
         if (p != null && home > 0) {
             Deeds.grant(p, "story_heard");
@@ -474,7 +486,7 @@ public class StorytellerEntity extends BlockEntity {
             }
             return gone;
         });
-        while (this.seats.size() < this.length()) {
+        while (this.places(w) > 0) {
             LivingEntity e = Foes.first(w, this.eyes(), HEARS * this.farther, x -> this.foe(w, x) || this.friend(w, x));
             if (!(e instanceof MobEntity m)) {
                 break;

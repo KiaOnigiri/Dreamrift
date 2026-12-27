@@ -148,7 +148,7 @@ public final class StrangeTest1 {
             listen(anna);
             note("heard since: " + com.windykindy49.dreamrift.DevDeepDoor.LAST.stream().filter(h -> h.contains("door")).toList() + ", she is at " + anna.getPos());
             check("a long way off something slams", times("block.nowhere_door.far") == 1 && times("block.nowhere_door.open") == 1);
-            check("and both of them are locked for a minute", !lit(AT) && !lit(FAR) && door(AT).left() > 1100 && door(FAR).left() > 1100);
+            check("and both of them are locked for a while", !lit(AT) && !lit(FAR) && door(AT).left() > NowhereDoorEntity.LOCKED - 100 && door(FAR).left() > NowhereDoorEntity.LOCKED - 100);
             clear();
             guest = put(EntityType.ZOMBIE, ow, AT.getX() + 5.5, Y, AT.getZ() + 3.5, true);
         });
@@ -235,7 +235,7 @@ public final class StrangeTest1 {
             check("taken up it is a door like any other", as.size() == 1 && ItemStack.canCombine(as.get(0), new ItemStack(Strange.NOWHERE_DOOR_ITEM)));
             DreamerState.of(anna).memory.putString("bogey", "guards");
             as = Block.getDroppedStacks(ow.getBlockState(FAR), ow, FAR, ow.getBlockEntity(FAR), anna, ItemStack.EMPTY);
-            check("but with the Bogey beaten it keeps in mind how long it was to stay locked", as.size() == 1 && as.get(0).hasNbt() && as.get(0).getSubNbt("BlockEntityTag").getInt("Left") > 1000);
+            check("but with the Bogey beaten it keeps in mind how long it was to stay locked", as.size() == 1 && as.get(0).hasNbt() && as.get(0).getSubNbt("BlockEntityTag").getInt("Left") > NowhereDoorEntity.LOCKED - 200);
             as.get(0).getSubNbt("BlockEntityTag").putInt("Left", 0);
             ow.breakBlock(AT, false);
             check("the first is gone, and the other stands on the roll in its place", !stands(AT) && ow.getBlockState(AT.up()).isAir() && Muster.of(server, anna.getUuid()) == 1 && Muster.who(ow, FAR) != null && Muster.who(ow, AT) == null);

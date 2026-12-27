@@ -575,6 +575,11 @@ public final class DevShadeGuards {
         return ow.getBlockEntity(at) instanceof StorytellerEntity e ? e : null;
     }
 
+    /** A second one, some blocks off. */
+    private static StorytellerEntity other() {
+        return ow.getBlockEntity(at.add(0, 0, 5)) instanceof StorytellerEntity e ? e : null;
+    }
+
     /** A signed book with these pages. */
     private static ItemStack book(String... pages) {
         ItemStack b = new ItemStack(Items.WRITTEN_BOOK);
@@ -691,7 +696,7 @@ public final class DevShadeGuards {
             }
         });
         after(60, () -> {
-            check("nobody listens to the same story twice in a night", !stand().telling() && !stand().fresh());
+            check("a story is good for as many in a night as it has pages, and for no more", !stand().telling() && !stand().fresh());
             DevDeepDoor.told(p);
             lay(ItemStack.EMPTY);
             check("not even if one asks", !stand().telling() && said("heard already"));
@@ -746,6 +751,50 @@ public final class DevShadeGuards {
             // ---- something else hurts one of them
             guests.get(0).damage(ow.getDamageSources().magic(), 1.0F);
             check("whoever is hurt by nobody gets up alone", stand().telling() && !Tales.listens(guests.get(0)) && Tales.listens(guests.get(1)));
+            guests.forEach(Entity::discard);
+            clear(20);
+        });
+        // ---- one by one
+        after(5, () -> {
+            p.getInventory().clear();
+            use(new ItemStack(ShadeGuards.STORYTELLER_ITEM), at.down());
+            lay(tale("owl", 2));
+            guests(1, 4.0);
+        });
+        until("one comes alone, and it reads to that one", 80, () -> stand().telling());
+        until("to the end", 300, () -> !stand().telling());
+        until("whoever has heard it goes home", 240, () -> guests.stream().allMatch(Entity::isRemoved));
+        after(25, () -> {
+            check("and there is a place left in the story", stand().fresh());
+            guests(1, 4.0);
+        });
+        until("so that it is read to the next one, too", 80, () -> stand().telling());
+        until("and to the end again", 300, () -> !stand().telling());
+        after(25, () -> {
+            check("then as many have heard it as it has pages", !stand().fresh());
+            guests.forEach(Entity::discard);
+            clear(20);
+        });
+        // ---- two that have the same book
+        after(5, () -> {
+            p.getInventory().clear();
+            use(new ItemStack(ShadeGuards.STORYTELLER_ITEM), at.down());
+            lay(tale("twins", 3));
+            use(new ItemStack(ShadeGuards.STORYTELLER_ITEM), at.add(0, -1, 5));
+            check("a copy of a book is laid on another stand", other() != null && other().takes(tale("twins", 3)) && other().fresh() && stand().fresh());
+            guests(6, 4.0);
+        });
+        until("somebody comes to listen", 80, () -> listen() > 0);
+        after(25, () -> {
+            check("the two of them have no more places than one", listen() == 3 && stand().called() + other().called() == 3 && !stand().fresh() && !other().fresh());
+            StorytellerEntity reads = stand().telling() ? stand() : other();
+            check("so that only one of them reads", stand().telling() != other().telling());
+            ow.setBlockState(reads.getPos(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            check("if that is taken away they all get up", listen() == 0);
+        });
+        after(30, () -> {
+            StorytellerEntity left = stand() != null ? stand() : other();
+            check("and whoever has heard how it begins is not told it again by the other", !left.telling() && !left.fresh());
             guests.forEach(Entity::discard);
             clear(20);
         });

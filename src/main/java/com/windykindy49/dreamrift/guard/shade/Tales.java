@@ -42,8 +42,11 @@ public final class Tales extends PersistentState {
     private static final Map<LivingEntity, Long> LET_BE = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<LivingEntity, Home> HOME = Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** By what a story is known again, and the day on which it was told last. */
-    private final Map<Long, Long> told = new HashMap<>();
+    /** By what a story is known again, and by how many it has been heard on which day. */
+    private final Map<Long, Told> told = new HashMap<>();
+
+    private record Told(long day, int by) {
+    }
 
     private static final class Home {
         private final Vec3d from;
@@ -106,7 +109,7 @@ public final class Tales extends PersistentState {
     private static Tales read(NbtCompound n) {
         Tales t = new Tales();
         for (NbtElement e : n.getList("told", NbtElement.COMPOUND_TYPE)) {
-            t.told.put(((NbtCompound)e).getLong("sign"), ((NbtCompound)e).getLong("day"));
+            t.told.put(((NbtCompound)e).getLong("sign"), new Told(((NbtCompound)e).getLong("day"), ((NbtCompound)e).getInt("by")));
         }
         return t;
     }
@@ -114,27 +117,37 @@ public final class Tales extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound n) {
         NbtList list = new NbtList();
-        this.told.forEach((sign, day) -> {
+        this.told.forEach((sign, told) -> {
             NbtCompound c = new NbtCompound();
             c.putLong("sign", sign);
-            c.putLong("day", day);
+            c.putLong("day", told.day());
+            c.putInt("by", told.by());
             list.add(c);
         });
         n.put("told", list);
         return n;
     }
 
-    /** Whether everybody has heard this one tonight. By the first light they have forgotten it. */
-    static boolean told(ServerWorld world, Story story) {
-        Long day = of(world.getServer()).told.get(story.sign());
-        return day != null && day == Grounds.day(world);
+    /** For how many there is still a place tonight in this story, wherever it is told: it has as many as it has pages, and whoever sits before one of its books just now has theirs. By the first light all are free again. */
+    static int room(ServerWorld world, Story story) {
+        Told t = of(world.getServer()).told.get(story.sign());
+        int gone = t == null || t.day() != Grounds.day(world) ? 0 : t.by();
+        if (!LISTEN.isEmpty()) {
+            synchronized (LISTEN) {
+                for (StorytellerEntity by : LISTEN.values()) {
+                    gone += by.story().sign() == story.sign() ? 1 : 0;
+                }
+            }
+        }
+        return Math.max(0, story.pages().size() - gone);
     }
 
-    static void tells(ServerWorld world, Story story) {
+    /** So many more have heard it tonight. */
+    static void heard(ServerWorld world, Story story, int more) {
         Tales t = of(world.getServer());
         long day = Grounds.day(world);
-        t.told.values().removeIf(d -> d != day);
-        t.told.put(story.sign(), day);
+        t.told.values().removeIf(d -> d.day() != day);
+        t.told.merge(story.sign(), new Told(day, more), (a, b) -> new Told(day, a.by() + b.by()));
         t.markDirty();
     }
 

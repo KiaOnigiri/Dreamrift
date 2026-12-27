@@ -26,11 +26,11 @@ import net.minecraft.world.World;
 
 /**
  * What a hungry rug does. Whoever treads on it, friend or foe, finds it rolled up about them to the shoulders. A monster is held for longer than the rest, and squeezed now and then, though never to death: it is
- * not that kind of hunger. Then it lets go of them, lies down, sighs, and has had enough for half a minute.
+ * not that kind of hunger. Then it lets go of them, lies down, sighs, and has had enough for a quarter of a minute.
  */
 public class HungryRugEntity extends StrangeBlockEntity {
     /** How long a monster is held, and anybody else; and for how long it is full after that and takes nobody; in ticks. */
-    public static int HOLDS = 160, LETS = 60, FULL = 600;
+    public static int HOLDS = 160, LETS = 60, FULL = 300;
     /** How much each squeeze hurts a monster; there is one a second. */
     public static double SQUEEZE = 1.0;
     /** Whoever is wider or taller than this is too much for it. */
