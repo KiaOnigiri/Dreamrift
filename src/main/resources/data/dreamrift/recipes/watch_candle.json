@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "H",
+    "P"
+  ],
+  "key": {
+    "T": {
+      "item": "dreamrift:dream_thread"
+    },
+    "H": {
+      "item": "minecraft:honeycomb"
+    },
+    "P": {
+      "item": "dreamrift:dream_pollen"
+    }
+  },
+  "result": {
+    "item": "dreamrift:watch_candle",
+    "count": 2
+  }
+}

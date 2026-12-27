@@ -24,12 +24,17 @@
     "QuietHandMixin",
     "SettingMixin",
     "SlipOffMixin",
+    "StillBlastMixin",
+    "StillHandMixin",
+    "StillPistonMixin",
     "TameMixin",
     "TradeMixin",
     "UnseenMixin",
     "VigorMixin",
     "WeakRaidBeginsMixin",
     "WeakRaidJoinsMixin",
+    "guard.OwlPhantomAccessor",
+    "guard.OwlShieldsMixin",
     "hotel.HotelBellMixin",
     "hotel.HotelBlindMixin",
     "hotel.HotelBreakDoorMixin",
@@ -57,7 +62,9 @@
     "bed.StarsMixin",
     "bed.CourageMixin",
     "bed.LostMixin",
-    "bed.DropMixin"
+    "bed.DropMixin",
+    "night.StandsBlastMixin",
+    "night.TiedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

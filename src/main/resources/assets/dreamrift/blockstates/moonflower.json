@@ -1,0 +1,251 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "half": "lower",
+        "tub": "true"
+      },
+      "apply": {
+        "model": "dreamrift:block/moon_tub"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "0",
+        "tub": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_sprout"
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "0",
+        "tub": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_sprout_tub"
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout_tub",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout_tub",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_sprout_tub",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "1",
+        "tub": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_young"
+        },
+        {
+          "model": "dreamrift:block/moonflower_young",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_young",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_young",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "1",
+        "tub": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_young_tub"
+        },
+        {
+          "model": "dreamrift:block/moonflower_young_tub",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_young_tub",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_young_tub",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "2",
+        "tub": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim"
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "2",
+        "tub": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim_tub"
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim_tub",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim_tub",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_slim_tub",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "3",
+        "tub": "false"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_stalk"
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "lower",
+        "age": "3",
+        "tub": "true"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_stalk_tub"
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_tub",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_tub",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_stalk_tub",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "upper",
+        "age": "2"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_green"
+        },
+        {
+          "model": "dreamrift:block/moonflower_green",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_green",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_green",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "half": "upper",
+        "age": "3"
+      },
+      "apply": [
+        {
+          "model": "dreamrift:block/moonflower_neck"
+        },
+        {
+          "model": "dreamrift:block/moonflower_neck",
+          "y": 90
+        },
+        {
+          "model": "dreamrift:block/moonflower_neck",
+          "y": 180
+        },
+        {
+          "model": "dreamrift:block/moonflower_neck",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

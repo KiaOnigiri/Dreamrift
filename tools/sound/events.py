@@ -69,6 +69,7 @@ NEW = {
     'block.moon_nail.false': ('nail_false', 'Гвоздь был ненастоящий', 'The nail was not a real one'),
     'block.moon_nail.again': ('nail_again', 'Последние пять секунд идут назад', 'The last five seconds go back'),
     'entity.sleepless.shrinks': ('sleepless_shrinks', 'Кто-то стал другого роста', 'Somebody is another size'),
+    'entity.sleepless.seeps': ('sleepless_seeps', 'Кто-то прошёл сквозь стену', 'Somebody has gone through a wall'),
     'block.guard.home': ('guard_home', 'Страж пришёл домой', 'A guard has come home'),
     'block.moon_nail.tug': ('nail_tug', 'За нитку берутся с другого конца', 'The thread is taken by its other end'),
     'item.sonnik.open': ('book_open', 'Открывается сонник', 'Dream book opens'),

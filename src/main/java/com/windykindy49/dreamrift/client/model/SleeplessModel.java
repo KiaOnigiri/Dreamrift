@@ -23,6 +23,7 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("sleepless"), "main");
     private final ModelPart body, skirt, head, tip, tipEnd, rightArm, leftArm, rightFore, leftFore, rightHand, leftHand, rightStrands, leftStrands, rightLeg, leftLeg;
     private final ModelPart[] train = new ModelPart[3];
+    private float sunk;
 
     public SleeplessModel(ModelPart root) {
         this.body = root.getChild("body");
@@ -88,6 +89,7 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
     public void setAngles(SleeplessEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
         float t = animationProgress;
         float walk = Math.min(1.0F, limbDistance * 2.0F);
+        this.sunk = entity.sunk(t - (int)t);
         boolean after = entity.isAttacking();
         // it is always on the edge of sleep: the head sinks by little and little, and then it starts awake
         float phase = (t * 0.018F + entity.getId() * 0.37F) % 1.0F;
@@ -168,6 +170,11 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
 
     @Override
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+        // (in a wall it is a shade, and only its eyes are what they were: they are drawn by a light of their own)
+        float dark = light == 15728640 ? 1.0F : 1.0F - 0.75F * this.sunk;
+        red *= dark;
+        green *= dark;
+        blue *= dark;
         this.body.render(matrices, vertices, light, overlay, red, green, blue, alpha);
         this.rightLeg.render(matrices, vertices, light, overlay, red, green, blue, alpha);
         this.leftLeg.render(matrices, vertices, light, overlay, red, green, blue, alpha);

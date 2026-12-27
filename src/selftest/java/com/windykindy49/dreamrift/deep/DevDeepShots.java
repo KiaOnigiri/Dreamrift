@@ -740,7 +740,7 @@ public final class DevDeepShots {
             });
             case "where" -> server(client, (s, p) -> say("at " + p.getPos() + " ocean " + ocean(p).x() + " " + ocean(p).z() + " seed " + ocean(p).seed + " umbrella " + java.util.Arrays.toString(DeepBuild.umbrella(ocean(p).seed)) + " divers " + java.util.Arrays.deepToString(DeepBuild.divers())));
             default -> {
-                if (!DevDeepLast.act(client, a, whole)) {
+                if (!DevDeepLast.act(client, a, whole) && !com.windykindy49.dreamrift.guard.night.DevGuardShots.act(client, a, whole)) {
                     say("no such thing: " + a[0]);
                 }
             }

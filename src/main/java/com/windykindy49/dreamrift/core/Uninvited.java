@@ -75,6 +75,8 @@ public final class Uninvited {
     public static Integer forced;
     /** For the tests: whether he comes with a seed (true) or for a shard (false), if not as he pleases. */
     public static Boolean forcedSeed;
+    /** For the tests: what kept him away when his hour had come, if anything did. */
+    public static String kept = "";
 
     private static final class Visit {
         final int due;
@@ -437,6 +439,7 @@ public final class Uninvited {
             && Nightmares.of(host.getUuid()) == null && (hd.away || hd.nightmare.isEmpty());
         if (dreams == null || rule.equals("off") || !ownStands) {
             // there is no dream of theirs to come into tonight: another night, then
+            kept = "no dream to come into";
             return;
         }
         if (PlayerDreams.sealed(server, hd)) {
@@ -459,6 +462,7 @@ public final class Uninvited {
         boolean seed = rule.equals("all") && !hd.badDream;
         java.util.Random random = new java.util.Random(host.getRandom().nextLong());
         if (quarry.isEmpty() && !seed) {
+            kept = "nothing to come for";
             putOff(hd, 1);
             return;
         }
@@ -483,6 +487,7 @@ public final class Uninvited {
             goal = beside(fromDoor, o, 1.3, 3.2);
         }
         if (goal == null) {
+            kept = "no way from the door at " + door + " to " + quarry.stream().map(q -> q.getKind() + " " + q.getBlockPos()).toList() + ", of " + fromDoor.size() + " spots";
             putOff(hd, 1);
             return;
         }
@@ -515,6 +520,7 @@ public final class Uninvited {
             }
         }
         if (entry == null) {
+            kept = "nowhere to come in by";
             putOff(hd, 1);
             return;
         }
@@ -664,10 +670,15 @@ public final class Uninvited {
 
     /** The rag guardian has rung at his heels till his nerve went. */
     public static void rungOut(UninvitedEntity walker) {
+        rungOut(walker, "uninvited_rung");
+    }
+
+    /** The same, and what has driven him out is written down by this name. */
+    public static void rungOut(UninvitedEntity walker, String by) {
         ServerPlayerEntity host = hostOf(walker);
         if (host != null) {
             Dreamer hd = DreamerState.of(host);
-            PlayerDreams.note(hd, "uninvited_rung");
+            PlayerDreams.note(hd, by);
             hd.bump("uninvited_rung", 1);
             settleNext(hd, new java.util.Random(walker.getRandom().nextLong()), 0);
         }

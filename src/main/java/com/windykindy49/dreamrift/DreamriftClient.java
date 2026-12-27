@@ -156,6 +156,7 @@ public final class DreamriftClient implements ClientModInitializer {
             (stack, world, entity, seed) -> (float)DreamVialItem.dreams(stack) / DreamVialItem.CAPACITY);
 
         com.windykindy49.dreamrift.bed.client.BedClient.init();
+        com.windykindy49.dreamrift.guard.watch.client.WatchClient.init();
         com.windykindy49.dreamrift.client.sound.SoundSettings.read();
         ClientDream.init();
         DreamSky.init();
@@ -164,6 +165,7 @@ public final class DreamriftClient implements ClientModInitializer {
         com.windykindy49.dreamrift.hotel.client.HotelClient.init();
         com.windykindy49.dreamrift.waking.client.WakingClient.init();
         com.windykindy49.dreamrift.deep.client.DeepClient.init();
+        com.windykindy49.dreamrift.guard.night.client.NightGuardsClient.init();
         com.windykindy49.dreamrift.client.seam.Seam.init();
         if (System.getProperty("dreamrift.gallery") != null) {
             try {
