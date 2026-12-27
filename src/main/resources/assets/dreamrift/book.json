@@ -14972,10 +14972,6 @@
           "k": "book.dreamrift.guard_moonflower.3"
         },
         {
-          "t": "text",
-          "k": "book.dreamrift.guard_moonflower.4"
-        },
-        {
           "k": "",
           "t": "craft",
           "wide": 3,
@@ -15125,10 +15121,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.guard_spindle.3"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.guard_spindle.4"
         },
         {
           "k": "",
@@ -15376,6 +15368,9 @@
       "items": [
         "dreamrift:fallen_star",
         "dreamrift:star_splinter"
+      ],
+      "grows": [
+        "guard_shadow"
       ]
     },
     {

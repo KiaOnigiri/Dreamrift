@@ -2,7 +2,7 @@
 The Watch
 
 @@ section.guard
-While you sleep, somebody has to be awake. This is about those who can be asked to.
+While you sleep, somebody has to be awake. This is about those who can be asked to, and about the nights when it is you who is asked.
 
 // ------------------------------------------------------------
 @@ guard_muster.title
@@ -20,6 +20,10 @@ Twelve get along in one place, whosever they are.
 
 @@ guard_muster.1
 A guard is awake as long as you, a friend of yours or your sleeping body is within sixty-four blocks of it. Go farther, and it dozes. One that is far away can be called home from this very page: at first light it lies at your feet.
+
+Friends, to a guard, are your team, whoever has agreed with you to [[together|share a dream]], and whoever has your [[key|key]].
+
+Almost everyone who stands by your house stands in your dream of it as well. Nobody can be taken home from there, and in a [[nightmare|nightmare]] they are all asleep.
 
 Against the great ones no guard stands up. Those who are feared by name everybody has to face alone.
 
@@ -56,10 +60,10 @@ Phantoms are afraid of it. They come no nearer to it than twenty-four blocks, an
 
 @@ guard_owl.2
 ## Whom it counts
-Touch the owl, and its ears stand up: now it warns you of strangers too. Touch it again, and only monsters are left. Friends do not count: those are your team, whoever has agreed with you to [[together|share a dream]], and whoever has your [[key|key]].
+Touch the owl, and its ears stand up: now it warns you of strangers too. Touch it again, and only monsters are left. Friends do not count.
 
 ## In a dream
-If you dream of the place where it sits, it watches there too, and hoots for everyone you have not asked in. It cannot be taken out of a dream, and in a [[nightmare|nightmare]] it sleeps.
+There too it hoots for everyone you have not asked in. But in a nightmare you are alone.
 
 // ------------------------------------------------------------
 @@ guard_hollow.title
@@ -100,14 +104,14 @@ It goes eleven blocks from its post, and twenty for one that the [[guard_owl|owl
 
 If it was going along with you and you have lain down to sleep, it stands by your bed. It does not come into the dream, but when there is a fight in the waking world, you hear the clang of it.
 
-It leaves friends, animals and villagers alone. But if one is about whom you have to face yourself, the flame in its helmet shrinks, and it stands like a post till all is over.
+It leaves friends, animals and villagers alone. And if the flame in its helmet has shrunk and it stands like a post, one of the great ones is about.
 
 // ------------------------------------------------------------
 @@ guard_moonflower.title
-Moonflower
+The moonflower
 
 @@ guard_moonflower.hint
-Obtain a moonflower bulb
+Get a moonflower bulb
 
 @@ guard_moonflower
 > A flower that turned to look after you: a quiet night.
@@ -136,18 +140,15 @@ There is one moon for all of them. More than six close together are no use: they
 
 Once a night shears will take a petal or two off it, and by the next night they have grown again. The petals make light blue dye, a new bulb and moon tea. Whoever drinks it sees almost as if by day under the open sky, until morning.
 
-@@ guard_moonflower.4
 ## In a dream
-A moonflower that grows by your house is in your dream as well. There it is always open and shoots at shades. There is nothing to be had of it in a dream, and in a nightmare it does not wake.
-
-Near somebody you have to stand up to yourself, it only shines.
+There it is always open, and shoots at shades.
 
 // ------------------------------------------------------------
 @@ guard_spindle.title
-Sentinel spindle
+The sentinel spindle
 
 @@ guard_spindle.hint
-Obtain a sentinel spindle
+Get a sentinel spindle
 
 @@ guard_spindle
 > A thread caught round your foot: you will be late everywhere.
@@ -178,11 +179,10 @@ Someone else's spindle cannot be switched. A redstone signal keeps it still.
 ## Where to put it
 Right beside what you are guarding: a door, a bed, a [[moon_nail|nail]]. The thread keeps them away from the spindle itself. And whoever is running off, it does not let go any farther.
 
-It cannot hold the huge and the mighty. They stumble and walk on. And near somebody you have to stand up to yourself it does not throw at all.
+It cannot hold the huge and the mighty. They stumble and walk on.
 
-@@ guard_spindle.4
 ## In a dream
-A spindle by your house stands in your dream as well, and there its thread never ends. The [[uninvited|Uninvited]] tears it in a second, but is not so calm after that. In a nightmare it sleeps.
+Its thread never ends there. The [[uninvited|Uninvited]] tears it in a second, but is not so calm after that.
 
 // ------------------------------------------------------------
 @@ guard_door.title
@@ -205,24 +205,24 @@ It lets no people through: try the handle, and it opens a hand's breadth and shu
 
 @@ guard_door.2
 ## Whom else one can send
-Lead a cow to it, or push a sheep against it, and they come out there as well, at the other door. A pen or a neighbour's garden, that is up to you. A comparator beside the door shows whether it is free.
+Lead a cow to it, or push a sheep against it, and they come out there as well, at the other door. A pen or a neighbour's garden, that is up to you. Whether the door is free, a comparator shows.
 
 If you take one of them away, the other waits till you set up another.
 
 ## In a dream
-If you dream of the place where a door stands, it knocks there too. There is no second one in a dream, and its guests come out at the very edge.
+It knocks there too. There is no second door in a dream, and its guests come out at the very edge.
 
 // ------------------------------------------------------------
 @@ guard_rug.title
 The hungry rug
 
 @@ guard_rug.hint
-Under the bed, beyond the far edge of the carpet, there lies another. Do not wipe your feet on it
+Somebody has cut a piece off the large carpet, and the piece has got hungry
 
 @@ guard_rug
 > The rug has smacked its lips: step over it.
 
-Somebody has cut it off the large carpet and forgotten to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills anybody. All it wants is a hug.
+They cut it off, and forgot to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills anybody. All it wants is a hug.
 
 @@ guard_rug.1
 It does not know its master by sight, and rolls you up as gladly as a guest; whoever goes on tiptoe it does not hear at all. If it has rolled up the wrong one, pull at its fringe with an empty hand, and it unrolls.
@@ -233,7 +233,7 @@ There are guests it cannot get its arms around, too tall or too wide. It lets th
 
 @@ guard_rug.2
 ## Whom to hold for longer
-It lets other players pass until its master tells it not to. Pull at its fringe while it is empty, and it holds them as it holds monsters. Pull again, and it stops. A comparator beside it shows whether somebody is in it, and after that, whether it is still full.
+It lets other players pass until its master tells it not to. Pull at its fringe while it is empty, and it holds them as it holds monsters. Pull again, and it stops. Whether somebody is in it, and whether it is still full, a comparator will tell you.
 
 ## How to come by it
 While it is hungry it clings to the floor. Let it roll you up, and wait. Take it up while it is full, and put it into the shoe box: nothing gets out from under the bed any other way. A few nights later there is another.
@@ -260,7 +260,9 @@ It takes one, and then waits for long. It leaves alone whoever has too much life
 Near it nobody tramples a bed, rabbits go round it, and phantoms do not come down on whoever is at work there.
 
 ## Who else
-With an empty hand its master tells it to mind other players as well. It cannot take a player away, but a blow from behind is remembered. A comparator beside it shows whether it is in its place.
+With an empty hand its master tells it to mind other players as well. It cannot take a player away, but a blow from behind is remembered.
+
+Whether it is in its place, ask a comparator: looking for yourself only gets in its way.
 
 @@ guard_scarecrow.3
 ## How to bring it home
@@ -270,13 +272,13 @@ And when you wake in earnest, it stands by your bed. Do not be afraid. It is you
 
 // ------------------------------------------------------------
 @@ guard_shadow.title
-One's Own Shadow
+One's own shadow
 
 @@ guard_shadow.hint
 Whoever has made peace with themselves can leave themselves at home
 
 @@ guard_shadow.1
-> A man without a shadow is at ease: it is busy.
+> Whoever has no shadow is at ease: it is busy.
 
 Put a pin through your shadow, and it stays on the floor. You go, and it does not. You turn, and it turns, half a second later. There is nothing under you until morning, and everybody can see that.
 
@@ -293,11 +295,11 @@ Light. A torch, a lantern, lightning or a blast beside it, and only the pin is l
 ## Getting it back
 In the morning it comes by itself and brings the pin. If you would rather not wait, pull the pin out before that.
 
-Near somebody you have to stand up to yourself it lies there and does not get up. And the pin is made after the cup from [[waking_table|that table]]. The cup stays yours.
+The pin is made after the cup from [[waking_table|that table]]. The cup stays yours.
 
 // ------------------------------------------------------------
 @@ guard_storyteller.title
-Storyteller
+The storyteller
 
 @@ guard_storyteller.hint
 Finish the old book, and it will ask for a new one
@@ -332,7 +334,7 @@ A comparator beside it knows what page it is on. A signal hushes it. And to take
 
 // ------------------------------------------------------------
 @@ guard_star.title
-Fallen Star
+The fallen star
 
 @@ guard_star.hint
 Now and then a wish comes down quite near
@@ -344,13 +346,15 @@ Once in several clear nights a star does not get as far as the [[starfall|plane]
 
 @@ guard_star.2
 ## Who else wants it
-A hot star cannot be carried off whole, but pieces can be broken off it. That is what the thieves with their sacks come for. Walls, water and fences are nothing to them, they walk straight on. They will not fight: all they want is to break something off and run. With a full sack they run slower.
+A hot star cannot be carried off whole, but pieces can be broken off it. That is what they will come for, with sacks. Walls, water and fences are nothing to them, they walk straight on. They will not fight: all they want is to break something off and run. With a full sack they run slower.
 
-[[moth|Moths]] come and lick it away grain by grain. And towards morning the [[sleepless|Sleepless]] come, and those hit back.
+Then those will fly in who lick it away grain by grain. And towards morning those will come who hit back.
 
 @@ guard_star.3
 ## What to do
-Be there. Catch the thief, and what was broken off comes back by itself. Nothing can be built beside a hot star, but your [[guard_shadow|shadow]] can be pinned there: that is not building.
+Be there. Catch the thief, and what was broken off comes back by itself. Nothing can be built beside a hot star.
+
+?guard_shadow But your [[guard_shadow|shadow]] can be pinned there: that is not building.
 
 If you do not care for it, stay at home. By morning they will have taken it apart without you, and the crater closes.
 
@@ -359,7 +363,7 @@ With the first light it is yours, however much of it there is. Hold it up high a
 
 // ------------------------------------------------------------
 @@ guard_flower.title
-Flower of One Night
+The flower of one night
 
 @@ guard_flower.hint
 It is silent for a month and speaks once
@@ -373,9 +377,9 @@ In a week it will have a bud. Then it waits for two, for the full moon and for y
 
 @@ guard_flower.2
 ## One night
-At dusk it opens, and its scent goes a long way. Whatever has a nose comes for it. Dusk hares, a drop to each of them. [[moth|Moths]]. Phantoms, who circle first and then drop out of the sky, and no roof will stop them. And towards morning the [[sleepless|Sleepless]]: nobody needs a quiet sleep as much as they do.
+At dusk it opens, and its scent goes a long way. Whatever has a nose comes for it, by land and by air, and the nearer morning is, the hungrier they are. There are no walls for them, nor roofs.
 
-There are no walls for them. And you can build nothing near it until dawn, so set up everything beforehand.
+And you can build nothing near it until dawn, so set up everything beforehand.
 
 @@ guard_flower.3
 ## Morning
