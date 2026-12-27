@@ -522,10 +522,28 @@ final class HotelWays {
 
     // ------------------------------------------------------------------------------------------------ the winter garden
 
+    /** The nearest place beside this water from which nothing stands between it and the eye. */
+    private static Vec3d before(HotelBot b, ServerWorld w, BlockPos water) {
+        Vec3d best = null, from = b.p.getPos(), at = Vec3d.ofCenter(water).add(0.0, 0.3, 0.0);
+        for (BlockPos c : BlockPos.iterate(water.add(-2, -1, -2), water.add(2, 2, 2))) {
+            double y = HotelBot.stand(w, c);
+            Vec3d v = new Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5);
+            if (Double.isNaN(y) || c.getX() == water.getX() && c.getZ() == water.getZ() || best != null && best.squaredDistanceTo(from) <= v.squaredDistanceTo(from)) {
+                continue;
+            }
+            net.minecraft.util.hit.BlockHitResult hit = w.raycast(new net.minecraft.world.RaycastContext(v.add(0.0, 1.62, 0.0), at, net.minecraft.world.RaycastContext.ShapeType.OUTLINE, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY, b.p));
+            if (hit.getBlockPos().equals(water) && HotelBot.path(w, from, v) != null) {
+                best = v;
+            }
+        }
+        return best != null ? best : HotelBot.beside(w, from, water.up());
+    }
+
     /** Waters the one that comes out right, as often as it needs, and hangs it. */
     private static void tree(HotelBot b, Room r) {
         Garden.DoorTree kind = (Garden.DoorTree)r.kind;
         Garden.DoorTree.Fruit[] right = new Garden.DoorTree.Fruit[1];
+        Vec3d[] basin = new Vec3d[1];
         b.now("reckons", () -> {
             for (Garden.DoorTree.Fruit f : kind.fruits()) {
                 if ((kind.want() - f.first) % f.by == 0) {
@@ -549,7 +567,8 @@ final class HotelWays {
             ServerWorld w = b.p.getServerWorld();
             boolean dry = Things.Can.water(b.p.getMainHandStack()) == 0;
             BlockPos to = dry ? water(w, r).up() : right[0].pos.down(4);
-            Vec3d v = to == null ? null : HotelBot.beside(w, b.p.getPos(), to);
+            basin[0] = !dry ? null : basin[0] != null ? basin[0] : before(b, w, to.down());
+            Vec3d v = to == null ? null : dry ? basin[0] : HotelBot.beside(w, b.p.getPos(), to);
             if (v == null || b.step(v) == 0) {
                 return false;
             }
