@@ -423,7 +423,12 @@ public final class Stride {
                     this.was = b;
                     break;
                 }
-                this.on(b, Field.go(this.to, way));
+                int next = Field.go(this.to, way);
+                if (this.gait == Field.Gait.BOARDS && field.soft(next) && !field.soft(this.to)) {
+                    // (beyond the wall there lies a carpet: it stays in the wall)
+                    break;
+                }
+                this.on(b, next);
             }
         }
         this.who.setVelocity(Vec3d.ZERO);

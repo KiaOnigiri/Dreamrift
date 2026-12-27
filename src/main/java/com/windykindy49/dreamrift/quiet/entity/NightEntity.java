@@ -159,6 +159,11 @@ public abstract class NightEntity extends HostileEntity implements NightComer {
         return !nothing(source, amount) && super.damage(source, amount);
     }
 
+    /** What it suffers of its own nature, and by nobody's hand: a shadow wastes away in the light. */
+    protected final boolean wastes(float amount) {
+        return super.damage(this.getDamageSources().magic(), amount);
+    }
+
     // ---- nothing but whoever watches, and whatever stands guard, harms one of these, or holds it
 
     @Override

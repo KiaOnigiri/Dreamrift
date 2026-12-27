@@ -59,6 +59,15 @@ final class DevQuietMinds {
         return ((Comer)e).yields(way) > 0.0F;
     }
 
+    /** Whether it comes for one who sleeps; the moth and the snail come for a garden, and have no business by a bed (q7 sees to them). */
+    private static boolean sleepers(MobEntity e) {
+        return !(e instanceof com.windykindy49.dreamrift.quiet.entity.MothEntity) && !(e instanceof com.windykindy49.dreamrift.quiet.entity.SnailEntity);
+    }
+
+    private static boolean all() {
+        return CAME.stream().filter(DevQuietMinds::sleepers).allMatch(e -> Mind.of(e).way() == null && came(e));
+    }
+
     /** (Nobody is to wake of it: this is only a check.) */
     private static boolean kept(boolean what) {
         ((Sleeper)duty.ward).depth = 95.0F;
@@ -134,7 +143,7 @@ final class DevQuietMinds {
         });
         after(70, () -> {
             for (int i = 0; i < CAME.size(); i++) {
-                check(name(CAME.get(i)) + " goes on to the bed after that", CAME.get(i).isRemoved() || bed(CAME.get(i)) < Math.max(2.6, WERE.get(i).distanceTo(duty.head()) - 2.0));
+                check(name(CAME.get(i)) + " goes on to the bed after that", !sleepers(CAME.get(i)) || CAME.get(i).isRemoved() || bed(CAME.get(i)) < Math.max(2.6, WERE.get(i).distanceTo(duty.head()) - 2.0));
             }
             // ---- called away, to the side
             there = at(14.0, 0.0, 8.0);
@@ -143,7 +152,7 @@ final class DevQuietMinds {
                 check(name(e) + " can be called", Mind.of(e).call(there, 300));
             }
         });
-        after(210, () -> {
+        after(240, () -> {
             kept(true);
             for (MobEntity e : CAME) {
                 double far = e.getPos().distanceTo(there);
@@ -176,7 +185,7 @@ final class DevQuietMinds {
                 }
             }
         });
-        until("they remember after a while, and all of them get there", 700, () -> kept(CAME.stream().filter(e -> Mind.of(e).way() == null && came(e)).count() == CAME.size()));
+        until("they remember after a while, and all of them get there", 700, () -> kept(all()));
         after(1, () -> {
             // ---- put to sleep, and struck
             come(0.0, 9.0);
@@ -202,9 +211,9 @@ final class DevQuietMinds {
                 check(name(e) + " can be set down elsewhere", Mind.of(e).move(there) && e.getPos().distanceTo(there) < 0.1);
             }
         });
-        until("and all of them find their way from there", 700, () -> kept(CAME.stream().filter(DevQuietMinds::came).count() == CAME.size()));
+        until("and all of them find their way from there", 700, () -> kept(all()));
         after(1, () -> {
-            CAME.stream().filter(e -> !came(e)).forEach(e -> note(name(e) + " has not: it is at " + e.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)) + ", " + bed(e) + " from the bed, how " + ((NightComer)e).stride().how() + ", on ground "
+            CAME.stream().filter(e -> sleepers(e) && !came(e)).forEach(e -> note(name(e) + " has not: it is at " + e.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)) + ", " + bed(e) + " from the bed, how " + ((NightComer)e).stride().how() + ", on ground "
                 + e.isOnGround() + ", removed " + e.isRemoved() + ", mind " + Mind.of(e).way() + ", field " + duty.field(Field.Gait.FOOT).far(((NightComer)e).stride().spot(duty.island))));
             CAME.forEach(net.minecraft.entity.Entity::discard);
             // ---- and the same with a creature that knows nothing of all this

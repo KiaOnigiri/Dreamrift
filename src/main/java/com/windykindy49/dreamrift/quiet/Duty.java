@@ -1154,7 +1154,34 @@ public final class Duty {
         if (++this.ending < (this.well ? 110 : 64)) {
             return;
         }
+        // (one after another, a tick apart: to bring somebody home is the dearest thing there is in all this)
+        for (Watcher w : this.watchers) {
+            if (w.state == Watcher.IN) {
+                this.home(w);
+                return;
+            }
+        }
         this.over();
+    }
+
+    /** Where the last of those sits who have stood this watch to its good end; null if nobody has. */
+    private BlockPos stoodBy;
+
+    /** One of them is sent home, with what is theirs, and what they have earned. */
+    private void home(Watcher w) {
+        long t = System.nanoTime();
+        ServerPlayerEntity by = this.player(w);
+        // (whoever has only looked in towards the end has not stood it)
+        if (this.well && by != null && w.stood >= this.ticks * STOOD) {
+            Quiet.stood(by, this.ward, this.least >= Payday.CALM);
+            if (this.least >= Payday.CALM && w.paid > 0) {
+                // not once have they opened an eye: that is paid double
+                Quiet.owes(by, new ItemStack(QuietGear.HOUR, w.paid));
+            }
+            this.stoodBy = w.chair;
+        }
+        this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
+        took("over: whoever watched", t);
     }
 
     /** Everybody is sent home, and nothing is left of it. */
@@ -1164,21 +1191,9 @@ public final class Duty {
         }
         boolean ran = this.phase >= RUNS;
         this.phase = OVER;
-        long t = System.nanoTime();
-        BlockPos chair = null;
         for (Watcher w : new ArrayList<>(this.watchers)) {
             if (w.state == Watcher.IN) {
-                ServerPlayerEntity by = this.player(w);
-                // (whoever has only looked in towards the end has not stood it)
-                if (this.well && by != null && w.stood >= this.ticks * STOOD) {
-                    Quiet.stood(by, this.ward, this.least >= Payday.CALM);
-                    if (this.least >= Payday.CALM && w.paid > 0) {
-                        // not once have they opened an eye: that is paid double
-                        Quiet.owes(by, new ItemStack(QuietGear.HOUR, w.paid));
-                    }
-                    chair = w.chair;
-                }
-                this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
+                this.home(w);
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
                 if (p != null) {
@@ -1193,7 +1208,7 @@ public final class Duty {
             }
         }
         this.watchers.clear();
-        t = took("over: whoever watched", t);
+        long t = System.nanoTime();
         if (this.hearing != null) {
             this.hearing.end();
         }
@@ -1223,8 +1238,8 @@ public final class Duty {
         this.island.lift(this.world);
         ALL.remove(this.ward.id);
         t = took("over: all that was there", t);
-        if (chair != null && from != null) {
-            Payday.comes(from, chair);
+        if (this.stoodBy != null && from != null) {
+            Payday.comes(from, this.stoodBy);
             took("over: the watchman", t);
         }
     }

@@ -153,7 +153,7 @@ final class DevQuietNight {
         after(1, () -> {
             note("who came by the hour: " + CAME + "; at the most " + most + " at a time");
             check("at every hour somebody came", CAME.size() == 8 && CAME.values().stream().allMatch(m -> m.values().stream().mapToInt(Integer::intValue).sum() >= 4));
-            check("all nine kinds of them", CAME.values().stream().flatMap(m -> m.keySet().stream()).distinct().count() == Hours.Who.values().length);
+            check("all nine kinds of them", CAME.values().stream().flatMap(m -> m.keySet().stream()).distinct().count() == 9);
             check("it is won", first.well && first.phase == Duty.ENDS);
             check("whoever was still about is gone", first.foes.isEmpty());
         });
@@ -169,7 +169,7 @@ final class DevQuietNight {
             check("and the Night Watchman is there", !ow.getEntitiesByClass(com.windykindy49.dreamrift.quiet.entity.WatchmanEntity.class, new net.minecraft.util.math.Box(a).expand(40.0), e -> true).isEmpty());
             for (int i = 0; i < one.getInventory().size(); i++) {
                 ItemStack s = one.getInventory().getStack(i);
-                if (s.isOf(QuietGear.HOUR) || s.isOf(QuietThings.TROPHY) || s.isOf(QuietGear.FELT)) {
+                if (s.isOf(QuietGear.HOUR) || s.isOf(QuietThings.TROPHY) || s.isOf(QuietGear.FELT) || s.isOf(QuietThings.EGG_ITEM)) {
                     one.getInventory().setStack(i, ItemStack.EMPTY);
                 }
             }

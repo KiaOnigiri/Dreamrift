@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.QuietThings;
+import com.windykindy49.dreamrift.quiet.Stride;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -30,7 +31,9 @@ public class RushCatEntity extends CatEntity {
     public static int STROKES = 3, DOWN = 100;
     public static double PURRS = 1.1;
     private int strokes, stroked, runs, leaps = 120, paw;
-    private boolean ours;
+    private boolean ours, back;
+    /** By the bed it is whatever is shut: a cat gets in anywhere. */
+    private final Stride stride = Stride.onFoot(this);
 
     public RushCatEntity(EntityType<? extends RushCatEntity> type, World world) {
         super(type, world);
@@ -63,14 +66,22 @@ public class RushCatEntity extends CatEntity {
             this.keeps(duty, world);
             return;
         }
-        if (this.stroked > 0) {
+        if (this.stroked > 0 && this.stride.how() != Stride.SEEPS) {
             // (for a moment it lets itself be stroked)
             this.getNavigation().stop();
             return;
         }
-        if (--this.runs <= 0 || this.getNavigation().isIdle()) {
+        // to the other side of the house, and back: and the way back goes by the bed
+        if (this.back) {
+            if (this.stride.tick(duty, 1.9) || this.squaredDistanceTo(duty.head()) < 6.0 && this.stride.how() != Stride.SEEPS || --this.runs <= -400) {
+                this.back = false;
+                this.runs = 0;
+                this.stride.leaves();
+            }
+        } else if (--this.runs <= 0 || this.getNavigation().isIdle()) {
             Vec3d to = duty.somewhere(13.0);
-            if (to != null) {
+            this.back = to == null || this.random.nextInt(3) == 0;
+            if (!this.back) {
                 this.getNavigation().startMovingTo(to.x, to.y, to.z, 1.9);
             }
             this.runs = 26 + this.random.nextInt(40);
@@ -117,15 +128,12 @@ public class RushCatEntity extends CatEntity {
     /** Won over: it lies by the bed and purrs, and whatever flies there and rings has rung for the last time. */
     private void keeps(Duty duty, ServerWorld world) {
         Vec3d head = duty.head();
-        if (this.squaredDistanceTo(head) > 5.0) {
+        if (this.squaredDistanceTo(head) > 5.0 || this.stride.how() == Stride.SEEPS) {
             this.setInSittingPose(false);
-            if (this.getNavigation().isIdle()) {
-                Vec3d by = duty.besideBed(this, s -> true);
-                Vec3d to = by == null ? head : by;
-                this.getNavigation().startMovingTo(to.x, to.y, to.z, 1.1);
-            }
+            this.stride.tick(duty, 1.1);
             return;
         }
+        this.stride.leaves();
         this.getNavigation().stop();
         this.setInSittingPose(true);
         duty.soothes((float)(PURRS / 20.0));

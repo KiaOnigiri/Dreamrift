@@ -8,8 +8,11 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -51,7 +54,7 @@ public final class Mind {
     private Way way;
     private int left, aimFor;
     private Supplier<Vec3d> about;
-    private Vec3d aim;
+    private Vec3d aim, stood;
 
     /** For one of those who come: made once, together with the creature. */
     public Mind(MobEntity who, Comer how) {
@@ -201,9 +204,12 @@ public final class Mind {
                 Vec3d off = new Vec3d(here.x - at.x, 0.0, here.z - at.z);
                 double far = off.length();
                 if (this.aim == null || --this.aimFor <= 0) {
+                    // (in a room the straight way off ends in a corner: whoever has got no farther looks for a way out)
+                    Vec3d out = this.aim != null && this.stood != null && here.squaredDistanceTo(this.stood) < 1.0 ? this.out(at) : null;
                     double a = far < 0.01 ? this.who.getRandom().nextDouble() * 6.283 : MathHelper.atan2(off.z, off.x) + (this.who.getRandom().nextDouble() - 0.5) * 0.7;
-                    this.aim = here.add(Math.cos(a) * 7.0, 0.0, Math.sin(a) * 7.0);
-                    this.aimFor = 25;
+                    this.aim = out != null ? out : here.add(Math.cos(a) * 7.0, 0.0, Math.sin(a) * 7.0);
+                    this.aimFor = out != null ? 70 : 25;
+                    this.stood = here;
                 }
                 this.how.heads(this.aim, 1.25);
             }
@@ -222,6 +228,24 @@ public final class Mind {
             default -> this.how.stays();
         }
         return true;
+    }
+
+    /** Somewhere farther off from there that it can get to on its feet; null if it finds nothing of the kind. */
+    private Vec3d out(Vec3d from) {
+        if (!(this.who instanceof PathAwareEntity walker)) {
+            return null;
+        }
+        for (int i = 0; i < 10; i++) {
+            Vec3d to = NoPenaltyTargeting.findFrom(walker, 16, 6, from);
+            if (to == null || to.squaredDistanceTo(from) < walker.squaredDistanceTo(from) + 9.0) {
+                continue;
+            }
+            Path way = walker.getNavigation().findPathTo(to.x, to.y, to.z, 1);
+            if (way != null && way.reachesTarget()) {
+                return to;
+            }
+        }
+        return null;
     }
 
     /** How the same is done to a creature that knows nothing of all this: it walks (or flies, or swims) as it can, and has no will of its own meanwhile. */

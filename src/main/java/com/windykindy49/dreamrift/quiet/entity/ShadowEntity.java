@@ -36,7 +36,6 @@ public class ShadowEntity extends NightEntity {
     public static int LIGHT = 8;
     private static final TrackedData<Boolean> SITS = DataTracker.registerData(ShadowEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> LIT = DataTracker.registerData(ShadowEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private boolean fades;
     /** On the side of whoever looks: how far it has sat up on the bed, and how much it shrinks from the light. */
     public float sits, sitsBefore, lit, litBefore;
 
@@ -137,9 +136,7 @@ public class ShadowEntity extends NightEntity {
         this.dataTracker.set(LIT, now);
         if (now && this.age % 5 == 0 && this.getWorld() instanceof ServerWorld world) {
             world.spawnParticles(QuietThings.MIST, this.getX(), this.getBodyY(0.5), this.getZ(), 2, 0.25, 0.1, 0.25, 0.01);
-            this.fades = true;
-            super.damage(world.getDamageSources().magic(), (float)(BURNS / 4.0));
-            this.fades = false;
+            this.wastes((float)(BURNS / 4.0));
         }
     }
 
@@ -148,7 +145,7 @@ public class ShadowEntity extends NightEntity {
         if (nothing(source, amount)) {
             return false;
         }
-        if (this.fades || source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(source, amount);
         }
         // a blow goes through it, and it closes again behind it

@@ -173,9 +173,27 @@ final class Field {
         return (this.ground(index) & (PASS | DOOR)) == 0;
     }
 
-    /** Whether whoever is there stands on something soft. */
+    /** Whether whoever is there stands on something soft; or is in the floor under it, for one does not get by a carpet from below either. */
     boolean soft(int index) {
-        return (this.ground(index) & SOFT) != 0 || (this.ground(index) & SELF) == 0 && (this.ground(index - LAYER) & SOFT) != 0;
+        return soft(this.ground, index);
+    }
+
+    /** So many blocks deep a carpet is felt in the floor. */
+    private static final int UNDER = 4;
+
+    private static boolean soft(byte[] g, int at) {
+        if (at < 0 || at >= CELLS) {
+            return false;
+        }
+        if ((g[at] & SOFT) != 0 || (g[at] & SELF) == 0 && at >= LAYER && (g[at - LAYER] & SOFT) != 0) {
+            return true;
+        }
+        for (int n = 1, up = at + LAYER; (g[at] & (PASS | DOOR)) == 0 && n <= UNDER && up < CELLS; n++, up += LAYER) {
+            if ((g[up] & (PASS | DOOR)) != 0) {
+                return (g[up] & SOFT) != 0;
+            }
+        }
+        return false;
     }
 
     /** Whether somebody who is there has something under their feet, or about them, that holds them. */
@@ -242,13 +260,12 @@ final class Field {
                 enter = STEP + ((g[to] & WET) != 0 ? SWIM : 0);
                 enter += pass ? 0 : this.gait == Gait.AIR ? DOOR_SHUT : OPEN;
                 enter += pass && j + 1 < Island.HIGH && (g[to + LAYER] & (PASS | DOOR)) == 0 ? STOOP : 0;
-                if (this.gait == Gait.BOARDS && ((g[to] & SOFT) != 0 || (g[to] & SELF) == 0 && j > 0 && (g[to - LAYER] & SOFT) != 0)) {
-                    enter += HUSHED;
-                }
             } else {
                 enter = this.gait == Gait.AIR ? WALL_SHUT : STEP + WITHIN;
                 into = INTO;
             }
+            int hush = this.gait == Gait.BOARDS && soft(g, to) ? HUSHED : 0;
+            enter += hush;
             // ---- from beside it
             for (int q = 0; q < 4; q++) {
                 int a = i - DI[q], e = k - DK[q];
@@ -289,7 +306,7 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 if (in || by[from] != 0 || this.standing(g, from)) {
                     // (a trapdoor that is shut is a floor)
-                    int down = open ? FALL + ((g[to] & WET) != 0 ? 2 : 0) + (pass ? 0 : enter - STEP) : this.gait == Gait.AIR ? enter : UP + (in ? 0 : into);
+                    int down = open ? FALL + ((g[to] & WET) != 0 ? 2 : 0) + (pass ? hush : enter - STEP) : this.gait == Gait.AIR ? enter : UP + hush + (in ? 0 : into);
                     full = relax(pail, full, c, w, from, SINK, d + down + ((g[from] & (SELF | CLIMB)) == SELF ? INTO : 0));
                 }
             }
@@ -299,7 +316,7 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 boolean along = !open || in || ((g[to] | g[from]) & CLIMB) != 0 || (g[from] & WET) != 0 || ((by[from] | by[to]) & 2) != 0;
                 if (along || (by[from] & 1) != 0) {
-                    int up = open || this.gait != Gait.AIR ? UP + (pass || !open ? 0 : enter - STEP) + (in ? 0 : into) + (along ? 0 : 1) : enter;
+                    int up = open || this.gait != Gait.AIR ? UP + (pass || !open ? hush : enter - STEP) + (in ? 0 : into) + (along ? 0 : 1) : enter;
                     full = relax(pail, full, c, w, from, RISE, d + up);
                 }
             }

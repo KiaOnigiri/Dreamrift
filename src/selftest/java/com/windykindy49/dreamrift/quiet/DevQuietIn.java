@@ -33,6 +33,7 @@ import net.minecraft.world.event.GameEvent;
 
 /** q1: how one gets there, what is there, how one is heard, and how one gets out again with all that is one's own. */
 final class DevQuietIn {
+    static int whole;
     static BlockPos at, chair, grown, by;
     static ServerPlayerEntity p, stranger;
     static VillagerEntity child, man;
@@ -191,9 +192,10 @@ final class DevQuietIn {
             after(4, () -> duty.ward.shown.interact(p, net.minecraft.util.Hand.MAIN_HAND));
         }
         after(2, () -> check("a blanket that has slid is drawn up", duty.ward.shown.cover() == 0));
-        // ---- building there changes the way, and changes nothing here
+        // ---- a wall is nothing to them, with a gap in it or without; and what becomes of a wall there changes nothing here
         after(1, () -> {
             BlockPos here = duty.island.dreamt(at);
+            whole = duty.field(Field.Gait.FOOT).far(duty.island.index(here.add(5, 0, 0)));
             duty.world.setBlockState(here.add(4, 0, 0), Blocks.AIR.getDefaultState());
             duty.world.setBlockState(here.add(4, 1, 0), Blocks.AIR.getDefaultState());
         });
@@ -201,8 +203,8 @@ final class DevQuietIn {
             Field f = duty.field(Field.Gait.FOOT);
             BlockPos here = duty.island.dreamt(at);
             int gap = f.far(duty.island.index(here.add(5, 0, 0))), other = f.far(duty.island.index(here.add(-6, 0, 0)));
-            note("through a gap " + gap + ", from behind the house " + other);
-            check("a gap in the wall is a way in at once", gap < 90 && gap < other);
+            note("through the wall " + whole + ", through a gap in it " + gap + ", from behind the house " + other);
+            check("a wall keeps nobody back, and a gap in it brings nobody there much sooner", whole > 0 && whole < 90 && gap <= whole && whole <= gap * 1.35 + 4.0);
             check("and here the wall stands", ow.getBlockState(at.add(4, 0, 0)).isOf(Blocks.OAK_PLANKS));
         });
         // ---- struck down: up on one's chair, and back again

@@ -99,6 +99,22 @@ final class DevQuietFoes {
         return what;
     }
 
+    /** (for whoever looks for a fault: where it is, and how far it has yet to go) */
+    private static void tells(MobEntity e, Field.Gait gait) {
+        Field f = duty.field(gait);
+        int at = duty.island.index(e.getBlockPos());
+        StringBuilder way = new StringBuilder();
+        for (int n = 0, on = at; n < 14 && on >= 0; n++) {
+            way.append(' ').append(duty.island.at(on).subtract(isl(0, 0, 0)).toShortString()).append('=').append(f.far(on)).append(f.solid(on) ? "#" : "");
+            int turn = f.way(on);
+            if (turn < 0) {
+                break;
+            }
+            on = Field.go(on, turn);
+        }
+        note(e.getType().getUntranslatedName() + (e.isRemoved() ? " (gone)" : "") + " is at " + e.getPos().subtract(Vec3d.ofBottomCenter(isl(0, 0, 0))) + ", goes " + e.getVelocity() + ", the door " + at(0, 0, 4) + "; its way:" + way);
+    }
+
     private static int light() {
         return duty.world.getEntitiesByClass(LightEntity.class, new net.minecraft.util.math.Box(isl(0, 0, 0)).expand(24.0), e -> true).size();
     }
@@ -138,7 +154,12 @@ final class DevQuietFoes {
             door(true);
         });
         after(4, () -> draught = come(Hours.Who.DRAUGHT, 0, 9));
-        until("where a door stands open it comes in, and to the bed", 420, () -> kept(draught.there()));
+        until("where a door stands open it comes in, and to the bed", 420, () -> {
+            if (duty.ticks % 40 == 0) {
+                tells(draught, Field.Gait.AIR);
+            }
+            return kept(draught.there());
+        });
         until("one light after another goes out", 300, () -> kept(at(3, 0, 3).isOf(QuietThings.SPENT) && at(3, 1, 0).isOf(QuietThings.SPENT) && at(0, 3, 0).isOf(QuietThings.SPENT) && !at(-3, 0, 0).get(Properties.LIT) && at(3, 0, -3).isOf(QuietThings.SPENT)));
         after(1, () -> {
             check("the door has fallen shut behind it", !at(0, 0, 4).get(DoorBlock.OPEN));
@@ -337,7 +358,12 @@ final class DevQuietFoes {
             }
             return kept(cat.ours());
         });
-        until("and lies down by the bed", 300, () -> kept(cat.squaredDistanceTo(duty.head()) < 5.0));
+        after(1, () -> {
+            // (from out of doors, and everything is shut)
+            door(false);
+            cat.refreshPositionAndAngles(isl(0, 0, 9), 0.0F, 0.0F);
+        });
+        until("and lies down by the bed, whatever is shut", 300, () -> kept(cat.squaredDistanceTo(duty.head()) < 5.0 && cat.isInSittingPose()));
         after(20, () -> {
             ((Sleeper)duty.ward).depth = 60.0F;
             was = 0.6F;

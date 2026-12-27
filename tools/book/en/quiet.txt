@@ -64,7 +64,9 @@ It is the very same place, cut out of the world with the house, the doors and th
 @@ quiet_island.1
 Whatever you have built awake stands here as well. So **one gets ready by day**: lay a carpet, hang a door, light the lamps.
 
-Nothing can be taken from here, and nothing real can be broken. In your pockets is only the likeness of your things. The real ones come back, however the night ends.
+Nothing can be broken here, and nothing taken away. In your pockets is only the likeness of your things. The real ones come back, however the night ends.
+
+**Before the clock strikes first** you can set down what you have brought along: guards, carpets and lamps. Later, in the quiet between the hours, guards only. If all is ready, sit down on the chair, and the clock strikes at once.
 
 ## If you fall, or are struck down
 You wake on your chair, and in ten seconds you begin to nod again. If everybody is gone for longer than half a minute, the sleeper wakes by themselves.
@@ -107,7 +109,7 @@ Fall asleep on the watchman's chair
 A sleeper hears as sculk does. Nearer than eight blocks every step is heard, farther off only what is louder than a step, and beyond sixteen nothing.
 
 @@ quiet_noise.1
-**Loud:** setting a block, breaking one, slamming a door, striking with a sword, opening a chest. A blast wakes anybody.
+**Loud:** slamming a door, striking with a sword, opening a chest, setting something down on the floor.
 
 **Quiet:** sneaking, going barefoot, striking with [[quiet_pillow|a pillow]].
 
@@ -197,7 +199,7 @@ An hour lasts a minute, and between hours there is half a minute of quiet. Befor
 By things the night goes otherwise: each has visitors of its own.
 
 ## Walls
-A shut door is better than an open one, and a wall is better than a door. But the dark seeps through a wall as well, only slowly, and a stain comes up on it there. Strike while somebody is within: they feel it the more.
+Walls are nothing to them, be they planks or obsidian. A dark stain comes up on the wall, and they step out on your side of it. A house helps in other ways: by a door against the draught, by a carpet against steps, by a lamp against shadows.
 
 // ------------------------------------------------------------ who comes
 @@ quiet_sleepless.title
