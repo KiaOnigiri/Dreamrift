@@ -456,47 +456,30 @@ def velvet_folds(r, w, h, seed, hem=None, base=4.6):
     return img
 
 def held():
-    """An arm that reaches round from behind, cut out of wallpaper: 128 by 64, the hand to the left. White paper with its pattern pressed in, so that it takes the colour of any wall."""
+    """An arm that reaches round from behind, cut out of wallpaper, the hand to the left: 32 by 16, and every pixel of it four wide, as large as those of one's own arm. White, so that it takes the colour of any wall."""
+    ink = {'w': (250, 249, 246), 'a': (226, 223, 224), 'b': (196, 192, 197), 'c': (158, 153, 161), 'd': (112, 106, 117)}
+    rows = ('................................',
+            '................................',
+            '....wwaaaaaa....................',
+            '....wwbbbbbbbaaaa...............',
+            '....dddddddbbbbbbbaaaaaaaaaaaaaa',
+            '.wwaaaaaaaabbbcbbbbbccbbbbccbbbb',
+            '.wwbbbbbbbbbbccbbbbccccbbccccbbb',
+            '.ddddddddddbbbcbbbbbccbbbbccbbbb',
+            '..wwaaaaaaabbbbbbccbbbbccbbbbccb',
+            '..wwbbbbbbbbbbbbccccbbccccbbcccc',
+            '..dddddddddbbbbbbccbbbbccbbbbccb',
+            '...........bbbbbcccccccccccccccc',
+            '...........bbbccddddddddddddddd.',
+            '..........bbccd.................',
+            '.........wwcd...................',
+            '.........wdd....................')
     img = new(128, 64)
-    r = tones('4c4850', '6c6870', '8e8a92', 'b0acb2', 'cecace', 'e8e5e6', 'fbfaf9', n=11)
-    from hotel_tex import DAMASK
-    d = [l for l in DAMASK.strip('\n').split('\n')]
-    def solid(x, y):
-        x -= 12
-        arm = abs(y - (31 + (x - 40) * 0.10)) < 11.5 + (x - 40) * 0.055 and x > 34
-        palm = ((x - 34) / 15.0) ** 2 + ((y - 31) / 13.5) ** 2 < 1.0
-        fingers = False
-        for k, (y0, ln, sl) in enumerate(((19, 30, -0.16), (26, 33, -0.05), (33.5, 32, 0.05), (41, 27, 0.18))):
-            for q in range(ln):
-                fx, fy = 30 - q, y0 + (30 - (30 - q)) * sl
-                wide = 3.4 - q * 0.05
-                if abs(x - fx) < 0.6 and abs(y - fy) < wide or (x - (30 - ln)) ** 2 + (y - (y0 + ln * sl)) ** 2 < 5.0:
-                    fingers = True
-        thumb = False
-        for q in range(17):
-            if (x - (36 - q * 0.55)) ** 2 + (y - (43 + q * 0.75)) ** 2 < 13.5 - q * 0.35:
-                thumb = True
-        return arm or palm or fingers or thumb
-    grid = [[solid(x, y) for x in range(128)] for y in range(64)]
-    at_ = lambda x, y: 0 <= x < 128 and 0 <= y < 64 and grid[y][x]
     for y in range(64):
         for x in range(128):
-            if not grid[y][x]:
-                continue
-            up, dn = at_(x, y - 1) and at_(x, y - 2), at_(x, y + 1) and at_(x, y + 2)
-            t = 7.4 - (y - 16) * 0.055
-            row = d[y % len(d)]
-            if row[x % len(row)] not in '. ':
-                t -= 1.4
-            if not up:
-                t += 1.8
-            if not dn or not at_(x + 1, y):
-                t -= 2.6
-            put(img, x, y, tone(r, round(max(0, min(10, t)) * 2) / 2))
-    for y in range(64):                                                        # a torn edge all round it
-        for x in range(128):
-            if not grid[y][x] and any(at_(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                put(img, x, y, (40, 26, 30, 170))
+            c = ink.get(rows[y // 4][x // 4])
+            if c:
+                put(img, x, y, c)
     return img
 
 def lining():

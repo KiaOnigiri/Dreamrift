@@ -8,7 +8,7 @@ from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
-    hotel_giant hotel_giant_arm hotel_paperer hotel_great_dial hotel_oversleeper_0 hotel_oversleeper_1 hotel_oversleeper_2 hotel_oversleeper_3 hotel_matron hotel_porter hotel_manager hotel_dancer_0 hotel_dancer_1 hotel_dancer_2 hotel_dancer_3 hotel_bellhop hotel_cart hotel_luggage_cart hotel_beyond hotel_service_passage hotel_liftman hotel_ghost_dial
+    hotel_great_dial hotel_beyond hotel_service_passage hotel_ghost_dial
     bed/doll_0 bed/doll_1 bed/paper_folk bed/paper_flaps bed/paper_behind bed/paper_door
     deep/bell deep/anchorman deep/ferrywoman deep/diver deep/diver_named deep/fallen_whale deep/train deep/statue_fisher deep/statue_girl deep/statue_lamplighter
     stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard'''.split()}

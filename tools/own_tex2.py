@@ -383,23 +383,7 @@ def door_light():
                 put(img, 62 + i, 19 + j, (int(210 * k), int(140 * k), int(64 * k), 255))
     return img
 
-def cat(asleep):
-    def make():
-        img = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', 'hotel_cat' + ('_asleep' if asleep else '') + '.png')).convert('RGBA')
-        # (its coat is of five tones, as those of the cats of the game are)
-        coat = [rgb(c) for c in ('0c0a12', '17141f', '221e2c', '302b3b', '3f394b')]
-        for y in range(img.height):
-            for x in range(img.width):
-                c = img.getpixel((x, y))
-                if c[3] and max(c[:3]) < 96 and max(c[:3]) - min(c[:3]) < 40:
-                    img.putpixel((x, y), min(coat, key=lambda q: abs(sum(q[:3]) - sum(c[:3])))[:3] + (c[3],))
-        for x, y, t in ((37, 11, 10), (38, 11, 9.5), (36, 12, 9.5), (39, 12, 8), (37, 13, 7.5), (38, 13, 7), (37, 12, 1.5), (38, 12, 2.5)):     # the tag shines, and something stands on it
-            if img.getpixel((x, y))[3]:
-                img.putpixel((x, y), tone(SHEEN, t))
-        return img
-    return make
-MADE['entity/wing_cat.png'] = cat(False)
-MADE['entity/wing_cat_asleep.png'] = cat(True)
+# (the cat with the number on its tag is painted together with the one that has none: hotel_forms3.py)
 
 @pic('gui/wing_marks.png')
 def marks():
