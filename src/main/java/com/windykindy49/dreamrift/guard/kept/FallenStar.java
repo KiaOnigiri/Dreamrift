@@ -6,7 +6,6 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
-import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Still;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModEntities;
@@ -53,7 +52,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
 
     static final int NONE = 0, FALLS = 1, LIES = 2, COLD = 3;
 
-    private int phase, since, left, sips, waves, alone;
+    private int phase, since, left, sips, next, alone;
     private long rolled = -1L, day = -1L, last = -100L;
     private int hour = -1;
     private Crater crater;
@@ -74,12 +73,12 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         return s;
     }
 
-    private static FallenStar read(ServerWorld w, NbtCompound n) {
+    static FallenStar read(ServerWorld w, NbtCompound n) {
         FallenStar s = new FallenStar();
         s.phase = n.getInt("phase");
         s.since = n.getInt("since");
         s.left = n.getInt("left");
-        s.waves = n.getInt("waves");
+        s.next = n.getInt("next");
         s.rolled = n.getLong("rolled");
         s.day = n.getLong("day");
         s.last = n.contains("last") ? n.getLong("last") : -100L;
@@ -94,7 +93,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         n.putInt("phase", this.phase);
         n.putInt("since", this.since);
         n.putInt("left", this.left);
-        n.putInt("waves", this.waves);
+        n.putInt("next", this.next);
         n.putLong("rolled", this.rolled);
         n.putLong("day", this.day);
         n.putLong("last", this.last);
@@ -244,7 +243,8 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         this.phase = FALLS;
         this.since = 0;
         this.left = Math.max(1, PIECES);
-        this.sips = this.waves = this.alone = 0;
+        this.sips = this.alone = 0;
+        this.next = FIRST;
         this.ground = spot.toImmutable();
         this.hour = -1;
         this.day = this.last = Grounds.day(w);
@@ -308,7 +308,9 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     private void shows() {
         this.markDirty();
         FallenStarEntity e = this.it(this.world);
-        if (e != null) {
+        if (e != null && this.left <= 0) {
+            e.discard();
+        } else if (e != null) {
             e.shows(this.left, this.state());
         }
     }
@@ -319,7 +321,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             return;
         }
         long tod = w.getTimeOfDay() % 24000L;
-        if (Grounds.day(w) > this.day || tod >= 23000L || tod < 12500L || this.left <= 0) {
+        if (Grounds.day(w) > this.day || tod >= 23000L || tod < 12500L || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
             this.cools(w);
             return;
         }
@@ -330,10 +332,6 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         Vec3d at = this.at();
         if (this.comers == null) {
             this.comers = new Comers();
-            for (SleeplessEntity s : w.getEntitiesByClass(SleeplessEntity.class, new Box(at, at).expand(48.0), s -> s.pulls())) {
-                // (they have come while somebody else led the game: they begin anew)
-                s.discard();
-            }
         }
         this.it(w);
         boolean up = false;
@@ -347,13 +345,15 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             }
         }
         if (!up) {
+            // (whoever comes back later has a moment to look about)
+            this.next = Math.max(this.next, this.since + 100);
             this.dwindles();
             return;
         }
         this.alone = 0;
-        int due = this.since - FIRST;
-        if (w.getDifficulty() != Difficulty.PEACEFUL && due >= this.waves * THEN) {
-            this.comes(w);
+        if (w.getDifficulty() != Difficulty.PEACEFUL && this.left > 0 && this.since >= this.next) {
+            this.next = this.since + THEN;
+            this.comes(w, Math.max(0, this.since - FIRST) / THEN);
         }
         this.comers.tick(w, this);
         if (w.random.nextInt(3) == 0) {
@@ -369,9 +369,8 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         }
     }
 
-    /** Thieves first, moths with every other lot, and from the third lot on the Sleepless as well. */
-    private void comes(ServerWorld w) {
-        int n = this.waves++;
+    /** Thieves first, moths with every other lot, and later in the night the Sleepless as well. {@code n}: how late it is. */
+    void comes(ServerWorld w, int n) {
         this.markDirty();
         int thieves = Math.min(5, 2 + n / 2), sleepless = n < 2 ? 0 : 1 + (n - 2) / 3, moths = n % 2 == 0 ? 2 : 0;
         for (int i = 0; i < thieves && this.comers.here() < MOST; i++) {
@@ -418,7 +417,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
 
     private void cools(ServerWorld w) {
         if (this.comers != null) {
-            this.comers.off(w, this, this.left > 0);
+            this.comers.off(w);
         }
         this.phase = COLD;
         this.since = 0;
@@ -427,9 +426,6 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             Vec3d at = this.at();
             w.playSound(null, at.x, at.y, at.z, this.left > 0 ? KeptThings.COOLS : KeptThings.GONE, SoundCategory.BLOCKS, 2.0F, 1.0F);
             w.spawnParticles(ParticleTypes.CLOUD, at.x, at.y + 0.6, at.z, 24, 0.8, 0.3, 0.8, 0.02);
-            if (this.left <= 0 && this.seen != null) {
-                this.seen.discard();
-            }
         }
     }
 
@@ -494,5 +490,9 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
 
     BlockPos ground() {
         return this.ground;
+    }
+
+    FallenStarEntity seen() {
+        return this.seen;
     }
 }

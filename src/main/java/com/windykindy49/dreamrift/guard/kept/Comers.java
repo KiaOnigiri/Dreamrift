@@ -14,6 +14,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 
@@ -58,14 +59,17 @@ final class Comers {
 
     private static final class One {
         private final MobEntity e;
+        /** What it has come for, as it sees that. */
+        private final Prize p;
         /** How much of it is a handful, and for how long it takes hold of that, in ticks. */
         private final int much, takes;
         private int hands, load, goes;
         private BlockPos off;
         private Vec3d last;
 
-        private One(MobEntity e, int much, int takes) {
+        private One(MobEntity e, Prize p, int much, int takes) {
             this.e = e;
+            this.p = p;
             this.much = much;
             this.takes = takes;
             this.last = e.getPos();
@@ -123,7 +127,7 @@ final class Comers {
             return false;
         }
         s.pullAt(BlockPos.ofFloored(p.at()));
-        this.all.add(new One(s, much, takes));
+        this.all.add(new One(s, p, much, takes));
         return true;
     }
 
@@ -134,7 +138,7 @@ final class Comers {
             return false;
         }
         m.lured(BlockPos.ofFloored(p.at()));
-        this.all.add(new One(m, 1, takes));
+        this.all.add(new One(m, p, 1, takes));
         return true;
     }
 
@@ -151,14 +155,18 @@ final class Comers {
         f.setPersistent();
         f.flies(p.at().add(0.0, 10.0, 0.0), 0.4);
         w.spawnEntity(f);
-        this.all.add(new One(f, much, circles));
+        this.all.add(new One(f, p, much, circles));
         return true;
     }
 
     // ------------------------------------------------------------------------------------------------ five ticks
 
-    void tick(ServerWorld w, Prize p) {
+    void tick(ServerWorld w, Prize at) {
+        if (w.getTime() % 100L < 5L) {
+            this.strays(w, at);
+        }
         for (One o : List.copyOf(this.all)) {
+            Prize p = o.p;
             if (o.e.isRemoved() || !o.e.isAlive()) {
                 this.all.remove(o);
                 if (o.load > 0 && !o.e.isAlive()) {
@@ -173,6 +181,17 @@ final class Comers {
                 this.moth(w, p, o, m);
             } else if (o.e instanceof HungryPhantomEntity f) {
                 this.phantom(w, p, o, f);
+            }
+        }
+    }
+
+    /** Whoever has come for it while somebody else led the game is sent away: what they are after nobody knows any more. */
+    private void strays(ServerWorld w, Prize p) {
+        List<MobEntity> known = this.mobs();
+        BlockPos at = BlockPos.ofFloored(p.at());
+        for (MobEntity e : w.getEntitiesByClass(MobEntity.class, Box.of(p.at(), 100.0, 60.0, 100.0), e -> e instanceof HungryPhantomEntity || e instanceof SleeplessEntity s && s.pulls() && (s.pullsAt(at) || s instanceof SackThiefEntity || s instanceof DuskHareEntity))) {
+            if (!known.contains(e)) {
+                this.gone(w, e);
             }
         }
     }
@@ -304,10 +323,10 @@ final class Comers {
     }
 
     /** It is morning, or there is nothing left to come for: they are gone, and what they had about them is where it was. */
-    void off(ServerWorld w, Prize p, boolean gives) {
+    void off(ServerWorld w) {
         for (One o : List.copyOf(this.all)) {
-            if (gives && o.load > 0) {
-                this.returns(w, p, o.last, o.load);
+            if (o.load > 0) {
+                this.returns(w, o.p, o.last, o.load);
             }
             if (o.e instanceof DreamMothEntity m) {
                 m.lured(null);

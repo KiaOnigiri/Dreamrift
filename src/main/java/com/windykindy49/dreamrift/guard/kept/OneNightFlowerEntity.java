@@ -5,7 +5,6 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
-import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Still;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModEntities;
@@ -28,7 +27,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -48,7 +46,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
     /** As far as this round it nothing can be broken or set by anybody while it is open, in blocks; 0 and everything can. */
     public static int STILL = 16;
     /** How far from another one it has to be planted, in blocks. */
-    public static int APART = 24;
+    public static int APART = 32;
     /** So many drops fill a bottle; for so many sleeps whoever drinks that has quiet dreams. */
     public static int BOTTLE = 4;
     /** Three sips of a moth are a drop. */
@@ -59,7 +57,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
 
     private UUID owner;
     private long planted = -1L, night = -1L;
-    private int left, sips, since, waves, alone;
+    private int left, sips, since, next, alone;
     private boolean blooms;
     private Comers comers;
     /** For checks: it opens whatever the moon is like. */
@@ -233,13 +231,14 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
 
     private boolean another(ServerWorld w) {
         synchronized (ALL) {
-            return ALL.stream().anyMatch(e -> e != this && e.getWorld() == w && !e.isRemoved() && e.blooms && e.pos.isWithinDistance(this.pos, STILL * 2.0));
+            return ALL.stream().anyMatch(e -> e != this && e.getWorld() == w && !e.isRemoved() && e.blooms && e.pos.isWithinDistance(this.pos, APART));
         }
     }
 
     void opens(ServerWorld w) {
         this.blooms = true;
-        this.since = this.waves = this.alone = this.sips = 0;
+        this.since = this.alone = this.sips = 0;
+        this.next = FIRST;
         this.left = Math.max(1, DROPS);
         this.night = Grounds.day(w);
         this.comers = new Comers();
@@ -257,23 +256,20 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
             return;
         }
         long tod = w.getTimeOfDay() % 24000L;
-        if (Grounds.day(w) > this.night || tod >= 23000L && !hurry || this.left <= 0) {
+        if (Grounds.day(w) > this.night || tod >= 23000L && !hurry || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
             this.shuts(w);
             return;
         }
         if (this.comers == null) {
             this.comers = new Comers();
-            for (SleeplessEntity s : w.getEntitiesByClass(SleeplessEntity.class, new Box(at, at).expand(48.0), s -> s.pulls())) {
-                // (they have come while somebody else led the game: they begin anew)
-                s.discard();
-            }
-            w.getEntitiesByClass(HungryPhantomEntity.class, new Box(at, at).expand(64.0), f -> true).forEach(HungryPhantomEntity::discard);
         }
         boolean up = false;
         for (ServerPlayerEntity p : w.getPlayers()) {
             up |= p.isAlive() && !p.isSpectator() && !SleepManager.isAsleep(p) && p.squaredDistanceTo(at) < WATCH * WATCH;
         }
         if (!up) {
+            // (whoever comes back later has a moment to look about)
+            this.next = Math.max(this.next, this.since + 100);
             if ((this.alone += 5) >= DWINDLES) {
                 this.alone = 0;
                 this.takes(1);
@@ -281,15 +277,15 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
             return;
         }
         this.alone = 0;
-        if (w.getDifficulty() != Difficulty.PEACEFUL && this.since - FIRST >= this.waves * THEN) {
-            this.comes(w);
+        if (w.getDifficulty() != Difficulty.PEACEFUL && this.left > 0 && this.since >= this.next) {
+            this.next = this.since + THEN;
+            this.comes(w, Math.max(0, this.since - FIRST) / THEN);
         }
         this.comers.tick(w, this);
     }
 
-    /** Hares with every lot, moths with every other, phantoms from the second on, and from the fourth on those who would give anything for a quiet sleep. */
-    private void comes(ServerWorld w) {
-        int n = this.waves++;
+    /** Hares with every lot, moths with every other, soon phantoms, and later in the night those who would give anything for a quiet sleep. {@code n}: how late it is. */
+    void comes(ServerWorld w, int n) {
         this.markDirty();
         int hares = Math.min(5, 2 + n / 2), phantoms = n < 1 ? 0 : Math.min(3, 1 + n / 4), sleepless = n < 3 ? 0 : 1 + (n - 3) / 3, moths = n % 2 == 0 ? 2 : 0;
         for (int i = 0; i < phantoms && this.comers.here() < MOST; i++) {
@@ -340,7 +336,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
 
     private void shuts(ServerWorld w) {
         if (this.comers != null) {
-            this.comers.off(w, this, this.left > 0);
+            this.comers.off(w);
         }
         this.comers = null;
         this.blooms = false;
@@ -371,12 +367,17 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         return all;
     }
 
+    /** Whoever takes it down withered, with something left in it, has kept it. */
+    void had(ServerPlayerEntity p) {
+        if (this.left / BOTTLE > 0 && this.owner != null && this.getCachedState().get(OneNightFlower.STAGE) == OneNightFlower.SPENT) {
+            Deeds.grant(p, "nectar_kept");
+        }
+    }
+
     void picked(ServerPlayerEntity p) {
         ServerWorld w = p.getServerWorld();
         List<ItemStack> all = this.leaves();
-        if (this.left / BOTTLE > 0 && this.owner != null) {
-            Deeds.grant(p, "nectar_kept");
-        }
+        this.had(p);
         w.removeBlock(this.pos, false);
         w.playSound(null, this.pos, KeptThings.FLOWER_PICKED, SoundCategory.BLOCKS, 1.0F, 1.0F);
         w.spawnParticles(ModParticles.DREAM_DUST, this.pos.getX() + 0.5, this.pos.getY() + 0.4, this.pos.getZ() + 0.5, 14, 0.3, 0.2, 0.3, 0.02);
@@ -393,7 +394,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         n.putLong("night", this.night);
         n.putInt("left", this.left);
         n.putInt("since", this.since);
-        n.putInt("waves", this.waves);
+        n.putInt("next", this.next);
         n.putBoolean("blooms", this.blooms);
     }
 
@@ -405,7 +406,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         this.night = n.getLong("night");
         this.left = n.getInt("left");
         this.since = n.getInt("since");
-        this.waves = n.getInt("waves");
+        this.next = n.getInt("next");
         this.blooms = n.getBoolean("blooms");
     }
 }

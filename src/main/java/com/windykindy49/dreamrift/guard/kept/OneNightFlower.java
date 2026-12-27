@@ -119,6 +119,14 @@ public final class OneNightFlower extends BlockWithEntity {
         return ActionResult.success(world.isClient());
     }
 
+    @Override
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (player instanceof ServerPlayerEntity p && !p.isCreative() && world.getBlockEntity(pos) instanceof OneNightFlowerEntity e) {
+            e.had(p);
+        }
+        super.onBreak(world, pos, state, player);
+    }
+
     /** One that nobody has planted leaves nothing: it is only dreamt of. */
     @Override
     public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {

@@ -116,6 +116,20 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
+**Two stranger ones on the watch, and two nights to sit up for.**
+
+- **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
+  presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
+- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. The same story
+  holds nobody twice in one night, and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
+- **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
+  lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
+  the ground closes, block for block.
+- **The flower of one night** takes a week to have a bud and opens under the next full moon, once, if somebody is there to see it. Hares made of dusk come for its nectar, moths, phantoms and the Sleepless. A bottle of what they leave gives five
+  quiet nights. Its first seed lies in the grass, and under a full moon the moths know where.
+- Whoever goes by and does not care for either has lost nothing: nothing of theirs is touched, and by morning there is nothing to see.
+- 114 sounds, 4 deeds, 4 chapters of the book, 31 numbers for a server to set.
+
 **Looks.** Whatever was drawn finer than the game draws its own has been made anew: the staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep,
 one's double, the mouse and the Wing's things. Few boxes, few tones, pixels as large as those of the game's own creatures, and larger ones on giants. They move and behave as before.
 The blocks and the furniture of the hotel and of the deep, and what one carries from there, are laid in four or five tones to a stuff and in patches, as planks and wool are; an umbrella somebody let fall lies open.
