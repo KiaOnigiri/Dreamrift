@@ -1,28 +1,42 @@
-# Two that stand guard by night (1.4.0): the moonflower and the sentinel spindle. Run from gen_data.py after night_data.py. The parts of the plant are laid out in guard_night_props.py, the pictures are painted by it and by guard_night_tex.py.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import guard_night_props as _gn
+# Two that stand guard by night (1.4.0): the moonflower and the sentinel spindle. Run from gen_data.py after night_data.py. The pictures are painted by guard_night_tex.py.
 _G = f'{M}:block/'
 
 # ---------------------------------------------------------------- how they look
-for _n, _p in _gn.PROPS.items():
-    w(f'{A}/models/block/{_n}.json', _p().model())
-_part = lambda when, model, turns=False: {'when': when, 'apply': [dict({'model': _G + model}, **({'y': y} if y else {})) for y in (0, 90, 180, 270)] if turns else {'model': _G + model}}
-_ages = ('moonflower_sprout', 'moonflower_young', 'moonflower_stalk_slim', 'moonflower_stalk')
+# (the plant is made as the game makes its own: two planes that cross, a half to each block; the one flat flower on it is drawn by guard/night/client/FlowerRenderer.java, for it turns)
+for _n in ('stage0', 'stage1', 'bottom', 'bottom_tub', 'top_young', 'top'):
+    w(f'{A}/models/block/moonflower_{_n}.json', {'parent': 'minecraft:block/cross', 'textures': {'cross': f'{_G}moonflower_{_n}'}})
+for _n in ('stage0', 'stage1'):
+    # the same, on the earth of a tub
+    _turn, _faces = {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True}, lambda *f: {k: {'uv': [0, 0, 16, 16], 'texture': '#cross'} for k in f}
+    w(f'{A}/models/block/moonflower_{_n}_tub.json', {'ambientocclusion': False, 'textures': {'cross': f'{_G}moonflower_{_n}', 'particle': '#cross'}, 'elements': [
+        {'from': [0.8, 7, 8], 'to': [15.2, 23, 8], 'rotation': _turn, 'shade': False, 'faces': _faces('north', 'south')},
+        {'from': [8, 7, 0.8], 'to': [8, 23, 15.2], 'rotation': _turn, 'shade': False, 'faces': _faces('west', 'east')}]})
+_box = lambda a, b, faces, **up: {'from': a, 'to': b, 'faces': dict({k: {'texture': '#side'} for k in faces.split()}, **up)}
+w(f'{A}/models/block/moon_tub.json', {'parent': 'minecraft:block/block', 'textures': {'side': f'{_G}moon_tub_side', 'top': f'{_G}moon_tub_top', 'particle': f'{_G}moon_tub_side'}, 'elements': [
+    _box([2, 0, 2], [14, 4, 14], 'north south east west', down={'texture': '#top', 'uv': [2, 0, 14, 2], 'cullface': 'down'}),
+    _box([1, 4, 1], [15, 8, 3], 'north south', up={'texture': '#top'}, down={'texture': '#top'}, east={'texture': '#side'}, west={'texture': '#side'}),
+    _box([1, 4, 13], [15, 8, 15], 'north south', up={'texture': '#top'}, down={'texture': '#top'}, east={'texture': '#side'}, west={'texture': '#side'}),
+    _box([1, 4, 3], [3, 8, 13], 'east west', up={'texture': '#top'}, down={'texture': '#top'}),
+    _box([13, 4, 3], [15, 8, 13], 'east west', up={'texture': '#top'}, down={'texture': '#top'}),
+    _box([3, 6, 3], [13, 7, 13], '', up={'texture': '#top'})]})
+_part = lambda when, model: {'when': when, 'apply': {'model': _G + model}}
+_ages = ('stage0', 'stage1', 'bottom', 'bottom')
 w(f'{A}/blockstates/moonflower.json', {'multipart': [_part({'half': 'lower', 'tub': 'true'}, 'moon_tub')]
-    + [_part({'half': 'lower', 'age': str(i), 'tub': t}, n + ('_tub' if t == 'true' else ''), True) for i, n in enumerate(_ages) for t in ('false', 'true')]
-    + [_part({'half': 'upper', 'age': '2'}, 'moonflower_green', True), _part({'half': 'upper', 'age': '3'}, 'moonflower_neck', True)]})
+    + [_part({'half': 'lower', 'age': str(i), 'tub': t}, f'moonflower_{n}' + ('_tub' if t == 'true' else '')) for i, n in enumerate(_ages) for t in ('false', 'true')]
+    + [_part({'half': 'upper', 'age': '2'}, 'moonflower_top_young'), _part({'half': 'upper', 'age': '3'}, 'moonflower_top')]})
 w(f'{A}/blockstates/moon_tub.json', {'variants': {'': {'model': _G + 'moon_tub'}}})
 w(f'{A}/models/item/moon_tub.json', {'parent': _G + 'moon_tub'})
-# (the spindle is drawn by the game itself; what flies off it when it is broken is brass)
-w(f'{A}/models/block/sentinel_spindle.json', {'textures': {'particle': _G + 'sentinel_spindle'}})
+# (the spindle is drawn by guard/night/client/SpindleRenderer.java; what flies off it when it is broken is copper)
+w(f'{A}/models/block/sentinel_spindle.json', {'textures': {'particle': 'minecraft:block/copper_block'}})
 w(f'{A}/blockstates/sentinel_spindle.json', {'variants': {'': {'model': _G + 'sentinel_spindle'}}})
 _at = lambda r, t, s: {'rotation': r, 'translation': t, 'scale': [s, s, s]}
-w(f'{A}/models/item/sentinel_spindle.json', {'parent': 'builtin/entity', 'gui_light': 'side', 'textures': {'particle': _G + 'sentinel_spindle'}, 'display': {
+w(f'{A}/models/item/sentinel_spindle.json', {'parent': 'builtin/entity', 'gui_light': 'side', 'textures': {'particle': 'minecraft:block/copper_block'}, 'display': {
     'gui': _at([22, 205, 0], [0, -2.6, 0], 0.60), 'ground': _at([0, 0, 0], [0, 2, 0], 0.32), 'fixed': _at([0, 180, 0], [0, -2.6, 0], 0.62), 'head': _at([0, 180, 0], [0, 14, 0], 0.8),
     'thirdperson_righthand': _at([70, 45, 0], [0, 2.0, 1.4], 0.36), 'thirdperson_lefthand': _at([70, 225, 0], [0, 2.0, 1.4], 0.36),
     'firstperson_righthand': _at([0, 45, 0], [0, -0.4, 0], 0.42), 'firstperson_lefthand': _at([0, 225, 0], [0, -0.4, 0], 0.42)}})
-for _i in ('moon_bulb', 'moonflower', 'moon_petal', 'moon_tea'):
+for _i in ('moon_bulb', 'moon_petal', 'moon_tea'):
     imodel(_i)
+w(f'{A}/models/item/moonflower.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{_G}moonflower_front'}})
 for _i, _n in (('moon_mote', 2), ('moon_drop', 2), ('moon_petal', 2)):
     w(f'{A}/particles/{_i}.json', {'textures': [f'{M}:{_i}_{k}' for k in range(_n)]})
 
