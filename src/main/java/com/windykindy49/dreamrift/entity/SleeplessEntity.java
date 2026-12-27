@@ -99,7 +99,9 @@ public class SleeplessEntity extends HostileEntity {
 
     @Override
     public net.minecraft.entity.EntityDimensions getDimensions(net.minecraft.entity.EntityPose pose) {
-        return this.small() ? super.getDimensions(pose).scaled(TOY) : super.getDimensions(pose);
+        net.minecraft.entity.EntityDimensions own = super.getDimensions(pose);
+        // (they are of a kind that keeps its size, and would not be scaled for the asking)
+        return this.small() ? net.minecraft.entity.EntityDimensions.fixed(own.width * TOY, own.height * TOY) : own;
     }
 
     @Override

@@ -126,5 +126,9 @@ final class HotelTest21 {
             }
             return BorrowedNight.owed(server) == 0;
         });
+        after(2, () -> {
+            wilma.leaveGame();
+            yana.leaveGame();
+        });
     }
 }
