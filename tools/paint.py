@@ -14,7 +14,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex15 '                                         # the streams, which run
           'tex18 '                                         # the nest of the Eater
           'wonder_tex '                                    # the wonders of a dream
-          'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs '     # the chapter of the hotel
+          'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs hotel_forms '     # the chapter of the hotel
           'night_tex guard_watch_tex '                    # a night that is borrowed: the bottle, the nails; those who stand watch: the stone owl, the candle in an empty helmet
           'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
