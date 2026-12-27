@@ -318,7 +318,7 @@ SCALE['cat'] = 12
 
 
 # ================================================================== two shadows waltzing as one: he in a tailcoat, she in a skirt as wide as she is tall. Below they run out into nothing
-SHADE = T('08060e', '120e1c', '1d172b', '2b2440', '3e3558')
+SHADE = T('0e0a17', '1a1528', '28203a', '392f54', '4f436f')
 GOWNS = (T('240a16', '3e1424', '5e2238', '823a52'), T('0c1630', '172648', '263a68', '3c568e'), T('241e0e', '3c3218', '5a4c26', '7c6a3a'), T('1c1430', '2e224a', '463668', '62508a'))
 m = Model('dancer', 128, 64)
 m.variants = 4
@@ -363,7 +363,7 @@ def _(f, g, v):
     f.over(patches('his_head', SHADE, 2, 2, 2, up=0.1, down=0.12), ['his_head']); f.over(patches('her_head', SHADE, 2, 2, 2, up=0.1, down=0.12), ['her_head', 'bun'])
     # their hair, and no face
     f.over(lambda t: SHADE[1] if t.face == 'top' or t.face == 'back' and t.fy < 6 or side(t) and t.fy < 2 or t.face in ('left', 'right') and t.fy < 5 and (t.fx < 3 if t.face == 'right' else t.fx > 4) else None, ['his_head'])
-    f.over(lambda t: SHADE[0] if t.face == 'top' or t.face == 'back' or side(t) and t.fy < 2 or t.face in ('left', 'right') and (t.fx < 4 if t.face == 'right' else t.fx > 3) else None, ['her_head']); f.over(lambda t: SHADE[1 if t.face == 'top' else 0], ['bun'])
+    f.over(lambda t: SHADE[1 if t.face == 'top' or _hash(t.fx // 2, t.fy // 3, 61) > 0.72 else 0] if t.face == 'top' or t.face == 'back' or side(t) and t.fy < 2 or t.face in ('left', 'right') and (t.fx < 4 if t.face == 'right' else t.fx > 3) else None, ['her_head']); f.over(lambda t: SHADE[2 if t.face == 'top' else 1], ['bun'])
     f.over(folds('she', gown, 2, dark=0.2, pale=0.14, long=6), ['she']); f.over(lambda t: SHADE[2] if side(t) and t.fy < 2 or t.face == 'top' else None, ['she'])
     f.over(patches('her_arm', SHADE, 2, 1, 3, up=0.1, down=0.1), ['her_arm']); f.over(lambda t: rgb('767092') if side(t) and t.fy >= 7 or t.face == 'bottom' else None, ['her_arm'])
     f.over(folds('skirt', gown, 2, dark=0.26, pale=0.2, long=9, foot=0), ['skirt']); f.over(folds('hem', gown, 1, dark=0.26, pale=0.26, long=9, hem=5, edge=1), ['hem'])

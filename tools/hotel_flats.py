@@ -28,7 +28,7 @@ def door_plate():
 def door_light():
     """What comes from under a shut door: a bright line, and a fan of light on the floor in three steps; below, the same with somebody standing behind the door. 16 by 8 each."""
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
-    light = [rgb(c) for c in ('000000', '1e1206', '3e260e', '6e4418', 'e8a850')]
+    light = [rgb(c) for c in ('000000', '180e05', '34200b', '583613', 'e8a850')]
     for k in range(2):
         for y in range(8):
             for x in range(16):
