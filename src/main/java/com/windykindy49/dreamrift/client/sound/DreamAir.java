@@ -200,7 +200,7 @@ public final class DreamAir {
             }
         }
         int zone = PlaneField.zone(x, z);
-        Nest.Spot nest = zone >= 1 ? Nest.nearest(x, z) : null;
+        Nest.Spot nest = zone >= 1 ? Nest.known(x, z) : null;
         if (nest != null) {
             if (NestRun.about(nest, x, player.getY(), z)) {
                 return Places.DEEP;

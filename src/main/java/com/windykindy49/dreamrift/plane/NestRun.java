@@ -251,6 +251,14 @@ public final class NestRun {
     /** How far it all reaches: behind the start and beyond the round floor, to the sides, under it and over it. What the Eater has inside it is at the top. */
     private static final int BACK = 10, AHEAD = FLOOR + FLOOR_R + 34, ASIDE = 28, BELOW = NestBowl.DEEP + 14, ABOVE = 46;
 
+    /** The air a nest over this threshold would hang in: from where to where, x y z and x y z. */
+    static int[] air(Nest.Spot spot) {
+        BlockPos o = spot.middle().up(UP);
+        Direction out = spot.out(), side = out.rotateYClockwise();
+        BlockPos a = o.offset(out, -BACK).offset(side, -ASIDE), b = o.offset(out, AHEAD).offset(side, ASIDE);
+        return new int[]{Math.min(a.getX(), b.getX()), o.getY() - BELOW, Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), o.getY() + ABOVE, Math.max(a.getZ(), b.getZ())};
+    }
+
     private BlockPos low() {
         return this.at(-BACK, -ASIDE, -BELOW);
     }

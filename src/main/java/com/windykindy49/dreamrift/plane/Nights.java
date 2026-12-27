@@ -153,6 +153,11 @@ public final class Nights {
     public static BlockPos star(ServerWorld plane, ServerPlayerEntity player) {
         Random random = player.getRandom();
         BlockPos on = PlaneLife.onStream(plane, player.getX(), player.getZ(), 5.0, 26.0, random);
+        // not right before a tear, where the stream would let it fall again before anybody could get there
+        for (int n = 0; n < 5 && on != null && !PlaneField.bears(on.getX() + 0.5, on.getZ() + 0.5, 20.0); n++) {
+            BlockPos other = PlaneLife.onStream(plane, player.getX(), player.getZ(), 5.0, 26.0, random);
+            on = other == null ? on : other;
+        }
         if (on == null) {
             return null;
         }

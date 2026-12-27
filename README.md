@@ -56,7 +56,7 @@ examples: `src/main/resources/data/dreamrift/`
   every word in braces that the rooms use (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: what is asked for behind the ten numbers of a floor, how often the staff come and who.
 
-A file that is described badly is left out, and the log says what is wrong with it.
+A file that is described badly is left out, and the log says what is wrong with it. `docs/DATA.md` has the fields of the first four.
 
 ### A room for the hotel
 
@@ -100,7 +100,7 @@ up, each of them rows from the near wall to the far one; `spots` name the two ga
 | `behind` | the sound that is heard through its door | silence |
 | `mirror` | whether it may be laid mirrored | `true` |
 | `args.part` | what it may be asked for as, one or several: `plain`, `key` (the door is locked and the key lies in something that can be searched), `odd`, `dread`, `cozy` | `plain` |
-| `args.staff` | who may come in: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper` | nobody |
+| `args.staff` | who may come in: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper`, `echo`; two at once: `matron+neighbour` | nobody |
 | `args.twists` | what else may be untrue in it beyond the hundredth number: `waltz`, `steps`, `clock`, `dark`, `feather`, `liar`, `locked` | what its kind allows |
 | `args.beyond` | `false` keeps it out of the numbers beyond the hundredth | `true` |
 
@@ -125,7 +125,8 @@ classes `DevSelfTest*` under `src/selftest`.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. The faces of the dream book are drawn from Liberation Serif and Kurale and are under the SIL Open Font License 1.1, as those are:
+`src/main/resources/assets/dreamrift/font/ofl.txt`.
 
 Every sound and every tune is made by the scripts in `tools/sound`; none is taken from the game or from a collection. The voices say nothing in any
 language: they are spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl), a synthesizer of speech, with two of its voices taught on public-domain readings
@@ -191,7 +192,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   скобках, которое встречается в комнатах (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: что требуется за десятью номерами этажа, как часто приходит персонал и кто именно.
 
-Плохо описанный файл пропускается, и в журнале сказано, что в нём не так.
+Плохо описанный файл пропускается, и в журнале сказано, что в нём не так. Поля первых четырёх описаны в `docs/DATA.md`.
 
 ### Комната для отеля
 
@@ -235,7 +236,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 | `behind` | звук, который слышен через дверь | тишина |
 | `mirror` | можно ли ставить её зеркально | `true` |
 | `args.part` | в каком качестве её можно позвать, одно или несколько: `plain`, `key` (дверь заперта, ключ лежит в том, что можно обыскать), `odd`, `dread`, `cozy` | `plain` |
-| `args.staff` | кто может зайти: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper` | никто |
+| `args.staff` | кто может зайти: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper`, `echo`; двое сразу: `matron+neighbour` | никто |
 | `args.twists` | что ещё в ней может быть не так после сотого номера: `waltz`, `steps`, `clock`, `dark`, `feather`, `liar`, `locked` | то, что допускает её вид |
 | `args.beyond` | `false` — не встречается после сотого номера | `true` |
 
@@ -259,7 +260,8 @@ JDK 17 или новее и Gradle 8 (сборка идёт на Fabric Loom 1.1
 
 ## Лицензия
 
-MIT. См. `LICENSE`.
+MIT. См. `LICENSE`. Шрифты «Сонника» нарисованы по Liberation Serif и Kurale и, как они, распространяются по SIL Open Font License 1.1:
+`src/main/resources/assets/dreamrift/font/ofl.txt`.
 
 Каждый звук и каждую мелодию делают скрипты в `tools/sound`; ничего не взято ни из игры, ни из сборников. Голоса не говорят ни на каком языке:
 их произносит [Piper](https://github.com/OHF-Voice/piper1-gpl), синтезатор речи, двумя своими голосами, обученными на чтении LibriVox из общественного

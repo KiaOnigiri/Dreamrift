@@ -11518,7 +11518,7 @@
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",
-      "title": "book.dreamrift.wing_postcards.title",
+      "title": "sonnik.dreamrift.wing_postcards.title",
       "pages": [
         {
           "t": "text",
@@ -11533,7 +11533,7 @@
       "id": "wing_door",
       "cat": "hotel",
       "icon": "dreamrift:hotel_door_lamp",
-      "title": "book.dreamrift.wing_door.title",
+      "title": "sonnik.dreamrift.wing_door.title",
       "pages": [
         {
           "t": "text",
@@ -11546,11 +11546,15 @@
       "id": "own_key",
       "cat": "own",
       "icon": "dreamrift:own_key",
-      "title": "book.dreamrift.own_key.title",
+      "title": "sonnik.dreamrift.own_key.title",
       "pages": [
         {
           "t": "text",
           "k": "book.dreamrift.own_key.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_key.2"
         }
       ],
       "items": [
@@ -11561,11 +11565,15 @@
       "id": "own_door",
       "cat": "own",
       "icon": "dreamrift:own_plate",
-      "title": "book.dreamrift.own_door.title",
+      "title": "sonnik.dreamrift.own_door.title",
       "pages": [
         {
           "t": "text",
           "k": "book.dreamrift.own_door.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_door.2"
         }
       ],
       "items": [
@@ -11576,14 +11584,22 @@
       "id": "own_room",
       "cat": "own",
       "icon": "dreamrift:own_window",
-      "title": "book.dreamrift.own_room.title",
+      "title": "sonnik.dreamrift.own_room.title",
       "pages": [
         {
           "t": "text",
           "k": "book.dreamrift.own_room.1"
         },
         {
-          "k": "book.dreamrift.own_room.2",
+          "t": "text",
+          "k": "book.dreamrift.own_room.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.own_room.3"
+        },
+        {
+          "k": "book.dreamrift.own_room.4",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -11623,13 +11639,16 @@
       ],
       "items": [
         "dreamrift:own_window"
+      ],
+      "grows": [
+        "hotel_guest_card"
       ]
     },
     {
       "id": "own_second",
       "cat": "own",
       "icon": "dreamrift:own_key_second",
-      "title": "book.dreamrift.own_second.title",
+      "title": "sonnik.dreamrift.own_second.title",
       "pages": [
         {
           "t": "text",
@@ -11644,11 +11663,15 @@
       "id": "wing_beyond",
       "cat": "own",
       "icon": "dreamrift:hotel_door_navy",
-      "title": "book.dreamrift.wing_beyond.title",
+      "title": "sonnik.dreamrift.wing_beyond.title",
       "pages": [
         {
           "t": "text",
           "k": "book.dreamrift.wing_beyond.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wing_beyond.2"
         }
       ],
       "items": []
@@ -11657,7 +11680,7 @@
       "id": "wing_two",
       "cat": "own",
       "icon": "dreamrift:hotel_door_walnut",
-      "title": "book.dreamrift.wing_two.title",
+      "title": "sonnik.dreamrift.wing_two.title",
       "pages": [
         {
           "t": "text",
@@ -11670,7 +11693,7 @@
       "id": "wing_waltz",
       "cat": "own",
       "icon": "dreamrift:hotel_piano",
-      "title": "book.dreamrift.wing_waltz.title",
+      "title": "sonnik.dreamrift.wing_waltz.title",
       "pages": [
         {
           "t": "mob",
@@ -11689,7 +11712,7 @@
       "id": "wing_steps",
       "cat": "own",
       "icon": "dreamrift:hotel_slippers",
-      "title": "book.dreamrift.wing_steps.title",
+      "title": "sonnik.dreamrift.wing_steps.title",
       "pages": [
         {
           "t": "text",
@@ -11702,7 +11725,7 @@
       "id": "wing_clock",
       "cat": "own",
       "icon": "dreamrift:hotel_clock",
-      "title": "book.dreamrift.wing_clock.title",
+      "title": "sonnik.dreamrift.wing_clock.title",
       "pages": [
         {
           "t": "text",
@@ -11715,7 +11738,7 @@
       "id": "wing_dark",
       "cat": "own",
       "icon": "dreamrift:hotel_sconce",
-      "title": "book.dreamrift.wing_dark.title",
+      "title": "sonnik.dreamrift.wing_dark.title",
       "pages": [
         {
           "t": "text",
@@ -11728,7 +11751,7 @@
       "id": "wing_feather",
       "cat": "own",
       "icon": "minecraft:feather",
-      "title": "book.dreamrift.wing_feather.title",
+      "title": "sonnik.dreamrift.wing_feather.title",
       "pages": [
         {
           "t": "text",
@@ -11741,7 +11764,7 @@
       "id": "wing_liar",
       "cat": "own",
       "icon": "dreamrift:hotel_door_cream",
-      "title": "book.dreamrift.wing_liar.title",
+      "title": "sonnik.dreamrift.wing_liar.title",
       "pages": [
         {
           "t": "text",
@@ -11754,7 +11777,7 @@
       "id": "wing_gifts",
       "cat": "own",
       "icon": "dreamrift:wing_case",
-      "title": "book.dreamrift.wing_gifts.title",
+      "title": "sonnik.dreamrift.wing_gifts.title",
       "pages": [
         {
           "t": "text",
@@ -11800,7 +11823,7 @@
       "id": "wing_staff",
       "cat": "own",
       "icon": "dreamrift:wing_exit",
-      "title": "book.dreamrift.wing_staff.title",
+      "title": "sonnik.dreamrift.wing_staff.title",
       "pages": [
         {
           "t": "text",
@@ -11813,7 +11836,7 @@
       "id": "wing_thirteen",
       "cat": "own",
       "icon": "dreamrift:hotel_plate",
-      "title": "book.dreamrift.wing_thirteen.title",
+      "title": "sonnik.dreamrift.wing_thirteen.title",
       "pages": [
         {
           "t": "text",
@@ -11826,7 +11849,7 @@
       "id": "wing_tag",
       "cat": "own",
       "icon": "dreamrift:wing_tag",
-      "title": "book.dreamrift.wing_tag.title",
+      "title": "sonnik.dreamrift.wing_tag.title",
       "pages": [
         {
           "t": "text",
@@ -11841,7 +11864,7 @@
       "id": "wing_cat",
       "cat": "own",
       "icon": "dreamrift:hotel_cat_spawn_egg",
-      "title": "book.dreamrift.wing_cat.title",
+      "title": "sonnik.dreamrift.wing_cat.title",
       "pages": [
         {
           "t": "mob",

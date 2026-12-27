@@ -3,6 +3,25 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## After 1.4.0
+
+**A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
+
+- **One villager in five has bad nights**, and two children in five. They toss about and mumble, in the morning they have rings under their eyes, and what they sell is dearer. Whoever sits by them a whole night has them rested for a week:
+  cheaper, and with one thing to sell that they never sold before.
+- **The watchman's chair**, of planks, wool, a bottle of night and two threads of dream, is set beside whoever sleeps, and one nods off on it by night. Up to four may watch together. What one comes to is the very same place cut out of the
+  world, with one's walls and doors and carpets, as an island with nothing round it. Nothing real can be broken there, and nothing is lost: what one has in one's pockets is only its likeness.
+- **There is one way only to lose: they open their eyes.** They hear as sculk does. How deep they sleep is written nowhere: one sees it by their breath and by the letters over them, and hears it by the lullaby, out of which one after
+  another falls silent. A blanket can be drawn up, and a bed rocked.
+- **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
+  out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. They find their own way, through a door if it is open and through the wall if it is not.
+- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
+- **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
+  an egg now and then: out of that comes somebody who is nowhere else to be found.
+- **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
+  one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 112 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+
 ## Next
 
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
@@ -86,22 +105,33 @@ With this the chapter is whole.
 - **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
 - 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
 
-**A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
+**Night that can be borrowed.** A night is as long as it is, unless somebody pays for it.
 
-- **One villager in five has bad nights**, and two children in five. They toss about and mumble, in the morning they have rings under their eyes, and what they sell is dearer. Whoever sits by them a whole night has them rested for a week:
-  cheaper, and with one thing to sell that they never sold before.
-- **The watchman's chair**, of planks, wool, a bottle of night and two threads of dream, is set beside whoever sleeps, and one nods off on it by night. Up to four may watch together. What one comes to is the very same place cut out of the
-  world, with one's walls and doors and carpets, as an island with nothing round it. Nothing real can be broken there, and nothing is lost: what one has in one's pockets is only its likeness.
-- **There is one way only to lose: they open their eyes.** They hear as sculk does. How deep they sleep is written nowhere: one sees it by their breath and by the letters over them, and hears it by the lullaby, out of which one after
-  another falls silent. A blanket can be drawn up, and a bed rocked.
-- **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
-  out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. They find their own way, through a door if it is open and through the wall if it is not.
-- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
-- **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
-  an egg now and then: out of that comes somebody who is nowhere else to be found.
-- **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
-  one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
-- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 112 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+- **A bottle of night.** Hold an empty bottle up to a clear sky at night, and a minute of it is in the bottle. Three to a night. Where nights are counted by the minute it can be let out again.
+- **Nails for the moon.** Each is made after the likeness of a trophy, and the trophy stays in the grid. Set one on the ground under the moon and strike it three times: a thread runs up from its head, the moon hangs by it, and the night
+  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute; whoever can't come near pulls at the thread, and whoever finds nowhere to stand pulls at it from the
+  moon. What was held has to be paid back, minute for minute, by the nights that follow.
+- **Seven of them**, by what each is made after. By the giant drawing pin whoever comes is no larger than a toy. The nail with two heads is in two places. The thirteenth goes back into the ground once by itself. The sleepless one needs
+  nobody to watch by it.
+- **A later check-out** is for sale at the desk of the hotel, and while its master is fought the night stands still.
+
+**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
+and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
+
+**The dream book is another book.**
+
+- Written anew from the first page to the last, in both languages, and shorter. It says less than it knows: what lies ahead of its reader is hinted at or left out, and is written in when they get there. A ribbon marks where.
+- It has faces of its own, one for words, one for headings and one for the large first letter, and creatures hang in the middle of their page.
+- A section about a chapter beside the way is not there at all till one has come upon that chapter.
+- Next to nothing is said in chat or over the hotbar any more: whoever wants to know looks into the book.
+
+**The plane and the dream.**
+
+- No island of the plane lies over another, or over a quiet backwater, and no islet of a dream, no wonder and no path over any other piece of it.
+- The nest hangs where nothing of the plane reaches up into its air, and nobody has to wait while a place for it is looked for.
+- An ender chest stays shut in a dream.
+- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment, and the server waits for nothing.
+- What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
 
 ## 1.3.1
 
