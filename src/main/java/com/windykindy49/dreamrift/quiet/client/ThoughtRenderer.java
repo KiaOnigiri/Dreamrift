@@ -8,7 +8,6 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -53,7 +52,7 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
 
         if (by != null) {
             // somebody has hold of it, and it runs out through their hands
-            Vec3d hand = hand(by, delta).subtract(here), from = hand.subtract(0.0, big * 0.5, 0.0).normalize().multiply(big * 0.42).add(0.0, big * 0.5, 0.0);
+            Vec3d hand = QuietRenderers.hand(this.dispatcher, by, delta).subtract(here), from = hand.subtract(0.0, big * 0.5, 0.0).normalize().multiply(big * 0.42).add(0.0, big * 0.5, 0.0);
             Vec3d[] at = new Vec3d[15];
             for (int n = 0; n < at.length; n++) {
                 double f = n / (double)(at.length - 1), hang = Math.sin(f * Math.PI);
@@ -72,16 +71,6 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
         }
         this.words(e, big, t, eye, matrices, consumers);
         super.render(e, yaw, delta, matrices, consumers, light);
-    }
-
-    /** Where somebody's right hand is, more or less: of whoever looks out of their own eyes, down at the side of the picture. */
-    private Vec3d hand(Entity by, float delta) {
-        if (by == this.dispatcher.camera.getFocusedEntity() && !this.dispatcher.camera.isThirdPerson()) {
-            Vec3d look = by.getRotationVec(delta), right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0)).normalize();
-            return by.getCameraPosVec(delta).add(look.multiply(0.55)).add(right.multiply(0.30)).add(0.0, -0.30, 0.0);
-        }
-        float yaw = (by instanceof LivingEntity l ? MathHelper.lerpAngleDegrees(delta, l.prevBodyYaw, l.bodyYaw) : by.getYaw(delta)) * 0.017453292F;
-        return by.getLerpedPos(delta).add(-MathHelper.sin(yaw) * 0.5 - MathHelper.cos(yaw) * 0.32, by.getHeight() * 0.62, MathHelper.cos(yaw) * 0.5 - MathHelper.sin(yaw) * 0.32);
     }
 
     /** One after another, never two at once from the same thought: they come up, and are gone before one has quite read them. */

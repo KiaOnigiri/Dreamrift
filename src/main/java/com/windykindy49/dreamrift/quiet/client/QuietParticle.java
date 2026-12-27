@@ -27,6 +27,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         register(QuietThings.STREAK, Streak::new);
         register(QuietThings.FLUFF, Fluff::new);
         register(QuietThings.SCRAP, Scrap::new);
+        register(QuietThings.PLUME, Feather::large);
     }
 
     private interface Maker {
@@ -189,6 +190,13 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.setBoundingBoxSpacing(0.06F, 0.06F);
             this.setSprite(sprites);
             this.angle = this.prevAngle = this.random.nextFloat() * 6.28F;
+        }
+
+        /** One of his: they are longer than a pillow has. */
+        static Feather large(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
+            Feather f = new Feather(world, x, y, z, vx, vy, vz, sprites);
+            f.scale *= 1.9F;
+            return f;
         }
 
         @Override

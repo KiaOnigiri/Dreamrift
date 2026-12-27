@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.client.sound.Place;
 import com.windykindy49.dreamrift.quiet.QuietNet;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.entity.CockerelEntity;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
 import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
@@ -48,6 +49,9 @@ public final class QuietClient {
     private static float gatesFrom;
     private static boolean told;
     private static WardEntity ward;
+    private static CockerelEntity cock;
+    /** How far he has brought on the morning, 0 to 1. */
+    static float dawn, dawnBefore;
     private static final Map<Integer, Whine> WHINES = new HashMap<>();
     /** For whoever stages pictures: it is so and so late, and one is there, wherever one is. */
     public static float staged = Float.NaN;
@@ -85,6 +89,7 @@ public final class QuietClient {
         QuietSky.init();
         QuietParticle.init();
         QuietRenderers.init();
+        Rings.init();
     }
 
     static boolean here(MinecraftClient client) {
@@ -133,6 +138,8 @@ public final class QuietClient {
         GATES.clear();
         dark = 0.0F;
         ward = null;
+        cock = null;
+        dawn = dawnBefore = 0.0F;
         WHINES.clear();
     }
 
@@ -155,9 +162,22 @@ public final class QuietClient {
         return ward;
     }
 
+    /** The First Cockerel, if he is there. */
+    static CockerelEntity cock() {
+        return cock;
+    }
+
+    static boolean fights() {
+        return cock != null && cock.state() != CockerelEntity.BEATEN;
+    }
+
+    static float dawn(float delta) {
+        return MathHelper.lerp(delta, dawnBefore, dawn);
+    }
+
     /** By which the light of the world goes: the game's own time for what the clock says. The night over, morning comes quickly; and when somebody lights a lamp it is light at once. */
     private static long time() {
-        float at = 16000.0F + minutes * 1000.0F / 60.0F;
+        float at = MathHelper.lerp(dawn, 16000.0F + minutes * 1000.0F / 60.0F, 24300.0F);
         if (ended == 1) {
             float u = MathHelper.clamp(endedFor / 92.0F, 0.0F, 1.0F);
             at = MathHelper.lerp(u * u * (3.0F - 2.0F * u), Math.max(at, 22200.0F), 24700.0F);
@@ -209,6 +229,18 @@ public final class QuietClient {
             }
             depth += (is - depth) * 0.14F;
         }
+        if (cock == null || cock.isRemoved() || cock.getWorld() != world) {
+            cock = null;
+            if (world.getTime() % 5 == 1) {
+                List<CockerelEntity> all = world.getEntitiesByClass(CockerelEntity.class, client.player.getBoundingBox().expand(110.0), e -> true);
+                cock = all.isEmpty() ? null : all.get(0);
+            }
+        }
+        // (with every crow it is lighter, and when the sun is out of him it is day)
+        dawnBefore = dawn;
+        float light = cock == null ? ended == 1 ? dawn : 0.0F : cock.state() == CockerelEntity.BEATEN ? MathHelper.clamp((cock.since - CockerelEntity.SUN) / 66.0F, 0.28F * cock.crowed(), 1.0F)
+            : 0.05F + 0.28F * cock.crowed() + (cock.state() == CockerelEntity.CROWS && cock.since > 20 ? 0.14F : 0.0F);
+        dawn = MathHelper.stepTowards(dawn, light, cock != null && cock.state() == CockerelEntity.CROWS ? 0.03F : 0.012F);
         BothHands.tick(client);
         start *= 0.94F;
         // (the light of the island goes by the clock over it)

@@ -6,7 +6,7 @@ from PIL import Image
 from px import rgb, save
 from tone import M, tones, blend, at, step
 from stuff import B, nz
-from skin import _hash, _smooth
+from skin import _hash, _smooth, cols
 
 PICS = {}
 CLEAR = (0, 0, 0, 0)
@@ -876,6 +876,175 @@ def scraps():
 ........
 ........
 ........""", p)]
+
+
+# ------------------------------------------------------------------------------------------------ the First Cockerel: what is about him, and what is kept of him
+@pic('entity/quiet/noose')
+def noose():
+    """A thread of dream, drawn tight: two strands laid round one another."""
+    img = new(16, 2)
+    for x in range(16):
+        k = (x // 2) % 2
+        img.putpixel((x, 0), rgb('fff6d8' if k else 'd9c8ff')); img.putpixel((x, 1), rgb('a58ee0' if k else 'f0dfae'))
+    return img
+
+
+@pic('entity/quiet/sun')
+def sun():
+    """The sun, small as yet: a disc with teeth of light round it. (It is laid over what is behind it as light is: black is nothing.)"""
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 255))
+    hot = tones('3a1402', '9a4208', 'e88a1c', 'ffd35c', 'fff3b8', 'ffffff', n=12)
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - 15.5, y - 15.5
+            d = math.hypot(dx, dy); a = math.atan2(dy, dx)
+            teeth = 12.4 + 2.6 * max(0.0, math.cos(a * 8)) ** 2
+            if d < 9.5:
+                img.putpixel((x, y), hot[11 if d < 7.6 else 10])
+            elif d < 10.6:
+                img.putpixel((x, y), hot[7])
+            elif d < teeth:
+                img.putpixel((x, y), hot[int(clamp(8 - (d - 10.6) * 1.7, 2, 8))])
+    return img
+
+
+@pic('entity/quiet/sun_halo')
+def sun_halo():
+    img = Image.new('RGBA', (48, 48), (0, 0, 0, 255))
+    for y in range(48):
+        for x in range(48):
+            d = math.hypot(x - 23.5, y - 23.5) / 23.5
+            v = clamp(1 - d) ** 1.7
+            v = int(v * 9) / 9.0                                            # in steps, as everything here is
+            img.putpixel((x, y), (int(190 * v), int(112 * v), int(40 * v), 255))
+    return img
+
+
+@pic('entity/quiet/ray')
+def ray():
+    img = Image.new('RGBA', (8, 32), (0, 0, 0, 255))
+    for y in range(32):
+        for x in range(8):
+            v = (1 - y / 31) ** 1.3 * (1 - abs(x - 3.5) / 4.6)
+            v = int(v * 8) / 8.0
+            img.putpixel((x, y), (int(255 * v), int(214 * v), int(122 * v), 255))
+    return img
+
+
+@pic('particle/quiet_plume')
+def plumes():
+    """His feathers: one of the night on him, one of the dawn, one from the root of his neck, one of his tail."""
+    shape = ["""
+......ab
+....aabc
+...abcb.
+..abcba.
+.abccb..
+.bccb...
+.qbb....
+q.......""", """
+........
+..aaa...
+.abcba..
+abcccba.
+.bccccbb
+..bbbb.q
+........
+........""", """
+.....a..
+....ab..
+...acb..
+..abca..
+..bcb...
+..cba...
+..qb....
+..q.....""", """
+.......a
+.....aab
+...aabcb
+..abccb.
+.abccb..
+.bcbb...
+qbb.....
+........"""]
+    pal = [{'a': rgb('6379b8'), 'b': rgb('2e3c74'), 'c': rgb('161c3c'), 'q': rgb('8d9ed4')}, {'a': rgb('ffe9a6'), 'b': rgb('f39a4c'), 'c': rgb('dd7058'), 'q': rgb('fdc865')},
+           {'a': rgb('dd7058'), 'b': rgb('b14e6e'), 'c': rgb('7c3a70'), 'q': rgb('4b2a5e')}, {'a': rgb('7cc4a0'), 'b': rgb('2f8576'), 'c': rgb('1b5560'), 'q': rgb('12304a')}]
+    return [rows(s_, p) for s_, p in zip(shape, pal)]
+
+
+@pic('block/cockerel_vane')
+def vane():
+    """Old brass, gone green in every corner where the rain stands."""
+    img = new(16)
+    br = tones('2e2210', '56401a', '86662a', 'b48f42', 'd8b868', 'f2dc9c', n=10)
+    gr = cols('1f4a40', '34705e', '58987e')
+    def fill(x0, y0, x1, y1, lit):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                t = lit(x - x0, y - y0, x1 - x0, y1 - y0) + (_smooth(x, y, 21, 2.0) - 0.5) * 2.2
+                c = br[int(clamp(round(t), 0, 9))]
+                if _smooth(x * 1.3, y * 1.3, 22, 2.4) > 0.63: c = gr[int(clamp(t / 3.2, 0, 2))]
+                img.putpixel((x, y), c)
+    fill(0, 0, 6, 6, lambda x, y, w, h: 5.5 + (1.5 if x == 0 or y == 0 else -1.6 if x == w - 1 or y == h - 1 else 0))
+    fill(0, 6, 6, 7, lambda x, y, w, h: 3.4)
+    fill(0, 7, 4, 8, lambda x, y, w, h: 4.4)
+    fill(6, 0, 8, 7, lambda x, y, w, h: 6.0 - x * 2.4)
+    fill(8, 0, 11, 3, lambda x, y, w, h: 7.0 - x - y * 0.8)
+    fill(8, 3, 11, 5, lambda x, y, w, h: 6.2 - x * 1.4 - y * 1.6)
+    fill(15, 0, 16, 15, lambda x, y, w, h: 6.6)
+    fill(0, 8, 15, 9, lambda x, y, w, h: 4.8)
+    head = ["...x", ".xxx", "xxxx", ".xxx", "...x"]; tail = ["xx..", "xxx.", ".xxx", "xxx.", "xx.."]
+    for j in range(5):
+        for i in range(4):
+            for x0, sh in ((0, head), (4, tail)):
+                if sh[j][i] == 'x':
+                    img.putpixel((x0 + i, 9 + j), br[int(clamp(7 - j * 0.9 + (_hash(i + x0, j, 5) - 0.5) * 1.6, 0, 9))] if _hash(i + x0, j, 7) > 0.18 else gr[1])
+    return img
+
+
+@pic('block/cockerel_vane_bird')
+def vane_bird():
+    """He himself, beaten out of copper and gilt: his beak wide open, his tail up, and he looks where the wind comes from."""
+    img = new(16)
+    p = {'r': rgb('d0603c'), 'R': rgb('8e3422'), 'b': rgb('f6e3a4'), 'g': rgb('e2bd5c'), 'G': rgb('f7e09a'), 'd': rgb('a87c30'), 'D': rgb('6c4c1c'), 'e': rgb('1a120a'), 't': rgb('5a9a80'), 'T': rgb('2f6656'), 'u': rgb('9ccab0'), 'o': rgb('86662a')}
+    art = rows("""
+.r.r........
+.Rrrr....uu.
+b.Geg...uttt
+.bggg..utTtt
+b.Rgg.utT.Tt
+..Rggggd..Tt
+..gGggggd.T.
+..gGgdgggd..
+..dggddggd..
+...dggggd...
+....do.d....
+....oo.oo...""", p)
+    img.paste(art, (0, 0))
+    return img
+
+
+@pic('entity/quiet/rings_villager')
+def rings_villager():
+    """Somebody has not slept: rings under the eyes, blue as a plum, and the lids are heavy."""
+    img = new(64)
+    for x in (9, 10, 13, 14):
+        img.putpixel((x, 13), rgb('6a4a4c', 120))
+        img.putpixel((x, 15), rgb('5b3d5e', 215))
+        img.putpixel((x, 16), rgb('77506a', 120))
+    for x in (8, 15):
+        img.putpixel((x, 15), rgb('6c4a64', 110))
+    return img
+
+
+@pic('entity/quiet/rosy_villager')
+def rosy_villager():
+    """And somebody has."""
+    img = new(64)
+    for x in (8, 9, 14, 15):
+        img.putpixel((x, 16), rgb('ec8a86', 150 if x in (9, 14) else 110))
+        img.putpixel((x, 15), rgb('f0a097', 70))
+    return img
 
 
 def main(names):

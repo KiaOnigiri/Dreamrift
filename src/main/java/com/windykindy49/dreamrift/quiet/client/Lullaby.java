@@ -10,13 +10,13 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * The lullaby, and nothing else tells one so plainly how it stands: while the sleep is deep all of them play, and as it grows lighter one after another falls silent, first the bells, then
- * whoever hums, then the bow and the harp, and last the music box. When there is nothing left but the clock, they are about to wake. All six are played from beginning to end at the same time;
+ * whoever hums, then the bow and the harp, and last the music box. When there is nothing left but the clock, they are about to wake. All of them are played from beginning to end at the same time;
  * only how loud each of them is changes.
  */
 final class Lullaby {
     /** Below how deep a sleep each of them falls silent; how loud it is; and where it sits about the listener: to the right, above, before. */
-    private static final float[] SILENT = {0.14F, 0.30F, 0.46F, 0.62F, 0.78F, -1.0F}, LOUD = {0.62F, 0.50F, 0.50F, 0.46F, 0.42F, 0.34F};
-    private static final float[][] SITS = {{0.25F, 0.1F, -1.0F}, {-0.85F, 0.0F, -0.6F}, {0.85F, 0.1F, -0.5F}, {0.0F, 0.2F, 1.0F}, {-0.3F, 0.9F, -0.4F}, {0.0F, 0.6F, -0.8F}};
+    private static final float[] SILENT = {0.14F, 0.30F, 0.46F, 0.62F, 0.78F, -1.0F, -1.0F}, LOUD = {0.62F, 0.50F, 0.50F, 0.46F, 0.42F, 0.34F, 0.80F};
+    private static final float[][] SITS = {{0.25F, 0.1F, -1.0F}, {-0.85F, 0.0F, -0.6F}, {0.85F, 0.1F, -0.5F}, {0.0F, 0.2F, 1.0F}, {-0.3F, 0.9F, -0.4F}, {0.0F, 0.6F, -0.8F}, {0.0F, -0.6F, -0.7F}};
     private static Voice[] voices;
     /** So long have they been asked for only to have them ready: they are begun together when all are. */
     private static int warm;
@@ -68,7 +68,11 @@ final class Lullaby {
         for (int i = 0; i < voices.length; i++) {
             Voice v = voices[i];
             float on = i == 5 ? MathHelper.lerp(MathHelper.clamp(deep / 0.4F, 0.0F, 1.0F), 1.9F, 0.55F) : MathHelper.clamp((deep - SILENT[i]) / 0.06F, 0.0F, 1.0F);
-            if (end == 2 && i > 0 && i < 5) {
+            if (i == 6) {
+                // (a drum goes along under it for as long as he is there who comes at the end)
+                on = QuietClient.fights() ? 1.0F : 0.0F;
+            }
+            if (end == 2 && i > 0 && i != 5) {
                 on = 0.0F;
             }
             v.want = on * LOUD[i] * all;

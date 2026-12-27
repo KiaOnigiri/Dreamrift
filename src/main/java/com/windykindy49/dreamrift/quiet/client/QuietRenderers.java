@@ -12,6 +12,7 @@ import com.windykindy49.dreamrift.quiet.entity.LightEntity;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
 import com.windykindy49.dreamrift.quiet.entity.ShadowEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatcherEntity;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.block.BlockState;
@@ -30,6 +31,8 @@ import net.minecraft.client.render.entity.feature.EyesFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -43,7 +46,7 @@ import org.joml.Matrix4f;
 /** How those are drawn who come by night, and what is left of them. */
 final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
-        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm");
+        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel");
 
     private QuietRenderers() {
     }
@@ -66,6 +69,7 @@ final class QuietRenderers {
         EntityModelLayerRegistry.registerModelLayer(DRAUGHT, QuietForms::draught);
         EntityModelLayerRegistry.registerModelLayer(THOUGHT, QuietForms::thought);
         EntityModelLayerRegistry.registerModelLayer(ALARM, QuietForms::alarm);
+        EntityModelLayerRegistry.registerModelLayer(COCKEREL, QuietForms::cockerel);
         EntityRendererRegistry.register(QuietThings.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(QuietThings.WARD, WardRenderer::new);
         EntityRendererRegistry.register(QuietThings.LIGHT, Light::new);
@@ -78,7 +82,11 @@ final class QuietRenderers {
         EntityRendererRegistry.register(QuietThings.THOUGHT, ThoughtRenderer::new);
         EntityRendererRegistry.register(QuietThings.ALARM, Alarm::new);
         EntityRendererRegistry.register(QuietThings.CAT, CatEntityRenderer::new);
+        EntityRendererRegistry.register(QuietThings.COCKEREL, CockerelRenderer::new);
+        EntityRendererRegistry.register(QuietThings.SHOT, Shot::new);
         BlockEntityRendererFactories.register(QuietThings.SPENT_WAS, SpentLightRenderer::new);
+        BlockEntityRendererFactories.register(QuietThings.VANE_TURNS, VaneRenderer::new);
+        ModelLoadingPlugin.register(context -> context.addModels(VaneRenderer.TURNS));
         WardRenderer.lids();
     }
 
@@ -239,6 +247,16 @@ final class QuietRenderers {
             corner(v, m, at[k + 1].x + off[k + 1].x, at[k + 1].y + off[k + 1].y, at[k + 1].z + off[k + 1].z, w, 1.0F, c, a, light);
             corner(v, m, at[k + 1].x - off[k + 1].x, at[k + 1].y - off[k + 1].y, at[k + 1].z - off[k + 1].z, w, 0.0F, c, a, light);
         }
+    }
+
+    /** Where somebody's right hand is, more or less: of whoever looks out of their own eyes, down at the side of the picture. */
+    static Vec3d hand(net.minecraft.client.render.entity.EntityRenderDispatcher dispatcher, Entity by, float delta) {
+        if (by == dispatcher.camera.getFocusedEntity() && !dispatcher.camera.isThirdPerson()) {
+            Vec3d look = by.getRotationVec(delta), right = look.crossProduct(new Vec3d(0.0, 1.0, 0.0)).normalize();
+            return by.getCameraPosVec(delta).add(look.multiply(0.55)).add(right.multiply(0.30)).add(0.0, -0.30, 0.0);
+        }
+        float yaw = (by instanceof LivingEntity l ? MathHelper.lerpAngleDegrees(delta, l.prevBodyYaw, l.bodyYaw) : by.getYaw(delta)) * 0.017453292F;
+        return by.getLerpedPos(delta).add(-MathHelper.sin(yaw) * 0.5 - MathHelper.cos(yaw) * 0.32, by.getHeight() * 0.62, MathHelper.cos(yaw) * 0.5 - MathHelper.sin(yaw) * 0.32);
     }
 
     /** Where the floor is under a spot, or a little over it: a step up counts, and a hole that is not too deep; else as far down as one looks. */
@@ -455,6 +473,38 @@ final class QuietRenderers {
                 }
                 thread(v, matrices.peek(), eye, at, 0.035F, 0.055F, 1.0F, 0.52F * gone, light);
             }
+        }
+    }
+
+    /** A pillow in the air: it goes end over end. */
+    private static final class Shot extends EntityRenderer<com.windykindy49.dreamrift.quiet.entity.PillowShotEntity> {
+        private final net.minecraft.client.render.item.ItemRenderer items;
+
+        Shot(EntityRendererFactory.Context context) {
+            super(context);
+            this.items = context.getItemRenderer();
+            this.shadowRadius = 0.25F;
+        }
+
+        @Override
+        public Identifier getTexture(com.windykindy49.dreamrift.quiet.entity.PillowShotEntity e) {
+            return net.minecraft.screen.PlayerScreenHandler.BLOCK_ATLAS_TEXTURE;
+        }
+
+        @Override
+        public void render(com.windykindy49.dreamrift.quiet.entity.PillowShotEntity e, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+            if (e.held() || e.age < 1) {
+                return;
+            }
+            float t = e.age + delta;
+            matrices.push();
+            matrices.translate(0.0F, 0.2F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-e.getYaw()));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t * (e.home() ? -34.0F : 27.0F)));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 0.5F) * 14.0F));
+            this.items.renderItem(new net.minecraft.item.ItemStack(QuietThings.PILLOW), net.minecraft.client.render.model.json.ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), e.getId());
+            matrices.pop();
+            super.render(e, yaw, delta, matrices, consumers, light);
         }
     }
 
