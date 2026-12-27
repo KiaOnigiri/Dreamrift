@@ -35,7 +35,8 @@ Nothing new, only what was wrong. Whoever plays an earlier version should take t
 - Asleep, and awake again after that, one's experience was shown as nothing and one's effects not at all until the next change of them. They had been there all along.
 - On a server one could be set back by a step on the way from one world to another.
 - Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
-- In the Thirteenth Hour, where one's own bedroom is behind a number, the door out of it could hang on the other side of a wall. It stands a step or two from the bed.
+- In the Thirteenth Hour, where one's own bedroom is behind a number, the game could end as one came in, when the thing that was to be another tonight was a fence or a slab; and the door out could hang on the other side
+  of a wall. It stands a step or two from the bed.
 - A piece of the world with a shard of memory in it could now and then fail to be saved.
 - A child's drawing called up by command ended the game. Every creature, block and thing of the mod has since been called up, laid and used in every world there is, and nothing else does.
 
