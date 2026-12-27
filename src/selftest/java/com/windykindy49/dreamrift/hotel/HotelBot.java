@@ -747,8 +747,8 @@ public final class HotelBot {
         this.now("opens " + what, () -> this.use(s.pos));
         // (what falls out of a drawer on the ceiling falls to whoever has opened it, and that takes its time)
         this.then("waits for what was in " + what, 40, () -> this.inStep > 38 || this.inStep > 8 && this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(5.0, 5.0, 5.0), e -> !e.isOnGround() && !e.isTouchingWater()).isEmpty());
-        // (it is thrown to whoever has opened it, and who does not reach out for it as it goes by finds it some steps behind)
-        this.now("takes what was in " + what, () -> this.gather(5.0, 1.5));
+        // (it is thrown to whoever has opened it, and who does not reach out for it as it goes by finds it some steps behind, or, under water that hangs, as far up)
+        this.now("takes what was in " + what, () -> this.gather(5.0, 5.0));
         return this.then("down again", 200, () -> {
             if (dive[0] == null) {
                 return true;
