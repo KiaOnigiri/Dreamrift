@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -32,8 +33,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Who has no shadow just now, and where it is. It is written down with whoever it belongs to: "Id" is the shadow that is out, "Day" the day on which that was, "Out" whether a light has wiped it out. Whoever's
- * shadow has come back to them has the pin again as soon as they can take it.
+ * Who has no shadow just now, and where it is. It is written down with whoever it belongs to: "Id" is the shadow that is out, "Day" the day on which that was, "Dreamt" whether it was left in a dream, "Out" whether
+ * a light has wiped it out. Whoever's shadow has come back to them has the pin again as soon as they can take it.
  */
 public final class Shadows {
     public static final Identifier WITHOUT = Dreamrift.id("shadowless");
@@ -59,6 +60,7 @@ public final class Shadows {
         NbtCompound n = new NbtCompound();
         n.putUuid("Id", shadow.getUuid());
         n.putLong("Day", day);
+        n.putBoolean("Dreamt", DreamWorld.isDreamWorld(shadow.getWorld()));
         DreamerState.of(p).memory.put(KEY, n);
         tell(p.getServer(), null);
     }
@@ -122,8 +124,9 @@ public final class Shadows {
         }
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             Dreamer d = DreamerState.peek(server, p.getUuid());
-            if (without(d) && Grounds.day(server.getOverworld()) > d.memory.getCompound(KEY).getLong("Day")) {
-                // it is morning; if the shadow stands where nobody is, it finds that out by itself when somebody comes
+            NbtCompound n = without(d) ? d.memory.getCompound(KEY) : null;
+            if (n != null && (Grounds.day(server.getOverworld()) > n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p))) {
+                // it is morning, or the dream is over in which it was left; if the shadow stands where nobody is, it finds that out by itself when somebody comes
                 PinnedShadowEntity s = OUT.get(p.getUuid());
                 if (s != null && !s.isRemoved() && s.getWorld() instanceof ServerWorld w) {
                     s.home(w);

@@ -6,7 +6,6 @@ import com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -51,9 +50,8 @@ final class ShadowRenderer extends EntityRenderer<PinnedShadowEntity> {
     static TexturedModelData texturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData pin = root.addChild("pin", ModelPartBuilder.create().uv(0, 0).cuboid(-0.5F, -8.0F, -0.5F, 1.0F, 9.0F, 1.0F, new Dilation(-0.22F)), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.24F, 0.0F, 0.16F));
-        pin.addChild("collar", ModelPartBuilder.create().uv(4, 6).cuboid(-1.0F, -8.4F, -1.0F, 2.0F, 1.0F, 2.0F, new Dilation(-0.25F)), ModelTransform.NONE);
-        pin.addChild("head", ModelPartBuilder.create().uv(4, 0).cuboid(-1.5F, -11.0F, -1.5F, 3.0F, 3.0F, 3.0F, new Dilation(-0.15F)), ModelTransform.NONE);
+        ModelPartData pin = root.addChild("pin", ModelPartBuilder.create().uv(0, 0).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 8.0F, 1.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.24F, 0.0F, 0.16F));
+        pin.addChild("head", ModelPartBuilder.create().uv(4, 0).cuboid(-1.5F, -10.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 16, 16);
     }
 

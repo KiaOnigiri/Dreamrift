@@ -315,8 +315,8 @@ public final class DevStrangeGuards {
         after(PinnedShadowEntity.LATE - 2, () -> check("they strike, and for a moment nothing comes of it", one.getHealth() == one.getMaxHealth()));
         after(5, () -> {
             float lost = one.getMaxHealth() - one.getHealth();
-            note("the shadow: a blow with a diamond sword, eight, came to " + lost);
-            check("then it has struck, half as hard as they would have", lost > 3.6F && lost < 4.05F);
+            note("the shadow: a blow with a diamond sword, seven, came to " + lost);
+            check("then it has struck, half as hard as they would have", lost > 3.3F && lost < 3.55F);
             check("it is turned to whom it has struck", it().at() == one && Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(it().getYaw() + 90.0F)) < 3.0F);
             check("nobody stands behind that blow, and beasts are let be", one.getAttacker() == null && one.getPrimeAdversary() == null && two.getHealth() == two.getMaxHealth());
             check("that is a deed", deed("shadow_struck"));
@@ -526,6 +526,7 @@ public final class DevStrangeGuards {
             check("whoever strikes in a dream strikes outside, by their shadow", one.getHealth() < one.getMaxHealth());
             holds(ItemStack.EMPTY);
             lives = false;
+            day = com.windykindy49.dreamrift.guard.night.Grounds.day(ow);
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             Nightmares.quiet = quiet;
             p.clearStatusEffects();
@@ -534,8 +535,18 @@ public final class DevStrangeGuards {
         after(20, () -> {
             p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 0.0F, 0.0F);
             lives = true;
-            check("after waking it is still at its post", out());
+            boolean morning = com.windykindy49.dreamrift.guard.night.Grounds.day(ow) > day;
+            note("the shadow: after waking it is " + ow.getTimeOfDay() % 24000L + ", a new day: " + morning + ", and it is " + (out() ? "at its post" : "gone") + ", pins " + pins());
+            check("after waking it is still at its post, unless they have slept till morning", morning ? !out() && !Shadows.without(DreamerState.of(p)) : out());
             one.discard();
+            hour(15000L);
+        });
+        after(45, () -> {
+            clear(20);
+            Shadows.back(server, p.getUuid());
+            check("one more night", pin(0, 0) && out());
+        });
+        after(3, () -> {
             long t = System.nanoTime();
             for (int k = 0; k < 2000; k++) {
                 it().tick();
@@ -550,6 +561,7 @@ public final class DevStrangeGuards {
     }
 
     private static boolean quiet;
+    private static long day;
 
     private static void clearBlocks() {
         for (BlockPos q : BlockPos.iterate(at.add(-6, 0, -6), at.add(6, 4, 6))) {
