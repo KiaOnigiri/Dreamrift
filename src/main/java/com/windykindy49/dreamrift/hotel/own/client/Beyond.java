@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
@@ -37,6 +38,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -267,8 +269,9 @@ public final class Beyond {
 
     private static void stand(ClientPlayerEntity p, Passing g, boolean at) {
         float turn = g.door.turn(g.end);
-        if (at) {
-            Vec3d to = over(g.door, g.end, g.at), was = over(g.door, g.end, g.was);
+        Vec3d to = at ? up(p, g.scene, over(g.door, g.end, g.at)) : null;
+        if (to != null) {
+            Vec3d was = over(g.door, g.end, g.was);
             p.setPosition(to);
             p.prevX = p.lastRenderX = was.x;
             p.prevY = p.lastRenderY = was.y;
@@ -285,6 +288,31 @@ public final class Beyond {
         p.renderYaw = p.lastRenderYaw = p.getYaw();
         p.renderPitch = p.lastRenderPitch = p.getPitch();
         p.setVelocity(turned(g.velocity, turn));
+    }
+
+    /**
+     * Where one comes to stand there: up from a carpet or a step that one's feet would be in, for one has walked the last of the way on the ground of this side, and the server will not have
+     * anybody stand in a thing. Null if it is something one does not step onto: then one is where the server has put one.
+     */
+    private static Vec3d up(ClientPlayerEntity p, Scene s, Vec3d to) {
+        Box box = p.getDimensions(p.getPose()).getBoxAt(to).contract(1.0E-4);
+        double up = to.y;
+        for (BlockPos q : BlockPos.iterate(BlockPos.ofFloored(box.minX, box.minY - 1.0, box.minZ), BlockPos.ofFloored(box.maxX, box.maxY, box.maxZ))) {
+            if (q.getX() == s.door.getX() && q.getZ() == s.door.getZ()) {
+                // (the door itself stands open, whatever it did when it was looked at)
+                continue;
+            }
+            for (Box b : s.getBlockState(q).getCollisionShape(s, q, ShapeContext.of(p)).getBoundingBoxes()) {
+                Box at = b.offset(q);
+                if (at.intersects(box)) {
+                    if (at.maxY > to.y + p.getStepHeight()) {
+                        return null;
+                    }
+                    up = Math.max(up, at.maxY);
+                }
+            }
+        }
+        return new Vec3d(to.x, up, to.z);
     }
 
     private static Vec3d turned(Vec3d v, float degrees) {

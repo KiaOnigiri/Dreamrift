@@ -128,7 +128,8 @@ final class DevAfarClient {
     private static void door(net.minecraft.client.MinecraftClient client) {
         String name = client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT);
         boolean me = scene.startsWith("t_own_" + name) || scene.equals("t_wing_pushes") && name.equals("one"), out = scene.contains("_out"), pushes = scene.equals("t_wing_pushes");
-        client.options.sprintKey.setPressed(false);
+        // (through the second door one runs)
+        client.options.sprintKey.setPressed(me && (scene.endsWith("_in2") || scene.endsWith("_out2")));
         client.options.jumpKey.setPressed(false);
         client.options.sneakKey.setPressed(false);
         boolean ways = scene.contains("_ways");
