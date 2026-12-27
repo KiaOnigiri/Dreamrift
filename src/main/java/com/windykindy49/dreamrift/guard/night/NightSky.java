@@ -21,17 +21,6 @@ final class NightSky {
         return a >= DUSK && a <= DAWN;
     }
 
-    /** How much of the night has gone, from 0 to 1. */
-    static float ofNight(World world) {
-        return MathHelper.clamp((world.getSkyAngle(1.0F) - DUSK) / (DAWN - DUSK), 0.0F, 1.0F);
-    }
-
-    /** How much of the day has gone, from 0 to 1. */
-    static float ofDay(World world) {
-        float a = world.getSkyAngle(1.0F);
-        return MathHelper.clamp((a >= DAWN ? a - DAWN : a + 1.0F - DAWN) / (1.0F - DAWN + DUSK), 0.0F, 1.0F);
-    }
-
     /** Which way the moon is: up in the east at dusk, over one's head at midnight, down in the west at dawn. */
     static Vec3d moon(World world) {
         float turn = world.getSkyAngle(1.0F) * MathHelper.TAU;

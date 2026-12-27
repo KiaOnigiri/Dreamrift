@@ -13,7 +13,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -354,10 +353,6 @@ final class DayOff extends Scene {
         mob.addCommandTag(Morning.FOLK);
         world.spawnEntity(mob);
         return mob.getUuid();
-    }
-
-    private int minute(Morning m) {
-        return Math.floorDiv(m.ticks - this.start, MINUTE);
     }
 
     @Override

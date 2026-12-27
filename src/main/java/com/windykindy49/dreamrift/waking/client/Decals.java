@@ -315,7 +315,7 @@ public final class Decals {
             float fx = -MathHelper.sin(yaw), fz = MathHelper.cos(yaw), rx = -fz, rz = fx;
             float ox = (float)x + rx * (left ? -0.13F : 0.13F), oz = (float)z + rz * (left ? -0.13F : 0.13F), up = (float)y + 0.011F + (i & 3) * 0.0006F;
             int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(x, y + 0.1, z));
-            float half = 0.11F, along = 0.19F, u0 = left ? 0.0F : 1.0F, u1 = 1.0F - u0;
+            float half = 0.125F, along = 0.1875F, u0 = left ? 0.0F : 1.0F, u1 = 1.0F - u0;
             vertex(v, m, n, ox - rx * half + fx * along, up, oz - rz * half + fz * along, u0, 0.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
             vertex(v, m, n, ox - rx * half - fx * along, up, oz - rz * half - fz * along, u0, 1.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
             vertex(v, m, n, ox + rx * half - fx * along, up, oz + rz * half - fz * along, u1, 1.0F, 1.0F, 1.0F, 1.0F, 0.72F, light);
@@ -333,7 +333,7 @@ public final class Decals {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
         int light = Math.max(WorldRenderer.getLightmapCoordinates(world, at), LightmapTextureManager.pack(9, 0));
-        float w = 0.125F * wide, h = 0.125F / wide;
+        float w = 0.125F * wide, h = 0.15625F / wide;
         vertex(v, m, n, w, h, 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
         vertex(v, m, n, w, -h, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);
         vertex(v, m, n, -w, -h, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.95F, light);

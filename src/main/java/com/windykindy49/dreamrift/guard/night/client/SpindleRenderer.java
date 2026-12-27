@@ -38,9 +38,8 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
     private static final Identifier SKIN = NightGuardsClient.skin("spindle"), THREAD = NightGuardsClient.skin("thread");
     /** The colours of the bead: for monsters, for beasts, for strangers, and for whoever comes. */
     private static final int[] BEADS = {0xE84A52, 0x66C86E, 0x5890F0, 0xD8C4FF};
-    /** How thick the thread lies on it when there is no room for more, and how thin it begins, in sixteenths of a block. */
-    private static final float MOST = 3.0F, CORE = 0.62F;
-    private static final int ROUND = 8, ROWS = 7;
+    /** How far out the thread lies in each of its rows, from the lowest up, when there is no room for more: half as wide as it is there, in units. The rod it is wound on is 1. */
+    private static final int[] FULL = {4, 4, 4, 3, 3, 2, 2};
     private final SpindleModel model;
 
     SpindleRenderer(BlockEntityRendererFactory.Context context) {
@@ -62,52 +61,65 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
     }
 
     // ---- the thread on it
-    /** How far out the thread lies at this height, of what it does where it is thickest: a cone standing on its broad end. */
-    private static float shape(float s) {
-        s = MathHelper.clamp(s, 0.0F, 1.0F);
-        s = s < 0.36F ? s / 0.36F * 0.5F : 0.5F + (s - 0.36F) / 0.64F * 0.5F;
-        return (float)Math.pow(Math.max(0.0F, MathHelper.sin(MathHelper.PI * s)), 0.7);
+    /** Half as wide as the thread is in this row when so many throws are left: by whole units, and wherever there is any there is something to be seen of it. */
+    private static int half(int row, float throwsLeft) {
+        if (throwsLeft <= 0.05F) {
+            return 1;
+        }
+        double part = Math.pow(MathHelper.clamp(throwsLeft / Math.max(1, SpindleEntity.CAPACITY), 0.0F, 1.0F), 0.6);
+        return Math.max(row < 4 ? 2 : 1, 1 + (int)Math.round((FULL[row] - 1) * part));
     }
 
-    private static float thick(float throwsLeft) {
-        return MOST * (float)Math.pow(MathHelper.clamp(throwsLeft / Math.max(1, SpindleEntity.CAPACITY), 0.0F, 1.0F), 0.62);
+    /** Which thread lies outermost in a row that is so wide: where it is narrow, what was wound on first looks out. */
+    private static int kind(List<int[]> thread, int row, int half) {
+        int run = 0;
+        for (int[] t : thread) {
+            run += t[1];
+            if (half(row, run) >= half) {
+                return t[0];
+            }
+        }
+        return thread.get(thread.size() - 1)[0];
     }
 
-    /** Draws what is wound on it. The matrices stand at the foot of the block, upright; {@code shown} is how much is to be seen of it, in throws. */
+    /** Draws what is wound on it: boxes, one upon the other. The matrices stand at the foot of the block, upright; {@code shown} is how much is to be seen of it, in throws. */
     private static void cop(MatrixStack matrices, VertexConsumer buf, List<int[]> thread, float shown, float turned, int light, int overlay) {
         if (shown <= 0.05F || thread.isEmpty()) {
             return;
         }
-        float full = thick(shown);
+        matrices.push();
+        matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(turned));
+        matrices.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f k = matrices.peek().getNormalMatrix();
-        float px = 1.0F / 16.0F, from = SpindleModel.COP_FROM, tall = SpindleModel.COP_TO - SpindleModel.COP_FROM, a = turned * MathHelper.RADIANS_PER_DEGREE;
-        for (int j = 0; j < ROWS; j++) {
-            float s0 = shape(j / (float)ROWS), s1 = shape((j + 1) / (float)ROWS), r0 = CORE + full * s0, r1 = CORE + full * s1, deep = full * Math.max(s0, s1);
-            // where it is thin, what was wound on first looks out
-            int kind = thread.get(thread.size() - 1)[0], run = 0;
-            for (int[] t : thread) {
-                run += t[1];
-                if (deep <= thick(run) + 1.0E-4F) {
-                    kind = t[0];
-                    break;
-                }
+        for (int row = 0; row < FULL.length; row++) {
+            int h = half(row, shown), above = row + 1 < FULL.length ? half(row + 1, shown) : 1;
+            if (h <= 1) {
+                break;
             }
-            int wide = MathHelper.clamp(Math.round(2.0F * Math.max(r0, r1) * 0.4142F), 1, 3), l = kind == SpindleEntity.MOON ? FlowerRenderer.shining(light, 0.7F) : light;
-            float y0 = (from + tall * j / ROWS) * px, y1 = (from + tall * (j + 1) / ROWS) * px, v0 = (kind * 8 + j + 1) / 64.0F, v1 = (kind * 8 + j) / 64.0F, slant = (r0 - r1) / (tall / ROWS), flat = 1.0F / MathHelper.sqrt(1.0F + slant * slant);
-            for (int i = 0; i < ROUND; i++) {
-                float a0 = a + MathHelper.TAU * i / ROUND, a1 = a + MathHelper.TAU * (i + 1) / ROUND, mid = (a0 + a1) * 0.5F, c0 = MathHelper.cos(a0) * px, z0 = MathHelper.sin(a0) * px, c1 = MathHelper.cos(a1) * px, z1 = MathHelper.sin(a1) * px;
-                float nx = MathHelper.cos(mid) * flat, ny = slant * flat, nz = MathHelper.sin(mid) * flat, u0 = i * 3 / 64.0F, u1 = (i * 3 + wide) / 64.0F;
-                corner(buf, m, k, c0 * r1, y1, z0 * r1, u0, v1, l, overlay, nx, ny, nz);
-                corner(buf, m, k, c1 * r1, y1, z1 * r1, u1, v1, l, overlay, nx, ny, nz);
-                corner(buf, m, k, c1 * r0, y0, z1 * r0, u1, v0, l, overlay, nx, ny, nz);
-                corner(buf, m, k, c0 * r0, y0, z0 * r0, u0, v0, l, overlay, nx, ny, nz);
+            int kind = kind(thread, row, h), l = kind == SpindleEntity.MOON ? FlowerRenderer.atLeast(light, 11) : light;
+            float y0 = SpindleModel.COP_FROM + row, y1 = y0 + 1.0F, u0 = 4.0F - h, u1 = 4.0F + h, v1 = kind * 8.0F + FULL.length - row, v0 = v1 - 1.0F;
+            for (int i = 0; i < 4; i++) {
+                // from one corner to the next, the way round in which each side is seen from without
+                int ax = i == 0 || i == 3 ? -h : h, az = i < 2 ? h : -h, bx = i < 2 ? h : -h, bz = i == 0 || i == 3 ? h : -h, nx = i == 1 ? 1 : i == 3 ? -1 : 0, nz = i == 0 ? 1 : i == 2 ? -1 : 0;
+                corner(buf, m, k, ax, y1, az, u0, v0, l, overlay, nx, 0, nz);
+                corner(buf, m, k, ax, y0, az, u0, v1, l, overlay, nx, 0, nz);
+                corner(buf, m, k, bx, y0, bz, u1, v1, l, overlay, nx, 0, nz);
+                corner(buf, m, k, bx, y1, bz, u1, v0, l, overlay, nx, 0, nz);
+            }
+            if (above < h) {
+                float w = kind * 8.0F + 4.0F;
+                corner(buf, m, k, -h, y1, -h, 12.0F - h, w - h, l, overlay, 0, 1, 0);
+                corner(buf, m, k, -h, y1, h, 12.0F - h, w + h, l, overlay, 0, 1, 0);
+                corner(buf, m, k, h, y1, h, 12.0F + h, w + h, l, overlay, 0, 1, 0);
+                corner(buf, m, k, h, y1, -h, 12.0F + h, w - h, l, overlay, 0, 1, 0);
             }
         }
+        matrices.pop();
     }
 
-    private static void corner(VertexConsumer buf, Matrix4f m, Matrix3f k, float x, float y, float z, float u, float v, int light, int overlay, float nx, float ny, float nz) {
-        buf.vertex(m, x, y, z).color(255, 255, 255, 255).texture(u, v).overlay(overlay).light(light).normal(k, nx, ny, nz).next();
+    private static void corner(VertexConsumer buf, Matrix4f m, Matrix3f k, float x, float y, float z, float u, float v, int light, int overlay, int nx, int ny, int nz) {
+        buf.vertex(m, x, y, z).color(255, 255, 255, 255).texture(u / 64.0F, v / 64.0F).overlay(overlay).light(light).normal(k, nx, ny, nz).next();
     }
 
     // ---- the thing itself
@@ -122,9 +134,6 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
         m.stand.yaw = rest * r;
         m.stand.render(matrices, buf, light, overlay);
-        m.bob.yaw = rest * r;
-        m.bob.roll = -tag * 0.25F * r;
-        m.bob.render(matrices, buf, light, overlay);
         m.whorl.yaw = whorl * r;
         m.whorl.render(matrices, buf, light, overlay);
         m.head.yaw = head * r;
@@ -143,7 +152,7 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         // the bead is told by its colour, and has a little light in it, so that it is told by night too
         int bead = BEADS[mode];
         m.bead.yaw = whorl * 0.5F * r;
-        m.bead.render(matrices, buf, FlowerRenderer.shining(light, 0.55F), overlay, (bead >> 16 & 255) / 255.0F, (bead >> 8 & 255) / 255.0F, (bead & 255) / 255.0F, 1.0F);
+        m.bead.render(matrices, buf, FlowerRenderer.atLeast(light, 9), overlay, (bead >> 16 & 255) / 255.0F, (bead >> 8 & 255) / 255.0F, (bead & 255) / 255.0F, 1.0F);
         matrices.pop();
         cop(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD)), thread, shown, whorl, light, overlay);
     }
@@ -190,12 +199,12 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         }
         boolean wound = !e.thread().isEmpty() || out;
         VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD));
-        int own = kind == SpindleEntity.MOON ? 0xF000F0 : Math.max(light & 0xFFFF, 0x70) | light & 0xFFFF0000;
+        int own = FlowerRenderer.atLeast(light, kind == SpindleEntity.MOON ? 11 : 0);
         if (wound) {
             // from what is wound on it to the eye of the flyer
             int k = out || e.thread().isEmpty() ? kind : e.thread().get(e.thread().size() - 1)[0];
-            Vec3d off = eye.multiply(1.0, 0.0, 1.0).normalize().multiply((CORE + thick(shown)) / 16.0 * 0.9);
-            Rope.draw(matrices, buf, new Vec3d(off.x, 16.6 / 16.0, off.z), eye, 0.0, quiver * 0.02, time, k, Rope.THICK * 0.8, own, own);
+            Vec3d off = eye.multiply(1.0, 0.0, 1.0).normalize().multiply((half(3, shown) - 0.5) / 16.0);
+            Rope.draw(matrices, buf, new Vec3d(off.x, eye.y, off.z), eye, 0.0, quiver * 0.02, time, k, Rope.THICK, own, own);
         }
         if (out) {
             this.thrown(e, s, delta, matrices, to, eye, state, kind, t, time, quiver, own);
@@ -243,8 +252,8 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
             float tight = 1.0F - (float)Math.pow(1.0F - MathHelper.clamp((s.wasLoop + delta) / 7.0F, 0.0F, 1.0F), 3.0);
             double a = MathHelper.lerp(tight, wide * 1.45 + 0.55, wide * 1.04 + 0.03), b = MathHelper.lerp(tight, deep * 1.45 + 0.55, deep * 1.04 + 0.03), r = Rope.edge(a, b, yaw, out), shakes = 0.02 + quiver * 0.16;
             double turn = Math.atan2(out.z, out.x);
-            Rope.loop(matrices, buf, mid.add(0.0, 0.03, 0.0), a, b, yaw, 0.05 + 0.10 * (1.0 - tight), turn, kind, Rope.THICK * 1.15, there);
-            Rope.loop(matrices, buf, mid.add(0.0, -0.07, 0.0), a * 0.98, b * 0.98, yaw, -0.04, turn + 1.0, kind, Rope.THICK * 1.15, there);
+            Rope.loop(matrices, buf, mid.add(0.0, 0.03, 0.0), a, b, yaw, 0.05 + 0.10 * (1.0 - tight), turn, kind, Rope.THICK, there);
+            Rope.loop(matrices, buf, mid.add(0.0, -0.07, 0.0), a * 0.98, b * 0.98, yaw, -0.04, turn + 1.0, kind, Rope.THICK, there);
             Rope.draw(matrices, buf, eye, mid.subtract(out.multiply(r)), e.leash() ? 0.0 : 0.12 * (1.0 - tight) + 0.04, shakes, time, kind, Rope.THICK, own, there);
             Vec3d stake = e.stake().subtract(foot);
             if (e.leash()) {
@@ -252,7 +261,7 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
                 needle(matrices, to, mid.subtract(out.multiply(r + 0.06)).add(0.0, -0.12, 0.0), new Vec3d(out.x * 0.2, -1.0, out.z * 0.2), there);
             } else {
                 Vec3d from = mid.add(out.multiply(r)), down = stake.subtract(from).normalize();
-                Rope.draw(matrices, buf, from, stake.subtract(down.multiply(0.42)), 0.0, shakes * 0.7, time * 1.1F + 2.0F, kind, Rope.THICK, there, there);
+                Rope.draw(matrices, buf, from, stake.subtract(down.multiply(0.46)), 0.0, shakes * 0.7, time * 1.1F + 2.0F, kind, Rope.THICK, there, there);
                 needle(matrices, to, stake.subtract(down.multiply(0.16)), down.add(0.0, -0.8, 0.0).normalize(), there);
             }
             return;
@@ -272,8 +281,7 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
     }
 
     private static int lightAt(World world, Vec3d at, int kind) {
-        int l = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at));
-        return kind == SpindleEntity.MOON ? 0xF000F0 : Math.max(l & 0xFFFF, 0x70) | l & 0xFFFF0000;
+        return FlowerRenderer.atLeast(WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(at)), kind == SpindleEntity.MOON ? 11 : 0);
     }
 
     /** The needle by itself, its point this way. */
@@ -284,7 +292,7 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         matrices.translate(at.x, at.y, at.z);
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees((float)Math.toDegrees(Math.atan2(way.x, -way.z))));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float)Math.toDegrees(Math.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z)))));
-        n.setPivot(0.0F, 0.0F, 3.0F);
+        n.setPivot(0.0F, 0.0F, 3.5F);
         n.pitch = 0.0F;
         n.visible = true;
         n.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
@@ -327,8 +335,8 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         matrices.translate(0.5, 0.0, 0.5);
         this.body(matrices, to, light, overlay, thread, minds, left, 0.0F, 0.0F, 0.0F, 90.0F, 0.0F, true);
         if (!thread.isEmpty()) {
-            Vec3d eye = eye(0.0F), off = new Vec3d(0.0, 16.6 / 16.0, -(CORE + thick(left)) / 16.0 * 0.9);
-            Rope.draw(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD)), off, eye, 0.0, 0.0, 0.0F, thread.get(thread.size() - 1)[0], Rope.THICK * 0.8, light, light);
+            Vec3d eye = eye(0.0F), off = new Vec3d(0.0, SpindleModel.EYE_HIGH, -half(3, left) / 16.0);
+            Rope.draw(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD)), off, eye, 0.0, 0.0, 0.0F, thread.get(thread.size() - 1)[0], Rope.THICK, light, light);
         }
         matrices.pop();
     }

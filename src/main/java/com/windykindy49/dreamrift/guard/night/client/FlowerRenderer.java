@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.night.client;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.guard.night.FlowerMotion;
 import com.windykindy49.dreamrift.guard.night.Moonflower;
 import com.windykindy49.dreamrift.guard.night.MoonflowerEntity;
@@ -11,23 +12,32 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The head of a moonflower that flowers: it hangs, it opens, it turns after the moon and after whoever it aims at. */
+/**
+ * What is on the stalk of a moonflower that flowers. By day it is a bud that hangs, or what is left of one, on two planes that cross like the stalk itself; at night it is one flat flower, as a sunflower has it,
+ * that turns after the moon and after whoever it aims at. The heart of it shines, and when it has gathered light the tips of its petals do.
+ */
 final class FlowerRenderer implements BlockEntityRenderer<MoonflowerEntity> {
-    static final Identifier SKIN = NightGuardsClient.skin("moonflower"), SHINE = NightGuardsClient.skin("shine");
-    private final net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher dispatcher;
+    private static final SpriteIdentifier BUD = picture("bud"), WILTED = picture("wilted"), HALF_FRONT = picture("half_front"), HALF_BACK = picture("half_back"), FRONT = picture("front"), BACK = picture("back"),
+        CUT_FRONT = picture("front_cut"), CUT_BACK = picture("back_cut"), HEART = picture("heart"), TIPS = picture("tips");
+    /** So many of its petals are gone when something has gone off beside it; and light that is one's own. */
+    private static final int BARE = 6, SHINES = 0xF000F0;
 
     FlowerRenderer(BlockEntityRendererFactory.Context context) {
-        this.dispatcher = context.getRenderDispatcher();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static SpriteIdentifier picture(String name) {
+        return new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Dreamrift.id("block/moonflower_" + name));
     }
 
     @Override
@@ -37,65 +47,82 @@ final class FlowerRenderer implements BlockEntityRenderer<MoonflowerEntity> {
 
     @Override
     public int getRenderDistance() {
-        return 96;
+        return 128;
     }
 
     @Override
     public void render(MoonflowerEntity e, float delta, MatrixStack matrices, VertexConsumerProvider to, int light, int overlay) {
         World world = e.getWorld();
-        BlockState state = e.getCachedState();
         FlowerMotion f = e.motion;
-        if (world == null || f == null || !(state.getBlock() instanceof Moonflower) || state.get(Moonflower.AGE) < Moonflower.GROWN) {
+        BlockState up = world == null ? null : world.getBlockState(e.getPos().up());
+        if (f == null || up == null || !(up.getBlock() instanceof Moonflower) || up.get(Moonflower.AGE) < Moonflower.GROWN) {
             return;
         }
-        float open = MathHelper.lerp(delta, f.wasOpen, f.open), flare = MathHelper.lerp(delta, f.wasFlare, f.flare), charge = MathHelper.lerp(delta, f.wasCharge, f.charge), kick = MathHelper.lerp(delta, f.wasKick, f.kick);
-        Vec3d look = f.wasLook.lerp(f.look, delta).normalize();
-        float time = world.getTime() % 24000L + delta, own = e.getPos().getX() * 1.7F + e.getPos().getZ() * 2.3F;
-        // the air moves it a little
-        look = look.add(MathHelper.sin(time * 0.037F + own) * 0.030, 0.0, MathHelper.cos(time * 0.029F + own) * 0.030).normalize();
-        Vec3d seat = FlowerMotion.seat(look).subtract(look.multiply(kick * 2.2));
-        flare += MathHelper.sin(time * 0.05F + own) * 1.4F * open;
+        int open = up.get(Moonflower.OPEN), here = WorldRenderer.getLightmapCoordinates(world, e.getPos().up());
         matrices.push();
-        matrices.translate(0.5, 0.0, 0.5);
-        int here = WorldRenderer.getLightmapCoordinates(world, e.getPos().up());
-        // open it shines by itself; shut it is as light as what is about it
-        int lit = shining(here, open);
-        VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
-        FlowerShape.stalk(matrices, buf, look, seat, here, OverlayTexture.DEFAULT_UV);
-        float[] mesh = FlowerShape.head(open, Math.abs(flare) < 0.05F ? 0.0F : flare, world.getMoonPhase(), e.bare());
-        FlowerShape.draw(mesh, matrices, buf, look, seat, lit, open * 0.72F, OverlayTexture.DEFAULT_UV);
-        if (open > 0.3F) {
-            float strong = (open - 0.3F) / 0.7F * (e.watered() ? 0.42F : 0.26F) * (0.92F + 0.08F * MathHelper.sin(time * 0.06F + own)) + charge * 0.75F;
-            Vec3d heart = seat.add(look.multiply(2.6)).multiply(1.0 / 16.0);
-            this.shine(matrices, to, heart, 0.75F + 0.35F * charge + (e.watered() ? 0.15F : 0.0F), strong, 0.62F, 0.78F, 1.0F);
-            if (charge > 0.05F) {
-                this.shine(matrices, to, heart.add(look.multiply(0.12)), 0.18F + 0.16F * charge, charge, 1.0F, 0.95F, 0.78F);
+        if (open == 0) {
+            matrices.translate(0.0F, 1.0F, 0.0F);
+            cross(matrices, sprite(to, e.bare() >= BARE ? WILTED : BUD), here);
+        } else {
+            matrices.translate(0.5F, 0.0F, 0.5F);
+            float yaw = MathHelper.lerpAngleDegrees(delta, f.wasYaw, f.yaw), pitch = MathHelper.lerp(delta, f.wasPitch, f.pitch), drawn = MathHelper.lerp(delta, f.wasDrawn, f.drawn);
+            boolean wide = open >= Moonflower.WIDE, cut = e.bare() > 0;
+            Vec3d look = FlowerMotion.look(yaw, pitch), up2 = FlowerMotion.look(yaw, pitch - 90.0F), right = up2.crossProduct(look), mid = new Vec3d(0.0, FlowerMotion.STALK, 0.0).add(look.multiply(FlowerMotion.BEFORE - drawn)).multiply(1.0 / 16.0);
+            leaf(matrices, sprite(to, !wide ? HALF_FRONT : cut ? CUT_FRONT : FRONT), mid, right, up2, here);
+            leaf(matrices, sprite(to, !wide ? HALF_BACK : cut ? CUT_BACK : BACK), mid, right.negate(), up2, here);
+            if (wide) {
+                leaf(matrices, sprite(to, HEART), mid, right, up2, SHINES);
+                if (f.gathers || e.watered()) {
+                    leaf(matrices, sprite(to, TIPS), mid, right, up2, SHINES);
+                }
             }
         }
         matrices.pop();
     }
 
-    /** So much of the way from the light of the place to one's own. */
-    static int shining(int light, float own) {
-        int block = light & 0xFFFF, sky = light >> 16 & 0xFFFF;
-        return (int)MathHelper.lerp(own, block, 240.0F) | (int)MathHelper.lerp(own, sky, 240.0F) << 16;
+    /** The light of a place, but no less than this much of it from lamps: for what has a little light of its own. */
+    static int atLeast(int light, int lamp) {
+        return Math.max(light & 0xFFFF, lamp << 4) | light & 0xFFFF0000;
     }
 
-    /** A soft light about a spot, that is laid over what lies behind it. */
-    private void shine(MatrixStack matrices, VertexConsumerProvider to, Vec3d at, float half, float strong, float r, float g, float b) {
-        shine(matrices, to, at, half, strong, r, g, b, this.dispatcher.camera.getRotation());
+    private static VertexConsumer sprite(VertexConsumerProvider to, SpriteIdentifier picture) {
+        return picture.getVertexConsumer(to, RenderLayer::getEntityCutout);
     }
 
-    static void shine(MatrixStack matrices, VertexConsumerProvider to, Vec3d at, float half, float strong, float r, float g, float b, Quaternionf eye) {
-        VertexConsumer buf = to.getBuffer(RenderLayer.getEyes(SHINE));
+    /** Two planes that cross, a picture on each side of either: as every plant of the game is made. */
+    private static void cross(MatrixStack matrices, VertexConsumer buf, int light) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f k = matrices.peek().getNormalMatrix();
-        strong = MathHelper.clamp(strong, 0.0F, 1.0F);
-        // (in the order in which the game draws its particles: seen from the other side they would not be there)
+        float a = 0.05F, b = 0.95F;
+        plane(buf, m, k, a, a, b, b, light);
+        plane(buf, m, k, b, b, a, a, light);
+        plane(buf, m, k, a, b, b, a, light);
+        plane(buf, m, k, b, a, a, b, light);
+    }
+
+    /** An upright picture a block high, from its left end to its right one as one sees it. */
+    private static void plane(VertexConsumer buf, Matrix4f m, Matrix3f k, float x0, float z0, float x1, float z1, int light) {
+        corner(buf, m, k, x0, 1.0F, z0, 0.0F, 0.0F, light);
+        corner(buf, m, k, x0, 0.0F, z0, 0.0F, 1.0F, light);
+        corner(buf, m, k, x1, 0.0F, z1, 1.0F, 1.0F, light);
+        corner(buf, m, k, x1, 1.0F, z1, 1.0F, 0.0F, light);
+    }
+
+    /** One flat picture a block wide and a block high about this spot, seen from the side from which this is its right. */
+    private static void leaf(MatrixStack matrices, VertexConsumer buf, Vec3d mid, Vec3d right, Vec3d up, int light) {
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        Matrix3f k = matrices.peek().getNormalMatrix();
         for (int i = 0; i < 4; i++) {
-            float u = i < 2 ? 0.0F : 1.0F, v = i == 0 || i == 3 ? 1.0F : 0.0F;
-            Vector3f p = new Vector3f((u * 2.0F - 1.0F) * half, (1.0F - v * 2.0F) * half, 0.0F).rotate(eye).add((float)at.x, (float)at.y, (float)at.z);
-            buf.vertex(m, p.x, p.y, p.z).color(r * strong, g * strong, b * strong, 1.0F).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(0xF000F0).normal(k, 0.0F, 1.0F, 0.0F).next();
+            float u = i < 2 ? 0.0F : 1.0F, v = i == 0 || i == 3 ? 0.0F : 1.0F;
+            Vec3d p = mid.add(right.multiply(u - 0.5)).add(up.multiply(0.5 - v));
+            corner(buf, m, k, (float)p.x, (float)p.y, (float)p.z, u, v, light);
         }
+    }
+
+    /** (every side of a plant is as light as any other: so the game has it) */
+    private static void corner(VertexConsumer buf, Matrix4f m, Matrix3f k, float x, float y, float z, float u, float v, int light) {
+        Vector3f p = m.transformPosition(x, y, z, new Vector3f()), n = k.transform(0.0F, 1.0F, 0.0F, new Vector3f());
+        // (all of it at once: only so is a place on the picture found on the sheet that all the blocks share)
+        buf.vertex(p.x, p.y, p.z, 1.0F, 1.0F, 1.0F, 1.0F, u, v, OverlayTexture.DEFAULT_UV, light, n.x, n.y, n.z);
     }
 }
