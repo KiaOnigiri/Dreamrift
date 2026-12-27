@@ -501,6 +501,21 @@ public class PinnedShadowEntity extends Entity {
 
     // ------------------------------------------------------------------------------------------------ for whoever looks at it
 
+    /** For a page: the shadow of whoever reads it, on its feet. */
+    public void pictured(PlayerEntity reader) {
+        this.dataTracker.set(OWNER, Optional.of(reader.getUuid()));
+        this.rise = this.wasRise = this.shown = this.wasShown = 1.0F;
+        this.onPage = true;
+        this.wears(reader);
+        this.wear(EquipmentSlot.MAINHAND, reader.getMainHandStack().getItem() instanceof net.minecraft.item.ToolItem ? reader.getMainHandStack() : new ItemStack(net.minecraft.item.Items.IRON_SWORD));
+    }
+
+    public boolean onPage() {
+        return this.onPage;
+    }
+
+    private boolean onPage;
+
     private void seen() {
         this.wasRise = this.rise;
         this.wasShown = this.shown;

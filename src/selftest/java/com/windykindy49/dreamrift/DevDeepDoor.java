@@ -321,6 +321,7 @@ public final class DevDeepDoor {
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.guard.strange.DevStrangeGuards.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         // (everything tried everywhere by a meddler, only where it is asked for: -Ddreamrift.trial=cbto)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);

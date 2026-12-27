@@ -71,8 +71,11 @@ final class ShadowRenderer extends EntityRenderer<PinnedShadowEntity> {
             l.turned(e.getYaw());
             this.all.put(e, l);
         }
-        if (l.age != e.age) {
+        if (l.age != e.age || e.onPage()) {
             l.as(e);
+        }
+        if (e.onPage()) {
+            l.turned(e.getYaw());
         }
         return l;
     }
