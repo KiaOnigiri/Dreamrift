@@ -240,6 +240,7 @@ final class DevQuietIn {
             }
             check("nobody is left there", left == 0);
             note("a tick of it: " + Duty.spent / Math.max(1, Duty.counted) + " us on the whole, " + Duty.longest + " at the most");
+            note("the longest of each kind of step: " + Duty.STEPS);
             p.stopRiding();
         });
         after(5, () -> {

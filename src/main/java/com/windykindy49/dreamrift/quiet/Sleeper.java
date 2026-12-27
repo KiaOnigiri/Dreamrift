@@ -141,6 +141,15 @@ public final class Sleeper extends Ward {
     @Override
     void keep(ServerWorld from) {
         if (from.getEntity(this.id) instanceof MobEntity m) {
+            // (whoever has slid off their pillow is laid right again)
+            m.getSleepingPosition().ifPresent(bed -> {
+                double x = bed.getX() + 0.5, y = bed.getY() + 0.6875, z = bed.getZ() + 0.5;
+                if (m.isSleeping() && m.squaredDistanceTo(x, y, z) > 0.01) {
+                    m.getNavigation().stop();
+                    m.setVelocity(Vec3d.ZERO);
+                    m.refreshPositionAfterTeleport(x, y, z);
+                }
+            });
             m.addStatusEffect(new StatusEffectInstance(ModEffects.SLEEP, 160, 0, false, false, false));
             m.addStatusEffect(new StatusEffectInstance(ModEffects.DEEP_SLEEP, 160, 0, false, false, false));
         }

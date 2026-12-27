@@ -300,11 +300,64 @@ final class Field {
                 }
             }
         }
+        if (this.gait == Gait.FOOT) {
+            this.gates(c, g);
+        }
         this.spareCost = this.cost;
         this.spareWay = this.way;
         this.way = w;
         this.cost = c;
         this.took = (System.nanoTime() - began) / 1000L;
+    }
+
+    /** How far out they come up, as a part of how far the land reaches; if there is not room enough for them there, farther in. */
+    static final double[] OUT = {0.72, 0.58, 0.44, 0.30};
+    private volatile int[][] rims;
+    private volatile int last = -1;
+
+    /** Where somebody can come up so far out, or farther: with a way from there to the bed that is neither short nor endless, something to stand on, and room for their head. */
+    int[] rim(int out) {
+        int[][] r = this.rims;
+        return r == null ? new int[0] : r[out];
+    }
+
+    /** Where one can stand nowhere: the spot from which it is farthest; -1 if there is none. */
+    int last() {
+        return this.last;
+    }
+
+    private void gates(short[] c, byte[] g) {
+        double reach = Math.min(Island.REACH, Island.WIDE - 1);
+        int[][] all = new int[OUT.length][];
+        int[] many = new int[OUT.length];
+        int best = -1;
+        for (int col = 0; col < LAYER; col++) {
+            int i = col % N - Island.WIDE, k = col / N - Island.WIDE;
+            double far = Math.sqrt(i * i + k * k) / reach;
+            for (int at = col + (Island.HIGH - 2) * LAYER; at >= LAYER; at -= LAYER) {
+                int d = c[at];
+                if (d == NO || d >= 900) {
+                    continue;
+                }
+                if ((g[at] & (PASS | DOOR)) != 0 && (best < 0 || d > c[best])) {
+                    best = at;
+                }
+                if (d < 90 || (g[at] & PASS) == 0 || (g[at + LAYER] & PASS) == 0 || !this.standing(g, at)) {
+                    continue;
+                }
+                for (int r = 0; r < OUT.length; r++) {
+                    if (far >= OUT[r]) {
+                        all[r] = all[r] == null ? new int[256] : many[r] == all[r].length ? Arrays.copyOf(all[r], many[r] * 2) : all[r];
+                        all[r][many[r]++] = at;
+                    }
+                }
+            }
+        }
+        for (int r = 0; r < OUT.length; r++) {
+            all[r] = all[r] == null ? new int[0] : Arrays.copyOf(all[r], many[r]);
+        }
+        this.last = best;
+        this.rims = all;
     }
 
     private boolean standing(byte[] g, int at) {

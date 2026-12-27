@@ -11,7 +11,6 @@ import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.waking.Stash;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -74,6 +73,15 @@ public final class Duty {
     static boolean waits, probes;
     /** For checks: how much of the server's time a tick of all this takes, in millionths of a second. */
     static long spent, longest, counted;
+    /** (for whoever measures it: the longest of each kind of step, in millionths of a second) */
+    static final Map<String, Long> STEPS = new java.util.TreeMap<>();
+
+    static long took(String what, long since) {
+        long now = System.nanoTime();
+        STEPS.merge(what, (now - since) / 1000L, Math::max);
+        return now;
+    }
+
 
     /** One who watches. */
     static final class Watcher {
@@ -414,8 +422,11 @@ public final class Duty {
         }
         long t = System.nanoTime();
         for (Duty d : all()) {
+            long began = System.nanoTime();
+            int was = d.phase;
             try {
                 d.tick();
+                took(was + (d.phase == was ? "" : ">" + d.phase), began);
             } catch (RuntimeException e) {
                 // whatever goes wrong in a dream, whoever is in it wakes with all that is theirs
                 Dreamrift.LOG.error("A watch came apart by itself", e);
@@ -477,16 +488,22 @@ public final class Duty {
     }
 
     private void ready() {
+        long t = System.nanoTime();
         this.ground = this.island.ground;
         this.goals = this.ward.goals(this.island);
+        t = took("ready: ways", t);
         this.field(Field.Gait.FOOT);
         this.hearing = new Hearing(this, this.island.here);
         this.hearing.begin(this.world);
+        t = took("ready: ears", t);
         this.ward.enter(this.world);
+        t = took("ready: whoever sleeps", t);
         this.island.furnish(this.world);
+        t = took("ready: what hangs", t);
         this.phase = READY;
         this.fields.values().forEach(f -> f.tick(waits));
         this.holds(this.from());
+        took("ready: the rest", t);
     }
 
     /** Sees to it that they are left to sleep in the waking world. False if they have been woken there. */
@@ -538,12 +555,15 @@ public final class Duty {
         if (this.ticks > DUSK && this.ticks < this.start(this.hours) + 1 && (this.ticks - DUSK) % (HOUR + LULL) == 0) {
             this.pays();
         }
+        long t = System.nanoTime();
         if (!probes) {
             this.clock();
         } else {
             this.beats(0, HOUR / 2);
         }
+        t = took("4: the clock", t);
         this.ward.tick();
+        took("4: whoever sleeps", t);
         this.alone = this.inside().isEmpty() && !probes ? this.alone + 1 : 0;
         if (this.alone > ALONE || this.watchers.isEmpty() && !probes && this.alone > 100 || this.ward.left() <= 0.0F) {
             this.end(false);
@@ -679,6 +699,12 @@ public final class Duty {
 
     /** Settles by which gates they come at this hour: far from the bed, apart from one another, and nowhere from where there is no way. */
     private void choose(int hour) {
+        long began = System.nanoTime();
+        this.chooses(hour);
+        took("4: the gates", began);
+    }
+
+    private void chooses(int hour) {
         this.gatesFor = hour;
         this.gates = new ArrayList<>();
         Field field = this.field(Field.Gait.FOOT);
@@ -686,28 +712,19 @@ public final class Duty {
             return;
         }
         int want = Hours.gates(this.ward.night(), hour, this.watchers.size());
-        double reach = Math.min(Island.REACH, Island.WIDE - 1);
         List<Gate> all = new ArrayList<>();
-        for (double least = 0.72; all.size() < want * 4 && least > 0.2; least -= 0.14) {
+        for (int out = 0; all.size() < want * 4 && out < Field.OUT.length; out++) {
+            // (where they could come up has been found out together with the ways; here only some of all those places are looked at)
             all.clear();
-            for (int c = 0; c < Field.LAYER; c++) {
-                int i = c % Island.N - Island.WIDE, k = c / Island.N - Island.WIDE;
-                if (Math.sqrt(i * i + k * k) < least * reach) {
-                    continue;
-                }
-                for (int j = Island.HIGH - 2; j > 0; j--) {
-                    int at = j * Field.LAYER + c, far = field.far(at);
-                    if (far == Field.NO || far < 90 || far > 900 || (field.ground(at) & Field.PASS) == 0 || !field.held(at) || (field.ground(at + Field.LAYER) & Field.PASS) == 0) {
-                        continue;
-                    }
-                    Vec3d p = Vec3d.ofBottomCenter(this.island.at(at));
-                    if (this.world.getClosestPlayer(p.x, p.y, p.z, 9.0, false) == null) {
-                        all.add(new Gate(at, p));
-                    }
+            int[] rim = field.rim(out);
+            for (int n = 0; rim.length > 0 && n < 260; n++) {
+                int at = rim[this.world.random.nextInt(rim.length)];
+                Vec3d p = Vec3d.ofBottomCenter(this.island.at(at));
+                if (this.world.getClosestPlayer(p.x, p.y, p.z, 9.0, false) == null) {
+                    all.add(new Gate(at, p));
                 }
             }
         }
-        Collections.shuffle(all, new java.util.Random(this.world.random.nextLong()));
         for (double apart = 26.0; this.gates.size() < want && apart > 0.5; apart *= 0.6) {
             for (Gate g : all) {
                 double from = apart;
@@ -718,13 +735,7 @@ public final class Duty {
         }
         if (this.gates.isEmpty()) {
             // (where one can stand nowhere they come up beside those who are in their way)
-            int best = -1;
-            for (int at = 0; at < Island.CELLS; at++) {
-                int far = field.far(at);
-                if (far != Field.NO && far < 900 && !field.solid(at) && (best < 0 || far > field.far(best))) {
-                    best = at;
-                }
-            }
+            int best = field.last();
             if (best >= 0) {
                 this.gates.add(new Gate(best, Vec3d.ofBottomCenter(this.island.at(best))));
             }
@@ -1051,6 +1062,7 @@ public final class Duty {
         }
         boolean ran = this.phase >= RUNS;
         this.phase = OVER;
+        long t = System.nanoTime();
         BlockPos chair = null;
         for (Watcher w : new ArrayList<>(this.watchers)) {
             if (w.state == Watcher.IN) {
@@ -1079,6 +1091,7 @@ public final class Duty {
             }
         }
         this.watchers.clear();
+        t = took("over: whoever watched", t);
         if (this.hearing != null) {
             this.hearing.end();
         }
@@ -1107,9 +1120,17 @@ public final class Duty {
         }
         this.island.lift(this.world);
         ALL.remove(this.ward.id);
+        t = took("over: all that was there", t);
         if (chair != null && from != null) {
             Payday.comes(from, chair);
+            took("over: the watchman", t);
         }
+    }
+
+    /** Whether they have been here for most of it. */
+    boolean stood(ServerPlayerEntity player) {
+        Watcher w = this.watcher(player.getUuid());
+        return w != null && w.state == Watcher.IN && w.stood >= this.ticks * STOOD;
     }
 
     /** The server goes down, or the chapter is switched off. */

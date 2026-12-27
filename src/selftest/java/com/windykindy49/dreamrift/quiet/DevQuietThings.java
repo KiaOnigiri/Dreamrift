@@ -113,6 +113,13 @@ final class DevQuietThings {
             thing().by = p.getUuid();
             duty.over();
             Duty.waits = Duty.probes = false;
+            StringBuilder there = new StringBuilder();
+            for (net.minecraft.entity.Entity e : ow.iterateEntities()) {
+                if (e.squaredDistanceTo(Vec3d.ofCenter(b)) < 24.0 * 24.0) {
+                    there.append(' ').append(EntityType.getId(e.getType()).getPath()).append(e.getPos().subtract(Vec3d.ofCenter(b)));
+                }
+            }
+            note("who is about out there:" + there);
         });
     }
 
@@ -192,14 +199,15 @@ final class DevQuietThings {
             check("not even in water", s.with(UnfadingCandleBlock.WATERLOGGED, true).getLuminance() == s.getLuminance() && s.getLuminance() > 10);
             List<ItemStack> all = Block.getDroppedStacks(s, ow, b.add(0, 0, -2), null);
             check("one can take up as many as stand there, each of its colour", all.size() == 1 && all.get(0).getCount() == 2 && UnfadingCandleBlock.wax(all.get(0)) == net.minecraft.util.DyeColor.LIGHT_BLUE.getId() + 1);
-            // somebody comes
+            // somebody comes, by night
+            DevSelfTest.night();
             p.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 20.5, 0.0F, 0.0F);
             foe = ModEntities.SLEEPLESS.create(ow);
             foe.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 2.5, 0.0F, 0.0F);
             ow.spawnEntity(foe);
             door(true);
         });
-        until("a nightmare does not stay in its light", 500, () -> foe.squaredDistanceTo(Vec3d.ofCenter(b.add(0, 0, -2))) > 8.0 * 8.0);
+        until("a nightmare does not stay in its light", 500, () -> !foe.isRemoved() && foe.squaredDistanceTo(Vec3d.ofCenter(b.add(0, 0, -2))) > 8.0 * 8.0);
         after(2, () -> {
             foe.discard();
             ow.removeBlock(b.add(0, 0, -2), false);

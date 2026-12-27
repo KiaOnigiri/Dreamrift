@@ -48,6 +48,36 @@ final class DevQuietCock {
         p.teleport(duty.world, to.x, to.y, to.z, (float)(Math.atan2(off.z, off.x) * 57.2957795) - 90.0F, (float)(-Math.atan2(off.y, off.horizontalLength()) * 57.2957795));
     }
 
+    private static void looks(Vec3d at) {
+        Vec3d off = at.subtract(p.getEyePos());
+        p.teleport(duty.world, p.getX(), p.getY(), p.getZ(), (float)(Math.atan2(off.z, off.x) * 57.2957795) - 90.0F, (float)(-Math.atan2(off.y, off.horizontalLength()) * 57.2957795));
+    }
+
+    private static boolean clear(Vec3d from, Vec3d to) {
+        return duty.world.raycast(new net.minecraft.world.RaycastContext(from, to, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, p)).getType() == net.minecraft.util.hit.HitResult.Type.MISS;
+    }
+
+    /** One goes to where one sees his beak from the ground; false if there is no such place about the house. */
+    private static boolean sight() {
+        for (double far = 6.0; far <= 16.0; far += 1.0) {
+            for (int n = 0; n < 24; n++) {
+                double x = Math.cos(n * Math.PI / 12.0), z = Math.sin(n * Math.PI / 12.0);
+                Vec3d at = Daybreak.under(duty, new Vec3d(cock.getX() + x * far, duty.island.here.getY() + 1.0, cock.getZ() + z * far));
+                if (at == null || at.y > duty.island.here.getY() + 1.6) {
+                    continue;
+                }
+                Vec3d eye = at.add(0.0, p.getStandingEyeHeight(), 0.0), beak = cock.getPos().add(x * 1.2, 4.0, z * 1.2);
+                if (clear(eye, beak) && clear(eye.add(0.0, 0.5, 0.0), beak.add(0.0, 0.3, 0.0))) {
+                    p.teleport(duty.world, at.x, at.y, at.z, 0.0F, 0.0F);
+                    looks(beak);
+                    note("one sees his beak from " + far + " off");
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void night(MinecraftServer server, String what) {
         after(2, () -> {
             DevSelfTest.night();
@@ -121,11 +151,14 @@ final class DevQuietCock {
         });
         after(1, () -> note("what he has done by then: " + times + ", he is " + cock.state() + ", has crowed " + cock.crowed()));
         // ---- a pillow
-        until("he is on the roof again", 1400, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
-        after(1, () -> {
-            near(6.0);
-            PillowShotEntity.thrown(p, new ItemStack(QuietThings.PILLOW));
+        until("he is on the roof again", 1400, () -> keep(cock.state() == CockerelEntity.BREATHES));
+        after(2, () -> check("from the ground one sees his beak", sight()));
+        // (he turns to whoever stands there)
+        until("he looks that way", 60, () -> {
+            looks(cock.beak().add(0.0, 0.25, 0.0));
+            return keep(cock.since > 12 && clear(p.getEyePos(), cock.beak()) && cock.beak().subtract(cock.getPos()).multiply(1.0, 0.0, 1.0).normalize().dotProduct(p.getPos().subtract(cock.getPos()).multiply(1.0, 0.0, 1.0).normalize()) > 0.97);
         });
+        after(1, () -> PillowShotEntity.thrown(p, new ItemStack(QuietThings.PILLOW)));
         until("a pillow in his beak, and there is no crow", 40, () -> keep(cock.state() == CockerelEntity.CHOKES && cock.stuffed()));
         until("he falls off the roof", 60, () -> keep(cock.state() == CockerelEntity.LIES));
         after(4, () -> {
@@ -159,8 +192,8 @@ final class DevQuietCock {
             cock.timeUntilRegen = 0;
             cock.damage(p.getDamageSources().playerAttack(p), 1000.0F);
             check("he has had enough", cock.state() == CockerelEntity.BEATEN && cock.isAlive());
-            check("it is remembered", DreamerState.of(p).count(Quiet.COCKERELS) == 1);
         });
+        after(3, () -> check("it is remembered", DreamerState.of(p).count(Quiet.COCKERELS) == 1));
         until("the sun is up", CockerelEntity.GIVES + 30, () -> duty.phase == Duty.ENDS && duty.well);
         until("one wakes", 300, () -> !in(p));
         after(3, () -> {
@@ -173,6 +206,10 @@ final class DevQuietCock {
         night(server, "the second");
         until("he crows for the third time, and everybody is awake", 3200, () -> {
             p.setHealth(p.getMaxHealth());
+            if (cock.crowed() < CockerelEntity.THIRD) {
+                // (somebody draws their blanket up again and again)
+                ((Sleeper)duty.ward).depth = Math.max(24.0F, ((Sleeper)duty.ward).depth);
+            }
             return duty.phase != Duty.RUNS;
         });
         after(1, () -> note("he is " + cock.state() + ", has crowed " + cock.crowed() + ", the phase is " + duty.phase + (duty.well ? ", well" : ", not well") + ", left " + duty.ward.left()));

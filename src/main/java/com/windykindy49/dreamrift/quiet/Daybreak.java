@@ -264,11 +264,11 @@ public final class Daybreak {
 
     // ------------------------------------------------------------------------------------------------ and what is left
 
-    /** He has been got the better of: everybody who fought him is remembered for it. */
+    /** He has been got the better of: everybody who has kept this watch, or has had a hand in it, is remembered for it. */
     public static void won(Duty duty, CockerelEntity cock) {
         LightEntity.scatter(duty.world, cock.getPos().add(0.0, 1.6, 0.0), 16);
         for (ServerPlayerEntity p : duty.inside()) {
-            if (!cock.fought.contains(p.getUuid())) {
+            if (!cock.fought.contains(p.getUuid()) && !duty.stood(p)) {
                 continue;
             }
             Dreamer d = DreamerState.of(p);
@@ -278,6 +278,7 @@ public final class Daybreak {
                 QuietLearn.grant(p, "silent");
             }
             if (Keepsakes.due(d, "cockerel", p.getRandom())) {
+                // (what is left of him: this one line says what it is)
                 Quiet.owes(p, new ItemStack(QuietThings.TROPHY));
             }
             // (they say that a cockerel lays an egg once in his life; this one does it now and then)

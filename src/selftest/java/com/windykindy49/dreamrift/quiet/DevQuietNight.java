@@ -61,6 +61,7 @@ final class DevQuietNight {
             Duty.LULL = 320;
             Duty.DUSK = 330;
             Duty.spent = Duty.longest = Duty.counted = 0L;
+            Duty.STEPS.clear();
             DevSelfTest.night();
             a = new BlockPos(2300, 150, 600);
             b = new BlockPos(2300, 150, 760);
@@ -175,6 +176,7 @@ final class DevQuietNight {
             check("in the morning, with all that is theirs", pockets(one).equals(had[0]) && one.getVehicle() instanceof com.windykindy49.dreamrift.quiet.entity.SeatEntity && Duty.all().isEmpty());
             check("the smith sleeps on", man.isSleeping() && !man.hasStatusEffect(ModEffects.SLEEP));
             note("a tick of it: " + Duty.spent / Math.max(1, Duty.counted) + " us on the whole, " + Duty.longest + " at the most, over " + Duty.counted + " ticks");
+            note("the longest of each kind of step: " + Duty.STEPS);
             check("it asks little of the server", Duty.spent / Math.max(1, Duty.counted) < 1500);
         });
         after(150, () -> {

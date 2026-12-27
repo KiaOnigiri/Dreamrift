@@ -86,7 +86,12 @@ final class DevHouses {
             v.setExperience(1);
         }
         w.spawnEntity(v);
-        // (it is their own bed, and it is time for bed: else they get up again at once)
+        // (it is their own bed, and it is time for bed: else they get up again at once; and it has to be known for a bed, or they forget that it is theirs and go about in their sleep)
+        net.minecraft.world.poi.PointOfInterestTypes.getTypeForState(w.getBlockState(head)).ifPresent(t -> {
+            if (!w.getPointOfInterestStorage().test(head, any -> true)) {
+                w.getPointOfInterestStorage().add(head, t);
+            }
+        });
         v.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.HOME, net.minecraft.util.math.GlobalPos.create(w.getRegistryKey(), head));
         v.getBrain().doExclusively(net.minecraft.entity.ai.brain.Activity.REST);
         v.sleep(head);
