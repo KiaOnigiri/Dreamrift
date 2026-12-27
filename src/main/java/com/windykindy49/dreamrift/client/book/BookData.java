@@ -44,7 +44,8 @@ public final class BookData {
                         boolean shapeless, Identifier picture, int high) {
     }
 
-    public record Chapter(String id, String category, ItemStack icon, String titleKey, String hintKey, boolean always, List<Block> blocks) {
+    /** A chapter. Some of its words may wait for others to be open: {@code grows} are those chapters. */
+    public record Chapter(String id, String category, ItemStack icon, String titleKey, String hintKey, boolean always, List<Block> blocks, List<String> grows) {
     }
 
     public final List<Category> categories = new ArrayList<>();
@@ -120,8 +121,12 @@ public final class BookData {
                         blocks.add(block(b.getAsJsonObject()));
                     }
                     String id = o.get("id").getAsString();
+                    List<String> grows = new ArrayList<>();
+                    for (JsonElement g : JsonHelper.getArray(o, "grows", new JsonArray())) {
+                        grows.add(g.getAsString());
+                    }
                     data.chapters.put(id, new Chapter(id, o.get("cat").getAsString(), stack(o.get("icon").getAsString()), o.get("title").getAsString(), "book.dreamrift." + id + ".hint",
-                        JsonHelper.getBoolean(o, "always", false), blocks));
+                        JsonHelper.getBoolean(o, "always", false), blocks, grows));
                     for (JsonElement i : JsonHelper.getArray(o, "items", new JsonArray())) {
                         Identifier item = new Identifier(i.getAsString());
                         if (Registries.ITEM.containsId(item)) {

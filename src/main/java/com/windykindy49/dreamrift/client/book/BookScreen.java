@@ -45,6 +45,7 @@ public class BookScreen extends Screen {
     private static final int AIR = 7, HIGH = 66, WIDE = 112, LOW = 36, UNDER = 7;
     private static final int INK = 0x3B2A4A, FAINT = 0x9A8AA8, GOLD = 0x8A5A12, LINK = 0x2D5C8F, LINK_HOT = 0xB0701A;
     private static final int HOME = 0, CATEGORY = 1, CHAPTER = 2, SEARCH = 3, SKY = 4;
+    private static final java.util.regex.Pattern WAITS = java.util.regex.Pattern.compile("\\?(!?)([a-z_0-9]+) (.*)");
 
     private record View(int kind, String id, int spread) {
     }
@@ -182,7 +183,27 @@ public class BookScreen extends Screen {
     }
 
     private boolean fresh(BookData.Chapter c) {
-        return this.has(c) && !this.read.contains(c.id());
+        return this.has(c) && (!this.read.contains(c.id()) || c.grows().stream().anyMatch(g -> this.known.contains(g) && !this.read.contains(c.id() + "+" + g)));
+    }
+
+    /**
+     * The words of a page as this reader is to have them. A paragraph headed {@code ?chapter} waits till that chapter is open, one headed {@code ?!chapter}
+     * stands only till then: so the book goes on being written behind its reader and never runs ahead of them.
+     */
+    private String told(String raw) {
+        if (raw.indexOf('?') < 0) {
+            return raw;
+        }
+        StringBuilder out = new StringBuilder();
+        for (String para : raw.split("\n", -1)) {
+            java.util.regex.Matcher m = WAITS.matcher(para);
+            if (!m.matches()) {
+                out.append(para).append('\n');
+            } else if (this.known.contains(m.group(2)) == m.group(1).isEmpty()) {
+                out.append(m.group(3)).append('\n');
+            }
+        }
+        return out.toString();
     }
 
     private String titleOf(String chapter) {
@@ -246,11 +267,22 @@ public class BookScreen extends Screen {
         if (this.view.kind == CHAPTER) {
             BookData.Chapter c = this.data.chapters.get(this.view.id);
             this.sheets = c == null ? List.of() : this.sheets(c);
-            if (c != null && this.read.add(c.id())) {
-                PacketByteBuf buf = PacketByteBufs.create();
-                buf.writeString(c.id());
-                ClientPlayNetworking.send(Net.BOOK_READ, buf);
+            if (c != null) {
+                this.read(c.id());
+                for (String g : c.grows()) {
+                    if (this.known.contains(g)) {
+                        this.read(c.id() + "+" + g);
+                    }
+                }
             }
+        }
+    }
+
+    private void read(String what) {
+        if (this.read.add(what)) {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeString(what);
+            ClientPlayNetworking.send(Net.BOOK_READ, buf);
         }
     }
 
@@ -421,7 +453,7 @@ public class BookScreen extends Screen {
             note = null;
         }
         for (BookData.Block b : c.blocks()) {
-            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(I18n.translate(b.key()), b.key(), holes);
+            String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(this.told(I18n.translate(b.key())), b.key(), holes);
             flow.add(new Piece(b.type().equals("text") ? null : b, tall(b), BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
         }
         if (holes > 0) {

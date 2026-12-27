@@ -234,10 +234,11 @@ public final class Sonnik {
     /** How many chapters a reader may keep a ribbon in. */
     public static final int MARKS = 8;
 
-    /** A chapter has been opened: it is new no longer. */
+    /** A chapter has been opened: it is new no longer. So is what has been added to it since another was opened: chapter+other. */
     public static void read(ServerPlayerEntity player, String chapter) {
-        if (chapter.matches("[a-z0-9_]{1,48}")) {
-            DreamerState.of(player).known.add("read." + chapter);
+        Dreamer d = DreamerState.of(player);
+        if (chapter.matches("[a-z0-9_]{1,48}(\\+[a-z0-9_]{1,48})?") && d.known.size() < 9999) {
+            d.known.add("read." + chapter);
         }
     }
 

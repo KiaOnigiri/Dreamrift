@@ -214,6 +214,18 @@ def book_finish():
                     sys.exit(f'book: a way to nowhere: [[{link}]] in {k}')
             if v.count('**') % 2:
                 sys.exit('book: bold never closed in ' + k)
+    # a paragraph headed '?chapter ' waits till that chapter is open, one headed '?!chapter ' stands till then: they must be chapters there are
+    for c in BOOK_CH:
+        waits = set()
+        for p in c['pages']:
+            for d in (EN, RU):
+                for no, g in _re.findall(r'^\?(!?)([a-z_0-9]+) ', d.get(p.get('k', ''), ''), _re.M):
+                    if g not in entries:
+                        sys.exit(f'book: {c["id"]} waits for a chapter that never opens: {g}')
+                    if not no:
+                        waits.add(g)
+        if waits:
+            c['grows'] = sorted(waits)
     out = {'categories': BOOK_CATS, 'chapters': [{k: (sorted(v) if isinstance(v, set) else v) for k, v in c.items() if not k.startswith('_')} for c in BOOK_CH]}
     w(f'{A}/book.json', out)
     pages = sum(len(c['pages']) for c in BOOK_CH)

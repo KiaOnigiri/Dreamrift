@@ -5491,8 +5491,12 @@
       "id": "hotel_door",
       "cat": "hotel",
       "icon": "dreamrift:hotel_door_mahogany",
-      "title": "book.dreamrift.hotel_door.title",
+      "title": "sonnik.dreamrift.hotel_door.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_door.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_door.1"
@@ -5504,8 +5508,12 @@
       "id": "hotel_card",
       "cat": "hotel",
       "icon": "dreamrift:hotel_card",
-      "title": "book.dreamrift.hotel_card.title",
+      "title": "sonnik.dreamrift.hotel_card.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_card.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_card.1"
@@ -5519,12 +5527,16 @@
       "id": "hotel_lobby",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bell",
-      "title": "book.dreamrift.hotel_lobby.title",
+      "title": "sonnik.dreamrift.hotel_lobby.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_lobby.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_porter",
-          "s": 26,
+          "s": 30,
           "k": "book.dreamrift.hotel_lobby.1"
         },
         {
@@ -5595,8 +5607,12 @@
       "id": "hotel_numbers",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plate",
-      "title": "book.dreamrift.hotel_numbers.title",
+      "title": "sonnik.dreamrift.hotel_numbers.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_numbers.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_numbers.1"
@@ -5610,8 +5626,12 @@
       "id": "hotel_landing",
       "cat": "hotel",
       "icon": "dreamrift:hotel_vending",
-      "title": "book.dreamrift.hotel_landing.title",
+      "title": "sonnik.dreamrift.hotel_landing.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_landing.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_landing.1"
@@ -5623,8 +5643,12 @@
       "id": "hotel_out",
       "cat": "hotel",
       "icon": "dreamrift:hotel_suitcase_medium",
-      "title": "book.dreamrift.hotel_out.title",
+      "title": "sonnik.dreamrift.hotel_out.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_out.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_out.1"
@@ -5636,8 +5660,12 @@
       "id": "hotel_cloakroom",
       "cat": "hotel",
       "icon": "dreamrift:hotel_suitcase_large",
-      "title": "book.dreamrift.hotel_cloakroom.title",
+      "title": "sonnik.dreamrift.hotel_cloakroom.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_cloakroom.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_cloakroom.1"
@@ -5649,8 +5677,12 @@
       "id": "hotel_guest_card",
       "cat": "hotel",
       "icon": "dreamrift:hotel_guest_card",
-      "title": "book.dreamrift.hotel_guest_card.title",
+      "title": "sonnik.dreamrift.hotel_guest_card.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_guest_card.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_guest_card.1"
@@ -5658,14 +5690,24 @@
       ],
       "items": [
         "dreamrift:hotel_guest_card"
+      ],
+      "grows": [
+        "hotel_night",
+        "hotel_upside",
+        "hotel_watch",
+        "hotel_yesterday"
       ]
     },
     {
       "id": "hotel_tips",
       "cat": "hotel",
       "icon": "dreamrift:hotel_tip",
-      "title": "book.dreamrift.hotel_tips.title",
+      "title": "sonnik.dreamrift.hotel_tips.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_tips.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_tips.1"
@@ -5679,8 +5721,12 @@
       "id": "hotel_tremble",
       "cat": "hotel",
       "icon": "dreamrift:hotel_tea",
-      "title": "book.dreamrift.hotel_tremble.title",
+      "title": "sonnik.dreamrift.hotel_tremble.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_tremble.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_tremble.1"
@@ -5695,8 +5741,12 @@
       "id": "hotel_cozy",
       "cat": "hotel",
       "icon": "dreamrift:hotel_armchair",
-      "title": "book.dreamrift.hotel_cozy.title",
+      "title": "sonnik.dreamrift.hotel_cozy.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_cozy.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_cozy.1"
@@ -5708,8 +5758,12 @@
       "id": "hotel_linen",
       "cat": "hotel",
       "icon": "dreamrift:hotel_sheet",
-      "title": "book.dreamrift.hotel_linen.title",
+      "title": "sonnik.dreamrift.hotel_linen.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_linen.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_linen.1"
@@ -5799,8 +5853,12 @@
       "id": "hotel_flood",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bath",
-      "title": "book.dreamrift.hotel_flood.title",
+      "title": "sonnik.dreamrift.hotel_flood.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_flood.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_flood.1"
@@ -5812,8 +5870,12 @@
       "id": "hotel_upside",
       "cat": "hotel",
       "icon": "dreamrift:hotel_chandelier",
-      "title": "book.dreamrift.hotel_upside.title",
+      "title": "sonnik.dreamrift.hotel_upside.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_upside.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_upside.1"
@@ -5825,8 +5887,12 @@
       "id": "hotel_garden",
       "cat": "hotel",
       "icon": "dreamrift:hotel_ivy",
-      "title": "book.dreamrift.hotel_garden.title",
+      "title": "sonnik.dreamrift.hotel_garden.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_garden.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_garden.1"
@@ -5905,8 +5971,12 @@
       "id": "hotel_night",
       "cat": "hotel",
       "icon": "dreamrift:hotel_sconce",
-      "title": "book.dreamrift.hotel_night.title",
+      "title": "sonnik.dreamrift.hotel_night.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_night.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_night.1"
@@ -5918,25 +5988,40 @@
       "id": "hotel_fears",
       "cat": "hotel",
       "icon": "minecraft:writable_book",
-      "title": "book.dreamrift.hotel_fears.title",
+      "title": "sonnik.dreamrift.hotel_fears.title",
       "pages": [
         {
           "t": "text",
-          "k": "book.dreamrift.hotel_fears.1"
+          "k": "sonnik.dreamrift.hotel_fears.text"
         },
         {
           "t": "text",
-          "k": "book.dreamrift.hotel_fears.2"
+          "k": "book.dreamrift.hotel_fears.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "fear_chase",
+        "fear_darkness",
+        "fear_doors",
+        "fear_double",
+        "fear_falling",
+        "fear_familiar",
+        "fear_lateness",
+        "fear_mire",
+        "fear_silence"
+      ]
     },
     {
       "id": "hotel_luggage",
       "cat": "hotel",
       "icon": "dreamrift:hotel_luggage",
-      "title": "book.dreamrift.hotel_luggage.title",
+      "title": "sonnik.dreamrift.hotel_luggage.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_luggage.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_luggage.1"
@@ -6015,8 +6100,12 @@
       "id": "hotel_yesterday",
       "cat": "hotel",
       "icon": "dreamrift:hotel_clock",
-      "title": "book.dreamrift.hotel_yesterday.title",
+      "title": "sonnik.dreamrift.hotel_yesterday.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_yesterday.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_yesterday.1"
@@ -6028,8 +6117,12 @@
       "id": "hotel_yours",
       "cat": "hotel",
       "icon": "minecraft:oak_planks",
-      "title": "book.dreamrift.hotel_yours.title",
+      "title": "sonnik.dreamrift.hotel_yours.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_yours.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_yours.1"
@@ -6041,8 +6134,12 @@
       "id": "hotel_hall",
       "cat": "hotel",
       "icon": "dreamrift:hotel_marble",
-      "title": "book.dreamrift.hotel_hall.title",
+      "title": "sonnik.dreamrift.hotel_hall.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_hall.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_hall.1"
@@ -6123,8 +6220,12 @@
       "id": "hotel_bellhop",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bellhop_spawn_egg",
-      "title": "book.dreamrift.hotel_bellhop.title",
+      "title": "sonnik.dreamrift.hotel_bellhop.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_bellhop.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_bellhop",
@@ -6144,8 +6245,12 @@
       "id": "hotel_cart",
       "cat": "hotel",
       "icon": "dreamrift:hotel_suitcase_small",
-      "title": "book.dreamrift.hotel_cart.title",
+      "title": "sonnik.dreamrift.hotel_cart.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_cart.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_cart",
@@ -6163,8 +6268,12 @@
       "id": "hotel_paperer",
       "cat": "hotel",
       "icon": "dreamrift:hotel_wallpaper_damask_red",
-      "title": "book.dreamrift.hotel_paperer.title",
+      "title": "sonnik.dreamrift.hotel_paperer.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_paperer.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_paperer.1"
@@ -6176,17 +6285,17 @@
       "id": "hotel_liftman",
       "cat": "hotel",
       "icon": "minecraft:iron_door",
-      "title": "book.dreamrift.hotel_liftman.title",
+      "title": "sonnik.dreamrift.hotel_liftman.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_liftman.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_liftman",
           "s": 30,
           "k": "book.dreamrift.hotel_liftman.1"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.hotel_liftman.2"
         }
       ],
       "items": []
@@ -6195,17 +6304,17 @@
       "id": "hotel_cat",
       "cat": "hotel",
       "icon": "dreamrift:hotel_cat_spawn_egg",
-      "title": "book.dreamrift.hotel_cat.title",
+      "title": "sonnik.dreamrift.hotel_cat.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_cat.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_cat",
-          "s": 44,
+          "s": 52,
           "k": "book.dreamrift.hotel_cat.1"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.hotel_cat.2"
         }
       ],
       "items": []
@@ -6214,12 +6323,16 @@
       "id": "hotel_matron",
       "cat": "hotel",
       "icon": "dreamrift:hotel_matron_spawn_egg",
-      "title": "book.dreamrift.hotel_matron.title",
+      "title": "sonnik.dreamrift.hotel_matron.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_matron.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_matron",
-          "s": 22,
+          "s": 24,
           "k": "book.dreamrift.hotel_matron.1"
         },
         {
@@ -6235,12 +6348,16 @@
       "id": "hotel_oversleeper",
       "cat": "hotel",
       "icon": "dreamrift:hotel_oversleeper_spawn_egg",
-      "title": "book.dreamrift.hotel_oversleeper.title",
+      "title": "sonnik.dreamrift.hotel_oversleeper.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_oversleeper.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_oversleeper",
-          "s": 25,
+          "s": 28,
           "k": "book.dreamrift.hotel_oversleeper.1"
         },
         {
@@ -6254,8 +6371,12 @@
       "id": "hotel_neighbour",
       "cat": "hotel",
       "icon": "dreamrift:hotel_wallpaper_stripe_blue",
-      "title": "book.dreamrift.hotel_neighbour.title",
+      "title": "sonnik.dreamrift.hotel_neighbour.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_neighbour.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_neighbour.1"
@@ -6267,8 +6388,12 @@
       "id": "hotel_echo",
       "cat": "hotel",
       "icon": "minecraft:amethyst_shard",
-      "title": "book.dreamrift.hotel_echo.title",
+      "title": "sonnik.dreamrift.hotel_echo.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_echo.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_echo.1"
@@ -6280,12 +6405,16 @@
       "id": "hotel_manager",
       "cat": "hotel",
       "icon": "dreamrift:hotel_grand_clock",
-      "title": "book.dreamrift.hotel_manager.title",
+      "title": "sonnik.dreamrift.hotel_manager.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_manager.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_manager",
-          "s": 17,
+          "s": 19,
           "k": "book.dreamrift.hotel_manager.1"
         },
         {
@@ -6307,14 +6436,21 @@
       ],
       "items": [
         "dreamrift:hotel_cane"
+      ],
+      "grows": [
+        "hotel_watch"
       ]
     },
     {
       "id": "hotel_room_long",
       "cat": "hotel",
       "icon": "dreamrift:hotel_runner_red",
-      "title": "book.dreamrift.hotel_room_long.title",
+      "title": "sonnik.dreamrift.hotel_room_long.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_long.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_long.1"
@@ -6326,8 +6462,12 @@
       "id": "hotel_room_stairs",
       "cat": "hotel",
       "icon": "dreamrift:hotel_banquette",
-      "title": "book.dreamrift.hotel_room_stairs.title",
+      "title": "sonnik.dreamrift.hotel_room_stairs.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_stairs.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_stairs.1"
@@ -6339,21 +6479,32 @@
       "id": "hotel_room_two_doors",
       "cat": "hotel",
       "icon": "dreamrift:hotel_door_navy",
-      "title": "book.dreamrift.hotel_room_two_doors.title",
+      "title": "sonnik.dreamrift.hotel_room_two_doors.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_two_doors.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_two_doors.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "waking_lucid"
+      ]
     },
     {
       "id": "hotel_room_behind",
       "cat": "hotel",
       "icon": "dreamrift:hotel_mirror",
-      "title": "book.dreamrift.hotel_room_behind.title",
+      "title": "sonnik.dreamrift.hotel_room_behind.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_behind.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_behind.1"
@@ -6365,8 +6516,12 @@
       "id": "hotel_room_dollhouse",
       "cat": "hotel",
       "icon": "dreamrift:hotel_table",
-      "title": "book.dreamrift.hotel_room_dollhouse.title",
+      "title": "sonnik.dreamrift.hotel_room_dollhouse.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_dollhouse.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_dollhouse.1"
@@ -6378,8 +6533,12 @@
       "id": "hotel_room_falling",
       "cat": "hotel",
       "icon": "dreamrift:hotel_chandelier",
-      "title": "book.dreamrift.hotel_room_falling.title",
+      "title": "sonnik.dreamrift.hotel_room_falling.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_falling.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_falling.1"
@@ -6391,8 +6550,12 @@
       "id": "hotel_room_asleep",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bed",
-      "title": "book.dreamrift.hotel_room_asleep.title",
+      "title": "sonnik.dreamrift.hotel_room_asleep.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_asleep.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_sleeper",
@@ -6410,12 +6573,16 @@
       "id": "hotel_room_party",
       "cat": "hotel",
       "icon": "dreamrift:hotel_piano",
-      "title": "book.dreamrift.hotel_room_party.title",
+      "title": "sonnik.dreamrift.hotel_room_party.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_party.text"
+        },
         {
           "t": "mob",
           "e": "dreamrift:hotel_dancer",
-          "s": 26,
+          "s": 28,
           "k": "book.dreamrift.hotel_room_party.1"
         },
         {
@@ -6429,8 +6596,12 @@
       "id": "hotel_room_wrong_lift",
       "cat": "hotel",
       "icon": "dreamrift:hotel_radiator",
-      "title": "book.dreamrift.hotel_room_wrong_lift.title",
+      "title": "sonnik.dreamrift.hotel_room_wrong_lift.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_wrong_lift.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_wrong_lift.1"
@@ -6442,8 +6613,12 @@
       "id": "hotel_room_void",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plate",
-      "title": "book.dreamrift.hotel_room_void.title",
+      "title": "sonnik.dreamrift.hotel_room_void.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_void.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_void.1"
@@ -6455,8 +6630,12 @@
       "id": "hotel_room_thirteen",
       "cat": "hotel",
       "icon": "dreamrift:hotel_clock",
-      "title": "book.dreamrift.hotel_room_thirteen.title",
+      "title": "sonnik.dreamrift.hotel_room_thirteen.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_thirteen.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_thirteen.1"
@@ -6468,8 +6647,12 @@
       "id": "hotel_room_breathing",
       "cat": "hotel",
       "icon": "dreamrift:hotel_wallpaper_fan_red",
-      "title": "book.dreamrift.hotel_room_breathing.title",
+      "title": "sonnik.dreamrift.hotel_room_breathing.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_breathing.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_breathing.1"
@@ -6481,8 +6664,12 @@
       "id": "hotel_room_mirror",
       "cat": "hotel",
       "icon": "dreamrift:hotel_mirror",
-      "title": "book.dreamrift.hotel_room_mirror.title",
+      "title": "sonnik.dreamrift.hotel_room_mirror.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_mirror.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_mirror.1"
@@ -6494,8 +6681,12 @@
       "id": "hotel_room_downpour",
       "cat": "hotel",
       "icon": "dreamrift:hotel_clock",
-      "title": "book.dreamrift.hotel_room_downpour.title",
+      "title": "sonnik.dreamrift.hotel_room_downpour.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_downpour.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_downpour.1"
@@ -6507,8 +6698,12 @@
       "id": "hotel_room_flip",
       "cat": "hotel",
       "icon": "dreamrift:hotel_runner_blue",
-      "title": "book.dreamrift.hotel_room_flip.title",
+      "title": "sonnik.dreamrift.hotel_room_flip.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_flip.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_flip.1"
@@ -6520,8 +6715,12 @@
       "id": "hotel_room_painting",
       "cat": "hotel",
       "icon": "dreamrift:hotel_picture",
-      "title": "book.dreamrift.hotel_room_painting.title",
+      "title": "sonnik.dreamrift.hotel_room_painting.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_painting.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_painting.1"
@@ -6533,8 +6732,12 @@
       "id": "hotel_room_door_tree",
       "cat": "hotel",
       "icon": "dreamrift:hotel_watering_can",
-      "title": "book.dreamrift.hotel_room_door_tree.title",
+      "title": "sonnik.dreamrift.hotel_room_door_tree.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_door_tree.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_door_tree.1"
@@ -6546,8 +6749,12 @@
       "id": "hotel_room_giant",
       "cat": "hotel",
       "icon": "dreamrift:hotel_slippers",
-      "title": "book.dreamrift.hotel_room_giant.title",
+      "title": "sonnik.dreamrift.hotel_room_giant.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_giant.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_giant.1"
@@ -6559,8 +6766,12 @@
       "id": "hotel_room_own",
       "cat": "hotel",
       "icon": "minecraft:red_bed",
-      "title": "book.dreamrift.hotel_room_own.title",
+      "title": "sonnik.dreamrift.hotel_room_own.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_own.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_own.1"
@@ -6572,8 +6783,12 @@
       "id": "hotel_room_one_lamp",
       "cat": "hotel",
       "icon": "dreamrift:hotel_table_lamp",
-      "title": "book.dreamrift.hotel_room_one_lamp.title",
+      "title": "sonnik.dreamrift.hotel_room_one_lamp.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_one_lamp.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_one_lamp.1"
@@ -6585,8 +6800,12 @@
       "id": "hotel_room_lights_out",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bed",
-      "title": "book.dreamrift.hotel_room_lights_out.title",
+      "title": "sonnik.dreamrift.hotel_room_lights_out.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_lights_out.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_lights_out.1"
@@ -6598,8 +6817,12 @@
       "id": "hotel_room_cases",
       "cat": "hotel",
       "icon": "dreamrift:hotel_leather_oxblood",
-      "title": "book.dreamrift.hotel_room_cases.title",
+      "title": "sonnik.dreamrift.hotel_room_cases.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_cases.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_cases.1"
@@ -6611,8 +6834,12 @@
       "id": "hotel_room_nested",
       "cat": "hotel",
       "icon": "dreamrift:hotel_suitcase_large",
-      "title": "book.dreamrift.hotel_room_nested.title",
+      "title": "sonnik.dreamrift.hotel_room_nested.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_nested.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_nested.1"
@@ -6624,8 +6851,12 @@
       "id": "hotel_room_watchers",
       "cat": "hotel",
       "icon": "dreamrift:hotel_suitcase_medium",
-      "title": "book.dreamrift.hotel_room_watchers.title",
+      "title": "sonnik.dreamrift.hotel_room_watchers.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_watchers.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_watchers.1"
@@ -6637,8 +6868,12 @@
       "id": "hotel_room_two_times",
       "cat": "hotel",
       "icon": "dreamrift:hotel_clock",
-      "title": "book.dreamrift.hotel_room_two_times.title",
+      "title": "sonnik.dreamrift.hotel_room_two_times.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_two_times.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_two_times.1"
@@ -6650,8 +6885,12 @@
       "id": "hotel_room_cords",
       "cat": "hotel",
       "icon": "dreamrift:hotel_cord",
-      "title": "book.dreamrift.hotel_room_cords.title",
+      "title": "sonnik.dreamrift.hotel_room_cords.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_cords.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_cords.1"
@@ -6691,8 +6930,12 @@
       "id": "hotel_room_echo_hall",
       "cat": "hotel",
       "icon": "dreamrift:hotel_marble_dark",
-      "title": "book.dreamrift.hotel_room_echo_hall.title",
+      "title": "sonnik.dreamrift.hotel_room_echo_hall.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_echo_hall.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_echo_hall.1"
@@ -6704,8 +6947,12 @@
       "id": "hotel_room_misplaced",
       "cat": "hotel",
       "icon": "minecraft:flower_pot",
-      "title": "book.dreamrift.hotel_room_misplaced.title",
+      "title": "sonnik.dreamrift.hotel_room_misplaced.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_misplaced.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_misplaced.1"
@@ -6717,8 +6964,12 @@
       "id": "hotel_room_selves",
       "cat": "hotel",
       "icon": "dreamrift:hotel_armchair",
-      "title": "book.dreamrift.hotel_room_selves.title",
+      "title": "sonnik.dreamrift.hotel_room_selves.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_room_selves.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_room_selves.1"
@@ -6730,12 +6981,16 @@
       "id": "hotel_curios",
       "cat": "hotel",
       "icon": "dreamrift:hotel_umbrella",
-      "title": "book.dreamrift.hotel_curios.title",
+      "title": "sonnik.dreamrift.hotel_curios.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_curios.text"
+        },
         {
           "t": "item",
           "items": [
-            "dreamrift:hotel_umbrella"
+            "dreamrift:hotel_hairpin"
           ],
           "k": "book.dreamrift.hotel_curios.1"
         },
@@ -6749,7 +7004,7 @@
         {
           "t": "item",
           "items": [
-            "dreamrift:hotel_hairpin"
+            "dreamrift:hotel_umbrella"
           ],
           "k": "book.dreamrift.hotel_curios.3"
         }
@@ -6764,8 +7019,12 @@
       "id": "hotel_bell",
       "cat": "hotel",
       "icon": "dreamrift:hotel_bell",
-      "title": "book.dreamrift.hotel_bell.title",
+      "title": "sonnik.dreamrift.hotel_bell.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_bell.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_bell.1"
@@ -6813,8 +7072,12 @@
       "id": "hotel_sign",
       "cat": "hotel",
       "icon": "dreamrift:hotel_sign",
-      "title": "book.dreamrift.hotel_sign.title",
+      "title": "sonnik.dreamrift.hotel_sign.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_sign.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_sign.1"
@@ -6852,8 +7115,12 @@
       "id": "hotel_robe",
       "cat": "hotel",
       "icon": "dreamrift:hotel_robe",
-      "title": "book.dreamrift.hotel_robe.title",
+      "title": "sonnik.dreamrift.hotel_robe.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_robe.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_robe.1"
@@ -6868,8 +7135,12 @@
       "id": "hotel_livery",
       "cat": "hotel",
       "icon": "dreamrift:hotel_livery_cap",
-      "title": "book.dreamrift.hotel_livery.title",
+      "title": "sonnik.dreamrift.hotel_livery.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_livery.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_livery.1"
@@ -6880,14 +7151,21 @@
         "dreamrift:hotel_livery_coat",
         "dreamrift:hotel_livery_trousers",
         "dreamrift:hotel_livery_shoes"
+      ],
+      "grows": [
+        "hotel_night"
       ]
     },
     {
       "id": "hotel_through_door",
       "cat": "hotel",
       "icon": "dreamrift:hotel_through_door",
-      "title": "book.dreamrift.hotel_through_door.title",
+      "title": "sonnik.dreamrift.hotel_through_door.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_through_door.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_through_door.1"
@@ -6939,8 +7217,12 @@
       "id": "hotel_watering_can",
       "cat": "hotel",
       "icon": "dreamrift:hotel_watering_can",
-      "title": "book.dreamrift.hotel_watering_can.title",
+      "title": "sonnik.dreamrift.hotel_watering_can.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_watering_can.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_watering_can.1"
@@ -6984,8 +7266,12 @@
       "id": "hotel_phone",
       "cat": "hotel",
       "icon": "dreamrift:hotel_phone",
-      "title": "book.dreamrift.hotel_phone.title",
+      "title": "sonnik.dreamrift.hotel_phone.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_phone.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_phone.1"
@@ -7031,8 +7317,12 @@
       "id": "hotel_luggage_cart",
       "cat": "hotel",
       "icon": "dreamrift:hotel_luggage_cart",
-      "title": "book.dreamrift.hotel_luggage_cart.title",
+      "title": "sonnik.dreamrift.hotel_luggage_cart.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_luggage_cart.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_luggage_cart.1"
@@ -7046,8 +7336,12 @@
       "id": "hotel_strange_key",
       "cat": "hotel",
       "icon": "dreamrift:hotel_strange_key",
-      "title": "book.dreamrift.hotel_strange_key.title",
+      "title": "sonnik.dreamrift.hotel_strange_key.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_strange_key.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_strange_key.1"
@@ -7055,14 +7349,21 @@
       ],
       "items": [
         "dreamrift:hotel_strange_key"
+      ],
+      "grows": [
+        "hotel_watch"
       ]
     },
     {
       "id": "hotel_watch",
       "cat": "hotel",
       "icon": "dreamrift:hotel_watch",
-      "title": "book.dreamrift.hotel_watch.title",
+      "title": "sonnik.dreamrift.hotel_watch.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_watch.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_watch.1"
@@ -7076,8 +7377,12 @@
       "id": "hotel_plan_doors",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_doors",
-      "title": "book.dreamrift.hotel_plan_doors.title",
+      "title": "sonnik.dreamrift.hotel_plan_doors.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_doors.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_doors.1"
@@ -7183,8 +7488,12 @@
       "id": "hotel_plan_walls",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_walls",
-      "title": "book.dreamrift.hotel_plan_walls.title",
+      "title": "sonnik.dreamrift.hotel_plan_walls.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_walls.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_walls.1"
@@ -8192,8 +8501,12 @@
       "id": "hotel_plan_lights",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_lights",
-      "title": "book.dreamrift.hotel_plan_lights.title",
+      "title": "sonnik.dreamrift.hotel_plan_lights.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_lights.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_lights.1"
@@ -8387,8 +8700,12 @@
       "id": "hotel_plan_furniture",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_furniture",
-      "title": "book.dreamrift.hotel_plan_furniture.title",
+      "title": "sonnik.dreamrift.hotel_plan_furniture.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_furniture.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_furniture.1"
@@ -9299,8 +9616,12 @@
       "id": "hotel_plan_service",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_service",
-      "title": "book.dreamrift.hotel_plan_service.title",
+      "title": "sonnik.dreamrift.hotel_plan_service.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_service.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_service.1"
@@ -9587,8 +9908,12 @@
       "id": "hotel_plan_lift",
       "cat": "hotel",
       "icon": "dreamrift:hotel_plan_lift",
-      "title": "book.dreamrift.hotel_plan_lift.title",
+      "title": "sonnik.dreamrift.hotel_plan_lift.title",
       "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.hotel_plan_lift.text"
+        },
         {
           "t": "text",
           "k": "book.dreamrift.hotel_plan_lift.1"
