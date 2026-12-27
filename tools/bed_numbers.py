@@ -27,12 +27,16 @@ TABLE += [
     ('bed', _B + 'draw/FriendEntity.java', 'BLOW FETCHES'),
     # the later nights
     ('bed', _B + 'Badges.java', 'LATER NEARER'), ('bed', _B + 'Lost.java', 'KEEPS'), ('bed', _B + 'Bogle.java', 'FEAR RUNS MANY HURT TALL'), ('bed', _B + 'block/StarLamp.java', 'KEEPS'),
-    ('bed', _B + 'night/Bogeyman.java', 'COMES CUPBOARD ANYBODY VAST OUT HIDES BURNS LIT DRAWN CLAPPED STRUCK LAUGHS LASTS'),
+    ('bed', _B + 'night/Bogeyman.java', 'COMES CUPBOARD ANYBODY VAST OUT HIDES BURNS LIT DRAWN CLAPPED STRUCK LAUGHS LASTS HARDER PRIZE'),
     ('bed', _B + 'entity/BogeyEntity.java', 'CLAP BLINDED'),
     ('bed', _B + 'entity/DollEntity.java', 'SEARCHES RUNS WALKS LETS_BE'), ('bed', _B + 'entity/SeamstressEntity.java', 'MENDS'),
     ('bed', _B + 'entity/MothEntity.java', 'FLAME SCENT SCENT_LAID EATS GNAWS'), ('bed', _B + 'entity/HamsterEntity.java', 'SEEDS SCRATCHES SHY'), ('bed', _B + 'entity/HookEntity.java', 'REACH'),
     ('bed', _B + 'entity/SitterEntity.java', 'PACE CREEPS REACH PULLS'), ('bed', _B + 'entity/HandEntity.java', 'REACHES SHY'), ('bed', _B + 'item/Small.java', 'NOTICED LASTS'),
     ('bed', _B + 'item/Toys2.java', 'BLOW LUNGE REACHES RESTS MENDS'), ('bed', _B + 'item/Toys3.java', 'FALLS'),
+    # other children's rooms, the open books, what one brings home from there
+    ('bed', _B + 'other/Visit.java', 'EVENING DARKNESS HELPS'), ('bed', _B + 'other/Heights.java', 'NEED'), ('bed', _B + 'other/Waters.java', 'A_STEP SWIMS'), ('bed', _B + 'other/Storms.java', 'NEED'),
+    ('bed', _B + 'other/Hush.java', 'SINGS LIES IN_BOX'), ('bed', _B + 'other/Folded.java', 'TAKES'), ('bed', _B + 'other/Outlines.java', 'WAITS TAKES'),
+    ('bed', _B + 'item/Toys5.java', 'TAKES NEAR NOTICED'), ('bed', _B + 'entity/ShipEntity.java', 'QUICK'), ('bed', _B + 'entity/PloughEntity.java', 'WINDS'),
 ]
 OWN.update({
     'Badges.LIGHTER': ('bed.badge_shades_weaker', "How much weaker the Shades of one's own dream strike whoever has the first badge, as a part of the blow."),
@@ -122,6 +126,8 @@ OWN.update({
     'Bogeyman.STRUCK': ('bed.bogey_struck', 'How much a blow at him adds; three times as much when he is small.'),
     'Bogeyman.LAUGHS': ('bed.bogey_laughs_after', 'For how long one has to make a face at him, in ticks.'),
     'Bogeyman.LASTS': ('bed.bogey_night', 'How long the dark of the seventh night lasts at the most, in ticks.'),
+    'Bogeyman.HARDER': ('bed.bogey_game_harder', 'When he plays at being large again: how many times over he gets a little harder.'),
+    'Bogeyman.PRIZE': ('bed.bogey_game_buttons', 'And how many buttons there are for laughing him small in it, one more for each time he got harder.'),
     'BogeyEntity.CLAP': ('bed.bogey_clap', None), 'BogeyEntity.BLINDED': ('bed.bogey_blinded', 'How long he keeps his hands before his eyes when somebody shines into them, in ticks.'),
     'DollEntity.SEARCHES': ('bed.doll_searches', None),
     'DollEntity.RUNS': ('bed.doll_hears_running', 'From how far the doll without an eye hears one who runs, in blocks.'), 'DollEntity.WALKS': ('bed.doll_hears_walking', 'And from how far one who walks upright.'),
@@ -141,6 +147,18 @@ OWN.update({
     'Toys2.REACHES': ('bed.rapier_lunge_reach', 'How far the lunge goes, in blocks.'), 'Toys2.RESTS': ('bed.rapier_rests', 'How long till the next lunge, in ticks.'),
     'Toys2.MENDS': ('bed.cocoa_mends', 'How much a cup of cocoa mends, in half hearts.'),
     'Toys3.FALLS': ('bed.parachute_falls', 'How fast one comes down under the handkerchief parachute, in blocks a tick.'),
+    'Visit.EVENING': ('bed.other_evening', "How long the evening lasts in another child's room, in ticks."), 'Visit.DARKNESS': ('bed.other_darkness', 'And how long the dark does at the most.'),
+    'Visit.HELPS': ('bed.other_helps_every', 'How often whoever lives in that room lends a hand in the dark once they have been helped, in ticks.'),
+    'Heights.NEED': ('bed.height_pillows', 'How many pillows have to be thrown down before height is no height any more; there are eleven.'),
+    'Waters.A_STEP': ('bed.water_rises', 'How long the water takes to rise by a block, in ticks.'), 'Waters.SWIMS': ('bed.water_pike_after', 'How long one may swim before the pike comes, in ticks.'),
+    'Storms.NEED': ('bed.storm_own_thunder', 'How many times one has to be louder than the thunder before the Thunderer goes.'),
+    'Hush.SINGS': ('bed.silence_sings', 'How long something sings that has been wound, in ticks.'), 'Hush.LIES': ('bed.silence_lies', 'How long Hush lies on what sounds till it is still, in ticks.'),
+    'Hush.IN_BOX': ('bed.silence_in_the_box', 'How long she stays in the box while nobody shuts it, in ticks.'),
+    'Folded.TAKES': ('bed.book_wolf_takes', 'How many times the wolf may take somebody before the book that folds falls shut.'),
+    'Outlines.WAITS': ('bed.book_rubber_waits', 'How long after the first thing has been coloured the rubber lies still, in ticks.'), 'Outlines.TAKES': ('bed.book_rubber_takes', 'How long it takes to rub a thing out, in ticks.'),
+    'Toys5.TAKES': ('bed.page_calms', 'How much of the fear a book page takes when it is read aloud, of a hundred.'), 'Toys5.NEAR': ('bed.page_near', 'How near the bed one has to be for that, in blocks.'),
+    'Toys5.NOTICED': ('bed.shield_noticed', 'From what part of the usual way creatures notice somebody who crouches behind the cardboard shield.'),
+    'ShipEntity.QUICK': ('bed.ship_pace', 'How many times as fast as a boat the ship out of the bottle is.'), 'PloughEntity.WINDS': ('bed.plough_wound', 'How long the clockwork triceratops goes when it is wound to the end, in ticks.'),
 })
 BOUNDS.update({
     'Badges.LIGHTER': (0, 1), 'Rooms.MOST': (1, 8), 'Gifts.A_NIGHT': (1, 3), 'NightRun.EVENING': (400, 72000), 'NightRun.DARKNESS': (400, 72000), 'NightRun.DAWN': (100, 2400),
@@ -158,4 +176,7 @@ BOUNDS.update({
     'Bogeyman.DRAWN': (0, 50), 'Bogeyman.CLAPPED': (0, 30), 'Bogeyman.STRUCK': (0, 30), 'DollEntity.RUNS': (2, 48), 'DollEntity.WALKS': (0, 24), 'SeamstressEntity.MENDS': (0, 64), 'MothEntity.FLAME': (2, 48), 'MothEntity.SCENT': (0, 24),
     'MothEntity.SCENT_LAID': (0, 24), 'HamsterEntity.SEEDS': (1, 32), 'HamsterEntity.SCRATCHES': (0, 20), 'HamsterEntity.SHY': (0, 24), 'HookEntity.REACH': (4, 48), 'SitterEntity.PACE': (0.02, 0.6), 'SitterEntity.CREEPS': (0.1, 1),
     'SitterEntity.REACH': (1, 12), 'SitterEntity.PULLS': (4, 200), 'HandEntity.REACHES': (2, 24), 'Small.NOTICED': (0.05, 1), 'Toys2.REACHES': (1, 8), 'Toys3.FALLS': (0.04, 1),
+    'Visit.EVENING': (400, 72000), 'Visit.DARKNESS': (400, 72000), 'Visit.HELPS': (100, 72000), 'Heights.NEED': (1, 11), 'Waters.A_STEP': (40, 4000), 'Waters.SWIMS': (10, 2000), 'Storms.NEED': (1, 40),
+    'Hush.SINGS': (60, 6000), 'Hush.LIES': (20, 2000), 'Hush.IN_BOX': (20, 2000), 'Folded.TAKES': (1, 1000), 'Outlines.WAITS': (0, 20000), 'Outlines.TAKES': (10, 2000), 'Toys5.TAKES': (0, 100), 'Toys5.NEAR': (2, 64),
+    'Toys5.NOTICED': (0, 1), 'ShipEntity.QUICK': (0.5, 4), 'PloughEntity.WINDS': (40, 6000),
 })

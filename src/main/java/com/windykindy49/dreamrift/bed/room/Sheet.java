@@ -162,6 +162,45 @@ public final class Sheet {
             });
     }
 
+    /** Lays a lesser sheet on this one, turned: 0 as it is drawn (its back to the north), 1 with its back to the east, 2 to the south, 3 to the west. {@code x, y, z}: where the corner of it that is drawn at nought comes to lie. Air is left out. */
+    public void stamp(Sheet p, int turn, int x, int y, int z) {
+        int[] as = new int[p.names.size()];
+        java.util.Arrays.fill(as, -1);
+        for (int py = p.y0; py <= p.y1; py++) {
+            for (int pz = p.z0; pz <= p.z1; pz++) {
+                for (int px = p.x0; px <= p.x1; px++) {
+                    int n = p.get(px, py, pz);
+                    if (n == 0) {
+                        continue;
+                    }
+                    if (as[n] < 0) {
+                        as[n] = this.of(turned(p.names.get(n), turn));
+                    }
+                    int ax = turn == 0 ? px : turn == 1 ? -pz : turn == 2 ? -px : pz, az = turn == 0 ? pz : turn == 1 ? px : turn == 2 ? -pz : -px;
+                    this.set(x + ax, y + py, z + az, as[n]);
+                }
+            }
+        }
+    }
+
+    private static final String[] SIDES = {"south", "west", "north", "east"};
+
+    /** The same block when what it is part of is turned by so many quarters. */
+    static String turned(String state, int turn) {
+        if (turn % 2 == 1) {
+            state = state.contains("axis=x") ? state.replace("axis=x", "axis=z") : state.replace("axis=z", "axis=x");
+        }
+        int f = state.indexOf("facing=");
+        if (f >= 0) {
+            for (int i = 0; i < 4; i++) {
+                if (state.startsWith(SIDES[i], f + 7)) {
+                    return state.substring(0, f + 7) + SIDES[(i + turn) % 4] + state.substring(f + 7 + SIDES[i].length());
+                }
+            }
+        }
+        return state;
+    }
+
     /** A number that is the same each time for the same spot, 0 to 1. */
     public static double chance(int a, int b, int c, int seed) {
         long h = a * 374761393L + b * 668265263L + c * 2147483647L + seed * 1274126177L;

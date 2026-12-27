@@ -72,7 +72,10 @@ public final class Holes {
             return false;
         }
         if (Rooms.is(world)) {
-            // through what stands in the room, not out of the room
+            // through what stands in the room, not out of the room; and not in somebody else's
+            if (Rooms.strip(p.getZ()) > 0) {
+                return false;
+            }
             BlockPos l = Rooms.local(p);
             return l.getX() >= 0 && l.getZ() >= 0 && l.getY() >= 0 && l.getX() < Room.W && l.getZ() < Room.L && l.getY() < Room.H - 6;
         }

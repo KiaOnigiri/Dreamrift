@@ -364,7 +364,7 @@ public final class Companions {
             }
             int kind = kind(d);
             boolean dreaming = SleepManager.isDreaming(player);
-            boolean here = kind >= 0 && !away(d) && !player.isSpectator() && player.isAlive() && (dreaming || collared(d) && !d.asleep);
+            boolean here = kind >= 0 && !away(d) && !player.isSpectator() && player.isAlive() && (dreaming || collared(d) && !d.asleep) && !(kind == CompanionEntity.BOGEY && com.windykindy49.dreamrift.bed.Bogle.busy(player));
             CompanionEntity with = WITH.get(player.getUuid());
             if (!here) {
                 if (with != null || LIGHTS.containsKey(player.getUuid())) {

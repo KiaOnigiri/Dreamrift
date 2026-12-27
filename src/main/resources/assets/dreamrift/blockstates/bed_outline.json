@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "down=false,east=false,north=false,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_0"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_1"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_2"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_3"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_4"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_5"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_6"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_7"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_8"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_9"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_10"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_11"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_12"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_13"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_14"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=false": {
+      "model": "dreamrift:block/bed_outline_15"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_16"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_17"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_18"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_19"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_20"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_21"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_22"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_23"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_24"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_25"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_26"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_27"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_28"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_29"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_30"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=false": {
+      "model": "dreamrift:block/bed_outline_31"
+    },
+    "down=false,east=false,north=false,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_32"
+    },
+    "down=true,east=false,north=false,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_33"
+    },
+    "down=false,east=true,north=false,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_34"
+    },
+    "down=true,east=true,north=false,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_35"
+    },
+    "down=false,east=false,north=true,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_36"
+    },
+    "down=true,east=false,north=true,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_37"
+    },
+    "down=false,east=true,north=true,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_38"
+    },
+    "down=true,east=true,north=true,south=false,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_39"
+    },
+    "down=false,east=false,north=false,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_40"
+    },
+    "down=true,east=false,north=false,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_41"
+    },
+    "down=false,east=true,north=false,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_42"
+    },
+    "down=true,east=true,north=false,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_43"
+    },
+    "down=false,east=false,north=true,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_44"
+    },
+    "down=true,east=false,north=true,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_45"
+    },
+    "down=false,east=true,north=true,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_46"
+    },
+    "down=true,east=true,north=true,south=true,up=false,west=true": {
+      "model": "dreamrift:block/bed_outline_47"
+    },
+    "down=false,east=false,north=false,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_48"
+    },
+    "down=true,east=false,north=false,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_49"
+    },
+    "down=false,east=true,north=false,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_50"
+    },
+    "down=true,east=true,north=false,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_51"
+    },
+    "down=false,east=false,north=true,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_52"
+    },
+    "down=true,east=false,north=true,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_53"
+    },
+    "down=false,east=true,north=true,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_54"
+    },
+    "down=true,east=true,north=true,south=false,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_55"
+    },
+    "down=false,east=false,north=false,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_56"
+    },
+    "down=true,east=false,north=false,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_57"
+    },
+    "down=false,east=true,north=false,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_58"
+    },
+    "down=true,east=true,north=false,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_59"
+    },
+    "down=false,east=false,north=true,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_60"
+    },
+    "down=true,east=false,north=true,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_61"
+    },
+    "down=false,east=true,north=true,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_62"
+    },
+    "down=true,east=true,north=true,south=true,up=true,west=true": {
+      "model": "dreamrift:block/bed_outline_63"
+    }
+  }
+}

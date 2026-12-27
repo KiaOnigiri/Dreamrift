@@ -466,7 +466,8 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
             }
         }
         // and now and then he shakes himself, as a dog does
-        if (this.age % 240 == 120 && run.players().stream().anyMatch(p -> climbed(p) == this)) {
+        int each = 240 - 20 * Math.min(6, man.step());
+        if (this.age % each == each / 2 && run.players().stream().anyMatch(p -> climbed(p) == this)) {
             this.does(SHAKES, 34);
             this.playSound(BedSounds.BOGEY_SHAKES, 3.0F, 1.0F);
         }
@@ -482,6 +483,7 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
         if (run == null || man == null) {
             return;
         }
+        this.next -= 8 * Math.min(6, man.step());
         if (what == CLAPS && this.stage() == LARGE) {
             int lamp = man.nearest(this.getPos());
             this.playSound(BedSounds.BOGEY_CLAPS, 6.0F, 1.0F);
@@ -551,7 +553,7 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
                 this.playSound(BedSounds.GIGGLE, 1.2F, 0.62F + 0.06F * Math.min(4, this.laughs / 12));
             }
             this.laughs++;
-            if (this.laughs >= Bogeyman.LAUGHS) {
+            if (this.laughs >= Bogeyman.LAUGHS + 4 * run.bogeyman.step()) {
                 run.bogeyman.laughed(this, (ServerPlayerEntity)funny);
             }
             return;
@@ -579,7 +581,7 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
         Vec3d to = run.at(h[0] + 0.5, 0.0, h[1] + 0.5);
         if (here.squaredDistanceTo(h[0] + 0.5, 0.0, h[1] + 0.5) > 6.0) {
             if (this.age % 10 == 0 || this.getNavigation().isIdle()) {
-                if (!this.getNavigation().startMovingTo(to.x, to.y, to.z, near != null && near.squaredDistanceTo(this) < 200.0 ? 1.25 : 0.9)) {
+                if (!this.getNavigation().startMovingTo(to.x, to.y, to.z, near != null && near.squaredDistanceTo(this) < 200.0 ? 1.25 + 0.03 * Math.min(6, run.bogeyman.step()) : 0.9)) {
                     // (there is something before him that somebody has built: he goes through it, as he did before there was anything)
                     Vec3d on = to.subtract(this.getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(0.25);
                     this.setPosition(this.getPos().add(on));
@@ -588,7 +590,7 @@ public class BogeyEntity extends PathAwareEntity implements Shone, HookEntity.Cl
         } else if (near != null && near.squaredDistanceTo(this) < 30.0) {
             if (++this.step >= 3) {
                 this.step = 0;
-                this.tired = 170;
+                this.tired = 170 - 15 * Math.min(6, run.bogeyman.step());
                 this.playSound(BedSounds.BOGEY_SULKS, 1.2F, 1.0F);
             } else {
                 this.hide = this.farthest();

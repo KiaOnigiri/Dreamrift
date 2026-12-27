@@ -120,7 +120,7 @@ final class DevBed12 {
         });
         into(7);
         after(100, () -> {
-            check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
+            check("bed: in the seventh night there is a way in under the bed", run().night() == 7 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW));
             Set<BlockPos> ways = DevBed10.reach(at((int)Room.ENTRY[0], 0, (int)Room.ENTRY[2]));
             int there = 0, lost = 0, hands = 0;
             for (int[] h : Below.HIDES) {
@@ -297,7 +297,7 @@ final class DevBed12 {
             check("bed: then nobody is afraid of him, and every light burns", run().fear() < 1.0F && man().burning() == Bogeyman.LAMPS);
             // ---- what becomes of him
             touch(him);
-            man().chosen(p, true);
+            man().chosen(p, Bogeyman.COMES_ALONG);
             check("bed: he goes with whoever takes him along", him.isRemoved() && man().known() == Bogeyman.WITH && Companions.kind(d()) == CompanionEntity.BOGEY && Companions.collared(d()));
             check("bed: and with that the night is over", run().phase() == NightRun.Phase.DAWN);
         });
@@ -385,7 +385,7 @@ final class DevBed12 {
         after(100, () -> {
             check("bed: in a later night nobody comes", man().known() == Bogeyman.WITH && !man().his() && man().him() == null);
             boolean asks = Bogeyman.asked(p);
-            man().chosen(p, false);
+            man().chosen(p, Bogeyman.STAYS);
             check("bed: in one's own room one can think again, and he stays under the bed", asks && man().known() == Bogeyman.GUARDS && Companions.kind(d()) == -1 && man().him() != null && man().him().stage() == BogeyEntity.LUMP && Bogeyman.guards(d()));
             run().set(NightRun.Phase.DARK, 1, 5.0F);
         });
@@ -411,7 +411,7 @@ final class DevBed12 {
             Rooms.enter(p, plot);
         });
         after(2, () -> {
-            boolean all = inRoom(p) && run().night() == 7 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW);
+            boolean all = inRoom(p) && run().night() == 7 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR | Opened.BELOW);
             for (int i = 0; i < Bogeyman.LAMPS && all; i++) {
                 all = rooms().getBlockState(knob(i)).isOf(Switches.SWITCH) && man().on(i);
             }

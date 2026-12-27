@@ -3,7 +3,7 @@ package com.windykindy49.dreamrift.bed.room;
 /**
  * The wardrobe, and the wood of coats there is in it. From the fifth night on its doors stand open. Behind the first coats there are others, and behind
  * those others again; and the wall of the room, by which the wardrobe stands, is nowhere to be come to: it is far larger within than it is without. On the
- * floor the camphor lies like snow. The wood ends in a wall of boards, and behind that somebody else's room begins; but that is not open yet.
+ * floor the camphor lies like snow. The wood ends in a wall of boards, and behind that somebody else's room begins.
  */
 public final class Wardrobe extends Brush {
     /** Where the black button hangs once the doors stand open: x, y, z, and which way it looks (as the game counts the sides). */
@@ -102,15 +102,6 @@ public final class Wardrobe extends Brush {
         // the wall to the west is the back of the room's own wall; between the two stands the wardrobe
         this.s.box(X0, FLOOR, Z0, X0, TOP, 66, board);
         this.s.box(X0, FLOOR, 107, X0, TOP, Z1, board);
-        // and the last wall: boards that run upward, with light in the cracks of them
-        this.s.box(X1 + 1, FLOOR, Z0, X1 + 1, TOP, Z1, this.wood("walnut", 'y'));
-        for (int y = FLOOR; y < FLOOR + 16; y++) {
-            this.s.set(X1 + 1, y, 81, this.glow("corridor"));
-            this.s.set(X1 + 1, y, 94, this.glow("corridor"));
-        }
-        this.s.box(X1 + 1, FLOOR + 16, 81, X1 + 1, FLOOR + 16, 94, this.glow("corridor"));
-        this.s.box(X1 + 1, FLOOR, 82, X1 + 1, FLOOR + 15, 93, this.wood("cherry", 'y'));
-        this.s.ball(X1 + 0.5, 14.5, 91.5, 1.3, 1.3, 1.3, this.metal("brass"));
         this.snow();
         // what hangs there, on rails that cannot be seen from below. First the far rows, then those by the way
         String[] of = {"brown", "blue", "gray", "red", "green", "black", "purple", "cyan"}, fur = {"brown", "gray", "white", "black"};
@@ -136,6 +127,15 @@ public final class Wardrobe extends Brush {
                 }
             }
         }
+        // and the last wall, against which the coats of the last row lie: boards that run upward, with light in the cracks of them
+        this.s.box(X1 + 1, FLOOR, Z0, X1 + 1, TOP, Z1, this.wood("walnut", 'y'));
+        for (int y = FLOOR; y < FLOOR + 16; y++) {
+            this.s.set(X1 + 1, y, 81, this.glow("corridor"));
+            this.s.set(X1 + 1, y, 94, this.glow("corridor"));
+        }
+        this.s.box(X1 + 1, FLOOR + 16, 81, X1 + 1, FLOOR + 16, 94, this.glow("corridor"));
+        this.s.box(X1 + 1, FLOOR, 82, X1 + 1, FLOOR + 15, 93, this.wood("cherry", 'y'));
+        this.s.ball(X1 + 0.5, 14.5, 91.5, 1.3, 1.3, 1.3, this.metal("brass"));
         // the glade: a street lamp, of a town nobody remembers
         this.s.box(LAMP[0], FLOOR, LAMP[2], LAMP[0], FLOOR + 5, LAMP[2], this.m("bed_pin"));
         this.s.set(LAMP[0], FLOOR + 6, LAMP[2], this.m("bed_street_lamp"));
@@ -147,6 +147,30 @@ public final class Wardrobe extends Brush {
         this.shoe(226, FLOOR, 102, "black");
         this.nest();
         this.shelf();
+    }
+
+    /** Where the doors in the last wall are, by the middle of each from north to south: that behind which another child sleeps, three for friends, and one that leads whoever is a guest here home. */
+    public static final double[] DOORS = {88.0, 73.0, 62.5, 52.0, 101.0};
+
+    /** Once all seven nights are over: before the last wall what hung there has been pushed aside, and its door is no longer only boards. */
+    void back() {
+        for (int x = 252; x <= X1; x++) {
+            for (int z = 46; z <= 106; z++) {
+                for (int y = FLOOR; y <= 36; y++) {
+                    if (x > 254 || y < 24) {
+                        this.s.set(x, y, z, 0);
+                    }
+                }
+                double lies = chance(x / 5, z / 5, 0, 182) * 0.5 + chance(x / 2, z / 2, 1, 182) * 0.3 + chance(x, z, 2, 182) * 0.2;
+                boolean way = x > X1 - 9 && Math.abs(z - 80) < 32 || Math.abs(z - 88) < 3;
+                if (!way || lies > 0.62) {
+                    this.s.set(x, FLOOR, z, this.m("bed_camphor_snow[deep=" + (way ? 1 : lies > 0.6 ? 3 : lies > 0.35 ? 2 : 1) + "]"));
+                }
+            }
+        }
+        // the door itself is hung in its frame by whoever sees to such things; behind it is the dark of somebody else's coats
+        this.s.box(X1 + 1, FLOOR, 82, X1 + 1, FLOOR + 15, 93, 0);
+        this.s.box(X1 + 2, FLOOR, 81, X1 + 2, FLOOR + 16, 94, this.m("bed_dark"));
     }
 
     /** Camphor over the boards: little by the way in, and the farther from it the deeper. */

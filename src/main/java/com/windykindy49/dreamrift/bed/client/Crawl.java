@@ -21,7 +21,9 @@ import net.minecraft.util.math.Vec3d;
  * Going back one is in the dark of the crack at once, and comes out from under one's own bed, whose blanket is a blanket again.
  */
 public final class Crawl {
-    private static final Identifier HEM = Dreamrift.id("textures/gui/bed_hem.png");
+    private static final Identifier HEM = Dreamrift.id("textures/gui/bed_hem.png"), COATS = Dreamrift.id("textures/gui/bed_coats.png"), PAGE = Dreamrift.id("textures/gui/bed_leaf.png");
+    /** What it is that comes over one's sight: 0 the edge of the blanket, 1 coats, 2 a leaf of a book. */
+    private static int what;
     private static final int CLOSES = 12, RISES = 54, RISES_HOME = 30;
     /** For how long one goes on lying in the dark, when all that is near is there, for what is far off to be there too. */
     private static final int WAITS = 24;
@@ -35,7 +37,10 @@ public final class Crawl {
     private Crawl() {
     }
 
-    static void hear(int how) {
+    static void hear(int how, int of) {
+        if (how == BedNet.IN || state == 0) {
+            what = of;
+        }
         if (how == BedNet.IN) {
             if (state == 0 || state == 3) {
                 state = 1;
@@ -116,7 +121,7 @@ public final class Crawl {
     }
 
     public static void dark(DrawContext context) {
-        context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), 0xFF05040A);
+        context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), what == 2 ? 0xFFF1E6CC : 0xFF05040A);
     }
 
     /** By how much the sight is widened now: what is seen wide looks small, and grows as this goes to one. On the way back it is the other way about. */
@@ -125,7 +130,8 @@ public final class Crawl {
             return 1.0;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        double most = (home ? -0.28 : 0.42) * client.options.getFovEffectScale().getValue();
+        // (behind coats one does not grow, and it is a page that is small, not oneself)
+        double most = what == 1 ? 0.0 : (home ? -0.28 : 0.42) * client.options.getFovEffectScale().getValue();
         if (state == 2) {
             return 1.0 + most;
         }
@@ -168,7 +174,7 @@ public final class Crawl {
         float high = 64.0F * scale;
         int top = Math.round(edge - high);
         if (top > 0) {
-            context.fill(0, 0, w, top, 0xFF05040A);
+            context.fill(0, 0, w, top, what == 2 ? 0xFFF1E6CC : 0xFF05040A);
         }
         context.draw();
         RenderSystem.enableBlend();
@@ -177,7 +183,7 @@ public final class Crawl {
         context.getMatrices().translate(0.0F, top, 0.0F);
         context.getMatrices().scale(scale, scale, 1.0F);
         for (float x = 0.0F; x * scale < w; x += 256.0F) {
-            context.drawTexture(HEM, (int)x, 0, 0.0F, 0.0F, 256, 64, 256, 64);
+            context.drawTexture(what == 1 ? COATS : what == 2 ? PAGE : HEM, (int)x, 0, 0.0F, 0.0F, 256, 64, 256, 64);
         }
         context.getMatrices().pop();
     }

@@ -181,6 +181,22 @@ public final class Foes {
         }
     }
 
+    /** He is to be large tonight, and is not one to share: whoever else there is goes back to where they came from. Some of the dust stays, which does not know any better. */
+    void makesWay() {
+        int dust = 0;
+        for (Entity e : new ArrayList<>(this.here)) {
+            if (e.isRemoved() || e instanceof CaptainEntity || e instanceof TrainEntity || e instanceof DustEntity && dust++ % 9 < 4) {
+                continue;
+            }
+            if (e instanceof Foe f && !f.thing()) {
+                this.run.world().spawnParticles(net.minecraft.particle.ParticleTypes.POOF, e.getX(), e.getBodyY(0.5), e.getZ(), 8, 0.4, 0.4, 0.4, 0.02);
+            }
+            this.here.remove(e);
+            this.places.remove(e.getId());
+            e.discard();
+        }
+    }
+
     /** The pattern of one of tonight's snakes; its other sock lies somewhere in the room. */
     static int sockOf(NightRun run, int i) {
         return Math.floorMod(run.count() * 2 + i * 3 + run.plot, Toys.Sock.PATTERNS);

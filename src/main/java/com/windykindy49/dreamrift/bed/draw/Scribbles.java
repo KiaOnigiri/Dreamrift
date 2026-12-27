@@ -161,7 +161,7 @@ public final class Scribbles {
 
     private static void remember(ServerWorld world, BlockPos at, Block what, boolean red) {
         if (Rooms.is(world)) {
-            NightRun run = Rooms.run(Rooms.plotAt(at.getX()));
+            NightRun run = Rooms.run(world, at);
             if (run != null) {
                 NbtCompound r = run.record();
                 long[] had = r.getLongArray("drawn"), now = java.util.Arrays.copyOf(had, had.length + 1);
@@ -214,7 +214,7 @@ public final class Scribbles {
     public static int smiles(NightRun run) {
         int n = 0;
         for (BlockPos p : of(SMILING, run.world())) {
-            if (Rooms.plotAt(p.getX()) == run.plot) {
+            if (Rooms.plotAt(p.getX()) == run.plot && Rooms.strip(p.getZ()) == 0) {
                 Vec3d l = Rooms.local(Vec3d.ofCenter(p));
                 if (com.windykindy49.dreamrift.bed.night.Child.fromBed(l) < 14.0 && l.y < Room.BED_TOP + 50) {
                     n++;

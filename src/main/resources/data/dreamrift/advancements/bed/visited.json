@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_lost_space"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.visited.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.visited.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/night_7"
+}

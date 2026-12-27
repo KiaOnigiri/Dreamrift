@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "which=1": {
+      "model": "dreamrift:block/bed_open_page_1"
+    },
+    "which=2": {
+      "model": "dreamrift:block/bed_open_page_2"
+    },
+    "which=3": {
+      "model": "dreamrift:block/bed_open_page_3"
+    }
+  }
+}

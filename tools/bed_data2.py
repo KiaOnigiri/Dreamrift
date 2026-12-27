@@ -143,7 +143,7 @@ def bed_things():
     states('bed_spool_table', {'': 'bed_spool_table'})
 
     # a matchbox for a bed: the drawer of it, cotton wool to lie on, a patched blanket turned down, a pillow
-    mb = {'c': 'bed_card', 'm': 'bed_matchbox', 'f': 'bed_cotton', 'q': 'bed_quilt', 'p': 'bed_cloth_white', 'k': 'bed_match', 'particle': 'bed_card'}
+    mb = {'c': 'bed_card', 'm': 'bed_matchbox', 'f': 'bed_cotton', 'q': 'bed_quilt', 'p': 'bed_cloth_white', 'particle': 'bed_card'}
     parts('bed_matchbox_bed', mb, [el([2, 0, -8], [14, 1, 24], '#c'), el([2, 1, -8], [3, 6, 24], '#m', uv={'*': (0, 0)}), el([13, 1, -8], [14, 6, 24], '#m'), el([3, 1, -8], [13, 7.5, -7], '#c'), el([3, 1, 23], [13, 5.5, 24], '#c'),
                                    el([3, 1, -7], [13, 3.4, 23], '#f'), el([4, 3.4, -6.4], [12, 5, -2.2], '#p', uv={'*': (2, 2)}), el([2.9, 3.4, 1], [13.1, 4.6, 22.5], '#q', uv={'up': (3, 0)}), el([2.8, 4.6, 1], [13.2, 5.1, 4], '#p', uv={'*': (1, 5)})])
     four('bed_matchbox_bed')
@@ -288,7 +288,7 @@ def bed_place():
     w(f'{D}/{M}/worldgen/biome/bed_room.json', {'has_precipitation': False, 'temperature': 0.7, 'downfall': 0.0, 'effects': {'fog_color': 0x1c1a2c, 'sky_color': 0x141830, 'water_color': 0x7fc8e0, 'water_fog_color': 0x16344a},
         'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': []})
     # what one climbs by
-    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung', 'bed_doll_ladder')])
+    tag('blocks', 'minecraft', 'climbable', [f'{M}:{n}' for n in ('bed_loops', 'bed_ribbon', 'bed_tape', 'bed_drawn_rung', 'bed_doll_ladder', 'bed_bookmark')])
     tag('blocks', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
     tag('items', M, 'bed_bricks', [f'{M}:bed_brick_{f}_{c}' for f in ('cube', 'plate', 'slope', 'half', 'pillar', 'clear') for c in EN_DYES])
 

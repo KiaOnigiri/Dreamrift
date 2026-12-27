@@ -17,6 +17,8 @@ public final class Cam {
     static final int X = Sheet.X + Integer.getInteger("beyond", 0), Y = Sheet.Y, Z = Sheet.Z, P = Sheet.PAD, B = Sheet.BELOW;
     /** Which places of the room stand open (see Opened): -Dopened=1. */
     static final int OPENED = Integer.getInteger("opened", 0);
+    /** Another room than one's own, or null. */
+    static Sheet OTHER;
     static short[] id = new short[X * Y * Z];
     static byte[] sky = new byte[X * Y * Z], lamp = new byte[X * Y * Z];
     static List<String> names;
@@ -255,7 +257,7 @@ public final class Cam {
             }
         }
         // what the light of the sky goes through though it cannot be seen through
-        k.filter = name.contains("bed_plaster") ? 0 : k.opaque ? 15 : 0;
+        k.filter = name.contains("bed_plaster") || name.contains("bed_ceiling") ? 0 : k.opaque ? 15 : 0;
         return k;
     }
 
@@ -280,7 +282,7 @@ public final class Cam {
         if (name.contains("bed_wallpaper")) {
             return 0xFF000000 | (name.contains("plain") ? 0xEFE4CC : name.contains("stripe") ? 0xD4DDD6 : name.contains("gold") ? 0xDDB256 : name.contains("rose") ? 0xD07A74 : name.contains("ink=blue") ? 0x7E9CB8 : 0xF8F4EA);
         }
-        if (name.contains("bed_plaster")) {
+        if (name.contains("bed_plaster") || name.contains("bed_ceiling")) {
             return name.contains("true") ? 0xFFF4F0B8 : 0xFFEDE6D8;
         }
         if (name.contains("bed_glow")) {
@@ -718,6 +720,9 @@ public final class Cam {
             return;
         }
         lastOpen = open;
+        if (OTHER != null) {
+            return;
+        }
         Sheet s = Room.sheet();
         Map<Integer, Integer> lit = new HashMap<>();
         for (int y = -1; y < 6; y++) {
@@ -805,7 +810,39 @@ public final class Cam {
         long t0 = System.currentTimeMillis();
         res = new File(a[0]);
         vanilla = new File(a[1]);
-        Sheet s = Room.sheet();
+        String other = System.getProperty("nursery", "");
+        if (!other.isEmpty()) {
+            // -Dnursery=pirates,storm,7: what it is about, what it fears, which of them
+            String[] o = other.split(",");
+            Nursery n = Nursery.of(Theme.valueOf(o[0].toUpperCase()), Dread.valueOf(o[1].toUpperCase()), Long.parseLong(o[2]));
+            System.out.println("pieces " + n.pieces + ", free " + n.spots.size() + ", ledges " + n.ledges.size());
+            OTHER = n.sheet();
+        }
+        int story = Integer.getInteger("story", 0);
+        if (story > 0) {
+            // -Dstory=1..3, -Dtold=1: with all that stands up standing, and all that is to be coloured coloured
+            Story t = Story.of(story);
+            OTHER = t.sheet();
+            if (Boolean.getBoolean("told")) {
+                for (Story.Layer l : t.layers) {
+                    for (int z = 0; z < l.wide(); z++) {
+                        for (int y = 0; y < l.high(); y++) {
+                            String ink = l.ink(Story.Z0 + z, y);
+                            if (ink != null) {
+                                OTHER.set(l.x, y, Story.Z0 + z, "bed_print[ink=" + ink + "]");
+                            }
+                        }
+                    }
+                }
+                for (Story.Thing one : t.things.values()) {
+                    for (int i = 0; i < one.spots.size(); i++) {
+                        int[] p = one.spots.get(i);
+                        OTHER.set(p[0], p[1], p[2], "bed_print[ink=" + one.inks.get(i) + "]");
+                    }
+                }
+            }
+        }
+        Sheet s = OTHER != null ? OTHER : Room.sheet();
         names = s.names();
         int full = 0;
         for (int y = -B; y < Y - B; y++) {
