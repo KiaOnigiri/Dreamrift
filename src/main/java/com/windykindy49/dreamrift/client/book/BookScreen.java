@@ -349,13 +349,7 @@ public class BookScreen extends Screen {
             chapters++;
             sides += all.size();
             for (int i = 0; i < all.size(); i++) {
-                int used = 0;
-                for (Piece p : all.get(i).pieces) {
-                    used = p.y + p.tall;
-                    for (BookText.Line line : p.lines) {
-                        used += line.height();
-                    }
-                }
+                int used = used(all.get(i));
                 if (used < (i == 0 ? 95 : i == all.size() - 1 ? 40 : 70) && all.size() > 1) {
                     bare.append(' ').append(c.id()).append('#').append(i + 1).append('/').append(all.size()).append('(').append(used).append(')');
                 }
@@ -462,9 +456,40 @@ public class BookScreen extends Screen {
         if (note != null) {
             flow.add(new Piece(null, 0, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
         }
+        long creatures = flow.stream().filter(part -> part.widget != null && part.widget.type().equals("mob")).count();
+        List<Sheet> out = set(flow, creatures);
+        // two or three lines are not worth a side of their own: what stands before them moves closer together, if that makes room for them
+        for (int snug = 1; snug <= 2 && out.size() > 1 && used(out.get(out.size() - 1)) <= BookText.LINE * 3 + BookText.GAP; snug++) {
+            int by = snug;
+            List<Sheet> closer = set(flow.stream().map(part -> closer(part, by)).toList(), creatures);
+            if (closer.size() < out.size()) {
+                return closer;
+            }
+        }
+        return out;
+    }
+
+    /** How far down its side the last thing on it goes. */
+    private static int used(Sheet side) {
+        int used = 0;
+        for (Piece p : side.pieces) {
+            used = p.y + p.tall;
+            for (BookText.Line line : p.lines) {
+                used += line.height();
+            }
+        }
+        return used;
+    }
+
+    /** The same piece with less air in it: between its paragraphs, and about a creature, which comes out a little smaller. */
+    private static Piece closer(Piece part, int by) {
+        int tall = part.widget != null && part.widget.type().equals("mob") ? Math.max(Math.min(part.tall, LOW + AIR * 2), part.tall - by * 6) : part.tall;
+        return new Piece(part.widget, tall, part.lines.stream().map(line -> line.gap() ? new BookText.Line(List.of(), BookText.GAP - by, BookText.Kind.WORDS) : line).toList(), part.y, part.own);
+    }
+
+    private static List<Sheet> set(List<Piece> flow, long creatures) {
         List<Sheet> out = new ArrayList<>();
         List<Piece> side = new ArrayList<>();
-        long creatures = flow.stream().filter(part -> part.widget != null && part.widget.type().equals("mob")).count();
         int y = HEAD;
         for (Piece part : flow) {
             if (part.widget == null && part.lines.isEmpty()) {
@@ -479,14 +504,14 @@ public class BookScreen extends Screen {
             if (widget != null && !side.isEmpty() && y + lead + whole > BODY) {
                 // the one creature of a chapter stands at the foot of the side its name is on, a little smaller if it must be, with what is
                 // said of it on the next
-                if (creature && creatures == 1 && part.lines.size() > 2 && y + lead + Math.min(tall, LOW + AIR * 2) <= BODY) {
+                if (creature && creatures == 1 && out.isEmpty() && part.lines.size() > 2 && y + lead + Math.min(tall, LOW + AIR * 2) <= BODY) {
                     // (and nothing comes after it there: it has all the room that is left, to hang in the middle of it)
                     tall = BODY - y - lead + UNDER - 3;
                     runs = true;
                 } else {
                     // a recipe, a thing or a creature is kept together with its words; one that has no room here goes to the next side, unless
-                    // this one would be left nearly empty by it: then its words run on over the turn
-                    runs = y < 60 && y + lead + tall + BookText.LINE * 4 <= BODY;
+                    // this one would be left nearly empty by it, or its words are too many for any side: then they run on over the turn
+                    runs = (y < 60 || whole > BODY) && y + lead + tall + BookText.LINE * 4 <= BODY;
                 }
             }
             if (!side.isEmpty() && (widget != null ? y + lead + whole > BODY && !runs : y + lead + need(part.lines, 0, 0) > BODY)) {
@@ -510,7 +535,7 @@ public class BookScreen extends Screen {
                         i--;
                         line = part.lines.get(i);
                     }
-                    while (!lines.isEmpty() && lines.get(lines.size() - 1).height() == BookText.GAP) {
+                    while (!lines.isEmpty() && lines.get(lines.size() - 1).gap()) {
                         lines.remove(lines.size() - 1);
                     }
                     if (widget != null || !lines.isEmpty()) {
@@ -523,7 +548,7 @@ public class BookScreen extends Screen {
                     from = 0;
                     y = 0;
                     stand = 0;
-                    if (line.height() == BookText.GAP) {
+                    if (line.gap()) {
                         continue;
                     }
                 }
@@ -1020,12 +1045,12 @@ public class BookScreen extends Screen {
                     for (int i = 0; i < n; i++) {
                         ItemStack stack = b.items().get(i);
                         context.getMatrices().push();
-                        context.getMatrices().translate(gx + i * 36 + 2, ty + 3, 0.0F);
+                        context.getMatrices().translate(gx + i * 36 + 2, ty + 1, 0.0F);
                         context.getMatrices().scale(2.0F, 2.0F, 1.0F);
                         context.drawItem(stack, 0, 0);
                         context.getMatrices().pop();
-                        this.spots.add(new Spot(gx + i * 36 + 2, ty + 3, 32, 32, this.data.byItem.get(stack.getItem()), stack));
-                        if (mouseX >= gx + i * 36 + 2 && mouseX < gx + i * 36 + 34 && mouseY >= ty + 3 && mouseY < ty + 35) {
+                        this.spots.add(new Spot(gx + i * 36 + 2, ty + 1, 32, 32, this.data.byItem.get(stack.getItem()), stack));
+                        if (mouseX >= gx + i * 36 + 2 && mouseX < gx + i * 36 + 34 && mouseY >= ty + 1 && mouseY < ty + 33) {
                             tip = stack;
                         }
                     }

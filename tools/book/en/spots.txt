@@ -142,7 +142,7 @@ Touch the reading stand of the last pier
 Far up, past the [[source|veil]] that lets only a [[weaver|Weaver]] through, a pier of dreamstone stands by one of the streams, with a gate under green copper. Opposite, across the void, lies an island that no stream touches. Your [[compass|moon compass]] knows the way now.
 
 @@ last_pier.1
-Touch the reading stand. If you have read all [[story|twelve pages]], a bridge weaves itself to the island. In five minutes it melts, but touch the stand again, and it is back. And whoever has not finished the story cannot keep the island in sight, and is on the pier once more.
+Touch the reading stand. If you have read all [[story|twelve pages]], a bridge weaves itself to the island. In five minutes it melts; touch the stand again, and it is back. And whoever has not finished the story cannot keep the island in sight, and is on the pier once more.
 
 // ------------------------------------------------------------
 @@ first_island.title

@@ -41,6 +41,11 @@ public final class BookText {
         public boolean other() {
             return this.kind == Kind.OTHER;
         }
+
+        /** Whether it is no line at all, but the air between two paragraphs. */
+        public boolean gap() {
+            return this.segs.isEmpty() && this.initial == null && this.height < LINE;
+        }
     }
 
     private record Word(String text, boolean bold, String link, boolean glue) {

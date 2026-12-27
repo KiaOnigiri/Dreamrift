@@ -65,9 +65,9 @@ Obtain a scrap of a creature's dream
 A scrap shows whose dream it was. Each kind of creature has its own. It passes into the waking world and does not melt there.
 
 @@ fragments.1
-Do not throw them away. Three of a kind the [[interpreter|interpreter's table]] folds into a potion recipe, or into a map to a place of dreams. A [[essence|still]] thickens an essence around a scrap.
+Do not throw them away. Three of a kind the [[interpreter|interpreter's table]] folds into a potion recipe, or into a map to a place of dreams, and a [[essence|still]] thickens an essence around one.
 
-And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once, from ten different creatures, and then you will see what people visit other people's dreams for.
+And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once, and then you will see what people visit other people's dreams for.
 
 // ------------------------------------------------------------
 @@ inner_dream.title

@@ -284,8 +284,6 @@ Thread, buttons, beads, rubber bands, cotton wool, coins, paper, clothes-pegs, m
 ## What it is all for
 With thread, buttons, springs, cogwheels and rubber bands [[bed_mending|toys are mended]]. Beads and marbles are shot [[bed_slingshot|from a slingshot]]. Cotton wool is for [[bed_bear|the bear]]. Of matchboxes, spools, clips and coins [[bed_fort|furniture]] is made. Two slips of paper fold into [[bed_paper_plane|a plane]], four into [[bed_defence|a barricade]]. And [[bed_captain|the captain]] takes things for his orders.
 
-A dust bunny that has fallen apart leaves cotton wool, and sometimes thread or a bead.
-
 // ------------------------------------------------------------
 @@ bed_mending.title
 Mending toys
@@ -910,9 +908,9 @@ A needle, with a button for a guard. It strikes for three hearts.
 
 Use it, and there is a lunge: five hearts to whoever is before you, up to four blocks away. It throws you forward along with it. Then a little over a second of rest.
 
-It works under the bed and awake alike. For three buttons the seamstress gives it back its edge.
+For three buttons [[bed_seamstress|the seamstress]] gives it back its edge. It works awake too.
 
-It is the present for the fourth night, and another can be made [[bed_mending|on the pincushion]]: put a needle on it and give two threads and a button.
+It is the present for the fourth night. Another is made [[bed_mending|on the pincushion]] of a needle, two threads and a button.
 
 // ------------------------------------------------------------
 @@ bed_wardrobe.title
@@ -1110,7 +1108,7 @@ Climb him. Go up to him, look at him and walk on: his fur is as good as a ladder
 ## As high as you
 He runs off under the bed, offended, with horns of pencils and a crayon moustache. Follow him. Soon he will be tired and sit down with his back to you.
 
-Do not hit him now, that would spoil it all. **Make a face at him:** come within five blocks, take a flashlight that is on, and crouch so that it lights your face from below. He will look. Two seconds later he cannot help himself.
+Do not hit him now. **Make a face at him:** come within five blocks, take a flashlight that is on, and crouch so that it lights your face from below. Two seconds, and he cannot help himself.
 
 // ------------------------------------------------------------
 @@ bed_bogey_after.title
@@ -1315,7 +1313,7 @@ The floor falls away tile after tile, and there is nothing under it but the dark
 @@ bed_dread_height.2
 Down there in the dark stands a heron. She puts her head up through a hole and looks about. From under whoever looks down for half a second, to where there is no floor, she pulls the tile away. While she is up, look straight ahead.
 
-If you fall, you will fall for long and drop out from under the ceiling. It does not hurt, but the child will be a good deal more afraid.
+Whoever falls falls for long, and drops out from under the ceiling. It does not hurt, but the child will be more afraid.
 
 ## What helps
 Throw **seven pillows** down the holes. Eleven lie about, on the floor and on the furniture, and you can carry three at a time. Each of them calms the child, and with the seventh it is soft down there, and that is not a height any more.
@@ -1373,10 +1371,10 @@ Hush is white and soft, she has no mouth, and near her nothing can be heard at a
 @@ bed_dread_silence.2
 While nothing sounds within thirty-two blocks of the bed, the child is more and more afraid. And if there is no sound anywhere, she lies down on the bed itself.
 
-Four things that sing stand about the room. Use one to wind it: it sings for twenty-six seconds, or till Hush comes.
+Four things that sing stand about the room. Wind one, and it sings for twenty-six seconds, or till Hush comes.
 
 ## What helps
-**The music box**, a long way from the bed. She loves it more than anything. Wind it, wait till Hush has climbed inside, and shut the lid: you have eight seconds for that. She falls asleep, and there is only the ordinary quiet of the night.
+**The music box**, a long way from the bed. She loves it more than anything. Wind it, wait till Hush has climbed inside, and shut the lid: you have eight seconds for that. She falls asleep, and there is only the ordinary quiet.
 
 // ------------------------------------------------------------
 @@ bed_gift_pirates.title
@@ -1388,9 +1386,9 @@ Keep a child asleep in the pirates' room until morning
 @@ bed_gift_pirates.1
 Use it on water, and out comes a ship: for two, almost twice as fast as a boat, with a hold of twenty-seven places.
 
-Crouch and use the ship with an empty hand while nobody is aboard, and it goes back into the bottle with everything in its hold. The same happens if it is broken.
+Crouch and use the ship with an empty hand while nobody is aboard, and it goes back into the bottle, hold and all. The same happens if it is broken.
 
-The name given to the bottle on an anvil becomes the name of the ship.
+The name given to the bottle on an anvil is the ship's.
 
 It is the present for the first quiet night [[bed_others_pirates|in the pirates' room]].
 
@@ -1565,6 +1563,6 @@ There are twenty-four. Twenty for [[bed_others|the rooms behind the wardrobe]]: 
 Which of them you have had is to be seen [[bed_album|in the album]], on the last page.
 
 ## Where to stick them
-On anything you look at: a block, a chest, a machine, from any side. Where something opens or switches at a touch, crouch. A chest with a sticker opens as before, and to take the sticker off, crouch and touch it.
+On anything you look at: a block, a chest, a machine, from any side. Where something opens or switches at a touch, crouch. You crouch to take one off as well: just touch it.
 
 And on armour. In your inventory take the sticker with the cursor and click the piece with the right button. Three fit on one piece, and everybody can see them. To take them off, take the armour and click any sticker with it with the right button.

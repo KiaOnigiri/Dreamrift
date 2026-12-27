@@ -335,6 +335,8 @@ public final class DevCreatures {
         }, null);
     }
 
+    private static boolean surveyed;
+
     private static void book(String name, String chapter, int spread) {
         screen("k_" + name, () -> {
             com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
@@ -346,9 +348,12 @@ public final class DevCreatures {
             com.windykindy49.dreamrift.core.Sonnik.open(viewer);
         }, () -> {
             if (net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen b) {
+                if (!surveyed) {
+                    surveyed = true;
+                    Dreamrift.LOG.info("GALLERY book: " + b.survey());
+                }
                 if (chapter == null) {
                     b.showSection(null);
-                    Dreamrift.LOG.info("GALLERY book: " + b.survey());
                 } else if (chapter.startsWith("#")) {
                     b.showSection(chapter.substring(1));
                 } else if (chapter.equals("*")) {
