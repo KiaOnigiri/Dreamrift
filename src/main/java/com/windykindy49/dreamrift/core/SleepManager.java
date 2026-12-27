@@ -125,9 +125,15 @@ public final class SleepManager {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // a dream cut short by a crash: the dreamer comes back to the body with everything that was on it. (At the end of this tick: the game is
             // still putting them into the world they were in, and one who is sent to another in the middle of that is in both)
-            if (isAsleep(handler.player)) {
+            if (isAsleep(handler.player) || stray(handler.player)) {
                 Slumber.later(() -> {
-                    if (isAsleep(handler.player) && !handler.player.isDisconnected()) {
+                    if (handler.player.isDisconnected()) {
+                        return;
+                    }
+                    if (stray(handler.player)) {
+                        back(handler.player);
+                    }
+                    if (isAsleep(handler.player)) {
                         wake(handler.player, Wake.LEFT, 0.0F, null);
                     }
                 });
@@ -209,6 +215,28 @@ public final class SleepManager {
     public static int rank(net.minecraft.entity.player.PlayerEntity player) {
         Dreamer d = player.getServer() == null ? null : DreamerState.peek(player.getServer(), player.getUuid());
         return d == null ? Dreamer.RANK_NONE : d.rank;
+    }
+
+    /**
+     * Before 1.3.1 a game that was left asleep could be written down with its player still in the dream, and with their sleep at an end: there nothing wakes them. What had lain beside their bed was lost in that;
+     * they themselves are not, and wake when they come in again.
+     */
+    private static boolean stray(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        World in = player.getWorld();
+        return d != null && !d.asleep && d.sleepStart > 0L && player.interactionManager.isSurvivalLike() && (DreamWorld.isDreamWorld(in) || com.windykindy49.dreamrift.plane.Plane.is(in)
+            || com.windykindy49.dreamrift.deep.Deep.is(in) || com.windykindy49.dreamrift.hotel.Hotel.is(in) || com.windykindy49.dreamrift.bed.Rooms.is(in));
+    }
+
+    /** Such a one sleeps again, for a moment. What they have on them are the pockets of the dream; only in the room under the bed it is what one has there, and that stays there. */
+    private static void back(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.of(player);
+        com.windykindy49.dreamrift.Dreamrift.LOG.info("{} was left awake in a dream by an older version, and is woken now", player.getEntityName());
+        if (com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld())) {
+            player.getInventory().clear();
+            player.getInventory().readNbt(d.dreamInventory);
+        }
+        d.asleep = true;
     }
 
     public static boolean isAsleep(ServerPlayerEntity player) {
