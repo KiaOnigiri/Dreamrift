@@ -71,7 +71,7 @@ public class PlushEntity extends PathAwareEntity {
     private double longer = 1.0, harder = 1.0;
     private int more;
     private int since, rests, lets, still;
-    private boolean alone;
+    private boolean alone, there;
     /** On the side of whoever looks: how far he sits, how far his arms are about somebody, and how he breathes; each now and a tick ago. */
     public float sits = 1.0F, sitsBefore = 1.0F, arms, armsBefore;
 
@@ -165,11 +165,12 @@ public class PlushEntity extends PathAwareEntity {
         this.since++;
         this.rests = Math.max(0, this.rests - 1);
         boolean dream = QuietWorld.is(world);
-        if (this.home == null || dream && this.home.squaredDistanceTo(this.getPos()) > 64.0 * 64.0) {
-            // (he has been dreamt of as well, with the place he sits in)
+        if (this.home == null || dream && !this.there) {
+            // (he has been dreamt of as well, with the place he sits in: what he knows of it is where it is in the waking world)
             this.home = this.getPos();
             this.homeYaw = this.getYaw();
         }
+        this.there = true;
         if (this.age % 600 == 1) {
             this.enroll();
         }

@@ -24,6 +24,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
@@ -63,7 +65,15 @@ public class MoonMothEntity extends TameableEntity {
 
     public MoonMothEntity(EntityType<? extends MoonMothEntity> type, World world) {
         super(type, world);
-        this.moveControl = new FlightMoveControl(this, 12, true);
+        this.moveControl = new FlightMoveControl(this, 12, false) {
+            @Override
+            public void tick() {
+                // (with somebody on it, it goes where they look, and by nothing else)
+                if (!MoonMothEntity.this.hasPassengers()) {
+                    super.tick();
+                }
+            }
+        };
         this.experiencePoints = 0;
     }
 
@@ -129,6 +139,11 @@ public class MoonMothEntity extends TameableEntity {
         return MathHelper.clamp(this.dataTracker.get(STRENGTH) / (float)Math.max(1, BEARS), 0.0F, 1.0F);
     }
 
+    /** Whether it would take somebody up now: not by day, and not when it has only just come down for want of strength. */
+    private boolean willing() {
+        return !this.dataTracker.get(DAZZLED) && this.strength() > 0.12F;
+    }
+
     /** Whether it can bear them any longer; if not it goes down with them, and gently. */
     private boolean bears() {
         return this.dataTracker.get(STRENGTH) > 0 && !this.dataTracker.get(DAZZLED);
@@ -161,6 +176,8 @@ public class MoonMothEntity extends TameableEntity {
                 this.setSitting(!this.isSitting());
                 this.getNavigation().stop();
                 this.playSound(QuietMore.MOON_MOTH_RUSTLES, 0.7F, 1.0F);
+            } else if (!this.willing()) {
+                this.playSound(QuietMore.MOON_MOTH_RUSTLES, 0.7F, 0.9F);
             } else if (!this.hasPassengers() && !SleepManager.isAsleep(p)) {
                 this.setSitting(false);
                 this.setInSittingPose(false);
@@ -213,9 +230,6 @@ public class MoonMothEntity extends TameableEntity {
     @Override
     public void travel(Vec3d input) {
         if (!(this.getControllingPassenger() instanceof PlayerEntity rider)) {
-            if (this.isLogicalSideForUpdatingMovement() && !this.isOnGround() && this.wakes()) {
-                this.setNoGravity(!this.isInSittingPose());
-            }
             super.travel(input);
             return;
         }
@@ -227,7 +241,8 @@ public class MoonMothEntity extends TameableEntity {
                 // down, and the slower the nearer the ground is
                 want = new Vec3d(want.x * 0.55, -0.16, want.z * 0.55);
             } else if (input.lengthSquared() < 1.0E-4) {
-                want = new Vec3d(0.0, this.isOnGround() ? 0.0 : -0.015 + MathHelper.sin(this.age * 0.2F) * 0.02, 0.0);
+                // (on the ground it stays there; in the air it goes up and down where it is)
+                want = new Vec3d(0.0, this.isOnGround() ? -0.05 : -0.015 + MathHelper.sin(this.age * 0.2F) * 0.02, 0.0);
             }
             if (this.isTouchingWater()) {
                 want = want.add(0.0, 0.12, 0.0);
@@ -260,7 +275,7 @@ public class MoonMothEntity extends TameableEntity {
                     this.playSound(QuietMore.MOON_MOTH_TIRES, 1.0F, 1.0F);
                 }
             }
-            if (this.getFirstPassenger() instanceof ServerPlayerEntity p) {
+            if (this.aloft % 20 == 10 && this.getFirstPassenger() instanceof ServerPlayerEntity p) {
                 QuietLearn.grant(p, "moon_moth");
                 if (this.getY() - this.risen > 60.0) {
                     QuietLearn.grant(p, "moon_high");
@@ -273,13 +288,30 @@ public class MoonMothEntity extends TameableEntity {
                 this.dataTracker.set(STRENGTH, Math.min(BEARS, has + Math.max(1, (int)Math.round(RESTS))));
             }
         }
-        if (!this.wakes() && !this.hasPassengers()) {
+        if (this.hasPassengers()) {
+            // (the game asks here whether somebody hangs in the air who has no business there)
+            this.setNoGravity(true);
+        } else if (!this.wakes()) {
             // it lets itself down wherever it is, and shuts its wings
             this.getNavigation().stop();
-            if (!this.isOnGround()) {
-                this.setNoGravity(true);
-                this.setVelocity(this.getVelocity().multiply(0.8, 0.0, 0.8).add(0.0, -0.08, 0.0));
-            }
+        }
+    }
+
+    @Override
+    public void tickMovement() {
+        super.tickMovement();
+        Vec3d v = this.getVelocity();
+        if (!this.hasPassengers() && !this.isOnGround() && v.y < 0.0) {
+            this.setVelocity(v.multiply(1.0, 0.6, 1.0));
+        }
+    }
+
+    /** Whoever leaves it in the air has the dust of its wings on them, and comes down as a feather does. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (passenger instanceof ServerPlayerEntity p && p.isAlive() && !this.isOnGround()) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 200, 0, false, false, true));
         }
     }
 
