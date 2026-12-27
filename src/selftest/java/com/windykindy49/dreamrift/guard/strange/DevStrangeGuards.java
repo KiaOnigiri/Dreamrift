@@ -589,7 +589,7 @@ public final class DevStrangeGuards {
     }
 
     /** A story of so many pages, none like another; {@code which} makes it another story. */
-    private static ItemStack tale(String which, int pages) {
+    static ItemStack tale(String which, int pages) {
         String[] s = new String[pages];
         for (int i = 0; i < pages; i++) {
             s[i] = "Once upon a time, and it was the time of the " + which + ", there lived in house number " + (i + 1) + " somebody who could not sleep.";

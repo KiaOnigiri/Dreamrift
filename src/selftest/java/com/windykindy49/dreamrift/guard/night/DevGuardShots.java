@@ -31,11 +31,16 @@ public final class DevGuardShots {
     private DevGuardShots() {
     }
 
+    /** From where everything is told. */
+    public static BlockPos base() {
+        return base;
+    }
+
     private static void say(String words) {
         Dreamrift.LOG.info("DEEPSHOT " + words);
     }
 
-    private static void server(MinecraftClient client, BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
+    public static void server(MinecraftClient client, BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
         MinecraftServer server = client.getServer();
         server.execute(() -> {
             try {
@@ -253,7 +258,7 @@ public final class DevGuardShots {
                 }
             });
             default -> {
-                return false;
+                return com.windykindy49.dreamrift.guard.strange.DevStrangeShots.act(client, a, whole) || com.windykindy49.dreamrift.guard.kept.DevKeptShots.act(client, a, whole);
             }
         }
         return true;
