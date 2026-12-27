@@ -174,7 +174,8 @@ public final class White {
     }
 
     /** The platform, a house with one room and a clock over its door, two lamps and a box for letters. */
-    private static void halt(Pen p, long seed) {
+    private static void halt(Pen pen, long seed) {
+        Pen p = pen.remembering();
         int z0 = RAILS + 3, z1 = RAILS + 7, y = TOP + 1;
         for (int x = -23; x <= 23; x++) {
             for (int z = z0; z <= z1; z++) {
@@ -228,6 +229,22 @@ public final class White {
         }
         p.set(hx1, y + 2, hz0 + 3, DeepThings.WINDOW);
         p.set(hx0, y + 2, hz0 + 3, DeepThings.WINDOW);
+        if (!p.bare) {
+            // shutters of plain boards; a counter before the window where tickets are sold; and on all that sticks out lies the snow
+            Windows.Trim t = new Windows.Trim(Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_TRAPDOOR);
+            Windows.Opening tickets = new Windows.Opening(p, hx0 + 2, y + 2, hz0, Direction.NORTH, 3, 2, true), east = new Windows.Opening(p, hx1, y + 2, hz0 + 3, Direction.EAST, 1, 1, true), west = new Windows.Opening(p, hx0, y + 2, hz0 + 3, Direction.WEST, 1, 1, true);
+            Windows.curtain(tickets, 2);
+            Windows.sills(tickets, t, true);
+            Windows.stands(tickets, 0, Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 2).with(Properties.LIT, true));
+            for (Windows.Opening o : java.util.List.of(tickets, east, west)) {
+                if (o != tickets) {
+                    Windows.sills(o, t, true);
+                }
+                Windows.shutter(o, t.shutter(), -1, 0);
+                Windows.shutter(o, t.shutter(), o == tickets ? 3 : 1, o == west ? 11 : 0);
+                Windows.snow(o);
+            }
+        }
         p.set(hx0 + 1, y + 1, hz1 - 1, Blocks.FURNACE.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.NORTH).with(Properties.LIT, true));
         p.set(hx0 + 2, y + 1, hz1 - 1, Blocks.SPRUCE_LOG.getDefaultState().with(PillarBlock.AXIS, Direction.Axis.X));
         for (int x = hx1 - 3; x < hx1; x++) {

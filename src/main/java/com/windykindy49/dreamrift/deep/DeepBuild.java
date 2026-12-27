@@ -62,14 +62,42 @@ public final class DeepBuild {
             return this.c;
         }
 
+        /** Whether the houses are to be as they were laid at first, with nothing about their windows. */
+        final boolean bare;
+        /** What this pen has laid since it was taken up, wherever: of the sheet itself one sees only as far as the edge of the chunk. */
+        private final java.util.Map<Long, BlockState> laid;
+
         public Pen(Canvas c, int ox, int oz) {
+            this(c, ox, oz, false);
+        }
+
+        Pen(Canvas c, int ox, int oz, boolean bare) {
+            this(c, ox, oz, bare, null);
+        }
+
+        private Pen(Canvas c, int ox, int oz, boolean bare, java.util.Map<Long, BlockState> laid) {
             this.c = c;
             this.ox = ox;
             this.oz = oz;
+            this.bare = bare;
+            this.laid = laid;
+        }
+
+        /** The same pen, but from now on it remembers what it lays. */
+        Pen remembering() {
+            return new Pen(this.c, this.ox, this.oz, this.bare, new java.util.HashMap<>());
+        }
+
+        /** What this pen has laid here; water, if nothing. */
+        BlockState known(int x, int y, int z) {
+            return this.laid.getOrDefault(net.minecraft.util.math.BlockPos.asLong(x, y, z), WATER);
         }
 
         public void set(int x, int y, int z, BlockState s) {
             this.c.lay(this.ox + x, y, this.oz + z, s);
+            if (this.laid != null) {
+                this.laid.put(net.minecraft.util.math.BlockPos.asLong(x, y, z), s);
+            }
         }
 
         public void set(int x, int y, int z, Block b) {
@@ -409,7 +437,8 @@ public final class DeepBuild {
     }
 
     // ---- the pier
-    static void pier(Pen p) {
+    static void pier(Pen pen) {
+        Pen p = pen.remembering();
         int deck = Deep.SURFACE + 1;
         BlockState plank = Blocks.SPRUCE_PLANKS.getDefaultState(), log = along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y), rail = Blocks.SPRUCE_FENCE.getDefaultState();
         // boards, worn and uneven, on piles that go down out of sight
@@ -493,6 +522,19 @@ public final class DeepBuild {
             p.set(x0 + 3, deck + 5, z, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z));
         }
         bed(p, x1 - 1, deck + 1, z1 - 2, Direction.SOUTH, Blocks.BLUE_BED);
+        if (!p.bare) {
+            // her windows: a shutter that she closes for the night and one she has given up on, a fern, a candle for whoever comes late
+            Windows.Trim t = new Windows.Trim(Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS, Blocks.CUT_COPPER_STAIRS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_TRAPDOOR);
+            Windows.Opening south = new Windows.Opening(p, x0 + 5, deck + 2, z1, Direction.SOUTH, 2, 2, true), east = new Windows.Opening(p, x1, deck + 2, z0 + 3, Direction.EAST, 2, 2, true);
+            for (Windows.Opening o : List.of(south, east)) {
+                Windows.curtain(o, 3);
+                Windows.sills(o, t, true);
+                Windows.shutter(o, t.shutter(), -1, o == south ? 0 : 10);
+                Windows.shutter(o, t.shutter(), 2, o == south ? 8 : 0);
+            }
+            Windows.stands(south, 0, Blocks.POTTED_FERN.getDefaultState());
+            Windows.stands(east, 1, Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 2).with(Properties.LIT, true));
+        }
         // things on the boards: coils of chain, crates, a bench
         p.set(16, deck + 1, -2, Blocks.BARREL.getDefaultState().with(Properties.FACING, Direction.UP));
         p.set(17, deck + 1, -2, Blocks.COMPOSTER);
@@ -721,7 +763,8 @@ public final class DeepBuild {
     private static final Block[] BEDS = {Blocks.RED_BED, Blocks.BLUE_BED, Blocks.GREEN_BED, Blocks.PURPLE_BED, Blocks.WHITE_BED, Blocks.CYAN_BED};
 
     /** A house of the Street: lights in its windows, air in its rooms, the table laid, and no one in. */
-    static void house(Pen p, int x0, int g, int front, int s, int w, int d, int floors, long h, int number) {
+    static void house(Pen pen, int x0, int g, int front, int s, int w, int d, int floors, long h, int number) {
+        Pen p = pen.remembering();
         Block[] m = WALLS[(int)Math.floorMod(h >>> 21, (long)WALLS.length)];
         BlockState wall = m[0].getDefaultState(), beam = m[1].getDefaultState(), base = m[2].getDefaultState(), floor = m[5].getDefaultState();
         Direction out = s > 0 ? Direction.NORTH : Direction.SOUTH, in = out.getOpposite();
@@ -773,8 +816,7 @@ public final class DeepBuild {
         p.sign(x0 + doorAt + 1, g + 2, front - s, out, Text.translatable("sign.dreamrift.deep.street"), Text.translatable("sign.dreamrift.deep.number", number));
         for (int f = 0; f < floors; f++) {
             for (int u = 2; u < w - 2; u++) {
-                boolean here = f == 0 ? Math.abs(u - doorAt) >= 2 && (u - doorAt) % 3 != 1 : (u - 2) % 3 != 2;
-                if (!here) {
+                if (!windowed(f, u, doorAt)) {
                     continue;
                 }
                 boolean dark = (DeepField.hash(h, f, u / 3) & 7) == 0;
@@ -782,10 +824,13 @@ public final class DeepBuild {
                     p.set(x0 + u, g + f * 5 + y, front, dark ? Blocks.GRAY_STAINED_GLASS : DeepThings.WINDOW);
                     p.set(x0 + u, g + f * 5 + y, front + s * (d - 1), dark || u % 2 == 0 ? wall.getBlock() : DeepThings.WINDOW);
                 }
-                if (f > 0) {
+                if (f > 0 && p.bare) {
                     p.set(x0 + u, g + f * 5 + 1, front - s, Blocks.DARK_OAK_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING, out).with(TrapdoorBlock.OPEN, true));
                 }
             }
+        }
+        if (!p.bare) {
+            windows(p, x0, g, front, s, w, d, floors, h, doorAt, out, TRIMS[(int)Math.floorMod(h >>> 21, (long)WALLS.length)]);
         }
         // the ground floor: a table laid for as many as there are chairs, a stove, a shelf
         int tx = x0 + w / 2, tz = front + s * (d / 2);
@@ -836,6 +881,52 @@ public final class DeepBuild {
             upstairs(p, x0, y, front, s, w, d, h >>> f, out, m);
         }
         parlour(p, x0, g + 1, front, s, w, d, h, out, doorAt, m);
+    }
+
+    /** Whether there is a window in the front of a house here, told from its corner: on the ground floor beside the door, above in pairs. */
+    private static boolean windowed(int f, int u, int doorAt) {
+        return f == 0 ? Math.abs(u - doorAt) >= 2 && (u - doorAt) % 3 != 1 : (u - 2) % 3 != 2;
+    }
+
+    /** Of what the hoods, the sills and the shutters are, for walls of each kind. */
+    private static final Windows.Trim[] TRIMS = {
+        new Windows.Trim(Blocks.STONE_BRICK_SLAB, Blocks.STONE_BRICK_STAIRS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.STONE_BRICKS, Blocks.SPRUCE_TRAPDOOR),
+        new Windows.Trim(Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, Blocks.MANGROVE_TRAPDOOR),
+        new Windows.Trim(Blocks.BRICK_SLAB, Blocks.BRICK_STAIRS, Blocks.BRICK_STAIRS, Blocks.BRICKS, Blocks.OAK_TRAPDOOR),
+        new Windows.Trim(Blocks.DARK_PRISMARINE_SLAB, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE, Blocks.SPRUCE_TRAPDOOR),
+        new Windows.Trim(Blocks.POLISHED_ANDESITE_SLAB, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.POLISHED_ANDESITE, Blocks.WARPED_TRAPDOOR),
+        new Windows.Trim(Blocks.BRICK_SLAB, Blocks.BRICK_STAIRS, Blocks.MUD_BRICK_STAIRS, Blocks.BRICKS, Blocks.DARK_OAK_TRAPDOOR)};
+
+    /** What there is about the windows of a house of the Street: a way of its own for the front, boards at the back, and a ring of stone about the small ones in the gables. */
+    private static void windows(Pen p, int x0, int g, int front, int s, int w, int d, int floors, long h, int doorAt, Direction out, Windows.Trim t) {
+        long own = DeepField.hash(h + 211, x0, front);
+        int way = (int)Math.floorMod(own >>> 7, (long)Windows.WAYS), cloth = (int)Math.floorMod(own >>> 17, 5L);
+        for (int f = 0; f < floors; f++) {
+            for (int u = 2; u < w - 2; u++) {
+                if (!windowed(f, u, doorAt)) {
+                    continue;
+                }
+                int from = u;
+                while (u + 1 < w - 2 && windowed(f, u + 1, doorAt)) {
+                    u++;
+                }
+                long luck = DeepField.hash(own, f, from) >>> 1;
+                Windows.Opening o = new Windows.Opening(p, x0 + from, g + f * 5 + 2, front, out, u - from + 1, 2, f == 0);
+                if (cloth > 0 && cloth < 4 && (luck >>> 40 & 7) != 0) {
+                    Windows.curtain(o, cloth);
+                }
+                // (a row of panes on the ground floor is the window of a shop, and has a small roof over it)
+                Windows.dress(o, t, u - from >= 3 && way != Windows.STONE ? Windows.CANOPY : way, luck);
+            }
+            for (int u = 3; u < w - 2; u += 2) {
+                if (p.known(x0 + u, g + f * 5 + 2, front + s * (d - 1)).isOf(DeepThings.WINDOW)) {
+                    Windows.plain(new Windows.Opening(p, x0 + u, g + f * 5 + 2, front + s * (d - 1), out.getOpposite(), 1, 2, f == 0), t, DeepField.hash(own + 3, f, u) >>> 1);
+                }
+            }
+        }
+        for (int side = 0; side < 2; side++) {
+            Windows.ring(new Windows.Opening(p, x0 + side * (w - 1), g + floors * 5 + 2, front + s * (d / 2), side == 0 ? Direction.WEST : Direction.EAST, 1, 1, false), t.frame());
+        }
     }
 
     private static final Block[] POTS = {Blocks.POTTED_FERN, Blocks.POTTED_BLUE_ORCHID, Blocks.POTTED_AZALEA_BUSH, Blocks.POTTED_CORNFLOWER, Blocks.POTTED_WHITE_TULIP, Blocks.POTTED_BAMBOO, Blocks.POTTED_LILY_OF_THE_VALLEY, Blocks.POTTED_FLOWERING_AZALEA_BUSH};
@@ -1041,7 +1132,8 @@ public final class DeepBuild {
         p.sign(x0 - 1, g + 4, z, Direction.WEST, Text.translatable("sign.dreamrift.deep.tram"), Text.translatable("sign.dreamrift.deep.tram2"));
     }
 
-    static void station(Pen p, int x0, int g, int z, long seed) {
+    static void station(Pen pen, int x0, int g, int z, long seed) {
+        Pen p = pen.remembering();
         BlockState brick = Blocks.BRICKS.getDefaultState(), stone = Blocks.POLISHED_ANDESITE.getDefaultState();
         for (int x = 0; x <= 13; x++) {
             for (int dz = -10; dz <= 10; dz++) {
@@ -1051,7 +1143,7 @@ public final class DeepBuild {
                 p.set(x0 + x, g, z + dz, (x + dz & 1) == 0 ? DeepThings.PEARL_TILE : Blocks.DEEPSLATE_TILES);
                 for (int y = 1; y <= (int)arch; y++) {
                     boolean top = y >= (int)arch - 1;
-                    BlockState what = top ? (x % 3 == 0 ? DeepThings.COPPER_PLATING.getDefaultState() : DeepThings.GLASS.getDefaultState()) : side ? y < 3 || x % 4 == 0 ? brick : DeepThings.WINDOW.getDefaultState()
+                    BlockState what = top ? (x % 3 == 0 ? DeepThings.COPPER_PLATING.getDefaultState() : DeepThings.GLASS.getDefaultState()) : side ? y < 3 || x % 4 == 0 || x == 13 && !p.bare ? brick : DeepThings.WINDOW.getDefaultState()
                         : end ? y > 5 && y < 9 && Math.abs(dz) < 2 ? DeepThings.WINDOW.getDefaultState() : Math.abs(dz) % 5 == 0 ? stone : brick : DRY;
                     p.set(x0 + x, g + y, z + dz, what);
                 }
@@ -1114,6 +1206,16 @@ public final class DeepBuild {
             for (int dz = 3; dz <= 4; dz++) {
                 p.set(x0 + x, g + 3, z + dz, (x & 1) == 0 ? slab(Blocks.CUT_COPPER_SLAB, false) : slab(Blocks.SMOOTH_QUARTZ_SLAB, false));
             }
+        }
+        if (!p.bare) {
+            // a cornice over each of its tall windows and a ledge under it, and the same about the one over the way in
+            Windows.Trim t = new Windows.Trim(Blocks.POLISHED_ANDESITE_SLAB, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.CUT_COPPER_STAIRS, Blocks.POLISHED_ANDESITE, Blocks.DARK_OAK_TRAPDOOR);
+            for (int side : new int[]{-1, 1}) {
+                for (int x = 1; x <= 9; x += 4) {
+                    Windows.ledges(new Windows.Opening(p, x0 + x, g + 3, z + side * 10, side < 0 ? Direction.NORTH : Direction.SOUTH, 3, 5, false), t);
+                }
+            }
+            Windows.ledges(new Windows.Opening(p, x0, g + 6, z - 1, Direction.WEST, 3, 3, false), t);
         }
         p.sign(x0 + 6, g + 1, z + 2, Direction.NORTH, Text.translatable("sign.dreamrift.deep.papers"), Text.translatable("sign.dreamrift.deep.papers2"));
         p.sign(x0 - 1, g + 6, z - 2, Direction.WEST, Text.translatable("sign.dreamrift.deep.station"), Text.translatable("sign.dreamrift.deep.station2"));

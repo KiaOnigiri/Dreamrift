@@ -238,3 +238,43 @@ def addressed():
         if x not in (5, 9):
             img.putpixel((x, 11), ink)
     return img
+
+
+# ---------------------------------------------------------------- the lit windows with a curtain drawn aside
+CURTAINS = (('f6e6b8', 'cda868'), ('d4704a', '8a3423'), ('9fb0a6', '56707c'))
+
+
+def _curtained(cloth, right, upper):
+    """The window with half of a curtain behind its panes, the lamp shining through it: a valance and a fall of folds from the rail; below, where the ribbon holds it back, and its hem on the sill."""
+    img = window()
+    light, dark = (_rgb(c) for c in cloth)
+    for y in range(1, 15):
+        for x in range(1, 15):
+            if x in (7, 8) or y == 7:
+                continue
+            i = 15 - x if right else x                                      # from the side it hangs at
+            if upper:
+                wide = 8.6 - 0.27 * y
+                in_ = i <= wide or y <= 2 or y == 3 and i % 3 != 1
+            else:
+                wide = 4.4 - 0.45 * y if y < 4 else 2.7 + 0.42 * (y - 4)
+                in_ = i <= wide
+            if not in_:
+                continue
+            fold = 0.5 + 0.5 * math.sin(i * 2.3 + (0.12 * y if upper else 0.25 * abs(y - 4)))
+            k = 0.18 + 0.62 * fold
+            if upper and y <= 3:
+                k = 0.30 + 0.45 * ((i + 1) % 3 / 2.0)
+            c = blend(dark, light, k)
+            c = blend(c, img.getpixel((x, y))[:3] + (255,), 0.22)
+            if not upper and 3 <= y <= 4:
+                c = blend(c, dark, 0.55)
+            img.putpixel((x, y), tuple(c)[:3] + (238,))
+    return img
+
+
+for _k, _c in enumerate(CURTAINS):
+    for _r in (0, 1):
+        for _u in (0, 1):
+            _n = f'window_{_k + 1}_{"lr"[_r]}{"bt"[_u]}'
+            MADE[_n] = ((lambda c, r, u: lambda: _curtained(c, r, u))(_c, _r, _u), (_n,), 'block')

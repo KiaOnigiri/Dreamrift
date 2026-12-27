@@ -117,3 +117,11 @@ _events.NEW.update({
 for _k in ('paper', 'velvet'):
     for _e, _f, _w in (('break', 'dig', 'break'), ('place', 'dig', 'place'), ('step', 'step', 'footsteps'), ('hit', 'step', 'hit'), ('fall', 'step', None)):
         _events.NEW[f'block.deep_{_k}.{_e}'] = (f'deep_{_k}_{_f}', _events.G if _w else None, _w)
+
+# ---------------------------------------------------------------- the lit windows: with a curtain, at the side of the window it is drawn to
+for _k in (1, 2, 3):
+    for _u, _half in (('t', 'top'), ('b', 'bottom')):
+        _model(f'window_{_k}_{_half}', {'parent': 'minecraft:block/cube', 'render_type': 'minecraft:translucent', 'textures': {
+            'particle': _T + 'window', 'up': _T + 'window', 'down': _T + 'window', 'east': _T + 'window', 'west': _T + 'window', 'north': _T + f'window_{_k}_l{_u}', 'south': _T + f'window_{_k}_r{_u}'}})
+_states('window', {f'cloth={k},facing={d},half={h}': dict({'model': _T + (f'window_{k}_{h}' if k else 'window')}, **({'y': y} if k and y else {}))
+                   for k in range(4) for d, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270)) for h in ('top', 'bottom')})

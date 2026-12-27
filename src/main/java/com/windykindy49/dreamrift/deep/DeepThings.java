@@ -127,7 +127,7 @@ public final class DeepThings {
     public static final Block BRASS_PLATING = block("brass_plating", new Block(of(MapColor.GOLD, 2.5F, ModSoundGroups.BRASS).requiresTool()));
     public static final Block COPPER_PLATING = block("copper_plating", new Block(of(MapColor.ORANGE, 2.5F, ModSoundGroups.BRASS).requiresTool()));
     public static final Block PORTHOLE = block("porthole", new GlassBlock(clear(of(MapColor.GOLD, 1.5F, ModSoundGroups.BRASS))));
-    public static final Block WINDOW = block("window", new GlassBlock(clear(of(MapColor.YELLOW, 0.8F, ModSoundGroups.CRYSTAL)).luminance(s -> 12)));
+    public static final Block WINDOW = block("window", new DeepBlocks.Window(clear(of(MapColor.YELLOW, 0.8F, ModSoundGroups.CRYSTAL)).luminance(s -> 12)));
     public static final Block GLASS = block("glass", new GlassBlock(clear(of(MapColor.LIGHT_BLUE, 0.6F, ModSoundGroups.CRYSTAL))));
     public static final Block PIPE = block("pipe", new Rod(of(MapColor.GOLD, 2.0F, ModSoundGroups.BRASS).requiresTool().nonOpaque(), 4.0));
     public static final Block CHAIN = block("chain", new Rod(of(MapColor.IRON_GRAY, 4.0F, DeepSounds.LINKS).requiresTool().nonOpaque(), 4.0));

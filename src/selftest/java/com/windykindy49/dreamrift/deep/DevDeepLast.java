@@ -71,6 +71,18 @@ final class DevDeepLast {
         return p.getServerWorld().getEntitiesByClass(kind, new Box(p.getPos(), p.getPos()).expand(220.0), e -> !e.isRemoved());
     }
 
+    /** The houses of the Street, out of the boxes they stand in: {where the left corner is, how wide, where the front is, which side of the road, how deep}. */
+    static List<int[]> houses(Ocean o) {
+        List<int[]> all = new java.util.ArrayList<>();
+        for (DeepBuild.Piece b : o.pieces()) {
+            if (b.name().equals("house")) {
+                int x0 = b.x0() + 1, w = b.x1() - x0, mid = DeepField.street(x0 + w / 2), side = b.z0() + 3 - mid == 7 ? 1 : -1;
+                all.add(new int[]{x0, w, mid + side * 7, side, b.z1() - b.z0() - 4});
+            }
+        }
+        return all;
+    }
+
     private static int state(String name) {
         return List.of("sits", "holds", "rises", "flies", "gust", "dust", "gaze", "thinks", "lands", "dreams", "startled", "last", "folds", "comes").indexOf(name);
     }
@@ -82,6 +94,27 @@ final class DevDeepLast {
             case "at" -> DevDeepShots.server(client, (s, p) -> {
                 double x = Ocean.of(p).x(), z = Ocean.of(p).z();
                 stands(p, new Vec3d(x + d(a[1]), d(a[2]), z + d(a[3])), new Vec3d(x + d(a[4]), d(a[5]), z + d(a[6])));
+            });
+            // houses : all of the Street, by number; house <number> <far> <aside> <up> <u> <y> : before its front, so far out in the road and so far aside of its middle, looking at that part of the front
+            case "houses" -> DevDeepShots.server(client, (s, p) -> {
+                List<int[]> all = houses(Ocean.of(p));
+                for (int i = 0; i < all.size(); i++) {
+                    int[] h = all.get(i);
+                    DevDeepShots.say("house " + i + ": x " + h[0] + ", wide " + h[1] + ", front " + h[2] + ", side " + h[3] + ", deep " + h[4]);
+                }
+            });
+            case "house" -> DevDeepShots.server(client, (s, p) -> {
+                Ocean o = Ocean.of(p);
+                int[] h = houses(o).get(Integer.parseInt(a[1]));
+                double mid = h[0] + h[1] / 2.0, g = DeepField.GROUND[1] + 1.0;
+                stands(p, new Vec3d(o.x() + mid + d(a[3]), g + d(a[4]), o.z() + h[2] + 0.5 - h[3] * d(a[2])), new Vec3d(o.x() + mid + d(a[5]), g + d(a[6]), o.z() + h[2] + 0.5));
+            });
+            // within <number> <u> <v> <y> <u> <v> <y> : inside of a house, the eyes there, looking there; told from its front and its left corner
+            case "within" -> DevDeepShots.server(client, (s, p) -> {
+                Ocean o = Ocean.of(p);
+                int[] h = houses(o).get(Integer.parseInt(a[1]));
+                double g = DeepField.GROUND[1] + 1.0;
+                stands(p, new Vec3d(o.x() + h[0] + d(a[2]), g + d(a[4]), o.z() + h[2] + 0.5 + h[3] * d(a[3])), new Vec3d(o.x() + h[0] + d(a[5]), g + d(a[7]), o.z() + h[2] + 0.5 + h[3] * d(a[6])));
             });
             // face <frame> u v h  u v h : the same on the face of the one who sleeps
             case "onface" -> DevDeepShots.server(client, (s, p) -> {
