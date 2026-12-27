@@ -41,3 +41,44 @@ def _(n, i):
     """A key that nobody has turned."""
     bolt = lambda k, f, db: mix((lev(knock((n, 'bolt', k), f, 0.6, 0.06, 'wood', 0.8), db), 0), (lev(brass((n, 'bolt', k), f * 3.1, 0.09, 0.9), db - 5), 0.002))
     return inside(mix((lev(brass((n, 'key'), 2100 - 150 * i, 0.05, 0.8), -33), 0), (bolt(0, 330, -28), 0.11), (bolt(1, 214 + 14 * i, -22), 0.25), (latch(n, 1500, -34), 0.31)), 'room', 0.3)
+
+# ---- the rug: heavy wool on a wooden floor. It has no throat, so whatever it says it says with its folds; only its sigh is a breath, and that is kept under the wool
+def wool(name, d=0.3, soft=0.9, d1=None): return add(cloth((name, 'wool'), d, soft, d1), puff((name, 'wool'), d * 0.8, 170, 0.06) * 0.35)
+
+def slap(name, f=96, t60=0.13, wide=0.8):
+    """A corner of it comes down flat."""
+    return mix((lev(burst((name, 'slap'), (f * 1.5, 0.8, t60, 1.0), (430, 0.9, t60 * 0.55, 0.7), (1500, wide, 0.022, 0.32)), -20), 0), (lev(thud((name, 'slap'), f, t60, 0.6), -22), 0.002), (lev(cloth((name, 'dust'), 0.24, 0.85, 0.02), -30), 0.01))
+
+@sound('strange_rug_roll', 3, WORK + 2, fade=0.5)
+def _(n, i):
+    """Up it comes, round and round: every turn of it is shorter than the last, and then its end claps to."""
+    g = (0.115, 0.105, 0.122)[i]; at = [g * k * (1 - 0.055 * k) for k in range(4)]
+    turns = [(lev(add(wool((n, k), 0.17, 0.75, 0.05), whoosh((n, k), 0.17, 210 + 55 * k, 520 + 120 * k, 0.6, 0.95) * 0.8), -26 + 0.9 * k), t) for k, t in enumerate(at)]
+    return inside(mix((lev(whoosh(n, 0.5, 150, 560, 0.7, 1.1), -25), 0), *turns, (slap(n, (104, 96, 112)[i], 0.12), at[-1] + 0.13), (lev(wool((n, 'end'), 0.3, 0.9, 0.03), -31), at[-1] + 0.16)), 'room', 0.3)
+
+@sound('strange_rug_smack', 3, VOICE, fade=0.4)
+def _(n, i):
+    """Twice, with its fringe: the sound of somebody who eats with his mouth open, and has wool in it."""
+    one = lambda k, f, d: mix((lev(lp(squelch((n, k), d, f), 1500, 1), -24), 0), (lev(wool((n, k), d + 0.06, 0.8, 0.03), -29), 0), (lev(burst((n, k, 'lips'), (260, 0.8, 0.05, 1.0), (900, 0.7, 0.02, 0.5)), -26), d * 0.72))
+    f = (250, 226, 272)[i]; return inside(mix((one(0, f, 0.17), 0), (one(1, f * 0.86, 0.21), 0.25 + 0.015 * i)), 'close', 0.2)
+
+@sound('strange_rug_squeeze', 3, THING - 2, fade=0.5)
+def _(n, i):
+    """Its threads are drawn tight, and whoever is in it loses their breath."""
+    d = (0.42, 0.48, 0.38)[i]; pull = tear(n, d, 0.9) * swell(d, d * 0.55, d * 0.4)
+    return inside(mix((lev(lp(pull, 1900, 1), -28), 0), (lev(creak(n, d, 74 + 6 * i, 112 + 8 * i, ((310, 7), (690, 7), (1300, 6)), 0.3), -29), 0), (lev(wool(n, d + 0.1, 0.85, d * 0.5), -25), 0), (lev(puff((n, 'out'), 0.16, 300, 0.1), -27), d * 0.75)), 'room', 0.2)
+
+@sound('strange_rug_let_go', 3, WORK + 1, fade=0.6)
+def _(n, i):
+    """All at once it is flat again."""
+    return inside(mix((lev(whoosh(n, 0.30, 620, 190, 0.35, 1.05), -23), 0), (lev(wool(n, 0.34, 0.75, 0.06), -25), 0), (slap(n, (84, 92, 78)[i], 0.16, 1.0), 0.23), (slap((n, 2), 132, 0.07), 0.31 + 0.01 * i, 0.4), (lev(puff((n, 'dust'), 0.5, 330, 0.25), -33), 0.27)), 'room', 0.32)
+
+@sound('strange_rug_sigh', 3, THING - 3, fade=0.8)
+def _(n, i):
+    """It has had enough."""
+    d = (1.15, 1.30, 1.02)[i]; return inside(mix((lev(lp(breath(n, d, 'out', (330, 300, 360)[i], 1.25), 1300, 1), -25), 0.05), (lev(wool(n, 0.5, 0.95, 0.12), -31), 0), (lev(wool((n, 2), 0.6, 0.97, 0.1), -33), d * 0.6), (lev(thud(n, 58, 0.22, 0.5), -31), d * 0.72)), 'room', 0.3)
+
+@sound('strange_rug_stir', 3, SMALL + 1, fade=0.3)
+def _(n, i):
+    """Its fringe, one thread after another."""
+    r = seed(n); t = np.cumsum(np.r_[0.0, r.uniform(0.035, 0.075, 5 + i)]); return inside(mix((lev(wool(n, 0.34 + 0.03 * i, 0.9), -30), 0), *[(lev(add(tear((n, k), 0.045, 0.4), cloth((n, k), 0.07, 0.4, 0.02)), -29 - k % 3), float(q)) for k, q in enumerate(t)]), 'close', 0.2)

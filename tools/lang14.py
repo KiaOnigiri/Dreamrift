@@ -74,6 +74,10 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+hungry_rug.not_yours | Rug of %s | Коврик игрока %s
+hungry_rug.monsters | Holds monsters longer | Дольше держит чудовищ
+hungry_rug.strangers | Holds monsters and other players longer | Дольше держит чудовищ и чужих игроков
+hungry_rug.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 guard.not_here | It can't stand here | Здесь не поставить
 sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку

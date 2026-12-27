@@ -769,5 +769,11 @@ final class NumbersTable {
         Numbers.expose("guard.door_locked", com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity.class, "LOCKED", "How long both doors of a pair are locked after a guest, in ticks.", 0.0, 24000.0);
         Numbers.expose("guard.door_night", com.windykindy49.dreamrift.guard.strange.DoorDesk.class, "NIGHT", "On which night at the desk of the hotel, after the one on which a guest has been given a number of their own, the Porter gives them two doors to nowhere.", 1.0, 100.0);
         Numbers.expose("guard.door_tips", com.windykindy49.dreamrift.guard.strange.DoorDesk.class, "PRICE", "What the Porter takes for two more of them after that, in tips.", 0.0, 640.0);
+        Numbers.expose("guard.rug_holds", com.windykindy49.dreamrift.guard.strange.HungryRugEntity.class, "HOLDS", "How long a hungry rug holds a monster it has rolled up, in ticks.", 20.0, 1200.0);
+        Numbers.expose("guard.rug_lets", com.windykindy49.dreamrift.guard.strange.HungryRugEntity.class, "LETS", "How long it holds anybody else, in ticks.", 0.0, 1200.0);
+        Numbers.expose("guard.rug_full", com.windykindy49.dreamrift.guard.strange.HungryRugEntity.class, "FULL", "For how long it has had enough after that and takes nobody, in ticks.", 0.0, 24000.0);
+        Numbers.expose("guard.rug_squeeze", com.windykindy49.dreamrift.guard.strange.HungryRugEntity.class, "SQUEEZE", "What each squeeze costs a monster in it, in halves of a heart. There is one a second, and none of them kills.", 0.0, 20.0);
+        Numbers.expose("guard.rug_night", com.windykindy49.dreamrift.guard.strange.RugFind.class, "NIGHT", "From which night under the bed on a hungry rug lies beyond the far fringe of the carpet.", 1.0, 100.0);
+        Numbers.expose("guard.rug_again", com.windykindy49.dreamrift.guard.strange.RugFind.class, "AGAIN", "How many nights in the room after one has been taken away there is another.", 1.0, 1000.0);
     }
 }

@@ -1130,6 +1130,9 @@ public final class DevSelfTest {
         if (!skip.contains("g5")) {
             com.windykindy49.dreamrift.guard.strange.StrangeTest1.script(server);
         }
+        if (!skip.contains("g6")) {
+            com.windykindy49.dreamrift.guard.strange.StrangeTest2.script(server);
+        }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);

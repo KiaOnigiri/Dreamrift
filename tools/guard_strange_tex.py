@@ -109,6 +109,93 @@ def nowhere_door_item():
     b.box(3, 14, 12, 14, rgb('ffd98a')); b.box(5, 14, 10, 14, rgb('fff3c4'))
     save(b.img, 'item/nowhere_door.png')
 
+# ------------------------------------------------------------------------------------------------ the rug
+WINE = ramp('4f121e', '6b1b2a', '852737', '9f3a47')
+YARN = ramp('a99368', 'cdb98a', 'e9dab0')
+EDGE = ramp('151c3a', '222c54', '33406f')
+THREAD = ramp('8a5a1a', 'b98526', 'dcab3c')
+JUTE = ramp('6a5434', '86703f', 'a08a55', 'b9a26c')
+# what is woven into the middle of it. As it lies there, a figure like any other; stood on its end it has teeth
+FIGURE = ('.gggggggg.',
+          'geeeneeeng',
+          'gnennnenng',
+          'gnnnnnnnng',
+          'gnnnnnnnng',
+          'gnnennneng',
+          'gneeeneeeg',
+          '.gggggggg.')
+
+def pile(b, seed, x0=0, y0=0, x1=15, y1=15):
+    """The red of it: one tone, and patches of the next, two threads wide."""
+    r = random.Random(seed)
+    b.box(x0, y0, x1, y1, WINE[2])
+    for y in range(y0, y1 + 1):
+        for x in range(x0 - (y % 2), x1 + 1, 2):
+            k = r.random(); t = WINE[1] if k < 0.17 else WINE[3] if k > 0.86 else None
+            if t:
+                for q in (x, x + 1):
+                    if x0 <= q <= x1:
+                        b.dot(q, y, t)
+
+def weave(b):
+    """Its back: coarse thread, line by line."""
+    b.fill(JUTE[2])
+    for y in range(0, 16, 2):
+        b.box(0, y, 15, y, JUTE[1]); b.strokes((0, y, 15, y), (JUTE[0], JUTE[2]), 83 + y, 0.5, (2, 4), True)
+
+def figure(b, x0, y0, turned=False):
+    ink = {'g': THREAD[1], 'n': EDGE[0], 'e': YARN[2]}
+    for y, row in enumerate(FIGURE):
+        for x, c in enumerate(row):
+            if c != '.':
+                t = THREAD[2] if c == 'g' and y < 4 else ink[c]
+                b.dot(*((x0 + y, y0 + x) if turned else (x0 + x, y0 + y)), t)
+
+def rug_top(b):
+    """As it lies: fringe at two ends, a dark edge, a line of yellow, the red, and the figure."""
+    pile(b, 71)
+    b.box(0, 1, 15, 1, EDGE[1]); b.box(0, 14, 15, 14, EDGE[1]); b.box(0, 1, 0, 14, EDGE[1]); b.box(15, 1, 15, 14, EDGE[0])
+    for x, y in ((3, 1), (4, 1), (10, 1), (6, 14), (7, 14), (0, 5), (0, 6), (0, 11)):
+        b.dot(x, y, EDGE[2])
+    b.box(1, 2, 14, 2, THREAD[1]); b.box(1, 13, 14, 13, THREAD[1]); b.box(1, 2, 1, 13, THREAD[1]); b.box(14, 2, 14, 13, THREAD[1])
+    for x, y in ((2, 2), (3, 2), (9, 2), (1, 7), (1, 8), (12, 13), (14, 10)):
+        b.dot(x, y, THREAD[0])
+    figure(b, 4, 3, True)
+    for x in range(16):
+        # (two threads and a gap)
+        for y, k in ((0, x), (15, x + 1)):
+            b.dot(x, y, CLEAR if k % 3 == 2 else YARN[2 if k % 3 == 0 else 1])
+
+@made
+def hungry_rug():
+    """The rug rolled up about somebody: a side of it with the figure, one without, its back, and the rug itself; under them its upper edge, and the fringe where it ends."""
+    s = Board(64, 32)
+    for u, seed, drawn in ((0, 73, True), (16, 79, False)):
+        b = s.part(u, 0, 16, 16); pile(b, seed)
+        b.box(0, 0, 15, 0, EDGE[1]); b.box(0, 1, 15, 1, THREAD[1]); b.box(0, 14, 15, 14, THREAD[1]); b.box(0, 15, 15, 15, EDGE[0])
+        for x in (2, 3, 9, 13):
+            b.dot((x + seed) % 16, 0, EDGE[2]); b.dot((x * 3 + seed) % 16, 1, THREAD[2]); b.dot((x * 5 + seed) % 16, 14, THREAD[0])
+        if drawn:
+            figure(b, 3, 4)
+    weave(s.part(32, 0, 16, 16))
+    rug_top(s.part(48, 0, 16, 16))
+    # (whatever of its fringe would be seen from above is not there: there it is folded under)
+    b = s.part(0, 16, 16, 1); b.fill(EDGE[2]); [b.dot(x, 0, EDGE[1]) for x in (1, 2, 7, 11, 12)]
+    b = s.part(16, 16, 1, 16)
+    for y in range(16):
+        b.dot(0, y, CLEAR if y % 3 == 2 else YARN[2 if y % 3 == 0 else 1])
+    save(s.img, 'entity/hungry_rug.png')
+
+@made
+def hungry_rug_block():
+    b = Board(16, 16); rug_top(b); save(b.img, 'block/hungry_rug.png')
+    # its edge, one texel high: along the sides dark, at the two ends the fringe
+    b = Board(16, 16); b.box(0, 15, 15, 15, EDGE[1]); [b.dot(x, 15, EDGE[0]) for x in (0, 5, 6, 12, 15)]
+    for x in range(16):
+        b.dot(x, 13, CLEAR if x % 3 == 2 else YARN[1 if x % 3 == 0 else 0])
+    save(b.img, 'block/hungry_rug_side.png')
+    b = Board(16, 16); weave(b); save(b.img, 'block/hungry_rug_back.png')
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or list(MADE):
         MADE[n]()

@@ -210,3 +210,28 @@ If you take one of them away, the other waits till you set up another.
 
 ## In a dream
 If you dream of the place where a door stands, it knocks there too. There is no second one in a dream, and its guests come out at the very edge.
+
+@@ guard_rug.title
+The hungry rug
+
+@@ guard_rug.hint
+Under the bed, beyond the far edge of the carpet, there lies another. Do not wipe your feet on it
+
+@@ guard_rug
+> The rug has smacked its lips: step over it.
+
+Somebody has cut it off the large carpet and forgotten to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills. It is not that kind of hunger.
+
+@@ guard_rug.1
+It cannot tell friend from foe, and whoever goes on tiptoe it does not hear at all. If it has rolled up the wrong one, pull at its fringe with an empty hand, and it unrolls.
+
+After each of them it sighs, and lies there for half a minute with a lump in its middle, and has had enough. Then you may walk over it as you please. In a new place it takes half a minute to settle, too.
+
+There are guests it cannot get its arms around, too tall or too wide. It lets those pass, and pretends to be asleep.
+
+@@ guard_rug.2
+## Whom to hold for longer
+Its master may pull at its fringe while it is empty, too. Then it holds other players as it holds monsters. Pull again, and it stops. A comparator beside it shows whether somebody is in it, and after that, whether it is still full.
+
+## How to come by it
+While it is hungry it clings to the floor. Let it roll you up, and wait. Take it up while it is full, and put it into the shoe box: nothing gets out from under the bed any other way. A few nights later there is another.

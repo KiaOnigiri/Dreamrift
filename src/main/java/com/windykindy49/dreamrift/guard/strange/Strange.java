@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -34,6 +35,20 @@ public final class Strange {
     public static final BlockEntityType<NowhereDoorEntity> NOWHERE_DOOR_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("nowhere_door"),
         FabricBlockEntityTypeBuilder.create(NowhereDoorEntity::new, NOWHERE_DOOR).build());
 
+    // ---- the rug
+    public static final SoundEvent RUG_ROLLS = sound("block.hungry_rug.roll");
+    public static final SoundEvent RUG_SMACKS = sound("block.hungry_rug.smack");
+    public static final SoundEvent RUG_SQUEEZES = sound("block.hungry_rug.squeeze");
+    public static final SoundEvent RUG_LETS = sound("block.hungry_rug.let_go");
+    public static final SoundEvent RUG_SIGHS = sound("block.hungry_rug.sigh");
+    public static final SoundEvent RUG_STIRS = sound("block.hungry_rug.stir");
+    public static final RegistryKey<DamageType> SQUEEZED = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("hungry_rug"));
+    public static final HungryRugBlock HUNGRY_RUG = Registry.register(Registries.BLOCK, Dreamrift.id("hungry_rug"), new HungryRugBlock(FabricBlockSettings.create().mapColor(MapColor.DARK_RED)
+        .strength(0.1F).sounds(BlockSoundGroup.WOOL).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Item HUNGRY_RUG_ITEM = Registry.register(Registries.ITEM, Dreamrift.id("hungry_rug"), new BlockItem(HUNGRY_RUG, new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
+    public static final BlockEntityType<HungryRugEntity> HUNGRY_RUG_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("hungry_rug"),
+        FabricBlockEntityTypeBuilder.create(HungryRugEntity::new, HUNGRY_RUG).build());
+
     private static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Dreamrift.id("main"));
 
     private Strange() {
@@ -45,6 +60,9 @@ public final class Strange {
 
     public static void init() {
         Sway.init();
-        ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> entries.add(NOWHERE_DOOR_ITEM));
+        ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> {
+            entries.add(NOWHERE_DOOR_ITEM);
+            entries.add(HUNGRY_RUG_ITEM);
+        });
     }
 }

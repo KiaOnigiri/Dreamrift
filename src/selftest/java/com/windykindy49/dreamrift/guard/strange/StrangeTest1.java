@@ -21,17 +21,13 @@ import static com.windykindy49.dreamrift.guard.watch.WatchTest1.unground;
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
-import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
-import com.windykindy49.dreamrift.core.Snapshot;
 import com.windykindy49.dreamrift.core.Sonnik;
-import com.windykindy49.dreamrift.core.Visits;
 import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.watch.WatchTest1;
-import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -40,7 +36,6 @@ import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.item.ItemStack;
@@ -251,40 +246,21 @@ public final class StrangeTest1 {
             check("set up again it is free at once, and they are a pair again", stands(AT) && lit(AT) && Muster.of(server, anna.getUuid()) == 1);
             DreamerState.of(anna).memory.remove("bogey");
             // ---- in a dream
-            Dreamer d = DreamerState.of(anna);
-            Visits.Place home = new Visits.Place();
-            home.x = AT.getX();
-            home.y = Y;
-            home.z = AT.getZ();
-            home.count = 400.0F;
-            home.snapshot = Snapshot.capture(ow, AT, Visits.RADIUS, 4, 8);
-            d.places.clear();
-            d.places.put(home.key(), home);
-            d.badDream = false;
-            anna.removeStatusEffect(ModEffects.WEARINESS);
-            check("its master lies down", SleepManager.fallAsleep(anna, false));
+            check("its master lies down", StrangeDream.lies(anna, AT));
         });
         until("the master of the door dreams", 600, () -> SleepManager.isDreaming(anna) && anna.getWorld() != ow);
         after(40, () -> {
             ServerWorld dw = DreamWorld.world(server);
-            BlockPos o = DreamWorld.origin(DreamerState.of(anna).plot);
-            dreamt = null;
-            for (BlockPos q : BlockPos.iterate(o.add(-48, -14, -48), o.add(48, 20, 48))) {
-                if (dw.getBlockState(q).isOf(Strange.NOWHERE_DOOR) && dw.getBlockState(q).get(NowhereDoorBlock.HALF) == DoubleBlockHalf.LOWER && dw.getBlockState(q.up()).isOf(Strange.NOWHERE_DOOR)) {
-                    dreamt = q.toImmutable();
-                    break;
-                }
-            }
-            note("the door in the dream: " + dreamt + " of " + o);
-            check("where one dreams of the place it stands in, it stands there too", dreamt != null && dw.getBlockEntity(dreamt) instanceof NowhereDoorEntity);
+            dreamt = StrangeDream.find(anna, b -> b.isOf(Strange.NOWHERE_DOOR) && b.get(NowhereDoorBlock.HALF) == DoubleBlockHalf.LOWER);
+            note("the door in the dream: " + dreamt);
+            check("where one dreams of the place it stands in, it stands there too", dreamt != null && dw.getBlockState(dreamt.up()).isOf(Strange.NOWHERE_DOOR) && dw.getBlockEntity(dreamt) instanceof NowhereDoorEntity);
             anna.teleport(dw, dreamt.getX() + 2.5, dreamt.getY(), dreamt.getZ() + 3.5, 90.0F, 0.0F);
-            dw.getEntitiesByClass(Entity.class, new Box(dreamt).expand(60.0), e -> e instanceof LivingEntity && !(e instanceof net.minecraft.server.network.ServerPlayerEntity)).forEach(Entity::discard);
+            StrangeDream.empty(anna, dreamt, false);
         });
         after(30, () -> {
             ServerWorld dw = DreamWorld.world(server);
             check("and is awake", dw.getBlockState(dreamt).get(NowhereDoorBlock.LIT));
-            // (nobody but this one: a dream has shades of its own)
-            dw.getEntitiesByClass(MobEntity.class, new Box(dreamt).expand(60.0), e -> true).forEach(Entity::discard);
+            StrangeDream.empty(anna, dreamt, true);
             ShadeEntity shade = put(ModEntities.SHADE, dw, dreamt.getX() + 0.5, dreamt.getY(), dreamt.getZ() + 1.6, false);
             guest = shade;
             was = shade.getPos();

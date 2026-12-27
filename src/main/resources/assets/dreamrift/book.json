@@ -15189,6 +15189,29 @@
       "items": [
         "dreamrift:nowhere_door"
       ]
+    },
+    {
+      "id": "guard_rug",
+      "cat": "guard",
+      "icon": "dreamrift:hungry_rug",
+      "title": "sonnik.dreamrift.guard_rug.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_rug.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.2"
+        }
+      ],
+      "items": [
+        "dreamrift:hungry_rug"
+      ]
     }
   ]
 }

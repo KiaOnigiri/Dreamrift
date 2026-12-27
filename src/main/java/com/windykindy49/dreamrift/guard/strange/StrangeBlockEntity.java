@@ -53,6 +53,11 @@ abstract class StrangeBlockEntity extends BlockEntity {
     /** Where it looks from. */
     abstract Vec3d eyes();
 
+    /** One that nobody has set there, and that lies where it always has: it is no guard, and nothing about guards holds for it. */
+    boolean wild() {
+        return false;
+    }
+
     /** Puts itself on the roll, if that is its place. Said again and again, it changes nothing. */
     abstract void enroll(ServerWorld world);
 
@@ -61,6 +66,9 @@ abstract class StrangeBlockEntity extends BlockEntity {
 
     /** Once a tick, before anything else: whether it does anything at all. */
     final boolean stirs(ServerWorld world, long now) {
+        if (this.wild()) {
+            return true;
+        }
         boolean hushed = Foes.hushed(world, this.eyes());
         if (!hushed && now % 10 == 0) {
             if (Owls.dreamt(world)) {
