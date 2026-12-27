@@ -68,6 +68,11 @@ public final class PutBack {
             }
             return ActionResult.PASS;
         });
+        // (whoever comes back is not put back to where they were before they left)
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
+            KEPT.remove(player.getUuid());
+            Watch.forget(player.getUuid());
+        });
     }
 
     static void clear() {

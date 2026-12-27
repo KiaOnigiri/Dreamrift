@@ -362,6 +362,8 @@ final class DevHotelUpper {
     }
 
     private static void fight() {
+        // (a slow machine takes a picture every ten seconds)
+        add("yh_begin", 2, () -> Fight.COUNT_EVERY = 150);
         add("yh_cloakroom", 80, () -> {
             ghost();
             room = eye.lodger().stay.anchor(100);
@@ -413,17 +415,20 @@ final class DevHotelUpper {
         change("turned", 0, () -> f().isTurned(), 7.0, 3.0, -10.0);
         when("yh_turned_up", 10, true, () -> look(room.world(), mid().add(3.0, 1.4, -8.0), mid().add(0.0, 15.0, 4.0)), () -> true);
         for (String who : new String[]{"cart", "matron", "bellhop"}) {
-            when("yh_" + who, 14, true, () -> n = 0, () -> {
-                near(9.0, 1.0, 2.6, 2.0);
-                if (n == 0 && f().boss().act() == ManagerEntity.STANDS && !f().repeats()) {
-                    f().send(who);
-                    n = 1;
-                }
+            when("yh_" + who, 1, true, () -> n = 0, () -> {
                 Entity e = f().staffed();
-                if (n == 1 && e != null) {
-                    Vec3d m = mid();
-                    look(room.world(), m.add(3.0, 7.4, -14.0), e.getPos().lerp(f().boss().getPos(), 0.55).add(0.0, 0.6, 0.0));
-                    return true;
+                if (n == 0) {
+                    near(9.0, 1.0, 2.6, 2.0);
+                    if (f().boss().act() == ManagerEntity.STANDS && !f().repeats()) {
+                        f().send(who);
+                        n = 1;
+                    }
+                } else if (e != null) {
+                    // along with whoever comes, a little behind them and to one side
+                    Vec3d d = f().boss().getPos().subtract(e.getPos()).multiply(1.0, 0.0, 1.0);
+                    d = d.lengthSquared() < 0.5 ? new Vec3d(0.0, 0.0, 1.0) : d.normalize();
+                    look(room.world(), e.getPos().add(d.multiply(-3.4)).add(-d.z * 2.6, 2.4, d.x * 2.6), e.getPos().add(d.multiply(1.2)).add(0.0, 1.2, 0.0));
+                    return ++n > 12 && DevHotelShots.open;
                 }
                 return !f().on();
             });
@@ -450,10 +455,10 @@ final class DevHotelUpper {
         when("yh_last_hour", 4, true, () -> {
         }, () -> {
             look(room.world(), mid().add(-5.0, 9.0, -14.0), mid().add(0.0, 0.0, 1.0));
-            return !f().on() || f().count() <= 9;
+            return !f().on() || f().count() <= 10;
         });
         when("yh_last_hour_near", 4, true, () -> near(5.0, 0.4, 1.7, 2.3), () -> true);
-        when("yh_last_hour_above", 4, true, () -> look(room.world(), mid().add(0.0, 16.5, -1.0), mid()), () -> !f().on() || f().count() <= 6);
+        when("yh_last_hour_above", 4, true, () -> look(room.world(), mid().add(0.0, 16.5, -1.0), mid()), () -> !f().on() || f().count() <= 8);
         when("yh_stops", 26, false, () -> {
             f().hurry(230.0F, 2);
             n = 0;
