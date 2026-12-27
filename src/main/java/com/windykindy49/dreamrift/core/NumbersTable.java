@@ -780,8 +780,8 @@ final class NumbersTable {
         Numbers.expose("guard.straw_harm", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "HARM", "What it costs a player its master does not know, if it has been told to mind them, in halves of a heart.", 0.0, 40.0);
         Numbers.expose("guard.straw_every", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "EVERY", "How long after one of them it goes for the next, in ticks.", 20.0, 24000.0);
         Numbers.expose("guard.straw_field", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "FIELD", "How far about it nobody tramples a field, no rabbit eats what grows there and no phantom comes down on anybody, in blocks.", 0.0, 32.0);
-        Numbers.expose("guard.straw_first", com.windykindy49.dreamrift.waking.Straw.class, "FIRST", "After how many false mornings that have been seen through a scarecrow stands in the field for the first time.", 0.0, 100.0);
-        Numbers.expose("guard.straw_again", com.windykindy49.dreamrift.waking.Straw.class, "AGAIN", "How many false mornings go by without it after somebody has taken one home.", 0.0, 1000.0);
+        Numbers.expose("waking.straw_first", com.windykindy49.dreamrift.waking.Straw.class, "FIRST", "After how many false mornings that have been seen through a scarecrow stands in the field for the first time.", 0.0, 100.0);
+        Numbers.expose("waking.straw_again", com.windykindy49.dreamrift.waking.Straw.class, "AGAIN", "How many false mornings go by without it after somebody has taken one home.", 0.0, 1000.0);
         Numbers.expose("guard.shadow_late", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "LATE", "By how many ticks a pinned shadow is behind whoever it belongs to.", 0.0, 60.0);
         Numbers.expose("guard.shadow_strength", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "STRENGTH", "How hard it strikes and shoots, of what its owner would do: 1 is as hard.", 0.0, 10.0);
         Numbers.expose("guard.shadow_reaches", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "REACH", "How far it strikes, in blocks.", 1.0, 16.0);
