@@ -53,6 +53,7 @@ final class NumbersTable {
         Numbers.expose("nail.watch", com.windykindy49.dreamrift.core.BorrowedNight.class, "WATCH", "Somebody who is awake has to be this near a nail, in blocks.", 4.0, 128.0);
         Numbers.expose("nail.wrist", com.windykindy49.dreamrift.core.BorrowedNight.class, "WRIST", "Or somebody asleep as near as this.", 1.0, 32.0);
         Numbers.expose("nail.owed", com.windykindy49.dreamrift.core.BorrowedNight.class, "OWED", "How much of the night that has been held is owed: 1 for all of it, 0 for none.", 0.0, 4.0);
+        Numbers.expose("nail.still", com.windykindy49.dreamrift.core.BorrowedNight.class, "STILL", "As far as this round a nail that holds the moon nothing can be broken or set by anybody, in blocks; 0 and everything can.", 0.0, 64.0);
         Numbers.expose("guard.most_here", com.windykindy49.dreamrift.guard.Muster.class, "MOST_HERE", "So many guards may stand in one place, whoever has set them.", 0.0, 200.0);
         Numbers.expose("guard.at_first", com.windykindy49.dreamrift.guard.Muster.class, "AT_FIRST", "So many guards a player may have in all to begin with.", 0.0, 400.0);
         Numbers.expose("guard.for_each", com.windykindy49.dreamrift.guard.Muster.class, "FOR_EACH", "And so many more for each of the last ones of the story and of the chapters beside the way that player has got the better of, and for ten, thirty and a hundred watches.", 0.0, 100.0);
@@ -730,6 +731,20 @@ final class NumbersTable {
         Numbers.expose("bed.shield_noticed", com.windykindy49.dreamrift.bed.item.Toys5.class, "NOTICED", "From what part of the usual way creatures notice somebody who crouches behind the cardboard shield.", 0.0, 1.0);
         Numbers.expose("bed.ship_pace", com.windykindy49.dreamrift.bed.entity.ShipEntity.class, "QUICK", "How many times as fast as a boat the ship out of the bottle is.", 0.5, 4.0);
         Numbers.expose("bed.plough_wound", com.windykindy49.dreamrift.bed.entity.PloughEntity.class, "WINDS", "How long the clockwork triceratops goes when it is wound to the end, in ticks.", 40.0, 6000.0);
+        Numbers.expose("guard.owl_sees", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES", "How far a stone owl notices an enemy at night, in blocks.", 4.0, 64.0);
+        Numbers.expose("guard.owl_sees_by_day", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES_BY_DAY", "And by day, when it is half asleep.", 0.0, 64.0);
+        Numbers.expose("guard.owl_hears", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HEARS", "How near an enemy has to be for an owl to notice it through a wall, in blocks.", 0.0, 32.0);
+        Numbers.expose("guard.owl_marks", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "MARKS", "How long whoever an owl has noticed stays pointed out to the other guards, in ticks.", 20.0, 1200.0);
+        Numbers.expose("guard.owl_hoots", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HOOTS", "How many times an owl hoots at the most, however many have come.", 0.0, 12.0);
+        Numbers.expose("guard.owl_forgets", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "FORGETS", "An owl hoots again for somebody it has not seen for so many ticks.");
+        Numbers.expose("guard.owl_phantoms", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "PHANTOMS", "How near phantoms come to an owl, in blocks.", 0.0, 96.0);
+        Numbers.expose("guard.candle_burns", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "BURNS", "The least a watchman's candle burns, in ticks. A whole one never goes out before the morning.", 200.0, 240000.0);
+        Numbers.expose("guard.stays", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "STAYS", "How far from its post a hollow guard goes for an enemy, in blocks.", 2.0, 48.0);
+        Numbers.expose("guard.stays_marked", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "STAYS_MARKED", "And how far for one that an owl has pointed out.", 2.0, 64.0);
+        Numbers.expose("guard.shoots", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "SHOOTS", "How far a hollow guard shoots, in blocks.", 4.0, 48.0);
+        Numbers.expose("guard.round", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "ROUND", "How wide its round is when it has a light in its hand, in blocks from its post.", 2.0, 24.0);
+        Numbers.expose("guard.mends", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "MENDS", "While there is nobody to fight, a hollow guard gets one point of its health back every so many ticks.", 1.0, 24000.0);
+        Numbers.expose("guard.worn", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "WORN", "How much of its durability a thing loses when the guard that wore it is beaten: 0.25 for a quarter, 0 for nothing.", 0.0, 1.0);
         Numbers.expose("guard.moonflower_sees", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "REACH", "How far a moonflower sees a monster, in blocks.", 2.0, 40.0);
         Numbers.expose("guard.moonflower_sees_marked", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "MARKED", "And one that has been pointed out to it by another guard, in blocks.", 2.0, 48.0);
         Numbers.expose("guard.moonflower_hurts", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "HURTS", "How hard its seed hits: 2 is a heart.", 0.0, 100.0);

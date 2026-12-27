@@ -22,7 +22,7 @@
     },
     {
       "id": "guard",
-      "icon": "dreamrift:moonflower"
+      "icon": "dreamrift:stone_owl"
     },
     {
       "id": "nightmares",
@@ -14795,6 +14795,149 @@
       ],
       "items": [
         "dreamrift:bed_sticker"
+      ]
+    },
+    {
+      "id": "guard_muster",
+      "cat": "guard",
+      "icon": "dreamrift:watch_candle",
+      "title": "sonnik.dreamrift.guard_muster.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_muster.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_muster.1"
+        }
+      ],
+      "items": [],
+      "grows": [
+        "bed_bogey_after",
+        "deep_names",
+        "eater",
+        "hotel_manager",
+        "midnight",
+        "waking_table"
+      ]
+    },
+    {
+      "id": "guard_owl",
+      "cat": "guard",
+      "icon": "dreamrift:stone_owl",
+      "title": "sonnik.dreamrift.guard_owl.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_owl.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_owl.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_owl.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:moon_glass"
+            },
+            null,
+            {
+              "item": "dreamrift:moon_glass"
+            },
+            {
+              "item": "dreamrift:dreamstone"
+            },
+            {
+              "item": "minecraft:feather"
+            },
+            {
+              "item": "dreamrift:dreamstone"
+            },
+            {
+              "item": "dreamrift:dreamstone"
+            },
+            {
+              "item": "dreamrift:dreamstone"
+            },
+            {
+              "item": "dreamrift:dreamstone"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:stone_owl",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:stone_owl"
+      ]
+    },
+    {
+      "id": "guard_hollow",
+      "cat": "guard",
+      "icon": "dreamrift:watch_candle",
+      "title": "sonnik.dreamrift.guard_hollow.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_hollow.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:hollow_guard",
+          "s": 34,
+          "k": "book.dreamrift.guard_hollow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_hollow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_hollow.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_hollow.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            null,
+            null,
+            {
+              "item": "minecraft:honeycomb"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:dream_pollen"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:watch_candle",
+            "count": 2
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:watch_candle"
       ]
     },
     {

@@ -109,6 +109,15 @@ With this the chapter is whole.
 **Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
 and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
 
+**The watch: those who are on their feet while you sleep.**
+
+- **The stone owl** is hewn out of dreamstone and sits down on whatever there is to sit on: a floor, a post, a fence, the ridge of a roof. At night it turns its head after an enemy twenty-four blocks off, even an invisible one, as far
+  round as an owl can. It hoots as many times as have come, right in your dream if you are asleep, and you and your friends see them through walls. Phantoms keep away from it, a comparator tells how many it sees, and by day it dozes.
+- **The hollow guard** gets up from an armour stand when a watchman's candle is lit in its helmet, and there is nobody in it. It fights with what it has been given: a sword, an axe, a trident, a bow or a crossbow without arrows, a shield
+  between the blows, or its bare hands. It keeps the place it stood in, comes along with you if you ask it to, walks its round with a lantern, and in the morning it is the stand it was, in the pose it had, with every thing it wore.
+- If you dream of the place an owl sits in, it watches there as well. Neither of the two has any business with the great ones: where one of those is, they stand still.
+- 47 sounds, 2 deeds, 2 chapters of the book, 14 numbers for a server to set.
+
 **The dream book is another book.**
 
 - Written anew from the first page to the last, in both languages, and shorter. It says less than it knows: what lies ahead of its reader is hinted at or left out, and is written in when they get there. A ribbon marks where.

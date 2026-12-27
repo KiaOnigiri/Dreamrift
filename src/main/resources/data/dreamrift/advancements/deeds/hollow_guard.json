@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:watch_candle"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hollow_guard.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hollow_guard.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/stone_owl"
+}

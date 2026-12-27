@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "dreamrift:stone_owl",
     "dreamrift:moonflower",
     "dreamrift:sentinel_spindle"
   ]

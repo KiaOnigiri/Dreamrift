@@ -102,3 +102,9 @@ def _(n, i):
     """All of it goes together at once, cloth and bones, with the sound a rubber toy makes when it is let go."""
     d = 0.34; squeak = paint(d, lambda t, f: hum(f, 420 * 2 ** (1.5 * (t / d) ** 0.7), 0.06) * np.sin(math.pi * np.clip(t / d, 0, 1)) ** 0.8 + 0.5 * hum(f, 840 * 2 ** (1.5 * (t / d) ** 0.7), 0.07) * np.sin(math.pi * np.clip(t / d, 0, 1)), (n, 'sq'), 256)
     return inside(mix((lev(cloth((n, 'c'), 0.3, 0.7), -28), 0), (lev(squeak, -25), 0.02), (lev(knock((n, 'k'), 900 + 80 * i, 0.4, 0.04, 'wood', 0.1), -29), 0.33)), 'close', 0.25)
+
+@sound('sleepless_seeps', 3, THING - 1, fade=0.6)
+def _(n, i):
+    """Heavy cloth goes into something that has no hole in it: it is heard to thin out, the high of it first, and what comes out on the other side is only low."""
+    d = 0.9; mist = paint(d, lambda t, f: hum(f, 1500 * 2 ** (-2.6 * (t / d) ** 0.6), 0.8) * np.sin(math.pi * np.clip(t / d, 0, 1)) ** 1.4 + 0.6 * hum(f, 190, 0.7) * np.clip(t / d, 0, 1) * np.clip((d - t) / 0.3, 0, 1), (n, 'mist'), 512)
+    return inside(mix((lev(cloth((n, 'c'), 0.5, 0.9), -27), 0), (lev(mist, -25), 0.05), (lev(low((n, 'g'), 0.5, 62 + 5 * i), -28), 0.30)), 'close', 0.3)

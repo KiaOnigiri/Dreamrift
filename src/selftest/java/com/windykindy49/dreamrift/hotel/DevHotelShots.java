@@ -266,6 +266,7 @@ public final class DevHotelShots {
     // ------------------------------------------------------------------------------------------------ the views
 
     private static void views() {
+        DevWatchShots.views();
         // the rooms: from the way in, and from the far corner under the ceiling
         for (RoomPlan plan : RoomPlans.all()) {
             String n = plan.id.getPath();

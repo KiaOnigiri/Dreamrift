@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.core;
 import com.windykindy49.dreamrift.block.MoonNailBlock;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.guard.Still;
 import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
@@ -79,6 +80,8 @@ public final class BorrowedNight extends PersistentState {
     public static double WATCH = 48.0;
     /** Or somebody asleep as near as this. */
     public static double WRIST = 6.0;
+    /** As far as this round a nail that holds the moon nothing can be broken or set by anybody, in blocks; 0 and everything can. */
+    public static int STILL = 16;
     /** How much of what has been held is owed: 1 for all of it. */
     public static double OWED = 1.0;
 
@@ -166,6 +169,7 @@ public final class BorrowedNight extends PersistentState {
     public static void init() {
         UseItemCallback.EVENT.register(BorrowedNight::bottle);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> of(server).tell(handler.player));
+        Still.by((world, pos, what, set) -> world instanceof ServerWorld w && w.getRegistryKey() == World.OVERWORLD ? stands(of(w.getServer()).nail, pos, what) : null);
     }
 
     // ------------------------------------------------------------------------------------------------ asked by others
@@ -183,6 +187,15 @@ public final class BorrowedNight extends PersistentState {
     public static boolean holds(ServerWorld world, BlockPos pos) {
         BorrowedNight b = of(world.getServer());
         return pos.equals(b.nail) || b.nail != null && pos.equals(b.decoy);
+    }
+
+    /** What is said to somebody who would build or dig this near the nail while the moon hangs by it; null if they may. The nail itself anybody can break. */
+    public static String stands(BlockPos nail, BlockPos pos, BlockState what) {
+        if (nail == null || STILL <= 0 || what.getBlock() instanceof MoonNailBlock) {
+            return null;
+        }
+        int dx = pos.getX() - nail.getX(), dz = pos.getZ() - nail.getZ();
+        return dx * dx + dz * dz <= STILL * STILL && Math.abs(pos.getY() - nail.getY()) <= STILL * 2 ? "message.dreamrift.moon_nail.still" : null;
     }
 
     /** Where the false one of a nail with two heads stands, or null. */
