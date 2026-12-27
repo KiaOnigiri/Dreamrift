@@ -272,6 +272,18 @@ public final class Stripes extends PersistentState {
 
     private static boolean sheltered;
 
+    /** What has to be said for so much to come of it: every blow at somebody who plays is weighed by how hard the world is, and this one has been weighed once already. */
+    private static float unweighed(net.minecraft.entity.LivingEntity who, net.minecraft.entity.damage.DamageSource by, float amount) {
+        if (!(who instanceof ServerPlayerEntity) || !by.isScaledWithDifficulty()) {
+            return amount;
+        }
+        return switch (who.getWorld().getDifficulty()) {
+            case HARD -> amount * 2.0F / 3.0F;
+            case EASY -> amount <= 2.0F ? amount : (amount - 1.0F) * 2.0F;
+            default -> amount;
+        };
+    }
+
     static void init() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity p) || Quiet.ON == 0) {
@@ -304,7 +316,7 @@ public final class Stripes extends PersistentState {
                 sheltered = true;
                 try {
                     world.playSound(null, g.getBlockPos(), net.minecraft.sound.SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.NEUTRAL, 0.8F, 0.9F + world.random.nextFloat() * 0.2F);
-                    entity.damage(source, amount * 0.55F);
+                    entity.damage(source, unweighed(entity, source, amount * 0.55F));
                 } finally {
                     sheltered = false;
                 }
@@ -336,9 +348,13 @@ public final class Stripes extends PersistentState {
         for (Muster.Stand g : from == null || Quiet.ON == 0 ? List.<Muster.Stand>of() : Muster.about(from, at, SEEN)) {
             int n = count(from, g.pos());
             if (n > 0) {
-                BlockState s = from.getBlockState(g.pos());
-                Direction d = s.contains(Properties.HORIZONTAL_FACING) ? s.get(Properties.HORIZONTAL_FACING) : Direction.SOUTH;
                 BlockPos shown = duty == null ? g.pos() : duty.island.dreamt(g.pos());
+                // (nobody need be at home while one dreams of it: the island knows what stood there)
+                BlockState s = duty != null ? duty.island.state(shown) : from.isChunkLoaded(g.pos()) ? from.getBlockState(g.pos()) : null;
+                if (s == null) {
+                    continue;
+                }
+                Direction d = s.contains(Properties.HORIZONTAL_FACING) ? s.get(Properties.HORIZONTAL_FACING) : Direction.SOUTH;
                 int how = n | road(from, g.pos()) << 2 | d.getHorizontal() << 4;
                 all.add(new long[]{shown.asLong(), how});
                 sum += Long.hashCode(shown.asLong() * 31L + how);
