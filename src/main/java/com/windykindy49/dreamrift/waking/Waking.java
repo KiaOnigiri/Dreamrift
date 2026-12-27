@@ -107,7 +107,13 @@ public final class Waking {
         // one who has nothing to do there is not there: whoever comes back to a game that broke off in a false morning wakes at once, as from any dream
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (WakingWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
-                handler.player.teleport(server.getOverworld(), server.getOverworld().getSpawnPos().getX() + 0.5, server.getOverworld().getSpawnPos().getY() + 1.0, server.getOverworld().getSpawnPos().getZ() + 0.5, 0.0F, 0.0F);
+                // (at the end of this tick: the game is still putting them into the world they were in)
+                com.windykindy49.dreamrift.core.Slumber.later(() -> {
+                    if (!handler.player.isDisconnected() && WakingWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
+                        BlockPos to = server.getOverworld().getSpawnPos();
+                        SleepManager.move(handler.player, server.getOverworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+                    }
+                });
             }
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
