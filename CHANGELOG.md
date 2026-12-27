@@ -18,6 +18,8 @@ What changed from version to version, the newest first. The in-game book says ho
 - **Three open books on the shelf** can be gone into: one that folds, one with flaps, one to colour in. Each has a rule it does not tell and an end of its own. They give pages, to be read aloud by a bed, and bookmarks, which keep one's place
   in the room.
 - **Twenty-four stickers**, for blocks, chests and armour, and a page for them in the album.
+- **The bogeyman plays at being large again.** Whoever has laughed him small finds a third drawing when they ask him, in their own room: for that night he is as large as in the seventh. Each time he is laughed small he tries a
+  little harder, up to five times over; there are buttons for it in the morning, and nothing is lost if it goes wrong.
 - **Your own house on the carpet** is a likeness and nothing more: its bed does not go off at a touch, nothing in it opens but the doors, and nothing of it can be carried away. Whoever lies down where nothing stands about the bed
   finds a house of cubes there, with a book for a roof.
 - The dust bunny looks like a lump of dust while it is one, and fur like a tuft of fur.

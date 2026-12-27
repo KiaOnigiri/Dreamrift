@@ -115,7 +115,7 @@ public final class Gifts {
     public static void lived(NightRun run, ServerPlayerEntity player, Dreamer d) {
         CaptainEntity.calm(run, player);
         // (as long as he who comes in the seventh night has not been laughed small, that night is still to come)
-        boolean his = run.bogeyman.his();
+        boolean his = run.bogeyman.first();
         int n = his ? 0 : Bed.lived(d);
         if (his) {
             d.bump("bed_nights", 1);
@@ -125,6 +125,11 @@ public final class Gifts {
         if (d.home() != run.plot) {
             // (one has watched by a friend's bed)
             com.windykindy49.dreamrift.bed.other.Stickers.give(player, d, com.windykindy49.dreamrift.bed.other.Stickers.FRIEND);
+        }
+        int prize = run.bogeyman.prize();
+        if (prize > 0) {
+            // he has played at being large, and somebody has laughed him small: buttons for the seamstress, and a crayon for the one that is on his face now
+            wait(d, new ItemStack(BedItems.BUTTON, prize), new ItemStack(BedItems.CRAYONS[player.getRandom().nextInt(BedItems.CRAYONS.length)]));
         }
         if (n > 0) {
             wait(d, new ItemStack(BedItems.BADGES[n - 1]));

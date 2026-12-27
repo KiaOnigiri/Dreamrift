@@ -394,6 +394,15 @@ public final class NightRun {
         return this.bogeyman.lasts(DARKNESS);
     }
 
+    /** He is asked to be large in the middle of the dark: then the dark begins anew. */
+    void anew() {
+        if (this.phase == Phase.DARK) {
+            this.ticks = 0;
+        }
+        this.tell();
+        this.save();
+    }
+
     /** It grows light: the night has been watched through. */
     void dawns() {
         this.phase = Phase.DAWN;
@@ -458,6 +467,7 @@ public final class NightRun {
 
     /** Nobody is here any more: what was up lies down, and the room waits. */
     public void close() {
+        this.bogeyman.left();
         this.save();
         com.windykindy49.dreamrift.bed.draw.Holes.shutIn(this);
         this.kept.forEach(net.minecraft.entity.Entity::discard);

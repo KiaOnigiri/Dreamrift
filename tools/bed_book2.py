@@ -366,6 +366,18 @@ In your room under the bed you can ask him again, any night: use him where he li
 
 ## Если передумаешь
 В своей комнате под кроватью его можно спросить ещё раз, в любую ночь: используй его там, где он лежит, или когда он ходит с тобой. Если надеть ошейник на другого спутника, он сам уйдёт обратно под кровать и будет сторожить оттуда.''')
+tx('''## Let it be large again
+He misses how large he was. When you ask him in your own room, in the evening or in the dark, there is a **third drawing**: for tonight he is as large as the child is afraid, and it is a game. As soon as it is dark he claps his hands, and all is as it was in the seventh night: the four lights, the drawing on his face, the face you make at him ([[bed_bogey]]). Nobody else comes that night.
+
+**Each time you have laughed him small he tries a little harder**, up to five times over: he claps more often, shakes himself more often, and holds out longer.
+
+In the morning there are **buttons** in the parcel, eight and one more for each time he has tried harder, and a crayon. If the child cries, or you walk off in the middle of it, nothing is lost: he is who he was, and you can ask him again. Where several watch, whoever's room it is decides.''',
+   '''## Пусть побудет большим
+Он скучает по тому, каким был. Когда спрашиваешь его в своей комнате, вечером или уже в темноте, есть и **третий рисунок**: на эту ночь он снова ростом со страх ребёнка, и это игра. Как только стемнеет, он хлопнет в ладоши, и всё пойдёт как в седьмую ночь: четыре света, рисунок на морде и твоя рожа ([[bed_bogey]]). Больше в эту ночь никто не придёт.
+
+**С каждым разом, когда ты его рассмешишь, он старается немного больше**, и так до пяти раз: чаще хлопает, чаще отряхивается, дольше держится.
+
+Утром в посылке лежат **пуговицы**, восемь и ещё по одной за каждый раз, что он старался больше, и мелок. Если ребёнок заплакал или ты ушёл посреди игры, ничего не пропало: он тот же, кем был, и его можно позвать снова. Если вас несколько, решает хозяин комнаты.''')
 
 _ch('bed_star_lamp', 'bed_star_lamp', 'The night light with stars', 'Ночник со звёздами', 'Receive the gift for the seventh night', 'Получите подарок за седьмую ночь', ['bed_star_lamp'])
 draw('star_lamp', 66, 'If you wake up, there is a sky. Nobody comes when there is a sky.', 'Если проснёшься, там небо. Когда небо, никто не приходит.')

@@ -27,7 +27,7 @@ TABLE += [
     ('bed', _B + 'draw/FriendEntity.java', 'BLOW FETCHES'),
     # the later nights
     ('bed', _B + 'Badges.java', 'LATER NEARER'), ('bed', _B + 'Lost.java', 'KEEPS'), ('bed', _B + 'Bogle.java', 'FEAR RUNS MANY HURT TALL'), ('bed', _B + 'block/StarLamp.java', 'KEEPS'),
-    ('bed', _B + 'night/Bogeyman.java', 'COMES CUPBOARD ANYBODY VAST OUT HIDES BURNS LIT DRAWN CLAPPED STRUCK LAUGHS LASTS'),
+    ('bed', _B + 'night/Bogeyman.java', 'COMES CUPBOARD ANYBODY VAST OUT HIDES BURNS LIT DRAWN CLAPPED STRUCK LAUGHS LASTS HARDER PRIZE'),
     ('bed', _B + 'entity/BogeyEntity.java', 'CLAP BLINDED'),
     ('bed', _B + 'entity/DollEntity.java', 'SEARCHES RUNS WALKS LETS_BE'), ('bed', _B + 'entity/SeamstressEntity.java', 'MENDS'),
     ('bed', _B + 'entity/MothEntity.java', 'FLAME SCENT SCENT_LAID EATS GNAWS'), ('bed', _B + 'entity/HamsterEntity.java', 'SEEDS SCRATCHES SHY'), ('bed', _B + 'entity/HookEntity.java', 'REACH'),
@@ -126,6 +126,8 @@ OWN.update({
     'Bogeyman.STRUCK': ('bed.bogey_struck', 'How much a blow at him adds; three times as much when he is small.'),
     'Bogeyman.LAUGHS': ('bed.bogey_laughs_after', 'For how long one has to make a face at him, in ticks.'),
     'Bogeyman.LASTS': ('bed.bogey_night', 'How long the dark of the seventh night lasts at the most, in ticks.'),
+    'Bogeyman.HARDER': ('bed.bogey_game_harder', 'When he plays at being large again: how many times over he gets a little harder.'),
+    'Bogeyman.PRIZE': ('bed.bogey_game_buttons', 'And how many buttons there are for laughing him small in it, one more for each time he got harder.'),
     'BogeyEntity.CLAP': ('bed.bogey_clap', None), 'BogeyEntity.BLINDED': ('bed.bogey_blinded', 'How long he keeps his hands before his eyes when somebody shines into them, in ticks.'),
     'DollEntity.SEARCHES': ('bed.doll_searches', None),
     'DollEntity.RUNS': ('bed.doll_hears_running', 'From how far the doll without an eye hears one who runs, in blocks.'), 'DollEntity.WALKS': ('bed.doll_hears_walking', 'And from how far one who walks upright.'),

@@ -32,7 +32,7 @@ def bed_words_later():
     t(f'container.{M}.bed.cheeks', "Hamster's Cheeks", 'Щёки хомяка')
     t(S + 'seamstress.sees', 'I can see now.', 'Теперь вижу.')
     t(f'companion.{M}.bogey', 'The bogeyman', 'Бука')
-    for k, en, ru in [('with', 'Take it along', 'Забрать с собой'), ('guards', 'Leave it under the bed', 'Оставить под кроватью')]:
+    for k, en, ru in [('with', 'Take it along', 'Забрать с собой'), ('guards', 'Leave it under the bed', 'Оставить под кроватью'), ('again', 'Let it be large again', 'Пусть побудет большим')]:
         t(f'screen.{M}.bed.bogey.{k}', en, ru)
     # what is heard, as the game puts it
     for k, en, ru in [

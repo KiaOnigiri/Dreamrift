@@ -35,11 +35,11 @@ public final class BedNet {
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(CHOSEN, (server, player, handler, buf, sender) -> {
-            boolean with = buf.readBoolean();
+            int what = buf.readByte();
             server.execute(() -> {
                 NightRun run = Rooms.run(player);
                 if (run != null) {
-                    run.bogeyman.chosen(player, with);
+                    run.bogeyman.chosen(player, what);
                 }
             });
         });
@@ -108,10 +108,11 @@ public final class BedNet {
         }
     }
 
-    /** Asks what is to become of him. {@code known}: what became of him till now, see {@link com.windykindy49.dreamrift.bed.night.Bogeyman#known}. */
-    public static void choice(ServerPlayerEntity player, int known) {
+    /** Asks what is to become of him. {@code known}: what became of him till now, see {@link com.windykindy49.dreamrift.bed.night.Bogeyman#known}; {@code plays}: whether he may be asked to be large once more, tonight. */
+    public static void choice(ServerPlayerEntity player, int known, boolean plays) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeByte(known);
+        buf.writeBoolean(plays);
         send(player, CHOICE, buf);
     }
 

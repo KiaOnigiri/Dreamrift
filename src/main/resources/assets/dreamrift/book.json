@@ -12267,6 +12267,10 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_bogey_after.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_bogey_after.4"
         }
       ],
       "items": []

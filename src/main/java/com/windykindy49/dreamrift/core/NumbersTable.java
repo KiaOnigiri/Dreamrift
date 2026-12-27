@@ -542,6 +542,8 @@ final class NumbersTable {
         Numbers.expose("bed.bogey_struck", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "STRUCK", "How much a blow at him adds; three times as much when he is small.", 0.0, 30.0);
         Numbers.expose("bed.bogey_laughs_after", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "LAUGHS", "For how long one has to make a face at him, in ticks.");
         Numbers.expose("bed.bogey_night", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "LASTS", "How long the dark of the seventh night lasts at the most, in ticks.");
+        Numbers.expose("bed.bogey_game_harder", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "HARDER", "When he plays at being large again: how many times over he gets a little harder.");
+        Numbers.expose("bed.bogey_game_buttons", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "PRIZE", "And how many buttons there are for laughing him small in it, one more for each time he got harder.");
         Numbers.expose("bed.bogey_clap", com.windykindy49.dreamrift.bed.entity.BogeyEntity.class, "CLAP", "How long the arms are in the air before he claps, in ticks; how long he keeps his hands before his eyes when he is shone at.");
         Numbers.expose("bed.bogey_blinded", com.windykindy49.dreamrift.bed.entity.BogeyEntity.class, "BLINDED", "How long he keeps his hands before his eyes when somebody shines into them, in ticks.");
         Numbers.expose("bed.doll_searches", com.windykindy49.dreamrift.bed.entity.DollEntity.class, "SEARCHES", "How long she looks through her house before she goes out of it, in ticks.");

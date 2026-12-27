@@ -165,7 +165,8 @@ public final class BedClient {
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CHOICE, (client, handler, buf, sender) -> {
             int known = buf.readByte();
-            client.execute(() -> client.setScreen(new ChoiceScreen(known)));
+            boolean plays = buf.readBoolean();
+            client.execute(() -> client.setScreen(new ChoiceScreen(known, plays)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
             Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;

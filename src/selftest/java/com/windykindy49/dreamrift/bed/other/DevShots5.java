@@ -105,11 +105,11 @@ public final class DevShots5 {
                 }
                 Dreamrift.LOG.info("GALLERY things " + b);
             }
-            // away hold: whoever has come stays where they are just now, as if it were one moment; away go
+            // away hold [x y z yaw]: whoever has come stays where they are just now, or there, as if it were one moment; away go
             case "hold" -> {
                 com.windykindy49.dreamrift.bed.entity.DreadEntity e = a.world().getEntitiesByClass(com.windykindy49.dreamrift.bed.entity.DreadEntity.class, a.box(), x -> true).get(0);
-                net.minecraft.util.math.Vec3d at = e.getPos();
-                float yaw = e.getYaw();
+                net.minecraft.util.math.Vec3d at = w.length > 5 ? a.at(Double.parseDouble(w[2]), Double.parseDouble(w[3]), Double.parseDouble(w[4])) : e.getPos();
+                float yaw = w.length > 5 ? Float.parseFloat(w[5]) : e.getYaw();
                 holds = () -> {
                     if (!e.isRemoved()) {
                         e.setPosition(at);

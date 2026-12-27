@@ -277,7 +277,7 @@ public final class DevBedShots {
                 return 5;
             }
             case "choice" -> {
-                com.windykindy49.dreamrift.bed.BedNet.choice(viewer, Integer.parseInt(w[1]));
+                com.windykindy49.dreamrift.bed.BedNet.choice(viewer, Integer.parseInt(w[1]), w.length > 2 && w[2].equals("plays"));
                 return 20;
             }
             case "to" -> {
