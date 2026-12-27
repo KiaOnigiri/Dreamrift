@@ -255,7 +255,7 @@ public class SleeplessEntity extends HostileEntity {
             if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls()) {
                 return false;
             }
-            List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved());
+            List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved() && !com.windykindy49.dreamrift.quiet.Quiet.shunned(e.getServer(), e.getOwner()));
             this.body = near.isEmpty() ? null : near.get(0);
             for (SleepingBodyEntity b : near) {
                 if (b.squaredDistanceTo(SleeplessEntity.this) < this.body.squaredDistanceTo(SleeplessEntity.this)) {

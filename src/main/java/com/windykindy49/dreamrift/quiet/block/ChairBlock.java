@@ -78,7 +78,9 @@ public class ChairBlock extends HorizontalFacingBlock implements BlockEntityProv
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (player.isSneaking()) {
-            return ActionResult.PASS;
+            // (in old hands it folds up, and goes into a pocket)
+            return hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty() && world.getBlockEntity(pos) instanceof Kept k && player.getUuid().equals(k.owner) && SeatEntity.free(world, pos)
+                ? player instanceof ServerPlayerEntity p ? folds(p, pos) ? ActionResult.SUCCESS : ActionResult.PASS : ActionResult.CONSUME : ActionResult.PASS;
         }
         if (player instanceof ServerPlayerEntity p) {
             return SeatEntity.sit(p, pos, state.get(FACING).asRotation()) ? ActionResult.SUCCESS : ActionResult.CONSUME;
@@ -95,14 +97,51 @@ public class ChairBlock extends HorizontalFacingBlock implements BlockEntityProv
         }
     }
 
+    /** Whoever has stood a hundred watches knows how a chair is folded. */
+    private static boolean folds(ServerPlayerEntity p, BlockPos pos) {
+        if (com.windykindy49.dreamrift.quiet.QuietWorld.is(p.getWorld()) || !com.windykindy49.dreamrift.quiet.Quiet.veteran(p)) {
+            return false;
+        }
+        p.getWorld().removeBlock(pos, false);
+        p.getWorld().playSound(null, pos, QuietThings.SITS, net.minecraft.sound.SoundCategory.BLOCKS, 0.8F, 1.4F);
+        p.getInventory().offerOrDrop(new ItemStack(QuietThings.FOLDING));
+        return true;
+    }
+
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new Kept(pos, state);
     }
 
+    @Override
+    public <T extends BlockEntity> net.minecraft.block.entity.BlockEntityTicker<T> getTicker(World world, BlockState state, net.minecraft.block.entity.BlockEntityType<T> type) {
+        return world.isClient() || type != QuietThings.CHAIR_KEPT ? null : (w, p, s, b) -> ((Kept)b).tick((net.minecraft.server.world.ServerWorld)w, p);
+    }
+
     /** Whose chair it is: who has set it there says whom may be watched over from it. */
     public static class Kept extends BlockEntity {
         public UUID owner;
+        /** Whether it is one that folds up again by itself as soon as nobody sits on it. */
+        public boolean folding;
+        private int empty;
+
+        void tick(net.minecraft.server.world.ServerWorld world, BlockPos pos) {
+            if (!this.folding || world.getTime() % 5L != 0L || com.windykindy49.dreamrift.quiet.QuietWorld.is(world)) {
+                return;
+            }
+            this.empty = SeatEntity.free(world, pos) ? this.empty + 1 : 0;
+            if (this.empty > 3) {
+                PlayerEntity by = this.owner == null ? null : world.getPlayerByUuid(this.owner);
+                ItemStack it = new ItemStack(QuietThings.FOLDING);
+                world.removeBlock(pos, false);
+                world.playSound(null, pos, QuietThings.SITS, net.minecraft.sound.SoundCategory.BLOCKS, 0.8F, 1.4F);
+                if (by != null && by.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos)) < 400.0) {
+                    by.getInventory().offerOrDrop(it);
+                } else {
+                    Block.dropStack(world, pos, it);
+                }
+            }
+        }
 
         public Kept(BlockPos pos, BlockState state) {
             super(QuietThings.CHAIR_KEPT, pos, state);
@@ -112,6 +151,7 @@ public class ChairBlock extends HorizontalFacingBlock implements BlockEntityProv
         public void readNbt(NbtCompound nbt) {
             super.readNbt(nbt);
             this.owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
+            this.folding = nbt.getBoolean("Folding");
         }
 
         @Override
@@ -119,6 +159,9 @@ public class ChairBlock extends HorizontalFacingBlock implements BlockEntityProv
             super.writeNbt(nbt);
             if (this.owner != null) {
                 nbt.putUuid("Owner", this.owner);
+            }
+            if (this.folding) {
+                nbt.putBoolean("Folding", true);
             }
         }
     }

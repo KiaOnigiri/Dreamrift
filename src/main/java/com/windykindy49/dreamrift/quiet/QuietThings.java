@@ -124,6 +124,8 @@ public final class QuietThings {
     public static final Item THROWER_ITEM = item("quiet_pillow_thrower", new BlockItem(THROWER, new FabricItemSettings())), SINGER_ITEM = item("quiet_lullaby_box", new BlockItem(SINGER, new FabricItemSettings())),
         CAT_POST_ITEM = item("quiet_cat_cushion", new BlockItem(CAT_POST, new FabricItemSettings()));
     public static final Item NIGHT_LIGHT_ITEM = item("quiet_night_light", new BlockItem(NIGHT_LIGHT, new FabricItemSettings()));
+    /** The chair of an old hand. */
+    public static final Item FOLDING = item("quiet_folding_chair", new FoldingChairItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
     public static final Item EGG_ITEM = item("quiet_egg", new BlockItem(EGG, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), UNFADING_ITEM = item("quiet_unfading_candle", new BlockItem(UNFADING, new FabricItemSettings().rarity(Rarity.UNCOMMON)));
     public static final Item TROPHY = item("cockerel_trophy", new BlockItem(VANE, new FabricItemSettings().rarity(Rarity.RARE)));
     /** The pillow off the chair, and what the moon leaves of those who are driven off: they are only of the island, and nobody ever has them elsewhere. */

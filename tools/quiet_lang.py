@@ -1,6 +1,7 @@
 # The words of the quiet hour. Run from gen_data.py after bed_lang.py.
 t(f'itemGroup.{M}.quiet', 'Dreamrift: The Quiet Hour', 'Разлом снов: Тихий час')
 t(f'block.{M}.quiet_chair', "Watchman's Chair", 'Стул дежурного')
+t(f'item.{M}.quiet_folding_chair', "Watchman's Folding Chair", 'Складной стул дежурного')
 t(f'block.{M}.quiet_bed', 'Bed', 'Кровать')
 t(f'item.{M}.quiet_pillow', 'Pillow', 'Подушка')
 t(f'item.{M}.quiet_moonlight', 'Drop of Moonlight', 'Капля лунного света')

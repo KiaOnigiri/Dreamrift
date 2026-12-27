@@ -63,6 +63,8 @@ public final class Quiet {
     private static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
     /** After so many watches one may sit even by the Warden. */
     public static int OLD_HAND = 10;
+    /** And after so many their chair folds up. */
+    public static int VETERAN = 100;
 
     private Quiet() {
     }
@@ -96,6 +98,17 @@ public final class Quiet {
             case 3 -> peek(d).getInt(CRADLES) > 0 && d.count(Nest.WINS) > 0;
             default -> d.count(WATCHES) >= OLD_HAND;
         };
+    }
+
+    /** Whether the Sleepless give the bed of this one a wide berth: they have met before, and not to their advantage. */
+    public static boolean shunned(MinecraftServer server, UUID who) {
+        Dreamer d = ON == 0 || who == null || server == null ? null : DreamerState.peek(server, who);
+        return d != null && d.count(WATCHES) >= OLD_HAND;
+    }
+
+    /** Whether this one has stood so many watches that their chair folds up. */
+    public static boolean veteran(ServerPlayerEntity player) {
+        return ON != 0 && DreamerState.of(player).count(WATCHES) >= VETERAN;
     }
 
     public static void init() {

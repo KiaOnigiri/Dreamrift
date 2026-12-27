@@ -1304,6 +1304,23 @@ def cap_cloth():
     return img
 
 
+@pic('item/quiet_folding_chair')
+def folding_chair():
+    """The same chair, laid flat: the back with its moon, the seat folded up against it, a strap to carry it by."""
+    img = new(16)
+    for y in range(1, 15):
+        for x in range(4, 12):
+            edge = x in (4, 11) or y in (1, 14)
+            img.putpixel((x, y), WOOD[int(clamp(round((6.4 if edge else 4.6) - (x - 4) * 0.16 - (y - 1) * 0.10 + (_smooth(x, y, 71, 2.4) - 0.5) * 1.4), 0, 8))])
+    for x, y in ((7, 3), (6, 4), (6, 5), (7, 6), (8, 6), (8, 3)): img.putpixel((x, y), WOOD[0])
+    for x in range(5, 11): img.putpixel((x, 8), WOOD[1])
+    for y in range(9, 14):
+        for x in range(5, 11): img.putpixel((x, y), LINEN[6 if (x + y) % 5 else 7] if y < 13 else TICK[2])
+    for x, y in ((12, 4), (13, 5), (13, 6), (13, 7), (13, 8), (13, 9), (13, 10), (12, 11)): img.putpixel((x, y), rgb('8a3a34' if y < 8 else '6d2b2a'))
+    img.putpixel((12, 4), rgb('dfb948')); img.putpixel((12, 11), rgb('bf9128'))
+    return outline(img)
+
+
 # ================================================================== things that need a quiet night, and what becomes of them
 SHELLY = tones('6b6486', '938cae', 'bcb4cc', 'ded8e2', 'f3efee', 'fffdf6', n=10)
 RIM = ((0, 5, 11), (1, 4, 12), (2, 4, 12), (3, 3, 13), (4, 3, 13), (5, 3, 13), (6, 3, 13), (7, 3, 13), (8, 4, 12), (9, 4, 12), (10, 5, 11), (11, 5, 11), (12, 6, 10))

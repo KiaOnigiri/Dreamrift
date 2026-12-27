@@ -106,7 +106,7 @@ def _pillow():
 w(f'{A}/models/item/quiet_pillow.json', _pillow())
 
 # ---------------------------------------------------------------- what is paid for a watch, and what one can have for it
-for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle'):
+for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle', 'quiet_folding_chair'):
     imodel(_n)
 # the night light: a brass foot, a shade of oiled paper, and the holes in it are stars, or moons, or fish
 def _light(k):

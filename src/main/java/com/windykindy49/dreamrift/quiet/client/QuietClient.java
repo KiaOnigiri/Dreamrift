@@ -84,6 +84,8 @@ public final class QuietClient {
             Lullaby.drop();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(QuietClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> plugged = client.player != null && com.windykindy49.dreamrift.quiet.QuietGear.plugged(client.player));
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> com.windykindy49.dreamrift.quiet.QuietGear.tooltip(stack, lines));
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.CHAIR, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.UNFADING, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.EGG, RenderLayer.getCutout());
@@ -92,6 +94,13 @@ public final class QuietClient {
         QuietParticle.init();
         QuietRenderers.init();
         Rings.init();
+    }
+
+    private static boolean plugged;
+
+    /** Whether whoever plays here has plugs in their ears. */
+    public static boolean plugged() {
+        return plugged;
     }
 
     static boolean here(MinecraftClient client) {
