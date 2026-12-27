@@ -12,6 +12,7 @@ Nothing new, only what was wrong. Whoever plays an earlier version should take t
 - Whom an earlier version has left awake in a dream, that one wakes beside their bed when they come in. What was lost in it does not come back.
 - On a server one could be set back by a step on the way from one world to another.
 - Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
+- In the Thirteenth Hour, where one's own bedroom is behind a number, the door out of it could hang on the other side of a wall. It stands a step or two from the bed.
 - A piece of the world with a shard of memory in it could now and then fail to be saved.
 - A child's drawing called up by command ended the game. Every creature, block and thing of the mod has since been called up, laid and used in every world there is, and nothing else does.
 
