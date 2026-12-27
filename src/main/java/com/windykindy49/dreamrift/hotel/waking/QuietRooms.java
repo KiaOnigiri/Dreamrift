@@ -72,6 +72,21 @@ public final class QuietRooms {
         ZONES.remove(key(world, door));
     }
 
+    /** A sign has just been hung: its room is measured at once, and whoever was after somebody in there has lost them. */
+    public static void hung(HotelSignEntity sign) {
+        if (!(sign.getWorld() instanceof ServerWorld world) || Hotel.is(world)) {
+            return;
+        }
+        Zone z = new Zone(world, sign.door().toImmutable(), sign.tidy());
+        z.seen = world.getTime();
+        z.measured = Math.max(1L, world.getTime());
+        measure(z, sign.side().getOpposite());
+        ZONES.put(key(world, sign.door()), z);
+        if (!z.tidy && z.box != null) {
+            lose(z);
+        }
+    }
+
     static void clear() {
         ZONES.clear();
     }
@@ -100,7 +115,7 @@ public final class QuietRooms {
                     if (server.getTicks() % MADE_UP == 3) {
                         makeUp(z);
                     }
-                } else if (server.getTicks() % 20 == 3) {
+                } else {
                     lose(z);
                 }
             }

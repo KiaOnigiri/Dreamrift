@@ -181,14 +181,13 @@ final class HotelTest6 {
             nora.use(door.up());
             check("a sign hangs on an oak door", !ow.getEntitiesByType(HotelEntities.SIGN, e -> e.door().equals(door)).isEmpty() && nora.count(HotelItems.SIGN) == 1);
             nora.use(door);
+            // (which has opened the door: the zombie has half a second to come in by it)
             check("and no second one beside it", ow.getEntitiesByType(HotelEntities.SIGN, e -> true).size() == 1 && nora.count(HotelItems.SIGN) == 1);
             nora.moveTo(Vec3d.ofBottomCenter(O.add(0, 0, 5)), 0.0F, 0.0F);
             zombie = zombie(O.add(0, 0, -2));
             zombie.setTarget(nora.p);
         });
         after(60, () -> {
-            Dreamrift.LOG.info("SELFTEST note: behind the sign: unseen {}, after {}, quiet {} {}, the zombie at {} for {}, Nora at {}", QuietRooms.undisturbed(nora.p, zombie), zombie.getTarget(), QuietRooms.quiet(ow, door),
-                QuietRooms.quiet(ow, door.up()), zombie.getPos(), zombie.age, nora.p.getPos());
             check("behind \"Do not disturb\" nobody is looked for from outside", QuietRooms.undisturbed(nora.p, zombie) && zombie.getTarget() == null && QuietRooms.quiet(ow, door) && QuietRooms.quiet(ow, door.up()));
             zombie.refreshPositionAndAngles(O.getX() + 1.5, Y, O.getZ() + 6.5, 0.0F, 0.0F);
         });
