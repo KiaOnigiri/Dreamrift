@@ -16,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
@@ -50,13 +49,6 @@ public class BundleEntity extends Entity {
 
     public UUID whose() {
         return this.whose;
-    }
-
-    /** The name of the one it belongs to, whether they are here or not. */
-    private String owner() {
-        net.minecraft.server.MinecraftServer server = this.getServer();
-        ServerPlayerEntity here = server.getPlayerManager().getPlayer(this.whose);
-        return here != null ? here.getGameProfile().getName() : server.getUserCache() == null ? "?" : server.getUserCache().getByUuid(this.whose).map(com.mojang.authlib.GameProfile::getName).orElse("?");
     }
 
     @Override

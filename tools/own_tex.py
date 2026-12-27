@@ -14,6 +14,19 @@ def pic(path):
         return make
     return f
 
+def few(n):
+    """In no more colours than n, as the pictures of the game are: what lies nearest together becomes one."""
+    def way(make):
+        def made():
+            img = make().convert('RGBA'); a = img.getchannel('A'); q = img.convert('RGB'); keep = [c for c, v in zip(q.getdata(), a.getdata()) if v]
+            strip = Image.new('RGB', (len(keep), 1)); strip.putdata(keep); pal = strip.quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+            two = q.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGBA'); two.putalpha(a)
+            two.putdata([c if c[3] else (0, 0, 0, 0) for c in two.getdata()]); return two
+        made.__doc__ = make.__doc__
+        return made
+    return way
+
+
 # ------------------------------------------------------------------------------------------------ blocks
 @pic('block/own_window.png')
 def window():
@@ -74,6 +87,7 @@ def bow(img, x, y, r):
     put(img, x + 1, y + 1, tone(NIGHT, 9))                                          # a star
 
 @pic('item/own_key.png')
+@few(12)
 def own_key():
     """The key without a number: heavier than those of the house, and with a night of its own in the bow."""
     img = draw({'k': Part(SHEEN, rod(-45), lo=4, hi=10, line=(1, 2, 3)), 'o': Part(SHEEN, ball(), lo=4, hi=10, line=(1, 2, 3)), 'n': Part(NIGHT, level(0.4), lo=2, hi=4, line=(0, 1, 2))}, """
@@ -98,6 +112,7 @@ def own_key():
     return img
 
 @pic('item/own_key_second.png')
+@few(14)
 def own_key_second():
     """Its likeness for a friend: of steel, slighter, and with a paper tag to write a name on."""
     img = draw({'k': Part(STEEL, rod(-45), lo=4, hi=9, line=(1, 2, 3)), 'o': Part(STEEL, ball(), lo=4, hi=10, line=(1, 2, 3)), 'p': Part(PAPER, fade(0.5, 1.0, 0.95, 0.4), lo=6, hi=10, line=(2, 3, 4))}, """
@@ -163,6 +178,7 @@ def own_plate():
 
 # ------------------------------------------------------------------------------------------------ on the door
 @pic('entity/own_plate.png')
+@few(10)
 def plate():
     img = new(32, 32)
     for y0, fresh in ((0, False), (8, True)):

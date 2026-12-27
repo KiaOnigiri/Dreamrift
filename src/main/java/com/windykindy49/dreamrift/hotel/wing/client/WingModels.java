@@ -84,7 +84,7 @@ public final class WingModels {
     /** A chain between the leaf of a door and its post: x runs towards the post, and out of the door is away from z. */
     public static final class Links extends Model {
         public static final EntityModelLayer LAYER = layer("wing_chain");
-        private static final int N = 6;
+        private static final int N = 5;
         private final ModelPart root;
         private final ModelPart[] links = new ModelPart[N];
 
@@ -102,7 +102,8 @@ public final class WingModels {
             root.addChild("rail", ModelPartBuilder.create().uv(0, 0).cuboid(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 1.0F), ModelTransform.NONE);
             root.addChild("hold", ModelPartBuilder.create().uv(0, 3).cuboid(2.0F, -1.0F, -1.0F, 2.0F, 2.0F, 1.0F), ModelTransform.NONE);
             for (int i = 0; i < N; i++) {
-                root.addChild("link" + i, ModelPartBuilder.create().uv(i % 2 == 0 ? 6 : 10, 3).cuboid(-0.75F, i % 2 == 0 ? -0.5F : -0.25F, -0.25F, 1.5F, i % 2 == 0 ? 1.0F : 0.5F, 0.5F), ModelTransform.NONE);
+                // (each a texel of the game, one light and one dark)
+                root.addChild("link" + i, ModelPartBuilder.create().uv(i % 2 == 0 ? 0 : 8, 8).cuboid(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F), ModelTransform.NONE);
             }
             return TexturedModelData.of(data, 16, 16);
         }
@@ -113,8 +114,8 @@ public final class WingModels {
             for (int i = 0; i < N; i++) {
                 float t = (i + 0.5F) / N, x, y, turn;
                 if (open) {
-                    x = -1.0F;
-                    y = 0.4F + i * 1.1F;
+                    x = -1.5F;
+                    y = 1.5F + i;
                     turn = 1.5708F;
                 } else {
                     float deep = 3.2F * (1.0F - pull);
@@ -122,7 +123,7 @@ public final class WingModels {
                     y = 4.0F * deep * t * (1.0F - t) + shake * 0.35F * MathHelper.sin(t * 9.0F);
                     turn = (float)Math.atan2(4.0 * deep * (1.0 - 2.0 * t), 5.0);
                 }
-                this.links[i].setPivot(x, y, -1.1F);
+                this.links[i].setPivot(x, y, -0.5F);
                 this.links[i].roll = turn;
             }
         }

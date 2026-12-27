@@ -200,13 +200,13 @@ The more dreadful the one it was taken from, the longer the nail holds.
 
 @@ moon_nail.2
 ## Who comes for it
-[[sleepless|The Sleepless]]. Two of them at first, and one more every minute. Until you strike them they will not so much as look at you: it is the nail they want. They come straight on, through walls, moats and lava as if through mist. Whoever gets there draws it out of the ground. Strike the nail, and it goes back in.
+[[sleepless|The Sleepless]]. Two of them at first, and more with every minute. Until you strike them they will not so much as look at you: it is the nail they want. They come straight on, through walls, moats and lava as if through mist. Whoever gets there draws it out of the ground. Strike the nail, and it goes back in.
 
 And while the moon is held, nothing stirs within sixteen blocks of the nail: nothing can be broken there, and nothing built. See to it beforehand.
 
 And if there is nowhere for them to stand, on a tower or on an islet in the middle of the water, they take the thread by its other end. Look up: you will see on the moon who it is. Those you can't drive off.
 
-There has to be somebody about. If everybody leaves, the nail works itself loose. You may lie down to sleep, too, but no farther off than six blocks: then the thread is wound about your wrist. In your dream the moon hangs by a thread as well, and you hear the nail give. The Sleepless are in no hurry with one who sleeps, and half as many come.
+There has to be somebody about. If everybody leaves, the nail works itself loose. You may lie down to sleep, too, but no farther off than six blocks: then the thread is wound about your wrist. In your dream the moon hangs by a thread as well, and you hear the nail give. The Sleepless are in no hurry with one who sleeps: each time one less of them comes.
 
 @@ moon_nail.3
 ## What it costs
@@ -234,7 +234,10 @@ It swings, and ticks quietly. If it stands still, somebody who means no good is 
 Touch it, and it strikes.
 
 @@ keepsakes.bogey_trophy
-Pull at a crayon. The horns say "Boo!", and everything that has come out of the dark takes to its heels. After that they are out of breath for two minutes.
+Pull at a pencil. The horns say "Boo!", and everything that has come out of the dark takes to its heels. After that they are out of breath for two minutes.
+
+@@ keepsakes.deep_folded
+She has folded her wings and sleeps. While she hangs on the wall, no phantom comes for anybody within forty-eight blocks: not even they want to wake her.
 
 @@ keepsakes.double_trophy
 However long you wait, it does not get cold. One sip a day, and it is as if you had never been tired.

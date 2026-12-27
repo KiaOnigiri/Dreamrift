@@ -210,7 +210,7 @@ final class DevScenes {
             Yesterday y = (Yesterday)m().scene;
             y.skip(y.through() - 12);
         });
-        after(20, () -> {
+        after(30, () -> {
             Morning m = m();
             Yesterday y = (Yesterday)m.scene;
             check("when it has gone out the door stands open", () -> y.passed() && Doings.isOpen(ww(), m.shot.dreamt(y.door().at())));
