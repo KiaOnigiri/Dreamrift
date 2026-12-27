@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongPredicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
@@ -95,13 +94,9 @@ public final class Openings {
         return this.plot * Rooms.PLOT + Rooms.X0 + local;
     }
 
-    /** Which places of this room stand open. In a room of 1.3 a strip of the wood may lie under what it should lie over, by the wardrobe: it counts as shut until it has been laid once more, and what lies over it with it. */
+    /** Which places of this room stand open. */
     public static int open(MinecraftServer server, int plot) {
-        if (!BedState.of(server).has(plot)) {
-            return 0;
-        }
-        NbtCompound room = BedState.of(server).room(plot);
-        return room.getInt("opened") & ~(room.getBoolean("in_order") ? 0 : Opened.WOOD | Opened.BACK);
+        return BedState.of(server).has(plot) ? BedState.of(server).room(plot).getInt("opened") : 0;
     }
 
     /** What there is to do in a room before it is gone into, or null: some place of it has its night now, and is still shut. */
@@ -154,11 +149,7 @@ public final class Openings {
             if (c[3] >= all) {
                 this.todo.remove(c);
                 if (this.todo.stream().noneMatch(o -> o[0] == c[0])) {
-                    NbtCompound room = BedState.of(this.world.getServer()).room(this.plot);
-                    room.putInt("opened", room.getInt("opened") | c[0]);
-                    if (c[0] == Opened.WOOD) {
-                        room.putBoolean("in_order", true);
-                    }
+                    BedState.of(this.world.getServer()).room(this.plot).putInt("opened", open(this.world.getServer(), this.plot) | c[0]);
                 }
             }
         }
