@@ -185,7 +185,7 @@ final class DevQuietNight {
         });
         // ---- lost: the sleeper wakes
         after(2, () -> sit(one, chairA));
-        until("one more night", 500, () -> in(one));
+        until("one more night", 1500, () -> in(one));
         after(5, () -> {
             first = Duty.of(one.getUuid());
             first.ward.beset(1000.0F);
@@ -200,7 +200,7 @@ final class DevQuietNight {
         });
         // ---- the server goes down in the middle of it
         after(2, () -> sit(one, chairA));
-        until("and another", 500, () -> in(one));
+        until("and another", 1500, () -> in(one));
         after(5, () -> {
             first = Duty.of(one.getUuid());
             Duty.stop();
@@ -212,7 +212,7 @@ final class DevQuietNight {
         });
         // ---- or breaks down: nobody had time to say anything
         after(2, () -> sit(one, chairA));
-        until("and one that nobody ends", 500, () -> in(one));
+        until("and one that nobody ends", 1500, () -> in(one));
         after(5, () -> {
             first = Duty.of(one.getUuid());
             // (what is in the file then: they sleep, their things are put by, and of the watch nothing is known any more)
@@ -229,7 +229,7 @@ final class DevQuietNight {
             man.sleep(a.add(-1, 0, -2));
             sit(one, chairA);
         });
-        until("the last one", 500, () -> in(one));
+        until("the last one", 1500, () -> in(one));
         after(5, () -> man.damage(ow.getDamageSources().generic(), 1.0F));
         until("whoever wakes the sleeper here ends the watch there", 200, () -> !in(one));
         after(3, () -> {

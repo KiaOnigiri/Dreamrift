@@ -162,9 +162,8 @@ def _(s, v):
     clump(s, 'chest', PELT, 1.8, amp=0.7, cell=2.6, seed=21); clump(s, 'head', PELT, 2.0, amp=0.6, cell=2.6, seed=22)
     clump(s, 'mane', MANE, 1.2, amp=0.8, cell=2.2, seed=23, light={'back': 0}); flat(s, 'mane', CLEAR, ('back',))
     for f in ('left', 'right'): art(s, 'mane', f, ['..', '. ', '..', ' .', '..', '. '] if f == 'left' else ['..', ' .', '..', '. ', '..', ' .'], {}, at=(1 if f == 'left' else 0, 0))
-    # a large eye on each side of its head
-    both(s, 'head', ['.kk.', '.kk.', '.kk.'], {'k': INK}, at=(0, 1)); art(s, 'head', 'front', ['.....', '.....', '.....', '.mmm.', '.mmm.'], {'m': MANE[1]})
-    dots(s, 'head', {'left': [(1, 1)], 'right': [(2, 1)]}, rgb('8b86a0'))
+    # a large eye on each side of its face
+    art(s, 'head', 'front', ['.....', 'k...k', 'k...k', 'k...k', '.mmm.'], {'k': INK, 'm': MANE[1]})
     # rings round its belly
     clump(s, 'belly', PELT, 2.0, amp=0.6, cell=2.6, seed=24)
     for f in ('left', 'right', 'top', 'bottom'):
@@ -233,7 +232,7 @@ def _(s, v):
     for k, (n, b) in enumerate((('rear', 1.4), ('tip', 1.6), ('mid', 1.2), ('fore', 1.5), ('neck', 1.7), ('head', 2.0), ('stalk', 1.8), ('eye', 2.4))):
         clump(s, n, SLUG, b, amp=0.8, cell=2.6, seed=31 + k, run=(lambda u, w: 0.0) if n in ('stalk', 'eye') else (lambda u, w: 0.5 - 0.9 * w))
     # eyes at the ends of its stalks, half shut: it is only half awake itself. And somebody's lettuce
-    art(s, 'eye', 'front', ['..', 'kk'], {'k': INK}); both(s, 'eye', ['..', '.k'], {'k': INK})
+    art(s, 'eye', 'front', ['..', 'kk'], {'k': INK})
     art(s, 'head', 'front', ['.....', '.....', '.....', '.ddd.', '.....'], {'d': SLUG[0]}); dots(s, 'head', {'front': [(1, 4), (3, 3)]}, rgb('7fae4a'))
     # the walls: a sill of stones, posts at the corners and a beam under the roof, and a window
     flat(s, 'house', WALL[1]); clump(s, 'house', WALL, 1.4, amp=0.8, cell=2.4, seed=41, faces=ROUND)

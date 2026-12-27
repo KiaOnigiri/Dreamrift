@@ -46,7 +46,7 @@ final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel
                     // there it sticks, and his cheeks are full of it
                     m.inHead(matrices, () -> {
                         matrices.scale(1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE);
-                        matrices.translate(0.0F, -0.24F, -0.62F);
+                        matrices.translate(0.0F, -0.115F, -0.62F);
                         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(168.0F));
                         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(24.0F));
                         matrices.scale(1.15F, 1.15F, 1.15F);
@@ -64,7 +64,7 @@ final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel
 
     private static void rays(MatrixStack matrices, VertexConsumer v, float t, float how) {
         matrices.scale(1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE);
-        matrices.translate(0.0F, -0.2F, -0.4F);
+        matrices.translate(0.0F, -0.075F, -0.4F);
         for (int k = 0; k < 9; k++) {
             float a = k * 2.399F, wide = 0.10F + 0.42F * (k % 3) / 2.0F, far = 5.5F + 3.0F * MathHelper.sin(k * 1.9F), own = how * (0.45F + 0.35F * MathHelper.sin(t * 0.7F + k * 2.0F));
             matrices.push();

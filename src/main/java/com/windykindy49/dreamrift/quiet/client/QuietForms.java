@@ -156,11 +156,11 @@ final class QuietForms {
         ModelPartData p_neck_a = p_body.addChild("neck_a", ModelPartBuilder.create().uv(40, 0).cuboid(-3.5F, -6F, -3.5F, 7.0F, 8.0F, 7.0F), ModelTransform.of(0F, -3F, -4F, 0.244346F, 0F, 0F));
         ModelPartData p_neck_b = p_neck_a.addChild("neck_b", ModelPartBuilder.create().uv(68, 0).cuboid(-2.5F, -6F, -2.5F, 5.0F, 6.0F, 5.0F), ModelTransform.of(0F, -5F, 0F, -0.10472F, 0F, 0F));
         ModelPartData p_head = p_neck_b.addChild("head", ModelPartBuilder.create().uv(88, 0).cuboid(-2F, -5F, -3F, 4.0F, 5.0F, 5.0F), ModelTransform.of(0F, -5F, 0F, 0.0698132F, 0F, 0F));
-        p_head.addChild("beak_up", ModelPartBuilder.create().uv(106, 0).cuboid(-2F, -2F, -3F, 4.0F, 2.0F, 3.0F), ModelTransform.of(0F, -2F, -3F, 0F, 0F, 0F));
-        p_head.addChild("beak_low", ModelPartBuilder.create().uv(106, 5).cuboid(-2F, 0F, -3F, 4.0F, 1.0F, 3.0F), ModelTransform.of(0F, -2F, -3F, 0F, 0F, 0F));
-        p_head.addChild("sun", ModelPartBuilder.create().uv(120, 0).cuboid(-1F, -1F, -1F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0F, -1.6F, -4F, 0F, 0F, 0F));
+        p_head.addChild("beak_up", ModelPartBuilder.create().uv(106, 0).cuboid(-2F, -2F, -3F, 4.0F, 2.0F, 3.0F), ModelTransform.of(0F, -1F, -3F, 0F, 0F, 0F));
+        p_head.addChild("beak_low", ModelPartBuilder.create().uv(106, 5).cuboid(-2F, 0F, -3F, 4.0F, 1.0F, 3.0F), ModelTransform.of(0F, -1F, -3F, 0F, 0F, 0F));
+        p_head.addChild("sun", ModelPartBuilder.create().uv(120, 0).cuboid(-1F, -1F, -1F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0F, -1F, -4F, 0F, 0F, 0F));
         p_head.addChild("comb", ModelPartBuilder.create().uv(106, 9).cuboid(-1F, -1F, -3F, 2.0F, 2.0F, 6.0F).uv(120, 4).cuboid(-1F, -2F, -3F, 2.0F, 1.0F, 1.0F).uv(88, 10).cuboid(-1F, -4F, -1F, 2.0F, 3.0F, 2.0F).uv(120, 6).cuboid(-1F, -3F, 2F, 2.0F, 2.0F, 1.0F), ModelTransform.of(0F, -5F, -1F, 0F, 0F, 0F));
-        p_head.addChild("wattle", ModelPartBuilder.create().uv(122, 9).cuboid(-1F, 0F, -1F, 2.0F, 3.0F, 1.0F), ModelTransform.of(0F, -1F, -3F, 0F, 0F, 0F));
+        p_head.addChild("wattle", ModelPartBuilder.create().uv(122, 9).cuboid(-1F, 0F, -1F, 2.0F, 3.0F, 1.0F), ModelTransform.of(0F, 0F, -3F, 0F, 0F, 0F));
         ModelPartData p_wing_l = p_body.addChild("wing_l", ModelPartBuilder.create().uv(40, 15).cuboid(0F, -1F, -2F, 7.0F, 1.0F, 9.0F), ModelTransform.of(4F, -3F, -3F, 0F, 0F, 1.46608F));
         p_wing_l.addChild("hand_l", ModelPartBuilder.create().uv(72, 15).cuboid(0F, -1F, -2F, 9.0F, 1.0F, 7.0F), ModelTransform.of(7F, 0F, 0F, 0F, -1.69297F, 0F));
         ModelPartData p_thigh_l = p_hips.addChild("thigh_l", ModelPartBuilder.create().uv(104, 17).cuboid(-1.5F, -1F, -2F, 3.0F, 5.0F, 4.0F), ModelTransform.of(2.5F, 0F, 0F, 0F, 0F, 0F));

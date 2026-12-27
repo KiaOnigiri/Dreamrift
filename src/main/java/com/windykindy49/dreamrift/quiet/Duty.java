@@ -91,8 +91,8 @@ public final class Duty {
         final BlockPos chair;
         final float yaw;
         int state = NODDING, nod, rest, tend, tends, hands, asked = -1000;
-        /** Whether they have been on their feet since they came. */
-        boolean up;
+        /** Whether they have been on their feet since they came; and whether it has been reckoned what they have earned. */
+        boolean up, settled;
         /** For how many ticks they have been there; for how many of this hour; and how many hours they have been paid for. */
         int stood, now, paid;
 
@@ -1154,10 +1154,14 @@ public final class Duty {
         if (++this.ending < (this.well ? 110 : 64)) {
             return;
         }
-        // (one after another, a tick apart: to bring somebody home is the dearest thing there is in all this)
+        // (one after another, a tick apart, and paid a tick before: to bring somebody home is the dearest thing there is in all this)
         for (Watcher w : this.watchers) {
             if (w.state == Watcher.IN) {
-                this.home(w);
+                if (w.settled) {
+                    this.home(w);
+                } else {
+                    this.settles(w);
+                }
                 return;
             }
         }
@@ -1167,9 +1171,10 @@ public final class Duty {
     /** Where the last of those sits who have stood this watch to its good end; null if nobody has. */
     private BlockPos stoodBy;
 
-    /** One of them is sent home, with what is theirs, and what they have earned. */
-    private void home(Watcher w) {
+    /** What one of them has earned is put by for them, and what they have done is remembered. */
+    private void settles(Watcher w) {
         long t = System.nanoTime();
+        w.settled = true;
         ServerPlayerEntity by = this.player(w);
         // (whoever has only looked in towards the end has not stood it)
         if (this.well && by != null && w.stood >= this.ticks * STOOD) {
@@ -1180,6 +1185,15 @@ public final class Duty {
             }
             this.stoodBy = w.chair;
         }
+        took("over: what they have earned", t);
+    }
+
+    /** One of them is sent home, with what is theirs, and what they have earned. */
+    private void home(Watcher w) {
+        if (!w.settled) {
+            this.settles(w);
+        }
+        long t = System.nanoTime();
         this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
         took("over: whoever watched", t);
     }

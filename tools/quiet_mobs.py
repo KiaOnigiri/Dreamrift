@@ -69,8 +69,7 @@ def _(s, v):
     clump(s, 'thigh', DUSK, 1.6, amp=0.4, cell=2.4, seed=6); clump(s, 'shin', DUSK, 1.4, amp=0.4, cell=2.4, seed=7)
     clump(s, 'sting', DUSK, 2.6, amp=0.4, cell=2.0, seed=8)
     # its eyes take up most of its head
-    both(s, 'head', ['.kk', '.kk', '...'], {'k': BLACK})
-    dots(s, 'head', {'left': [(1, 0)], 'right': [(1, 0)]}, GLINT)
+    art(s, 'head', 'front', ['k.k', 'k.k', '...'], {'k': BLACK})
     art(s, 'chest', 'top', ['...', 'p.p', '.p.', '...'], {'p': PALE[0]})
     # pale bands: round the belly, and at every joint of its legs
     for a in (0, 3, 6):
@@ -233,7 +232,6 @@ def _(s, v):
         for x, y in spots: s.put(n, 'front', x, y, NAIL[1]); s.put(n, 'front', x, y + 1, NAIL[0])
     # the face: two knots gone from the board, and a split that will do for a mouth
     art(s, 'head', 'front', ['......', '.dd.dd', '.kk.kk', '.kk.kk', '......', '.k.k..', '..k.k.'], {'k': BLACK, 'd': BOARD[1]})
-    art(s, 'head', 'back', ['......', '......', 'kk.kk.', 'kk.kk.'], {'k': BLACK})
     # splinters for fingers
     for f in ('front', 'back'): art(s, 'fore', f, ['. ', '. '], {}, at=(0, 9), turn=f == 'back')
     art(s, 'fore', 'left', [' ', ' '], {}, at=(0, 9)); flat(s, 'fore', CLEAR, ('bottom',))
