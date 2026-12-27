@@ -11,7 +11,7 @@ CALM = {f'entity/{n}.png' for n in '''
     hotel_giant hotel_giant_arm hotel_paperer hotel_great_dial hotel_oversleeper_0 hotel_oversleeper_1 hotel_oversleeper_2 hotel_oversleeper_3 hotel_matron hotel_porter hotel_manager
     hotel_dancer_0 hotel_dancer_1 hotel_dancer_2 hotel_dancer_3 hotel_bellhop hotel_cart hotel_luggage_cart hotel_beyond hotel_service_passage hotel_liftman hotel_ghost_dial
     bed/hamster bed/sitter bed/moth bed/doll_0 bed/doll_1 bed/lug_face bed/hush bed/pike
-    deep/bell deep/anchorman deep/ferrywoman deep/diver deep/diver_named deep/insomnia deep/passing deep/fallen_whale deep/train
+    deep/bell deep/anchorman deep/ferrywoman deep/diver deep/diver_named deep/passing deep/fallen_whale deep/train
     deep/statue_fisher deep/statue_girl deep/statue_lamplighter
     stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard'''.split()}
 _M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]])
