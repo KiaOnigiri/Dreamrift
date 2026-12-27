@@ -39,7 +39,7 @@
   "k": "dreamrift:hotel_coat_rack[facing=south,half=lower]",
   "l": "dreamrift:hotel_umbrella_stand[facing=south]",
   "m": "dreamrift:hotel_runner_red",
-  "n": "dreamrift:hotel_suitcase_large[facing=south]",
+  "n": "dreamrift:hotel_luggage[facing=south,look=1,open=false]",
   "p": "dreamrift:hotel_wardrobe[facing=south,half=lower]",
   "q": "dreamrift:hotel_suitcase_large[facing=west]",
   "r": "dreamrift:hotel_counter_{wood}[facing=east]",
@@ -256,7 +256,7 @@
   ],
   [
    ">>>>>>>>>>>>>>>>> >>>>>>>>>>>>>>>>>",
-   ">  f?  :    ; ,     ,j;      @@@  >",
+   ">  f?  :    ; ,     , ;      @@@  >",
    ">_                               À>",
    "4                                À>",
    "4Á                               À>",

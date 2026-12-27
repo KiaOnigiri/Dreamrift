@@ -56,6 +56,8 @@ public final class HotelClient {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.SHEET, HotelBlocks.GARDEN_GLASS, HotelBlocks.IVY, HotelBlocks.BUD, HotelBlocks.FLAT, HotelBlocks.THROUGH_DOOR);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.TURNED.values().toArray(new Block[0]));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.FLOATING.values().toArray(new Block[0]));
+        // of the floors above the sixtieth: coats, tassels, marble rails, glass, whatever lies about
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), HotelBlocks.COATS, HotelBlocks.CORD, HotelBlocks.RUBBLE, HotelBlocks.CRYSTAL, HotelBlocks.BALUSTRADE, HotelBlocks.GRAND_CLOCK);
         BlockEntityRendererFactories.register(HotelBlocks.DOOR_ENTITY, HotelBlockRenderers.Doors::new);
         BlockEntityRendererFactories.register(HotelBlocks.NUMBERED, HotelBlockRenderers.Plates::new);
         BlockEntityRendererFactories.register(HotelBlocks.HOOKS, HotelBlockRenderers.Hooks::new);
@@ -63,6 +65,8 @@ public final class HotelClient {
         HotelBlockRenderers.register();
         HotelRenderers.register();
         UpperRenderers.register();
+        LateRenderers.register();
+        LateParticles.register();
         HotelWorn.register();
         HotelSky.init();
         com.windykindy49.dreamrift.hotel.own.client.OwnClient.init();
@@ -75,6 +79,8 @@ public final class HotelClient {
         });
         predicate(HotelItems.SIGN, "tidy", stack -> Things.Sign.tidy(stack) ? 1.0F : 0.0F);
         predicate(HotelItems.GUEST_CARD, "step", stack -> Things.GuestCard.step(stack) / 10.0F);
+        // (how far a watch has been wound again is written on it, and only by the time of the world it is in)
+        Things.PocketWatch.CLOCK = () -> MinecraftClient.getInstance().world;
         HudRenderCallback.EVENT.register(HotelEyes::render);
         com.windykindy49.dreamrift.client.seam.Seam.covers(HotelEyes::covers);
         com.windykindy49.dreamrift.client.sound.DreamAir.GUESTS.add(HotelPlaces::here);
@@ -86,6 +92,7 @@ public final class HotelClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             HotelEyes.forget();
             UpperEyes.forget();
+            LateEyes.forget();
         }));
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
@@ -146,6 +153,14 @@ public final class HotelClient {
             boolean east = buf.readBoolean();
             float rise = buf.readFloat();
             client.execute(() -> UpperEyes.turn(east, rise));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.TIME, (client, handler, buf, sender) -> {
+            boolean back = buf.readBoolean();
+            client.execute(() -> LateEyes.turns(back));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(HotelNet.NOTE, (client, handler, buf, sender) -> {
+            int words = buf.readByte();
+            client.execute(() -> client.setScreen(new HotelGui.NoteScreen(words)));
         });
         ClientPlayNetworking.registerGlobalReceiver(HotelNet.FLOORS, (client, handler, buf, sender) -> {
             BlockPos panel = buf.readBlockPos();

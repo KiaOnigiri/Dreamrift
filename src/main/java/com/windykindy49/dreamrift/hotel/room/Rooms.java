@@ -43,5 +43,17 @@ public final class Rooms {
         RoomKinds.add("door_tree", Garden.DoorTree::new);
         RoomKinds.add("giant", Garden.Giant::new);
         RoomKinds.add("own", OwnRoom::new);
+        // and above the sixtieth
+        RoomKinds.add("lesson_echo", () -> new Staff.Lesson("echo"));
+        RoomKinds.add("one_lamp", Night.OneLamp::new);
+        RoomKinds.add("lights_out", Night.LightsOut::new);
+        RoomKinds.add("cases", Luggage.Cases::new);
+        RoomKinds.add("nested", Luggage.Nested::new);
+        RoomKinds.add("watchers", Luggage.Watchers::new);
+        RoomKinds.add("two_times", Yesterday.TwoTimes::new);
+        RoomKinds.add("cords", Yesterday.Cords::new);
+        RoomKinds.add("echo_hall", Yesterday.EchoHall::new);
+        RoomKinds.add("selves", Yours.Selves::new);
+        RoomKinds.add("ballroom", Ballroom::new);
     }
 }

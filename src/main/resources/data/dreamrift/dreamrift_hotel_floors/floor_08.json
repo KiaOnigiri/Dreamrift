@@ -1,0 +1,64 @@
+{
+ "numbers": [
+  71,
+  80
+ ],
+ "staff": 70,
+ "fears": 26,
+ "who": [
+  "bellhop",
+  "cart",
+  "matron",
+  "neighbour",
+  "paperer"
+ ],
+ "places": [
+  [
+   "plain"
+  ],
+  [
+   "=cases"
+  ],
+  [
+   "key"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "plain"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "key",
+   "plain"
+  ],
+  [
+   "odd",
+   "plain"
+  ]
+ ],
+ "shuffle": [
+  [
+   2,
+   3
+  ],
+  [
+   4,
+   6
+  ],
+  [
+   7,
+   8,
+   9
+  ]
+ ]
+}

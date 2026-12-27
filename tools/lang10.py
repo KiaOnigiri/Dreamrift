@@ -1,16 +1,7 @@
 # The words of the dreams that are bottled to be run. Run from gen_data.py after lang7b.py.
-for name, en, ru, hen, hru in [
-        ('trial_chest', 'Chest of the Trial', 'Ларец испытания',
-         'A Weaver sets it on a woven island of their own dream: that is the end of the dream others will run. What you lay in it is what they find. One to a dream.',
-         'Ткач ставит его на тканом острове своего сна: это конец сна, который будут проходить другие. Что положишь в него, то они и найдут. Один на сон.'),
-        ('trial_board', 'Board of Trials', 'Доска испытаний',
-         'Stands in the middle of a quiet backwater. Read it to be told the dreams that go about in flasks, and who ran each quickest.',
-         'Стоит посреди тихой заводи. Прочти её, чтобы узнать, какие сны ходят во флаконах и кто прошёл каждый быстрее всех.')]:
+for name, en, ru in [('trial_chest', 'Chest of the Trial', 'Ларец испытания'), ('trial_board', 'Board of Trials', 'Доска испытаний')]:
     t(f'block.{M}.{name}', en, ru)
-    t(f'block.{M}.{name}.hint', hen, hru)
-item('dream_flask', 'Flask for a Dream', 'Флакон для сна',
-     'Hold it to the chest of your trial, in your own dream: it takes the dream as it stands. Passes between the layers of itself.',
-     'Поднеси к ларцу испытания в своём сне: он наберёт сон таким, как он есть. Сам проходит между слоями.')
+item('dream_flask', 'Flask for a Dream', 'Флакон для сна')
 t(f'item.{M}.dream_flask.of', 'A dream of %s', 'Сон игрока %s')
 t(f'item.{M}.dream_flask.of_sandman', "A dream out of the Sandman's sack", 'Сон из мешка Песочника')
 t(f'item.{M}.dream_flask.proof', 'A proof', 'Пробный')
@@ -61,9 +52,6 @@ for key, en, ru in [
         ('board.sandman', "Of the Sandman's own dreams %s of %s have been run; the quickest run is %s's, %s", 'Из снов самого Песочника пройдено %s из %s; самое быстрое прохождение у %s, %s'),
         ('board.yours', 'You have run %s; your quickest took %s', 'Ты прошёл %s; самое быстрое заняло %s')]:
     t(f'message.{M}.trial.{key}', en, ru)
-entry('trials', 'Dreams to go', 'Сны на вынос',
-      'A Weaver can make of their own dream a dream for others to run. The islands that came off the loom, with the traps and guardians on them, are the way; one or two rules of nightmare may lie on it; a chest of the trial on one of the islands is the end. The dream is bottled in a flask, and whoever drinks the flask comes into that dream with their next sleep instead of their own. The author runs it first: until they have reached their own chest, no one else is given it.',
-      'Ткач может сделать из своего сна сон, который будут проходить другие. Острова со станка вместе с ловушками и стражами на них составляют путь; на него можно положить одно или два правила кошмара; ларец испытания на одном из островов служит концом. Сон набирают во флакон, и тот, кто выпил флакон, со следующим сном попадает не в свой сон, а в этот. Первым его проходит автор: пока он сам не дошёл до своего ларца, сон никому не достанется.')
 t('sonnik.dreamrift.trials.note', 'Your dream is bottled and run by you. Runs begun: %s · quickest: %s · dreams of others you have run: %s',
   'Твой сон набран и пройден тобой. Начато прохождений: %s · самые быстрые: %s · чужих снов пройдено тобой: %s')
 t('sonnik.dreamrift.trials.note_unproven', 'Your dream is bottled, and you have yet to run it yourself. Runs begun: %s · quickest: %s · dreams of others you have run: %s',

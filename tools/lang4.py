@@ -1,12 +1,12 @@
 # The words of the fourth stage. Run from gen_data.py after lang3.py, which gives it t, item and entry.
-item('nightmare_sting', 'Sting of the Night Terror', 'Жало кошмара', "Taken from the Night Terror every time it is beaten. Part of the dreamer's needle.", 'Достаётся с Ночного кошмара при каждой победе. Часть иглы сновидца.')
-item('nightmare_trophy', 'Trophy of Nightmare', 'Трофей кошмара', 'What is left of a nightmare that was beaten. The forge of dreams has a use for it.', 'То, что остаётся от побеждённого кошмара. Пригодится в кузне снов.')
-item('crypt_key', 'Key of the Crypt', 'Ключ от крипты', 'It lay in the dream of the guard. Opens the sealed door of the Black Crypt.', 'Лежал во сне стража. Открывает запечатанную дверь Чёрной усыпальницы.')
-item('midnight_cloak', 'Cloak of Midnight', 'Плащ полуночи', 'In the dark, creatures notice you from %s times less far. Sleepers are not woken by your step.', 'В темноте мобы замечают тебя с расстояния в %s раза меньше. Спящих ты не будишь.')
-item('vigil_lantern', 'Lantern of Vigil', 'Фонарь бдения', 'While it burns in your hand, no one within %s blocks can be put to sleep. Use it to light it or put it out.', 'Пока он горит в руке, в %s блоках никого нельзя усыпить. Используй, чтобы зажечь или погасить.')
-item('nightmare_dagger', 'Dagger of Nightmare', 'Кинжал кошмара', 'A blow on a sleeper gives it a bad dream. In a dream that is not your own it strikes %s harder.', 'Удар по спящему насылает дурной сон. В чужом сне бьёт на %s сильнее.')
+item('nightmare_sting', 'Sting of the Night Terror', 'Жало кошмара')
+item('nightmare_trophy', 'Trophy of Nightmare', 'Трофей кошмара')
+item('crypt_key', 'Key of the Crypt', 'Ключ от крипты')
+item('midnight_cloak', 'Cloak of Midnight', 'Плащ полуночи')
+item('vigil_lantern', 'Lantern of Vigil', 'Фонарь бдения')
+item('nightmare_dagger', 'Dagger of Nightmare', 'Кинжал кошмара')
 t('item.dreamrift.midnight.level', 'A thing of midnight, level %s', 'Вещь полуночи, уровень %s')
-item('terror_trophy', 'Head of the Night Terror', 'Голова Ночного кошмара', 'A statue for a shelf. Held up and used in the air, it goes into your own dream and stands there for good.', 'Статуя на полку. Если использовать её, держа в руке, она уйдёт в твой сон и останется там навсегда.')
+item('terror_trophy', 'Head of the Night Terror', 'Голова Ночного кошмара')
 t('block.dreamrift.terror_trophy', 'Head of the Night Terror', 'Голова Ночного кошмара')
 for name, en, ru in [('crypt_seal', 'Seal of the Crypt', 'Печать крипты'), ('vigil_brazier', 'Brazier of Vigil', 'Жаровня бдения'), ('black_altar', 'Black Altar', 'Чёрный алтарь')]:
     t(f'block.{M}.{name}', en, ru)
@@ -32,27 +32,6 @@ t('message.dreamrift.guard.dream', 'The guard dreams of the door it keeps. The k
 t('message.dreamrift.candle.dream', 'A candle burns in this dream with its flame turned down.', 'В этом сне горит свеча, и пламя её смотрит вниз.')
 t('omen.dreamrift.crypt', 'a black house over a stair, %s. No map shows it', 'чёрный дом над лестницей, %s. Ни на одной карте его нет')
 
-entry('sandman', 'The Sandman', 'Странствующий Песочник',
-      'Now and then he comes into the waking world for a night. He takes dream pollen for sleepy sand and for pages, and has one night candle to sell. Strike him, and he throws his sand and is gone. At dawn he is gone anyway.',
-      'Изредка он приходит в явь на одну ночь. Берёт пыльцу грёз за сонный песок и за страницы, и у него есть одна ночная свеча на продажу. Ударишь его, он бросит песок и исчезнет. На рассвете он исчезает и так.')
-entry('candles', 'Three night candles', 'Три ночные свечи',
-      'One lies in the chest of the abode of sleepwalkers. One the Sandman sells. One burns in the dream of a villager, and only the Lucid see it there; a villager has one such candle, no more.',
-      'Одна лежит в сундуке Обители лунатиков. Одну продаёт Песочник. Одна горит во сне жителя, и видит её там только Осознанный; у жителя такая свеча одна.')
-entry('crypt_omen', 'The omen of the crypt', 'Вещий сон об усыпальнице',
-      'Only the Lucid are shown where the Black Crypt lies: an omen names the side and the distance from the bed. No map shows it. Omens come more often to one the crypt still calls, and always to one who lies down on a moon glade.',
-      'Только Осознанному показывают, где лежит Чёрная усыпальница: знамение называет сторону и расстояние от постели. Ни на одной карте её нет. К тому, кого усыпальница ещё зовёт, знамения приходят чаще, а к уснувшему на лунной поляне всегда.')
-entry('crypt', 'The Black Crypt', 'Чёрная усыпальница',
-      'A black house over a stair. No light carried into it lasts: torches fall from the walls, and with every room the dark is thicker. At the bottom a guard stands before a sealed door. It cannot be killed. Put it to sleep and enter its dream with the spindle: the key lies there.',
-      'Чёрный дом над лестницей. Принесённый свет в ней не держится: факелы падают со стен, и с каждой комнатой темнота гуще. Внизу перед запечатанной дверью стоит страж. Убить его нельзя. Усыпи его и войди в его сон с веретеном: ключ лежит там.')
-entry('altar', 'The black altar', 'Чёрный алтарь',
-      'Three night candles are set on it. Lit at midnight, they call the Night Terror. The candles burn away in the calling, whoever wins.',
-      'На него ставят три ночные свечи. Зажжённые в полночь, они призывают Ночной кошмар. Свечи сгорают при призыве, чем бы ни кончился бой.')
-entry('terror', 'The Night Terror', 'Ночной кошмар',
-      'It puts out the braziers of its hall, and in the dark nothing wounds it: light them again with fire. Whoever stands in the dark it puts to sleep. The sleeper wakes in its nightmare, where its shadow stands: while the shadow is being wounded the body in the waking world can be hurt whatever the light, and when the shadow falls the body is struck down for a while. Alone you go from layer to layer; two can divide them. Everyone who fought takes their own spoils, and it is stronger for each of them.',
-      'Он гасит жаровни своего зала, и в темноте его не ранить: зажги их снова огнём. Того, кто стоит в темноте, он усыпляет. Уснувший приходит в себя в его кошмаре, где стоит его тень: пока тень ранят, тело в яви уязвимо при любом свете, а когда тень падает, тело на время повержено. В одиночку слои чередуют, вдвоём их делят. Каждый, кто бился, берёт свою добычу, и с каждым бойцом он сильнее.')
-entry('midnight', 'Things of midnight', 'Вещи полуночи',
-      'The sting drops every time. The cloak, the lantern and the dagger each drop by their own throw; one you already have comes as a trophy of nightmare instead. Their level is the number of your victories, up to three, and all of them grow together.',
-      'Жало падает каждый раз. Плащ, фонарь и кинжал бросаются каждый отдельно; вещь, которая у тебя уже есть, приходит трофеем кошмара. Их уровень равен числу твоих побед, до трёх, и растут они все разом.')
 
 for key, en, ru in [
     ('block.crypt_seal.open', 'Seal breaks', 'Печать ломается'), ('block.light.dies', 'Light dies', 'Свет гаснет'),

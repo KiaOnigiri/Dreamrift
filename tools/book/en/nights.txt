@@ -1,0 +1,67 @@
+@@ section.nights.title
+Nights of the plane
+
+@@ section.nights
+The plane has a calendar of its own. Some nights are not like the others.
+
+// ------------------------------------------------------------
+@@ starfall.title
+Starfall
+
+@@ starfall.hint
+Be on the plane on a night of starfall
+
+@@ starfall
+> A star falls: be quick with your wish.
+
+One night in five the stars come down. Dreams fall onto the [[plane|plane]] out of the sky till morning, and all you have to do is get to where one fell. Lodes give twice as much that night, and in the waking world there are twice as many [[moth|moths]].
+
+// ------------------------------------------------------------
+@@ full_moon.title
+Full moon
+
+@@ full_moon.hint
+Be on the plane on a night of the full moon
+
+@@ full_moon
+> A full moon: no time to sleep.
+
+The [[streams|streams]] run twice as fast. Down you will be carried in no time; up you will have to sweat for it. Moon glass shines all over the plane and gives away the hidden paths and caches near it, as if somebody were walking about with a [[moon_lantern|moon lantern]].
+
+// ------------------------------------------------------------
+@@ new_moon.title
+New moon
+
+@@ new_moon.hint
+Be on the plane on a night of the new moon
+
+@@ new_moon
+> A night without a moon: keep to still water.
+
+It is darker than usual, and there are more [[wanderers|nightmares]], and stronger ones. But each leaves a trophy, and the [[onirite|onirite]] under the islands sparkles and is seen from afar.
+
+// ------------------------------------------------------------
+@@ migration.title
+The migration of whales
+
+@@ migration.hint
+Be on the plane on a night of migration, or pick a garden off the back of a whale
+
+@@ migration
+> Whales over the roof: a warm wind.
+
+One night in seven the [[whale|whales]] cross the whole plane, each with a garden on its back. Get onto a whale and pick with an empty hand: sleep-grass, sleep fish, now and then a sapling. A garden gives six pickings in a night. And beside the big whales swim [[companions|calves]].
+
+// ------------------------------------------------------------
+@@ gathering.title
+The gathering
+
+@@ gathering.hint
+Be on the plane on a night of gathering
+
+@@ gathering
+> A fair in a dream: empty pockets and a good night.
+
+When three people sleep on the same night, a fair rises in the lower reaches, not far from the middle of the plane. For one who sleeps alone, a sleeping village close by will do. The more sleepers, the more stalls.
+
+Here the [[shop|Sandman]] opens his sack a step further than you have earned, and asks a quarter less. When the sleepers wake, the fair folds up.

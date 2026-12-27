@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "dreamrift:block/hotel_brass"
+    },
+    "axis=z": {
+      "model": "dreamrift:block/hotel_brass_flat",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "dreamrift:block/hotel_brass_flat",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

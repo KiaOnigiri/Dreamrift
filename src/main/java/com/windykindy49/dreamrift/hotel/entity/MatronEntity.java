@@ -49,6 +49,10 @@ public class MatronEntity extends HotelStaff {
     private Lodger one;
     private int since, stuck, here;
     private float heard;
+    /** The way she walks up and down for as long as the room stands, if she is on watch in it; where she is on it; and where she has seen a lamp come on. */
+    private final List<Vec3d> beat = new ArrayList<>();
+    private int leg, back = 1, light;
+    private Vec3d lamp;
     /** Whether she has made sure that somebody only pretends: it is no use to lie there any more. */
     private boolean sure;
     /** For the eyes: ticks in the present state. */
@@ -97,6 +101,147 @@ public class MatronEntity extends HotelStaff {
         this.lesson = lesson;
     }
 
+    /** The hall of the master, if he has rung for her: there she puts one of them to bed, whoever it is that is up, and goes. If all the guests lie, there is only one left who does not. */
+    private com.windykindy49.dreamrift.hotel.room.Fight hall;
+
+    public void hall(Room room, com.windykindy49.dreamrift.hotel.room.Fight hall) {
+        this.room = room;
+        this.hall = hall;
+        this.lesson = true;
+    }
+
+    /** Whether nobody of the guests is up. */
+    private boolean asleep() {
+        for (Lodger l : this.room.here()) {
+            if (this.hall.guests().contains(l.id) && !own(l) && !l.lies() && !l.hidden) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void hall() {
+        ManagerEntity boss = this.hall.boss();
+        if (boss == null || this.here > 330) {
+            this.discard();
+            return;
+        }
+        if (this.state() == GOES) {
+            // out by the way she came, which here is thin air
+            if (this.since > 30) {
+                ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.POOF, this.getX(), this.getBodyY(0.6), this.getZ(), 14, 0.4, 0.8, 0.4, 0.01);
+                this.discard();
+            }
+            return;
+        }
+        if (this.state() == WALKS && this.asleep()) {
+            this.whom(null);
+            this.face(boss.getPos(), 14.0F);
+            if (this.age % 5 == 0) {
+                this.getNavigation().startMovingTo(boss.getX(), boss.getY(), boss.getZ(), 1.5);
+            }
+            if (this.squaredDistanceTo(boss) < 7.0) {
+                this.playSound(HotelSounds.MATRON_TUCKS, 1.6F, 1.0F);
+                this.hall.felled();
+                this.state(GOES);
+            }
+            return;
+        }
+        switch (this.state()) {
+            case WALKS -> {
+                Lodger best = null;
+                for (Lodger l : this.room.here()) {
+                    if (this.hall.guests().contains(l.id) && !own(l) && !l.lies() && !l.hidden && (best == null || l.player().squaredDistanceTo(this) < best.player().squaredDistanceTo(this))) {
+                        best = l;
+                    }
+                }
+                if (best != null) {
+                    this.found(best);
+                }
+            }
+            case FINDS -> this.find();
+            case LISTENS -> this.listen();
+            case BENDS -> this.state(WALKS);
+            case TUCKS -> {
+                if (this.since == 25 && this.one != null && this.one.player() != null) {
+                    this.hall.tucked(this.one.player());
+                }
+                this.tuck();
+            }
+            default -> {
+                if (this.since > 30) {
+                    this.whom(null);
+                    this.state(GOES);
+                }
+            }
+        }
+    }
+
+    /** Has her walk up and down a room for as long as it stands. */
+    public void watch(Room room, List<Vec3d> way) {
+        this.room = room;
+        this.beat.addAll(way);
+    }
+
+    /** A lamp has come on. Whoever is on watch looks who has come by it. */
+    public void lamp(Vec3d at) {
+        if (!this.beat.isEmpty() && this.state() == WALKS && this.squaredDistanceTo(at) < 400.0) {
+            this.lamp = at;
+            this.light = 0;
+            this.playSound(HotelSounds.MATRON_KEYS, 0.8F, 1.1F);
+        }
+    }
+
+    /** For checks: what she has in mind while she is on watch. */
+    public String mind() {
+        return this.beat.isEmpty() ? "" : "for " + this.since + " leg " + this.leg + (this.back > 0 ? "+" : "-") + (this.lamp == null ? "" : " lamp " + this.light) + (this.getNavigation().isIdle() ? " idle" : " to " + this.getNavigation().getTargetPos());
+    }
+
+    /** Up and down between the beds; and to every lamp that has come on, to see who is there. */
+    private void patrol() {
+        if (this.lamp != null) {
+            if (++this.light < 16) {
+                // first she only turns her head
+                this.getNavigation().stop();
+                this.face(this.lamp, 14.0F);
+                return;
+            }
+            Vec3d to = new Vec3d(this.lamp.x, this.getY(), this.lamp.z);
+            if (this.squaredDistanceTo(to) < 6.0 || this.light > 130) {
+                this.getNavigation().stop();
+                if (this.light > 130 || this.age % 34 == 0) {
+                    this.lamp = null;
+                }
+            } else if (this.getNavigation().isIdle() || this.age % 12 == 0) {
+                this.getNavigation().startMovingTo(to.x, to.y, to.z, 0.95);
+            }
+            return;
+        }
+        // whoever sleeps right by her way is looked at, once
+        for (Lodger l : this.room.here()) {
+            if (l.lies() && !own(l) && !this.seen.contains(l) && l.player().squaredDistanceTo(this) < 7.0) {
+                this.whom(l);
+                l.turned = Math.min(l.turned, STIRS * 0.5F);
+                this.getNavigation().stop();
+                this.state(BENDS);
+                return;
+            }
+        }
+        Vec3d to = this.beat.get(this.leg);
+        double off = this.squaredDistanceTo(to.x, this.getY(), to.z);
+        // (a way is at its end up to a step and a half before what it leads to)
+        if (off < 1.4 || off < 4.5 && this.getNavigation().isIdle()) {
+            if (this.beat.size() > 1) {
+                if (this.leg + this.back < 0 || this.leg + this.back >= this.beat.size()) {
+                    this.back = -this.back;
+                }
+                this.leg += this.back;
+            }
+        } else if (this.getNavigation().isIdle() || this.age % 20 == 0) {
+            this.getNavigation().startMovingTo(to.x, to.y, to.z, 0.7);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ what she does
 
     @Override
@@ -140,6 +285,10 @@ public class MatronEntity extends HotelStaff {
         if (this.state() == WALKS && this.age % 170 == 60) {
             this.playSound(HotelSounds.MATRON_HUMS, 0.7F, 1.0F);
         }
+        if (this.hall != null) {
+            this.hall();
+            return;
+        }
         switch (this.state()) {
             case WALKS -> this.walk();
             case BENDS -> this.bend();
@@ -160,7 +309,7 @@ public class MatronEntity extends HotelStaff {
     /** Whether she takes no notice of somebody: one who stands there in the coat of the house, or is not to be touched. */
     private static boolean own(Lodger l) {
         ServerPlayerEntity p = l.player();
-        return p == null || p.isCreative() || p.isSpectator() || l.crossing() || Livery.coated(p) && l.still > 10;
+        return p == null || p.isCreative() || p.isSpectator() || l.crossing() || Livery.coated(p) && l.still > 10 || Livery.whole(p);
     }
 
     private void walk() {
@@ -174,6 +323,11 @@ public class MatronEntity extends HotelStaff {
                 this.found(l);
                 return;
             }
+        }
+        if (!this.beat.isEmpty()) {
+            this.whom(null);
+            this.patrol();
+            return;
         }
         if (this.one == null || this.one.room != this.room || this.one.player() == null) {
             this.whom(this.next());
@@ -359,6 +513,11 @@ public class MatronEntity extends HotelStaff {
 
     /** Out by the door she came by. */
     private void go() {
+        if (!this.beat.isEmpty()) {
+            // (she does not go while she is on watch)
+            this.state(WALKS);
+            return;
+        }
         Vec3d door = Vec3d.ofBottomCenter(this.room.entrance());
         if (this.squaredDistanceTo(door) < 2.2 || this.since > 240) {
             this.room.sound(door, HotelSounds.DOOR_CLOSES, SoundCategory.BLOCKS, 0.8F, 0.9F);

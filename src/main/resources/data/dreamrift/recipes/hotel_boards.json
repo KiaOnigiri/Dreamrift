@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    " D ",
+    "PNP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_boards",
+    "count": 4
+  }
+}

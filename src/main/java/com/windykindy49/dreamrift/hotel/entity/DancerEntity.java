@@ -15,6 +15,9 @@ public class DancerEntity extends HotelStaff {
     private static final TrackedData<Integer> LOOK = DataTracker.registerData(DancerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private Vec3d centre = Vec3d.ZERO;
     private double wide, deep, turn, pace = 0.035;
+    /** Where they look on from when they have left the floor, and what at. */
+    private Vec3d gallery, middle;
+    private static final double GLIDES = 0.27;
     /** For the eyes: the turn of the couple about itself. */
     public float spin, spinBefore;
 
@@ -62,7 +65,18 @@ public class DancerEntity extends HotelStaff {
     }
 
     public void music(boolean plays) {
+        if (plays) {
+            // (and back to the floor, if they have left it)
+            this.gallery = null;
+        }
         this.dataTracker.set(STATE, plays ? DANCES : STANDS);
+    }
+
+    /** They make room: up they glide to a place over the floor, and look down from there till there is music again. */
+    public void leaves(Vec3d to, Vec3d middle) {
+        this.music(false);
+        this.gallery = to;
+        this.middle = middle;
     }
 
     /** One of them has seen somebody move. */
@@ -91,6 +105,12 @@ public class DancerEntity extends HotelStaff {
                 this.spin += 7.0F;
             }
             return;
+        }
+        if (this.gallery != null && this.state() == STANDS && !this.frozen()) {
+            Vec3d d = this.gallery.subtract(this.getPos());
+            double l = d.length();
+            this.setPosition(l <= GLIDES ? this.gallery : this.getPos().add(d.multiply(GLIDES / l)));
+            this.face(this.middle, 9.0F);
         }
         if (this.state() == DANCES && !this.frozen()) {
             // back to its place on the oval without a jump

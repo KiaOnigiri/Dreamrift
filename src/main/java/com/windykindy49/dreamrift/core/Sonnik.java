@@ -42,6 +42,9 @@ public final class Sonnik {
         "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
         "hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_matron", "hotel_oversleeper", "hotel_neighbour", "hotel_room_breathing", "hotel_room_mirror", "hotel_room_downpour",
         "hotel_room_flip", "hotel_room_painting", "hotel_room_door_tree", "hotel_room_giant", "hotel_room_own", "hotel_through_door", "hotel_livery", "hotel_watering_can", "hotel_phone", "hotel_plan_lift",
+        "hotel_night", "hotel_fears", "hotel_luggage", "hotel_yesterday", "hotel_yours", "hotel_hall", "hotel_echo", "hotel_manager", "hotel_room_one_lamp", "hotel_room_lights_out", "hotel_room_cases",
+        "hotel_room_nested", "hotel_room_watchers", "hotel_room_two_times", "hotel_room_cords", "hotel_room_echo_hall", "hotel_room_misplaced", "hotel_room_selves", "hotel_luggage_cart", "hotel_strange_key",
+        "hotel_watch",
         "own_key", "own_door", "own_room", "own_second", "wing_postcards", "wing_door", "wing_beyond", "wing_two", "wing_waltz", "wing_steps", "wing_clock", "wing_dark", "wing_feather", "wing_liar",
         "wing_gifts", "wing_staff", "wing_thirteen", "wing_tag", "wing_cat",
         "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table",
@@ -233,10 +236,11 @@ public final class Sonnik {
     /** How many chapters a reader may keep a ribbon in. */
     public static final int MARKS = 8;
 
-    /** A chapter has been opened: it is new no longer. */
+    /** A chapter has been opened: it is new no longer. So is what has been added to it since another was opened: chapter+other. */
     public static void read(ServerPlayerEntity player, String chapter) {
-        if (chapter.matches("[a-z0-9_]{1,48}")) {
-            DreamerState.of(player).known.add("read." + chapter);
+        Dreamer d = DreamerState.of(player);
+        if (chapter.matches("[a-z0-9_]{1,48}(\\+[a-z0-9_]{1,48})?") && d.known.size() < 9999) {
+            d.known.add("read." + chapter);
         }
     }
 

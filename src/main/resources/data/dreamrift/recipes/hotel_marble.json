@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QCQ",
+    "CDC",
+    "QCQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "C": {
+      "item": "minecraft:calcite"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_marble",
+    "count": 8
+  }
+}

@@ -9,9 +9,9 @@ OPP = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
 STEP = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
 RIGHT = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}      # turned clockwise
 ROOMS = {}
-WALLS = ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane', 'garden_glass', 'gilt', 'moss_block', 'paint_', 'canvas', 'minecraft:glass')
+WALLS = ('wallpaper', 'panel_', 'velvet', 'plaster', 'column', 'parquet', 'tiles', 'bookshelf', 'planks', '{floor}', '{ceiling}', '{tile}', 'bricks', 'rain_pane', 'garden_glass', 'gilt', 'moss_block', 'paint_', 'canvas', 'minecraft:glass', 'hotel_lining', 'hotel_leather', 'hotel_marble', 'hotel_hour')
 SOFT = ('runner', 'skirting', 'cornice', 'portiere', 'curtain', 'picture', 'sconce', 'plate', 'door_lamp', 'lift_door', 'torch', 'carpet', 'sheet', 'high_water', 'climb_', 'ivy', 'cave_vines', 'fern', 'grass', 'bluet', 'lily', 'allium',
-        'daisy', 'light[', 'drizzle')                                            # what one walks through
+        'daisy', 'light[', 'drizzle', 'hotel_coats', 'hotel_note', 'hotel_cord', 'hotel_latch', 'hotel_small_door', 'hotel_crystal')                                            # what one walks through
 
 def h(name, **props):
     return H + name + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else '')
@@ -25,6 +25,19 @@ def settled(g):
         while v.startswith(H + 'chandelier') and g.get((x, y + 1, z)) == wet:
             y += 1
             g[x, y, z] = wet + ('[rod=1]' if g.get((x, y + 1, z)) == wet else '[rod=2]')
+    size = lambda p: next((k for k in ('large', 'medium', 'small') if (g.get(p) or '').startswith(H + 'suitcase_' + k)), None)
+    for x, y, z in sorted(g, key=lambda p: p[1]):                                 # suitcases put one upon another are a thing of their own: no lid is as high as a block, and what stood on it would hang in the air
+        if size((x, y, z)) and not size((x, y - 1, z)):
+            all_ = [size((x, y, z))]
+            while size((x, y + len(all_), z)):
+                all_.append(size((x, y + len(all_), z)))
+            if len(all_) > 1:
+                look = {('large', 'medium', 'small'): 0, ('large', 'medium'): 1, ('medium', 'small'): 2, ('large', 'large', 'medium'): 3, ('large', 'large', 'small'): 3, ('large', 'small'): 4, ('large', 'large'): 5}[tuple(all_)]
+                f = g[x, y, z].split('facing=')[1].split(',')[0].rstrip(']')
+                for k in range(1, len(all_)):
+                    g[x, y + k, z] = None
+                g[x, y, z] = h('luggage', facing=f, look=look, open='false')
+    g = {p: v for p, v in g.items() if v is not None}
     kind = lambda p: next((k for k in ('skirting', 'cornice') if g.get(p, '').startswith(H + k + '_')), None)
     front = lambda p: g[p].split('facing=')[1].split(',')[0].rstrip(']')
     at = lambda p, d: (p[0] + STEP[d][0], p[1], p[2] + STEP[d][1])
@@ -882,15 +895,17 @@ FLOORS = {
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'tools') if os.path.isdir('tools') else os.getcwd(), 'hotel_rooms2.py'), encoding='utf-8') as _f:
     exec(compile(_f.read(), 'hotel_rooms2.py', 'exec'))                          # the floors from the twenty-first number on
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.join(os.getcwd(), 'tools') if os.path.isdir('tools') else os.getcwd(), 'hotel_rooms3.py'), encoding='utf-8') as _f:
+    exec(compile(_f.read(), 'hotel_rooms3.py', 'exec'))                          # and those from the sixty-first
 
-AIRS = ('lobby', 'landing', 'corridor', 'room', 'tiles', 'stairs', 'dread', 'cosy', 'void', 'party', 'still', 'linen', 'flood', 'upside', 'garden')                    # what a room may sound of: hotel/client/HotelPlaces.java
+AIRS = ('lobby', 'landing', 'corridor', 'room', 'tiles', 'stairs', 'dread', 'cosy', 'void', 'party', 'still', 'linen', 'flood', 'upside', 'garden', 'night', 'luggage', 'yesterday', 'home', 'hall')                    # what a room may sound of: hotel/client/HotelPlaces.java
 
 def problems():
     out = [f'{name}: nobody knows what "{r.args["air"]}" sounds of' for name, r in ROOMS.items() if r.args.get('air', 'room') not in AIRS]
     for name, r in ROOMS.items():
         r.data()
         ids = [a[0] for a in r.spots]
-        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party', 'flip', 'downpour', 'painting', 'door_tree') and 'flood' not in name:
+        if r.meta.get('numbers') and r.meta['kind'] not in ('falling', 'void', 'wrong_lift', 'two_doors', 'behind', 'party', 'flip', 'downpour', 'painting', 'door_tree', 'one_lamp', 'cases', 'nested', 'two_times', 'own', 'ballroom') and 'flood' not in name:
             ok, seen = r.walk()
             if not ok:
                 out.append(f'{name}: the way out cannot be walked to ({len(seen)} cells can)')

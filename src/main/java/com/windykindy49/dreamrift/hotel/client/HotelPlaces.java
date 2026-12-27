@@ -32,11 +32,26 @@ public final class HotelPlaces {
         FLOOD = new Place("hotel_flood").air(HotelSounds.AIR_FLOOD, 0.85F).far(HotelSounds.FAR, 700, 1900).farAway(14.0, 26.0, false).music(800, 2200, WALK).echo(new Echo(2.6F, 0.70F, 0.36F, 0.55F, 1.0F, 0.016F, 0.96F, 0.15F)),
         UPSIDE = new Place("hotel_upside").air(HotelSounds.AIR_UPSIDE, 0.80F).far(HotelSounds.FAR, 600, 1700).farAway(12.0, 24.0, false).music(800, 2200, WALK).echo(new Echo(1.5F, 0.30F, 0.26F, 0.40F, 0.80F, 0.022F, 0.80F, 0.3F)),
         GARDEN = new Place("hotel_garden").air(HotelSounds.AIR_GARDEN, 0.80F).far(HotelSounds.FAR, 900, 2400).farAway(16.0, 28.0, false).music(600, 1800, REST).echo(new Echo(1.8F, 0.75F, 0.22F, 0.25F, 0.80F, 0.020F, 1.0F, 0.0F)),
+        /** The lamps are out, and everybody sleeps, or listens. */
+        NIGHT = new Place("hotel_night").air(HotelSounds.AIR_NIGHT, 0.85F).far(HotelSounds.FAR, 420, 1200).farAway(12.0, 24.0, true).quiet().echo(new Echo(1.0F, 0.22F, 0.20F, 0.45F, 0.65F, 0.010F, 0.74F, 0.0F)),
+        /** Leather swallows everything but what is close by. */
+        LUGGAGE = new Place("hotel_luggage").air(HotelSounds.AIR_LUGGAGE, 0.85F).far(HotelSounds.FAR, 600, 1700).farAway(10.0, 22.0, false).music(900, 2400, WALK).echo(new Echo(0.45F, 0.22F, 0.16F, 0.60F, 0.45F, 0.005F, 0.74F, 0.0F)),
+        /** Whatever sounds here has sounded before. */
+        YESTERDAY = new Place("hotel_yesterday").air(HotelSounds.AIR_YESTERDAY, 0.85F).far(HotelSounds.FAR, 600, 1600).farAway(14.0, 26.0, true).music(500, 1500, HotelSounds.MUSIC_YESTERDAY).echo(new Echo(2.4F, 0.35F, 0.34F, 0.10F, 1.0F, 0.055F, 0.78F, 0.35F)),
+        HOME = new Place("hotel_home").air(HotelSounds.AIR_HOME, 0.80F).far(HotelSounds.FAR, 1100, 2800).farAway(14.0, 26.0, true).music(500, 1500, HotelSounds.MUSIC_HOME).echo(CHAMBER),
+        BALLROOM = new Place("hotel_hall").air(HotelSounds.AIR_HALL, 0.75F).quiet().echo(new Echo(3.2F, 0.55F, 0.30F, 0.22F, 1.0F, 0.045F, 0.98F, 0.0F)),
+        FIGHT = fight("hotel_fight_1", HotelSounds.MUSIC_RECEPTION), FIGHT_ON = fight("hotel_fight_2", HotelSounds.MUSIC_RECKONING), FIGHT_LATE = fight("hotel_fight_3", HotelSounds.MUSIC_CHECKOUT),
         /** Where something has to be heard: only the air of a closed room, and hardly that. */
         STILL = new Place("hotel_still").air(HotelSounds.AIR_ROOM, 0.55F).quiet().echo(CHAMBER);
     private static final Map<String, Place> NAMES = Map.ofEntries(Map.entry("lobby", LOBBY), Map.entry("landing", LANDING), Map.entry("corridor", CORRIDOR), Map.entry("room", ROOM), Map.entry("tiles", TILES), Map.entry("stairs", STAIRS),
         Map.entry("dread", DREAD), Map.entry("cosy", COSY), Map.entry("void", VOID), Map.entry("party", PARTY), Map.entry("still", STILL), Map.entry("linen", LINEN),
-        Map.entry("flood", FLOOD), Map.entry("upside", UPSIDE), Map.entry("garden", GARDEN));
+        Map.entry("flood", FLOOD), Map.entry("upside", UPSIDE), Map.entry("garden", GARDEN), Map.entry("night", NIGHT), Map.entry("luggage", LUGGAGE), Map.entry("yesterday", YESTERDAY), Map.entry("home", HOME),
+        Map.entry("hall", BALLROOM), Map.entry("fight_1", FIGHT), Map.entry("fight_2", FIGHT_ON), Map.entry("fight_3", FIGHT_LATE));
+
+    /** Under the great dome, with music that goes on without a rest from stroke to stroke. */
+    private static Place fight(String name, SoundEvent music) {
+        return new Place(name).air(HotelSounds.AIR_HALL, 0.45F).round(music, 0.85F).echo(new Echo(2.6F, 0.50F, 0.20F, 0.22F, 0.85F, 0.040F, 0.98F, 0.0F));
+    }
 
     private static Place now = LOBBY;
 

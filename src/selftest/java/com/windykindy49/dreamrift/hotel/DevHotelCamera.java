@@ -12,6 +12,8 @@ import net.minecraft.client.util.ScreenshotRecorder;
 public final class DevHotelCamera {
     private static boolean closed, listening;
     private static int stuck, ticks;
+    /** How many pictures the game has drawn by itself, and how many it had when the last of what is wanted fell into place: a slow machine lives through ten ticks between two of them. */
+    private static int drawn = -1, since;
     private static String air = "";
 
     private DevHotelCamera() {
@@ -48,6 +50,10 @@ public final class DevHotelCamera {
     }
 
     public static void tick(MinecraftClient client) {
+        if (drawn < 0) {
+            drawn = 0;
+            net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.LAST.register(c -> drawn++);
+        }
         listen(client);
         net.minecraft.server.network.ServerPlayerEntity set = DevHotelShots.viewer;
         DevHotelShots.open = set != null && client.world.getRegistryKey() == set.getWorld().getRegistryKey() && client.player.squaredDistanceTo(set.getX(), set.getY(), set.getZ()) < 4.0
@@ -56,6 +62,7 @@ public final class DevHotelCamera {
         if (want == null) {
             closed = false;
             stuck = 0;
+            since = -1;
             return;
         }
         // not before the one who looks is where the stage has put them, and all of it is there and drawn, however slow the machine is
@@ -83,7 +90,10 @@ public final class DevHotelCamera {
             client.setScreen(null);
             closed = true;
         }
-        if (DevHotelShots.patience-- <= 0) {
+        if (since < 0) {
+            since = drawn;
+        }
+        if (DevHotelShots.patience-- <= 0 && drawn - since >= 3) {
             ScreenshotRecorder.saveScreenshot(client.runDirectory, want + ".png", client.getFramebuffer(), text -> { });
             DevHotelShots.want = null;
             if (client.currentScreen != null && client.currentScreen.shouldPause()) {

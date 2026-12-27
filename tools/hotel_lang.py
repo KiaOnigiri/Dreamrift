@@ -229,3 +229,4 @@ for k, en, ru in [
 
 # ---- the floors from the twenty-first number on
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_lang2.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_lang3.py'), encoding='utf-8').read())

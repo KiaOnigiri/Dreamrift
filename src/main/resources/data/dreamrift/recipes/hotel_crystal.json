@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    " D "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:glass_pane"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_lights"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_crystal",
+    "count": 4
+  }
+}

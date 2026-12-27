@@ -338,7 +338,9 @@ public final class DevCreatures {
     private static void book(String name, String chapter, int spread) {
         screen("k_" + name, () -> {
             com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
-            for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+            // (-Ddreamrift.gallery.known=moth,sand: a reader who has met nothing else yet)
+            String known = System.getProperty("dreamrift.gallery.known");
+            for (String entry : known == null ? com.windykindy49.dreamrift.core.Sonnik.ENTRIES : List.of(known.split(","))) {
                 d.known.add(entry.startsWith("page_") ? "story." + entry.substring(5) : "entry." + entry);
             }
             com.windykindy49.dreamrift.core.Sonnik.open(viewer);
@@ -452,6 +454,13 @@ public final class DevCreatures {
             book("cat_" + c, "#" + c, 0);
         }
         book("sky", "*", 7);
+        // -Ddreamrift.gallery.book=moth,streams:1,... : these chapters of the dream book, each at the given turn of its pages
+        for (String c : System.getProperty("dreamrift.gallery.book", "").split(",")) {
+            if (!c.isBlank()) {
+                String[] at = c.split(":");
+                book("page_" + at[0] + (at.length > 1 ? "_" + at[1] : ""), at[0], at.length > 1 ? Integer.parseInt(at[1]) : 0);
+            }
+        }
         client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
         client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
         things(w);

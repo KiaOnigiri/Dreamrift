@@ -1,0 +1,140 @@
+@@ section.story.title
+The First Dreamer
+
+@@ section.story
+Twelve pages of an old story. They are found one by one.
+
+// ------------------------------------------------------------
+@@ story.title
+The First Dreamer
+
+@@ story.hint
+Find a page of the old story, or read one
+
+@@ story
+> An old book in a dream: an ending is near.
+
+Twelve pages about a man who did not want to lose his dreams. Somebody has scattered them on the other side: some lie in ruins, others whisper by themselves, and for some you will have to lose your way. What you have read stays here.
+
+@@ story.story_page
+One of the twelve.
+
+// ------------------------------------------------------------
+@@ page_1.title
+First Dreamer, I
+
+@@ page_1.hint
+Read page I of the story of the First Dreamer
+
+@@ page_1
+There was one who would not lose his dreams on waking. Every morning he wept for what had melted, until he learned to carry a little of it out in a vial.
+
+// ------------------------------------------------------------
+@@ page_2.title
+First Dreamer, II
+
+@@ page_2.hint
+Read page II of the story of the First Dreamer
+
+@@ page_2
+He set a carved board at the head of his bed, with a core of sleep in it, and from that night he was awake inside his sleep. He called the board a headboard and himself a dreamer.
+
+// ------------------------------------------------------------
+@@ page_3.title
+First Dreamer, III
+
+@@ page_3.hint
+Read page III of the story of the First Dreamer
+
+@@ page_3
+His own dream became small to him. He walked to its edge and it threw him back, again and again, like a skin.
+
+// ------------------------------------------------------------
+@@ page_4.title
+First Dreamer, IV
+
+@@ page_4.hint
+Read page IV of the story of the First Dreamer
+
+@@ page_4
+A nightmare lived in his dream. He struck it down a hundred nights and it came back a hundred times. On the hundred and first he stopped and looked at it, and it was gone.
+
+// ------------------------------------------------------------
+@@ page_5.title
+First Dreamer, V
+
+@@ page_5.hint
+Read page V of the story of the First Dreamer
+
+@@ page_5
+From the sting it left he made a needle. With the needle he tore the edge, and beyond the edge there was no ground, only rivers of light running towards everyone who slept.
+
+// ------------------------------------------------------------
+@@ page_6.title
+First Dreamer, VI
+
+@@ page_6.hint
+Read page VI of the story of the First Dreamer
+
+@@ page_6
+He taught others. They built an abode in the hills and slept there in rows, and walked the rivers together, and the rivers were crowded and bright.
+
+// ------------------------------------------------------------
+@@ page_7.title
+First Dreamer, VII
+
+@@ page_7.hint
+Read page VII of the story of the First Dreamer
+
+@@ page_7
+The rivers ran richer upstream. He went further each night, and each morning it took him longer to come back. His pupils lit candles by his body so that he would find the way.
+
+// ------------------------------------------------------------
+@@ page_8.title
+First Dreamer, VIII
+
+@@ page_8.hint
+Read page VIII of the story of the First Dreamer
+
+@@ page_8
+One morning he did not come back. The body breathed. They carried it down into a crypt, set three candles at its head and waited.
+
+// ------------------------------------------------------------
+@@ page_9.title
+First Dreamer, IX
+
+@@ page_9.hint
+Read page IX of the story of the First Dreamer
+
+@@ page_9
+A body dreams even when no one is in it. The dream of his body had no dreamer, and it was hungry. It ate what lay nearest: the dreams of those who kept watch.
+
+// ------------------------------------------------------------
+@@ page_10.title
+First Dreamer, X
+
+@@ page_10.hint
+Read page X of the story of the First Dreamer
+
+@@ page_10
+The keepers never woke again, and never quite slept. They walk the abode to this day. What stood up in the crypt when the candles burned was his nightmare, come back the hundred and second time.
+
+// ------------------------------------------------------------
+@@ page_11.title
+First Dreamer, XI
+
+@@ page_11.hint
+Read page XI of the story of the First Dreamer
+
+@@ page_11
+The hunger went upstream after him, biting the rifts it passed. Where the rivers begin it made a nest of half-eaten dreams. That is the Eater. It is not a beast. It is a dream that lost the one who dreamt it.
+
+// ------------------------------------------------------------
+@@ page_12.title
+First Dreamer, XII
+
+@@ page_12.hint
+Read page XII of the story of the First Dreamer
+
+@@ page_12
+He is still there, past the nest, on an island beyond the Source, where no river carries. He is waiting for someone to bring him the way back. Whoever reads all twelve pages will know the island when they see it.

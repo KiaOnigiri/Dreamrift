@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "over=false": {
+      "model": "dreamrift:block/hotel_great_boss",
+      "x": 180
+    },
+    "over=true": {
+      "model": "dreamrift:block/hotel_great_boss"
+    }
+  }
+}

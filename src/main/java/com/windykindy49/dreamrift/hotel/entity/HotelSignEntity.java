@@ -91,9 +91,7 @@ public class HotelSignEntity extends Entity {
         }
         world.playSound(null, door, HotelSounds.SIGN, SoundCategory.BLOCKS, 0.8F, 1.0F);
         mark(world, door, tidy ? "tidy" : "quiet");
-        if (!world.isClient()) {
-            QuietRooms.changed(world, door);
-        }
+        QuietRooms.hung(e);
         return e;
     }
 

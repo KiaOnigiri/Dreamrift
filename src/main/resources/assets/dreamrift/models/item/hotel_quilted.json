@@ -1,0 +1,101 @@
+{
+  "parent": "dreamrift:item/hotel_quilted_red",
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:color": 0.0
+      },
+      "model": "dreamrift:item/hotel_quilted_white"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.0625
+      },
+      "model": "dreamrift:item/hotel_quilted_orange"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.125
+      },
+      "model": "dreamrift:item/hotel_quilted_magenta"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.1875
+      },
+      "model": "dreamrift:item/hotel_quilted_light_blue"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.25
+      },
+      "model": "dreamrift:item/hotel_quilted_yellow"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.3125
+      },
+      "model": "dreamrift:item/hotel_quilted_lime"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.375
+      },
+      "model": "dreamrift:item/hotel_quilted_pink"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.4375
+      },
+      "model": "dreamrift:item/hotel_quilted_gray"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.5
+      },
+      "model": "dreamrift:item/hotel_quilted_light_gray"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.5625
+      },
+      "model": "dreamrift:item/hotel_quilted_cyan"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.625
+      },
+      "model": "dreamrift:item/hotel_quilted_purple"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.6875
+      },
+      "model": "dreamrift:item/hotel_quilted_blue"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.75
+      },
+      "model": "dreamrift:item/hotel_quilted_brown"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.8125
+      },
+      "model": "dreamrift:item/hotel_quilted_green"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.875
+      },
+      "model": "dreamrift:item/hotel_quilted_red"
+    },
+    {
+      "predicate": {
+        "dreamrift:color": 0.9375
+      },
+      "model": "dreamrift:item/hotel_quilted_black"
+    }
+  ]
+}

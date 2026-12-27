@@ -36,7 +36,7 @@ import org.joml.Matrix4f;
 
 /**
  * What a guest of the hotel sees with their own eyes and no other: the cloth that closes over them between one place and the next, the hands that
- * shake, the arms of the Paperer, the slit between the doors of a wardrobe.
+ * shake, the arms of the Paperer, the slit between the doors of a wardrobe. (What there is of it above the sixtieth number is in {@link LateEyes}.)
  */
 public final class HotelEyes {
     private static final Identifier CURTAIN = Dreamrift.id("textures/gui/hotel_curtain.png"), SHEET = Dreamrift.id("textures/gui/hotel_sheet.png"),
@@ -257,6 +257,7 @@ public final class HotelEyes {
         if (held > 0.0F) {
             arms(client, context, w, h, held, t);
         }
+        LateEyes.render(context, w, h);
         if (cloth >= 0) {
             cloth(context, w, h, MathHelper.lerp(delta, closedBefore, closed), t);
         }
@@ -274,7 +275,7 @@ public final class HotelEyes {
     /** How wide the strips are that a cloth is drawn in, in dots of the screen: narrow enough for its edges and its folds to run on without a break. */
     private static final int STRIP = 2;
 
-    private static BufferBuilder cut(DrawContext context, Identifier from) {
+    static BufferBuilder cut(DrawContext context, Identifier from) {
         context.draw();
         RenderSystem.setShader(GameRenderer::getPositionTexProgram);
         RenderSystem.setShaderTexture(0, from);
@@ -283,14 +284,14 @@ public final class HotelEyes {
         return b;
     }
 
-    private static void strip(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
+    static void strip(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1) {
         b.vertex(m, x0, y1, 0.0F).texture(u0, v1).next();
         b.vertex(m, x1, y1, 0.0F).texture(u1, v1).next();
         b.vertex(m, x1, y0, 0.0F).texture(u1, v0).next();
         b.vertex(m, x0, y0, 0.0F).texture(u0, v0).next();
     }
 
-    private static BufferBuilder shades() {
+    static BufferBuilder shades() {
         RenderSystem.setShader(GameRenderer::getPositionColorProgram);
         BufferBuilder b = Tessellator.getInstance().getBuffer();
         b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
@@ -298,7 +299,7 @@ public final class HotelEyes {
     }
 
     /** A shade as thick as it is told at each corner: above on the left, above on the right, below on the right, below on the left. */
-    private static void shade(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float al, float ar, float br, float bl) {
+    static void shade(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float al, float ar, float br, float bl) {
         b.vertex(m, x0, y1, 0.0F).color(0.05F, 0.01F, 0.04F, bl).next();
         b.vertex(m, x1, y1, 0.0F).color(0.05F, 0.01F, 0.04F, br).next();
         b.vertex(m, x1, y0, 0.0F).color(0.05F, 0.01F, 0.04F, ar).next();
@@ -347,6 +348,8 @@ public final class HotelEyes {
                 }
             }
             BufferRenderer.drawWithGlobalProgram(b.end());
+        } else if (cloth == HotelNet.LINING) {
+            LateEyes.lining(context, w, h, k);
         } else {
             // two halves of velvet run together from the sides; drawn open they gather into close folds
             float f = soft(k);

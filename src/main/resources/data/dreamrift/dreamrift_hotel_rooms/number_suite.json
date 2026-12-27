@@ -29,7 +29,7 @@
   "a": "dreamrift:hotel_plant[facing=south,half=lower]",
   "b": "dreamrift:hotel_dresser[facing=south]",
   "c": "dreamrift:hotel_skirting_{wood}[facing=south]",
-  "d": "dreamrift:hotel_suitcase_large[facing=south]",
+  "d": "dreamrift:hotel_luggage[facing=south,look=1,open=false]",
   "e": "dreamrift:hotel_umbrella_stand[facing=south]",
   "f": "dreamrift:hotel_runner_{runner}",
   "g": "dreamrift:hotel_coat_rack[facing=south,half=lower]",
@@ -155,7 +155,7 @@
   ],
   [
    "SSSSSSSSS SSSSSSSSS",
-   "STUVW i    XYY   TS",
+   "STUVW      XYY   TS",
    "SZ               mS",
    "R                mS",
    "R   0            tS",

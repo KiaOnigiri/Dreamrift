@@ -116,6 +116,7 @@ public final class Hotel {
 
     public static void init() {
         HotelSounds.init();
+        HotelParticles.init();
         HotelBlocks.init();
         HotelEntities.init();
         HotelItems.init();
@@ -700,6 +701,54 @@ public final class Hotel {
         d.viaPlane = false;
         p.stopRiding();
         SleepManager.move(p, world(p.getServer()), at.x, at.y, at.z, 180.0F, 0.0F);
+        p.fallDistance = 0.0F;
+        Net.storm(p, false);
+        arrived(p);
+        return true;
+    }
+
+    /** The landing a door of the staff leads to: the highest this guest has been to. It is made ready from now on, and waits a while. */
+    public static Room service(ServerPlayerEntity p) {
+        Dreamer d = DreamerState.of(p);
+        Stay s = lobby(p, d, new Vec3d(d.bodyX, d.bodyY, d.bodyZ)).stay;
+        return s.anchor(HotelGuest.of(d).landing());
+    }
+
+    /** Somebody has gone through a door of the staff, out of whatever dream they were in. What they have gathered there stays with them: they have not woken. */
+    public static boolean throughService(ServerPlayerEntity p) {
+        if (!enabled(p.getServer()) || p.isDisconnected() || !SleepManager.isDreaming(p) || is(p.getWorld()) || Stay.of(p.getUuid()) != null) {
+            return false;
+        }
+        Dreamer d = DreamerState.of(p);
+        // those who are in this dream by its dreamer's leave cannot stay in it without them
+        if (d.hostType.isEmpty() && d.guestOf == null) {
+            for (ServerPlayerEntity o : new ArrayList<>(p.getServer().getPlayerManager().getPlayerList())) {
+                if (o != p && p.getUuid().equals(DreamerState.of(o).guestOf) && SleepManager.isAsleep(o)) {
+                    PlayerDreams.expel(o);
+                }
+            }
+        }
+        Stay s = house(p, d);
+        HotelGuest g = HotelGuest.of(d);
+        ENTRIES.remove(p.getUuid());
+        // each of the other places is left as one leaves it by waking
+        com.windykindy49.dreamrift.bed.Rooms.beforeWake(p, d, SleepManager.Wake.SELF);
+        com.windykindy49.dreamrift.hotel.own.Own.beforeWake(p, d);
+        com.windykindy49.dreamrift.deep.Deep.onWake(p, SleepManager.Wake.SELF);
+        com.windykindy49.dreamrift.plane.Plane.onWake(p, d);
+        com.windykindy49.dreamrift.core.Nightmares.end(p, d);
+        Vec3d at = admit(p, g, s, g.landing());
+        d.guestOf = null;
+        d.guestPlot = -1;
+        d.intruder = false;
+        d.candle = null;
+        d.hostUuid = null;
+        d.hostType = HOST;
+        d.stormy = false;
+        d.deep = false;
+        p.stopRiding();
+        SleepManager.move(p, world(p.getServer()), at.x, at.y, at.z, 180.0F, 0.0F);
+        p.fallDistance = 0.0F;
         Net.storm(p, false);
         arrived(p);
         return true;
@@ -836,7 +885,7 @@ public final class Hotel {
     // ------------------------------------------------------------------------------------------------ progress
 
     /** The chapters about the floors above the twentieth number, each opened by the first door of its floor. */
-    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden"};
+    private static final String[] FLOORS = {"hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_night", "hotel_luggage", "hotel_yesterday", "hotel_yours"};
 
     static void reached(ServerPlayerEntity p, int number) {
         learn(p, "hotel_numbers");
@@ -901,7 +950,9 @@ public final class Hotel {
         return b instanceof HotelDoorBlock || b instanceof Furniture.Holder || b instanceof Furniture.Wardrobe || b instanceof Furniture.Seat || b instanceof Furniture.Curtain
             || b instanceof com.windykindy49.dreamrift.hotel.block.HotelLamp && !(b instanceof Fittings.Chandelier || b instanceof Fittings.Hearth || b instanceof Fittings.DoorLamp)
             || b instanceof Fittings.DeskBell || b instanceof Fittings.Piano || b instanceof Fittings.TeaSet || b instanceof Fittings.GuestBook || b instanceof Fittings.Booklets
-            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK || b == HotelBlocks.BATH || b == HotelBlocks.CLOCK || b == HotelBlocks.BUD || b == com.windykindy49.dreamrift.hotel.wing.WingThings.GIFT
+            || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK || b == HotelBlocks.BATH || b == HotelBlocks.CLOCK || b == HotelBlocks.BUD
+            || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Cord || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Note || b instanceof com.windykindy49.dreamrift.hotel.block.Late.GrandClock
+            || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Latch || b instanceof com.windykindy49.dreamrift.hotel.block.Late.SmallDoor || b == com.windykindy49.dreamrift.hotel.wing.WingThings.GIFT
             || Stash.holds(st);
     }
 
@@ -920,6 +971,10 @@ public final class Hotel {
             return hand == Hand.MAIN_HAND && (answers(st) || !usable) ? ActionResult.SUCCESS : usable ? ActionResult.PASS : ActionResult.FAIL;
         }
         ServerPlayerEntity p = (ServerPlayerEntity)player;
+        if (hand == Hand.MAIN_HAND && com.windykindy49.dreamrift.hotel.waking.Lodging.stays(p)) {
+            com.windykindy49.dreamrift.hotel.waking.Lodging.touch(p, pos);
+            return ActionResult.SUCCESS;
+        }
         Lodger l = Stay.lodger(p);
         if (l != null && l.heldBy != null) {
             return ActionResult.FAIL;
@@ -938,7 +993,7 @@ public final class Hotel {
                 return ActionResult.SUCCESS;
             }
             if (r != null) {
-                if (com.windykindy49.dreamrift.hotel.wing.Wing.used(l, r, pos, st) || r.kind.used(l, pos, st, hit, hand)) {
+                if (com.windykindy49.dreamrift.hotel.wing.Wing.used(l, r, pos, st) || com.windykindy49.dreamrift.hotel.room.Fears.used(l, r, pos, st) || com.windykindy49.dreamrift.hotel.room.Yours.used(l, r, pos) || r.kind.used(l, pos, st, hit, hand)) {
                     return ActionResult.SUCCESS;
                 }
                 BlockPos base = Stash.base(st, pos);
@@ -1002,7 +1057,7 @@ public final class Hotel {
             return;
         }
         l.lastBlow = l.stay.ticks;
-        if (l.room != null && l.room.kind.struck(l, pos, st)) {
+        if (l.room != null && (com.windykindy49.dreamrift.hotel.room.Yours.used(l, l.room, pos) || l.room.kind.struck(l, pos, st))) {
             return;
         }
         if (st.isFullCube(p.getWorld(), pos) && com.windykindy49.dreamrift.hotel.entity.NeighbourEntity.heard(l, pos)) {

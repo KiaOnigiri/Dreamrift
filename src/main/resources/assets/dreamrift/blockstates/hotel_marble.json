@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dreamrift:block/hotel_marble_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_c"
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_c",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_c",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_c",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_d"
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_d",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_d",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_marble_d",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -355,10 +355,10 @@ public final class Anchors {
 
     // ------------------------------------------------------------------------------------------------ a landing
 
-    public static final class Landing extends Desk {
+    public static class Landing extends Desk {
         /** How much slower the box runs for every ten numbers. */
         public static final float SLOWS = 0.045F;
-        private final Map<UUID, Integer> hears = new HashMap<>();
+        protected final Map<UUID, Integer> hears = new HashMap<>();
 
         @Override
         protected void entered(Lodger l, boolean first) {

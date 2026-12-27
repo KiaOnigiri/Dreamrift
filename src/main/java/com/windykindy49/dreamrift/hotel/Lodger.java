@@ -48,6 +48,15 @@ public final class Lodger {
     int put = -1;
     /** The Porter has shown his appreciation tonight. */
     public boolean thanked;
+    /** Where they have been, and how. */
+    public final Trace trace = new Trace();
+    /** For how long they have been followed by themselves, 0 if they are not; by whom; and what their feet and its feet have done of late (room/Echoes). */
+    public int echoes, foot = 1;
+    public com.windykindy49.dreamrift.hotel.entity.EchoEntity echo;
+    public Vec3d printed;
+    public double echoed;
+    /** When somebody of yesterday last went through them. */
+    public int brushed = -100;
 
     /** A passage that is hidden from the eyes of the one who makes it. */
     static final class Crossing {
@@ -89,6 +98,11 @@ public final class Lodger {
         this.pitch = p.getPitch();
         // (whoever has only just lain down is still settling)
         this.turned = this.lies() && p.getVehicle().age < 16 ? 0.0F : Math.max(0.0F, this.turned + (by > 0.4F ? by : 0.0F) - 0.6F);
+    }
+
+    /** They have been put down somewhere else in the same moment: their game is to be told of the light there. */
+    public void moved() {
+        this.put = 0;
     }
 
     /** Whether they are being taken from one place to another behind a curtain. */

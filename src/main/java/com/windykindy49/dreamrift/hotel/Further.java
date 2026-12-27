@@ -150,7 +150,7 @@ public final class Further {
     }
 
     /** Draws the numbers from this one to the next landing, out of the rooms of all the floors. */
-    static FloorPlan draw(int from, FloorPlan.Floor f, Set<String> met, Set<String> lately, long seed) {
+    static FloorPlan draw(int from, FloorPlan.Floor f, Set<String> met, Set<String> lately, long seed, FloorPlan.Past past) {
         FloorPlan out = new FloorPlan();
         Random random = new Random(seed);
         List<List<String>> places = new ArrayList<>(f.places);
@@ -206,6 +206,19 @@ public final class Further {
                 }
             }
             boolean plain = (part.equals("plain") || part.equals("key")) && !searched(plan);
+            if (c.visitor.isEmpty() && !past.fears.isEmpty() && (part.equals("plain") || c.key) && random.nextInt(100) < f.fears) {
+                List<String> fit = new ArrayList<>(past.fears);
+                fit.removeIf(w -> !com.windykindy49.dreamrift.hotel.room.Fears.fits(c.plan, w, c.key));
+                if (!fit.isEmpty()) {
+                    // (that is enough for one room)
+                    c.fear = fit.get(random.nextInt(fit.size()));
+                    out.choices.put(number, c);
+                    if (number % 10 == 0) {
+                        break;
+                    }
+                    continue;
+                }
+            }
             int many = f.twists > 0 ? f.twists - (plain ? 0 : 1) : plain && random.nextInt(100) < SINGLE ? 1 : 0;
             if (many > 0) {
                 Twists.choose(plan, c.key, c.visitor, hides(c), many, random).forEach(c.twists::add);

@@ -19,13 +19,13 @@ public final class HotelNet {
     /** To the guest: a cloth closes over the eyes, or opens; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
     public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
         RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons"),
-        PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"),
-        FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom");
+        PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"), TIME = Dreamrift.id("hotel_time"),
+        FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom"), NOTE = Dreamrift.id("hotel_note");
     /** From the guest: how wide they look; the number they made up; what they wrote in the book; the button they press; the floor and the telephone they want; that they throw themselves about in somebody's arms. */
     public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press"),
         RIDE = Dreamrift.id("hotel_ride"), DIAL = Dreamrift.id("hotel_dial"), JERK = Dreamrift.id("hotel_jerk");
-    /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart. */
-    public static final int CURTAIN = 0, DARK = 1, SHEET = 2;
+    /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart, the lining of a suitcase. */
+    public static final int CURTAIN = 0, DARK = 1, SHEET = 2, LINING = 3;
     /** What hangs outside of the windows and beyond the walls of a room: nothing, rain, stars, rain that falls upwards, the great moon. */
     public static final int NOTHING = 0, RAIN = 1, STARS = 2, RISING = 3, MOON = 4;
 
@@ -117,6 +117,20 @@ public final class HotelNet {
         buf.writeBoolean(east);
         buf.writeFloat(rise);
         send(player, FLIP, buf);
+    }
+
+    /** A card with a few words on it is held up. */
+    public static void note(ServerPlayerEntity player, int words) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeByte(words);
+        send(player, NOTE, buf);
+    }
+
+    /** The hands of a clock have been put back, or on, and the guest with them: a dial goes by before their eyes. */
+    public static void time(ServerPlayerEntity player, boolean back) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(back);
+        send(player, TIME, buf);
     }
 
     /** Somebody holds the guest: how much of the way to freedom is done, 0 to 100; -1 when they are free. */

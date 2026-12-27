@@ -46,7 +46,9 @@ public final class DevHotelTour {
     /** Puts up a room, and both of them into it. */
     public static void room(ServerPlayerEntity one, ServerPlayerEntity two, String plan) {
         eased(one, two);
-        both(one, two, HotelTests.put(HotelBot.of(one), plan));
+        int from = HotelTests.floor(plan);
+        both(one, two, HotelTests.put(HotelBot.of(one), plan, from, c -> {
+        }), from);
     }
 
     private static void eased(ServerPlayerEntity one, ServerPlayerEntity two) {
@@ -61,12 +63,12 @@ public final class DevHotelTour {
         }
     }
 
-    private static void both(ServerPlayerEntity one, ServerPlayerEntity two, Room r) {
+    private static void both(ServerPlayerEntity one, ServerPlayerEntity two, Room r, int from) {
         if (one != two && together(one, two)) {
             Lodger l = Stay.lodger(two);
             l.room = null;
             HotelOpen.uncrossed(l);
-            l.number = 1;
+            l.number = from;
             l.tremble = 0.0F;
             l.put = 0;
             Folds.to(two, Vec3d.ofBottomCenter(r.entrance()), 0.0F);
@@ -82,7 +84,7 @@ public final class DevHotelTour {
     /** A plain room beyond No. 200 in which this is untrue. */
     public static void odd(ServerPlayerEntity one, ServerPlayerEntity two, String what) {
         eased(one, two);
-        both(one, two, HotelOpen.put(HotelBot.of(one), "bedroom_twin", 205, what));
+        both(one, two, HotelOpen.put(HotelBot.of(one), "bedroom_twin", 205, what), 205);
     }
 
     /** One stands before the desk in the hall, has stopped the clock of the house, and speaks to the Porter. */

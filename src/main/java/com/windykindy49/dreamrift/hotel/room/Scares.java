@@ -36,6 +36,10 @@ public final class Scares {
         int t = -1;
         Vec3d from, to;
         BlockPos block;
+        /** Whom it is about, if it is about one of them only; the lamps that are to go out, and how many have. */
+        java.util.UUID whom;
+        List<BlockPos> lamps;
+        int done;
     }
 
     private static final Map<Room, Plan> PLANS = new WeakHashMap<>();
@@ -43,8 +47,12 @@ public final class Scares {
     private Scares() {
     }
 
-    /** What may happen in a room of this number: from the twenty-first on there is worse than a lamp that blinks. */
+    /** What may happen in a room of this number: from the twenty-first on there is worse than a lamp that blinks, and from the sixty-first worse than that. */
     private static int draw(Room r) {
+        int n = r.number > 100 ? (r.number - 1) % 100 + 1 : r.number;
+        if (n > 60 && r.random.nextInt(100) < 50) {
+            return 9 + r.random.nextInt(3);
+        }
         return r.number > 20 && r.random.nextInt(100) < 58 ? 6 + r.random.nextInt(3) : r.random.nextInt(6);
     }
 
@@ -216,6 +224,15 @@ public final class Scares {
                 }
                 return false;
             }
+            case 9 -> {
+                return chased(r, p);
+            }
+            case 10 -> {
+                return called(r, p);
+            }
+            case 11 -> {
+                return followed(r, p);
+            }
             default -> {
                 // the door they came by, which they shut, stands open
                 Room before = r.lane == null || r.order == 0 ? null : r.lane.room(r.order - 1);
@@ -237,6 +254,128 @@ public final class Scares {
                 return true;
             }
         }
+    }
+
+    /** The lamps behind them go out one after another, nearer every time, with a step to each. The last one is the one over them; then all is as it was. */
+    private static boolean chased(Room r, Plan p) {
+        if (p.t == 0) {
+            double last = r.here().stream().mapToDouble(l -> l.player().getZ()).min().orElse(0.0);
+            p.lamps = new ArrayList<>();
+            for (BlockPos b : r.lamps) {
+                if (b.getZ() < last + 2.0 && b.getZ() > last - 30.0 && com.windykindy49.dreamrift.hotel.block.HotelLamp.lit(r.world().getBlockState(b), false) != r.world().getBlockState(b)) {
+                    p.lamps.add(b);
+                }
+            }
+            p.lamps.sort(java.util.Comparator.comparingInt(BlockPos::getZ));
+            // (three at the least, or it is no more than a lamp that has gone out)
+            if (p.lamps.size() < 3 || p.lamps.get(p.lamps.size() - 1).getZ() - p.lamps.get(0).getZ() < 5) {
+                return true;
+            }
+            while (p.lamps.size() > 9) {
+                p.lamps.remove(0);
+            }
+        }
+        // (in the dark floors a lamp comes on where somebody is: these are let be till it is over)
+        int every = 13, over = p.lamps.size() * every + 46;
+        if (p.t < p.lamps.size() * every && p.t % every == 0) {
+            BlockPos b = p.lamps.get(p.done++);
+            if (r.trail != null) {
+                r.trail.douse(b, 60);
+            } else {
+                r.light(b, false);
+            }
+            r.sound(b.toCenterPos(), HotelSounds.LAMP_BLINKS, SoundCategory.AMBIENT, 0.9F, 0.8F);
+            r.sound(Vec3d.ofBottomCenter(b.down(2)), HotelSounds.BEHIND_STEPS, SoundCategory.AMBIENT, 0.9F, 0.75F);
+            fright(r, 1.5F + p.done * 1.2F);
+        }
+        if (p.t == over) {
+            for (BlockPos b : p.lamps) {
+                if (r.trail == null) {
+                    r.light(b, true);
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Somebody calls from behind a door that is never opened: one of them only, and the others have heard nothing. Come up to, it is quiet there; and then there is a knock from within. */
+    private static boolean called(Room r, Plan p) {
+        if (Hotel.gentle() || p.t > 700) {
+            return true;
+        }
+        if (p.whom == null) {
+            double near = 144.0;
+            for (RoomDoor d : r.doors) {
+                for (Lodger l : r.here()) {
+                    double q = l.player().squaredDistanceTo(d.middle());
+                    if (d.role == RoomDoor.Role.SHUT && d.hangs() && q < near && q > 9.0) {
+                        near = q;
+                        p.block = d.pos;
+                        p.whom = l.id;
+                    }
+                }
+            }
+            if (p.whom == null) {
+                return p.t > 200;
+            }
+            p.t = 0;
+        }
+        Lodger l = r.stay.lodgers.get(p.whom);
+        if (l == null || l.player() == null || l.room != r) {
+            return true;
+        }
+        Vec3d at = Vec3d.ofBottomCenter(p.block).add(0.0, 1.5, 0.0);
+        if (l.player().squaredDistanceTo(at) < 5.0) {
+            r.sound(at, HotelSounds.KNOCK, SoundCategory.AMBIENT, 1.0F, 0.6F);
+            Tremble.fright(l, 12.0F);
+            return true;
+        }
+        if (p.t % 90 == 4 && p.done < 4) {
+            p.done++;
+            only(l.player(), at, HotelSounds.CALLS, 1.0F, p.done == 3 ? 0.86F : 1.0F);
+            Tremble.fright(l, 4.0F);
+        }
+        return p.t > 420;
+    }
+
+    /** Steps behind one of them, in time with their own; and one more when they have stopped. */
+    private static boolean followed(Room r, Plan p) {
+        if (p.whom == null) {
+            Lodger l = someone(r);
+            if (l == null || l.crossing()) {
+                return true;
+            }
+            p.whom = l.id;
+        }
+        Lodger l = r.stay.lodgers.get(p.whom);
+        if (l == null || l.player() == null || l.room != r || p.t > 500) {
+            return true;
+        }
+        ServerPlayerEntity pl = l.player();
+        double pace = l.step.horizontalLength();
+        if (pace > 0.05) {
+            p.done = p.done < 0 ? 0 : p.done + 1;
+            if (p.done > 6 && p.done % 10 == 0) {
+                Vec3d back = l.step.multiply(1.0, 0.0, 1.0).normalize().multiply(-4.5);
+                p.from = pl.getPos().add(back);
+                only(pl, p.from, HotelSounds.BEHIND_STEPS, 0.55F, 1.0F);
+            }
+        } else if (p.from != null && p.done > 0) {
+            // (they have stopped; it has not, yet)
+            p.done = -7;
+        } else if (p.done < 0 && ++p.done == 0) {
+            only(pl, p.from.lerp(pl.getPos(), 0.35), HotelSounds.BEHIND_STEPS, 0.8F, 0.92F);
+            Tremble.fright(l, 9.0F);
+            p.from = null;
+            return p.t > 140;
+        }
+        return false;
+    }
+
+    /** What one of them hears, and nobody else. */
+    private static void only(ServerPlayerEntity p, Vec3d at, net.minecraft.sound.SoundEvent sound, float volume, float pitch) {
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.Registries.SOUND_EVENT.getEntry(sound), SoundCategory.AMBIENT, at.x, at.y, at.z, volume, pitch, p.getRandom().nextLong()));
     }
 
     private static void eye(Room r, BlockPos door, int ticks) {

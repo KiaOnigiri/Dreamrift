@@ -40,6 +40,11 @@ public final class Watch {
         SHOWN.clear();
     }
 
+    static void forget(UUID who) {
+        TOLD.remove(who);
+        SHOWN.remove(who);
+    }
+
     static void tick(MinecraftServer server) {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             Dreamer d = DreamerState.of(p);

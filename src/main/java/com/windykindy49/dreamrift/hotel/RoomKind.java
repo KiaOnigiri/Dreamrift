@@ -39,6 +39,14 @@ public abstract class RoomKind {
         return false;
     }
 
+    /** Somebody lays a hand on one who looks like one of them. */
+    protected void likeness(Lodger l, com.windykindy49.dreamrift.hotel.entity.EchoEntity of) {
+    }
+
+    public final void touched(Lodger l, com.windykindy49.dreamrift.hotel.entity.EchoEntity of) {
+        this.likeness(l, of);
+    }
+
     /** Whether the way on opens to this guest now. A room that says no says so in its own way. */
     protected boolean opens(Lodger l, RoomDoor door) {
         return true;

@@ -115,6 +115,12 @@ public final class HotelRenderers {
         }
 
         @Override
+        public void render(PorterEntity e, float yaw, float delta, MatrixStack m, VertexConsumerProvider consumers, int light) {
+            this.shadowRadius = e.bare() ? 0.0F : 0.36F;
+            super.render(e, yaw, delta, m, consumers, light);
+        }
+
+        @Override
         public Identifier getTexture(PorterEntity e) {
             return SKIN;
         }
@@ -132,6 +138,14 @@ public final class HotelRenderers {
                 @Override
                 public RenderLayer getEyesTexture() {
                     return EYES;
+                }
+
+                @Override
+                public void render(MatrixStack m, VertexConsumerProvider consumers, int light, BellhopEntity e, float limbAngle, float limbDistance, float tickDelta, float age, float headYaw, float headPitch) {
+                    // (as long as he passes for luggage there is nothing under the lid)
+                    if (e.state() != BellhopEntity.LURKS || e.stood > 0.5F) {
+                        super.render(m, consumers, light, e, limbAngle, limbDistance, tickDelta, age, headYaw, headPitch);
+                    }
                 }
             });
             // what he has taken, or brings, is held up for all to see

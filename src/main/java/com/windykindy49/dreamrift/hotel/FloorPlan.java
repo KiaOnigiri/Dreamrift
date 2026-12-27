@@ -30,6 +30,8 @@ public final class FloorPlan {
         final List<String> who = new ArrayList<>();
         /** How many things are untrue in a room of this floor besides its own; only beyond the hundredth number. */
         final int twists;
+        /** Behind how many of a hundred plain doors a rule out of the guests' own Book of fears holds. */
+        final int fears;
 
         Floor(JsonObject o) {
             JsonArray numbers = JsonHelper.getArray(o, "numbers");
@@ -51,6 +53,26 @@ public final class FloorPlan {
             this.staff = JsonHelper.getInt(o, "staff", 30);
             JsonHelper.getArray(o, "who", new JsonArray()).forEach(p -> this.who.add(p.getAsString()));
             this.twists = JsonHelper.getInt(o, "twists", 0);
+            this.fears = JsonHelper.getInt(o, "fears", 0);
+        }
+    }
+
+    /** What a company brings along: the rooms of the last night of one of them, and the fears all of them have met. */
+    static final class Past {
+        final List<Trace.Visit> night = new ArrayList<>();
+        final List<String> fears = new ArrayList<>();
+        private int at;
+
+        /** The next room of that night that can be gone through again, or null. */
+        Trace.Visit next(Set<RoomPlan> used, int climb) {
+            while (this.at < this.night.size()) {
+                Trace.Visit v = this.night.get(this.at++);
+                RoomPlan p = RoomPlans.plan(v.plan);
+                if (p != null && RoomPlans.decor(v.decor) != null && Trace.AGAIN.contains(p.kind) && JsonHelper.getBoolean(p.args, "again", true) && !used.contains(p) && Math.abs(climb + p.climb()) <= 26) {
+                    return v;
+                }
+            }
+            return null;
         }
     }
 
@@ -61,9 +83,11 @@ public final class FloorPlan {
         Decor decor;
         long seed;
         boolean key;
-        String visitor = "";
+        String visitor = "", fear = "";
         /** What is untrue in it besides its own (wing/Twists). */
         final List<String> twists = new ArrayList<>();
+        /** The night on which it was gone through before, if it is a room of yesterday. */
+        Trace.Visit past;
 
         Choice(int number, RoomPlan plan) {
             this.number = number;
@@ -149,6 +173,16 @@ public final class FloorPlan {
         return n;
     }
 
+    /** Whether a floor ends with this number: behind it is a landing. (The hundredth number is no room any more, but the hall itself.) */
+    public static boolean last(int number) {
+        return number % 10 == 0 || number == 99;
+    }
+
+    /** The landing that comes after this number. */
+    public static int landingAfter(int number) {
+        return (number + 9) / 10 * 10;
+    }
+
     /** The landing one has to pass to come to this number, 0 for the lobby. */
     public static int landingBefore(int number) {
         return (number - 1) / 10 * 10;
@@ -168,6 +202,10 @@ public final class FloorPlan {
      * where a mistake costs nothing but a fright. {@code lately} is what they have been through on the nights before.
      */
     static FloorPlan draw(int from, Set<String> met, Set<String> lately, long seed) {
+        return draw(from, met, lately, seed, new Past());
+    }
+
+    static FloorPlan draw(int from, Set<String> met, Set<String> lately, long seed, Past past) {
         FloorPlan out = new FloorPlan();
         Random random = new Random(seed);
         Floor f = floor(from);
@@ -175,7 +213,7 @@ public final class FloorPlan {
             return out;
         }
         if (Further.beyond(f.from)) {
-            return Further.draw(from, f, met, lately, seed);
+            return Further.draw(from, f, met, lately, seed, past);
         }
         List<List<String>> places = new ArrayList<>(f.places);
         for (int[] s : f.shuffle) {
@@ -192,6 +230,7 @@ public final class FloorPlan {
         for (int number = first(from); ; number = after(number)) {
             List<String> parts = places.get(Math.min(places.size() - 1, (number - 1) % 10));
             RoomPlan plan = null;
+            Trace.Visit visit = null;
             String part = "";
             for (String p : parts) {
                 // "a|b" is a for whoever has not met it, and b for those who have
@@ -199,7 +238,12 @@ public final class FloorPlan {
                 if (either.length == 2) {
                     p = met.contains(either[0]) ? either[1] : either[0];
                 }
-                plan = pick(number, p, used, lately, climb, random);
+                if (p.equals("yesterday")) {
+                    visit = past.next(used, climb);
+                    plan = visit == null ? earlier(used, climb, random) : RoomPlans.plan(visit.plan);
+                } else {
+                    plan = pick(number, p, used, lately, climb, random);
+                }
                 part = p;
                 if (plan != null) {
                     break;
@@ -216,16 +260,22 @@ public final class FloorPlan {
             used.add(plan);
             climb += plan.climb();
             Choice c = new Choice(number, plan);
-            c.decor = plan.decor.isEmpty() ? RoomPlans.decorFor(number, random, before) : RoomPlans.decorOf(plan);
+            boolean again = part.equals("yesterday");
+            c.decor = visit != null ? RoomPlans.decor(visit.decor) : plan.decor.isEmpty() ? RoomPlans.decorFor(again ? Math.max(1, plan.from) : number, random, before) : RoomPlans.decorOf(plan);
             if (plan.decor.isEmpty()) {
                 before = c.decor;
             }
-            c.seed = random.nextLong();
+            c.seed = visit != null ? visit.seed : random.nextLong();
             c.key = part.equals("key");
+            if (again) {
+                // (a night of which nothing is known any more has been a night all the same)
+                c.past = visit != null ? visit : new Trace.Visit(plan.id.getPath(), c.decor.id, number, plan.mirror && (c.seed & 1L) == 0L, c.seed);
+            }
             if (JsonHelper.getArray(plan.args, "staff", null) != null && random.nextInt(100) < f.staff) {
                 List<String> can = new ArrayList<>();
                 for (JsonElement e : plan.args.getAsJsonArray("staff")) {
-                    if (f.who.contains(e.getAsString()) && met.contains(e.getAsString())) {
+                    // (two who come together are written "one+other", and both have to be known)
+                    if (java.util.Arrays.stream(e.getAsString().split("\\+")).allMatch(w -> f.who.contains(w) && met.contains(w))) {
                         can.add(e.getAsString());
                     }
                 }
@@ -233,8 +283,15 @@ public final class FloorPlan {
                     c.visitor = can.get(random.nextInt(can.size()));
                 }
             }
+            if (c.visitor.isEmpty() && !past.fears.isEmpty() && (part.equals("plain") || c.key) && random.nextInt(100) < f.fears) {
+                List<String> fit = new ArrayList<>(past.fears);
+                fit.removeIf(w -> !com.windykindy49.dreamrift.hotel.room.Fears.fits(c.plan, w, c.key));
+                if (!fit.isEmpty()) {
+                    c.fear = fit.get(random.nextInt(fit.size()));
+                }
+            }
             out.choices.put(number, c);
-            if (number % 10 == 0) {
+            if (last(number)) {
                 break;
             }
         }
@@ -250,6 +307,17 @@ public final class FloorPlan {
             }
         }
         return false;
+    }
+
+    /** Any quiet room of the floors below, for a night nobody remembers. */
+    private static RoomPlan earlier(Set<RoomPlan> used, int climb, Random random) {
+        List<RoomPlan> fit = new ArrayList<>();
+        for (RoomPlan plan : RoomPlans.all()) {
+            if (plan.to > 0 && plan.to <= 80 && Trace.AGAIN.contains(plan.kind) && JsonHelper.getBoolean(plan.args, "again", true) && !used.contains(plan) && Math.abs(climb + plan.climb()) <= 26) {
+                fit.add(plan);
+            }
+        }
+        return fit.isEmpty() ? null : fit.get(random.nextInt(fit.size()));
     }
 
     private static RoomPlan pick(int number, String part, Set<RoomPlan> used, Set<String> lately, int climb, Random random) {

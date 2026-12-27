@@ -34,6 +34,9 @@ public final class RoomDoor {
     public boolean locked, open, glow, feet;
     /** Ticks since it was opened. */
     public int openFor;
+    /** The fear that holds behind it, "" for none; and whether it is opened by one of the house's own, for whom it makes no sound. */
+    public String fear = "";
+    public boolean hush;
     /** What hangs on its handle: "" for nothing, "quiet" for Do not disturb, "tidy" for Please make up the room. */
     public String sign = "";
     boolean gone;
@@ -88,6 +91,10 @@ public final class RoomDoor {
     public void show() {
         if (this.world().getBlockEntity(this.pos) instanceof HotelDoorBlock.Entity e) {
             e.set(this.number, HotelDoorBlock.ROOM, this.glow, this.feet);
+            com.windykindy49.dreamrift.core.Fear f = this.fear.isEmpty() ? null : com.windykindy49.dreamrift.core.Fear.byId(this.fear);
+            if (e.fear != (f == null ? 0 : f.ordinal() + 1)) {
+                e.warn(f == null ? 0 : f.ordinal() + 1);
+            }
         }
     }
 
@@ -104,7 +111,9 @@ public final class RoomDoor {
             this.open = true;
             this.openFor = 0;
             this.swing();
-            this.sound(HotelSounds.DOOR_OPENS, 0.8F, 0.95F + this.room.random.nextFloat() * 0.1F);
+            if (!this.hush) {
+                this.sound(HotelSounds.DOOR_OPENS, 0.8F, 0.95F + this.room.random.nextFloat() * 0.1F);
+            }
         }
     }
 
@@ -113,7 +122,10 @@ public final class RoomDoor {
             this.open = false;
             this.openFor = 0;
             this.swing();
-            this.sound(HotelSounds.DOOR_CLOSES, 0.7F, 0.95F + this.room.random.nextFloat() * 0.1F);
+            if (!this.hush) {
+                this.sound(HotelSounds.DOOR_CLOSES, 0.7F, 0.95F + this.room.random.nextFloat() * 0.1F);
+            }
+            this.hush = false;
         }
     }
 

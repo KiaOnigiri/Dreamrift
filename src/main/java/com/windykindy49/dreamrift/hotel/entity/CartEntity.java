@@ -71,6 +71,38 @@ public class CartEntity extends HotelStaff {
         this.prevZ = this.getZ();
     }
 
+    /** Whose hall it runs across, if it has been rung for: it takes nobody along there, but whoever stands in its way it runs down, and the one who has rung for it is no exception. */
+    private com.windykindy49.dreamrift.hotel.room.Fight hall;
+    private final java.util.Set<java.util.UUID> down = new java.util.HashSet<>();
+
+    public void across(Room room, List<Vec3d> way, com.windykindy49.dreamrift.hotel.room.Fight hall) {
+        this.hall = hall;
+        this.run(room, way, false);
+    }
+
+    private void across() {
+        this.gone += SPEED * 1.2;
+        if (this.gone >= this.length) {
+            this.discard();
+            return;
+        }
+        this.place(this.gone);
+        Vec3d along = Vec3d.fromPolar(0.0F, this.getYaw());
+        for (Lodger l : this.room.here()) {
+            ServerPlayerEntity p = l.player();
+            double dx = p.getX() - this.getX(), dz = p.getZ() - this.getZ();
+            if (!p.isCreative() && !p.isSpectator() && Math.abs(p.getY() - this.getY()) < 1.7 && dx * dx + dz * dz < 1.3 * 1.3 && this.down.add(l.id)) {
+                this.playSound(HotelSounds.CART_TAKES, 1.4F, 1.0F);
+                this.hall.run(p, along);
+            }
+        }
+        Entity boss = this.hall.boss();
+        if (boss != null && this.squaredDistanceTo(boss) < 5.3 && this.down.add(boss.getUuid())) {
+            this.playSound(HotelSounds.CART_TAKES, 2.0F, 0.8F);
+            this.hall.felled();
+        }
+    }
+
     private void place(double at) {
         double left = at;
         for (int i = 1; i < this.way.size(); i++) {
@@ -118,6 +150,10 @@ public class CartEntity extends HotelStaff {
         if (this.age % 7 == 0) {
             this.playSound(HotelSounds.CART_ROLLS, 1.4F, 0.95F + this.random.nextFloat() * 0.1F);
         }
+        if (this.hall != null) {
+            this.across();
+            return;
+        }
         if (this.stopped) {
             // the sign: it stands before it for a moment, and rolls back the way it came
             if (++this.waited > 26) {
@@ -136,6 +172,9 @@ public class CartEntity extends HotelStaff {
             return;
         }
         this.place(this.gone);
+        if (this.room.trail != null) {
+            this.room.trail.passed(this.getPos());
+        }
         RoomDoor out = this.room.exit;
         if (out != null) {
             double to = this.getPos().distanceTo(out.middle().subtract(0.0, 1.0, 0.0));

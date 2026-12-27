@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [
+        0,
+        16,
+        -0.6
+      ],
+      "to": [
+        16,
+        16.6,
+        3.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            0.15
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            0.15
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            0.15
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            0.15
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.25,
+            4.0,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            8.25,
+            0.25,
+            12.25,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12.6,
+        -0.6
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            0.25,
+            8.0,
+            1.1
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            8.0,
+            0.25,
+            8.15,
+            1.1
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            8.0,
+            0.25,
+            8.15,
+            1.1
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            5.0,
+            0.0,
+            9.0,
+            0.15
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            0.25,
+            8.0,
+            1.1
+          ]
+        }
+      }
+    }
+  ],
+  "textures": {
+    "t": "dreamrift:block/hotel_leather_black_edge",
+    "particle": "dreamrift:block/hotel_leather_black_edge"
+  }
+}

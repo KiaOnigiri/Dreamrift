@@ -1,0 +1,149 @@
+@@ section.nest.title
+The Eater's nest
+
+@@ section.nest
+Somebody bites the rifts. Better if it were not you next.
+
+// ------------------------------------------------------------
+@@ eater_trail.title
+Bitten rifts
+
+@@ eater_trail.hint
+Examine a bitten rift in the middle reaches or further up
+
+@@ eater_trail
+> Bread with a bite out of it: somebody was here before you.
+
+In the middle reaches and above them, over the stream, here and there hangs what is left of a rift: dull red, with a piece bitten out. You cannot go into it. The darkness still running from it pulls to one side.
+
+@@ eater_trail.1
+Towards the place it came from. Remember the direction and keep to it; you need not look for a second one. But the oftener you come across them, the [[nest|nearer]] you are.
+
+Think well before you go. If you go all the same, walk there awake first, as far as you can, and fall asleep close by.
+
+// ------------------------------------------------------------
+@@ nest.title
+The nest
+
+@@ nest.hint
+Reach a Nest
+
+@@ nest
+> To look into another's mouth: a late supper.
+
+There are eight nests, one to each eighth part of the upper reaches. A round floor of gnawed dreamstone lies against the stream; a wattle fence goes round it with teeth sticking out. In the middle stands a bowl. And behind the bowl a head is woven of the same twigs, with horns and a lantern on a chain, and its mouth is open.
+
+@@ nest.1
+## The maw
+It lets in whoever has filled the [[offerings|bowl]], and each has to fill it for themselves.
+
+Behind it there is one nest for all of you. Whoever comes late finds themselves beside the one who is ahead, for the way behind has crumbled already. And once its [[eater|owner]] is awake, nobody else comes in until all is over.
+
+## The way
+Ahead are other people's dreams, sewn together in haste, and other people's roads between them. Here and there a step is missing. You may stand still; you may not go back: whatever is ten blocks behind the first of you crumbles into the void.
+
+To fall from here is to [[edge|fall out of the dream]].
+
+@@ nest.2
+## Before the last door
+There will be a room where nothing crumbles. Somebody's cloakroom, with a barrel in the counter. Leave all the dreams you carry in it. Why, you will understand later, and preferably not at your own expense. If you win, you can come back for them.
+
+A pale rift in the doorway opposite leads back to the threshold. It is for those who have changed their minds, and the bowl gives them nothing back.
+
+@@ nest.3
+When all is over, the nest can be taken apart and carried off: wattle, matted dream, teeth, and whatever has stuck in it. Be quick. Five seconds after the last of you has left, it is gone too.
+
+// ------------------------------------------------------------
+@@ offerings.title
+What the Eater is owed
+
+@@ offerings.hint
+Use the bowl at the entrance of a Nest
+
+@@ offerings
+> To give up in a dream what you love best: a long search awake.
+
+On the threshold of the [[nest|nest]] stands a bowl, and the maw behind it opens to one who has put three things in it: a crystal, some dreams, and a place they used to dream of.
+
+@@ offerings.1
+**A crystal** of ripe [[onirite|onirite]]. Raw will not do.
+
+**Sixty-four dreams**, right in the [[vial|vial]]. The vial itself, and whatever is over, stays yours.
+
+**An island** out of your dream. Before you go out onto the plane, stand for a while on one you are ready to part with, on any but the one where your body lies. Then use the bowl with an empty hand. It names the island, and if you use it again within fifteen seconds, takes it. Your dreams will never remember that place again.
+
+An island is given once in a lifetime, the crystal and the dreams every time. What is given is given, even if you wake and come back another night.
+
+// ------------------------------------------------------------
+@@ eater.title
+The Eater of Dreams
+
+@@ eater.hint
+Reach the arena at the end of a Nest
+
+@@ eater
+> In every old dream book the page about it has been torn out.
+
+It sleeps in the middle of the arena until somebody steps on it. Its hide is such that a quarter of a blow gets through. It bites the floor from under your feet, feeds on the dreams you have brought, and swallows whoever is nearest.
+
+@@ eater.1
+It has two hundred hearts, and seventy-five more for everybody who came with you. Its bite takes four and a half from one without armour. It walks slowly, but over the holes in the floor just as over the floor. You cannot sit it out on the rim of the arena; it bites that too.
+
+After you have beaten it, it comes back tougher, angrier and quicker. After the second time, more so. Then it gets used to it.
+
+@@ eater.2
+## What it wants
+Every eight seconds the floor begins to smoke under one of you. Two seconds, and that piece is gone until the end of the fight. The middle of the arena it never touches.
+
+Every five seconds it draws up to eight dreams out of somebody, from the hands or from the [[vial|vial]], and heals by them. One such gulp is worth more than nearly any blow, which is why dreams are left in the [[nest|barrel]].
+
+And once in twenty-five seconds it breathes in, drags the nearest of you towards it, and swallows, unless you have got nine blocks away.
+
+@@ eater.3
+## When to strike
+When it is stunned. The little moon before its jaws goes out then, and blows land whole.
+
+**Feed it a [[seed|seed of nightmare]].** It chokes for eight seconds. It will not take another until it has got its breath back, in five seconds or so.
+
+**Let yourself be swallowed.** Inside is a small closed dream, and three seams glow in its walls. Break all three, by hand if you like, and it bursts, and you are outside, beside it, and it is wounded and stunned. Do not linger in there: after ten seconds it begins to digest you.
+
+**Look up.** Lanterns hang on chains from the long teeth. An arrow will cut a chain, and if it happens to be standing underneath, so much the worse for it. The mobile with the toys rings as it falls, and for three seconds it listens.
+
+// ------------------------------------------------------------
+@@ eater_things.title
+Things of the Eater
+
+@@ eater_things.hint
+Defeat the Eater of Dreams, or obtain one of its things
+
+@@ eater_things
+> To pick up another's tooth: a good appetite.
+
+The first victory gives up its heart, and a page of the [[story|old story]]. After that three trophies of nightmare come in their place. Ripe [[onirite|onirite]] it leaves every time, up to three crystals.
+
+The mask, the mantle and the fang are a matter of luck, each by itself. What you have already comes as a trophy. Their level is the number of your victories, up to three, and they all grow together.
+
+Every fighter has spoils of their own. The onirite and the trophies are in your hands at once, the rest will be waiting when you wake.
+
+@@ eater_things.eater_fang
+A blade for dreams, and it goes into them with you. Every blow takes dreams from the one it lands on: from a dreamer out of the hands and the vial, from a creature a few, until there are no more. It bites a nightmare of any kind deeper, by 2 for each level.
+
+Falls one time in five.
+
+@@ eater_things.eater_heart
+It is still beating, slowly and in time with nothing. Whoever took it out became a [[weaver|Weaver]]. The [[loom|loom of dreams]] is built around it.
+
+@@ eater_things.eater_trophy
+A head on a stand, and its eyes still glow. On the floor it looks at whoever set it there. Use it while holding it, and it goes into your dream and stays there for good.
+
+Falls one time in ten.
+
+@@ eater_things.sleepwalker_mask
+Put it on and lie down. While you walk the [[plane|plane]], your body gets up and goes to the place that is beneath you, and you wake somewhere other than where you lay down. With its level it walks faster, one and a half times, then twice. A [[bedside|leash]] by the bed will hold it.
+
+Falls about one time in three.
+
+@@ eater_things.weaver_mantle
+Put it on and lie down. Fall into the void of the plane, and instead of waking you stand again on the stream you stepped off, with everything you had. From the [[nest|nest]] it takes you back to the threshold. Once a night, twice on the second level, three times on the third.
+
+Falls one time in four.

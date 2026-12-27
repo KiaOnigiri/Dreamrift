@@ -1,0 +1,21 @@
+{
+ "values": {
+  "paper": "stripe_red",
+  "paper2": "damask_red",
+  "wood": "mahogany",
+  "door": "mahogany",
+  "floor": "dreamrift:hotel_parquet_dark",
+  "runner": "blue",
+  "cloth": "blue",
+  "drape": "blue",
+  "shade": "yellow",
+  "ceiling": "dreamrift:hotel_plaster",
+  "tile": "dreamrift:hotel_tiles",
+  "linen": "blue",
+  "stairs": "minecraft:mangrove_stairs",
+  "fence": "minecraft:mangrove_fence",
+  "ballroom": "dreamrift:hotel_parquet_star",
+  "liftfloor": "dreamrift:hotel_parquet_star",
+  "sheet": "white"
+ }
+}
