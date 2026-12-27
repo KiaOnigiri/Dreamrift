@@ -260,7 +260,76 @@ def _(s, v):
     s.put('eye', 'front', 0, 0, rgb('0e1420')); s.put('eye', 'front', 1, 0, rgb('a9d9ea'))
 
 
-SCALE.update({'mosquito': 14, 'drop': 12})
+# ================================================================== the quilt
+# five lengths of patchwork, so that it can be drawn up, slide, hang and lie in a heap; on both sides of each a hem that hangs. In the colour of the bed it belongs to
+DYE = [('white', 'c9cfd2', 'f2f5f5'), ('orange', 'c4570c', 'f79433'), ('magenta', '8f3486', 'd070c6'), ('light_blue', '2380b0', '62c3e6'), ('yellow', 'd69a18', 'fcd550'), ('lime', '4f8f16', '92cf3a'), ('pink', 'c96a88', 'f6b3c4'),
+       ('gray', '2f3337', '565c61'), ('light_gray', '7c7c74', 'b0b0a8'), ('cyan', '0f6a74', '2ba6a8'), ('purple', '5a2090', '9548c8'), ('blue', '26298a', '4f57c4'), ('brown', '523018', '8a5a34'), ('green', '3a5012', '6c8a2c'),
+       ('red', '821e1c', 'c8403a'), ('black', '121216', '34343c')]
+CREAM = tones('a08a6c', 'c4ae8c', 'e2d2b2', 'f4ead2', 'fffaec', n=7)
+# with what other colours each goes
+WITH = {'white': ('light_blue', 'pink'), 'orange': ('brown', 'yellow'), 'magenta': ('purple', 'pink'), 'light_blue': ('blue', 'white'), 'yellow': ('orange', 'white'), 'lime': ('green', 'yellow'), 'pink': ('magenta', 'white'),
+        'gray': ('light_gray', 'cyan'), 'light_gray': ('gray', 'white'), 'cyan': ('blue', 'lime'), 'purple': ('magenta', 'light_blue'), 'blue': ('light_blue', 'purple'), 'brown': ('orange', 'light_gray'), 'green': ('lime', 'brown'),
+        'red': ('orange', 'pink'), 'black': ('gray', 'purple')}
+
+
+def dyed(name):
+    _, lo, hi = next(d for d in DYE if d[0] == name)
+    return tones(blend(rgb(lo), rgb('140c24'), 0.42), lo, blend(rgb(lo), rgb(hi), 0.5), hi, blend(rgb(hi), rgb('fffaf0'), 0.45), n=7)
+
+
+m = Model('quilt', 64, 64)
+m.variants = 16
+m.part('all', None, (0, 0, 0))
+for i in range(5):
+    m.part(f'seg{i}', 'all', (0, 0, i * 5))
+    m.box(f'seg{i}', f'top{i}', (-9, -1, -2.5), (18, 2, 5), lambda v: dyed(DYE[v][0]), plain)
+    for s, side in ((1, 'l'), (-1, 'r')):
+        m.part(f'hem{i}_{side}', f'seg{i}', (8.6 * s, -0.4, 0))
+        if i == 0 and s == 1:
+            m.box(f'hem{i}_{side}', 'hem', (0, -0.5, -2.5), (4, 1, 5), lambda v: dyed(DYE[v][0]), plain)
+        else:
+            m.box(f'hem{i}_{side}', f'hem{i}{side}', (0 if s > 0 else -4, -0.5, -2.5), (4, 1, 5), like='hem', mirror=s < 0)
+
+
+@m.paint
+def _(s, v):
+    own = dyed(DYE[v][0]); a, b = (dyed(n) for n in WITH[DYE[v][0]])
+    # which stuff each patch is of, three by five: 0 the bed's own, 1 and 2 what goes with it, 3 cream; and how it is woven
+    stuff = ((0, 3, 1), (2, 0, 3), (3, 1, 0), (0, 2, 3), (1, 0, 2))
+    weave = ((0, 1, 0), (2, 3, 0), (4, 0, 1), (0, 1, 2), (3, 4, 0))
+    for i in range(5):
+        fx, fy, fw, fh = s.faces(f'top{i}')['top']
+        for y in range(fh):
+            for x in range(fw):
+                row = fh - 1 - y if False else y
+                col = x // 6; px_, py = x % 6, row
+                r = (own, a, b, CREAM)[stuff[i][col]]; w = weave[i][col]; t = 4
+                if w == 1: t = 4 if (px_ + py) % 2 else 3                          # checked
+                elif w == 2: t = 5 if px_ % 3 == 1 else 4                           # striped
+                elif w == 3: t = 6 if (px_ % 3, py % 3) == (1, 1) else 4            # with dots
+                elif w == 4: t = 4 if py % 2 else 3                                 # striped across
+                r2 = r
+                if px_ == 0 or py == 0: t = max(1, t - 2)                          # the seam lies deeper
+                elif px_ == 5 or py == 4: t = min(6, t + 1)                         # and the stuff swells beside it
+                if (px_ == 0 and py % 2 == 1) or (py == 0 and px_ % 2 == 1): r2, t = CREAM, 4   # stitches
+                s.px[fx + x, fy + y] = r2[t]
+        for f in ('bottom', 'left', 'right', 'front', 'back'):
+            fx, fy, fw, fh = s.faces(f'top{i}')[f]
+            for y in range(fh):
+                for x in range(fw):
+                    s.px[fx + x, fy + y] = CREAM[(4 if (x + y) % 5 else 3) - (2 if f == 'bottom' else 0)] if f == 'bottom' else own[3 if y == 0 else 2]
+    for f in SIDES:
+        fx, fy, fw, fh = s.faces('hem')[f]
+        for y in range(fh):
+            for x in range(fw):
+                far = x if f in ('top',) else fw - 1 - x if f == 'bottom' else 1
+                if f == 'top': c = own[4] if far < 2 else CREAM[5] if far == 2 and y % 2 else own[3] if far == 2 else own[2]
+                elif f == 'bottom': c = CREAM[3]
+                else: c = own[2]
+                s.px[fx + x, fy + y] = c
+
+
+SCALE.update({'mosquito': 14, 'drop': 12, 'quilt': 12})
 _wings = {'wing_l': {'rot': (0, -18, -16)}, 'wing_r': {'rot': (0, 18, 16)}}
 POSES.update({'mosquito': [dict(_wings, **legs(0)), dict(_wings, **legs(1), belly_a={'rot': (14, 0, 0)}, head={'rot': (24, 0, 0)}, body={'rot': (18, 0, 0)})], 'drop': [{}, {'neck': {'scale': (0.9, 1.3, 0.9)}, 'throat': {'scale': (0.85, 1.5, 0.85)}, 'tip': {'scale': (0.9, 1.4, 0.9)}, 'body': {'scale': (0.88, 1.1, 0.88)}}]})
 
@@ -301,8 +370,9 @@ def skins():
     n = 0
     for name, m in MODELS.items():
         s = m.skin(0)
-        s.save(f'entity/quiet/{name}.png')
-        n += 1
+        for v in range(getattr(m, 'variants', 1)):
+            m.skin(v).save(f'entity/quiet/{name}' + (f'_{v}' if hasattr(m, 'variants') else '') + '.png')
+            n += 1
         if hasattr(m, 'glow'):
             m.glow(s).save(f'entity/quiet/{name}_glow.png')
             n += 1
@@ -317,8 +387,9 @@ def look(out, names):
     from render import quads, draw
     rows = []
     for name in names:
+        name, _, v = name.partition(':')
         m = MODELS[name]
-        sk = m.skin(0)
+        sk = m.skin(int(v or 0))
         tex = [(sk.img, False)] + ([(m.glow(sk).img, True)] if hasattr(m, 'glow') and os.environ.get('GLOW') else [])
         ims = []
         for p in POSES.get(name, [{}]):

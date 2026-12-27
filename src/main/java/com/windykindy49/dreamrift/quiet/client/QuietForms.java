@@ -59,4 +59,26 @@ final class QuietForms {
         p_body.addChild("eye_r", ModelPartBuilder.create().uv(120, 5).mirrored().cuboid(-1F, -1.5F, 0F, 2.0F, 3.0F, 1.0F).mirrored(false), ModelTransform.of(-2.5F, -4.6F, -6.04F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 64);
     }
+
+    static TexturedModelData quilt() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_all = root.addChild("all", ModelPartBuilder.create(), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        ModelPartData p_seg0 = p_all.addChild("seg0", ModelPartBuilder.create().uv(0, 0).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_seg0.addChild("hem0_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        p_seg0.addChild("hem0_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        ModelPartData p_seg1 = p_all.addChild("seg1", ModelPartBuilder.create().uv(0, 7).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 5F, 0F, 0F, 0F));
+        p_seg1.addChild("hem1_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        p_seg1.addChild("hem1_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        ModelPartData p_seg2 = p_all.addChild("seg2", ModelPartBuilder.create().uv(0, 14).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 10F, 0F, 0F, 0F));
+        p_seg2.addChild("hem2_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        p_seg2.addChild("hem2_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        ModelPartData p_seg3 = p_all.addChild("seg3", ModelPartBuilder.create().uv(0, 21).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 15F, 0F, 0F, 0F));
+        p_seg3.addChild("hem3_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        p_seg3.addChild("hem3_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        ModelPartData p_seg4 = p_all.addChild("seg4", ModelPartBuilder.create().uv(0, 28).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 20F, 0F, 0F, 0F));
+        p_seg4.addChild("hem4_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        p_seg4.addChild("hem4_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
 }

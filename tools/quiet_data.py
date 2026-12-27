@@ -62,7 +62,7 @@ for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quie
 
 # ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
 _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'quiet.gate': 'quiet_gate1', 'quiet.stirs': 'quiet_stirs1', 'quiet.mumbles': 'quiet_mumbles1', 'quiet.tuck': 'quiet_tuck1', 'quiet.rock': 'quiet_rock1',
-    'quiet.whimper': 'quiet_whimper1', 'quiet.wakes': 'quiet_wakes', 'quiet.morning': 'quiet_morning', 'quiet.breath': 'quiet_breath1', 'quiet.snore': 'quiet_snore1', 'quiet.melt': 'quiet_melt1', 'quiet.seep': 'quiet_seep1',
+    'quiet.whimper': 'quiet_whimper1', 'quiet.wakes': 'quiet_wakes', 'quiet.morning': 'quiet_morning', 'quiet.breath': 'quiet_breath1', 'quiet.breath_out': 'quiet_breath_out1', 'quiet.whistle': 'quiet_whistle1', 'quiet.snore': 'quiet_snore1', 'quiet.melt': 'quiet_melt1', 'quiet.seep': 'quiet_seep1',
     'quiet.lit': 'quiet_lit1', 'quiet.dim': 'quiet_dim1', 'quiet.light': 'quiet_light1', 'item.quiet_pillow.puff': 'quiet_puff1', 'block.quiet_chair.sit': 'quiet_sit1',
     'entity.quiet_sleepless.whisper': 'quiet_whisper1', 'entity.quiet_mosquito.whine': 'quiet_whine', 'entity.quiet_mosquito.bite': 'quiet_bite1', 'entity.quiet_mosquito.death': 'quiet_squashed1',
     'entity.quiet_drop.plip': 'quiet_plip1', 'entity.quiet_drop.death': 'quiet_burst1',

@@ -82,7 +82,7 @@ public final class QuietThings {
     public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet");
 
     public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
-        ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), SNORE = sound("quiet.snore"), MELT = sound("quiet.melt"),
+        ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), BREATH_OUT = sound("quiet.breath_out"), SNORE = sound("quiet.snore"), WHISTLE = sound("quiet.whistle"), MELT = sound("quiet.melt"),
         SEEP = sound("quiet.seep"), LIT = sound("quiet.lit"), DIM = sound("quiet.dim"), LIGHT_TAKEN = sound("quiet.light"), PUFF = sound("item.quiet_pillow.puff"), SITS = sound("block.quiet_chair.sit");
     public static final SoundEvent WHISPER = sound("entity.quiet_sleepless.whisper"), WHINE = sound("entity.quiet_mosquito.whine"), BITE = sound("entity.quiet_mosquito.bite"), SQUASHED = sound("entity.quiet_mosquito.death"),
         PLIP = sound("entity.quiet_drop.plip"), BURST = sound("entity.quiet_drop.death");
