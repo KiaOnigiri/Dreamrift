@@ -5905,6 +5905,14 @@
       "dreamrift:sleepless_shrinks2"
     ]
   },
+  "entity.sleepless.seeps": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.seeps",
+    "sounds": [
+      "dreamrift:sleepless_seeps1",
+      "dreamrift:sleepless_seeps2",
+      "dreamrift:sleepless_seeps3"
+    ]
+  },
   "block.guard.home": {
     "subtitle": "subtitles.dreamrift.block.guard.home",
     "sounds": [

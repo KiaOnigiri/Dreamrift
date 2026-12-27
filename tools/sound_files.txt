@@ -2433,6 +2433,9 @@ sleepless_death
 sleepless_hurt1
 sleepless_hurt2
 sleepless_hurt3
+sleepless_seeps1
+sleepless_seeps2
+sleepless_seeps3
 sleepless_shrinks1
 sleepless_shrinks2
 sleepless_step1

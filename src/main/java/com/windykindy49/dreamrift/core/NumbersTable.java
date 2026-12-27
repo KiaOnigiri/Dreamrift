@@ -53,6 +53,7 @@ final class NumbersTable {
         Numbers.expose("nail.watch", com.windykindy49.dreamrift.core.BorrowedNight.class, "WATCH", "Somebody who is awake has to be this near a nail, in blocks.", 4.0, 128.0);
         Numbers.expose("nail.wrist", com.windykindy49.dreamrift.core.BorrowedNight.class, "WRIST", "Or somebody asleep as near as this.", 1.0, 32.0);
         Numbers.expose("nail.owed", com.windykindy49.dreamrift.core.BorrowedNight.class, "OWED", "How much of the night that has been held is owed: 1 for all of it, 0 for none.", 0.0, 4.0);
+        Numbers.expose("nail.still", com.windykindy49.dreamrift.core.BorrowedNight.class, "STILL", "As far as this round a nail that holds the moon nothing can be broken or set by anybody, in blocks; 0 and everything can.", 0.0, 64.0);
         Numbers.expose("guard.most_here", com.windykindy49.dreamrift.guard.Muster.class, "MOST_HERE", "So many guards may stand in one place, whoever has set them.", 0.0, 200.0);
         Numbers.expose("guard.at_first", com.windykindy49.dreamrift.guard.Muster.class, "AT_FIRST", "So many guards a player may have in all to begin with.", 0.0, 400.0);
         Numbers.expose("guard.for_each", com.windykindy49.dreamrift.guard.Muster.class, "FOR_EACH", "And so many more for each of the last ones of the story and of the chapters beside the way that player has got the better of, and for ten, thirty and a hundred watches.", 0.0, 100.0);
