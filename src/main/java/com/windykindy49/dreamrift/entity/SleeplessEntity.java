@@ -48,6 +48,8 @@ public class SleeplessEntity extends HostileEntity {
     private static final net.minecraft.entity.data.TrackedData<Boolean> SHADE = net.minecraft.entity.data.DataTracker.registerData(SleeplessEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
     /** Whether it goes straight on through whatever there is, for there is no way as short as that; how long it takes no offence any more; and how dark it is, for the one who sees it. */
     private boolean slides;
+    /** Whether it goes about what it has come for just now: something may have taken hold of it, or have called it away. */
+    private boolean bent;
     private int calm;
     private float sunk, sunkBefore;
     /** How small it looks: it takes a moment. */
@@ -324,7 +326,7 @@ public class SleeplessEntity extends HostileEntity {
         }
         if (this.slides) {
             boolean in = this.within();
-            if (!this.pulls() || this.getTarget() != null) {
+            if (!this.pulls() || this.getTarget() != null || !this.bent) {
                 // it has something else to see to now: out of the wall, and then it is one like the others
                 if (in) {
                     this.slide(this.getTarget() != null ? this.getTarget().getPos() : this.getPos().add(this.getRotationVector().multiply(4.0, 0.0, 4.0)), 0.0);
@@ -375,6 +377,16 @@ public class SleeplessEntity extends HostileEntity {
         @Override
         public boolean canStart() {
             return SleeplessEntity.this.nail != null && SleeplessEntity.this.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            SleeplessEntity.this.bent = true;
+        }
+
+        @Override
+        public void stop() {
+            SleeplessEntity.this.bent = false;
         }
 
         @Override

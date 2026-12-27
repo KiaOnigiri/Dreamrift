@@ -42,6 +42,7 @@ for k, en, ru in [
         ('porter.own.offer', 'This key has no number. Which one shall I write down?', 'У этого ключа нет номера. Какой записать?'),
         ('porter.own.given', 'Number %s is yours. The plate goes on any door.', 'Номер %s ваш. Табличку можно повесить на любую дверь.'),
         ('porter.own.renumbered', 'Your number is %s now.', 'Теперь ваш номер %s.'),
+        ('porter.own.door', 'These doors never got a number. Put one up at home, and the other one farther off.', 'Для этих дверей номера не нашлось. Одну поставьте у себя, а другую подальше.'),
         ('porter.own.larger', 'It will be ready before you come.', 'К вашему приходу всё будет готово.')]:
     t(f'hotel.{M}.{k}', en, ru)
 for k, en, ru in [

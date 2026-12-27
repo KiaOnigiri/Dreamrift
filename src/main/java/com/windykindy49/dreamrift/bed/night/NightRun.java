@@ -236,6 +236,7 @@ public final class NightRun {
             if (this.fresh) {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
                 this.finds.scatter();
+                com.windykindy49.dreamrift.guard.strange.RugFind.lies(this);
                 this.bogeyman.strews();
                 com.windykindy49.dreamrift.bed.draw.PictureEntity.tells(this, player.getGameProfile().getName());
                 Gifts.own(this);
