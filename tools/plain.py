@@ -8,8 +8,7 @@ from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
-    hotel_great_dial hotel_porter hotel_manager
-    hotel_dancer_0 hotel_dancer_1 hotel_dancer_2 hotel_dancer_3 hotel_bellhop hotel_cart hotel_luggage_cart hotel_beyond hotel_service_passage hotel_liftman hotel_ghost_dial
+    hotel_great_dial hotel_beyond hotel_service_passage hotel_ghost_dial
     bed/hamster bed/sitter bed/moth bed/doll_0 bed/doll_1 bed/lug_face bed/hush bed/pike
     deep/bell deep/anchorman deep/ferrywoman deep/diver deep/diver_named deep/insomnia deep/passing deep/fallen_whale deep/train
     deep/statue_fisher deep/statue_girl deep/statue_lamplighter

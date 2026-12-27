@@ -421,14 +421,14 @@ def _(f, g, v):
 
 
 # ------------------------------------------------------------------ writing it down
-import hotel_forms2
+import hotel_forms2, hotel_forms3
 POSES['paperer'] = [{'spine': {'move': (0, 4, 0), 'rot': (10, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}, 'hole': H, 'left_arm': {'rot': (0, 0, -8)}, 'left_fore': {'rot': (-20, 0, 0)}, 'left_hand': {'move': (0, 0, -4)}, 'right_arm': {'rot': (0, 0, 8)}, 'right_fore': {'rot': (-20, 0, 0)}, 'right_hand': {'move': (0, 0, -4)}}]
 
 def write_java():
     body = '\n\n'.join(MODELS[n].java() for n in MODELS)
     text = '''package com.windykindy49.dreamrift.hotel.client;
 
-import net.minecraft.client.model.ModelData;
+''' + ('import net.minecraft.client.model.Dilation;\n' if 'new Dilation' in body else '') + '''import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
@@ -462,7 +462,7 @@ def skins(names=None):
             if v == 0 and s.glow.img.getbbox():
                 s.glow.save(f'entity/hotel_{name}_{getattr(m, "shines", "eyes")}.png'); n += 1
             for more, img in getattr(s, 'beside', {}).items():
-                img.save(os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', f'hotel_{name}_{more}.png')); n += 1
+                img.save(os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', f'hotel_{name}_{more}.png' if more[0] != '/' else more[1:] + '.png')); n += 1
     print(n, 'skins of the hotel')
 
 

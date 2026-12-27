@@ -6,11 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
@@ -668,13 +664,7 @@ public final class LateModels {
         }
 
         public static TexturedModelData texturedModelData() {
-            ModelData data = new ModelData();
-            ModelPartData root = data.getRoot();
-            root.addChild("hub", ModelPartBuilder.create().uv(76, 26).cuboid(-12.0F, -1.5F, -7.0F, 24.0F, 3.0F, 14.0F).uv(84, 43).cuboid(-7.0F, -1.5F, -12.0F, 14.0F, 3.0F, 5.0F).uv(122, 43).cuboid(-7.0F, -1.5F, 7.0F, 14.0F, 3.0F, 5.0F).uv(44, 43).cuboid(-5.0F, -3.0F, -5.0F, 10.0F, 2.0F, 10.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            root.addChild("shaft", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -1.0F, 0.0F, 6.0F, 2.0F, 32.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            root.addChild("head", ModelPartBuilder.create().uv(76, 0).cuboid(-12.0F, -1.0F, 0.0F, 24.0F, 2.0F, 24.0F).uv(172, 24).cuboid(-3.0F, -1.0F, 24.0F, 6.0F, 2.0F, 20.0F).uv(172, 0).cuboid(-7.0F, -1.0F, 40.0F, 14.0F, 2.0F, 22.0F).uv(0, 34).cuboid(-4.0F, -1.0F, 62.0F, 8.0F, 2.0F, 14.0F)
-                .uv(224, 24).cuboid(-1.5F, -1.0F, 76.0F, 3.0F, 2.0F, 12.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            return TexturedModelData.of(data, 256, 128);
+            return HotelForms.clock_hand();
         }
 
         @Override
@@ -709,25 +699,7 @@ public final class LateModels {
         }
 
         public static TexturedModelData texturedModelData() {
-            ModelData data = new ModelData();
-            ModelPartData root = data.getRoot().addChild("root", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -7.0F, -12.0F, 16.0F, 2.0F, 24.0F).uv(0, 26).cuboid(-7.0F, -8.0F, -11.0F, 14.0F, 1.0F, 22.0F), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
-            root.addChild("left_bars", ModelPartBuilder.create().uv(80, 0).cuboid(6.5F, -30.0F, -11.5F, 1.0F, 23.0F, 1.0F).uv(84, 0).cuboid(6.5F, -30.0F, 10.5F, 1.0F, 23.0F, 1.0F).uv(80, 24).cuboid(6.5F, -19.0F, -10.5F, 1.0F, 1.0F, 21.0F), ModelTransform.NONE);
-            root.addChild("right_bars", ModelPartBuilder.create().mirrored().uv(80, 0).cuboid(-7.5F, -30.0F, -11.5F, 1.0F, 23.0F, 1.0F).uv(84, 0).cuboid(-7.5F, -30.0F, 10.5F, 1.0F, 23.0F, 1.0F).uv(80, 24).cuboid(-7.5F, -19.0F, -10.5F, 1.0F, 1.0F, 21.0F), ModelTransform.NONE);
-            root.addChild("left_arches", ModelPartBuilder.create().uv(72, 31).cuboid(5.0F, -32.0F, -10.5F, 2.0F, 2.0F, 2.0F).uv(72, 35).cuboid(5.0F, -32.0F, 8.5F, 2.0F, 2.0F, 2.0F).uv(0, 60).cuboid(3.0F, -34.0F, -8.5F, 2.0F, 2.0F, 3.0F).uv(10, 60).cuboid(3.0F, -34.0F, 5.5F, 2.0F, 2.0F, 3.0F)
-                .uv(116, 16).cuboid(1.0F, -35.0F, -5.5F, 2.0F, 1.0F, 4.0F).uv(44, 59).cuboid(1.0F, -35.0F, 1.5F, 2.0F, 1.0F, 4.0F), ModelTransform.NONE);
-            root.addChild("right_arches", ModelPartBuilder.create().mirrored().uv(72, 31).cuboid(-7.0F, -32.0F, -10.5F, 2.0F, 2.0F, 2.0F).uv(72, 35).cuboid(-7.0F, -32.0F, 8.5F, 2.0F, 2.0F, 2.0F).uv(0, 60).cuboid(-5.0F, -34.0F, -8.5F, 2.0F, 2.0F, 3.0F).uv(10, 60).cuboid(-5.0F, -34.0F, 5.5F, 2.0F, 2.0F, 3.0F)
-                .uv(116, 16).cuboid(-3.0F, -35.0F, -5.5F, 2.0F, 1.0F, 4.0F).uv(44, 59).cuboid(-3.0F, -35.0F, 1.5F, 2.0F, 1.0F, 4.0F), ModelTransform.NONE);
-            root.addChild("ball", ModelPartBuilder.create().uv(56, 59).cuboid(-1.5F, -36.0F, -1.5F, 3.0F, 2.0F, 3.0F).uv(72, 26).cuboid(-1.0F, -39.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.NONE);
-            root.addChild("hook", ModelPartBuilder.create().uv(0, 65).cuboid(-6.5F, -30.0F, 10.5F, 13.0F, 1.0F, 1.0F).uv(44, 65).cuboid(-6.5F, -19.0F, 10.5F, 13.0F, 1.0F, 1.0F), ModelTransform.NONE);
-            root.addChild("wheel0", ModelPartBuilder.create().uv(110, 46).cuboid(-1.0F, -2.5F, -2.5F, 2.0F, 5.0F, 5.0F).uv(20, 60).cuboid(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F), ModelTransform.pivot(6.0F, -2.5F, -9.0F));
-            root.addChild("wheel1", ModelPartBuilder.create().uv(54, 49).cuboid(-1.0F, -2.5F, -2.5F, 2.0F, 5.0F, 5.0F).uv(68, 61).cuboid(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F), ModelTransform.pivot(-6.0F, -2.5F, -9.0F));
-            root.addChild("wheel2", ModelPartBuilder.create().uv(110, 56).cuboid(-1.0F, -2.5F, -2.5F, 2.0F, 5.0F, 5.0F).uv(78, 61).cuboid(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F), ModelTransform.pivot(6.0F, -2.5F, 9.0F));
-            root.addChild("wheel3", ModelPartBuilder.create().uv(30, 59).cuboid(-1.0F, -2.5F, -2.5F, 2.0F, 5.0F, 5.0F).uv(88, 61).cuboid(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F), ModelTransform.pivot(-6.0F, -2.5F, 9.0F));
-            root.addChild("load0", ModelPartBuilder.create().uv(88, 0).cuboid(-6.0F, -9.0F, -3.5F, 12.0F, 9.0F, 7.0F).uv(116, 21).cuboid(-1.5F, -10.0F, -0.5F, 3.0F, 1.0F, 1.0F), ModelTransform.of(0.0F, -8.0F, -6.0F, 0.0F, 0.06F, 0.0F));
-            root.addChild("load1", ModelPartBuilder.create().uv(72, 46).cuboid(-5.5F, -7.0F, -4.0F, 11.0F, 7.0F, 8.0F).uv(72, 39).cuboid(-1.5F, -8.0F, -0.5F, 3.0F, 1.0F, 1.0F), ModelTransform.of(0.3F, -8.0F, 4.4F, 0.0F, -0.08F, 0.0F));
-            root.addChild("load2", ModelPartBuilder.create().uv(0, 49).cuboid(-4.5F, -5.0F, -3.0F, 9.0F, 5.0F, 6.0F).uv(72, 41).cuboid(-1.0F, -5.8F, -0.5F, 2.0F, 1.0F, 1.0F), ModelTransform.of(-0.6F, -15.0F, 4.2F, 0.0F, 0.22F, 0.0F));
-            root.addChild("load3", ModelPartBuilder.create().uv(30, 49).cuboid(-3.0F, -4.0F, -3.0F, 6.0F, 4.0F, 6.0F).uv(88, 16).cuboid(-3.5F, -5.0F, -3.5F, 7.0F, 1.0F, 7.0F), ModelTransform.of(1.0F, -17.0F, -6.0F, 0.0F, 0.4F, 0.0F));
-            return TexturedModelData.of(data, 128, 128);
+            return HotelForms.luggage_cart();
         }
 
         void holds(int n, float roll, float shake) {
