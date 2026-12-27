@@ -6,7 +6,7 @@ from PIL import Image
 from hotel_kit import *
 from hotel_kit import _hash
 from form import Form, Stuff, moved
-from px import save
+from px import rgb, save
 
 J = 'hotel/client/HotelModels.java'
 MADE = {}
@@ -31,29 +31,20 @@ def door_plate():
 
 @mob
 def door_light():
-    """What comes from under a shut door: a bright line, and a fan of light on the floor; below, the same with somebody standing behind the door."""
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 255))
+    """What comes from under a shut door: a bright line, and a fan of light on the floor in three steps; below, the same with somebody standing behind the door. 16 by 8 each."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    light = [rgb(c) for c in ('000000', '1e1206', '3e260e', '6e4418', 'e8a850')]
     for k in range(2):
-        feet = lambda x: k == 1 and (8 <= x <= 12 or 18 <= x <= 22)
-        for y in range(16):
-            for x in range(32):
-                if y < 2:
-                    v = (1.0 if y == 1 else 0.7) * (0.55 + 0.45 * min(1.0, min(x, 31 - x) / 5.0))
-                    if feet(x):
-                        v *= 0.10
-                else:
-                    d = (y - 2) / 14.0
-                    side = min(1.0, min(x, 31 - x) / (3.0 + d * 8.0))
-                    v = 0.62 * (1.0 - d) ** 1.7 * side
-                    if k == 1:
-                        # two shadows, that run wider and paler with the distance
-                        for c in (10, 20):
-                            c2 = 15.5 + (c - 15.5) * (1.0 + d * 0.25)
-                            v *= 1.0 - max(0.0, 1.0 - abs(x - c2) / (3.0 + d * 2.0)) * (0.95 - d * 0.35)
-                v = round(v * 14) / 14.0
-                put(img, x, k * 16 + y, (int(255 * v), int(178 * v ** 1.12), int(84 * v ** 1.4), 255))
+        for y in range(8):
+            for x in range(16):
+                e = min(x, 15 - x)
+                v = 4 if y == 0 else 3 if y < 3 else 2 if y < 5 else 1 if y < 7 else 0
+                if y and e < (y + 1) // 3:
+                    v = max(0, v - 1 - (e == 0))
+                if k and (4 <= x <= 5 or 10 <= x <= 11):
+                    v = 0 if y < 5 else max(0, v - 1)
+                put(img, x, k * 8 + y, light[v])
     save(img, 'entity/hotel_door_light.png')
-
 
 # ------------------------------------------------------------------------------------------------ stuffs
 MIDNIGHT = Stuff(('05060f', '0b1028', '131a3e', '1d2756', '2c3a72', '445492', '7082b8'), n=11, round=0.55, contrast=1.05, grain=(3.0, 0.035), rise=0.14, shade=0.30)

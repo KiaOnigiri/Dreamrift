@@ -126,60 +126,39 @@ def livery():
 # ------------------------------------------------------------------------------------------------ on doors
 @mob
 def door_eye():
-    """An eye behind a spy hole, 10 by 8 each: shut, half open, open and looking straight, aside and to the other side, wide open."""
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
-    white, iris = tones('8a7a6a', 'c8bba4', 'eee6d2', 'fbf8ea', n=8), tones('1c1008', '5e3a14', 'a87428', 'dca84c', n=8)
-    for row in range(4):
-        for look in range(3):
-            if row < 2 and look:
-                continue
-            gap = (0.0, 0.42, 0.80, 1.0)[row]
-            for y in range(8):
-                for x in range(10):
-                    u, v = (x - 4.5) / 4.9, (y - 3.5) / 3.9
-                    r = math.hypot(u, v)
-                    if r > 1.02:
-                        continue
-                    if r > 0.78:
-                        c = G_(8.4 - (x + y) * 0.42) if r < 0.98 else G_(3.6)
-                    else:
-                        lid = 0.64 * gap * math.sqrt(max(0.0, 1.0 - (u / 0.80) ** 2))
-                        if abs(v) > lid + 0.02:
-                            c = at(tones('2a1a1a', '5c4038', '8c6a5a', 'b08c78', n=8), 0.62 - v * 0.35 + (0.12 if v < 0 else 0))
-                            if abs(abs(v) - lid) < 0.16:
-                                c = (30, 16, 18, 255)
-                        else:
-                            px = u - (0.0, -0.30, 0.30)[look]
-                            q = math.hypot(px, v * 0.95)
-                            c = (6, 4, 8, 255) if q < (0.17 if row < 3 else 0.10) else at(iris, 0.95 - q * 1.6) if q < 0.40 else at(white, 0.95 - r * 0.7)
-                            if abs(px + 0.13) < 0.12 and abs(v + 0.13) < 0.12 and q < 0.36:
-                                c = (255, 255, 250, 255)
-                    img.putpixel((look * 10 + x, row * 8 + y), tuple(c[:3]) + (255,))
+    """An eye behind a spy hole, 5 by 4 each: shut, half open, open and looking straight, aside and to the other side, wide open. A ring of brass, and in it what looks."""
+    ink = {'G': rgb('e8bd4a'), 'g': rgb('9c6a1c'), 'w': rgb('eee6d2'), 'k': rgb('140c08'), 'l': rgb('5e4a3a'), 'o': rgb('c98a2c')}
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    eyes = ((('.GGG.', 'GlllG', 'glllg', '.ggg.'),), (('.GGG.', 'GlllG', 'gwkwg', '.ggg.'),), (('.GGG.', 'GwkwG', 'gwkwg', '.ggg.'), ('.GGG.', 'GkwwG', 'gkwwg', '.ggg.'), ('.GGG.', 'GwwkG', 'gwwkg', '.ggg.')), (('.GGG.', 'GokoG', 'gokog', '.ggg.'), ('.GGG.', 'GkooG', 'gkoog', '.ggg.'), ('.GGG.', 'GookG', 'gookg', '.ggg.')))
+    for row, line in enumerate(eyes):
+        for look, art_ in enumerate(line):
+            for y, r in enumerate(art_):
+                for x, ch in enumerate(r):
+                    if ch != '.':
+                        img.putpixel((look * 5 + x, row * 4 + y), ink[ch])
     save(img, 'entity/hotel_door_eye.png')
 
 @mob
 def beyond():
-    """A doorway behind a doorway: on the left the frame of one with the paper of a corridor in it, on the right the end of it all, dark, with a lamp. 32 by 64 each."""
-    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    wood, paper_ = tones('120806', '2c160c', '4a2816', '6e4226', '94603a', 'ba8a5c', n=16), tones('1c0a12', '3a1622', '5a2632', '783844', n=12)
-    for y in range(64):
-        for x in range(32):
-            e = min(x, 31 - x); top = y
-            if e < 4 or top < 5:
-                d = min(e, top) if top < 5 else e
-                v = (0.90, 0.62, 0.70, 0.30)[min(3, int(d))] if e < 4 and top >= min(4, e) else (0.96, 0.66, 0.74, 0.60, 0.26)[min(4, top)]
-                img.putpixel((x, y), at(wood, max(0.0, v - (0.10 if x > 15 else 0.0) - 0.08 * _smooth(x + 9, y // 3 + 9, 5, 2))))
-            elif y > 60:
-                img.putpixel((x, y), at(tones('30080e', '641622', '8e2a34', n=8), 0.85 - (y - 61) * 0.2) if 8 <= x < 24 else at(wood, 0.35))
-            elif e < 6 and (y < 40 or True):
-                img.putpixel((x, y), at(paper_, 0.62 - 0.25 * (e - 4) + (0.16 if (y // 2 + e) % 4 == 0 else 0.0)) if y < 44 else at(wood, 0.42 - 0.1 * (e - 4)))
-    for y in range(64):
-        for x in range(32):
-            d = math.hypot((x - 15.5) / 9.0, (y - 26.0) / 15.0)
-            c = blend((5, 3, 9, 255), (150, 92, 38, 255), max(0.0, 1.0 - d) ** 1.7)
-            if math.hypot(x - 15.5, (y - 25.5) * 0.8) < 1.8:
-                c = (255, 236, 176, 255)
-            if y > 50 and abs(x - 15.5) < 7 + (y - 50) * 0.5:
-                c = blend(c, (120, 36, 40, 255), 0.35)
-            img.putpixel((32 + x, y), tuple(c[:3]) + (255,))
+    """A doorway behind a doorway: on the left the frame of one with the paper of a corridor in it, on the right the end of it all, dark, with a lamp. 16 by 32 each."""
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    wood, paper_, red = [[rgb(c) for c in q] for q in (('2c160c', '4a2816', '6e4226', '94603a'), ('3a1622', '5a2632'), ('641622', '8e2a34'))]
+    for y in range(32):
+        for x in range(16):
+            e = min(x, 15 - x)
+            c = wood[3 if x < 8 else 1] if e == 0 and y else wood[3] if y == 0 else wood[2] if e == 1 or y == 1 else wood[0] if y == 2 and e > 1 else None
+            if c is None and y >= 30:
+                c = red[1 if y == 30 else 0] if 4 <= x < 12 else wood[0]
+            if c is None and e == 2:
+                c = paper_[1 if y % 4 < 2 else 0] if y < 21 else wood[1]
+            if c:
+                img.putpixel((x, y), c)
+            # (the end: a lamp, two rings of light about it, and what can still be seen of the carpet)
+            i, j = abs(x - 7.5), abs(y - 12.5)
+            far = i + j * 0.8
+            c = rgb('050309')
+            if y > 24 and i < 3.6 + (y - 24) * 0.4:
+                c = rgb('2a0f14')
+            c = rgb('ffecb0') if i < 1 and j < 1 else rgb('96602a') if far < 2.7 else rgb('4a2c16') if far < 4.6 else rgb('1e1210') if far < 7.0 else c
+            img.putpixel((16 + x, y), c)
     save(img, 'entity/hotel_beyond.png')

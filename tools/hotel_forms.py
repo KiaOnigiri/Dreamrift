@@ -80,7 +80,7 @@ def _(f, g, v):
     # the keys, on a ring
     keys = ('.gGGg.', 'gG--Gg', 'G----G', 'gG--Gg', '.gGGg.', '.G-.G.', '.g-.Gg', '.gG.g-', '.G-.Gg')
     f.over(lambda t: 'clear' if t.face not in ('front', 'back') or keys[t.fy][t.fx] in '.-' else GOLD[3 if keys[t.fy][t.fx] == 'G' else 1], ['keys'])
-    twin(f, ['keys'])
+    thin(f, ['keys'])
     # sheets, folded, with a ribbon about them
     f.over(lambda t: (CASE[4 if t.fx % 5 else 3] if t.face == 'top' else CASE[1 if t.fy % 2 else 3]) if t.face != 'bottom' else CASE[0], ['stack'])
     f.over(lambda t: RED[2 if t.fx == 3 else 3] if t.face != 'bottom' and t.fx in (3, 4) and t.face != 'left' and t.face != 'right' else None, ['stack'])
@@ -175,7 +175,7 @@ def _(f, g, v):
     f.over(lambda t: WOODEN[2 if t.fy < 13 else 1] if t.face == 'front' or t.face == 'bottom' else None, ['wing'])
     coil = ('sS......Ss', '.Ss....sS.', 'sS......Ss', '.Ss....sS.')
     f.over(lambda t: STEEL[4 if coil[t.fy][t.fx] == 'S' else 2] if t.face in ('front', 'back') and coil[t.fy][t.fx] != '.' else 'clear', ['springs'])
-    twin(f, ['springs'])
+    thin(f, ['springs'])
 
 
 # ================================================================== the Paperer: his skin is the paper of the wall he comes out of
@@ -273,7 +273,7 @@ def _(f, g, v):
     f.over(torn, ['hole'])
     # (what hangs out of the wall is turned over: one sees the back of the paper)
     f.over(lambda t: 'clear' if abs(t.fx - 3.5) > 4.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[4] if abs(t.fx - 3.5) > 3.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[2 if t.fy < 2 else 3], ['burst0'])
-    twin(f, ['rag0', 'rag1', 'hole', 'burst0'], where)
+    thin(f, ['rag0', 'rag1', 'hole', 'burst0'], where)
     f.beside = {'map': where}
 
 

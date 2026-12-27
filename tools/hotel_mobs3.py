@@ -100,54 +100,36 @@ NAVY_ = WOOD['navy']
 
 @mob
 def service_door():
-    """The frame of a door that has no wall: half of the sheet for the posts, half for the lintel, a pixel for a pixel. And the passage one looks into."""
+    """The frame of a door that has no wall: half of the sheet for the posts, half for the lintel, a pixel for a pixel. And the passage one looks into, 16 by 32."""
+    navy = [rgb(c) for c in ('1b2747', '263660', '32487c', '43609a')]
     img = Image.new('RGBA', (32, 34), (0, 0, 0, 0))
     for y in range(34):
         for x in range(16):
-            t = 5.0 + grain_at(x + 3, y, 811, 'y', 9, 0.6) + (2.2 if x == 0 else 0.8 if x == 1 else -1.2 if x == 5 else 0.0) + (-1.4 if y in (30, 33) else 1.0 if y == 31 else 0.0)
-            img.putpixel((x, y), tone(NAVY_, max(0.0, min(10.0, round(t * 2) / 2))))
-            t = 5.4 + grain_at(x, y + 5, 813, 'x', 9, 0.6) + (2.0 if y == 0 else -1.6 if y == 1 else -0.4)
-            img.putpixel((16 + x, y), tone(NAVY_, max(0.0, min(10.0, round(t * 2) / 2))))
+            k = _hash(x, (y + int(7 * _hash(x, 3, 811))) // 8, 813)
+            img.putpixel((x, y), navy[3 if x % 11 == 0 else 1 if x % 11 == 5 or y == 33 else 2 - (k < 0.22)])
+            k = _hash((x + int(6 * _hash(y, 3, 815))) // 7, y, 817)
+            img.putpixel((16 + x, y), navy[3 if y % 11 == 0 else 1 if y % 11 == 1 else 2 - (k < 0.22)])
     save(img, 'entity/hotel_service_frame.png')
-    w, h = 32, 64
+    # pipes under the ceiling, a lamp, and a lift at the end of it with light behind its grille
+    wall, floor, pipe, steel = [[rgb(c) for c in q] for q in (('141e1a', '1d2b25', '2a3d34', '3a5346'), ('1a1514', '2a2320', '3c322a', '54463a'), ('4a2412', '7a4020', 'a86034'), ('33333f', '5a5a6a', '8c8c9c'))]
+    w, h = 16, 32
     img = Image.new('RGBA', (w, h), (0, 0, 0, 255))
-    cx, cy = 16.5, 27.0                                                                    # where the lines of the passage run to
-    tile, floor = tones('0a100e', '141e1a', '22302a', '34463c', '4c6254', '6c8472', n=11), tones('0c0a0a', '1a1514', '2c2420', '42362c', '5c4c3c', n=11)
     for y in range(h):
         for x in range(w):
-            dx, dy = (x + 0.5 - cx) / 16.0, (y + 0.5 - cy) / 37.0
-            wall, ground = abs(dx), dy if dy > 0 else -dy * 1.42
-            k = max(wall, ground, 0.115)                                                   # how near it is: 1 at the threshold, 0.115 at the far end
-            far = 1.0 / k
-            lamp = math.exp(-((far - 3.0) / 1.5) ** 2) * 3.4 + math.exp(-((far - 7.2) / 1.3) ** 2) * 2.4
-            if k <= 0.115:                                                                 # a lift at the end, its grille lit from within
-                c = (255, 214, 132, 255) if (x + 0) % 2 == 0 and abs(dx) < 0.09 else (120, 74, 30, 255)
-            elif wall >= ground:
-                v = dy * far
-                t = 2.4 + lamp - (0.9 if int(far * 2.6) % 2 == int(v * 7 + 40) % 2 else 0.0) * 0.5 - (1.6 if abs(v - 0.28) < 0.05 else 0.0)
-                c = tone(tile, max(0.0, min(10.0, t)))
+            dx, dy = (x + 0.5 - 8.0) / 8.0, (y + 0.5 - 13.5) / 18.5
+            side_, ground = abs(dx), dy if dy > 0 else -dy * 1.40
+            k = max(side_, ground)
+            step = 0 if k > 0.80 else 1 if k > 0.60 else 3 if k > 0.42 else 2 if k > 0.28 else 1
+            if side_ >= ground:
+                c = wall[max(0, step - (1 if (y + x) % 7 == 0 and k > 0.4 else 0))]
             elif dy > 0:
-                t = 2.2 + lamp * 0.9 - (0.8 if (int(dx * far * 3 + 30) + int(far * 2.2)) % 2 else 0.0)
-                c = tone(floor, max(0.0, min(10.0, t)))
-            else:                                                                          # three pipes under the ceiling
-                u = dx * far
-                pipe = min(abs(u + 0.55), abs(u + 0.12), abs(u - 0.40))
-                if pipe < 0.14:
-                    t = 6.6 - pipe * 22 + lamp * 0.8 - (2.0 if int(far * 1.7) % 3 == 0 and (far * 1.7) % 1 < 0.35 else 0.0)
-                    c = tone(tones('1c0c06', '3c1c0e', '6a3418', '9c5428', 'cc8450', 'f0bc8c', n=11) if abs(u - 0.40) >= 0.14 else STEEL, max(0.0, min(10.0, t - 1.2)))
-                else:
-                    c = tone(tile, max(0.0, 1.2 + lamp * 0.5))
+                c = floor[max(0, step - (1 if int(8 * k) % 2 and k > 0.4 else 0))]
+            else:
+                u = dx / max(k, 0.01)
+                c = pipe[min(2, max(0, step - 1))] if abs(u + 0.45) < 0.2 else steel[min(2, max(0, step - 1))] if abs(u - 0.45) < 0.2 else wall[max(0, step - 1)]
             img.putpixel((x, y), c)
-    for y, x, r in ((13, 16, 3), (21, 16, 1)):                                             # two lamps in cages
-        for j in range(-r, r + 1):
-            for i in range(-r, r + 1):
-                if i * i + j * j <= r * r + 1:
-                    img.putpixel((x + i, y + j), (255, 244, 206, 255) if i * i + j * j <= max(1, r * r - 3) else (232, 170, 84, 255))
-        for j in range(-r, r + 1):
-            img.putpixel((x, y + j), (120, 74, 30, 255) if r > 1 else img.getpixel((x, y + j)))
-        if r > 1:
-            for i in (-r, r):
-                img.putpixel((x + i, y - 1), (70, 48, 36, 255)); img.putpixel((x + i, y + 1), (70, 48, 36, 255))
+    for x, y, c in [(i, j, 'ffd070' if i in (7, 8) and j < 16 else '7a4a1e') for i in range(6, 10) for j in range(11, 17)] + [(i, j, 'fff2c4') for i in (7, 8) for j in (6, 7)] + [(i, 5, '3c322a') for i in (7, 8)] + [(6, 6, 'd89a4a'), (9, 6, 'd89a4a'), (6, 7, 'd89a4a'), (9, 7, 'd89a4a'), (7, 8, 'd89a4a'), (8, 8, 'd89a4a')]:
+        img.putpixel((x, y), rgb(c))
     save(img, 'entity/hotel_service_passage.png')
 
 FEAR_SIGNS = ['''
@@ -303,183 +285,117 @@ def big_digits(img, cx, cy, s, c, size=1, shade_=None):
 
 @mob
 def great_dial():
-    """The dial of the great clock: a ring of enamel with thirteen numbers on it, and in the middle of it the night. A pixel to a sixteenth of a block; thirteen is at the upper edge."""
-    n = 208
+    """The dial of the great clock, twelve blocks and more across: a ring of enamel with thirteen numbers on it, and in the middle of it the night. A pixel of it is two of a block: what is as large as
+    that the game draws in large pixels. Thirteen is at the upper edge."""
+    n = 104
     img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
     m = (n - 1) / 2.0
+    gold, enamel, night = [rgb(c) for c in ('6b4312', '9c6a1c', 'c9922c', 'e8bd4a', 'fbe58c')], [rgb(c) for c in ('cbb286', 'e4d3aa', 'f5ebcf')], [rgb(c) for c in ('1d1240', '2b1a5a', '3c2673', '4d338c')]
     for y in range(n):
         for x in range(n):
             dx, dy = x - m, y - m
             d, a = math.hypot(dx, dy), math.atan2(dx, -dy) / (2 * math.pi) % 1.0
-            if d > 103.6:
+            if d > 51.9:
                 continue
-            lit = (-dx - dy) / max(1.0, d * 1.42)                                         # 1 towards the light, -1 away from it
-            if d > 97:                                                                     # the rim, turned like a rope
-                k = abs((d - 100.3) / 3.4)
-                c = tone(BRASS, 6.6 + lit * 2.0 - k * 2.6 + (0.9 if (a * 156 + d * 0.35) % 1.0 < 0.5 else -0.6))
-            elif d > 95:
-                c = tone(BRASS, 2.0)
-            elif d > 56:                                                                   # enamel
-                t = 9.3 - lit * 0.25 - (0.8 if d > 92 or d < 59 else 0.0) + (nz(x, y, 831, 23, 19, n, n) - 0.5) * 0.8
-                c = tone(PAPER, t)
-                s = a * 65 % 1.0
-                off = min(s, 1 - s) * d * 2 * math.pi / 65
-                hour = round(a * 65) % 5 == 0
-                if 86 < d < 92 and off < (1.5 if hour else 0.6):
-                    c = tone(DYE['red'], 4.5) if hour else (62, 48, 52, 255)
-                if 85 <= d < 86 or 92 <= d < 93:
-                    c = (78, 60, 60, 255)
-            elif d > 52:
-                k = abs(d - 54) / 2.0
-                c = tone(BRASS, 7.8 + lit * 1.6 - k * 2.6)
-            else:                                                                          # the night: stars on circles that all turn about one point
-                t = 2.2 + (1 - d / 52.0) * 2.2 + (nz(x, y, 833, 31, 27, n, n) - 0.5) * 1.4
-                c = tone(DYE['purple'], t) if (nz(x, y, 835, 41, 37, n, n)) > 0.52 else tone(DYE['blue'], t - 0.4)
-                for r in (18, 31, 44):
-                    if abs(d - r) < 0.5 and int(a * r * 6.283 / 3) % 2 == 0:
-                        c = blend(c, tone(BRASS, 7.0), 0.55)
+            lit = -dx - dy
+            if d > 47.5:                                                                   # the rim: light where the light comes from, dark on the other side
+                k = 3 if lit > 26 else 1 if lit < -26 else 2
+                c = gold[max(0, k - 1)] if d < 49 else gold[k + 1 if d < 50.4 and lit > 26 else k]
+            elif d > 46.4:
+                c = gold[0]
+            elif d > 28:
+                c = enamel[1 if d > 45 or d < 29.2 or _hash((x + y // 3) // 4, y // 2, 831) < 0.07 else 2]
+                s_ = a * 13 % 1.0
+                off = min(s_, 1 - s_) * d * 2 * math.pi / 13
+                if 42 < d < 45.4 and off < 1.05:                                           # a stroke for each hour
+                    c = rgb('a8222e') if round(a * 13) % 13 == 0 else rgb('4a3440')
+            elif d > 26:
+                c = gold[3 if lit > 14 else 1 if lit < -14 else 2]
+            else:                                                                          # the night
+                c = night[max(0, min(3, int(3.4 - d / 9.0 + (0.8 if _hash((x + y // 2) // 5, y // 3, 833) > 0.76 else -0.8 if _hash((x + y // 2) // 5, y // 3, 833) < 0.2 else 0.0))))]
             img.putpixel((x, y), c)
     for k in range(13):
         a = k / 13.0 * 2 * math.pi
-        r = 71.5 - 1.5 * abs(math.sin(a)) * (k > 9)
-        cx, cy = m + 0.5 + math.sin(a) * r, m + 0.5 - math.cos(a) * r
-        big_digits(img, cx, cy, str(k or 13), tone(DYE['red'], 4.0) if k == 0 else (34, 26, 40, 255), 2)
-    for k in range(60):                                                                    # stars, the greater with a cross of light
-        r, a = 10 + 38 * math.sqrt(_hash(k, 1, 837)), _hash(k, 2, 837) * 2 * math.pi
-        x, y, big = int(m + math.cos(a) * r), int(m + math.sin(a) * r), _hash(k, 3, 837) > 0.78
-        img.putpixel((x, y), (255, 250, 226, 255))
-        if big:
-            for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                img.putpixel((x + i, y + j), (206, 186, 240, 255))
-            for i, j in ((2, 0), (-2, 0), (0, 2), (0, -2)):
-                img.putpixel((x + i, y + j), blend(img.getpixel((x + i, y + j)), (206, 186, 240, 255), 0.45))
-    for y in range(n):                                                                     # a moon in the night, over the five
-        for x in range(n):
-            d, q = math.hypot(x - m + 27, y - m - 24), math.hypot(x - m + 22, y - m - 20.5)
-            if d < 10.2 and q > 8.6:
-                img.putpixel((x, y), tone(PAPER, 9.6 - (x + y - 2 * m + 12) * 0.10) if d < 9.3 else tone(BRASS, 6.6))
+        r = 35.8 - 0.7 * abs(math.sin(a)) * (k > 9)
+        big_digits(img, m + 0.5 + math.sin(a) * r, m + 0.5 - math.cos(a) * r, str(k or 13), rgb('a8222e') if k == 0 else rgb('2a1f30'), 1)
+    for x, y, big in ((40, 38, 1), (61, 35, 0), (66, 46, 1), (52, 44, 0), (33, 49, 0), (70, 57, 0), (58, 66, 1), (47, 61, 0), (64, 69, 0), (55, 30, 0), (37, 43, 0), (50, 72, 0), (73, 50, 0)):
+        for i, j in ((0, 0),) + (((1, 0), (-1, 0), (0, 1), (0, -1)) if big else ()):
+            img.putpixel((x + i, y + j), rgb('fffae2') if (i, j) == (0, 0) else rgb('a894dc'))
+    moon = ('...cccc.', '..cccdd.', '.cccd...', 'cccd....', 'cccd....', 'cccd....', 'ccccd..c', '.ccccccc', '..cccdd.')       # and a moon, over the five
+    for j, row in enumerate(moon):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((34 + i, 58 + j), rgb('f5ebcf') if ch == 'c' else rgb('d8b45a'))
     save(img, 'entity/hotel_great_dial.png')
-    # its hands: 32 by 112 each, the point they turn about so far from the lower edge as the drawer says
-    img = Image.new('RGBA', (64, 112), (0, 0, 0, 0))
-    def hand(x0, high, half):
-        """high: how many blocks the picture is tall; half: its half width at a height above the pin, in blocks."""
-        per, wide = 112 / high, 32 / 1.8
-        def inside(x, y):
-            up, off = (111.5 - y) / per - 0.9, (x - 15.5) / wide
-            w = half(up)
-            return w is not None and (w[0] < abs(off) < w[1] if isinstance(w, tuple) else abs(off) < w)
-        for y in range(112):
-            for x in range(32):
-                if inside(x, y):
-                    edge = not all(inside(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                    img.putpixel((x0 + x, y), (30, 14, 20, 255) if edge else tone(BRASS, 8.8 if x < 15 else 5.6 if x > 16 else 7.2))
-    def leaf(foot, top, w):
-        return lambda u: w * math.sin(max(0.0, min(1.0, (u - foot) / (top - foot))) ** 0.75 * math.pi) if foot < u < top else 0.0
-    def hour(u):
-        if abs(u) < 0.42:
-            return math.sqrt(0.42 ** 2 - u * u)
-        if 2.05 < u < 3.35:                                                                # a ring in it
-            r = math.sqrt(max(0.0, 0.65 ** 2 - (u - 2.7) ** 2)); q = 0.40 ** 2 - (u - 2.7) ** 2
-            return (math.sqrt(q), r) if q > 0 else r
-        if 3.2 < u < 4.55:
-            return max(0.03, leaf(3.2, 4.55, 0.42)(u))
-        return 0.13 if -0.75 < u < 3.3 else None
-    def minute(u):
-        if abs(u) < 0.36:
-            return math.sqrt(0.36 ** 2 - u * u)
-        if 3.4 < u < 4.5:
-            r = math.sqrt(max(0.0, 0.55 ** 2 - (u - 3.95) ** 2)); q = 0.33 ** 2 - (u - 3.95) ** 2
-            return (math.sqrt(q), r) if q > 0 else r
-        if 4.4 < u < 5.95:
-            return max(0.03, leaf(4.4, 5.95, 0.30)(u))
-        return 0.10 if -0.80 < u < 4.5 else None
-    hand(0, 5.5, hour); hand(32, 6.9, minute)
+    # its hands, as his cane is: a shaft, a diamond, a point. 16 by 64 each, a pixel as large as those of the dial; they turn about the eighth pixel from below
+    img = Image.new('RGBA', (32, 64), (0, 0, 0, 0))
+    def hand(x0, ring, half, top):
+        def wide(up):
+            if abs(up) < 3.6:
+                return 3.6 if abs(up) < 2 else 2.6
+            if up < 0:
+                return 1.6 if up > -7.6 else 0
+            if abs(up - ring) < half:
+                return max(1.6, half - abs(up - ring))
+            return 1.6 if up < top - 1 else 0
+        for y in range(64):
+            for x in range(16):
+                up, off = 55.5 - y, x - 7.5
+                w = wide(up)
+                if abs(off) >= w:
+                    continue
+                edge = abs(off) >= w - 1.0 or abs(off) >= wide(up + 1) or abs(off) >= wide(up - 1)
+                c = rgb('3a1f10') if edge and (w > 2 or up > top - 3) else gold[4 if off < 0 else 2] if w < 2 else gold[3 if off < 0 else 1]
+                if abs(up - ring) + abs(off) < half - 3.2:
+                    c = night[1]
+                img.putpixel((x0 + x, y), c)
+    hand(0, 24, 6.4, 41); hand(16, 36, 5.4, 53)
     save(img, 'entity/hotel_great_hands.png')
 
 @mob
 def ghost_dial():
-    """The dial that goes by when time is put back: nothing but light. And its two hands."""
-    n = 128
+    """The dial that goes by when time is put back: nothing but light, in three strengths. And its two hands."""
+    n = 64
     img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
     m = (n - 1) / 2.0
-    def lay(x, y, v):
-        v = max(0.0, min(1.0, v))
-        if v > 0.02:
-            c = (255, 244, 255) if v > 0.9 else (226, 190, 255) if v > 0.6 else (176, 128, 236)
-            img.putpixel((x, y), tuple(int(k * v) for k in c) + (255,))
+    light = {1: rgb('2c1a48'), 2: rgb('8a5ec4'), 3: rgb('fff0ff')}
     for y in range(n):
         for x in range(n):
             dx, dy = x - m, y - m
             d, a = math.hypot(dx, dy), math.atan2(dx, -dy) / (2 * math.pi) % 1.0
-            v = 0.0
-            for r, w, s in ((61.5, 1.2, 1.0), (57.0, 0.7, 0.55), (37.0, 0.8, 0.7), (15.0, 0.8, 0.8)):
-                v = max(v, s * (1.0 if abs(d - r) < w else 0.35 if abs(d - r) < w + 1.0 else 0.0))
-            s = a * 65 % 1.0; off = min(s, 1 - s) * d * 2 * math.pi / 65; hour = round(a * 65) % 5 == 0
-            if 53 < d < 57 and off < 0.55:
-                v = max(v, 0.9 if hour else 0.5)
-            s = a * 26 % 1.0; off = min(s, 1 - s) * d * 2 * math.pi / 26
-            if 15 < d < 37 and off < 0.6 and round(a * 26) % 2 == 0:                       # rays between the inner rings
-                v = max(v, 0.62 - (d - 15) * 0.018)
-            if 15.8 < d < 18.6 and a * 26 % 1.0 < 0.5:                                     # and a wheel with thirteen teeth twice over
-                v = max(v, 0.8)
-            if d < 60:
-                v = max(v, 0.05)
-            lay(x, y, v)
+            s_ = a * 13 % 1.0; off = min(s_, 1 - s_) * d * 2 * math.pi / 13
+            v = 3 if abs(d - 30.6) < 0.8 else 2 if abs(d - 17.5) < 0.55 or abs(d - 8.0) < 0.8 or 27 < d < 29.4 and off < 0.8 or 8 < d < 17.5 and off < 0.5 else 1 if d < 29.8 else 0
+            if v:
+                img.putpixel((x, y), light[v])
+    small = {'0': 'xxx x.x x.x x.x xxx', '1': '.x. xx. .x. .x. xxx', '2': 'xx. ..x .x. x.. xxx', '3': 'xxx ..x .xx ..x xxx', '4': 'x.x x.x xxx ..x ..x', '5': 'xxx x.. xx. ..x xx.', '6': '.xx x.. xxx x.x xxx', '7': 'xxx ..x .x. .x. .x.', '8': 'xxx x.x xxx x.x xxx', '9': 'xxx x.x xxx ..x xx.'}
     for k in range(13):
-        a = k / 13.0 * 2 * math.pi
-        big_digits(img, m + 0.5 + math.sin(a) * 45.5, m + 0.5 - math.cos(a) * 45.5, str(k or 13), (246, 224, 255, 255), 1)
+        a, t = k / 13.0 * 2 * math.pi, str(k or 13)
+        x0, y0 = int(round(m + 0.5 + math.sin(a) * 23.0 - (4 * len(t) - 1) / 2.0)), int(round(m + 0.5 - math.cos(a) * 23.0 - 2.5))
+        for q, ch in enumerate(t):
+            for j, row in enumerate(small[ch].split()):
+                for i, dot in enumerate(row):
+                    if dot == 'x':
+                        img.putpixel((x0 + q * 4 + i, y0 + j), light[3])
     save(img, 'entity/hotel_ghost_dial.png')
-    img = Image.new('RGBA', (64, 128), (0, 0, 0, 0))
-    def beam(x0, high, ring, w):
-        for y in range(128 - high, 128):
-            for x in range(32):
-                up, off = 127.5 - y, abs(x - 15.5)
-                v = 0.0
-                d = math.hypot(off, up - ring)
-                if abs(d - 7.0) < 1.1:
-                    v = 1.0
-                if d >= 6.0:
-                    k = up / high
-                    half = w * (1.0 - k) + 0.8 if up < ring else (0.8 + 4.2 * math.sin(min(1.0, (up - ring - 6) / (high - ring - 6)) ** 0.7 * math.pi) if up > ring + 6 else 1.0)
-                    if off < half:
-                        v = max(v, 1.0 if off > half - 1.2 else 0.62)
-                    elif off < half + 1.0:
-                        v = max(v, 0.3)
-                if v:
-                    c = (255, 240, 255) if v > 0.9 else (214, 172, 255)
-                    img.putpixel((x0 + x, y), tuple(int(q * v) for q in c) + (255,))
-    beam(0, 116, 70, 2.6); beam(32, 126, 84, 2.0)
+    img = Image.new('RGBA', (32, 64), (0, 0, 0, 0))
+    def beam(x0, high, ring):
+        for y in range(64 - high, 64):
+            for x in range(16):
+                up, off = 63.5 - y, abs(x - 7.5)
+                w = max(1.0, 5.0 - abs(up - ring)) if abs(up - ring) < 5 else 2.0 if ring < up < high - 4 else 1.0
+                if off < w:
+                    img.putpixel((x0 + x, y), light[2 if w > 1.5 and off < w - 1.0 else 3])
+    beam(0, 58, 35); beam(16, 63, 42)
     save(img, 'entity/hotel_ghost_hands.png')
 
 @mob
 def bill():
-    """What he presents: a sheet with sums on it, a double line and a number under it, and one corner turned down."""
-    img = Image.new('RGBA', (20, 28), (0, 0, 0, 0))
-    for y in range(28):
-        for x in range(20):
-            if x + (27 - y) > 41:
-                continue
-            c = tone(PAPER, 9.4 - (x + y) * 0.05 + (nz(x, y, 841, 7, 5, 20, 28) - 0.5) * 0.6)
-            if x in (0, 19) or y in (0, 27):
-                c = tone(PAPER, 5.6)
-            img.putpixel((x, y), c)
-    for k in range(4):                                                                     # one corner of it is turned down
-        for x in range(16 + k + 1, 20):
-            img.putpixel((x, k), (0, 0, 0, 0))
-        img.putpixel((16 + k, k), tone(PAPER, 5.0))
-        for x in range(16, 16 + k):
-            img.putpixel((x, k), tone(PAPER, 6.8))
-    ink, red = (52, 40, 58, 255), tone(DYE['red'], 5.0)
-    for y, a, b in ((3, 3, 12), (4, 5, 10)):                                               # his name over it
-        for x in range(a, b):
-            img.putpixel((x, y), red)
-    for k, y in enumerate(range(7, 15, 2)):
-        for x in range(2, 2 + 6 + (k * 5) % 4):
-            if x != 5 + k % 2:
-                img.putpixel((x, y), ink)
-        for x in range(14 + (k % 2), 18):
-            img.putpixel((x, y), ink)
-    for x in range(8, 18):
-        img.putpixel((x, 15), ink); img.putpixel((x, 17), ink)
-    big_digits(img, 13, 22, '13', red, 1)
+    """What he presents: a sheet with sums on it and a red number under them, and one corner turned down. 10 by 14, as a sheet of the game's own would be."""
+    ink = {'p': rgb('f5ebcf'), 'q': rgb('dcc89a'), 'd': rgb('b89c68'), 'k': rgb('4a3a48'), 'r': rgb('a8222e')}
+    art_ = ('pppppppq..', 'prrrrrpdq.', 'pppppppddq', 'pkkkkpkkpq', 'pppppppppq', 'pkkkppkkpq', 'pppppppppq', 'pkkkkpkkpq', 'pppppppppq', 'ppppprrrrq', 'pppppprrpq', 'ppppprrrrq', 'pppppppppq', 'qqqqqqqqqd')
+    img = Image.new('RGBA', (10, 14), (0, 0, 0, 0))
+    for y, row in enumerate(art_):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), ink[ch])
     save(img, 'entity/hotel_bill.png')

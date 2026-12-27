@@ -62,7 +62,7 @@ def _lum(c):
 @mob
 def shades():
     """Three who walk behind the washing, each in three steps, and standing with the head turned: a gentleman in a hat, a lady with a parasol, and somebody with far too long a back.
-    A cell is 24 by 40 texels, that is one and a half blocks by two and a half; the feet are at its foot. Paler towards the edge, as a shadow on cloth is."""
+    A cell is 24 by 40 texels, that is one and a half blocks by two and a half; the feet are at its foot. One tone, and an edge as hard as everything has here."""
     CW, CH, K = 24, 40, 4
     img = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
     def stick(x, y, a, b, r0, r1=None):
@@ -117,7 +117,6 @@ def shades():
                             d = who(i + (q + 0.5) / K, j + (r + 0.5) / K, s)
                             a += min(1.0, max(0.0, 0.5 - d / 1.5))
                     a = a / (K * K)
-                    # softer towards the head, which is farther from the cloth than the feet
-                    if a > 0.02:
-                        img.putpixel((s * 32 + 4 + i, row * 42 + 1 + j), (16, 15, 26, int(255 * min(1.0, a) ** 0.9)))
+                    if a > 0.36:
+                        img.putpixel((s * 32 + 4 + i, row * 42 + 1 + j), (16, 15, 26, 255))
     save(img, 'entity/hotel_shades.png')
