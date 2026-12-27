@@ -9,15 +9,18 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.util.math.MathHelper;
 
-/** All the particles of the mod are one kind of thing with different habits: a small sprite that glows, drifts and fades. */
+/**
+ * All the particles of the mod are one kind of thing with different habits: a small sprite that drifts and is gone. The three dusts go as the game's own specks do,
+ * pixel by pixel and never half there; the rest thin out.
+ */
 public class GlowParticle extends SpriteBillboardParticle {
     public enum Kind {
         /** Golden dust that rises slowly and twinkles. */
-        DREAM(40, 0.09F, -0.004F, true, 0.0F),
+        DREAM(40, 0.12F, -0.004F, true, 0.0F),
         /** Dark red dust that sinks. */
-        NIGHTMARE(34, 0.11F, 0.01F, false, 0.0F),
+        NIGHTMARE(34, 0.12F, 0.01F, false, 0.0F),
         /** Dust of the night itself: it hangs, and sinks slowly. */
-        NIGHT(42, 0.11F, 0.006F, true, 0.0F),
+        NIGHT(42, 0.14F, 0.006F, true, 0.0F),
         /** A pale puff that spreads as it thins. */
         SAND(36, 0.22F, 0.02F, false, 0.012F),
         /** A z over a sleeper: up, growing, gone. */
@@ -40,11 +43,15 @@ public class GlowParticle extends SpriteBillboardParticle {
             this.bright = bright;
             this.growth = growth;
         }
+
+        boolean dust() {
+            return this == DREAM || this == NIGHTMARE || this == NIGHT;
+        }
     }
 
     private final Kind kind;
     private final SpriteProvider sprites;
-    private final float twinkle;
+    private final int twinkle;
 
     protected GlowParticle(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, Kind kind, SpriteProvider sprites) {
         super(world, x, y, z);
@@ -57,13 +64,24 @@ public class GlowParticle extends SpriteBillboardParticle {
         this.scale = kind.size * (0.75F + this.random.nextFloat() * 0.5F);
         this.gravityStrength = 0.0F;
         this.collidesWithWorld = false;
-        this.twinkle = this.random.nextFloat() * 6.28F;
+        this.twinkle = this.random.nextInt(12);
         if (kind == Kind.RAIN) {
             this.velocityY = 0.55 + this.random.nextDouble() * 0.2;
             this.velocityX = 0.0;
             this.velocityZ = 0.0;
         }
-        this.setSpriteForAge(sprites);
+        this.look();
+    }
+
+    /** The picture for its age. A speck of dust opens from a single pixel, and at the end goes back to it; the golden one winks between. */
+    private void look() {
+        if (!this.kind.dust()) {
+            this.setSpriteForAge(this.sprites);
+            return;
+        }
+        float f = (float)this.age / this.maxAge;
+        int k = f < 0.12F ? 3 - (int)(f / 0.04F) : f > 0.64F ? Math.min(3, 1 + (int)((f - 0.64F) / 0.12F)) : this.kind == Kind.DREAM && (this.age + this.twinkle) / 6 % 2 == 0 ? 1 : 0;
+        this.setSprite(this.sprites.getSprite(k, 3));
     }
 
     @Override
@@ -75,7 +93,7 @@ public class GlowParticle extends SpriteBillboardParticle {
             this.markDead();
             return;
         }
-        this.setSpriteForAge(this.sprites);
+        this.look();
         if (this.kind != Kind.RAIN) {
             this.velocityY -= this.kind.gravity * 0.1;
             this.velocityX *= 0.96;
@@ -84,9 +102,10 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
         this.scale = Math.max(0.01F, this.scale + this.kind.growth);
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        float f = (float)this.age / this.maxAge;
-        float fade = f < 0.15F ? f / 0.15F : 1.0F - (f - 0.15F) / 0.85F;
-        this.alpha = MathHelper.clamp(fade, 0.0F, 1.0F) * (this.kind == Kind.DREAM ? 0.75F + 0.25F * MathHelper.sin(this.age * 0.6F + this.twinkle) : this.kind == Kind.SAND ? 0.6F : 0.9F);
+        if (!this.kind.dust()) {
+            float f = (float)this.age / this.maxAge;
+            this.alpha = MathHelper.clamp(f < 0.15F ? f / 0.15F : 1.0F - (f - 0.15F) / 0.85F, 0.0F, 1.0F) * (this.kind == Kind.SAND ? 0.6F : 0.9F);
+        }
     }
 
     @Override
@@ -96,7 +115,7 @@ public class GlowParticle extends SpriteBillboardParticle {
 
     @Override
     public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+        return this.kind.dust() ? ParticleTextureSheet.PARTICLE_SHEET_OPAQUE : ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     public static final class Factory implements ParticleFactory<DefaultParticleType> {
