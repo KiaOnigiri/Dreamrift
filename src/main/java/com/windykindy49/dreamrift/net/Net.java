@@ -290,8 +290,11 @@ public final class Net {
 
     public static final Identifier NAIL = Dreamrift.id("nail");
 
-    /** Where the nail stands that the moon hangs by, how far it is in, and how many pull at the thread from the moon; or that the moon goes as it always has. */
-    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int notches, int beyond) {
+    /**
+     * Where the nail stands that the moon hangs by, how far it is in, and how many pull at the thread from the moon; and where another one stands from which a thread goes up as well, if there is
+     * one; or that the moon goes as it always has.
+     */
+    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int notches, int beyond, net.minecraft.util.math.BlockPos other) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBoolean(pos != null);
         if (pos != null) {
@@ -299,6 +302,10 @@ public final class Net {
         }
         buf.writeVarInt(notches);
         buf.writeVarInt(beyond);
+        buf.writeBoolean(other != null);
+        if (other != null) {
+            buf.writeBlockPos(other);
+        }
         send(player, NAIL, buf);
     }
 

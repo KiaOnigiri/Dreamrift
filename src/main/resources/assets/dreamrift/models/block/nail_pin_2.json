@@ -1,0 +1,186 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "nail": "dreamrift:block/nail_pin",
+    "particle": "dreamrift:block/nail_pin"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        3.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            6.25,
+            1.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            6.25,
+            1.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            6.25,
+            1.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            6.25,
+            1.0,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3.5,
+        2
+      ],
+      "to": [
+        14,
+        5.0,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "up": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            0.0,
+            8.0,
+            6.0
+          ]
+        },
+        "down": {
+          "texture": "#nail",
+          "uv": [
+            8.0,
+            0.0,
+            14.0,
+            6.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        5.0,
+        4
+      ],
+      "to": [
+        12,
+        6.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "up": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            6.5,
+            6.0,
+            10.5
+          ]
+        }
+      }
+    }
+  ]
+}

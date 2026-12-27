@@ -179,20 +179,30 @@ Get a nail for the moon
 @@ moon_nail
 > To nail the moon: to be in debt.
 
-A nail is made after the likeness of a trophy, and the trophy itself stays with you. Set it on the ground under the open sky when the moon is high, and strike it three times. At the third blow a thread runs up from its head, the moon hangs by it, and the night stands still. For everybody.
+A nail is made after the likeness of a [[keepsakes|trophy]], and the trophy itself stays with you. Set it on the ground under the open sky when the moon is high, and strike it three times. At the third blow a thread runs up from its head, the moon hangs by it, and the night stands still. For everybody.
 
 @@ moon_nail.1
+The more dreadful the one it was taken from, the longer the nail holds.
+
 **A bad dream's nail** holds for three minutes, and it is not hard to draw.
 
-**A midnight nail** holds for six.
+?midnight **A midnight nail** holds for six.
 
-**An Eater's nail** holds for ten, and sits fast.
+?bed_bogey_after **The giant drawing pin** holds for seven. Within ten steps of it all who come for it are no larger than toys, and no stronger.
 
-**A sleepless nail** holds for fifteen, and needs nobody to watch by it: it has an eye of its own.
+?eater **An Eater's nail** holds for ten, and sits fast.
+
+?waking_table **The nail with two heads** holds for ten as well. While it is in the ground another just like it sticks out not far off, and half of the guests pull at the wrong one.
+
+?hotel_manager **The thirteenth** holds for thirteen. If it is torn out, time goes back five seconds for it, once a night, and it is in the ground again.
+
+?deep_names **A sleepless nail** holds for fifteen, and needs nobody to watch by it: it has an eye of its own.
 
 @@ moon_nail.2
 ## Who comes for it
 [[sleepless|The Sleepless]]. Two of them at first, and one more every minute. Until you strike them they will not so much as look at you: it is the nail they want. Whoever gets there draws it out of the ground. Whoever cannot come near pulls at the thread itself from afar, so a wall is no help. Strike the nail, and it goes back in.
+
+And if there is nowhere for them to stand, on a tower or on an islet in the middle of the water, they take the thread by its other end. Look up: you will see on the moon who it is. Those you can't drive off.
 
 There has to be somebody about. If everybody leaves, the nail works itself loose. You may lie down to sleep, too, but no farther off than six blocks: then the thread is wound about your wrist. In your dream the moon hangs by a thread as well, and you hear the nail give. The Sleepless are in no hurry with one who sleeps, and half as many come.
 
@@ -201,6 +211,31 @@ There has to be somebody about. If everybody leaves, the nail works itself loose
 If the nail is torn out, all that was held back goes by at once, and it is dawn.
 
 And what you have borrowed has to be paid back in any case. The nights that follow run twice as fast until it is all paid, to the minute, and till then no nail will hold the moon.
+
+// ------------------------------------------------------------
+@@ keepsakes.title
+What is left of a fear
+
+@@ keepsakes.hint
+Bring home a trophy of a great enemy
+
+@@ keepsakes
+> To hang one's fear on the wall: guests.
+
+A trophy can stand on the floor or hang on a wall. Or you can give it to your dream: use it while you hold it, and it stays there for good.
+
+For the first victory it is always given, after that by luck. And after the likeness of each a [[moon_nail|nail for the moon]] is made.
+
+@@ keepsakes.manager_trophy
+It swings, and ticks quietly. If it stands still, somebody who means no good is nearer than thirteen blocks. A comparator will notice, too.
+
+Touch it, and it strikes.
+
+@@ keepsakes.bogey_trophy
+Pull at a crayon. The horns say "Boo!", and everything that has come out of the dark takes to its heels. After that they are out of breath for two minutes.
+
+@@ keepsakes.double_trophy
+However long you wait, it does not get cold. One sip a day, and it is as if you had never been tired.
 
 // ------------------------------------------------------------
 @@ edge.title

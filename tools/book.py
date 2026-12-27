@@ -98,11 +98,16 @@ def tx(en=None, ru=None):
 def _part(p):
     return None if p is None else p
 
+# Recipes and things a chapter says nothing of till another chapter is open: whoever has the one nail need not hear yet of whom the others are made after
+WAITS_FOR = {}
+
 def _recipe_page(name, en=None, ru=None):
     j = _RECIPES.get(name)
     if j is None:
         sys.exit('book: no such recipe ' + name)
     page = {'k': _key() if en is True else _key(en, ru) if en else ''}
+    if name in WAITS_FOR:
+        page['if'] = WAITS_FOR[name]
     if j['type'] in ('minecraft:crafting_shaped', f'{M}:keeps_trophy'):
         rows = j['pattern']
         wide = 2 if len(rows) <= 2 and all(len(r) <= 2 for r in rows) else 3
@@ -131,7 +136,7 @@ def craft(name, en=None, ru=None):
 
 def spot(items, en=None, ru=None, name=None):
     """A page with things shown large and words under them."""
-    _cur[0]['pages'].append({'t': 'item', 'items': [_icon(i) for i in items], 'k': _key(en, ru, name)})
+    _cur[0]['pages'].append({'t': 'item', 'items': [_icon(i) for i in items], 'k': _key(en, ru, name), **({'if': WAITS_FOR[name]} if name in WAITS_FOR else {})})
 
 def mob(entity, en=None, ru=None, scale=30, variant=-1):
     """A page with a creature on it."""
@@ -218,6 +223,10 @@ def book_finish():
     for c in BOOK_CH:
         waits = set()
         for p in c['pages']:
+            if 'if' in p:
+                if p['if'] not in entries:
+                    sys.exit(f'book: {c["id"]} waits for a chapter that never opens: {p["if"]}')
+                waits.add(p['if'])
             for d in (EN, RU):
                 for no, g in _re.findall(r'^\?(!?)([a-z_0-9]+) ', d.get(p.get('k', ''), ''), _re.M):
                     if g not in entries:

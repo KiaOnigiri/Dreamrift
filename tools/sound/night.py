@@ -81,3 +81,24 @@ def _(n, i):
     from .life import foot, dust
     steps = [(lev(foot((n, k), (150, 0.8, 0.07, 1.0), (820, 0.8, 0.04, 0.4), (3000, 0.9, 0.015, 0.12)), -30 + 1.6 * k), 0.17 * k + 0.012 * (k % 2)) for k in range(4)]
     return inside(mix(*steps, (lev(knock((n, 'set'), 260, 0.35, 0.12, 'wood', 0.8), -24), 0.78), (lev(dust((n, 'd'), L('E6', 'B6', 'G6'), 1.1, 0.12, 0.6, 'celesta', 0.11), -33), 0.86)), 'room', 0.22, 1.0)
+
+@sound('nail_false', 2, THING, fade=1.4)
+def _(n, i):
+    """A nail made of nothing but looking-glass: it goes to pieces, and for a moment the pieces have a voice of their own, a little late."""
+    r = seed((n, 'bits')); bits = [(clink((n, k), 1500 + 260 * k + float(r.uniform(-60, 60)), -27 - 1.3 * k, 0.35), 0.02 + 0.055 * k + 0.03 * float(r.uniform())) for k in range(9)]
+    crack = mix((lev(burst((n, 'c'), (900, 1.0, 0.03, 0.7), (4200, 1.1, 0.02, 0.8)), -20), 0), (lev(plate((n, 'pl'), 1240 + 90 * i, 0.5, 0.06), -25), 0.004), *bits)
+    return halo(mix((crack, 0), (lev(crack, -34), 0.31)), 0.28, 'glass', 1.4)
+
+@sound('nail_again', 1, BIG, fade=1.6)
+def _(n, i):
+    """The nail comes out, and thinks better of it: everything of the last moments is heard backwards, a spring is wound, and it is home with one blow."""
+    torn = mix((lev(burst((n, 'o'), (170, 0.8, 0.12, 1.0), (760, 0.9, 0.05, 0.8)), -20), 0), (lev(bell(466.2, 1.6, 'anvil', 0.9, 1.0, name=(n, 'off')), -22), 0.02), (lev(whoosh((n, 'w'), 1.3, 420, 2400, 0.2, 0.6, 0.35), -24), 0.05))
+    wound = mix(*[(click((n, 'z', k), 1300 + 70 * k, -30 + 0.5 * k), 1.35 * (1 - (1 - k / 15) ** 1.7)) for k in range(16)])
+    home = mix((lev(bell(392.0, 2.4, 'anvil', 1.4, 0.9, name=(n, 'in')), -17), 0), (lev(burst((n, 'b'), (190, 0.8, 0.10, 1.0), (900, 1.0, 0.03, 0.6)), -17), 0), (lev(low((n, 'g'), 0.6, 54), -20), 0.0), (lev(wire((n, 's'), 98.0, 2.6, 0.6, 1.2), -26), 0.05))
+    return inside(mix((torn, 0), (reverse(torn), 0.50), (wound, 0.55), (home, 1.98)), 'sky', 0.38, 2.2)
+
+@sound('sleepless_shrinks', 2, THING, fade=0.5)
+def _(n, i):
+    """All of it goes together at once, cloth and bones, with the sound a rubber toy makes when it is let go."""
+    d = 0.34; squeak = paint(d, lambda t, f: hum(f, 420 * 2 ** (1.5 * (t / d) ** 0.7), 0.06) * np.sin(math.pi * np.clip(t / d, 0, 1)) ** 0.8 + 0.5 * hum(f, 840 * 2 ** (1.5 * (t / d) ** 0.7), 0.07) * np.sin(math.pi * np.clip(t / d, 0, 1)), (n, 'sq'), 256)
+    return inside(mix((lev(cloth((n, 'c'), 0.3, 0.7), -28), 0), (lev(squeak, -25), 0.02), (lev(knock((n, 'k'), 900 + 80 * i, 0.4, 0.04, 'wood', 0.1), -29), 0.33)), 'close', 0.25)

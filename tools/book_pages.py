@@ -20,7 +20,11 @@ at('vial'); tx()
 at('body'); tx()
 at('time'); tx()
 at('night_vial'); tx()
+WAITS_FOR.update({'midnight_nail': 'midnight', 'pin_nail': 'bed_bogey_after', 'eater_nail': 'eater', 'double_nail': 'waking_table', 'thirteenth_nail': 'hotel_manager', 'sleepless_nail': 'deep_names',
+                  'manager_trophy': 'hotel_manager', 'bogey_trophy': 'bed_bogey_after', 'double_trophy': 'waking_table'})
 at('moon_nail'); tx(); tx(); tx()
+for _n in ('bad', 'midnight', 'pin', 'eater', 'double', 'thirteenth', 'sleepless'):
+    craft(f'{_n}_nail')
 at('diary_more'); tx()
 at('gifts'); tx(); tx()
 at('seepage'); tx()

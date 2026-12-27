@@ -746,7 +746,7 @@
     {
       "id": "moon_nail",
       "cat": "sleep",
-      "icon": "dreamrift:midnight_nail",
+      "icon": "dreamrift:bad_nail",
       "title": "sonnik.dreamrift.moon_nail.title",
       "pages": [
         {
@@ -795,6 +795,73 @@
         },
         {
           "k": "",
+          "if": "midnight",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/midnight"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null,
+            {
+              "item": "minecraft:iron_block"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:midnight_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "if": "bed_bogey_after",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/pin"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            {
+              "item": "minecraft:iron_block"
+            },
+            {
+              "item": "minecraft:red_dye"
+            },
+            null,
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:pin_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "if": "eater",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -829,6 +896,7 @@
         },
         {
           "k": "",
+          "if": "waking_table",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -836,29 +904,69 @@
               "item": "dreamrift:night_vial"
             },
             {
-              "tag": "dreamrift:trophies/midnight"
+              "tag": "dreamrift:trophies/double"
             },
             {
               "item": "dreamrift:night_vial"
             },
-            null,
+            {
+              "item": "minecraft:iron_block"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
             {
               "item": "minecraft:iron_block"
             },
             null,
-            null,
             {
-              "item": "dreamrift:reinforced_onirite"
+              "item": "dreamrift:night_vial"
             },
             null
           ],
           "out": {
-            "item": "dreamrift:midnight_nail",
+            "item": "dreamrift:double_nail",
             "count": 1
           }
         },
         {
           "k": "",
+          "if": "hotel_manager",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/thirteenth"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "minecraft:gold_block"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:thirteenth_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "if": "deep_names",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -897,8 +1005,65 @@
       "items": [
         "dreamrift:bad_nail",
         "dreamrift:midnight_nail",
+        "dreamrift:pin_nail",
         "dreamrift:eater_nail",
+        "dreamrift:double_nail",
+        "dreamrift:thirteenth_nail",
         "dreamrift:sleepless_nail"
+      ],
+      "grows": [
+        "bed_bogey_after",
+        "deep_names",
+        "eater",
+        "hotel_manager",
+        "midnight",
+        "waking_table"
+      ]
+    },
+    {
+      "id": "keepsakes",
+      "cat": "sleep",
+      "icon": "dreamrift:terror_trophy",
+      "title": "sonnik.dreamrift.keepsakes.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.keepsakes.text"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:bogey_trophy"
+          ],
+          "k": "book.dreamrift.keepsakes.1",
+          "if": "bed_bogey_after"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:double_trophy"
+          ],
+          "k": "book.dreamrift.keepsakes.2",
+          "if": "waking_table"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:manager_trophy"
+          ],
+          "k": "book.dreamrift.keepsakes.3",
+          "if": "hotel_manager"
+        }
+      ],
+      "items": [
+        "dreamrift:manager_trophy",
+        "dreamrift:bogey_trophy",
+        "dreamrift:double_trophy"
+      ],
+      "grows": [
+        "bed_bogey_after",
+        "hotel_manager",
+        "waking_table"
       ]
     },
     {
@@ -10486,7 +10651,10 @@
           "k": "book.dreamrift.waking_double.4"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "eater"
+      ]
     },
     {
       "id": "waking_guard",
@@ -10996,6 +11164,13 @@
       ],
       "items": [
         "dreamrift:deep_buoy"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_sleeper",
+        "deep_street",
+        "deep_twilight",
+        "deep_whales"
       ]
     },
     {
@@ -11028,6 +11203,11 @@
       "items": [
         "dreamrift:deep_pearl",
         "dreamrift:deep_clam"
+      ],
+      "grows": [
+        "deep_sleeper",
+        "deep_street",
+        "deep_whales"
       ]
     },
     {
@@ -11175,15 +11355,21 @@
           "k": "book.dreamrift.deep_gifts.1"
         },
         {
-          "t": "item",
-          "items": [
-            "dreamrift:deep_whale_shell"
-          ],
+          "t": "text",
           "k": "book.dreamrift.deep_gifts.2"
         }
       ],
       "items": [
         "dreamrift:deep_whale_shell"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_insomnia",
+        "deep_silence",
+        "deep_street",
+        "deep_twilight",
+        "deep_whales",
+        "deep_white"
       ]
     },
     {
@@ -11961,6 +12147,10 @@
       "items": [
         "dreamrift:deep_dome",
         "dreamrift:deep_passage"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_whales"
       ]
     },
     {

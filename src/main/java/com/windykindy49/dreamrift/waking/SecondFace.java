@@ -64,6 +64,11 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
     }
 
     static void onWake(ServerPlayerEntity p, Dreamer d) {
+        if (WakingData.peek(d).getBoolean("teaDue")) {
+            // the cup from that table: one has not finished it
+            WakingData.of(d).remove("teaDue");
+            Hindrance.lay(p, d, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.DOUBLE_TROPHY));
+        }
         if (!WakingData.peek(d).getBoolean("faceDue") || !Waking.open(d)) {
             return;
         }

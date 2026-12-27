@@ -455,6 +455,9 @@ public class BookScreen extends Screen {
             note = null;
         }
         for (BookData.Block b : c.blocks()) {
+            if (!b.waits().isEmpty() && !this.known.contains(b.waits())) {
+                continue;
+            }
             String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(this.told(I18n.translate(b.key())), b.key(), holes);
             flow.add(new Piece(b.type().equals("text") ? null : b, tall(b), BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
         }

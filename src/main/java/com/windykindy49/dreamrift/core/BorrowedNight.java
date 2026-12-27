@@ -50,11 +50,23 @@ public final class BorrowedNight extends PersistentState {
     public static int MIDNIGHT_HOLDS = 7200;
     public static int EATER_HOLDS = 12000;
     public static int SLEEPLESS_HOLDS = 18000;
-    /** One of the Sleepless who has a hand on it draws each of the four out by a notch, of three, in so many ticks. */
+    /** And the three that are made after the last ones of the chapters beside the way. */
+    public static int PIN_HOLDS = 8400;
+    public static int DOUBLE_HOLDS = 12000;
+    public static int THIRTEENTH_HOLDS = 15600;
+    /** One of the Sleepless who has a hand on it draws each of them out by a notch, of three, in so many ticks. */
     public static int BAD_NOTCH = 60;
     public static int MIDNIGHT_NOTCH = 100;
     public static int EATER_NOTCH = 160;
     public static int SLEEPLESS_NOTCH = 200;
+    public static int PIN_NOTCH = 140;
+    public static int DOUBLE_NOTCH = 160;
+    public static int THIRTEENTH_NOTCH = 180;
+    /** As near as this to a drawing pin whoever has come for it is no larger than a toy, and pulls so many times as long. */
+    public static double PIN_REACH = 10.0;
+    public static int PIN_WEAK = 2;
+    /** So long, in ticks, till there is a false one again in another place, once the one there was has come out. */
+    public static int DECOY_AGAIN = 200;
     /** The first of the Sleepless come so many ticks after the third blow, and more of them every so many ticks: two of them, then one more each time, and never more at once than this. */
     public static int FIRST_COME = 300;
     public static int COME_EVERY = 1200;
@@ -84,6 +96,13 @@ public final class BorrowedNight extends PersistentState {
     private long scoopedOn = -1L, blow;
     private UUID driver;
     private MoonNailBlock.Grade grade = MoonNailBlock.Grade.MIDNIGHT;
+    /** The other one of a nail with two heads: where it stands, how far it is in and has been drawn, and how long till there is one again. */
+    private BlockPos decoy;
+    private int decoyIn, decoyDue;
+    private float decoyGrip;
+    /** Whether the nail out of the hotel has gone back into the ground already; and where everybody has been in the last five seconds. */
+    private boolean rewound;
+    private final java.util.Map<SleeplessEntity, java.util.ArrayDeque<Vec3d>> trail = new java.util.WeakHashMap<>();
     /** For checks: the Sleepless come at once. */
     public static boolean hurry;
 
@@ -108,7 +127,11 @@ public final class BorrowedNight extends PersistentState {
         b.scooped = n.getInt("scooped");
         b.scoopedOn = n.contains("scoopedOn") ? n.getLong("scoopedOn") : -1L;
         b.driver = n.containsUuid("driver") ? n.getUuid("driver") : null;
-        b.grade = MoonNailBlock.Grade.values()[Math.max(0, Math.min(3, n.getInt("grade")))];
+        b.grade = MoonNailBlock.Grade.values()[Math.max(0, Math.min(MoonNailBlock.Grade.values().length - 1, n.getInt("grade")))];
+        b.decoy = n.contains("decoy") ? BlockPos.fromLong(n.getLong("decoy")) : null;
+        b.decoyIn = n.getInt("decoyIn");
+        b.decoyDue = n.getInt("decoyDue");
+        b.rewound = n.getBoolean("rewound");
         return b;
     }
 
@@ -131,12 +154,18 @@ public final class BorrowedNight extends PersistentState {
             n.putUuid("driver", this.driver);
         }
         n.putInt("grade", this.grade.ordinal());
+        if (this.decoy != null) {
+            n.putLong("decoy", this.decoy.asLong());
+        }
+        n.putInt("decoyIn", this.decoyIn);
+        n.putInt("decoyDue", this.decoyDue);
+        n.putBoolean("rewound", this.rewound);
         return n;
     }
 
     public static void init() {
         UseItemCallback.EVENT.register(BorrowedNight::bottle);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Net.nail(handler.player, of(server).nail, of(server).notches, of(server).beyond));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> of(server).tell(handler.player));
     }
 
     // ------------------------------------------------------------------------------------------------ asked by others
@@ -148,6 +177,17 @@ public final class BorrowedNight extends PersistentState {
 
     public static BlockPos where(MinecraftServer server) {
         return of(server).nail;
+    }
+
+    /** Whether this is the nail the moon hangs by, or the one that only looks like it. */
+    public static boolean holds(ServerWorld world, BlockPos pos) {
+        BorrowedNight b = of(world.getServer());
+        return pos.equals(b.nail) || b.nail != null && pos.equals(b.decoy);
+    }
+
+    /** Where the false one of a nail with two heads stands, or null. */
+    public static BlockPos falseOne(MinecraftServer server) {
+        return of(server).decoy;
     }
 
     /** How much night is still owed, in ticks. */
@@ -245,6 +285,11 @@ public final class BorrowedNight extends PersistentState {
             return;
         }
         b.blow = now;
+        if (b.nail != null && pos.equals(b.decoy)) {
+            // whoever strikes the false one finds out
+            b.shatter(world);
+            return;
+        }
         int in = state.get(MoonNailBlock.DRIVEN);
         if (pos.equals(b.nail)) {
             if (in < NOTCHES) {
@@ -274,7 +319,7 @@ public final class BorrowedNight extends PersistentState {
         world.setBlockState(pos, now, 3);
         world.playSound(null, pos, ModSounds.NAIL_BLOW, SoundCategory.BLOCKS, 1.6F, 0.84F + 0.12F * in);
         world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(pos.down())), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 14, 0.2, 0.05, 0.2, 0.08);
-        world.spawnParticles(ModParticles.EDGE_SHARD, pos.getX() + 0.5, pos.getY() + 1.05 - in * 0.25, pos.getZ() + 0.5, 8, 0.1, 0.05, 0.1, 0.06);
+        world.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.05 - in * 0.25, pos.getZ() + 0.5, 8, 0.1, 0.05, 0.1, 0.06);
     }
 
     private void begin(ServerWorld world, BlockPos pos, ServerPlayerEntity player, MoonNailBlock.Grade grade) {
@@ -284,6 +329,10 @@ public final class BorrowedNight extends PersistentState {
         this.held = 0;
         this.waves = 0;
         this.beyond = 0;
+        this.rewound = false;
+        this.trail.clear();
+        this.decoy = null;
+        this.decoyDue = grade == MoonNailBlock.Grade.DOUBLE ? 5 : 0;
         this.grip = 0.0F;
         this.alone = 0;
         this.notches = NOTCHES;
@@ -296,9 +345,13 @@ public final class BorrowedNight extends PersistentState {
         Sonnik.learn(player, "moon_nail");
     }
 
+    private void tell(ServerPlayerEntity p) {
+        Net.nail(p, this.nail, this.notches, this.beyond, this.nail == null ? null : this.decoy);
+    }
+
     private void tell(ServerWorld world) {
         for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
-            Net.nail(p, this.nail, this.notches, this.beyond);
+            this.tell(p);
         }
     }
 
@@ -308,7 +361,14 @@ public final class BorrowedNight extends PersistentState {
         if (pos == null) {
             return;
         }
+        BlockPos other = this.decoy;
         this.nail = null;
+        this.decoy = null;
+        this.trail.clear();
+        if (other != null && world.isChunkLoaded(other) && world.getBlockState(other).getBlock() instanceof MoonNailBlock) {
+            world.setBlockState(other, Blocks.AIR.getDefaultState(), 3);
+            glass(world, other);
+        }
         this.debt = (int)Math.round(this.held * OWED);
         long tod = this.stopped % 24000L;
         if (torn) {
@@ -319,10 +379,11 @@ public final class BorrowedNight extends PersistentState {
         if (world.isChunkLoaded(pos) && world.getBlockState(pos).getBlock() instanceof MoonNailBlock) {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         }
-        world.spawnParticles(ModParticles.EDGE_SHARD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 40, 0.15, 0.4, 0.15, 0.12);
+        world.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 40, 0.15, 0.4, 0.15, 0.12);
         world.playSound(null, pos, torn ? ModSounds.NAIL_TORN : ModSounds.NAIL_WORN, SoundCategory.BLOCKS, 3.0F, 1.0F);
         for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(pos).expand(64.0), e -> true)) {
             s.pullAt(null);
+            s.shrink(false);
         }
         ServerPlayerEntity who = torn || this.driver == null ? null : world.getServer().getPlayerManager().getPlayer(this.driver);
         if (who != null) {
@@ -337,7 +398,100 @@ public final class BorrowedNight extends PersistentState {
         BorrowedNight b = of(world.getServer());
         if (pos.equals(b.nail)) {
             b.out(world, true);
+        } else if (b.nail != null && pos.equals(b.decoy)) {
+            b.shatter(world);
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ what the three from the chapters can do
+
+    /** The false one stands up somewhere about, ten to sixteen blocks away, wherever there is ground under the same sky. On a tower there is no such place, and no false one. */
+    private void another(ServerWorld world, Vec3d at) {
+        for (int tries = 0; tries < 40; tries++) {
+            double a = world.random.nextDouble() * Math.PI * 2.0, far = 10.0 + world.random.nextDouble() * 6.0;
+            BlockPos on = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(at.x + Math.cos(a) * far, at.y, at.z + Math.sin(a) * far));
+            BlockState as = world.getBlockState(this.nail);
+            if (Math.abs(on.getY() - at.y) > 6.0 || !world.getBlockState(on).isAir() || !(as.getBlock() instanceof MoonNailBlock) || !as.canPlaceAt(world, on)
+                || !world.getOtherEntities(null, new Box(on)).isEmpty() || !this.may(world, on)) {
+                continue;
+            }
+            this.decoy = on.toImmutable();
+            this.decoyIn = NOTCHES;
+            this.decoyGrip = 0.0F;
+            world.setBlockState(on, as.with(MoonNailBlock.DRIVEN, NOTCHES).with(MoonNailBlock.HOLDS, true), 3);
+            glass(world, on);
+            this.markDirty();
+            this.tell(world);
+            // every other one of those who are here already takes it for the right one
+            boolean goes = false;
+            for (SleeplessEntity s : this.about(world)) {
+                goes = !goes;
+                if (goes) {
+                    s.pullAt(this.decoy);
+                }
+            }
+            return;
+        }
+        this.decoyDue = DECOY_AGAIN;
+    }
+
+    /** Whether whoever has driven the nail in might have set one down there: no false one stands up on land somebody guards. */
+    private boolean may(ServerWorld world, BlockPos on) {
+        ServerPlayerEntity p = this.driver == null ? null : world.getServer().getPlayerManager().getPlayer(this.driver);
+        return p == null || world.canPlayerModifyAt(p, on) && !Compat.guarded(world, on, p);
+    }
+
+    /** The false one is in pieces, and there is nothing in them; soon there is another. Whoever pulled at it looks about, and sees the right one. */
+    private void shatter(ServerWorld world) {
+        BlockPos pos = this.decoy;
+        this.decoy = null;
+        this.decoyDue = DECOY_AGAIN;
+        this.markDirty();
+        if (world.getBlockState(pos).getBlock() instanceof MoonNailBlock) {
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+        }
+        glass(world, pos);
+        for (SleeplessEntity s : this.about(world)) {
+            s.pullAt(this.nail);
+        }
+        this.tell(world);
+    }
+
+    private static void glass(ServerWorld world, BlockPos pos) {
+        world.playSound(null, pos, ModSounds.NAIL_FALSE, SoundCategory.BLOCKS, 1.4F, 0.95F + world.random.nextFloat() * 0.1F);
+        world.spawnParticles(ModParticles.EDGE_SHARD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 24, 0.15, 0.3, 0.15, 0.08);
+    }
+
+    /** All of them that have come for the nail, or for the one that looks like it. */
+    private List<SleeplessEntity> about(ServerWorld world) {
+        return world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(40.0), e -> e.isAlive() && e.pulls());
+    }
+
+    /** It has been torn out; and a moment later it has not: the last five seconds have not been yet. Everybody stands where they stood then. */
+    private void again(ServerWorld world, Vec3d at) {
+        this.rewound = true;
+        this.notches = NOTCHES;
+        this.grip = 0.0F;
+        this.held = Math.max(0, this.held - 100);
+        world.setBlockState(this.nail, world.getBlockState(this.nail).with(MoonNailBlock.DRIVEN, NOTCHES), 3);
+        for (SleeplessEntity s : this.about(world)) {
+            java.util.ArrayDeque<Vec3d> way = this.trail.get(s);
+            Vec3d was = way == null || way.isEmpty() ? s.getPos() : way.peekFirst();
+            Vec3d off = was.subtract(at).multiply(1.0, 0.0, 1.0);
+            // (one that has stood by it all that time is set back a little farther than it was)
+            if (off.length() < 6.0) {
+                BlockPos to = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(at.add((off.length() < 0.1 ? new Vec3d(1.0, 0.0, 0.0) : off.normalize()).multiply(9.0))));
+                was = Math.abs(to.getY() - at.y) < 8.0 ? Vec3d.ofBottomCenter(to) : was;
+            }
+            world.spawnParticles(ParticleTypes.END_ROD, s.getX(), s.getBodyY(0.5), s.getZ(), 8, 0.2, 0.5, 0.2, 0.02);
+            s.getNavigation().stop();
+            s.requestTeleport(was.x, was.y, was.z);
+            s.pullAt(this.decoy != null && s.pullsAt(this.decoy) ? this.decoy : this.nail);
+        }
+        this.trail.clear();
+        world.playSound(null, this.nail, ModSounds.NAIL_AGAIN, SoundCategory.BLOCKS, 3.0F, 1.0F);
+        this.markDirty();
+        this.tell(world);
     }
 
     // ------------------------------------------------------------------------------------------------ the tick
@@ -427,9 +581,27 @@ public final class BorrowedNight extends PersistentState {
         }
         float one = 5.0F / Math.max(5, this.grade.notch()), pull = (this.alone > 200 ? one / FROM_AFAR : 0.0F) + this.beyond * one / FROM_THE_MOON;
         if (here) {
-            for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(32.0), e -> e.isAlive() && e.pulls())) {
+            float away = 0.0F;
+            for (SleeplessEntity s : this.about(world)) {
+                if (this.decoy != null && s.pullsAt(this.decoy)) {
+                    int how = s.pulling(this.decoy.toCenterPos());
+                    away += how == 2 ? one : how == 1 ? one / FROM_AFAR : 0.0F;
+                    continue;
+                }
                 int how = s.pulling(at);
-                pull += how == 2 ? one : how == 1 ? one / FROM_AFAR : 0.0F;
+                if (this.grade == MoonNailBlock.Grade.PIN) {
+                    s.shrink(s.getPos().isInRange(at, PIN_REACH + (s.small() ? 2.0 : 0.0)));
+                } else if (this.grade == MoonNailBlock.Grade.THIRTEENTH && !this.rewound) {
+                    java.util.ArrayDeque<Vec3d> way = this.trail.computeIfAbsent(s, k -> new java.util.ArrayDeque<>());
+                    way.addLast(s.getPos());
+                    if (way.size() > 20) {
+                        way.removeFirst();
+                    }
+                }
+                pull += (how == 2 ? one : how == 1 ? one / FROM_AFAR : 0.0F) / (s.small() ? Math.max(1, PIN_WEAK) : 1);
+            }
+            if (this.grade == MoonNailBlock.Grade.DOUBLE) {
+                this.mislead(world, at, away);
             }
             if (this.held % 90 == 0) {
                 world.playSound(null, this.nail, ModSounds.NAIL_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
@@ -456,13 +628,39 @@ public final class BorrowedNight extends PersistentState {
         }
         this.grip = 0.0F;
         this.notches--;
-        if (this.notches <= 0) {
+        if (this.notches <= 0 && here && this.grade == MoonNailBlock.Grade.THIRTEENTH && !this.rewound) {
+            this.again(world, at);
+        } else if (this.notches <= 0) {
             this.out(world, true);
         } else if (here) {
             BlockState s = world.getBlockState(this.nail);
             world.setBlockState(this.nail, s.with(MoonNailBlock.DRIVEN, this.notches), 3);
             this.tell(world);
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(this.nail.down())), at.x, this.nail.getY() + 0.1, at.z, 12, 0.2, 0.05, 0.2, 0.06);
+        }
+    }
+
+    /** The false one is drawn as the right one is, and nothing comes of it. */
+    private void mislead(ServerWorld world, Vec3d at, float pull) {
+        if (this.decoy == null) {
+            this.decoyDue -= 5;
+            if (this.decoyDue <= 0) {
+                this.another(world, at);
+            }
+            return;
+        }
+        this.decoyGrip += pull;
+        if (this.decoyGrip >= 1.0F) {
+            this.decoyGrip = 0.0F;
+            this.decoyIn--;
+            this.markDirty();
+            BlockState s = world.getBlockState(this.decoy);
+            if (this.decoyIn <= 0 || !(s.getBlock() instanceof MoonNailBlock)) {
+                this.shatter(world);
+            } else {
+                world.setBlockState(this.decoy, s.with(MoonNailBlock.DRIVEN, this.decoyIn), 3);
+                world.playSound(null, this.decoy, ModSounds.NAIL_CREAK, SoundCategory.BLOCKS, 1.2F, 1.0F);
+            }
         }
     }
 
@@ -477,7 +675,7 @@ public final class BorrowedNight extends PersistentState {
         for (int i = 0; i < n; i++) {
             SleeplessEntity s = TimeRules.summon(world, at, 40);
             if (s != null) {
-                s.pullAt(this.nail);
+                s.pullAt(this.decoy != null && i % 2 == 0 ? this.decoy : this.nail);
                 come.add(s);
             }
         }
