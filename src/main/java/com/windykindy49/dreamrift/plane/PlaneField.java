@@ -814,6 +814,23 @@ public final class PlaneField {
         return new Vec3d(tx * sign * speed, 0.0, tz * sign * speed);
     }
 
+    /** Whether what lies on a stream here is borne so many blocks down it without coming to a tear. */
+    public static boolean bears(double x, double z, double along) {
+        for (double gone = 0.0; torn && gone < along; gone += 1.0) {
+            Vec3d way = flow(x, z);
+            double speed = way.length();
+            if (speed < 1.0E-4) {
+                return true;
+            }
+            x += way.x / speed;
+            z += way.z / speed;
+            if (!stream((int)Math.floor(x), (int)Math.floor(z))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** How far up the streams a spot lies: 0 the lower reaches, 1 the middle, 2 the upper, 3 the source. */
     public static int zone(double x, double z) {
         double far = Math.sqrt(x * x + z * z);

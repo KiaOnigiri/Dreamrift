@@ -250,13 +250,12 @@ def _thread(img, x, y, w, h):
 
 
 def _surface(img, x, y, w, h):
-    """The tea: and whoever bends over it is looked at out of it."""
+    """The tea: and whoever bends over it is looked at out of it, by two eyes and no more, so that they are eyes from whichever side one bends."""
     for j in range(h):
         for i in range(w):
             u, v = i - (w - 1) / 2, j - (h - 1) / 2
-            t = 4.0 + (1.0 if v < 0 else 0.0) if max(abs(u), abs(v)) < 2 else 2.0
-            put(img, x + i, y + j, tone(TEA, t + (1.2 if (i, j) == (1, 1) else 0.0)))
-    put(img, x + 1, y + 2, tone(TEA, 0.0)); put(img, x + 3, y + 2, tone(TEA, 0.0)); put(img, x + 2, y + 3, tone(TEA, 1.2))
+            put(img, x + i, y + j, tone(TEA, 4.4 + (0.5 if v < 0 else -0.3 if v > 0 else 0.0) if max(abs(u), abs(v)) < 2 else 2.4))
+    put(img, x + 1, y + 2, tone(TEA, 0.0)); put(img, x + 3, y + 2, tone(TEA, 0.0))
 
 
 def double():
