@@ -65,7 +65,8 @@ final class DevQuietMinds {
     }
 
     private static boolean all() {
-        return CAME.stream().filter(DevQuietMinds::sleepers).allMatch(e -> Mind.of(e).way() == null && came(e));
+        // (every one of them is asked, every time: some are there for a moment only)
+        return CAME.stream().filter(e -> sleepers(e) && !(Mind.of(e).way() == null & came(e))).count() == 0L;
     }
 
     /** (Nobody is to wake of it: this is only a check.) */

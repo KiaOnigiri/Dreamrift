@@ -448,7 +448,7 @@ Those come who put things out: [[quiet_draught|draughts]] and [[quiet_shadow|sha
 Once an hour the wick grows long, and the candle smokes. Trim it: those are the same hands.
 
 @@ quiet_candle.quiet_unfading_candle
-The Unfading Candle. Neither water nor wind puts it out, and nightmares do not come into its light: phantoms and the Sleepless turn back at the rim of it. When a boss is about it only gives light.
+The Unfading Candle. Neither water nor wind puts it out, and nightmares do not come into its light: phantoms and the Sleepless turn back at the rim of it. When a boss is about it only gives light, and it does not stop those either who have come for a nail.
 
 // ------------------------------------------------------------
 @@ quiet_egg.title

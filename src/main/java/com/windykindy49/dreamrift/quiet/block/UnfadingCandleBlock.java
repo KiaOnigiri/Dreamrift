@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet.block;
 
+import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.QuietThings;
@@ -46,11 +47,14 @@ import net.minecraft.world.WorldView;
 
 /**
  * A candle that has burnt through a whole night by which somebody has sat. Its flame stands still, and neither wind nor water puts it out. Nightmares do not come near its light: they stop at the rim of it, and turn
- * back. When a boss is about it does no more than give light, like any other candle.
+ * back; and one that was in the room when it was set down and does not find the way out is gone in a while, as they all are in the morning. When a boss is about, and to those who have come for a nail that holds the night, it does
+ * no more than give light, like any other candle.
  */
 public class UnfadingCandleBlock extends BlockWithEntity implements Waterloggable {
     /** How far its light keeps them off, and a little more for each candle that stands there besides the first. */
     public static double KEEPS = 9.0, MORE = 1.5;
+    /** For how many looks, two in a second, one of the Sleepless that cannot get out of it stands its light. */
+    private static final int STAYS = 16;
     /** Which of them it keeps off. */
     public static final TagKey<EntityType<?>> SHUNS = TagKey.of(RegistryKeys.ENTITY_TYPE, com.windykindy49.dreamrift.Dreamrift.id("quiet_shuns_light"));
     public static final IntProperty CANDLES = Properties.CANDLES;
@@ -183,6 +187,9 @@ public class UnfadingCandleBlock extends BlockWithEntity implements Waterloggabl
     }
 
     public static final class Burns extends BlockEntity {
+        /** Who has stood in its light, and for how many looks at them. */
+        private java.util.Map<MobEntity, Integer> within = new java.util.HashMap<>();
+
         public Burns(BlockPos pos, BlockState state) {
             super(QuietThings.UNFADING_IS, pos, state);
         }
@@ -194,8 +201,11 @@ public class UnfadingCandleBlock extends BlockWithEntity implements Waterloggabl
             }
             Vec3d at = Vec3d.ofCenter(pos);
             double far = KEEPS + MORE * (state.get(CANDLES) - 1);
-            List<MobEntity> all = world.getEntitiesByClass(MobEntity.class, new Box(pos).expand(far + 1.0), e -> e.isAlive() && e.getType().isIn(SHUNS) && !e.isPersistent() && !e.hasCustomName() && e.squaredDistanceTo(at) < (far + 1.0) * (far + 1.0));
+            List<MobEntity> all = world.getEntitiesByClass(MobEntity.class, new Box(pos).expand(far + 1.0), e -> e.isAlive() && e.getType().isIn(SHUNS) && !e.isPersistent() && !e.hasCustomName()
+                && !(e instanceof SleeplessEntity s && s.pulls()) && e.squaredDistanceTo(at) < (far + 1.0) * (far + 1.0));
+            java.util.Map<MobEntity, Integer> now = new java.util.HashMap<>();
             if (all.isEmpty() || Foes.hushed(world, at)) {
+                this.within = now;
                 return;
             }
             for (MobEntity e : all) {
@@ -211,8 +221,16 @@ public class UnfadingCandleBlock extends BlockWithEntity implements Waterloggabl
                     flat = flat.lengthSquared() < 1.0E-3 ? new Vec3d(1.0, 0.0, 0.0) : flat.normalize();
                     e.addVelocity(flat.x * 0.22, 0.04, flat.z * 0.22);
                     e.velocityModified = true;
+                    int looks = this.within.getOrDefault(e, 0) + 1;
+                    now.put(e, looks);
+                    if (looks > STAYS && e instanceof SleeplessEntity) {
+                        // (there is no door as high as they are)
+                        world.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE, e.getX(), e.getBodyY(0.5), e.getZ(), 20, 0.3, 0.6, 0.3, 0.01);
+                        e.discard();
+                    }
                 }
             }
+            this.within = now;
         }
     }
 }

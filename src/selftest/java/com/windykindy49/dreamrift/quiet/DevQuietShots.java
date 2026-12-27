@@ -116,6 +116,8 @@ public final class DevQuietShots {
         server("whose watch it is", 1, p -> {
             duty = Duty.of(p.getUuid());
             p.getAbilities().invulnerable = true;
+            // (what is set up for a picture is set up whatever the hour is)
+            Firm.open = true;
         });
         find();
     }
@@ -301,7 +303,8 @@ public final class DevQuietShots {
                 m.setPosition(duty.head().add(0.0, 0.3, 0.0));
             });
             see(2.4, 2.3, 2.6, 0.3, 0.8, 0.0, 110, "q_whispers");
-            see(-1.3, 1.5, 1.2, 0.0, 0.8, 0.0, 170, "q_drinks");
+            server("one of them alone", 1, p -> duty.foes.values().stream().filter(e -> !(e instanceof MosquitoEntity)).forEach(Entity::discard));
+            see(1.3, 1.5, 1.2, 0.0, 0.8, 0.0, 170, "q_drinks");
             server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
         }
         if (what.contains("late")) {

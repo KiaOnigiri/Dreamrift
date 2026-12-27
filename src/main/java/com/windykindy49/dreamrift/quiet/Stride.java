@@ -252,11 +252,14 @@ public final class Stride {
     private int here(Island land, Field field) {
         int at = this.spot(land);
         if (this.gait == Field.Gait.AIR) {
-            // (it hangs a little over the way)
-            for (int n = 0; n < 4 && at >= Field.LAYER && field.far(at) == Field.NO; n++) {
-                at -= Field.LAYER;
+            // (it hangs a little over the way: of the spots under it that is the one from which it is nearest)
+            int best = at;
+            for (int n = 1, on = at - Field.LAYER; n <= 4 && on >= 0 && !field.solid(on); n++, on -= Field.LAYER) {
+                if (field.far(on) < Field.NO && field.far(on) + n * Field.FALL < field.far(best)) {
+                    best = on;
+                }
             }
-            return at;
+            return best;
         }
         return at >= 0 && field.solid(at) && !field.solid(at + Field.LAYER) ? at + Field.LAYER : at;
     }

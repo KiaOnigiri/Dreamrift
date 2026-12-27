@@ -151,7 +151,7 @@ public final class QuietThings {
     public static final EntityType<CreakEntity> CREAK = entity("quiet_creak",
         FabricEntityTypeBuilder.<CreakEntity>create(SpawnGroup.MONSTER, CreakEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.9F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<DraughtEntity> DRAUGHT = entity("quiet_draught",
-        FabricEntityTypeBuilder.<DraughtEntity>create(SpawnGroup.MONSTER, DraughtEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.9F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
+        FabricEntityTypeBuilder.<DraughtEntity>create(SpawnGroup.MONSTER, DraughtEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.9F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<ShadowEntity> SHADOW = entity("quiet_shadow",
         FabricEntityTypeBuilder.<ShadowEntity>create(SpawnGroup.MONSTER, ShadowEntity::new).dimensions(EntityDimensions.changing(0.9F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<ThoughtEntity> THOUGHT = entity("quiet_thought",
@@ -162,7 +162,7 @@ public final class QuietThings {
     public static final EntityType<ChillEntity> CHILL = entity("quiet_chill",
         FabricEntityTypeBuilder.<ChillEntity>create(SpawnGroup.MONSTER, ChillEntity::new).dimensions(EntityDimensions.changing(0.65F, 1.95F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<MothEntity> MOTH = entity("quiet_moth",
-        FabricEntityTypeBuilder.<MothEntity>create(SpawnGroup.MONSTER, MothEntity::new).dimensions(EntityDimensions.changing(0.8F, 0.6F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
+        FabricEntityTypeBuilder.<MothEntity>create(SpawnGroup.MONSTER, MothEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.6F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<SnailEntity> SNAIL = entity("quiet_snail",
         FabricEntityTypeBuilder.<SnailEntity>create(SpawnGroup.MONSTER, SnailEntity::new).dimensions(EntityDimensions.changing(0.95F, 1.05F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     /** And who comes out of an egg out of a dream. */

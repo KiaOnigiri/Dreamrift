@@ -133,7 +133,7 @@ def _(s, v):
                 for x in range(fw):
                     # (where one box stands on another there is nothing)
                     under = f == 'top' and (n == 'body' and 2 <= x <= 7 and 2 <= y <= 7 or n == 'neck' and 2 <= x <= 3 and 2 <= y <= 3) or f == 'bottom' and n != 'body'
-                    c = s.px[fx + x, fy + y]; s.px[fx + x, fy + y] = CLEAR if under else c[:3] + (170,)
+                    c = s.px[fx + x, fy + y]; s.px[fx + x, fy + y] = CLEAR if under else c[:3] + (140,)
     clump(s, 'core', DEEP, 1.2, amp=0.7, cell=2.6, seed=9)
     flat(s, 'eye', rgb('060a14')); dots(s, 'eye', {'front': [(0, 0)]}, rgb('9fd4f2'))
     art(s, 'core', 'front', ['k'], {'k': rgb('0c2247')}, at=(3, 4))
