@@ -1,0 +1,412 @@
+{
+  "variants": {
+    "hue=0,tone=0": [
+      {
+        "model": "dreamrift:block/deep_skin_0_0"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_0",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_0",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=1": [
+      {
+        "model": "dreamrift:block/deep_skin_0_1"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_1",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=2": [
+      {
+        "model": "dreamrift:block/deep_skin_0_2"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_2",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=3": [
+      {
+        "model": "dreamrift:block/deep_skin_0_3"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_3",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_3",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=4": [
+      {
+        "model": "dreamrift:block/deep_skin_0_4"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_4",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_4",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_4",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=5": [
+      {
+        "model": "dreamrift:block/deep_skin_0_5"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_5",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_5",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_5",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=6": [
+      {
+        "model": "dreamrift:block/deep_skin_0_6"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_6",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_6",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_6",
+        "y": 270
+      }
+    ],
+    "hue=0,tone=7": [
+      {
+        "model": "dreamrift:block/deep_skin_0_7"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_7",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_7",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_0_7",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=0": [
+      {
+        "model": "dreamrift:block/deep_skin_1_0"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_0",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_0",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=1": [
+      {
+        "model": "dreamrift:block/deep_skin_1_1"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_1",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=2": [
+      {
+        "model": "dreamrift:block/deep_skin_1_2"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_2",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=3": [
+      {
+        "model": "dreamrift:block/deep_skin_1_3"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_3",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_3",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=4": [
+      {
+        "model": "dreamrift:block/deep_skin_1_4"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_4",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_4",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_4",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=5": [
+      {
+        "model": "dreamrift:block/deep_skin_1_5"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_5",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_5",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_5",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=6": [
+      {
+        "model": "dreamrift:block/deep_skin_1_6"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_6",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_6",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_6",
+        "y": 270
+      }
+    ],
+    "hue=1,tone=7": [
+      {
+        "model": "dreamrift:block/deep_skin_1_7"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_7",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_7",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_1_7",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=0": [
+      {
+        "model": "dreamrift:block/deep_skin_2_0"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_0",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_0",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=1": [
+      {
+        "model": "dreamrift:block/deep_skin_2_1"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_1",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=2": [
+      {
+        "model": "dreamrift:block/deep_skin_2_2"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_2",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=3": [
+      {
+        "model": "dreamrift:block/deep_skin_2_3"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_3",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_3",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=4": [
+      {
+        "model": "dreamrift:block/deep_skin_2_4"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_4",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_4",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_4",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=5": [
+      {
+        "model": "dreamrift:block/deep_skin_2_5"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_5",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_5",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_5",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=6": [
+      {
+        "model": "dreamrift:block/deep_skin_2_6"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_6",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_6",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_6",
+        "y": 270
+      }
+    ],
+    "hue=2,tone=7": [
+      {
+        "model": "dreamrift:block/deep_skin_2_7"
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_7",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_7",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/deep_skin_2_7",
+        "y": 270
+      }
+    ]
+  }
+}

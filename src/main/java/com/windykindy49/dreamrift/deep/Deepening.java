@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +44,8 @@ final class Deepening {
     private static final long MOST = 4_000_000L;
     private static final int NEAR = 48;
     private static final Map<Long, Work> WORK = new LinkedHashMap<>();
+    /** Stretches whose houses may have been laid when there was nothing yet about their windows. */
+    private static final LongLinkedOpenHashSet PLAIN = new LongLinkedOpenHashSet();
 
     private Deepening() {
     }
@@ -57,7 +60,10 @@ final class Deepening {
     static void init() {
         ServerChunkEvents.CHUNK_LOAD.register(Deepening::comesUp);
         ServerTickEvents.END_SERVER_TICK.register(Deepening::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WORK.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            WORK.clear();
+            PLAIN.clear();
+        });
     }
 
     private static void comesUp(ServerWorld world, WorldChunk chunk) {
@@ -65,6 +71,9 @@ final class Deepening {
         int from = ocean == null ? Deep.LOW : DeepChunkGenerator.missing(chunk, ocean);
         if (from > Deep.LOW) {
             begin(world, chunk.getPos(), ocean, from);
+        }
+        if (ocean != null && !ocean.dressed && !ocean.dressedIn.contains(chunk.getPos().toLong())) {
+            PLAIN.add(chunk.getPos().toLong());
         }
     }
 
@@ -134,7 +143,7 @@ final class Deepening {
     }
 
     private static void tick(MinecraftServer server) {
-        ServerWorld deep = WORK.isEmpty() ? null : Deep.world(server);
+        ServerWorld deep = WORK.isEmpty() && PLAIN.isEmpty() ? null : Deep.world(server);
         if (deep == null) {
             return;
         }
@@ -156,6 +165,13 @@ final class Deepening {
             if (e.getValue().under.isDone()) {
                 all.remove();
                 put(deep, new ChunkPos(e.getKey()), e.getValue(), false);
+            }
+        }
+        while (!PLAIN.isEmpty() && System.nanoTime() - begun < MOST) {
+            ChunkPos at = new ChunkPos(PLAIN.removeFirstLong());
+            WorldChunk chunk = deep.getChunkManager().getWorldChunk(at.x, at.z);
+            if (chunk != null) {
+                DeepChunkGenerator.dress(deep, chunk);
             }
         }
     }

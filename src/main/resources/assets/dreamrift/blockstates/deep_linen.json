@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "tone=0": [
+      {
+        "model": "dreamrift:block/deep_linen_0"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_0",
+        "y": 180
+      }
+    ],
+    "tone=1": [
+      {
+        "model": "dreamrift:block/deep_linen_1"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_1",
+        "y": 180
+      }
+    ],
+    "tone=2": [
+      {
+        "model": "dreamrift:block/deep_linen_2"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_2",
+        "y": 180
+      }
+    ],
+    "tone=3": [
+      {
+        "model": "dreamrift:block/deep_linen_3"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_3",
+        "y": 180
+      }
+    ],
+    "tone=4": [
+      {
+        "model": "dreamrift:block/deep_linen_4"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_4",
+        "y": 180
+      }
+    ],
+    "tone=5": [
+      {
+        "model": "dreamrift:block/deep_linen_5"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_5",
+        "y": 180
+      }
+    ],
+    "tone=6": [
+      {
+        "model": "dreamrift:block/deep_linen_6"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_6",
+        "y": 180
+      }
+    ],
+    "tone=7": [
+      {
+        "model": "dreamrift:block/deep_linen_7"
+      },
+      {
+        "model": "dreamrift:block/deep_linen_7",
+        "y": 180
+      }
+    ]
+  }
+}

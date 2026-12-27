@@ -33,6 +33,12 @@ public final class Diver {
     /** How long each photograph on the shelf has been in the water since it was last whole. */
     public final int[] faded = new int[SLOTS];
     public long shellDay = -1L;
+    /** When they last had a word with the one who sleeps, by the time of the world; -1 for never. */
+    public long murmured = -1L;
+    /** What they have still to choose among, of what they would have lost: see Kept. Null if nothing. */
+    public NbtCompound kept;
+    /** Whether they have been asked for it since they came. */
+    public transient boolean asked;
     /** Which chapters of the log were written with holes in them, and how big the holes are, in tenths. */
     public final Map<String, Integer> holes = new HashMap<>();
     // for as long as one is there
@@ -59,6 +65,8 @@ public final class Diver {
         this.talk = n.getInt("talk");
         this.met = n.getBoolean("met");
         this.shellDay = n.getLong("shell");
+        this.murmured = n.contains("murmured") ? n.getLong("murmured") : -1L;
+        this.kept = n.contains("kept") ? n.getCompound("kept") : null;
         int[] b = n.getIntArray("buoys");
         System.arraycopy(b, 0, this.buoys, 0, Math.min(b.length, this.buoys.length));
         int[] f = n.getIntArray("faded");
@@ -102,6 +110,10 @@ public final class Diver {
         n.putInt("talk", this.talk);
         n.putBoolean("met", this.met);
         n.putLong("shell", this.shellDay);
+        n.putLong("murmured", this.murmured);
+        if (this.kept != null) {
+            n.put("kept", this.kept);
+        }
         n.putIntArray("buoys", this.buoys.clone());
         n.putIntArray("faded", this.faded.clone());
         NbtList s = new NbtList();

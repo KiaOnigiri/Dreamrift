@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.deep.client;
 
 import com.windykindy49.dreamrift.deep.wakeful.Memories;
+import com.windykindy49.dreamrift.deep.wakeful.Named;
 import com.windykindy49.dreamrift.deep.wakeful.PearlPanel;
 import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import java.util.ArrayList;
@@ -274,6 +275,14 @@ final class PearlScreen extends HandledScreen<PearlPanel> {
                 Memories m = Memories.of(id);
                 if (m != null) {
                     own.add(Text.translatable("tooltip.dreamrift.deep_wake.line", m.title(), m.tells()).formatted(Formatting.GRAY));
+                }
+            }
+            Memories name = Wake.name(stack) == null ? null : Memories.of(Wake.name(stack));
+            if (name != null) {
+                own.add(0, Text.translatable("tooltip.dreamrift.deep_wake.name", name.named()).formatted(Formatting.GRAY));
+                Wake.Kind kind = Wake.Kind.of(stack);
+                if (kind != null) {
+                    own.add(Text.translatable("tooltip.dreamrift.deep_wake.can", Named.tells(kind)).formatted(Formatting.GRAY));
                 }
             }
             if (has.size() >= 2) {

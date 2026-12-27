@@ -23,7 +23,10 @@ public final class HeldModels {
     }
 
     static void init() {
-        ModelLoadingPlugin.register(context -> context.addModels(CAMERA, SHUT, OPEN, HER_SHUT, HER_OPEN));
+        ModelLoadingPlugin.register(context -> {
+            context.addModels(CAMERA, SHUT, OPEN, HER_SHUT, HER_OPEN);
+            context.addModels(BottomRenderers.RUNGS);
+        });
         ModelPredicateProviderRegistry.register(DeepThings.SHELL, new Identifier("tooting"), (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0F : 0.0F);
     }
 

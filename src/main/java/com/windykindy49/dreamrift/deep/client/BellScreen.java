@@ -49,13 +49,13 @@ final class BellScreen extends HandledScreen<BellPanel> {
         this.buoys.clear();
         for (int i = 0; i < Deep.LAYERS; i++) {
             int layer = i, at = i < this.handler.buoys.length ? this.handler.buoys[i] : 0;
-            Text says = at > 0 ? Text.literal(Integer.toString(Deep.depth(at))) : Text.translatable("screen.dreamrift.deep_bell.none");
+            Text says = at > 0 ? Text.literal(Integer.toString(layer + 1)) : Text.translatable("screen.dreamrift.deep_bell.none");
             ButtonWidget b = ButtonWidget.builder(says, w -> {
                 PacketByteBuf buf = PacketByteBufs.create();
                 buf.writeVarInt(DeepNet.FROM + layer);
                 ClientPlayNetworking.send(DeepNet.BELL, buf);
                 this.close();
-            }).dimensions(this.x + 33 + i * 27, this.y + 83, 26, 13).build();
+            }).dimensions(this.x + 33 + i * 19, this.y + 83, 18, 13).build();
             this.buoys.add(this.addDrawableChild(b));
         }
         this.listens = this.addDrawableChild(new ButtonWidget(this.x + SWITCH_X, this.y + SWITCH_Y, SWITCH_W, SWITCH_H, Text.translatable("part.dreamrift.deep.sonar"), w -> {
@@ -109,7 +109,7 @@ final class BellScreen extends HandledScreen<BellPanel> {
         // the glass at the side: how deep, and how deep one may
         BellEntity bell = this.bell();
         if (bell != null) {
-            int deepest = Deep.LAYER * Deep.LAYERS, top = this.y + 16, high = 74, x = this.x + 12;
+            int deepest = Deep.END, top = this.y + 16, high = 74, x = this.x + 12;
             int limit = high * bell.bottom() / deepest, now = (int)(high * Math.min(deepest, Math.max(0.0, Deep.SURFACE - bell.getY())) / deepest);
             context.fill(x, top + limit, x + 8, top + high, 0xB0080A12);
             context.fill(x - 1, top + limit, x + 9, top + limit + 1, 0xFFC0392B);

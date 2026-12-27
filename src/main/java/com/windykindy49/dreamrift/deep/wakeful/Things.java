@@ -41,6 +41,8 @@ public final class Things {
         public final List<Place> places = new ArrayList<>();
         /** What it was when last seen: an item's name, for the list. */
         public String what = "";
+        /** Its true name, or "" as long as nobody has said it. */
+        public String name = "";
         /** Up to which memory its owner has been told that there is one to choose. */
         private int told;
 
@@ -93,6 +95,7 @@ public final class Things {
             t.weight = c.getInt("weight");
             t.told = c.getInt("told");
             t.what = c.getString("what");
+            t.name = c.getString("name");
             NbtCompound l = c.getCompound("lived");
             l.getKeys().forEach(k -> t.lived.put(k, l.getInt(k)));
             c.getList("memories", NbtElement.STRING_TYPE).forEach(m -> t.memories.add(m.asString()));
@@ -140,6 +143,7 @@ public final class Things {
             c.putInt("weight", t.weight);
             c.putInt("told", t.told);
             c.putString("what", t.what);
+            c.putString("name", t.name);
             NbtCompound l = new NbtCompound();
             t.lived.forEach(l::putInt);
             c.put("lived", l);
@@ -228,6 +232,20 @@ public final class Things {
         return true;
     }
 
+    /** He who sleeps at the bottom has said what it is called. Null if this is not one of theirs, or has not three memories yet. */
+    public Memories named(ServerPlayerEntity player, ItemStack stack) {
+        Thing t = this.get(stack);
+        if (t == null || t.memories.size() < 3) {
+            return null;
+        }
+        Memories name = t.name.isEmpty() ? Named.name(stack, t) : Memories.of(t.name);
+        name = name == null ? Named.name(stack, t) : name;
+        t.name = name.id();
+        Wake.name(stack, t.name);
+        this.save();
+        return name;
+    }
+
     /** One lets it go to sleep again: what it was is gone for good, and there is room for another. */
     public boolean sleep(ServerPlayerEntity player) {
         Thing t = this.get(this.lies);
@@ -283,7 +301,9 @@ public final class Things {
         if (t != null) {
             t.memories.clear();
             t.told = 0;
+            t.name = "";
             Wake.memories(stack, t.memories);
+            Wake.unname(stack);
             this.save();
         }
     }

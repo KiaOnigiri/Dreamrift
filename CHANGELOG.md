@@ -48,6 +48,28 @@ What changed from version to version, the newest first. The in-game book says ho
 - The dust bunny looks like a lump of dust while it is one, and fur like a tuft of fur.
 - Ten more deeds, twenty-one more chapters in the dream book, with drawings.
 
+**Deep Sleep has a bottom.** With the last hull the bell goes on below the Silence to 900, where its chain ends, and two more layers lie there. Oceans that were begun before go on down by themselves.
+With this the chapter is whole.
+
+- **The Sea under the Sea, 750 to 850.** The water ends underneath: one comes up out of it downwards, into air, and falls like a letter. Letters are what it snows there, too, on a white plain as far
+  as one can see, with a halt, and a train that breathes and does not leave. Five stand about whom nobody remembers, white from head to foot, and they are nearer whenever one has not looked. Four
+  letters lie in the snow; whoever is given their own gets their colours back. The last of the letters is for you.
+- **The Sleeper, 850 to 900.** Under the plain is another sea, gold and warm, and in it nothing is forgotten. A face as large as a town lies there under a quilt that is the land round your own bed,
+  seen from high up. He breathes, and one feels it on the plain above. Nobody fights him.
+- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with a hundred eyes on her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
+  off the lid; and seven bells on his face play a lullaby whose order nobody has written down. It goes on in three places: on the lid, on the lashes when he has turned his head and the whole face
+  stands on its side like a wall, and inside the half-open eye, in whose window one sees everybody who is asleep on the server just then. At the end a light only makes it worse. One can do it alone.
+  She has music of her own, three pieces and an end.
+- **True names.** A woken thing with three memories, laid into the open hand of the Sleeper, gets the name it really has, and can do what no other thing in the game can: sixteen sorts of things,
+  sixteen such skills. Arrows that bend, a second jump, a shield that gives back what it has caught.
+- **Once a week he listens.** Into a tin on a thread one may say one thing: rain, sun or a storm, a full moon or none, or what shall happen on the plane tonight.
+- **Two more gifts of the deep.** Of what one would have lost with one's life in a dream one thing stays, and one says which. The other is the tin's.
+- **To take home**: letters by the block and as snow that does not melt, a mailbox whose flag goes up, the letter that was yours, and Insomnia folded up, near whom no phantoms come.
+- When he sleeps soundly again, a warm wind goes through every world, and nobody owes a night's sleep. If his eye opens altogether, the next morning makes two false starts.
+- **The houses of the deep have windows one would like to look out of**: shutters, one of which always hangs by its last hinge, sills, small roofs over them, boxes in which coral grows for flowers, a
+  curtain, a candle for whoever comes late. No two houses on the Street have it alike. In oceans that were begun before it is there too, wherever nobody has built or broken anything.
+- 11 deeds, 4 chapters of the book, 120 sounds.
+
 ## 1.3.1
 
 Nothing new, only what was wrong. Whoever plays an earlier version should take this one.

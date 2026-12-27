@@ -129,7 +129,7 @@ public final class Anchorage {
             int n = i, x = SHIP_X + i * 12;
             all.add(new Piece("great_anchor", LAYER, x - 7, SHIP_Z - 10, x + 7, SHIP_Z + 10, p -> great(p, seed + n, x, top(seed, x, SHIP_Z), SHIP_Z, Math.PI / 2.0 + n * 0.12, 0.0, keel(n * 12) - 1)));
         }
-        all.add(new Piece("ship", LAYER, SHIP_X - 18, SHIP_Z - 8, SHIP_X + 21, SHIP_Z + 8, p -> ship(p, seed)));
+        all.add(new Piece("ship", LAYER, SHIP_X - 18, SHIP_Z - 8, SHIP_X + 22, SHIP_Z + 8, p -> ship(p, seed)));
         int home = top(seed, HOME_X, HOME_Z);
         all.add(new Piece("great_anchor", LAYER, HOME_X - 10, HOME_Z - 10, HOME_X + 10, HOME_Z + 10, p -> {
             great(p, seed + 5, HOME_X, home, HOME_Z, 0.7, 0.0, home + HOME_UP - HOME_R);
@@ -384,7 +384,8 @@ public final class Anchorage {
     }
 
     /** A hut on piles, with a counter, the book, and a wall of hooks: one hook for each chain, one of them empty. Somebody keeps a dream of their own on its porch, on a short chain. */
-    static void office(Pen p, long seed, int cx, int g, int cz) {
+    static void office(Pen pen, long seed, int cx, int g, int cz) {
+        Pen p = pen.remembering();
         BlockState post = DeepBuild.along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y), wall = Blocks.SPRUCE_PLANKS.getDefaultState();
         int f = g + 4;
         // the piles, the floor, the porch before the door
@@ -453,6 +454,20 @@ public final class Anchorage {
         p.sign(cx + 1, f + 3, cz - 5, Direction.NORTH, Text.translatable("sign.dreamrift.deep.office"), Text.translatable("sign.dreamrift.deep.office2"));
         p.set(cx - 1, f + 3, cz - 5, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
         p.set(cx - 1, f + 4, cz - 5, Blocks.SPRUCE_PLANKS);
+        if (!p.bare) {
+            // the windows: dark shutters, one of which has long hung by one hinge, and boards for sills; on one of them a candle, so that whoever comes for a dream sees that somebody is in
+            Windows.Trim t = new Windows.Trim(Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_TRAPDOOR);
+            Windows.Opening[] all = {new Windows.Opening(p, cx - 4, f + 2, cz - 4, Direction.NORTH, 2, 2, true), new Windows.Opening(p, cx + 3, f + 2, cz - 4, Direction.NORTH, 2, 2, true),
+                new Windows.Opening(p, cx - 6, f + 2, cz, Direction.WEST, 2, 2, false), new Windows.Opening(p, cx + 6, f + 2, cz, Direction.EAST, 2, 2, false)};
+            for (int i = 0; i < all.length; i++) {
+                Windows.curtain(all[i], i < 2 ? 1 : 0);
+                Windows.sills(all[i], t, false);
+                Windows.shutter(all[i], t.shutter(), -1, i == 1 ? 9 : 0);
+                Windows.shutter(all[i], t.shutter(), 2, i == 2 ? 7 : 0);
+            }
+            Windows.stands(all[0], 1, Blocks.CANDLE.getDefaultState().with(Properties.CANDLES, 3).with(Properties.LIT, true));
+            Windows.trails(all[3], 0);
+        }
         // inside: the counter with the book on it, a stool before it and one behind, the wall of hooks
         for (int x = -5; x <= 3; x++) {
             if (x != 0) {

@@ -386,6 +386,34 @@ public final class DeepBlocks {
         }
     }
 
+    /** A window behind which a lamp burns. In a house there may be a curtain at it: of which cloth, at which side of the window it is drawn aside, and whether this is its upper half. */
+    public static class Window extends net.minecraft.block.GlassBlock {
+        /** 0: none. */
+        public static final IntProperty CLOTH = IntProperty.of("cloth", 0, 3);
+        public static final net.minecraft.state.property.DirectionProperty SIDE = Properties.HORIZONTAL_FACING;
+        public static final net.minecraft.state.property.EnumProperty<net.minecraft.block.enums.BlockHalf> HALF = Properties.BLOCK_HALF;
+
+        public Window(Settings settings) {
+            super(settings);
+            this.setDefaultState(this.stateManager.getDefaultState().with(CLOTH, 0).with(SIDE, Direction.NORTH).with(HALF, net.minecraft.block.enums.BlockHalf.BOTTOM));
+        }
+
+        @Override
+        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(CLOTH, SIDE, HALF);
+        }
+
+        @Override
+        public BlockState rotate(BlockState state, net.minecraft.util.BlockRotation turn) {
+            return state.with(SIDE, turn.rotate(state.get(SIDE)));
+        }
+
+        @Override
+        public BlockState mirror(BlockState state, net.minecraft.util.BlockMirror mirror) {
+            return state.with(SIDE, mirror.apply(state.get(SIDE)));
+        }
+    }
+
     /** A clam as big as a stool. Now and then it opens; then the pearl in it can be taken, if one is quick enough about it. */
     public static class Clam extends HorizontalFacingBlock {
         public static final BooleanProperty OPEN = Properties.OPEN, PEARL = BooleanProperty.of("pearl");

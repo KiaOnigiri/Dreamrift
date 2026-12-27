@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dreamrift:sleep_leaves"
+    "dreamrift:sleep_leaves",
+    "dreamrift:deep_paper_leaves"
   ]
 }

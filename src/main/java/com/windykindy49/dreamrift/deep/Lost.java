@@ -54,7 +54,12 @@ public final class Lost {
         }
     }
 
+    /** What was found stays where one was; and if one has died of it, that is told apart for the gift that leaves one a thing (Kept). */
     public static BundleEntity sink(ServerPlayerEntity player) {
+        return sink(player, false);
+    }
+
+    static BundleEntity sink(ServerPlayerEntity player, boolean dies) {
         Ocean ocean = Ocean.at(player.getX());
         if (!Deep.is(player.getWorld()) || ocean == null) {
             return null;
@@ -68,9 +73,6 @@ public final class Lost {
                 inv.setStack(i, ItemStack.EMPTY);
             }
         }
-        if (found.isEmpty()) {
-            return null;
-        }
         ServerWorld world = player.getServerWorld();
         int layer = Math.max(0, Math.min(Deep.LAYERS - 1, Deep.layer(player.getY()))), dx = player.getBlockX() - ocean.x(), dz = player.getBlockZ() - ocean.z();
         int[] at = DeepField.nearGround(ocean.seed, layer, dx, dz);
@@ -79,8 +81,15 @@ public final class Lost {
         while (!world.getBlockState(spot).getCollisionShape(world, spot).isEmpty() && spot.getY() < at[2] + 30) {
             spot = spot.up();
         }
+        found = Kept.sinks(player, found, ocean, spot, dies);
+        return found.isEmpty() ? null : lay(player, world, spot, Diver.of(player).nights + WAITS, found);
+    }
+
+    /** Lays a bundle down there. */
+    static BundleEntity lay(ServerPlayerEntity player, ServerWorld world, BlockPos spot, int until, List<ItemStack> found) {
+        world.getChunk(spot);
         BundleEntity bundle = DeepThings.BUNDLE.create(world);
-        bundle.fill(player, Diver.of(player).nights + WAITS, found);
+        bundle.fill(player, until, found);
         bundle.refreshPositionAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYaw(), 0.0F);
         world.spawnEntity(bundle);
         return bundle;

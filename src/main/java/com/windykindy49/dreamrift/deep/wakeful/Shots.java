@@ -39,6 +39,7 @@ public final class Shots {
                 ItemStack from = held(by, shot instanceof TridentEntity);
                 if (!from.isEmpty()) {
                     FLIES.put(shot, new Shot(from, by.getPos()));
+                    Named.loosed(shot, from, by);
                     if (!(shot instanceof TridentEntity)) {
                         int now = by.getServer().getTicks();
                         Integer last = LAST.put(by.getUuid(), now);

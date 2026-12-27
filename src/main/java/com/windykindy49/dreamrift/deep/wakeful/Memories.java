@@ -116,6 +116,11 @@ public enum Memories {
         return Text.translatable("memory.dreamrift.deep." + this.id());
     }
 
+    /** The name a thing has that has lived through this most. */
+    public Text named() {
+        return Text.translatable("name.dreamrift.deep." + this.id());
+    }
+
     /** What it does, with its number. */
     public Text tells() {
         return Text.translatable("memory.dreamrift.deep." + this.id() + ".tip", this.number.getAsInt());

@@ -181,6 +181,39 @@ public final class Wake {
         return awake(stack) && owns(player, stack);
     }
 
+    /** Its true name, told by the memory it goes by; null as long as it has none. */
+    public static String name(ItemStack stack) {
+        NbtCompound t = tag(stack);
+        return t != null && t.contains("Name", NbtElement.STRING_TYPE) ? t.getString("Name") : null;
+    }
+
+    static void name(ItemStack stack, String name) {
+        NbtCompound t = tag(stack);
+        if (t != null) {
+            t.putString("Name", name);
+        }
+    }
+
+    static void unname(ItemStack stack) {
+        NbtCompound t = tag(stack);
+        if (t != null) {
+            t.remove("Name");
+        }
+    }
+
+    /** On which day of the world it has last kept its owner from dying; -1 if it never has. */
+    static long saved(ItemStack stack) {
+        NbtCompound t = tag(stack);
+        return t != null && t.contains("Saved") ? t.getLong("Saved") : -1L;
+    }
+
+    static void saved(ItemStack stack, long day) {
+        NbtCompound t = tag(stack);
+        if (t != null) {
+            t.putLong("Saved", day);
+        }
+    }
+
     // ---- writing on it
     static void write(ItemStack stack, UUID id, PlayerEntity owner, List<String> memories) {
         NbtCompound t = new NbtCompound();

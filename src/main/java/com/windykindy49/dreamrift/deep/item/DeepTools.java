@@ -114,6 +114,22 @@ public final class DeepTools {
         }
     }
 
+    /** A tin on a thread, and the thread goes down through the floor. One says something into it, and somebody hears it in their sleep. */
+    public static class Tin extends Item {
+        public Tin(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            if (user instanceof ServerPlayerEntity player) {
+                com.windykindy49.dreamrift.deep.vigil.Murmur.lifts(player);
+                user.getItemCooldownManager().set(this, 20);
+            }
+            return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
+        }
+    }
+
     /** The bowl with its goldfish, on its stool: it is put down where there is room for it. */
     public static class Bowl extends Item {
         public Bowl(Settings settings) {

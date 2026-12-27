@@ -47,7 +47,7 @@ public final class DeepLife {
     }
 
     /** The chapters of the log about the layers, from the uppermost down. */
-    public static final String[] LOG = {"deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence"};
+    public static final String[] LOG = {"deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_white", "deep_sleeper"};
 
     private static void tick(MinecraftServer server) {
         ServerWorld deep = Deep.world(server);
@@ -90,7 +90,7 @@ public final class DeepLife {
     }
 
     /** Whether the place is awake, and those who were left there with it: they are read a moment after the ground is, and must not be taken for gone till then. */
-    private static boolean there(ServerWorld deep, BlockPos at) {
+    static boolean there(ServerWorld deep, BlockPos at) {
         return deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && deep.isChunkLoaded(ChunkPos.toLong(at));
     }
 
@@ -245,6 +245,9 @@ public final class DeepLife {
             anchors(deep, ocean, player);
         } else if (layer == Stillness.LAYER) {
             silence(deep, ocean, player);
+        } else if (layer >= White.LAYER) {
+            Post.settled(deep, ocean);
+            com.windykindy49.dreamrift.deep.vigil.Vigil.settled(deep, ocean);
         }
         if (layer < 0 || layer > 2 || deep.getRandom().nextInt(4) != 0) {
             return;

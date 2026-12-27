@@ -443,11 +443,11 @@ public class BellEntity extends Entity implements RideableInventory {
         } else if (!this.refused) {
             // once for every time one tries, and not for as long as one leans on it; and where it is not the hull that holds it back, nothing is said
             this.refused = true;
-            if (this.limit() <= this.bottom()) {
+            if (this.limit() < Deep.END) {
                 pilot.sendMessage(Text.translatable("message.dreamrift.deep.hull", this.limit()), true);
             }
             Diver diver = Diver.of(pilot);
-            if (this.limit() > this.bottom() && (diver.talk & 64) == 0) {
+            if (this.limit() >= Deep.END && (diver.talk & 64) == 0) {
                 diver.talk |= 64;
                 diver.save();
                 DeepDeeds.give(pilot, "chain_end");

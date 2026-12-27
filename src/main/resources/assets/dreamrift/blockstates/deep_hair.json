@@ -1,0 +1,137 @@
+{
+  "variants": {
+    "axis=x,tone=0": [
+      {
+        "model": "dreamrift:block/deep_hair_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_0",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=1": [
+      {
+        "model": "dreamrift:block/deep_hair_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_1",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=2": [
+      {
+        "model": "dreamrift:block/deep_hair_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_2",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=3": [
+      {
+        "model": "dreamrift:block/deep_hair_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_3",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=4": [
+      {
+        "model": "dreamrift:block/deep_hair_4",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_4",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=5": [
+      {
+        "model": "dreamrift:block/deep_hair_5",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_5",
+        "y": 270
+      }
+    ],
+    "axis=x,tone=6": [
+      {
+        "model": "dreamrift:block/deep_hair_6",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/deep_hair_6",
+        "y": 270
+      }
+    ],
+    "axis=z,tone=0": [
+      {
+        "model": "dreamrift:block/deep_hair_0"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_0",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=1": [
+      {
+        "model": "dreamrift:block/deep_hair_1"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_1",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=2": [
+      {
+        "model": "dreamrift:block/deep_hair_2"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_2",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=3": [
+      {
+        "model": "dreamrift:block/deep_hair_3"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_3",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=4": [
+      {
+        "model": "dreamrift:block/deep_hair_4"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_4",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=5": [
+      {
+        "model": "dreamrift:block/deep_hair_5"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_5",
+        "y": 180
+      }
+    ],
+    "axis=z,tone=6": [
+      {
+        "model": "dreamrift:block/deep_hair_6"
+      },
+      {
+        "model": "dreamrift:block/deep_hair_6",
+        "y": 180
+      }
+    ]
+  }
+}

@@ -7,6 +7,9 @@ import static com.windykindy49.dreamrift.DevDeepDoor.note;
 import com.windykindy49.dreamrift.DevDeepDoor;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.deep.entity.InsomniaEntity;
+import com.windykindy49.dreamrift.deep.vigil.Frame;
+import com.windykindy49.dreamrift.deep.vigil.Vigil;
 import com.windykindy49.dreamrift.plane.Nest;
 import java.util.Arrays;
 import java.util.List;
@@ -56,6 +59,8 @@ public final class DevDeep5 {
         }
         return String.format(java.util.Locale.ROOT, "%d chunks of %d slices, %.1f of them not empty, %.0f KB of blocks a chunk", n, slices / Math.max(1, n), full / (double)Math.max(1, n), bytes / 1024.0 / Math.max(1, n));
     }
+
+    private static final String FIGHT = "the Sleeper, in the fight";
 
     private static long[] lay(Ocean o, int x0, int z0, int x1, int z1) {
         long[] all = new long[(x1 - x0) * (z1 - z0)];
@@ -129,7 +134,8 @@ public final class DevDeep5 {
             DevDeep3.ocean = Ocean.at(who[0].getX());
         });
         Object[][] places = {{"the pier", 30.5, Deep.SURFACE + 2.0, 0.5}, {"the meadows", 50.5, 368.0, 40.5}, {"the Street", 40.5, 200.0, 9.5}, {"the Graveyard", -30.5, 60.0, 44.5},
-            {"the Forest of Anchors", 34.5, Anchorage.Y + 12.0, 30.5}, {"the Silence", -60.5, Stillness.FLOOR + 1.0, 50.5}};
+            {"the Forest of Anchors", 34.5, Anchorage.Y + 12.0, 30.5}, {"the Silence", -60.5, Stillness.FLOOR + 1.0, 50.5}, {"the white plain", 6.5, White.TOP + 3.0, 16.5},
+            {"the Sleeper, with her on his lid", Sleeper.X + Frame.U + 3.0, Sleeper.BED + Frame.TOP + 11.0, Sleeper.Z + Frame.V + 10.0}, {FIGHT, Sleeper.X + Frame.U + 3.0, Sleeper.BED + Frame.TOP + 11.0, Sleeper.Z + Frame.V + 10.0}};
         for (Object[] place : places) {
             after(20, () -> {
                 // awake about one as it would be about a player: ten chunks each way with entities ticking in nine
@@ -154,7 +160,30 @@ public final class DevDeep5 {
                 on = true;
                 Diver.of(who[0]).memory = Diver.of(who[0]).most();
             });
-            after(400, () -> {
+            if (place[0].equals(FIGHT)) {
+                // a light in one's hand, which looks for a hundred eyes in every tick; and she does whatever she does
+                after(1, () -> {
+                    who[0].setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.LANTERN));
+                    DevDeep3.deep.getEntitiesByClass(InsomniaEntity.class, who[0].getBoundingBox().expand(90.0), e -> true).stream().findFirst().ifPresent(e -> Vigil.struck(DevDeep3.deep, e, who[0], 1.0F));
+                });
+                for (int i = 0; i < 40; i++) {
+                    after(10, () -> {
+                        Vigil v = Vigil.of(DevDeep3.ocean);
+                        if (v != null) {
+                            v.open(20.0F);
+                            DevDeep9.eyes(who[0], v.she().middle());
+                        }
+                        Diver.of(who[0]).memory = Diver.of(who[0]).most();
+                        who[0].setHealth(who[0].getMaxHealth());
+                    });
+                }
+                after(1, () -> {
+                    Vigil v = Vigil.of(DevDeep3.ocean);
+                    note("the fight goes on: " + (v == null ? "no" : "state " + v.state() + ", " + v.awake() + " of her eyes are open"));
+                    who[0].getInventory().clear();
+                });
+            }
+            after(place[0].equals(FIGHT) ? 1 : 400, () -> {
                 on = false;
                 int living = 0;
                 for (var e : DevDeep3.deep.iterateEntities()) {

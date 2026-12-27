@@ -181,7 +181,8 @@ public final class Domes {
                 return "message.dreamrift.deep.dome.room";
             }
         }
-        if (firm < under * 0.6 || Math.hypot(at.getX() - ocean.x(), at.getZ() - ocean.z()) < DeepField.SHAFT[MathHelper.clamp(Deep.layer(at.getY()), 0, Deep.LAYERS - 1)] + R + 2) {
+        // (in the last two layers there is air enough, or nobody forgets anything; and nobody sets a house down on a face)
+        if (firm < under * 0.6 || Deep.layer(at.getY()) >= White.LAYER || Math.hypot(at.getX() - ocean.x(), at.getZ() - ocean.z()) < DeepField.SHAFT[MathHelper.clamp(Deep.layer(at.getY()), 0, DeepField.SHAFT.length - 1)] + R + 2) {
             return "message.dreamrift.deep.dome.where";
         }
         ocean.domes.add(dome);

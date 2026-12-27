@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Diver;
 import com.windykindy49.dreamrift.deep.Ferry;
+import com.windykindy49.dreamrift.deep.Stillness;
 import com.windykindy49.dreamrift.deep.entity.GoldfishEntity;
 import com.windykindy49.dreamrift.deep.wakeful.Wake;
 import com.windykindy49.dreamrift.registry.ModItems;
@@ -42,7 +43,7 @@ final class DeepViews {
             List.of(Text.translatable("viewer.dreamrift.deep_photo_table.second"))));
         for (int i = 0; i < GoldfishEntity.SELLS.length; i++) {
             Ferry.Trade trade = GoldfishEntity.SELLS[i];
-            out.add(new Views.View(Dreamrift.id("viewer/deep_goldfish_" + i), Views.Kind.DEEP_GOLDFISH, each(trade.in()), List.of(trade.out().copy()), List.of(Text.translatable("viewer.dreamrift.deep_goldfish.note", Deep.LAYER * (Deep.LAYERS - 1), Deep.END))));
+            out.add(new Views.View(Dreamrift.id("viewer/deep_goldfish_" + i), Views.Kind.DEEP_GOLDFISH, each(trade.in()), List.of(trade.out().copy()), List.of(Text.translatable("viewer.dreamrift.deep_goldfish.note", Deep.LAYER * Stillness.LAYER, Deep.LAYER * (Stillness.LAYER + 1)))));
         }
         // what can be woken: a thing of each sort stands for the rest
         List<ItemStack> asleep = new ArrayList<>(), awake = new ArrayList<>();

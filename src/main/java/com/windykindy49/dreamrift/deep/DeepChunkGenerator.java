@@ -9,6 +9,7 @@ import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkRegion;
@@ -80,23 +81,97 @@ public class DeepChunkGenerator extends ChunkGenerator {
         text.add("Deep: " + Deep.depth(pos.getY()) + " m");
     }
 
-    /** How far down the first oceans went: whatever lies under this height was not there when they were laid. */
-    private static final int ONCE = 0;
+    /** How far down the first oceans went, and those after them: whatever lies under this height was not there when they were laid. */
+    private static final int ONCE = 0, THEN = -270;
 
-    /** From where on down a stretch of an ocean lacks what lies there now, because it was laid when there were only three layers; the least height there is if it lacks nothing. Only this chunk is asked. */
+    /** From where on down a stretch of an ocean lacks what lies there now, because it was laid when there were fewer layers; the least height there is if it lacks nothing. Only this chunk is asked. */
     static int missing(WorldChunk chunk, Ocean ocean) {
-        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ(), floor = 0;
-        for (int i = 0; i < 4; i++) {
-            int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;
-            int[] g = DeepField.ground(ocean.seed, Stillness.LAYER, x - ocean.x(), z - ocean.z());
-            if (g != null) {
-                if (!chunk.getBlockState(new BlockPos(x, g[1], z)).isAir()) {
-                    return Deep.LOW;
-                }
-                floor++;
+        boolean bed = lacks(chunk, ocean, Sleeper.LAYER);
+        return bed && lacks(chunk, ocean, Stillness.LAYER) ? ONCE : bed || Side.missing(chunk, ocean) ? THEN : Deep.LOW;
+    }
+
+    /** What has windows. */
+    private static final java.util.Set<String> HOUSES = java.util.Set.of("pier", "house", "station", "office", "halt");
+
+    /**
+     * An ocean that was laid when there was nothing yet about the windows of its houses: it is put there now, once in every chunk, and only where everything is still as it was laid. What somebody has built,
+     * broken or changed there stays as they left it.
+     */
+    static void dress(ServerWorld world, WorldChunk chunk) {
+        Ocean ocean = Deep.is(world) ? Ocean.at(chunk.getPos().getCenterX()) : null;
+        if (ocean == null || ocean.dressed || ocean.dressedIn.contains(chunk.getPos().toLong())) {
+            return;
+        }
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
+        if (ocean.pieces().stream().noneMatch(p -> HOUSES.contains(p.name()) && touches(p, ocean, x0, z0))) {
+            return;
+        }
+        ocean.dressedIn.add(chunk.getPos().toLong());
+        Ocean.dirty();
+        java.util.Map<BlockPos, BlockState> was = laid(ocean, x0, z0, true), now = laid(ocean, x0, z0, false);
+        DeepBuild.Canvas all = over(chunk);
+        boolean some = false;
+        for (java.util.Map.Entry<BlockPos, BlockState> e : now.entrySet()) {
+            BlockState before = was.getOrDefault(e.getKey(), DeepBuild.WATER);
+            if (before != e.getValue() && chunk.getBlockState(e.getKey()) == before) {
+                all.lay(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ(), e.getValue());
+                world.getChunkManager().markForUpdate(e.getKey());
+                some = true;
             }
         }
-        return floor > 0 ? ONCE : Deep.LOW;
+        if (some) {
+            // (a coral that is set down in a world looks about for water, and the water of the deep is none to it: it is not to think of that)
+            if (chunk.getBlockTickScheduler() instanceof net.minecraft.world.tick.ChunkTickScheduler<net.minecraft.block.Block> ticks) {
+                ticks.removeTicksIf(t -> t.type() instanceof net.minecraft.block.DeadCoralFanBlock && now.get(t.pos()) != null);
+            }
+            chunk.setNeedsSaving(true);
+        }
+    }
+
+    /** What the pieces of an ocean lay in one chunk, and nothing else: with something about their windows, or as at first. */
+    static java.util.Map<BlockPos, BlockState> laid(Ocean ocean, int x0, int z0, boolean bare) {
+        java.util.Map<BlockPos, BlockState> all = new java.util.HashMap<>();
+        pieces(new DeepBuild.Canvas() {
+            @Override
+            public void lay(int x, int y, int z, BlockState state) {
+                if (x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16 && y >= Deep.LOW && y <= Deep.TOP) {
+                    all.put(new BlockPos(x, y, z), state);
+                }
+            }
+
+            @Override
+            public BlockEntity entity(int x, int y, int z) {
+                return null;
+            }
+
+            @Override
+            public BlockState look(int x, int y, int z) {
+                return all.getOrDefault(new BlockPos(x, y, z), DeepBuild.WATER);
+            }
+        }, ocean, x0, z0, bare);
+        return all;
+    }
+
+    private static boolean touches(DeepBuild.Piece piece, Ocean ocean, int x0, int z0) {
+        int ox = ocean.x(), oz = ocean.z();
+        return piece.x1() + ox >= x0 && piece.x0() + ox < x0 + 16 && piece.z1() + oz >= z0 && piece.z0() + oz < z0 + 16;
+    }
+
+    /** Whether a layer that ought to be here has never been laid. */
+    private static boolean lacks(WorldChunk chunk, Ocean ocean, int layer) {
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
+        boolean some = false;
+        for (int i = 0; i < 4; i++) {
+            int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;
+            int[] g = DeepField.stands(ocean.seed, layer, x - ocean.x(), z - ocean.z());
+            if (g != null) {
+                if (!chunk.getBlockState(new BlockPos(x, Math.min(g[0] - 1, g[1] + 1), z)).isAir()) {
+                    return false;
+                }
+                some = true;
+            }
+        }
+        return some;
     }
 
     /** A chunk as a sheet to lay things on: what falls beyond it is let fall. */
@@ -158,21 +233,40 @@ public class DeepChunkGenerator extends ChunkGenerator {
 
     public static void fill(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0) {
         int ox = ocean.x(), oz = ocean.z();
+        if (Side.near(x0 - ox, z0 - oz)) {
+            Side.lay(canvas, ocean, x0, z0);
+            pieces(canvas, ocean, x0, z0);
+            return;
+        }
         if (x0 + 16 - ox < -DeepField.REACH || x0 - ox > DeepField.REACH || z0 + 16 - oz < -DeepField.REACH || z0 - oz > DeepField.REACH) {
             return;
         }
         double[][] islets = DeepField.islets(ocean.seed);
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
-                for (int layer = 0; layer < Deep.LAYERS; layer++) {
+                for (int layer = 0; layer < DeepField.GROUND.length; layer++) {
                     DeepBuild.ground(canvas, ocean.seed, layer, x, z, x - ox, z - oz);
                 }
+                White.ground(canvas, ocean.seed, x, z, x - ox, z - oz);
+                Bed.column(canvas, ocean, x, z, x - ox, z - oz);
                 DeepBuild.islets(canvas, ocean.seed, islets, x, z, x - ox, z - oz);
             }
         }
+        Bed.hands(canvas, ocean, x0, z0);
+        pieces(canvas, ocean, x0, z0);
+    }
+
+    /** For the pictures of the checks: houses as they were laid at first, with nothing about their windows. */
+    static boolean bare;
+
+    private static void pieces(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0) {
+        pieces(canvas, ocean, x0, z0, bare);
+    }
+
+    private static void pieces(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0, boolean bare) {
         for (DeepBuild.Piece piece : ocean.pieces()) {
-            if (piece.x1() + ox >= x0 && piece.x0() + ox < x0 + 16 && piece.z1() + oz >= z0 && piece.z0() + oz < z0 + 16) {
-                piece.how().lay(new DeepBuild.Pen(canvas, ox, oz));
+            if (touches(piece, ocean, x0, z0)) {
+                piece.how().lay(new DeepBuild.Pen(canvas, ocean.x(), ocean.z(), bare));
             }
         }
     }

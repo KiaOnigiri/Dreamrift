@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "dreamrift:block/deep_window",
+    "up": "dreamrift:block/deep_window",
+    "down": "dreamrift:block/deep_window",
+    "east": "dreamrift:block/deep_window",
+    "west": "dreamrift:block/deep_window",
+    "north": "dreamrift:block/deep_window_1_lt",
+    "south": "dreamrift:block/deep_window_1_rt"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,who=0": {
+      "model": "dreamrift:block/deep_envelope_0"
+    },
+    "facing=north,who=1": {
+      "model": "dreamrift:block/deep_envelope_1"
+    },
+    "facing=north,who=2": {
+      "model": "dreamrift:block/deep_envelope_2"
+    },
+    "facing=north,who=3": {
+      "model": "dreamrift:block/deep_envelope_3"
+    },
+    "facing=north,who=4": {
+      "model": "dreamrift:block/deep_envelope_4"
+    },
+    "facing=north,who=5": {
+      "model": "dreamrift:block/deep_envelope_5"
+    },
+    "facing=east,who=0": {
+      "model": "dreamrift:block/deep_envelope_0",
+      "y": 90
+    },
+    "facing=east,who=1": {
+      "model": "dreamrift:block/deep_envelope_1",
+      "y": 90
+    },
+    "facing=east,who=2": {
+      "model": "dreamrift:block/deep_envelope_2",
+      "y": 90
+    },
+    "facing=east,who=3": {
+      "model": "dreamrift:block/deep_envelope_3",
+      "y": 90
+    },
+    "facing=east,who=4": {
+      "model": "dreamrift:block/deep_envelope_4",
+      "y": 90
+    },
+    "facing=east,who=5": {
+      "model": "dreamrift:block/deep_envelope_5",
+      "y": 90
+    },
+    "facing=south,who=0": {
+      "model": "dreamrift:block/deep_envelope_0",
+      "y": 180
+    },
+    "facing=south,who=1": {
+      "model": "dreamrift:block/deep_envelope_1",
+      "y": 180
+    },
+    "facing=south,who=2": {
+      "model": "dreamrift:block/deep_envelope_2",
+      "y": 180
+    },
+    "facing=south,who=3": {
+      "model": "dreamrift:block/deep_envelope_3",
+      "y": 180
+    },
+    "facing=south,who=4": {
+      "model": "dreamrift:block/deep_envelope_4",
+      "y": 180
+    },
+    "facing=south,who=5": {
+      "model": "dreamrift:block/deep_envelope_5",
+      "y": 180
+    },
+    "facing=west,who=0": {
+      "model": "dreamrift:block/deep_envelope_0",
+      "y": 270
+    },
+    "facing=west,who=1": {
+      "model": "dreamrift:block/deep_envelope_1",
+      "y": 270
+    },
+    "facing=west,who=2": {
+      "model": "dreamrift:block/deep_envelope_2",
+      "y": 270
+    },
+    "facing=west,who=3": {
+      "model": "dreamrift:block/deep_envelope_3",
+      "y": 270
+    },
+    "facing=west,who=4": {
+      "model": "dreamrift:block/deep_envelope_4",
+      "y": 270
+    },
+    "facing=west,who=5": {
+      "model": "dreamrift:block/deep_envelope_5",
+      "y": 270
+    }
+  }
+}

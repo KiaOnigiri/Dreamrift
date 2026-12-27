@@ -7,6 +7,10 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepCommands;
+import com.windykindy49.dreamrift.deep.DevDeepAfar;
+import com.windykindy49.dreamrift.deep.vigil.Frame;
+import com.windykindy49.dreamrift.deep.vigil.Rig;
+import com.windykindy49.dreamrift.deep.vigil.Vigil;
 import com.windykindy49.dreamrift.entity.RiftEntity;
 import com.windykindy49.dreamrift.hotel.DevHotelTour;
 import com.windykindy49.dreamrift.plane.Nest;
@@ -217,15 +221,51 @@ final class DevAfarTour {
         }
     }
 
+    /** In four parts, each as long as a game may run where time is short: down to the Forest; the rest of the way, and the plain; she on his lid; and she wherever she goes after that. */
     private static void deep() {
-        each("deep_sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
-        each("deep_pier", 200, p -> DeepCommands.set(p, -1), null);
-        for (int n = 0; n < Deep.LAYERS; n++) {
-            int layer = n;
-            each("deep_layer" + (n + 1), 260, p -> DeepCommands.set(p, layer), null);
+        for (int part = 0; part < 4; part++) {
+            if (!mine(part, 4)) {
+                continue;
+            }
+            String k = "deep" + (part + 1) + "_";
+            each(k + "sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
+            if (part == 0) {
+                each(k + "pier", 200, p -> DeepCommands.set(p, -1), null);
+            }
+            for (int n = part == 0 ? 0 : 4; part < 2 && n < (part == 0 ? 4 : Deep.LAYERS); n++) {
+                int layer = n;
+                each(k + "layer" + (n + 1), 250, p -> DeepCommands.set(p, layer), null);
+            }
+            if (part == 1) {
+                each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
+                each(k + "halt_there", 160, p -> { }, null);
+                each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
+            }
+            if (part >= 2) {
+                each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
+                each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
+            }
+            // (all that is read from data may be read anew here too: among the animals, by the letters, and in the middle of her)
+            reload("deep" + (part + 1));
+            if (part == 2) {
+                for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
+                    each(k + "she_" + state, 120, p -> DevDeepAfar.attack(p, state), null);
+                }
+            }
+            if (part >= 2) {
+                each(k + "wall", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.TURNS_AT, Frame.WALL));
+            }
+            if (part == 2) {
+                each(k + "wall_dust", 160, p -> DevDeepAfar.attack(p, Rig.DUST), null);
+            }
+            if (part == 3) {
+                each(k + "within", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.ENTERS_AT, Frame.WITHIN));
+                each(k + "within_gaze", 160, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
+                each(k + "she_folds", 700, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
+                each(k + "words", 160, DevDeepAfar::words, null);
+            }
+            each(k + "out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
         }
-        reload("deep");
-        each("deep_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
     private static void nest() {

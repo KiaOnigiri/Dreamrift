@@ -55,8 +55,9 @@ public final class Blows {
         if (target.getWorld().isClient() || amount <= 0.0F || target.isDead()) {
             return amount;
         }
-        if (source.getAttacker() instanceof ServerPlayerEntity by && by != target) {
+        if (source.getAttacker() instanceof ServerPlayerEntity by && by != target && !Named.busy()) {
             amount = given(by, target, source, amount);
+            Named.struck(by, target, source, amount);
         }
         return target instanceof ServerPlayerEntity player ? taken(player, source, amount) : amount;
     }
@@ -114,6 +115,7 @@ public final class Blows {
                 k += Math.min(4, crowd(by)) * Worth.CROWD / 100.0F;
             }
             if (source.getSource() instanceof PersistentProjectileEntity shot) {
+                Named.hit(by, target, shot, w);
                 double far = Shots.far(shot, target);
                 boolean flies = !target.isOnGround() && !target.isTouchingWater() && !target.hasVehicle();
                 k += more(by, target, w, "far", far >= 20.0, Worth.FAR) + more(by, target, w, "wings", flies, Worth.WINGS);

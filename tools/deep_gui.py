@@ -178,11 +178,13 @@ def bell():
     w, h = 176, 190
     planks(s, 2, 2, w - 4, h - 4, MAHOGANY, 21)
     rim(s, 0, 0, w, h, seed=3)
-    # the tube at the side: three waters one under another, in a brass cage
+    # the tube at the side: the waters one under another, the white air under them and the gold at the bottom, in a brass cage
     well(s, 10, 14, 12, 78, MAHOGANY)
-    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7), tones('4a5864', '7d8e9a', 'b8c6ce', n=7), tones('020306', '07080c', '14161e', n=7)]
-    for k in range(5):
-        a, b = 16 + 74 * k // 5, 16 + 74 * (k + 1) // 5
+    tones_ = [tones('1f6e6c', '37a79c', '86dccb', n=7), tones('0f3c60', '1d6794', '4a9cc0', n=7), tones('0a1734', '142c5c', '2c4f8c', n=7), tones('4a5864', '7d8e9a', 'b8c6ce', n=7), tones('020306', '07080c', '14161e', n=7),
+              tones('b9b2ac', 'e6e2da', 'ffffff', n=7), tones('6e4c12', 'c8922c', 'ffe08a', n=7)]
+    ends = [0, 150, 300, 450, 600, 750, 848, 900]
+    for k in range(7):
+        a, b = 16 + round(74 * ends[k] / 900), 16 + round(74 * ends[k + 1] / 900)
         for yy in range(a, b):
             for xx in range(12, 20):
                 t = {12: 5, 13: 6, 14: 4, 15: 3, 16: 3, 17: 2, 18: 2, 19: 1}[xx]
@@ -901,7 +903,10 @@ def shader():
 def main():
     for f in (skin_of_water, stream, bell, ferry, album, ledger, letter, tag, hud, card, motes, sparks, goldfish, pearl_table, shader):
         f()
-    print('drawn flat 15')
+    import deep3_gui
+    for f in deep3_gui.ALL.values():
+        f()
+    print('drawn flat', 15 + len(deep3_gui.ALL))
 
 
 if __name__ == '__main__':

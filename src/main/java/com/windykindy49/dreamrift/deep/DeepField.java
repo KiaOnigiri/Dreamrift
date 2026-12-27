@@ -107,13 +107,32 @@ public final class DeepField {
 
     /** The floor under a height, whatever layer it is of: the top of the ground there, or the least number there is if it goes down into the dark. */
     public static int floorUnder(long seed, int dx, double y, int dz) {
-        for (int layer = 0; layer < Deep.LAYERS; layer++) {
+        for (int layer = 0; layer < GROUND.length; layer++) {
             int[] g = ground(seed, layer, dx, dz);
             if (g != null && g[0] <= y) {
                 return g[0];
             }
         }
-        return Integer.MIN_VALUE;
+        int[] sheet = White.sheet(seed, dx, dz);
+        if (sheet != null && sheet[0] <= y) {
+            return sheet[0];
+        }
+        Sleeper.Column bed = Sleeper.at(dx - Sleeper.X, dz - Sleeper.Z, 0.0);
+        return bed.none() ? Integer.MIN_VALUE : Sleeper.BED + (int)Math.round(bed.high());
+    }
+
+    /** The top of what one stands on in a layer, whichever it is; null where there is nothing. */
+    public static int[] stands(long seed, int layer, int dx, int dz) {
+        if (layer < GROUND.length) {
+            return ground(seed, layer, dx, dz);
+        }
+        if (layer == White.LAYER) {
+            int[] s = White.sheet(seed, dx, dz);
+            return s == null || s[3] == 1 ? null : new int[]{s[0], s[1]};
+        }
+        Sleeper.Column c = Sleeper.at(dx - Sleeper.X, dz - Sleeper.Z, 0.0);
+        int top = Sleeper.BED + (int)Math.round(c.high());
+        return c.none() ? null : new int[]{top, top - 5};
     }
 
     /** The nearest column with ground in a layer to this one: {dx, dz, top}. */
@@ -122,12 +141,12 @@ public final class DeepField {
             for (int k = 0; k < Math.max(1, r); k++) {
                 double a = k * Math.PI * 2.0 / Math.max(1, r);
                 int x = dx + (int)Math.round(Math.cos(a) * r), z = dz + (int)Math.round(Math.sin(a) * r);
-                int[] g = ground(seed, layer, x, z);
+                int[] g = stands(seed, layer, x, z);
                 if (g != null) {
                     return new int[]{x, z, g[0]};
                 }
             }
         }
-        return new int[]{30, 0, GROUND[layer]};
+        return new int[]{30, 0, layer < GROUND.length ? GROUND[layer] : layer == White.LAYER ? White.TOP : Sleeper.BED};
     }
 }
