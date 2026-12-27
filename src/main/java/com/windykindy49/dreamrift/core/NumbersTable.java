@@ -769,7 +769,8 @@ final class NumbersTable {
         Numbers.expose("quiet.nodding_off", com.windykindy49.dreamrift.quiet.Duty.class, "NODS", "How long the head sinks on the chair before one is there, in ticks.", 20.0, 1200.0);
         Numbers.expose("quiet.nods_off_again", com.windykindy49.dreamrift.quiet.Duty.class, "AGAIN", "How long it takes one who has been struck down there, or has fallen off, to nod off once more, in ticks.");
         Numbers.expose("quiet.sleeps_on_alone", com.windykindy49.dreamrift.quiet.Duty.class, "ALONE", "For how long a sleeper sleeps on when nobody watches any more, in ticks.", 20.0, 72000.0);
-        Numbers.expose("quiet.before_the_first_hour", com.windykindy49.dreamrift.quiet.Duty.class, "DUSK", "How long one is there before the clock strikes ten, in ticks.", 100.0, 24000.0);
+        Numbers.expose("quiet.before_the_first_hour", com.windykindy49.dreamrift.quiet.Duty.class, "EVENING", "How long one is there at the most before the clock strikes ten, in ticks.", 100.0, 24000.0);
+        Numbers.expose("quiet.before_the_first_hour_by_a_cradle", com.windykindy49.dreamrift.quiet.Duty.class, "EVENING_CRADLE", "And how long by the bed of a child, in ticks.", 100.0, 24000.0);
         Numbers.expose("quiet.hour_lasts", com.windykindy49.dreamrift.quiet.Duty.class, "HOUR", "How long those of one hour keep coming, in ticks.", 200.0, 24000.0);
         Numbers.expose("quiet.quiet_after_an_hour", com.windykindy49.dreamrift.quiet.Duty.class, "LULL", "How long it is quiet after every hour, in ticks.", 100.0, 24000.0);
         Numbers.expose("quiet.moonlight_to_begin_with", com.windykindy49.dreamrift.quiet.Duty.class, "LIGHT", "How many drops of moonlight one has when one arrives.", 0.0, 64.0);
@@ -825,6 +826,9 @@ final class NumbersTable {
         Numbers.expose("quiet.plant_nursed", com.windykindy49.dreamrift.quiet.Patch.class, "NURSED", "How long one has to nurse a plant till it has recovered by a mouthful, in ticks.");
         Numbers.expose("quiet.dreamt_crop_bears", com.windykindy49.dreamrift.quiet.block.GiantCropBlock.class, "BEARS", "How many times as much a dreamt crop bears.", 1.0, 8.0);
         Numbers.expose("quiet.night_light_calms", com.windykindy49.dreamrift.quiet.block.NightLightBlock.class, "CALMS", "How near a night light nobody has a bad night, in blocks.", 1.0, 32.0);
+        Numbers.expose("quiet.vane_sees", com.windykindy49.dreamrift.quiet.block.VaneBlock.class, "SEES", "How far off a weathervane of the First Cockerel knows of whoever steals up by night, in blocks.", 0.0, 64.0);
+        Numbers.expose("quiet.vane_scares", com.windykindy49.dreamrift.quiet.block.VaneBlock.class, "SCARES", "How far off the undead and the Sleepless run from it as it crows, in blocks.", 0.0, 64.0);
+        Numbers.expose("quiet.vane_scared", com.windykindy49.dreamrift.quiet.block.VaneBlock.class, "SCARED", "For how long they run, in ticks.", 20.0, 6000.0);
         Numbers.expose("quiet.unfading_candle_keeps", com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock.class, "KEEPS", "How far the light of an unfading candle keeps nightmares off, in blocks.", 0.0, 32.0);
         Numbers.expose("quiet.unfading_candle_more", com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock.class, "MORE", "How much farther with every candle more that stands there.", 0.0, 8.0);
         Numbers.expose("quiet.sleepless_whisper", com.windykindy49.dreamrift.quiet.entity.WatcherEntity.class, "WHISPERS", "How much of the depth of a sleep the whisper of one of the Sleepless takes in a second.", 0.0, 50.0);

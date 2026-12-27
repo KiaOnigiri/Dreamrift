@@ -26,30 +26,26 @@ final class QuietModels {
     // ------------------------------------------------------------------------------------------------ the mosquito
 
     static final class Mosquito extends EntityModel<MosquitoEntity> {
-        private final ModelPart body, head, sting, wingL, wingR;
-        private final ModelPart[] belly = new ModelPart[3], feelers = new ModelPart[2], thigh = new ModelPart[6], shin = new ModelPart[6], foot = new ModelPart[6];
+        private final ModelPart root, body, head, sting, belly, wingL, wingR;
+        private final ModelPart[] thigh = new ModelPart[6], shin = new ModelPart[6];
         /** How its legs are held in the air, and how it stands on them: which way, how far down the thigh, how far the shin. The same as in tools/quiet_mobs.py. */
-        private static final float[][] AIR = {{38, 34, 58}, {-8, 62, 24}, {-46, 30, 40}}, SITS = {{40, -30, 96}, {-4, -34, 98}, {-48, -26, 86}};
-        private float delta, blur, beat;
+        private static final float[][] AIR = {{38, -22, 92}, {-6, -30, 104}, {-46, -18, 84}}, SITS = {{40, -40, 108}, {-4, -44, 112}, {-48, -38, 104}};
+        private float delta;
         float full;
 
         Mosquito(ModelPart root) {
-            super(RenderLayer::getEntityTranslucent);
+            super(RenderLayer::getEntityCutoutNoCull);
+            this.root = root;
             this.body = root.getChild("body");
             this.head = this.body.getChild("head");
             this.sting = this.head.getChild("sting");
-            this.feelers[0] = this.head.getChild("feeler_l");
-            this.feelers[1] = this.head.getChild("feeler_r");
-            this.belly[0] = this.body.getChild("belly_a");
-            this.belly[1] = this.belly[0].getChild("belly_b");
-            this.belly[2] = this.belly[1].getChild("belly_c");
+            this.belly = this.body.getChild("belly");
             this.wingL = this.body.getChild("wing_l");
             this.wingR = this.body.getChild("wing_r");
             for (int i = 0; i < 6; i++) {
                 String side = i % 2 == 0 ? "_l" : "_r";
                 this.thigh[i] = this.body.getChild("leg" + i / 2 + side);
                 this.shin[i] = this.thigh[i].getChild("shin" + i / 2 + side);
-                this.foot[i] = this.shin[i].getChild("foot" + i / 2 + side);
             }
         }
 
@@ -60,6 +56,7 @@ final class QuietModels {
 
         @Override
         public void setAngles(MosquitoEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
+            rest(this.root);
             float sits = MathHelper.lerp(this.delta, e.legsBefore, e.legs), roll = MathHelper.lerp(this.delta, e.rollBefore, e.roll);
             boolean asleep = com.windykindy49.dreamrift.core.Slumber.sleeps(e), dead = e.deathTime > 0;
             this.full = MathHelper.lerp(this.delta, e.fullBefore, e.full);
@@ -68,87 +65,59 @@ final class QuietModels {
             // it flies with its head down and its legs hanging, and never quite the same way twice
             this.body.pitch = MathHelper.lerp(sits, 0.10F + pace * 0.30F - up * 0.4F, 0.34F) + MathHelper.sin(t * 0.9F) * 0.02F * (1.0F - sits);
             this.body.roll = roll * DEG * (1.0F - sits) + MathHelper.sin(t * 0.23F) * 0.05F * (1.0F - sits);
-            this.body.pivotY = 13.0F + MathHelper.sin(t * 0.31F) * 0.5F * (1.0F - sits);
+            this.body.pivotY += MathHelper.sin(t * 0.31F) * 0.5F * (1.0F - sits) + 4.0F * sits;
             this.head.pitch = MathHelper.lerp(sits, 0.35F, 0.42F) + MathHelper.sin(t * 0.17F) * 0.05F;
             this.head.yaw = MathHelper.sin(t * 0.11F) * 0.12F * (1.0F - sits);
             // drinking, it pumps
-            this.sting.pitch = 30.0F * DEG + sits * (0.25F + MathHelper.sin(t * 0.55F) * 0.05F);
-            this.feelers[0].pitch = this.feelers[1].pitch = -30.0F * DEG + MathHelper.sin(t * 0.7F) * 0.10F;
-            this.feelers[0].yaw = -26.0F * DEG - MathHelper.sin(t * 0.5F + 1.0F) * 0.08F;
-            this.feelers[1].yaw = 26.0F * DEG + MathHelper.sin(t * 0.5F) * 0.08F;
-            float fat = 1.0F + this.full * 0.95F, swell = sits * MathHelper.sin(t * 0.55F) * 0.05F * (0.4F + this.full);
-            for (int i = 0; i < 3; i++) {
-                float k = i == 0 ? 0.45F : 1.0F;
-                this.belly[i].xScale = this.belly[i].yScale = i == 0 ? 1.0F + (fat - 1.0F) * k + swell : 1.0F;
-                this.belly[i].pitch = (i == 0 ? MathHelper.lerp(sits, -30.0F, 16.0F) - this.full * 14.0F * (1.0F - sits) : MathHelper.lerp(sits, -9.0F, -4.0F)) * DEG + MathHelper.sin(t * 0.2F + i) * 0.03F;
-            }
+            this.sting.pitch += sits * (0.25F + MathHelper.sin(t * 0.55F) * 0.05F);
+            this.belly.xScale = this.belly.yScale = 1.0F + this.full + sits * MathHelper.sin(t * 0.55F) * 0.06F * (0.4F + this.full);
+            this.belly.pitch = (MathHelper.lerp(sits, -28.0F, 12.0F) - this.full * 14.0F * (1.0F - sits)) * DEG + MathHelper.sin(t * 0.2F) * 0.04F;
+            float curl = dead ? 1.0F : asleep ? 0.75F : 0.0F;
             for (int i = 0; i < 6; i++) {
                 int k = i / 2;
                 float s = i % 2 == 0 ? 1.0F : -1.0F, sway = (MathHelper.sin(t * 0.19F + i * 1.3F) * 5.0F + pace * (k == 0 ? -6.0F : 14.0F)) * (1.0F - sits);
-                float curl = dead ? 1.0F : asleep ? 0.75F : 0.0F;
-                float yaw = MathHelper.lerp(sits, AIR[k][0], SITS[k][0]), a = MathHelper.lerp(sits, AIR[k][1], SITS[k][1]) + sway * 0.4F, b = MathHelper.lerp(sits, AIR[k][2], SITS[k][2]) + sway;
-                this.thigh[i].yaw = yaw * s * DEG;
-                this.thigh[i].roll = MathHelper.lerp(curl, a, 48.0F) * s * DEG;
-                this.shin[i].roll = MathHelper.lerp(curl, b, 128.0F) * s * DEG;
-                this.foot[i].roll = MathHelper.lerp(curl, 14.0F + 16.0F * sits, 60.0F) * s * DEG;
+                this.thigh[i].yaw = MathHelper.lerp(sits, AIR[k][0], SITS[k][0]) * s * DEG;
+                this.thigh[i].roll = MathHelper.lerp(curl, MathHelper.lerp(sits, AIR[k][1], SITS[k][1]) + sway * 0.4F, 40.0F) * s * DEG;
+                this.shin[i].roll = MathHelper.lerp(curl, MathHelper.lerp(sits, AIR[k][2], SITS[k][2]) + sway, 140.0F) * s * DEG;
             }
-            this.blur = dead || asleep ? 0.0F : 1.0F - sits;
-            this.beat = t;
+            // its wings beat as those of the bees do; sitting it lays them together over its back
+            boolean still = dead || asleep || sits > 0.5F;
+            float beat = still ? 5.0F * DEG : 0.10F + MathHelper.cos(t * 2.1F) * 0.55F, back = still ? 62.0F * DEG : 0.20F;
+            this.wingL.yaw = -back;
+            this.wingR.yaw = back;
+            this.wingL.roll = -beat;
+            this.wingR.roll = beat;
         }
 
         @Override
         public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
-            this.wingL.visible = this.wingR.visible = false;
-            this.body.render(matrices, vertices, light, overlay, r, g, b, a);
-            this.wingL.visible = this.wingR.visible = true;
-            matrices.push();
-            this.body.rotate(matrices);
-            if (this.blur < 0.5F) {
-                // laid together over its back
-                this.wings(matrices, vertices, light, overlay, 62.0F, 5.0F, r, g, b, a * 0.95F);
-            } else {
-                // nobody has ever seen them stand still: they are everywhere between up and down at once
-                for (int i = 0; i < 4; i++) {
-                    float at = MathHelper.sin(this.beat * 2.7F + i * 1.9F) * 7.0F;
-                    this.wings(matrices, vertices, light, overlay, 8.0F + i * 3.0F, new float[]{-34.0F, -8.0F, 18.0F, 42.0F}[i] + at, r, g, b, a * new float[]{0.62F, 0.34F, 0.30F, 0.55F}[i]);
-                }
-            }
-            matrices.pop();
-        }
-
-        private void wings(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float back, float up, float r, float g, float b, float a) {
-            this.wingL.yaw = -back * DEG;
-            this.wingR.yaw = back * DEG;
-            this.wingL.roll = -up * DEG;
-            this.wingR.roll = up * DEG;
-            this.wingL.render(matrices, vertices, light, overlay, r, g, b, a);
-            this.wingR.render(matrices, vertices, light, overlay, r, g, b, a);
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a);
         }
 
         /** Only the belly, for the light that shines through it. */
         void belly(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float shine) {
             matrices.push();
             this.body.rotate(matrices);
-            this.belly[0].render(matrices, vertices, light, overlay, shine, shine, shine, 1.0F);
+            this.belly.render(matrices, vertices, light, overlay, shine, shine, shine, 1.0F);
             matrices.pop();
         }
     }
 
     // ------------------------------------------------------------------------------------------------ the drop
 
+    /** It is to the slimes as those are to one another. */
     static final class Drop extends EntityModel<DropEntity> {
-        private final ModelPart body, neck, throat, tip, room, eyeL, eyeR;
+        private final ModelPart body, neck, tip, core, eyeL, eyeR;
         private float delta;
 
         Drop(ModelPart root) {
             super(RenderLayer::getEntityTranslucent);
             this.body = root.getChild("body");
             this.neck = this.body.getChild("neck");
-            this.throat = this.neck.getChild("throat");
-            this.tip = this.throat.getChild("tip");
-            this.room = this.body.getChild("room");
-            this.eyeL = this.body.getChild("eye_l");
-            this.eyeR = this.body.getChild("eye_r");
+            this.tip = this.neck.getChild("tip");
+            this.core = this.body.getChild("core");
+            this.eyeL = this.core.getChild("eye_l");
+            this.eyeR = this.core.getChild("eye_r");
         }
 
         @Override
@@ -168,17 +137,15 @@ final class QuietModels {
             float thin = MathHelper.clamp(drawn, 0.0F, 1.0F);
             this.neck.xScale = this.neck.zScale = 1.0F - thin * 0.12F;
             this.neck.yScale = 1.0F + thin * 0.35F;
-            this.throat.xScale = this.throat.zScale = 1.0F - thin * 0.14F;
-            this.throat.yScale = 1.0F + thin * 0.5F + Math.min(0.0F, drawn) * 0.4F;
             // the tip comes after: up it hangs back, down it stands on end
-            this.tip.yScale = 1.0F + thin * 0.4F;
+            this.tip.yScale = 1.0F + thin * 0.5F + Math.min(0.0F, drawn) * 0.4F;
             this.tip.pitch = MathHelper.clamp(up * 1.4F, -0.5F, 0.5F) + MathHelper.sin(t * 0.21F) * 0.09F;
-            this.tip.roll = 0.12F + MathHelper.sin(t * 0.17F + 2.0F) * 0.12F;
-            // the room in it hangs straight, whatever it does
-            this.room.yaw = MathHelper.sin(t * 0.05F + e.getId()) * 0.35F;
-            this.room.yScale = 1.0F / MathHelper.lerp(0.6F, 1.0F, tall);
-            float phase = (t * 0.021F + e.getId() * 0.31F) % 1.0F, open = asleep ? 0.12F : phase > 0.95F ? 0.15F : 1.0F;
-            this.eyeL.yScale = this.eyeR.yScale = open * (1.0F + thin * 0.2F);
+            this.tip.roll = 0.14F + MathHelper.sin(t * 0.17F + 2.0F) * 0.12F;
+            // what is in it hangs a little behind, whatever it does
+            this.core.pivotY = -5.0F + MathHelper.sin(t * 0.09F) * 0.5F;
+            this.core.yScale = 1.0F / MathHelper.lerp(0.6F, 1.0F, tall);
+            float phase = (t * 0.021F + e.getId() * 0.31F) % 1.0F;
+            this.eyeL.yScale = this.eyeR.yScale = asleep ? 0.12F : phase > 0.95F ? 0.15F : 1.0F;
         }
 
         @Override
@@ -478,7 +445,7 @@ final class QuietModels {
 
     /** The wind as it is drawn in the corners of old charts. */
     static final class Draught extends EntityModel<DraughtEntity> {
-        private final ModelPart root, head, brow, lips, crest;
+        private final ModelPart root, head, lips;
         private final ModelPart[] cheek = new ModelPart[2], lock = new ModelPart[2], tail = new ModelPart[3];
         private float delta, thin = 1.0F;
 
@@ -486,9 +453,7 @@ final class QuietModels {
             super(RenderLayer::getEntityTranslucent);
             this.root = root;
             this.head = root.getChild("head");
-            this.brow = this.head.getChild("brow");
             this.lips = this.head.getChild("lips");
-            this.crest = this.head.getChild("crest");
             for (int k = 0; k < 3; k++) {
                 this.tail[k] = this.head.getChild("tail" + k);
             }
@@ -514,20 +479,17 @@ final class QuietModels {
             this.head.pitch = 0.10F + pace * 0.18F - blows * 0.12F;
             this.head.roll = MathHelper.sin(turns * 0.55F) * 0.12F;
             // between two puffs it only fills its cheeks a little; when it blows they are round as apples, and its mouth is a small hole
-            float air = 0.10F + 0.08F * MathHelper.sin(t * 0.16F), full = MathHelper.lerp(blows, air, 0.62F + MathHelper.sin(t * 2.2F) * 0.05F);
+            float air = 0.10F + 0.08F * MathHelper.sin(t * 0.16F), full = MathHelper.lerp(blows, air, 0.50F + MathHelper.sin(t * 2.2F) * 0.05F);
             for (ModelPart c : this.cheek) {
                 c.xScale = c.yScale = c.zScale = 1.0F + full;
             }
             this.lips.zScale = 1.0F + blows * 0.9F;
             this.lips.xScale = this.lips.yScale = 1.0F - blows * 0.22F + (1.0F - blows) * MathHelper.sin(t * 0.11F) * 0.10F;
-            this.brow.pivotY += blows * 0.7F;
-            this.brow.pitch = blows * 0.14F;
             for (int k = 0; k < 2; k++) {
                 float s = k == 0 ? 1.0F : -1.0F;
                 this.lock[k].yaw += -s * (0.35F * pace + 0.25F * blows) + s * MathHelper.sin(t * 0.33F + k) * 0.14F;
                 this.lock[k].roll = MathHelper.sin(t * 0.27F + k * 2.0F) * 0.10F;
             }
-            this.crest.pitch += -0.45F * pace - 0.3F * blows + MathHelper.sin(t * 0.41F) * 0.09F;
             for (int k = 0; k < 3; k++) {
                 this.tail[k].yaw += MathHelper.sin(t * 0.29F + k * 2.1F) * 0.22F;
                 this.tail[k].pitch += MathHelper.sin(t * 0.23F + k * 1.3F) * 0.12F;

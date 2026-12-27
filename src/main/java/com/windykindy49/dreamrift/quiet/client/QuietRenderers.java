@@ -148,7 +148,7 @@ final class QuietRenderers {
 
         @Override
         protected void scale(MosquitoEntity e, MatrixStack matrices, float delta) {
-            float k = 0.74F * (1.0F - MathHelper.clamp(e.deathTime / 20.0F, 0.0F, 1.0F) * 0.35F);
+            float k = 1.0F - MathHelper.clamp(e.deathTime / 20.0F, 0.0F, 1.0F) * 0.35F;
             matrices.scale(k, k, k);
         }
 

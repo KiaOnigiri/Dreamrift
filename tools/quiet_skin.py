@@ -51,8 +51,9 @@ def clean(grid, w, h, times=2):
     return grid
 
 
-def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=1.0, run=None, light=None, lo=0, hi=None, times=2):
-    """Covers a box with clumps of a few tones. base: the tone in the middle of its front; run(u, v): by how much lighter it is at u across and v down (0 to 1), with a ragged border between one tone and the next."""
+def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=1.0, run=None, light=None, lo=0, hi=None, times=2, grain=(1.0, 1.0)):
+    """Covers a box with clumps of a few tones. base: the tone in the middle of its front; run(u, v): by how much lighter it is at u across and v down (0 to 1), with a ragged border between one tone and the next.
+    grain: how close the clumps lie across and down (wood that stands on end is long in y: (1.6, 0.4))."""
     hi = len(tones) - 1 if hi is None else hi; light = LIGHT if light is None else {**LIGHT, **light}
     for f in faces:
         fx, fy, fw, fh = s.faces(name)[f]
@@ -63,7 +64,7 @@ def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=
             for x in range(fw):
                 sx = s.strip_x(name, f, x) if f in ROUND else x + 40
                 yy = y + (_hash(sx, 3, seed) - 0.5) * 2.2 * rag
-                t = base + light[f] + (_smooth(sx * 1.15, yy, seed + (0 if f in ROUND else 7), cell) - 0.5) * 2 * amp
+                t = base + light[f] + (_smooth(sx * 1.15 * grain[0], yy * grain[1], seed + (0 if f in ROUND else 7), cell) - 0.5) * 2 * amp
                 if run:
                     v = min(1.0, max(0.0, (yy + 0.5) / fh)) if f in ROUND else 0.0 if f == 'top' else 1.0
                     t += run((x + 0.5) / fw, v)
@@ -89,7 +90,7 @@ def art(s, name, face, rows, key, at=(0, 0), turn=False):
     for y, row in enumerate(rows):
         for x, c in enumerate(row[::-1] if turn else row):
             q, r = at[0] + x, at[1] + y
-            if c == '.' or not (0 <= q < fw and 0 <= r < fh): continue
+            if c == '.' and c not in key or not (0 <= q < fw and 0 <= r < fh): continue
             s.px[fx + q, fy + r] = CLEAR if c == ' ' else key[c]
 
 
