@@ -64,66 +64,6 @@ def tether_drawn():
 
 # ================================================================ the Silence
 @skin
-def passing_eye():
-    """The eye itself, as large as a man: a calm round eye, amber going to green at the rim. Beside it the pupil; and what is seen in the pupil when it has noticed somebody, which is them, quite small, with a light behind them."""
-    s = Skin(64, 32)
-    amber = tones('140d08', '3a2412', '6e4a1c', 'a8782c', 'd6aa4e', 'f2d68c', n=9); moss = tones('0c1410', '1e3226', '3a5a3c', '64885a', n=6)
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x - 15.5, y - 15.5
-            r = math.hypot(dx, dy)
-            if r > 15.6:
-                continue
-            a = math.atan2(dy, dx)
-            ray = 0.5 + 0.5 * math.sin(a * 19 + math.sin(a * 5) * 2.0) * (0.6 + 0.4 * math.sin(a * 7 + 1.0))
-            if r > 14.4:
-                c = rgb('0a0c10')
-            elif r > 12.6:
-                c = moss[1 + int(ray * 2.2)]
-            elif r > 10.8:
-                c = moss[2 + int(ray * 2.4)]
-            else:
-                k = 2.2 + ray * 3.4 + (1.6 if 7.4 < r < 9.4 else 0.0) - (1.2 if r < 6.0 else 0.0)
-                c = amber[max(1, min(8, int(k)))]
-            # it lies under a heavy lid: darker towards the top, and wet, with one light on it
-            if dy < -8.0:
-                c = tuple(int(v * 0.62) for v in c[:3])
-            if math.hypot(dx + 6.5, dy + 6.0) < 1.8:
-                c = rgb('fff6dc')
-            elif math.hypot(dx - 6.0, dy - 7.0) < 1.1:
-                c = tuple(min(255, int(v * 1.35)) for v in c[:3])
-            s.px[x, y] = (c[0], c[1], c[2], 255)
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r < 7.9:
-                s.px[32 + x, y] = (6, 6, 10, 255) if r < 7.0 else (22, 16, 12, 230)
-    who = '''
-................
-.......gg.......
-.....gghhgg.....
-....gghhhhgg....
-....gghhhhgg....
-.....gg##gg.....
-....gg####gg....
-....g######g....
-....g#.##.#g....
-....g#.##.#g....
-....gg.##.gg....
-.....g.##.g.....
-.....g#..#g.....
-.....g#..#g.....
-.....g#..#g.....
-................'''.strip('\n').split('\n')
-    pal = {'g': (150, 186, 190, 120), 'h': (24, 26, 34, 255), '#': (16, 18, 26, 255)}
-    for y, row in enumerate(who):
-        for x, c in enumerate(row):
-            if c != '.':
-                s.px[48 + x, y] = pal[c]
-    s.save('entity/deep/passing_eye.png')
-
-
-@skin
 def goldfish():
     """A kitchen stool, painted once in a colour that is hardly there any more; a bowl; and in it something that is orange, the only such thing within a hundred blocks."""
     f = Form.read(J % 'Goldfish')
@@ -191,10 +131,3 @@ def swing():
     # worn pale in the middle by whoever sat there; two grains of the wood run along it
     f.over(lambda t: (0.14 if math.hypot(t.lx / 1.7, t.lz) < 3.0 else -0.09 if t.fy in (2, 5) and (t.fx * 7) % 11 > 2 else None) if t.face == 'top' else (-0.06 if t.face == 'bottom' and t.fy % 3 == 0 else None), ['board'])
     f.save('entity/deep/swing.png')
-
-
-@skin
-def giants():
-    """The largest of them, whose bodies are of a hundred thousand texels and more."""
-    import deep2_giants
-    deep2_giants.every()
