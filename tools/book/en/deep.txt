@@ -248,11 +248,11 @@ In each layer there is one thing to be done. Whoever has done it has the gift of
 
 @@ deep_gifts.2
 ## What comes along into the day
-The camera and the album work awake as well. An umbrella from the bottom of the sea lets you down softly from any roof.
+The camera and the album work awake as well, and an umbrella from the bottom lets you down softly from any roof.
 
 ?deep_street The diving [[deep_street|suit]] is worn in ordinary water, too.
 
-?deep_whales **The whale shell.** Blow into it once a day. For all within 12 blocks Weariness, slowness and weakness are over, four hearts come back at once and wounds go on closing for eight seconds. It is given to all who stood by when the whale began to sing.
+?deep_whales **The whale shell.** Blow into it once a day. For all within 12 blocks Weariness, slowness and weakness are over, four hearts come back at once and wounds go on closing for eight seconds.
 
 // ------------------------------------------------------------
 @@ deep_twilight.title

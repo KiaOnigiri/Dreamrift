@@ -775,11 +775,9 @@ By light it is a pattern that a tree casts on the wall. In the dark it has finge
 @@ bed_branch.2
 It cannot be struck. But it seizes your shadow. You can see where that falls: away from the lamp. If there is a wall on that side within nine blocks, the shadow stands up on it, and there it can be caught. Whoever is held can neither walk nor jump, and loses a heart a second.
 
-Do not keep a light behind you when you stand by a wall, and if it has caught you, put it out. A friend's flashlight shining on your back casts a shadow as well.
+Do not keep a light behind you when you stand by a wall, and if it has caught you, put it out.
 
 Light burns it away: five and a half seconds in the beam of a flashlight, or near [[bed_crayons|a yellow sun]] drawn within four blocks. And until the end of the night it is gone.
-
-It comes from the third night on.
 
 // ------------------------------------------------------------
 @@ bed_travel_fort.title
