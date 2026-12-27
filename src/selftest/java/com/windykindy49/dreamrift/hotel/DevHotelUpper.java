@@ -417,7 +417,7 @@ final class DevHotelUpper {
         add("yh_hall_above", 20, () -> look(room.world(), mid().add(-9.0, 13.0, -9.0), mid().add(3.0, 0.0, 3.0)));
         add("yh_hall_floor", 20, () -> look(room.world(), mid().add(0.0, 17.0, -1.0), mid()));
         add("yh_hall_dome", 20, () -> look(room.world(), mid().add(2.0, 1.2, -6.0), mid().add(0.0, 16.0, 3.0)));
-        add("yh_hall_gallery", 20, () -> look(room.world(), mid().add(17.5, 9.0, 0.0), mid().add(-8.0, 3.0, 3.0)));
+        add("yh_hall_gallery", 20, () -> look(room.world(), mid().add(17.2, 10.4, 0.0), mid().add(-8.0, 2.0, 3.0)));
         add("yh_hall_dancers", 20, () -> look(room.world(), mid().add(6.0, 1.7, -11.0), mid().add(-2.0, 1.6, 0.0)));
         add("yh_hall_dancers_2", 20, () -> look(room.world(), mid().add(-14.5, 6.0, -6.0), mid().add(4.0, 0.0, 2.0)));
         add("yh_hall_column", 20, () -> look(room.world(), mid().add(9.0, 1.7, 6.0), mid().add(17.0, 5.0, 12.0)));

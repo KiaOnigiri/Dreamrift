@@ -187,6 +187,8 @@ final class HotelTest6 {
             zombie.setTarget(nora.p);
         });
         after(60, () -> {
+            Dreamrift.LOG.info("SELFTEST note: behind the sign: unseen {}, after {}, quiet {} {}, the zombie at {} for {}, Nora at {}", QuietRooms.undisturbed(nora.p, zombie), zombie.getTarget(), QuietRooms.quiet(ow, door),
+                QuietRooms.quiet(ow, door.up()), zombie.getPos(), zombie.age, nora.p.getPos());
             check("behind \"Do not disturb\" nobody is looked for from outside", QuietRooms.undisturbed(nora.p, zombie) && zombie.getTarget() == null && QuietRooms.quiet(ow, door) && QuietRooms.quiet(ow, door.up()));
             zombie.refreshPositionAndAngles(O.getX() + 1.5, Y, O.getZ() + 6.5, 0.0F, 0.0F);
         });
@@ -490,9 +492,11 @@ final class HotelTest6 {
                     }
                 }
                 ItemStack wanted = plan;
-                if (plan.isEmpty() || !r.matches(grid, ow) || r.craft(grid, ow.getRegistryManager()).isEmpty()) {
+                // (three suitcases one upon another are a pile of luggage without a drawing)
+                boolean without = r.getId().getPath().equals("hotel_luggage");
+                if (plan.isEmpty() != without || !r.matches(grid, ow) || r.craft(grid, ow.getRegistryManager()).isEmpty()) {
                     bad.add(r.getId().getPath() + " is not made");
-                } else if (r.getRemainder(grid).stream().noneMatch(s -> s.isOf(wanted.getItem()))) {
+                } else if (!without && r.getRemainder(grid).stream().noneMatch(s -> s.isOf(wanted.getItem()))) {
                     bad.add(r.getId().getPath() + " uses up its drawing");
                 }
                 List<CraftingRecipe> same = server.getRecipeManager().getAllMatches(RecipeType.CRAFTING, grid, ow);
@@ -501,7 +505,7 @@ final class HotelTest6 {
                 }
             }
             bad.forEach(t -> Dreamrift.LOG.error("SELFTEST note: " + t));
-            check("each of the " + n + " recipes of the hotel makes its thing and gives the drawing back", n > 150 && bad.isEmpty());
+            check("each of the " + n + " recipes of the hotel makes its thing, and gives the drawing back if it takes one", n > 150 && bad.isEmpty());
             // what stands in a room can be had at home, but for what belongs to the dream alone
             Set<Item> made = new HashSet<>();
             server.getRecipeManager().listAllOfType(RecipeType.CRAFTING).forEach(r -> made.add(r.getOutput(ow.getRegistryManager()).getItem()));
