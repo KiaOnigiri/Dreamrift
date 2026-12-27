@@ -63,7 +63,8 @@ final class DevWindows {
         java.util.Random random = new java.util.Random(20261227L);
         Map<String, Integer> wrong = new TreeMap<>(), used = new TreeMap<>();
         Set<String> kinds = new java.util.HashSet<>();
-        int houses = 0, windows = 0, plain = 0, more = 0;
+        Map<String, Integer> plain = new TreeMap<>();
+        int houses = 0, windows = 0, more = 0, street = 0;
         for (int k = 0; k < 24; k++) {
             Ocean o = Ocean.bare(700, random.nextLong(), List.of());
             for (DeepBuild.Piece piece : o.pieces()) {
@@ -117,28 +118,48 @@ final class DevWindows {
                     if (n == null || e.getValue().hasBlockEntity() && n != e.getValue() || e.getValue().getLuminance() > n.getLuminance() && !piece.name().equals("station")) {
                         wrong.merge(piece.name() + ": " + e.getValue() + " is gone", 1, Integer::sum);
                     }
-                    if (pane(e.getValue())) {
+                }
+                // whoever looks at a window sees something about it: panes that touch are one window
+                Set<BlockPos> panes = new java.util.HashSet<>();
+                was.forEach((b, s) -> {
+                    if (pane(s)) {
+                        panes.add(b);
+                    }
+                });
+                while (!panes.isEmpty()) {
+                    java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>(List.of(panes.iterator().next()));
+                    panes.remove(next.peek());
+                    boolean about = false;
+                    while (!next.isEmpty()) {
+                        BlockPos b = next.poll();
                         windows++;
-                        // whoever looks at a window sees something about it, within two blocks of it
-                        boolean about = false;
-                        for (BlockPos q : BlockPos.iterate(e.getKey().add(-2, -2, -2), e.getKey().add(2, 2, 2))) {
-                            about |= now.getOrDefault(q, DeepBuild.WATER) != was.getOrDefault(q, DeepBuild.WATER);
+                        for (Direction d : Direction.values()) {
+                            about |= now.getOrDefault(b.offset(d), DeepBuild.WATER) != was.getOrDefault(b.offset(d), DeepBuild.WATER);
+                            if (panes.remove(b.offset(d))) {
+                                next.add(b.offset(d));
+                            }
                         }
-                        plain += about ? 0 : 1;
+                        about |= now.get(b) != was.get(b);
+                    }
+                    if (!about) {
+                        plain.merge(piece.name(), 1, Integer::sum);
                     }
                 }
                 houses++;
-                kinds.add(piece.name() + of);
+                if (piece.name().equals("house")) {
+                    street++;
+                    kinds.add(of.toString());
+                }
             }
         }
-        int h = houses, w = windows, bare = plain, m = more, k = kinds.size();
-        note("windows on paper: " + h + " houses, " + w + " panes, " + bare + " of them with nothing about them, " + m + " blocks more, " + k + " houses unlike any other; laid " + used);
+        int w = windows, m = more, k = kinds.size(), of = street;
+        note("windows on paper: " + houses + " houses, " + w + " panes, windows with nothing about them " + plain + ", " + m + " blocks more, " + k + " of the " + of + " of the Street unlike any other; laid " + used);
         if (!wrong.isEmpty()) {
             note("wrong about the windows: " + wrong);
         }
         check("whatever is about the windows is in nobody's way, holds on to something, and puts out no light", wrong::isEmpty);
-        check("there is something about every window", () -> w > 2000 && bare == 0);
-        check("hardly two houses have it alike", () -> k > h * 9 / 10);
+        check("there is something about every window", () -> w > 2000 && plain.isEmpty());
+        check("hardly two houses of the Street have it alike", () -> k > of * 9 / 10);
         check("and it is a little, not a gingerbread house: under three blocks for a pane", () -> m < w * 3);
     }
 

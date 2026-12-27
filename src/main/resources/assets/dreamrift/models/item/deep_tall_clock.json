@@ -17,6 +17,40 @@
         0.55,
         0.55
       ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        158,
+        0
+      ],
+      "translation": [
+        0.4,
+        -1.2,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        158,
+        0
+      ],
+      "translation": [
+        0.4,
+        -1.2,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
     }
   }
 }

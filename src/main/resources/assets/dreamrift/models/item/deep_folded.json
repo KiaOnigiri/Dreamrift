@@ -17,6 +17,40 @@
         0.92,
         0.92
       ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        168,
+        0
+      ],
+      "translation": [
+        0.4,
+        2.6,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        168,
+        0
+      ],
+      "translation": [
+        0.4,
+        2.6,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
     }
   }
 }
