@@ -93,11 +93,9 @@ def cocoa():
     brown = tones('3a1c10', '5a2f1a', '7c4628', '9c6238', 'c08a58', n=7)
     img = thing({'c': P(CHINA, rod(90), lo=3, hi=8), 't': P(brown, level(3), lo=3, hi=3), 's': P(CHINA, rod(0), lo=4, hi=7)}, CUP_ROWS)
     img = dots(img, [(3, 4, 5), (4, 4, 4), (9, 4, 2), (10, 4, 2)], brown)
-    # two sweets that melt in it, and steam
+    # two sweets that melt in it
     img = dots(img, [(5, 3, 8), (6, 3, 7), (5, 4, 6), (6, 4, 5), (8, 3, 7), (8, 4, 5), (7, 4, 6)], T('white'))
     img = dots(dots(img, [(x, 5, 3) for x in range(2, 11)] + [(x, 13, 3) for x in range(2, 12)], BLUE), [(4, 8, 2), (5, 7, 3), (5, 9, 3), (6, 8, 2), (5, 8, 4), (9, 8, 2), (8, 9, 3)], BLUE)
-    for x, y, a in ((4, 2, 150), (3, 1, 120), (4, 0, 80), (9, 2, 150), (10, 1, 120), (9, 0, 80)):
-        img.putpixel((x, y), (*rgb('f4eee8')[:3], a))
     return img
 
 
