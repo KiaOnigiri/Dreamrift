@@ -59,10 +59,10 @@ import net.minecraft.util.math.Vec3d;
 /** The stone owl: where it sits, whom it notices and how it says so, who may turn it, what phantoms make of it, and what becomes of it in a dream. */
 public final class WatchTest1 {
     static final BlockPos AT = new BlockPos(-200, Y, -200);
-    static MinecraftServer server;
-    static ServerPlayerEntity anna, bob;
-    static final List<Entity> made = new ArrayList<>();
-    static final List<String> said = new ArrayList<>(), heard = new ArrayList<>();
+    public static MinecraftServer server;
+    public static ServerPlayerEntity anna, bob;
+    public static final List<Entity> made = new ArrayList<>();
+    public static final List<String> said = new ArrayList<>(), heard = new ArrayList<>();
     private static double nearest;
     private static PhantomEntity phantom;
     private static BlockPos dreamt;
@@ -72,35 +72,35 @@ public final class WatchTest1 {
 
     // ------------------------------------------------------------------------------------------------ the words both sittings are written in
 
-    static void note(String s) {
+    public static void note(String s) {
         Dreamrift.LOG.info("SELFTEST note: the watch: " + s);
     }
 
-    static Item item(String id) {
+    public static Item item(String id) {
         return Registries.ITEM.get(Dreamrift.id(id));
     }
 
-    static void hold(ServerPlayerEntity p, ItemStack stack) {
+    public static void hold(ServerPlayerEntity p, ItemStack stack) {
         p.getInventory().selectedSlot = 0;
         p.getInventory().setStack(0, stack);
     }
 
     /** All that a player's game has been told since it was last asked. */
-    static void listen(ServerPlayerEntity p) {
+    public static void listen(ServerPlayerEntity p) {
         said.clear();
         heard.clear();
         DevDeepDoor.sent(p, said, heard);
     }
 
-    static long times(String sound) {
+    public static long times(String sound) {
         return heard.stream().filter(h -> h.equals("dreamrift:" + sound)).count();
     }
 
-    static void click(ServerPlayerEntity p, BlockPos on, Direction side) {
+    public static void click(ServerPlayerEntity p, BlockPos on, Direction side) {
         p.interactionManager.interactBlock(p, p.getServerWorld(), p.getMainHandStack(), Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(on).add(Vec3d.of(side.getVector()).multiply(0.5)), side, on, false));
     }
 
-    static <T extends MobEntity> T put(EntityType<T> type, ServerWorld world, double x, double y, double z, boolean still) {
+    public static <T extends MobEntity> T put(EntityType<T> type, ServerWorld world, double x, double y, double z, boolean still) {
         T e = type.create(world);
         e.refreshPositionAndAngles(x, y, z, 0.0F, 0.0F);
         e.setAiDisabled(still);
@@ -110,7 +110,7 @@ public final class WatchTest1 {
         return e;
     }
 
-    static void clear() {
+    public static void clear() {
         made.forEach(e -> {
             if (!e.isRemoved()) {
                 e.discard();
@@ -134,7 +134,7 @@ public final class WatchTest1 {
     }
 
     /** A piece of bare ground kept awake, with nobody on it. */
-    static void ground(BlockPos at, int r) {
+    public static void ground(BlockPos at, int r) {
         for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) {
             for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
                 ow.setChunkForced(x, z, true);
@@ -149,7 +149,7 @@ public final class WatchTest1 {
         }
     }
 
-    static void unground(BlockPos at, int r) {
+    public static void unground(BlockPos at, int r) {
         for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) {
             for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
                 ow.setChunkForced(x, z, false);

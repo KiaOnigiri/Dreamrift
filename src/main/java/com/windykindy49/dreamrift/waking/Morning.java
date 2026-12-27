@@ -126,6 +126,9 @@ public final class Morning {
     int still;
     /** Whether the game of the dreamer knows everybody something is wrong with. */
     boolean told;
+    /** How near to the house somebody stands in the field ({@link Straw}); and whether the dreamer has been there with them. */
+    int straw;
+    boolean strawMet;
     /** The check one has learnt in this morning: one a morning. */
     String learnt;
     /** When this morning began the last time: some of them begin anew within themselves, and it is early again. */
@@ -146,6 +149,7 @@ public final class Morning {
         this.seenBefore = WakingData.words(d, "oddities");
         this.stage = WakingData.stage(d);
         this.day = DayLog.peek(owner, d);
+        this.straw = Straw.near(d);
     }
 
     /** For checks: a morning that nobody will ever come to, to try things on. */
@@ -265,6 +269,7 @@ public final class Morning {
             default -> new PlainMorning();
         };
         this.scene.bake(this);
+        Straw.stands(this);
         this.took = (System.nanoTime() - t) / 1000000L;
         this.by = Thread.currentThread().getName();
     }
@@ -829,6 +834,7 @@ public final class Morning {
         Coin.onWake(player, d);
         Hindrance.onWake(player, d);
         Errand.found(player, d);
+        Straw.comes(player, d);
         WakingBook.woke(player, d);
         Checks.tell(player);
         // the true rooster, for whoever has something to tell it from

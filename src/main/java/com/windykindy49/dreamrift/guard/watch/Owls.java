@@ -60,12 +60,12 @@ public final class Owls {
     }
 
     /** Whether this is a world of the mod's own, one that is only dreamt. */
-    static boolean dreamt(World world) {
+    public static boolean dreamt(World world) {
         return world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID);
     }
 
     /** Whose own dream this spot lies in, if it is being dreamt now; null anywhere else. */
-    static ServerPlayerEntity dreamer(ServerWorld world, BlockPos pos) {
+    public static ServerPlayerEntity dreamer(ServerWorld world, BlockPos pos) {
         if (!DreamWorld.isDreamWorld(world)) {
             return null;
         }
@@ -81,8 +81,8 @@ public final class Owls {
         return null;
     }
 
-    /** Whether this player may set an owl down here: anywhere awake, and asleep in a dream of their own. Not where a boss is about. */
-    static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
+    /** Whether this player may set an owl down here, or any other guard: anywhere awake, and asleep in a dream of their own. Not where a boss is about. */
+    public static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
         return !Foes.hushed(world, Vec3d.ofCenter(pos)) && (!dreamt(world) || dreamer(world, pos) == p && DreamerState.of(p).nightmare.isEmpty());
     }
 

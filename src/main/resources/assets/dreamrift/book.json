@@ -15168,6 +15168,79 @@
       ]
     },
     {
+      "id": "guard_door",
+      "cat": "guard",
+      "icon": "dreamrift:nowhere_door",
+      "title": "sonnik.dreamrift.guard_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_door.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.2"
+        }
+      ],
+      "items": [
+        "dreamrift:nowhere_door"
+      ]
+    },
+    {
+      "id": "guard_rug",
+      "cat": "guard",
+      "icon": "dreamrift:hungry_rug",
+      "title": "sonnik.dreamrift.guard_rug.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_rug.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.2"
+        }
+      ],
+      "items": [
+        "dreamrift:hungry_rug"
+      ]
+    },
+    {
+      "id": "guard_scarecrow",
+      "cat": "guard",
+      "icon": "dreamrift:scarecrow",
+      "title": "sonnik.dreamrift.guard_scarecrow.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_scarecrow.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.3"
+        }
+      ],
+      "items": [
+        "dreamrift:scarecrow"
+      ]
+    },
+    {
       "id": "guard_shadow",
       "cat": "guard",
       "icon": "dreamrift:shadow_pin",

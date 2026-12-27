@@ -107,6 +107,9 @@ public final class OwnDesk {
         // (1 for the key without a number, which lies there still)
         buf.writeVarInt(!Own.enabled(p.getServer()) ? 0 : s != null ? s.number : waits(p) ? 1 : 0);
         OwnNet.send(p, KNOWN, buf);
+        if (s != null && com.windykindy49.dreamrift.guard.strange.DoorDesk.spoken(p, porter)) {
+            return true;
+        }
         if (!waits(p) || HotelGuest.of(p).raw().getInt("ownAsked") == Stay.of(p.getUuid()).id) {
             return false;
         }
@@ -174,6 +177,7 @@ public final class OwnDesk {
         s.key = state.cut();
         s.decor = DECORS[Math.floorMod(number * 31 + 7, DECORS.length)];
         Own.fit(s);
+        com.windykindy49.dreamrift.guard.strange.DoorDesk.numbered(p);
         hand(p, OwnThings.made(OwnThings.KEY, s, s.key));
         hand(p, OwnThings.made(OwnThings.PLATE, s, 0));
         p.playSound(HotelSounds.KEYS, SoundCategory.BLOCKS, 1.0F, 1.0F);

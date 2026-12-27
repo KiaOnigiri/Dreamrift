@@ -62,6 +62,7 @@ moon_nail.nailed | The moon is held already | Луна уже прибита
 moon_nail.still | While the moon is held, nothing stirs here | Пока луна прибита, здесь всё стоит
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
+guard.elsewhere | A guard can't be placed here | Здесь нельзя поставить стража
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
 one_night_flower.near | There is one already growing nearby | Рядом уже растёт такой же
 one_night_flower.still | While the flower is open, nothing stirs here | Пока цветок открыт, здесь всё стоит
@@ -77,6 +78,14 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+hungry_rug.not_yours | Rug of %s | Коврик игрока %s
+hungry_rug.monsters | Holds monsters longer | Дольше держит чудовищ
+hungry_rug.strangers | Holds monsters and other players longer | Дольше держит чудовищ и чужих игроков
+hungry_rug.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
+scarecrow.not_yours | Scarecrow of %s | Пугало игрока %s
+scarecrow.monsters | Takes monsters | Забирает чудовищ
+scarecrow.strangers | Takes monsters and strikes other players | Забирает чудовищ и бьёт чужих игроков
+scarecrow.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 guard.not_here | It can't stand here | Здесь не поставить
 sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
 shadow_pin.bright | It is too bright here | Здесь слишком светло
