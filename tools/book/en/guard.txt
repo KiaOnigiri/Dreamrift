@@ -5,6 +5,37 @@ The Watch
 Those who are on their feet while you sleep. Each of them watches in its own way, and together they do it better.
 
 // ------------------------------------------------------------
+@@ guard_muster.title
+The roll
+
+@@ guard_muster.hint
+Set your first guard
+
+@@ guard_muster
+> If somebody stands guard over you, you owe somebody.
+
+To begin with there is room for **four**. With each of the great ones you get the better of there is room for two more, and all your guards learn something from them. What, you will see for yourself.
+
+Twelve get along in one place, whosever they are.
+
+@@ guard_muster.1
+A guard is awake as long as you, a friend of yours or your sleeping body is within sixty-four blocks of it. Go farther, and it dozes. One that is far away can be called home from this very page: at first light it lies at your feet.
+
+Against the great ones no guard stands up. Those who are feared by name everybody has to face alone.
+
+?midnight The Night Terror has taught them to look: they see farther now, by a quarter.
+
+?eater The Eater has taught them to mend: by morning a beaten guard is whole again.
+
+?hotel_manager The Manager has taught them not to leave their post: they are awake as long as you are within ninety-six blocks.
+
+?bed_bogey_after The Bogey has taught them to lose nothing: whoever you take from its place remembers all it had there.
+
+?waking_table The Double has taught them to be in two places at once: you call, and the guard is here.
+
+?deep_names Insomnia has taught one of them not to doze. Which, you choose.
+
+// ------------------------------------------------------------
 @@ guard_owl.title
 The stone owl
 
@@ -40,7 +71,7 @@ Get a watchman's candle
 @@ guard_hollow
 > Armour that nobody wears clinks at night: there is someone at the door.
 
-Put at least a helmet on an armour stand, and click it with a watchman's candle. A light catches in the helmet, the armour shakes off its sleep, steps down from the stand and takes up its post. There is nobody in it.
+Put at least a helmet on an armour stand, and hold a watchman's candle to it. A light catches in the helmet, the armour shakes off its sleep, steps down from the stand and takes up its post. There is nobody in it.
 
 @@ guard_hollow.1
 The candle burns till dawn, and never less than ten minutes. When it goes out, the armour is a stand again, in the same place and in the same pose.
@@ -55,7 +86,7 @@ If it is beaten itself, every thing it has loses a quarter of its durability. Bu
 
 @@ guard_hollow.3
 ## How to come to terms with it
-**Click it with a thing**, and it takes it in its hand or puts it on, and gives you back what it had there.
+**Hold out a thing**, and it takes it in its hand or puts it on, and gives you back what it had there.
 
 **With an empty hand**, and its flame turns blue: now it goes for strangers too, if players may be fought on the server. Once more, and it is only monsters again.
 

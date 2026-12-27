@@ -14798,6 +14798,31 @@
       ]
     },
     {
+      "id": "guard_muster",
+      "cat": "guard",
+      "icon": "dreamrift:watch_candle",
+      "title": "sonnik.dreamrift.guard_muster.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_muster.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_muster.1"
+        }
+      ],
+      "items": [],
+      "grows": [
+        "bed_bogey_after",
+        "deep_names",
+        "eater",
+        "hotel_manager",
+        "midnight",
+        "waking_table"
+      ]
+    },
+    {
       "id": "guard_owl",
       "cat": "guard",
       "icon": "dreamrift:stone_owl",
