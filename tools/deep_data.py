@@ -122,7 +122,7 @@ def _flat_item(name, tex=None, parent='minecraft:item/generated'):
     _it(name, {'parent': parent, 'textures': {'layer0': tex or f'{M}:item/deep_{name}'}})
 # How what is no cube is held before one's own eyes, so that one sees the face of it, and all of it: how far it is turned, where it is, how large. (The game itself makes the other hand a mirror of this one.)
 _HELD = {
-    'anchor': (150, [0.4, 2.6, 0], 0.42), 'buoy': (45, [0, 1.4, 0], 0.4), 'clam': (155, [0.2, 4.6, 0], 0.46), 'figurehead': (155, [0.4, 0.4, 0], 0.36), 'folded': (168, [0.4, 2.6, 0], 0.46), 'lamp': (45, [0, 1.6, 0], 0.4),
+    'anchor': (150, [0.4, 2.6, 0], 0.42), 'buoy': (45, [0, 1.4, 0], 0.4), 'clam': (155, [0.2, 4.6, 0], 0.46), 'figurehead': (155, [0.4, 0.4, 0], 0.36), 'lamp': (45, [0, 1.6, 0], 0.4),
     'ledger': (160, [0, 2.4, 0], 0.42), 'lullaby_bell': (338, [-0.2, 2.4, 0], 0.36), 'mailbox': (152, [0.4, 1.4, 0], 0.38), 'pearl_table': (155, [0.4, 0.8, 0], 0.36), 'phone': (160, [0.2, 2.2, 0], 0.42),
     'photo_table': (165, [0.2, 2.0, 0], 0.38), 'ship_bell': (155, [0.2, 2.4, 0], 0.38), 'ship_wheel': (160, [0.3, 1.4, 0], 0.38), 'table_setting': (160, [0, 5.2, 0], 0.46), 'tall_clock': (158, [0.4, -1.2, 0], 0.34)}
 

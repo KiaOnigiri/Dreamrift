@@ -68,6 +68,11 @@ final class SilenceRenderers {
             return SKIN;
         }
 
+        @Override
+        protected void scale(AnglerEntity one, MatrixStack matrices, float amount) {
+            matrices.scale(AnglerModel.LARGE, AnglerModel.LARGE, AnglerModel.LARGE);
+        }
+
         /** Its teeth stand in the light it holds out, and whoever looks at them, and not at the light, is warned. */
         @Override
         protected int getBlockLight(AnglerEntity one, net.minecraft.util.math.BlockPos pos) {
@@ -88,8 +93,8 @@ final class SilenceRenderers {
     // ---- the one who goes by
     static final class Passing extends EntityRenderer<PassingEntity> {
         private static final Identifier SKIN = skin("passing"), EYE = skin("passing_eye"), ROOMS = skin("passing_windows");
-        /** Which piece of the picture a pane of each link shows, in its cell of sixteen by sixteen: where it begins, across and down. */
-        private static final int[][] CELL = {{0, 0}, {0, 0}, {0, 32}, {8, 32}, {8, 40}, {13, 40}};
+        /** The picture of the rooms: eight of them side by side, each four texels wide. */
+        private static final float ROOMS_WIDE = 32.0F, ROOMS_HIGH = 32.0F;
         private final PassingModel model;
 
         Passing(EntityRendererFactory.Context context) {
@@ -114,6 +119,7 @@ final class SilenceRenderers {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - one.getYaw()));
             matrices.scale(-1.0F, -1.0F, 1.0F);
             matrices.translate(0.0F, -1.501F, 0.0F);
+            matrices.scale(PassingModel.LARGE, PassingModel.LARGE, PassingModel.LARGE);
             this.model.setAngles(one, 0.0F, 0.0F, age, 0.0F, 0.0F);
             this.model.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
             float heeds = MathHelper.lerp(delta, one.prevHeeds, one.heeds);
@@ -130,23 +136,24 @@ final class SilenceRenderers {
             for (int side = 0; side < 2; side++) {
                 float s = side == 0 ? 1.0F : -1.0F;
                 matrices.push();
-                matrices.translate(s * (PassingModel.EYE_X + 0.4F) / 16.0F, PassingModel.EYE_Y / 16.0F, PassingModel.EYE_Z / 16.0F);
+                matrices.translate(s * (PassingModel.EYE_X + 0.1F) / 16.0F, PassingModel.EYE_Y / 16.0F, PassingModel.EYE_Z / 16.0F);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * 90.0F));
                 // whither it looks, laid flat upon the side of its head
                 float lx = -0.18F * s, ly = 0.02F * MathHelper.sin(age * 0.05F);
                 Entity whom = one.looks() < 0 ? null : one.getWorld().getEntityById(one.looks());
                 if (whom != null) {
-                    Vec3d ahead = Vec3d.fromPolar(0.0F, one.getYaw()), eye = one.getLerpedPos(delta).subtract(ahead.multiply(PassingModel.EYE_Z / 16.0)).add(0.0, 3.9, 0.0);
+                    Vec3d ahead = Vec3d.fromPolar(0.0F, one.getYaw()), eye = one.getLerpedPos(delta).subtract(ahead.multiply(PassingModel.EYE_Z * PassingModel.LARGE / 16.0)).add(0.0, 4.0, 0.0);
                     Vec3d way = whom.getLerpedPos(delta).add(0.0, whom.getStandingEyeHeight(), 0.0).subtract(eye);
                     double far = Math.max(0.1, way.length());
                     lx = MathHelper.lerp(heeds, lx, MathHelper.clamp((float)(-way.dotProduct(ahead) / far) * 0.75F * s, -0.55F, 0.55F));
                     ly = MathHelper.lerp(heeds, ly, MathHelper.clamp((float)(-way.y / far) * 0.75F, -0.45F, 0.45F));
                 }
-                Sparks.lay(matrices, EYE, 0.0F, 0.0F, 0.0F, 0.96F, 0.96F, 0.0F, 0.0F, 0.5F, 1.0F, 14.0F, 1.0F);
-                float wide = 0.42F + 0.16F * heeds;
-                Sparks.lay(matrices, EYE, lx * 0.62F, ly * 0.62F, -0.012F, wide, wide, 0.5F, 0.0F, 0.75F, 0.5F, 14.0F, 1.0F);
+                // (eight texels, and the black of it four)
+                float at = lx * 0.155F, up = ly * 0.155F, wide = 0.125F * (0.75F + 0.25F * heeds);
+                Sparks.lay(matrices, EYE, 0.0F, 0.0F, 0.0F, 0.25F, 0.25F, 0.0F, 0.0F, 0.5F, 1.0F, 14.0F, 1.0F);
+                Sparks.lay(matrices, EYE, at, up, -0.003F, wide, wide, 0.5F, 0.0F, 0.75F, 0.5F, 14.0F, 1.0F);
                 if (heeds > 0.05F) {
-                    Sparks.lay(matrices, EYE, lx * 0.62F, ly * 0.62F, -0.024F, wide * 0.62F, wide * 0.62F, 0.75F, 0.0F, 1.0F, 0.5F, 14.0F, heeds);
+                    Sparks.lay(matrices, EYE, at, up, -0.006F, wide * 0.5F, wide * 0.5F, 0.75F, 0.0F, 1.0F, 0.5F, 14.0F, heeds);
                 }
                 matrices.pop();
             }
@@ -164,7 +171,7 @@ final class SilenceRenderers {
                     for (ModelPart link : feeler) {
                         link.rotate(matrices);
                     }
-                    Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.1F, 0.0F, 1.0F));
+                    Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.06F, 0.0F, 1.0F));
                     Sparks.light(p.x, p.y, p.z, 0.17F, 0xFFE2A8, 0.80F + 0.12F * MathHelper.sin(age * 0.07F + side * 1.9F), 100.0F, false);
                     matrices.pop();
                 }
@@ -177,7 +184,7 @@ final class SilenceRenderers {
             for (ModelPart link : this.model.thread()) {
                 link.rotate(matrices);
             }
-            Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.0F, 33.0F / 16.0F, 1.0F));
+            Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.0F, 10.5F / 16.0F, 1.0F));
             Sparks.light(p.x, p.y, p.z, 0.26F, 0xFFB878, 0.72F + 0.20F * MathHelper.sin(age * 0.05F), 110.0F, false);
             matrices.pop();
         }
@@ -193,8 +200,8 @@ final class SilenceRenderers {
             int n = 0;
             for (int i = 0; i < back.length; i++) {
                 back[i].rotate(matrices);
-                float[] pane = PassingModel.PANES[i];
-                for (int k = 4; k < pane.length; k++, n++) {
+                int[] pane = PassingModel.PANES[i];
+                for (int k = 5; k < pane.length; k++, n++) {
                     // it flickers once before it is out
                     float left = 48.0F + n * 3.0F - since, lit = left > 5.0F ? 1.0F : left > 3.0F ? 0.25F : left > 1.5F ? 0.8F : 0.0F;
                     if (lit <= 0.0F) {
@@ -204,15 +211,15 @@ final class SilenceRenderers {
                     for (int side = 0; side < 2; side++) {
                         float s = side == 0 ? 1.0F : -1.0F;
                         matrices.push();
-                        matrices.translate(s * (pane[3] + 0.35F) / 16.0F, pane[2] / 16.0F, pane[k] / 16.0F);
+                        matrices.translate(s * (pane[4] + 0.08F) / 16.0F, (pane[3] + pane[1] / 2.0F) / 16.0F, (pane[k] + pane[0] / 2.0F) / 16.0F);
                         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * 90.0F));
-                        float u = ((n * 5 + side * 3 + one.getId()) % 8 * 16 + CELL[i][0]) / 128.0F, v = CELL[i][1] / 64.0F, w = pane[0] / 128.0F, h = pane[1] / 64.0F;
+                        float u = (n * 5 + side * 3 + one.getId()) % 8 * 4 / ROOMS_WIDE, v = pane[2] / ROOMS_HIGH, w = pane[0] / ROOMS_WIDE, h = pane[1] / ROOMS_HIGH;
                         Sparks.lay(matrices, ROOMS, 0.0F, 0.0F, 0.0F, pane[0] / 32.0F, pane[1] / 32.0F, u, v, u + w, v + h, 30.0F, lit * (1.0F - come));
-                        Sparks.lay(matrices, ROOMS, 0.0F, 0.0F, -0.004F, pane[0] / 32.0F, pane[1] / 32.0F, u, v + 0.25F, u + w, v + 0.25F + h, 30.0F, lit * come);
+                        Sparks.lay(matrices, ROOMS, 0.0F, 0.0F, -0.001F, pane[0] / 32.0F, pane[1] / 32.0F, u, v + h, u + w, v + h + h, 30.0F, lit * come);
                         // (those on the far side are behind its body, and the body hides them); near by one sees the window, and not a point of light
-                        Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.0F, -0.02F, 1.0F));
+                        Vector4f p = matrices.peek().getPositionMatrix().transform(new Vector4f(0.0F, 0.0F, -0.005F, 1.0F));
                         float far = MathHelper.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-                        Sparks.light(p.x, p.y, p.z, 0.05F + pane[1] / 64.0F, 0xFFD9A0, 0.62F * lit * MathHelper.clamp((far - 5.0F) / 14.0F, 0.0F, 1.0F), 110.0F, false);
+                        Sparks.light(p.x, p.y, p.z, 0.05F + pane[1] / 18.0F, 0xFFD9A0, 0.62F * lit * MathHelper.clamp((far - 16.0F) / 14.0F, 0.0F, 1.0F), 110.0F, false);
                         matrices.pop();
                     }
                 }
@@ -279,6 +286,8 @@ final class SilenceRenderers {
             matrices.push();
             matrices.translate(0.0F, spark.getHeight() + 0.42F, 0.0F);
             matrices.multiply(this.dispatcher.getRotation());
+            // (before the line it hangs from, and not behind it)
+            matrices.translate(0.0F, 0.0F, -0.16F);
             matrices.scale(-0.018F, -0.018F, 0.018F);
             font.draw(line, -font.getWidth(line) / 2.0F, 0.0F, 0xFFFFFFFF, false, matrices.peek().getPositionMatrix(), to, TextRenderer.TextLayerType.NORMAL, 0x50081018, 0xF000F0);
             matrices.pop();
