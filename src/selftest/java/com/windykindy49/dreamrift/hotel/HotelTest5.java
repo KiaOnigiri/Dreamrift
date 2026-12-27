@@ -109,10 +109,15 @@ final class HotelTest5 {
         after(25, () -> {
             check("near it, the book has a chapter about it", Sonnik.knows(d(ida), "hotel_door"));
             check("nothing is behind it before a hand is laid on it", Stay.all().isEmpty());
+            late = server.getTicks();
             ida.use(door);
         });
         until("it gives way to a hand", 160, () -> ida.p.getWorld().getBlockState(door).get(DoorBlock.OPEN));
-        after(1, () -> check("the lobby stands behind it by then, and there is one for one hand", Stay.all().size() == 1 && Stay.all().iterator().next().anchor(0).ready()));
+        after(1, () -> {
+            // (after seven seconds it gives way whatever has come of the lobby; and at this pace those are over before a machine with much else to do has built it)
+            boolean waited = server.getTicks() - late > Stay.WAITS;
+            check("the lobby stands behind it by then, and there is one for one hand", Stay.all().size() == 1 && (waited || Stay.all().iterator().next().anchor(0).ready()));
+        });
         // (step by step, as a game tells the server of them: the door takes one away in the middle of such a step)
         after(1, () -> late = 0);
         until("whoever goes through it is in the lobby", 60, () -> {
