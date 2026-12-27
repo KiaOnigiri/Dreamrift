@@ -9,7 +9,7 @@ OWN.update({
     'StoneOwlBlockEntity.HOOTS': ('guard.owl_hoots', 'How many times an owl hoots at the most, however many have come.'),
     'StoneOwlBlockEntity.FORGETS': ('guard.owl_forgets', 'An owl hoots again for somebody it has not seen for so many ticks.'),
     'StoneOwlBlockEntity.PHANTOMS': ('guard.owl_phantoms', 'How near phantoms come to an owl, in blocks.'),
-    'HollowGuardEntity.BURNS': ('guard.candle_burns', "The least a watchman's candle burns, in ticks. It never goes out before the morning."),
+    'HollowGuardEntity.BURNS': ('guard.candle_burns', "The least a watchman's candle burns, in ticks. A whole one never goes out before the morning."),
     'HollowGuardEntity.STAYS': ('guard.stays', 'How far from its post a hollow guard goes for an enemy, in blocks.'),
     'HollowGuardEntity.STAYS_MARKED': ('guard.stays_marked', 'And how far for one that an owl has pointed out.'),
     'HollowGuardEntity.SHOOTS': ('guard.shoots', 'How far a hollow guard shoots, in blocks.'),
@@ -18,5 +18,5 @@ OWN.update({
     'HollowGuardEntity.WORN': ('guard.worn', 'How much of its durability a thing loses when the guard that wore it is beaten: 0.25 for a quarter, 0 for nothing.'),
 })
 BOUNDS.update({'StoneOwlBlockEntity.SEES': (4, 64), 'StoneOwlBlockEntity.SEES_BY_DAY': (0, 64), 'StoneOwlBlockEntity.HEARS': (0, 32), 'StoneOwlBlockEntity.MARKS': (20, 1200), 'StoneOwlBlockEntity.HOOTS': (0, 12),
-               'StoneOwlBlockEntity.PHANTOMS': (0, 96), 'HollowGuardEntity.STAYS': (2, 48), 'HollowGuardEntity.STAYS_MARKED': (2, 64), 'HollowGuardEntity.SHOOTS': (4, 48), 'HollowGuardEntity.ROUND': (2, 24),
+               'StoneOwlBlockEntity.PHANTOMS': (0, 96), 'HollowGuardEntity.BURNS': (200, 240000), 'HollowGuardEntity.STAYS': (2, 48), 'HollowGuardEntity.STAYS_MARKED': (2, 64), 'HollowGuardEntity.SHOOTS': (4, 48), 'HollowGuardEntity.ROUND': (2, 24),
                'HollowGuardEntity.WORN': (0, 1), 'HollowGuardEntity.MENDS': (1, 24000)})

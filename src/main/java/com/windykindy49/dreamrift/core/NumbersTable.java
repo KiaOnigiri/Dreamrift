@@ -737,7 +737,7 @@ final class NumbersTable {
         Numbers.expose("guard.owl_hoots", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HOOTS", "How many times an owl hoots at the most, however many have come.", 0.0, 12.0);
         Numbers.expose("guard.owl_forgets", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "FORGETS", "An owl hoots again for somebody it has not seen for so many ticks.");
         Numbers.expose("guard.owl_phantoms", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "PHANTOMS", "How near phantoms come to an owl, in blocks.", 0.0, 96.0);
-        Numbers.expose("guard.candle_burns", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "BURNS", "The least a watchman's candle burns, in ticks. It never goes out before the morning.");
+        Numbers.expose("guard.candle_burns", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "BURNS", "The least a watchman's candle burns, in ticks. A whole one never goes out before the morning.", 200.0, 240000.0);
         Numbers.expose("guard.stays", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "STAYS", "How far from its post a hollow guard goes for an enemy, in blocks.", 2.0, 48.0);
         Numbers.expose("guard.stays_marked", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "STAYS_MARKED", "And how far for one that an owl has pointed out.", 2.0, 64.0);
         Numbers.expose("guard.shoots", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "SHOOTS", "How far a hollow guard shoots, in blocks.", 4.0, 48.0);
