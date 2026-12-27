@@ -141,7 +141,8 @@ public final class WatchTest1 {
             }
         }
         ow.getEntitiesByClass(Entity.class, new Box(at).expand(r + 24.0, 60.0, r + 24.0), e -> !(e instanceof ServerPlayerEntity)).forEach(Entity::discard);
-        for (BlockPos q : BlockPos.iterate(at.add(-12, 0, -12), at.add(12, 8, 12))) {
+        // (whoever comes is put down as far off as twenty blocks, and there may be a hill there)
+        for (BlockPos q : BlockPos.iterate(at.add(-26, 0, -26), at.add(26, 9, 26))) {
             if (!ow.getBlockState(q).isAir()) {
                 ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
             }

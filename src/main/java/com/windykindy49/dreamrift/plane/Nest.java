@@ -277,7 +277,8 @@ public final class Nest {
         }
         for (int x = box[0]; x <= box[3]; x += 8) {
             for (int z = box[2]; z <= box[5]; z += 8) {
-                if (PlaneField.lie(x + 0.5, z + 0.5) + 6 >= box[1]) {
+                // (the tallest that stands by a way is a sleep tree on a ledge of its own)
+                if (PlaneField.lie(x + 0.5, z + 0.5) + 12 >= box[1]) {
                     return false;
                 }
             }
