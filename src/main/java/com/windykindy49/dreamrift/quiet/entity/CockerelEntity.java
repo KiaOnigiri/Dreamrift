@@ -76,7 +76,7 @@ public class CockerelEntity extends HostileEntity {
 
     /** On the side of whoever looks: how he holds himself, each now and a tick ago. */
     public static final int WINGS = 0, NECK = 1, BEAK = 2, CROUCH = 3, LIE = 4, CHEST = 5, SUNK = 6, TUCK = 7, HEAT = 8, ALL = 9;
-    public final float[] pose = new float[ALL], poseBefore = new float[ALL], shines = new float[6], shinesBefore = new float[6];
+    public final float[] pose = new float[ALL], poseBefore = new float[ALL], shines = new float[3], shinesBefore = new float[3];
     public float beats, beatsBefore, spins, spinsBefore;
 
     public CockerelEntity(EntityType<? extends CockerelEntity> type, World world) {
@@ -148,7 +148,7 @@ public class CockerelEntity extends HostileEntity {
     /** Where his beak is. */
     public Vec3d beak() {
         float yaw = this.bodyYaw * 0.017453292F;
-        double up = this.state() == LIES ? 0.7 : this.state() == CROWS ? 4.5 : 4.0, far = this.state() == LIES ? 2.2 : 1.2;
+        double up = this.state() == LIES ? 0.9 : this.state() == CROWS ? 4.5 : 4.0, far = this.state() == LIES ? -2.4 : 1.2;
         return this.getPos().add(-MathHelper.sin(yaw) * far, up, MathHelper.cos(yaw) * far);
     }
 
@@ -834,7 +834,7 @@ public class CockerelEntity extends HostileEntity {
                 beak = 0.12F + 0.34F * u * u;
                 wings = 0.10F + 0.16F * u;
                 heat = 0.2F + 0.8F * u;
-                up = u * 5.4F;
+                up = u * 2.2F;
             }
             case CROWS -> {
                 boolean loud = s < CROW - 10;
@@ -843,7 +843,7 @@ public class CockerelEntity extends HostileEntity {
                 beak = loud ? (s < 10 || s > 15 && s < 24 || s > 28 ? 1.0F : 0.35F) : 0.2F;
                 wings = loud ? 0.42F : 0.0F;
                 heat = 1.0F;
-                up = 6.0F;
+                up = 2.4F;
                 quick = 0.4F;
             }
             case CHOKES -> {
@@ -852,7 +852,7 @@ public class CockerelEntity extends HostileEntity {
                 neck = this.cloth() >= 0 ? -0.5F : 0.5F;
                 beak = this.stuffed() ? 0.85F : 0.4F;
                 heat = 0.9F;
-                up = 3.4F + MathHelper.sin(s * 1.6F) * 0.8F;
+                up = 1.3F + MathHelper.sin(s * 1.6F) * 0.5F;
             }
             case FALLS -> {
                 wings = this.cloth() >= 0 ? 0.2F : 0.9F;
@@ -900,7 +900,7 @@ public class CockerelEntity extends HostileEntity {
                 beak = s < SUN - 6 ? hic ? 0.8F : 0.1F : s < SUN + 22 ? 1.0F : s > OWN && s < OWN + 24 ? 0.9F : 0.0F;
                 chest = s < SUN ? 0.5F : 0.0F;
                 heat = s < SUN + 10 ? 1.0F : 0.0F;
-                up = s < SUN ? 1.0F + 4.6F * s / SUN : 9.0F;
+                up = s < SUN ? 0.4F + 1.9F * s / SUN : 9.0F;
                 wings = s > SMALL && s < SMALL + 14 ? 0.7F : 0.0F;
                 beat = s > SMALL && s < SMALL + 14 ? 1.0F : 0.0F;
                 quick = 0.32F;
@@ -923,12 +923,13 @@ public class CockerelEntity extends HostileEntity {
         }
         // the sun in him: down in the crop it sleeps, and comes up length after length
         for (int i = 0; i < this.shines.length; i++) {
-            float at = up < 0.0F ? i == 0 ? 0.22F : 0.0F : up > 8.0F ? 0.0F : state == CROWS ? 0.75F + 0.25F * MathHelper.sin(s * 0.9F - i) : MathHelper.clamp(1.15F - Math.abs(up - i) * 0.75F, i < up ? 0.28F : 0.0F, 1.0F);
-            this.shines[i] += (at * this.pose[HEAT] - this.shines[i]) * 0.3F;
+            float at = up < 0.0F ? i == 0 ? 0.45F : 0.0F : up > 8.0F ? 0.0F
+                : this.pose[HEAT] * (state == CROWS ? 0.75F + 0.25F * MathHelper.sin(s * 0.9F - i * 2.0F) : MathHelper.clamp(1.25F - Math.abs(up - i) * 1.3F, i < up ? 0.28F : 0.0F, 1.0F));
+            this.shines[i] += (at - this.shines[i]) * 0.3F;
         }
         if (state == LIES && s % 7 == 0) {
             float yaw = this.bodyYaw * 0.017453292F, a = s * 0.35F;
-            this.getWorld().addParticle(QuietThings.MOON, this.getX() - MathHelper.sin(yaw) * 2.0 + MathHelper.cos(a) * 0.8, this.getY() + 1.3, this.getZ() + MathHelper.cos(yaw) * 2.0 + MathHelper.sin(a) * 0.8, 0.0, 0.02, 0.0);
+            this.getWorld().addParticle(QuietThings.MOON, this.getX() + MathHelper.sin(yaw) * 2.2 + MathHelper.cos(a) * 0.8, this.getY() + 1.6, this.getZ() - MathHelper.cos(yaw) * 2.2 + MathHelper.sin(a) * 0.8, 0.0, 0.02, 0.0);
         }
     }
 
