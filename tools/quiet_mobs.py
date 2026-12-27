@@ -69,7 +69,7 @@ def _(s, v):
     clump(s, 'thigh', DUSK, 1.6, amp=0.4, cell=2.4, seed=6); clump(s, 'shin', DUSK, 1.4, amp=0.4, cell=2.4, seed=7)
     clump(s, 'sting', DUSK, 2.6, amp=0.4, cell=2.0, seed=8)
     # its eyes take up most of its head
-    both(s, 'head', ['.kk', '.kk', '...'], {'k': BLACK}); art(s, 'head', 'front', ['k.k', 'k.k', '...'], {'k': BLACK})
+    both(s, 'head', ['.kk', '.kk', '...'], {'k': BLACK})
     dots(s, 'head', {'left': [(1, 0)], 'right': [(1, 0)]}, GLINT)
     art(s, 'chest', 'top', ['...', 'p.p', '.p.', '...'], {'p': PALE[0]})
     # pale bands: round the belly, and at every joint of its legs
@@ -241,82 +241,60 @@ def _(s, v):
 
 
 # ================================================================== the thought
-# somebody has scrawled on the night with a thick pen, and gone round and round
+# somebody has scrawled on the night with a thick pen, and gone round and round. (As large as this is the least of them; the others are larger in the grain, as the slimes are)
 INK = pal('0b0a12', '16141f', '242130', '3a354c')
-m = Mob('thought', 64, 64)
+m = Mob('thought', 64, 32)
 m.part('heart', None, (0, 16, 0), (18, 30, 12))
-m.box('heart', 'heart', (-3, -3, -3), (6, 6, 6))
+m.box('heart', 'heart', (-2, -2, -2), (4, 4, 4))
 m.part('cage', None, (0, 16, 0), (-24, 14, 38))
-m.box('cage', 'cage', (-4, -4, -4), (8, 8, 8))
+m.box('cage', 'cage', (-3, -3, -3), (6, 6, 6))
 for k, r in enumerate(((0, 0, 0), (0, 90, 0), (90, 0, 0))):
     m.part(f'loop{k}', None, (0, 16, 0), r)
-    m.box(f'loop{k}', f'loop{k}', (-7, -7, 0), (14, 14, 0))
+    m.box(f'loop{k}', f'loop{k}', (-4, -4, 0), (8, 8, 0))
 SCRAWL = ["""
-......bbbbb...
-....bb.....b..
-..aa..bbb...b.
-.a..bb...b...b
-a..b......b..b
-a.b..bbbb..b.b
-a.b.b....b.b.b
-a.b.b.bb.b.b.b
-a..b.b...b.b.b
-.a..b.bbb..b.b
-.a...b....b..b
-..aa..bbbb..b.
-....aa.....b..
-......aaaaa...""", """
-...bbbbbb.....
-.bb......bb...
-b....aaaa..b..
-b..aa....a..b.
-b.a...bb..a.b.
-b.a..b..b..ab.
-.b.a.b...b.a.b
-.b..a.bb.b.a.b
-..b..a...b.a.b
-...b..aaa.a..b
-..aabb...a..b.
-.a....bbbbbb..
-a..aaaa.......
-.aa...........""", """
-.......aaaa...
-..bbbbb....a..
-.b.....bb...a.
-b..bbbb..b..a.
-b.b....b..b.a.
-b.b.bb..b.b.a.
-b.b.b.b.b.ba..
-b..b.b..b.b...
-.b..b.bb.b.b..
-..b..b..b..b..
-a..bb.bb...b..
-.a....b...b...
-..aaaa.bbb....
-.............."""]
-CAGE = ["""
 .bbbbb..
 b.....b.
 b.aaa..b
 b.a..a.b
-.b.a.a.b
-.a.bbb.b
-a.....b.
-.aaaaa..""", """
-..aaaaa.
-.a....ba
-a.bbbb.b
-a.b..b.b
-a.b.b..b
-.a.bb.b.
-..a..b..
-...aa..."""]
+b..b.a.b
+.b...a.b
+..aaa..b
+.....bb.""", """
+..aaaa..
+.a....a.
+a..bb..a
+a.b..b.a
+.a.b.b.a
+..a..b.a
+.b.bb.a.
+b...aa..""", """
+...bbbb.
+.bb....b
+b..aaa.b
+b.a...ab
+b.a.b.a.
+.b.a.b.a
+..b...ba
+...bbb.."""]
+CAGE = ["""
+.bbbb.
+b....b
+b.aa.b
+.a..ab
+..a.b.
+.aab..""", """
+..aaa.
+.a...a
+a.bb.a
+a.b.b.
+.a..b.
+..bb.."""]
 
 
 @m.paint
 def _(s, v):
     clump(s, 'heart', INK, 0.8, amp=1.0, cell=2.2, seed=31, light={'top': 0.4, 'bottom': -0.3, 'back': 0, 'left': 0, 'right': 0})
-    key = {'a': INK[1], 'b': INK[2], '.': CLEAR}
+    key = {'a': INK[2], 'b': INK[3], '.': CLEAR}
     for f in SIDES:
         flat(s, 'cage', CLEAR, (f,)); art(s, 'cage', f, CAGE[len(f) % 2].strip('\n').split('\n'), key, turn=f in ('back', 'left'))
     for k in range(3):

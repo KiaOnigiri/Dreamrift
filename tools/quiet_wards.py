@@ -162,7 +162,8 @@ def _(s, v):
     clump(s, 'chest', PELT, 1.8, amp=0.7, cell=2.6, seed=21); clump(s, 'head', PELT, 2.0, amp=0.6, cell=2.6, seed=22)
     clump(s, 'mane', MANE, 1.2, amp=0.8, cell=2.2, seed=23, light={'back': 0}); flat(s, 'mane', CLEAR, ('back',))
     for f in ('left', 'right'): art(s, 'mane', f, ['..', '. ', '..', ' .', '..', '. '] if f == 'left' else ['..', ' .', '..', '. ', '..', ' .'], {}, at=(1 if f == 'left' else 0, 0))
-    both(s, 'head', ['..kk', '..kk', '..kk'], {'k': INK}, at=(0, 1)); art(s, 'head', 'front', ['.....', 'k...k', 'k...k', 'k...k', '.mmm.'], {'k': INK, 'm': MANE[1]})
+    # a large eye on each side of its head
+    both(s, 'head', ['.kk.', '.kk.', '.kk.'], {'k': INK}, at=(0, 1)); art(s, 'head', 'front', ['.....', '.....', '.....', '.mmm.', '.mmm.'], {'m': MANE[1]})
     dots(s, 'head', {'left': [(1, 1)], 'right': [(2, 1)]}, rgb('8b86a0'))
     # rings round its belly
     clump(s, 'belly', PELT, 2.0, amp=0.6, cell=2.6, seed=24)
@@ -291,7 +292,7 @@ for s_, side in ((1, 'l'), (-1, 'r')):
 @k_.paint
 def _(s, v):
     clump(s, 'body', DOWN, 1.8, amp=0.7, cell=2.4, seed=51, run=lambda u, w: 0.5 - 1.0 * w); clump(s, 'head', DOWN, 2.0, amp=0.6, cell=2.4, seed=52); clump(s, 'wing', DOWN, 1.4, amp=0.6, cell=2.0, seed=53)
-    art(s, 'head', 'front', ['....', '....', 'k..k', '....', '....'], {'k': INK}); both(s, 'head', ['....', '....', '...k'], {'k': INK})
+    art(s, 'head', 'front', ['....', '....', 'k..k', '....', '....'], {'k': INK})
     flat(s, 'beak', HORNY[1]); flat(s, 'beak', HORNY[0], ('bottom',)); flat(s, 'low', HORNY[0]); flat(s, 'leg', HORNY[1])
     for f in ('top', 'bottom'): flat(s, 'toes', CLEAR, (f,)); art(s, 'toes', f, ['a a', 'aaa', ' a '], {'a': HORNY[1]})
     # the shell: chalk-white, with specks like a starry sky, broken off in points

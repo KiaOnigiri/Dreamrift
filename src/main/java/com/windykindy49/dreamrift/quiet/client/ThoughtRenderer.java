@@ -19,6 +19,8 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
     private static final Identifier SKIN = QuietRenderers.skin("thought"), THREAD = QuietRenderers.skin("thread");
     /** How many things there are to lie awake over. */
     private static final int WORDS = 16;
+    /** Its model is as large as the least of them is, so that on none a texel is finer than those of the game. */
+    private static final float GRAIN = 1.75F;
     private final QuietModels.Thought model;
 
     ThoughtRenderer(EntityRendererFactory.Context context) {
@@ -45,7 +47,7 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
         // it rolls the way it goes
         matrices.multiply(new org.joml.Quaternionf().rotationAxis(rolled, (float)dz, 0.0F, (float)-dx));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotation(e.getId() * 1.7F));
-        matrices.scale(-big, -big, big);
+        matrices.scale(-big * GRAIN, -big * GRAIN, big * GRAIN);
         matrices.translate(0.0F, -1.0F, 0.0F);
         this.model.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, t, e.getId(), by != null ? MathHelper.sin(t * 1.4F) : 0.0F);
         matrices.pop();

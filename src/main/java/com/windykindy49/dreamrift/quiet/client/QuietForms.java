@@ -95,12 +95,12 @@ final class QuietForms {
     static TexturedModelData thought() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-3F, -3F, -3F, 6.0F, 6.0F, 6.0F), ModelTransform.of(0F, 16F, 0F, 0.314159F, 0.523599F, 0.20944F));
-        root.addChild("cage", ModelPartBuilder.create().uv(24, 0).cuboid(-4F, -4F, -4F, 8.0F, 8.0F, 8.0F), ModelTransform.of(0F, 16F, 0F, -0.418879F, 0.244346F, 0.663225F));
-        root.addChild("loop0", ModelPartBuilder.create().uv(0, 16).cuboid(-7F, -7F, 0F, 14.0F, 14.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
-        root.addChild("loop1", ModelPartBuilder.create().uv(28, 16).cuboid(-7F, -7F, 0F, 14.0F, 14.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 1.5708F, 0F));
-        root.addChild("loop2", ModelPartBuilder.create().uv(0, 30).cuboid(-7F, -7F, 0F, 14.0F, 14.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 1.5708F, 0F, 0F));
-        return TexturedModelData.of(data, 64, 64);
+        root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-2F, -2F, -2F, 4.0F, 4.0F, 4.0F), ModelTransform.of(0F, 16F, 0F, 0.314159F, 0.523599F, 0.20944F));
+        root.addChild("cage", ModelPartBuilder.create().uv(16, 0).cuboid(-3F, -3F, -3F, 6.0F, 6.0F, 6.0F), ModelTransform.of(0F, 16F, 0F, -0.418879F, 0.244346F, 0.663225F));
+        root.addChild("loop0", ModelPartBuilder.create().uv(40, 0).cuboid(-4F, -4F, 0F, 8.0F, 8.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
+        root.addChild("loop1", ModelPartBuilder.create().uv(0, 8).cuboid(-4F, -4F, 0F, 8.0F, 8.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 1.5708F, 0F));
+        root.addChild("loop2", ModelPartBuilder.create().uv(40, 8).cuboid(-4F, -4F, 0F, 8.0F, 8.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 1.5708F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 32);
     }
 
     static TexturedModelData alarm() {

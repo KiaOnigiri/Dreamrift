@@ -71,8 +71,9 @@ def _(s, v):
     clump(s, 'neck_a', GOLD, 2.0, amp=0.7, cell=2.6, seed=15, run=lambda u, w: 1.0 - 2.4 * w, light={'top': 0.2, 'bottom': -2})
     clump(s, 'neck_b', GOLD, 3.0, amp=0.7, cell=2.4, seed=16, run=lambda u, w: 0.6 - 1.4 * w, light={'top': 0})
     clump(s, 'head', GOLD, 3.0, amp=0.6, cell=2.4, seed=18, run=lambda u, w: 0.5 - 0.9 * w)
+    # (one eye on each side of his head and none before: his beak is as broad as his face)
     both(s, 'head', ['..rrr', '.rrkr', '.rrkr', '..rr.'], {'r': COMB[1], 'k': INK})
-    art(s, 'head', 'front', ['rrrr', 'krrk', 'krrk'], {'r': COMB[1], 'k': INK})
+    art(s, 'head', 'front', ['rrrr'], {'r': COMB[1]})
     # his beak is as broad as his head, as theirs are
     clump(s, 'beak', HORN, 1.8, amp=0.3, cell=2.0, seed=21, light={'bottom': -1.0, 'back': 0})
     art(s, 'beak', 'front', ['....', 'dddd'], {'d': HORN[1]}); art(s, 'beak', 'top', ['d..d'], {'d': HORN[0]}, at=(0, 1))
