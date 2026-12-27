@@ -91,6 +91,6 @@ public final class Snapshot {
     public static boolean dreamable(BlockState st) {
         Block b = st.getBlock();
         return b != Blocks.FIRE && b != Blocks.SOUL_FIRE && b != Blocks.LAVA && b != Blocks.TNT && b != Blocks.NETHER_PORTAL && b != Blocks.END_PORTAL
-            && b != Blocks.END_GATEWAY && b != Blocks.SPAWNER && b != Blocks.BEDROCK && !(b instanceof BedBlock);
+            && b != Blocks.END_GATEWAY && b != Blocks.SPAWNER && b != Blocks.BEDROCK && !(b instanceof BedBlock) && b != com.windykindy49.dreamrift.hotel.own.OwnThings.SHELL;
     }
 }

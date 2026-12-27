@@ -6,9 +6,12 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.registry.Registries;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 
 /**
@@ -16,6 +19,8 @@ import net.minecraft.util.JsonHelper;
  * "{wood}" or "{paper}", and the decor says which it is tonight.
  */
 public final class Decor {
+    /** Before a block that has taken the place of another in a structure: it is turned the way that one was, as far as it can be turned at all. */
+    static final String LOOSE = "~";
     public final String id;
     final int from, to;
     private final Map<String, String> values = new HashMap<>();
@@ -66,11 +71,27 @@ public final class Decor {
         }
         BlockState st;
         try {
-            st = BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), this.dress(spec), false).blockState();
+            st = spec.startsWith(LOOSE) ? loose(this.dress(spec.substring(1))) : BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), this.dress(spec), false).blockState();
         } catch (CommandSyntaxException e) {
             st = null;
         }
         this.known.put(spec, st);
         return st;
+    }
+
+    private static BlockState loose(String spec) {
+        int from = spec.indexOf('[');
+        Identifier id = Identifier.tryParse(spec.substring(0, from));
+        BlockState st = id == null ? null : Registries.BLOCK.getOrEmpty(id).map(Block::getDefaultState).orElse(null);
+        for (String p : st == null ? new String[0] : spec.substring(from + 1, spec.length() - 1).split(",")) {
+            int is = p.indexOf('=');
+            Property<?> of = st.getBlock().getStateManager().getProperty(p.substring(0, is));
+            st = of == null ? st : with(st, of, p.substring(is + 1));
+        }
+        return st;
+    }
+
+    private static <T extends Comparable<T>> BlockState with(BlockState st, Property<T> of, String value) {
+        return of.parse(value).map(v -> st.with(of, v)).orElse(st);
     }
 }

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.room;
 
+import com.windykindy49.dreamrift.hotel.Further;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
@@ -90,10 +91,11 @@ public final class Staff {
                 send(r, who, false);
             }
         }
-        if (r.run != null && !r.run.over) {
+        // (beyond the hundredth number they are in more of a hurry than below)
+        for (int i = Further.steps(r, r.age); i > 0 && r.run != null && !r.run.over; i--) {
             step(r, r.run);
         }
-        if (r.also != null && !r.also.over) {
+        for (int i = Further.steps(r, r.age); i > 0 && r.also != null && !r.also.over; i--) {
             step(r, r.also);
         }
     }

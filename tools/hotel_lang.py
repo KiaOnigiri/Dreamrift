@@ -193,7 +193,7 @@ for k, en, ru in [
         ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'),
         ('hotel_number.done', 'Done', 'Готово'), ('hotel_number.none', 'No number', 'Без номера'),
         ('hotel_rules', 'House Rules', 'Правила проживания'),
-        ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.night', 'In one night: %s', 'За одну ночь: %s'), ('hotel_book.nights', 'Nights: %s', 'Ночей: %s'), ('hotel_book.words', 'Comment', 'Отзыв'),
+        ('hotel_book', 'Guest Book', 'Гостевая книга'), ('hotel_book.words', 'Comment', 'Отзыв'),
         ('hotel_book.sign', 'Save', 'Сохранить')]:
     t(f'screen.{M}.{k}', en, ru)
 for k, en, ru in [('on', 'The hotel is enabled', 'Отель включён'), ('gentle', 'The hotel is enabled in gentle mode: half the fright, no voices', 'Отель включён в мягком режиме: вдвое меньше страха, без голосов'),

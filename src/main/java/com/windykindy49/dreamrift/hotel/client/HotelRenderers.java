@@ -228,7 +228,7 @@ public final class HotelRenderers {
     // ------------------------------------------------------------------------------------------------ the cat
 
     public static final class Cat extends MobEntityRenderer<HotelCatEntity, HotelModels.Cat> {
-        private static final Identifier SKIN = skin("hotel_cat"), ASLEEP = skin("hotel_cat_asleep");
+        private static final Identifier SKIN = skin("hotel_cat"), ASLEEP = skin("hotel_cat_asleep"), TAGGED = skin("wing_cat"), TAGGED_ASLEEP = skin("wing_cat_asleep");
         private static final RenderLayer EYES = RenderLayer.getEyes(skin("hotel_cat_eyes"));
 
         public Cat(EntityRendererFactory.Context context) {
@@ -250,7 +250,9 @@ public final class HotelRenderers {
 
         @Override
         public Identifier getTexture(HotelCatEntity e) {
-            return e.state() == HotelCatEntity.SLEEPS || shut(e) ? ASLEEP : SKIN;
+            boolean shut = e.state() == HotelCatEntity.SLEEPS || shut(e);
+            // (one of them has a number on its tag)
+            return e instanceof com.windykindy49.dreamrift.hotel.wing.ThirteenCat ? shut ? TAGGED_ASLEEP : TAGGED : shut ? ASLEEP : SKIN;
         }
 
         @Override

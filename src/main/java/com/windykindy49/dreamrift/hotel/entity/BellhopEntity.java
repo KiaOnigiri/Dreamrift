@@ -323,6 +323,7 @@ public class BellhopEntity extends HotelStaff {
                 }
             }
             case ASKS -> {
+                int patience = com.windykindy49.dreamrift.hotel.Further.patience(PATIENCE, this);
                 this.face(p.getPos(), 20.0F);
                 if (this.squaredDistanceTo(p) > 12.0) {
                     this.go(p.getPos(), 1.0);
@@ -330,10 +331,10 @@ public class BellhopEntity extends HotelStaff {
                     this.getNavigation().stop();
                 }
                 // he drums on his lid when he has waited for half his time, and louder just before he has had enough
-                if (this.since == PATIENCE / 2 || this.since == PATIENCE * 4 / 5) {
+                if (this.since == patience / 2 || this.since == patience * 4 / 5) {
                     this.playSound(HotelSounds.BELLHOP_LOCKS, 1.0F, 0.8F);
                 }
-                if (this.since > PATIENCE) {
+                if (this.since > patience) {
                     this.snatch(p);
                 }
             }

@@ -65,6 +65,9 @@ public final class HotelBot {
     /** What this guest has been told in words: messages of the game and lines of others, the last one last; and what all of them have been told, and whether in the chat. */
     public final List<net.minecraft.text.Text> told = new ArrayList<>();
     static final List<net.minecraft.network.packet.s2c.play.GameMessageS2CPacket> TOLD = new ArrayList<>();
+    /** What their game takes them to know and to be under. */
+    public int level;
+    public final Set<net.minecraft.entity.effect.StatusEffect> under = new java.util.HashSet<>();
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
@@ -108,7 +111,7 @@ public final class HotelBot {
         pipe.pipeline().addLast("ears", new ChannelOutboundHandlerAdapter() {
             @Override
             public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) {
-                if (msg instanceof CustomPayloadS2CPacket c && c.getChannel().getNamespace().equals("dreamrift") && c.getChannel().getPath().startsWith("hotel_")) {
+                if (msg instanceof CustomPayloadS2CPacket c && c.getChannel().getNamespace().equals("dreamrift") && c.getChannel().getPath().matches("(hotel|own|wing)_.*")) {
                     PacketByteBuf b = c.getData();
                     byte[] all = new byte[b.readableBytes()];
                     b.getBytes(b.readerIndex(), all);
@@ -116,6 +119,16 @@ public final class HotelBot {
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket l) {
                     bot.sentTo = l.getTeleportId();
+                }
+                // (a game makes itself another body for every world, and that one knows only what it is told)
+                if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket) {
+                    bot.level = 0;
+                    bot.under.clear();
+                } else if (msg instanceof net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket x) {
+                    // (the names of the two are changed about: this one is the level)
+                    bot.level = x.getExperience();
+                } else if (msg instanceof net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket x && x.getEntityId() == player.getId()) {
+                    bot.under.add(x.getEffectId());
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
                     bot.told.add(m.content());
@@ -131,6 +144,9 @@ public final class HotelBot {
         PacketByteBuf names = PacketByteBufs.create();
         StringBuilder all = new StringBuilder();
         for (Identifier id : new Identifier[]{HotelNet.WIPE, HotelNet.TREMBLE, HotelNet.NUMBER, HotelNet.RULES, HotelNet.BOOK, HotelNet.SKY, HotelNet.STRUGGLE, HotelNet.BUTTONS, HotelNet.PLACE, HotelNet.FLIP, HotelNet.FLOORS, HotelNet.WHOM, HotelNet.TIME, HotelNet.NOTE}) {
+            all.append(all.length() == 0 ? "" : "\0").append(id);
+        }
+        for (Identifier id : HotelOpen.CHANNELS) {
             all.append(all.length() == 0 ? "" : "\0").append(id);
         }
         names.writeBytes(all.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
@@ -365,6 +381,11 @@ public final class HotelBot {
         float yaw = this.p.getYaw(), pitch = this.p.getPitch();
         this.p.playerTick();
         this.p.refreshPositionAndAngles(at.x, at.y, at.z, yaw, pitch);
+    }
+
+    /** What comes next is somewhere else: the way there is looked for anew. */
+    void elsewhere() {
+        this.path = null;
     }
 
     /** One tick of walking there, or of swimming, if there is no way on foot. Returns 1 on arrival, 0 on the way, -1 if there is no way. */
@@ -616,8 +637,12 @@ public final class HotelBot {
 
     /** Takes up whatever lies about within two blocks. */
     public int gather() {
+        return this.gather(2.5, 1.5);
+    }
+
+    private int gather(double about, double above) {
         int n = 0;
-        for (ItemEntity e : this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(2.5, 1.5, 2.5), x -> true)) {
+        for (ItemEntity e : this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(about, above, about), x -> true)) {
             e.setPickupDelay(0);
             e.onPlayerCollision(this.p);
             n++;
@@ -755,8 +780,10 @@ public final class HotelBot {
             return d.length() < 0.14;
         });
         this.now("opens " + what, () -> this.use(s.pos));
-        this.rest(9);
-        this.now("takes what was in " + what, this::gather);
+        // (what falls out of a drawer on the ceiling falls to whoever has opened it, and that takes its time)
+        this.then("waits for what was in " + what, 40, () -> this.inStep > 38 || this.inStep > 8 && this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(5.0, 5.0, 5.0), e -> !e.isOnGround() && !e.isTouchingWater()).isEmpty());
+        // (it is thrown to whoever has opened it, and who does not reach out for it as it goes by finds it some steps behind, or, under water that hangs, as far up)
+        this.now("takes what was in " + what, () -> this.gather(5.0, 5.0));
         return this.then("down again", 200, () -> {
             if (dive[0] == null) {
                 return true;
@@ -783,12 +810,18 @@ public final class HotelBot {
             return this.go("out of the passage", 200, () -> Vec3d.ofBottomCenter(r.lane.next(r).entrance()));
         }
         this.go("to the door " + d.number, 1200, () -> Vec3d.ofBottomCenter(d.pos.offset(d.facing.getOpposite())));
-        this.then("opens the door " + d.number, 40, () -> {
+        // (a door gives when there is something behind it, and where the clock is made to run fast the builders are slow)
+        this.then("opens the door " + d.number, 240, () -> {
             if (d.open) {
                 return true;
             }
             if (this.inStep % 10 == 1) {
                 this.use(d.pos.up());
+            }
+            if (this.inStep == 239) {
+                this.trouble.add("the door " + d.number + " does not give: " + (d.locked ? "locked" : "not locked") + (d.asked != null ? ", asked for " + d.askedFor : "") + ", next " + (r.lane == null ? "-" : r.lane.after(r) + (r.lane.after(r) != null && r.lane.after(r).ready() ? " ready" : " not ready"))
+                    + ", keys on them " + this.count(HotelItems.KEY) + ", lying " + this.p.getWorld().getEntitiesByClass(ItemEntity.class, r.space().expand(4.0), e -> e.getStack().isOf(HotelItems.KEY)).stream().map(e -> e.getPos().toString()).toList()
+                    + ", drawers " + r.stashes.values().stream().map(q -> q.pos.toShortString() + (q.hasKey() ? " has it" : "") + (q.opened ? " opened" : "")).toList());
             }
             return false;
         });

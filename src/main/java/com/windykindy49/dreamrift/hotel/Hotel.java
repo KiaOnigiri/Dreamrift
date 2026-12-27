@@ -126,8 +126,11 @@ public final class Hotel {
         HotelScreens.init();
         RoomKinds.init();
         RoomPlans.init();
+        RoomCommand.init();
         HotelNet.initServer();
         com.windykindy49.dreamrift.hotel.waking.Waking.init();
+        com.windykindy49.dreamrift.hotel.own.Own.init();
+        com.windykindy49.dreamrift.hotel.wing.Wing.init();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Stay.forget();
@@ -472,7 +475,7 @@ public final class Hotel {
     private static Vec3d admit(ServerPlayerEntity p, HotelGuest g, Stay s, int landing) {
         s.admit(p, landing);
         g.setStay(s.id);
-        g.raw().putInt("startedAt", landing);
+        com.windykindy49.dreamrift.hotel.wing.GuestBook.begins(g);
         g.raw().remove("left");
         HotelState.Line line = HotelState.of(p.getServer()).line(p.getUuid());
         line.name = p.getGameProfile().getName();
@@ -683,6 +686,29 @@ public final class Hotel {
         arrived(p);
     }
 
+    /** The same from the common plane, by the door that turns in a river there. Returns whether they are in the hall now. */
+    public static boolean throughPlane(ServerPlayerEntity p) {
+        if (!enabled(p.getServer()) || p.isDisconnected() || !SleepManager.isDreaming(p) || !com.windykindy49.dreamrift.plane.Plane.is(p.getWorld()) || Stay.of(p.getUuid()) != null) {
+            return false;
+        }
+        Dreamer d = DreamerState.of(p);
+        Stay s = house(p, d);
+        com.windykindy49.dreamrift.core.Nightmares.end(p, d);
+        Vec3d at = admit(p, HotelGuest.of(d), s, 0);
+        d.guestOf = null;
+        d.guestPlot = -1;
+        d.hostType = HOST;
+        d.stormy = false;
+        d.onPlane = false;
+        d.viaPlane = false;
+        p.stopRiding();
+        SleepManager.move(p, world(p.getServer()), at.x, at.y, at.z, 180.0F, 0.0F);
+        p.fallDistance = 0.0F;
+        Net.storm(p, false);
+        arrived(p);
+        return true;
+    }
+
     /** The landing a door of the staff leads to: the highest this guest has been to. It is made ready from now on, and waits a while. */
     public static Room service(ServerPlayerEntity p) {
         Dreamer d = DreamerState.of(p);
@@ -709,6 +735,7 @@ public final class Hotel {
         ENTRIES.remove(p.getUuid());
         // each of the other places is left as one leaves it by waking
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(p, d, SleepManager.Wake.SELF);
+        com.windykindy49.dreamrift.hotel.own.Own.beforeWake(p, d);
         com.windykindy49.dreamrift.deep.Deep.onWake(p, SleepManager.Wake.SELF);
         com.windykindy49.dreamrift.plane.Plane.onWake(p, d);
         com.windykindy49.dreamrift.core.Nightmares.end(p, d);
@@ -870,6 +897,7 @@ public final class Hotel {
         if (number == 1 || number == 12 || number == 14 || number == 20) {
             grant(p, "number_" + number);
         }
+        com.windykindy49.dreamrift.hotel.wing.Wing.reached(p, number);
     }
 
     static void landed(ServerPlayerEntity p, int landing, boolean news) {
@@ -926,7 +954,7 @@ public final class Hotel {
             || b instanceof Fittings.DeskBell || b instanceof Fittings.Piano || b instanceof Fittings.TeaSet || b instanceof Fittings.GuestBook || b instanceof Fittings.Booklets
             || b == HotelBlocks.DOLLHOUSE || b == HotelBlocks.PHONE || b == HotelBlocks.LIFT_PANEL || b == HotelBlocks.BED || b == HotelBlocks.KEY_RACK || b == HotelBlocks.BATH || b == HotelBlocks.CLOCK || b == HotelBlocks.BUD
             || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Cord || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Note || b instanceof com.windykindy49.dreamrift.hotel.block.Late.GrandClock
-            || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Latch || b instanceof com.windykindy49.dreamrift.hotel.block.Late.SmallDoor
+            || b instanceof com.windykindy49.dreamrift.hotel.block.Late.Latch || b instanceof com.windykindy49.dreamrift.hotel.block.Late.SmallDoor || b == com.windykindy49.dreamrift.hotel.wing.WingThings.GIFT
             || Stash.holds(st);
     }
 
@@ -967,7 +995,7 @@ public final class Hotel {
                 return ActionResult.SUCCESS;
             }
             if (r != null) {
-                if (com.windykindy49.dreamrift.hotel.room.Fears.used(l, r, pos, st) || com.windykindy49.dreamrift.hotel.room.Yours.used(l, r, pos) || r.kind.used(l, pos, st, hit, hand)) {
+                if (com.windykindy49.dreamrift.hotel.wing.Wing.used(l, r, pos, st) || com.windykindy49.dreamrift.hotel.room.Fears.used(l, r, pos, st) || com.windykindy49.dreamrift.hotel.room.Yours.used(l, r, pos) || r.kind.used(l, pos, st, hit, hand)) {
                     return ActionResult.SUCCESS;
                 }
                 BlockPos base = Stash.base(st, pos);

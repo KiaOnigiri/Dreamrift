@@ -462,7 +462,7 @@ public class MatronEntity extends HotelStaff {
             this.state(LISTENS);
             return;
         }
-        if (this.since < MERCY) {
+        if (this.since < com.windykindy49.dreamrift.hotel.Further.patience(MERCY, this)) {
             return;
         }
         if (this.age % 5 == 0) {

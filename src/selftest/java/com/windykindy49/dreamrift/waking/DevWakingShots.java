@@ -53,7 +53,37 @@ public final class DevWakingShots {
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(DevWakingShots::tick);
         ClientTickEvents.END_CLIENT_TICK.register(DevWakingEars::tick);
-        WorldRenderEvents.END.register(c -> frames++);
+        WorldRenderEvents.END.register(c -> {
+            frames++;
+            if (filming > 0) {
+                filming--;
+                MinecraftClient client = MinecraftClient.getInstance();
+                net.minecraft.client.texture.NativeImage img = ScreenshotRecorder.takeScreenshot(client.getFramebuffer());
+                java.io.File to = new java.io.File(client.runDirectory, "screenshots/" + String.format("%03d_%s.png", number++, film));
+                String where = String.format(java.util.Locale.ROOT, "%.2f, %.2f, %.2f", client.player.getX(), client.player.getY(), client.player.getZ());
+                say(to.getName() + " at " + where + " in " + client.world.getRegistryKey().getValue().getPath() + (client.currentScreen == null ? "" : ", behind " + client.currentScreen.getClass().getSimpleName()));
+                net.minecraft.util.Util.getIoWorkerExecutor().execute(() -> {
+                    try (img) {
+                        to.getParentFile().mkdirs();
+                        img.writeTo(to);
+                    } catch (java.io.IOException e) {
+                        Dreamrift.LOG.error("WAKINGSHOT " + to + " threw", e);
+                    }
+                });
+            }
+        });
+    }
+
+    private static int filming;
+    private static String film;
+
+    /** Every picture the game draws, one after another, so many of them: whether there is a seam in what goes on just now. */
+    static void film(String name, int many, Consumer<MinecraftClient> act) {
+        step("film " + name, c -> {
+            film = name;
+            filming = many;
+            act.accept(c);
+        }, () -> filming <= 0, 4000, 0, null);
     }
 
     private static void say(String words) {
@@ -290,6 +320,8 @@ public final class DevWakingShots {
                 case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
                 case "deeds" -> deeds();
                 case "words" -> words();
+                case "own" -> DevOwnShots.own(List.of(g.substring(4).split("\\+")));
+                case "wing" -> DevOwnShots.wing(List.of(g.substring(5).split("\\+")));
                 case "ears" -> DevWakingEars.all(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("steps_extra", "steps_early", "steps_other", "door_late", "voice_other", "rooster_low", "halls"));
                 default -> say("no such pictures: " + g);
             }
@@ -901,7 +933,7 @@ public final class DevWakingShots {
         return home.o.add(x, 24 + y, 30 + z);
     }
 
-    private static void body(MinecraftClient c, Vec3d at, float yaw, boolean inBed, int k) {
+    static void body(MinecraftClient c, Vec3d at, float yaw, boolean inBed, int k) {
         com.windykindy49.dreamrift.entity.SleepingBodyEntity body = new com.windykindy49.dreamrift.entity.SleepingBodyEntity(com.windykindy49.dreamrift.registry.ModEntities.SLEEPING_BODY, c.world);
         body.setOwner(new java.util.UUID(5L, 71L * k + 3L), "Sleeper" + k);
         body.setInBed(inBed);

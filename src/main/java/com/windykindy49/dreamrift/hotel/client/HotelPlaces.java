@@ -65,7 +65,7 @@ public final class HotelPlaces {
 
     /** Where the listener is, or null if not in the hotel. */
     static Place here(MinecraftClient client) {
-        if (client.world == null || !Hotel.is(client.world)) {
+        if (client.world == null || !Hotel.is(client.world) && !com.windykindy49.dreamrift.hotel.own.Own.is(client.world)) {
             now = LOBBY;
             return null;
         }

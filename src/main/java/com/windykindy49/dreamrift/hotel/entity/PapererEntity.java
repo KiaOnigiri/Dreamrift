@@ -228,7 +228,7 @@ public class PapererEntity extends HotelStaff {
             case SLIDES -> this.slide();
             case REACHES -> {
                 Lodger l = this.prey(REACH + 0.25);
-                if (this.since >= WARNS) {
+                if (this.since >= Math.max(9, com.windykindy49.dreamrift.hotel.Further.patience(WARNS, this))) {
                     if (l == null) {
                         this.state(SLIDES);
                     } else {

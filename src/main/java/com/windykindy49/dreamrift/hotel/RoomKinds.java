@@ -38,6 +38,10 @@ public final class RoomKinds {
         com.windykindy49.dreamrift.hotel.room.Rooms.init();
     }
 
+    static java.util.Collection<String> names() {
+        return ALL.keySet();
+    }
+
     static boolean has(String kind) {
         return ALL.containsKey(kind);
     }

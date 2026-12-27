@@ -45,6 +45,8 @@ public final class Sonnik {
         "hotel_night", "hotel_fears", "hotel_luggage", "hotel_yesterday", "hotel_yours", "hotel_hall", "hotel_echo", "hotel_manager", "hotel_room_one_lamp", "hotel_room_lights_out", "hotel_room_cases",
         "hotel_room_nested", "hotel_room_watchers", "hotel_room_two_times", "hotel_room_cords", "hotel_room_echo_hall", "hotel_room_misplaced", "hotel_room_selves", "hotel_luggage_cart", "hotel_strange_key",
         "hotel_watch",
+        "own_key", "own_door", "own_room", "own_second", "wing_postcards", "wing_door", "wing_beyond", "wing_two", "wing_waltz", "wing_steps", "wing_clock", "wing_dark", "wing_feather", "wing_liar",
+        "wing_gifts", "wing_staff", "wing_thirteen", "wing_tag", "wing_cat",
         "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table",
         "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_guard", "waking_errands", "waking_together", "waking_face",
         "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_white", "deep_sleeper", "deep_insomnia", "deep_things", "deep_memories", "deep_names", "deep_dome", "deep_blocks",
@@ -58,7 +60,7 @@ public final class Sonnik {
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {

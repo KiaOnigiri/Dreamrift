@@ -28,6 +28,8 @@ public final class FloorPlan {
         /** How often one of the staff turns up in a room that is not about them, of a hundred. */
         final int staff;
         final List<String> who = new ArrayList<>();
+        /** How many things are untrue in a room of this floor besides its own; only beyond the hundredth number. */
+        final int twists;
         /** Behind how many of a hundred plain doors a rule out of the guests' own Book of fears holds. */
         final int fears;
 
@@ -50,6 +52,7 @@ public final class FloorPlan {
             }
             this.staff = JsonHelper.getInt(o, "staff", 30);
             JsonHelper.getArray(o, "who", new JsonArray()).forEach(p -> this.who.add(p.getAsString()));
+            this.twists = JsonHelper.getInt(o, "twists", 0);
             this.fears = JsonHelper.getInt(o, "fears", 0);
         }
     }
@@ -81,6 +84,8 @@ public final class FloorPlan {
         long seed;
         boolean key;
         String visitor = "", fear = "";
+        /** What is untrue in it besides its own (wing/Twists). */
+        final List<String> twists = new ArrayList<>();
         /** The night on which it was gone through before, if it is a room of yesterday. */
         Trace.Visit past;
 
@@ -101,7 +106,39 @@ public final class FloorPlan {
         FLOORS.put(f.from, f);
     }
 
+    /** What the floors ask for, by the numbers they ask for it behind: parts, and rooms by name ("=name"). A room that is asked for by name and is not there is told of. */
+    static Map<Integer, Set<String>> asked(java.util.function.Consumer<String> tell) {
+        Map<Integer, Set<String>> all = new TreeMap<>();
+        for (Floor f : FLOORS.values()) {
+            for (int i = 0; i < f.places.size(); i++) {
+                Set<String> here = all.computeIfAbsent(f.from + i, k -> new HashSet<>());
+                for (String p : f.places.get(i)) {
+                    for (String one : p.split("\\|")) {
+                        here.add(one);
+                        if (one.startsWith("=") && RoomPlans.plan(one.substring(1)) == null) {
+                            tell.accept("the floor from " + f.from + " to " + f.to + " asks for the room \"" + one.substring(1) + "\", and there is none of that name");
+                        }
+                    }
+                }
+            }
+            // (places change with one another, so what is asked for behind one of these numbers may come behind any of them)
+            Set<String> any = new HashSet<>();
+            for (int i = 0; i < f.places.size(); i++) {
+                any.addAll(all.get(f.from + i));
+            }
+            for (int i = 0; i < f.places.size(); i++) {
+                all.get(f.from + i).addAll(any);
+            }
+        }
+        Further.asks(all);
+        return all;
+    }
+
     static Floor floor(int number) {
+        Floor own = Further.floor(FLOORS.values(), number);
+        if (own != null) {
+            return own;
+        }
         int n = number > 100 ? (number - 1) % 100 + 1 : number;
         for (Floor f : FLOORS.values()) {
             if (n >= f.from && n <= f.to) {
@@ -130,7 +167,7 @@ public final class FloorPlan {
     /** So many numbers back, but never past a landing: the first door after it is as far back as anybody is taken. */
     public static int back(int number, int by) {
         int first = first(number), n = number;
-        for (int i = 0; i < by && n > first; i++) {
+        for (int i = Further.dearer(number, by); i > 0 && n > first; i--) {
             n = before(n);
         }
         return n;
@@ -174,6 +211,9 @@ public final class FloorPlan {
         Floor f = floor(from);
         if (f == null) {
             return out;
+        }
+        if (Further.beyond(f.from)) {
+            return Further.draw(from, f, met, lately, seed, past);
         }
         List<List<String>> places = new ArrayList<>(f.places);
         for (int[] s : f.shuffle) {
@@ -221,7 +261,7 @@ public final class FloorPlan {
             climb += plan.climb();
             Choice c = new Choice(number, plan);
             boolean again = part.equals("yesterday");
-            c.decor = visit != null ? RoomPlans.decor(visit.decor) : plan.decor.isEmpty() ? RoomPlans.decorFor(again ? Math.max(1, plan.from) : number, random, before) : RoomPlans.decor(plan.decor);
+            c.decor = visit != null ? RoomPlans.decor(visit.decor) : plan.decor.isEmpty() ? RoomPlans.decorFor(again ? Math.max(1, plan.from) : number, random, before) : RoomPlans.decorOf(plan);
             if (plan.decor.isEmpty()) {
                 before = c.decor;
             }
@@ -289,7 +329,7 @@ public final class FloorPlan {
         int all = 0;
         for (int round = 0; round < 2 && fit.isEmpty(); round++) {
             for (RoomPlan plan : RoomPlans.all()) {
-                if (!plan.suits(number) || !plays(plan, part) || used.contains(plan) || Math.abs(climb + plan.climb()) > 26 || round == 0 && lately.contains(plan.id.getPath())) {
+                if (!plan.suits(number) || !plays(plan, part) || used.contains(plan) || Math.abs(climb + plan.climb()) > 26 || round == 0 && lately.contains(plan.name())) {
                     continue;
                 }
                 fit.add(plan);

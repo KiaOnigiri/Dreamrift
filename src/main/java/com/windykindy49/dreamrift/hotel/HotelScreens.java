@@ -342,7 +342,7 @@ public final class HotelScreens {
         if (landing >= LIFT_PLAN) {
             offers.add(new Offer(new ItemStack(HotelItems.PLAN_LIFT), PLAN_PRICE));
         }
-        if (RoomService.serves(landing)) {
+        if (Stay.lodger(p) != null && RoomService.serves(Stay.lodger(p).stay, landing)) {
             offers.add(new Offer(new ItemStack(HotelItems.SUPPER), SUPPER_PRICE));
         }
         List<String> away = new ArrayList<>();
@@ -516,6 +516,13 @@ public final class HotelScreens {
         @Override
         public boolean canUse(PlayerEntity player) {
             return !(player instanceof ServerPlayerEntity p) || Hotel.is(p.getWorld()) && Stay.lodger(p) != null;
+        }
+    }
+
+    /** The same, for landings a button of the game has no number for (wing/WingNet). */
+    public static void rideTo(ServerPlayerEntity p, int landing) {
+        if (p.currentScreenHandler instanceof Lift lift && landing % 10 == 0) {
+            lift.onButtonClick(p, landing / 10);
         }
     }
 

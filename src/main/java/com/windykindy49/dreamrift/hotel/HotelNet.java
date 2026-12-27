@@ -3,11 +3,7 @@ package com.windykindy49.dreamrift.hotel;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemStack;
@@ -74,14 +70,7 @@ public final class HotelNet {
         });
         ServerPlayNetworking.registerGlobalReceiver(WORDS, (server, player, handler, buf, sender) -> {
             String words = buf.readString(256);
-            server.execute(() -> {
-                HotelState state = HotelState.of(server);
-                HotelState.Line line = state.line(player.getUuid());
-                line.name = player.getGameProfile().getName();
-                String clean = net.minecraft.SharedConstants.stripInvalidChars(words).strip();
-                line.words = clean.length() > 40 ? clean.substring(0, 40) : clean;
-                state.markDirty();
-            });
+            server.execute(() -> com.windykindy49.dreamrift.hotel.wing.GuestBook.sign(player, words));
         });
     }
 
@@ -232,26 +221,9 @@ public final class HotelNet {
         send(player, RULES, buf);
     }
 
-    /** The guest book lies open: the farthest first. */
+    /** The guest book lies open. */
     public static void openBook(ServerPlayerEntity player) {
-        HotelState state = HotelState.of(player.getServer());
-        List<Map.Entry<UUID, HotelState.Line>> all = new ArrayList<>(state.book.entrySet());
-        all.removeIf(e -> e.getValue().best <= 0 && e.getValue().words.isEmpty());
-        all.sort(Comparator.comparingInt((Map.Entry<UUID, HotelState.Line> e) -> -e.getValue().best).thenComparing(e -> e.getValue().name));
-        PacketByteBuf buf = PacketByteBufs.create();
-        HotelState.Line own = state.book.get(player.getUuid());
-        buf.writeString(own == null ? "" : own.words);
-        int n = Math.min(40, all.size());
-        buf.writeVarInt(n);
-        for (int i = 0; i < n; i++) {
-            HotelState.Line l = all.get(i).getValue();
-            buf.writeString(l.name);
-            buf.writeVarInt(l.best);
-            buf.writeVarInt(Math.max(0, l.night));
-            buf.writeVarInt(l.nights);
-            buf.writeString(l.words);
-        }
-        send(player, BOOK, buf);
+        send(player, BOOK, com.windykindy49.dreamrift.hotel.wing.GuestBook.open(player));
         Hotel.learn(player, "hotel_lobby");
     }
 }

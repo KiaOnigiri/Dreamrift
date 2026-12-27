@@ -7,11 +7,12 @@ import java.io.BufferedReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.minecraft.block.BlockState;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceType;
@@ -42,14 +43,25 @@ public final class RoomPlans {
                 SETS.clear();
                 FloorPlan.clear();
                 each(manager, FLOORS, FloorPlan::read);
-                each(manager, DECORS, (id, o) -> SETS.put(id.getPath(), Decor.parse(id.getPath(), o)));
-                each(manager, ROOMS, (id, o) -> PLANS.put(id, RoomPlan.parse(id, o)));
-                check();
-                TROUBLES.forEach(t -> Dreamrift.LOG.warn("Hotel: {}", t));
-                Dreamrift.LOG.info("The hotel has {} rooms and {} decors to put them in", PLANS.size(), SETS.size());
+                each(manager, DECORS, (id, o) -> SETS.put(RoomPlan.name(id), Decor.parse(RoomPlan.name(id), o)));
+                each(manager, ROOMS, (id, o) -> PLANS.put(id, RoomPlan.parse(id, o, manager)));
+                read = true;
             }
         });
+        // (only then is it known what one climbs and what one swims in: when the first plans are read the blocks have not been told yet)
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+            if (client || !read) {
+                return;
+            }
+            read = false;
+            check();
+            TROUBLES.forEach(t -> Dreamrift.LOG.warn("Hotel: {}", t));
+            Dreamrift.LOG.info("The hotel has {} rooms and {} decors to put them in", PLANS.size(), SETS.size());
+        });
     }
+
+    /** Whether the files have been read and what they say has not been looked over yet. */
+    private static boolean read;
 
     private interface Reader {
         void read(Identifier id, JsonObject o);
@@ -62,49 +74,36 @@ public final class RoomPlans {
             try (BufferedReader in = e.getValue().getReader()) {
                 reader.read(id, JsonParser.parseReader(in).getAsJsonObject());
             } catch (Exception x) {
-                TROUBLES.add(folder + "/" + id + ": " + x.getMessage());
+                TROUBLES.add(id + " (" + folder + ") is left out: " + (x instanceof RuntimeException && x.getMessage() != null ? x.getMessage() : x.toString()));
             }
         }
     }
 
-    /** Dresses every room once in everything it could be dressed in: what cannot be read is found now and not behind a door. */
+    /** Looks every room over in everything it could be dressed in: what does not hold together is found now and not behind a door. */
     private static void check() {
         Consumer<String> tell = t -> {
             if (!TROUBLES.contains(t)) {
                 TROUBLES.add(t);
             }
         };
-        for (RoomPlan plan : PLANS.values()) {
+        Map<Integer, Set<String>> asked = FloorPlan.asked(tell);
+        PLANS.values().removeIf(plan -> {
             List<Decor> worn = new ArrayList<>();
             if (!plan.decor.isEmpty()) {
-                Decor own = SETS.get(plan.decor);
-                if (own == null) {
-                    tell.accept(plan.id + " asks for the decor '" + plan.decor + "', which there is none of");
-                } else {
-                    worn.add(own);
+                if (decorOf(plan) != null) {
+                    worn.add(decorOf(plan));
                 }
             } else {
-                SETS.values().stream().filter(d -> d.to > 0 && d.from <= Math.max(plan.to, 1) && d.to >= Math.max(plan.from, 1)).forEach(worn::add);
+                int from = Math.max(1, Math.min(plan.from, Further.HOUSE)), to = Math.max(from, Math.min(plan.to, Further.HOUSE));
+                SETS.values().stream().filter(d -> d.to > 0 && d.from <= to && d.to >= (plan.from > Further.HOUSE ? 1 : from)).forEach(worn::add);
             }
-            for (Decor d : worn) {
-                for (int i = 1; i < plan.palette.length; i++) {
-                    BlockState st = d.state(plan.palette[i]);
-                    if (st == null) {
-                        tell.accept(plan.id + " in " + d.id + ": there is no block '" + d.dress(plan.palette[i]) + "'");
-                    }
-                }
-            }
-            if (plan.to > 0 && (plan.in == null || plan.out == null)) {
-                tell.accept(plan.id + " has no way in or no way out");
-            }
-            if (!RoomKinds.has(plan.kind)) {
-                tell.accept(plan.id + " is of the kind '" + plan.kind + "', which nobody runs");
-            }
-        }
+            return !RoomCheck.stands(plan, worn, asked, tell);
+        });
     }
 
-    public static RoomPlan plan(String path) {
-        return PLANS.get(Dreamrift.id(path));
+    /** A room by its name: one of the mod's own by that alone, one of a data pack with the name of the pack before it. */
+    public static RoomPlan plan(String name) {
+        return PLANS.get(name.indexOf(':') < 0 ? Dreamrift.id(name) : Identifier.tryParse(name));
     }
 
     public static java.util.Collection<RoomPlan> all() {
@@ -113,6 +112,13 @@ public final class RoomPlans {
 
     public static Decor decor(String id) {
         return SETS.get(id);
+    }
+
+    /** The decor a room asks for by name: that of its own data pack, or one of the mod's; null if it asks for none, or there is none of that name. */
+    static Decor decorOf(RoomPlan plan) {
+        Identifier own = plan.decor.isEmpty() ? null : Identifier.tryParse(plan.decor.indexOf(':') < 0 ? plan.id.getNamespace() + ":" + plan.decor : plan.decor);
+        Decor d = own == null ? null : SETS.get(RoomPlan.name(own));
+        return d != null ? d : SETS.get(plan.decor);
     }
 
     static java.util.Collection<Decor> decors() {

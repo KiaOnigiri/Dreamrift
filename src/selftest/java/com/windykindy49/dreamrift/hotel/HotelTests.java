@@ -92,6 +92,10 @@ public final class HotelTests {
         if (!walk.isEmpty()) {
             run(skip, "hx", () -> HotelTest15.walk(walk));
         }
+        run(skip, "h17", com.windykindy49.dreamrift.hotel.own.OwnTest1::script);
+        run(skip, "h18", com.windykindy49.dreamrift.hotel.own.OwnTest2::script);
+        run(skip, "h19", com.windykindy49.dreamrift.hotel.wing.WingTest1::script);
+        run(skip, "h20", com.windykindy49.dreamrift.hotel.wing.WingTest2::script);
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();

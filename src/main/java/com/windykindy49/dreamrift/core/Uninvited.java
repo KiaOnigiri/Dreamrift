@@ -182,7 +182,7 @@ public final class Uninvited {
     /** A dreamer has lain down and their own dream stands. Whether this is a night he comes is settled here. */
     public static void onSleep(ServerPlayerEntity player, Dreamer d) {
         VISITS.remove(player.getUuid());
-        if (Rules.is(Rules.Row.GUESTS, "off") || d.fullSleeps < FIRST_AFTER) {
+        if (Rules.is(Rules.Row.GUESTS, "off") || d.fullSleeps < FIRST_AFTER || d.bodyWorld.equals(com.windykindy49.dreamrift.hotel.own.Own.WORLD.getValue().toString())) {
             return;
         }
         NbtCompound u = of(d);

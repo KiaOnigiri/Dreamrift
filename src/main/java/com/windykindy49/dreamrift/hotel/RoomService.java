@@ -63,13 +63,13 @@ public final class RoomService {
     // ------------------------------------------------------------------------------------------------ the order
 
     /** Whether there is a room above this landing it could be brought to. */
-    static boolean serves(int landing) {
-        return FloorPlan.exists(FloorPlan.after(landing));
+    static boolean serves(Stay stay, int landing) {
+        return Further.leads(stay, FloorPlan.after(landing));
     }
 
     static void order(ServerPlayerEntity p, int landing) {
         Lodger l = Stay.lodger(p);
-        if (l == null || !serves(landing)) {
+        if (l == null || !serves(l.stay, landing)) {
             return;
         }
         if (l.supper > 0) {

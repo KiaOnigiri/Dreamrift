@@ -208,6 +208,9 @@ public final class Anchors {
             g.meet("lobby");
             porter.mood(PorterEntity.BOWS, 40);
             this.greeted.put(p.getUuid(), this.room.stay.ticks);
+            if (com.windykindy49.dreamrift.hotel.own.OwnDesk.spoken(p, porter)) {
+                return;
+            }
             HotelScreens.openDesk(p, this.room.number);
         }
 

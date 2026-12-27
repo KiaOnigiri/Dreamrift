@@ -108,7 +108,8 @@ public final class DevSelfTest5x {
 
     /** Where it is done in a world: far from everything, a floor of stone with a wall behind it, kept awake. */
     private static BlockPos floor(ServerWorld w) {
-        return new BlockPos(FAR, w.getRegistryKey() == World.NETHER ? 90 : 110, FAR);
+        // (some of the worlds are not so high)
+        return new BlockPos(FAR, Math.min(w.getRegistryKey() == World.NETHER ? 90 : 110, w.getTopY() - 24), FAR);
     }
 
     private static void lay(ServerWorld w) {

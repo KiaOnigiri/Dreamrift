@@ -140,17 +140,13 @@ public final class Stay {
     public Room anchor(int number) {
         Room r = this.anchors.get(number);
         if (r == null) {
-            RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : RoomPlans.plan("landing_" + number);
-            // (a hotel that somebody has built higher than its landings go: the last one that there is stands there too)
-            for (int n = number / 10 * 10; plan == null && n > 0; n -= 10) {
-                plan = RoomPlans.plan("landing_" + n);
-            }
+            RoomPlan plan = number == 0 ? RoomPlans.plan("lobby") : Further.landing(number);
             if (plan == null) {
                 plan = RoomPlans.plan("lobby");
             }
             int i = number / 10;
             BlockPos at = new BlockPos(this.x(i % LANES) - plan.sx / 2, FLOOR - 1 - JsonY.of(plan), -192 - i / LANES * 192);
-            Decor decor = plan.decor.isEmpty() ? RoomPlans.decorFor(Math.max(1, number), new java.util.Random(this.seed + number), null) : RoomPlans.decor(plan.decor);
+            Decor decor = plan.decor.isEmpty() ? RoomPlans.decorFor(Math.max(1, number), new java.util.Random(this.seed + number), null) : RoomPlans.decorOf(plan);
             r = new Room(this, null, -1, number, plan, decor, false, at, this.seed + number * 31L);
             this.anchors.put(number, r);
             r.build(false);
@@ -212,7 +208,7 @@ public final class Stay {
             return "*";
         }
         int next = FloorPlan.after(r.number);
-        return r.lane == null && !FloorPlan.exists(next) ? "" : Integer.toString(next);
+        return r.lane == null && !Further.leads(this, next) ? "" : Integer.toString(next);
     }
 
     /** The rooms somebody went through on the last nights. */
@@ -427,6 +423,7 @@ public final class Stay {
             if (!lucid && (anybody || r.exit != null && r.exit.open)) {
                 r.kind.tick();
                 if (anybody && r.lane != null) {
+                    r.twists.forEach(t -> t.tick());
                     com.windykindy49.dreamrift.hotel.room.Staff.tick(r);
                     com.windykindy49.dreamrift.hotel.room.Scares.tick(r);
                     com.windykindy49.dreamrift.hotel.room.Yesterday.tick(r);
@@ -490,6 +487,7 @@ public final class Stay {
             l.room = r;
             if (before != null) {
                 before.kind.left(l);
+                before.twists.forEach(t -> t.left(l));
             }
             this.entered(l, p, r);
         }
@@ -615,11 +613,10 @@ public final class Stay {
             if (r.number > l.number) {
                 l.number = r.number;
                 HotelGuest g = l.guest();
-                this.remember(g, r.plan.id.getPath());
+                this.remember(g, r.plan.name());
                 HotelState.Line line = HotelState.of(this.world.getServer()).line(l.id);
                 line.name = p.getGameProfile().getName();
-                line.best = Math.max(line.best, r.number);
-                line.night = Math.max(line.night, r.number - Math.max(0, l.guest().raw().getInt("startedAt")));
+                com.windykindy49.dreamrift.hotel.wing.GuestBook.walked(g, line, r.number);
                 Hotel.reached(p, r.number);
             }
             // the landing at the end is put up while there is still a floor to go
@@ -633,7 +630,7 @@ public final class Stay {
                 this.landed(l, p, r);
                 RoomService.late(l, r);
             }
-            if (FloorPlan.exists(FloorPlan.after(r.number))) {
+            if (Further.leads(this, FloorPlan.after(r.number))) {
                 this.lane(FloorPlan.after(r.number), false);
             }
         }
@@ -644,6 +641,7 @@ public final class Stay {
             com.windykindy49.dreamrift.hotel.room.Staff.ahead(r);
         }
         r.kind.entered(l, first);
+        r.twists.forEach(t -> t.entered(l, first));
     }
 
     private void landed(Lodger l, ServerPlayerEntity p, Room landing) {
@@ -655,6 +653,7 @@ public final class Stay {
             GuestCards.earned(p, g, landing.number / 20);
         }
         Hotel.landed(p, landing.number, news);
+        com.windykindy49.dreamrift.hotel.wing.Wing.landed(l, landing);
     }
 
     // ------------------------------------------------------------------------------------------------ doors
@@ -696,6 +695,11 @@ public final class Stay {
             }
             d.rattle();
             return;
+        }
+        for (com.windykindy49.dreamrift.hotel.wing.Twist t : r.twists) {
+            if (!t.opens(l, d)) {
+                return;
+            }
         }
         if (d.locked) {
             ItemStack key = key(p.getInventory(), d.number);

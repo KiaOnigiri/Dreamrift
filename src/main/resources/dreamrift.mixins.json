@@ -39,6 +39,8 @@
     "hotel.HotelPillowMixin",
     "hotel.HotelStaysMixin",
     "hotel.HotelStepMixin",
+    "wing.DoorHoldsMixin",
+    "wing.GuardedSpawnMixin",
     "waking.ChunksUnwrittenMixin",
     "waking.FolkUnwrittenMixin",
     "waking.MorningTimeMixin",

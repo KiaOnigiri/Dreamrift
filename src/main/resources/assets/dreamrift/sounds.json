@@ -3209,6 +3209,157 @@
       "dreamrift:waking_agreed"
     ]
   },
+  "block.own_door.gives": {
+    "subtitle": "subtitles.dreamrift.block.own_door.gives",
+    "sounds": [
+      "dreamrift:own_gives1",
+      "dreamrift:own_gives2",
+      "dreamrift:own_gives3"
+    ]
+  },
+  "block.own_door.stuck": {
+    "subtitle": "subtitles.dreamrift.block.own_door.stuck",
+    "sounds": [
+      "dreamrift:own_stuck1",
+      "dreamrift:own_stuck2",
+      "dreamrift:own_stuck3"
+    ]
+  },
+  "block.own_door.open": {
+    "subtitle": "subtitles.dreamrift.block.own_door.open",
+    "sounds": [
+      "dreamrift:own_opens1",
+      "dreamrift:own_opens2",
+      "dreamrift:own_opens3"
+    ]
+  },
+  "block.own_door.shut": {
+    "subtitle": "subtitles.dreamrift.block.own_door.shut",
+    "sounds": [
+      "dreamrift:own_shuts1",
+      "dreamrift:own_shuts2",
+      "dreamrift:own_shuts3"
+    ]
+  },
+  "block.own_plate.settle": {
+    "subtitle": "subtitles.dreamrift.block.own_plate.settle",
+    "sounds": [
+      "dreamrift:own_settles1",
+      "dreamrift:own_settles2"
+    ]
+  },
+  "block.own_plate.hang": {
+    "subtitle": "subtitles.dreamrift.block.own_plate.hang",
+    "sounds": [
+      "dreamrift:own_hangs1",
+      "dreamrift:own_hangs2",
+      "dreamrift:own_hangs3"
+    ]
+  },
+  "ambient.own.furniture": {
+    "subtitle": "subtitles.dreamrift.ambient.own.furniture",
+    "sounds": [
+      "dreamrift:own_furniture1",
+      "dreamrift:own_furniture2",
+      "dreamrift:own_furniture3"
+    ]
+  },
+  "ambient.own.thrown": {
+    "subtitle": "subtitles.dreamrift.ambient.own.thrown",
+    "sounds": [
+      "dreamrift:own_thrown1",
+      "dreamrift:own_thrown2"
+    ]
+  },
+  "ambient.wing.step_behind": {
+    "subtitle": "subtitles.dreamrift.ambient.wing.step_behind",
+    "sounds": [
+      "dreamrift:wing_step_behind1",
+      "dreamrift:wing_step_behind2",
+      "dreamrift:wing_step_behind3",
+      "dreamrift:wing_step_behind4",
+      "dreamrift:wing_step_behind5"
+    ]
+  },
+  "ambient.wing.turned": {
+    "subtitle": "subtitles.dreamrift.ambient.wing.turned",
+    "sounds": [
+      "dreamrift:wing_turned1",
+      "dreamrift:wing_turned2"
+    ]
+  },
+  "ambient.wing.vacated": {
+    "subtitle": "subtitles.dreamrift.ambient.wing.vacated",
+    "sounds": [
+      "dreamrift:wing_vacated1",
+      "dreamrift:wing_vacated2"
+    ]
+  },
+  "block.wing_gift.open": {
+    "subtitle": "subtitles.dreamrift.block.wing_gift.open",
+    "sounds": [
+      "dreamrift:wing_gift1",
+      "dreamrift:wing_gift2"
+    ]
+  },
+  "block.wing_chain.holds": {
+    "subtitle": "subtitles.dreamrift.block.wing_chain.holds",
+    "sounds": [
+      "dreamrift:wing_chain_holds1",
+      "dreamrift:wing_chain_holds2",
+      "dreamrift:wing_chain_holds3"
+    ]
+  },
+  "block.wing_chain.slide": {
+    "subtitle": "subtitles.dreamrift.block.wing_chain.slide",
+    "sounds": [
+      "dreamrift:wing_chain_slide1",
+      "dreamrift:wing_chain_slide2"
+    ]
+  },
+  "item.wing_postcard.turn": {
+    "subtitle": "subtitles.dreamrift.item.wing_postcard.turn",
+    "sounds": [
+      "dreamrift:wing_card1",
+      "dreamrift:wing_card2",
+      "dreamrift:wing_card3"
+    ]
+  },
+  "item.wing_tag.clink": {
+    "subtitle": "subtitles.dreamrift.item.wing_tag.clink",
+    "sounds": [
+      "dreamrift:wing_tag1",
+      "dreamrift:wing_tag2"
+    ]
+  },
+  "block.wing_view.wake": {
+    "subtitle": "subtitles.dreamrift.block.wing_view.wake",
+    "sounds": [
+      "dreamrift:wing_view1",
+      "dreamrift:wing_view2"
+    ]
+  },
+  "entity.wing_door.rise": {
+    "subtitle": "subtitles.dreamrift.entity.wing_door.rise",
+    "sounds": [
+      "dreamrift:wing_door_rise"
+    ]
+  },
+  "entity.wing_door.turn": {
+    "subtitle": "subtitles.dreamrift.entity.wing_door.turn",
+    "sounds": [
+      "dreamrift:wing_door_turn1",
+      "dreamrift:wing_door_turn2",
+      "dreamrift:wing_door_turn3",
+      "dreamrift:wing_door_turn4"
+    ]
+  },
+  "entity.wing_door.sink": {
+    "subtitle": "subtitles.dreamrift.entity.wing_door.sink",
+    "sounds": [
+      "dreamrift:wing_door_sink"
+    ]
+  },
   "deep.rise": {
     "subtitle": "subtitles.dreamrift.deep.rise",
     "sounds": [
