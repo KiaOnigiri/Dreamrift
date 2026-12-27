@@ -25,7 +25,6 @@ What changed from version to version, the newest first. The in-game book says ho
 - Marble, columns, crystal, balustrades, leather in five colours, quilted cloth in sixteen, brass, suitcases to stack, shelves, latches, a clock as tall as a man and a row of coats: all of it can be made at home.
   A cord to pull, too, and wire that goes from it along the walls and round the corners: however long it is, the lamp and the bells at its other end answer.
 - In the cosy rooms up there a card lies on the table, in the Porter's own hand.
-- The door out of your own bedroom, in the hotel, could hang on the other side of a wall. It is always somewhere you can walk to now.
 - 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
 
 ## 1.3.1
