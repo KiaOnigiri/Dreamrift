@@ -248,6 +248,13 @@ public final class Sonnik {
         }
     }
 
+    /** Something the book tells of is to be done: "guard/..." calls one of the reader's guards home. */
+    public static void ask(ServerPlayerEntity player, String what) {
+        if (what.startsWith("guard/")) {
+            com.windykindy49.dreamrift.guard.Muster.ask(player, what.substring(6));
+        }
+    }
+
     /** A ribbon is laid in a chapter, or taken out of it. */
     public static void mark(ServerPlayerEntity player, String chapter) {
         if (!chapter.matches("[a-z0-9_]{1,48}")) {
@@ -404,6 +411,9 @@ public final class Sonnik {
         com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
         com.windykindy49.dreamrift.hotel.Hotel.notes(d, notes);
         com.windykindy49.dreamrift.deep.Lost.notes(d, notes);
+        if (knows(d, "guard_muster")) {
+            notes.put("guard_muster", com.windykindy49.dreamrift.guard.Muster.roll(player));
+        }
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

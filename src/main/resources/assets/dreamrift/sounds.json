@@ -6080,6 +6080,19 @@
       "dreamrift:nail_worn"
     ]
   },
+  "block.guard.home": {
+    "subtitle": "subtitles.dreamrift.block.guard.home",
+    "sounds": [
+      "dreamrift:guard_home"
+    ]
+  },
+  "block.moon_nail.tug": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.tug",
+    "sounds": [
+      "dreamrift:nail_tug1",
+      "dreamrift:nail_tug2"
+    ]
+  },
   "item.sonnik.open": {
     "subtitle": "subtitles.dreamrift.item.sonnik.open",
     "sounds": [

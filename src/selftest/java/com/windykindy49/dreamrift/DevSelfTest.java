@@ -321,7 +321,7 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats", "nail").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
@@ -1118,6 +1118,9 @@ public final class DevSelfTest {
         }
         if (!skip.contains("5y")) {
             DevSelfTest5y.script(server);
+        }
+        if (!skip.contains("5z")) {
+            DevSelfTest5z.script(server);
         }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {

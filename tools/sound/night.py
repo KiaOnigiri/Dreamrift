@@ -66,3 +66,18 @@ def _(n, i):
     """The thread has worn through, high up. It comes down for a long time and weighs nothing; and the moon goes on."""
     return halo(mix((clink((n, 'gives'), 2960, -27, 0.8), 0), (lev(wire((n, 'w'), 110.0, 2.4, 0.3, 1.0), -27), 0.02), *[(lev(bell(hz(q), 2.6, 'celesta', 2.0, 0.6, name=(n, k)), -27 - 0.5 * k), 0.35 + 0.17 * k + 0.012 * k * k) for k, q in enumerate(('A6', 'F#6', 'E6', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5'))],
         (lev(breath((n, 'b'), 2.0, 'out', 520), -33), 1.6), (lev(bell(146.8, 4.2, 'bowl', 3.4, 0.35, 0.001, 0.05, name=(n, 'm')), -26), 2.1)), 0.4, 'sky', 2.8)
+
+@sound('nail_tug', 2, CALL, fade=2.2)
+def _(n, i):
+    """Somebody takes the thread by its other end, up there, and pulls: once to try it, and once in earnest. It has a long way to come down, and is not small when it is here."""
+    f = (73.4, 69.3)[i]
+    tug = lambda k, much: faster(wire((n, 'tug', k), f, 2.6, 0.95, 1.2), line(2.6, (0, 1.0), (0.20, 1 + much), (0.75, 1 + much * 0.3), (2.6, 1.0)))
+    return inside(mix((lev(whoosh((n, 'down'), 0.95, 1900, 420, 0.7, 0.6, 0.25), -34), 0.0), (lev(tug(0, 0.05), -26), 0.35), (lev(tug(1, 0.12), -20), 1.25), (lev(low((n, 'd'), 1.2, 44), -22), 1.27),
+        (lev(creak(n, 0.5, 34, 60, ((210, 9), (540, 11), (1240, 12), (2600, 10)), 0.3), -28), 1.36), (lev(crumbs((n, 'earth'), 6, 0.4, 400, 2200), -34), 1.45)), 'sky', 0.5, 2.8)
+
+@sound('guard_home', 1, THING, fade=0.8)
+def _(n, i):
+    """It has come by itself in the night: four small steps over the floor, and it is set down; and a grain of light that came along with it rolls away."""
+    from .life import foot, dust
+    steps = [(lev(foot((n, k), (150, 0.8, 0.07, 1.0), (820, 0.8, 0.04, 0.4), (3000, 0.9, 0.015, 0.12)), -30 + 1.6 * k), 0.17 * k + 0.012 * (k % 2)) for k in range(4)]
+    return inside(mix(*steps, (lev(knock((n, 'set'), 260, 0.35, 0.12, 'wood', 0.8), -24), 0.78), (lev(dust((n, 'd'), L('E6', 'B6', 'G6'), 1.1, 0.12, 0.6, 'celesta', 0.11), -33), 0.86)), 'room', 0.22, 1.0)
