@@ -268,9 +268,7 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
             float burns = burns(g, delta), beats = 0.90F + 0.06F * MathHelper.sin(age * 0.37F + g.getId()) + 0.04F * MathHelper.sin(age * 1.13F);
             boolean cold = g.cold(delta) > 0.5F;
             // a flame stands upright however the helmet is held: which way that is on the screen is to be had from the guard itself
-            Matrix4f body = matrices.peek().getPositionMatrix();
-            Vector3f up = new Vector3f(-body.m10(), -body.m11(), 0.0F);
-            up = up.length() < 0.2F * new Vector3f(body.m10(), body.m11(), body.m12()).length() ? new Vector3f(0.0F, 1.0F, 0.0F) : up.normalize();
+            Vector3f up = Alight.up(matrices);
             int left = MathHelper.clamp(MathHelper.ceil(g.wax() * 4.0F), 1, 4);
             matrices.push();
             toHead(this.getContextModel(), matrices);
@@ -280,10 +278,12 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
                 HelmetLight.Sheets s = g.getEquippedStack(EquipmentSlot.HEAD).getItem() instanceof ArmorItem a && a.getSlotType() == EquipmentSlot.HEAD ? HelmetLight.of(skin(a)) : null;
                 float a = Math.min(1.0F, burns) * beats;
                 if (s != null) {
-                    this.within.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldWithin() : s.within())), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, a);
+                    this.within.render(matrices, new Alight(to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldWithin() : s.within())), up.x, up.y, up.z), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                        0.84F, 0.84F, 0.84F, a);
                     // (in broad daylight nobody sees a candle on iron)
                     float day = g.getWorld() instanceof ClientWorld world ? LightmapTextureManager.getSkyLightCoordinates(light) / 15.0F * MathHelper.clamp((world.getSkyBrightness(delta) - 0.2F) / 0.8F, 0.0F, 1.0F) : 0.0F;
-                    this.edges.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldEdges() : s.edges())), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, a * (1.0F - 0.62F * day));
+                    this.edges.render(matrices, new Alight(to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldEdges() : s.edges())), up.x, up.y, up.z), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                        0.88F, 0.88F, 0.88F, a * (1.0F - 0.62F * day));
                 }
                 matrices.translate(0.0F, (1.6F - left) / 16.0F, 0.0F);
                 flame(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(FLAME)), burns * (0.94F + 0.06F * beats), Math.floorMod((int)(age * 0.31F) + g.getId(), 4), cold, up);
@@ -299,11 +299,13 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
         }
 
         /** A flame that looks at whoever looks at it: a picture of eight by eight, with its foot on the wick. */
-        private static void flame(MatrixStack matrices, VertexConsumer v, float high, int frame, boolean cold, Vector3f up) {
+        private static void flame(MatrixStack matrices, VertexConsumer to, float high, int frame, boolean cold, Vector3f up) {
+            VertexConsumer v = new Alight(to, up.x, up.y, up.z);
+            float flat = (float)Math.sqrt(up.x * up.x + up.y * up.y), upX = flat < 0.2F ? 0.0F : up.x / flat, upY = flat < 0.2F ? 1.0F : up.y / flat;
             Matrix4f m = matrices.peek().getPositionMatrix();
             Vector4f at = m.transform(new Vector4f(0.0F, 0.0F, 0.0F, 1.0F));
             float px = new Vector3f(m.m00(), m.m01(), m.m02()).length() / 16.0F, w = 3.0F * px * (0.75F + 0.25F * high), h = 6.4F * px * high;
-            float u = frame * 0.25F, t = cold ? 0.5F : 0.0F, ax = up.y * w, ay = -up.x * w, bx = up.x * h, by = up.y * h;
+            float u = frame * 0.25F, t = cold ? 0.5F : 0.0F, ax = upY * w, ay = -upX * w, bx = upX * h, by = upY * h;
             corner(v, at.x - ax, at.y - ay, at.z, u, t + 0.5F);
             corner(v, at.x + ax, at.y + ay, at.z, u + 0.25F, t + 0.5F);
             corner(v, at.x + ax + bx, at.y + ay + by, at.z, u + 0.25F, t);

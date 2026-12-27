@@ -45,7 +45,7 @@ public class StoneOwlRenderer implements BlockEntityRenderer<StoneOwlBlockEntity
         matrices.scale(-1.0F, -1.0F, 1.0F);
         model.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(STONE)), light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         if (glow > 0.02F) {
-            model.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(GLASS)), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, glow);
+            model.render(matrices, Alight.upright(to.getBuffer(RenderLayer.getEntityTranslucentEmissive(GLASS)), matrices), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, glow);
         }
     }
 

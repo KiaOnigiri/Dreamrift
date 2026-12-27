@@ -16,6 +16,10 @@ public final class WatchDoor {
         g.shown(strangers ? 1 : 0, -1);
     }
 
+    public static void hushed(HollowGuardEntity g, boolean on) {
+        g.shown(on ? 2 : 3, -1);
+    }
+
     public static void state(HollowGuardEntity g, int state) {
         g.shown(-1, state);
     }

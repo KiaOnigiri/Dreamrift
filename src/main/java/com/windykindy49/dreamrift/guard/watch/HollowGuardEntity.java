@@ -1293,10 +1293,10 @@ public class HollowGuardEntity extends PathAwareEntity {
         };
     }
 
-    /** For the pictures: whether it minds strangers (1, 0), and what it does; -1 for as it is. */
-    void shown(int strangers, int state) {
-        if (strangers >= 0) {
-            this.flag(STRANGERS, strangers == 1);
+    /** For the pictures: whether it minds strangers (1, 0), whether its flame has sunk (2, 3), and what it does; -1 for as it is. */
+    void shown(int how, int state) {
+        if (how >= 0) {
+            this.flag(how < 2 ? STRANGERS : HUSHED, how == 1 || how == 2);
         }
         if (state >= 0) {
             this.state(state);

@@ -294,6 +294,25 @@ final class DevWatchShots {
                 return foe != null && since > 26 && (k == 1 ? worker.getItemUseTime() > 12 : k == 2 ? worker.getItemUseTime() > 10 : k == 3 ? worker.isBlocking() : worker.handSwinging);
             });
         }
+        // ---- the same, held still
+        add("g_pose", 60, () -> {
+            stage(18000L);
+            Item[] in = {Items.BOW, Items.CROSSBOW, Items.CROSSBOW, Items.IRON_SWORD, Items.IRON_SWORD};
+            for (int i = 0; i < in.length; i++) {
+                HollowGuardEntity g = guard(-3.5 + i * 2.0, 0.5, -30.0F, iron(in[i], i == 3 ? Items.SHIELD : N));
+                com.windykindy49.dreamrift.guard.watch.WatchDoor.state(g, HollowGuardEntity.GOES);
+                g.setAiDisabled(true);
+                if (i == 2) {
+                    net.minecraft.item.CrossbowItem.setCharged(g.getMainHandStack(), true);
+                } else if (i < 4) {
+                    g.setCurrentHand(i == 3 ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND);
+                }
+                if (i == 4) {
+                    com.windykindy49.dreamrift.guard.watch.WatchDoor.hushed(g, true);
+                }
+            }
+            eye(0.8, 1.7, 6.0, 0.5, 1.0, 0.5);
+        });
         // ---- how it lies down, and a blow
         for (int i = 0; i < 4; i++) {
             int k = i;

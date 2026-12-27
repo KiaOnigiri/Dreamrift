@@ -7,7 +7,7 @@ def _held(rotation, translation, scale):
 w(f'{A}/models/item/stone_owl.json', {'parent': 'minecraft:builtin/entity', 'gui_light': 'side', 'textures': {'particle': f'{M}:block/dreamstone'}, 'display': {
     'gui': _held([18, 205, 0], [0, -1.6, 0], 0.80), 'ground': _held([0, 0, 0], [0, 3, 0], 0.5), 'fixed': _held([0, 0, 0], [0, -1.5, 0], 0.9), 'head': _held([0, 180, 0], [0, 14, 0], 1.0),
     'thirdperson_righthand': _held([75, 135, 0], [0, 2.5, 0], 0.5), 'thirdperson_lefthand': _held([75, 135, 0], [0, 2.5, 0], 0.5),
-    'firstperson_righthand': _held([0, 150, 0], [0, 1.6, 0], 0.36), 'firstperson_lefthand': _held([0, 150, 0], [0, 1.6, 0], 0.36)}})
+    'firstperson_righthand': _held([0, 150, 0], [0, 0.8, 0], 0.33), 'firstperson_lefthand': _held([0, 150, 0], [0, 0.8, 0], 0.33)}})
 imodel('watch_candle', parent='minecraft:item/handheld')
 block_self('stone_owl')
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_owl'])
